@@ -311,7 +311,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
    - **a move that costs more than 10% CPU** at any count it changes goes to Louis, not merged
      by its integrating author;
    - counts above the physical cores (SMT siblings) are reported only.
-4. **Record** the bundle and the verdict in the release's CHANGELOG section, moved or not.
+4. **Record** the bundle and the verdict in the release's delta, moved or not. The CHANGELOG gets one sentence of the measured effect users see, if any.
 
 ## 5b. Attribution: only when a step clears the bar
 
@@ -370,19 +370,17 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the
    model is scored each time.
-4. **Record** the verdict in the release's CHANGELOG section, changed or not.
+4. **Record** the verdict in the release's delta, changed or not. The CHANGELOG mentions a retune only if one ships.
 5. **If the release has already gone out** (0.5.5, the first case, came before this section), run
    the sweep at once and ship any retune in a follow-up patch release.
 
 ## 6. After
 
-1. **A CHANGELOG PR** with the release's notes. #210 is the model. It gives:
-   - what changed;
-   - the paired run's table and its CPU;
-   - the stages;
-   - the cost;
-   - the caveats;
-   - the release-scaling figures once they are in.
+1. **The release notes are the CHANGELOG section**, which release-plz writes from the
+   `Changelog-<Category>:` trailers of the release's commits (`release-plz.toml`; nothing else
+   enters). They say what improved for users, with the measured effect, in a few hundred words.
+   Edit them before the bump if needed. Add the release-scaling result as one sentence when it
+   returns. Tables, stages, costs and caveats belong in the release's delta, not the CHANGELOG.
 2. **The downstream bump:** mibz2 in lmmx/wikidata-pq's `reshape/Cargo.toml`, in a PR. It merges
    under that repository's bench rules.
 3. **Report the release:**
