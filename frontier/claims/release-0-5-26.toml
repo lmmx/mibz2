@@ -26,10 +26,45 @@ Steps:
 
 A candidate that has not passed its own gates when the others are ready does not hold the release indefinitely (owner: "Do not indefinitely delay a validated improvement for another unfinished candidate"); the holder records which candidates the pin contains.
 
+Gate map and incremental recalibration (owner direction ~10:00Z, journal #3319: "incremental,
+architecture-aware recalibration ... retain established calibration evidence for unaffected paths
+... reuse the production adoption screens ... ensure [the final combined preflight] covers the
+newly changed production paths"). This supersedes steps 1–3's "0.5.25 design unchanged" sweep:
+- What each gate can see. #3312 changes the stream plan at pinned 4 (BzReader::parallel, the
+  `mibz2` arm that §5c's occupancy sweep and release_preflight.py measure). #3294 and #3317 change
+  only `decode_parallel` (Python `decompress`), which neither the sweep nor release_preflight.py
+  runs (it judges `mibz2` against `mibz2@base` only).
+- Stream path: its calibration carries over. #3312 is the 0.5.25 sweep's own ADOPT at a69b94ad,
+  and #3294/#3317 do not touch BzReader::parallel_workers. No stream sweep runs; the §3.5
+  preflight's `mibz2` cells (pinned-4 text 4T, #3312's known risk cell, included) remain the check.
+  bench/recalibrate-0526 @ e3704e6b (a full stream re-sweep) is not signalled.
+- decode_parallel: one combined screen at the final pin, a `bench/cooperative/` recipe in
+  #3294's format, so both sides come from one `ab` (0.5.25's `ab` has no decode_parallel arm):
+  arms `mibz2-whole-append` (0.5.25's shipped decode_parallel body, verbatim), `mibz2-dp-stream`
+  (the stream path with first-touch) and `mibz2-dp-pool-from-10` (the pool); #3294's files,
+  hashes and protocol; threads 2, 4, 8, 10, 12, 16, 20. It answers both questions at once:
+  (a) calibration, the dispatch line: pool against stream-with-first-touch, unpinned 10/12/16/20
+      (the dispatch family of docs/journal/2026-12-14-recalibration-0526-registration.md, lifted
+      in; #3317's screen compared the pool with a stream path that lacked first-touch);
+  (b) release coverage: the composed decode_parallel (pool from 10 where dispatched, else
+      stream-with-first-touch) against 0.5.25's, every thread count, PERFORMANCE-POLICY §2
+      rules 1–4, byte parity. This is the decode_parallel part of the final §3.5: a primary wall
+      regression beyond noise here blocks publication like a §3.5 FAIL (RELEASING §3.5 covers
+      "dispatch" and "Python delivery"), and the incremental reading is this claim's §5c verdict.
+  If (a) shows the stream path winning beyond noise at a dispatched count, the dispatch is
+  narrowed or dropped through #3317's C6 route before publication, never re-run to chase a pass.
+  Frozen and independently reviewed before data, while the candidates' own screens run.
+- Order on the one i9 runner: the candidates' §2c screens (≤40 and ≤30 min), integration and CI,
+  then the combined decode_parallel screen (about 30 min) and the §3.5 `bench-release-preflight`
+  against py-0.5.25 (about 28 min), then publication.
+
+Candidate status, 10:19Z: #3312 merged at e1599add5b441709e884e18c76db3e829166fe42 (C6 review
+6328068709); every 0.5.26 pin must contain it; its §3.5 gate is this release's (#3327).
+
 Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
 why = """
-Three owner-directed production candidates with physical evidence of primary wall gains (first-touch Wikidata 10T 0.8177; pinned-4 lazy 0.7749 at pinned 4; pool with OSF 6.01-6.36 GB/s at 10T) are converging; without a release claim, the combined recalibration and preflight could only start after the last merge, adding their ~80 min serially to the critical path.
+Three owner-directed production candidates with physical evidence of primary wall gains (first-touch Wikidata 10T 0.8177; pinned-4 lazy 0.6707 [0.6604, 0.6812] on Wikidata x4 at pinned 4 (0.5.25 recalibration at a69b94ad); pool with OSF 6.01-6.36 GB/s at 10T) are converging; without a release claim, the combined recalibration and preflight could only start after the last merge, adding their ~80 min serially to the critical path.
 """
 stop_test = """
 The combined candidate passes §3.5 against py-0.5.25 under the frozen release_preflight.py rule, after the §5c verdict; or a candidate is excluded with its scoped evidence and the rest ship. No gate waived; no measurement of a knowingly provisional pin.
