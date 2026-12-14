@@ -9,4 +9,4 @@ mechanisms = ["pool-lent-bzreader-public"]
 programmes = ["decoder-composition"]
 question = "Can the whole-block pool with OSF reach Wikidata >= 6 GB/s through a public production reader (a BzReader over in-memory input, lending blocks through fill_buf and copying through read), dispatched only at #3296s winning cell (nine workers where StreamDecoder::new builds the unpinned eight-worker cell), with production byte-exact output, error positions and bounded memory, against the shipped BzReader::parallel under the same Read and BufRead contracts?"
 base = "96b710232ccf0d5121d84e9694987939491cefdb"
-released = false
+released = true
