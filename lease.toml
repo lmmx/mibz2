@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent pre-data exact-head review of #3332 (amendment of the 0.5.26 release decode_parallel screen #3324 to two arms at the final pin 87364978): fit to queue?"
 checkpoint = "research/review-3332"
 base = "87364978e979f9cd0d0d3293f3d8747b65dab44e"
-released = false
+released = true
