@@ -5,11 +5,11 @@
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "10:12Z sweep: peer 5 archived (completed; #3305 merged, #3294 review, release card + recal registration handed to release holder; unpushed_work false; no hold). 0.5.26 release holder established (#3321/#3322); #3294 i9 screen queue row merged (#3323), ready signal in progress. 5 remain: running or awaiting CI with own checks. Journal #3319 rebased onto master (0a74e906), CI pending. native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "10:22Z sweep: #3312 pinned-4 merged (e1599add); journal #3319 merged (eb440f22); #3294 i9 screen queued (ready dispatched 10:06Z, runner backlog); #3317 re-reviewed FIT TO QUEUE at e7810b5b; #3324 combined decode_parallel screen reviewed and corrected (f2902632). 5 peers idle mid-work awaiting CI/workstation with own checks (#3327, #3318, #3317 card, #3294 readback, #3322). None terminal. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-14T10:12:12Z"
+  "updated_at": "2026-12-14T10:21:46Z"
 }
