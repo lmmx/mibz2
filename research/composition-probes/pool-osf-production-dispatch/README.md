@@ -142,6 +142,48 @@ publication. The owner asked to avoid redundant measurements, so that reading de
 composed dispatch. This PR's own screen (pool against the append path) still reads back as
 registered.
 
-## Results
+## Results (read back 14 December 2026; frozen rule applied unchanged)
 
-None yet.
+**Run:** `bench-pool-dispatch-i9` at `e7810b5b35c2a9ebe5188250405b1816613fb11c` (candidate
+`63fb7905`), attempt `20261214T110835Z-e7810b5b35c2`, 11:08–11:22Z, exit 0, i9-10900K. Bundles
+`origin/evidence:bench-pool-dispatch-i9/20261214T110835Z-e7810b5b35c2-batch-000{0,1}.tar.gz`, SHA-256
+`c0bb4ffd…099d7` and `65774b52…129f3` (final), each verified against its `.sha256`; evidence commit
+`470e4e98`. The frozen `score.py`, run from a clean worktree at the pin: `verify_grid` ok, 288 runs,
+714 s of effort, every hash as registered, so the self-checking arm refused no run.
+
+**VERDICT: BLOCK** (rule 1: a primary cell's wall interval lies wholly above 1).
+
+| file | threads | candidate / shipped wall [95%] | wins | ms (shipped, candidate) | CPU | VmHWM; delta MiB |
+|---|---|---|---|---|---|---|
+| wikidata | 4 | 1.0107 [0.9869, 1.0351] | 7/16 | 95.8, 97.9 | 1.006 | 1.000; +0.0 |
+| wikidata | 10 | 0.9416 [0.9201, 0.9637] | 14/16 | 108.2, 100.9 | 0.952 | 1.024; +5.8 |
+| wikidata | 20 | 0.9414 [0.9181, 0.9652] | 14/16 | 109.4, 102.0 | 0.964 | 1.024; +5.9 |
+| **text** | 4 | 1.0532 [1.0374, 1.0691] | 1/16 | 17.2, 18.3 | 1.032 | 0.999; −0.0 |
+| **text** | **10** | **1.1583 [1.1383, 1.1788]** | 0/16 | 17.8, 20.8 | 1.397 | 1.185; +9.9 |
+| **text** | **20** | **1.1384 [1.1149, 1.1625]** | 0/16 | 17.8, 20.3 | 1.376 | 1.196; +10.4 |
+| random | 4 | 1.0510 [1.0389, 1.0632] | 0/16 | 19.0, 19.9 | 1.022 | 0.997; −0.1 |
+| random | 10 | 0.9592 [0.9457, 0.9729] | 14/16 | 19.3, 18.5 | 1.121 | 1.105; +2.4 |
+| random | 20 | 0.9725 [0.9578, 0.9874] | 14/16 | 19.1, 18.5 | 1.139 | 1.110; +2.5 |
+
+**Reading.**
+- **The 4-thread A/A cells are not at parity.** Both arms run the same decode code there, yet
+  text is 1.053, random 1.051 and Wikidata 1.011 [0.987, 1.035], about +1 ms. That is the
+  candidate arm's own self-check after the decode: `pool_workers` on `Machine::here()`, which
+  reads sysfs, about 0.5–1 ms (the `FACTS` cache comment in `parallel.rs`). It is instrument
+  cost, and it also inflates the 10 and 20 thread candidate cells by about 1 ms.
+- **Text is a real loss even after that.** At 10 threads it is +3.0 ms, about +2 ms (+11%)
+  after the self-check, at about 1.4× CPU and +10–13 MiB peak memory. The text corpus is
+  2.4 MB in and 15.9 MB out, a few blocks, so nine workers plus a parallel finder cost more than
+  they return. This is the size effect #3296's PORT-WITH-DISPATCH(threads,size) named, which
+  its own ×1 Wikidata cell did not show (11.9 MB in).
+- **Wikidata gains, but much less than measured lent.** Under the whole-`Vec` contract the gain
+  is −7 ms (0.94), against the −24 ms (0.845) #3296 measured with lent blocks. The one serial
+  copy into the output `Vec` on the delivering thread takes most of the margin.
+
+**Disposition (frozen):** BLOCK keeps the candidate at its pin with this recorded scope. #3317
+does not merge, and 0.5.26 ships without the pool dispatch, so first-touch stays the
+`decode_parallel` path. The next step is a distinct mechanism under its own registration, never
+a rerun of this grid. The leads:
+- a size or block-count threshold for the dispatch, with a self-check outside the timed region;
+- the pool's sink feeding `whole::assemble`, so the serial copy is first-touched or placed;
+- the owner's post-0.5.26 pool + OSF + first-touch composition (journal 59e0233c).
