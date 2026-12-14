@@ -7,4 +7,4 @@ expires = "2026-12-14T21:51:10+00:00"
 owned_paths = ["examples/ab.rs"]
 mechanisms = ["ab-phase-split"]
 base = "1cf2b150e6ba1f3ebe37e2e8b367e1857e704b5d"
-released = false
+released = true
