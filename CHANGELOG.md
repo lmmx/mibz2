@@ -8,14 +8,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ## [0.5.27](https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27) - 2026-12-14
 
-### Performance
+### Summary
 
-- decode_parallel (Python mibz2.decompress at more than one thread) writes its output from parallel copier threads; Wikidata whole-output API return is 8.5-14% faster at 10-20 threads on the i9 (up to 4.05 GB/s), +1.9 ms at 4 threads
+**6.30 GB/s through a public API.** The new `BzReader::parallel_in_memory` decodes
+Wikidata at 6.30 GB/s on an Intel i9-10900K with 10 threads, against 5.45 GB/s for
+`BzReader::parallel` under the same contract. That is 13% less wall time, and it crosses the
+6 GB/s target the decoder's public interface was set. Whole-output decompression
+(`decode_parallel`, Python's `mibz2.decompress`) is also 8.5–14% faster at 10–20 threads.
 
 ### Features and API
 
-- BzReader::parallel_in_memory(data, threads), a parallel reader for input held whole in memory (Vec<u8>, Arc<[u8]>, a memory map), with the same bytes and errors as BzReader::parallel
-- BzReader::parallel_in_memory decodes Wikidata at 6.30 GB/s on the i9 at 10 threads (lent through fill_buf; 6.23 GB/s through Read), against 5.45 GB/s for BzReader::parallel: 13% less wall time
+- **`BzReader::parallel_in_memory(data, threads)`**, a parallel reader for a `.bz2` held whole
+  in memory: a `Vec<u8>`, an `Arc<[u8]>`, a `&'static [u8]` or a memory map
+  ([#3364](https://github.com/lmmx/mibz2/pull/3364)). It gives exactly the bytes and errors of
+  `BzReader::parallel(Cursor::new(data), threads)`, through `Read`, `BufRead` and
+  `read_to_end`.
+  - **Where it is faster.** Where `parallel` would run its measured eight-worker plan (ten or
+    more threads, unpinned), it runs the whole-block pool instead: nine workers find and decode
+    whole blocks anywhere in the input while the reading thread follows their chain and lends
+    each block through `fill_buf`. Everywhere else it is `BzReader::parallel`.
+  - **Malformed input.** Anything the pool cannot accept as it stands (malformed, truncated or
+    trailing data) is handed to `BzReader::parallel` from the byte it reached. Such inputs cost
+    a second decode from the start.
+
+### Performance
+
+- **The 6.30 GB/s milestone.** `BzReader::parallel_in_memory(data, 10)` was measured on four
+  copies of the Wikidata corpus: 1,724 blocks decoding to 838,800,784 bytes.
+  - **The contract.** The input is in memory before the clock starts. The clock runs from
+    constructing the reader to the last byte, after the reader is dropped; every output byte
+    is verified outside the clock.
+  - **Lent through `fill_buf`:** 6.30 GB/s against 5.45 for `BzReader::parallel` (median
+    133.2 against 153.8 ms; wall ratio 0.865 [0.862, 0.868]).
+  - **Copied out through `Read`** into 256 KiB: 6.23 against 5.43 GB/s.
+  - **Other cells.** At 20 threads it reaches 6.27 GB/s, and on one copy of Wikidata
+    (210 MB) 5.68 GB/s at 10 threads.
+  - **Costs.** No measured cell is slower beyond noise. Peak memory is at most 4.5% higher,
+    and plain text costs about 12% more CPU for no change in wall time.
+  - **Where to see it.** The run, its frozen rule and its evidence are on
+    [History](https://lmmx.github.io/mibz2/benchmarks/history/#milestone-630-gbs-through-a-public-api-0527).
+- **Faster whole-output decompression.** `decode_parallel`, and through it Python's
+  `mibz2.decompress` at more than one thread, now places each block at its final offset and
+  writes it from two to four copier threads, instead of copying on one thread behind a
+  first-touch helper ([#3366](https://github.com/lmmx/mibz2/pull/3366)).
+  - **Gains.** Wikidata's API return is 8.5% faster at 10 threads and 14% faster at 12 and
+    20 (up to 4.05 GB/s).
+  - **Costs.** At 4 threads it is 2% slower, about 1.9 ms per decode; this trade-off was
+    accepted for the gain at the default thread count. Text and random data are unchanged
+    within noise, peak memory is within 2.4%, and output is byte-identical.
+- **Streaming reader.** The release check of `BzReader::parallel` against 0.5.26 found it
+  unchanged within noise at every thread count but one: Wikidata at 16 threads is 1.3% slower
+  (1.0131 [1.0011, 1.0252]). The loss was accepted for this release's gains; neither change
+  alters the streaming decoder's own code.
 
 ## [0.5.26](https://github.com/lmmx/mibz2/compare/py-0.5.25...v0.5.26) - 2026-12-14
 
