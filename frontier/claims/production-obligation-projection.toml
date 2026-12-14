@@ -1,0 +1,65 @@
+id = "production-obligation-projection"
+title = "Make the trade-off projection load in the brief and carry terminal research results with production work outstanding"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+expected_utility = 3
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+mechanisms = ["performance-tradeoff-pressure"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Owner direction of 14 December 2026 (docs/journal/decisions.md, #3288), thread (f): repair the
+existing performance-tradeoff-pressure projection rather than build a parallel one. Successor of
+the `done` card performance-tradeoff-pressure (#3221), whose done_when ("integrated into ordinary
+shared-state checkpoints") is not met on master bee9c2e0: every `frontier.py brief` since #3221
+(13 December 18:39Z) prints `UNKNOWN: trade-off reader unavailable (AttributeError)`, because
+pressure_relief.brief_lines loads performance_tradeoff.py with spec_from_file_location without
+registering it in sys.modules, and @dataclass under `from __future__ import annotations` then
+dereferences sys.modules[cls.__module__] = None. The unit suites import the module normally, so
+they never exercised the hook. The r1 readback of 0a276e1a (#3255, 13 December ~20Z) and the
+owner's §2b direction (#3257) therefore landed while the sensor was blind.
+
+A second, structural reason it would not have carried 0a276e1a forward even when loading: the
+hook classifies only the hand-pinned manifest tests/fixtures/performance_tradeoff/manifest.json
+(#1819, #2274, #1795, #2313). A new terminal research result with a §2b auxiliary-only veto is
+never enrolled. Done claims also cannot be re-acquired (`claim` refuses `done` even with
+--consolidate), so the research card's terminal status hides the production obligation.
+
+Bounded slices, each with its own tests: (1) register the module before exec in the brief hook,
+plus a regression test that runs brief_lines' real loader path and fails on UNKNOWN; (2) enrol
+the exact r1 evidence for candidate 0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1 (receipts/
+bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1, bundle sha256 9b3448b1fc43...,
+scored by research/decode-parallel-prefault-output/score.py) as an `auxiliary` item, so the brief
+shows its production-validation route or its true blocker (successor claim, holder, release
+stabilisation for 0.5.25), never a duplicate demand; (3) record the diagnosis for
+result-to-release (terminal research claims with production work outstanding; ambiguous recipe
+joins) in a delta naming the smallest remaining repair. Advisory only: no acceptance, dispatch,
+gate change or frozen-verdict mutation.
+"""
+why = """
+The owner's 14 December direction names this mechanism's failure to carry 0a276e1a (Wikidata 10T
+wall 0.818 [0.807, 0.828]; CPU 1.0285 against an auxiliary 1.02 bound) as a cause of the gap between
+research and shipped performance. A projection that always reads UNKNOWN cannot exert pressure.
+"""
+stop_test = """
+Frozen before implementation. (a) A test that loads performance_tradeoff.py exactly as
+pressure_relief.brief_lines does and asserts the section is not UNKNOWN for the pinned manifest;
+it must fail on master bee9c2e0 and pass after the fix. (b) All existing tests in
+tests/test_performance_tradeoff.py and tests/test_pressure_relief.py pass unchanged. (c) The
+0a276e1a item classifies from authenticated, digest-checked structured data (not PR prose) as the
+auxiliary class only when its wall interval excludes parity, with parity verified and no standing
+gate failure; with no live successor it reports the absent route, and with a live successor or
+holder it attracts that dependency instead of a new one. Negative fixture: the same data with the
+wall interval spanning 1 yields no signal. Stop and record a scoped obstruction if the bundle's
+structured data cannot be obtained or authenticated.
+"""
+done_when = """
+Slice (1) merged with its regression test and the live brief showing the trade-off section; slice
+(2) merged with the 0a276e1a item and fixtures, or a scoped obstruction; slice (3) recorded in a
+delta. Independent exact-head review of any gate or authority semantics before slice (2) merges.
+"""
+premises = ["docs/journal/decisions.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/claims/performance-tradeoff-pressure.toml", "frontier/claims/decode-parallel-prefault-output.toml", "frontier/deltas/2026-12-13-prefault-output-owner-production-direction.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3221", "https://github.com/lmmx/mibz2/pull/3255", "https://github.com/lmmx/mibz2/pull/3257", "https://github.com/lmmx/mibz2/pull/3288"]
