@@ -1,0 +1,10 @@
+   Compiling mibz2 v0.5.24 (/workspace/peers/direct-tie-1)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 44s
+     Running unittests src/lib.rs (target/release/deps/mibz2-1b233a0ede55334a)
+
+running 1 test
+431 real blocks, 209706557 rows; all retained links and words exact in Narrow and forced Wide/tight
+test open::checks::endpoint_direct_tie_wikidata_arrows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 228 filtered out; finished in 25.92s
+

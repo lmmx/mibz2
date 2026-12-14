@@ -1,0 +1,55 @@
+=== STRUCTURAL CENSUS (x1, 431 blocks, 209700196 bytes, BYTE-EXACT) ===
+open_blocks              = 233
+lanes_blocks             = 233
+total_n                  = 209697662
+total_m (retained rows)  = 26567581
+total_bands              = 827858
+  literal_bands          = 458991
+  short_bands (len<=16)  = 262001
+  long_bands  (len>=17)  = 106866
+dict_pair_hits_short     = 51821
+dict_pair_hits_long      = 1138
+dict_content_lookups_sh  = 210180
+dict_content_hits_short  = 87462
+dict_content_lookups_lg  = 105728
+dict_content_hits_long   = 41414
+dict_inserts_short       = 122718
+dict_inserts_long        = 64314
+long_rules_created       = 393324
+long_append_calls        = 105728
+long_append_already_memo = 1495
+long_append_memo_bytes   = 57423
+long_append_inner_copies = 135560
+long_append_inner_bytes  = 6996925
+spelling_bytes_sum       = 10125582
+spelling_bytes_max       = 70159
+spelling_trunc_bytes     = 83489
+walk_steps_total         = 26567581
+walk_short_visits        = 24859448
+walk_short_bytes         = 39236614
+walk_long_visits         = 1708133
+walk_long_bytes          = 170461048
+walk_long_first_visits   = 64314
+walk_long_repeat_visits  = 1643819
+walk_long_repeat_bytes   = 163607900
+walk_long_postflush_hits = 1517896
+walk_long_postflush_byts = 147717654
+walk_long_inslab_repeats = 103220
+walk_long_cross_first    = 1333
+walk_spill_short         = 88051
+walk_spill_long          = 39818
+walk_full_chunks         = 49365
+walk_chunks_moved        = 48793
+walk_tail_bytes          = 7498622
+walk_shift_bytes         = 190066688
+
+=== STAGE TIMINGS (x1, median of 5 rounds, ms) ===
+total_decode_wall_ms     = 776.43
+  open_construct_total   = 286.38  (Pass1=104.67, ElimSetup=23.32, ElimLoop=82.24, DictBands=52.35, Wire=23.80)
+  open_elim_setup_ms     = 23.32
+  open_elim_loop_ms      = 82.24
+  open_dict_bands_ms     = 52.35
+  open_wire_ms           = 23.80
+  lanes_walk_loop_ms     = 250.81
+  lanes_permute_ms       = 13.66
+  lanes_tail_shift_ms    = 8.33

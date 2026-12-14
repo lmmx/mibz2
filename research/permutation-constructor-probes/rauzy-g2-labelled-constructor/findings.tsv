@@ -1,0 +1,6 @@
+kind	statement	evidence	assumptions
+operation	G2 schedule constructs a labelled binary grammar with marked-row transport and a real inverse-BWT consumer	src/lib.rs; data/tests.log	Arbitrary nonempty byte columns, primary below length; safe u32 size bound
+oracle	79516 exhaustive and 168 deterministic lane1/lane8 outputs match shipped Plain, including multicycle columns	data/tests.log	Binary through n10, ternary through n7, larger deterministic lengths through8192
+observation	Eight-slot C+E has no demonstrated speedup over scalar g2 on five checked-in guard corpora	data/summary.tsv; data/*.tsv	Diagnostic VM, sequential issue within logical ticks, full charged primitive, not target machine
+obstruction	Full logical occupancy does not establish a faster sequential grammar constructor: random/records busy nearly1 while total costs exceed scalar g2	data/summary.tsv	Current dense indexed scheduler and immutable-rule representation only
+unknown	Wikidata byte exactness and constructor price remain unmeasured	README.md	Canonical corpus absent from workspace

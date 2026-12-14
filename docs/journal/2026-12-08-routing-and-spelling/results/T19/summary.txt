@@ -1,0 +1,39 @@
+blocks 233
+static regular cuts: 4 in 4 blocks w05.bin:5 (r 57968 -> d_red 57967), w05.bin:33 (r 60760 -> d_red 60759), w06.bin:19 (r 51297 -> d_red 51296), w10.bin:1 (r 85984 -> d_red 85983)
+sred identical to orig (R, S, U, all four schedules): 230 of 233
+  w05.bin:5: batch: R 4370->4370, S 88541->88540, U 18966->18966, carry 412->412; single: R 9689->9689, S 72485->72484, U 2910->2910, carry 66->66
+  w05.bin:33: batch: R 4067->4067, S 97949->97949, U 24568->24568, carry 314->314; single: R 9997->9997, S 76150->76150, U 2769->2769, carry 61->61
+  w06.bin:19: batch: R 4132->4132, S 85026->85025, U 21597->21597, carry 311->311; single: R 9593->9593, S 65830->65829, U 2401->2401, carry 187->187
+  w10.bin:1: batch: R 7038->7038, S 136025->136024, U 30652->30653, carry 724->724; single: R 17962->17963, S 111262->111260, U 5889->5889, carry 156->156
+
+T12 on the original exchange, min / median / max over blocks
+  batch  R 2738 / 4360 / 11136; F0 20 / 42 / 230; paid rounds 36 / 113 / 929; longest carry 90 / 306 / 1410; S/r 1.2 / 1.59 / 1.84; U/r 0.0632 / 0.368 / 0.545
+         corpus S/r 1.5804, U/r 0.3601; floor (r2-1)/r 1.2203
+         corr(R, x): log2 n -0.31, n/r -0.84, r +0.84, q +0.70, rho +0.70; corr(F0, n/r) -0.58; corr(carry, n/r) -0.43
+         R/r 0.0333 / 0.0741 / 0.125; log-log slope of R on r 0.88
+         rho 78 / 84 / 96; R/rho 33 / 51.5 / 123; R/log2 n 138 / 220 / 563; R/(n/r) 146 / 275 / 1.63e+03
+         power rules on the original: 64 repeated moves in the corpus; R changed on 0 blocks
+  single R 5768 / 10646 / 30281; F0 20 / 42 / 230; paid rounds 721 / 3201 / 11351; longest carry 34 / 144 / 379; S/r 1.14 / 1.28 / 1.38; U/r 0.00401 / 0.0556 / 0.106
+         corpus S/r 1.2769, U/r 0.0566; floor (r2-1)/r 1.2203
+         corr(R, x): log2 n -0.38, n/r -0.85, r +0.82, q +0.81, rho +0.80; corr(F0, n/r) -0.58; corr(carry, n/r) +0.05
+         R/r 0.0464 / 0.187 / 0.261; log-log slope of R on r 0.93
+         rho 78 / 84 / 96; R/rho 71.2 / 126 / 322; R/log2 n 292 / 538 / 1.53e+03; R/(n/r) 334 / 661 / 4.42e+03
+         power rules on the original: 64 repeated moves in the corpus; R changed on 17 blocks
+
+regular cuts of the induced exchanges along the batched schedule (sampled every 8th round)
+  max per block 330 / 662 / 2072; mean per sampled round 34.1 / 230.0 / 996.6; share of sampled rounds with one 0.971 / 0.998 / 1; max as a share of r 0.00183 / 0.0113 / 0.0208
+
+dynamic re-reduction (merge regular pairs after every round), batched schedule, 27 blocks
+  elem R     dred/orig 0.872 / 1.17 / 1.64; dred larger on 20 of 27
+  elem S     dred/orig 0.944 / 1.01 / 1.12; dred larger on 16 of 27
+  elem U     dred/orig 0.93 / 1.26 / 2.04; dred larger on 24 of 27
+  elem P     dred/orig 1.38 / 3.38 / 8.58; dred larger on 27 of 27
+  elem carry dred/orig 0.0684 / 0.202 / 0.584; dred larger on 0 of 27
+  elem power repeats (S - Z) under re-reduction 0 / 0 / 0
+  pow R     dred/orig 0.871 / 1.17 / 1.63; dred larger on 19 of 27
+  pow S     dred/orig 0.944 / 1.01 / 1.12; dred larger on 16 of 27
+  pow U     dred/orig 0.931 / 1.26 / 2.04; dred larger on 24 of 27
+  pow P     dred/orig 0.964 / 3.17 / 8.4; dred larger on 26 of 27
+  pow carry dred/orig 0.0684 / 0.202 / 0.584; dred larger on 0 of 27
+  pow power repeats (S - Z) under re-reduction 12 / 89 / 2497
+  merged pairs per block 2100 / 2666 / 7171

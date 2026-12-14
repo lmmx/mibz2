@@ -1,0 +1,257 @@
+{
+  "line_bytes": 64,
+  "sets": 4,
+  "ways": 4,
+  "regions": {
+    "edge": 0,
+    "dictionary": 1073741824
+  },
+  "streams": [
+    [
+      {
+        "region": "edge",
+        "offset": 0,
+        "kind": "startup"
+      },
+      {
+        "region": "edge",
+        "offset": 256,
+        "kind": "tag"
+      },
+      {
+        "region": "dictionary",
+        "offset": 0,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 256,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 512,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 768,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 512,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 768,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 0,
+        "kind": "refill_control"
+      },
+      {
+        "region": "edge",
+        "offset": 256,
+        "kind": "retry"
+      },
+      {
+        "region": "dictionary",
+        "offset": 0,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 256,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 512,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 768,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 512,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 768,
+        "kind": "dictionary"
+      }
+    ],
+    [
+      {
+        "region": "edge",
+        "offset": 512,
+        "kind": "startup"
+      },
+      {
+        "region": "edge",
+        "offset": 768,
+        "kind": "tag"
+      },
+      {
+        "region": "dictionary",
+        "offset": 512,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 768,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 1024,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 1280,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1024,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1280,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 512,
+        "kind": "refill_control"
+      },
+      {
+        "region": "edge",
+        "offset": 768,
+        "kind": "retry"
+      },
+      {
+        "region": "dictionary",
+        "offset": 512,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 768,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 1024,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 1280,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1024,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1280,
+        "kind": "dictionary"
+      }
+    ],
+    [
+      {
+        "region": "edge",
+        "offset": 1024,
+        "kind": "startup"
+      },
+      {
+        "region": "edge",
+        "offset": 1280,
+        "kind": "tag"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1024,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1280,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 0,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 256,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 0,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 256,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 1024,
+        "kind": "refill_control"
+      },
+      {
+        "region": "edge",
+        "offset": 1280,
+        "kind": "retry"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1024,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 1280,
+        "kind": "dictionary"
+      },
+      {
+        "region": "edge",
+        "offset": 0,
+        "kind": "edge"
+      },
+      {
+        "region": "edge",
+        "offset": 256,
+        "kind": "edge"
+      },
+      {
+        "region": "dictionary",
+        "offset": 0,
+        "kind": "dictionary"
+      },
+      {
+        "region": "dictionary",
+        "offset": 256,
+        "kind": "dictionary"
+      }
+    ]
+  ]
+}

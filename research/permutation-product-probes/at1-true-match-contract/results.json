@@ -1,0 +1,249 @@
+{
+  "ab": {
+    "counts": {
+      "adjacency_span_errors": 0,
+      "heads_including_zero": 215658,
+      "lcp_exceeds_span": 109082,
+      "nonzero_heads": 183182,
+      "primitive_words": 32476,
+      "rows": 422556,
+      "terminal_mismatches": 32474
+    },
+    "first_adjacency_counterexample": null,
+    "max_n": 14
+  },
+  "abc": {
+    "counts": {
+      "adjacency_span_errors": 3770,
+      "heads_including_zero": 166123,
+      "lcp_exceeds_span": 21354,
+      "nonzero_heads": 136762,
+      "primitive_words": 29361,
+      "rows": 249783,
+      "terminal_mismatches": 55794
+    },
+    "first_adjacency_counterexample": {
+      "adjacency_only_span": 2,
+      "copy_length": 0,
+      "ell": 1,
+      "head": 1,
+      "next_head": 2,
+      "sa": 1,
+      "source_head": 0,
+      "source_offset": 0,
+      "source_sa": 0,
+      "terminal": 1,
+      "terminal_literal": "b",
+      "text": "abc",
+      "true_cyclic_lcp": 0
+    },
+    "max_n": 9
+  },
+  "abc_boundary_witness": {
+    "counts": {
+      "absolute_position_psi_steps": 3,
+      "alphabet_symbols": 3,
+      "run_records_preprocessed": 3,
+      "scalar_partition_psi_steps": 3,
+      "scalar_rows_materialized": 3,
+      "selected_span_psi_steps": 3,
+      "terminal_guard_psi_steps": 0,
+      "terminal_guard_queries": 2,
+      "unselected_partition_psi_steps": 0,
+      "validation_adjacency_only_iterations": 3,
+      "validation_source_alignment_psi_steps": 2,
+      "validation_true_lcp_symbol_pairs": 2
+    },
+    "decoded": "abc",
+    "n": 3,
+    "primary": 0,
+    "r": 3,
+    "rows": [
+      {
+        "copy_length": 0,
+        "ell": 1,
+        "head": 0,
+        "next_head": 1,
+        "sa": 0,
+        "source_head": null,
+        "source_offset": null,
+        "source_sa": null,
+        "terminal": 0,
+        "terminal_literal": "a"
+      },
+      {
+        "adjacency_only_span": 2,
+        "copy_length": 0,
+        "ell": 1,
+        "head": 1,
+        "next_head": 2,
+        "sa": 1,
+        "source_head": 0,
+        "source_offset": 0,
+        "source_sa": 0,
+        "terminal": 1,
+        "terminal_literal": "b",
+        "true_cyclic_lcp": 0
+      },
+      {
+        "adjacency_only_span": 1,
+        "copy_length": 0,
+        "ell": 1,
+        "head": 2,
+        "next_head": 0,
+        "sa": 2,
+        "source_head": 1,
+        "source_offset": 0,
+        "source_sa": 1,
+        "terminal": 2,
+        "terminal_literal": "c",
+        "true_cyclic_lcp": 0
+      }
+    ],
+    "runs": [
+      [
+        "c",
+        1
+      ],
+      [
+        "a",
+        1
+      ],
+      [
+        "b",
+        1
+      ]
+    ]
+  },
+  "malformed_rejections": 6,
+  "trace": {
+    "counts": {
+      "absolute_position_psi_steps": 14,
+      "alphabet_symbols": 5,
+      "run_records_preprocessed": 6,
+      "scalar_partition_psi_steps": 14,
+      "scalar_rows_materialized": 14,
+      "selected_span_psi_steps": 14,
+      "terminal_guard_psi_steps": 0,
+      "terminal_guard_queries": 5,
+      "unselected_partition_psi_steps": 0,
+      "validation_adjacency_only_iterations": 14,
+      "validation_source_alignment_psi_steps": 13,
+      "validation_true_lcp_symbol_pairs": 14
+    },
+    "decoded": "abcabcxabcabcy",
+    "n": 14,
+    "primary": 0,
+    "r": 6,
+    "rows": [
+      {
+        "copy_length": 0,
+        "ell": 1,
+        "head": 0,
+        "next_head": 4,
+        "sa": 0,
+        "source_head": null,
+        "source_offset": null,
+        "source_sa": null,
+        "terminal": 0,
+        "terminal_literal": "a"
+      },
+      {
+        "adjacency_only_span": 7,
+        "copy_length": 6,
+        "ell": 7,
+        "head": 1,
+        "next_head": 0,
+        "sa": 7,
+        "source_head": 0,
+        "source_offset": 0,
+        "source_sa": 0,
+        "terminal": 13,
+        "terminal_literal": "y",
+        "true_cyclic_lcp": 6
+      },
+      {
+        "adjacency_only_span": 3,
+        "copy_length": 3,
+        "ell": 3,
+        "head": 2,
+        "next_head": 12,
+        "sa": 3,
+        "source_head": 1,
+        "source_offset": 0,
+        "source_sa": 7,
+        "terminal": 10,
+        "terminal_literal": null,
+        "true_cyclic_lcp": 3
+      },
+      {
+        "adjacency_only_span": 2,
+        "copy_length": 0,
+        "ell": 1,
+        "head": 4,
+        "next_head": 8,
+        "sa": 1,
+        "source_head": 1,
+        "source_offset": 3,
+        "source_sa": 10,
+        "terminal": 4,
+        "terminal_literal": "b",
+        "true_cyclic_lcp": 0
+      },
+      {
+        "adjacency_only_span": 1,
+        "copy_length": 0,
+        "ell": 1,
+        "head": 8,
+        "next_head": 2,
+        "sa": 2,
+        "source_head": 1,
+        "source_offset": 4,
+        "source_sa": 11,
+        "terminal": 8,
+        "terminal_literal": "c",
+        "true_cyclic_lcp": 0
+      },
+      {
+        "adjacency_only_span": 1,
+        "copy_length": 0,
+        "ell": 1,
+        "head": 12,
+        "next_head": 1,
+        "sa": 6,
+        "source_head": 1,
+        "source_offset": 5,
+        "source_sa": 12,
+        "terminal": 12,
+        "terminal_literal": "x",
+        "true_cyclic_lcp": 0
+      }
+    ],
+    "runs": [
+      [
+        "y",
+        1
+      ],
+      [
+        "x",
+        1
+      ],
+      [
+        "c",
+        2
+      ],
+      [
+        "a",
+        4
+      ],
+      [
+        "b",
+        4
+      ],
+      [
+        "c",
+        2
+      ]
+    ]
+  }
+}
