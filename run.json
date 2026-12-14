@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint",
+  "reason": "01:12Z checkpoint: peers 2,3,7 awaiting CI (#3302 pin, #3294, #3303); peer 8 idle awaiting 02:46Z lease expiry, work on origin; native archives=6; verified terminal retirements=6; outstanding custody=4",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-14T01:12:47Z"
+  "updated_at": "2026-12-14T01:13:10Z"
 }
