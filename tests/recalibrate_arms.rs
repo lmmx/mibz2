@@ -41,7 +41,8 @@ const CELLS: [(bool, usize, &str, &str); 11] = [
     (true, 8, "mibz2-occ-6-24", "mibz2-occ-8-32"),
     // lazy at 6 from 0.5.7 (#642), pinned and unpinned; the plan there is still eager
     (true, 6, "mibz2-occ-5-20", "mibz2-oce-6-24"),
-    (true, 4, "mibz2-oce-3-12", "mibz2-oce-4-16"),
+    // lazy 3/12 pinned at 4 from 0.5.26 (#3312; eager 3/12 to 0.5.25); the plan there is eager
+    (true, 4, "mibz2-occ-3-12", "mibz2-oce-4-16"),
     // lazy unpinned at 4 from 0.5.8 (#678), the plan's four workers; the plan there is eager
     (false, 4, "mibz2-occ-4-16", "mibz2-oce-4-16"),
     (false, 6, "mibz2-occ-6-24", "mibz2-oce-6-24"),
@@ -96,6 +97,7 @@ fn the_neighbours_differ_in_one_worker() {
         ("mibz2-occ-6-24", "mibz2-occ-5-20", "mibz2-occ-7-28"),
         ("mibz2-occ-5-20", "mibz2-occ-4-16", "mibz2-occ-6-24"),
         ("mibz2-oce-3-12", "mibz2-oce-2-8", "mibz2-oce-4-16"),
+        ("mibz2-occ-3-12", "mibz2-occ-2-8", "mibz2-occ-4-16"),
         ("mibz2-oce-4-16", "mibz2-oce-3-12", "mibz2-oce-5-20"),
         ("mibz2-occ-4-16", "mibz2-occ-3-12", "mibz2-occ-5-20"),
         ("mibz2-occ-8-32", "mibz2-occ-7-28", "mibz2-occ-9-36"),
