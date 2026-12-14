@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "01:44Z checkpoint: peer 3 #3294 re-pinned 47871ea8, CI 2 in progress, re-review pending; peer 2 awaiting ready tag (none yet; check-in 01:45Z); peer 8 idle until 02:46Z; 393fc0 peer 1 awaiting owner; native archives=7; verified terminal retirements=7; outstanding custody=3",
+  "reason": "01:51Z checkpoint: peer 2 running (ready-tag follow-up); peer 3 #3294 CI 1 in progress; peer 8 idle until 02:46Z; 393fc0 peer 1 awaiting owner; native archives=7; verified terminal retirements=7; outstanding custody=3",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-14T01:43:39Z"
+  "updated_at": "2026-12-14T01:51:06Z"
 }
