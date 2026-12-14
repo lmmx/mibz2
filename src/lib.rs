@@ -968,16 +968,17 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
-/// `StreamDecoder::new` plans them, except where its plan is the measured i9's unpinned cell
-/// from ten threads: there the whole-block pool decodes it (`pooled`, with
-/// `parallel::POOL_WORKERS_FROM_TEN` workers, `parallel::pool_workers`), which hands anything
-/// its chain does not accept to the stream decoder, so the output and every error are the
-/// same either way
+/// `StreamDecoder::new` plans them, its output assembled first-touch (`whole`), except for an
+/// input of `parallel::POOL_MIN_INPUT` or more where the plan is the measured i9's unpinned
+/// cell from ten threads: there the whole-block pool decodes it (`pooled`, with
+/// `parallel::POOL_WORKERS_FROM_TEN` workers, `parallel::pool_workers`), its blocks assembled
+/// by the same first-touch assembly. The pool hands anything its chain does not accept to the
+/// stream decoder, so the output and every error are the same either way
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
-    if let Some(workers) = parallel::pool_workers_here(threads, Kernels::detect()) {
-        let mut out = Vec::with_capacity(data.len().saturating_mul(4));
-        pooled::decode_pooled_with(data, threads, workers, |b| out.extend_from_slice(b))?;
-        return Ok(out);
+    if data.len() >= parallel::POOL_MIN_INPUT {
+        if let Some(workers) = parallel::pool_workers_here(threads, Kernels::detect()) {
+            return pooled::decode_pooled_whole(data, threads, workers);
+        }
     }
     decode_parallel_stream(data, threads)
 }

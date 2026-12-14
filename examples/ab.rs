@@ -1635,6 +1635,34 @@ fn decode(
         // or where the pool fell back: so a screen of it cannot silently compare the stream
         // decoder with itself. Every arm here observes the decoders it builds
         // (`observe_builds`, a thread-local record), so the arms' timed work matches
+        // `mibz2-dp-gated-T-S`: the public `decode_parallel`, refusing any run where the pool
+        // did not take an accepted input of at least S bytes at T threads or more, or took one
+        // anywhere else. The check reads only this thread's build record after the decode
+        // (`observe_builds`: the pool builds no stream decoder), never the machine, so it adds
+        // no sysfs read to the timed process (#3317's `-pool-from-` arm did, about 1 ms)
+        a if a.starts_with("mibz2-dp-gated-") => {
+            let (t, size) = a
+                .strip_prefix("mibz2-dp-gated-")
+                .and_then(|r| r.split_once('-'))
+                .and_then(|(t, n)| Some((t.parse::<usize>().ok()?, n.parse::<usize>().ok()?)))
+                .ok_or_else(|| format!("unknown arm {a} (mibz2-dp-gated-THREADS-BYTES)"))?;
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let (out, built) =
+                mibz2::parallel::observe_builds(|| mibz2::decode_parallel(&data, threads));
+            let out = out.map_err(|e| e.to_string())?;
+            let want_pool = threads >= t && data.len() >= size;
+            if built.is_empty() != want_pool {
+                return Err(format!(
+                    "the dispatch at {threads} threads on {} bytes is not the registered one \
+                     (pool from {t} threads and {size} bytes): {} decoders built",
+                    data.len(),
+                    built.len()
+                ));
+            }
+            h.update(&out);
+            last();
+            Ok(())
+        }
         a if a == "mibz2-dp" || a == "mibz2-dp-stream" || a.starts_with("mibz2-dp-pool-from-") => {
             let from = match a.strip_prefix("mibz2-dp-pool-from-") {
                 Some(n) => Some(n.parse::<usize>().map_err(|_| format!("unknown arm {a}"))?),

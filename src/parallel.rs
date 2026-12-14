@@ -3539,6 +3539,16 @@ pub const UNPINNED_FROM_TEN: usize = 8;
 /// decoder (`pool_workers`)
 pub const POOL_WORKERS_FROM_TEN: usize = UNPINNED_FROM_TEN + 1;
 
+/// The least compressed input `decode_parallel` hands the whole-block pool
+/// (`POOL_WORKERS_FROM_TEN`, where `pool_workers` admits it): 8 MiB. #3317's screen
+/// (`bench-pool-dispatch-i9`, 14 December 2026, BLOCK) measured the pool slower on the
+/// 2.4 MB text corpus at 10 and 20 threads (1.158, 1.138 of the stream decoder's wall) and
+/// faster on the 11.9 MB Wikidata ×1 (0.942); #3296 measured it faster on Wikidata ×1 and
+/// ×4 (11.9 and 47 MB). The line lies between the largest input measured slower and the
+/// smallest primary input measured faster, and leaves out the 7.1 MB random guard, a small
+/// secondary gain (0.96), rather than claim it
+pub const POOL_MIN_INPUT: usize = 8 << 20;
+
 /// The pool's workers (`POOL_WORKERS_FROM_TEN`) where `decode_parallel` at `threads` on
 /// machine `m` with kernels `k` runs the whole-block pool instead of `StreamDecoder::new`'s
 /// decoder: exactly where `new` would build the measured unpinned cell from ten threads
@@ -5226,15 +5236,11 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
-            // (`decode_parallel` runs the whole-block pool here instead, nine workers, and
-            // builds no stream decoder: `pool_workers`, #3296)
-            let k = Kernels::detect();
-            if k.avx2 && k.clmul {
-                assert!(b.is_empty(), "decode_parallel at {t}: the pool, {b:?}");
-                assert_eq!(pool_workers(t, k, &i9), Some(POOL_WORKERS_FROM_TEN), "{t}");
-            } else {
-                assert_eq!(pool_workers(t, k, &i9), None, "{t}");
-            }
+            // (the machine admits the whole-block pool here, nine workers, `pool_workers`,
+            // but this input is below `POOL_MIN_INPUT`, so `decode_parallel` keeps the stream
+            // decoder: pooled::tests::the_dispatch_stays_exact covers the pool's side)
+            assert!(service_tests::Z.len() < POOL_MIN_INPUT);
+            assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
             assert_eq!(pool_workers(t, both, &i9), Some(9), "{t}");
         }
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
@@ -5957,15 +5963,10 @@ mod plan_tests {
                     pooled.then_some(POOL_WORKERS_FROM_TEN),
                     "{what} {t}"
                 );
-                let k = Kernels::detect();
-                if pooled && k.avx2 && k.clmul {
-                    assert!(
-                        b.is_empty(),
-                        "{what} decode_parallel at {t}: the pool, {b:?}"
-                    );
-                } else {
-                    assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
-                }
+                // (and `decode_parallel` keeps the stream decoder for this input, below
+                // `POOL_MIN_INPUT`, wherever the machine admits the pool)
+                assert!(service_tests::Z.len() < POOL_MIN_INPUT);
+                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
                 let w12 = with_machine(m.clone(), || {
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both)
                 });

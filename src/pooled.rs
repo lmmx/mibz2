@@ -401,29 +401,51 @@ impl Pool<'_> {
 /// Why the chain gave up: production then decodes the input itself
 struct Fallback;
 
-/// Follow the chain of streams and blocks from the start of `data`, each block from the
-/// pool, `sink` given each block's bytes in order
-fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fallback> {
-    let len_bits = data.len() as u64 * 8;
-    let mut bit = 0u64;
-    let mut first = true;
-    loop {
-        // a stream header, or the input's end after a stream
-        let at = (bit / 8) as usize;
-        if at == data.len() && !first {
-            return Ok(());
+/// The chain of streams and blocks from the start of `data`, followed one block at a time: each
+/// `next` gives the next block in output order, taken from the pool, once its stream header,
+/// level and (at each stream's end) combined CRC have checked out
+struct Chain<'d> {
+    data: &'d [u8],
+    bit: u64,
+    first: bool,
+    /// inside a stream: its level and the combined CRC of its blocks so far
+    stream: Option<(u32, u32)>,
+}
+
+impl<'d> Chain<'d> {
+    fn new(data: &'d [u8]) -> Self {
+        Chain {
+            data,
+            bit: 0,
+            first: true,
+            stream: None,
         }
-        let level = match data.get(at..at + 4) {
-            Some([b'B', b'Z', b'h', l @ b'1'..=b'9']) => (l - b'0') as u32,
-            _ => return Err(Fallback),
-        };
-        first = false;
-        bit += 32;
-        let mut combined = 0u32;
+    }
+
+    /// The next block, `None` at the input's end, or `Fallback` on anything the chain does not
+    /// accept as it stands
+    fn next(&mut self, pool: &Pool) -> Result<Option<Done>, Fallback> {
+        let data = self.data;
+        let len_bits = data.len() as u64 * 8;
         loop {
-            match read48(data, bit) {
+            let Some((level, combined)) = self.stream else {
+                // a stream header, or the input's end after a stream
+                let at = (self.bit / 8) as usize;
+                if at == data.len() && !self.first {
+                    return Ok(None);
+                }
+                let level = match data.get(at..at + 4) {
+                    Some([b'B', b'Z', b'h', l @ b'1'..=b'9']) => (l - b'0') as u32,
+                    _ => return Err(Fallback),
+                };
+                self.first = false;
+                self.bit += 32;
+                self.stream = Some((level, 0));
+                continue;
+            };
+            match read48(data, self.bit) {
                 Some(END_MAGIC) => {
-                    let mut br = Bits::at(data, bit);
+                    let mut br = Bits::at(data, self.bit);
                     let item = block::read_item(&mut br, level, Vec::new());
                     if br.overran() || br.bit_pos() > len_bits {
                         return Err(Fallback);
@@ -432,11 +454,11 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
                         Ok(Item::End(stored)) if stored == combined => {}
                         _ => return Err(Fallback),
                     }
-                    bit = br.bit_pos().div_ceil(8) * 8;
-                    break;
+                    self.bit = br.bit_pos().div_ceil(8) * 8;
+                    self.stream = None;
                 }
                 Some(BLOCK_MAGIC) => {
-                    let Ok(i) = pool.cands.binary_search(&bit) else {
+                    let Ok(i) = pool.cands.binary_search(&self.bit) else {
                         return Err(Fallback);
                     };
                     let Some(done) = pool.take(i) else {
@@ -445,15 +467,25 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
                     if done.level != level {
                         return Err(Fallback);
                     }
-                    combined = combined.rotate_left(1) ^ done.crc;
-                    sink(&done.bytes);
-                    bit = done.end;
-                    pool.give_back(done.worker, done.bytes);
+                    self.stream = Some((level, combined.rotate_left(1) ^ done.crc));
+                    self.bit = done.end;
+                    return Ok(Some(done));
                 }
                 _ => return Err(Fallback),
             }
         }
     }
+}
+
+/// Follow the chain of streams and blocks from the start of `data`, each block from the
+/// pool, `sink` given each block's bytes in order
+fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fallback> {
+    let mut cur = Chain::new(data);
+    while let Some(done) = cur.next(pool)? {
+        sink(&done.bytes);
+        pool.give_back(done.worker, done.bytes);
+    }
+    Ok(())
 }
 
 /// `data` decoded by the pool on `threads` threads in all (`threads - 1` workers, at least
@@ -494,15 +526,16 @@ pub fn decode_pooled_with_reuse(
     pooled(data, threads, workers, affinity, &[], sink)
 }
 
-/// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
-fn pooled(
+/// The pool on `data` with `workers` workers (at least one), with `extra` candidate bits beside
+/// the finder's (the tests' false magics), `deliver` run on the calling thread while the
+/// workers decode; the workers are stopped however `deliver` ends (a panic in it included)
+fn with_pool<R>(
     data: &[u8],
-    threads: usize,
     workers: usize,
     affinity: bool,
     extra: &[u64],
-    mut sink: impl FnMut(&[u8]),
-) -> Result<ReuseStats, Error> {
+    deliver: impl FnOnce(&Pool) -> R,
+) -> (R, ReuseStats) {
     let workers = workers.max(1);
     let mut cands = block_magics(data, workers);
     if !extra.is_empty() {
@@ -537,13 +570,11 @@ fn pooled(
         moved: Condvar::new(),
     };
     let k = Kernels::detect();
-    let mut delivered = 0usize;
     let pool_ref = &pool;
     let res = std::thread::scope(|s| {
         for worker in 0..workers {
             s.spawn(move || pool_ref.worker(k, worker));
         }
-        // (the workers stopped however the chain ends, a panic in it or the sink included)
         struct Halt<'p, 'a>(&'p Pool<'a>);
         impl Drop for Halt<'_, '_> {
             fn drop(&mut self) {
@@ -551,12 +582,28 @@ fn pooled(
             }
         }
         let _halt = Halt(&pool);
-        chain(data, &pool, |b| {
+        deliver(&pool)
+    });
+    let reuse = pool.state.lock().unwrap().reuse;
+    (res, reuse)
+}
+
+/// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
+fn pooled(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    affinity: bool,
+    extra: &[u64],
+    mut sink: impl FnMut(&[u8]),
+) -> Result<ReuseStats, Error> {
+    let mut delivered = 0usize;
+    let (res, mut reuse) = with_pool(data, workers, affinity, extra, |pool| {
+        chain(data, pool, |b| {
             delivered += b.len();
             sink(b)
         })
     });
-    let mut reuse = pool.state.lock().unwrap().reuse;
     match res {
         Ok(()) => Ok(reuse),
         Err(Fallback) => {
@@ -565,6 +612,58 @@ fn pooled(
             sink(out.get(delivered..).unwrap_or(&[]));
             Ok(reuse)
         }
+    }
+}
+
+/// `data` decoded by the pool with `workers` workers beside the calling thread, its blocks
+/// assembled into one `Vec` by `decode_parallel`'s first-touch assembly (`whole::assemble`,
+/// at `whole::Shape::for_input`), each block's buffer given back to the pool once copied. On
+/// anything the chain does not accept, the assembled part is dropped and `data` is decoded by
+/// `decode_parallel_stream(data, threads)` instead, so the output and every error are its
+pub(crate) fn decode_pooled_whole(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+) -> Result<Vec<u8>, Error> {
+    decode_pooled_whole_extra(data, threads, workers, &[])
+}
+
+/// `decode_pooled_whole` with `extra` candidate bits (the tests' false magics)
+fn decode_pooled_whole_extra(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    extra: &[u64],
+) -> Result<Vec<u8>, Error> {
+    let (res, _) = with_pool(data, workers, false, extra, |pool| {
+        let mut cur = Chain::new(data);
+        let mut fell = false;
+        // (the worker whose buffer `assemble` hands back as `spent` on the next call)
+        let mut last_worker = 0usize;
+        let out = crate::whole::assemble(
+            crate::whole::Shape::for_input(data.len()),
+            |spent: Vec<u8>| {
+                if spent.capacity() > 0 {
+                    pool.give_back(last_worker, spent);
+                }
+                match cur.next(pool) {
+                    Ok(Some(done)) => {
+                        last_worker = done.worker;
+                        Some(Ok(done.bytes))
+                    }
+                    Ok(None) => None,
+                    Err(Fallback) => {
+                        fell = true;
+                        None
+                    }
+                }
+            },
+        );
+        (out, fell)
+    });
+    match res {
+        (out, false) => out,
+        (_, true) => crate::decode_parallel_stream(data, threads),
     }
 }
 
@@ -779,12 +878,13 @@ mod tests {
         }
     }
 
-    /// `decode_parallel`'s dispatch (#3296): on the measured i9 unpinned from ten threads it runs
-    /// the pool (no stream decoder built on an accepted input), and its output and every
-    /// error are the stream decoder's (`decode_parallel_stream`), on whole, concatenated,
-    /// trailing-garbage, truncated, bit-flipped and empty inputs. Nowhere else does it run
-    /// the pool: below ten threads, pinned, under any quota, without the kernels, under a
-    /// forced plan
+    /// `decode_parallel`'s dispatch: on the measured i9 unpinned from ten threads, for an input
+    /// of `POOL_MIN_INPUT` or more, it runs the pool, its blocks through the first-touch
+    /// assembly (no stream decoder built on an accepted input); the pool's output and every
+    /// error are the stream decoder's (`decode_parallel_stream`) on whole, concatenated,
+    /// trailing-garbage, truncated, bit-flipped, empty and false-candidate inputs at 1 to 9
+    /// workers. Nowhere else does it run the pool: below the size gate, below ten threads,
+    /// pinned, under any quota, without the kernels, under a forced plan
     #[test]
     fn the_dispatch_stays_exact() {
         use crate::parallel::{
@@ -849,10 +949,6 @@ mod tests {
                 );
             }
         }
-        // the dispatch itself, decoding (it needs this machine's kernels to be the measured
-        // i9's: `decode_parallel` detects them)
-        let k = Kernels::detect();
-        let on = k.avx2 && k.clmul;
         let mut cases: Vec<(&str, Vec<u8>)> = vec![
             ("whole", enc.clone()),
             ("two streams", [enc.clone(), enc.clone()].concat()),
@@ -871,19 +967,54 @@ mod tests {
             bad[at] ^= 0x10;
             cases.push(("flipped", bad));
         }
+        // the pool's first-touch assembly itself, at every worker count, with false
+        // candidates every 97th bit (magics inside payloads): the output and every error are
+        // the stream decoder's
         for (what, data) in &cases {
+            let extra: Vec<u64> = (0..data.len() as u64 * 8).step_by(97).collect();
+            for w in [1, 2, 4, 9] {
+                let want = crate::decode_parallel_stream(data, w + 1);
+                assert_eq!(
+                    decode_pooled_whole_extra(data, w + 1, w, &[]),
+                    want,
+                    "{what}, {w} workers"
+                );
+                assert_eq!(
+                    decode_pooled_whole_extra(data, w + 1, w, &extra),
+                    want,
+                    "{what}, {w} workers, false candidates"
+                );
+            }
+        }
+        // the dispatch, decoding (it needs this machine's kernels to be the measured i9's:
+        // `decode_parallel` detects them): the pool from `POOL_MIN_INPUT` on, the stream
+        // decoder below it, the same output and errors either way
+        let k = Kernels::detect();
+        let on = k.avx2 && k.clmul;
+        let copies = crate::parallel::POOL_MIN_INPUT / enc.len() + 1;
+        let big = enc.repeat(copies);
+        let below = enc.repeat(copies - 1);
+        assert!(big.len() >= crate::parallel::POOL_MIN_INPUT);
+        assert!(below.len() < crate::parallel::POOL_MIN_INPUT);
+        let mut flipped = big.clone();
+        flipped[big.len() / 2] ^= 0x10;
+        let big_cases: [(&str, &[u8], Option<usize>, bool); 4] = [
+            ("at the gate", &big, Some(copies), on),
+            ("below the gate", &below, Some(copies - 1), false),
+            ("at the gate, flipped", &flipped, None, false),
+            ("at the gate, truncated", &big[..big.len() - 7], None, false),
+        ];
+        for (what, data, n, pooled) in big_cases {
             for t in [10, 20] {
                 let want = crate::decode_parallel_stream(data, t);
                 let (got, b) =
                     observe_builds(|| with_machine(i9.clone(), || crate::decode_parallel(data, t)));
                 assert_eq!(got, want, "{what} at {t}");
-                let copies = match *what {
-                    "whole" => 1,
-                    "two streams" => 2,
-                    _ => continue,
-                };
-                assert_eq!(got.unwrap(), text.repeat(copies), "{what} at {t}");
-                assert_eq!(b.is_empty(), on, "{what} at {t}: the pool, {b:?}");
+                if let Some(n) = n {
+                    assert_eq!(got.unwrap(), text.repeat(n), "{what} at {t}");
+                    // (no stream decoder where the pool took an accepted input)
+                    assert_eq!(b.is_empty(), pooled, "{what} at {t}: {b:?}");
+                }
             }
         }
     }

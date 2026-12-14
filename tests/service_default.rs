@@ -94,6 +94,7 @@ fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> ((Vec<u8>, Result<(), E
     let z = z.to_vec();
     watchdog(&format!("{e:?} at {threads}"), move || {
         let pooled = matches!(e, Entry::Whole)
+            && z.len() >= mibz2::parallel::POOL_MIN_INPUT
             && mibz2::parallel::pool_workers(threads, Kernels::detect(), &m).is_some();
         let (r, b) = observe_builds(|| with_machine(m.clone(), || entry(e, &z, threads)));
         if pooled {
