@@ -32,8 +32,8 @@ Worth releasing:
   a justified exact-input screen. The combined release candidate must, however, pass the pre-publication i9
   regression gate in §3.5 when default-path performance can change. The paired CI bench and the
   workstation gate decide whether the candidate may ship; the post-release scaling run records
-  what shipped. A primary loss is fixed or reverted before publication, not deferred to the next
-  release.
+  what shipped. A primary loss outside PERFORMANCE-POLICY §2 rule 2's delegated envelope is fixed
+  or reverted before publication (or admitted by Louis), not deferred to the next release.
 
 Docs, journal, bench-harness or blog changes alone are not.
 
@@ -194,8 +194,10 @@ Apply §2b: satisfy these gates before publication; start independent validation
      PERFORMANCE-POLICY §2. Freeze the grid, pairing, rounds, validity conditions and decision rule
      before data. Use stable production-like machine settings and the existing paired protocol;
      verify byte parity, exact source/build identities and the archived bundle digest.
-   - PASS requires valid evidence and no statistically significant primary wall-time regression
-     at any judged thread count (candidate/base 95% interval wholly above 1 is a regression),
+   - PASS requires valid evidence and no primary wall-time regression at any judged thread count
+     outside PERFORMANCE-POLICY §2 rule 2's delegated envelope (candidate/base 95% interval wholly
+     above 1 is a loss; a `text` loss inside the envelope is reported, any Wikidata loss is a
+     regression),
      with secondary and memory trade-offs satisfying the existing performance policy. A gain is
      not required for an otherwise worthwhile release. Do not use the §5b 3% attribution threshold
      as a regression allowance. Invalid, missing, stale or unread evidence is not a pass.

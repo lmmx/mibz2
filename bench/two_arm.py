@@ -172,6 +172,9 @@ import re
 import statistics
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared)
+
 ALPHA, RSS_GATE = 0.05, 1.10
 # rule 4's trade (#558): the gain at least 5%, the growth at most twice it and 64 MB (in KiB)
 TRADE_GAIN, TRADE_RATIO, TRADE_KIB = 0.95, 2.0, 62_500
@@ -638,6 +641,25 @@ def by_count(
         )
 
     amended = getattr(a, "memory_rule", "558") == "2026-12-14"
+    weighted = getattr(a, "primary_rule", "absolute") == "2026-12-14"
+    ivl = {}
+
+    def workload(c):
+        # §2 rule 2's classes by corpus family: Wikidata (any scale) above text
+        return "wikidata" if c.startswith("wikidata") else c
+
+    def weighed(cand, t, slower):
+        """§2 rule 2 (workload-weighted, opt-in): (cleared, line) for a count's SLOWER cells."""
+        if not weighted or not slower or any(workload(c) != "text" for c in slower):
+            return False, None
+        cells = [
+            {"corpus": workload(c), "threads": t, "point": g, "lo": lo, "hi": hi}
+            for c in corpora
+            if workload(c) in ("wikidata", "text")
+            for g, lo, hi in [ivl[(cand, t, c)]]
+        ]
+        status, lines = primary_tradeoff.assess(cells)
+        return status == "delegated", "; ".join(lines)
 
     def gain_at(cand, t):
         # amended rule 4: a primary corpus at least 5% faster beyond noise at this count
@@ -670,6 +692,7 @@ def by_count(
             for corpus in corpora:
                 g, lo, hi, p = step(cell(corpus, t, cand))
                 steps[(cand, t, corpus)] = label(lo, hi)
+                ivl[(cand, t, corpus)] = (g, lo, hi)
                 mem[(cand, t, corpus)] = peak(corpus, cand, t) / peak(corpus, ref, t)
                 gall[(cand, t, corpus)] = g
                 grow[(cand, t, corpus)] = peak(corpus, cand, t) - peak(corpus, ref, t)
@@ -719,6 +742,11 @@ def by_count(
             over = [c for c in corpora if mem[(cand, t, c)] > RSS_GATE]
             head = f"VERDICT for {cand} at {t} threads"
             print()
+            cleared, why = weighed(cand, t, slower)
+            if why:
+                print(f"  (PERFORMANCE-POLICY §2 rule 2, workload-weighted: {why})")
+            if cleared:
+                slower = []
             if (cand, t) in rejected and not slower and not over:
                 adopts.append(cand)
                 print(
@@ -869,6 +897,13 @@ def main(argv):
         help="with --primary: rule 4 as amended by #558 (default; recorded runs) or on 14 December 2026",
     )
     ap.add_argument(
+        "--primary-rule",
+        choices=("absolute", "2026-12-14"),
+        default="absolute",
+        help="with --judge-at: §2 rule 2 as an absolute primary no-loss screen (default; recorded runs) "
+        "or workload-weighted (owner decision of 14 December 2026, bench/primary_tradeoff.py)",
+    )
+    ap.add_argument(
         "--rounds-at",
         action="append",
         default=[],
@@ -959,6 +994,8 @@ def main(argv):
     if not 0 < a.alpha <= ALPHA:
         errors.append(f"--alpha {a.alpha}: above 0 and at most {ALPHA}")
     primary = [c for c in a.primary.split(",") if c]
+    if a.primary_rule != "absolute" and not judge_at:
+        errors.append(f"--primary-rule {a.primary_rule}: with --judge-at only")
     if a.memory_rule != "558" and not primary:
         errors.append(f"--memory-rule {a.memory_rule}: with --primary only")
     if primary and (not judge_at or any(c not in corpora for c in primary)):

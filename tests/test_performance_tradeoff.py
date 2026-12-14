@@ -833,12 +833,35 @@ class CpuIsWeighed(unittest.TestCase):
         self.assertTrue(any("not disproportionate" in r and "text/10" in r for r in d.risks))
         self.assertTrue(any("§2d weighing wikidata/10" in r and "not" not in r for r in d.risks))
 
-    def test_primary_wall_loss_still_decides(self):
-        cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)
+    def test_primary_wall_loss_outside_the_envelope_still_decides(self):
+        # §2 rule 2 (workload-weighted): text more than 5% slower is outside the delegated envelope
+        cells = first_touch().cells + (cell("text", 10, "wall", 1.08, 1.06, 1.10),)
         d = cl(first_touch(cells=cells))
         self.assertEqual(d.status, "none")
         self.assertIn("genuine primary loss", d.reasons[0])
         self.assertIn("text/10 wall", d.reasons[0])
+        # and any Wikidata loss is never delegated
+        cells = first_touch().cells + (cell("wikidata", 2, "wall", 1.03, 1.01, 1.05),)
+        self.assertEqual(cl(first_touch(cells=cells)).status, "none")
+
+    def test_delegation_never_clears_a_wikidata_gate(self):
+        # #3339 review 6332386322: a Wikidata no-loss gate at bound 1.0 fails while its interval
+        # spans parity; the text loss is delegated, but the Wikidata gate stays decisive.
+        cells = (cell("wikidata", 8, "wall", 0.80, 0.78, 0.82), cell("wikidata", 1, "wall", 1.008, 0.99, 1.026),
+                 cell("text", 4, "wall", 1.03, 1.01, 1.05))
+        failed = (pt.Gate("wikidata", 1, "primary-timing"), pt.Gate("text", 4, "primary-timing"))
+        d = cl(first_touch(cells=cells, failed=failed))
+        self.assertEqual(d.status, "none")
+        self.assertIn("primary timing gate wikidata/1", d.reasons[0])
+        self.assertNotIn("text/4", d.reasons[0])
+
+    def test_text_loss_inside_the_envelope_is_weighed_not_decisive(self):
+        # first-touch's release-screen shape: Wikidata 10T 0.818 [0.807, 0.828] vs text 10T +3%
+        cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertTrue(any(r.startswith("§2 rule 2 delegated") and "text 10T 1.0300" in r
+                            for r in d.risks), d.risks)
 
 
 if __name__ == "__main__":
