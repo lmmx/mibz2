@@ -3,7 +3,9 @@
 Usage: python3 score.py BUNDLE_DIR   (the extracted final bundle: plan.json, batch-*.json)
 
 Pairing and statistics are #3294's (whole-output-first-touch-production/score.py): paired by
-batch and global round, coop_decoder.geo_ci. Three comparisons from one run:
+batch and global round, coop_decoder.geo_ci. As amended before data (README, Amendment), only
+the RELEASE reading runs, with CAND = mibz2-whole; the CONTROL and DISPATCH readings below were
+registered for a pin with the pool dispatch and are not computed. As registered:
   RELEASE   mibz2-dp-pool-from-10 / mibz2-whole-append, every cell: the composed production
             decode_parallel against 0.5.25's shipped body (PERFORMANCE-POLICY §2 rules 2-4).
   CONTROL   mibz2-dp-pool-from-10 / mibz2-dp-stream below 10 threads: the same code (A/A).
@@ -21,7 +23,7 @@ sys.path.insert(0, os.path.join(REPO, "bench"))
 import coop_measure as cm  # noqa: E402
 import coop_decoder as cd  # noqa: E402
 
-REF, CAND, STREAM = "mibz2-whole-append", "mibz2-dp-pool-from-10", "mibz2-dp-stream"
+REF, CAND = "mibz2-whole-append", "mibz2-whole"  # amended before data (README, Amendment)
 FROM = 10
 PRIMARY = ("wikidata", "text")
 EXPECT = {"wikidata": "a8830caee5c511a6", "text": "fc777964fd9417b8", "random": "bb2c86aa2b3fdab2"}
@@ -139,14 +141,7 @@ def main(d):
                 return 2
     cells = cells_of(recs)
     rel = {k: stats(v, REF, CAND) for k, v in cells.items()}
-    vs = {k: stats(v, STREAM, CAND) for k, v in cells.items()}
     table(f"RELEASE: {CAND} / {REF}", rel)
-    table(f"CONTROL and DISPATCH: {CAND} / {STREAM}", vs)
-    print("\n-", control_note(vs))
-    dv, dnotes = dispatch_verdict(vs)
-    for n in dnotes:
-        print("-", n)
-    print("DISPATCH:", dv)
     rv, notes = release_verdict(rel)
     for n in notes:
         print("-", n)

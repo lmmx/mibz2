@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "release-0-5-26",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "candidate": "87364978e979f9cd0d0d3293f3d8747b65dab44e"
+  },
+  "note": "RELEASING \u00a73.5, the decode_parallel part of 0.5.26's final combined preflight (owner decision 14 December 2026, decisions.md 'incremental, architecture-aware \u00a75c recalibration': 'the final combined \u00a73.5 preflight is retained and must cover the newly changed production paths, decode_parallel included'; claim release-0-5-26). Registered before data in research/composition-probes/release-0526-decode-parallel/README.md (#3324), amended before data after #3317's BLOCK removed the pool from 0.5.26 (README 'Amendment'). One ab built at the final pin 87364978 (#3312 + #3294), so both arms share the pin's decoder: mibz2-whole-append is 0.5.25's shipped decode_parallel body verbatim through the public API (the reference), mibz2-whole the production decode_parallel (first-touch). bench-release-preflight measures the stream decoder (mibz2 arm) at the same pin against py-0.5.25; together they cover decode_parallel against 0.5.25. --unpinned (Python's default). Threads 2, 4, 8, 10, 12, 20. Signal only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds. Scored by that directory's score.py (RELEASE reading; PERFORMANCE-POLICY \u00a72 rules 2-4 as amended; no new threshold).",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-whole-append",
+      "mibz2-whole"
+    ],
+    "threads": [
+      2,
+      4,
+      8,
+      10,
+      12,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
