@@ -238,7 +238,8 @@ def _cpu_weighing(ev):
 
     Where a primary cell shows both a wall gain beyond noise and a CPU increase beyond noise,
     the conservative relative wall reduction (1 - wall hi) must exceed the conservative
-    relative CPU increase (CPU hi - 1). Advisory weighing only; no exchange rate or limit.
+    relative CPU increase (CPU hi - 1) at every such cell: one strong cell does not cover a
+    marginal-gain, large-CPU cell. Advisory weighing only; no exchange rate or limit.
     """
     cells = [c for c in ev.cells if not c.control]
     cpu = [c for c in cells if c.metric == "cpu" and c.harm]
@@ -256,7 +257,7 @@ def _cpu_weighing(ev):
                          + ("" if gain > cost else " (not disproportionate)"))
         else:
             risks.append(f"§2d CPU cost to weigh (no matching wall gain): {c.label}")
-    return risks, (any(paired) if paired else None)
+    return risks, (all(paired) if paired else None)
 
 
 def _secondary_timing(ev):
@@ -303,7 +304,7 @@ def _auxiliary(ev, ctx):
         reasons.append(f"independently evidenced gain: {ev.independent_gain}")
     risks, weighed = _cpu_weighing(ev)
     if weighed is False:
-        return "unknown", reasons + ["§2d: no primary cell shows an elapsed-time gain "
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
                                      "disproportionate to its CPU increase"], risks, None
     if cpu and not wall:
         reasons += [f"primary CPU gain beyond noise (diagnostic): {c.label}" for c in cpu]
@@ -348,7 +349,7 @@ def _tradeoff(ev, ctx):
     reasons = value + ["isolated secondary veto: " + "; ".join(c.label for c in vetoed)]
     cpu_risks, weighed = _cpu_weighing(ev)
     if weighed is False:
-        return "unknown", reasons + ["§2d: no primary cell shows an elapsed-time gain "
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
                                      "disproportionate to its CPU increase"], cpu_risks, None
     if worst <= OWNER_RESERVED:
         return "signal", reasons, cpu_risks, "tradeoff-assessment"
