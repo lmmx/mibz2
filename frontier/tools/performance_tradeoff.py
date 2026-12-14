@@ -557,6 +557,13 @@ def _route(ev, cls, ctx, status, reasons, risks, route):
         if s.get("blocker"):
             return _d(ev, cls, "suppressed", reasons + notes, risks=tuple(risks), route=route,
                       action=f"blocked: {cid}: {s['blocker']}")
+        if s.get("status") == "open" and s.get("investigation"):
+            inv = s["investigation"]
+            mech = "".join(f" --mechanism {m}" for m in inv.get("mechanisms") or ())
+            return _d(ev, cls, "signal", reasons + notes, risks=tuple(risks), route=route,
+                      action=f"re-enter the released investigation: `frontier.py claim {inv['programme']} "
+                             f"--investigation {inv['slug']}{mech} --question '<its recorded question>' "
+                             "--by AGENT`")
         if s.get("status") == "open":
             return _d(ev, cls, "signal", reasons + notes, risks=tuple(risks), route=route,
                       action=f"`frontier.py claim {cid} --by AGENT`")
@@ -875,7 +882,146 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
                     failed=tuple(dict.fromkeys(failed)), controls_declared=bool(ctl), policy=policy)
 
 
-_TARGET_ADAPTERS = ("gate-summary", "findings-summary")
+# ---- cooperative bundles (bench/cooperative, LIFECYCLE §7): raw samples, frozen bounds -------
+
+# t 97.5% quantiles, df 1..30: the interval bench/coop_decoder.geo_ci gives (kept identical)
+_T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
+         2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
+         2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
+
+# A frozen bound's declared meaning -> Gate kind. A minimum effect is a target (§2b), a CPU
+# bound is a target (§2d), a peak-RSS bound is a target (§2 rule 4 weighs memory); a loss
+# bound keeps the standing class of its corpus; a guard on a secondary corpus is read against
+# the standing 5% rule as every other adapter reads it.
+_BOUND_KINDS = ("minimum-effect", "loss", "guard", "cpu", "memory")
+
+
+def _geo_ci(ratios):
+    import math
+    import statistics
+    logs = [math.log(r) for r in ratios]
+    m = statistics.fmean(logs)
+    if len(logs) < 2:
+        return math.exp(m), float("nan"), float("nan")
+    h = _T975[min(len(logs) - 1, len(_T975)) - 1] * statistics.stdev(logs) / math.sqrt(len(logs))
+    return math.exp(m), math.exp(m - h), math.exp(m + h)
+
+
+
+
+def _bound_kind(b, cell, value):
+    kind = b["kind"]
+    if kind not in _BOUND_KINDS:
+        return "other"
+    if kind in ("minimum-effect", "cpu", "memory"):
+        return "auxiliary"
+    if kind == "loss":
+        return "primary-timing" if cell.corpus in PRIMARY else (
+            "secondary-timing" if cell.corpus in SECONDARY else "other")
+    if cell.corpus in SECONDARY and cell.metric == "wall":  # guard
+        return "auxiliary" if value <= SECONDARY_GUARD else "secondary-timing"
+    return "other"  # a guard on a primary corpus is not a guard: fail closed
+
+
+def from_cooperative(plan, records, *, source, candidate, base, ref_arm, cand_arm, corpora, rule,
+                     verified, controls=(), digests=(), policy=None):
+    """A cooperative paired comparison (plan + batch records), scored by its frozen bounds.
+
+    The registered grid is verified first (bench/coop_measure.verify_grid: every cell once, in
+    order, every run a success, one output hash per file, regime and budget); a grid that does
+    not verify is INCOMPLETE, never partly read. Cells are candidate/reference ratios paired by
+    (batch, round): wall, CPU and peak RSS as geometric means with the 95% t-interval
+    bench/coop_decoder.geo_ci gives. ``corpora`` maps each registered file to its corpus;
+    ``controls`` names (corpus, threads) declared unchanged-route. ``rule`` transcribes the
+    registration's frozen bounds before data: ``{"bounds": [{"rule", "corpus", "threads",
+    "metric", "stat" (point|lo|hi|median|mib_spread), "max", optional "strict" (fails at max),
+    "kind", "on_fail" (STOP|FAIL)}]}``; a failed bound
+    is a scorer finding, its kind declared (never inferred from its number). Parity is one
+    output hash per file across both arms with no error, which verify_grid also requires.
+    """
+    import importlib.util
+    import pathlib
+    import sys
+    bench = pathlib.Path(__file__).resolve().parents[2] / "bench" / "coop_measure.py"
+    spec = importlib.util.spec_from_file_location("_tradeoff_coop_measure", bench)
+    cm = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = cm
+    spec.loader.exec_module(cm)
+
+    def incomplete(why):
+        return Evidence(source=source, instrument="target", verdict="INCOMPLETE", candidate=candidate,
+                        base=base, verified=verified, digests=tuple(digests) + (("grid", why[:80]),),
+                        policy=policy)
+    try:
+        samples = cm.verify_grid(plan, records)
+    except cm.MeasureError as exc:
+        return incomplete(str(exc))
+    arms = plan["measure"]["arms"]
+    if ref_arm not in arms or cand_arm not in arms or set(corpora) != set(plan["measure"]["files"]):
+        return incomplete("arms or files do not match the registered plan")
+    pairs = {}
+    for b, rec in enumerate(records):
+        for s in rec["samples"]:
+            pairs.setdefault((s["file"], s["threads"]), {}).setdefault((b, s["round"]), {})[s["arm"]] = s
+    import statistics
+    cells, extra, rss_mib = [], {}, []
+    for (f, t), rounds in sorted(pairs.items()):
+        both = [r for r in rounds.values() if ref_arm in r and cand_arm in r]
+        if len(both) < 2:
+            return incomplete(f"fewer than two paired rounds at {f}/{t}")
+        ctl = (corpora[f], t) in {tuple(c) for c in controls}
+        for metric, key in (("wall", "wall"), ("cpu", "cpu"), ("rss", "rss_kb")):
+            ratios = [r[cand_arm][key] / r[ref_arm][key] for r in both]
+            c = Cell(corpora[f], int(t), metric, *_geo_ci(ratios), control=ctl, scope=cand_arm)
+            cells.append(c)
+            if metric == "rss":  # §2 rule 4's absolute cost: the paired median peak difference
+                rss_mib.append(((c.corpus, c.threads, c.scope),
+                                (statistics.median(r[cand_arm][key] for r in both)
+                                 - statistics.median(r[ref_arm][key] for r in both)) / 1024))
+            extra[(c.corpus, c.threads, metric)] = {
+                "median": statistics.median(ratios),
+                # largest candidate peak over smallest reference peak, MiB (score.py's VmHWM max)
+                "mib_spread": (max(r[cand_arm][key] for r in both)
+                               - min(r[ref_arm][key] for r in both)) / 1024,
+            }
+    failed, stop = [], False
+    for b in rule["bounds"]:
+        hit = [c for c in cells if (c.corpus, c.threads, c.metric) == (b["corpus"], b["threads"], b["metric"])
+               and not c.control]
+        if len(hit) != 1 or b["stat"] not in ("point", "lo", "hi", "median", "mib_spread") or \
+                (b["stat"] == "mib_spread" and b["metric"] != "rss"):
+            return incomplete(f"bound {b.get('rule')} names no single measured cell and statistic")
+        c = hit[0]
+        value = {"point": c.point, "lo": c.lo, "hi": c.hi}.get(b["stat"]) \
+            if b["stat"] in ("point", "lo", "hi") else extra[(c.corpus, c.threads, c.metric)][b["stat"]]
+        if value > b["max"] or (b.get("strict") and value >= b["max"]):
+            failed.append(Gate(hit[0].corpus, hit[0].threads, _bound_kind(b, hit[0], value)))
+            stop |= b["on_fail"] == "STOP"
+    verdict = "STOP" if stop else ("FAIL" if failed else "PASS")
+    files = {}
+    for s in samples:
+        files.setdefault(s["file"], set()).add(s["hash"])
+    good = sum(1 for f in files if len(files[f]) == 1)
+    return Evidence(source=source, instrument="target", verdict=verdict, candidate=candidate,
+                    base=base, verified=verified, digests=tuple(digests), parity=(good, len(files)),
+                    errors_ok=True, cells=tuple(cells), failed=tuple(dict.fromkeys(failed)),
+                    controls_declared=bool(controls), policy=policy, rss_mib=tuple(rss_mib))
+
+
+def _bundle_members(path, names):
+    """{basename: bytes} for the named members of a cooperative evidence tarball (one directory)."""
+    import io
+    import tarfile
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(path.read_bytes()), mode="r:gz") as tar:
+        for m in tar.getmembers():
+            base = m.name.rsplit("/", 1)[-1]
+            if m.isfile() and (base in names or re.fullmatch(r"batch-\d{4}\.json", base)):
+                out[base] = tar.extractfile(m).read()
+    return out
+
+
+_TARGET_ADAPTERS = ("gate-summary", "findings-summary", "cooperative")
 
 
 def _text(path):
@@ -967,6 +1113,20 @@ def _manifest_evidence(root, it, policy):
         return from_pooled_runs(runs, parity, rule=it["rule"], source=it["source"],
                                 candidate=it["candidate"], base=it["base"],
                                 verified=None if ok else False, digests=digests, policy=policy)
+    if it["adapter"] == "cooperative":
+        # The final batch's archive carries the plan, identity, roles and every batch record.
+        got = _bundle_members(files["bundle"], {"plan.json", "identity.json", "roles.json",
+                                                "completeness.json"})
+        identity = json.loads(got["identity.json"])
+        ok &= identity.get("pin") == it["pin"]
+        ok &= json.loads(got["roles.json"]).get("candidate") == it["candidate"]
+        ok &= json.loads(got["completeness.json"]).get("completeness") == "final"
+        plan = json.loads(got["plan.json"])
+        records = [json.loads(got[k]) for k in sorted(got) if re.fullmatch(r"batch-\d{4}\.json", k)]
+        return from_cooperative(plan, records, source=it["source"], candidate=it["candidate"],
+                                base=it["base"], ref_arm=it["ref_arm"], cand_arm=it["cand_arm"],
+                                corpora=it["corpora"], rule=it["rule"], verified=ok,
+                                controls=it.get("controls", ()), digests=digests, policy=policy)
     if it["adapter"] != "paired-summary":
         raise ValueError(f"unknown adapter {it['adapter']!r}")
     inputs = load_json(files["inputs"])
@@ -997,6 +1157,30 @@ def live_context(ctx, *, claims, all_holds, live, conflicts=None, flagged=None):
         cid = s.get("claim")
         card = claims.get(cid) if cid else None
         row = {"claim": cid, "owner_directed": s.get("owner_directed")}
+        prog, _, slug = (cid or "").partition("--")
+        if card is None and slug and (claims.get(prog) or {}).get("programme"):
+            # A programme investigation (CAPABILITIES.md) has no card: its live hold is its holder;
+            # released, it is re-enterable through its recorded lease. Its route is terminal only
+            # by a recorded disposition (the integrating agent writes it into the manifest).
+            found = (all_holds or {}).get(cid)
+            lease = found[1] if found else None
+            row["investigation"] = {"programme": prog, "slug": slug,
+                                    "mechanisms": list((lease or {}).get("mechanisms") or ()),
+                                    "question": (lease or {}).get("question")}
+            if s.get("pr"):
+                row["pr"] = s["pr"]
+            if s.get("disposition"):
+                row["status"], row["disposition"] = "done", f"(recorded) {s['disposition']}"
+            else:
+                row["status"] = "open"
+                if lease is not None and live(lease):
+                    row["holder"] = lease.get("holder") or "unknown holder"
+                elif lease is None:
+                    row["status"] = None  # never acquired or unreadable: unobserved, fails closed
+            if s.get("blocker") and row["status"] not in TERMINAL:
+                row["blocker"] = f"(snapshot) {s['blocker']}"
+            successors.append(row)
+            continue
         if card is None:
             row["status"] = None
         else:
