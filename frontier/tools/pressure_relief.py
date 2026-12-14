@@ -7,6 +7,7 @@ acquire, dispatch or merge. The same projection can feed selection and admission
 import datetime as dt
 from dataclasses import dataclass
 import re
+import sys
 import tarfile
 
 
@@ -1197,6 +1198,9 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
         spec = importlib.util.spec_from_file_location(
             "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
         mod = importlib.util.module_from_spec(spec)
+        # Its dataclasses resolve string annotations through sys.modules[__module__];
+        # an unregistered module made every brief report this section UNKNOWN.
+        sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
         lines.extend(mod.format_tradeoff(f, claims, all_holds))
     except (Exception, SystemExit) as exc:

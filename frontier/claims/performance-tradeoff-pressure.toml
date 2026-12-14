@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "done"
+status = "blocked"
 pr = 3221
 depends_on = ["bootstrap-recovery-admission"]
 owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
@@ -229,6 +229,27 @@ guarded hook in `pressure_relief.brief_lines` classifies the pinned manifest aga
 Live replay: #1819 is discharged by `segmented-scratch-rss-trim-rescue` (done, #2341).
 Independent review of the auxiliary class's gate semantics was done by this session
 (not its author); the activation itself awaits an independent exact-head review.
+
+Reopened, 14 December 2026 (master bee9c2e0; delta
+2026-12-14-performance-tradeoff-pressure-reopen-loader.md; owner direction #3288):
+done_when is not met on master. The guarded hook loads performance_tradeoff.py with
+spec_from_file_location without registering it in sys.modules; the module's frozen
+dataclasses under `from __future__ import annotations` then raise AttributeError at
+import, so every brief since #3221 prints "UNKNOWN: trade-off reader unavailable
+(AttributeError)" and nothing (Segmented scratch, or the 0a276e1a auxiliary-only
+CPU veto of #3255) is exposed. The integration's live check called format_tradeoff
+from a normal import, which does not exercise the hook. Next: register the module
+before exec (fixing the shared loader pattern), add a test that drives brief_lines
+through the real loader and asserts the section is not UNKNOWN, then pin the 0a276e1a
+r1 result as a manifest item if an existing adapter reads its structured scorer output,
+else record that as a scoped obstruction. Frozen stop_test, done_when, priority and
+depends_on are unchanged.
+
+Blocked, 14 December 2026: the loader fix and §2d CPU weighing are carried by #3295
+under the live claim `pressure-convergence-refinement` (narrowed by #3293), which owns these
+paths. Do not duplicate. When #3295 merges and the brief renders this section, mark this
+card done (done_when met). Manifest intake of later results stays with that claim's
+seam 3.
 
 """
 why = """
