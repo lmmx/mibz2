@@ -629,8 +629,11 @@ def verdict(
     rss_growth_mb: float,
 ) -> str:
     """The frozen decision rule (README.md): ADVANCE, STOP or UNRESOLVED, from the paired wall
-    ratios `w` (keyed "candidate/control") and the primary pair's timed peak resident set.
+    ratios `w` (keyed "candidate/control"). The primary pair's timed peak resident set (`rss`,
+    `rss_growth_mb`) is weighed, not gated (owner direction 14 December 2026): it is reported in
+    the outcome with `memory_ok`'s rule-4 reading, never a STOP.
     """
+    del rss, rss_growth_mb  # reported by score(), weighed at C6
     key = lambda pair: f"{pair[0]}/{pair[1]}"
     primary = w[key(PRIMARY)]
     scaling = [w[key(pr)] for pr in SCALING]
@@ -643,7 +646,6 @@ def verdict(
         or any(guards[g][1] > 1 for g in PRIMARY_GUARDS)
         # a secondary loss counts only past the limit and beyond noise
         or any(r[0] > SECONDARY_STOP and r[1] > 1 for r in secondary)
-        or not memory_ok(primary, rss, rss_growth_mb)
     ):
         return "STOP"
     advance = primary[2] < 1 and all(r[0] <= SECONDARY_ADVANCE for r in secondary)
@@ -732,6 +734,12 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         / 1024,
     )
     size = size_readout(summary["wall_ratios"])
+    summary["rss_rule4_by_rule"] = memory_ok(
+        summary["wall_ratios"][key(a, b)],
+        summary["timed_hwm_ratios"][key(a, b)],
+        (summary["arms"][a]["median_timed_hwm_kib"] - summary["arms"][b]["median_timed_hwm_kib"])
+        / 1024,
+    )
     summary["verdict"] = v
     summary["size_readout"] = size
     tag = "SMOKE " if smoke else ""
@@ -743,7 +751,9 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         f"{tag}VALID: {v}, {size}; whole-block pool against the shipped decode_parallel "
         f"(one contract: &[u8] in, Vec<u8> out; Wikidata x4, 10 threads): "
         f"PV10/DP10 wall {r(w, 'PV10/DP10')} ({m('PV10'):.2f} against {m('DP10'):.2f} ms), "
-        f"process CPU {r(c, 'PV10/DP10')}, timed peak RSS {summary['timed_hwm_ratios']['PV10/DP10']:.4f}, "
+        f"process CPU {r(c, 'PV10/DP10')}, timed peak RSS {summary['timed_hwm_ratios']['PV10/DP10']:.4f} "
+        f"({(summary['arms']['PV10']['median_timed_hwm_kib'] - summary['arms']['DP10']['median_timed_hwm_kib']) / 1024:+.1f} MiB, "
+        f"rule 4 by rule {'yes' if summary['rss_rule4_by_rule'] else 'no: weigh'}), "
         f"DRAM GB per decode PV10 {gb('PV10'):.3f} DP10 {gb('DP10'):.3f}; "
         f"threads 4 PV4/DP4 {r(w, 'PV4/DP4')}, threads 20 PV20/DP20 {r(w, 'PV20/DP20')}; "
         f"Wikidata x1 PV10-x1/DP10-x1 {r(w, 'PV10-x1/DP10-x1')}, PV4-x1/DP4-x1 {r(w, 'PV4-x1/DP4-x1')}; "

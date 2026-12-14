@@ -140,9 +140,11 @@ class Scorer(unittest.TestCase):
     def test_tie_is_unresolved(self):
         self.assertEqual(self.outcome()["summary"]["verdict"], "UNRESOLVED")
 
-    def test_untraded_rss_growth_stops(self):
+    def test_rss_growth_is_weighed_not_gated(self):
         res = self.outcome(effect=faster(POOL, 0.98), rss={"PV10": 1.2})
-        self.assertEqual(res["summary"]["verdict"], "STOP")
+        self.assertEqual(res["summary"]["verdict"], "ADVANCE")
+        self.assertFalse(res["summary"]["rss_rule4_by_rule"])
+        self.assertIn("rule 4 by rule no: weigh", res["outcome"])
 
     def test_pool_fallback_on_wikidata_voids(self):
         res = self.outcome(effect=faster(POOL, 0.9), fallback=(3, "PV10-x1"))

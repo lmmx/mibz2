@@ -102,11 +102,18 @@ PERFORMANCE-POLICY §2's: Wikidata and text primary; runs and records secondary.
 
 - **STOP** if any of: the primary `PV10/DP10` interval lies wholly above 1; `PV4/DP4` or
   `PV20/DP20` lies wholly above 1; the text guard lies wholly above 1; a secondary guard's point
-  exceeds 1.10 with its interval wholly above 1; or the primary pair's timed peak resident set fails
-  §2 rule 4 (above 1.10 and not traded by rule).
+  exceeds 1.10 with its interval wholly above 1.
 - **ADVANCE** if not STOP, the primary `PV10/DP10` interval lies wholly below 1, and each secondary
   guard's point is at most 1.05.
 - **UNRESOLVED** otherwise.
+
+**Peak resident set is weighed, not gated** (owner direction, 14 December 2026: throughput takes
+precedence over modest peak-RSS increases; RSS is a resource cost to weigh, the 10% line a trigger
+for reporting). The outcome reports the primary pair's timed peak ratio, its absolute change in MiB
+and whether §2 rule 4 accepts it by rule. A growth that is not accepted by rule is assessed, with
+its absolute cost and allocation scaling, in the C6 registration that an ADVANCE opens. It is never
+this run's STOP. Both arms build the same `4 × len` output vector, so the ratio isolates the
+pool's worker scratch.
 
 **Input-size readout** (frozen, reported with the verdict; it scopes the production port, never the
 verdict): **ALL-SIZES** if neither Wikidata ×1 pair (`PV10-x1/DP10-x1`, `PV4-x1/DP4-x1`) lies
