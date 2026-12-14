@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "Owner direction ~15:30Z: import 0.5.26 release scaling into History, deploy and verify live (0.5.25 precedent, release-0-5-25-history), and distinguish the streaming reader (BzReader::parallel) from whole-output decode_parallel on History; not to be left outstanding at custody end, so custody extends past 16:10Z until verified live. Peer 4 unarchived for it (existing peer). bench-release-scaling started 15:23Z (expect 90m), then crossover (~30m). Peer 1 holds pool adaptive dispatch (#3340; its i9 screen ended 15:2xZ, readback pending). native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Peer 1 archived (completed, unpushed_work false, holds released): size-gated first-touch pool #3340 screened VERDICT BLOCK (text x8 1.127/1.141; Wikidata no gain over shipped first-touch), readback #3345 merged 5c4eaf95; #3340 draft. Outstanding custody 1: peer 4 holds release-0-5-26-history (#3346): part 1 PR #3347 (History: streaming reader vs whole-output decode_parallel, 0.5.26 vs 0.5.25 from the verified release screen bundle 2027a69e) at CI; part 2 awaits bench-release-scaling (started 15:23Z, ~16:53Z) and bench-crossover (~17:25Z), then import, deploy and live verification. Custody extended by owner direction until verified live. native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-14T15:28:19Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-14T15:50:40Z"
 }
