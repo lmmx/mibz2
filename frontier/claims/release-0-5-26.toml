@@ -78,6 +78,12 @@ Stale-path window: until Deploy Release, a master merge touching src/, Cargo.*, 
 python/, pyproject.toml, uv.lock, rust-toolchain*, .cargo/, .just/, Justfile or non-check
 workflows stales this pin; coordinate with this card's holder first.
 
+Preflight at 87364978, 12:09Z: VALID FAIL on text 4T 1.0316 [1.0105, 1.0532] (#3312's risk cell;
+delta 2026-12-14-release-0-5-26-preflight-fail.md). #3312 is reverted byte-identically per its
+frozen stop test; the final candidate becomes master after the revert (#3294 alone, plus the
+version), measured afresh by bench-release-preflight against py-0.5.25 and the decode_parallel
+screen re-pinned to it.
+
 Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
 why = """
