@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "done"
 owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
 mechanisms = ["release-0526"]
 needs_louis = ""
@@ -88,6 +88,12 @@ Owner admission, 14:10Z: #3336 (merged e01ff0a8) admits both measured text trade
 carries the RELEASING §3.5 waiver `release-preflight-waiver: 87364978… f09176f1…`
 (find_owner_exception verified). This PR restores the code of 87364978; Deploy Release
 (patch) follows at master's head.
+
+Published, 15:10Z: v0.5.26 and py-0.5.26 at 1aa84807 (Deploy Release run 49314456375 from
+master 29b8a2ba; release_preflight.py verify PASS owner-exception). Released src equals the
+measured pin 87364978 (only version lines differ). crates.io 0.5.26, PyPI 0.5.26 (5 wheels +
+sdist), docs.rs doc_status true. Contents: #3294 + #3312; #3317 excluded. Post-tag §5 scaling and
+§5a crossover queued. Delta 2026-12-14-release-0-5-26-published.md.
 
 Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
