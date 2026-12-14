@@ -817,6 +817,15 @@ class CpuIsWeighed(unittest.TestCase):
         self.assertEqual(d.status, "unknown")
         self.assertTrue(any("disproportionate" in r for r in d.reasons))
 
+    def test_one_strong_cell_does_not_cover_a_marginal_one(self):
+        # Wikidata 10T stays disproportionate; text 10T gains ~1% wall for +35% CPU.
+        cells = first_touch().cells + (cell("text", 10, "wall", 0.985, 0.980, 0.990),
+                                       cell("text", 10, "cpu", 1.33, 1.30, 1.35))
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("not disproportionate" in r and "text/10" in r for r in d.risks))
+        self.assertTrue(any("§2d weighing wikidata/10" in r and "not" not in r for r in d.risks))
+
     def test_primary_wall_loss_still_decides(self):
         cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)
         d = cl(first_touch(cells=cells))
