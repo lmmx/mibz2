@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Terminal disposition of PR #2915: integrate its completed record into master via the 13 December CODE RED closure consolidation, then close the PR at its verified head; no new research"
 checkpoint = "claude/sweet-bohr-bhut9r"
 base = "73e143f37d631612d272aced01d651f775136985"
-released = false
+released = true
