@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 10 subject to headroom; research-to-production preference (owner direction #3288, 2026-12-14): production implementation, adoption, independent review and integration over exploration; 0a276e1a, PSHL+OSF whole-block pool route (distinct from #2793 STOP), matched shipped-decoder benchmarks, lookahead/worker tuning, stranded-results audit, repair of result-to-release and trade-off-pressure mechanisms. 0.5.25 holder (run 393fc0 peer 1, release-0-5-24-a6a) independent and not delayed. Requested 10, started 10, refused 0. No refill or successor. Custody deadline 02:20:27Z. native archives=0; verified terminal retirements=0; outstanding custody=10",
+  "reason": "checkpoint 00:34Z: 10 peers in custody, none terminal. Trade-off reader duplicates reconciled (#3289, #3293 merged; #3290, #3291 closed; #3292, #3295 open). Peer 1 reviewed #3294 (0a276e1a to production): not fit to queue, R1 needs a 20-thread cell (Python default on i9). Pending follow-on, not yet on master: origin claude/tradeoff-reader-repair @ d7f21fc7 (commit 9c490e09: coop-grid adapter reproducing #3255 r1, #3255 manifest item, BLOCKED display), to rebase onto #3295 under performance-tradeoff-pressure; its author could not open PRs. native archives=0; verified terminal retirements=0; outstanding custody=10",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 10,
-  "updated_at": "2026-12-14T00:21:01Z"
+  "updated_at": "2026-12-14T00:34:35Z"
 }
