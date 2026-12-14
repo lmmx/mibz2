@@ -1,0 +1,12 @@
+claim: none (follow-up to #3221, performance-tradeoff-pressure)
+by: claude-code
+outcome: done
+evidence: master bee9c2e0a3; `frontier.py brief` before and after; tests/test_pressure_relief.py RecoveryAdapterParityTests
+
+**Defect:** since #3221 activated it (13 December, bd236314), the brief's *Performance trade-off pressure* section has printed only `UNKNOWN: trade-off reader unavailable (AttributeError)`. `pressure_relief.brief_lines` loads `performance_tradeoff.py` with `spec_from_file_location` and `exec_module` without registering the module in `sys.modules`; the module's `@dataclass` (under `from __future__ import annotations`) looks itself up there while processing field annotations and finds `None`. So the projection never ran in production: the section was a constant, fail-closed UNKNOWN for every participant.
+**Why tests missed it:** `test_tradeoff_section_is_appended_and_fails_closed` asserted the outer UNKNOWN text, which the load failure also produces. It now also requires the reader's own guard (`not an empty frontier`), proving the module loaded, and a new test runs the real loader against the repository's pinned manifest and requires the #1819 row. Both tests fail on bee9c2e0 and pass with the fix.
+**Change:** register the module in `sys.modules` before `exec_module` (two lines). No classifier, threshold, authority or gate change.
+**Live output after the fix:** #1819 SUPPRESSED (discharged by segmented-scratch-rss-trim-rescue, done #2341); #2274 SUPPRESSED (target-recipe blocked: low-thread-open-unification paths held by release-0-5-24-a6a); #1795 and #2313 UNKNOWN with their done successors named.
+**Remaining gap (owner direction #3288, thread f):** even when loading, the section classifies only the four PRs pinned in `tests/fixtures/performance_tradeoff/manifest.json` (#1795, #1819, #2274, #2313). It has no adapter that discovers new evidence, so it could never have surfaced the whole-output first-touch candidate 0a276e1a (#3255/#3257) or the PSHL whole-block pool with OSF (#3246). Two independent reasons it did not carry them forward: the reader crashed, and its input is a fixed manifest. Carrying new positive results needs live evidence discovery (result-to-release receipts or the frozen investigation records), not more fixture rows; that remains open.
+**Utility:** 2 | an activated P1 sensor that has never actually run now runs; the diagnosis of why it could not surface the current stranded results is recorded.
+**Incidents:** none

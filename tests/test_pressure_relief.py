@@ -1123,7 +1123,21 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
         # This stub has no repository root: the reader says unknown, never "nothing sensed".
         self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        # The reader's own guard answered, so the module loaded: a load failure (the
+        # 13 December dataclass/sys.modules AttributeError) must not pass as this case.
+        self.assertIn("not an empty frontier", lines[i + 1])
         self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
+    def test_tradeoff_reader_loads_and_classifies_the_pinned_manifest(self):
+        from pathlib import Path
+        self.f.REPO = Path(__file__).resolve().parents[1]
+        self.f._flag_matches = lambda *a: False
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        section = lines[i + 1:]
+        self.assertNotIn("reader unavailable", section[0])
+        self.assertTrue(any(line.startswith("- ") and "#1819" in line for line in section))
+        self.assertTrue(any("evidence: pinned manifest" in line for line in section))
 
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
