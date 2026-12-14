@@ -11,4 +11,4 @@ question = "Successor to #3317 BLOCK (owner decision 14 Dec, #3336): a proportio
 draws_on = ["6923cda106c565712bc8269023b18095bf8f570c:research/composition-probes/pool-osf-production-dispatch/README.md"]
 checkpoint = "research/pool-adaptive-dispatch"
 base = "63953a0b48b5a3c0ac9496e8f3c7ca5497250f05"
-released = false
+released = true
