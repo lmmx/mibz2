@@ -1,0 +1,11 @@
+id = "pinned4-lazy-retune-0526"
+holder = "claude-code"
+instance = "6ad5271655f7d54b"
+session = "721eac41cf89"
+claimed_at = "2026-12-14T09:23:50+00:00"
+expires = "2026-12-14T17:23:50+00:00"
+owned_paths = []
+mechanisms = []
+base = "87130d53cf070ffe3ef04bc3efc2787d47e3ab0a"
+released = false
+purpose = "consolidation"
