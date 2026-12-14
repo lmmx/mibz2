@@ -1,0 +1,10 @@
+id = "release-0-5-25-history"
+holder = "claude-code"
+instance = "93cb55c764e1ad98"
+session = "23209fca2b21"
+claimed_at = "2026-12-14T09:40:31+00:00"
+expires = "2026-12-14T13:40:31+00:00"
+owned_paths = ["bench/release-scaling/", "docs/site/benchmarks/history.md"]
+mechanisms = ["release-0525-history-reporting"]
+base = "5a951d2dae833b4fc7a099a7e4c1a94ca4b4cf3a"
+released = false
