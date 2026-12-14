@@ -2484,6 +2484,11 @@ bench-t116-k4-l2-miss-price:
 bench-pool-osf-vs-shipped:
     bash research/composition-probes/pool-osf-vs-shipped/physical.sh
 
+# The public in-memory reader (BzReader::parallel_in_memory: the whole-block pool's blocks lent at
+# the measured cell) against the shipped reader, Read and BufRead (decoder-composition--pool-lent-bzreader).
+bench-pool-lent-bzreader:
+    bash research/composition-probes/pool-lent-bzreader/physical.sh
+
 # OSF (src port) x incremental discovery inside the fully paid pool. Atomic diagnostic.
 bench-osf-pshl-composed:
     bash research/composition-probes/osf-production-port/composed/physical.sh

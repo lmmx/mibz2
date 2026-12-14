@@ -120,14 +120,16 @@ pub mod census;
 #[doc(hidden)]
 pub mod ideal;
 pub mod parallel;
-// Research only: the equal-core whole-block pool (pooled-division-equal-cores-i9)
 #[cfg(feature = "phase-counters")]
 #[doc(hidden)]
 pub mod phase;
+// Research only: the placed pool (pooled-division)
 #[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 pub mod placed;
-#[cfg(feature = "pooled-division")]
+// The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
+// from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
+// stay under `pooled-division`
 #[doc(hidden)]
 pub mod pooled;
 // Research only: the pool's memory levers (decoder-composition--pshl-memory-relief)
