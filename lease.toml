@@ -1,0 +1,10 @@
+id = "whole-output-timing-fidelity"
+holder = "claude-code"
+instance = "e0ef5b6349384c62"
+session = "00e1ca0b76a9"
+claimed_at = "2026-12-14T17:51:10+00:00"
+expires = "2026-12-14T21:51:10+00:00"
+owned_paths = ["examples/ab.rs"]
+mechanisms = ["ab-phase-split"]
+base = "1cf2b150e6ba1f3ebe37e2e8b367e1857e704b5d"
+released = false
