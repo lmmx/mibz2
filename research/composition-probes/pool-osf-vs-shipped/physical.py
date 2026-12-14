@@ -78,7 +78,6 @@ SMOKE_ROUNDS = 2
 DECODED_BYTES = {"x4": 838_800_784, "x1": 209_700_196}
 TEMP_VOID_C = 5.0
 MEASUREMENT_CAP_S = 3000.0
-PORT_BOUND = 0.95  # the primary cell's upper bound under which a port is justified (frozen)
 RSS_WEIGH = 1.10  # PERFORMANCE-POLICY §2 rule 4's weighing line, flagged on a PORT verdict
 
 
@@ -566,17 +565,17 @@ PAIRS = (("PL", "SHL"), ("PL", "SH"), ("SH", "SHL"), ("SH", "R24"), ("PL", "R24"
 
 
 def decide(cells: dict[str, dict[str, Any]], primary: str, x4: list[str], x1: list[str]) -> str:
-    """The frozen production-route verdict (README, "Decision rule")."""
+    """The frozen production-route verdict (README, "Decision rule"; amended before data after
+    review 6323299956: no locally invented minimum effect, PERFORMANCE-POLICY §2b)."""
     p = cells[primary]["ratios"]["PL/SHL"]
     if p[2] >= 1:
         return "NO-PORT"
-    if p[2] > PORT_BOUND:
-        return "MARGINAL"
+    scopes = []
     if any(cells[c]["verdict"] == "POOL-SLOWER" for c in x4):
-        return "MARGINAL"
+        scopes.append("threads")
     if any(cells[c]["verdict"] == "POOL-SLOWER" for c in x1):
-        return "PORT-WITH-DISPATCH"
-    return "PORT"
+        scopes.append("size")
+    return f"PORT-WITH-DISPATCH({','.join(scopes)})" if scopes else "PORT"
 
 
 def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> dict[str, Any]:

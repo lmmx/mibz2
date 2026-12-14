@@ -68,16 +68,22 @@ def test_no_port_when_primary_not_faster():
     assert route(rows({"PL": 0.150})) == "NO-PORT"
 
 
-def test_marginal_when_gain_small():
-    assert route(rows({"PL": 0.141})) == "MARGINAL"  # about 0.972: faster, upper bound above 0.95
+def test_small_gain_beyond_noise_is_port():
+    # about 0.972 on every cell: a primary gain beyond noise needs no minimum effect (§2b)
+    assert route(rows({"PL": 0.141})) == "PORT"
 
 
-def test_marginal_when_another_x4_cell_slower():
-    assert route(rows(per_cell={"x4/20T": {"PL": 0.160}})) == "MARGINAL"
+def test_thread_scoped_dispatch_when_another_x4_cell_slower():
+    assert route(rows(per_cell={"x4/20T": {"PL": 0.160}})) == "PORT-WITH-DISPATCH(threads)"
 
 
-def test_port_with_dispatch_when_only_x1_slower():
-    assert route(rows(per_cell={"x1/10T": {"PL": 0.165}})) == "PORT-WITH-DISPATCH"
+def test_size_scoped_dispatch_when_only_x1_slower():
+    assert route(rows(per_cell={"x1/10T": {"PL": 0.165}})) == "PORT-WITH-DISPATCH(size)"
+
+
+def test_both_scopes():
+    cells = {"x4/4T": {"PL": 0.160}, "x1/4T": {"PL": 0.165}}
+    assert route(rows(per_cell=cells)) == "PORT-WITH-DISPATCH(threads,size)"
 
 
 def test_rss_weigh_flag():

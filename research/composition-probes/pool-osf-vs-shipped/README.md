@@ -101,13 +101,15 @@ below 1, **POOL-SLOWER** if wholly above, else **POOL-UNRESOLVED**.
 **Production route** (`decide`), from `PL/SHL`'s interval `[lo, hi]` on the primary cell:
 - **NO-PORT** if `hi ≥ 1`: the pool is not faster than the shipped decoder beyond noise, where it
   was built to win. This is the evidence-based reason not to ship it, recorded with its scope.
-- **MARGINAL** if `0.95 < hi < 1`, or if ×4 at 4 or 20 threads is POOL-SLOWER. No production
-  port now: a port of `src/pooled.rs`'s threading into the shipped API needs its own B5 and
-  adoption, which a gain this uncertain does not justify. Re-examine only with a distinct lever.
-- **PORT-WITH-DISPATCH** if `hi ≤ 0.95`, no ×4 cell is POOL-SLOWER, and some ×1 cell is: a
-  production port is justified for large inputs. It needs a size dispatch fitted to measured
-  cost and checked on held-out sizes (PERFORMANCE-POLICY §2, adaptive dispatch).
-- **PORT** if `hi ≤ 0.95` and no cell is POOL-SLOWER.
+- **PORT-WITH-DISPATCH(threads)** if `hi < 1` and ×4 at 4 or 20 threads is POOL-SLOWER, and
+  **PORT-WITH-DISPATCH(size)** if some ×1 cell is; **(threads,size)** for both. A production
+  port is justified within a dispatch scope: thread count, input size or both are observed call
+  inputs, so this is §2's fair adaptive dispatch. The dispatch is fitted to measured cost and
+  registered before the port's own adoption run.
+- **PORT** if `hi < 1` and no cell is POOL-SLOWER.
+- There is no minimum effect: a primary gain beyond noise needs none (PERFORMANCE-POLICY §2b). A
+  small gain is reported as measured, and the port's integrating author weighs it under §2
+  against the port's cost (B5, C6).
 - A PORT verdict carries **+RSS-WEIGH** when the pool's median peak RSS on the primary cell is
   above 1.10× `SHL`'s. The port's own adoption must then weigh it under §2 rule 4.
 
@@ -125,8 +127,14 @@ ratios above; ×1 unknown.
   It owns `src/pooled.rs`'s threading, a public entry (`decode_parallel` and `BzReader::parallel`
   are the candidates), B5 for any new `unsafe`, and a C6 adoption registration against the
   shipped decoder. Where #3246 justifies it, thread-dependent window tuning goes in that claim.
-- **MARGINAL / NO-PORT:** a scoped dead-ends row, plus the owner-visible reason in the delta.
+- **NO-PORT:** a scoped dead-ends row, plus the owner-visible reason in the delta.
   The pool's components already shipped (OSF, #3253) remain shipped.
+
+**Amendment before data (14 December 2026, review 6323299956, instance d73c413dda7f0dff):** the
+registered draft at 24c4c616 had a 0.95 port bound (MARGINAL between 0.95 and 1) and marked a ×4
+loss at 4 or 20 threads MARGINAL. Both are removed. The bound was a locally invented minimum
+effect deciding production, which §2b forbids, and a thread-count loss scopes the route by
+dispatch instead of withholding it. No harness, arm, cell or VOID condition changed.
 
 ## Cloud screen (14 December, before registration review; not evidence)
 
