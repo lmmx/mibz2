@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 5,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "incident 00:55Z: #3295 (a14b7ffd) was merged at d5cf4378 with two independent reviews (6323365400, 6323370151) requesting all(paired) in _cpu_weighing unaddressed; its author did not read the reviews before merging. The advisory sensor mis-signalled \u00a72d (a 1% wall gain against +35% CPU passed). The author acknowledged it, reacquired the hold and opened follow-up #3303 (all(paired) + mixed-cell fixture), recorded in delta 2026-12-14-tradeoff-cpu-weighing-every-cell.md. #3294 FIT TO QUEUE x2 at 1bbc9159; #3296 FIT TO QUEUE (6323378283); #3297 NOT FIT (6323378343), author archived. native archives=3; verified terminal retirements=3; outstanding custody=7",
+  "reason": "checkpoint 00:57Z: archived peers 1 and 10 (completed, unpushed_work=false, no holds). Peer 9 completed with unpushed_work=true; one recovery request sent. Live: peer 2 (queue card for #3296, FIT at aafed4f1), peer 3 (#3294 waiting on CI at 1bbc9159, FIT x2), peer 7 (#3303 follow-up to the #3295 incident), peer 8 (result-to-release join fix, waiting on a frontier.py hold until 02:46Z). native archives=5; verified terminal retirements=5; outstanding custody=5",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-14T00:55:57Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-14T00:56:55Z"
 }
