@@ -5,11 +5,11 @@
   "custodian": "fce39e7b52dec837",
   "custody_deadline": "2026-12-14T00:37:24Z",
   "mode": "swarm",
-  "reason": "00:23Z: peer 4 archived (handoff #3287 b7cb6f99). native archives=10; verified terminal retirements=10; outstanding custody=1 (peer 7, REQUIRES_ACTION awaiting owner approval of #3277 merge at 563a877b, hold live, unpushed_work=false). Batch incident 2026-12-14T002246Z-254141. Deadline 00:37:38Z; no refill.",
+  "reason": "00:30Z final check: draining to 00:37:38Z deadline. native archives=10; verified terminal retirements=10; outstanding custody=1 (peer 7: blocked on an owner permission prompt for the #3277 merge at 563a877b; hold anticipatory-research-flow live to 02:46Z; unpushed_work=false; not archived, not retired). Incident 2026-12-14T002246Z-254141. No refill, no successor.",
   "requested": 11,
   "started": 11,
   "started_at": "2026-12-13T22:37:24Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-14T00:23:39Z"
+  "updated_at": "2026-12-14T00:30:45Z"
 }
