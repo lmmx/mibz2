@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-crossover/20261214T153426Z-1aa8480793b0",
+ "bundle": "crossover/run-20261214T153431Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "282addba1fc1d73279fee8f7f6b9af7abefcd88f",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "crossover/run-20261214T153431Z",
+ "schema": 1,
+ "sha256": "7bb2ec4c0a1082765bb707daa40a3f3619ab2a49af72df0c76906818ceb9dab0",
+ "size": 40385
+}
