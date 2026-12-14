@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On current master (OSF default, #3253), does the whole-block pool (decode_pooled) beat the shipped decode_parallel under the identical contract (&[u8] -> whole Vec<u8>) on the i9 across Wikidata x1/x4 and guards at 4/10/20 threads? (resumed: #3297 is the one queued run, #3296 its conditional follow-up)"
 checkpoint = "research/pool-vs-shipped-decode-parallel"
 base = "55941c7bdec7bf4aedee960ea3ff708ac91a784a"
-released = false
+released = true
