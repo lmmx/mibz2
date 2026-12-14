@@ -1,6 +1,7 @@
-//! Research only (`pooled-division`, never default): an equal-core whole-block pool, the
-//! arm of `pooled-division-equal-cores-i9` (frontier/claims/). No scanner thread and no
-//! cross-thread symbol handover: a stride-4 finder locates every 48-bit block magic at any
+//! The equal-core whole-block pool: `decode_parallel`'s decoder at the measured i9's unpinned
+//! cell from ten threads (`parallel::pool_workers`, #3296), and the research arm of
+//! `pooled-division-equal-cores-i9` (its probes under `pooled-division`). No scanner thread and
+//! no cross-thread symbol handover: a stride-4 finder locates every 48-bit block magic at any
 //! bit offset, each worker reads and decodes whole blocks from those candidates with
 //! production's own kernels (`block::read_item_with_scratch`, `decode_owned` with the
 //! workers' `OpenCells`), and the calling thread follows the exact chain of blocks, checking
@@ -8,8 +9,9 @@
 //! reach (a magic inside a block's payload) is wasted work and is dropped.
 //!
 //! Anything the chain does not accept as it stands (a gap, an error, a level the speculation
-//! guessed wrong, trailing bytes) hands the whole input to `decode_parallel`, so that every
-//! error, and every byte on an accepted input, is exactly production's.
+//! guessed wrong, trailing bytes) hands the whole input to the stream decoder
+//! (`decode_parallel_stream`), so that every error, and every byte on an accepted input, is
+//! exactly production's.
 //!
 //! The finder's completeness argument (from `research/parallel-bitstream-scan`, F4): a magic
 //! starting at bit `b` (`b + 48 <= 8 * len`) holds the aligned bytes `data[q..q + 2]`, `q = 4 *
@@ -456,7 +458,7 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
 
 /// `data` decoded by the pool on `threads` threads in all (`threads - 1` workers, at least
 /// one, and the calling thread delivering), each block's bytes handed to `sink` in order.
-/// On anything the chain does not accept, `data` is decoded by `decode_parallel(data,
+/// On anything the chain does not accept, `data` is decoded by `decode_parallel_stream(data,
 /// threads)` instead, and `sink` is given the bytes it hasn't had yet (or the error is
 /// production's).
 #[doc(hidden)]
@@ -469,7 +471,7 @@ pub fn decode_pooled_into(
 }
 
 /// `decode_pooled_into` with `workers` workers (at least one) beside the calling thread;
-/// `threads` is only the fallback's (`decode_parallel(data, threads)`)
+/// `threads` is only the fallback's (`decode_parallel_stream(data, threads)`)
 #[doc(hidden)]
 pub fn decode_pooled_with(
     data: &[u8],
@@ -559,7 +561,7 @@ fn pooled(
         Ok(()) => Ok(reuse),
         Err(Fallback) => {
             reuse.fallback = true;
-            let out = crate::decode_parallel(data, threads)?;
+            let out = crate::decode_parallel_stream(data, threads)?;
             sink(out.get(delivered..).unwrap_or(&[]));
             Ok(reuse)
         }
@@ -568,6 +570,7 @@ fn pooled(
 
 /// The probe's blocks (compressed bits, symbols, rows, decoded bytes), its fold of every
 /// delivered byte, and a worker's buffers by name and capacity
+#[cfg(feature = "pooled-division")]
 type ProbeResult = (
     Vec<(u64, usize, usize, usize)>,
     u64,
@@ -582,6 +585,7 @@ type ProbeResult = (
 /// LIFO as the pool's are. For a cache model (callgrind's `--toggle-collect`): `probe_read` and
 /// `probe_decode` wrap the two phases. Returns per block (compressed bits, symbols, rows,
 /// decoded bytes) and the fold, so the output is checked. Never a decoder.
+#[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 pub fn live_set_probe(
     data: &[u8],
@@ -680,6 +684,7 @@ pub fn live_set_probe(
     (rows_out, fold, peak)
 }
 
+#[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 #[inline(never)]
 pub fn probe_read(
@@ -694,6 +699,7 @@ pub fn probe_read(
     }
 }
 
+#[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_decode(
     b: &mut block::Symbols,
@@ -704,6 +710,7 @@ fn probe_decode(
     decode_owned(b, k, s, take)
 }
 
+#[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_fold(acc: u64, b: &[u8]) -> u64 {
     b.chunks(8).fold(acc, |a, c| {
@@ -713,7 +720,7 @@ fn probe_fold(acc: u64, b: &[u8]) -> u64 {
     })
 }
 
-/// `decode_pooled_into`, its bytes collected: exactly `decode_parallel(data, threads)`'s
+/// `decode_pooled_into`, its bytes collected: exactly `decode_parallel_stream(data, threads)`'s
 #[doc(hidden)]
 pub fn decode_pooled(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
     let mut out = Vec::with_capacity(data.len().saturating_mul(4));
@@ -769,6 +776,115 @@ mod tests {
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
                 "threads {t}"
             );
+        }
+    }
+
+    /// `decode_parallel`'s dispatch (#3296): on the measured i9 unpinned from ten threads it runs
+    /// the pool (no stream decoder built on an accepted input), and its output and every
+    /// error are the stream decoder's (`decode_parallel_stream`), on whole, concatenated,
+    /// trailing-garbage, truncated, bit-flipped and empty inputs. Nowhere else does it run
+    /// the pool: below ten threads, pinned, under any quota, without the kernels, under a
+    /// forced plan
+    #[test]
+    fn the_dispatch_stays_exact() {
+        use crate::parallel::{
+            observe_builds, pool_workers, with_machine, with_plan, Machine, Plan, Quota,
+            POOL_WORKERS_FROM_TEN,
+        };
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return;
+        }
+        let text: Vec<u8> = (0..300_000u32)
+            .flat_map(|i| format!("{} {}\n", i % 613, i.wrapping_mul(40_503) % 29).into_bytes())
+            .collect();
+        let mut c = std::process::Command::new("bzip2")
+            .args(["-c", "-1"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .expect("bzip2 on PATH");
+        let mut stdin = c.stdin.take().unwrap();
+        let input = text.clone();
+        let feed = std::thread::spawn(move || {
+            use std::io::Write;
+            stdin.write_all(&input).unwrap();
+        });
+        let enc = c.wait_with_output().unwrap().stdout;
+        feed.join().unwrap();
+        let both = Kernels {
+            avx2: true,
+            clmul: true,
+        };
+        let i9 = Machine::service_target();
+        // where it runs, and where it never does
+        for t in 1..=64 {
+            let want = (t >= 10).then_some(POOL_WORKERS_FROM_TEN);
+            assert_eq!(pool_workers(t, both, &i9), want, "unpinned {t}");
+            let quota = Machine {
+                quota: Quota::Cpus(20.0),
+                ..i9.clone()
+            };
+            assert_eq!(pool_workers(t, both, &quota), None, "quota {t}");
+            for k in [
+                Kernels {
+                    avx2: false,
+                    clmul: true,
+                },
+                Kernels {
+                    avx2: true,
+                    clmul: false,
+                },
+            ] {
+                assert_eq!(pool_workers(t, k, &i9), None, "{k:?} {t}");
+            }
+            let forced = with_plan(Plan::Workers(10), || pool_workers(t, both, &i9));
+            assert_eq!(forced, None, "forced {t}");
+        }
+        for n in 1..=10 {
+            for t in [n, 10, 20] {
+                assert_eq!(
+                    pool_workers(t, both, &Machine::pinned_i9(n)),
+                    None,
+                    "pinned {n} {t}"
+                );
+            }
+        }
+        // the dispatch itself, decoding (it needs this machine's kernels to be the measured
+        // i9's: `decode_parallel` detects them)
+        let k = Kernels::detect();
+        let on = k.avx2 && k.clmul;
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
+            ("whole", enc.clone()),
+            ("two streams", [enc.clone(), enc.clone()].concat()),
+            (
+                "trailing garbage",
+                [enc.clone(), b"not bzip2".to_vec()].concat(),
+            ),
+            ("trailing header", [enc.clone(), b"BZh9".to_vec()].concat()),
+            ("truncated", enc[..enc.len() - 7].to_vec()),
+            ("cut in a block", enc[..enc.len() / 2].to_vec()),
+            ("empty", Vec::new()),
+            ("header only", b"BZh9".to_vec()),
+        ];
+        for at in [40usize, 1_000, enc.len() / 3, enc.len() - 12] {
+            let mut bad = enc.clone();
+            bad[at] ^= 0x10;
+            cases.push(("flipped", bad));
+        }
+        for (what, data) in &cases {
+            for t in [10, 20] {
+                let want = crate::decode_parallel_stream(data, t);
+                let (got, b) =
+                    observe_builds(|| with_machine(i9.clone(), || crate::decode_parallel(data, t)));
+                assert_eq!(got, want, "{what} at {t}");
+                let copies = match *what {
+                    "whole" => 1,
+                    "two streams" => 2,
+                    _ => continue,
+                };
+                assert_eq!(got.unwrap(), text.repeat(copies), "{what} at {t}");
+                assert_eq!(b.is_empty(), on, "{what} at {t}: the pool, {b:?}");
+            }
         }
     }
 
