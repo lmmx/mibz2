@@ -1197,6 +1197,11 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
         spec = importlib.util.spec_from_file_location(
             "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
         mod = importlib.util.module_from_spec(spec)
+        # @dataclass resolves postponed annotations through sys.modules[cls.__module__];
+        # an unregistered module raises AttributeError at import, which the guard below
+        # reported as UNKNOWN on every brief since #3221 activated this section.
+        import sys
+        sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
         lines.extend(mod.format_tradeoff(f, claims, all_holds))
     except (Exception, SystemExit) as exc:

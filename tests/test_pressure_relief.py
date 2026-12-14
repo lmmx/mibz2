@@ -1123,7 +1123,22 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
         # This stub has no repository root: the reader says unknown, never "nothing sensed".
         self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        # ...and it is the reader's own guard speaking: the module itself loaded. Before the
+        # sys.modules registration, @dataclass failed at import and the outer guard printed
+        # the same words on every brief (tradeoff-pressure-live-evidence).
+        self.assertIn("not an empty frontier", lines[i + 1])
         self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
+    def test_tradeoff_section_loads_through_brief_loader_and_classifies(self):
+        repo = pathlib.Path(__file__).resolve().parents[1]
+        self.f.REPO = repo
+        self.f.open_flags = lambda **kw: []
+        self.f._flag_matches = lambda *a: False
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        section = lines[i + 1:]
+        self.assertFalse(any("trade-off reader unavailable" in line for line in section), section)
+        self.assertTrue(any(line.startswith("- ") and "#1819" in line for line in section), section)
 
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
