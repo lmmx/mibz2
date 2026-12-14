@@ -260,13 +260,19 @@ three-team policy came from it). Every release gets one.
    beside `ended.json`; nothing is posted anywhere):
    - fetch the bundle from the `evidence` branch at the commit `evidence.json` names, and check
      its SHA-256 against the receipt and the bundle's `.sha256` sidecar;
-   - copy its `recorded/` directory to `bench/release-scaling/<date>-<machine>-<release>/`;
+   - copy its `recorded/` directory to `bench/release-scaling/<date>-<machine>-<release>/`,
+     and its `recorded-whole/` directory, the whole-output `decode_parallel` rounds (from
+     0.5.27 on), to `bench/release-decode-parallel/<date>-<machine>-<release>/`. Never put one
+     in the other's directory: they are separate histories. A bundle without
+     `recorded-whole/` says why in its console (`no whole-output run`);
    - commit that to master. The site rebuilds the History page from it.
    - **check the live History page shows it,** after the site deploys: its hero's Release
      scaling view must open on the new run, with the run named by its releases ("0.2.9 against
      0.2.8"). Look in a fresh browser profile and in one that has seen the page before, since
      the view remembers a reader's last choice. A run that is recorded but not shown first is
      not done (10 November 2026: the hero stayed on 0.2.4 against 0.2.1 after 0.2.9's run).
+     The same holds for the hero's **Whole-output decode_parallel** view and its new run,
+     with a switch between the views in each profile.
 3. **If the run can't be had** (the i9 is away, or Louis declines), say so in the report. The already-published release's reporting can remain incomplete; this is not a waiver of §3.5.
 4. **Read a step within mode as well as pooled.** The i9 runs in two modes, and a release can
    change only how often it lands in each (`i9-clock-modes`,

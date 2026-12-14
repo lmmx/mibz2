@@ -55,6 +55,14 @@ figures are measured on GitHub's runners ([methodology](index.md)).
   another machine on another scale, so beside CI's chain they get a panel of their own. In
   **All** every thread count sits at its own level on the i9. The release-scaling runs
   record throughput only, so CPU time and peak RSS have no releases and no **All**.
+- **Whole-output decode_parallel** is the chart's third view, a history of its own: what
+  Python's `mibz2.decompress` runs, one call that returns the whole output as one buffer. It
+  is never pooled, anchored or chained with the streaming reader's release scaling. It offers
+  the same choices on its own records: each run's absolute MB/s by thread count, the two
+  releases against each other, and, once three releases are recorded, **All releases**. Above
+  the chart it says what was timed and how the record was made. Its first record is an
+  in-binary A/B (below), labelled as one; from 0.5.27 every release-scaling run adds a
+  two-release-build run. Each view keeps its own last choice of run and corpus.
 - **What changed in a release.** Under the chart, a panel gives the notes of the release in
   focus: the newest, until a release's diamond, a release or a release-scaling run is pointed
   at, tapped or chosen. It quotes the release's CHANGELOG section (the first sentence of each
@@ -159,7 +167,17 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 `decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what
 Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it
 are recorded here, from the same machine's release validation, and never mixed into the
-streaming reader's curves.
+streaming reader's curves. The chart at the top shows these records as its **Whole-output
+decode_parallel** view.
+
+**Every release gets a whole-output run.** `just bench-release-scaling` follows its streaming
+rounds with rounds of its own for whole output, wherever both releases' harnesses have the
+`mibz2-whole` arm (0.5.26 on). Each release runs its own build of the arm, with lbzip2 as the
+anchor. The runs are unpinned, as `decode_parallel` runs, with a 2-second settle and a 100 ms
+warm-up spin. The arm times reading the `.bz2` into memory, the call, and one hash
+pass over the returned buffer; that boundary is the one recorded, and a run whose two
+harnesses timed it differently is not comparable. Its record goes to
+`bench/release-decode-parallel/` beside the streaming run's (`docs/RELEASING.md` §5).
 
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so
 the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20

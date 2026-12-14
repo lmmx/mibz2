@@ -15,7 +15,7 @@
     ["rss_mb", "Peak RSS", "MB", (v) => v.toFixed(1)],
   ];
   const SLOTS = 4; // categorical slots (bench.css: --bh-s1..s4), then muted
-  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null };
+  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null, woRun: null, woCorpus: "wikidata", woLinT: null };
   try {
     state = { ...state, ...JSON.parse(localStorage.getItem("mibz2-bench") || "{}") };
   } catch (e) { /* (no storage: the defaults) */ }
@@ -278,8 +278,12 @@
     const start = ch.start;
     const head = el("div", { class: "bh-hero-head" }, box);
     const ws = (data.scaling && data.scaling.runs) || [];
-    if (!ws.length) state.tView = "ci";
-    el("h2", { class: "bh-hero-title", id: "trajectory", text: state.tView === "ws" ? "Release scaling" : "Merge by merge, chained" }, head);
+    // Whole-output decode_parallel (bench/release-decode-parallel/): a history of its own, beside
+    // the streaming reader's, never pooled or chained with it
+    const whole = (data.scaling && data.scaling.whole) || {};
+    const wo = whole.runs || [];
+    if ((state.tView === "ws" && !ws.length) || (state.tView === "wo" && !wo.length) || !["ci", "ws", "wo"].includes(state.tView)) state.tView = "ci";
+    el("h2", { class: "bh-hero-title", id: "trajectory", text: { ws: "Release scaling, streaming reader", wo: "Whole-output decode_parallel" }[state.tView] || "Merge by merge, chained" }, head);
     const seg = (label, options, value, set) => {
       const g = el("div", { class: "bh-seg", role: "radiogroup", "aria-label": label }, head);
       for (const [v, t] of options) {
@@ -292,10 +296,14 @@
         });
       }
     };
-    // A release-scaling run (bench/release-scaling/, docs/scripts/bench_release_scaling.py): offered only
-    // when one is recorded, so the page needs none
-    if (ws.length) seg("View", [["ci", "CI, merge by merge"], ["ws", "Release scaling"]], state.tView, (v) => (state.tView = v));
-    if (state.tView === "ws") { releaseScaling(ws, box, seg, (data.scaling && data.scaling.lineage) || []); return; }
+    // A release-scaling run (bench/release-scaling/, docs/scripts/bench_release_scaling.py), and a
+    // whole-output record: each view offered only when one is recorded, so the page needs neither
+    const views = [["ci", "CI, merge by merge"]];
+    if (ws.length) views.push(["ws", "Release scaling"]);
+    if (wo.length) views.push(["wo", "Whole-output decode_parallel"]);
+    if (views.length > 1) seg("View", views, state.tView, (v) => (state.tView = v));
+    if (state.tView === "ws") { releaseScaling(ws, box, seg, (data.scaling && data.scaling.lineage) || [], WS); return; }
+    if (state.tView === "wo") { releaseScaling(wo, box, seg, whole.lineage || [], WO); return; }
     if (start === null || start === undefined || !data.links || !data.links.length) {
       el("p", { class: "bh-hero-note", text: "No merged pull request's benchmark is linked yet (bench/links.py)." }, box);
       return;
@@ -1032,38 +1040,51 @@
   // The hero's Release scaling view: one recorded run, each arm's throughput (the median of its
   // rounds) against threads, and its paired wall change against the reference arm. A run is
   // one machine's: runs are never combined, and they inform rather than decide.
-  function releaseScaling(ws, box, seg, lin) {
+  // The two release views' own remembered choices (run, corpus, matrix threads) and words: the
+  // streaming reader's release scaling, and whole-output decode_parallel. Each keeps its own, so
+  // switching between them never carries one's choice into the other.
+  const WS = { run: "wsRun", newest: "wsNewest", corpus: "wsCorpus", linT: "wsLinT", what: "the streaming reader (BzReader::parallel)" };
+  const WO = { run: "woRun", newest: "woNewest", corpus: "woCorpus", linT: "woLinT", what: "whole-output decode_parallel (Python's mibz2.decompress)" };
+  // Under a whole-output view's headline: what it times, and how its record was made (two
+  // release builds, or one build's in-binary A/B), so no figure is read as the streaming reader's
+  function whatNote(run, box) {
+    const p = el("p", { class: "bh-hero-commit bh-wo-what" }, box);
+    el("strong", { text: run && run.kind === "in-binary" ? "In-binary A/B, not two release builds. " : "Whole-output decode_parallel, not the streaming reader. " }, p);
+    p.append((run && run.timed) || "");
+  }
+  function releaseScaling(ws, box, seg, lin, K = WS) {
     // A newly recorded run (ws[0], the newest) is shown first, whatever run a reader last
     // picked: a remembered choice only holds until a newer release's run arrives.
-    if (state.wsNewest !== ws[0].id) {
-      state.wsNewest = ws[0].id;
-      state.wsRun = ws[0].id;
+    if (state[K.newest] !== ws[0].id) {
+      state[K.newest] = ws[0].id;
+      state[K.run] = ws[0].id;
     }
     // "all": every release against every other, inferred from the runs (lineage)
-    if (!(state.wsRun === "all" && lin.length) && !ws.some((r) => r.id === state.wsRun)) state.wsRun = ws[0].id;
+    if (!(state[K.run] === "all" && lin.length) && !ws.some((r) => r.id === state[K.run])) state[K.run] = ws[0].id;
     // Each run is named by its releases, so runs on one day and machine can be told apart
     const name = (r) => {
       const older = r.arms.filter((a) => a !== r.ref && /^\d+\.\d+\.\d+$/.test(a));
-      return `${r.ref}${older.length ? " against " + older.join(", ") : ""} · ${r.date} · ${r.cpu}`;
+      return `${r.ref}${older.length ? " against " + older.join(", ") : ""}${r.kind === "in-binary" ? " (in-binary A/B)" : ""} · ${r.date} · ${r.cpu}`;
     };
     const runOpts = ws.map((r) => [r.id, name(r)]);
     if (lin.length) runOpts.unshift(["all", `All releases (${lin[0].releases[0]} to ${lin[0].releases[lin[0].releases.length - 1]}, inferred)`]);
-    if (runOpts.length > 1) seg("Run", runOpts, state.wsRun, (v) => (state.wsRun = v));
-    if (state.wsRun === "all") { releaseLineage(ws, lin, box, seg); return; }
-    const run = ws.find((r) => r.id === state.wsRun);
+    if (runOpts.length > 1) seg("Run", runOpts, state[K.run], (v) => (state[K.run] = v));
+    if (state[K.run] === "all") { releaseLineage(ws, lin, box, seg, K); return; }
+    const run = ws.find((r) => r.id === state[K.run]);
     rnShow(run.ref);
     const corpora = Object.keys(run.corpora).sort((a, b) => (a !== "wikidata") - (b !== "wikidata") || a.localeCompare(b));
-    if (!corpora.includes(state.wsCorpus)) state.wsCorpus = corpora[0];
-    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state.wsCorpus, (v) => (state.wsCorpus = v));
-    const c = run.corpora[state.wsCorpus];
+    if (!corpora.includes(state[K.corpus])) state[K.corpus] = corpora[0];
+    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state[K.corpus], (v) => (state[K.corpus] = v));
+    const c = run.corpora[state[K.corpus]];
     const ts = c.threads.map(String);
     const top = ts[ts.length - 1];
     const lead = el("p", { class: "bh-hero-focus" }, box);
+    if (K === WO) whatNote(run, box);
     const body = el("div", { class: "bh-hero-chart" }, box);
     const legend = el("p", { class: "bh-hero-commit" }, box);
     const note = el("p", { class: "bh-hero-commit" }, box);
     const mb = (a, t) => (c.mbps[a] || {})[t];
-    el("strong", { text: `${state.wsCorpus} on ${run.cpu} at ${top} threads: ${run.ref} ${(mb(run.ref, top) || 0).toFixed(0)} MB/s` }, lead);
+    el("strong", { text: `${state[K.corpus]} on ${run.cpu} at ${top} threads: ${run.ref} ${(mb(run.ref, top) || 0).toFixed(0)} MB/s` }, lead);
     const others = run.arms.filter((a) => a !== run.ref && (c.change[a] || {})[top]);
     if (others.length) {
       lead.append(`. Wall against ${run.ref}: ` + others.map((a) => {
@@ -1080,7 +1101,7 @@
     while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
     const y = (v) => M.t + (H - M.t - M.b) * (1 - v / yt[yt.length - 1]);
     const x = (i) => M.l + (ts.length === 1 ? (W - M.l - M.r) / 2 : (i * (W - M.l - M.r)) / (ts.length - 1));
-    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Throughput of ${state.wsCorpus} on ${run.cpu} against threads, for ${run.arms.join(", ")}` }, body);
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Throughput of ${state[K.corpus]} on ${run.cpu} against threads, for ${run.arms.join(", ")}` }, body);
     for (const v of yt) {
       svg("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), class: "bh-grid" }, s);
       svg("text", { x: M.l - 6, y: y(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = v.toLocaleString();
@@ -1116,21 +1137,22 @@
   // the All releases view's isolated release: pinned by a click or tap, kept across redraws
   const linFocus = { pinned: null, hover: null };
   const RECENT = 5; // the newest releases drawn at full strength; the older ones muted
-  function releaseLineage(ws, lin, box, seg) {
+  function releaseLineage(ws, lin, box, seg, K = WS) {
     const corpora = [...new Set(lin.map((g) => g.corpus))].sort((a, b) => (a !== "wikidata") - (b !== "wikidata") || a.localeCompare(b));
-    if (!corpora.includes(state.wsCorpus)) state.wsCorpus = corpora[0];
-    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state.wsCorpus, (v) => (state.wsCorpus = v));
-    const g = lin.find((l) => l.corpus === state.wsCorpus);
+    if (!corpora.includes(state[K.corpus])) state[K.corpus] = corpora[0];
+    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state[K.corpus], (v) => (state[K.corpus] = v));
+    const g = lin.find((l) => l.corpus === state[K.corpus]);
     const R = g.releases, ts = g.threads.map(String), n = R.length;
     linFocus.hover = null;
-    if (!ts.includes(state.wsLinT)) state.wsLinT = ts[ts.length - 1];
-    seg("Matrix at", ts.map((t) => [t, `${t} thread${t === "1" ? "" : "s"}`]), state.wsLinT, (v) => (state.wsLinT = v));
+    if (!ts.includes(state[K.linT])) state[K.linT] = ts[ts.length - 1];
+    seg("Matrix at", ts.map((t) => [t, `${t} thread${t === "1" ? "" : "s"}`]), state[K.linT], (v) => (state[K.linT] = v));
     const P = g.per_thread, k = g.t975;
     const ok = (t, i) => P[t].x[i] !== null && P[t].x[i] !== undefined;
     // modelled MB/s: lbzip2's measured MB/s in the newest run over the release's fitted wall ratio
     const mb = (t, i, z = 0) => P[t].anchor_mbps / Math.exp(P[t].x[i] - z * Math.sqrt(P[t].v[i]));
-    const T = state.wsLinT, oi = 0, ni = n - 1;
+    const T = state[K.linT], oi = 0, ni = n - 1;
     const lead = el("p", { class: "bh-hero-focus" }, box);
+    if (K === WO) whatNote(ws[0], box);
     const body = el("div", { class: "bh-hero-chart" }, box);
     const legend = el("p", { class: "bh-hero-commit" }, box);
     const note = el("p", { class: "bh-hero-commit" }, box);
@@ -1138,7 +1160,7 @@
     const p = P[T];
     const dx = p.x[oi] - p.x[ni], hw = k * Math.sqrt(p.v[oi] + p.v[ni]);
     const ch = p.chain[ni] !== null ? p.chain[ni] - p.chain[oi] : null;
-    el("strong", { text: `${R[ni]} against ${R[oi]}, ${state.wsCorpus} on ${g.cpu} at ${T} thread${T === "1" ? "" : "s"}: ${fmtPct(100 * (Math.exp(dx) - 1))} throughput` }, lead);
+    el("strong", { text: `${R[ni]} against ${R[oi]}, ${state[K.corpus]} on ${g.cpu} at ${T} thread${T === "1" ? "" : "s"}: ${fmtPct(100 * (Math.exp(dx) - 1))} throughput` }, lead);
     lead.append(` (95%: ${fmtPct(100 * (Math.exp(dx - hw) - 1))} to ${fmtPct(100 * (Math.exp(dx + hw) - 1))}), through ${g.anchor} as the anchor` +
       (ch !== null ? `; ${fmtPct(100 * (Math.exp(ch) - 1))} through the chain of the ${g.runs.length} runs' direct pairs.` : "."));
     // the curves
@@ -1154,7 +1176,7 @@
     while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
     const y = (v) => M.t + (H - M.t - M.b) * (1 - v / yt[yt.length - 1]);
     const x = (i) => M.l + (ts.length === 1 ? (W - M.l - M.r) / 2 : (i * (W - M.l - M.r)) / (ts.length - 1));
-    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Modelled throughput of ${state.wsCorpus} on ${g.cpu} against threads, for releases ${R.join(", ")}, and ${g.anchor} as measured` }, body);
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Modelled throughput of ${state[K.corpus]} on ${g.cpu} against threads, for releases ${R.join(", ")}, and ${g.anchor} as measured` }, body);
     for (const v of yt) {
       svg("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), class: "bh-grid" }, s);
       svg("text", { x: M.l - 6, y: y(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = v.toLocaleString();

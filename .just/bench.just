@@ -226,6 +226,9 @@ bench-pmu-probe *args:
 # is on only where NEW's `ab` has the option (a release or commit from bench 3.8.0 on), and
 # the console says which; both arms run under the same spinner, the pairing untouched. Each
 # held run's record carries `held_spinner`. HOLD_CPU=off turns it off; HOLD_CPU=N holds CPU N.
+# Whole-output decode_parallel (History's Whole-output mode) follows in rounds of its own where
+# both releases' harnesses have the `mibz2-whole` arm (0.5.26 on), recorded in recorded-whole/;
+# WHOLE=off leaves it out.
 
 # Two releases and lbzip2 on this machine, up to its full thread count
 bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
@@ -291,6 +294,34 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
       --arm "lbzip2=lbzip2 $lb" "${files[@]}"
     cp "$W/runs.jsonl" "$W/env.json" "$W/lscpu.txt" "$W/summary.txt" "$O/"
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
+    # Whole-output decode_parallel (History's Whole-output mode; Python's mibz2.decompress), in
+    # paired rounds of its own, never pooled with the streaming reader's: each release's own
+    # `mibz2-whole` arm (in its harness from 0.5.26 on) and lbzip2 as the anchor, unpinned as
+    # decode_parallel runs, with the 0.5.26 release screen's settle and warm-up where NEW's
+    # harness has them. The arm times reading the .bz2, the call and one hash pass over its
+    # output. Recorded in recorded-whole/, for bench/release-decode-parallel/ (RELEASING §5).
+    if [ "${WHOLE:-on}" = off ]; then
+      echo "bench-release-scaling: whole-output run off (WHOLE=off)"
+    elif grep -qa 'mibz2-whole' "$NEWAB" && grep -qa 'mibz2-whole' "$OLDAB"; then
+      wo=(--unpinned --settle 2)
+      grep -qa -- '--prespin-ms' "$NEWAB" && wo+=(--prespin-ms 100)
+      grep -qa -- '--sysfs-state' "$NEWAB" && wo+=(--sysfs-state)
+      echo "bench-release-scaling: whole-output decode_parallel, $NEW against $OLD (${wo[*]})"
+      rm -f "$W/whole.jsonl"
+      "$NEWAB" run "$W/whole.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB,lbzip2" \
+        --threads "$threads" --rounds {{ROUNDS}} "${wo[@]}" "$W/wikidata.bz2" {{FILES}}
+      "$NEWAB" summary "$W/whole.jsonl" --ref mibz2-whole | tee "$W/whole-summary.txt"
+      rec=$(mktemp -d "$W/record.XXXXXX")
+      python3 bench/release_scaling.py record "$rec" --runs "$W/whole.jsonl" \
+        --env "$W/env.json" --lscpu "$W/lscpu.txt" --ref mibz2-whole \
+        --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" \
+        --arm "lbzip2=lbzip2 $lb" "${files[@]}" \
+        --note "Whole-output decode_parallel: two release builds, each its own mibz2-whole arm; unpinned (${wo[*]})."
+      cp "$W/whole.jsonl" "$W/whole-summary.txt" "$O/"
+      mv "$rec/$(ls "$rec")" "$O/recorded-whole" && rmdir "$rec"
+    else
+      echo "bench-release-scaling: no whole-output run: $NEW's or $OLD's harness has no mibz2-whole arm (before 0.5.26)"
+    fi
     bash bench/bundle.sh "$O"
 
 # The Cells induction elision (#408) against its merge base on this machine, at the thread

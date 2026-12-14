@@ -139,6 +139,52 @@ class DecodeParallel(unittest.TestCase):
         self.assertIn("in-binary A/B", section)
         self.assertIn("| 10 | 1,861 | 2,409 |", section)
 
+    def test_hero_whole_section_keeps_the_scorers_figures(self):
+        """The hero's Whole-output mode shows the 0.5.26 A/B as scored, labelled in-binary."""
+        d = brs.DP_RUNS / "2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26"
+        if not d.exists():
+            self.skipTest("the 0.5.26 decode_parallel record is not here")
+        r = brs.dp_run_data(d)
+        self.assertEqual((r["ref"], r["arms"], r["kind"]), ("0.5.26", ["0.5.26", "0.5.25"], "in-binary"))
+        w = r["corpora"]["wikidata"]
+        self.assertEqual(w["threads"], [2, 4, 8, 10, 12, 20])
+        self.assertEqual((w["mbps"]["0.5.26"][10], w["mbps"]["0.5.25"][10]), (2409.0, 1860.7))
+        # 0.5.25's wall against 0.5.26's: the inverse of the scored 0.7846 [0.7624, 0.8075]
+        est, lo, hi = w["change"]["0.5.25"][10]
+        self.assertAlmostEqual(est, (1 / 0.7846 - 1) * 100, places=1)
+        self.assertTrue(lo < est < hi)
+        self.assertAlmostEqual(lo, (1 / 0.8075 - 1) * 100, places=1)
+        self.assertTrue(w["same_bytes"])
+        self.assertIn("in-binary A/B", r["note"])
+
+    def test_recorded_whole_runs_form_their_own_lineage(self):
+        """A recorded whole-output run is read as a streaming run is, and only such runs chain."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            walls = {"0.5.26": {4: 1.0, 10: 0.5}, "0.5.27": {4: 0.9, 10: 0.4},
+                     "0.5.28": {4: 0.8, 10: 0.35}, ANCHOR: {4: 0.6, 10: 0.3}}
+            a = write_run(root, "a", "0.5.27", "0.5.26", walls, date="2026-12-15")
+            b = write_run(root, "b", "0.5.28", "0.5.27", walls, date="2026-12-20")
+            # a screen's in-binary A/B beside them: carried, never in a lineage
+            screen = brs.DP_RUNS / "2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26"
+            old_runs = brs.DP_RUNS
+            try:
+                if screen.exists():
+                    import shutil
+                    shutil.copytree(screen, root / screen.name)
+                brs.DP_RUNS = root
+                dirs = brs.dp_dirs()
+                self.assertEqual(dirs[:2], [b, a])
+                r = brs.dp_run_data(b)
+                self.assertEqual((r["ref"], r["kind"]), ("0.5.28", "releases"))
+                self.assertIn("hash pass", r["timed"])
+                lin = brs.lineage([d for d in dirs if (d / "runs.jsonl").exists()])
+                self.assertEqual(len(lin), 1)
+                self.assertEqual(lin[0]["releases"], ["0.5.26", "0.5.27", "0.5.28"])
+                self.assertNotIn(screen.name, [x["id"] for x in lin[0]["runs"]])
+            finally:
+                brs.DP_RUNS = old_runs
+
     def test_dp_record_is_not_a_release_scaling_run(self):
         """No decode_parallel record sits in bench/release-scaling/, whose runs feed the curves."""
         self.assertFalse([p for p in brs.RUNS.glob("*/") if (p / "cells.json").exists()])

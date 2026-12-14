@@ -22,6 +22,14 @@ the inverse-variance weighted mean of its paired log ratios over the runs it app
 any two releases compare as the difference of their figures. The chain of each run's direct
 pair is kept as a cross-check, and a release measured in two runs gives a closure residual
 (its two log ratios against lbzip2) as a drift diagnostic.
+
+Whole-output decode_parallel (bench/release-decode-parallel/*/) is a history of its own, never
+pooled, anchored or chained with the streaming reader's. The asset's `whole` section holds its
+records in the same shape (`runs`, `lineage`) for the hero's Whole-output mode: a run recorded
+by `just bench-release-scaling` (runs.jsonl, two release builds' `mibz2-whole` arms and lbzip2)
+goes through run_data() and lineage() as a streaming run does; the 0.5.26 in-binary A/B
+(cells.json, from a release screen's bundle) is carried with its frozen scorer's figures and
+takes no part in any lineage.
 """
 
 import json
@@ -67,7 +75,7 @@ def fmt_change(r: tuple[float, float, float] | None) -> str:
     return f"{sign(est)}% ({sign(lo)}, {sign(hi)}){mark}"
 
 
-def run_section(d: Path) -> str:
+def run_section(d: Path, base: str = "release-scaling") -> str:
     meta = json.loads((d / "meta.json").read_text())
     rows = [json.loads(line) for line in (d / "runs.jsonl").read_text().splitlines() if line.strip()]
     rows = [r for r in rows if not r.get("err")]
@@ -78,7 +86,7 @@ def run_section(d: Path) -> str:
     out = [f"### {meta['date']}: {meta.get('cpu') or meta.get('machine') or d.name}", ""]
     out.append(
         f"{cores} · {meta['rounds']} paired rounds · the reference arm is **{name(ref)}** · "
-        f"[the records](https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/{d.name})"
+        f"[the records](https://github.com/lmmx/mibz2/tree/master/bench/{base}/{d.name})"
     )
     if meta.get("note"):
         out += ["", meta["note"]]
@@ -300,25 +308,91 @@ def dp_section(d: Path) -> str:
     return "\n".join(lines)
 
 
-def dp_main() -> int:
-    dirs = sorted((p for p in DP_RUNS.glob("*/") if (p / "cells.json").exists()), reverse=True) \
-        if DP_RUNS.exists() else []
+def dp_dirs() -> list[Path]:
+    """The whole-output records, newest first: recorded runs (runs.jsonl) and screen A/Bs (cells.json)."""
+    if not DP_RUNS.exists():
+        return []
+    return newest_first([p for p in DP_RUNS.glob("*/") if (p / "meta.json").exists()
+                         and ((p / "runs.jsonl").exists() or (p / "cells.json").exists())])
+
+
+# What a whole-output run times: the `mibz2-whole` arm of examples/ab.rs, as each release's own
+# harness defines it (an ARM@EXE arm runs that build's code)
+WHOLE_TIMED = ("Timed, as recorded: reading the .bz2 into memory, one decode_parallel call, and one "
+               "hash pass over the returned buffer, in each build's own harness.")
+
+
+def dp_run_data(d: Path) -> dict:
+    """One whole-output record for the hero, in run_data()'s shape.
+
+    A recorded run (runs.jsonl) is read exactly as a streaming run is. A screen A/B (cells.json)
+    keeps its frozen scorer's figures: each arm's MB/s, and the older arm's wall against the
+    newer (the inverse of the scored ratio and its interval), with the samples' output hashes.
+    """
+    if (d / "runs.jsonl").exists():
+        return {**run_data(d), "kind": "releases", "timed": WHOLE_TIMED}
+    meta = json.loads((d / "meta.json").read_text())
+    cells = json.loads((d / "cells.json").read_text())
+    (_, old_name), (_, new_name) = list(meta["releases"].items())
+    new, old = new_name.split()[0], old_name.split()[0]
+    hashes = defaultdict(set)  # (file, threads) -> output hashes
+    samples = d / "samples.jsonl"
+    if samples.exists():
+        for line in samples.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                hashes[(r["file"], r["threads"])].add(r["hash"])
+    corpora = {}
+    for corpus in sorted({c["corpus"] for c in cells}):
+        rows = sorted((c for c in cells if c["corpus"] == corpus), key=lambda c: c["threads"])
+        g, lo, hi = zip(*[c["wall_ratio"] for c in rows])
+        corpora[corpus] = {
+            "threads": [c["threads"] for c in rows],
+            "mbps": {new: {c["threads"]: c["mb_s"][new] for c in rows},
+                     old: {c["threads"]: c["mb_s"][old] for c in rows}},
+            "change": {new: {}, old: {c["threads"]: [round((1 / x - 1) * 100, 2) for x in (c["wall_ratio"][0], c["wall_ratio"][2], c["wall_ratio"][1])]
+                                      for c in rows}},
+            "same_bytes": all(len(v) == 1 for k, v in hashes.items() if corpus in k[0]) if hashes else True,
+        }
+    src = meta["source"]
+    return {
+        "id": d.name, "date": meta["date"], "cpu": meta["cpu"], "cores": meta.get("cores"),
+        "cpus": meta.get("cpus"), "rounds": meta["rounds"], "ref": new, "arms": [new, old],
+        "kind": "in-binary", "corpora": corpora,
+        "note": (f"An in-binary A/B, not two release builds: both arms ran in one build of {new}'s source, "
+                 f"{old}'s decode_parallel body verbatim against {new}'s, so only the output assembly differs. "
+                 f"Unpinned. Evidence {src['bundle']} (sha256 {src['sha256'][:12]}…); frozen verdict: {src['verdict']}."),
+        "timed": ("Timed, as recorded: reading the .bz2 into memory, one decode_parallel call, and one hash pass "
+                  "over the returned buffer, in one harness."),
+    }
+
+
+def dp_main() -> tuple[int, dict]:
+    """The whole-output tables (docs/generated/release-decode-parallel.md) and the asset's `whole` section."""
+    dirs = dp_dirs()
     DP_OUT.parent.mkdir(parents=True, exist_ok=True)
-    DP_OUT.write_text("\n\n".join(dp_section(d) for d in dirs) + "\n" if dirs
+    sections = [run_section(d, "release-decode-parallel") if (d / "runs.jsonl").exists() else dp_section(d)
+                for d in dirs]
+    DP_OUT.write_text("\n\n".join(sections) + "\n" if dirs
                       else "No whole-output decode_parallel comparison is recorded yet.\n")
-    return len(dirs)
+    # (only recorded runs, with their anchor, enter a lineage; never a screen's in-binary A/B)
+    whole = {"runs": [dp_run_data(d) for d in dirs],
+             "lineage": lineage([d for d in dirs if (d / "runs.jsonl").exists()])}
+    return len(dirs), whole
 
 
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs)}, separators=(",", ":"), allow_nan=False))
+    n_dp, whole = dp_main()
+    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs), "whole": whole},
+                                separators=(",", ":"), allow_nan=False))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")
     else:
         OUT.write_text("\n\n".join(run_section(d) for d in dirs) + "\n")
     print(f"{OUT.relative_to(ROOT)}, {ASSET.relative_to(ROOT)}: {len(dirs)} release-scaling runs")
-    print(f"{DP_OUT.relative_to(ROOT)}: {dp_main()} decode_parallel comparisons")
+    print(f"{DP_OUT.relative_to(ROOT)}: {n_dp} whole-output decode_parallel records")
 
 
 if __name__ == "__main__":
