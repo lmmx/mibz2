@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "19:17Z check: peer 2 live-verified History view and opened completion PR #3367 (checks pending); peer 3 #3366 green awaiting independent review, own next check 23:13Z; peer 5 #3364 awaiting macOS rerun and review. None terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "19:23Z check: peer 2 completed (#3351/#3360/#3367 merged, History view live-verified, hold released) but unpushed_work true; one recovery request sent. Peer 3 #3366 green awaiting independent review (own check 23:13Z). Peer 5 idle and disconnected, unpushed false, holds pool-lent-bzreader with #3364 open awaiting macOS rerun and review. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 3,
-  "updated_at": "2026-12-14T19:16:45Z"
+  "updated_at": "2026-12-14T19:22:32Z"
 }
