@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": null,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "10:45Z sweep: peer 2 archived after its unpushed flag cleared on recheck (incident 2026-12-14T103600Z-e0a99c, review receipt transient). #3294 i9 screen evidenced 2/2 batches (readback by holder); #3317 queue card merged (#3326); release card #3322 merged; 0.5.25 closeout done (#3325). 4 peers idle mid-work. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "10:57Z sweep: peer 3 archived (#3313 memory rule merged 161c1ff0; #3318 handed off at 9ef3b907, card status=review pr=3318, needs take-review by another agent; holds released; unpushed_work false). #3294 readback WEIGH-MEMORY, CI at d2c94cd8. 3 remain: #3294 holder, #3317 holder, release holder. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-14T10:45:05Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-14T10:56:56Z"
 }
