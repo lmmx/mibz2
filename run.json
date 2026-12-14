@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "Peer 1 archived (completed, unpushed_work false, holds released): size-gated first-touch pool #3340 screened VERDICT BLOCK (text x8 1.127/1.141; Wikidata no gain over shipped first-touch), readback #3345 merged 5c4eaf95; #3340 draft. Outstanding custody 1: peer 4 holds release-0-5-26-history (#3346): part 1 PR #3347 (History: streaming reader vs whole-output decode_parallel, 0.5.26 vs 0.5.25 from the verified release screen bundle 2027a69e) at CI; part 2 awaits bench-release-scaling (started 15:23Z, ~16:53Z) and bench-crossover (~17:25Z), then import, deploy and live verification. Custody extended by owner direction until verified live. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "All peers accounted for and archived (each completed, unpushed_work false, holds released). Outcome: 0.5.26 published and verified (py-0.5.26 = 1aa84807; #3294 whole-output first-touch + #3312 pinned-4 lazy 3/12 under owner exception and \u00a73.5 waiver #3336; frozen verdicts unchanged). #3317 pool dispatch BLOCK and its size-gated first-touch successor #3340 BLOCK (readbacks #3330, #3345); dropped. #3339 workload-weighted \u00a72 rule 2 merged. History: release-0-5-26-history done (#3347 decode_parallel view apart from the streaming reader; #3348 0.5.26 scaling import with \u00a75/\u00a75a readbacks; #3349), live verified by peer and independently by the launcher (release-scaling.json runs[0] = 0.5.26 vs 0.5.25). Left open, unowned: #3318 take-review; 0.5.26 curated changelog entry; crossover architecture-driver stale lock. Incidents: 2026-12-14T103600Z-e0a99c (transient, receipted); #3344 wrong author caught by no-ai-attribution, redone as #3346, closed unmerged. No refill or successor. native archives=6; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-14T15:50:40Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-14T16:52:45Z"
 }
