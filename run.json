@@ -1,15 +1,15 @@
 {
-  "archived": 7,
+  "archived": 8,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "01:51Z checkpoint: peer 2 running (ready-tag follow-up); peer 3 #3294 CI 1 in progress; peer 8 idle until 02:46Z; 393fc0 peer 1 awaiting owner; native archives=7; verified terminal retirements=7; outstanding custody=3",
+  "reason": "01:56Z checkpoint: peer 2 archived (bench-pool-osf-vs-shipped ready at aafed4f1, queued expect=25m; lease released; unpushed_work=false). Incidents from peer 2: run-request route refused (no bench/cooperative recipe JSON), manual ready dispatch used; scheduled Run signal reconcile has not fired since 2026-12-13T15:54Z despite cron */15; stray branch frontier/admit-whole-output-first-touch-production remains. Peer 3 #3294 CI finishing; peer 8 idle until 02:46Z; 393fc0 peer 1 awaiting owner; native archives=8; verified terminal retirements=8; outstanding custody=2",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-14T01:51:06Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-14T01:55:28Z"
 }
