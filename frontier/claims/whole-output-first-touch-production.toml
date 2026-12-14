@@ -1,0 +1,37 @@
+id = "whole-output-first-touch-production"
+title = "Ship whole-output first-touch (candidate 0a276e1a) in decode_parallel under PERFORMANCE-POLICY §1-2 and §2d"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["src/whole.rs", "research/decode-parallel-prefault-output/production/"]
+mechanisms = ["decode-parallel-output-assembly"]
+needs_louis = ""
+question = """
+Production successor of `decode-parallel-prefault-output` (status done: its frozen r1 verdict, short of PASS on the auxiliary 1.02 CPU bound, and its dead-ends row stand, C2). Owner direction 13 December 2026 (#3257, docs/journal/decisions.md) and 14 December 2026 (#3288): the exact candidate `0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1` (origin `claude/whole-output-prefault-r1`) proceeds by the shortest ordinary PERFORMANCE-POLICY §1-2 production route, the CPU bound being auxiliary under §2b and weighed, not a veto, under §2d. A completed research claim does not discharge this production obligation, so this card carries it.
+
+The production change is 0a276e1a's own diff against its merge base 840f6722, unchanged: `src/whole.rs` (the assembly: output reserved in doubling epochs, a scoped helper first-touching 1 MiB pieces at most 2 ahead, one `unsafe` `set_len`), its call in `src/lib.rs` `decode_parallel`, the `mibz2-whole` / `mibz2-whole-append` arms in `examples/ab.rs`, and the Miri selection in `.github/workflows/miri.yml`. Ported onto current master (post-#3253 OSF), not re-shaped. Python `decompress` at threads > 1 is `decode_parallel`, so this is the user-visible whole-output path.
+
+Route (RULES C1 scope 2026-11-10: a merge under PERFORMANCE-POLICY needs no adoption registration; O2 reuses review of unchanged code):
+- §1 correctness: CI's full suite, `whole::b5` (boundary sweep, production shape, differential against `decode` at four shapes including the corrupt-input error kind and block), fuzz-smoke, at the exact integration head.
+- §1 memory safety (B5): implementer's record in research/decode-parallel-prefault-output/README.md; independent adversarial review SOUND at 965262f2 (#2902), whose unsafe code 0a276e1a keeps byte-for-byte (rustfmt reflow of one test only, review 6321632434); Miri's `whole::b5::miri_whole_output_assembly` at the exact head. Any change to `src/whole.rs` beyond 0a276e1a's needs a fresh B5 review.
+- §1 reproducible evidence and §2: the r1 C5 i9 bundle (`bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1`, evidence 03d4e49e, sha256 9b3448b1fc43...) for the 4 and 10-thread cells CI cannot reach; CI's paired bench at the exact head for the rest (it runs the reader arm, so it shows the change is neutral elsewhere, not the gain).
+"""
+why = """
+Wikidata at 10 threads on the i9: 0.818x wall [0.807, 0.828], about 22% more whole-output throughput, for 1.0285x CPU [1.021, 1.036] and at most +12.7 MiB VmHWM. On the conservative ends a 17.2% wall reduction against a 3.6% CPU increase (PERFORMANCE-POLICY §2d's motivating example). No primary cell slower beyond noise; `random` within §2 rule 3.
+"""
+stop_test = """
+Frozen before the exact-head data (14 December 2026). Accept and merge when all hold:
+1. PERFORMANCE-POLICY §2 rules 1-4 on the r1 i9 bundle as already read back (#3255): Wikidata 10T gain beyond noise; no primary cell (Wikidata, text at 4 and 10T) slower beyond noise; secondary wall losses at most 5% point estimate (random 1.024, 1.016); VmHWM growth far inside 10% and 64 MB.
+2. §2d weighing recorded in the PR and delta: at Wikidata 10T, one minus the wall upper bound (0.172) clearly exceeds the CPU upper bound minus one (0.036); CPU rises without wall gain in neutral or secondary cells (text 4T 1.053, random 1.031 and 1.025) are a fixed helper cost of about 0.3 us a page on small outputs and are weighed, not a veto.
+3. CI's paired bench at the exact integration head: no primary cell slower beyond noise and secondary losses within §2 rule 3 (the reader path is unchanged, so this is expected neutral).
+4. A paired native run at the exact head in the PR (`ab run`, arms `mibz2-whole` against `mibz2-whole-append`, interleaved rounds, the session VM's CPUs): no primary corpus slower beyond noise at the threads it measures. A primary loss beyond noise there is STOP for this route, recorded with a narrowing (size threshold or MADV_POPULATE_WRITE, each a distinct registration) as the next step.
+5. §1: green CI on the exact head, including Miri's `whole::b5` selection, and byte-identical output on every corpus.
+6. Release: no merge of `src/` while the 0.5.25 candidate's pinned evidence is being validated (release-0-5-24-a6a); merge after its publication, ship in the next legitimate release.
+"""
+done_when = """
+The production PR merged on master under the gates above, with a delta and CHANGELOG entry, carried into the next release; or a STOP recorded with its scope and the named narrowing left as this claim's next action.
+"""
+premises = ["research/decode-parallel-prefault-output/README.md", "docs/team/PERFORMANCE-POLICY.md", "docs/journal/decisions.md", "frontier/deltas/2026-12-13-prefault-output-owner-production-direction.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3255", "https://github.com/lmmx/mibz2/pull/3257", "https://github.com/lmmx/mibz2/pull/3288", "https://github.com/lmmx/mibz2/pull/2902"]

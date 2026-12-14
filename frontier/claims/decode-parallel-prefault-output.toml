@@ -10,6 +10,7 @@ expected_utility = 3
 owned_paths = ["src/whole.rs", "research/decode-parallel-prefault-output", "bench/cooperative/bench-whole-output-prefault-i9.json"]
 mechanisms = ["decode-parallel-output-assembly"]
 needs_louis = ""
+successor = "whole-output-first-touch-production"
 question = """
 Does porting the whole-output-prefault p8x2 assembly into src/lib.rs `decode_parallel` (output reserved in doubling epochs of spare capacity; a scoped helper thread writes one byte per 4 KiB page in 8 MiB pieces, at most 2 ahead, and hands each piece over a bounded channel; the reader copies blocks into the pieces with `MaybeUninit::write_copy_of_slice`; one `Vec::set_len`; `shrink_to_fit`) cut `decode_parallel` wall on the i9 at equal CPU and at most 48 MiB extra VmHWM? Second arm on the same build: non-temporal stores for the reader's copy into the prefaulted pieces (#2752's calibration halves a prefaulted copy).
 
