@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3324-combined-screen"
+holder = "claude-code"
+instance = "6ad5271655f7d54b"
+session = "60d465fa846c"
+claimed_at = "2026-12-14T10:13:02+00:00"
+expires = "2026-12-14T12:13:02+00:00"
+owned_paths = ["research/composition-probes/review-3324-combined-screen/"]
+mechanisms = ["exact-head-review-3324"]
+programmes = ["decoder-composition"]
+question = "Independent review of PR #3324 (0.5.26 combined decode_parallel screen registration, before data) at its exact head by an instance that did not write it."
+checkpoint = "work"
+base = "e3ad9b521aebc29ea934e345b46d80811fd543ce"
+released = false
