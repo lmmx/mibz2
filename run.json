@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:34Z: 10 peers in custody, none terminal. Trade-off reader duplicates reconciled (#3289, #3293 merged; #3290, #3291 closed; #3292, #3295 open). Peer 1 reviewed #3294 (0a276e1a to production): not fit to queue, R1 needs a 20-thread cell (Python default on i9). Pending follow-on, not yet on master: origin claude/tradeoff-reader-repair @ d7f21fc7 (commit 9c490e09: coop-grid adapter reproducing #3255 r1, #3255 manifest item, BLOCKED display), to rebase onto #3295 under performance-tradeoff-pressure; its author could not open PRs. native archives=0; verified terminal retirements=0; outstanding custody=10",
+  "reason": "checkpoint 00:43Z: peer 6 archived (idle, no leases, unpushed_work=false; its reader-repair branch claude/tradeoff-reader-repair @ d7f21fc7 preserved on origin and recorded with the sensor seam in the #3300 delta). Owner RSS direction relayed verbatim to all peers; \u00a72 rule 4 amendment #3300 open for independent review. 0.5.25 holder: \u00a73.5 preflight against py-0.5.24 VALID PASS at a69b94ad (re-judged by holder); recalibration readback 01:15Z. native archives=1; verified terminal retirements=1; outstanding custody=9",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
-  "unarchived": 10,
-  "updated_at": "2026-12-14T00:34:35Z"
+  "unarchived": 9,
+  "updated_at": "2026-12-14T00:41:38Z"
 }
