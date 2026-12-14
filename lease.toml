@@ -9,4 +9,4 @@ mechanisms = ["review-3366"]
 programmes = ["decoder-composition"]
 question = "Independent review (incl. B5 for new/changed unsafe) of #3366 at 1a9770b6e231c0d847b8c159b0616e92f2dc6011 (whole-output parallel placement production): fit to queue its physical i9 screen or not; resolve substantive findings."
 base = "2f50d4d57f2c52800fb377bcf66ba222a354dda6"
-released = false
+released = true
