@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-crossover/20261214T153426Z-1aa8480793b0",
+ "branch": "master",
+ "eta": "2026-12-14T16:04:26Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-crossover-20261214T153419Z.log",
+ "overdue_at": "2026-12-14T16:34:26Z",
+ "overrun_factor": 2,
+ "pin": "1aa8480793b086a26ffe10a29a7dc7b3378e2728",
+ "recipe": "bench-crossover",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-14T15:34:26Z"
+}
