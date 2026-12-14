@@ -2419,6 +2419,11 @@ bench-t116-i9-stage3:
 bench-t116-k4-l2-miss-price:
     bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
 
+# The whole-block pool with OSF against the shipped decoder (decoder-composition--pool-osf-vs-shipped):
+# matched corpus sizes, timing boundary, core budget and output contract. Decides the pool's production route.
+bench-pool-osf-vs-shipped:
+    bash research/composition-probes/pool-osf-vs-shipped/physical.sh
+
 # OSF (src port) x incremental discovery inside the fully paid pool. Atomic diagnostic.
 bench-osf-pshl-composed:
     bash research/composition-probes/osf-production-port/composed/physical.sh
