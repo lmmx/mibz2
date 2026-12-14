@@ -277,42 +277,210 @@ def lineage(dirs: list[Path]) -> list[dict]:
 
 
 def dp_section(d: Path) -> str:
-    """One recorded decode_parallel comparison (cells.json, meta.json) as a Markdown section."""
+    """One recorded whole-output decode_parallel comparison as a Markdown section (either shape)."""
+    r = dp_data(d)
+    new, old = r["new"], r["old"]
+    src = r["source"]
     meta = json.loads((d / "meta.json").read_text())
-    cells = json.loads((d / "cells.json").read_text())
-    (ref, ref_name), (cand, cand_name) = list(meta["releases"].items())
-    new, old = cand_name.split()[0], ref_name.split()[0]
-    src = meta["source"]
-    lines = [
-        f"### {new} against {old}: whole-output `decode_parallel`, {meta['date']}, {meta['cpu']}",
-        "",
-        f"{meta['view']}. {meta['method']} Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`), "
-        f"scored by `{src['scorer']}`; its frozen verdict: {src['verdict']}.",
-    ]
-    for corpus in sorted({c["corpus"] for c in cells}, key=lambda c: (c != "wikidata", c != "text", c)):
-        lines += ["", f"**{corpus}** ({meta['output_bytes'][corpus]:,} bytes of output)", "",
+    view = meta.get("view") or "Whole-output decode_parallel (Python mibz2.decompress)"
+    lines = [f"### {new} against {old}: whole-output `decode_parallel`, {r['date']}, {r['cpu']}", ""]
+    tail = ""
+    if src:
+        tail = f" Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`)"
+        if meta.get("source", {}).get("scorer"):
+            tail += f", scored by `{meta['source']['scorer']}`"
+        tail += f"; its frozen verdict: {src['verdict']}." if src.get("verdict") else "."
+    lines.append(f"{view}. {r['method']}{tail}")
+    for corpus, c in r["corpora"].items():
+        size = f" ({c['bytes']:,} bytes of output)" if c.get("bytes") else ""
+        lines += ["", f"**{corpus}**{size}", "",
                   f"| threads | {old} MB/s | {new} MB/s | {new} wall over {old} (95% interval) | peak memory |",
                   "|--:|--:|--:|--:|--:|"]
-        for c in sorted((c for c in cells if c["corpus"] == corpus), key=lambda c: c["threads"]):
-            g, lo, hi = c["wall_ratio"]
-            lines.append(f"| {c['threads']} | {c['mb_s'][old]:,.0f} | {c['mb_s'][new]:,.0f} | "
-                         f"{fmt_change((g, lo, hi))} | {c['vmhwm_delta_mib']:+.1f} MiB |".replace("| -", "| \u2212"))
+        for t in c["threads"]:
+            k = str(t)
+            ch = c["change"].get(k)
+            rss = c["rss_delta_mib"].get(k)
+            lines.append(f"| {t} | {c['mbps'][old].get(k, 0):,.0f} | {c['mbps'][new].get(k, 0):,.0f} | "
+                         f"{fmt_change(tuple(1 + x / 100 for x in ch) if ch else None)} | "
+                         f"{'–' if rss is None else f'{rss:+.1f} MiB'} |".replace("| -", "| \u2212"))
     return "\n".join(lines)
 
 
 def dp_main() -> int:
-    dirs = sorted((p for p in DP_RUNS.glob("*/") if (p / "cells.json").exists()), reverse=True) \
-        if DP_RUNS.exists() else []
+    dirs = dp_records()
     DP_OUT.parent.mkdir(parents=True, exist_ok=True)
     DP_OUT.write_text("\n\n".join(dp_section(d) for d in dirs) + "\n" if dirs
                       else "No whole-output decode_parallel comparison is recorded yet.\n")
     return len(dirs)
 
 
+def _pct(r: tuple[float, float, float] | list[float] | None) -> list[float] | None:
+    return [round((x - 1) * 100, 2) for x in r] if r else None
+
+
+def _corpus_order(c: str) -> tuple:
+    return (c != "wikidata", c != "text", c)
+
+
+def dp_records() -> list[Path]:
+    """The whole-output records, newest first: a scored A/B (cells.json) or a release run (runs.jsonl)."""
+    if not DP_RUNS.exists():
+        return []
+    dirs = [p for p in DP_RUNS.glob("*/") if (p / "meta.json").exists()
+            and ((p / "cells.json").exists() or (p / "runs.jsonl").exists())]
+
+    def key(d: Path) -> tuple:
+        meta = json.loads((d / "meta.json").read_text())
+        return (meta.get("date", ""), _version(_dp_pair(meta)[0]) or (), d.name)
+    return sorted(dirs, key=key, reverse=True)
+
+
+def _dp_pair(meta: dict) -> tuple[str, str]:
+    """(new, old) release versions of a whole-output record."""
+    if "releases" in meta:  # a scored A/B: the reference arm first, then the candidate
+        (_, old_name), (_, new_name) = list(meta["releases"].items())
+        return new_name.split()[0], old_name.split()[0]
+    labels, ref = meta["arms"], meta["ref"]
+    old = next(v for a, v in labels.items() if a != ref)
+    return labels[ref], old
+
+
+def dp_data(d: Path) -> dict:
+    """One whole-output record for the hero's decode_parallel view.
+
+    Two shapes are read, and both give the same fields:
+    - a scored in-binary A/B (cells.json, meta.json's `releases` and `source`), as 0.5.26's
+      release screen was recorded: both arms in one build, only the output assembly differs;
+    - a release-against-release run (runs.jsonl, the release_scaling.py record), as
+      `just bench-release-decode-parallel` records: each release's own `decode_parallel`.
+    Per corpus: each release's MB/s of output at each thread count (the median of its rounds),
+    the new release's paired wall and CPU change against the old one with 95% intervals, the
+    peak-memory difference, and whether their outputs were the same bytes.
+    """
+    meta = json.loads((d / "meta.json").read_text())
+    new, old = _dp_pair(meta)
+    corpora = {}
+    if (d / "cells.json").exists():
+        cells = json.loads((d / "cells.json").read_text())
+        same = True
+        if (d / "samples.jsonl").exists():
+            hashes = defaultdict(lambda: defaultdict(set))  # (file, threads) -> arm -> {hash}
+            for line in (d / "samples.jsonl").read_text().splitlines():
+                if line.strip():
+                    s = json.loads(line)
+                    hashes[(s["file"], s["threads"])][s["arm"]].add(s["hash"])
+            same = all(len(set().union(*arms.values())) == 1 for arms in hashes.values())
+        for corpus in sorted({c["corpus"] for c in cells}, key=_corpus_order):
+            cs = sorted((c for c in cells if c["corpus"] == corpus), key=lambda c: c["threads"])
+            corpora[corpus] = {
+                "bytes": meta.get("output_bytes", {}).get(corpus),
+                "threads": [c["threads"] for c in cs],
+                "mbps": {v: {str(c["threads"]): c["mb_s"][v] for c in cs} for v in (new, old)},
+                "change": {str(c["threads"]): _pct(c["wall_ratio"]) for c in cs},
+                "cpu_change": {str(c["threads"]): _pct(c.get("cpu_ratio")) for c in cs if c.get("cpu_ratio")},
+                "rss_delta_mib": {str(c["threads"]): c["vmhwm_delta_mib"] for c in cs if "vmhwm_delta_mib" in c},
+                "same_bytes": same,
+            }
+        kind, rounds, src = "in-binary", meta["rounds"], meta.get("source")
+        method = meta.get("method", "")
+    else:
+        rows = [json.loads(line) for line in (d / "runs.jsonl").read_text().splitlines() if line.strip()]
+        rows = [r for r in rows if not r.get("err")]
+        ref, labels = meta["ref"], meta["arms"]
+        old_arm = next(a for a in labels if a != ref)
+        by = defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            by[(r["corpus"], r["threads"])][r["arm"]].append(r)
+        for corpus in sorted({c for c, _ in by}, key=_corpus_order):
+            threads = sorted(t for c, t in by if c == corpus)
+            mbps, change, cpu_change, rss, same, nbytes = {new: {}, old: {}}, {}, {}, {}, True, None
+            for t in threads:
+                cell, k = by[(corpus, t)], str(t)
+                for a, v in ((ref, new), (old_arm, old)):
+                    if cell.get(a):
+                        mbps[v][k] = round(statistics.median(r["out"] / r["wall"] / 1e6 for r in cell[a]), 1)
+                        nbytes = nbytes or cell[a][0]["out"]
+                olds = {r["round"]: r for r in cell.get(old_arm, [])}
+                pairs = [(r, olds[r["round"]]) for r in cell.get(ref, []) if r["round"] in olds]
+                change[k] = _pct(ratio([math.log(a["wall"] / b["wall"]) for a, b in pairs]))
+                if all(a.get("cpu") and b.get("cpu") for a, b in pairs):
+                    cpu_change[k] = _pct(ratio([math.log(a["cpu"] / b["cpu"]) for a, b in pairs]))
+                if all(a.get("rss_kb") and b.get("rss_kb") for a, b in pairs) and pairs:
+                    rss[k] = round(statistics.median(a["rss_kb"] - b["rss_kb"] for a, b in pairs) / 1024, 1)
+                if {r["hash"] for r in cell.get(ref, [])} != {r["hash"] for r in olds.values()}:
+                    same = False
+            corpora[corpus] = {"bytes": nbytes, "threads": threads, "mbps": mbps,
+                               "change": {k: v for k, v in change.items() if v},
+                               "cpu_change": {k: v for k, v in cpu_change.items() if v},
+                               "rss_delta_mib": rss, "same_bytes": same}
+        kind, rounds, src = "releases", meta["rounds"], meta.get("source")
+        method = meta.get("note") or (f"Two release builds: {new}'s and {old}'s own decode_parallel, "
+                                      "each in its own release's harness binary, paired round by round.")
+    return {
+        "id": d.name, "date": meta["date"], "cpu": meta.get("cpu") or meta.get("machine") or d.name,
+        "cores": meta.get("cores"), "cpus": meta.get("cpus"), "rounds": rounds,
+        "new": new, "old": old, "kind": kind, "method": method,
+        "source": {k: src[k] for k in ("bundle", "sha256", "evidence_commit", "verdict") if k in src} if src else None,
+        "corpora": corpora,
+    }
+
+
+def dp_lineage(runs: list[dict]) -> list[dict]:
+    """The whole-output releases in sequence, per machine and corpus, from consecutive records.
+
+    Each record pairs a release with the one before it, so the records chain: release k's
+    whole-output wall time against the oldest release's is the product of the links' paired
+    ratios (their logs added, their variances added). The chain is the newest record's and
+    each older record whose new release is the previous link's old one; a gap ends it. Each
+    release's MB/s is as measured in the newest record that ran it. Runs on different
+    machines are never chained.
+    """
+    out = []
+    for cpu in sorted({r["cpu"] for r in runs}):
+        recs = [r for r in runs if r["cpu"] == cpu]  # newest first
+        chain = [recs[0]]
+        for r in recs[1:]:
+            if r["new"] == chain[-1]["old"]:
+                chain.append(r)
+        chain.reverse()  # oldest link first
+        releases = [chain[0]["old"]] + [r["new"] for r in chain]
+        for corpus in sorted({c for r in chain for c in r["corpora"]}, key=_corpus_order):
+            if not all(corpus in r["corpora"] for r in chain):
+                continue
+            threads = sorted(set.intersection(*(set(r["corpora"][corpus]["threads"]) for r in chain)))
+            per = {}
+            for t in threads:
+                k, x, v, pts = str(t), 0.0, 0.0, []
+                for i, rel in enumerate(releases):
+                    if i:
+                        ch = chain[i - 1]["corpora"][corpus]["change"].get(k)
+                        if not ch:
+                            break
+                        lw, lo, hi = (math.log(1 + c / 100) for c in ch)
+                        se = (hi - lo) / (2 * t975(chain[i - 1]["rounds"] - 1))
+                        x, v = x + lw, v + se * se
+                    hw = 1.96 * math.sqrt(v)
+                    # throughput since the oldest release: up is faster (the inverse of wall)
+                    since = [round((math.exp(-x) - 1) * 100, 2), round((math.exp(-x - hw) - 1) * 100, 2),
+                             round((math.exp(-x + hw) - 1) * 100, 2)]
+                    src = next((r for r in reversed(chain) if rel in (r["new"], r["old"])), None)
+                    mb = src["corpora"][corpus]["mbps"].get(rel, {}).get(k) if src else None
+                    pts.append({"release": rel, "since": since, "mb": mb, "from": src["id"] if src else None})
+                if len(pts) == len(releases):
+                    per[k] = pts
+            if per:
+                out.append({"cpu": cpu, "corpus": corpus, "releases": releases,
+                            "records": [r["id"] for r in chain], "per_thread": per})
+    return out
+
+
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs)}, separators=(",", ":"), allow_nan=False))
+    dp = [dp_data(d) for d in dp_records()]
+    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
+                                 "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []}},
+                                separators=(",", ":"), allow_nan=False))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")
     else:

@@ -293,6 +293,66 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
 
+# Whole-output decode_parallel, the new release against the last (RELEASING §5, beside
+# bench-release-scaling; owner direction 14 December 2026, #3350). Release scaling times the
+# streaming reader (BzReader::parallel); this times `mibz2::decode_parallel` returning the whole
+# output in one buffer (Python's mibz2.decompress), each release's own, from its own `ab`
+# (`mibz2-whole`, from 0.5.26 on), with the same harness options, threads and rounds. The record
+# goes to bench/release-decode-parallel/ and feeds History's Whole-output decode_parallel view
+# (docs/scripts/bench_release_scaling.py), never the streaming curves.
+#   just bench-release-decode-parallel
+#   just bench-release-decode-parallel v0.5.27 v0.5.26 10 "1,4,10,20" /path/to/big.bz2
+bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    selection=$(python3 bench/release_scaling.py select --new "{{NEW}}" --old "{{OLD}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
+    W=$PWD/target/release-scaling
+    mkdir -p "$W"
+    O=$W/decode-parallel-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-release-decode-parallel: $NEW against $OLD (whole-output decode_parallel)"
+    echo "release commits: $(git rev-parse --verify "$NEW^{commit}") $(git rev-parse --verify "$OLD^{commit}")"
+    for v in "$NEW" "$OLD"; do
+      [ -d "$W/build-$v" ] || git worktree add -q --detach "$W/build-$v" "$v"
+      (cd "$W/build-$v" && cargo build -q --release --example ab --example windows)
+    done
+    NEWAB=$W/build-$NEW/target/release/examples/ab
+    OLDAB=$W/build-$OLD/target/release/examples/ab
+    # (both releases' harness must have the whole-output arm: 0.5.26 on)
+    for ab in "$NEWAB" "$OLDAB"; do
+      grep -qa -- 'mibz2-whole' "$ab" || { echo "bench-release-decode-parallel: $ab has no mibz2-whole arm (before 0.5.26)"; exit 1; }
+    done
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    threads="{{THREADS}}"
+    [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
+    "$NEWAB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    hold=(); hold_cpu=${HOLD_CPU:-auto}
+    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$NEWAB"; then
+      hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
+    fi
+    "$NEWAB" run "$O/runs.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB" \
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    files=(--file "wikidata=$W/wikidata.bz2")
+    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    rec=$(mktemp -d "$W/record.XXXXXX")
+    python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
+      --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
+      --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
+      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+    mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
+    bash bench/bundle.sh "$O"
+
 # The Cells induction elision (#408) against its merge base on this machine, at the thread
 # counts where the shipped decoder uses Cells (below 6 physical cores) and two above as a
 # no-change check (#145 LOG on the queue entry). The release-scaling recipe, pinned to two commits.

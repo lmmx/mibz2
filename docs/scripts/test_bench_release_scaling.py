@@ -139,6 +139,99 @@ class DecodeParallel(unittest.TestCase):
         self.assertIn("in-binary A/B", section)
         self.assertIn("| 10 | 1,861 | 2,409 |", section)
 
+    def test_recorded_0526_feeds_the_hero(self):
+        """The hero's decode_parallel view reads the 0.5.26 record with the scorer's figures."""
+        d = brs.DP_RUNS / "2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26"
+        if not d.exists():
+            self.skipTest("the 0.5.26 decode_parallel record is not here")
+        r = brs.dp_data(d)
+        self.assertEqual((r["new"], r["old"], r["kind"]), ("0.5.26", "0.5.25", "in-binary"))
+        self.assertEqual(list(r["corpora"]), ["wikidata", "text", "random"])
+        w = r["corpora"]["wikidata"]
+        self.assertEqual(w["mbps"]["0.5.26"]["10"], 2409.0)
+        self.assertEqual(w["mbps"]["0.5.25"]["10"], 1860.7)
+        self.assertEqual(w["change"]["10"], [-21.54, -23.76, -19.25])
+        self.assertTrue(w["same_bytes"])
+        self.assertEqual(r["source"]["sha256"],
+                         "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91")
+
+    def test_release_run_record_chains_onto_an_ab_record(self):
+        """A release-against-release run (runs.jsonl) reads like a scored A/B and chains onto it."""
+        src = brs.DP_RUNS / "2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26"
+        if not src.exists():
+            self.skipTest("the 0.5.26 decode_parallel record is not here")
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(src, root / src.name)
+            d = root / "2026-12-20-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27"
+            d.mkdir()
+            old_arm = "mibz2-whole@/build-v0.5.26/ab"
+            meta = {"date": "2026-12-20", "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz", "cpus": 20,
+                    "cores": 10, "ref": "mibz2-whole", "arms": {"mibz2-whole": "0.5.27", old_arm: "0.5.26"},
+                    "rounds": len(NOISE)}
+            (d / "meta.json").write_text(json.dumps(meta))
+            lines = []
+            for t in (2, 10):
+                for i, e in enumerate(NOISE):
+                    for k, (arm, wall) in enumerate(((old_arm, 0.1), ("mibz2-whole", 0.08))):
+                        w = wall * math.exp(NOISE[(i + 3 * k) % len(NOISE)])
+                        lines.append(json.dumps({"round": i, "corpus": "wikidata", "threads": t, "arm": arm,
+                                                 "wall": w, "cpu": w * t, "rss_kb": 300000 + 1024 * k,
+                                                 "out": 2e8, "hash": "h", "err": ""}))
+            (d / "runs.jsonl").write_text("\n".join(lines) + "\n")
+            saved = brs.DP_RUNS
+            brs.DP_RUNS = root
+            try:
+                recs = brs.dp_records()
+                runs = [brs.dp_data(x) for x in recs]
+                section = brs.dp_section(d)
+            finally:
+                brs.DP_RUNS = saved
+        self.assertEqual([r["new"] for r in runs], ["0.5.27", "0.5.26"])  # newest first
+        r = runs[0]
+        self.assertEqual((r["old"], r["kind"]), ("0.5.26", "releases"))
+        w = r["corpora"]["wikidata"]
+        self.assertEqual(w["threads"], [2, 10])
+        self.assertAlmostEqual(w["mbps"]["0.5.27"]["10"], 2e8 / 0.08 / 1e6, delta=30)
+        self.assertLess(w["change"]["10"][2], 0)  # faster, its interval below zero
+        self.assertAlmostEqual(w["rss_delta_mib"]["10"], 1.0)
+        self.assertIn("| 10 |", section)
+        g = next(g for g in brs.dp_lineage(runs) if g["corpus"] == "wikidata")
+        self.assertEqual(g["releases"], ["0.5.25", "0.5.26", "0.5.27"])
+        self.assertEqual(sorted(g["per_thread"], key=int), ["2", "10"])  # threads both records ran
+        p = g["per_thread"]["10"]
+        # throughput since 0.5.25: the two links' wall ratios multiplied, inverted
+        expect = 1 / ((1 + w["change"]["10"][0] / 100) * (1 - 0.2154)) - 1
+        self.assertAlmostEqual(p[2]["since"][0] / 100, expect, places=3)
+        self.assertLess(p[2]["since"][1], p[2]["since"][0])
+        # each release's MB/s from the newest record that ran it
+        self.assertEqual(p[1]["from"], d.name)
+        self.assertEqual(p[0]["mb"], 1860.7)
+
+    def test_gap_ends_the_chain(self):
+        """Records that do not follow on (a release missing between them) are not chained."""
+        a = {"id": "a", "cpu": "X", "new": "0.3.0", "old": "0.2.0", "rounds": 10,
+             "corpora": {"c": {"threads": [1], "mbps": {"0.3.0": {"1": 2.0}, "0.2.0": {"1": 1.0}},
+                               "change": {"1": [-50.0, -51.0, -49.0]}}}}
+        b = {"id": "b", "cpu": "X", "new": "0.1.5", "old": "0.1.0", "rounds": 10,
+             "corpora": {"c": {"threads": [1], "mbps": {"0.1.5": {"1": 1.0}, "0.1.0": {"1": 1.0}},
+                               "change": {"1": [0.0, -1.0, 1.0]}}}}
+        g = brs.dp_lineage([a, b])
+        self.assertEqual([x["releases"] for x in g], [["0.2.0", "0.3.0"]])
+        self.assertAlmostEqual(g[0]["per_thread"]["1"][1]["since"][0], 100.0)
+
+    def test_asset_carries_decode_parallel_apart(self):
+        """The hero's asset keeps decode_parallel in its own section, never among the streaming runs."""
+        brs.main()
+        asset = json.loads(brs.ASSET.read_text())
+        dp = asset["decode_parallel"]
+        self.assertEqual(bool(dp["runs"]), bool(brs.dp_records()))
+        # each section from its own directory (a record's id is its directory's name there)
+        self.assertEqual({r["id"] for r in dp["runs"]}, {p.name for p in brs.dp_records()})
+        self.assertTrue(all((brs.RUNS / r["id"] / "runs.jsonl").exists() for r in asset["runs"]))
+        self.assertFalse([r for r in asset["runs"] if any("whole" in a for a in r["arms"])])
+
     def test_dp_record_is_not_a_release_scaling_run(self):
         """No decode_parallel record sits in bench/release-scaling/, whose runs feed the curves."""
         self.assertFalse([p for p in brs.RUNS.glob("*/") if (p / "cells.json").exists()])
