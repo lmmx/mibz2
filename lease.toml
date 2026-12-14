@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3332-release-decode-parallel"
+holder = "claude-code"
+instance = "c0f75e2b79881437"
+session = "b49e8c0c708e"
+claimed_at = "2026-12-14T11:30:46+00:00"
+expires = "2026-12-14T19:30:46+00:00"
+owned_paths = ["research/composition-probes/review-3332-release-decode-parallel/"]
+mechanisms = ["review-3332-exact-head"]
+programmes = ["decoder-composition"]
+question = "Independent pre-data exact-head review of #3332 (amendment of the 0.5.26 release decode_parallel screen #3324 to two arms at the final pin 87364978): fit to queue?"
+checkpoint = "research/review-3332"
+base = "87364978e979f9cd0d0d3293f3d8747b65dab44e"
+released = false
