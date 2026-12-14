@@ -115,8 +115,14 @@ re-checked composed: by this screen re-pinned, or by the release's composed meas
 ## Before data (cloud container, 14 December 2026; not evidence)
 
 - `cargo clippy --all-targets [--all-features] -D warnings` is clean, and `cargo fmt` has been run.
-- `pooled::` passes 3 of 3, and `parallel::plan_tests` passes, including the two updated
-  i9-simulation tests.
+- The full local `cargo test --release` passes. That includes `pooled::` (3/3),
+  `parallel::plan_tests` with its two updated i9-simulation tests, and
+  `tests/service_default.rs`. That file's `on` helper now accepts the pool at the unpinned
+  cell from ten threads: there it builds no stream decoder, or exactly one when it falls back
+  on bad input. The helper checks the pool's bytes and result against `decode_parallel_stream`
+  on the same simulated machine, and that fallback decoder is the one the existing plan
+  assertions check. This was a test-only commit after `63fb7905`, so the carry test still
+  holds.
 - An `ab` smoke on text at 2 and 4 threads, `--unpinned`, on a 4-vCPU VM (not the i9, so the
   dispatch is off): every arm gives `fc777964fd9417b8`, `mibz2-dp-pool-from-99` passes, and
   `-pool-from-2` is refused as registered.
