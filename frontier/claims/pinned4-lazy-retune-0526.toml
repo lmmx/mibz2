@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "blocked"
+status = "done"
 pr = 3312
 successor = "release-0-5-26"
 owned_paths = ["src/parallel.rs", "tests/service_default.rs"]
@@ -27,6 +27,13 @@ Steps:
 3. CI green, with its paired bench under PERFORMANCE-POLICY §2.
 4. A §3.5 preflight on the retuned candidate against the then-latest release (0.5.25), with text 4T as the known risk cell. A FAIL is reverted byte-identically and recorded, never re-run to chase a pass.
 5. Release in 0.5.26 through the ordinary gated procedure.
+
+Outcome, 14 December 2026 (stop test, second branch): §3.5 on the retuned candidate 87364978
+against py-0.5.25 is a VALID FAIL on text 4T, 1.0316 [1.0105, 1.0532] (bundle
+release-preflight/20261214T114115Z, sha256 a9a59212...f570, evidence 94c61ed4), with Wikidata 4T
+0.6702. The change is reverted byte-identically to e1599add^ (release-0-5-26), recorded in
+frontier/deltas/2026-12-14-release-0-5-26-preflight-fail.md. Route-aware successor (text keeps the
+eager plan): a distinct registration, not on 0.5.26's path.
 """
 why = """
 A frozen, physically measured C6 adoption (−33% Wikidata wall and −46% peak memory at pinned 4 threads) is accepted production work owed to a release (frontier/README.md, "Close the loop from useful results to releases"; RELEASING §5c). The owner deferred it from 0.5.25 to 0.5.26 rather than dropping it.
