@@ -1,7 +1,7 @@
 id = "result-to-release"
 holder = "claude-code"
 instance = "b5e637e25dd9becd"
-session = "693dc4949dae"
+session = "564fc58b9628"
 claimed_at = "2026-12-14T02:49:10+00:00"
 expires = "2026-12-14T17:26:25+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
@@ -9,7 +9,7 @@ mechanisms = ["result-to-release-pressure"]
 base = "b9ba4587c9980267aeacaa77878115f63d4ea7d8"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 3305
 pr_head = "f14d91e113d2806e1dcd3a7f6b19831b4215a926"
 producer_instance = "6850256de8603354"
