@@ -235,11 +235,17 @@ class EscalationNegatives(unittest.TestCase):
 
     def test_parity_safety_memory_failures_decide(self):
         for kw in ({"parity": (62, 63)}, {"errors_ok": False}, {"safety_ok": False},
-                   {"cells": local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)},
+                   {"allocation": "unbounded"},
                    {"failed": (pt.Gate("text", 1, "memory"),)}):
             d = cl(local(**kw))
             self.assertEqual(d.status, "none", kw)
             self.assertIn("hard failure", d.reasons[0])
+
+    def test_bounded_memory_growth_is_weighed_not_a_veto(self):
+        """§2 rule 4 (14 December 2026): growth beyond 10% is reported, never a hard failure."""
+        d = cl(local(cells=local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)))
+        self.assertNotEqual(d.status, "none")
+        self.assertTrue(any("§2 rule 4 report: peak RSS +15.0% at records/2" in r for r in d.risks))
 
     def test_missing_evidence_is_unknown(self):
         for kw in ({"candidate": None}, {"parity": None}, {"verified": None}, {"cells": ()},
@@ -592,7 +598,8 @@ class AuxiliaryClass(unittest.TestCase):
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.01").kind, "other")
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.0").kind, "primary-timing")
         self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.03 > 1.02").kind, "auxiliary")
-        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "memory")
+        # §2 rule 4 (14 December 2026) sets no numeric memory veto: every registered bound is a target
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "auxiliary")
         self.assertEqual(pt._finding_gate("guard exceeded somewhere").kind, "other")
         no_findings = pt.from_findings_summary({"verdict": "STOP", "cells": {}}, [], {}, **{
             k: v for k, v in kw.items() if k != "parity"})
@@ -834,10 +841,6 @@ class CpuIsWeighed(unittest.TestCase):
         self.assertIn("text/10 wall", d.reasons[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 INV = "decoder-composition--whole-output-first-touch-production"
 LEASE = {"holder": "claude-code", "mechanisms": ["decode-parallel-output-assembly"],
          "question": "Production validation of 0a276e1a"}
@@ -880,6 +883,19 @@ class CooperativeIntake(unittest.TestCase):
         return pt.from_cooperative(plan, recs, source="t", candidate=it["candidate"], base=it["base"],
                                    ref_arm=it["ref_arm"], cand_arm=it["cand_arm"], corpora=it["corpora"],
                                    rule=rule or it["rule"], verified=True)
+
+    def test_r1_reads_as_accepted_memory_and_a_held_production_route(self):
+        # With the amended rule 4 (#3313): no memory veto; MiB measured, so only allocation remains.
+        self.assertEqual({k[:2]: round(v, 1) for k, v in self.ev.rss_mib if k[0] != "wikidata"},
+                         {("text", 4): 3.9, ("text", 10): 2.5, ("random", 4): 3.1, ("random", 10): 3.0})
+        ctx = pt.live_context(self.ctx, claims={"decoder-composition": {"status": "open", "programme": True}},
+                              all_holds={INV: ("s", {**LEASE, "live": True})}, live=_live)
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual((d.status, d.evidence_class, d.route), ("suppressed", "auxiliary", "production-admission"))
+        self.assertEqual(d.action, f"{INV} held by claude-code; do not duplicate")
+        memory = [r for r in d.risks if "rule 4" in r]
+        self.assertIn("+3.9 MiB", memory[0])
+        self.assertTrue(memory[-1].endswith("once the PR shows bounded allocation"))
 
     def test_minimum_effect_stop_is_auxiliary_and_stops(self):
         rule = copy.deepcopy(self.item["rule"])
@@ -971,3 +987,62 @@ class InvestigationSuccessor(unittest.TestCase):
         ctx = pt.live_context(ctx_for(ev, successors=[{"claim": INV}]), claims=claims, all_holds={},
                               live=_live)
         self.assertNotIn("investigation", ctx.successors[0])
+class MemoryIsWeighed(unittest.TestCase):
+    """PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026: memory economy is weighed."""
+
+    GAIN = cell("wikidata", 10, "wall", 0.818, 0.80, 0.83)  # #3294's substantial primary gain
+
+    def aux(self, **kw):
+        base = dict(source="s", instrument="target", verdict="STOP", candidate=C1819, base="b" * 40,
+                    verified=True, parity=(1, 1), errors_ok=True,
+                    cells=(self.GAIN, cell("text", 4, "rss", 1.14, 1.12, 1.16),
+                           cell("random", 4, "rss", 1.11, 1.10, 1.12)),
+                    failed=(pt.Gate("text", 4, "auxiliary"), pt.Gate("random", 4, "auxiliary")))
+        base.update(kw)
+        return pt.Evidence(**base)
+
+    def test_growth_elsewhere_with_substantial_gain_is_accepted_by_rule(self):
+        d = cl(self.aux())
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "signal"))
+        self.assertTrue(any("peak RSS +14.0% at text/4" in r for r in d.risks))
+        self.assertTrue(any("peak RSS +11.0% at random/4" in r for r in d.risks))
+        rule = [r for r in d.risks if r.startswith("§2 rule 4: accepted by rule")]
+        self.assertEqual(len(rule), 1)
+        self.assertIn("wikidata/10 wall 0.8180", rule[0])
+        self.assertIn("bounded allocation and at most 64 MiB", rule[0])
+
+    def test_measured_absolute_and_bounded_allocation_complete_the_rule(self):
+        d = cl(self.aux(allocation="bounded", rss_mib=((("text", 4, ""), 9.5), (("random", 4, ""), 3.0))))
+        self.assertTrue(any("+9.5 MiB" in r for r in d.risks))
+        self.assertIn("§2 rule 4: accepted by rule given the substantial primary gain "
+                      "wikidata/10 wall 0.8180 [0.8000, 0.8300]", d.risks)
+
+    def test_above_64_mib_or_small_gain_is_the_authors_weighing(self):
+        big = cl(self.aux(rss_mib=((("text", 4, ""), 80.0),)))
+        self.assertTrue(any("above 64 MiB" in r and "text/4" in r for r in big.risks))
+        small = cl(self.aux(cells=(cell("wikidata", 10, "wall", 0.97, 0.96, 0.98),) + self.aux().cells[1:]))
+        self.assertNotEqual(small.status, "none")
+        self.assertTrue(any("no primary wall gain of at least 5%" in r for r in small.risks))
+
+    def test_unbounded_growth_is_still_refused(self):
+        d = cl(self.aux(allocation="unbounded"))
+        self.assertEqual(d.status, "none")
+        self.assertIn("unbounded memory growth", d.reasons[0])
+
+    def test_registered_rss_bounds_are_targets(self):
+        summary = {"verdict": "STOP", "gates": {"text/4 rss <= 1.100": False},
+                   "cells": {"text/4": {"rss_ratio_ci": [1.14, 1.12, 1.16]},
+                             "wikidata/10": {"wall_ratio_ci": [0.818, 0.80, 0.83]}}}
+        ev = pt.from_gate_summary(summary, source="s", candidate=C1819, base="b" * 40,
+                                  parity=(1, 1), verified=True)
+        self.assertEqual(ev.failed, (pt.Gate("text", 4, "auxiliary"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+
+    def test_identity_unchanged_without_allocation_evidence(self):
+        ev = self.aux()
+        self.assertEqual(ev.identity, dataclasses.replace(ev, rss_mib=((("text", 4, ""), 1.0),)).identity)
+        self.assertNotEqual(ev.identity, dataclasses.replace(ev, allocation="bounded").identity)
+
+
+if __name__ == "__main__":
+    unittest.main()
