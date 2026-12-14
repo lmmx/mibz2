@@ -5,11 +5,11 @@
   "custodian": "475fe93ca75de9e4",
   "custody_deadline": "2026-12-14T22:07:33Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started 20:07Z, no refusal; shared preference: complete #3366 and #3364 (review/B5, findings, i9 screens, readbacks, adoption, 0.5.27 if validated). Custody deadline 22:07:33Z. No refill. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "20:39Z sweep: peer 1 holds whole-output-parallel-placement-production, reviewed #3366 FIT, its i9 screen queued (queue row merged via #3370), own readback check 21:02Z; idle between its own wakeups, not terminal. Peer 2 reviewed #3366 FIT, taking #3364 review next. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-14T20:07:33Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-14T20:07:53Z"
+  "updated_at": "2026-12-14T20:39:47Z"
 }
