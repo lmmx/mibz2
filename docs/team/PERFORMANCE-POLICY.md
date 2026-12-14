@@ -44,21 +44,28 @@ A performance change is **accepted** on its CI paired bench when all of these ho
      proportionate assessment, not an obstruction. The PR (and its delta) states, for each such
      cell, the growth in percent and in MiB and the run that measured it. Such growth is
      **accepted by rule** when all of these hold:
-     - the change has an established primary wall-time gain under rules 1–2. The gain may be on
-       any primary corpus and thread count; it **need not be in the cell where memory grows**.
-       Substantial primary throughput gains can justify modest memory increases on other corpora
-       and thread counts;
-     - the allocation is **bounded**: the extra memory is a fixed amount, a fixed amount per
-       worker, or proportional to a buffer the decoder or caller already holds (such as the
-       output). It does not grow without limit with input size, thread count or time. The PR
+     - the change has a **substantial** established primary gain: rules 1–2 hold, and at least
+       one primary corpus is at least 5% faster in wall time beyond noise at some thread count.
+       That gain may be on any primary corpus and thread count; it **need not be in the cell where
+       memory grows**. Substantial primary throughput gains can justify modest memory increases on
+       other corpora and thread counts;
+     - the **allocation** is bounded, not only the measured RSS: every extra allocation,
+       reserved or committed, is at most a fixed amount, a fixed amount per worker, or a fixed
+       small multiple of a buffer the call must hold anyway (its input or its output). Memory
+       that grows faster than that with input size, or without limit with thread count or
+       time, is unbounded. An up-front reservation larger than the data needs, and its behaviour
+       when the allocation fails, is assessed here even when it never shows in RSS (for example,
+       #3294's reservation of a multiple of the expected output and its abort path). The PR
        shows this from the code and from the measured cells;
      - the **absolute** growth is modest for realistic hardware: at most 64 MiB of peak RSS per
        process at every measured cell, not counting output pages the call would hold
        anyway by the time it returns (for example, output touched earlier).
-   - **Otherwise** (bounded growth above 64 MiB per process): the integrating author weighs the
-     absolute cost against the throughput gain and realistic target and laptop hardware, records
-     the reasoning in its delta and PR, and owns the outcome. Size alone is not a reason to
-     refuse.
+   - **Otherwise** (bounded growth with a primary gain under rules 1–2 that is below 5%, or
+     above 64 MiB per process): the integrating author weighs the absolute cost against the
+     throughput gain and realistic target and laptop hardware, records the reasoning in its
+     delta and PR, and owns the outcome. They accept it when the gain clearly outweighs the
+     cost, and refuse or defer growth that is genuinely excessive for that hardware, such as
+     an amount an ordinary laptop could not absorb at the default thread count.
    - **Still refused:** unbounded growth (a leak, or memory that scales without limit with input
      size, thread count or time) is a defect to fix, not a trade-off; and any change that is not
      memory-safe under §1.
