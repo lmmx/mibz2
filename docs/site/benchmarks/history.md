@@ -99,6 +99,18 @@ decodes into a stream the caller reads. Whole-output `decode_parallel`, which Py
 show in these curves, so it is recorded on its own, under
 [Whole-output decode_parallel](#whole-output-decode_parallel).
 
+**0.5.26 scaling is recorded against 0.5.25** (14 December 2026, i9-10900K, 10 paired
+rounds, byte-identical output at every thread count). On the streaming reader, 0.5.26's one
+change is the worker plan pinned on exactly four cores: three lazy workers in place of three
+eager ones. At 4 threads Wikidata decodes 2.42 GB/s of output against 1.62 GB/s for 0.5.25,
+a third less wall time and half the peak memory (33 MB against 66 MB). At every other
+thread count the two releases are within noise; 0.5.26 peaks at 4.69 GB/s at 10 threads.
+The release gate, a separate harness, measured the same step at 4 threads, and a 3% text
+slowdown there, which the owner admitted for 0.5.26
+([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-26-scaling-readback.md)).
+0.5.26's other change, whole-output first-touch, is in `decode_parallel` and so not in these
+curves; see [Whole-output decode_parallel](#whole-output-decode_parallel).
+
 **0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired
 rounds, byte-identical output at every thread count). 0.5.25 is the first release with
 OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads,
