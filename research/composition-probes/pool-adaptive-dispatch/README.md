@@ -29,8 +29,8 @@ a distinct registration, not a rerun.
      faster on the 11.9 MB Wikidata ×1 (#3317, #3296) and the 47 MB ×4 (#3296).
    - *Choice:* the line lies between the largest input measured slower and the smallest primary
      input measured faster.
-   - *What is left out:* the 7.1 MB random guard, a small secondary gain (0.96), rather than
-     claiming it.
+   - *What is left out:* the 1.77 MB i9 random guard (a small secondary gain, 0.96, in #3317),
+     which falls below the gate, rather than claiming it.
    - *Not inferred:* why the pool lost on text (about 1.4× CPU) is not known, so the gate does not
      assume the loss is only about size.
 3. **Fallback is unchanged in substance.** Anything the chain does not accept drops the
@@ -69,7 +69,7 @@ on text above the gate?
 | `corpora/wikidata.bz2` (×1, primary) | 11.9 MB | above |
 | `pool-adaptive-dispatch/corpora/text-x8.bz2` (primary) | 9.5 MB | above |
 | `a6b-aos6fp-ship-i9/corpora/text.bz2` (primary) | 1.19 MB | below: A/A guard |
-| `pooled-division/corpora/random.bz2` (secondary) | 7.1 MB | below: A/A guard |
+| `pooled-division/corpora/random.bz2` (secondary) | 1.77 MB | below: A/A guard |
 
 `text-x8.bz2` is #3317's losing 1.19 MB text stream concatenated eight times, a valid
 multi-stream file (SHA-256 `7525a065…942de5`, output hash `826eacf18008d332`), so the text
@@ -112,6 +112,14 @@ treats it conservatively.
   chase a pass. The next step is a distinct mechanism: the cause of the pool's text CPU cost.
 - **BLOCK or NOT-ESTABLISHED on Wikidata:** the first-touch pool does not beat first-touch, and
   the dispatch is dropped.
+
+## Review correction before data (review 6332498551)
+
+The corpus sizes above are the i9 files' own: text 1,191,795 bytes and random 1,774,781 bytes.
+The 2.4 MB and 7.1 MB figures belong to CI's corpora. The `POOL_MIN_INPUT` doc comment in
+`src/parallel.rs` at the candidate still says "2.4 MB text" and "7.1 MB random guard". It is
+corrected at the integration head, not here, so that the candidate's pinned `src` (and the
+carry test) are unchanged. The gate's value and logic are unaffected.
 
 ## Before data (cloud container, 14 December 2026; not evidence)
 
