@@ -1,15 +1,15 @@
 {
-  "archived": 8,
+  "archived": 9,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "02:08Z checkpoint: peer 3 idle holding decoder-composition--whole-output-first-touch-production (to 07:25Z), #3294 CI green at 47871ea8 awaiting re-review; asked for its handoff plan before the deadline; peer 8 idle, no hold, branch d55f17b4 referenced by master delta 2026-12-14-result-to-release-reopen.md; 393fc0 peer 1 awaiting owner; native archives=8; verified terminal retirements=8; outstanding custody=2",
+  "reason": "custody bound reached (02:15Z, deadline 02:20:27Z): peer 3 archived after handing off #3294 (hold released; next: independent FIT TO QUEUE re-review at d67a3c7b, queue row/ready, readback, gated merge after 0.5.25). Remaining unarchived: peer 8, idle, no hold, unpushed_work=false, self-checkpoint 02:48Z to claim result-to-release once anticipatory-research-flow lease expires 02:46Z; work on origin frontier/r2r-programme-join-terminal-successor d55f17b4, referenced by master delta 2026-12-14-result-to-release-reopen.md. Incidents: #3295 merged with two unread NOT-FIT review findings (fixed by #3303); #3303 merged without fresh review; duplicate registrations #3296/#3297; run-request route refuses script recipes; scheduled Run signal reconcile not firing since 2026-12-13T15:54Z; stray branches frontier/admit-whole-output-first-touch-production and admit/production-obligation-projection; 393fc0 peer 1 (0.5.25) blocked awaiting owner on pinned-4 retune route. native archives=9; verified terminal retirements=9; outstanding custody=1",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-14T02:07:34Z"
+  "state": "stopped",
+  "unarchived": 1,
+  "updated_at": "2026-12-14T02:14:57Z"
 }
