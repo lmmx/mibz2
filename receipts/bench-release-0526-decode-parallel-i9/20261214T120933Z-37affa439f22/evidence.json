@@ -1,0 +1,20 @@
+{
+ "attempt": "bench-release-0526-decode-parallel-i9/20261214T120933Z-37affa439f22",
+ "batches": 2,
+ "bundle": "bench-release-0526-decode-parallel-i9/20261214T120933Z-37affa439f22-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "d397ab09de8cb427999e5631ffb2abd22b2e6a3a",
+ "head": "37affa439f2218b745ad8721416bbf30622bda04",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-14T12:34:23Z",
+ "registration": "c850e78c1d1899f5b9d8ebda079e50ade9e3f51d28bc6e21bed52de4ffc9a5cd",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "87364978e979f9cd0d0d3293f3d8747b65dab44e"
+ },
+ "run": "bench-release-0526-decode-parallel-i9/20261214T120933Z-37affa439f22-batch-0001",
+ "schema": 1,
+ "sha256": "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91",
+ "size": 13601
+}
