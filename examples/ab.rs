@@ -193,6 +193,24 @@
 //! error is reported in the record, and the child exits normally. For untimed checks only,
 //! never set by `ab run`: `AB_SHA256=1` adds `sha256`, a SHA-256 of the output (null
 //! without it), and `AB_READ_BUF=BYTES` sets the read buffer (4 MiB without it).
+//!
+//! **Phase spans** (claim whole-output-timing-fidelity; owner direction 14 December 2026,
+//! benchmark fidelity): `wall` is unchanged, one region from before the decode to after
+//! the output is verified, and keeps its meaning in every scorer and recorded bundle.
+//! Inside it, on the same clock and only for in-process arms that mark them, the record
+//! adds: for the whole-output arms (`mibz2-whole`, `mibz2-whole-append`, `mibz2-oneshot`)
+//! `read_s` (reading the compressed file whole), `api_s` (the decode call alone, to its
+//! return with every output byte in one `Vec`) and `verify_s` (the harness's serial hash
+//! of that `Vec`, single-threaded, after the call returned); and for the streaming arms
+//! `last_byte_s` (from the region's start to the read that returned end of file: the
+//! consumer's hash, overlapped with the decode, inside it; the reader's drop and every
+//! later teardown after it). `read_s + api_s` is the public API's return latency on a
+//! file read whole, `verify_s` the verification the whole-output arms pay serially and the
+//! streaming arms overlap, and `wall` the total elapsed. A comparison of architectures
+//! names its boundary: `wall` against `wall` (each consumer's verification inside), or a
+//! whole arm's `read_s + api_s` against a streaming arm's `last_byte_s` less its consumer's
+//! hash, never a mixture; no span replaces `wall` as a throughput figure. Absent for
+//! program arms and for arms that do not mark them.
 
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -1209,6 +1227,7 @@ fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> 
     loop {
         match r.read(&mut buf) {
             Ok(0) => {
+                marks().last_byte = Some(Instant::now());
                 last();
                 return Ok(());
             }
@@ -1219,6 +1238,130 @@ fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> 
                 return Err(e.to_string());
             }
         }
+    }
+}
+
+/// The phase marks of one in-process run (`read_s`, `api_s`, `verify_s`, `last_byte_s`:
+/// the header's *Phase spans*): the region's start, set by the child just before its clock
+/// starts, then each mark as the arm passes it. Main thread only; a mark costs one
+/// `Instant::now()`.
+#[derive(Clone, Copy, Default)]
+struct Marks {
+    start: Option<Instant>,
+    read: Option<Instant>,
+    api: Option<Instant>,
+    verified: Option<Instant>,
+    last_byte: Option<Instant>,
+}
+
+static MARKS: std::sync::Mutex<Marks> = std::sync::Mutex::new(Marks {
+    start: None,
+    read: None,
+    api: None,
+    verified: None,
+    last_byte: None,
+});
+
+fn marks() -> std::sync::MutexGuard<'static, Marks> {
+    MARKS.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+impl Marks {
+    /// The record's phase fields (each with a leading comma), empty where none was marked.
+    /// Spans are differences of marks taken in order on one clock, so a whole arm's
+    /// `read_s + api_s + verify_s` never exceeds the `wall` measured around them
+    fn json(&self) -> String {
+        let span = |a: Option<Instant>, b: Option<Instant>| match (a, b) {
+            (Some(a), Some(b)) => Some(b.saturating_duration_since(a).as_secs_f64()),
+            _ => None,
+        };
+        let mut out = String::new();
+        for (name, v) in [
+            ("read_s", span(self.start, self.read)),
+            ("api_s", span(self.read, self.api)),
+            ("verify_s", span(self.api, self.verified)),
+            ("last_byte_s", span(self.start, self.last_byte)),
+        ] {
+            if let Some(v) = v {
+                out += &format!(",\"{name}\":{v:.6}");
+            }
+        }
+        out
+    }
+}
+
+/// A whole-output arm's run, marked: the file read whole, the decode call, then the
+/// serial hash of its output
+fn whole(
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+    call: impl FnOnce(&[u8]) -> Result<Vec<u8>, String>,
+) -> Result<(), String> {
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    marks().read = Some(Instant::now());
+    let out = call(&data)?;
+    marks().api = Some(Instant::now());
+    h.update(&out);
+    marks().verified = Some(Instant::now());
+    last();
+    Ok(())
+}
+
+#[cfg(test)]
+mod marks_tests {
+    use super::*;
+
+    /// A whole arm's spans are consecutive and lie inside the region; unmarked spans are
+    /// left out, and nothing is added for an arm that marks nothing
+    #[test]
+    fn whole_spans_partition_inside_wall() {
+        assert_eq!(Marks::default().json(), "");
+        let t0 = Instant::now();
+        let m = Marks {
+            start: Some(t0),
+            read: Some(t0 + Duration::from_millis(3)),
+            api: Some(t0 + Duration::from_millis(50)),
+            verified: Some(t0 + Duration::from_millis(80)),
+            last_byte: None,
+        };
+        let j = format!("{{\"wall\":0.081{}}}", m.json());
+        let (r, a, v) = (
+            json_f(&j, "read_s"),
+            json_f(&j, "api_s"),
+            json_f(&j, "verify_s"),
+        );
+        assert!((r - 0.003).abs() < 1e-9 && (a - 0.047).abs() < 1e-9 && (v - 0.030).abs() < 1e-9);
+        assert!(r + a + v <= json_f(&j, "wall"));
+        assert!(!j.contains("last_byte_s"));
+        let s = Marks {
+            start: Some(t0),
+            last_byte: Some(t0 + Duration::from_millis(7)),
+            ..Marks::default()
+        };
+        assert_eq!(s.json(), ",\"last_byte_s\":0.007000");
+    }
+
+    /// The whole-output arms mark read, return and verification in order, with the output
+    /// hashed exactly as before (the spans add nothing to the hash)
+    #[test]
+    fn whole_marks_in_order() {
+        let dir = std::env::temp_dir().join(format!("ab-marks-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("x.bin");
+        std::fs::write(&path, b"abc").unwrap();
+        let t0 = Instant::now();
+        marks().start = Some(t0);
+        let mut h = Hash::new();
+        whole(path.to_str().unwrap(), &mut h, &|| (), |d| Ok(d.repeat(40))).unwrap();
+        let m = *marks();
+        *marks() = Marks::default();
+        let (r, a, v) = (m.read.unwrap(), m.api.unwrap(), m.verified.unwrap());
+        assert!(t0 <= r && r <= a && a <= v);
+        let mut g = Hash::new();
+        g.update(&b"abc".repeat(40));
+        assert_eq!((h.n, h.finish()), (g.n, g.finish()));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
 
@@ -1625,27 +1768,15 @@ fn decode(
             last();
             Ok(())
         }
-        "mibz2-whole" => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let out = mibz2::decode_parallel(&data, threads).map_err(|e| e.to_string())?;
-            h.update(&out);
-            last();
-            Ok(())
-        }
-        "mibz2-whole-append" => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let out = whole_append(&data, threads).map_err(|e| e.to_string())?;
-            h.update(&out);
-            last();
-            Ok(())
-        }
-        "mibz2-oneshot" => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let out = mibz2::decode(&data).map_err(|e| e.to_string())?;
-            h.update(&out);
-            last();
-            Ok(())
-        }
+        "mibz2-whole" => whole(path, h, last, |d| {
+            mibz2::decode_parallel(d, threads).map_err(|e| e.to_string())
+        }),
+        "mibz2-whole-append" => whole(path, h, last, |d| {
+            whole_append(d, threads).map_err(|e| e.to_string())
+        }),
+        "mibz2-oneshot" => whole(path, h, last, |d| {
+            mibz2::decode(d).map_err(|e| e.to_string())
+        }),
         #[cfg(mibz2_alternatives)]
         "fbz" => {
             let opts = fbz::DecodeOptions {
@@ -1784,6 +1915,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
                 p.enable();
             }
             let t0 = Instant::now();
+            marks().start = Some(t0);
             let res = decode(arm, threads, path, &mut h, &|| ());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
@@ -1806,6 +1938,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
                 p.enable();
             }
             let t0 = Instant::now();
+            marks().start = Some(t0);
             let res = decode(arm, threads, path, &mut h, &|| w.sample());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
@@ -1845,6 +1978,8 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
     // where no pass was set)
     #[cfg(feature = "phase-counters")]
     let held = format!("{held},\"phase\":{}", mibz2::phase::report());
+    // (the phase spans, where the arm marked them: the header's *Phase spans*)
+    let held = held + &marks().json();
     println!(
         "{{\"wall\":{wall:.4},\"cpu\":{:.4},\"rss_kb\":{rss},\"out\":{},\"hash\":\"{}\",\"threads_busy\":{nthreads},\"thread_cpu\":\"{per_thread}\",\"runq_s\":{runq:.4},\"sampler_s\":{sampler:.4},\"sampler_cpus\":\"{sampler_cpus}\"{perf}{held}{},\"err\":\"{err}\"}}",
         cpu_self + cpu_kids - startup - sampler - held_s,
