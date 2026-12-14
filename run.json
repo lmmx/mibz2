@@ -5,11 +5,11 @@
   "custodian": "475fe93ca75de9e4",
   "custody_deadline": "2026-12-14T22:07:33Z",
   "mode": "swarm",
-  "reason": "21:45Z: owner accepted #3366 4T trade-off and directed adoption of #3366 and #3364 plus 0.5.27 tonight (recorded #3374 de1d35f5). #3366 merged 96b71023 (21:41Z), #3364 merged 0e5fb4d9 (21:42Z) by peers. Peer 2 running, holds pool-lent-bzreader. 0.5.27 release not yet held. native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Custody deadline 22:07:33Z reached (final sweep 22:09Z). pref swarm, owner bound 2, both started, no refill. Owner decisions recorded verbatim: #3374 de1d35f5 (#3366 4T exception; adopt #3366/#3364; 0.5.27 tonight) and #3378 97bcf9f6 (in-memory reader History mode, 6.30 GB/s graphically, permanent release benchmarking; History follow-up after publication). Delivered: #3366 merged 96b71023; #3364 merged 0e5fb4d9 (i9 VALID, IM/SH and IML/SHL ADVANCE, 6.30 GB/s Wikidata x4 10T lent fill_buf); release-0-5-27 admitted #3375; History milestone section #3377 merged. Native archive 1 (peer 1: #3366 reviews, queue #3370, readback #3373, #3372; hold handed off). Outstanding custody 1: peer 2 idle, not terminal, own background watch armed, holds release-0-5-27 (to 03:46Z; i9 release preflight from 21:48Z, then Deploy Release 0.5.27, CHANGELOG and Release notes, History in-memory mode follow-up) and decoder-composition--pool-lent-bzreader (to 03:42Z). Left unarchived; holds and work on origin, independently takeable if it fails. No refill, successor or further wakeup. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-14T20:07:33Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-14T21:45:33Z"
+  "updated_at": "2026-12-14T22:09:39Z"
 }
