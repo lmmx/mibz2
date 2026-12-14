@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On current master (OSF default, #3253), does the whole-block pool (decode_pooled) beat the shipped decode_parallel under the identical contract (&[u8] -> whole Vec<u8>, same threads, same corpus bytes, same clock boundary) on the i9 across Wikidata x1/x4 and the text/records guards at 4/10/20 threads, and at what input size does it cross over? Production-route gate for a size-dispatched pool behind decode_parallel (thread c/b of owner direction #3288); distinct from #2793 STOP (x1 streaming, pre-OSF)."
 checkpoint = "work"
 base = "bee9c2e0a3a68f04dad9ff7ac6bbbb0132c194e7"
-released = false
+released = true
