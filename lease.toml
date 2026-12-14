@@ -1,12 +1,10 @@
-id = "decoder-composition--pool-lent-bzreader"
+id = "release-0-5-27"
 holder = "claude-code"
 instance = "21b52cd2312dbf32"
-session = "36edc79a0ac2"
-claimed_at = "2026-12-14T21:42:15+00:00"
-expires = "2026-12-15T03:42:15+00:00"
-owned_paths = ["research/composition-probes/pool-lent-bzreader/"]
-mechanisms = ["pool-lent-bzreader-public"]
-programmes = ["decoder-composition"]
-question = "Can the whole-block pool with OSF reach Wikidata >= 6 GB/s through a public production reader (a BzReader over in-memory input, lending blocks through fill_buf and copying through read), dispatched only at #3296s winning cell (nine workers where StreamDecoder::new builds the unpinned eight-worker cell), with production byte-exact output, error positions and bounded memory, against the shipped BzReader::parallel under the same Read and BufRead contracts?"
-base = "96b710232ccf0d5121d84e9694987939491cefdb"
+session = "17eabd0c3a15"
+claimed_at = "2026-12-14T21:46:03+00:00"
+expires = "2026-12-15T03:46:03+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0527"]
+base = "4b12d6fdcdbe5b6f56bc32a21c9f838d16b968d2"
 released = false
