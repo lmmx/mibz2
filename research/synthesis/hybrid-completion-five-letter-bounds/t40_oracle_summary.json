@@ -1,0 +1,9 @@
+{
+  "binary_single_cycle_columns_up_to_len_9": 124,
+  "ternary_single_cycle_columns_up_to_len_6": 190,
+  "total_columns": 314,
+  "total_verified_transitions": 6176,
+  "oracle_exact_matches": 6176,
+  "non_chaining_exact": 6176,
+  "budget_bound_exact": 6176
+}

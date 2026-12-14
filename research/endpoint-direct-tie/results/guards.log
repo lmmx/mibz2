@@ -1,0 +1,27 @@
+error: no test target named `malformed` in default-run packages
+help: available test targets:
+    admission
+    cells
+    cells_default
+    cooperative
+    corpus
+    decode
+    dose
+    ideal_construction_lanes
+    ideal_oracles
+    in_place
+    induction_trace
+    kernels
+    lazy_admission
+    lazy_workers
+    mtf_checkpoints
+    mtf_fold
+    mtf_kernels
+    phase
+    phase_off
+    pinned_trim_dispatch
+    pipelined
+    read_api
+    reader_panic
+    service
+    service_default

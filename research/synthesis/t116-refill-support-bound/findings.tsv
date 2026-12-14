@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Rational support packing certifies refill lower bounds without shared-fill double counting	README.md; check.py	Cold A-way set; immutable segment projections; all allocations charged
+observation	Two disjoint five-line paths raise mandatory refills from max floor 1 to packed floor 2, tight across 184756 merges	results.json	Synthetic four-way paging witness, not a BWT-realizability result
+counterexample	Identical 14 edge-family refills coexist with total fills 48 versus 56 at K=1/2 when fixed-layout dictionary traffic is included	results.json	Synthetic LRU event trace, not faithful M2 control flow
+unknown	Runtime remains UNSEPARATED; neither the certificate nor lane service-work totals prove a latency crossover	README.md	No hardware or execution-consistent overlap model

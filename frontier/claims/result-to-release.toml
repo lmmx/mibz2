@@ -5,13 +5,29 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "done"
-pr = 1241
-owned_paths = ["frontier/tools/", "tests/test_frontier.py"]
+pr = 3305
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["result-to-release-pressure"]
 needs_louis = ""
 question = """
 At the maintainer's direction, extend the existing frontier's derived workstation pressure and release recognition into a continuous, inspectable result-to-release path. Reuse claims, deltas, PRs, holds, queue pins, verified evidence receipts, ledger and release tags. A useful successful investigation must identify the smallest credible implementation or decision, with a linked successor claim (admit within the existing cap). An implemented candidate must identify the applicable acceptance route: ordinary CI/native paired acceptance where sufficient, or frozen target-machine diagnostic/adoption recipe where required. Show the next actionable dependency, not merely a promising result. Prepare, review, queue and confirm the exact pin under existing authority; when a bundle arrives, read, verify and dispose of it promptly even if the queue is already replenished. A diagnostic PASS is not adoption: expose the separately required adoption registration and implementation/promotion, rather than implying that an opt-in feature has shipped. An accepted default-path change must reach the existing P1 release recognition and runbook, including pre-release worker-count recalibration when the cost model requires it and post-release scaling/crossover/History. Do not make every change wait for an i9 run or for all experiments to finish.
 Derive effective P1 pressure for the shortest eligible path from a returned unread relevant hardware result to a recorded verdict, from a verified promising result to its necessary implementation/validation/adoption successor when it is a shared release bottleneck, and from accepted untagged default changes to release. Keep existing replenishment pressure; readback and adoption pressure must not disappear merely because a different benchmark is runnable. Prioritise actual acceptance/closure over further discretionary probes. Show explicit blockers (review, lease, capability, owner decision, admission capacity, stale pin/evidence) and the next eligible work without preempting active holders. Distinguish planned, prepared, queued, returned-unread, diagnostic-pass, adoption-passed, merged-default and released; use compact plain language in brief/status, with evidence links and no parallel manual board. Prefer structured fields already present; add only the minimum explicit successor/receipt metadata needed if existing data cannot be joined reliably. Never infer a PASS from an archive, a title, a successful process exit or prose alone. Reuse the release ledger and existing exact-head/lease machinery, including the pending released-PR resumption fix (#1215); do not create a second scheduler or review system.
+
+Reopened, 14 December 2026 (master afa503ec; owner direction #3288; delta
+2026-12-14-result-to-release-reopen.md). Two live defects keep credible results from
+reaching production. (1) Ambiguous recipe joins: `_claim_recipe` matches a claim id with
+`\b`, so the programme `decoder-composition` names every `decoder-composition--<slug>` queue
+row and `explore` every `explore--<slug>` row; each programme becomes one fail-closed
+"unknown: ambiguous recipe join" item and no investigation's run (the OSF adoption panels
+among them) gets its own line. Programmes never join by name; investigations join their
+queued recipes through the frozen `bench/cooperative/<recipe>.json` `investigation` field,
+with the hyphen-aware `_names_token` for ordinary claims. (2) Terminal research claims:
+`result_to_release` skips every `done` claim before any production check, so
+`decode-parallel-prefault-output` (0a276e1a, owner-directed to production in #3257) has no
+line. A done card that declares `successor` (the existing field `_claim_successors` reads)
+keeps one advisory line until that claim or investigation is done/dropped or carries a
+dead-ends verdict. Scope narrowed to frontier.py and its tests. stop_test and done_when
+are unchanged; this extends fixtures (10) and (7) rather than adding a gate.
 """
 why = """
 Today's swarm generated credible combined gains (#1210) and multiple production candidates, yet returned evidence can sit behind parked claims and successful experimental merges can leave no visible route to default adoption. #1218 queued the adaptive scanner; evidence d6bc8ca is archived while the claim still reports blocked. #1168 is a diagnostic on an earlier four-lane implementation; #1217 improved it, so the next step must respect the registered pin and distinguish old diagnostic evidence from adoption of the current candidate. #1222 is a merged default-route change: inspect the existing release recognition and recalibration requirements now. The goal is shorter time from evidence to useful released code, not more experiments or blanket P1 inflation.

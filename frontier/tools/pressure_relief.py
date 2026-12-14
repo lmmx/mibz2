@@ -7,6 +7,7 @@ acquire, dispatch or merge. The same projection can feed selection and admission
 import datetime as dt
 from dataclasses import dataclass
 import re
+import sys
 import tarfile
 
 
@@ -829,6 +830,7 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     projected = project(signals, actions, fresh=fresh)
     projected["actions"] = actions
     projected["roots"] = {s.key: s.reason for s in signals}
+    projected["admission"] = (open_count, max_open)
     alarms = {}
     if fresh is True:
         for sig in signals:
@@ -865,6 +867,13 @@ def frontier_lines(projected, issues=(), *, limit=8):
         lines.append(f"- **{key}**: {actions[key].reason if key in actions else ''} <- {why}")
     if len(eligible) > limit:
         lines.append(f"- ... {len(eligible) - limit} more eligible remedies")
+    admits = [k for k in eligible if k.startswith("admit:")]
+    open_count, max_open = projected.get("admission") or (None, None)
+    if type(open_count) is int and type(max_open) is int and len(admits) > max_open - open_count:
+        free = max(0, max_open - open_count)
+        lines.append(f"- {len(admits)} admit remedies share {free} free open-claim slot(s) "
+                     f"({open_count}/{max_open}): at most {free} can be admitted; the first "
+                     "acquisitions take the slots")
     blocked = projected["blocked"]
     if blocked:
         shown = blocked[:limit]
@@ -1189,12 +1198,40 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
         spec = importlib.util.spec_from_file_location(
             "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
         mod = importlib.util.module_from_spec(spec)
+        # Its dataclasses resolve string annotations through sys.modules[__module__];
+        # an unregistered module made every brief report this section UNKNOWN.
+        sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
         lines.extend(mod.format_tradeoff(f, claims, all_holds))
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Performance trade-off pressure (advisory; never acceptance or dispatch)",
                       f"- UNKNOWN: trade-off reader unavailable ({type(exc).__name__})"])
+    lines.extend(instruction_context_section(f))
     return lines
+
+
+def instruction_context_section(f):
+    """Return the standing-instruction context pressure section on pinned master.
+
+    See frontier/SWARM.md, "Read by operation". Silent while every scenario is within
+    budget, visible on pressure or unknown. Read-only; it names the ordinary remedy and
+    never waives an instruction.
+    """
+    try:
+        import importlib.util
+        from pathlib import Path
+        rc, pin = f.git("rev-parse", "origin/master")
+        if rc != 0 or not pin:
+            raise ValueError("origin/master unreadable")
+        spec = importlib.util.spec_from_file_location(
+            "frontier_swarm_context", Path(__file__).with_name("swarm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        body = mod.instruction_context_lines(mod.instruction_context_at(pin.strip()),
+                                             quiet_when_ok=True)
+    except (Exception, SystemExit) as exc:
+        body = [f"- UNKNOWN: instruction context reader unavailable ({type(exc).__name__})"]
+    return ["", "## Standing-instruction context pressure", *body] if body else []
 
 
 if __name__ == "__main__":

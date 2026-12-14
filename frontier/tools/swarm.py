@@ -16,6 +16,8 @@
                                               regulatory swarm: distinct takeable recovery actions
     swarm.py release [--arrivals N] [--headroom N] [--can a,b]
                                               release swarm: the current release's takeable leaves
+    swarm.py context [--rev REV] [--declaration FILE] [--json]
+                                              mandatory instruction read set per scenario; exit 1 on pressure/unknown
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py bootstrap TAG --root ROOT --participants N --headroom N --arrivals N
                        --lifecycle native|terminal [--can a,b] [--independent-run TAG@REV]...
@@ -116,6 +118,9 @@ REGULATION_PREMISES = (
     "frontier/swarm.toml",
     "frontier/tools/swarm.py",
 )
+# SWARM.md's command procedures moved here verbatim (13 December 2026); a premise on any of them
+# is the same legacy evidence a premise on SWARM.md was.
+REGULATION_PREMISE_DIRS = ("frontier/swarm-procedures/",)
 SIBLING_CAN = "shell,repo-write"  # what a fresh sibling is assumed to have, unless --can says more
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
@@ -1036,7 +1041,9 @@ def regulatory_class(claim):
         if not declared:
             return {"functions": (), "source": None, "error": None}
         return {"functions": tuple(sorted(set(declared))), "source": "declared", "error": None}
-    if set(claim.get("premises") or ()) & set(REGULATION_PREMISES):
+    premises = set(claim.get("premises") or ())
+    if premises & set(REGULATION_PREMISES) or any(
+            p.startswith(REGULATION_PREMISE_DIRS) for p in premises if isinstance(p, str)):
         return {"functions": (), "source": "inferred", "error": None}
     return {"functions": (), "source": None, "error": None}
 
@@ -1062,7 +1069,7 @@ _PR_LINK = re.compile(r"github\.com/[^/\s]+/[^/\s]+/pull/(\d+)/?$")
 
 
 def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
-                        conflicts=None, max_open=None, open_count=None):
+                        conflicts=None, max_open=None, open_count=None, deltas=()):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
     Demand is every unterminated regulatory claim (`regulatory_demand`). Its roots follow
@@ -1073,8 +1080,24 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
     on that PR's integration. Leaves are classified only by the existing atomic acquisition
     paths, so held, external and unknown actions supply nothing; shared dependencies count
     once. Zero eligible actions with nonzero demand is a set of exact blockers, not health.
+
+    A `**Retain obligations:**` delta (`deltas`, parsed by `load_deltas`) that is the claim's
+    latest delta and matches its current fingerprint obstructs only its `admit:` root, naming
+    the delta: the retention said the next take waits on an absent lever, so re-admitting it
+    recruits a peer only to retain it again. A changed fingerprint or any later delta on the
+    claim restores admission; a live hold on the claim keeps the ordinary
+    classification; a release-critical (P1) claim is never suppressed, as consolidation never
+    rests one; integration and verification roots are never suppressed.
     """
     by_id = {c["id"]: c for c in claims}
+    latest = {}
+    for d in sorted(deltas or (), key=lambda d: d.get("name", "")):  # names sort by date
+        if d.get("claim"):
+            latest[d["claim"]] = d
+    # Only a retention that is still the claim's latest delta counts: any later decision or
+    # report on the claim supersedes it (fail toward admission).
+    retains = {(cid, d["retain"]): d["name"] for cid, d in latest.items() if d.get("retain")}
+    retained = []
     demand = regulatory_demand(claims)
     ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
@@ -1103,6 +1126,13 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
         if prn:
             continue
         if c.get("status") in ("idea", "blocked") and not c.get("needs_louis"):
+            kept = retains.get((cid, fingerprint(c, claims)))
+            lease = pr._lease(cid, all_holds)
+            if kept and not release_critical(c) and not (lease is not None and live(lease)):
+                retained.append((f"regulation:{cid}",
+                                 f"retained pending named lever ({kept}); a changed question, "
+                                 "stop test, done_when or successor restores admission"))
+                continue
             roots.append(pr.Signal(f"regulation:{cid}", f"admit:{cid}",
                                    "regulatory mechanism not yet admitted"))
         else:
@@ -1112,6 +1142,8 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
         roots, claims=by_id, all_holds=all_holds, live=live,
         prs=[row for row in ready_prs if headers[row["number"]] in reg or row["number"] in used],
         can=can, fresh=fresh, conflicts=conflicts, open_count=open_count, max_open=max_open)
+    if retained:
+        out["blocked"] = tuple(sorted(set(out.get("blocked") or ()) | set(retained)))
     out["demand"] = demand
     out["classes"] = {cid: regulatory_class(by_id[cid]) for cid in demand}
     out["status"] = {cid: by_id[cid].get("status") for cid in demand}
@@ -1143,6 +1175,11 @@ def regulation_report(reg, arrivals, bound=None):
     lines.append(f"Eligible regulatory actions: {len(eligible)}")
     for key, origins in eligible.items():
         lines.append(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
+    admits, free = admit_slots(eligible, reg.get("admission"))
+    if free is not None and len(admits) > free:
+        lines.append(f"- {len(admits)} admit actions share {free} free open-claim slot(s): at "
+                     f"most {free} count toward supply; each command above stays listed and the "
+                     "first acquisitions take the slots")
     blocked = reg.get("blocked") or ()
     if blocked:
         lines.append(f"Obstructed (visible, not takeable; do not duplicate): {len(blocked)}")
@@ -1160,12 +1197,28 @@ def regulation_report(reg, arrivals, bound=None):
     return lines
 
 
-def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
+def admit_slots(eligible, admission):
+    """(admits, free): eligible `admit:` keys and the free open-claim slots they share.
+
+    `free` is `max_open_claims - open` (floor zero), or None when either count is unknown. Each
+    admission that succeeds opens a claim, so k free slots admit at most k of the n eligible
+    `admit:` actions however many are advertised; the slots are charged once across all of them.
+    """
+    admits = sorted(k for k in eligible if k.startswith("admit:"))
+    open_count, max_open = admission or (None, None)
+    if type(open_count) is not int or type(max_open) is not int:
+        return admits, None
+    return admits, max(0, max_open - open_count)
+
+
+def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None, free_slots=None):
     """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
 
     `claim:`, `admit:` and `consolidate:` actions each need a new budgeted live hold; an
-    integration's `take-review` transfers an existing reservation, so it needs none. Every bound
-    is a ceiling, never a target; the floor is zero.
+    integration's `take-review` transfers an existing reservation, so it needs none. When
+    `admit:` actions are eligible and `free_slots` (`admit_slots`) is known, they count toward
+    supply at most once per free open-claim slot. Every bound is a ceiling, never a target; the
+    floor is zero.
     """
     need_hold = sum(1 for k in eligible if k.startswith(("claim:", "admit:", "consolidate:")))
     bounds = {
@@ -1173,6 +1226,9 @@ def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
         "launch target": max(0, target),
         "free holds": min(need_hold, max(0, free_holds)) + (len(eligible) - need_hold),
     }
+    admits = sum(1 for k in eligible if k.startswith("admit:"))
+    if admits and type(free_slots) is int:
+        bounds["free open slots"] = min(admits, max(0, free_slots)) + (len(eligible) - admits)
     if headroom is not None:
         bounds["native headroom"] = max(0, headroom)
     return min(bounds.values()), bounds
@@ -1227,10 +1283,12 @@ def regulate(arrivals, headroom, can):
     reg = regulation_frontier(
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
         conflicts=getattr(f, "conflicts", None), max_open=max_open, open_count=open_count,
+        deltas=load_deltas(),
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
-    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
+    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom,
+                                 free_slots=admit_slots(eligible, reg.get("admission"))[1])
     print(f"Admitted regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
     for line in regulation_report(reg, arrivals, (n, bounds)):
         print(line)
@@ -3333,6 +3391,187 @@ def growth_counts(window_days=GROWTH_WINDOW_DAYS, ref="origin/master"):
 # ---------------------------------------------------------------- commands
 
 
+# Standing-instruction context budget (frontier/SWARM.md, "Read by operation"). The
+# declaration names each instruction node (a file or one heading's section), the conditions
+# under which it applies (empty: always) and its mandatory imports; each scenario names its
+# conditions, mandatory roots and word budget. The measure is the deduplicated transitive
+# mandatory read set in cheap deterministic units (UTF-8 bytes, whitespace words): document
+# size, never observed model tokens or actual reads. Pressure is derived and read-only.
+APPLICABILITY = "swarm-procedures/applicability.toml"
+DUPLICATE_MIN_WORDS = 25
+
+
+def _heading_slug(text):
+    text = re.sub(r"[`*_]", "", text).strip().lower()
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
+
+
+def _section(text, anchor):
+    """Return one heading's section of a Markdown text.
+
+    The section runs from the heading whose GitHub slug is `anchor` to the next heading at
+    its level or above; None when no heading has that slug.
+    """
+    lines, start, level, seen = text.split("\n"), None, 0, {}
+    for i, line in enumerate(lines):
+        m = re.match(r"(#+) (.*)", line)
+        if not m:
+            continue
+        if start is not None and len(m.group(1)) <= level:
+            return "\n".join(lines[start:i])
+        slug = _heading_slug(m.group(2))
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        if start is None and (slug if n == 0 else f"{slug}-{n}") == anchor:
+            start, level = i, len(m.group(1))
+    return None if start is None else "\n".join(lines[start:])
+
+
+def _paragraphs(text):
+    return [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def instruction_context(declaration, read):
+    """Each scenario's mandatory read closure, its size and its pressures.
+
+    `declaration` is the parsed applicability table; `read(path)` returns a file's text or
+    None. Returns {"scenarios": [...], "unknown": [...]}. A malformed declaration, missing
+    file or section, unknown node or import cycle makes the affected scenario `unknown`:
+    visible, never in budget and never a pressure that implies a remedy is eligible.
+    """
+    unknown = []
+    nodes = declaration.get("nodes")
+    scenarios = declaration.get("scenarios")
+    if declaration.get("version") != 1 or not isinstance(nodes, dict) or not isinstance(scenarios, list):
+        return {"scenarios": [], "unknown": ["declaration: version 1 with [nodes] and [[scenarios]] required"]}
+    texts, node_problem = {}, {}
+    for nid, node in nodes.items():
+        if not isinstance(node, dict) or not isinstance(node.get("path"), str):
+            node_problem[nid] = "malformed node (path required)"
+            continue
+        when, imports = node.get("when", []), node.get("imports", [])
+        if not (isinstance(when, list) and all(isinstance(w, str) for w in when)
+                and isinstance(imports, list) and all(isinstance(i, str) for i in imports)):
+            node_problem[nid] = "malformed `when` or `imports`"
+            continue
+        body = read(node["path"])
+        if body is None:
+            node_problem[nid] = f"missing source {node['path']}"
+            continue
+        if node.get("section") is not None:
+            body = _section(body, node["section"])
+            if body is None:
+                node_problem[nid] = f"missing section {node['path']}#{node['section']}"
+                continue
+        texts[nid] = body
+    out = []
+    for sc in scenarios:
+        sid = sc.get("id") if isinstance(sc, dict) else None
+        conds, roots, budget = (sc.get("conditions", []), sc.get("roots"), sc.get("budget_words")) if sid else (None, None, None)
+        if not (isinstance(sid, str) and isinstance(conds, list) and isinstance(roots, list) and roots
+                and isinstance(budget, int) and budget > 0):
+            unknown.append(f"scenario {sid!r}: id, conditions, non-empty roots and a positive budget_words required")
+            continue
+        closure, problems, state = [], [], {}
+
+        def visit(nid, trail):
+            if state.get(nid) == "done":
+                return
+            if nid in trail:
+                problems.append("import cycle " + " -> ".join(trail + [nid]))
+                return
+            if nid not in nodes:
+                problems.append(f"unknown node {nid!r}" + (f" (imported by {trail[-1]})" if trail else ""))
+                return
+            if nid in node_problem:
+                problems.append(f"{nid}: {node_problem[nid]}")
+                return
+            for child in nodes[nid].get("imports", []):
+                visit(child, trail + [nid])
+            state[nid] = "done"
+            closure.append(nid)
+
+        for root in roots:
+            visit(root, [])
+        rec = {"id": sid, "conditions": conds, "budget_words": budget, "closure": closure}
+        if problems:
+            rec.update(state="unknown", problems=problems)
+            out.append(rec)
+            continue
+        units, owners = {}, {}
+        for nid in closure:
+            path = nodes[nid]["path"]
+            for para in _paragraphs(texts[nid]):
+                # One physical paragraph counts once however many nodes include it.
+                units.setdefault((path, para), nid)
+        for (path, para), nid in units.items():
+            owners.setdefault(" ".join(para.split()), set()).add((path, nid))
+        words = sum(len(p.split()) for _, p in units)
+        size = sum(len(p.encode()) for _, p in units)
+        pressures = []
+        for nid in closure:
+            when = nodes[nid].get("when", [])
+            if when and not set(when) & set(conds):
+                pressures.append(f"irrelevant mandatory: {nid} applies only when "
+                                 f"{' or '.join(when)}, not to {sid}")
+        for para, where in sorted(owners.items()):
+            if len(where) > 1 and len(para.split()) >= DUPLICATE_MIN_WORDS:
+                pressures.append("duplicated rule in " + ", ".join(sorted(n for _, n in where))
+                                 + f": {para[:60]!r}")
+        if words > budget:
+            pressures.append(f"over budget: {words} words > {budget} without a reviewed budget change")
+        rec.update(state="pressure" if pressures else "ok", words=words, bytes=size,
+                   pressures=pressures)
+        out.append(rec)
+    return {"scenarios": out, "unknown": unknown}
+
+
+def instruction_context_at(rev=None, declaration_path=None):
+    """instruction_context over the working tree, or over git revision `rev`."""
+    def read(rel):
+        if rev is None:
+            p = REPO / rel
+            return p.read_text() if p.is_file() else None
+        r = subprocess.run(["git", "-C", str(REPO), "show", f"{rev}:{rel}"],
+                           capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    rel = declaration_path or f"frontier/{APPLICABILITY}"
+    # An explicit declaration file is read from the working tree, even with --rev.
+    raw = read(rel) if declaration_path is None else (
+        pathlib.Path(declaration_path).read_text() if pathlib.Path(declaration_path).is_file() else None)
+    if raw is None:
+        return {"scenarios": [], "unknown": [f"declaration {rel} unreadable"]}
+    try:
+        declaration = tomllib.loads(raw)
+    except tomllib.TOMLDecodeError as exc:
+        return {"scenarios": [], "unknown": [f"declaration {rel} malformed: {exc}"]}
+    return instruction_context(declaration, read)
+
+
+CONTEXT_REMEDY = ("restore conditional applicability in frontier/" + APPLICABILITY
+                  + " (or the routing it declares), retire the redundancy, or review a justified "
+                  "budget change, through ordinary claim and integration of the owning paths")
+
+
+def instruction_context_lines(report, *, quiet_when_ok=False):
+    """Display lines; with quiet_when_ok, nothing at all while every scenario is in budget."""
+    bad = [s for s in report["scenarios"] if s["state"] != "ok"]
+    if quiet_when_ok and not bad and not report["unknown"]:
+        return []
+    lines = []
+    for s in report["scenarios"]:
+        if s["state"] == "unknown":
+            lines.append(f"- UNKNOWN {s['id']}: " + "; ".join(s["problems"]))
+        elif not quiet_when_ok or s["state"] != "ok":
+            lines.append(f"- {s['id']}: {s['words']} words, {s['bytes']} bytes "
+                         f"(budget {s['budget_words']}) {s['state']}")
+            lines.extend(f"    {p}" for p in s["pressures"])
+    lines.extend(f"- UNKNOWN {u}" for u in report["unknown"])
+    if bad or report["unknown"]:
+        lines.append(f"- remedy: {CONTEXT_REMEDY}. Unknown is not in budget and is not a waiver.")
+    return lines
+
+
 def main(argv):
     try:
         return _main(argv)
@@ -3479,6 +3718,13 @@ def _main(argv):
         # The release scope is release_scope.py's read-only projection (one source of truth for
         # the launcher and for peers told `take one within release`); this only forwards to it.
         return _tool("release_scope").main(argv[2:])
+    if cmd == "context":
+        report = instruction_context_at(opt("--rev"), opt("--declaration"))
+        if "--json" in argv:
+            print(json.dumps(report, indent=2))
+        else:
+            print("\n".join(instruction_context_lines(report)))
+        return int(any(s["state"] != "ok" for s in report["scenarios"]) or bool(report["unknown"]))
     if cmd == "bootstrap" and len(argv) > 2:
         sub = argv[2]
         t = now()

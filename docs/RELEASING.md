@@ -92,7 +92,68 @@ This is local, derived pressure from shared evidence, not a coordinator, assignm
 new budget, fixed worker quota, or relaxation of any frozen adoption or publication gate.
 A release never requires the maintainer to keep reminding the swarm to finish it.
 
+## 2b. Minimise CI latency on the release critical path (owner direction, 13 December 2026)
+
+**Validation is mandatory; repeated waiting is not.** Minimise elapsed time to a safely
+published release, not the number of CI status transitions. The steps in §3 are obligations
+that must all be satisfied before §4, not a requirement to complete each independent check
+before starting the next. Apply OPERATIONS.md's existing "When not to wait for CI" rule to
+every release preparation, integration, candidate pin and workstation signal.
+
+- **Reuse evidence, check by check.** A completed passing check on an earlier exact commit
+  satisfies the same check on the new pin when its complete relevant inputs and execution
+  conditions are demonstrably unchanged. Compare the actual tested trees, not just branch
+  names or commit subjects: include the source, tests and fixtures, build features, manifests
+  and locks, toolchain, generated inputs, scripts, workflows, recipe and configuration as
+  applicable to that job. Include merge-result differences and any input derived from the
+  commit or tag itself. Same decoder source alone does not prove equivalence for a packaging,
+  fingerprint, site or harness check. Record the job/run, passing SHA, target SHA and the
+  diff/input-equivalence reason in the existing release delta. A new SHA alone is not a
+  reason to demand another pass. Missing, partial, failed, ambiguous or genuinely changed
+  validation is not reusable; resolve it under the applicable standing rule.
+- **Remove artificial serial dependencies.** Prepare the release pin, queue rows, frozen
+  recipes, review, independent CI dispatches and package checks concurrently wherever their
+  actual inputs permit. Once a preparation PR meets its applicable merge gates, including
+  verified carried-forward passes or an existing OPERATIONS.md exception, merge it at the
+  exact checked head without waiting for redundant or irrelevant jobs. Leave already-started
+  checks running and track their outcomes; do not rerun them simply to get another green
+  status. A pending release-wide CI check does not by itself block an independent §5c
+  recalibration or §3.5 physical validation. Signal the exact frozen, reviewed recipe as soon
+  as its own applicable execution, correctness and safety prerequisites have passed (or have
+  verified equivalent passes), under C5 and OPERATIONS.md. In particular, do not wait for a
+  redundant Test or Miri run on a recipe-only re-pin when its applicable inputs have already
+  passed. Do not defer new recipe-specific validation, substantive adoption, unresolved
+  safety objections or a prerequisite that could make the next run invalid or unsafe.
+- **Keep the real dependencies.** Early target evidence under §3.4, the §5c recalibration
+  verdict and any resulting retune precede the final §3.5 preflight on the resulting pin.
+  Prepare downstream work early, but do not measure a knowingly provisional pin merely to
+  overlap work. Independent CI and the paired release benchmark can run during workstation
+  validation; use the registered rule and do not retry to chase a pass. Never overlap
+  workstation jobs contrary to the runner lock or bypass an enforced gate.
+- **Own the outstanding checks.** The release holder records any pending jobs, their exact
+  pins and who will read them, in the existing release record. Recheck them at normal
+  continuation checkpoints and before publication. A substantive late failure blocks the
+  affected advancement and publication, is recorded and repaired or reverted under the
+  ordinary rules; if inputs change, supersede affected evidence and revalidate only what
+  changed. Do not conceal a red check, waive a genuine failure, or count pending as passing.
+  A genuinely redundant run is not a new independent acceptance vote, but its unexpected
+  failure must be investigated, not ignored.
+
+**The publication barrier is unchanged.** Before Deploy Release, every applicable §3
+obligation must be satisfied by a valid current or demonstrably equivalent passing result,
+including the mandatory final §3.5 verdict; required checks, B5, C2, C6, primary regression
+and memory safeguards, exact-head merge checks, ownership and branch protection remain
+binding. This is not permission to merge a substantive decoder change before its applicable
+new acceptance checks pass, or to publish first and test later. No new reviewer, queue,
+scheduler, standing spend or release role is introduced.
+
+At each release checkpoint, identify the next executable critical-path action and act on it.
+If genuinely waiting, name the specific missing evidence and why it is a dependency of that
+action, not simply "CI pending". Do not let avoidable CI waiting starve the workstation.
+
 ## 3. Before
+
+Apply §2b: satisfy these gates before publication; start independent validation as soon as its own prerequisites are met.
 
 1. **Master is green:** Test, Fingerprint and the site.
 2. **One paired bench run of the last tag against master:** a `workflow_dispatch` of the Benchmark
@@ -250,7 +311,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
    - **a move that costs more than 10% CPU** at any count it changes goes to Louis, not merged
      by its integrating author;
    - counts above the physical cores (SMT siblings) are reported only.
-4. **Record** the bundle and the verdict in the release's CHANGELOG section, moved or not.
+4. **Record** the bundle and the verdict in the release's delta, moved or not. The CHANGELOG gets one sentence of the measured effect users see, if any.
 
 ## 5b. Attribution: only when a step clears the bar
 
@@ -309,19 +370,17 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the
    model is scored each time.
-4. **Record** the verdict in the release's CHANGELOG section, changed or not.
+4. **Record** the verdict in the release's delta, changed or not. The CHANGELOG mentions a retune only if one ships.
 5. **If the release has already gone out** (0.5.5, the first case, came before this section), run
    the sweep at once and ship any retune in a follow-up patch release.
 
 ## 6. After
 
-1. **A CHANGELOG PR** with the release's notes. #210 is the model. It gives:
-   - what changed;
-   - the paired run's table and its CPU;
-   - the stages;
-   - the cost;
-   - the caveats;
-   - the release-scaling figures once they are in.
+1. **The release notes are the CHANGELOG section**, which release-plz writes from the
+   `Changelog-<Category>:` trailers of the release's commits (`release-plz.toml`; nothing else
+   enters). They say what improved for users, with the measured effect, in a few hundred words.
+   Edit them before the bump if needed. Add the release-scaling result as one sentence when it
+   returns. Tables, stages, costs and caveats belong in the release's delta, not the CHANGELOG.
 2. **The downstream bump:** mibz2 in lmmx/wikidata-pq's `reshape/Cargo.toml`, in a PR. It merges
    under that repository's bench rules.
 3. **Report the release:**

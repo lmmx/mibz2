@@ -1,0 +1,1202 @@
+{
+  "Open_Wikidata_latency_verdict": "UNSEPARATED",
+  "finite_latency_matrices_checked": 5050,
+  "model_hit_cost": 1,
+  "model_miss_cost": 10,
+  "witnesses": {
+    "0": {
+      "aligned": {
+        "critical_path": 83,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 17,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9221,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      },
+      "opposed": {
+        "critical_path": 92,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 8,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9221,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8196,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9221,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      }
+    },
+    "341": {
+      "aligned": {
+        "critical_path": 83,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 17,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9562,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      },
+      "opposed": {
+        "critical_path": 92,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 8,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9562,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8537,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9562,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      }
+    },
+    "683": {
+      "aligned": {
+        "critical_path": 83,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 17,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9904,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      },
+      "opposed": {
+        "critical_path": 92,
+        "lane_visit_weights": [
+          17,
+          17
+        ],
+        "ledger": {
+          "dict_len:setup:compulsory": 1,
+          "dict_len:visit:hit": 4,
+          "dict_word:setup:compulsory": 1,
+          "dict_word:visit:hit": 4,
+          "edge:retry:hit": 2,
+          "edge:startup:hit": 2,
+          "edge:tag_restore:hit": 2,
+          "edge:tag_set:compulsory": 2,
+          "edge:visit:compulsory": 2,
+          "edge:visit:hit": 2,
+          "slab:initialize:compulsory": 2,
+          "slab:visit:hit": 4
+        },
+        "max_visit_miss_streak_by_lane": [
+          1,
+          1
+        ],
+        "overlap_credit": 8,
+        "setup_node": 7,
+        "trace": [
+          [
+            0,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            0,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_set",
+            "compulsory"
+          ],
+          [
+            1,
+            "edge",
+            "startup",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "setup",
+            "compulsory"
+          ],
+          [
+            9904,
+            "dict_word",
+            "setup",
+            "compulsory"
+          ],
+          [
+            16390,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            17415,
+            "slab",
+            "initialize",
+            "compulsory"
+          ],
+          [
+            2,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "visit",
+            "hit"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            16390,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            3,
+            "edge",
+            "visit",
+            "compulsory"
+          ],
+          [
+            8879,
+            "dict_len",
+            "visit",
+            "hit"
+          ],
+          [
+            9904,
+            "dict_word",
+            "visit",
+            "hit"
+          ],
+          [
+            17415,
+            "slab",
+            "visit",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            0,
+            "edge",
+            "tag_restore",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "retry",
+            "hit"
+          ],
+          [
+            1,
+            "edge",
+            "tag_restore",
+            "hit"
+          ]
+        ],
+        "work": 100
+      }
+    }
+  }
+}

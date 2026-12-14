@@ -96,6 +96,30 @@ def _live(lease):
     return bool(lease.get("live"))
 
 
+class SharedAdmissionSlotTests(unittest.TestCase):
+    """regulatory-admit-retention (absorbed admit-slot-shared-capacity): brief's projection."""
+
+    def frontier(self, n, open_count, max_open=15):
+        claims = {f"c{i}": {"id": f"c{i}", "status": "idea", "needs_louis": ""} for i in range(n)}
+        signals = [p.Signal(f"regulation:c{i}", f"admit:c{i}", "not admitted") for i in range(n)]
+        return p.sensed_frontier(signals, claims=claims, all_holds={}, live=lambda _l: True,
+                                 open_count=open_count, max_open=max_open)
+
+    def test_brief_names_admits_sharing_fewer_free_slots(self):
+        out = self.frontier(4, open_count=14)
+        self.assertEqual(len(out["eligible"]), 4)
+        lines = "\n".join(p.frontier_lines(out))
+        self.assertIn("4 admit remedies share 1 free open-claim slot(s) (14/15)", lines)
+        for i in range(4):
+            self.assertIn(f"claim c{i} --consolidate", lines)
+
+    def test_brief_unchanged_with_enough_slots_or_at_the_cap(self):
+        self.assertNotIn("share", "\n".join(p.frontier_lines(self.frontier(2, open_count=10))))
+        capped = self.frontier(2, open_count=15)
+        self.assertEqual(capped["eligible"], {})
+        self.assertNotIn("share", "\n".join(p.frontier_lines(capped)))
+
+
 class LiveAdapterTests(unittest.TestCase):
     """The brief adapter: actions come only from existing acquisition paths."""
 
@@ -1099,7 +1123,20 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
         # This stub has no repository root: the reader says unknown, never "nothing sensed".
         self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        # ...and the unknown comes from the loaded reader, not from a failed module load
+        # (an unregistered module once crashed its dataclasses at import on every brief).
+        self.assertIn("not an empty frontier", lines[i + 1])
         self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
+    def test_tradeoff_section_renders_pinned_evidence(self):
+        self.f.REPO = pathlib.Path(__file__).resolve().parents[1]
+        self.f.open_flags = lambda **kw: []
+        self.f._flag_matches = lambda *a: False
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        section = lines[i + 1:]
+        self.assertFalse(any("UNKNOWN: trade-off reader unavailable" in line for line in section))
+        self.assertTrue(any("tradeoff #1819" in line for line in section))
 
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)

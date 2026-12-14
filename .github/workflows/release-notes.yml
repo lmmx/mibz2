@@ -40,7 +40,18 @@ jobs:
           m = re.search(rf"^## \[{version}\].*?\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
           if not m:
               sys.exit(f"CHANGELOG.md has no section for {os.environ['VERSION']}")
-          print(m.group(1).strip())
+          notes = m.group(1).strip()
+          # GitHub rejects a release body over 125,000 characters (HTTP 422), as 0.5.25's
+          # did: its section covered v0.5.23..v0.5.25 because 0.5.24's crate never published.
+          # Keep whole lines under the limit and link the full section.
+          LIMIT = 120_000
+          if len(notes) > LIMIT:
+              cut = notes.rfind("\n", 0, LIMIT)
+              notes = notes[: cut if cut > 0 else LIMIT].rstrip() + (
+                  f"\n\n_The notes are truncated at GitHub's release-body limit; the full section is in "
+                  f"[CHANGELOG.md](https://github.com/{os.environ['GITHUB_REPOSITORY']}/blob/v{os.environ['VERSION']}/CHANGELOG.md)._"
+              )
+          print(notes)
           PY
           cat notes.md
 

@@ -1,0 +1,14 @@
+error: Cargo.toml: can't find `census` example at `examples/census.rs` or `examples/census/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `grammar_replay` example at `examples/grammar_replay.rs` or `examples/grammar_replay/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `induction_trace` example at `examples/induction_trace.rs` or `examples/induction_trace/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `lever_counts` example at `examples/lever_counts.rs` or `examples/lever_counts/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `mtf_fold` example at `examples/mtf_fold.rs` or `examples/mtf_fold/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `occupancy` example at `examples/occupancy.rs` or `examples/occupancy/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `pool_live_set` example at `examples/pool_live_set.rs` or `examples/pool_live_set/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `pooled_division` example at `examples/pooled_division.rs` or `examples/pooled_division/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `pooled_placed` example at `examples/pooled_placed.rs` or `examples/pooled_placed/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `wait_audit` example at `examples/wait_audit.rs` or `examples/wait_audit/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `writer_owned` example at `examples/writer_owned.rs` or `examples/writer_owned/main.rs`. Please specify example.path if you want to use a non-default path.
+error: Cargo.toml: can't find `mtf_fold` test at `tests/mtf_fold.rs` or `tests/mtf_fold/main.rs`. Please specify test.path if you want to use a non-default path.
+error: Cargo.toml: can't find `decode` bench at `benches/decode.rs` or `benches/decode/main.rs`. Please specify bench.path if you want to use a non-default path.
+error: could not parse `mibz2` (manifest) due to 13 previous errors
