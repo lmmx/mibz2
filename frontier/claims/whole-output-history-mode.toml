@@ -4,7 +4,7 @@ kind = "write"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
 owned_paths = ["docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/site/benchmarks/history.md", "bench/release-decode-parallel/", "bench/release_scaling.py", "bench/test_release_scaling.py", ".just/bench.just", "docs/RELEASING.md"]
 mechanisms = ["release-history-whole-output"]
 needs_louis = ""
@@ -14,6 +14,8 @@ Owner direction, 14 December 2026 (docs/journal/decisions.md, strand 3): "Add wh
 #3347 added only static tables (docs/generated/release-decode-parallel.md) from one recorded bundle (bench/release-decode-parallel/, 0.5.26 against 0.5.25 as an in-binary A/B). The streaming Release scaling view in bench.js reads docs/site/assets/release-scaling.json. Every release from 0.5.26 on builds `ab` with the `mibz2-whole` arm, so `mibz2-whole@OLD_AB` gives a true two-release-build whole-output comparison on the release-scaling machine.
 """
 why = """
+Dropped 14 December 2026, never acquired: a duplicate of history-whole-output-interactive (live hold, acquired 17:46Z, same strand including a release recipe). This card's tested draft (whole-output rounds folded into bench-release-scaling itself; generator and chart; Playwright checks) is preserved at preserve/whole-output-history-mode-draft e3e3a9ce for that holder to draw on.
+
 Wikidata through decode_parallel (Python mibz2.decompress) is the campaign's principal production path, and its 0.5.26 first-touch gain does not appear in the streaming curves. Without a recurring record and an interactive view, whole-output progress towards 6 GB/s is invisible on History.
 """
 stop_test = """
