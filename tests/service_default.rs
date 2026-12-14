@@ -93,7 +93,26 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
 fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> ((Vec<u8>, Result<(), Error>), Built) {
     let z = z.to_vec();
     watchdog(&format!("{e:?} at {threads}"), move || {
-        let (r, b) = observe_builds(|| with_machine(m, || entry(e, &z, threads)));
+        let pooled = matches!(e, Entry::Whole)
+            && mibz2::parallel::pool_workers(threads, Kernels::detect(), &m).is_some();
+        let (r, b) = observe_builds(|| with_machine(m.clone(), || entry(e, &z, threads)));
+        if pooled {
+            // `decode_parallel` runs the whole-block pool here and builds no stream decoder
+            // (`parallel::pool_workers`, #3296); its fallback, `decode_parallel_stream`, is
+            // the decoder the assertions below describe, and gives the same bytes and result
+            // (an input the chain does not accept falls back: then one stream decoder)
+            let want = if r.1.is_ok() { 0 } else { 1 };
+            assert_eq!(b.len(), want, "{e:?}: the pool, or its fallback: {b:?}");
+            let (s, b) = observe_builds(|| {
+                with_machine(m, || match mibz2::decode_parallel_stream(&z, threads) {
+                    Ok(v) => (v, Ok(())),
+                    Err(e) => (Vec::new(), Err(e)),
+                })
+            });
+            assert_eq!(r, s, "{e:?}: the pool against its fallback");
+            assert_eq!(b.len(), 1, "{e:?}: one decoder built by the fallback");
+            return (r, b[0]);
+        }
         assert_eq!(b.len(), 1, "{e:?}: one decoder built");
         (r, b[0])
     })
