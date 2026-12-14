@@ -30,6 +30,8 @@ Loading the benchmark history…
 
 CI's runners have 4 vCPUs on 2 physical cores, so CI's figures stop at 4 threads. A release-scaling run (`just bench-release-scaling`) fills in the rest. It runs two releases and lbzip2 on one machine of a developer's, with the same harness and paired rounds, from 1 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as the **Release scaling** view.
 
+**These runs time the streaming reader**, `BzReader::parallel` (the `mibz2` arm), which decodes into a stream the caller reads. Whole-output `decode_parallel`, which Python's `mibz2.decompress` calls to return one buffer, is a different path. A change to it does not show in these curves, so it is recorded on its own, under [Whole-output decode\_parallel](<#whole-output-decode_parallel>).
+
 **0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired rounds, byte-identical output at every thread count). 0.5.25 is the first release with OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads, against 4.28 GB/s for 0.5.24. Its wall time is lower by 12.0% at 8 threads, 8.2% at 10 and 4.6% at 12, with 11–14% less CPU time from 8 threads up. From 1 to 4 threads, and at 16 and 20, the two releases are within noise. The pre-release gate, a separate harness, found the same direction at 8, 10 and 12 threads ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-25-scaling-readback.md>)).
 
 These post-release runs describe what shipped; they do not replace the physical pre-release regression gate or any required target-machine validation of a change. Each run is kept as it was recorded, with its machine, its date and its raw records, in [`bench/release-scaling/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling>). Runs on different machines are never compared or combined.
@@ -748,7 +750,52 @@ Every arm's output was the same bytes as the reference's.
 
 Every arm's output was the same bytes as the reference's.
 
-To make a run, from a checkout of mibz2 with lbzip2 installed:
+## Whole-output decode\_parallel
+
+`decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it are recorded here, from the same machine's release validation, and never mixed into the streaming reader's curves.
+
+**0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20 threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly: 2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it is up to about 3% slower at some thread counts, about half a millisecond per call. That loss failed the release gate and was admitted by the owner for the Wikidata gain ([decision](<https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md>)).
+
+This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
+
+### 0.5.26 against 0.5.25: whole-output `decode_parallel`, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary A/B: both arms run in one ab built at 0.5.26's pin 87364978, whose src the release matches byte for byte, so the decoder under both is 0.5.26's and only the output assembly differs. These are not two release builds. Evidence: `bench-release-0526-decode-parallel-i9/20261214T120933Z-37affa439f22-batch-0001.tar.gz` (sha256 `2027a69e50df…`), scored by `research/composition-probes/release-0526-decode-parallel/score.py`; its frozen verdict: FAIL (text 2/12/20T), admitted by owner exception \#3336.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.25 MB/s | 0.5.26 MB/s | 0.5.26 wall over 0.5.25 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 1,031 | 1,033 | \+0.9% (−1.0, +2.8) | \+2.6 MiB |
+| 4 | 2,124 | 2,227 | −4.1% (−5.5, −2.7) **faster** | \+1.6 MiB |
+| 8 | 1,866 | 2,417 | −22.0% (−23.7, −20.2) **faster** | −0.2 MiB |
+| 10 | 1,861 | 2,409 | −21.5% (−23.8, −19.2) **faster** | −0.6 MiB |
+| 12 | 1,875 | 2,440 | −22.8% (−24.8, −20.7) **faster** | −0.3 MiB |
+| 20 | 1,875 | 2,419 | −21.7% (−23.5, −19.8) **faster** | \+0.1 MiB |
+
+**text** (7,937,675 bytes of output)
+
+| threads | 0.5.25 MB/s | 0.5.26 MB/s | 0.5.26 wall over 0.5.25 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 447 | 434 | \+3.2% (+0.9, +5.6) **slower** | \+2.4 MiB |
+| 4 | 464 | 460 | −0.5% (−2.1, +1.1) | \+0.2 MiB |
+| 8 | 452 | 447 | \+1.7% (−0.2, +3.6) | \+3.1 MiB |
+| 10 | 446 | 437 | \+2.6% (−0.0, +5.4) | \+2.9 MiB |
+| 12 | 448 | 442 | \+1.4% (+0.1, +2.6) **slower** | \+2.6 MiB |
+| 20 | 450 | 438 | \+3.3% (+0.4, +6.2) **slower** | \+3.1 MiB |
+
+**random** (2,000,000 bytes of output)
+
+| threads | 0.5.25 MB/s | 0.5.26 MB/s | 0.5.26 wall over 0.5.25 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 116 | 114 | \+1.5% (+0.3, +2.7) **slower** | \+3.1 MiB |
+| 4 | 105 | 103 | \+1.7% (+0.4, +3.0) **slower** | \+2.9 MiB |
+| 8 | 103 | 103 | \+0.9% (−0.0, +1.8) | \+3.1 MiB |
+| 10 | 104 | 102 | \+2.0% (+1.0, +3.1) **slower** | \+2.9 MiB |
+| 12 | 105 | 103 | \+2.4% (+1.2, +3.6) **slower** | \+2.8 MiB |
+| 20 | 104 | 102 | \+2.3% (+0.9, +3.7) **slower** | \+2.8 MiB |
+
+To make a release-scaling run, from a checkout of mibz2 with lbzip2 installed:
 
 ```sh
 just bench-release-scaling                                    # the current release against the last, every CPU
