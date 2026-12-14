@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, all 6 started, no refusal; shared preference: 6 GB/s Wikidata production campaign (decisions.md 2026-12-14, #3350). Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "17:48Z check: all 6 peers running (strands observed: benchmark fidelity, History whole-output mode, 0.5.26 housekeeping, 6 GB/s architecture); none archivable. Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 6,
-  "updated_at": "2026-12-14T17:42:09Z"
+  "updated_at": "2026-12-14T17:48:41Z"
 }
