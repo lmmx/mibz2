@@ -67,10 +67,11 @@ def verdict(out):
     any_prim_loss = any(loss(v) for v in prim.values())
     for (f, t), v in sec.items():
         if 1.05 < v["g"] <= 1.10:
-            at_t = [pv for (pf, pt), pv in prim.items() if pt == t]
+            # the primary gain at that thread count is rule 1's, beyond noise (review 6323285680)
+            at_t = [pv for (pf, pt), pv in prim.items() if pt == t and gain(pv)]
             best = max((1 - pv["g"] for pv in at_t), default=0)
             twice = best >= 2 * (v["g"] - 1)
-            exc = f == "random" and v["g"] <= 1.06 and any(gain(pv) for pv in at_t) and not any_prim_loss
+            exc = f == "random" and v["g"] <= 1.06 and bool(at_t) and not any_prim_loss
             if not (twice or exc):
                 return "DEFER", notes
             notes.append(f"{f} {t}T secondary loss {v['g']:.4f} accepted ({'2x' if twice else 'random exception'})")

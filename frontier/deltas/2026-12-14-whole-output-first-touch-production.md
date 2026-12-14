@@ -1,7 +1,7 @@
 claim: decoder-composition--whole-output-first-touch-production
 by: claude-code
 outcome: partial
-evidence: production branch perf/whole-output-first-touch (candidate b373be44 = master bee9c2e0 + 0a276e1a's whole-output assembly); frozen §2c screen bench/cooperative/bench-whole-output-production-i9.json; research/composition-probes/whole-output-first-touch-production/README.md
+evidence: production branch perf/whole-output-first-touch (candidate 3bb09293 = master + 0a276e1a's whole-output assembly with the first epoch at the shipped 4 x input); frozen §2c screen bench/cooperative/bench-whole-output-production-i9.json; research/composition-probes/whole-output-first-touch-production/README.md
 
 **What happened:** the production obligation for whole-output first-touch (`decode-parallel-prefault-output`, done as research; owner directions #3257 and #3288) now has a live path. The exact r1 assembly is ported onto current master unchanged (`src/whole.rs` byte-identical to `0a276e1a`; the `src/lib.rs` hunk applies with no resolution), with no feature flag: `decode_parallel`, and Python `decompress` at more than one thread, take it by default. Because master's decoder now includes OSF, r1's i9 evidence is not carried; a §2c transfer screen is registered before data: one `ab` build, master's shipped `decode_parallel` (`mibz2-whole-append`) against the candidate (`mibz2-whole`), Wikidata/text/random at 2, 4, 8, 10, 12 and 20 threads, scored by §2 rules 1–4 and §2d with no new threshold. Pre-data, the scorer reproduces #3255 and would read r1's data as WEIGH-MEMORY (+3–4 MiB, >10% VmHWM, on the small text and random outputs).
 

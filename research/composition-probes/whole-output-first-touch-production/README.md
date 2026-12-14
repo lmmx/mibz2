@@ -12,9 +12,12 @@ obligation; matched comparison against the shipped decoder; 0.5.25 not delayed).
 `decode_parallel` (and so Python's `mibz2.decompress` at more than one thread, which is
 `decode_parallel`) assembles the whole output on the reader thread while a scoped helper
 thread first-touches the output ahead of the reader's copies (`src/whole.rs`). This is the
-exact r1 implementation of `decode-parallel-prefault-output` (#3255) at `0a276e1a`:
+r1 implementation of `decode-parallel-prefault-output` (#3255) at `0a276e1a`, with one
+constant changed before data (the first epoch's reservation; see *Review amendments*):
 
-- `src/whole.rs` is byte-identical to `0a276e1a`'s;
+- `src/whole.rs` is `0a276e1a`'s except that `Shape::for_input`'s first epoch is
+  `max(4 x input, 1 MiB)` (was `8 x input`), the shipped append's `with_capacity`, with its doc
+  comment and one test (`production_first_epoch_is_the_shipped_reservation`);
 - `src/lib.rs` carries `0a276e1a`'s hunk unchanged (master has not touched `src/lib.rs`,
   `examples/ab.rs` or `.github/workflows/miri.yml` since `0a276e1a`'s base `840f6722`, so the
   patch applies with no merge resolution);
@@ -39,8 +42,8 @@ exists.
   argument in `research/decode-parallel-prefault-output/README.md` ("B5 record"); independent
   adversarial reviews at `965262f2` (#2902 comments 7530100360 and 7530420285, both SOUND).
   r1 and the rustfmt amendment changed no `unsafe` code (r1 changed `Shape::for_input`'s
-  constants; the argument is shape-independent), and `src/whole.rs` here is `0a276e1a`'s
-  byte for byte. Miri (`whole::b5::miri_*`), the 4000-case boundary sweep, the
+  constants; the argument is shape-independent), and `src/whole.rs` here differs from
+  `0a276e1a`'s only in that constant, its comment and a test: no `unsafe` code changed. Miri (`whole::b5::miri_*`), the 4000-case boundary sweep, the
   `decode_parallel` differential with corrupt-input error parity, the mutation record and
   fuzz-smoke stand; CI reruns Miri, fuzz-smoke and the full suite at the exact head.
 - **Byte-identical output:** the screen requires the registered output hash on every run of
@@ -66,7 +69,9 @@ secondary costs come with it?
   one fresh process per run, which reads the file whole, decodes it into one `Vec`, and hashes
   every output byte, with the same `ab` harness accounting for both arms. Same core budget:
   the same `threads` value passed to both, `--spread`, the same `StreamDecoder::new` plan
-  (`SLOTS_PER_THREAD x threads`). Same output contract: one owned `Vec<u8>` of the whole
+  (`SLOTS_PER_THREAD x threads`), under the same affinity. The candidate runs one helper thread
+  beyond `threads` (`threads + 1` OS threads of decode-side work): that is the production API's
+  behaviour, and the CPU ratio charges it. Same output contract: one owned `Vec<u8>` of the whole
   output, with the registered hash.
 - **Threads:** 2, 4, 8, 10, 12, 20 (`--spread`): r1's 4 and 10; 8 and 12 for the scaling knee
   (§2c's starting grid for an output-assembly change); 20, which is `available_parallelism()` on
@@ -141,15 +146,15 @@ and is weighed afresh. The verdict computation itself is unchanged.
 asks for reserved and committed allocation to be bounded, and names this change's
 over-reservation and abort path. From `src/whole.rs` at the candidate:
 
-- *Reserved (virtual).* The first epoch reserves `max(8 x input, 1 MiB)`. Each later epoch starts
-  only when the previous one is full (`len == capacity`) and reserves `capacity` more, so the
-  total at most doubles past what is already written. So the reservation is at most
-  `max(8 x input, 1 MiB, 2 x output)`: a fixed small multiple of the input, or of the output the
-  call returns. The shipped path reserved `4 x input` and let `extend_from_slice` double the
-  same way, so it was bounded by `max(4 x input, 2 x output)`. The difference is the first
-  request on low-ratio data, at most twice as much virtual address space up front (for
-  example, `random`, whose output is about its input). `shrink_to_fit` returns it before the
-  call returns; glibc shrinks a large mmapped block in place.
+- *Reserved (virtual).* The first epoch reserves `max(4 x input, 1 MiB)`, the shipped
+  append's `with_capacity(4 x input)` (with a 1 MiB floor, a fixed amount, for inputs under
+  256 KiB). Each later epoch starts only when the previous one is full (`len == capacity`) and
+  reserves `capacity` more, doubling as `Vec`'s amortised growth does. So the reservation is at
+  most `max(4 x input, 1 MiB, 2 x output)`, the shipped path's `max(4 x input, 2 x output)` but
+  for that floor. Unlike the shipped path, the over-reservation is returned by `shrink_to_fit`
+  before the call returns (glibc shrinks a large mmapped block in place); the shipped path
+  handed back its whole capacity (for example, a 253 MB capacity for an 84 MB output, review
+  6323285680).
 - *Committed (touched).* Pages are committed only when written: the prefix the reader has
   filled, plus at most `(ahead + 2) x piece` = 4 MiB the helper has touched ahead of it (the
   partly written piece, `ahead` = 2 in the channel, one blocked in `send`). This does not depend
@@ -158,11 +163,11 @@ over-reservation and abort path. From `src/whole.rs` at the candidate:
 - *Allocation failure.* `reserve` (like the shipped `with_capacity`) panics on capacity
   overflow and aborts the process through `handle_alloc_error` on allocation failure, so no
   error is returned and nothing unsafe follows. That is the standard `Vec` behaviour the shipped
-  path already had. The one difference is the size of the first request: under strict
-  overcommit (`vm.overcommit_memory = 2`), an `8 x input` request can fail where `4 x input`
-  would not. It is still a fixed multiple of the input. `input.saturating_mul(8)` saturates
-  only for an input above `usize::MAX / 8`, where `reserve` reports capacity overflow, as
-  `saturating_mul(4)` did.
+  path already had, at the same request sizes. (The registered candidate first reserved
+  `8 x input`; review 6323285680 reproduced it aborting under `ulimit -v` where the shipped
+  append succeeded, on a 60 MiB low-ratio input at 4 threads, and the first epoch was set back
+  to `4 x input` before data.) `input.saturating_mul(4)` saturates only for an input above
+  `usize::MAX / 4`, where `reserve` reports capacity overflow, as the shipped path did.
 - *Unwind and error.* On a decode error, `assemble` returns the error, and `out` is dropped and
   freed. A panic on the reader drops the channel's receiver, the helper's `send` fails, the scope
   joins it, and `out` is dropped (B5 point 5). Nothing persists across calls.
@@ -198,7 +203,7 @@ names, under its own registration, never a rerun of this grid.
   at the `Vec`, so the Python-level gain is diluted and unmeasured here, not equal to the `Vec`
   gain.
 
-## Review amendment before data
+## Review amendments before data
 
 Independent review 6323274508 (reviewer instance `dc71fb9eef85f96b`, at `8ed9c1d1`) found port
 fidelity, `whole.rs` and the scorer sound, and required one change, R1: add 20 threads. Applied,
@@ -208,11 +213,25 @@ are amended accordingly, and A2 and A3 are the scope statements just above. A4 (
 candidate commit is unchanged: the arm's body is master's `decode_parallel` at `bee9c2e0`, as the
 review verified. No data existed at any point of this amendment.
 
+Independent review 6323285680 (reviewer instance `d73c413dda7f0dff`, at `8ed9c1d1`) reproduced
+the `8 x input` first epoch aborting under an address-space limit where the shipped append
+succeeds, and suggested the shipped `4 x input`. After #3300 that reviewer and
+`dc71fb9eef85f96b` found the disclosed cost acceptable (6323373963, 6323376434: FIT TO QUEUE at
+`1bbc9159`), but the change removes a behaviour regression for one constant, at no measured cost
+(the reservation is virtual; growth past the first epoch is by mremap), so it was taken before
+any data: the candidate is re-pinned from `b373be44` to `3bb09293`, which also takes A4 (the
+reference arm's doc names `bee9c2e0`'s body) and the same review's scorer correction (the DEFER
+branch's twice-the-loss test, and the `random` exception, use only primary cells faster beyond
+noise at that thread count, rule 1's gain). The recipe's grid, files, protocol and budgets are
+unchanged; only `roles.candidate` and the note move. This needs a fresh exact-head review of the
+re-pin before the ready signal.
+
 ## Before data (cloud container, 14 December 2026; not evidence)
 
-- Candidate `b373be44` (master `bee9c2e0` plus the four files above): `cargo fmt --all --check`
-  clean; `cargo clippy --all-targets --all-features -D warnings` clean; `cargo test --release
-  --lib whole::` passes 4 of 4. CI runs the full suite, Miri and fuzz-smoke at the exact head.
+- Candidate `3bb09293` (master plus the four files above): `cargo fmt --all --check` clean;
+  `cargo clippy --all-targets --all-features -D warnings` clean; `cargo test --release --lib
+  whole::` passes 5 of 5 (`b373be44`: 4 of 4; CI green on everything but the then-running
+  `rust` job at `1bbc9159`). CI runs the full suite, Miri and fuzz-smoke at the exact head.
 - `cooperative.validate` and `coop_measure.validate_measure` accept the recipe.
 - **Scorer check.** On r1's final bundle (`bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1-batch-0001`,
   bypassing only the plan-equality check, since its plan is r1's) `score.stats` reproduces
