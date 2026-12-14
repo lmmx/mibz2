@@ -413,6 +413,25 @@ def dp_data(d: Path) -> dict:
                                "change": {k: v for k, v in change.items() if v},
                                "cpu_change": {k: v for k, v in cpu_change.items() if v},
                                "rss_delta_mib": rss, "same_bytes": same}
+            # The harness's spans inside the whole call (ab, #3357): the decode_parallel call alone
+            # (api_s) and the check of its output (verify_s). Shown only where every round of both
+            # releases has them, so the two are compared at one timing boundary.
+            cells = [by[(corpus, t)] for t in threads]
+            if all(r.get("api_s") and r.get("verify_s") is not None
+                   for cell in cells for a in (ref, old_arm) for r in cell.get(a, [])):
+                api, api_change, verify = {new: {}, old: {}}, {}, {new: {}, old: {}}
+                for t, cell in zip(threads, cells):
+                    k = str(t)
+                    for a, v in ((ref, new), (old_arm, old)):
+                        if cell.get(a):
+                            api[v][k] = round(statistics.median(r["out"] / r["api_s"] / 1e6 for r in cell[a]), 1)
+                            verify[v][k] = round(statistics.median(r["verify_s"] for r in cell[a]) * 1e3, 2)
+                    olds = {r["round"]: r for r in cell.get(old_arm, [])}
+                    rr = ratio([math.log(r["api_s"] / olds[r["round"]]["api_s"])
+                                for r in cell.get(ref, []) if r["round"] in olds])
+                    if rr:
+                        api_change[k] = _pct(rr)
+                corpora[corpus]["api"] = {"mbps": api, "change": api_change, "verify_ms": verify}
         kind, rounds, src = "releases", meta["rounds"], meta.get("source")
         method = meta.get("note") or (f"Two release builds: {new}'s and {old}'s own decode_parallel, "
                                       "each in its own release's harness binary, paired round by round.")

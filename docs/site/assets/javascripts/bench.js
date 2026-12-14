@@ -1143,7 +1143,12 @@
     const corpora = Object.keys(run.corpora);
     if (!corpora.includes(state.dpCorpus)) state.dpCorpus = corpora[0];
     if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state.dpCorpus, (v) => (state.dpCorpus = v));
-    const c = run.corpora[state.dpCorpus];
+    const cr = run.corpora[state.dpCorpus];
+    // the harness's spans (ab, #3357), where both releases have them: the decode_parallel call
+    // alone, without the file read or the check of its output; otherwise the whole call
+    if (cr.api) seg("Timing", [["whole", "Whole call"], ["api", "decode_parallel return"]], state.dpTiming || "whole", (v) => (state.dpTiming = v));
+    const apiT = !!(cr.api && state.dpTiming === "api");
+    const c = apiT ? { ...cr, mbps: cr.api.mbps, change: cr.api.change, cpu_change: {}, rss_delta_mib: {} } : cr;
     const ts = c.threads.map(String);
     const mb = (v, t) => (c.mbps[v] || {})[t];
     const cpu = shortCpu(run.cpu);
@@ -1153,7 +1158,7 @@
     const lead = el("p", { class: "bh-hero-focus" }, box);
     el("strong", { text: `${state.dpCorpus}, whole-output decode_parallel on the ${cpu}: ${run.new} ${fmtMB(mb(run.new, peak) || 0)} MB/s at ${tw(peak)}, against ${fmtMB(mb(run.old, peak) || 0)} MB/s for ${run.old}` }, lead);
     const chPeak = c.change[peak];
-    if (chPeak) lead.append(`. Wall time ${fmtPct(chPeak[0])} (95%: ${fmtPct(chPeak[1])} to ${fmtPct(chPeak[2])}); below 0 is faster.`);
+    if (chPeak) lead.append(`. ${apiT ? "Call" : "Wall"} time ${fmtPct(chPeak[0])} (95%: ${fmtPct(chPeak[1])} to ${fmtPct(chPeak[2])}); below 0 is faster.`);
     const body = el("div", { class: "bh-hero-chart" }, box);
     const legend = el("p", { class: "bh-hero-commit" }, box);
     const readout = el("p", { class: "bh-hero-commit", "aria-live": "polite" }, box);
@@ -1185,7 +1190,7 @@
       svg("line", { x1: M.l, x2: W - M.r, y1: y2(v), y2: y2(v), class: v === 0 ? "bh-zero" : "bh-grid" }, s);
       svg("text", { x: M.l - 6, y: y2(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = fmtPct(v);
     }
-    svg("text", { x: M.l, y: top2 - 8, class: "bh-unit" }, s).textContent = `${run.new}'s wall time against ${run.old}'s (95%), below 0 faster`;
+    svg("text", { x: M.l, y: top2 - 8, class: "bh-unit" }, s).textContent = `${run.new}'s ${apiT ? "call" : "wall"} time against ${run.old}'s (95%), below 0 faster`;
     ts.forEach((t, i) => {
       svg("text", { x: x(i), y: H + 16, class: "bh-tick", "text-anchor": "middle" }, s).textContent = t;
     });
@@ -1205,7 +1210,7 @@
     const show = (t) => {
       const ch = c.change[t], cc = (c.cpu_change || {})[t], rss = (c.rss_delta_mib || {})[t];
       const rows = [`${tw(t)}: ${run.new} ${fmtMB(mb(run.new, t) || 0)} MB/s, ${run.old} ${fmtMB(mb(run.old, t) || 0)} MB/s`];
-      if (ch) rows.push(`wall ${fmtPct(ch[0])} (95%: ${fmtPct(ch[1])} to ${fmtPct(ch[2])})`);
+      if (ch) rows.push(`${apiT ? "call" : "wall"} ${fmtPct(ch[0])} (95%: ${fmtPct(ch[1])} to ${fmtPct(ch[2])})`);
       if (cc) rows.push(`CPU time ${fmtPct(cc[0])} (95%: ${fmtPct(cc[1])} to ${fmtPct(cc[2])})`);
       if (rss !== undefined) rows.push(`peak memory ${rss >= 0 ? "+" : "−"}${Math.abs(rss).toFixed(1)} MiB`);
       readout.textContent = rows.join(" · ");
@@ -1229,7 +1234,9 @@
     const cores = run.cores ? `${run.cores} cores, ${run.cpus} CPUs` : `${run.cpus} CPUs`;
     const src = run.source ? ` Evidence: ${run.source.bundle} (sha256 ${run.source.sha256.slice(0, 12)}…)${run.source.verdict ? `; its frozen verdict: ${run.source.verdict}` : ""}.` : "";
     note.textContent = `${run.date} · ${cores} · ${run.rounds} paired rounds · ${c.bytes ? `${(c.bytes / 1e6).toFixed(c.bytes < 1e7 ? 1 : 0)} MB of output · ` : ""}${c.same_bytes ? "both arms gave the same bytes" : "the arms' outputs differ"}. ${run.method} ` +
-      "Each time is the harness's whole call: decode_parallel returning its buffer, and the harness hashing that buffer to check it, in both arms alike. These are not the streaming reader's figures (the Release scaling view) and are never chained with them." + src;
+      (apiT ? `Each time is decode_parallel's call alone, from the harness's spans: the file read and the check of the output are outside it (the check took ${ts.map((t) => `${cr.api.verify_ms[run.new][t]} ms`).join(", ")} at ${ts.join(", ")} threads for ${run.new}), in both arms alike. `
+        : "Each time is the harness's whole call: decode_parallel returning its buffer, and the harness hashing that buffer to check it, in both arms alike. ") +
+      "These are not the streaming reader's figures (the Release scaling view) and are never chained with them." + src;
   }
 
   // Whole-output decode_parallel, every release on one machine: consecutive records chained

@@ -152,6 +152,7 @@ class DecodeParallel(unittest.TestCase):
         self.assertEqual(w["mbps"]["0.5.25"]["10"], 1860.7)
         self.assertEqual(w["change"]["10"], [-21.54, -23.76, -19.25])
         self.assertTrue(w["same_bytes"])
+        self.assertNotIn("api", w)  # recorded before the harness's spans
         self.assertEqual(r["source"]["sha256"],
                          "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91")
 
@@ -178,6 +179,7 @@ class DecodeParallel(unittest.TestCase):
                         w = wall * math.exp(NOISE[(i + 3 * k) % len(NOISE)])
                         lines.append(json.dumps({"round": i, "corpus": "wikidata", "threads": t, "arm": arm,
                                                  "wall": w, "cpu": w * t, "rss_kb": 300000 + 1024 * k,
+                                                 "api_s": w - 0.03, "verify_s": 0.02,
                                                  "out": 2e8, "hash": "h", "err": ""}))
             (d / "runs.jsonl").write_text("\n".join(lines) + "\n")
             saved = brs.DP_RUNS
@@ -197,6 +199,10 @@ class DecodeParallel(unittest.TestCase):
         self.assertLess(w["change"]["10"][2], 0)  # faster, its interval below zero
         self.assertAlmostEqual(w["rss_delta_mib"]["10"], 1.0)
         self.assertIn("| 10 |", section)
+        # the harness's spans, in both releases: decode_parallel's call alone, and the check
+        self.assertAlmostEqual(w["api"]["mbps"]["0.5.27"]["10"], 2e8 / 0.05 / 1e6, delta=150)
+        self.assertEqual(w["api"]["verify_ms"]["0.5.26"]["10"], 20.0)
+        self.assertLess(w["api"]["change"]["10"][0], w["change"]["10"][0])
         g = next(g for g in brs.dp_lineage(runs) if g["corpus"] == "wikidata")
         self.assertEqual(g["releases"], ["0.5.25", "0.5.26", "0.5.27"])
         self.assertEqual(sorted(g["per_thread"], key=int), ["2", "10"])  # threads both records ran
