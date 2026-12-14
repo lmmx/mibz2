@@ -61,6 +61,23 @@ newly changed production paths"). This supersedes steps 1–3's "0.5.25 design u
 Candidate status, 10:19Z: #3312 merged at e1599add5b441709e884e18c76db3e829166fe42 (C6 review
 6328068709); every 0.5.26 pin must contain it; its §3.5 gate is this release's (#3327).
 
+Final candidate, 11:30Z: master 87364978e979f9cd0d0d3293f3d8747b65dab44e = #3312 (e1599add) +
+#3294 (87364978). Base: py-0.5.25 (f09176f1). #3317's pool dispatch is excluded: its own §2c
+screen (bench-pool-dispatch-i9 at e7810b5b) read back BLOCK (text 10T 1.158, 20T 1.138, primary
+losses beyond noise), per its holder; it stays unmerged with its scope recorded, and does not
+hold the release (owner direction). Gates at this pin:
+- §3.5 `bench-release-preflight` at 87364978 against py-0.5.25 (the stream path, #3312 included).
+- decode_parallel: #3294's §2c screen at d67a3c7b is reused (owner: "reuse the production
+  adoption screens wherever they already answer"). Between its candidate 3bb09293 and the pin,
+  `src` differs only by #3312's src/parallel.rs plan (which the preflight's `mibz2` cells measure)
+  and the version bump, so decode_parallel's own code is the one measured (WEIGH-MEMORY, weighed
+  and accepted under amended rule 4). #3324's combined screen is not signalled: its candidate arm
+  requires the pool, and with no dispatch it would repeat #3294's comparison.
+- §5c, incremental: the stream calibration carries over; the dispatch question is moot.
+Stale-path window: until Deploy Release, a master merge touching src/, Cargo.*, build.rs,
+python/, pyproject.toml, uv.lock, rust-toolchain*, .cargo/, .just/, Justfile or non-check
+workflows stales this pin; coordinate with this card's holder first.
+
 Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
 why = """
