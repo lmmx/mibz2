@@ -3526,6 +3526,57 @@ pub const TRIMMED_WORKERS: usize = 7;
 /// 8/32 and 10/40 before the open kernel). Its workstation A/B is `bench-kernel-choice`
 pub const UNPINNED_FROM_TEN: usize = 8;
 
+/// The whole-block pool's workers (`pooled`, beside the delivering caller) where
+/// `decode_parallel` runs the pool in place of `StreamDecoder::new`'s decoder: wherever `new`
+/// builds the measured unpinned cell (`UNPINNED_FROM_TEN` lazy workers and a scanner thread),
+/// the pool spends the scanner's thread on a ninth worker. #3296
+/// (`bench-pool-osf-vs-shipped`, pool-osf-vs-shipped/run-20261214T015457Z, i9 unpinned): at
+/// 10 threads asked, this pool against that stream decoder took 0.8445 [0.8316, 0.8577] of
+/// its wall on Wikidata x4 and 0.8051 [0.7923, 0.8180] on x1, at 1.04 and 1.01 its peak RSS.
+/// The pool lost only where the budgets differed (4 threads: 3 pool workers against 4 and a
+/// scanner; 20: 19 against the 8 the stream keeps), so nowhere else does it replace `new`'s
+/// decoder (`pool_workers`)
+pub const POOL_WORKERS_FROM_TEN: usize = UNPINNED_FROM_TEN + 1;
+
+/// The least compressed input `decode_parallel` hands the whole-block pool
+/// (`POOL_WORKERS_FROM_TEN`, where `pool_workers` admits it): 8 MiB. #3317's screen
+/// (`bench-pool-dispatch-i9`, 14 December 2026, BLOCK) measured the pool slower on the
+/// 2.4 MB text corpus at 10 and 20 threads (1.158, 1.138 of the stream decoder's wall) and
+/// faster on the 11.9 MB Wikidata ×1 (0.942); #3296 measured it faster on Wikidata ×1 and
+/// ×4 (11.9 and 47 MB). The line lies between the largest input measured slower and the
+/// smallest primary input measured faster, and leaves out the 7.1 MB random guard, a small
+/// secondary gain (0.96), rather than claim it
+pub const POOL_MIN_INPUT: usize = 8 << 20;
+
+/// The pool's workers (`POOL_WORKERS_FROM_TEN`) where `decode_parallel` at `threads` on
+/// machine `m` with kernels `k` runs the whole-block pool instead of `StreamDecoder::new`'s
+/// decoder: exactly where `new` would build the measured unpinned cell from ten threads
+/// (`unpinned_cell`, `UNPINNED_FROM_TEN` lazy workers). `None` everywhere else: pinned, below
+/// ten threads, under a forced plan (`with_plan`), off the measured i9.
+#[doc(hidden)]
+pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
+        return None;
+    }
+    // (the plan as `Plan::for_threads` reads it on `m`: its two facts)
+    let plan = plan_with(threads, m.phys, m.l3);
+    (whole_machine(m) && trimmed(threads, plan, k, m) == Some((UNPINNED_FROM_TEN, true)))
+        .then_some(POOL_WORKERS_FROM_TEN)
+}
+
+/// `pool_workers` on this machine (`Machine::here`), the cheap conditions first, as
+/// `trimmed_here` reads it: off the cell, the affinity and quota aren't read
+pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
+        return None;
+    }
+    let plan = Plan::for_threads(threads);
+    if trimmed_here(threads, plan, k) != Some((UNPINNED_FROM_TEN, true)) {
+        return None;
+    }
+    pool_workers(threads, k, &Machine::here())
+}
+
 /// Whether the default decoder at `threads` runs trimmed lazy workers (`TRIMMED_WORKERS`, 7,
 /// pinned; `UNPINNED_FROM_TEN`, 8, unpinned), with
 /// its window scaled to them, 4 blocks a worker at 4 a thread asked (`StreamDecoder::new`):
@@ -5192,7 +5243,12 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
+            // (the machine admits the whole-block pool here, nine workers, `pool_workers`,
+            // but this input is below `POOL_MIN_INPUT`, so `decode_parallel` keeps the stream
+            // decoder: pooled::tests::the_dispatch_stays_exact covers the pool's side)
+            assert!(service_tests::Z.len() < POOL_MIN_INPUT);
             assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
+            assert_eq!(pool_workers(t, both, &i9), Some(9), "{t}");
         }
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
         // is `new`'s decoder, and with another it differs in the kernel alone
@@ -5909,6 +5965,17 @@ mod plan_tests {
                     })
                 });
                 assert_eq!(out, service_tests::want(), "{what} decode_parallel at {t}");
+                // the whole-block pool in the stream decoder's place at the unpinned cell from
+                // ten alone (`pool_workers`, #3296): never pinned, never below ten
+                let pooled = what == "unpinned" && t == 10;
+                assert_eq!(
+                    pool_workers(t, both, &m),
+                    pooled.then_some(POOL_WORKERS_FROM_TEN),
+                    "{what} {t}"
+                );
+                // (and `decode_parallel` keeps the stream decoder for this input, below
+                // `POOL_MIN_INPUT`, wherever the machine admits the pool)
+                assert!(service_tests::Z.len() < POOL_MIN_INPUT);
                 assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
                 let w12 = with_machine(m.clone(), || {
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both)

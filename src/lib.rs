@@ -120,14 +120,15 @@ pub mod census;
 #[doc(hidden)]
 pub mod ideal;
 pub mod parallel;
-// Research only: the equal-core whole-block pool (pooled-division-equal-cores-i9)
 #[cfg(feature = "phase-counters")]
 #[doc(hidden)]
 pub mod phase;
+// Research only: the placed pool (pooled-division)
 #[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 pub mod placed;
-#[cfg(feature = "pooled-division")]
+// The whole-block pool: `decode_parallel`'s decoder at the measured i9's unpinned cell from ten
+// threads (`parallel::pool_workers`); its research probes stay under `pooled-division`
 #[doc(hidden)]
 pub mod pooled;
 // Research only: the pool's memory levers (decoder-composition--pshl-memory-relief)
@@ -967,14 +968,31 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
-/// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
-/// helper thread first-touches it ahead of the copies (`whole`)
+/// `StreamDecoder::new` plans them, its output assembled first-touch (`whole`), except for an
+/// input of `parallel::POOL_MIN_INPUT` or more where the plan is the measured i9's unpinned
+/// cell from ten threads: there the whole-block pool decodes it (`pooled`, with
+/// `parallel::POOL_WORKERS_FROM_TEN` workers, `parallel::pool_workers`), its blocks assembled
+/// by the same first-touch assembly. The pool hands anything its chain does not accept to the
+/// stream decoder, so the output and every error are the same either way
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+    if data.len() >= parallel::POOL_MIN_INPUT {
+        if let Some(workers) = parallel::pool_workers_here(threads, Kernels::detect()) {
+            return pooled::decode_pooled_whole(data, threads, workers);
+        }
+    }
+    decode_parallel_stream(data, threads)
+}
+
+/// `decode_parallel` on `StreamDecoder::new`'s decoder alone, never the pool (the pool's
+/// fallback): the output is assembled on the calling thread while a helper thread
+/// first-touches it ahead of the copies (`whole`)
+#[doc(hidden)]
+pub fn decode_parallel_stream(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
 }
 
-/// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny
-/// shapes cross every boundary on small streams)
+/// `decode_parallel_stream` with the assembly's epoch and touch policy `shape` (the tests'
+/// tiny shapes cross every boundary on small streams)
 pub(crate) fn decode_parallel_shaped(
     data: &[u8],
     threads: usize,

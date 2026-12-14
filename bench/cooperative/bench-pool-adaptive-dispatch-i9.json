@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--pool-adaptive-dispatch",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "candidate": "f6d79dc1c783464682b1553ad283135b006ace24"
+  },
+  "note": "PERFORMANCE-POLICY section 2c transfer screen for the successor to #3317 (BLOCK): the whole-block pool in decode_parallel, size-gated (POOL_MIN_INPUT, 8 MiB) and assembled first-touch, against the shipped decode_parallel (first-touch, decode_parallel_stream) on the i9 (owner decision 14 December 2026, #3336: recover the pool through proportionate adaptive dispatch; text weighed as materially larger). Frozen before data in research/composition-probes/pool-adaptive-dispatch/README.md. One ab built at the pin: mibz2-dp-stream is decode_parallel_stream (the shipped first-touch path), mibz2-dp-gated-10-8388608 the candidate's public decode_parallel, refusing any run whose dispatch is not pool-from-10-threads-and-8-MiB (checked from the build record, no sysfs). Files: Wikidata x1 (11.9 MB, above the gate), text-x8 (the 1.19 MB text stream that lost in #3317, eight times, 9.5 MB, above the gate), text and random (below the gate: A/A guards of the gate). --unpinned; threads 4 (dispatch off), 10, 20. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds. Scored by that directory's score.py (section 2 rules 1-4 and 2d; no new threshold); SCREEN-PASS never merges by itself.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-dp-stream",
+      "mibz2-dp-gated-10-8388608"
+    ],
+    "threads": [
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/pool-adaptive-dispatch/corpora/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
