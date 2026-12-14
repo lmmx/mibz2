@@ -1,10 +1,10 @@
 id = "pressure-convergence-refinement"
 holder = "claude-code"
-instance = "30ec51dc53d37595"
-session = "f9489bb5d47e"
-claimed_at = "2026-12-14T00:54:40+00:00"
-expires = "2026-12-14T02:54:40+00:00"
+instance = "069298e4983b5124"
+session = "f4c5d0f94a5d"
+claimed_at = "2026-12-14T09:27:55+00:00"
+expires = "2026-12-14T17:27:55+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
-base = "a14b7ffd47ab678b4b95650d45503a96c689e439"
-released = true
+base = "87130d53cf070ffe3ef04bc3efc2787d47e3ab0a"
+released = false
