@@ -276,6 +276,13 @@ three-team policy came from it). Every release gets one.
      History hero's **Whole-output decode_parallel** view must then open on the new release
      against the last, in a fresh and a returning browser profile, and switching between it and
      Release scaling must keep each view's own run. The two records are never combined.
+   - **The public in-memory reader too** (owner direction, 14 December 2026, #3378). Queue
+     `bench-release-in-memory` beside them, the same way (its queue line and ready tag at the tag
+     commit). It times the release's `BzReader::parallel_in_memory`, read and lent, against
+     `BzReader::parallel` over the same bytes in memory, on Wikidata ×1 and ×4 at the release's
+     thread grid. When its evidence lands, verify it the same way and copy its `recorded/`
+     directory to `bench/release-in-memory/`. History's **In-memory reader** view must then open
+     on the new record, in a fresh and a returning browser profile.
 3. **If the run can't be had** (the i9 is away, or Louis declines), say so in the report. The already-published release's reporting can remain incomplete; this is not a waiver of §3.5.
 4. **Read a step within mode as well as pooled.** The i9 runs in two modes, and a release can
    change only how often it lands in each (`i9-clock-modes`,

@@ -242,6 +242,24 @@ class DecodeParallel(unittest.TestCase):
         """No decode_parallel record sits in bench/release-scaling/, whose runs feed the curves."""
         self.assertFalse([p for p in brs.RUNS.glob("*/") if (p / "cells.json").exists()])
 
+    def test_in_memory_record_feeds_its_own_view(self):
+        """The in-memory reader's records sit in their own asset section with every arm and both
+        deliveries' changes; the milestone is the screen's 6.30 GB/s cell; nothing leaks elsewhere."""
+        brs.main()
+        asset = json.loads(brs.ASSET.read_text())
+        im = asset["in_memory"]["runs"]
+        self.assertEqual({r["id"] for r in im}, {p.name for p in brs.im_records()})
+        screen = next(r for r in im if r["kind"] == "screen")
+        x4 = screen["corpora"]["wikidata-x4"]
+        self.assertEqual(x4["bytes"], 838_800_784)
+        self.assertEqual(set(x4["mbps"]), {"inmem", "inmem_lent", "mem", "mem_lent"})
+        ms = screen["milestone"]
+        self.assertAlmostEqual(x4["mbps"][ms["arm"]][str(ms["threads"])] / 1000, 6.30, places=2)
+        self.assertLess(x4["change"]["lent"]["10"][2], 0)  # faster beyond noise
+        self.assertFalse([r for r in asset["runs"] if r["id"] in {x["id"] for x in im}])
+        self.assertFalse([r for r in asset["decode_parallel"]["runs"] if r["id"] in {x["id"] for x in im}])
+        self.assertIn("838,800,784 bytes of output", brs.IM_OUT.read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

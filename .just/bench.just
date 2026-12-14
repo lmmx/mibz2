@@ -353,6 +353,66 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
 
+# The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
+# BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
+# over the same bytes in memory, each read through `Read` and lent through `fill_buf` (ab's
+# mibz2-inmem, mibz2-inmem-lent, mibz2-mem, mibz2-mem-lent), on one copy of Wikidata and on
+# four (wikidata-x4), at the release's thread grid, paired round by round, each time the
+# reader's own span (last_byte_s - read_s: the input already in memory). A release whose own
+# ab has no in-memory arms (0.5.27, tagged before them) is built with HARNESS's examples/ab.rs
+# (default: this checkout's), which the console and the record name. The record goes to
+# bench/release-in-memory/ and feeds History's In-memory reader view only.
+#   just bench-release-in-memory
+#   just bench-release-in-memory v0.5.27 10 "4,8,10,12,16,20"
+bench-release-in-memory RELEASE="" ROUNDS="10" THREADS="" HARNESS="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    selection=$(python3 bench/release_scaling.py select --new "{{RELEASE}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
+    harness="{{HARNESS}}"
+    [ -n "$harness" ] || harness=$(git rev-parse HEAD)
+    W=$PWD/target/release-scaling
+    mkdir -p "$W"
+    O=$W/in-memory-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-release-in-memory: $NEW ($NEW_LABEL), the public in-memory reader against BzReader::parallel"
+    echo "release commit: $(git rev-parse --verify "$NEW^{commit}")"
+    B=$W/inmem-build-$NEW
+    [ -d "$B" ] || git worktree add -q --detach "$B" "$NEW"
+    note=""
+    if ! grep -q '"mibz2-inmem"' "$B/examples/ab.rs"; then
+      git -C "$B" checkout -q "$NEW" -- examples/ab.rs
+      git show "$harness:examples/ab.rs" > "$B/examples/ab.rs"
+      note=" Its harness is examples/ab.rs at $harness: $NEW_LABEL's own ab predates the in-memory arms."
+      echo "bench-release-in-memory: $NEW_LABEL's ab has no in-memory arms; harness from $harness"
+    fi
+    grep -q 'fn parallel_in_memory' "$B/src/read.rs" || { echo "bench-release-in-memory: $NEW has no BzReader::parallel_in_memory (before 0.5.27)"; exit 1; }
+    (cd "$B" && cargo build -q --release --example ab --example windows)
+    AB=$B/target/release/examples/ab
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$B/target/release/examples/windows" "$W/wikidata.bz2"
+    [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+    threads="{{THREADS}}"
+    [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 10, 12, 16, n // 2, n} if t <= n))))")
+    "$AB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    "$AB" run "$O/runs.jsonl" --arms "mibz2-inmem,mibz2-inmem-lent,mibz2-mem,mibz2-mem-lent" \
+      --threads "$threads" --rounds {{ROUNDS}} --spread "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
+    "$AB" summary "$O/runs.jsonl" --ref mibz2-mem | tee "$O/summary.txt"
+    python3 bench/in_memory.py record "$O/recorded-tmp" --runs "$O/runs.jsonl" --env "$O/env.json" \
+      --lscpu "$O/lscpu.txt" --release "$NEW_LABEL" \
+      --file "wikidata=$W/wikidata.bz2" --file "wikidata-x4=$W/wikidata-x4.bz2" \
+      --note "One release build ($NEW_LABEL), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered.$note"
+    mv "$O/recorded-tmp/$(ls "$O/recorded-tmp")" "$O/recorded" && rmdir "$O/recorded-tmp"
+    bash bench/bundle.sh "$O"
+
 # The Cells induction elision (#408) against its merge base on this machine, at the thread
 # counts where the shipped decoder uses Cells (below 6 physical cores) and two above as a
 # no-change check (#145 LOG on the queue entry). The release-scaling recipe, pinned to two commits.

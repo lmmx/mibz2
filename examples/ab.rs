@@ -154,6 +154,11 @@
 //!   `whole-output-parallel-placement-production`) and `mibz2-whole-append` (the same decoder
 //!   with the assembly before that, every block appended on the reader with
 //!   `extend_from_slice` into `Vec::with_capacity(4 x input)`): `decode-parallel-prefault-output`;
+//! - `mibz2-inmem` and `mibz2-inmem-lent` (`BzReader::parallel_in_memory` on the file read whole,
+//!   read through `Read` or each block lent through `fill_buf`: the public in-memory reader,
+//!   0.5.27 on), beside `mibz2-mem` and `mibz2-mem-lent` (`BzReader::parallel` over the same
+//!   bytes in memory, likewise): its matched reference. Their `last_byte_s - read_s` is the
+//!   reader's own span, the input already in memory (bench-release-in-memory);
 //! - `bz2ng` (bz2-ng's C `bzip2 -dc`, the program AB_BZ2NG names: bench/compete.sh builds
 //!   it), single-threaded.
 //!
@@ -202,6 +207,7 @@
 //! the output is verified, and keeps its meaning in every scorer and recorded bundle.
 //! Inside it, on the same clock and only for in-process arms that mark them, the record
 //! adds: for the whole-output arms (`mibz2-whole`, `mibz2-whole-firsttouch`, `mibz2-whole-append`, `mibz2-oneshot`)
+//! and, with `last_byte_s` as well, the in-memory reader arms (`mibz2-inmem`, `mibz2-inmem-lent`, `mibz2-mem`, `mibz2-mem-lent`)
 //! `read_s` (reading the compressed file whole), `api_s` (the decode call alone, to its
 //! return with every output byte in one `Vec`) and `verify_s` (the harness's serial hash
 //! of that `Vec`, single-threaded, after the call returned); and for the streaming arms
@@ -1311,6 +1317,62 @@ fn whole(
     Ok(())
 }
 
+/// An in-memory reader arm's run (`mibz2-inmem`, `mibz2-inmem-lent`, `mibz2-mem`,
+/// `mibz2-mem-lent`), marked: the file read whole into memory (`read_s`), then the reader built
+/// over it and drained to its last byte (`last_byte_s`), every byte hashed as it is delivered.
+/// `last_byte_s - read_s` is the in-memory reader's own span: construction, decoding and
+/// delivery of every byte, with the input already in memory.
+fn in_memory(
+    arm: &str,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    use std::io::Cursor;
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    marks().read = Some(Instant::now());
+    match arm {
+        "mibz2-inmem" => drain(mibz2::BzReader::parallel_in_memory(data, threads), h, last),
+        "mibz2-inmem-lent" => {
+            drain_lent(mibz2::BzReader::parallel_in_memory(data, threads), h, last)
+        }
+        "mibz2-mem" => drain(
+            mibz2::BzReader::parallel(Cursor::new(data), threads),
+            h,
+            last,
+        ),
+        _ => drain_lent(
+            mibz2::BzReader::parallel(Cursor::new(data), threads),
+            h,
+            last,
+        ),
+    }
+}
+
+/// `drain`, each block lent through `fill_buf` and hashed where the reader holds it
+fn drain_lent(mut r: impl std::io::BufRead, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
+    loop {
+        let n = match r.fill_buf() {
+            Ok([]) => {
+                marks().last_byte = Some(Instant::now());
+                last();
+                return Ok(());
+            }
+            Ok(b) => {
+                h.update(b);
+                b.len()
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => {
+                record_err_id(&e);
+                return Err(e.to_string());
+            }
+        };
+        r.consume(n);
+    }
+}
+
 #[cfg(test)]
 mod marks_tests {
     use super::*;
@@ -1949,6 +2011,12 @@ fn decode(
         "mibz2-oneshot" => whole(path, h, last, |d| {
             mibz2::decode(d).map_err(|e| e.to_string())
         }),
+        // the public in-memory reader (BzReader::parallel_in_memory, 0.5.27 on) and its matched
+        // reference, BzReader::parallel over the same bytes in memory: each read through
+        // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
+        "mibz2-inmem" | "mibz2-inmem-lent" | "mibz2-mem" | "mibz2-mem-lent" => {
+            in_memory(arm, threads, path, h, last)
+        }
         #[cfg(mibz2_alternatives)]
         "fbz" => {
             let opts = fbz::DecodeOptions {

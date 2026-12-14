@@ -38,6 +38,12 @@ ASSET = ROOT / "docs" / "site" / "assets" / "release-scaling.json"
 # release scaling times BzReader::parallel only, so decode_parallel's changes need their own record
 DP_RUNS = ROOT / "bench" / "release-decode-parallel"
 DP_OUT = ROOT / "docs" / "generated" / "release-decode-parallel.md"
+# The public in-memory reader (BzReader::parallel_in_memory, 0.5.27 on) against its matched
+# reference (BzReader::parallel over the same bytes), recorded apart from both: bench/in_memory.py
+IM_RUNS = ROOT / "bench" / "release-in-memory"
+IM_OUT = ROOT / "docs" / "generated" / "release-in-memory.md"
+IM_ARMS = {"inmem_lent": "parallel_in_memory, lent", "inmem": "parallel_in_memory, Read",
+           "mem_lent": "BzReader::parallel, lent", "mem": "BzReader::parallel, Read"}
 
 # Student's t, two-sided 95%, by degrees of freedom (then the normal's 1.96)
 T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201,
@@ -493,12 +499,79 @@ def dp_lineage(runs: list[dict]) -> list[dict]:
     return out
 
 
+def im_records() -> list[Path]:
+    """The in-memory reader's records, newest first (release before screen on one date)."""
+    if not IM_RUNS.exists():
+        return []
+    dirs = [p for p in IM_RUNS.glob("*/") if (p / "meta.json").exists() and (p / "cells.json").exists()]
+
+    def key(d: Path) -> tuple:
+        meta = json.loads((d / "meta.json").read_text())
+        return (meta.get("date", ""), _version(meta.get("release", "")) or (), meta.get("kind") == "release", d.name)
+    return sorted(dirs, key=key, reverse=True)
+
+
+def im_data(d: Path) -> dict:
+    """One in-memory reader record for the hero's In-memory reader view (bench/in_memory.py's shape).
+
+    Per corpus: each arm's MB/s at each thread count (the in-memory reader and its matched
+    reference, each read through `Read` and lent through `fill_buf`), and the in-memory reader's
+    paired wall change against the reference for each delivery, with 95% intervals.
+    """
+    meta = json.loads((d / "meta.json").read_text())
+    cells = json.loads((d / "cells.json").read_text())
+    corpora = {}
+    for c in cells:
+        cr = corpora.setdefault(c["corpus"], {"bytes": c["bytes"], "threads": [], "mbps": {a: {} for a in IM_ARMS},
+                                              "change": {"read": {}, "lent": {}}})
+        k = str(c["threads"])
+        cr["threads"].append(c["threads"])
+        for a in IM_ARMS:
+            cr["mbps"][a][k] = c["mbps"][a]
+        for p in ("read", "lent"):
+            if c["change"].get(p):
+                cr["change"][p][k] = c["change"][p]
+    for cr in corpora.values():
+        cr["threads"].sort()
+    out = {"id": d.name, "kind": meta["kind"], "release": meta["release"], "date": meta["date"],
+           "cpu": meta["cpu"], "cores": meta.get("cores"), "cpus": meta.get("cpus"), "rounds": meta["rounds"],
+           "method": meta["method"], "corpora": corpora, "arms": IM_ARMS}
+    for k in ("pin", "source", "milestone"):
+        if meta.get(k):
+            out[k] = meta[k]
+    return out
+
+
+def im_section(r: dict) -> str:
+    """One in-memory reader record as a Markdown section."""
+    what = "frozen research screen" if r["kind"] == "screen" else "release run"
+    lines = [f"### {r['release']}: the public in-memory reader, {r['date']}, {r['cpu']} ({what})", "", r["method"]]
+    if r.get("source"):
+        src = r["source"]
+        lines[-1] += f" Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`); its frozen verdict: {src['verdict']}."
+    for corpus, c in r["corpora"].items():
+        lines += ["", f"**{corpus}** ({c['bytes']:,} bytes of output)", "",
+                  "| threads | " + " | ".join(f"{v} MB/s" for v in IM_ARMS.values()) +
+                  " | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |",
+                  "|--:|" + "--:|" * (len(IM_ARMS) + 2)]
+        for t in c["threads"]:
+            k = str(t)
+            ch = [c["change"][p].get(k) for p in ("read", "lent")]
+            lines.append(f"| {t} | " + " | ".join(f"{c['mbps'][a][k]:,.0f}" for a in IM_ARMS) + " | " +
+                         " | ".join(fmt_change(tuple(1 + x / 100 for x in v) if v else None) for v in ch) + " |")
+    return "\n".join(lines).replace("| -", "| \u2212")
+
+
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
     dp = [dp_data(d) for d in dp_records()]
+    im = [im_data(d) for d in im_records()]
+    IM_OUT.write_text("\n\n".join(im_section(r) for r in im) + "\n" if im
+                      else "No in-memory reader record is recorded yet.\n")
     ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
-                                 "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []}},
+                                 "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []},
+                                 "in_memory": {"runs": im}},
                                 separators=(",", ":"), allow_nan=False))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")
@@ -506,6 +579,7 @@ def main() -> None:
         OUT.write_text("\n\n".join(run_section(d) for d in dirs) + "\n")
     print(f"{OUT.relative_to(ROOT)}, {ASSET.relative_to(ROOT)}: {len(dirs)} release-scaling runs")
     print(f"{DP_OUT.relative_to(ROOT)}: {dp_main()} decode_parallel comparisons")
+    print(f"{IM_OUT.relative_to(ROOT)}: {len(im)} in-memory reader records")
 
 
 if __name__ == "__main__":
