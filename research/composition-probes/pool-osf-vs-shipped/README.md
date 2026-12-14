@@ -128,6 +128,21 @@ ratios above; ×1 unknown.
 - **MARGINAL / NO-PORT:** a scoped dead-ends row, plus the owner-visible reason in the delta.
   The pool's components already shipped (OSF, #3253) remain shipped.
 
+## Cloud screen (14 December, before registration review; not evidence)
+
+A 4-vCPU session VM, the pin's child as built here, the real Wikidata ×4 (SHA-verified by the shared
+helper) and its ×1 slice (209,700,196 decoded bytes, libbzip2-checked). Three rounds at 4 threads, no
+perf, no pinning. It checks the harness's corpus path and the child's arms on the real corpus; it
+decides nothing. Median walls (ms):
+
+| corpus | `SH` | `SHL` | `PL` |
+|---|---|---|---|
+| ×4 | 548.8 | 554.9 | 443.0 |
+| ×1 | 145.6 | 160.9 | 131.6 |
+
+The rounds are noisy (`PL` ×4 ranged 408.6 to 524.4). The direction agrees with the chained
+estimate, and nothing here moves the frozen rule.
+
 ## Running it
 
 Workstation: `just bench-pool-osf-vs-shipped` (physical.sh) at the ready pin. Local smoke
