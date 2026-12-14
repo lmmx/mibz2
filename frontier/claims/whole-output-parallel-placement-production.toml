@@ -7,7 +7,7 @@ priority = 1
 status = "open"
 owned_paths = ["src/whole.rs", "examples/ab.rs", "bench/cooperative/bench-whole-output-placement-i9.json", "bench/workstation-queue.txt", "bench/coop_measure.py", "bench/test_coop_measure.py", "research/composition-probes/whole-output-parallel-placement/"]
 mechanisms = ["parallel-block-placement-production"]
-needs_louis = "Production only, PERFORMANCE-POLICY §2 rule 2 (owner-reserved Wikidata loss). #3366 at 1a9770b6, i9 §2c screen frozen verdict OWNER: Wikidata 4T API 1.0211 [1.0059, 1.0365] (+1.9 ms of 97 ms; wall 1.0167) against Wikidata API 0.9153 [0.8979, 0.9331] at 10T, 0.8619 [0.8447, 0.8794] at 12T and 0.8644 [0.8484, 0.8807] at 20T (16/16 paired wins each; wall 0.95/0.91/0.91; 56.7->51.8, 61.4->52.5, 61.3->53.1 ms; up to 4.05 GB/s). Text and random have no loss beyond noise; CPU up to 1.09x at 12T; VmHWM within +2.4%. Recommend accepting: merge #3366 at 1a9770b6 unchanged (mibz2.decompress defaults to every CPU, 20 on the i9, where it is 13.6% faster), and treat the 4T cost as a later bounded rescue (scale copiers with the decode threads once #3047 releases src/lib.rs). Alternative: decline, and #3366 stays unmerged at its pin. B5 review 6339064026 and review 6338978239 FIT; CI green with Miri. See frontier/deltas/2026-12-14-whole-output-parallel-placement-readback.md."
+needs_louis = ""
 question = """
 Owner direction, 14 December 2026 (decisions.md, 6 GB/s campaign, strand 1: "eliminating serial output-delivery bottlenecks"; production integration over isolated research wins). Production successor of investigation decoder-composition--whole-output-parallel-placement (checkpoint research/whole-output-parallel-placement).
 
