@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "18:00Z check: 3 running (5 BzReader pull-mode pool, 6 PR #3297 after dropping duplicate History strand, 3 scanner/decode ratio); 3 idle awaiting own CI (1 #3357, 2 #3360 History interactive, 4 #3358 0.5.26 housekeeping), none terminal. Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "18:09Z check: archived peer 4 (0.5.26 changelog/Release notes, driver lock, #3318 merged; hold released) and peer 6 (#3297 closed as superseded, #3361; duplicate History card dropped, draft preserved; holds released), both unpushed_work false. Remaining 4 active with live holds: pool-lent-bzreader, whole-output-timing-fidelity, history-whole-output-interactive, whole-output-parallel-placement. Deadline 19:39:25Z. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
-  "unarchived": 6,
-  "updated_at": "2026-12-14T18:00:36Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-14T18:08:34Z"
 }
