@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.26](https://github.com/lmmx/mibz2/compare/py-0.5.25...v0.5.26) - 2026-12-14
+
+### Performance
+
+- **Faster whole-output decompression of Wikidata-like data.** `decode_parallel`, and through
+  it Python's `mibz2.decompress` at more than one thread, now assembles the output while a
+  helper first-touches the output buffer a little ahead of it
+  ([#3294](https://github.com/lmmx/mibz2/pull/3294)). Against 0.5.25 on an Intel i9-10900K,
+  Wikidata wall time falls by 22–23% at 8–20 threads (0.77–0.78 of 0.5.25's), for at most
+  3.1 MiB more memory. Plain text is up to 3% slower at 2, 12 and 20 threads, about 0.3–0.6 ms
+  per decode; this trade-off was accepted for the Wikidata gain. Output is byte-identical.
+- **Faster, leaner streaming on four cores.** When four threads are asked of a process limited
+  to four cores, the streaming reader (`BzReader::parallel`, Python's `open`) now runs its three workers lazily
+  ([#3312](https://github.com/lmmx/mibz2/pull/3312)). On Wikidata this takes a third less wall
+  time with half the peak memory (0.670 [0.655, 0.686] of 0.5.25's wall, 0.49 of its peak
+  RSS). Plain text at four threads is 3% slower (1.032 [1.011, 1.053]), also accepted for the
+  Wikidata gain. Other thread counts are unchanged.
+  The post-release scaling run confirms it: at 4 threads 0.5.26 reads Wikidata at 2.42 GB/s
+  against 0.5.25's 1.62 GB/s, in 33 MB of peak memory against 66 MB, and is unchanged within
+  noise at every other thread count, peaking at 4.69 GB/s at 10 threads (i9-10900K, 10 rounds,
+  210 MB of Wikidata).
+
 ## [0.5.25](https://github.com/lmmx/mibz2/compare/py-0.5.24...v0.5.25) - 2026-12-14
 
 ### Performance
