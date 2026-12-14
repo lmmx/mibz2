@@ -7,7 +7,7 @@ priority = 1      # a release is P1, always, once recognised (Louis, 27 November
 status = "open"
 owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
 mechanisms = ["release-0526"]
-needs_louis = "Owner decision #3336 admits both measured text trade-offs (first-touch and pinned-4); the code at 87364978 is restored by the release-0-5-26 owner-admission PR. Deploy Release needs a §3.5 waiver in docs/journal/decisions.md that bench/release_preflight.py find_owner_exception accepts: Source Louis, an Observed line, the owner's words in a > blockquote, the text RELEASING §3.5, and the line `release-preflight-waiver: 87364978e979f9cd0d0d3293f3d8747b65dab44e f09176f144e4ae3069c69751bcee8a3cc5d9e1c3`. Only the owner may write it (frontier/deltas/2026-12-14-release-0-5-26-owner-admission.md)."
+needs_louis = ""
 question = """
 Release mibz2 0.5.26 by docs/RELEASING.md, with its preparation overlapped with the three candidates' own validation (owner direction, 14 December 2026, #3311 and the ~09:50Z relay: "all three performance improvements validated and shipped together in 0.5.26"; "once all three candidates are accepted, perform one combined recalibration and final release preflight, then publish promptly"; RELEASING §2b).
 
@@ -83,6 +83,11 @@ delta 2026-12-14-release-0-5-26-preflight-fail.md). #3312 is reverted byte-ident
 frozen stop test; the final candidate becomes master after the revert (#3294 alone, plus the
 version), measured afresh by bench-release-preflight against py-0.5.25 and the decode_parallel
 screen re-pinned to it.
+
+Owner admission, 14:10Z: #3336 (merged e01ff0a8) admits both measured text trade-offs and
+carries the RELEASING §3.5 waiver `release-preflight-waiver: 87364978… f09176f1…`
+(find_owner_exception verified). This PR restores the code of 87364978; Deploy Release
+(patch) follows at master's head.
 
 Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
