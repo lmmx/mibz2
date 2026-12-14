@@ -137,6 +137,41 @@ over-reservation returned by `shrink_to_fit`, and that it does not scale with th
 absolute growth far beyond that bound, or growing with threads, is not covered by the direction
 and is weighed afresh. The verdict computation itself is unchanged.
 
+**Allocation bound, from the code (amended §2 rule 4, #3300; stated before data).** The rule
+asks for reserved and committed allocation to be bounded, and names this change's
+over-reservation and abort path. From `src/whole.rs` at the candidate:
+
+- *Reserved (virtual).* The first epoch reserves `max(8 x input, 1 MiB)`. Each later epoch starts
+  only when the previous one is full (`len == capacity`) and reserves `capacity` more, so the
+  total at most doubles past what is already written. So the reservation is at most
+  `max(8 x input, 1 MiB, 2 x output)`: a fixed small multiple of the input, or of the output the
+  call returns. The shipped path reserved `4 x input` and let `extend_from_slice` double the
+  same way, so it was bounded by `max(4 x input, 2 x output)`. The difference is the first
+  request on low-ratio data, at most twice as much virtual address space up front (for
+  example, `random`, whose output is about its input). `shrink_to_fit` returns it before the
+  call returns; glibc shrinks a large mmapped block in place.
+- *Committed (touched).* Pages are committed only when written: the prefix the reader has
+  filled, plus at most `(ahead + 2) x piece` = 4 MiB the helper has touched ahead of it (the
+  partly written piece, `ahead` = 2 in the channel, one blocked in `send`). This does not depend
+  on thread count: there is one helper per call, whatever `threads` is. The touched tail past
+  the end is at most 4 MiB, and `shrink_to_fit` returns it.
+- *Allocation failure.* `reserve` (like the shipped `with_capacity`) panics on capacity
+  overflow and aborts the process through `handle_alloc_error` on allocation failure, so no
+  error is returned and nothing unsafe follows. That is the standard `Vec` behaviour the shipped
+  path already had. The one difference is the size of the first request: under strict
+  overcommit (`vm.overcommit_memory = 2`), an `8 x input` request can fail where `4 x input`
+  would not. It is still a fixed multiple of the input. `input.saturating_mul(8)` saturates
+  only for an input above `usize::MAX / 8`, where `reserve` reports capacity overflow, as
+  `saturating_mul(4)` did.
+- *Unwind and error.* On a decode error, `assemble` returns the error, and `out` is dropped and
+  freed. A panic on the reader drops the channel's receiver, the helper's `send` fails, the scope
+  joins it, and `out` is dropped (B5 point 5). Nothing persists across calls.
+
+So the allocation is bounded under the amended rule's definition. The readback adds the
+measured part: each cell's VmHWM ratio and absolute delta in MiB, checked against 4 MiB of
+touched lead and against the 64 MiB per-process bound, and checked for any trend with thread
+count.
+
 **SCREEN-PASS never merges by itself.** Merge also needs: green CI at the exact integration
 head (Miri, fuzz-smoke and the full suite included); CI's paired bench at that head passing
 §2 rules 2–4 (the bench's `mibz2` arm is `BzReader`, which this change does not touch, so it
