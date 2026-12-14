@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 3,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:49Z: 9 in custody, none terminal (all waiting on CI or reviews). Merged: #3299 (reopen result-to-release), #3301 (stranded-results audit). Open: #3294 (0a276e1a production), #3295/#3292 (trade-off reader), #3300 (rule 4, review corrections applied, re-review pending). Duplicate i9 registrations #3296/#3297 (pool vs shipped) flagged to both authors to reconcile before queueing. native archives=1; verified terminal retirements=1; outstanding custody=9",
+  "reason": "00:52Z: archived peers 4 and 5 (completed, unpushed_work=false, holds released). Peer 4 merged the #3301 stranded-results audit and reviewed #3295 (any->all in _cpu_weighing). Peer 5: #3297 is the single i9 pool-vs-shipped registration, ready for review at 58d23a6c, with #3296 as the conditional follow-up. Peer 2 completed but reports unpushed_work=true; one recovery request sent. Peer 10 finishing (closed #3292 for #3295; same review finding). #3300 merged (rule 4). native archives=3; verified terminal retirements=3; outstanding custody=7",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
-  "unarchived": 9,
-  "updated_at": "2026-12-14T00:49:03Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-14T00:51:35Z"
 }
