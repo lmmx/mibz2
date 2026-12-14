@@ -4271,6 +4271,18 @@ def _investigation_recipes(entries):
     return out
 
 
+def _adopted_by_merged_pr(evidence):
+    """Whether adoption-pass evidence says `adopted by #N` (or `adopted in #N`) for a PR
+    squash-merged on origin/master. Only that explicit phrase counts: a merely cited merged PR
+    (a registration, a harness) never discharges an adoption. Unreadable history fails toward
+    keeping the line."""
+    cited = {int(n) for n in re.findall(r"\badopted (?:by|in) #(\d+)\b", evidence or "", re.I)}
+    if not cited:
+        return False
+    merged, err = _merged_prs_on_master()
+    return err is None and bool(cited & merged)
+
+
 def _declared_successors(c):
     """Successor ids a card declares explicitly (`successor` / `successors`), in order."""
     found = []
@@ -5588,6 +5600,8 @@ def result_to_release(
                     return
                 if v == "adoption-pass":
                     c_prs = prs_by_claim.get(cid, [])
+                    if not c_prs and _adopted_by_merged_pr(dh.get("evidence", "")):
+                        return  # adopted and integrated: no production line remains
                     pr_nums = [p["number"] for p in c_prs] or (
                         [c["pr"]] if isinstance(c.get("pr"), int) and c["pr"] > 0 else []
                     )

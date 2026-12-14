@@ -5268,6 +5268,42 @@ class TestResultToRelease(unittest.TestCase):
                                 "## Result-to-release")
             self.assertNotIn("**first-touch**", sec)
 
+    # Fixture (13): an investigation's adoption already integrated is not a production demand
+    def test_r2r_13_investigation_adoption_integrated_by_merged_pr_is_terminal(self) -> None:
+        """`adopted by #N` with #N squash-merged on master ends the line; anything less keeps it."""
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-adopt.json").write_text(
+            json.dumps({"investigation": "composition--port", "purpose": "adoption-qualification"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-adopt.json")
+        queue = "# repo: lmmx/mibz2\nbench-comp-adopt master expect=5m port (composition--port)\n"
+        sha = self._reset_state({"composition": prog}, queue_text=queue)
+        self._tag_ready("bench-comp-adopt", sha)
+        ev_sha = self._publish_evidence({"comp-adopt/run-20261127T100000Z.tar.gz": sha})
+        _git(self.sb.seed, "commit", "--allow-empty", "-m", "perf: port, i9-adopted (#41)")
+        _git(self.sb.seed, "push", "origin", "master")
+        cases = [
+            ("adopted by #41 (merged)", False),   # integrated: terminal
+            ("adopted by #42", True),             # cited PR not merged: still owed
+            ("registered in #41", True),          # a merged PR without the phrase: still owed
+        ]
+        for i, (tail, expect_line) in enumerate(cases):
+            self._reset_state({"composition": prog}, queue_text=queue, deltas={
+                "2026-11-27-port.md": (
+                    f"claim: composition\nby: antigravity\noutcome: done\n"
+                    f"evidence: origin/evidence {ev_sha[:8]}; {tail}\nverdict: adoption-pass\n\n"
+                    "**What was asked:** adoption.\n")})
+            r = self.sb.clone(f"r2r-13-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            if expect_line:
+                self.assertIn("**composition--port** [`adoption-passed`]", sec, tail)
+            else:
+                self.assertNotIn("composition--port", sec, tail)
+
     # Fixture (10): missing/stale/ambiguous evidence, failed checks, owner-only, live hold, capability, cap, conflicting successors
     def test_r2r_10_fail_closed_unknown_blockers_caps_holds_capabilities_conflicts(self) -> None:
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""
