@@ -5189,6 +5189,121 @@ class TestResultToRelease(unittest.TestCase):
         self.assertIn("release-due-unclaimed", sec)
         self.assertIn("1 default-path software commit(s)", sec)
 
+    # Fixture (11): a programme never joins recipes by name; its investigations join by
+    # their frozen registration (owner direction 14 December: ambiguous recipe joins)
+    def test_r2r_11_programme_recipes_join_their_investigation(self) -> None:
+        """A programme is no ambiguous unknown; a registered investigation recipe is projected."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-a.json").write_text(
+            json.dumps({"investigation": "composition--alpha", "purpose": "transfer-confirmation"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-a.json")
+        sha = self._reset_state(
+            {"composition": prog},
+            queue_text=("# repo: lmmx/mibz2\n"
+                        "bench-comp-a master expect=5m alpha (composition--alpha)\n"
+                        "bench-comp-b master expect=5m beta (composition--beta)\n"),
+        )
+        self._tag_ready("bench-comp-a", sha)
+        r = self.sb.clone("r2r-11")
+        brief_out, _ = self._run_brief_and_status(r, can={"shell", "repo-write"})
+        sec = self._section(brief_out, "## Result-to-release")
+        self.assertNotIn("ambiguous recipe join", sec)
+        self.assertNotIn("**composition**", sec)
+        self.assertIn("**composition--alpha** [`queued`]", sec)
+        self.assertIn("bench-comp-a pinned at", sec)
+        # an unregistered row joins nothing by name
+        self.assertNotIn("composition--beta", sec)
+        self.assertNotIn("(P1 effective)", sec.split("composition--alpha", 1)[1].split("\n", 1)[0])
+
+    # Fixture (12): a terminal research claim keeps its declared production obligation
+    def test_r2r_12_done_claim_successor_keeps_production_obligation(self) -> None:
+        """`done` does not extinguish a declared successor until that route is terminal."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+
+        def research(successor):
+            return (_claim_toml("first-touch", kind="build", status="done", priority=2, pr=7)
+                    + f'successor = "{successor}"\n')
+
+        cases = {
+            # an unheld investigation route: re-acquire it
+            "composition--first-touch-production": "is not held: re-acquire with `frontier.py "
+                                                   "claim composition --investigation "
+                                                   "first-touch-production",
+            # an idea claim route: admit it
+            "first-touch-adopt": "production route first-touch-adopt (idea) carries this result",
+            # an unknown id fails toward visibility, never silence
+            "no-such-route": "declared successor no-such-route is neither",
+        }
+        for i, (succ, expect) in enumerate(cases.items()):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="idea", priority=2)}
+            self._reset_state(claims)
+            r = self.sb.clone(f"r2r-12-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertIn("**first-touch**", sec)
+            self.assertIn(expect, sec)
+            self.assertNotIn("(P1 effective)", sec.split("**first-touch**", 1)[1].split("\n", 1)[0])
+
+        # discharged: a done successor claim, or a dead-ends verdict on the investigation
+        for i, (succ, kw) in enumerate([
+            ("first-touch-adopt", {}),
+            ("composition--first-touch-production",
+             {"dead_ends": ["composition--first-touch-production\tSTOP\tscoped\t#9"]}),
+        ]):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="done", priority=2)}
+            self._reset_state(claims, **kw)
+            r = self.sb.clone(f"r2r-12-done-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertNotIn("**first-touch**", sec)
+
+    # Fixture (13): an investigation's adoption already integrated is not a production demand
+    def test_r2r_13_investigation_adoption_integrated_by_merged_pr_is_terminal(self) -> None:
+        """`adopted by #N` with #N squash-merged on master ends the line; anything less keeps it."""
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-adopt.json").write_text(
+            json.dumps({"investigation": "composition--port", "purpose": "adoption-qualification"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-adopt.json")
+        queue = "# repo: lmmx/mibz2\nbench-comp-adopt master expect=5m port (composition--port)\n"
+        sha = self._reset_state({"composition": prog}, queue_text=queue)
+        self._tag_ready("bench-comp-adopt", sha)
+        ev_sha = self._publish_evidence({"comp-adopt/run-20261127T100000Z.tar.gz": sha})
+        _git(self.sb.seed, "commit", "--allow-empty", "-m", "perf: port, i9-adopted (#41)")
+        _git(self.sb.seed, "push", "origin", "master")
+        cases = [
+            ("adopted by #41 (merged)", False),   # integrated: terminal
+            ("adopted by #42", True),             # cited PR not merged: still owed
+            ("registered in #41", True),          # a merged PR without the phrase: still owed
+        ]
+        for i, (tail, expect_line) in enumerate(cases):
+            self._reset_state({"composition": prog}, queue_text=queue, deltas={
+                "2026-11-27-port.md": (
+                    f"claim: composition\nby: antigravity\noutcome: done\n"
+                    f"evidence: origin/evidence {ev_sha[:8]}; {tail}\nverdict: adoption-pass\n\n"
+                    "**What was asked:** adoption.\n")})
+            r = self.sb.clone(f"r2r-13-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            if expect_line:
+                self.assertIn("**composition--port** [`adoption-passed`]", sec, tail)
+            else:
+                self.assertNotIn("composition--port", sec, tail)
+
     # Fixture (10): missing/stale/ambiguous evidence, failed checks, owner-only, live hold, capability, cap, conflicting successors
     def test_r2r_10_fail_closed_unknown_blockers_caps_holds_capabilities_conflicts(self) -> None:
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""
@@ -7054,12 +7169,50 @@ class TestPrototypeSupply(unittest.TestCase):
             if verdict:
                 body += f"verdict: {verdict}\n"
             body += f"\nPending mention: {run}\n"
-            with mock.patch.object(self.mod, "git", side_effect=[
-                (0, "origin/master:frontier/deltas/result.md"), (0, body)
-            ]):
+            with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body)):
                 self.assertEqual(self.mod.cited_runs([run]), expected)
         with mock.patch.object(self.mod, "git", return_value=(128, "unreadable")):
             self.assertIsNone(self.mod.cited_runs([run]))
+
+    @staticmethod
+    def _fake_git(body, evidence_log="", stamp_hit=True):
+        """git for cited_runs: stamp grep, evidence-commit log, commit grep, show."""
+        path = "origin/master:frontier/deltas/result.md"
+
+        def git(*args):
+            if args[0] == "log":
+                return 0, evidence_log
+            if args[0] == "grep":
+                needles = [args[i + 1] for i, a in enumerate(args) if a == "-e"]
+                return (0, path) if (stamp_hit if not evidence_log else
+                                     any(n in body for n in needles)) else (1, "")
+            if args[0] == "show":
+                return 0, body
+            raise AssertionError(args)
+        return git
+
+    def test_readback_may_cite_the_runs_exact_evidence_commit(self):
+        # Adoption deltas cite origin/evidence commits, not bundle names (a6a-v2, #2663).
+        run = "bench-x/20261207T040124Z-e1987dc1ef68-batch-0002"
+        sha = "fd7a87a0" + "1" * 32
+        log = f"{sha} evidence: {run}\n{'2' * 40} evidence: bench-x/other\n"
+        for outcome, evidence, expected in (
+            ("done", f"origin/evidence fd7a87a0 (Wikidata), bench-x at e1987dc1", {run}),
+            ("done", f"origin/evidence {sha}", {run}),
+            ("partial", "origin/evidence fd7a87a0", set()),   # no verdict: not a readback
+            ("done", "origin/evidence fd7a87a", set()),        # 7 digits: too short
+            ("done", "origin/evidence fd7a87a0ff", set()),     # not this commit's prefix
+            ("done", "origin/evidence 22222222", set()),       # another run's commit
+        ):
+            body = f"claim: c\nby: peer\noutcome: {outcome}\nevidence: {evidence}\n"
+            with mock.patch.object(self.mod, "git",
+                                   side_effect=self._fake_git(body, evidence_log=log)):
+                self.assertEqual(self.mod.cited_runs([run]), expected, evidence)
+        # a run published by two evidence commits has no single identity: never cited by sha
+        body = f"claim: c\nby: peer\noutcome: done\nevidence: origin/evidence fd7a87a0\n"
+        dup = log + f"{sha} evidence: {run}\n"
+        with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body, evidence_log=dup)):
+            self.assertEqual(self.mod.cited_runs([run]), set())
 
     def test_readback_bundle_must_be_final_candidate_and_checksum_valid(self):
         qs = _qs(ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
