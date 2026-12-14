@@ -5,11 +5,11 @@
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "10:57Z sweep: peer 3 archived (#3313 memory rule merged 161c1ff0; #3318 handed off at 9ef3b907, card status=review pr=3318, needs take-review by another agent; holds released; unpushed_work false). #3294 readback WEIGH-MEMORY, CI at d2c94cd8. 3 remain: #3294 holder, #3317 holder, release holder. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "11:08Z sweep: #3296 readback merged (VALID PORT-WITH-DISPATCH); #3317 pool i9 screen queued at e7810b5b (#3329); #3294 WEIGH-MEMORY readback, CI at d2c94cd8; owner note 59e0233c defers pool+first-touch composition discussion to after 0.5.26 (no plan change). 3 remain (holders of #3294, #3317, release-0-5-26), none terminal. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-14T10:56:56Z"
+  "updated_at": "2026-12-14T11:07:50Z"
 }
