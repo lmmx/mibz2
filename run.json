@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "Post-deadline accounting. Native archives 5 (peers 1, 2, 3, 5, 6; each completed, unpushed_work false, holds released). Peer 1: #3317 pool dispatch i9 screen VERDICT BLOCK (text 10T 1.158 [1.138, 1.179]); #3317 draft at its pin, excluded from 0.5.26; readback record #3330 merged; independent pre-data review of #3332 FIT TO QUEUE. Outstanding custody 1: peer 4 holds release-0-5-26 (final pin 87364978 = #3294 + #3312, #3317 excluded); remaining: \u00a73.5 preflight vs py-0.5.25 (#3331), decode_parallel release screen (#3332, ~25m), Deploy Release; stale-path window requested on src/Cargo/python/workflow merges until deployed. Work and hold on origin, independently takeable if the holder stops. No refill, successor or further wakeup. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Owner decision ~14:05Z (recorded by #3336): Wikidata precedence; 0.5.26 admits #3294 and #3312 measured text trade-offs on 87364978 evidence; pool returns only via adaptive-dispatch registration; \u00a72 rule 2 to become workload-weighted. Existing peers 1 (pool) and 3 (policy) unarchived on owner direction; peer 4 holds release-0-5-26. No new sessions, no refill. Custody bound 16:10Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-14T11:47:15Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-14T14:05:28Z"
 }
