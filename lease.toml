@@ -7,4 +7,4 @@ expires = "2026-12-14T19:06:11+00:00"
 owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
 mechanisms = ["release-0526"]
 base = "1e00d0c83fc4feddd523ab72643de30fb2eabc6d"
-released = false
+released = true
