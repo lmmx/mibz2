@@ -1,0 +1,149 @@
+# Whole-output first-touch in production: §2c transfer screen and admission record
+
+Investigation `decoder-composition--whole-output-first-touch-production`. Owner directions
+of 13 December 2026 (#3257: the exact candidate `0a276e1a` goes to production validation
+under PERFORMANCE-POLICY §2a/§2b) and 14 December 2026 (#3288: standing production
+obligation; matched comparison against the shipped decoder; 0.5.25 not delayed).
+
+**Status:** registration frozen before data (14 December 2026). No data of this screen exists.
+
+## What ships
+
+`decode_parallel` (and so Python's `mibz2.decompress` at more than one thread, which is
+`decode_parallel`) assembles the whole output on the reader thread while a scoped helper
+thread first-touches the output ahead of the reader's copies (`src/whole.rs`). This is the
+exact r1 implementation of `decode-parallel-prefault-output` (#3255) at `0a276e1a`:
+
+- `src/whole.rs` is byte-identical to `0a276e1a`'s;
+- `src/lib.rs` carries `0a276e1a`'s hunk unchanged (master has not touched `src/lib.rs`,
+  `examples/ab.rs` or `.github/workflows/miri.yml` since `0a276e1a`'s base `840f6722`, so the
+  patch applies with no merge resolution);
+- `.github/workflows/miri.yml` selects `whole::b5::miri_whole_output_assembly`;
+- `examples/ab.rs` adds the arms `mibz2-whole` (the public `decode_parallel`) and
+  `mibz2-whole-append` (master's `decode_parallel` body, verbatim, through the public
+  `StreamDecoder` API: `Vec::with_capacity(4 x input)` and one `extend_from_slice` per block on
+  the reader).
+
+No feature flag: it is the default and only path. Nothing else in the decoder changes;
+`BzReader`, `decode` and the streaming paths are untouched.
+
+What differs from `0a276e1a` is only the decoder underneath: master now builds OSF
+(`out-scratch-flat`, #3253) into the default decoder, which changes worker cost. That is why
+the r1 i9 run cannot simply be carried (PERFORMANCE-POLICY §2c: "reuse compatible evidence
+... only when the performance inputs and coverage remain applicable"), and why this screen
+exists.
+
+## §1: correctness and memory safety
+
+- **B5 (one `unsafe` line, `out.set_len(len + n)` in `whole::assemble`):** implementer's
+  argument in `research/decode-parallel-prefault-output/README.md` ("B5 record"); independent
+  adversarial reviews at `965262f2` (#2902 comments 7530100360 and 7530420285, both SOUND).
+  r1 and the rustfmt amendment changed no `unsafe` code (r1 changed `Shape::for_input`'s
+  constants; the argument is shape-independent), and `src/whole.rs` here is `0a276e1a`'s
+  byte for byte. Miri (`whole::b5::miri_*`), the 4000-case boundary sweep, the
+  `decode_parallel` differential with corrupt-input error parity, the mutation record and
+  fuzz-smoke stand; CI reruns Miri, fuzz-smoke and the full suite at the exact head.
+- **Byte-identical output:** the screen requires the registered output hash on every run of
+  both arms; CI's suite and bench check every corpus.
+
+## §2c transfer screen (frozen before data, 14 December 2026)
+
+**Question.** At the production head (current master's decoder, with OSF), does the
+whole-output first-touch assembly keep a primary wall-time gain for `decode_parallel` on the
+i9 at representative thread counts, without a primary wall loss, and what CPU, memory and
+secondary costs come with it?
+
+**Recipe** `bench/cooperative/bench-whole-output-production-i9.json`, schema 2, purpose
+`transfer-confirmation`, investigation `decoder-composition--whole-output-first-touch-production`.
+
+- **Matched comparison against the shipped path, by construction.** Both arms are one `ab`
+  executable built at the pin (`cargo build --release --example ab`), so they share the
+  decoder, kernels, plan, compiler and build flags; they differ only in output assembly.
+  - `mibz2-whole-append` = master's shipped `decode_parallel` (the reference);
+  - `mibz2-whole` = the candidate's `decode_parallel`.
+  
+  Same corpus bytes (sha256-pinned) and therefore the same input size. Same timing boundary:
+  one fresh process per run, which reads the file whole, decodes it into one `Vec`, and hashes
+  every output byte, with the same `ab` harness accounting for both arms. Same core budget:
+  the same `threads` value passed to both, `--spread`, the same `StreamDecoder::new` plan
+  (`SLOTS_PER_THREAD x threads`). Same output contract: one owned `Vec<u8>` of the whole
+  output, with the registered hash.
+- **Threads:** 4, 8, 10, 12 (`--spread`): r1's 4 and 10, plus 8 and 12 for the scaling knee
+  (§2c's starting grid for an output-assembly change).
+- **Files:** `corpora/wikidata.bz2` (primary), `research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2`
+  (primary), `research/pooled-division/corpora/random.bz2` (secondary guard): r1's files and
+  hashes. Expected output hashes, from r1: Wikidata `a8830caee5c511a6`, text
+  `fc777964fd9417b8`, random `bb2c86aa2b3fdab2`.
+- **Protocol:** r1's, unchanged: 2 batches x 8 paired rounds, 1 warmup, `--settle 2
+  --spread --prespin-ms 100 --sysfs-state`, 60 s machine settle, the same regime keys.
+  `batch_seconds` 900, `budget_seconds` 1800 (r1 spent 479 s on half this grid; this grid is
+  expected near 960 s). Investigation budget 2400 s.
+- **Dispatch** only at a pin where `git diff --quiet <candidate> <pin> -- src Cargo.toml
+  Cargo.lock build.rs rust-toolchain.toml examples/ab.rs` holds.
+
+**Scorer:** [`score.py`](score.py): r1's pairing and statistics
+(`research/decode-parallel-prefault-output/score.py`; ratio `mibz2-whole / mibz2-whole-append`
+paired by batch and global round; `coop_decoder.geo_ci` 95% intervals, n = 16; VmHWM
+compared as a ratio of the arms' medians and as an absolute difference), with the
+production rule below in place of r1's research rule. It introduces no new threshold: every
+line is PERFORMANCE-POLICY §2 rules 1–4 or §2d's stated test.
+
+**Validity.** `verify_grid` passes; every run carries its file's expected hash; the bundle's
+`plan.json` equals the registered recipe; the pin passes the dispatch carry test; both
+batches complete. Otherwise INVALID and nothing is concluded (an invalid run is not a pass,
+and no unchanged rerun chases one).
+
+**Verdict, checked in order** (primary = Wikidata and text; a cell = file x threads):
+
+1. **BLOCK** if any primary cell's wall interval lies wholly above 1 (§2 rule 2; §2c: a clear
+   regression blocks integration pending repair or defer).
+2. **NOT-ESTABLISHED** if no primary cell's wall interval lies wholly below 1 (§2 rule 1).
+3. **OWNER** if `random`'s wall point estimate exceeds 1.10 at any thread count (§2 rule 3;
+   the owner's 13 December direction: a bounded secondary trade-off goes to Louis, with the
+   cells, intervals and primary gains named).
+4. **DEFER** if `random`'s wall point estimate at some thread count is in (1.05, 1.10] and
+   neither holds at that thread count: the best primary gain (one minus the primary wall
+   point estimate) is at least twice the loss (§2 rule 3); or the loss is at most 6% with a
+   primary cell faster beyond noise there and no primary cell slower beyond noise anywhere
+   (rule 3's `random` exception).
+5. **WEIGH-MEMORY** if any cell's VmHWM median ratio exceeds 1.10 (§2 rule 4); the integrating
+   author applies rule 4's trade test (at least 5% primary gain beyond noise where it grows,
+   growth at most twice the gain, at most 64 MB) and records it, or defers.
+6. **WEIGH-CPU** (§2d) is always reported, never a veto by itself: at every primary cell
+   with a gain, the conservative wall reduction `1 - hi(wall)` against the conservative CPU
+   increase `hi(cpu) - 1`; the integrating author records whether the gain is
+   disproportionate, and weighs CPU increases in neutral cells and on `random`.
+7. **SCREEN-PASS** otherwise.
+
+**SCREEN-PASS never merges by itself.** Merge also needs: green CI at the exact integration
+head (Miri, fuzz-smoke and the full suite included); CI's paired bench at that head passing
+§2 rules 2–4 (the bench's `mibz2` arm is `BzReader`, which this change does not touch, so it
+is expected neutral and shows no loss elsewhere); a ledger row; the recorded §2d weighing; and
+0.5.25's publication (release-0-5-24-a6a's validated candidate pins `src/`; this is a
+performance-input change, so it waits for that release and ships in the next one). The
+release's own §3.5 preflight against 0.5.25 is not waived.
+
+**If not SCREEN-PASS:** BLOCK or NOT-ESTABLISHED keeps the candidate at its pin with a
+recorded scope; the next step is the distinct mechanism or size threshold the r1 readback
+names, under its own registration, never a rerun of this grid.
+
+## Before data (cloud container, 14 December 2026; not evidence)
+
+- Candidate `b373be44` (master `bee9c2e0` plus the four files above): `cargo fmt --all --check`
+  clean; `cargo clippy --all-targets --all-features -D warnings` clean; `cargo test --release
+  --lib whole::` passes 4 of 4. CI runs the full suite, Miri and fuzz-smoke at the exact head.
+- `cooperative.validate` and `coop_measure.validate_measure` accept the recipe.
+- **Scorer check.** On r1's final bundle (`bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1-batch-0001`,
+  bypassing only the plan-equality check, since its plan is r1's) `score.stats` reproduces
+  #3255's table (Wikidata 10T 0.8177 [0.8074, 0.8281], CPU 1.0285; text 4T CPU 1.0532; random
+  10T 1.0239) and `score.verdict` reads **WEIGH-MEMORY**: the VmHWM median ratio exceeds 1.10
+  on text 4T (1.108) and random at 4T and 10T (1.137, 1.129), +3 to +4 MiB on outputs of a few
+  tens of MiB, from the up to `(ahead + 2) x piece` = 4 MiB touched past a small output's end.
+  Disclosed before data so that the weighing this screen will likely need is not a surprise:
+  §2 rule 4's "accepted by rule" path needs a 5% primary gain where the memory grows, which
+  r1 did not show on text or random, so the integrating author's own weighing, recorded in the
+  PR and delta, would be required.
+
+## Results
+
+None yet.
