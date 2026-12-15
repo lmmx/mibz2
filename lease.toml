@@ -1,14 +1,14 @@
-id = "decoder-composition--regword-elim-split-literal-osf"
-holder = "antigravity-peer2"
-instance = "76cf1184bc4f8e28"
-session = "9f4225b918bd"
-claimed_at = "2026-12-15T13:54:34+00:00"
-expires = "2026-12-15T21:54:34+00:00"
-owned_paths = ["research/composition-probes/regword-elim-split-literal-osf/"]
-mechanisms = ["u64-regword-flat-elim-split-literal-osf-tape"]
+id = "decoder-composition--rle2-executing-huff-front"
+holder = "antigravity-peer6"
+instance = "3612bf600270b5fd"
+session = "045a798cceb2"
+claimed_at = "2026-12-15T13:56:28+00:00"
+expires = "2026-12-15T21:56:28+00:00"
+owned_paths = ["research/composition-probes/rle2-executing-huff-front/"]
+mechanisms = ["direct-rle2-4k-huff-lut-front"]
 programmes = ["decoder-composition"]
-question = "Can packing short words (<=7 B) directly inside a 64-bit register word algebra during Open endpoint reduction (eliminating FlatSlice out-buffer read/write traffic and combining with eager tail-width reduction + direct compact sealing) paired with a Phase-1 dual-stream literal-byte / sparse-word OSF tape (writing 1-byte raw literals directly during the latency-bound chase, emitting pure-literal runs as vector copies without inline16[0..256] lookups, and evacuating compact bytes instead of widened u32s) substantially reduce induced dictionary construction, OSF tape traffic, evacuation, and final spelling cost over shipped OSF on Wikidata x4 (borrowed pool and sequential/whole-output contracts)? Establish the structural opportunity census, measure each mechanism independently and composed against the strongest current OSF baseline with byte-exactness and malformed-input parity."
-draws_on = ["f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/248-eager.md", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/out_tail_tour.rs@b3770017298f3418def43242cd04c4d6223c5206"]
-checkpoint = "research/regword-elim-split-literal-osf"
+question = "Can a 4 KiB/table (1024 x u32, L1d-resident) RLE2-executing Huffman LUT—collapsing up to 10 consecutive RUNA/RUNB digits and literal+run sequences directly during bit acquisition into compact (mtf_lit, run_len) actions without emitting RUNA/RUNB bytes, SymBuf, or Pass-1 lit/one bitmaps, and paired with direct bitmap-free AVX2 MTF and 2-lane execution—beat production u8 Huff::decode_run + runs::front_compact / fold::front_compact in paid stage CPU, Callgrind Ir/D1mr/Bcm, and whole-decoder throughput on pinned Wikidata x4 and guard corpora while preserving exact bytes, CRCs, and malformed-input parity?"
+draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/runs/fold.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/compound-mtf-collective-front/README.md"]
+checkpoint = "research/rle2-executing-huff-front"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
 released = false
