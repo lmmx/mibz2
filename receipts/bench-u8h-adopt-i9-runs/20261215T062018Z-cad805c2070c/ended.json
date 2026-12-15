@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-u8h-adopt-i9-runs/20261215T062018Z-cad805c2070c",
+ "ended_at": "2026-12-15T06:22:37Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u8h-adopt-i9-runs-20261215T062152Z.log",
+ "outcome": "passed",
+ "pin": "cad805c2070c108bed4070a01288c8789a73439d",
+ "recipe": "bench-u8h-adopt-i9-runs",
+ "schema": 1,
+ "started_at": "2026-12-15T06:20:18Z"
+}
