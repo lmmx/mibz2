@@ -1,0 +1,11 @@
+action = "review-python-lent"
+by = "codex-4ab5b156b05e8a6b"
+claim = "decoder-composition--python-lent-reader"
+critical = false
+declared_at = 1797330674
+dep = "pr:3432@b526d66b75b45dac080792408825599f2682da1a"
+independent = true
+key = "decoder-composition--python-lent-reader--review-python-lent"
+next = "Independently review #3432 at this head for bench-python-lent-i9. Check Python chunk ownership, late errors, direct known-size semantics, measured boundaries, exact input/build pins and the PHYSICAL.md decision. For a fit recipe post separate Verdict: FIT TO QUEUE and Reviewer instance: lines on an exact-head review. Keep release priority."
+priority = 1
+state = "waiting"
