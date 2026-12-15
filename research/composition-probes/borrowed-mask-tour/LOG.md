@@ -92,3 +92,60 @@ Stop both accelerated arms. fast16 1.046 (13/36), fast32 1.037 (15/36)
 in fast.tsv. Indirect branches fall from 245945 to about 84k, but total
 instructions rise to 328.4M and 329.2M against 295.5M. Guards identical.
 No mask or scaled-string design advances. No inference from isolated time.
+
+## 4. Compact admission and folded construction, before data
+
+The narrower tour has hit its stop. Change the point of composition.
+See the 27 November mtf-fold-batch-measure STOP (#1234), the still blocked
+streaming-admission protocol, preserved 16f37aa2 and the 7 December
+mtf-rle2-handoff-split oracle. Old OFF→ON saved 3.38% worker CPU but paid
+an entire failed first pass on text and staged runs. The earlier
+streaming cutoff checks state during a fold. Do not reopen that verdict or
+exercise that claim. Instead ask whether *before* the fold the compact
+handover's own length and sampled runs can cheaply exclude wasted work,
+and whether the batch can feed the current OSF pass without a record table.
+New disposable overlay only. No edit of unsafe kernels or production sources.
+
+Use a prefilter on compact length 1/24..1/4 of the bound (prior full block
+range from runs/fold.rs), skipping sparse-256. A prefilter miss always uses
+stock. Every positive still pays the exact fold admission and late fallback.
+Census via stock scanner on train and the six ab gen scale 8 guards. Require
+at least 90% of Open train blocks selected and <=10% of text and runs blocks
+selected to use that gate. Otherwise price sampled literal density as the next
+test. Compare eligible fold with stock and unguarded fold under current OSF
+using actual compact handover. No held data until selection is frozen.
+Decision at >=2% worker or whole CPU reduction or >=2% total instruction
+saving for a second composition, with the same malformed guard and no
+competing direct entropy decode, queue layout or zero-fill edits.
+
+The length-only guard fails: 118/118 large training blocks selected,
+1/30 text and 1/1 runs selected. Those runs are 72.83% literals and 5
+large training blocks exceed 70%. Fitted second screen: require <=70%
+literal symbols in 16 evenly spaced contiguous 128-byte windows. Test the
+same coverage criterion. No decoder decisions are certified by the sample.
+
+Sample qualifies, 109/118, 1/30 and 0/1 respectively. Compare stock,
+fold (ungated), foldgate and foldslot. The latter reuses the existing
+constructor's Slot8 and thick routine for complete runs, following the
+preserved F8 sink but without the old record-based streaming cutoff. Test
+the same gates. No raw-pointer changes, no paid slot claimed for RLE1.
+
+folds.tsv: old fold 0.954 (19/36), gate 1.002 (18/36), gated
+Slot8 0.966 (19/36). w00 overhead +4.06%, +4.15%, +1.88% Ir.
+The new selector reduces paid text refusals from 30 to 1 in bz_w2, runs
+from 1 to 0, qualifying for further work. No conclusion on speed from
+a bare majority. Raw and gated use the same existing safe sink.
+
+## 5. Recover the mark once, before data
+
+The marked thin row is unique. Most of the paid batches used the checking
+loop in foldslot. The F8 prototype accumulates a sum in the unsafe producer
+to skip those checks. Instead retain the start (m,pos) of a register batch.
+The existing thick routine still handles the marked strip, including any
+split. At batch exit the two monotone endpoints identify whether the mark
+was crossed. Only then replay that batch's widths to recover a thin mark.
+At most 512 words revisited. This removes per-run tests without touching
+the unsafe producer. Test this alone and with the earlier borrowed mask
+(2x2 with foldslot and masked foldslot). If no arm saves >=2% on train
+or >=2% Ir move on. If any qualifies, take best by median of per-window
+paired CPU ratios for further control. 8 alternated rounds.

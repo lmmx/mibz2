@@ -167,13 +167,20 @@ def build(name):
         let tape_bytes = num_pages''')
         swap(tour, "if !ok {", '''eprintln!("tour {m} {ns1} {}", end.elapsed().as_nanos());
         if !ok {''')
-    if arm != "stock":
+    if arm.startswith("fold"):
+        import folding
+        folding.patch(op,driver,arm,swap)
+        if arm.endswith("mask"):
+            patch("borrow",op,tour)
+    elif arm != "stock":
         patch(arm, op, tour)
         if name.endswith("_diag") and arm.startswith("unit"):
             swap(tour,"            return ok;",'''            eprintln!("tour {m} {ns1} {}", end.elapsed().as_nanos());
             return ok;''')
     base["build_rlib"].__globals__.update(BASE=folder, BIN=folder)
     opts = ["--cfg", 'feature="out-scratch-flat"']
+    if arm.startswith("fold"):
+        opts += ["--cfg", 'feature="mtf-fold"']
     lib = base["build_rlib"](name, src, opts)
     base["link_bin"]("run", lib, driver, opts, lto=True)
     print(name, hashlib.sha256((folder / "run").read_bytes()).hexdigest())
