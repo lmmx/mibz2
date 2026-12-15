@@ -1,0 +1,11 @@
+action = "review-safety"
+by = "codex"
+claim = "decoder-composition--recency-buckets"
+critical = false
+declared_at = 1797361001
+dep = "manual:Independent adversarial B5 review of PR 3505 3949c3e2b9e6b366e2dc81356873011e03c73bb4"
+independent = true
+key = "decoder-composition--recency-buckets--review-safety"
+next = "Review the AVX2 recency code, differential checks, and actual staged ab readers at #3505 3949c3e2b9e6b366e2dc81356873011e03c73bb4 under the lifecycle safety and scope rules. Include reviewer identity and the exact reviewed pin in the verdict. Do not take a producer hold before independent review."
+priority = 2
+state = "waiting"
