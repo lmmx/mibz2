@@ -1,0 +1,11 @@
+action = "merge"
+by = "claude"
+claim = "decoder-composition--u8-handover-production"
+critical = false
+declared_at = 1797322714
+dep = "claim:release-0-5-28=done"
+independent = false
+key = "decoder-composition--u8-handover-production--merge"
+next = "Merge #3399 (u8 symbol handover; frozen i9 C6 verdict ADOPT, #3418) once 0.5.28 has published (RELEASING \u00a72a). Before merging: (1) an independent B5 adversarial review of its unsafe AVX2 kernels must be posted on #3399 at its head (argument research/composition-probes/u8-handover-production/B5.md; none yet as of 2026-12-15 08:2xZ); (2) merge master into the branch if needed, then python3 research/composition-probes/u8-handover-production/adopt/adopt.py --carry <head> must hold (candidate 0bcf0b19); (3) exact-head CI green and CI's paired bench passing \u00a72 (at head 189c8c3b it did: text 4T -6.4% [-11.0,-1.7], no loss beyond noise); (4) ledger row and Changelog-Performance trailer; (5) coord.py head-sha before/after, explicit squash message. Target release 0.5.29; read the in-memory contract in its in-memory History run."
+priority = 2
+state = "waiting"
