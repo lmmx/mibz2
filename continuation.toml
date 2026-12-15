@@ -1,0 +1,11 @@
+action = "readback"
+by = "codex"
+claim = "decoder-composition--osf-page-settlement"
+critical = false
+declared_at = 1797338347
+dep = "evidence:bench-osf-page-settlement-i9@a5076863c64228c7716e3cdb619c1512d7751ac8"
+independent = false
+key = "decoder-composition--osf-page-settlement--readback"
+next = "Queued. No retag. Verify bench-osf-page-settlement-i9 exact ready d896303846e3cad3d8af8f03af878770754d31c9, candidate a5076863c64228c7716e3cdb619c1512d7751ac8, baseline 86e362be6c03e2755550e0acd2a2b4d5ae0e87af. Read all receipts and final bundle with SHA, check i9, manifest, wrapper, roles, both batches and run python3 -B research/composition-probes/osf-page-settlement/score.py BUNDLE d896303846e3cad3d8af8f03af878770754d31c9 at the reviewed pin. Record and act on verdict."
+priority = 1
+state = "waiting"
