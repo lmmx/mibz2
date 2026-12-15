@@ -89,3 +89,4 @@ bench-whole-pool-parallel-copy-i9    research/whole-pool-parallel-copy    expect
 bench-pool-contiguous-output-i9    research/pool-contiguous-output    expect=30m    pin=a5ae4b37e3a961a3e2a38b159eeaed4508ca7640    decoder-composition--pool-contiguous-output (#3430, review 6349278860)
 bench-pool-ideal-delivery    research/pool-ideal-delivery    expect=30m    pin=6874d0bf1d927eeb85b67949dd9ce24fdcefdff0    decoder-composition--pool-ideal-delivery (#3437, review 6349383512)
 bench-osf-page-settlement-i9    research/osf-page-settlement    expect=20m    pin=d896303846e3cad3d8af8f03af878770754d31c9    decoder-composition--osf-page-settlement (#3446, review 6350881423)
+bench-prefix-budget-placement-i9    research/prefix-budget-placement    expect=40m    pin=efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96    decoder-composition--prefix-budget-placement (#3486, review 6360241562)
