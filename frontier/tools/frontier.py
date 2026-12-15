@@ -122,6 +122,16 @@ DELTA_VERDICTS = {
     "incomplete",
     "not-adopted",
 }
+# Historical research baselines depend on this exact scope and digest format.
+PERFORMANCE_INPUT_PATHS = (
+    "src",
+    "python",
+    "Cargo.toml",
+    "Cargo.lock",
+    "pyproject.toml",
+    "build.rs",
+    "examples/ab.rs",
+)
 NON_DEFAULT_LEDGER_STATES = {"experimental", "prototype", "target"}
 
 
@@ -4590,7 +4600,41 @@ def classify_release_paths(paths):
 
 
 def performance_input_fingerprint(ref="origin/master"):
-    """Compute a stable SHA-256 fingerprint of performance-input files at `ref`."""
+    """Read the stable fingerprint used by existing research baselines."""
+    rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+    if rc_c != 0 or not commit:
+        return {
+            "fingerprint": None,
+            "full_sha256": None,
+            "ref": ref,
+            "commit": None,
+            "scope": list(PERFORMANCE_INPUT_PATHS),
+            "error": f"cannot resolve commit for {ref}",
+        }
+    rc_t, tree = git("ls-tree", "-r", "--full-tree", commit, "--", *PERFORMANCE_INPUT_PATHS)
+    if rc_t != 0:
+        return {
+            "fingerprint": None,
+            "full_sha256": None,
+            "ref": ref,
+            "commit": commit,
+            "scope": list(PERFORMANCE_INPUT_PATHS),
+            "error": f"git ls-tree failed for {ref}: {tree}",
+        }
+    lines = sorted(line for line in tree.splitlines() if line.strip())
+    digest = hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+    return {
+        "fingerprint": digest[:16],
+        "full_sha256": digest,
+        "ref": ref,
+        "commit": commit,
+        "scope": list(PERFORMANCE_INPUT_PATHS),
+        "error": None,
+    }
+
+
+def release_input_fingerprint(ref="origin/master"):
+    """Fingerprint the same tree inputs used for release evidence transfer."""
     import os
 
     rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
@@ -4617,8 +4661,8 @@ def performance_input_fingerprint(ref="origin/master"):
 
 def candidate_invalidation_check(pinned_commit, current_ref="origin/master"):
     """Test evidence transfer to a replacement candidate, never the validity of the pin."""
-    pin_fp = performance_input_fingerprint(pinned_commit)
-    cur_fp = performance_input_fingerprint(current_ref)
+    pin_fp = release_input_fingerprint(pinned_commit)
+    cur_fp = release_input_fingerprint(current_ref)
     error = pin_fp["error"] or cur_fp["error"]
     classified = {"performance_inputs": [], "non_performance": []}
     if not error:
@@ -4822,7 +4866,7 @@ def release_completion_state(
         return result
 
     tag = info["tag"]
-    fp_info = performance_input_fingerprint("origin/master")
+    fp_info = release_input_fingerprint("origin/master")
     fp_note = f"perf-fp {fp_info['fingerprint']}" if fp_info["fingerprint"] else "perf-fp unknown"
     entries = queue_state.get("entries") or []
     queued_recipes = {r for r, _, _ in entries}
