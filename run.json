@@ -5,11 +5,11 @@
   "custodian": "870ea74c8a1b2078",
   "custody_deadline": "2026-12-15T15:31:36Z",
   "mode": "swarm",
-  "reason": "15:54Z post-deadline drain sweep: Peer 3 retired after independent custodian depart --repo exit 0, zero active procs, PR #3485 at c779ca58, hold released df33c698 (clones kept on disk). Now 3 verified terminal retirements: Peer 1 PR #3481 (7f060e13), Peer 2 PR #3482 (2daca626), Peer 3 PR #3485 (c779ca58). Outstanding custody 3 (still running, left unretired): Peer 4 width-stratified-swar-osf-spell, Peer 5 open-first-pass-construction, Peer 6 inline-monoid-flat-elim (opening PR). No refill, successor or further wakeup. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "16:07Z post-deadline drain sweep: Peer 6 retired after independent custodian depart --repo exit 0, zero active procs, PR #3487 merged at ee2c52e5 (head a57dc557), hold released c8346ad3 (clones kept on disk). Now 4 verified terminal retirements: Peer 1 PR #3481 (7f060e13), Peer 2 PR #3482 (2daca626), Peer 3 PR #3485 (c779ca58), Peer 6 PR #3487 merged (ee2c52e5). Outstanding custody 2 (still running, left unretired): Peer 4 width-stratified-swar-osf-spell, Peer 5 open-first-pass-construction. No refill, successor or further wakeup. native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:31:36Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-15T15:54:03Z"
+  "updated_at": "2026-12-15T16:07:30Z"
 }
