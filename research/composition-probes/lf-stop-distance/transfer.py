@@ -40,7 +40,13 @@ def stage(dest, role, tree="HEAD"):
             raise ValueError(f"source changed at {dst}")
         s = s.replace(
             key,
-            f"stop::ramp_walk(&mut self.tt, orig_ptr, {dst}, &mut self.seg, crate::Kernels::detect());",
+            f"""stop::ramp_walk(
+                &mut self.tt,
+                orig_ptr,
+                {dst},
+                &mut self.seg,
+                crate::Kernels::detect(),
+            );""",
         )
     key = "walk_back_room_with_kernels(&mut self.tt, orig_ptr, out, &mut self.seg, k);"
     if s.count(key) != 2:
