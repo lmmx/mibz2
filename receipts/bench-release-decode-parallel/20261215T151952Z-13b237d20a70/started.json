@@ -1,0 +1,18 @@
+{
+ "args": "v0.5.29 v0.5.28",
+ "attempt": "bench-release-decode-parallel/20261215T151952Z-13b237d20a70",
+ "branch": "master",
+ "eta": "2026-12-15T16:19:52Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-decode-parallel-20261215T151944Z.log",
+ "overdue_at": "2026-12-15T17:19:52Z",
+ "overrun_factor": 2,
+ "pin": "13b237d20a709695efcf6a3af989b752d162aa4a",
+ "recipe": "bench-release-decode-parallel",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-15T15:19:52Z"
+}
