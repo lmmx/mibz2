@@ -27,3 +27,6 @@ For actual ordinary example files use an existing scratch directory as the argum
 * [§239](record/239-priors.md) links the three expositions and searches minimum rank for canonical prefix codes.
 * [§240](record/240-hole.md) finds a representation in which the entire matching is constant for **any** succession of strict moves. Run `python3 -B src/gaps.py` for an exhaustive check against the literal list dynamics.
 * [§241](record/241-hole-rust.md) binds the matching directly to Open's actual strips, and computes the other order during final placement. Contains the VM instructions, including the failed harness and its repair.
+
+
+* [§242](record/242-i9.md) records the independent exact-source comparison and the full VM rehearsal including the negative transfer result. [§243](record/243-debt.md) eliminates the forward half-map as well and gives the exact cost and sharp span counterexample for doing that.
