@@ -1,4 +1,5 @@
 """Recover the original twelve streams without guessing magic offsets."""
+
 import bz2
 import hashlib
 import json
@@ -18,5 +19,5 @@ for name in ["train", "held"]:
             f.write(d.decompress(data))
             assert d.eof
             data = d.unused_data
-    (target / f"{name}.bz2").write_bytes(part[:len(part)-len(data)])
+    (target / f"{name}.bz2").write_bytes(part[: len(part) - len(data)])
 assert not data

@@ -574,3 +574,66 @@ Post-hoc sensitivity only: resample a shuffled order and its reverse
 together, check the signs separately for each order, and compare the
 two interactions directly in the same rounds. This cannot advance an
 arm that failed its rule. It can expose a fragile attribution.
+
+sensitivity.txt. Grouping adjacent rounds leaves the upper endpoints
+for the pool interaction at 0.93295, 0.85063 and 0.90283. Replication
+interaction by order 0.73309 and 0.74348. In that same grid the
+median within-round ratio of the pool interaction to the Open one
+is 0.85679 [0.66684,0.95437]. This is a diagnostic, downstream of the
+screen choices and unadjusted for trying multiple constructions.
+
+## 18. Single-route images for the earlier guard risk before data
+
+Close the outstanding section 11 image question, independent of the
+closed page/slot family. Link a separate LTO main for each of three
+unaltered step 10 library calls. Keep the frozen selector constants,
+stock library and shipped assembly policy, ordinary allocation only.
+Remove runtime mode selection and exclude uncalled diagnostic routes.
+Use 24 balanced pairs on each flagged guard with standalone prefix
+and standalone stock. Require the same refusal and no wall or CPU
+excess over 5% on any of the three to clear this particular check.
+No earlier risk or authority changes. On the complete pinned joined
+12-stream input also check whole Vec latency through return at 3,
+12 rounds with stock, prefix and Open each behind its own single-route
+main. Same 3 CPUs, order seed 151909, no overlap with any other test.
+This is a sensitivity check with reused data. Require <=0.90 wall
+and >=9 wins, upper paired endpoint below one, CPU <=1.02 and RSS
+<=1.03 vs stock. Report Open separately. No more design or performance
+trials after this check. Preserve all raw runs, including misses.
+
+slim-summary.txt. Three guards all decline. Refusal wall ratios
+1.02459, 1.01790, 1.01051 and CPU 0.99630, 0.99955, 1.01888 meet
+the separate image rule. Runs still has a wide interval reaching
+1.17656. No claim of noninferiority. Joined 209,700,196 bytes,
+12/12 accepted. Prefix / stock wall 0.68174 [0.62056,0.80059] 11/12,
+CPU 0.73010, RSS 0.84351. Prefix / matched Open 0.88962
+[0.83157,0.98064] 10/12, CPU 0.94490, RSS 0.97341. This last
+sensitivity result is promising but separate from the failed primary
+attribution. No further tuning. Verify actual candidate-list equality
+across the prefix and stripe seams and late-error fallback for large
+independently constructed inputs in the unmodified step 10 overlay.
+
+## Verification after the last comparison
+
+Replayed the generated Rust source of all 32 staged builds including
+stock and diagnostic images. Each matches the original staged files.
+The unmodified production tree was never edited. The image audit
+recovers 2,006 Vec timing rows and 114 separate full byte comparisons,
+184,395,442,513 decoded bytes including the checks. Work stayed within
+the initial 2,500 full-corpus equivalent budget. The serial joined
+grids perform a byte check once per image before the timing sequence,
+not once per measured pair. Individual-window screens compare the
+driver fold within each round. Full correctness checks are separate.
+
+Additional tests compare the retained prefix and the redundant scan
+to a single-worker finder across all 32 probe distances at each seam,
+and exact levels, data, errors and fallbacks on independent large
+streams. All pass. Native staged tests on CPUs 0,2,4 give 267 passes
+and 7 ignored. Unrestricted, the existing topology test sees 5 cores
+but Rust budgets 4 CPUs. The same assertion at src/parallel.rs:7052
+fails in the separately built stock tree and passes pinned in both.
+No tests disabled or rewritten to handle it. See library-tests.txt.
+Both forced splice schedules match on 243,187 prefixes apiece in each
+of cutboth and cutblend. No such variant was promoted into the Vec
+experiments. The separate i9 allocator-only x4 investigation is outside
+this result. The #3429 receipt now has its independent verdict in #3474.
