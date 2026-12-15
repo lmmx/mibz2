@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "Post-deadline housekeeping 11:30Z: archived peer3 (release-0-5-28 and release-0-5-28-history done; 0.5.28 published and verified, History live-verified #3442, wikidata-pq#239 handoff; holds released=true; idle completed, unpushed_work false). Outstanding custody 1: peer2 idle review_ready, #3402 validity repair blocked on live aarch64-neon-pmull-kernels hold, own retry 12:00Z, unpushed_work false; left unarchived, independently takeable. No further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=1",
+  "reason": "All 5 archived. 12:07Z: peer2 archived (#3405 merged 1bf62b23 for 0.5.29; #3426 merged; #3402 validity repair preserved at build/low-thread-worker-only-validity-repair ea1c945d with handoff comment, reservation blocked by live aarch64-neon-pmull-kernels hold; hold python-decompress-shrink-behind released=true; idle completed, unpushed_work false; disclosed merging #3426 with its rerun check queued). Run delivered: 0.5.28 published and verified, History live-verified; #3399 and #3405 merged for 0.5.29; B5 reviews of #3399 (x2) and #3397. native archives=5; verified terminal retirements=5; outstanding custody=0",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-15T11:30:37Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-15T12:07:33Z"
 }
