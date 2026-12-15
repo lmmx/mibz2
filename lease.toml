@@ -1,0 +1,14 @@
+id = "decoder-composition--absorbing-huff-root"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "ccfbee88dffb"
+claimed_at = "2026-12-15T22:37:47+00:00"
+expires = "2026-12-16T02:37:47+00:00"
+owned_paths = ["research/composition-probes/absorbing-huff-root/"]
+mechanisms = ["huffman-idempotent-exception-entry"]
+programmes = ["decoder-composition"]
+question = "Can every abnormal root hold both the bit cursor and the byte cursor fixed, so that only the final lookup pays for exception control in an unrolled batch? Charge the actual book, replay and public decode with D11g and stock controls. No speculation across offsets or dual lanes, no Antigravity spelling changes."
+draws_on = ["decoder-composition--canonical-octet-spans@937e509647924946088c008c2e602246873554f4", "decoder-composition--speculative-offset-huff-and-gated-build@3ad476d6154e599949e57eb6d2db51d6202daafa", "src/huff.rs@e66ea7e090f32268691a42c7a2068224411ba0c1"]
+checkpoint = "research/absorbing-huff-root"
+base = "e66ea7e090f32268691a42c7a2068224411ba0c1"
+released = false
