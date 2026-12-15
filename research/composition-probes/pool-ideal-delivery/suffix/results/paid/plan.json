@@ -1,0 +1,186 @@
+{
+  "build": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "patch": "bfea4f76ebeabb0ba4462a80fc487b7fd296fd18cb558de7164d6bd9bc4720da",
+    "driver": "e029d367cfd64d66ee6a53384928d76ebc9f482fb99126a8611f4a2336e6aa99",
+    "binaries": {
+      "control": "595c951fd9bcaa66c55dd5042c916ae7c5d041b0c219fe43a10dd602b53e0aa1",
+      "size": "70b1be72fd3b8eba40ee71176a68f2acf2e7341a52aa40210059888e7f57ac99"
+    }
+  },
+  "git": {
+    "head": "098bcdbe46c9107b3c34fe78fcfcc47ac3cbcff9",
+    "dirty": false,
+    "shallow": false,
+    "performance_fingerprint": "2ca16de8d33dfbafb61ec78b039b2ecbc605774e88b06822e8e24ee460f48232"
+  },
+  "inputs": {
+    "evaluate.py": "f8410cb6530e4d9da87181b8d42c5c2de5362895820258170206fa97b06c6c4f",
+    "size.patch": "bfea4f76ebeabb0ba4462a80fc487b7fd296fd18cb558de7164d6bd9bc4720da"
+  },
+  "compressed": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "expected": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "order": [
+    [
+      0,
+      "control",
+      "real-default"
+    ],
+    [
+      0,
+      "size",
+      "paid-lend"
+    ],
+    [
+      0,
+      "control",
+      "paid-lend"
+    ],
+    [
+      0,
+      "size",
+      "real-default"
+    ],
+    [
+      1,
+      "size",
+      "real-default"
+    ],
+    [
+      1,
+      "control",
+      "real-default"
+    ],
+    [
+      1,
+      "control",
+      "paid-lend"
+    ],
+    [
+      1,
+      "size",
+      "paid-lend"
+    ],
+    [
+      2,
+      "control",
+      "real-default"
+    ],
+    [
+      2,
+      "control",
+      "paid-lend"
+    ],
+    [
+      2,
+      "size",
+      "paid-lend"
+    ],
+    [
+      2,
+      "size",
+      "real-default"
+    ],
+    [
+      3,
+      "control",
+      "paid-lend"
+    ],
+    [
+      3,
+      "control",
+      "real-default"
+    ],
+    [
+      3,
+      "size",
+      "paid-lend"
+    ],
+    [
+      3,
+      "size",
+      "real-default"
+    ],
+    [
+      4,
+      "size",
+      "real-default"
+    ],
+    [
+      4,
+      "size",
+      "paid-lend"
+    ],
+    [
+      4,
+      "control",
+      "paid-lend"
+    ],
+    [
+      4,
+      "control",
+      "real-default"
+    ],
+    [
+      5,
+      "control",
+      "real-default"
+    ],
+    [
+      5,
+      "control",
+      "paid-lend"
+    ],
+    [
+      5,
+      "size",
+      "paid-lend"
+    ],
+    [
+      5,
+      "size",
+      "real-default"
+    ],
+    [
+      6,
+      "control",
+      "real-default"
+    ],
+    [
+      6,
+      "size",
+      "paid-lend"
+    ],
+    [
+      6,
+      "control",
+      "paid-lend"
+    ],
+    [
+      6,
+      "size",
+      "real-default"
+    ],
+    [
+      7,
+      "size",
+      "real-default"
+    ],
+    [
+      7,
+      "control",
+      "real-default"
+    ],
+    [
+      7,
+      "size",
+      "paid-lend"
+    ],
+    [
+      7,
+      "control",
+      "paid-lend"
+    ]
+  ],
+  "budget": 822
+}

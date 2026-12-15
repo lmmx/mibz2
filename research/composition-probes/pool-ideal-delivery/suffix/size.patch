@@ -1,0 +1,156 @@
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -310,12 +310,14 @@
+         out: &[u8],
+         edges_buf: &mut [u32],
+     ) -> usize {
++        // Only this first (possibly partial) page is already decoded to
++        // native words. All other pages can be moved in pairs straight
++        // from the tape, without staging full pages as individual codes.
+         let mut pos = 0usize;
+-        for &c in cur_rem {
+-            edges_buf[pos] = u32::from(c);
+-            pos += 1;
+-        }
+-        let mut tmp = [0u16; PAGE_CODES];
++        let mut first = [0u8; U16_PAGE_BYTES];
++        let bytes = &mut first[..cur_rem.len() * 2];
++        write_u16_slice_le(bytes, cur_rem);
++        append_suffix(edges_buf, &mut pos, bytes);
+         let mut p = next_in_cur;
+         let cur_seg = path[cur_idx];
+         while p != NONE_PAGE {
+@@ -325,15 +327,7 @@
+                 PAGE_CODES
+             };
+             let base = page_start(n, p, U16_PAGE_BYTES);
+-            if cnt == PAGE_CODES {
+-                read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
+-            } else {
+-                read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
+-            }
+-            for &c in &tmp[..cnt] {
+-                edges_buf[pos] = u32::from(c);
+-                pos += 1;
+-            }
++            append_suffix(edges_buf, &mut pos, &out[base..base + cnt * 2]);
+             p = self.next_page[usize::from(p)];
+         }
+         for &seg in &path[cur_idx + 1..] {
+@@ -345,15 +339,7 @@
+                     PAGE_CODES
+                 };
+                 let base = page_start(n, q, U16_PAGE_BYTES);
+-                if cnt == PAGE_CODES {
+-                    read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
+-                } else {
+-                    read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
+-                }
+-                for &c in &tmp[..cnt] {
+-                    edges_buf[pos] = u32::from(c);
+-                    pos += 1;
+-                }
++                append_suffix(edges_buf, &mut pos, &out[base..base + cnt * 2]);
+                 q = self.next_page[usize::from(q)];
+             }
+         }
+@@ -410,7 +396,8 @@
+                         links,
+                     );
+                     return spell_evac_u32::<FLAT_LONG>(
+-                        &links[..evac_len],
++                        &links[..evac_len.div_ceil(2)],
++                        evac_len,
+                         d,
+                         slots,
+                         widths,
+@@ -449,7 +436,8 @@
+                                 out[d + value.len()] = slots[w][8];
+                             }
+                             return spell_evac_u32::<FLAT_LONG>(
+-                                &links[..evac_len],
++                                &links[..evac_len.div_ceil(2)],
++                                evac_len,
+                                 end,
+                                 slots,
+                                 widths,
+@@ -478,9 +466,70 @@
+     // 6. PoolU16: Single Flat Paged `Vec<u16>` Pool (`512`-code `1 KiB` pages)
+ }
+
++// Invariant: the first `count` codes occupy the low then high half
++// of successive edge words. An odd final count leaves the high half
++// zero, so the next page can join it without touching the low bits.
++#[inline]
++fn append_suffix(edges: &mut [u32], count: &mut usize, mut src: &[u8]) {
++    debug_assert_eq!(src.len() % 2, 0);
++    if src.is_empty() {
++        return;
++    }
++    let mut at = *count / 2;
++    if *count % 2 != 0 {
++        edges[at] |= u32::from(u16::from_le_bytes([src[0], src[1]])) << 16;
++        at += 1;
++        *count += 1;
++        src = &src[2..];
++    }
++    let pairs = src.chunks_exact(4);
++    let odd = pairs.remainder();
++    let end = at + pairs.len();
++    for (slot, pair) in edges[at..end].iter_mut().zip(pairs) {
++        *slot = u32::from_le_bytes([pair[0], pair[1], pair[2], pair[3]]);
++    }
++    if !odd.is_empty() {
++        edges[end] = u32::from(u16::from_le_bytes([odd[0], odd[1]]));
++    }
++    *count += src.len() / 2;
++}
++
++#[inline]
++fn suffix_words(packed: &[u32], count: usize) -> impl Iterator<Item = u16> + '_ {
++    let (pairs, odd) = packed.split_at(count / 2);
++    pairs
++        .iter()
++        .flat_map(|&p| [p as u16, (p >> 16) as u16])
++        .chain((count % 2 != 0).then(|| odd[0] as u16))
++}
++
++#[cfg(test)]
++#[test]
++fn suffix_keeps_exact_code_order_across_every_partial_page() {
++    let words: Vec<_> = (0..=PAGE_CODES * 2)
++        .map(|v| (v as u16).wrapping_mul(0xf131))
++        .collect();
++    let bytes: Vec<_> = words.iter().flat_map(|v| v.to_le_bytes()).collect();
++    for n in 0..=PAGE_CODES {
++        for m in 0..=PAGE_CODES {
++            let mut packed = [u32::MAX; PAGE_CODES + 1];
++            let mut count = 0;
++            append_suffix(&mut packed, &mut count, &bytes[..n * 2]);
++            append_suffix(&mut packed, &mut count, &[]);
++            append_suffix(&mut packed, &mut count, &bytes[n * 2..(n + m) * 2]);
++            assert_eq!(count, n + m);
++            assert_eq!(packed[count.div_ceil(2)], u32::MAX);
++            let exact = &packed[..count.div_ceil(2)];
++            assert!(suffix_words(exact, count).eq(words[..count].iter().copied()));
++        }
++    }
++}
++
++#[allow(clippy::too_many_arguments)]
+ #[inline(never)]
+ fn spell_evac_u32<const FLAT_LONG: bool>(
+     evac: &[u32],
++    count: usize,
+     mut d: usize,
+     slots: &[[u8; INLINE]],
+     widths: &[u8],
+@@ -488,7 +537,7 @@
+     n: usize,
+     out: &mut Vec<u8>,
+ ) -> bool {
+-    for &word in evac {
++    for word in suffix_words(evac, count) {
+         // stop as soon as `n` is reached, before any word, as the stock walk does after each
+         if d >= n {
+             break;
