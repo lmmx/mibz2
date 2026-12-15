@@ -109,3 +109,78 @@ bound to the 1T median ratios as before. One run only, including any harness
 failure. Keep both implementations' results separate. The existing x86_64
 policy checks, x86_64 codegen comparison and independent B5 review of the port
 remain separate gates.
+
+### Compact symbols, third run, 15 December 2026
+
+[Native run 49515965814](https://github.com/lmmx/mibz2/actions/runs/49515965814)
+used `15eba6fb0f63a789e8aa4dc2d5509713b4d21f25`, the compact decoder above.
+The one-off push trigger is removed after measurement. This closes the timing
+budget. The [six original files](run-49515965814/) are from artifact 16866842395,
+ZIP SHA-256 `c3ef047a4d395a9d387c832b7d3c6cce5e8ae523382222b48a1f870a5a339ca4`,
+verified before extraction. See the [harness summary](run-49515965814/summary.md).
+
+All 35 parity records agree with libbzip2 on SHA-256. All 280 timed records
+match the respective output size and hash. Each pair below has all ten rounds.
+The intervals use paired log ratios of detected over scalar, with the Student
+t critical value for nine degrees of freedom. RSS is the ratio of medians.
+
+| corpus | threads | paired wall ratio [95% CI] | paired CPU ratio [95% CI] | peak RSS ratio | RSS difference (MiB) | median wall vs scalar (ms) |
+|---|---:|---|---|---:|---:|---:|
+| onebyte | 1 | 0.7952 [0.7876, 0.8029] | 0.8101 [0.8005, 0.8200] | 0.9999 | -0.00 | 15.65 vs 19.70 |
+| onebyte | 4 | 0.8698 [0.8575, 0.8822] | 0.8838 [0.8710, 0.8969] | 1.0000 | +0.00 | 18.65 vs 21.65 |
+| pattern | 1 | 0.4577 [0.4414, 0.4746] | 0.4691 [0.4527, 0.4862] | 1.0000 | +0.00 | 36.95 vs 82.85 |
+| pattern | 4 | 0.8071 [0.7319, 0.8899] | 0.7872 [0.7580, 0.8174] | 1.0121 | +0.43 | 16.80 vs 20.50 |
+| random | 1 | 0.8991 [0.8915, 0.9068] | 0.9002 [0.8925, 0.9079] | 0.9999 | -0.00 | 127.25 vs 142.30 |
+| random | 4 | 0.9268 [0.8831, 0.9727] | 0.9176 [0.9075, 0.9277] | 0.9435 | -2.59 | 46.00 vs 50.00 |
+| records | 1 | 0.8775 [0.8711, 0.8839] | 0.8789 [0.8725, 0.8853] | 1.0000 | +0.00 | 165.50 vs 188.85 |
+| records | 4 | 0.9371 [0.8960, 0.9800] | 0.9039 [0.8962, 0.9117] | 0.8989 | -5.24 | 56.90 vs 60.50 |
+| runs | 1 | 0.8311 [0.8234, 0.8388] | 0.8527 [0.8421, 0.8634] | 1.0000 | +0.00 | 10.15 vs 12.30 |
+| runs | 4 | 0.8921 [0.8685, 0.9163] | 0.9081 [0.8852, 0.9316] | 1.0000 | +0.00 | 13.05 vs 14.65 |
+| text | 1 | 0.6935 [0.6917, 0.6954] | 0.6973 [0.6954, 0.6993] | 1.0075 | +0.12 | 86.60 vs 124.75 |
+| text | 4 | 0.7943 [0.7629, 0.8270] | 0.7729 [0.7663, 0.7795] | 1.0658 | +3.24 | 31.30 vs 39.60 |
+| wikidata | 1 | 0.3841 [0.3819, 0.3863] | 0.3853 [0.3831, 0.3875] | 1.0003 | +0.00 | 326.10 vs 849.35 |
+| wikidata | 4 | 0.5752 [0.5663, 0.5841] | 0.6393 [0.6366, 0.6421] | 1.0701 | +5.28 | 141.60 vs 245.50 |
+
+**Clause 2 passes.** Six of seven single-thread upper bounds meet 0.900,
+including text and Wikidata. Random reaches 0.9068. The largest lower
+bound across all 14 cells is 0.8960. The largest single-thread median RSS
+ratio is 1.0076 rounded upwards. At four threads Wikidata costs 5.28 MiB
+more (+7.01%) for a wall ratio of 0.5752. Text costs 3.24 MiB more (+6.58%)
+for 0.7943. These are bounded costs on the native runner. The Wikidata
+single-thread median is 326.1 ms against 849.35 ms. This comparison covers
+the native Arm runner and has no i9 or Apple Silicon timing interpretation.
+
+### Compact code safety and x86 checks
+
+The native Linux and macOS tests and the AArch64 Miri job passed in
+[49515971036](https://github.com/lmmx/mibz2/actions/runs/49515971036).
+[Independent review #3436](https://github.com/lmmx/mibz2/pull/3436) covers
+the compact paths at this SHA. See also the earlier review of CRC and RLE1
+[6348124162](https://github.com/lmmx/mibz2/pull/3397#pullrequestreview-6348124162).
+The integration work preserved those reviews unchanged.
+
+An initial mutation exercise that reused another checkout's target directory
+did not establish that the mutants ran. A separate runner configuration then
+tried to pass Miri input to QEMU and failed before execution. Neither attempt
+is evidence of sensitivity. In an archive of the exact compact source, give
+each edit its own empty target directory, unset the QEMU runner, and run
+`RUSTFLAGS=-Ctarget-feature=+aes cargo +nightly miri test --locked --target aarch64-unknown-linux-gnu --lib -- --exact TEST`.
+Miri `995a63205e` caught all six changes independently.
+
+| Temporary change at the measured commit | Test suffix | Detection |
+|---|---|---|
+| MTF NEON short-run store guard 64 to 48 | miri_compact_mtf_fresh_run_store | out-of-bounds store |
+| NEON public bitmap reservation from three extra words to one | miri_runs_front_fresh_bitmaps | out-of-bounds store |
+| Compact NEON fourth 16-byte load at 49 instead of 48 | miri_compact_runs_front_parity | out-of-bounds load |
+| Remove the compact MTF end marker | miri_compact_mtf_fresh_run_store | mismatch |
+| Decode side-list 256 as 255 | miri_compact_mtf_pos256_edges | mismatch |
+| Clear the final nonzero bitmap sentinel | miri_compact_runs_front_parity | panic |
+
+The Linux x86_64 `ab` release builds of `00b939010` and `15eba6fb0` used
+the same source path, forced recompilation of the crate, and the pinned
+toolchain. Both have 1,945,062 bytes of .text. The sizes of all 480 symbols
+matching `mibz2::` and the complete disassembly after normalising addresses,
+comments and RIP-relative displacements match. The paired x86 CI run at
+`15eba6fb0` flagged +0.2% wall on single-thread Wikidata. Retain that flag.
+The final head with the timing trigger removed supplies the single primary
+recheck allowed by PERFORMANCE-POLICY §2. Do not run another Arm timing job.
