@@ -1,0 +1,31 @@
+id = "release-0-5-31"
+title = "Release 0.5.31: the next faster decoder, converting the strongest physical placement and worker results into production"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = ""
+previous_release = "93b115bb4d762c13f052dc874b8626c327c4bd72"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0531"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.31 by docs/RELEASING.md (owner instruction 15 December 2026): carry the first successful, independently reviewed experiment through production transfer, recalibration where required, the §3.5 physical preflight, publication and verification, using the pinned-candidate release infrastructure (#3462). Measure complete decode_parallel output on Wikidata x4 including allocation and copying, with the public reader controls, and compare explicitly with 0.5.30.
+
+Candidates, strongest first (none is accepted yet; a VM-only finding is never promoted):
+- #3486 guarded direct contiguous placement (prefix-budget-placement; B5 and queue review passed in #3516; physical row bench-prefix-budget-placement-i9 queued at efc1abc5cc8e, x1 and x4 decided separately; the predecessor won all sixteen Wikidata 10T pairs with 9% lower API time).
+- #3502 safe worker improvements retaining gains on the direct route (+9.65% VM API), #3491 direct spelling with fused settlement (11.5% VM), #3478 allocator provisioning comparison, #3497/#3498/#3499/#3501/#3503 alternative compositions. Reviews so far: #3497, #3491, #3503, #3498 NOT FIT TO QUEUE; they join only after their own physical admission.
+
+Rules: no empty release; ship a coherent improvement without waiting for every experiment; the first candidate needing a production port is prepared now (differential tests, malformed-input and allocation-failure behaviour, B5), integrated only after its physical rule reads ADOPT; worker counts recalibrated under section 5c if the cost model moved.
+"""
+why = """
+The direct placement removes the allocation and copying that stand between the decoder and 10 GB/s on large outputs; a published release with a measured comparison is the deliverable.
+"""
+stop_test = """
+A section 3.5 VALID FAIL blocks publication: isolate the regressing change and revert or hold it; never re-run to chase a pass. A VM-only result never qualifies production.
+"""
+done_when = """
+0.5.31 is on crates.io, PyPI and docs.rs with a measured comparison against 0.5.30, the release delta records gates, pins and evidence, and subsequent improvements have durable continuations.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3486", "https://github.com/lmmx/mibz2/pull/3502", "https://github.com/lmmx/mibz2/pull/3491", "https://github.com/lmmx/mibz2/pull/3478"]
