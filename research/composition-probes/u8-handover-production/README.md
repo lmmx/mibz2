@@ -152,3 +152,26 @@ the symbol slots' L3 traffic matters, is the registered screen's question.
 ## Queued (15 December, 04:3xZ)
 
 The C6 registration was reviewed FIT TO QUEUE (review 6344227534, instance `e3560f053f0fbe96`, at `cad805c2`), registered on master by #3409, and its Wikidata panel `bench-u8h-adopt-i9` queued by #3410 under the investigation's completion-row grant. `ready/bench-u8h-adopt-i9` is at `cad805c2070c108bed4070a01288c8789a73439d`; exact-head CI was green there. The text, runs and pattern panels follow one grant at a time, each after the previous row is read back and removed (one row per grant, LIFECYCLE §3). `adopt.py` scores only the four final bundles together.
+
+## i9 panel 1 of 4: Wikidata (`bench-u8h-adopt-i9`), read back 15 December 05:2xZ
+
+Final bundle `bench-u8h-adopt-i9/20261215T043518Z-cad805c2070c-batch-0002.tar.gz` on `evidence`,
+SHA-256 `8bddbb9bc6734fe9eff83d2a4788f53ff77b0a754cb734622dac39aa59e62946` (matches its `.sha256`),
+pin `cad805c2`, registration `6b91d63b…`, 3/3 batches, 360 samples, one output hash
+`a8830caee5c511a6`, no errors. Run 04:35–04:41Z on the i9 (`louis-3xs`). Cells by the registered
+harness's own code (`a6a-v2-transfer/adopt.py` `load` and table):
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9956 [0.9846, 1.0066] | 0.9981 [0.9881, 1.0082] | 0.9910 [0.9879, 0.9942] | 0.9716 [0.9629, 0.9804] |
+| 4 | 0.9915 [0.9242, 1.0637] | 0.9954 [0.9249, 1.0713] | 0.9453 [0.9381, 0.9525] | 1.0016 [0.9283, 1.0808] |
+| 8 | 1.0114 [0.9491, 1.0777] | 1.0180 [0.9536, 1.0867] | 0.9728 [0.9564, 0.9895] | 0.9739 [0.9127, 1.0391] |
+| 10 | **0.9622 [0.9403, 0.9845]** | 0.9749 [0.9542, 0.9960] | 0.9823 [0.9652, 0.9996] | 1.0140 [0.9913, 1.0373] |
+| 12 | 0.9779 [0.9552, 1.0012] | 0.9722 [0.9548, 0.9898] | 0.9788 [0.9596, 0.9983] | 1.0084 [0.9693, 1.0491] |
+
+All five cells are readable (no A/A interval lies wholly outside [0.98, 1.02]; 1T's reaches
+0.9804). On the i9, Wikidata 10T wall is faster beyond noise (−3.8%) with CPU −2.5%; no cell
+is slower beyond noise; peak RSS is lower at every thread count (−0.9% to −5.5%). **No verdict
+yet:** the frozen rule scores the four panels together, and text, runs and pattern are still to
+run. Against the claim's stricter diagnostic stop test, 8T wall is 1.011 (not ≤ 0.985) and 8T
+peak RSS 0.973 (not ≤ 0.975 on Wikidata ×1; the test named ×4), reported only.
