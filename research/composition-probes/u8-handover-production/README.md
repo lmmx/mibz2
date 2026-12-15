@@ -61,3 +61,11 @@ instruction count fell only 0.53%, so the 4T wall point (−2.7%) is larger than
 explains. Cross-binary layout offsets of about 2% per cell are documented
 (`docs/notebook/2026-11-30-synthesis-forty-third-pass/`), so this is a reason to measure on the
 i9, not a gain. Next: a physical i9 screen under a frozen C6 registration.
+
+## Attempt 1, next: i9 adoption confirmation
+
+Registered in [`adopt/ADOPTION.md`](adopt/ADOPTION.md) (C6), reusing OSF's and #2663's reviewed
+harness and frozen rule with only the pins and panel names changed: panels
+`bench-u8h-adopt-i9{,-text,-runs,-pattern}`, candidate `7c1d0326`, baseline `9609e3ae`.
+Pre-data checks in [`adopt/pre-data.md`](adopt/pre-data.md). It queues after one independent
+review. B5 evidence for the new `unsafe` kernels is a separate merge gate.
