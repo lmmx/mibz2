@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 4,
   "attempts": 0,
   "blocked": null,
   "custodian": "206d1fbfc070830a",
   "custody_deadline": "2026-12-16T01:13:12Z",
   "mode": "swarm",
-  "reason": "pref swarm (consolidation preference), owner bound 4, 4 of 4 started, 0 refused; custody deadline 01:13Z. native archives=0; verified terminal retirements=0; outstanding custody=4",
+  "reason": "pref swarm (consolidation), owner bound 4, 4 of 4 started, 0 refused; all archived (flags false after one recovery request each to peers 1,2,3,4; no holds live). Outputs: PR #3536 (close 3 merged review cards, unclaimed) and PR #3537 (--consolidate for merged review cards) open awaiting independent review/merge; #2894 closed as on master. Open claims unchanged at 25 pending those merges. No refill. native archives=4; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-15T23:13:12Z",
-  "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-15T23:13:40Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-15T23:35:07Z"
 }
