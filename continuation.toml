@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "ab-arm-validation"
+critical = false
+declared_at = 1797339797
+dep = "pr:3456@c13992f27b854eb77d309c34b9c5f80458b82499"
+independent = false
+key = "ab-arm-validation--merge"
+next = "Integrate the exact harness and queue-validation head when the required jobs pass."
+priority = 1
+state = "waiting"
