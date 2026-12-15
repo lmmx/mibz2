@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f",
+ "batch_seconds": 600,
+ "batches": 3,
+ "branch": "research/middle-workers-open",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-15T13:59:20Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 720,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--middle-workers-open",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-middle-workers-open-i9-20261215T134712Z.log",
+ "overdue_at": "2026-12-15T14:11:20Z",
+ "overrun_factor": 2,
+ "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",
+ "purpose": "comparative-development",
+ "recipe": "bench-middle-workers-open-i9",
+ "registration": "466560c56427ff0c25c28b751bd4f1b39265326a44ead58f238f0c108f2e9809",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "a17830b731fa80436a289085ddf49e9849e1b2a2"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T13:47:20Z"
+}
