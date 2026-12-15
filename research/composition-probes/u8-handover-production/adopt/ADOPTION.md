@@ -34,7 +34,7 @@ introduced.
 
 ## Pins
 
-- **Candidate** `976d0850a9d20516a20a48eab21f2a432955c871`: master `9609e3ae` with
+- **Candidate** `e1b46ab3ade4685f0c4ad1050520a5ab7b7f90fb`: master `9609e3ae` with
   - `build/u8-syms-handover-v2` `facd5b80` applied (no conflict);
   - the in-memory pool workers (`src/pooled.rs`, `src/pooled_inc.rs`) and the research
     `pooled-division` live-set probe reading compact symbols;
@@ -42,9 +42,12 @@ introduced.
     symbol 256 through `pos256`, and the test-only converter mirrors the `u16` loops on a
     synthetic block with no end-of-block symbol;
   - per-site `SAFETY` comments in the compact SIMD kernels (`5a1636a1`; comments only) and the
-    compact MTF tests added from B5's mutation testing (`976d0850`; tests only).
-    Re-pinned from `7c1d0326` before any review or data, because the carry test is byte-exact
-    over `src/` and both changes touch it without changing the built decoder.
+    compact MTF tests added from B5's mutation testing (`976d0850`; tests only);
+  - the research `trace` feature's memory ledger counting the slot's symbols at one byte each
+    (`e1b46ab3`; CI's occupancy check failed on the old two-byte figure).
+
+  Re-pinned from `7c1d0326` before any review or data, because the carry test is byte-exact over
+  `src/` and these changes touch it without changing the default build's decoder.
 
   It is the production change itself. Public `block::Symbols`, `block::read_item`,
   `block::read_item_with_scratch` and `stream::Scanner::next` are unchanged.
