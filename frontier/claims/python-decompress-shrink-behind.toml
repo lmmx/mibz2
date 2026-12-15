@@ -5,9 +5,25 @@ zone = "striated"
 needs = ["shell", "rust", "python"]
 priority = 2
 status = "open"
-owned_paths = ["src/python.rs", "src/whole.rs", "python/tests/test_decode.py"]
-mechanisms = ["python-bytes-shrink-behind"]
+owned_paths = ["src/python.rs", "src/handover.rs"]
+mechanisms = ["python-handover-parallel-fill"]
 question = """
+**Narrowed 15 December 2026 (this claim's author; delta 2026-12-15-python-handover-parallel-fill.md).**
+The single-buffer handover itself duplicated `python-zero-extra-copy`'s admitted mechanism
+`python-uninit-bytes-handover` (#3390, implemented in #3394, held by another session); that
+part belongs there and is not pursued here. What remains distinct is the **parallel fill**:
+#3394 fills the result on one thread (wall within noise of base), while splitting each step
+among up to 4 scoped copiers cut `decompress` wall on Wikidata by 20% at `t = 4` over #3394's
+head (VM, n = 9; docs/notebook/2026-12-15-python-handover-parallel-fill/). This claim now
+covers only that follow-up on `src/handover.rs` and `src/python.rs`, after #3394 merges and
+its hold is released; prepared on `build/python-handover-parallel-fill` (d0632ff4). The frozen
+stop test below was written for the combined change against master and stays as written; it
+passed against master (9609e3ae) on the independent first implementation
+(`build/python-decompress-shrink-behind-v1`, 5c094448). The follow-up's own decision rule,
+fixed before its integration rerun: against #3394's merged head, `decompress` wall median
+paired ratio <= 0.95x at `t = 4` with the bootstrap upper end < 1.00, <= 1.02x at `t = 1`, peak
+RSS <= 1.02x at every `t`, and CPU reported and weighed (PERFORMANCE-POLICY §2d).
+
 `mibz2.decompress(data, threads)` decodes the whole output into one `Vec<u8>` (`crate::decode`
 or `decode_parallel`'s parallel whole-output assembly) and then copies all of it, on one thread
 and under the GIL, into a fresh `PyBytes::new`. That copy faults and fills a second full-size
