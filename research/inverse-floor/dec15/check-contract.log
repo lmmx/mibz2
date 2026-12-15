@@ -1,0 +1,6 @@
+mode 0: Counts { wired: 0, m: 0, delay: 0, fragments: 0, max_fragments: 0, heads: 0, hull: 0, omitted: 0, ok: 0, no: 0, wire_ns: 0 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { wired: 233, m: 26567581, delay: 11910092, fragments: 235614, max_fragments: 1534, heads: 11980, hull: 12254421, omitted: 3549091, ok: 233, no: 0, wire_ns: 107467308 }
+oracle (233, 11910092)
+mode 2: Counts { wired: 233, m: 26567581, delay: 11910092, fragments: 235614, max_fragments: 1534, heads: 0, hull: 12254421, omitted: 3549091, ok: 233, no: 0, wire_ns: 23701917 }
+mode 3: Counts { wired: 233, m: 26567581, delay: 11910092, fragments: 235614, max_fragments: 1534, heads: 11980, hull: 12254421, omitted: 3549091, ok: 233, no: 0, wire_ns: 35496375 }
