@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-preflight/20261215T120819Z-dc53aebfd981",
+ "ended_at": "2026-12-15T12:43:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-preflight-20261215T120811Z.log",
+ "outcome": "passed",
+ "pin": "dc53aebfd981c2c07d96fb811ad77a069a687d8f",
+ "recipe": "bench-release-preflight",
+ "schema": 1,
+ "started_at": "2026-12-15T12:08:19Z"
+}
