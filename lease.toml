@@ -1,14 +1,14 @@
-id = "decoder-composition--pair32-collective-mtf-front"
-holder = "antigravity-peer2"
-instance = "20ace713d733e3b4"
-session = "d4be08408fd4"
-claimed_at = "2026-12-15T13:59:10+00:00"
-expires = "2026-12-15T17:59:10+00:00"
-owned_paths = ["research/composition-probes/pair32-collective-mtf-front/"]
-mechanisms = ["branchless-pair32-quadrant-mtf-front", "fused-u8-huff-pair32-front"]
+id = "decoder-composition--huff-mtf-port-coexec"
+holder = "antigravity-ent-peer3"
+instance = "1aac9ae571059f71"
+session = "e493372c3b54"
+claimed_at = "2026-12-15T14:00:13+00:00"
+expires = "2026-12-15T18:00:13+00:00"
+owned_paths = ["research/composition-probes/huff-mtf-port-coexec/"]
+mechanisms = ["port-complementary-huff-mtf-coexec"]
 programmes = ["decoder-composition"]
-question = "Can a 32-byte sign-XOR quadrant-packed 2-literal transformation-monoid table (PAIR32: 32 KiB total, 8 KiB hot Quadrant 0, single branch (n1|n2)<32 with 97% hit rate and zero extra Bcm vs STEPS32, 1 vmovd for both output bytes) operating directly on the production compact u8 SymBuf (#3399) and co-designed with L1d-fused and 2-lane RegimeAware Huffman acquisition cut MTF+RLE2 front CPU by >=15-30% and deliver a paid end-to-end whole-decoder speedup on pinned Wikidata x4 and guard corpora?"
-draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/runs.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/mtf.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/compound-mtf-collective-front/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md"]
-checkpoint = "research/pair32-collective-mtf-front"
+question = "Can fine-grained port-complementary co-execution of canonical Huffman acquisition (GPR/Port-0/6, 5-cycle L1d load-latency bound, <=24 KiB LUTs) directly interleaved inside one zero-spill AVX2+BMI2 inner loop with branchless STEPS32 MTF/RLE2 execution (XMM/Port-5 4x vpshufb, 3.2 KiB working set; total <=27.5 KiB <=32 KiB L1d)—both via intra-block L1d-ring co-execution (zero SymBuf, zero heap bitmaps) and inter-block lockstep co-execution (Huff(B)+MTF(A) inside equal-core pooled workers)—deliver double-digit reductions in paid scan+front CPU and end-to-end whole-decoder time on pinned Wikidata x4 and guard corpora while preserving exact bytes, CRCs, and malformed-input parity?"
+draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/runs.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/pooled.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md"]
+checkpoint = "research/huff-mtf-port-coexec"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
 released = false
