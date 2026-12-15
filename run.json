@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "02:36Z sweep: peers 4, 5 running; peers 3, 6 idle with own armed checks / awaiting review, not terminal. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "02:42Z sweep: peers 4 (0.5.28 preflight), 5 (u8 handover PR #3399) running; peers 3, 6 idle with own armed checks / awaiting review, not terminal. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-15T02:36:30Z"
+  "updated_at": "2026-12-15T02:42:43Z"
 }
