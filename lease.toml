@@ -1,0 +1,14 @@
+id = "decoder-composition--whole-pool-parallel-copy"
+holder = "codex"
+instance = "6c95db88232b1547"
+session = "e73bc67e69fd"
+claimed_at = "2026-12-15T10:04:07+00:00"
+expires = "2026-12-15T12:04:07+00:00"
+owned_paths = ["research/composition-probes/whole-pool-parallel-copy/"]
+mechanisms = ["dense-pool-parallel-assembly"]
+programmes = ["decoder-composition"]
+question = "Does borrowing the compressed input and feeding the shipped parallel copiers from the compact-symbol block pool, on dense large streams at measured concurrency only, improve owned whole-output API return without text or malformed-input loss? Compare current whole::assemble, preserve #3317/#3340 BLOCK and validate exact fallback."
+draws_on = ["src/pooled.rs@72eec990cf09036293f43037368d3edd42d64d23", "src/whole.rs@72eec990cf09036293f43037368d3edd42d64d23", "frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md@72eec990cf09036293f43037368d3edd42d64d23"]
+checkpoint = "research/whole-pool-parallel-copy"
+base = "72eec990cf09036293f43037368d3edd42d64d23"
+released = false
