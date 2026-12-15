@@ -128,3 +128,15 @@ refusal, strict-provenance Miri, and four separately detected changes
 to the size, initialization or ownership contract. This does not
 make scratch allocations fallible, guarantee success under all
 memory pressure, or replace the required independent B5 review.
+
+## Transfer addition
+
+The [combined prospective registration](TRANSFER.md) carries the
+same decoder into a one-call ×4 comparison at ten unpinned threads.
+A [separate parity process](data/x4-exact.log) on the VM checked
+838,800,784 bytes, comparing production, the forced 10-worker arm
+and an independent SHA-256. The [staged release pressure test](data/transfer-pressure.log)
+passed all 18 children against independent output digests. The direct
+worker counts were four and eight at four and ten requested threads.
+The 48 MiB limit always exercised public recovery. No ×4 timing
+data were collected for this extension.

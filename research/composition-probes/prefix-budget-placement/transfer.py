@@ -10,7 +10,7 @@ ROOT = HERE.parents[2]
 PROBE = HERE.relative_to(ROOT)
 FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md",
          "src", "examples", "tests", "benches", "research/composition-probes/cycle-tape-emitter-i9/src")
-SOURCE = ("budget.rs", "linear.rs", "zero.rs", "tests.rs", "x4.rs")
+SOURCE = ("budget.rs", "linear.rs", "zero.rs", "tests.rs", "x4.rs", "pressure.rs")
 LINEAR_DIGEST = "628ec062586de83d2efe658157dcd08768bc4ae801cc69582ead11283558e31a"
 ROUTE = """        Decoder::Budget => whole(path, h, last, |d| {
             let (out, width) = mibz2::placed::contiguous::budget::guarded(d, threads)
@@ -69,6 +69,7 @@ def stage(dest):
     append(module / "budget.rs", "#[cfg(all(test, not(miri)))]\nmod pooled_budget_tests;")
     for helper in ("bzip2", "text"):
         before(src / "placed.rs", f"fn {helper}(", "pub(super) ")
+    shutil.copyfile(probe / "pressure.rs", dest / "examples/placement_pressure.rs")
     ab = dest / "examples/ab.rs"
     # Both arms read the identical full input before the read mark.
     s = ab.read_text()

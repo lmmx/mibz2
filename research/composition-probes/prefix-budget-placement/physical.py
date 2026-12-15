@@ -22,11 +22,14 @@ RECIPE = "bench-prefix-budget-placement-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
 EXPECT = {
     "wikidata": "a8830caee5c511a6",
+    "wikidata-x4": "0bb184f44d120804",
     "text": "fc777964fd9417b8",
     "text-x8": "826eacf18008d332",
     "random": "bb2c86aa2b3fdab2",
 }
 PRIMARY = ("wikidata", 10)
+X4 = ("wikidata-x4", 10)
+BYTES = {"wikidata": 209_700_196, "wikidata-x4": 838_800_784}
 METRICS = ("api_s", "wall", "cpu")
 
 
@@ -44,7 +47,8 @@ def carry(plan, pin):
     probe = HERE.relative_to(ROOT)
     frozen = [probe / name for name in (
         "linear.rs", "tests.rs", "zero.rs", "budget.rs", "transfer.py", "child.sh",
-        "physical.py", "validate.py", "test_physical.py", "TRANSFER.md",
+        "physical.py", "validate.py", "test_physical.py", "TRANSFER.md", "x4.rs",
+        "pressure.rs", "pressure.py",
     )]
     frozen.extend(path for path in plan["measure"]["files"] if not path.startswith("corpora/"))
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
@@ -107,14 +111,19 @@ def stats(pairs, arms):
         ratio = [y[key] / x[key] for x, y in zip(a, b)]
         g, lo, hi = cd.geo_ci(ratio)
         out[key] = dict(point=g, lo=lo, hi=hi, base=median(x[key] for x in a),
-                        cand=median(x[key] for x in b))
+                        cand=median(x[key] for x in b), wins=sum(x < 1 for x in ratio),
+                        saved=median(x[key] - y[key] for x, y in zip(a, b)))
     ra, rb = ([x["rss_kb"] / 1024 for x in arm] for arm in (a, b))
-    out.update(rss=median(rb) / median(ra), delta=median(rb) - median(ra),
+    out.update(rss_base=median(ra), rss_cand=median(rb), peak_base=max(ra), peak_cand=max(rb),
+               rss=median(rb) / median(ra), delta=median(rb) - median(ra),
                worst=max(rb) - min(ra))
     return out
 
 
 def verdict(out):
+    """Apply the original four-input decision rule to one Wikidata size."""
+    require(set(out) == {(name, t) for name in ("wikidata", "text", "text-x8", "random")
+                         for t in (4, 10, 20)}, "wrong decision grid")
     primary = {k: v for k, v in out.items() if k[0] != "random"}
     notes, decisions = [], set()
     if out[PRIMARY]["api_s"]["hi"] >= 1:
@@ -152,20 +161,39 @@ def verdict(out):
     return sorted(decisions) or ["SCREEN-PASS"], notes
 
 
+def sizes(out):
+    """Both sizes stand on their own, with the very same three guards."""
+    require(set(out) == {(name, t) for name in EXPECT for t in (4, 10, 20)}, "wrong grid")
+    guards = {k: v for k, v in out.items() if k[0] not in BYTES}
+    return {name: verdict({**guards, **{("wikidata", t): out[name, t] for t in (4, 10, 20)}})
+            for name in BYTES}
+
+
 def report(out):
     def fmt(m):
         return (f"{m['base'] * 1e3:.2f}→{m['cand'] * 1e3:.2f} ms "
-                f"{m['point']:.4f} [{m['lo']:.4f}, {m['hi']:.4f}]")
+                f"{m['point']:.4f} [{m['lo']:.4f}, {m['hi']:.4f}] {m['wins']}/16")
 
-    print("| file | T | API | API GB/s | wall | CPU | RSS %, median and worst Δ MiB |")
-    print("|---|---|---|---|---|---|---|")
+    def rate(name, m):
+        if name not in BYTES:
+            return "-"
+        return "→".join(f"{BYTES[name] / 1e9 / m[k]:.3f}" for k in ("base", "cand"))
+
+    print("| file | T | API | paired API ms saved | API GB/s | wall | wall GB/s | CPU | "
+          "peak RSS MiB, median and max | RSS %, median and worst Δ MiB |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for (name, t), v in sorted(out.items()):
-        rate = f"{0.209700196 / v['api_s']['cand']:.3f}" if name == "wikidata" else "-"
-        print(f"| {name} | {t} | {fmt(v['api_s'])} | {rate} | {fmt(v['wall'])} | "
-              f"{fmt(v['cpu'])} | {v['rss'] - 1:+.2%}, {v['delta']:+.1f}, {v['worst']:+.1f} |")
-    decisions, notes = verdict(out)
-    print(*notes, sep="\n")
-    print("VERDICT", *decisions)
+        print(f"| {name} | {t} | {fmt(v['api_s'])} | {v['api_s']['saved'] * 1e3:+.2f} | "
+              f"{rate(name, v['api_s'])} | {fmt(v['wall'])} | {rate(name, v['wall'])} | "
+              f"{fmt(v['cpu'])} | {v['rss_base']:.1f}→{v['rss_cand']:.1f}, "
+              f"{v['peak_base']:.1f}→{v['peak_cand']:.1f} | "
+              f"{v['rss'] - 1:+.2%}, {v['delta']:+.1f}, {v['worst']:+.1f} |")
+    judgments = sizes(out)
+    for name, (decisions, notes) in judgments.items():
+        print(name, *notes, sep="\n")
+        print(name, "VERDICT", *decisions)
+    ok = all(d == ["SCREEN-PASS"] for d, _ in judgments.values())
+    print("JOINT", "SCREEN-PASS" if ok else "HOLD")
 
 
 def main():
