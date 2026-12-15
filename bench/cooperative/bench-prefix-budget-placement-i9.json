@@ -4,10 +4,10 @@
   "investigation": "decoder-composition--prefix-budget-placement",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "861ecf28815cfec3767e0bccb8b76609f400e559",
+    "candidate": "f3cc20d6cb1311042ba91d96b515f04ceb52c423",
     "baseline": "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
   },
-  "note": "Fully paid whole-output transfer screen on the current OpenCells decoder. Frozen at research/composition-probes/prefix-budget-placement/TRANSFER.md. Both external children use the same staged binary at this exact pin. The control returns shipped decode_parallel. The guarded candidate pays detection, scan, planning, disjoint placement, checksum, truncation, shrink and any fallback. It must select the declared 10/8/8/3 workers at 10T and 20T on Wikidata/text/text-x8/random and public recovery at 4T. Require a 10T Wikidata API win. Score API and full wall with both text guards. Run physical.py --carry PIN before dispatch, physical.py BUNDLE PIN only after the verified final receipt. No adoption authority.",
+  "note": "Prospective replacement for the unattempted 67301659 registration. Same budget and #3486 decoder. Score Wikidata x1 and x4 separately at 10T on unpinned i9. Both children use one staged binary. The control returns a fresh contiguous Vec from shipped decode_parallel. The guarded challenger pays detection, discovery, reservation, decoding, placement, truncation, shrink, verification and fallback. wikidata-x4.concat names four copies of the pinned input in the same read phase for both children, producing one 47,419,732-byte input and one 838,800,784-byte output. Require the expected 10/10/8/8/3 workers at 10T and 20T on Wikidata/Wikidata-x4/text/text-x8/random and public recovery at 4T. See research/composition-probes/prefix-budget-placement/TRANSFER.md for the paired API and wall gates and peak memory. Check physical.py --carry PIN before dispatch and score only the verified final receipt. No adoption authority.",
   "batches": 2,
   "rounds_per_batch": 8,
   "warmups": 1,
@@ -36,7 +36,8 @@
       "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
       "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
       "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
-      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31"
     },
     "args": [
       "--settle",
@@ -65,7 +66,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/prefix-budget-placement/child.sh": "9f413b13f851b1e684459daaa604e6ce420576c6f0accfc087d701584c5895a8"
+      "research/composition-probes/prefix-budget-placement/child.sh": "0c977a3dc7190c47404024926e07c9f3394de5a54984d680d4bafe3aecc14324"
     }
   }
 }

@@ -26,3 +26,13 @@ changes. Next, obtain independent B5 and exact-pin queue review and CI.
 Use the investigation's cooperative completion row after registration
 under normal release priority. Read both batches at the verified receipt,
 without rerunning unchanged for a different answer.
+
+## Prospective ×4 addition
+
+Re-acquired #3486 on the [owner request](https://github.com/lmmx/mibz2/blob/b079b4e116291f9eca92121df3129a31e49c0134/docs/journal/2026-12-08-exchange/interventions/2026-12-15-1600-dot-direct-placement-x4.md).
+No duplicate, ready tag or prior attempt. Supersede 67301659 before dispatch.
+[Candidate f3cc20d6](https://github.com/lmmx/mibz2/tree/f3cc20d6cb1311042ba91d96b515f04ceb52c423/research/composition-probes/prefix-budget-placement)
+uses the same decoder and 2,400 s cumulative ceiling. Exact at 838,800,784
+bytes. All 18 release pressure cases passed. Independently score both
+10T Wikidata sizes with the same guards. Report paired ms, both absolute
+rates and peak RSS. Fresh exact B5 and queue review required. No i9 result.
