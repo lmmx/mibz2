@@ -329,3 +329,76 @@ constant-label pieces (1.69 rows per piece). Increasing instead of
 consecutive images make a strictly weaker requirement. Test whether
 a local independence rule gives *large* increasing pieces that a wire
 operation can contract without a separate pass.
+
+## 12:02–12:12 · attacks on the cost of choosing the next command
+
+[Pair census](pair.cpp), [table](pair.tsv), [verification](pair.log).
+Recompute from the reference map with retention at 16 as above.
+```sh
+g++ -O3 -march=native -std=c++20 -Wall -Wextra pair.cpp -o /tmp/pairs
+/tmp/pairs "$w" > /tmp/p.tsv
+python3 show.py /tmp/p.tsv option
+```
+26,576,381 visits, 21,681,654 literals, 19,222,225 literal-to-literal
+arcs. In option 1 a local odd-to-even shift selects 4,957,568 independent
+arcs. On each source band the targets increase and for literal successors
+sharing a byte the next targets increase too. Only 122,768 constant-pair
+increasing pieces (40.38 per piece) but 3,346,116 affine-translation
+pieces (1.48). Caveat for sparse certification. Testing two **letters**
+at the endpoints is insufficient. A longer command starting with the
+same letter can hide between them. Test membership in one target **band**
+instead. Even requiring that, the census gives 301,903 pieces (16.42),
+of which those of width ≥16 cover 3,863,771 rows. Columns rN and fN
+count rows in increasing and certified pieces of at least N. Option 2
+uses digits then nondigits, 6 uses 0–4 then everything else, 3 upper
+ASCII from 56 then lower, 4 multiplicative binary hash, 0 and 5 allow
+overlaps (all, unequal). This is opportunity, not a price on searching
+these pieces. Compare the [affine obstruction](https://github.com/lmmx/mibz2/tree/6fc36e598/research/composition-probes/piecewise-pair-composition)
+and the [prior residual selection](https://github.com/lmmx/mibz2/tree/6fc36e598/research/composition-probes/residual-visit-contraction).
+
+### Actual links in one wiring pass
+
+[Overlay](contract.py), [source](contract.rs) frozen at
+`3b22a6a055cbaf6a066dc961bc1e543a025678be`. While wiring store *references*
+to the existing u16 queue fragments for digit literals. All other edges
+are written as usual. The delayed source hull [l,h) is known from the
+band endpoints. Protect all 96 anchors outside by temporarily writing
+an invalid tag. For any delayed x with y=P(x) outside the hull and an
+ASCII literal at y, the complete answer for these two steps is
+`edge[y] + ((base+128*(a-48)) << bits)`. An arithmetic address into a
+1280-entry pair dictionary, no lookup or remapping at construction.
+Otherwise write the ordinary edge. Outside the hull there is no unwritten
+slot, no possible chain of delayed slots, and by permutation no second
+incoming arc to y. Thus no conflicting edits. Restore the anchors, keep
+the old row space and anchor indexing. Count the joined pairs for the
+tour's coverage check. If the tour refuses, emit from the protected
+primary through the new links with the existing clamp and repeat rule.
+Only the decoded bytes leave the worker.
+
+```sh
+python3 contract.py /tmp/ca audit
+/tmp/ca/test "$w" /tmp/w 4 ''
+python3 contract.py /tmp/ct
+/tmp/ct/test /tmp/x4 /tmp/w 4 "$(awk -F'\t' 'NF==6{printf "%s",$1}' vm-index.log)"
+python3 prices.py vm-contract.log
+```
+
+[Audit](check-contract.log) 233 blocks, 26,567,581 retained, 11,910,092
+delayed in 235,614 fragments (peak 1,534 × 32 B payload, plus allocation
+slack), 3,549,091 visits bypassed, zero tour refusals. In addition to the
+original map, allow 21,760 B dictionary payload per worker and 96 saved
+edges. The delay costs 11.91M extra four-byte link reads in the earned
+arm, replacing 3.55M dependent tour steps plus tape and spelling work.
+The added reads are ordered within fragments. No claim on cache misses.
+The paid selector tests each candidate, not just endpoints. All ordinary
+Q construction, placement, RLE1, CRC, ordered loans and consumption stay.
+
+[VM ×4](vm-contract.log) same 12 triple rounds. Control 468.55 ms,
+supply 464.71 and earn 466.96 ms. Ratios versus control 0.9773
+[0.9374,1.0190], 0.9759 [0.9475,1.0052]. Earn/supply 0.9985
+[0.9711,1.0267]. Mode 2 grants every delayed link and skip count,
+47,640,368 B plus counts, keys and storage per distinct ×1, roughly four
+times the compressed input. Even this replaces access by substantial
+delivery. There is no clear ×4 advantage of either in this exploratory
+comparison. The independent rank certificate *did* eliminate the need
+to complete a table first. It did not eliminate enough other work.
