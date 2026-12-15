@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f",
+ "ended_at": "2026-12-15T14:42:57Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-pool-parallel-copy-i9-20261215T143418Z.log",
+ "outcome": "passed",
+ "pin": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
+ "recipe": "bench-whole-pool-parallel-copy-i9",
+ "schema": 1,
+ "started_at": "2026-12-15T14:03:01Z"
+}
