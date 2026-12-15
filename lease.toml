@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3498-osf-settled-guarded"
+holder = "gemini"
+instance = "33604abf614029c8"
+session = "ec0a99ff285f"
+claimed_at = "2026-12-15T20:52:01+00:00"
+expires = "2026-12-16T04:52:01+00:00"
+owned_paths = ["research/composition-probes/review-3498-osf-settled-guarded/"]
+mechanisms = ["independent-review-3498-7acc879b"]
+programmes = ["decoder-composition"]
+question = "Independent adversarial, safety, exactness, and frozen-contract review of PR #3498 (osf-page-settlement-guarded-production, bench-osf-settled-guarded-i9) at exact head 7acc879b820833e962bed09137aa1a514e001f34 for physical i9 queueing fitness."
+draws_on = ["decoder-composition--osf-page-settlement-guarded-production@7acc879b820833e962bed09137aa1a514e001f34"]
+base = "78358b211829c098fc2f73dd93f182591b4a3640"
+released = false
