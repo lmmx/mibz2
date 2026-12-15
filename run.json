@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "01:27Z sweep: peer 2 archived (closed duplicate #3391, B5 review on #3394, independent replication delta #3396; no hold, unpushed_work false). 4 running; peer 6 idle between own CI watches on #3397. native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "01:35Z sweep: 3 running (peers 1, 4, 5); peers 3 and 6 idle with own armed checks (#3398 CI; #3397 CI), not terminal, unpushed_work false. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-15T01:29:35Z"
+  "updated_at": "2026-12-15T01:35:38Z"
 }
