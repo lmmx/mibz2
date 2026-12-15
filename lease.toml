@@ -1,14 +1,14 @@
-id = "decoder-composition--combined-operand-direct-u8-decode"
-holder = "antigravity-peer1"
-instance = "2f3ef759841a6d69"
-session = "5957b271fd25"
-claimed_at = "2026-12-15T13:49:22+00:00"
-expires = "2026-12-15T21:49:22+00:00"
-owned_paths = ["research/composition-probes/combined-operand-direct-u8-decode/"]
-mechanisms = ["fixed-window-combined-operand-direct-u8"]
+id = "decoder-composition--open-interval-wire-zero-outq"
+holder = "antigravity-peer6"
+instance = "d2ef41d550d76165"
+session = "afcf9a3be303"
+claimed_at = "2026-12-15T13:49:32+00:00"
+expires = "2026-12-15T21:49:32+00:00"
+owned_paths = ["research/composition-probes/open-interval-wire-zero-outq/"]
+mechanisms = ["zero-outq-interval-direct-and-superbucket-wire"]
 programmes = ["decoder-composition"]
-question = "Can a fast direct-compiled fixed-address PSHUFB combined count-and-spelling operand (W=6/7 raw windows, zero-search direct compiler, single/direct-bank dictionary, inline canonical escape/fallback) emit compact u8 SymBuf symbols directly inside the scan/decode loop—eliminating boundary masks, receipt buffers, and secondary symbol recovery—to beat production u8 Huff::decode_run in paid single-thread scan and end-to-end decode on pinned Wikidata x4 and guard corpora?"
-draws_on = ["45939f64a08db583b0d6ca61c4124495ac0c28cc:research/synthesis/operands/README.md", "research/foundations/tile/README.md@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/tile-mask-through-worker/README.md@b3770017298f3418def43242cd04c4d6223c5206", "src/huff.rs@b3770017298f3418def43242cd04c4d6223c5206"]
-checkpoint = "research/combined-operand-direct-u8-decode"
+question = "Can eliminating Open's 256-queue OutQ16 rank expansion in Pass 1 (433 ms span on whole-pool OSF) via zero-outq direct band-cursor interval wiring, L1/TLB-resident super-bucket unexpanded-run staging, and deferred/minimal out buffer initialization substantially reduce Open Pass 1 + forward wiring + whole-decoder time and physical page touching against shipped OSF (seq, BzReader, and whole-output pool) while preserving exact bytes, CRC, and malformed-input behaviour in safe Rust?"
+draws_on = ["src/open.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/outq.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/phase-pool.log", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md"]
+checkpoint = "research/open-interval-wire-zero-outq"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
 released = false
