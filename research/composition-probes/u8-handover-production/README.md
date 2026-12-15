@@ -175,3 +175,26 @@ is slower beyond noise; peak RSS is lower at every thread count (−0.9% to −5
 yet:** the frozen rule scores the four panels together, and text, runs and pattern are still to
 run. Against the claim's stricter diagnostic stop test, 8T wall is 1.011 (not ≤ 0.985) and 8T
 peak RSS 0.973 (not ≤ 0.975 on Wikidata ×1; the test named ×4), reported only.
+**Seventh CI run on the same decoder** (`cad805c` re-run, [run 49469863572](https://github.com/lmmx/mibz2/actions/runs/49469863572), AMD EPYC 9V74): Wikidata 1T/2T/4T −2.3% / −1.1% / −1.8%, within noise; text 1T −2.3% (−3.3, −1.3) faster; random 4T −3.7% and records 2T −4.9% faster; peak RSS −7.6..−9.9% on random/records at 2T. **`pattern` 2T +10.0% (+0.3, +20.7), slower beyond noise**; pattern 4T −4.3% faster. Pattern 2T across all eight CI runs (the first on the old base): +1.6, +1.0, −5.5, +0.8, +5.1, +9.7, −2.1, +10.0 (%). The i9 pattern panel measures 1/8/12T, not 2T: §2 rule 3 at 2T rests on CI's bench at the final integration head (a 5–10% secondary loss needs a primary gain at that thread count at least twice as large).
+
+## i9 panel 2 of 4: text (`bench-u8h-adopt-i9-text`), read back 15 December 06:0xZ
+
+Final bundle `bench-u8h-adopt-i9-text/20261215T053627Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`d25dcdf7f6d922741cc054a55466d1417fb759e149623a3e5bcd53165e6cb446` (matches its `.sha256`), pin
+`cad805c2`, registration `10fc08f7…`, 3/3 batches, 360 samples, one output hash
+`fc777964fd9417b8`, no errors.
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9860 [0.9706, 1.0016] | 1.0124 [1.0008, 1.0242] | 0.9688 [0.9657, 0.9720] | 0.9805 [0.9653, 0.9960] |
+| 4 | **0.9766 [0.9627, 0.9906]** | 0.9995 [0.9877, 1.0115] | 0.9972 [0.9890, 1.0053] | 0.9918 [0.9787, 1.0051] |
+| 8 | 0.9921 [0.9773, 1.0072] | 1.0081 [0.9919, 1.0246] | 0.9840 [0.9827, 0.9853] | 1.0131 [0.9966, 1.0300] |
+| 10 | 1.0061 [0.9865, 1.0261] | 1.0116 [0.9902, 1.0335] | 0.9841 [0.9830, 0.9853] | 1.0098 [0.9933, 1.0266] |
+| 12 | 1.0115 [0.9953, 1.0281] | 1.0267 [1.0027, 1.0513] | 0.9825 [0.9810, 0.9839] | 0.9861 [0.9728, 0.9997] |
+
+Every cell readable. Text 4T wall is faster beyond noise (−2.3%); no text cell is slower beyond noise
+(12T's interval reaches 0.9953). CPU is higher beyond noise at 1T (+1.2%) and 12T (+2.7%), a §2d cost
+to weigh. Peak RSS is lower at every thread count (−0.3% to −3.1%). The reviewed scorer run over the
+two primary panels alone would print ADOPT (gains at text 4T and Wikidata 10T, no primary loss), but
+that is **not** the frozen verdict: the runs and pattern guard panels can still give OWNER or
+DEFER, and `adopt.py` scores only the four final bundles together.
