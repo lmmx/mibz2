@@ -77,3 +77,17 @@
   - Record exact paid wall, process CPU (`CLOCK_PROCESS_CPUTIME_ID` post-join), peak RSS (`VmHWM`), and single-block (`runs.bz2`) / few-block (`text.bz2`) parallel scaling honestly.
 - **Honest Termination:**
   - Any gate miss yields a clean **PARTIAL** or **SCOPED STOP** with full Callgrind attribution, `objdump` counts, and raw paired TSVs — no cherry-picking, no hidden retries, no workstation spend unless a clear double-digit paid win justifies future review.
+
+---
+
+## 5. Append-Only Rescue Attempt 2 Addendum (Frozen Prior to Held-Out Confirmation)
+
+Dev-split (`wikidata.bz2` `blocks[0..215]`) diagnosis of Attempt 1 identified four concrete, fixable bottlenecks without touching `wikidata [heldout]`:
+
+1. **`T1_fused_1b` selector-cut replay bottleneck:** Replaying from the last root-state anchor via `huff.decode_one` at every coalesced selector cut (~132 syms on `wikidata`) cost `1.033x` of `S0_u8` and required building `Huff` tables. **Fix:** `BookLazyMask` (`T2_lazy_100` / `_50` / `_67` / `_75`) runs the 1-`pshufb` `4 KiB` `fused[256]` hot loop on 100% of non-breaking 56-bit groups and isolates the single breaking-group `mask[256]` `_pdep_u64` cut / escape into `#[inline(never)] resolve_lazy_group_ssse3` (zero `Huff` tables needed), packed via an XMM unpack tree (`7` SIMD unpacks + `1 movq`).
+2. **`BookPii2B` comparator fairness & codegen:** `RowPii2B` was accidentally `align(64)` (`16 KiB/book` instead of `8 KiB/book`) and `popcnt` was omitted from `#[target_feature]` (compiling `count_ones()` to 24 SWAR instructions per 56-bit group). **Fix:** `align(32)` (`8 KiB/book` exact), enable hardware `popcnt`, and add partial-target `scout_pii_2b_targets` (`T0_pii_2b_50`) for apples-to-apples comparison against `T2_lazy_50`.
+3. **Table-build stack zeroing & high-escape guard corpora:** `Tree::try_build` zeroed `~15 KiB` per candidate ceiling, and `records.bz2` / `runs.bz2` suffered `17.4–18.3%` escape rates when low fitting ceilings `h` left large open-node mass `rem[h]`. **Fix:** Precompute `rem`/`split` once per book, shrink `Tree::branch` to `33` entries, update `buf` in-place, and add an exact header-only Kraft escape-mass gate `(rem[h] * 1024) >> h <= 16` (`<= 1.56%` escaped mass) before SIMD table composition.
+4. **Axis C architectural execution:** Add zero-wait overlapped 2-thread intra-block decoding (`P2_overlap_2t`: Thread 1 starts Lane 0 at `t = 0` while Thread 0 concurrently builds `BookPii2B` + scouts to 65%/70% + decodes Lane 1, reporting exact per-thread `CLOCK_THREAD_CPUTIME_ID` and critical path `hdr + max(t0, t1)`) and a streaming 2-thread scanner-offload pipeline (`bench-stream`: serial `T0_pii_2b` / `T2_lazy_100` vs `S0_u8` emitting `16 B` block descriptors with zero boundary masks to a stock `S0_u8` worker).
+
+All original frozen decision rules (Rules 0–3 above) remain unchanged and binding for held-out confirmation.
+
