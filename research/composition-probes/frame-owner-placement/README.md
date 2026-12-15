@@ -102,3 +102,65 @@ binary strings through length 17, all 65,536 count pairs, 20,000
 mixed growth and contraction programs and 45 boundary cases. Each
 test gets exactly the larger of original and final sizes with red
 zones on both sides. No test override in the timed executable.
+
+Twenty shuffled Wikidata pairs in the same build (raw rows in
+data/v2) showed the predicted reduction in high water on every
+pair. Elapsed API time was unresolved against the other placement
+probes. Against stock API was .7479 [.6080, .9201] and the full
+consumer .7940 [.6367, .9900]. The table shows geometric paired
+ratios, pointwise 95% intervals for API and peak.
+
+| control | API | consumer | CPU | peak |
+|---|---|---:|---:|---|
+| frame | 1.0021 [.8984, 1.1178] | .9995 | .9992 | .9742 [.9729, .9756] |
+| #3486 | .9009 [.7904, 1.0269] | .9076 | .9267 | .9267 [.9239, .9295] |
+| #3430 | .9693 [.8893, 1.0566] | .9850 | .9769 | .9307 [.9282, .9332] |
+| stock | .7479 [.6080, .9201] | .7940 | .8909 | .9138 [.9108, .9167] |
+
+The direct slice requires 218.89 MiB median peak including input
+and all scratch. The prior frame writer took 224.61 MiB. Neither
+uses a second copy of the output. Both still decline the other
+three inputs. Look for first touches inside the inverse rather than
+assuming the gross saved share reaches the wall.
+
+## Where the copy cost went
+
+The one-worker diagnostic clocks 233 large jobs in separate builds
+and checks the entire returned buffer on all forty runs. It records
+thread fault deltas before and after inversion, and after finish.
+The optional initial write touches one byte every 4096 and its
+wall time is included. Run this with the v2 source directory intact.
+
+```sh
+python3 -B attribution.py "$d/stages" "$d/v2" "$inputs/wikidata" "$ref"
+python3 -B attribution.py data/v2/stages.log
+```
+
+Medians of nine runs after warmup, summed worker milliseconds.
+Total includes initial touch, entropy, front and plan. Individual
+medians need not sum. Rows in [the log](data/v2/stages.log) contain
+round, arm, touch, entropy, front, inverse, plan, finish in ns, then
+inverse and finish minor faults and finally move-only ns.
+
+| arm | total | touch | inverse | finish | inverse faults | finish faults |
+|---|---:|---:|---:|---:|---:|---:|
+| frame | 558.39 | 0 | 279.47 | 146.16 | 726 | 51,186 |
+| slice | 650.84 | 0 | 475.74 | 17.38 | 51,472 | 2 |
+| frame warm | 599.84 | 94.74 | 305.29 | 49.61 | 726 | 0 |
+| slice warm | 699.70 | 95.80 | 392.72 | 18.28 | 288 | 0 |
+
+Both writers pay to establish the destination. Removing the raw
+buffer moves almost all its first touches inside inversion. Even on
+resident pages, changing scratch address at every job and narrowing
+the endpoint copy cost more upstream than the 31 ms saved at finish.
+This does not isolate which of those changes hurts most. The mover
+alone is 5.43 ms under ordinary allocation. Optimising it cannot
+repair the loss. No evidence for a second speed improvement over
+#3486 here. Keep the signed-displacement mover as a tested building
+block and retain reusable scratch for speed.
+
+Close after two constructions. The owner [requested the existing
+bounded candidate at ×4](https://github.com/lmmx/mibz2/blob/b079b4e116291f9eca92121df3129a31e49c0134/docs/journal/2026-12-08-exchange/interventions/2026-12-15-1600-dot-direct-placement-x4.md).
+There is no third placement arm, workstation request or production
+change for these grouped jobs. All comparisons above are ×1 on
+the VM. The ungrouped cases use production on refusal.
