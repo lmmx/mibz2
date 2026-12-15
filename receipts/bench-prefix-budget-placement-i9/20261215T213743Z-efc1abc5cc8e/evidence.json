@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e",
+ "batches": 2,
+ "bundle": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "02f06ceb6f2936b5209e15e102db653f9bbeb3b3",
+ "head": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-15T22:00:10Z",
+ "registration": "1223eb540efcc5d8484fb2fac185546a8701d1a79872fe798ec785008f7508c6",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b",
+  "candidate": "f3cc20d6cb1311042ba91d96b515f04ceb52c423"
+ },
+ "run": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e-batch-0001",
+ "schema": 1,
+ "sha256": "ea0ef372bd25ff06f504ffcbe11a50607604c05fa63ae2169885faf5acc3cd68",
+ "size": 18848
+}
