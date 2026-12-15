@@ -248,3 +248,26 @@ inside the borrowed spare slice. The vector does not move while the
 slice exists. No error exposes an uninitialised suffix. The existing
 Kernels guard is the only CPU capability relied upon. An independent
 adversarial review remains necessary.
+
+The prefix census in data/census.tsv uses the real compact scanner.
+The selector was true on all 36 random and 43 records blocks. It was
+false on all 52 text and 431 Wikidata blocks, including those served
+by the run route before compact column MTF. The largest observed
+256-code sample counts were 31 and 44 on the two guards against the
+threshold of 128. Any shift there is outside the bucket loop itself.
+This rules out unintended bucket activations, without distinguishing
+code layout, contention and ordinary noise. Recreate with
+`bash census.sh D`. Fields are file, zero-based block, compact bytes,
+number of codes ≥33 in the first 256, same over the full block, sparse
+256 count, and run-route eligibility. See [the transfer plan](TRANSFER.md).
+
+The focused AVX2 test also detected five isolated code mutations in
+mutants.py. Each changes a semantic result while retaining valid
+memory accesses. The clean control passed. The five detected defects
+were an underreported length, wrong patch rank, wrong run limit,
+wrong head byte and a displaced pack origin. The compiled external
+children passed the 24 untimed SHA-256 calls covering 1, 4 and 10
+requested threads on this VM. A separate single local plumbing round
+(zero settle, 1 ms prespin) through ab and the cooperative grid matcher
+found 24 exact samples, two distinct binary digests, four expected
+input digests and the same pin. It has no performance standing.
