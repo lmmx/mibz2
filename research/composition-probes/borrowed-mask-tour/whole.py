@@ -46,7 +46,8 @@ with (here/"data"/(p.label+".tsv")).open("x") as out:
             binary=target/("stock" if execute=="plain" else p.build)/"api"
             if binary not in hashes:
                 hashes[binary]=hashlib.sha256(binary.read_bytes()).hexdigest()
-            cmd=["taskset","-c",p.cpus,binary,src,str(p.threads),"stream" if execute=="plain" else execute]
+            count=int(execute[1]) if execute.startswith("d") else p.threads
+            cmd=["taskset","-c",p.cpus,binary,src,str(count),"stream" if execute=="plain" else execute]
             if i<0:
                 cmd.append(raw)
             child=subprocess.Popen(cmd,env=env,stdout=subprocess.PIPE,text=True)
@@ -62,7 +63,7 @@ with (here/"data"/(p.label+".tsv")).open("x") as out:
                 print(mode,n,pool,flush=True)
                 continue
             times=[round(usage.ru_utime*1e6),round(usage.ru_stime*1e6)] if p.pages else []
-            print(p.part,p.threads,p.cpus,i,mode,wall,cpu,usage.ru_maxrss,usage.ru_minflt,usage.ru_nvcsw,
+            print(p.part,count,p.cpus,i,mode,wall,cpu,usage.ru_maxrss,usage.ru_minflt,usage.ru_nvcsw,
                 usage.ru_nivcsw,n,pool,hashes[binary],*times,sep="\t",file=out,flush=True)
             runs[mode].append((int(wall),cpu,usage.ru_maxrss))
     for m,v in runs.items():

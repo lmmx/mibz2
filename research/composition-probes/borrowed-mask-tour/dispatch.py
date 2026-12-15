@@ -40,3 +40,5 @@ pub fn open_control(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
         "((t + 1) * stripe).min(last)", "(first + (t + 1) * stripe).min(last)").replace(
         "        let mut out = Vec::new();","")
     file.write_text(code+"\n"+suffix+"\n"+(here/"prefix.rs").read_text())
+    if arm == "dispatchslots":
+        file.write_text(file.read_text()+"\n"+(here/"slots.rs").read_text())

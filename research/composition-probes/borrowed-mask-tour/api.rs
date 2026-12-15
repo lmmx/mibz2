@@ -17,6 +17,12 @@ fn main() {
         "prefix" | "rescan" => mibz2::pooled::parallel_copy::prefix(&data,threads,mode=="prefix").unwrap(),
         #[cfg(dispatch)]
         "open" => (mibz2::open_control(&data,threads).unwrap(),false),
+        #[cfg(dispatchslots)]
+        "d2c2" | "d3c1" | "d3c2" => {
+            assert_eq!(usize::from(mode.as_bytes()[1] - b'0'),threads);
+            let copiers = usize::from(mode.as_bytes()[3] - b'0');
+            mibz2::pooled::parallel_copy::slots(&data,threads,copiers).unwrap()
+        }
         #[cfg(packet)]
         "base" | "pair" => {
             mibz2::pooled::set_packets(mode == "pair");

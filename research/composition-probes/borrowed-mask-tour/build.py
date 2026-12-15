@@ -192,7 +192,10 @@ def build(name):
         opts += ["--cfg", 'feature="mtf-fold"']
     lib = base["build_rlib"](name, src, opts)
     if arm.startswith("dispatch"):
-        base["link_bin"]("api", lib, here/"api.rs", [*opts, "--cfg", "dispatch"], lto=True)
+        flags = [*opts, "--cfg", "dispatch"]
+        if arm != "dispatch":
+            flags.extend(["--cfg", arm])
+        base["link_bin"]("api", lib, here/"api.rs", flags, lto=True)
         print(name, hashlib.sha256((folder/"api").read_bytes()).hexdigest())
         return
     if arm.startswith("packet"):

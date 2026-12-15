@@ -438,3 +438,67 @@ rejected larger guards, 24 ns on small ones. This cannot directly explain
 the 6% rescan ratio nor runs gap. Both sides of the 512 KiB seam, an
 exactly aligned probe, mixed levels and late rejection through the last
 block satisfy the differential check, including bit and block numbers.
+
+## 13. Resource pressure and cost accounting before data
+
+Check the frozen dispatch and stock in children with a 680 MiB address
+space ceiling, the historical 8x-reserve pressure witness used by the
+whole-output follow-ups. Check both ordinary and opt-in child glibc
+settings. Use repeated scale-1 and smaller-BZh concatenations with a
+known in-memory reference, and the train half. Avoid loading the reference
+in the restricted process. Verify the exact length and full hash outside.
+A pressure failure while stock returns is a separate block, not grounds
+to adjust any prior result. No global limit or allocator changes.
+
+pressure.txt: all 16 outputs passed including two allocator settings,
+both controls, the train half and three 80 MiB outputs. The rule
+selects the pool for 64 KiB level-9 concatenations but rejects both
+1 MiB cases. Small regular members can mimic the target's marker density.
+
+## 14. Reassign a copier only if its work is cheaper, before data
+
+The 3-worker allocator experiment removes 43 summed system ms from a
+106 MB decode. On the other hand the 10-thread i9 grid failed on wall
+despite parallel copiers, and using zero copiers lost on this VM. Test
+whether reducing the first-touch bill buys enough *concurrent* work to
+move one copying slot to decoding. Keep total worker plus copier count
+fixed and report it literally. Do not call 3 workers a 2-worker decode
+or change a requested thread count. Still limit all decoder tasks to the
+same 3 CPUs. This is a resource-allocation experiment, no public policy.
+
+Use the actual admitted prefix, the same candidate list and checked
+callback. Start with 2 decoders + 2 copiers vs 3 + 1, both with and
+without glibc's advice, plus 3 + 2 to price dropping the copier alone.
+All measurements include the real scan, speculative refusal, first
+touch, decoder and copy threads, all CRC and the returned Vec. Compare
+3 + 1 to matched Open 3 as a higher-resource reference. 20 joined
+training rounds. Require wall <=0.95, upper paired 95% endpoint below 1
+and 14 wins with CPU/RSS <=1.05 vs same-policy 2 + 2. Require the same
+wall and win bar for the ratio of ratios before claiming page/slot
+interaction. Confirm a passing result against same-worker controls before
+any new use of the reserved data. Only a specific residual cost licenses
+further variants. Existing high-thread hardware cell untouched.
+
+slots.tsv and interaction.txt. 3+1 / 2+2 with default pages 1.08198
+[1.03618,1.26148], 4/20. With the advice 0.86560 [0.81273,0.89100],
+16/20, CPU 0.99566, RSS 1.00747. Paired interaction 0.75343
+[0.59309,0.93295], 15/20. The screen passes. Against 3+2 the price
+of one fewer copier falls from 1.142 to 0.99038. Against Open at 3
+workers it falls from 1.18268 to 1.05156. This leaves a real problem
+with a single copier under default pages. The submitter blocks on the
+next completed piece even when it could place that piece itself.
+
+## 15. Let the submitter place a ready piece before data
+
+If the bounded channel is full, take the existing synchronous failed-
+submission path on the caller. Keep the same disjoint destination carve,
+drain and commit proof. Test the existing queue depth (q) and rendezvous
+(z) with one copier, plus q for the two-copier layout. Default pages on
+three CPUs. Pair each with its same-worker, same-copier blocking control,
+also price 2+2, 3+2 and Open. Twenty joined training rounds. Require
+wall <=0.95, upper paired 95% endpoint below 1 and 14 wins, CPU/RSS
+<=1.05 vs matched blocking and wall <=1.02 vs blocking 3+2. Take at
+most the best eligible arm to confirmation, break ties by lower CPU.
+Repeat the page/slot interaction and same-worker controls independently
+before further use of the reserved data. All correctness and work
+requirements continue. No changes to installed code.
