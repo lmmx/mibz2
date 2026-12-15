@@ -5,11 +5,11 @@
   "custodian": "50c6587e3c83f961",
   "custody_deadline": "2026-12-15T15:41:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; shared preference: Break the entropy acquisition bottleneck / Make discovery execute the decoder (Preference swarm 6); Peer 1 own-clone preflight passed (isolated single-worktree full clone at 4d9f74d8, Rust 1.99.1 warmed, cargo crates pre-fetched, preserve refs verified); Peers 2-6 admitted concurrently, 0 refused; bounded join active, no refill; custody deadline 2026-12-15T15:41:58Z; native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "pref swarm, owner bound 6; Peer 1 retired after independent depart --repo exit 0, PR #3464 merged (c594da2c, decoder-composition--combined-operand-direct-u8-decode SCOPED STOP), hold released=true on origin, no active processes, native kill succeeded; Peers 2-6 running; bounded join active, no refill; custody deadline 2026-12-15T15:41:58Z; native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:41:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T13:44:52Z"
+  "updated_at": "2026-12-15T14:36:31Z"
 }
