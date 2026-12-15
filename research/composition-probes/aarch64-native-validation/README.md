@@ -82,3 +82,12 @@ frozen `stop_test` clause 2?
 On these runners, Wikidata decodes 2.09x faster at one thread (0.468 s against 0.977 s for 210 MB, about 449 MB/s) and 1.73x faster at four.
 
 **Reported, outside clause 2:** at 4T, peak RSS is higher for text (+10.6%, +5.3 MiB) and Wikidata (+8.9%, +6.5 MiB). These are consistent with a faster decoder holding more decoded blocks in flight before the consumer drains them, the same plan with less wait. They are reported here for PERFORMANCE-POLICY §2 rule 4's weighing beside the 4T wall gains, and decide nothing. Clause 1 (independent B5 review, native tests and Miri green at the head) is judged separately.
+
+### x86_64 codegen identity (stop test clause 1, "zero x86_64 hot-path diff")
+
+PR #3397's x86 bench at `015ae87e` found no change overall. It flagged a few secondary cells +2-3.5% slower. The only thing x86_64 saw of this candidate was `Kernels` growing from two flags to four. From `03c0ba77`, the NEON/PMULL fields exist on aarch64 only. Release `examples/ab` (fat LTO) built at master `bb6d710c` and at `03c0ba77`:
+- identical `.text` size (1,895,702 bytes);
+- identical sizes for all 454 `mibz2::` functions;
+- an identical disassembly once address operands are normalised (0 differing lines out of the whole binary).
+
+The raw `.text` bytes differ only in PC-relative offsets into read-only data, which moved because of panic-location line numbers. Any x86 bench movement from this head on is layout noise by construction, not a change in the code that runs.
