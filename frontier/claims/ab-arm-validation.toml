@@ -1,0 +1,20 @@
+id = "ab-arm-validation"
+title = "Validate compiled A/B arms before timing and workstation admission"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1
+status = "open"
+owned_paths = ["examples/ab.rs", ".just/bench.just", ".github/workflows/test.yml", ".github/workflows/bench.yml", "bench/test_ab_validation.py", "bench/test_service_guarded.py", "frontier/tools/queue_rows.py"]
+mechanisms = ["ab-arm-validation"]
+question = """
+Reject mechanical configuration errors before an A/B measurement or workstation admission.
+Carry the owner's 0.5.29 instruction through the existing Test and ready-signal machinery.
+"""
+stop_test = """
+Unknown oce and dp arms, a malformed occupancy arm, and an arm absent from an alternate
+build all fail before output or any timed child. Dry runs exercise the measured plan with
+the real binary. The ready-signal gate refuses missing or failed applicable exact-pin CI.
+Supported scientific failures still produce the same records. Existing pins stand.
+"""
+done_when = "Test and ready-signal gates use untimed validation of the compiled harness. Existing releases and frozen evidence keep their scope."
