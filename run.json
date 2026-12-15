@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "10:54Z sweep: unchanged; peer3 running (History verify after deploy), peer2 idle review_ready (#3402 retry 12:00Z). No archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
+  "reason": "Custody deadline 11:06:56Z reached (final sweep 11:07Z). pref swarm, 5 started, no refusal. Native archives 3 (peers 1, 4, 5: #3399 merged bb1324b8; second #3399 B5 PASS #3421; #3397 B5 review #3423; holds released, unpushed_work false). Outstanding custody 2, neither terminal, unpushed_work false: peer3 running, 0.5.28 published and verified (#3424), History scaling #3428 merged, waiting on prod site deploy to verify live History; peer2 idle review_ready, #3405 merged, #3402 validity repair blocked on live aarch64-neon-pmull-kernels hold, own retry 12:00Z. Owner direction #3425 (claim release-ready-ref-gate) recorded. Left unarchived; work on origin and independently takeable. No refill, successor or further wakeup. native archives=3; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 2,
-  "updated_at": "2026-12-15T10:54:40Z"
+  "updated_at": "2026-12-15T11:07:46Z"
 }
