@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": null,
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Owner standing authorisation: further individual reviewers for genuine release-critical review bottlenecks within existing limits, no return to owner per decision; no general swarm. Reviewer 5 for #3433 running (repo attached at creation). Peer 2: 0.5.29 Benchmark dispatched, sweep and preflight pending. native archives=3; verified terminal retirements=3; outstanding custody=2.",
+  "reason": "Reviewer 5 archived (#3433 review 6350369958 no blockers; depart clean; flag false). Peer 2: #3433 merged path, #3447 awaiting checks, 0.5.29 sweep running (ETA 12:20Z), wakeups armed 12:07/12:25Z. native archives=4; verified terminal retirements=4; outstanding custody=1.",
   "requested": 4,
   "started": 5,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-15T11:45:35Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-15T11:57:35Z"
 }
