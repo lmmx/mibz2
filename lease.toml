@@ -11,4 +11,4 @@ question = "Can partitioning an entrance by byte and rank epoch before induction
 draws_on = ["31ab32cf0ac6f136b2aa90ac703267d72769889e:src/open/endpoint/out_scratch_flat.rs", "32e013d9412914ed08934c1080d363468c0415e3:research/composition-probes/terminal-pop", "97f0f4333a8edd9cb8aeb313d886e4c243d79f68:research/composition-probes/open-first-pass-construction"]
 checkpoint = "research/dual-terminal-discharge"
 base = "31ab32cf0ac6f136b2aa90ac703267d72769889e"
-released = false
+released = true
