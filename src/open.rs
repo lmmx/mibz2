@@ -1637,11 +1637,11 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     /// block refused by its literals alone, `runs::fold::refused`, before its runs are sent).
     pub(crate) fn fold(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         use crate::runs::fold::{self, Outcome};
         let bound = b.max_len;
@@ -1668,7 +1668,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         } else {
             fold::refused(bound)
         };
-        let (n, records) = match fold::front(b, scratch, k, &mut sink, refused) {
+        let (n, records) = match fold::front_compact(b, scratch, k, &mut sink, refused) {
             Ok(x) => x,
             Err(o) => return o,
         };
@@ -1756,13 +1756,14 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         true
     }
     #[cfg(feature = "mtf-fold")]
+    #[allow(private_interfaces)]
     fn fold_runs(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         self.fold(b, scratch, buf, k, admitted)
     }
@@ -1835,9 +1836,17 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
 
 /// Fast header rule on the block's exact symbol count: a block whose MTF/RLE2 symbols are under
 /// 32% of its bound may enter `OpenCells`.
+#[cfg(test)]
 #[inline]
 pub(crate) fn sym_open(b: &crate::block::Symbols) -> bool {
     (b.syms.len() as u64).saturating_mul(100) < (b.max_len as u64).saturating_mul(32)
+}
+
+/// [`sym_open`] on compact symbols: the same count, since a `u16` block's symbols end with its
+/// end-of-block symbol and the compact bytes leave it implicit
+#[inline]
+pub(crate) fn sym_open_compact(b: &crate::block::CompactSymbols) -> bool {
+    ((b.syms.bytes.len() + 1) as u64).saturating_mul(100) < (b.max_len as u64).saturating_mul(32)
 }
 
 /// One-thread per-block routing (`R_rec_sym`): routes each run-route block to `OpenCells` iff
@@ -1859,9 +1868,16 @@ pub(crate) struct SeqRouted {
 
 impl SeqRouted {
     /// Record the symbol-share pre-route for the block about to be decoded.
+    #[cfg(test)]
     #[inline]
     pub(crate) fn route_block(&mut self, b: &crate::block::Symbols) {
         self.sym_open = sym_open(b);
+    }
+
+    /// [`Self::route_block`] on compact symbols
+    #[inline]
+    pub(crate) fn route_block_compact(&mut self, b: &crate::block::CompactSymbols) {
+        self.sym_open = sym_open_compact(b);
     }
 
     /// Whether a run-route block with `sym_open`, `records` records in `n` rows and primary
@@ -2267,6 +2283,47 @@ mod seq_routed_tests {
         assert!(!sym_open(&dummy_symbols(321, 1000)));
         assert!(sym_open(&dummy_symbols(287_999, 900_000)));
         assert!(!sym_open(&dummy_symbols(288_000, 900_000)));
+    }
+
+    /// The compact pre-route is the `u16` one: a scanned block's `u16` symbols end with its
+    /// end-of-block symbol, which the compact bytes leave implicit
+    #[test]
+    fn sym_open_compact_is_sym_open() {
+        for (n, max_len) in [
+            (1, 0),
+            (1, 1),
+            (319, 1000),
+            (320, 1000),
+            (321, 1000),
+            (287_999, 900_000),
+            (288_000, 900_000),
+            (288_001, 900_000),
+        ] {
+            // n symbols in all: n - 1 literals, then the end-of-block symbol
+            let mut syms = vec![2u16; n - 1];
+            syms.push(3);
+            let b = Symbols {
+                max_len,
+                orig_ptr: 0,
+                crc: 0,
+                seq_to_unseq: [0; 256],
+                syms,
+                eob: 3,
+            };
+            let c = crate::block::CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: [0; 256],
+                syms: crate::block::SymBuf::from_u16_slice(&b.syms, 3),
+                eob: 3,
+                max_len,
+            };
+            assert_eq!(
+                sym_open_compact(&c),
+                sym_open(&b),
+                "{n} symbols, bound {max_len}"
+            );
+        }
     }
 
     #[test]
