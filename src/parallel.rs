@@ -6359,7 +6359,8 @@ mod plan_tests {
                 },
             )
         };
-        let unlimited = if here {
+        // (the quota is read on any Linux, whatever the architecture: `cpu_quota`)
+        let unlimited = if cfg!(target_os = "linux") {
             Quota::Unlimited
         } else {
             Quota::Unknown

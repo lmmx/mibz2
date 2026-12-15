@@ -68,6 +68,29 @@ jobs:
       - name: Tests (native, release)
         run: cargo test --release --lib --test kernels --test mtf_kernels --test corpus --test decode
 
+  # The NEON and PMULL kernels' unsafe code under Miri, interpreted for the aarch64 target
+  # (NEON is part of its baseline; `+aes` lets Kernels::detect select PMULL): the CRC's
+  # lengths and alignments, the RLE1 kernels' edges and the runs front's edges, each
+  # against the scalar kernel
+  miri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: nightly
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@nightly # not the pin: Miri needs nightly (RUSTUP_TOOLCHAIN above)
+        with:
+          components: miri, rust-src
+          targets: aarch64-unknown-linux-gnu
+      - name: Miri (aarch64, NEON and PMULL)
+        env:
+          RUSTFLAGS: -Ctarget-feature=+aes
+        run: cargo miri test --target aarch64-unknown-linux-gnu --lib -- crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
+
   bench:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
@@ -79,6 +102,9 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1.99.1
       - uses: Swatinem/rust-cache@v2
+      # lbzip2: examples/windows.rs's check of the Wikidata blocks (as bench.yml)
+      - name: lbzip2
+        run: sudo apt-get install -y -qq lbzip2 > /dev/null && lbzip2 --version | head -1
       - name: Build
         run: |
           { rustc -vV; cargo -V; } | tee toolchains.txt

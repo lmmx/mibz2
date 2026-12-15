@@ -1,6 +1,7 @@
 //! CRC-32/BZIP2 (polynomial 0x04C11DB7, MSB first, initial value and final xor all ones),
 //! the block CRC bzip2 stores: sliced by 16 (portable), or by carry-less multiplication
-//! (PCLMULQDQ with SSE4.1, dispatched at run time, see `Kernels`).
+//! (PCLMULQDQ with SSE4.1 on x86_64, PMULL on aarch64, dispatched at run time, see
+//! `Kernels`).
 
 use super::Kernels;
 
@@ -336,6 +337,31 @@ mod tests {
                             "s {s:#x} off {off} n {n}"
                         );
                     }
+                }
+            }
+        }
+    }
+
+    /// The detected CRC kernel (PMULL on aarch64 with `+aes` under Miri, PCLMULQDQ on
+    /// x86_64) against the table at every length across its 128-byte threshold, its 64-byte
+    /// fold boundaries and every 16-byte alignment, sized for Miri (aarch64.yml's `miri` job)
+    #[test]
+    fn miri_detected_crc_lengths_and_alignments() {
+        let data: Vec<u8> = (0..400u32)
+            .map(|i| (i.wrapping_mul(2_654_435_761) >> 13) as u8)
+            .collect();
+        let k = Kernels::detect();
+        for off in 0..16 {
+            for n in [
+                0, 1, 63, 64, 127, 128, 129, 191, 192, 193, 255, 256, 257, 300, 384,
+            ] {
+                let d = &data[off..off + n];
+                for s in [0u32, !0, 0x1234_5678] {
+                    assert_eq!(
+                        update_with(s, d, k),
+                        update(s, d),
+                        "s {s:#x} off {off} n {n}"
+                    );
                 }
             }
         }
