@@ -1,0 +1,10 @@
+results/pressure.txt
+40 n 16 wall 566.966
+41 n 16 wall 551.432
+50 n 16 wall 598.482
+51 n 16 wall 568.686
+50 40 0 ratio, interval, wins 1.03513 1.02667 1.04365 4
+51 41 0 ratio, interval, wins 0.98475 0.9 1.07748 5
+41 40 0 ratio, interval, wins 0.99793 0.90682 1.09818 10
+51 50 0 ratio, interval, wins 0.94936 0.90919 0.9913 12
+51 40 0 ratio, interval, wins 0.98271 0.94221 1.02495 9

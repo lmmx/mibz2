@@ -1,0 +1,10 @@
+results/schedule.txt
+30 n 16 wall 740.852
+31 n 16 wall 753.838
+40 n 16 wall 611.27
+41 n 16 wall 575.418
+40 30 0 ratio, interval, wins 0.79487 0.69858 0.90443 13
+41 31 0 ratio, interval, wins 0.80555 0.71419 0.90859 13
+31 30 0 ratio, interval, wins 0.92238 0.83854 1.0146 12
+41 40 0 ratio, interval, wins 0.93477 0.85888 1.01737 13
+41 30 0 ratio, interval, wins 0.74302 0.64486 0.85612 14

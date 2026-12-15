@@ -1,0 +1,4 @@
+paid_cpu4 0.96873 11
+schedule 0.93477 13
+pressure 0.99793 10
+all 4 workers 0.9668 0.92875 1.0064 34 of 48 median 0.96829

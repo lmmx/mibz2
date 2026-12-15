@@ -38,3 +38,5 @@ For actual ordinary example files use an existing scratch directory as the argum
 ## Executable transfer, 13:09 UTC
 
 [§248](record/248-eager.md) carries the useful tail invariant into the shipped eager implementation, screening it against both stock and the best gap variant. The independent [safe Rust patch](results/fast.patch), [exhaustive test](src/fast_check.rs) and [uninstrumented paired benchmark](src/paid_build.sh) are the main transfer artifacts. Run python3 -B src/paid_score.py results/paid_full{1,4}.txt to reproduce the primary VM result. A component gain alone is insufficient to adopt it.
+
+**Latest handoff** [§250](record/250-checkpoint.md) gives the matched whole-reader scheduling result, remaining objection, i9 status, receipt procedure and exact next experiment. [§249](record/249-budget.md) profiles the fastest existing OSF pool, including scan, spelling, traversal and RLE1/CRC. Run python3 -B src/work_score.py results/schedule.txt and python3 -B src/combined.py. The standalone candidate is results/fast.patch. See §248 for implementation and tests.

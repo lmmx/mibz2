@@ -1,0 +1,23 @@
+results/emit.txt
+0 n 6 wall, form, reduce, traverse, spell 479.545 17.07 54.777 38.814 87.726
+1 n 6 wall, form, reduce, traverse, spell 482.004 12.843 48.74 40.25 86.804
+2 n 6 wall, form, reduce, traverse, spell 483.674 12.784 44.919 38.876 87.126
+3 n 6 wall, form, reduce, traverse, spell 443.745 11.756 45.041 37.905 85.659
+4 n 6 wall, form, reduce, traverse, spell 462.948 12.055 44.569 39.132 80.319
+1 0 0 ratio, interval, wins 0.97512 0.84095 1.13069 3
+2 0 0 ratio, interval, wins 0.99104 0.81024 1.21217 2
+2 1 4 ratio, interval, wins 0.98237 0.80068 1.20529 3
+3 0 0 ratio, interval, wins 0.93789 0.81943 1.07347 4
+3 1 4 ratio, interval, wins 0.98595 0.79257 1.22651 2
+4 0 0 ratio, interval, wins 0.9302 0.71874 1.20389 5
+4 1 4 ratio, interval, wins 0.91589 0.79865 1.05034 5
+results/emit4.txt
+0 n 12 wall, form, reduce, traverse, spell 568.752 86.741 249.953 186.066 415.616
+1 n 12 wall, form, reduce, traverse, spell 577.769 60.709 225.618 184.924 415.415
+3 n 12 wall, form, reduce, traverse, spell 554.88 60.222 224.375 182.791 427.35
+4 n 12 wall, form, reduce, traverse, spell 553.656 60.958 227.012 186.254 399.326
+1 0 0 ratio, interval, wins 1.00349 0.95603 1.05332 7
+3 0 0 ratio, interval, wins 0.97384 0.92529 1.02494 9
+3 1 4 ratio, interval, wins 1.01644 0.98454 1.04938 4
+4 0 0 ratio, interval, wins 0.99234 0.90405 1.08925 9
+4 1 4 ratio, interval, wins 0.97771 0.89868 1.0637 8
