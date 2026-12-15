@@ -33,3 +33,9 @@ representation at this boundary. Wakeup/control was 1.025 [0.624, 1.684] on Read
 The [size-aware buffer comparison](../reuse/README.md) has separate control binaries
 and paired results. The [receipt helper](../readback/README.md) checks only a completed
 physical run at the reviewed head. Neither changes the registered physical comparison.
+
+The [comparison table](../findings.tsv) joins the three registrations by API.
+All times are exploratory VM observations. The current [i9 queue card](https://github.com/lmmx/mibz2/blob/5d00333bb4ff591f6e0f3344f4ecd4781fae26f1/frontier/claims/pool-ideal-delivery-i9-queue.toml)
+covers the primary 28-arm screen alone. The two later engineering variants
+stay separate. Both reduced specific logical writes. Neither met the rule
+to recommend a physical comparison. Neither closes a physical opportunity.

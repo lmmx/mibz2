@@ -21,3 +21,10 @@ and its own factors. The existing streaming receipt has a different route and ca
 be renewed from this comparison. The helper makes no model attestation, adoption or
 release change. A missing receipt, failed run, bad digest, or different score calls for
 inspection and preservation of the original outcome. Never rerun a consumed attempt.
+
+For a terminal failure with all three receipts and an archived bundle use
+`python3 "$d/receive.py" --inspect-failure target/pool-delivery-failure`.
+This separately checks the failed exit, exact pin, receipt and archive digests.
+It accepts an incomplete grid only to record surviving files and row counts in
+`failure.json`. No score or review package is generated. For a missing bundle
+follow the evidence recovery procedure before any interpretation.

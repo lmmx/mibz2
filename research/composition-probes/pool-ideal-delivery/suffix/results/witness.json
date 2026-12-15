@@ -1,0 +1,23 @@
+{
+  "build": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "patch": "bfea4f76ebeabb0ba4462a80fc487b7fd296fd18cb558de7164d6bd9bc4720da",
+    "driver": "e029d367cfd64d66ee6a53384928d76ebc9f482fb99126a8611f4a2336e6aa99",
+    "binaries": {
+      "control": "595c951fd9bcaa66c55dd5042c916ae7c5d041b0c219fe43a10dd602b53e0aa1",
+      "size": "70b1be72fd3b8eba40ee71176a68f2acf2e7341a52aa40210059888e7f57ac99"
+    }
+  },
+  "counter_binaries": {
+    "control": "870f716a5ca89d657231e24135a88b6b1e72bc0c297c5696fb9be25c7105bdbb",
+    "size": "ba6e131087a7cac38f74ba69ea0a8076c0ac32546f464914ec6a61007f05882b"
+  },
+  "corpus": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "expected": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "multiset_sha256": "f567d5b62d852bb66969f4b5433fdbb50380cf1955932311c85819b4e202af9b",
+  "suffixes": 233,
+  "odd": 115,
+  "words": 8143545,
+  "packed_slots": 4071830,
+  "avoided_slot_bytes_per_direction": 16286860
+}

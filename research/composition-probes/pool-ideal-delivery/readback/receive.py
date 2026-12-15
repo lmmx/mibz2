@@ -43,7 +43,7 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", *args], cwd=build.ROOT)
 
 
-def receipt(tip: str) -> dict:
+def receipt(tip: str, *, failed: bool = False) -> dict:
     """Check the exact attempt and its three immutable records on evidence."""
     prefix = f"receipts/{RECIPE}/"
     files = git("ls-tree", "-r", "--name-only", tip, "--", prefix).decode().splitlines()
@@ -68,7 +68,11 @@ def receipt(tip: str) -> dict:
     require(start["branch"] == CANDIDATE and start["args"] == "", "unexpected queue arguments")
     require("i9-10900K" in start["host"] and start["expect_seconds"] == 1800, "wrong host or cap")
     require(start["started_at"] == end["started_at"], "mismatched receipt start")
-    require(same(end["exit"], 0) and end["outcome"] == "passed", "failed attempt")
+    if failed:
+        require(type(end["exit"]) is int and end["exit"] > 0, "expected failed exit")
+        require(end["outcome"] == "failed", "expected failed attempt")
+    else:
+        require(same(end["exit"], 0) and end["outcome"] == "passed", "failed attempt")
     require(digest(proof["evidence_commit"], 40), "bad archive commit")
     require(digest(proof["sha256"]), "bad archive digest")
     require(re.fullmatch(OUTPUT + r"/run-[0-9]{8}T[0-9]{6}Z", proof["run"]), "bad run path")
@@ -88,7 +92,7 @@ def bundle(tip: str, proof: dict) -> bytes:
     return data
 
 
-def extract(data: bytes, run: str, dest: Path):
+def extract(data: bytes, run: str, dest: Path, *, failed: bool = False):
     """Read named regular files into fixed paths, without extracting archive paths."""
     selected = {f"{Path(run).name}/{name}": name for name in FILES}
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
@@ -98,7 +102,8 @@ def extract(data: bytes, run: str, dest: Path):
                 continue
             file = selected[member.name]
             require(file not in seen and member.isfile(), "repeated or nonregular member")
-            require(0 < member.size < 50 * 1024 * 1024, "empty or oversized member")
+            require(member.size < 50 * 1024 * 1024, "oversized member")
+            require(member.size > 0 or (failed and file.startswith("cell/")), "empty member")
             source = archive.extractfile(member)
             require(source is not None, "unreadable member")
             path = dest / file
@@ -106,7 +111,8 @@ def extract(data: bytes, run: str, dest: Path):
             with path.open("xb") as out:
                 out.write(source.read())
             seen.add(file)
-        require(seen == FILES, f"missing files {sorted(FILES - seen)}")
+        required = {"commit.txt", "toolchain.txt", "outcome.txt"} if failed else FILES
+        require(required <= seen, f"missing files {sorted(required - seen)}")
 
 
 def validate(run: Path) -> dict:
@@ -128,17 +134,40 @@ def validate(run: Path) -> dict:
     return score
 
 
-def prepare(out: Path):
-    """Write a review package only after a valid exact-pin readback."""
+def failure_report(run: Path, proof: dict, tip: str) -> dict:
+    """Record exactly what survived a failed wrapper, without scoring any arm."""
+    require((run / "commit.txt").read_text().strip() == PIN, "wrong archive commit")
+    outcome = (run / "outcome.txt").read_text().strip()
+    require(outcome and outcome.splitlines()[0] == proof["outcome"], "different receipt outcome")
+    raw = run / "cell/raw_runs.jsonl"
+    return {
+        "state": "failed attempt, no verdict, do not rerun",
+        "recipe_pin": PIN,
+        "evidence_tip": tip,
+        "receipt": proof,
+        "outcome": outcome,
+        "toolchain": (run / "toolchain.txt").read_text().strip(),
+        "available": {k: build.sha(run / k) for k in sorted(FILES) if (run / k).is_file()},
+        "raw_lines": len(raw.read_bytes().splitlines()) if raw.exists() else None,
+    }
+
+
+def prepare(out: Path, *, failed: bool = False):
+    """Write either a verified review package or a distinct failed-attempt report."""
     for name, sha in build.inputs().items():
         path = (build.HERE / name).relative_to(build.ROOT)
         require(hashlib.sha256(git("show", f"{PIN}:{path}")).hexdigest() == sha, "probe drift")
     tip = git("rev-parse", "--verify", "origin/evidence^{commit}").decode().strip()
-    proof = receipt(tip)
+    proof = receipt(tip, failed=failed)
     data = bundle(tip, proof)
     with TemporaryDirectory() as temp:
         run = Path(temp)
-        extract(data, proof["run"], run)
+        extract(data, proof["run"], run, failed=failed)
+        if failed:
+            report = failure_report(run, proof, tip)
+            out.mkdir(parents=True, exist_ok=False)
+            (out / "failure.json").write_text(json.dumps(report, indent=2) + "\n")
+            return report
         score = validate(run)
         require(proof["outcome"] == (run / "outcome.txt").read_text().strip(), "receipt outcome")
         rows = (run / "cell/normalized_rows.jsonl").read_bytes()
@@ -172,5 +201,6 @@ def prepare(out: Path):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("out", type=Path)
+    cli.add_argument("--inspect-failure", action="store_true", help="audit a failed attempt only")
     args = cli.parse_args()
-    print(json.dumps(prepare(args.out), indent=2))
+    print(json.dumps(prepare(args.out, failed=args.inspect_failure), indent=2))

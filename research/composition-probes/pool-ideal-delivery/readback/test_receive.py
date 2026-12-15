@@ -85,6 +85,57 @@ class Audit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 receive.receipt(TIP)
 
+    def test_failed_attempt(self):
+        """A failed wrapper can be inspected but cannot enter successful readback."""
+        records = _records()
+
+        def fake(*args):
+            if args[0] == "ls-tree":
+                return "\n".join(records).encode()
+            return json.dumps(records[args[-1].split(":")[1]]).encode()
+
+        with patch.object(receive, "git", fake):
+            with self.assertRaises(ValueError):
+                receive.receipt(TIP, failed=True)
+            records[f"receipts/{ATTEMPT}/ended.json"].update(exit=1, outcome="failed")
+            proof = receive.receipt(TIP, failed=True)
+            self.assertEqual(proof["evidence_commit"], COMMIT)
+            with self.assertRaises(ValueError):
+                receive.receipt(TIP)
+            records[f"receipts/{ATTEMPT}/ended.json"].update(exit=True)
+            with self.assertRaises(ValueError):
+                receive.receipt(TIP, failed=True)
+
+    def test_failure_report(self):
+        """Only the measured archive's pin and recorded outcome permit inspection."""
+        proof = _records()[f"receipts/{ATTEMPT}/evidence.json"]
+        proof.update(outcome="VOID clock spread")
+        stream = io.BytesIO()
+        entries = {
+            "outcome.txt": proof["outcome"].encode(),
+            "commit.txt": receive.PIN.encode(),
+            "toolchain.txt": b"rustc 1.99.1",
+            "cell/raw_runs.jsonl": b"partial row\npartial row\n",
+        }
+        with tarfile.open(fileobj=stream, mode="w:gz") as archive:
+            for name, data in entries.items():
+                info = tarfile.TarInfo(f"{Path(RUN).name}/{name}")
+                info.size = len(data)
+                archive.addfile(info, io.BytesIO(data))
+        with tempfile.TemporaryDirectory() as dest, self.assertRaises(ValueError):
+            receive.extract(stream.getvalue(), RUN, Path(dest))
+        with tempfile.TemporaryDirectory() as dest:
+            run = Path(dest)
+            receive.extract(stream.getvalue(), RUN, run, failed=True)
+            report = receive.failure_report(run, proof, TIP)
+            self.assertEqual(report["raw_lines"], 2)
+            self.assertNotIn("score", report)
+            with self.assertRaises(ValueError):
+                receive.failure_report(run, {**proof, "outcome": "changed"}, TIP)
+            (run / "commit.txt").write_text("0" * 40)
+            with self.assertRaises(ValueError):
+                receive.failure_report(run, proof, TIP)
+
     def test_digest(self):
         """Verify both independent copies of the archive digest."""
         blob = _archive()
