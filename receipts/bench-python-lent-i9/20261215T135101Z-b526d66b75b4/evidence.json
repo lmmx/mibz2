@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4",
+ "batches": 2,
+ "bundle": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "6dcd187b26a71f1bbbae3f5a9d08e6df40232a7c",
+ "head": "b526d66b75b45dac080792408825599f2682da1a",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-15T14:02:28Z",
+ "registration": "5692f67b8b174fed433d4d70a88f3c26a84f9b5a8e0084275bf119b0d1eae56d",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+  "candidate": "49ca892e1518848eedfecf8e2c7154c3321180c6"
+ },
+ "run": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0001",
+ "schema": 1,
+ "sha256": "5540753b6a5220e74400c35ab37eb0551cb91a4de8fbd1321092be50a5097997",
+ "size": 24585
+}
