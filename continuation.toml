@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "codex"
+claim = "decoder-composition--pool-ideal-delivery"
+critical = true
+declared_at = 1797338790
+dep = "evidence:bench-pool-ideal-delivery@6874d0bf1d927eeb85b67949dd9ce24fdcefdff0"
+independent = false
+key = "decoder-composition--pool-ideal-delivery--read-i9"
+next = "Read #3437 at research/pool-ideal-delivery, queued on #3450 and confirmed ready under review 6349383512. Acquire decoder-composition--pool-ideal-delivery with its existing mechanism and question. Verify exact i9 receipts, pin, registered inputs, bundle digest, completeness and budget. Preserve failure and no repeats. Use research/composition-probes/pool-ideal-delivery/readback/receive.py on all 336 process observations. Record on #3437. This is a diagnostic and grants no production adoption."
+priority = 1
+state = "waiting"
