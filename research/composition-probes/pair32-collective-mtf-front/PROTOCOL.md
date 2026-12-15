@@ -126,6 +126,21 @@ Every arm must pass **100%** before any timing is accepted:
 - Attempt 1 `F1_P32` lost because it combined (a) 5-spill `PAIR32` and (b) `decode_runs_bmi2` (non-AVX2) calling AVX2 `drain_chunk` every `1 KiB` (~24k `vzeroupper`s).
 - `F2_S0` replaces both: compile `decode_runs_avx2` with `#[target_feature(enable="avx2,bmi1,bmi2,lzcnt,popcnt")]` (0 `vzeroupper`s across chunks!) and drain `Huff::decode_run`'s L1d-hot `1 KiB` chunk directly into `S0_stock`'s `2 KiB` `STEP32_64B` leaf front with stack-resident `[u64; 20]` bitmaps (total L1d working set `~9.25 KiB`, zero `SymBuf` write/read-back, zero heap `lit`/`one`). Also wire `F2_S0` into `stage`, `seq`, and `pool W=2` and test on both `default` and `jcc32` + Callgrind (`D1mr`, `D1mw`, `DLmw`, `Ir`, `Bcm`).
 
+### Axis B Rescue (`be4ec3f2b`) — Frozen Verdict: SCOPED STOP ON 1 KiB CHUNKED `Huff -> front` FUSION
+- **Rule 0:** 100% PASS across all 5 real corpora (`wikidata`, `text`, `runs`, `records`, `random`), `wikidata_x4.bz2` (`838,800,784 B`), and 13/13 malformed `ErrorKind` parity.
+- **Paired `driver_jcc32 stage` (`scan + front`):**
+  - `wikidata.bz2` (n=9): `S0_stage` `126.86 ms`, `F1_P32_stage` `163.30 ms` (`1.2883×`, 0/9), `F2_S0_stage` `137.37 ms` (`1.0792×` [1.0652, 1.0864], 0/9).
+  - `text.bz2` (n=9): `S0_stage` `55.54 ms`, `F2_S0_stage` `58.35 ms` (`1.0451×`, 1/9).
+  - `runs.bz2` (n=9): `S0_stage` `1.36 ms`, `F2_S0_stage` `1.35 ms` (`0.9977×`, 5/9).
+  - `records.bz2` (n=7): `S0_stage` `290.59 ms`, `F2_S0_stage` `288.54 ms` (`0.9980×`, 6/7).
+  - `random.bz2` (n=7): `S0_stage` `251.86 ms`, `F2_S0_stage` `275.19 ms` (`1.0987×`, 2/7).
+- **Paired `driver_jcc32 seq` whole-decode (`wikidata.bz2`, n=5):** `S0_stage` `734.55 ms`, `F2_S0_stage` `770.37 ms` (`1.0306×` [0.9988, 1.0658], 1/5).
+- **Callgrind (`wikidata.bz2`, `driver_jcc32`, `D1=32 KiB 8-way`, `LL=2 MiB 16-way`):**
+  - `S0_stage`: `Ir=765.59M`, `Dr=118.81M`, `Dw=75.73M`, `D1mr=1,434,666`, `D1mw=1,142,756`, `DLmw=29,185`, `Bcm=2,293,256`.
+  - `F2_S0_stage`: `Ir=886.89M` (`+15.8%`), `Dr=146.63M` (`+23.4%`), `Dw=76.63M` (`+1.2%`), **`D1mr=915,838` (`-36.2%`; front-only `-92.5%`!)**, **`D1mw=643,336` (`-43.7%`)**, **`DLmw=16,221` (`-44.4%`)**, `Bcm=2,485,897` (`+8.4%`).
+- **Final Investigation Verdict (`decoder-composition--pair32-collective-mtf-front`):** **SCOPED STOP** on both mechanisms (`branchless-pair32-quadrant-mtf-front` and `fused-u8-huff-pair32-front` / `F2_S0`), with zero workstation spend warranted and complete, reproducible physical proofs.
+
+
 
 
 
