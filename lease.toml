@@ -11,4 +11,4 @@ question = "Can combining zero-copy direct-page hoisted OSF spelling, packed-u16
 draws_on = ["research/composition-probes/pool-ideal-delivery/README.md@a972f97e0efc258ab0c9eb900e74c2f146e4f9a2", "research/composition-probes/osf-page-settlement/README.md@a972f97e0efc258ab0c9eb900e74c2f146e4f9a2", "src/open/out_tail_tour.rs@a972f97e0efc258ab0c9eb900e74c2f146e4f9a2", "src/crc.rs@a972f97e0efc258ab0c9eb900e74c2f146e4f9a2", "src/open.rs@a972f97e0efc258ab0c9eb900e74c2f146e4f9a2"]
 checkpoint = "research/direct-spell-fused-clmul-settlement"
 base = "a972f97e0efc258ab0c9eb900e74c2f146e4f9a2"
-released = false
+released = true
