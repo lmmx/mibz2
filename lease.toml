@@ -11,4 +11,4 @@ question = "Can a two-byte LF code within an L source tile and a small table of 
 draws_on = ["decoder-composition--lf-stop-distance@6672431cec8cfab90df8cbe67ec9a8d4b002f10a"]
 checkpoint = "research/tiled-lf16"
 base = "b866e1585115acd455496a163506bbb72cd8bed1"
-released = false
+released = true
