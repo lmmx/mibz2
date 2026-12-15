@@ -13,7 +13,7 @@
 # `child.sh check` builds both and checks, outside any timing, that their decoded output is
 # byte-identical on every registered file at 1 and 10 threads.
 set -euo pipefail
-BASE=9609e3ae515950a32c6111cd8409b203f42dcb3d
+BASE=89435dc27bfd004a79a9740e9a4b1abf148b7b07
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
 # under the repository's own target/, the only place a housed (Podman) run may write

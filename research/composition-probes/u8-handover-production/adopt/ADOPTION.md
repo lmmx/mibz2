@@ -34,25 +34,35 @@ introduced.
 
 ## Pins
 
-- **Candidate** `e1b46ab3ade4685f0c4ad1050520a5ab7b7f90fb`: master `9609e3ae` with
-  - `build/u8-syms-handover-v2` `facd5b80` applied (no conflict);
+- **Candidate** `0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4`: master `89435dc2` with
+  - `build/u8-syms-handover-v2` `facd5b80` applied. Its one conflict with #3047 (the one-thread
+    routed reader, `open::SeqRouted`) is resolved by keeping #3047's routing on compact symbols:
+    `open::sym_open_compact` counts `bytes.len() + 1`, exactly the `u16` rule's
+    `syms.len()` (the end-of-block symbol is implicit in the compact form). The test
+    `sym_open_compact_is_sym_open` holds the two rules equal at #3047's own boundaries. `decode`,
+    `decode_blocks` and the sequential `BzReader` route through
+    `decode_routed_block_compact`;
   - the in-memory pool workers (`src/pooled.rs`, `src/pooled_inc.rs`) and the research
     `pooled-division` live-set probe reading compact symbols;
-  - one repair under the research `mtf-fold` feature (`7c1d0326`): the compact fold front reads
+  - one repair under the research `mtf-fold` feature (`23f79a5c`): the compact fold front reads
     symbol 256 through `pos256`, and the test-only converter mirrors the `u16` loops on a
     synthetic block with no end-of-block symbol;
-  - per-site `SAFETY` comments in the compact SIMD kernels (`5a1636a1`; comments only) and the
-    compact MTF tests added from B5's mutation testing (`976d0850`; tests only);
-  - the research `trace` feature's memory ledger counting the slot's symbols at one byte each
-    (`e1b46ab3`; CI's occupancy check failed on the old two-byte figure).
-
-  Re-pinned from `7c1d0326` before any review or data, because the carry test is byte-exact over
-  `src/` and these changes touch it without changing the default build's decoder.
+  - per-site `SAFETY` comments in the compact SIMD kernels (`9a511035`), the compact MTF tests
+    from B5's mutation testing (`83de6e5c`), and the research `trace` feature's ledger pricing
+    the symbol slot at one byte a symbol (`0bcf0b19`; CI's occupancy check had failed on the
+    old two-byte figure).
 
   It is the production change itself. Public `block::Symbols`, `block::read_item`,
   `block::read_item_with_scratch` and `stream::Scanner::next` are unchanged.
-- **Baseline** `9609e3ae515950a32c6111cd8409b203f42dcb3d`: master when frozen, the shipped default
-  decoder of 0.5.27 (OSF on).
+
+  *Pin history, all before any review or data:* first frozen at `7c1d0326` on master
+  `9609e3ae`, then re-pinned for the comment, test and ledger commits (the carry test is
+  byte-exact over `src/`), and finally rebased onto master `89435dc2`, because #3047 and #3394
+  merged meanwhile. The VM and CI evidence in `../README.md` was measured on the `9609e3ae` base.
+- **Baseline** `89435dc27bfd004a79a9740e9a4b1abf148b7b07`: master when frozen (0.5.27 plus
+  #3047's routed one-thread reader and #3394's Python handover, the 0.5.28 release candidate's
+  decoder). Because 0.5.28 is in §3.5 preflight, this candidate targets the release after it
+  (RELEASING §2a: no default-path `src/` merge while a candidate is in preflight).
 - Dispatch only at a pin where `adopt.py --carry <pin>` holds (the ready pin is this
   registration's head on `frontier/u8-handover-production`).
 
@@ -62,7 +72,7 @@ introduced.
 |---|---|---|
 | `mibz2` | `ab` at the dispatched pin (`measure.prepare`) | the candidate's shipped default decoder: in-executable reference and A/A control against `cand` |
 | `cand` | [`child.sh`](child.sh): `ab` built from `git archive` of the pin | the candidate's default decoder (`BzReader::new` at 1 thread, `BzReader::parallel` above) |
-| `base` | `child.sh`: `ab` built from `git archive` of `9609e3ae` | master's shipped default decoder, the same build recipe |
+| `base` | `child.sh`: `ab` built from `git archive` of `89435dc2` | master's default decoder, the same build recipe |
 
 `child.sh` is OSF's (itself #2663's with two review repairs) with `BASE`, its build directory
 (`target/u8h-adopt/`) and its log label changed.
@@ -144,7 +154,7 @@ Recorded in [`pre-data.md`](pre-data.md).
 ## After the verdict
 
 - **ADOPT:** the production PR (this branch) is rebased onto master under the carry condition.
-  CI's paired bench runs at its exact head, then B5 and the merge gates; the change joins the next
-  release (0.5.28 or later) with the release's own §3.5 preflight.
+  CI's paired bench runs at its exact head, then B5 and the merge gates; the change joins the
+  release after 0.5.28 (0.5.29) with that release's own §3.5 preflight.
 - **Any other verdict:** it stands (C2). The handover stays `u16`, and the next step is decided
   from the complete result.
