@@ -128,3 +128,58 @@ transfer.py reconstructs stock and candidate crates under target from
 the same committed tree. It passes the actual slices supplied by the
 scan-oracle interface. Reader timings and whole-stream checks follow
 separately. No production source or schedule changes.
+
+## Locked reader build
+
+The isolated port of e uses only the default features and the pinned
+release profile (fat LTO, 1 code generation unit). Both binaries are
+built from 24e31f23eae03e645d765c00ce4c098171759837. The control's
+crate and ab sources are unchanged from production 932299414300.
+This time the cost includes opening the input, the production BzReader
+and the consumer's hash. The child reports CPU and peak from getrusage,
+subtracting the sampler's CPU by the usual ab convention. The inputs
+decode to 32,000,000, 38,400,000, 55,563,809 and 209,700,196 bytes.
+The 16 pre-timing SHA-256 readings (two widths, two binaries and four
+files) agreed with external lbzip2. Each timed output matched that
+corpus's preflight length and streaming hash. The schedule shuffles all
+eight cells for each round and the order within cells is 10/11 balanced
+after a warm pair. Warm-up is round 0. No measured pair was removed.
+
+| Workers | File | Median wall ms | Wall ratio [95%] | CPU ratio [95%] | Wall wins |
+|---:|---|---:|---:|---:|---:|
+| 1 | random | 657.6 → 496.8 | 0.744 [0.714,0.776] | 0.742 [0.713,0.772] | 21/21 |
+| 1 | records | 765.2 → 589.2 | 0.787 [0.750,0.827] | 0.790 [0.753,0.828] | 21/21 |
+| 1 | text | 284.8 → 291.3 | 1.012 [0.972,1.053] | 1.013 [0.977,1.051] | 9/21 |
+| 1 | Wikidata | 492.2 → 502.2 | 1.018 [0.972,1.067] | 1.018 [0.971,1.066] | 9/21 |
+| 4 | random | 235.2 → 199.6 | 0.850 [0.804,0.899] | 0.794 [0.748,0.844] | 18/21 |
+| 4 | records | 255.4 → 234.9 | 0.880 [0.825,0.939] | 0.809 [0.769,0.851] | 19/21 |
+| 4 | text | 132.8 → 141.6 | 0.980 [0.899,1.068] | 0.967 [0.916,1.020] | 11/21 |
+| 4 | Wikidata | 194.6 → 190.0 | 0.955 [0.865,1.054] | 0.980 [0.923,1.040] | 13/21 |
+
+Both dense inputs are secondary. These results alone do not satisfy
+PERFORMANCE-POLICY §2 rule 1. In particular the primary intervals span
+1 and neither an improvement nor equivalence is established for them.
+The 21-pair RSS column has a 48,692 KiB floor inherited from the Python
+parent after reading a whole file to hash it. Ignore that column. The
+replay now hashes incrementally. A separate peak series forks from a
+small shell. During preflight and the first warmup a long independent
+test was suspended to keep measured rounds free of competing test work.
+
+Replay with the same inputs and a fresh directory below target.
+
+```sh
+T=../../../target/replay-buckets
+python3 -B transfer.py "$T/stock" stock
+python3 -B transfer.py "$T/candidate" recency
+for side in stock candidate; do
+    (cd "$T/$side" && cargo build --locked --release --example ab)
+done
+python3 -B reader.py "$T" D data/reread
+python3 -B score.py data/reread/*.tsv
+python3 -B reader.py "$T" D data/repeak --peak
+python3 -B mutate.py "$T" data/remutations.json
+```
+
+In data/release the columns are round, arm, CPU and wall nanoseconds
+(from ab's rounded seconds), peak KiB, output size, streaming hash,
+run queue seconds, sampling seconds and last-byte seconds.
