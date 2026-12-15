@@ -90,14 +90,12 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
 
 /// `e` at `threads` on machine `m`, under the watchdog: its output and result, and what the
 /// dispatch built
+/// A default entry's output, and its result
+type Run = (Vec<u8>, Result<(), Error>);
+
 /// (`Whole` at the pool's cell takes the direct contiguous placement, #3486, which builds no
 /// decoder when it accepts: `None`; every other entry builds exactly one)
-fn on(
-    m: Machine,
-    e: Entry,
-    z: &[u8],
-    threads: usize,
-) -> ((Vec<u8>, Result<(), Error>), Option<Built>) {
+fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> (Run, Option<Built>) {
     let z = z.to_vec();
     watchdog(&format!("{e:?} at {threads}"), move || {
         let (r, b) = observe_builds(|| with_machine(m, || entry(e, &z, threads)));
