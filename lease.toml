@@ -11,4 +11,4 @@ question = "Can transferring the i9-proven earned OSF page settlement (#3473 6.2
 draws_on = ["ae2a87322a2fc74c21fe6588553c99f5d741e7bd:research/composition-probes/osf-commit-frontier", "7f060e134ec598cdba43ac40e6d804cee27eca76:research/composition-probes/bwt-interval-rle1-tilecrc-spell/interval_rle.rs", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:frontier/deltas/2026-12-15-osf-page-settlement-readback.md", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:src/open/out_tail_tour.rs"]
 checkpoint = "research/osf-settlement-production-transfer"
 base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
-released = false
+released = true
