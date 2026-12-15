@@ -8356,10 +8356,6 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         self.assertIn("pending consolidation PR #81", str(cm.exception))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestConfigValidation(unittest.TestCase):
     """`check` names a hand-edited `config.toml` setting instead of crashing or passing it (C14, C16, C17)."""
 
@@ -9361,7 +9357,8 @@ class TestCompletionAdmission(unittest.TestCase):
         self.assertIn(f"--queue-row {CF_RECIPE}", found[0][4])
         live = self._resume(peer)
         lease = live[CF_INV]
-        self.assertIn(QUEUE, lease["owned_paths"])
+        self.assertIn(self.mod.queue_key(CF_RECIPE), lease["owned_paths"])
+        self.assertNotIn(QUEUE, lease["owned_paths"])
         self.assertEqual((lease["queue_row"], lease["queue_pin"], lease["queue_pr"],
                           lease["queue_review"], lease["queue_registration"]),
                          (CF_RECIPE, self.pin, 3207, 6320620950, "frontier/claims/cf-queue.toml"))
@@ -9405,7 +9402,8 @@ class TestCompletionAdmission(unittest.TestCase):
             self.assertEqual(self.mod.main(argv), 0)
         self.assertIn("queue row granted", out.getvalue())
         lease = self.mod.holds()[CF_INV][1]
-        self.assertIn(QUEUE, lease["owned_paths"])
+        self.assertIn(self.mod.queue_key(CF_RECIPE), lease["owned_paths"])
+        self.assertNotIn(QUEUE, lease["owned_paths"])
         self.assertEqual(lease["queue_row"], CF_RECIPE)
         self.assertEqual(self._open_count(holder), self.open_now)
         # A foreign session cannot widen it.
@@ -9540,6 +9538,69 @@ class TestCompletionAdmission(unittest.TestCase):
             self.assertEqual(self.mod.main(argv), 0)
         return self.mod.holds()[CF_INV][1]
 
+    def test_independent_completion_behind_release(self):
+        seed = self.sb.seed
+        cid = "release-0-5-29"
+        card = seed / "frontier/claims" / (cid + ".toml")
+        card.write_text(self._run_card(cid, "Release checks", "open"))
+        other = seed / "frontier/claims/second-row.toml"
+        second = DC + "--second"
+        other.write_text(self._run_card("second-row", f"One bench-second for {second} at {self.pin}"))
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "release and independent request")
+        _git(seed, "push", "origin", "master")
+        release = self.sb.clone("release")
+        held = self.sb.run_frontier(release, "claim", cid, "--by", "release")
+        self.assertEqual(held.returncode, 0, held.stderr)
+        self._produce_and_release()
+        a = self.sb.clone("one")
+        b = self.sb.clone("two")
+        producer = self.sb.clone("second-producer")
+        result = self.sb.run_frontier(producer, "claim", DC, "--by", "producer", "--investigation",
+                                      "second", "--mechanism", "m:second", "--question", "second")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.sb.run_frontier(producer, "release", second, "--session",
+                                              _extract_session(result.stdout)).returncode, 0)
+        first = self._resume(a)[CF_INV]
+        self.mod = _load_frontier_module(b)
+        with self._evidence():
+            self.mod.claim_investigation(DC, "second", "two", 3, mechanisms=["m:second"],
+                                         question="second", queue_row=("bench-second", self.pin,
+                                                                        3207, 6320620950))
+        live = self.mod.holds()
+        for repo, key, session in [(release, cid, _extract_session(held.stdout)),
+                                   (a, CF_INV, first["session"]), (b, second, live[second][1]["session"])]:
+            verified = self.sb.run_frontier(repo, "verify", key, "--session", session)
+            self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        # A second owner of the same key and a broad maintenance scope remain excluded.
+        self.assertTrue(self.mod.conflicts(DC + "--third", [self.mod.queue_key(CF_RECIPE)], [], live))
+        self.assertTrue(self.mod.conflicts(DC + "--third", ["bench/"], [], live))
+        self.assertTrue(self.mod.conflicts("maintenance", [QUEUE], [], {CF_INV: live[CF_INV]}))
+        self.assertTrue(self.mod.conflicts(DC + "--third", [self.mod.queue_key("bench-release-scaling")],
+                                          [], {cid: live[cid]}))
+        self.assertTrue(self.mod.overlaps(QUEUE, self.mod.queue_key(CF_RECIPE)))
+        self.assertTrue(self.mod.overlaps(self.mod.queue_key(CF_RECIPE), QUEUE))
+
+    def test_damage_locks_the_queue_instead_of_sharing_it(self):
+        self._grant_by_renewal()
+        sha, row = self.mod.holds()[CF_INV]
+        for broken in ({"queue_row": "bench-another"}, {"queue_pin": "a" * 12},
+                       {"queue_pr": 0}, {"queue_review": -1}, {"queue_registration": ""},
+                       {"owned_paths": [self.mod.QUEUE_ROW_ROOT + "invalid/child"]}):
+            bad = dict(row, **broken)
+            bad["_malformed"] = self.mod._lease_defect(bad)
+            self.assertTrue(bad["_malformed"])
+            holds = {CF_INV: (sha, bad)}
+            self.assertTrue(self.mod.conflicts("release-0-5-29", [QUEUE], [], holds))
+            self.assertTrue(self.mod.conflicts(DC + "--other", [self.mod.queue_key("bench-other")],
+                                              [], holds))
+
+    def test_renewal_cannot_repin(self):
+        _, _, argv = self._grant_by_renewal()
+        argv[argv.index("--pin") + 1] = "b" * 40
+        with self.assertRaisesRegex(SystemExit, "cannot change"):
+            self._renew(argv)
+
     def test_grant_is_bounded_from_its_grant_time(self) -> None:
         """Finding 1: renewals never carry the exclusive queue grant past grant time + 6 h."""
         _holder, session, argv = self._grant_by_renewal()
@@ -9570,6 +9631,7 @@ class TestCompletionAdmission(unittest.TestCase):
         _git(seed, "push", "-q", "origin", "master")
         lease = self._renew(["frontier.py", "renew", CF_INV, "--session", session, "--hours", "8"])
         self.assertNotIn(QUEUE, lease["owned_paths"])
+        self.assertNotIn(self.mod.queue_key(CF_RECIPE), lease["owned_paths"])
         for key in (*self.mod.QUEUE_ROW_LEASE_KEYS, "queue_granted_at"):
             self.assertNotIn(key, lease)
         # The ordinary queue owner is no longer excluded.
@@ -9928,3 +9990,101 @@ def _load_conditions_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+class TestQueueReconciliation(unittest.TestCase):
+    def setUp(self):
+        with mock.patch.object(sys, "path", [str(FRONTIER_SRC.parent), *sys.path]):
+            import queue_rows
+        self.rows = queue_rows
+        self.base = b"# release ahead\nbench-release-preflight master args=a,b expect=1h\n"
+        self.row = (CF_INV, CF_RECIPE, "research/cf", "20m", "a"*40, 3207, 6320620950)
+        self.other = (DC + "--second", "bench-second", "research/other", "7m", "b"*40, 1, 2)
+
+    def test_parallel_reconciliation(self):
+        render = self.rows.render
+        a = render(self.base, [self.row])
+        b = render(self.base, [self.other])
+        self.assertTrue(a.startswith(self.base) and b.startswith(self.base))
+        self.assertEqual(render(a, [self.other]), render(self.base, [self.row, self.other]))
+        self.assertEqual(render(b, [self.row]), render(self.base, [self.other, self.row]))
+        for duplicate in (self.row, (self.other[0], *self.row[1:]), (self.row[0], *self.other[1:])):
+            with self.assertRaises(SystemExit):
+                render(a, [duplicate])
+            with self.assertRaises(SystemExit):
+                render(self.base, [self.row, duplicate])
+        for index, value in enumerate(["bad", "../", "b\nbench-injected", "1m args=x", "a"*12, 0, -1]):
+            bad = list(self.row)
+            bad[index] = value
+            with self.assertRaises(SystemExit):
+                render(self.base, [bad])
+
+    def test_ref_fences(self):
+        cid, recipe, branch, _, pin, _, _ = self.row
+        refs = {"refs/heads/master": "m", "refs/heads/evidence": "e", "refs/heads/" + branch: pin,
+                "refs/heads/hold/" + cid: "h", "refs/tags/ready/" + recipe: pin}
+        def verify(snapshot, confirm=True):
+            self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm)
+        verify(refs)
+        for ref in refs:
+            with self.assertRaises(SystemExit):
+                verify({**refs, ref: "moved"})
+        for tag in ("hold/" + recipe, f"run-receipt/{recipe}/{pin}"):
+            with self.assertRaises(SystemExit):
+                verify({**refs, "refs/tags/" + tag: pin})
+        with self.assertRaises(SystemExit):
+            verify(refs, False)
+        del refs["refs/tags/ready/" + recipe]
+        verify(refs, False)
+        with self.assertRaises(SystemExit):
+            verify(refs)
+
+
+    def test_budget_rejects_exhaustion_wrong_owner_or_unknown_spend(self):
+        q = self.rows
+        plan = {"investigation": CF_INV, "budget_seconds": 600, "investigation_budget_seconds": 900}
+        with mock.patch.object(q.lifecycle, "validate_registration", return_value=[]), \
+                mock.patch.object(q.lifecycle, "investigation_ceiling", return_value=900) as ceiling, \
+                mock.patch.object(q.lifecycle, "investigation_spend", return_value=300) as spend:
+            q.budget(plan, CF_INV, {})
+            with self.assertRaises(SystemExit):
+                q.budget(plan, self.other[0], {})
+            for value in (301, -1, float("inf"), float("nan")):
+                spend.return_value = value
+                with self.assertRaises(SystemExit):
+                    q.budget(plan, CF_INV, {})
+            spend.return_value = 300
+            ceiling.return_value = 1800
+            with self.assertRaises(SystemExit):
+                q.budget(plan, CF_INV, {})
+
+    def test_green_requires_exact_complete_status_and_proof_of_no_runner(self):
+        sha = self.row[4]
+        names = ["check-commit", "no-ai-attribution", "pre-commit (all files)", "macos (x86_64)"]
+        runs = [{"head_sha": sha, "id": n, "name": name, "status": "completed",
+                 "app": {"id": 1, "slug": "github-actions"}, "conclusion": "success"}
+                for n, name in enumerate(names, start=2)]
+        runs[-1]["conclusion"] = "cancelled"
+        runs.append(dict(runs[0], id=1, conclusion="cancelled"))
+        status = {"sha": sha, "total_count": 1, "state": "success",
+                  "statuses": [{"context": "other", "state": "success"}]}
+        job = dict(runs[-2], runner_id=0, steps=[])
+        def check(records=runs, details=job, legacy=status):
+            with mock.patch.object(self.rows, "get", side_effect=[
+                    {"check_runs": records, "total_count": len(records)}, legacy, details]):
+                self.rows.green("o/r", sha)
+        check()
+        for change in ({"steps": [{}]}, {"runner_id": 1}, {"head_sha": "c"*40}, {"id": 0}):
+            with self.assertRaises(SystemExit):
+                check(details=dict(job, **change))
+        for change in ({"id": 22}, {"conclusion": "failure"}, {"app": {"id": 8}}):
+            with self.assertRaises(SystemExit):
+                check(records=runs[:-1] + [dict(runs[-1], **change)])
+        with self.assertRaises(ValueError):
+            check(legacy=dict(status, total_count=3))
+        with self.assertRaises(SystemExit):
+            check(legacy=dict(status, state="failure"))
+
+
+if __name__ == "__main__":
+    unittest.main()

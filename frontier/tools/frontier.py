@@ -517,6 +517,10 @@ def git_bytes(*args):
 def overlaps(a, b):
     """Whether two repository paths contain one another, by path segment."""
     pa, pb = pathlib.PurePosixPath(a.lstrip("/")), pathlib.PurePosixPath(b.lstrip("/"))
+    # A flag or maintenance lock on the physical queue still covers every row.
+    if (str(pa) == QUEUE_PATH and queue_key_recipe(str(pb))) or (
+            str(pb) == QUEUE_PATH and queue_key_recipe(str(pa))):
+        return True
     return pa == pb or pa in pb.parents or pb in pa.parents
 
 
@@ -837,6 +841,13 @@ def _lease_defect(data):
             return "queue_granted_at must be an ISO-8601 time when a queue row is granted"
         if granted.tzinfo is None:
             return "queue_granted_at must carry a timezone"
+    keys = [p for p in data.get("owned_paths", []) if p.startswith(QUEUE_ROW_ROOT)]
+    if keys and (len(keys) != 1 or not queue_key_recipe(keys[0])
+                 or queue_key_recipe(keys[0]) != data.get("queue_row")
+                 or not _FULL_SHA_RE.fullmatch(data.get("queue_pin", ""))
+                 or not all(data.get(k) for k in QUEUE_ROW_LEASE_KEYS)
+                 or data["queue_pr"] < 1 or data["queue_review"] < 1):
+        return "inconsistent queue append reservation"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
@@ -904,7 +915,11 @@ def conflicts(cid, owned_paths, mechanisms, all_holds):
         if v.get("_malformed"):
             held_paths, held_mechs = _damaged_scope(k, v)
         same = sorted(mechs & set(held_mechs))
-        clash = [a for a in paths for b in held_paths if overlaps(a, b)]
+        clash = [a for a in paths for b in held_paths if overlaps(a, b)
+                 and not (not v.get("_malformed") and (
+                     release_and_row(k, b, cid, a)
+                     or (v.get("queue_row") and queue_key_recipe(b) == v["queue_row"]
+                         and release_and_row(cid, a, k, b))))]
         if same or clash:
             found.append((k, v.get("holder"), same + clash))
     return found
@@ -934,6 +949,9 @@ def _damaged_scope(cid, lease):
         roots, shared = _str_list(p, "investigation_roots"), _str_list(p, "shared_paths")
         paths += roots if whole else [f"{r.rstrip('/')}/{inv[1]}/" for r in roots]
         paths += shared
+    if "queue_row" in lease or "queue_granted_at" in lease or any(
+            p.startswith(QUEUE_ROW_ROOT) for p in (owned or [])):
+        paths.append(QUEUE_PATH)
     paths += owned or []
     mechs += held or []
     return list(dict.fromkeys(paths)), list(dict.fromkeys(mechs))
@@ -1111,22 +1129,23 @@ def programme_field_errors(c):
     return errs
 
 
-def investigation_scope(progs, slug, declared, queue_row=False):
+def investigation_scope(progs, slug, declared, queue_row=None):
     """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
 
     Each root contributes the investigation's own `<root>/<slug>/`. A declared path must lie
     strictly inside a root (an earlier investigation's code it extends, a new receipt) or
     within a canonical shared path; a whole root, its ancestors and any production path stay
     outside a programme investigation and need their ordinary acquisition. The one exception
-    is `queue_row`: a verified completion row (queue_row_grant) adds the queue file itself,
-    exclusively, never by declaring it as a path.
+    is `queue_row`: a verified completion grant adds a logical recipe key, never
+    the whole file. Its sole permitted write is reconciliation of that reviewed row.
     """
-    if QUEUE_PATH in [d.strip().lstrip("/") for d in declared]:
+    if any(d.strip().lstrip("/") == QUEUE_PATH or
+           str(pathlib.PurePosixPath(d.strip().lstrip("/"))).startswith(QUEUE_ROW_ROOT) for d in declared):
         return None, (f"{QUEUE_PATH} is not a declarable path; an investigation completing its "
                       "own registered recipe takes it with --queue-row (bench/cooperative/LIFECYCLE.md §3)")
     owned, why = _investigation_scope(progs, slug, declared)
-    if owned is not None and queue_row:
-        owned.append(QUEUE_PATH)
+    if owned is not None and queue_row is not None:
+        owned.append(queue_key(queue_row))
     return owned, why
 
 
@@ -1136,17 +1155,20 @@ def investigation_scope(progs, slug, declared, queue_row=False):
 # the creation of new obligations, not obstruct the completion of existing ones."
 #
 # An investigation lease (original or re-acquired) may take exclusive, time-bounded ownership of
-# bench/workstation-queue.txt for exactly one row: its own registered recipe at an exact reviewed
+# one logical append to bench/workstation-queue.txt: its registered recipe at an exact reviewed
 # pin. Registration is a cooperative plan declaring the investigation, or the run card already
 # registered for it on master (an idea card that would otherwise wait on ordinary admission).
 # The grant is part of the lease (`queue_row`, `queue_pin`, `queue_pr`, `queue_review`) and the
-# queue path joins its owned paths, so any other live queue owner conflicts exactly as before. It
+# row key joins its owned paths. Disjoint appends may coexist with a release (15 Dec 2026). It
 # opens no claim and needs no open-claim capacity. Everything else is unchanged: the ready
 # signal's own checks (run_requests.py or OPERATIONS' standing authorisation), CI, flags,
 # quiet/drain, budgets, receipts, readback and every production-adoption safeguard.
 # ---------------------------------------------------------------------------------------------
 
 QUEUE_PATH = "bench/workstation-queue.txt"
+# A sibling of the file, not a child: a release using an older checkout must
+# also be able to verify its own lease while another client submits a row.
+QUEUE_ROW_ROOT = "bench/workstation-queue.rows/"
 QUEUE_ROW_MAX_HOURS = 6.0
 QUEUE_ROW_CARD_STATUSES = ("idea", "blocked", "open")
 QUEUE_ROW_LEASE_KEYS = ("queue_row", "queue_pin", "queue_pr", "queue_review", "queue_registration",
@@ -1190,6 +1212,29 @@ def is_queue_card(c):
     return (isinstance(c, dict) and c.get("kind") == "run"
             and (QUEUE_PATH in _str_list(c, "owned_paths")
                  or "workstation-queue" in _str_list(c, "mechanisms")))
+
+
+def queue_key(recipe):
+    """Logical lease path only. The runner continues to read one queue on master."""
+    if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
+        sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
+    return QUEUE_ROW_ROOT + recipe
+
+
+def queue_key_recipe(path):
+    if path.startswith(QUEUE_ROW_ROOT):
+        recipe = path[len(QUEUE_ROW_ROOT):]
+        if _RECIPE_RE.fullmatch(recipe):
+            return recipe
+    return None
+
+
+def release_and_row(owner, path, investigation, key):
+    """Only a versioned release and an independent research append may share the file."""
+    recipe = queue_key_recipe(key)
+    return (path == QUEUE_PATH and re.fullmatch(r"release-[0-9]+-[0-9]+-[0-9]+", owner)
+            and split_investigation(investigation) and recipe
+            and not recipe.startswith(("bench-release-", "bench-recalibrate-")))
 
 
 def queue_row_registration(cid, recipe, claims, plan=None):
@@ -1432,6 +1477,37 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
     Reads origin/master (fetched by the caller): registration, frozen pins, open flags on the
     registering card, the queue, the receipt tombstone at the pin, and the exact-head review.
     """
+    source = queue_row_proof(cid, recipe, pin, pr_number, review_id, claims=claims)
+    lines = _queue_lines_at("origin/master")
+    if lines is None:
+        sys.exit(f"refused: cannot read origin/master:{QUEUE_PATH}")
+    why = queue_row_queue_error(cid, recipe, lines)
+    if why:
+        sys.exit(f"refused: {why}")
+    history = queue_history_recipes("origin/master")
+    if history is None:
+        sys.exit(f"refused: cannot read the history of origin/master:{QUEUE_PATH}")
+    if recipe in history:
+        sys.exit(f"refused: {recipe} was queued on master before; running it again is a repeat "
+                 "(a new obligation, ordinary admission), not a completion")
+    tomb = _receipt_tombstone(recipe, pin)
+    if tomb is None:
+        sys.exit("refused: origin's run-receipt tags are unreadable")
+    if tomb:
+        sys.exit(f"refused: run-receipt/{recipe}/{pin[:12]} exists: that pin was already signalled")
+    return {"queue_row": recipe, "queue_pin": pin, "queue_pr": pr_number,
+            "queue_review": review_id, "queue_registration": source,
+            "queue_granted_at": now().isoformat()}
+
+
+def queue_row_proof(cid, recipe, pin, pr_number, review_id, *, claims):
+    """Recheck registration and independent review, including after the append.
+
+    Returns the registration path, never a grant. Only queue_row_grant may
+    admit an append, after also checking the live queue, history and receipt.
+    """
+    if cid in _dead_end_ids("origin/master"):
+        sys.exit(f"refused: {cid} has a terminal verdict")
     if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
         sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
     if not isinstance(pin, str) or not _FULL_SHA_RE.fullmatch(pin):
@@ -1462,23 +1538,6 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
         card = next(c for c in claims if c.get("id") == card_id)
         if open_flags(card_id, claim_data=card, fetch=False, strict=True):
             sys.exit(f"refused: {card_id} has an open flag")
-    lines = _queue_lines_at("origin/master")
-    if lines is None:
-        sys.exit(f"refused: cannot read origin/master:{QUEUE_PATH}")
-    why = queue_row_queue_error(cid, recipe, lines)
-    if why:
-        sys.exit(f"refused: {why}")
-    history = queue_history_recipes("origin/master")
-    if history is None:
-        sys.exit(f"refused: cannot read the history of origin/master:{QUEUE_PATH}")
-    if recipe in history:
-        sys.exit(f"refused: {recipe} was queued on master before; running it again is a repeat "
-                 "(a new obligation, ordinary admission), not a completion")
-    tomb = _receipt_tombstone(recipe, pin)
-    if tomb is None:
-        sys.exit("refused: origin's run-receipt tags are unreadable")
-    if tomb:
-        sys.exit(f"refused: run-receipt/{recipe}/{pin[:12]} exists: that pin was already signalled")
     repo, pr, reviews, err = fetch_review_evidence(pr_number)
     if err:
         sys.exit(f"refused: {err}")
@@ -1489,9 +1548,7 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
     why = queue_row_independence_error(named, hold_instances(cid), review_id)
     if why:
         sys.exit(f"refused: {why}")
-    return {"queue_row": recipe, "queue_pin": pin, "queue_pr": pr_number,
-            "queue_review": review_id, "queue_registration": source,
-            "queue_granted_at": now().isoformat()}
+    return source
 
 
 def queue_grant_bound(lease):
@@ -1516,7 +1573,8 @@ def bound_queue_grant(lease, updated):
     bound = queue_grant_bound(lease)
     if landed or now() >= bound:
         kept = {k: v for k, v in updated.items() if k not in QUEUE_ROW_LEASE_KEYS}
-        kept["owned_paths"] = [p for p in updated.get("owned_paths") or [] if p != QUEUE_PATH]
+        kept["owned_paths"] = [p for p in updated.get("owned_paths") or []
+                               if p not in (QUEUE_PATH, queue_key(lease["queue_row"]))]
         print(f"queue row {lease['queue_row']} "
               f"{'is on master' if landed else 'grant has ended'}: {QUEUE_PATH} released from "
               "this lease")
@@ -3403,7 +3461,7 @@ def queue_completions(claims, all_holds, flags, queued):
                             f"{inv} is live ({holder}): its holder takes the row with `renew {inv} "
                             f"--session S --queue-row {recipe} --pin SHA --pr N --review ID`"))
             continue
-        hit = conflicts(inv, [QUEUE_PATH], [], all_holds)
+        hit = conflicts(inv, [queue_key(recipe)], [], all_holds)
         if hit:
             out.append((c, inv, recipe, "blocked",
                         f"{QUEUE_PATH} is owned by live hold {hit[0][0]} ({hit[0][1]})"))
@@ -6942,7 +7000,7 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
         if m in claimed:
             sys.exit(f"mechanism {m!r} names a whole claim or programme; name the conflicting "
                      "mechanism itself (a broad reservation is not bypassed by renaming it)")
-    owned, why = investigation_scope(progs, slug, paths, queue_row=queue_row is not None)
+    owned, why = investigation_scope(progs, slug, paths, queue_row=queue_row[0] if queue_row else None)
     if owned is None:
         sys.exit(f"refused: {why}")
     grant = {}
@@ -7074,14 +7132,14 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
 def _queue_row_words(grant):
     return (f"queue row granted: one row for {grant['queue_row']} at {grant['queue_pin'][:12]} "
             f"(PR #{grant['queue_pr']}, review {grant['queue_review']}; registered by "
-            f"{grant['queue_registration']}); you own {QUEUE_PATH} exclusively for at most "
-            f"{QUEUE_ROW_MAX_HOURS:g} h. Add that one row, then request or set the ready signal "
+            f"{grant['queue_registration']}); you own only that append for at most "
+            f"{QUEUE_ROW_MAX_HOURS:g} h. Reconcile behind release work and set the ready signal "
             "through its ordinary checks; no claim is opened and no ordinary admission is needed")
 
 
 def _queue_row_options(parser):
     parser.add_argument("--queue-row", dest="queue_row", default=None, metavar="RECIPE",
-                        help="an investigation's one completion row: own the queue file for its "
+                        help="an investigation's one append behind release work for its "
                              "registered recipe (with --pin, --pr, --review)")
     parser.add_argument("--pin", default=None, help="the reviewed 40-character commit to run")
     parser.add_argument("--pr", dest="pr", type=int, default=None,
@@ -7093,8 +7151,8 @@ def _queue_row_options(parser):
 def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
     """An investigation's live lease takes its one completion row (the uninterrupted case).
 
-    The same grant as `claim --investigation ... --queue-row`; the queue path joins the
-    lease's owned paths only when no other live hold owns it, and the expiry is capped.
+    The same grant as `claim --investigation ... --queue-row`; the recipe key joins
+    the lease only when no conflicting live hold owns it, and the expiry is capped.
     """
     if not split_investigation(cid) or "programmes" not in lease:
         sys.exit("usage: --queue-row widens an investigation's lease only")
@@ -7102,6 +7160,8 @@ def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
         sys.exit("not renewed: a lease in integration takes no queue row")
     if lease.get("queue_row") and lease.get("queue_row") != row[0]:
         sys.exit(f"not renewed: this lease's row is {lease['queue_row']}; one row per grant")
+    if lease.get("queue_row") and tuple(lease.get(k) for k in QUEUE_ROW_LEASE_KEYS[:4]) != row:
+        sys.exit("not renewed: a completion grant cannot change its pin, PR or review")
     _fetch_master(strict=True)
     for pid in lease.get("programmes") or []:
         p = item(pid, fetch=False, required=False)
@@ -7109,16 +7169,18 @@ def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
             sys.exit(f"not renewed: programme {pid} is not an open, unreserved programme")
         if open_flags(pid, claim_data=p, fetch=False, strict=True):
             sys.exit(f"not renewed: programme {pid} has an open flag")
-    if open_flags(cid, claim_data={"owned_paths": lease.get("owned_paths", [])}, fetch=False,
-                  strict=True):
+    if open_flags(cid, claim_data={"owned_paths": [*lease.get("owned_paths", []), QUEUE_PATH]},
+                  fetch=False, strict=True):
         sys.exit(f"not renewed: {cid} has an open flag")
     if cid in _dead_end_ids("origin/master"):
         sys.exit(f"not renewed: {cid} has a terminal verdict")
     grant = queue_row_grant(cid, *row, claims=load("claims"))
     if lease.get("queue_row") == row[0] and lease.get("queue_granted_at"):
         grant["queue_granted_at"] = lease["queue_granted_at"]  # asking again never restarts it
-    owned = list(dict.fromkeys([*(lease.get("owned_paths") or []), QUEUE_PATH]))
-    hit = conflicts(cid, [QUEUE_PATH], [], all_holds)
+    # Migrate a legacy whole-file grant only after revalidating the same tuple.
+    owned = list(dict.fromkeys([*(lease.get("owned_paths") or []), queue_key(row[0])]))
+    owned = [p for p in owned if p != QUEUE_PATH]
+    hit = conflicts(cid, owned, lease.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
         sys.exit(f"not renewed: {QUEUE_PATH} is owned by live hold {k} (held by {holder})")
