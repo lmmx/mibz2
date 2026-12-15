@@ -1,0 +1,66 @@
+# Guarded Production Transfer of Earned OSF Page Settlement & `SelfDesc16` Direct-Page Composition
+
+- **Investigation:** `decoder-composition--osf-page-settlement-guarded-production`
+- **Base (`origin/master`):** `9a8eecd7db23414e8abb05f2669be5d58621fcd5` (post-0.5.29, post-`#3468` 4–7T lazy `OpenCells` default)
+- **Protocol:** [`PROTOCOL.md`](PROTOCOL.md) (frozen before measurement)
+- **Cooperative i9 registration:** [`bench/cooperative/bench-osf-settled-guarded-i9.json`](../../../bench/cooperative/bench-osf-settled-guarded-i9.json)
+- **Safety:** `#![forbid(unsafe_code)]` on all new modules (`page_cursor.rs`, `selfdesc16.rs`, `live_stock.rs`); zero new `unsafe`, zero TLS, zero global atomics, zero corpus grants, zero edits to root `src/`, `Cargo.toml`, `Cargo.lock`, or `bench/workstation-queue.txt`.
+
+## 1. Architecture & Guard Hardening
+
+This investigation transfers `#3473`'s physical i9 winner (`0.97424 [0.96671, 0.98183]` vs stock on Wikidata ×4 10T unpinned) and `#3489`'s grant-free worker-local 8 KiB settlement cursor into a guarded production-quality candidate, and evaluates its 2×2 factorial composition with `#3492`'s safe `SelfDesc16` direct-page `movups` speller:
+
+1. **Guarded Earned 8 KiB OSF Page Settlement (`settle` — `page_cursor.rs`, `live_stock.rs`):**
+   - Clean `InverseBwt::invert_runs_settled` returning `InvertOutcome { Failed, Raw, Settled(u32) }`, implemented on `OpenCells` (covering `OpenCells`, `LazyOpenCells`, `ForcedOpenCells`) and forwarded by `SeqRouted`.
+   - Borrows `&mut s.rle_runs` directly from worker `Scratch` (eliminating `#3473`'s per-block `Vec<Run>` heap allocation — 932 fewer allocations per Wikidata ×4).
+   - **`paused` safe-top rescan guard:** once a run expansion hits `end > safe_top` before tape evacuation, `Cursor` sets `paused = true` and skips `find_runs` until evacuation clears `top` to `None`, preventing quadratic rescanning on expansion-heavy blocks.
+   - **Exact fallback bounds:** off-cycle thick strips (`raw != n`), clamped words (`raw > n`), `2 * n` expansion cap (mirroring `rle::unrle_in_place`), and trailing unfinished quartets (`ErrorKind::RunUnfinished`) return `Retry` and replay cleanly from intact `&s.runs`.
+2. **Safe `SelfDesc16` Direct-Page `movups` Spelling (`selfdesc` — `selfdesc16.rs`):**
+   - Packs short word lengths (`1..=15`) into `slot16[w][15]` (`&[u8; 16]` by reference -> single 16B XMM `movups` load/store, zero `lens` array), separates `len >= 16` into `long_spans` via seal-time `TAG_LONG = 1 << 23` remap (within `Band`'s 24-bit code field), reads pages directly via `out.split_at_mut(safe_top)` (zero 512 B `cur_buf`), uses `[u8; 4112]` ZBC window (`off & 4095`), packs evacuated suffix `2×u16` per `u32`, and inlines `<=64 B` `movups` LONG copies.
+3. **Composed (`composed` = `settle + selfdesc`):**
+   - `spell_selfdesc16_settled` runs `SelfDesc16` direct-page `movups` spelling straight into the L1d-hot 8 KiB `Cursor` settlement frontier, with packed `2×u16` evacuation for the remaining ~8% suffix.
+
+## 2. Gate-0 Verification (100% PASS)
+
+- **Unit & integration tests:**
+  - `settle`: `68/68` `lib` (`open::`, `page_cursor::`, `rle::`, including exhaustive binary seams `n=0..=13`, page-tail growth `e in [0,1,2,6,193,255]`, `safe_top` pause/resume, `2*n` cap retry).
+  - `selfdesc`: `65/65` `lib` (`open::`, `rle::`; caught and fixed `TAG_LONG` 24-bit `Band` assertion on first test pass).
+  - `composed`: `68/68` `lib` + `28/28` integration tests (`tests/decode.rs`, `tests/read_api.rs`, `tests/cells.rs`, `tests/cells_default.rs`, `tests/lazy_workers.rs`).
+- **Byte/CRC/hash parity:** `180/180` valid corpus × route checks (`wikidata`, `wikidata_x4` hash `0bb184f44d120804` / `838,800,784 B`, `text`, `runs`, `records`, `random`, `pattern`, `onebyte` across `mibz2-inmem-lent`, `mibz2-inmem`, `mibz2-mem-lent`, `mibz2-whole`, `mibz2-oneshot` at `T=1,2,4`).
+- **Malformed-input parity:** `80/80` checks across 10 adversarial/corrupted streams × 2 routes × 4 arms — `0` mismatches in `(is_err, err_kind, err_block)`.
+
+## 3. Stage 1: Deterministic Callgrind 2×2 Factorial (`--LL=2097152,16,64`)
+
+### `w00.bz2` (37 Wikidata blocks, 19.8 MB decoded, `T=4` `#3468` OpenCells, `mibz2-inmem-lent`)
+
+| Arm | `Ir` | `ΔIr vs stock` | `Dr` | `Dw` | `D1mw` | `DLmr` | `DLmw` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `stock` | 318.60M | 0.00% | 69.48M | 55.67M | 1.208M | 0.741M | 0.807M |
+| `settle` | 305.56M | **-4.09%** (-13.04M) | **55.60M (-20.0%)** | **41.27M (-25.9%)** | 1.224M | **0.491M (-33.7%)** | 0.826M |
+| `selfdesc` | 302.39M | **-5.09%** (-16.21M) | 69.26M (-0.3%) | 54.21M (-2.6%) | 1.163M | 0.806M | **0.758M (-6.1%)** |
+| **`composed`** | **290.26M** | **-8.90%** (-28.34M) | **55.51M (-20.1%)** | **41.00M (-26.4%)** | 1.195M | **0.530M (-28.5%)** | **0.800M (-0.9%)** |
+
+- **Orthogonality confirmed:** `composed` captures **96.9%** of the exact sum of `Ir` reductions (`-28.34M` vs `-29.25M`) while retaining `settle`'s `-20.1%` reads, `-26.4%` writes, and `-28.5%` LL read misses and cutting `DLmw` below `stock`.
+- **`w00.bz2` `mibz2-whole` (`decode_parallel`, `T=4`):** `settle` cuts `Ir` `341.16M -> 330.61M (-3.09%)`, `Dr` `88.40M -> 74.26M (-16.0%)`, `Dw` `78.18M -> 63.30M (-19.0%)`, and `DLmr` `1.189M -> 0.799M (-32.8%)` — confirming worker-side settlement survives complete contiguous output allocation and assembly intact.
+- **`runs.bz2` guard (`mibz2-inmem-lent`, `T=4`):** `stock` `7.67M Ir` vs `settle` `7.82M (+1.95%)`, `selfdesc` `7.88M (+2.7%)`, `composed` `8.00M (+4.3%)`, with identical cache misses (`D1mw=0.055M, DLmr=0.082M, DLmw=0.052–0.053M`) — confirming zero quadratic rescan or expansion blowup.
+
+## 4. Stage 2: Paired VM Diagnostic Screen (`default` release `lto = "fat"`, 2-vCPU Xeon VM)
+
+*VM evidence is engineering diagnostic only (wall times include shared-host runqueue wait under concurrent peers; CPU time isolates execution). No physical i9 speed claim is made here.*
+
+| Workload (`T=4`) | `settle/stock` CPU [95% CI] | `selfdesc/stock` CPU [95% CI] | `composed/stock` CPU [95% CI] | `composed/settle` CPU [95% CI] | Interaction CPU | RSS `composed/stock` |
+| --- | --- | --- | --- | --- | --- | ---: |
+| **Wikidata ×4 `decode_parallel` (`mibz2-whole`, n=5)** | **0.9743** [0.9448, 1.0047] (5/5) | **0.9671** [0.9363, 0.9990] (5/5) | **0.9407** [0.9077, 0.9749] (5/5) | **0.9656** [0.9494, 0.9820] (5/5) | **0.9984** [0.9567, 1.0419] | 1.0007× (881.4 MiB) |
+| **Wikidata ×4 `BzReader::parallel_in_memory` (`lent`, n=5)** | 0.9907 [0.9638, 1.0184] (3/5) | **0.9655** [0.9374, 0.9944] (5/5) | 0.9631 [0.8908, 1.0414] (4/5) | 0.9721 [0.9116, 1.0367] (4/5) | 1.0069 [0.9613, 1.0547] | 1.0022× (91.9 MiB) |
+| `records` guard (`lent`, n=3) | 0.9810 [0.9176, 1.0488] (2/3) | 0.9572 [0.8586, 1.0670] (3/3) | 0.9661 [0.9161, 1.0188] (3/3) | **0.9848** [0.9709, 0.9990] (3/3) | 1.0289 | 0.9875× |
+| `random` guard (`lent`, n=3) | 1.0234 [0.9270, 1.1298] (1/3) | 1.0054 [0.9516, 1.0622] (1/3) | 1.0100 [0.8698, 1.1729] (1/3) | 0.9870 [0.9059, 1.0752] (1/3) | 0.9817 | 0.9780× |
+| `runs` guard (`lent`, n=3) | 1.0239 [0.9562, 1.0963] (1/3) | 1.0261 [0.8633, 1.2197] (1/3) | 1.0286 [0.9786, 1.0811] (0/3) | 1.0046 [0.9654, 1.0454] (1/3) | 0.9790 | 1.0087× |
+| **`text` guard (`lent`, n=3) — caution preserved** | **0.9794** [0.9097, 1.0546] (2/3) | **1.0578** [1.0505, 1.0652] (0/3) | 1.0204 [0.9362, 1.1121] (1/3) | 1.0418 [0.9330, 1.1632] (1/3) | 0.9848 | 1.0235× |
+
+**Key negative/caution finding preserved:** on `text.bz2`, `settle` alone is cleanly neutral-to-positive (`0.9794` CPU, `-2.8 MiB` RSS), whereas `selfdesc` alone regresses `+5.78%` CPU (`1.0578 [1.0505, 1.0652]`, `0/3`), likely from eager `SelfDesc16::default()` allocation or code-layout shift when `OpenCells` refuses `text` blocks (`r/n >= 0.28`). Therefore, the physical i9 comparison explicitly measures **both** `settle` alone and `composed` against `stock` across `wikidata ×4` and all three pinned guard corpora (`text`, `runs`, `random`), with `score.py` choosing `ADVANCE-COMPOSED`, `ADVANCE-SETTLE`, `GUARD-CONFLICT`, `MEMORY-CONFLICT`, `RETIRE`, or `UNRESOLVED`.
+
+## 5. Frozen Physical i9 Cooperative Comparison (`bench-osf-settled-guarded-i9`)
+
+- **Plan:** `bench/cooperative/bench-osf-settled-guarded-i9.json` (schema 2, `comparative-development`, `2` batches × `8` paired rounds = `16` pairs, `1` warmup/batch, `batch_seconds = 900`, `budget_seconds = 1800`).
+- **Grid:** `6` arms (`{stock,settle,composed}-{lent,whole}`) × `2` thread counts (`5T` post-`#3468` OpenCells + `10T` unpinned pool) × `4` pinned corpora (`wikidata.bz2` ×4 in-memory `838.8 MB`, `text.bz2`, `runs.bz2`, `random.bz2`).
+- **Next step:** independent exact-head review under `bench/cooperative/LIFECYCLE.md §3` (`Verdict: FIT TO QUEUE` + `Reviewer instance: <16 hex>`), green CI, merge registration to `master`, then one verified completion row for `bench-osf-settled-guarded-i9` behind release work. No adoption authority or production edit here.
