@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "10:06Z sweep: archived peers 1 (#3399 merged bb1324b8, hold decoder-composition--u8-handover-production released=true), 4 (second #3399 B5 PASS 6347865348, #3421), 5 (#3397 B5 review 6348124162, #3423): each idle completed, READY TO ARCHIVE, unpushed_work false. Outstanding: peer3 running (0.5.28 record #3424; scaling re-armed at 0282dbd5), peer2 idle review_ready (#3402 validity repair, hold retry). Owner direction recorded on #3425 (claim release-ready-ref-gate, open). native archives=3; verified terminal retirements=3; outstanding custody=2",
+  "reason": "10:12Z sweep: #3425 merged 00b93901 (claim release-ready-ref-gate open). peer2 idle review_ready: #3405 merged, #3426 CI pending, own re-check 10:18Z; peer3 running on history/0-5-28-in-memory (0.5.28 History readback). Neither terminal; no archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-15T10:06:14Z"
+  "updated_at": "2026-12-15T10:12:41Z"
 }
