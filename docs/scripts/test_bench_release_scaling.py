@@ -256,8 +256,13 @@ class DecodeParallel(unittest.TestCase):
         ms = screen["milestone"]
         self.assertAlmostEqual(x4["mbps"][ms["arm"]][str(ms["threads"])] / 1000, 6.30, places=2)
         self.assertLess(x4["change"]["lent"]["10"][2], 0)  # faster beyond noise
-        self.assertFalse([r for r in asset["runs"] if r["id"] in {x["id"] for x in im}])
-        self.assertFalse([r for r in asset["decode_parallel"]["runs"] if r["id"] in {x["id"] for x in im}])
+        # IDs are directory names within a view. All three jobs can finish on
+        # the same host and date at the same release, giving the same name.
+        self.assertEqual(im, [brs.im_data(p) for p in brs.im_records()])
+        for r in asset["runs"] + asset["decode_parallel"]["runs"]:
+            self.assertNotIn("release", r)  # only in-memory records name one release
+            for corpus in r["corpora"].values():
+                self.assertTrue(set(brs.IM_ARMS).isdisjoint(corpus["mbps"]))
         self.assertIn("838,800,784 bytes of output", brs.IM_OUT.read_text())
 
 

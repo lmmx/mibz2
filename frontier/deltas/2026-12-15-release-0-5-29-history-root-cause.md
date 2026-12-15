@@ -1,0 +1,11 @@
+claim: release-0-5-29-history
+by: claude-code
+outcome: partial
+evidence: owner-supplied workstation logs await-submit-bench-release-scaling-20261215T151758Z.log and await-submit-bench-release-decode-parallel-20261215T151944Z.log (summarised by the owner, 15 December 2026); receipts/bench-release-scaling/20261215T151807Z-13b237d20a70 and receipts/bench-release-decode-parallel/20261215T151952Z-13b237d20a70 (exit 1, no evidence); examples/ab.rs at v0.5.29 (`RunArm::parse`, `VALIDATE_SERIAL`/`VALIDATE_PARALLEL`); v0.5.28 examples/ab.rs; .github/workflows/bench.yml (`LEGACY_AB_BASE`)
+
+**Root cause (owner-supplied logs, confirmed by reproduction).** Both runs failed with `cannot validate ... did not accept the arm (exit status: 0)` followed by the historical executable's usage text. The v0.5.29 `ab` validates each external `ARM@EXE` with `ab validate --arms NAME` and accepts only the exit-0 reply `ab validate/1 serial` or `parallel`. The v0.5.28 executable predates the protocol, so `validate` prints usage and exits 0. The first reading (the second base reference) was wrong: both recipes drive both tags from the newer `ab`, and in-memory builds one tag. Both arms exist in v0.5.28 (`mibz2`, `mibz2-whole`). The v0.5.29 and v0.5.28 executables built from the tags reproduce the failure exactly.
+
+**Decision.** The workstation log diagnosis no longer needs the owner: the `needs_louis` entry is cleared. The repair follows `bench.yml`'s `LEGACY_AB_BASE`: bench/legacy_ab.py plans the comparison, keeping the current driver for two protocol-speaking builds and otherwise having the older release's own driver run both builds as `ARM@EXE` children, after a probe run proves both decode one input to the true size and the same hash. Exit status zero is never taken as validation. Pre-timing failure is kept for a current harness that rejects an arm, a wrong reply, a failed, short or disagreeing probe, and an arm the newer harness does not know. The repair is #3525.
+
+**What's next.** Merge #3525, re-arm both runs at fresh master pins (a queue-only PR, one ready signal at a time), read back, record the two bundles beside the retained in-memory evidence (`release-scaling/in-memory-20261215T144324Z`, unchanged), then the History checks.
+**Incidents:** none filed.
