@@ -11,4 +11,4 @@ question = "Can composing economical inline-packed quantum OSF pages (PackedQuan
 draws_on = ["src/open/out_tail_tour.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "src/open.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "src/pooled.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "research/composition-probes/pool-ideal-delivery@9a8eecd7db23414e8abb05f2669be5d58621fcd5"]
 checkpoint = "research/packed-quantum-uninit-spell"
 base = "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
-released = false
+released = true
