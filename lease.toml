@@ -1,0 +1,14 @@
+id = "decoder-composition--lf-stop-distance"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "b1d764951295"
+claimed_at = "2026-12-15T18:56:50+00:00"
+expires = "2026-12-15T22:56:50+00:00"
+owned_paths = ["research/composition-probes/lf-stop-distance/"]
+mechanisms = ["quantized-lf-absorber-distance"]
+programmes = ["decoder-composition"]
+question = "Can each segmented LF anchor point into a private distance ramp so a lane executes fixed unmarked byte steps and reads its successor segment and overshoot from the final address? Target primary text Runs and dense Column with all table growth, tail, assembly and reader costs. No LF powers, full table repack, Open route, entropy, MTF or spelling changes."
+draws_on = ["fa58a02f948b4ba323f9a0353b4d52ce56875512:src/bwt.rs", "fa58a02f948b4ba323f9a0353b4d52ce56875512:docs/journal/2026-11-27-explore/segmented-fallback-dissection.md"]
+checkpoint = "research/lf-stop-distance"
+base = "fa58a02f948b4ba323f9a0353b4d52ce56875512"
+released = false
