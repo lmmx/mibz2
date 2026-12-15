@@ -7,7 +7,7 @@ priority = 1      # a release is P1, always, once recognised (Louis, 27 November
 status = "open"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release-0528"]
-needs_louis = ""
+needs_louis = "RELEASING §3.5 exact-pin waiver to publish 0.5.28 at bb6d710c4f (#3047 + #3394) against py-0.5.27 ea0bbacc: the frozen preflight at 2a34e816 read VALID FAIL on one cell, Wikidata 20T 1.0150 [1.0003, 1.0299] (CPU 0.999), a path the release does not change (only the one-thread Seq path changed); every other cell within noise, Wikidata 1T 0.7397 [0.7183, 0.7617] and peak RSS 0.591. Recommend granting it (as #3380 for 0.5.27); the second preflight at bb6d710c (queued 839a0b34) is reported to you whatever it reads and does not override the first. Waiver line needed in decisions.md: release-preflight-waiver: bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a ea0bbacc1cbfcb5c03529b6dd688798c67143fc4. See frontier/deltas/2026-12-15-release-0-5-28-preflight-fail.md."
 question = """
 Release mibz2 0.5.28 by docs/RELEASING.md, the first of the owner's overnight successive releases (owner direction, 15 December 2026, decisions.md via #3389: "Publish 0.5.28 as soon as a worthwhile coherent set of improvements is validated ... Do not hold validated improvements indefinitely for less mature candidates.").
 
