@@ -1,0 +1,85 @@
+"""Stage ONLY committed files under target/ for `bench-interval-rle1-tilecrc-i9`."""
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+PROBE = HERE.relative_to(ROOT)
+INPUTS = (
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain.toml",
+    "README.md",
+    "src",
+    "examples",
+    "tests",
+    "benches",
+    "research/composition-probes/cycle-tape-emitter-i9/src",
+)
+
+sys.path.insert(0, str(HERE))
+import build_probe as bp  # noqa: E402
+
+
+def replace_once(text: str, old: str, new: str, label: str) -> str:
+    cnt = text.count(old)
+    if cnt != 1:
+        raise ValueError(f"{label}: expected 1 match, found {cnt}")
+    return text.replace(old, new, 1)
+
+
+def stage(dest: Path, kind: str) -> None:
+    if kind not in ("stock", "overlay"):
+        raise ValueError(f"unknown stage kind: {kind}")
+    dest = dest.resolve()
+    if ROOT / "target" not in dest.parents:
+        raise ValueError("stage inside target/")
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, str(PROBE)], cwd=ROOT)
+    subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
+    probe = dest / PROBE
+    if kind == "overlay":
+        bp.apply_overlay(dest, include_unit_tests=False)
+    driver = (probe / "ab_driver.rs").read_text(encoding="utf-8")
+    ab = dest / "examples" / "ab.rs"
+    source = ab.read_text(encoding="utf-8")
+    if "fn interval_rle_run" in source:
+        raise ValueError("examples/ab.rs already patched")
+    source = replace_once(
+        source,
+        "enum Decoder {\n    Mibz2,",
+        "enum Decoder {\n    Mibz2,\n    IntervalRleLent,\n    IntervalRleWhole,",
+        "ab.rs Decoder enum",
+    )
+    parse_arms = (
+        '            "stock_lent" => Decoder::IntervalRleLent,\n'
+        '            "stock_whole" => Decoder::IntervalRleWhole,\n'
+        if kind == "stock"
+        else '            "w_lent" | "e_lent" | "ew_lent" => Decoder::IntervalRleLent,\n'
+        '            "ew_whole" => Decoder::IntervalRleWhole,\n'
+    )
+    source = replace_once(
+        source,
+        '            "mibz2" => Decoder::Mibz2,',
+        parse_arms + '            "mibz2" => Decoder::Mibz2,',
+        "ab.rs FromStr",
+    )
+    source = replace_once(
+        source,
+        "        Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),",
+        "        Decoder::IntervalRleLent => interval_rle_run(false, threads, path, h, last),\n"
+        "        Decoder::IntervalRleWhole => interval_rle_run(true, threads, path, h, last),\n"
+        "        Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),",
+        "ab.rs decode dispatch",
+    )
+    ab.write_text(source + "\n" + driver, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    stage(Path(sys.argv[1]), sys.argv[2])

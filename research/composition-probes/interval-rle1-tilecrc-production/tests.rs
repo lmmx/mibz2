@@ -1,0 +1,152 @@
+// Appended inside `#[cfg(test)] mod tests` of `src/open.rs` in the staged candidate build.
+mod interval_rle_prod_tests {
+    use crate::{
+        decode, decode_block, decode_blocks, decode_parallel, decode_with, BzReader, ErrorKind,
+        Kernels, Scratch,
+    };
+    use std::io::{BufRead, Cursor, Read};
+
+    fn bz2_compress(input: &[u8], level: u32) -> Vec<u8> {
+        use bzip2::read::BzEncoder;
+        use bzip2::Compression;
+        let mut enc = BzEncoder::new(input, Compression::new(level));
+        let mut out = Vec::new();
+        enc.read_to_end(&mut out).unwrap();
+        out
+    }
+
+    fn verify_all_routes(raw: &[u8], bz: &[u8]) {
+        // 1. decode()
+        assert_eq!(decode(bz).unwrap(), raw, "decode mismatch");
+        // 2. decode_with::<OpenCells>
+        assert_eq!(
+            decode_with::<crate::bwt::OpenCells>(bz, Kernels::detect()).unwrap(),
+            raw,
+            "decode_with::<OpenCells> mismatch"
+        );
+        // 3. BzReader::new (sequential direct-out)
+        let mut seq_out = Vec::new();
+        BzReader::new(Cursor::new(bz))
+            .read_to_end(&mut seq_out)
+            .unwrap();
+        assert_eq!(seq_out, raw, "BzReader::new mismatch");
+        // 4. BzReader::parallel_in_memory (lent via BufRead + read) at 2W and 4W
+        for w in [2usize, 4] {
+            let mut r = BzReader::parallel_in_memory_as(bz.to_vec(), w, Some(w));
+            let mut lent_out = Vec::new();
+            loop {
+                let chunk = r.fill_buf().unwrap();
+                if chunk.is_empty() {
+                    break;
+                }
+                let n = chunk.len();
+                lent_out.extend_from_slice(chunk);
+                r.consume(n);
+            }
+            assert_eq!(lent_out, raw, "parallel_in_memory lent {w}W mismatch");
+
+            let mut read_out = Vec::new();
+            BzReader::parallel_in_memory_as(bz.to_vec(), w, Some(w))
+                .read_to_end(&mut read_out)
+                .unwrap();
+            assert_eq!(read_out, raw, "parallel_in_memory read {w}W mismatch");
+        }
+        // 5. decode_parallel (complete contiguous whole-output Vec) at 1W, 2W, 4W
+        for w in [1usize, 2, 4] {
+            let whole = decode_parallel(bz, w).unwrap();
+            assert_eq!(whole, raw, "decode_parallel {w}W mismatch");
+        }
+        // 6. decode_blocks (multi-block range into pre-populated Vec)
+        let mut range_out = b"prefix:".to_vec();
+        for sp in crate::scan(bz) {
+            let sp = sp.unwrap();
+            let _ = decode_blocks(
+                bz,
+                sp.start_bit,
+                sp.end_bit,
+                sp.level,
+                Kernels::detect(),
+                &mut range_out,
+            )
+            .unwrap();
+        }
+        assert_eq!(&range_out[7..], raw, "decode_blocks non-empty out mismatch");
+    }
+
+    #[test]
+    fn interval_rle_edge_runs_and_seams_exact() {
+        let mut cases: Vec<Vec<u8>> = Vec::new();
+        // Exact 4-byte runs (count=0), 5-byte (count=1), 259-byte (count=255), 260-byte
+        let mut rich = Vec::with_capacity(40_000);
+        for i in 0..120u32 {
+            rich.extend_from_slice(b"{\"id\":\"Q");
+            rich.extend_from_slice(i.to_string().as_bytes());
+            rich.extend_from_slice(b"\",\"a\":\"aaaa\",\"b\":\"bbbbb\",\"c\":\"");
+            rich.resize(rich.len() + 259, b'z');
+            rich.extend_from_slice(b"\",\"d\":\"");
+            rich.resize(rich.len() + 260, b'q');
+            rich.extend_from_slice(b"\",\"e\":\"ddddcccc00001111\"}\n");
+        }
+        cases.push(rich);
+
+        // Start-of-block quartet + end-of-block quartet
+        let mut edge = Vec::new();
+        edge.extend_from_slice(b"aaaa");
+        for i in 0..800u32 {
+            edge.extend_from_slice(b"xyzw0123");
+            if i % 17 == 0 {
+                edge.extend_from_slice(b"mmmm");
+            }
+            if i % 31 == 0 {
+                edge.extend_from_slice(b"nnnnn");
+            }
+        }
+        edge.extend_from_slice(b"pppp");
+        cases.push(edge);
+
+        // Periodic / repeating stream (exercises repeat/off-cycle guard)
+        cases.push(b"abcdaaaabefg".repeat(2500));
+        cases.push(b"aabaabaaaa".repeat(3000));
+        // Uniform single byte
+        cases.push(vec![b'X'; 50_000]);
+        // Binary alternating with count-equals-letter and adjacent quartets
+        let mut bin = Vec::with_capacity(32_000);
+        for i in 0..2000u32 {
+            let b = (i & 15) as u8;
+            bin.extend_from_slice(&[b, b, b, b, (i & 3) as u8, b.wrapping_add(1), b.wrapping_add(2)]);
+        }
+        cases.push(bin);
+
+        for raw in &cases {
+            let bz = bz2_compress(raw, 9);
+            verify_all_routes(raw, &bz);
+        }
+    }
+
+    #[test]
+    fn interval_rle_bad_crc_preserves_out_and_errors() {
+        let mut raw = Vec::with_capacity(60_000);
+        for i in 0..600u32 {
+            raw.extend_from_slice(b"{\"entity\":\"Q");
+            raw.extend_from_slice(i.to_string().as_bytes());
+            raw.extend_from_slice(b"\",\"run\":\"aaaa\",\"val\":\"bbbbbb\"}\n");
+        }
+        let bz = bz2_compress(&raw, 9);
+        // Parse the first block and corrupt its stored CRC
+        let mut br = crate::bits::Bits::at(&bz, 32);
+        let crate::block::Item::Block(mut blk) = crate::block::read_item(&mut br, 9, Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        blk.crc ^= 0x0000_0001;
+        let mut s = Scratch::<crate::bwt::OpenCells>::default();
+        let mut out = Vec::new();
+        let err = decode_block(&blk, Kernels::detect(), &mut s, &mut out).unwrap_err();
+        assert!(matches!(err, ErrorKind::BlockCrc { .. }), "got {err:?}");
+        assert!(out.is_empty(), "bad CRC must leave empty out empty");
+
+        let mut out2 = b"keep-me".to_vec();
+        let err2 = decode_block(&blk, Kernels::detect(), &mut s, &mut out2).unwrap_err();
+        assert!(matches!(err2, ErrorKind::BlockCrc { .. }), "got {err2:?}");
+        assert_eq!(out2, b"keep-me", "bad CRC must preserve existing out prefix");
+    }
+}
