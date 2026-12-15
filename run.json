@@ -5,11 +5,11 @@
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Owner authorised one additional independent reviewer for #3433: launched with source repo, told take one with review preference. Owner also asked peer 2 to run 0.5.29 CI/paired Benchmark concurrently with the sweep; relayed. Custody extended past 12:22Z. native archives=3; verified terminal retirements=3; outstanding custody=2.",
+  "reason": "Owner standing authorisation: further individual reviewers for genuine release-critical review bottlenecks within existing limits, no return to owner per decision; no general swarm. Reviewer 5 for #3433 running (repo attached at creation). Peer 2: 0.5.29 Benchmark dispatched, sweep and preflight pending. native archives=3; verified terminal retirements=3; outstanding custody=2.",
   "requested": 4,
   "started": 5,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-15T11:45:01Z"
+  "updated_at": "2026-12-15T11:45:35Z"
 }
