@@ -5,11 +5,11 @@
   "custodian": "870ea74c8a1b2078",
   "custody_deadline": "2026-12-15T15:31:36Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; shared preference: Discover the final output earlier in the mathematics of decompression (Preference swarm 6); Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 6; shared preference: Discover the final output earlier in the mathematics of decompression (Preference swarm 6); Peer 1 own-clone preflight passed (isolated single-worktree full clone at 4d9f74d8, Rust 1.99.1 warmed, research refs verified accessible); Peers 2-6 admitted concurrently, 0 refused; bounded join active, no refill; native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-15T13:31:36Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-15T13:32:18Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-15T13:33:36Z"
 }
