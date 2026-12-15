@@ -46,7 +46,7 @@ such intervals. The number of set bits below a lane is its column.
 Read those Q-byte records with stride Q times the active count until
 the saved length has been emitted. All partial records are right aligned.
 
-There is no separate zero-filled table. The reserved LF extension is
+The main table retains its original packing. The reserved LF extension is
 16,384 u32 words. The byte store needs at most n + 16,384 bytes even
 when one of the 512 segments owns almost the whole block. The saved
 entry arrays and width changes are fixed size. Growth of the main byte
@@ -158,3 +158,19 @@ separate-suffix build. The checked bounds screen on text gave 0.905,
 the power-of-two masked alternative 0.990, and the bounded continuation
 0.944. Shared-VM timing varied substantially. These are exploration
 figures, superseded by the locked reader above.
+
+## Additional safety checks
+
+Clippy with warnings denied, formatting and strict-provenance Miri on
+the small case passed. In 42 seconds per mode, seed 722836, classic
+ran 46,958 cases, read-api 915 and pipeline 546, with zero failures.
+The two randomised streams refused by classic are the existing
+compatibility exception. The fuzz profile enables overflow checks and
+debug assertions. See data/fuzz-*.txt. From the staged candidate use
+
+```sh
+cargo build --locked --profile fuzz --example fuzz
+for mode in classic read-api pipeline; do
+    taskset -c 0-3 target/fuzz/examples/fuzz 42 722836 "bad-$mode" "$mode"
+done
+```
