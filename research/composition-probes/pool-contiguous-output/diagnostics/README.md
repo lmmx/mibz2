@@ -89,3 +89,34 @@ span 0.54 to 1.72 and expose no reliable phase attribution. The small
 eight-block workload still warrants scrutiny of worker startup and
 scheduling. Both text sizes retain the registered i9 guard. These VM
 diagnostics support no physical speed, transfer or adoption claim.
+
+## The constrained-address-space exclusion
+
+The production limitation in the registration is reproducible. On Linux,
+Python 3.11 or later, build the release library as above, then run
+
+```sh
+rustc --edition 2021 -O --extern mibz2=target/release/deps/libmibz2.rlib \
+    -L dependency=target/release/deps "$D/diagnostics/pressure.rs" -o target/pressure
+python3 "$D/diagnostics/pressure.py" target/pressure
+```
+
+The driver reads its whole input, then decodes at four threads and emits
+every byte for an independent SHA-256 comparison. The subprocess alone has
+a 680 MiB address-space limit, no core dumps and two glibc arenas. Three
+80 MiB results derive from concatenated base64-encoded seeded noise with
+a ratio close to 1.32, following #3294 review 6323285680.
+
+At the reviewed pin the three public controls passed. The research arm
+passed with 1 MiB BZh9 streams. With 1 MiB BZh1 streams and 64 KiB BZh9
+streams its requests for 880 MiB and 1 GiB respectively failed by SIGABRT.
+See [the raw output](pressure-reviewed.txt). The limit and the input shapes
+are external to the registered i9 development screen. The result blocks
+production as-is, even if the four registered cells at every thread
+count meet their performance guards. The caller-owned route makes no
+output reservation and is unaffected.
+
+A second local variant will test fallible bounded growth. It must match
+every public control here, preserve the direct-path parity guards and
+recover through the production decoder when the destination cannot grow.
+No further physical attempt is authorised.

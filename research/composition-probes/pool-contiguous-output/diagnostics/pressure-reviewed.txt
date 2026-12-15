@@ -1,0 +1,10 @@
+level9-1024KiB input=63360560 compressed bytes
+level9-1024KiB shipped exit=0 fallback=false size=83886080
+level9-1024KiB placed exit=0 fallback=false size=83886080
+level1-1024KiB input=63471200 compressed bytes
+level1-1024KiB shipped exit=0 fallback=false size=83886080
+level1-1024KiB placed exit=-6 memory allocation of 922746880 bytes failed note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+level9-64KiB input=63554560 compressed bytes
+level9-64KiB shipped exit=0 fallback=false size=83886080
+level9-64KiB placed exit=-6 memory allocation of 1073741824 bytes failed note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+research arm exceeds the control envelope
