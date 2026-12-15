@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, safety, exactness, and frozen-contract review of PR #3498 (osf-page-settlement-guarded-production, bench-osf-settled-guarded-i9) at exact head 7acc879b820833e962bed09137aa1a514e001f34 for physical i9 queueing fitness."
 draws_on = ["decoder-composition--osf-page-settlement-guarded-production@7acc879b820833e962bed09137aa1a514e001f34"]
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
