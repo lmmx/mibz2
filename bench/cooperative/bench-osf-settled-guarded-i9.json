@@ -4,8 +4,8 @@
   "investigation": "decoder-composition--osf-page-settlement-guarded-production",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "baseline": "9a8eecd7db23414e8abb05f2669be5d58621fcd5",
-    "candidate": "42fa2d696e57960097da8ab1921b866a3e161ed2"
+    "baseline": "e2c59f3fe9e3de6a2dfe09fe9e93d36554ad8149",
+    "candidate": "bf684aecf87300597d05a216bed20b0beb0204d0"
   },
   "note": "Guarded zero-TLS zero-grant earned 8 KiB OSF page settlement (settle) and its composition with safe SelfDesc16 direct-page movups spelling (composed) vs post-#3468 production master (stock) at 10T unpinned on Wikidata x4 (838.8 MB) and pinned text/runs/random guards, measuring both public BzReader::parallel_in_memory lent delivery and complete contiguous decode_parallel. See research/composition-probes/osf-page-settlement-guarded-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
   "batches": 2,
