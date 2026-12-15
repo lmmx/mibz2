@@ -1,11 +1,13 @@
 mod bits;
 mod operand;
+mod operand_v2;
 mod stock_u8;
 
 use bits::Bits;
 use mibz2::block::{read_item, Item, Symbols};
 use mibz2::{decode_block, ErrorKind, Kernels, Scratch};
 use operand::{scan_block_operand, OperandScratch, OperandStats, OperandTable};
+use operand_v2::{scan_block_fast, FastOperandScratch, FastStats};
 use std::path::Path;
 use stock_u8::{
     parse_block_header_only, scan_block_stock_u8, HeaderOrEnd, ScanItem, StockScratch, SymBuf,
@@ -16,30 +18,24 @@ use stock_u8::{
 enum Arm {
     S0StockU8,
     C1W7Ov1Pshufb,
-    C2W7Ov1Scalar,
-    C3W7NoovScalar,
-    C4W6Ov1Scalar,
-    C5W6NoovScalar,
+    R1W7Ov1Leaf,
+    R2W6Ov1Leaf,
 }
 
 impl Arm {
-    const ALL: [Arm; 6] = [
+    const ALL: [Arm; 4] = [
         Arm::S0StockU8,
         Arm::C1W7Ov1Pshufb,
-        Arm::C2W7Ov1Scalar,
-        Arm::C3W7NoovScalar,
-        Arm::C4W6Ov1Scalar,
-        Arm::C5W6NoovScalar,
+        Arm::R1W7Ov1Leaf,
+        Arm::R2W6Ov1Leaf,
     ];
 
     fn name(self) -> &'static str {
         match self {
             Arm::S0StockU8 => "S0_stock_u8",
             Arm::C1W7Ov1Pshufb => "C1_w7_ov1_pshufb",
-            Arm::C2W7Ov1Scalar => "C2_w7_ov1_scalar",
-            Arm::C3W7NoovScalar => "C3_w7_noov",
-            Arm::C4W6Ov1Scalar => "C4_w6_ov1",
-            Arm::C5W6NoovScalar => "C5_w6_noov",
+            Arm::R1W7Ov1Leaf => "R1_w7_ov1_leaf",
+            Arm::R2W6Ov1Leaf => "R2_w6_ov1_leaf",
         }
     }
 
@@ -51,7 +47,6 @@ impl Arm {
 struct StreamSummary {
     blocks: usize,
     total_syms: usize,
-    total_pos256: usize,
     hash: u64,
     build_ns: u64,
     exec_ns: u64,
@@ -68,8 +63,6 @@ fn fnv_mix(mut h: u64, bytes: &[u8]) -> u64 {
 }
 
 /// Scan an entire (possibly multi-stream) `.bz2` buffer with the chosen `arm`.
-/// When `HASH_OUT` is true, hashes every block's `SymBuf` (`bytes`, `pos256`, final `bit_pos`)
-/// for verification; when false, measures pure scan work with zero hashing overhead.
 #[inline(never)]
 fn scan_stream<const HASH_OUT: bool, const STATS: bool>(
     data: &[u8],
@@ -79,18 +72,17 @@ fn scan_stream<const HASH_OUT: bool, const STATS: bool>(
     let mut pos = 0usize;
     let mut blocks = 0usize;
     let mut total_syms = 0usize;
-    let mut total_pos256 = 0usize;
     let mut hash = 0xcbf29ce484222325u64;
     let mut build_ns = 0u64;
     let mut exec_ns = 0u64;
     let mut stats = OperandStats::default();
+    let mut fstats = FastStats::default();
     let mut syms = SymBuf::default();
 
     let mut sc_stock = StockScratch::default();
     let mut sc_7_ov = OperandScratch::<7, true>::default();
-    let mut sc_7_no = OperandScratch::<7, false>::default();
-    let mut sc_6_ov = OperandScratch::<6, true>::default();
-    let mut sc_6_no = OperandScratch::<6, false>::default();
+    let mut sc_r1 = FastOperandScratch::<7, 256>::default();
+    let mut sc_r2 = FastOperandScratch::<6, 128>::default();
 
     if data.is_empty() {
         return Err(ErrorKind::Empty);
@@ -125,42 +117,22 @@ fn scan_stream<const HASH_OUT: bool, const STATS: bool>(
                     &mut exec_ns,
                     timing_split,
                 ),
-                Arm::C2W7Ov1Scalar => scan_block_operand::<7, true, true, STATS>(
+                Arm::R1W7Ov1Leaf => scan_block_fast::<7, 256, STATS>(
                     &mut br,
                     level,
                     &mut syms,
-                    &mut sc_7_ov,
-                    &mut stats,
+                    &mut sc_r1,
+                    &mut fstats,
                     &mut build_ns,
                     &mut exec_ns,
                     timing_split,
                 ),
-                Arm::C3W7NoovScalar => scan_block_operand::<7, false, true, STATS>(
+                Arm::R2W6Ov1Leaf => scan_block_fast::<6, 128, STATS>(
                     &mut br,
                     level,
                     &mut syms,
-                    &mut sc_7_no,
-                    &mut stats,
-                    &mut build_ns,
-                    &mut exec_ns,
-                    timing_split,
-                ),
-                Arm::C4W6Ov1Scalar => scan_block_operand::<6, true, true, STATS>(
-                    &mut br,
-                    level,
-                    &mut syms,
-                    &mut sc_6_ov,
-                    &mut stats,
-                    &mut build_ns,
-                    &mut exec_ns,
-                    timing_split,
-                ),
-                Arm::C5W6NoovScalar => scan_block_operand::<6, false, true, STATS>(
-                    &mut br,
-                    level,
-                    &mut syms,
-                    &mut sc_6_no,
-                    &mut stats,
+                    &mut sc_r2,
+                    &mut fstats,
                     &mut build_ns,
                     &mut exec_ns,
                     timing_split,
@@ -174,7 +146,6 @@ fn scan_stream<const HASH_OUT: bool, const STATS: bool>(
                 ScanItem::Block(_b) => {
                     blocks += 1;
                     total_syms += syms.bytes.len();
-                    total_pos256 += syms.pos256.len();
                     if HASH_OUT {
                         hash = fnv_mix(hash, &syms.bytes);
                         for &p in &syms.pos256 {
@@ -192,10 +163,17 @@ fn scan_stream<const HASH_OUT: bool, const STATS: bool>(
         }
     }
 
+    if matches!(arm, Arm::R1W7Ov1Leaf | Arm::R2W6Ov1Leaf) {
+        stats.books_used = fstats.books_used;
+        stats.books_operand = fstats.books_operand;
+        stats.books_fallback = fstats.books_fallback;
+        stats.escapes = fstats.escapes;
+        stats.ceiling_sum = fstats.ceiling_sum;
+    }
+
     Ok(StreamSummary {
         blocks,
         total_syms,
-        total_pos256,
         hash,
         build_ns,
         exec_ns,
@@ -298,6 +276,7 @@ fn verify_corpus(name: &str, data: &[u8], full_decode: bool) -> Result<(), Strin
                     }
                     ref_hash = fnv_mix(ref_hash, &br_ref.bit_pos().to_le_bytes());
                     if full_decode {
+                        block_out.clear();
                         let crc = decode_block(&b, Kernels::detect(), &mut bwt_scratch, &mut block_out)
                             .map_err(|e| format!("{name}: decode_block err {e}"))?;
                         if crc != b.crc {
@@ -364,6 +343,7 @@ fn verify_corpus(name: &str, data: &[u8], full_decode: bool) -> Result<(), Strin
                             eob: b.eob,
                             max_len: b.max_len,
                         };
+                        block_out.clear();
                         let crc = decode_block(&sym_obj, Kernels::detect(), &mut bwt_scratch, &mut block_out)
                             .map_err(|e| format!("{name} e2e decode_block err {e}"))?;
                         if crc != b.crc {

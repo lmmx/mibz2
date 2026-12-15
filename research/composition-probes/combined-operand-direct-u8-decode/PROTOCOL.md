@@ -53,3 +53,24 @@ Persistent II's fixed-address 7-bit PSHUFB scanner broke the serial bit-shift ad
 - **Rule 1 (Paid Single-Thread Scan Gate):** On full `wikidata.bz2` (and `wikidata_x4.bz2`), the winning fully paid combined-operand arm (charging header parsing, table compilation, execution, escapes, and fallback) achieves median paired CPU ratio **`<= 0.850x`** vs matched `S0_stock_u8` (`>= 9/11` wins in both `BASE` and `JCC-32B` builds), with no guard corpus regressing `> 1.030x` vs `S0_stock_u8`.
 - **Rule 2 (Paid Whole-Decoder Composition Gate):** When wired into the real consumer (`SymBuf` -> production `decode_block` / `decode_parallel` equivalent), the winning arm delivers a reproducible net whole-decode improvement on `wikidata_x4.bz2` without regressing guard corpora or peak RSS (`<= 1.05x`).
 - **Iteration / Rescue Rule:** If Attempt 1 fails Rule 1, diagnose exact cycle/instruction/cache/branch attribution via Valgrind Callgrind + `objdump -dC`. If an identifiable implementation or structural cost conceals a credible path, freeze an append-only **Attempt 2 Rescue** section below *before* timing it. Otherwise record an honest **SCOPED STOP** with full attribution.
+
+---
+
+## 5. Append-Only Attempt 2 Rescue (Frozen Before Timing)
+
+### 5.1 Attempt 1 Diagnosis (`84f8fd37c`, VM Diagnostic)
+Attempt 1 passed all Rule 0 gates (`27.7M` exhaustive self-checks, 7-corpus `SymBuf` + byte-exact CRC parity, 88-symbol 307-token synthetic counterexample, 10 malformed cases), but failed Rule 1 (`C1_w7_ov1_pshufb`: `1.669x` `wikidata`, `1.536x` `text`, `9.45x` `records`). Deterministic Callgrind (`text.bz2`) and `objdump -dC` pinpointed four exact, separable costs:
+1. **344-byte stack frame & register spills in `decode_run_x86`:** computing all 8 `(k, s, t)` before emitting plus 6 `vzeroupper`s around cold calls inflated `decode_run_x86` to `220M+ Ir`, `52M Dr`, and `29.5M Dw` (`~2.0x` `S0` `Ir`, `3.6x` `Dr`, `2.8x` `Dw`).
+2. **Split `next`/`give` arrays (`10.5 KiB/book` = `63 KiB > 32 KiB` L1d):** `D1mr` jumped `17.5x` (`4.42M` vs `252k` on `text.bz2`).
+3. **Redundant `h`-search & scattered compiler writes (`build_from_lens`):** `32.7 ms` on `wikidata` (`5.0x` `S0`'s `6.5 ms`, `36M Ir` on `text.bz2`) from sweeping `h = max_l..min_l` (~7 wasted passes/book) and zeroing 520-entry arrays per trial.
+4. **Unfiltered uniform/high-escape books:** uniform 8-bit `records` dropped to `H=7` (`78.1%` escapes -> `9.45x`); `runs` had `25.4%` escapes (`4.39x`).
+
+### 5.2 Attempt 2 Rescue Construction (Same Frozen Rules 0, 1, 2)
+1. **Zero-call, zero-spill leaf hot loop (`decode_groups_leaf`):** hoist `Patches::flush`, `decode_escape`, and `recover_bit_pos` strictly outside the inner loop (`0 vzeroupper` in hot loop); emit each tile immediately and speculatively inside the 8-tile unroll (rewinding `ck = start_ck` on rare escape/cut) so zero `k`/`ents`/`toks`/`nxts` arrays stay live across tiles.
+2. **Interleaved 32-byte `Row { next: [u8; 16], give: [u8; 16] }`:** places `next[k]` and `give[k]` on the same 64-byte cache line and keeps `rows`, `bank`, `low`, `perm` at constant offsets from one base pointer.
+3. **Fast direct compiler + Kraft escape-mass gate + per-book selector gate:** probe `H` starting at `max_l.min(12)` (step up if it fits, else down), compact active-class counting, fast single-`u64` `decode_escape`, gate operand activation on Kraft escape mass `<= 2.0%` (`esc_mass <= 20_972` of `2^20`) and `book_sels[g] >= BOOK_GATE` (routing uniform/high-escape/rare books straight to stock `Huff` in `< 0.5 us`).
+4. **Attempt 2 Arms:**
+   - `R1_w7_ov1_leaf`: `W=7, OV=true`, interleaved `Row[256]`, zero-spill speculative leaf, fast compiler + escape-mass gate.
+   - `R2_w6_ov1_leaf`: `W=6, OV=true`, interleaved `Row[128]` (`4 KiB` + `<= 2 KiB` bank -> `~31 KiB` for 6 books <= 32 KiB L1d), zero-spill speculative leaf, fast compiler + escape-mass gate.
+   - `R3_w7_ov1_leaf_bank16` (ablation/diagnostic if needed) or `R0_w7_scan_only` (non-spelling diagnostic to separate recurrence cost from spelling cost).
+
