@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "56cbee7f1c6cbbe0",
   "custody_deadline": "2026-12-15T18:14:52Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm 6 (owner bound 6): convert strongest new constructions into physical decoder gains (#3481,#3482,#3485,#3487,#3488,#3473,#3479,#3437,#3480,#3468,#3486). Warmed shared rustup 1.99.1; Peer 1 own-clone preflight launched. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-15T16:14:52Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-15T16:14:52Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-15T16:15:20Z"
 }
