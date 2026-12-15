@@ -254,16 +254,21 @@ class World:
                 entries.setdefault(parts[0], parts[1])
         return entries
 
+    def signal_rows(self, recipe, rev="refs/reconcile/default"):
+        text = self._show(rev, "bench/workstation-queue.txt")
+        if text is None:
+            raise Unavailable(f"cannot read the workstation queue at {rev}")
+        return [line for line in text.splitlines() if line.split()[:1] == [recipe]]
+
     def queue_rows(self, recipe):
         """Every queue row of the recipe on the default branch: (branch, args, refs), where args
         and refs are the comma lists of their columns (the columns are in the third to sixth
         fields, beside expect=, ahead of the free description)."""
-        text = self._show("refs/reconcile/default", "bench/workstation-queue.txt") or ""
         rows = []
-        for line in text.splitlines():
+        for line in self.signal_rows(recipe):
             parts = line.split()
-            if len(parts) < 2 or line.lstrip().startswith("#") or parts[0] != recipe:
-                continue
+            if len(parts) < 2:
+                raise Refused(f"{recipe}: incomplete queue row")
             col = {}
             for field in parts[2:6]:
                 key, eq, value = field.partition("=")
@@ -713,6 +718,75 @@ def check_release_refs(world, recipe):
                 )
 
 
+def check_signal_pin(world, recipe, sha, now, request=None):
+    """Fence a delayed ready job against the current queue, independently of other appends.
+
+    Manual dispatch runs at its original HEAD. The reconciler runs on fresh master and
+    checks its request's own lease, review, CI and remaining budget in evaluate_ready.
+    Neither path may substitute a different pin for a completion row.
+    """
+    if not RECIPE.fullmatch(recipe) or not SHA.fullmatch(sha):
+        raise Refused("invalid recipe or commit")
+    rows = world.signal_rows(recipe)
+    if request is None and rows != world.signal_rows(recipe, "HEAD"):
+        raise Refused(f"{recipe}: queue row changed since dispatch")
+    if len(rows) > 1:
+        raise Refused(f"{recipe}: duplicate queue rows")
+    if not rows:
+        return  # standalone signal
+    fields = rows[0].split()
+    if not any(s.startswith("pin=") for s in fields[2:]) and not re.search(
+        r"\S+--\S+ \(#\d+, review ", rows[0]
+    ):
+        return  # ordinary row, including repeat release recipes
+    # Exact rendering in frontier/tools/queue_rows.py. A completion is single use.
+    match = re.fullmatch(
+        r"(\S+) +(\S+) +expect=[1-9][0-9]{0,5}[smh] +pin=([0-9a-f]{40}) +"
+        r"([a-z0-9][a-z0-9._-]*--[a-z0-9-]+) \(#([1-9][0-9]{0,19}), review ([1-9][0-9]{0,19})\)", rows[0]
+    )
+    if not match or match[3] != sha or not BRANCH.fullmatch(match[2]):
+        raise Refused(f"{recipe}: invalid completion row or different pin")
+    branch, cid, pr, review = match[2], match[4], int(match[5]), int(match[6])
+    entries = list(world.queue())
+    if recipe not in entries or any(name.startswith(("bench-release-", "bench-recalibrate-"))
+           for name in entries[entries.index(recipe) + 1:]):
+        raise Refused(f"{recipe}: release priority changed")
+    if request is not None:
+        if (request["claim"], request["pr"], request["review"]) != (cid, pr, review):
+            raise Refused(f"{recipe}: request differs from the reviewed completion row")
+    else:
+        lease = world.lease(cid) or {}
+        try:
+            granted = dt.datetime.fromisoformat(lease["queue_granted_at"])
+            expires = dt.datetime.fromisoformat(lease["expires"])
+            live = granted <= now < expires and now < granted + dt.timedelta(hours=6)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            raise Refused(f"{recipe}: cannot establish the queue grant's lifetime") from None
+        if (
+            not live or lease.get("released") is not False
+            or lease.get("id") != cid or lease.get("queue_row") != recipe
+            or lease.get("queue_pin") != sha or lease.get("queue_pr") != pr
+            or lease.get("queue_review") != review
+            or not isinstance(lease.get("owned_paths"), list)
+            or f"bench/workstation-queue.rows/{recipe}" not in lease["owned_paths"]
+        ):
+            raise Refused(f"{recipe}: completion grant changed or expired")
+        programme = cid.partition("--")[0]
+        if _matching_open_flag(world, cid, recipe, lease) or _matching_open_flag(
+            world, programme, recipe, world.claim(programme) or {}
+        ):
+            raise Refused(f"{recipe}: open flag while waiting")
+    tags = world.tags()
+    if any(name in tags for name in (f"ready/{recipe}", f"hold/{recipe}", f"run-receipt/{recipe}/{sha}")):
+        raise Refused(f"{recipe}: ready, held or already receipted")
+    world._fetch("+refs/heads/evidence:refs/reconcile/evidence")
+    if _git(world.cwd, "ls-tree", "refs/reconcile/evidence", "--", f"receipts/{recipe}").stdout:
+        raise Refused(f"{recipe}: prior attempt requires readback")
+    ref = f"refs/heads/{branch}"
+    if _git(world.cwd, "ls-remote", "--refs", world.remote, ref).stdout.split() != [sha, ref]:
+        raise Refused(f"{recipe}: reviewed branch moved")
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -722,6 +796,7 @@ def evaluate_ready(world, req, now, when):
         raise Refused(f"hold/{recipe} is set")
     if world.queue().get(recipe) != req["branch"]:
         raise Refused(f"the queue does not list {recipe} on {req['branch']}")
+    check_signal_pin(world, recipe, sha, now, req)
     check_release_refs(world, recipe)
     programme, sep, slug = req["claim"].partition("--")
     investigation = bool(sep)
@@ -976,6 +1051,7 @@ def main(argv=None):
         "check-refs", help="refuse (exit 1) unless the recipe's release references are on origin"
     )
     c.add_argument("--recipe", required=True)
+    c.add_argument("--sha", help="also revalidate a pending manual ready signal at dispatch HEAD")
     c.add_argument("--remote", default="origin")
     c.add_argument("--default", default="master")
     a = ap.parse_args(argv)
@@ -1008,7 +1084,10 @@ def main(argv=None):
         return 0
     if a.cmd == "check-refs":
         try:
-            check_release_refs(World(a.remote, "", None, cwd, a.default), a.recipe)
+            world = World(a.remote, "", None, cwd, a.default)
+            if a.sha is not None:
+                check_signal_pin(world, a.recipe, a.sha, now)
+            check_release_refs(world, a.recipe)
         except (Refused, Unavailable) as e:
             print(f"::error::not ready: {e}")
             return 1

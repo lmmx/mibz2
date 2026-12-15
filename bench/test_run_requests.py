@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -1100,6 +1101,160 @@ class SecurityHardening(Fixture):
                 text = rr.render({**fields, key: fields[key] + "\n"})
                 with self.assertRaisesRegex(rr.Refused, f"bad {key}"):
                     rr.parse(text)
+
+
+class QueuedSignal(Fixture):
+    """Manual dispatch waits behind another tag writer. Exercise the actual script and origin."""
+
+    INV = "demo-prog--paired"
+
+    def setUp(self):
+        super().setUp()
+        self.row = f"{RECIPE}    {BRANCH}    expect=12m    pin={self.sha}    {self.INV} (#7, review 99)"
+        self.queue(self.row)
+        self.initial = git(self.work, "rev-parse", "HEAD")
+        git(self.work, "push", "-q", "origin", "HEAD:refs/heads/evidence")
+        self.grant()
+        (self.work / "bench/run_requests.py").write_bytes((HERE / "run_requests.py").read_bytes())
+        self.workflow = (HERE.parent / ".github/workflows/run-signal.yml").read_text()
+
+    def queue(self, *rows):
+        q = self.work / "bench/workstation-queue.txt"
+        q.write_text("# repo: o/r\n" + "\n".join(rows) + "\n")
+        git(self.work, "commit", "-qam", "update queue")
+        git(self.work, "push", "-q", "origin", "master")
+
+    def grant(self, **over):
+        now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+        data = dict(
+            id=self.INV, session=SESSION, released=False, queue_row=RECIPE, queue_pin=self.sha,
+            queue_pr=7, queue_review=99, queue_granted_at=now.isoformat(),
+            expires=(now + dt.timedelta(hours=1)).isoformat(),
+            owned_paths=[f"bench/workstation-queue.rows/{RECIPE}"],
+        )
+        data.update(over)
+        blob = git(self.work, "hash-object", "-w", "--stdin", input=rr.render(data))
+        tree = git(self.work, "mktree", input=f"100644 blob {blob}\tlease.toml\n")
+        commit = git(self.work, "commit-tree", tree, "-m", "grant")
+        git(self.work, "push", "-qf", "origin", f"{commit}:refs/heads/hold/{self.INV}")
+
+    def signal(self, sha=None, before=""):
+        section = self.workflow.split("      - name: Set the signal\n", 1)[1]
+        script = textwrap.dedent(section.split("        run: |\n", 1)[1].split("\n  retire:", 1)[0])
+        return subprocess.run(
+            ["bash", "-c", before + script], cwd=self.work,
+            env={**os.environ, "SIGNAL": "ready", "RECIPE": RECIPE, "SHA": sha or self.sha},
+            capture_output=True, text=True, timeout=25,
+        )
+
+    def reject(self, fragment, **kwargs):
+        result = self.signal(**kwargs)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(fragment, result.stdout + result.stderr)
+
+    def test_all_writers_keep_pending_jobs_in_one_group(self):
+        self.assertEqual(self.workflow.count("    concurrency:\n"), 3)
+        self.assertEqual(self.workflow.count(
+            "    concurrency:\n      group: run-requests\n      cancel-in-progress: false\n      queue: max\n"
+        ), 3)
+        self.assertIn("filter: blob:none", self.workflow.split("\n  retire:", 1)[0])
+
+    def test_independent_append_survives_wait_and_duplicate_is_refused(self):
+        self.queue(self.row, "bench-other other expect=10m")
+        git(self.work, "checkout", "-q", "--detach", self.initial)
+        result = self.signal()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.tag(f"ready/{RECIPE}"), self.sha)
+        self.reject("ready, held or already receipted")
+
+    def test_deleted_or_replaced_row_when_job_starts(self):
+        self.queue("bench-other other")
+        git(self.work, "checkout", "-q", "--detach", self.initial)
+        self.reject("changed since dispatch")
+        git(self.work, "checkout", "-q", "master")
+        self.queue(self.row.replace("review 99", "review 100"))
+        git(self.work, "checkout", "-q", "--detach", self.initial)
+        self.reject("changed since dispatch")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_wrong_commit_duplicate_and_invalid_pin(self):
+        self.reject("different pin", sha=self.initial)
+        self.queue(self.row, self.row)
+        self.reject("duplicate queue rows")
+        self.queue(self.row.replace(self.sha, "short"))
+        self.reject("invalid completion row")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_missing_pin_or_lost_release_priority(self):
+        self.queue(self.row.replace(f"pin={self.sha}    ", ""))
+        self.reject("invalid completion row")
+        self.queue(self.row, "bench-recalibrate-9999 release-branch")
+        self.reject("release priority changed")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_fresh_flag_stops_a_pending_job(self):
+        flags = self.work / "frontier/flags"
+        flags.mkdir()
+        (flags / "stop.md").write_text(f"status: open\nflags: {self.INV}\n")
+        git(self.work, "add", "frontier")
+        git(self.work, "commit", "-qm", "flag")
+        git(self.work, "push", "-q", "origin", "master")
+        git(self.work, "checkout", "-q", "--detach", self.initial)
+        self.reject("open flag")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_grant_cannot_expire_be_released_or_change_while_job_waits(self):
+        for changes in ({"released": True}, {"queue_review": 100}, {"owned_paths": []},
+                        {"queue_granted_at": NOW.isoformat()}, {"expires": NOW.isoformat()}):
+            with self.subTest(changes=changes):
+                self.grant(**changes)
+                self.reject("changed or expired")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_branch_tip_and_attempt_are_rechecked_after_wait(self):
+        git(self.work, "push", "-qf", "origin", f"HEAD:refs/heads/{BRANCH}")
+        self.reject("branch moved")
+        git(self.work, "push", "-qf", "origin", f"{self.sha}:refs/heads/{BRANCH}")
+        (self.work / f"receipts/{RECIPE}").mkdir(parents=True)
+        (self.work / f"receipts/{RECIPE}/started.json").write_text("{}")
+        git(self.work, "add", "receipts")
+        git(self.work, "commit", "-qm", "started")
+        git(self.work, "push", "-q", "origin", "HEAD:refs/heads/evidence")
+        self.reject("prior attempt")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_hold_or_receipt_refuses_a_pending_manual_signal(self):
+        for tag in (f"hold/{RECIPE}", f"run-receipt/{RECIPE}/{self.sha}"):
+            git(self.work, "push", "-q", "origin", f"HEAD:refs/tags/{tag}")
+            self.reject("held or already receipted")
+            git(self.work, "push", "-q", "origin", f":refs/tags/{tag}")
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_race_after_last_read_cannot_replace_another_tag(self):
+        result = self.signal(before=f"""
+            git() {{
+                if [[ $1 == push ]]; then
+                    command git push -q origin HEAD:refs/tags/ready/{RECIPE}
+                fi
+                command git "$@"
+            }}
+        """)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.tag(f"ready/{RECIPE}"), self.initial)
+
+    def test_ordinary_repeat_recipe_can_still_move_with_lease(self):
+        self.queue(f"{RECIPE} {BRANCH} expect=10m")
+        git(self.work, "push", "-q", "origin", f"HEAD:refs/tags/ready/{RECIPE}")
+        result = self.signal()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.tag(f"ready/{RECIPE}"), self.sha)
+
+    def test_request_cannot_substitute_its_own_review_for_a_pinned_row(self):
+        self.publish(claim=self.INV, review=100)
+        decision, = self.reconcile()
+        self.assertEqual(decision.outcome, "refused")
+        self.assertIn("reviewed completion row", decision.reason)
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
 
 
 class ReleaseRefGate(Fixture):
