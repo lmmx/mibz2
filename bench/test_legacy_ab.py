@@ -20,7 +20,7 @@ GOOD_HASH = "470cdb1dc959dba7"
 # children did.
 TEMPLATE = r"""#!/usr/bin/env python3
 # __MARKER__
-import json, sys
+import json, os, sys
 VALIDATE = __VALIDATE__
 ROWS = __ROWS__
 a = sys.argv[1:]
@@ -33,7 +33,8 @@ if a[:1] == ["run"] and ROWS is not None:
     with open(a[1], "w") as f:
         for arm in arms:
             row = {"round": 0, "arm": arm, "termination": "success", "out": %d, "hash": "%s"}
-            row.update(ROWS.get(arm.split("@")[1].split("/")[-1], {}))
+            who = arm.split("@")[1] if "@" in arm else sys.argv[0]
+            row.update(ROWS.get(os.path.basename(who), {}))
             f.write(json.dumps(row) + "\n")
     sys.exit(0)
 print("usage: ab gen DIR | ab run OUT.jsonl")
@@ -86,6 +87,23 @@ class Plan(unittest.TestCase):
         # both builds are external children of the one driver, in the same order
         self.assertEqual(arms, f"mibz2-whole@{self.new()},mibz2-whole@{old}")
         self.assertEqual(relabel, f"mibz2-whole@{self.new()}")
+
+    def test_two_releases_before_the_protocol_keep_the_newer_ones_driver(self):
+        # the frozen one-core experiment compares two such commits: the newer drives as it
+        # always did, after the same probe
+        new = self.exe("new", USAGE, {})
+        old = self.legacy()
+        mode, driver, arms, relabel = legacy_ab.plan(new, old, "mibz2", self.tmp)
+        self.assertEqual((mode, driver, relabel), ("current", new, "-"))
+        self.assertEqual(arms, f"mibz2,mibz2@{old}")
+
+    def test_two_releases_before_the_protocol_still_refuse_a_failed_probe(self):
+        new = self.exe("new", USAGE, {"new": {"termination": "exit 2"}})
+        with self.assertRaisesRegex(legacy_ab.Refused, "did not decode the probe"):
+            legacy_ab.plan(new, self.legacy(), "mibz2", self.tmp)
+        new = self.exe("new", USAGE, {"old": {"hash": "0000000000000000"}})
+        with self.assertRaisesRegex(legacy_ab.Refused, "disagree"):
+            legacy_ab.plan(new, self.legacy(), "mibz2", self.tmp)
 
     def test_exit_zero_is_not_validation(self):
         # `validate` exits 0 with usage text, and the old driver exits 0 whatever happened:

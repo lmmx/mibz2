@@ -14,7 +14,9 @@ every child, the pinning, the held spinner and the rows are produced exactly as 
 driver would produce them for an external arm. It is taken only when all of these hold,
 and every other case fails before any time is spent:
 
-  1. the newer executable accepts the arm under the exact `ab validate/1` protocol;
+  1. the newer executable accepts the arm under the exact `ab validate/1` protocol (a
+     newer executable that itself predates the protocol keeps driving, as it always did,
+     after the same probe run below proves both builds decode one input identically);
   2. the older executable does not speak that protocol at all (its bytes lack the marker),
      so a current harness that rejects an arm is never routed around;
   3. a probe run by the older driver itself, one round of both builds as `ARM@EXE`
@@ -73,10 +75,10 @@ def _probe_input(work: Path) -> tuple[Path, int]:
     return path, len(raw)
 
 
-def _probe_rows(driver: str, new: str, old: str, arm: str, path: Path) -> dict:
+def _probe_rows(driver: str, labels: list[str], path: Path) -> dict:
     out = path.with_name("probe.jsonl")
     argv = [
-        driver, "run", str(out), "--arms", f"{arm}@{new},{arm}@{old}",
+        driver, "run", str(out), "--arms", ",".join(labels),
         "--threads", "1", "--rounds", "1", "--settle", "0", "--max-busy", "64", str(path),
     ]
     r = _run(argv)
@@ -88,11 +90,11 @@ def _probe_rows(driver: str, new: str, old: str, arm: str, path: Path) -> dict:
             except ValueError:
                 pass
     by = {}
-    for label in (f"{arm}@{new}", f"{arm}@{old}"):
+    for label in labels:
         mine = [x for x in rows if isinstance(x, dict) and x.get("arm") == label]
         if len(mine) != 1:
             raise Refused(
-                f"the older driver recorded {len(mine)} rows for {label} (exit {r.returncode}): "
+                f"the driver recorded {len(mine)} rows for {label} (exit {r.returncode}): "
                 f"{(r.stderr or r.stdout).strip()[-300:]}"
             )
         row = mine[0]
@@ -109,10 +111,27 @@ def _probe_rows(driver: str, new: str, old: str, arm: str, path: Path) -> dict:
     return by
 
 
+def _check_probe(driver: str, new: str, old: str, arm: str, work, *labels: str) -> None:
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
+        probe, size = _probe_input(Path(tmp))
+        rows = _probe_rows(driver, list(labels), probe)
+    for label, row in rows.items():
+        if row["out"] != size:
+            raise Refused(f"{label} decoded {row['out']} bytes of the probe, expected {size}")
+    hashes = {row["hash"] for row in rows.values()}
+    if len(hashes) != 1:
+        raise Refused(f"the two builds disagree on the probe's output hash for arm {arm!r}: {sorted(hashes)}")
+
+
 def plan(new: str, old: str, arm: str, work: Path | None = None) -> tuple[str, str, str, str]:
     for exe in (new, old):
         if not os.access(exe, os.X_OK):
             raise Refused(f"{exe} is not an executable")
+    if not _carries(new, MARKER):
+        # the newer release itself predates the protocol: its own driver drives its own arm
+        # and the older release as an ARM@EXE child, exactly as it did before the protocol
+        _check_probe(new, new, old, arm, work, f"{arm}", f"{arm}@{old}")
+        return "current", new, f"{arm},{arm}@{old}", "-"
     if not speaks_protocol(new, arm):
         raise Refused(f"the newer harness {new} does not accept arm {arm!r} (ab validate/1)")
     if speaks_protocol(old, arm):
@@ -122,15 +141,7 @@ def plan(new: str, old: str, arm: str, work: Path | None = None) -> tuple[str, s
             f"{old} speaks ab validate/1 yet does not accept arm {arm!r}: "
             "a current harness that rejects an arm is not a legacy one"
         )
-    with tempfile.TemporaryDirectory(dir=work) as tmp:
-        probe, size = _probe_input(Path(tmp))
-        rows = _probe_rows(old, new, old, arm, probe)
-    for label, row in rows.items():
-        if row["out"] != size:
-            raise Refused(f"{label} decoded {row['out']} bytes of the probe, expected {size}")
-    hashes = {row["hash"] for row in rows.values()}
-    if len(hashes) != 1:
-        raise Refused(f"the two builds disagree on the probe's output hash for arm {arm!r}: {sorted(hashes)}")
+    _check_probe(old, new, old, arm, work, f"{arm}@{new}", f"{arm}@{old}")
     return "legacy", old, f"{arm}@{new},{arm}@{old}", f"{arm}@{new}"
 
 
