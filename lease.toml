@@ -1,0 +1,10 @@
+id = "release-ready-ref-gate"
+holder = "claude-code"
+instance = "b7254044caf4360f"
+session = "c3a0c083c574"
+claimed_at = "2026-12-15T10:24:57+00:00"
+expires = "2026-12-15T14:24:57+00:00"
+owned_paths = [".github/workflows/run-signal.yml", "bench/run_requests.py", "bench/test_run_requests.py"]
+mechanisms = ["release-ready-ref-gate"]
+base = "88b05630938ad7b20d8e016a6bb37eb594e2597e"
+released = false
