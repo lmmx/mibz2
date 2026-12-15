@@ -23,14 +23,27 @@ def build(folder, name, host="has"):
             old = "    room_segments::<FLAGGED_LANES, PREFETCH, true>(tt, orig_ptr, s, FLAGGED_SEGMENTS);\n    s.assemble_reversed_with(out, k);"
             assert text.count(old) == 1
             text = text.replace(old, "    ramp_walk(tt, orig_ptr, out, s, k);")
+        if form == "bounded":
+            tail = (
+                Path("stop.rs")
+                .read_text()
+                .replace("pub(super) fn ramp_walk", "pub(crate) fn ramp_walk")
+            )
+            text += "\nmod stop {\n" + tail + "\n}\npub(crate) use stop::ramp_walk;\n"
         path.write_text(
             text
             + "\n"
-            + Path(
-                "ribbon.rs"
-                if form in ("r", "r64", "edge", "bank", "load", "burst", "rotate")
-                else "ramp.rs"
-            ).read_text()
+            + (
+                ""
+                if form == "bounded"
+                else Path(
+                    "bounds.rs"
+                    if form in ("safe", "proof", "mask")
+                    else "ribbon.rs"
+                    if form in ("r", "r64", "edge", "bank", "load", "burst", "rotate")
+                    else "ramp.rs"
+                ).read_text()
+            )
         )
     with (src / "lib.rs").open("a") as f:
         f.write("\n" + Path("whole.rs" if paid else "driver.rs").read_text())
