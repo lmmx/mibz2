@@ -1,0 +1,13 @@
+verified all 1024 variable patches for projection and constant CRC in each fibre
+N 811008 primary 737280 constant crc 0xf4f03c00 live switches 2560
+zero bits to codes 16642 bytes 619622 sort False sha256 7db7140a369dd9716009bc1b80a8d03b47e92c59a51a07553c59e677310f708c
+parity bits to codes 16642 bytes 619622 sort True sha256 7c00d8d4c6fb9ce456373f4adc012b718c7008e960054ed20190b28905ab274f
+complement bits to codes 16642 bytes 619622 sort False sha256 d843e60aac38d0f3b63d8a2d01b45999edf225e110c99401a4bd9de97cf5a1bc
+answer delta bytes 88064 stream delta bits 96
+layer0 bits to codes 16642 bytes 619622 sort False sha256 ab64c0d4713c2b3091726c4c15e7139e730fe575b9ebe83cee41f464258a1232
+layer1 bits to codes 16642 bytes 619622 sort False sha256 7b78b011a59df975cca240f7f853e34acb22848559b2b856f14c3f715dbc595b
+layer2 bits to codes 16642 bytes 619622 sort False sha256 0be0d7a3ed18f8a6c95a5e1a1477c06ce816765337a51862db27403ba67d9984
+layer3 bits to codes 16642 bytes 619622 sort False sha256 1b5f2c9a36797b6342d52b12419847c3ffc2370a385736e3a1b784a1d93670be
+layer4 bits to codes 16642 bytes 619622 sort False sha256 5f1a1ee3c7835a29ad094b35afaf9e6915f8825ca0b2e830e245255a3a41cc88
+all bits to codes 16642 bytes 619622 sort True sha256 e2192fbabc6da1313ec6d27b2fd84e2109ea9d7679cd59e7cb6724a97561c56d
+disjoint layer change check passed 3048

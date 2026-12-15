@@ -1,0 +1,18 @@
+h 1 k 1 switches 1 output linear 1 last k 1 input linear from degree k 1
+h 2 k 1 switches 4 output linear 5 last k 3 input linear from degree k 3
+h 2 k 2 switches 4 output linear 5 last k 5 input linear from degree k 4
+h 3 k 1 switches 12 output linear 17 last k 7 input linear from degree k 7
+h 3 k 2 switches 12 output linear 17 last k 13 input linear from degree k 11
+h 3 k 3 switches 12 output linear 17 last k 17 input linear from degree k 12
+table h 11 switches 11264 all output linear 20481
+1 2047 2047
+2 4093 4083
+3 6137 6064
+4 8177 7880
+5 10209 9366
+6 12225 10390
+7 14209 10952
+8 16129 11184
+9 17921 11251
+10 19457 11263
+11 20481 11264

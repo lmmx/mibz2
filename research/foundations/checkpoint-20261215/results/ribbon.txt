@@ -1,0 +1,26 @@
+checked 105243 artificial inputs incl long spans, position 256, pair actions and length errors
+431 blocks, 0 acquire fallbacks, 16327418 records, 209706557 rows, 209700196 bytes, CRC and output OK
+timing 0 0 76.8072
+timing 0 1 52.3854
+timing 0 2 46.1166
+timing 1 2 49.9198
+timing 1 1 48.0011
+timing 1 0 45.7572
+timing 2 1 49.0625
+timing 2 2 50.3342
+timing 2 0 52.1797
+timing 3 0 46.9845
+timing 3 2 48.4201
+timing 3 1 52.0078
+timing 4 2 50.4628
+timing 4 0 44.5894
+timing 4 1 51.0336
+timing 5 1 51.1939
+timing 5 0 52.6785
+timing 5 2 67.7997
+timing 6 0 51.4846
+timing 6 1 52.4693
+timing 6 2 51.0049
+timing 7 2 70.2246
+timing 7 1 48.8834
+timing 7 0 48.5925
