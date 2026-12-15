@@ -973,4 +973,194 @@ mod compact_tests {
             }
         }
     }
+    /// Bijective base-2 run symbols (`0` = RUNA, `1` = RUNB) for a run of exactly `len` rows
+    fn run_syms(mut len: u32, out: &mut Vec<u16>) {
+        while len > 0 {
+            if len & 1 == 1 {
+                out.push(0);
+                len = (len - 1) / 2;
+            } else {
+                out.push(1);
+                len = (len - 2) / 2;
+            }
+        }
+    }
+
+    /// The compact MTF against the `u16` MTF on random blocks, on both kernel sets: every list
+    /// index (the `STEPS` / second-row boundary at 31 and 32 included), symbol 256, and runs of
+    /// exactly 1..=70 rows (the wide-store boundary at 64 and 65) and longer, with bounds that
+    /// cut some blocks short. Added from the B5 mutation testing (`B5-mutants.md`).
+    #[test]
+    fn compact_mtf_random_parity() {
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut below = |n: u64| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x % n
+        };
+        let mut s2u = [0u8; 256];
+        for (i, slot) in s2u.iter_mut().enumerate() {
+            *slot = (i as u8).wrapping_mul(29).wrapping_add(7);
+        }
+        let kernels = [Kernels::scalar(), Kernels::detect()];
+        for case in 0..600 {
+            let in_use = match below(3) {
+                0 => 256,
+                1 => 33 + below(224) as u16,
+                _ => 1 + below(256) as u16,
+            };
+            let eob = in_use + 1;
+            let mut syms = Vec::new();
+            let len = below(400) as usize;
+            while syms.len() < len {
+                match below(4) {
+                    0 => {
+                        let run = match below(4) {
+                            0 => 63 + below(4) as u32,
+                            1 => 1 + below(70) as u32,
+                            2 => 100 + below(3000) as u32,
+                            _ => 1 + below(8) as u32,
+                        };
+                        run_syms(run, &mut syms);
+                    }
+                    _ if in_use > 1 => {
+                        // a list index in 1..in_use, often at the 31/32 boundary
+                        let nn = match below(3) {
+                            0 => (30 + below(4)).min(in_use as u64 - 1).max(1),
+                            _ => 1 + below(in_use as u64 - 1),
+                        };
+                        syms.push(nn as u16 + 1);
+                    }
+                    _ => syms.push(below(2) as u16),
+                }
+            }
+            syms.push(eob);
+            let max_len = match below(4) {
+                0 => 1 + below(2000) as usize,
+                _ => 900_000,
+            };
+            let b16 = Symbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: s2u,
+                syms: syms.clone(),
+                eob,
+                max_len,
+            };
+            let b8 = CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: s2u,
+                syms: SymBuf::from_u16_slice(&syms, eob),
+                eob,
+                max_len,
+            };
+            for k in kernels {
+                check(&b16, &b8, k, &format!("case {case}"));
+            }
+        }
+        // a block ending one row short of, at, and one or two rows past its bound, by a run in the
+        // middle (then a literal) or at the end, at both wide-store sides of 64 rows
+        for max_len in [1usize, 2, 63, 64, 65, 66, 129, 1000] {
+            for total in [max_len.saturating_sub(1), max_len, max_len + 1, max_len + 2] {
+                for at_end in [false, true] {
+                    if total < 3 {
+                        continue;
+                    }
+                    let mut syms = vec![2u16];
+                    let run = (total - 1 - usize::from(!at_end)) as u32;
+                    run_syms(run, &mut syms);
+                    if !at_end {
+                        syms.push(3);
+                    }
+                    syms.push(257);
+                    let b16 = Symbols {
+                        crc: 0,
+                        orig_ptr: 0,
+                        seq_to_unseq: s2u,
+                        syms: syms.clone(),
+                        eob: 257,
+                        max_len,
+                    };
+                    let b8 = CompactSymbols {
+                        crc: 0,
+                        orig_ptr: 0,
+                        seq_to_unseq: s2u,
+                        syms: SymBuf::from_u16_slice(&syms, 257),
+                        eob: 257,
+                        max_len,
+                    };
+                    for k in kernels {
+                        check(
+                            &b16,
+                            &b8,
+                            k,
+                            &format!("bound {max_len}, {total} rows, at end {at_end}"),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// One block through both MTFs on kernel `k`, the compact one into a fresh buffer whose
+    /// spare capacity is poisoned, so a row it leaves unwritten shows
+    fn check(b16: &Symbols, b8: &CompactSymbols, k: Kernels, what: &str) {
+        let (mut ll_want, mut c_want) = (Vec::new(), [0u32; 256]);
+        let mut ll_got = vec![0xa5u8; b8.max_len.min(1 << 20) + 128];
+        ll_got.clear();
+        let mut c_got = [7u32; 256];
+        let want = mtf(b16, &mut ll_want, &mut c_want, k);
+        let got = mtf_compact(b8, &mut ll_got, &mut c_got, k);
+        // (on an error too: no row is ever written past the bound, the capacity reserved)
+        assert!(
+            ll_got.len() <= b8.max_len,
+            "{what}, {k:?}: rows past the bound"
+        );
+        assert_eq!(got, want, "{what}, {k:?}");
+        if got.is_ok() {
+            assert!(ll_got == ll_want, "{what}, {k:?}: the column");
+            assert_eq!(c_got, c_want, "{what}, {k:?}: the counts");
+        }
+    }
+
+    /// The AVX2 compact MTF refuses `pos256` entries out of order or out of range (the
+    /// scanner never makes them; the kernel checks rather than trusts them)
+    #[test]
+    fn compact_mtf_avx2_refuses_bad_pos256() {
+        let k = Kernels::detect();
+        if !k.avx2 {
+            return;
+        }
+        let mut b = CompactSymbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: std::array::from_fn(|i| i as u8),
+            syms: SymBuf {
+                bytes: vec![2, 255, 3, 255],
+                pos256: vec![1, 4],
+            },
+            eob: 257,
+            max_len: 1000,
+        };
+        let (mut ll, mut c) = (Vec::new(), [0u32; 256]);
+        assert!(
+            matches!(
+                mtf_compact(&b, &mut ll, &mut c, k),
+                Err(ErrorKind::Internal(_))
+            ),
+            "past the end"
+        );
+        b.syms.pos256 = vec![3, 1];
+        assert!(
+            matches!(
+                mtf_compact(&b, &mut ll, &mut c, k),
+                Err(ErrorKind::Internal(_))
+            ),
+            "out of order"
+        );
+        b.syms.pos256 = vec![1, 3];
+        assert_eq!(mtf_compact(&b, &mut ll, &mut c, k), Ok(4), "in order");
+    }
 }
