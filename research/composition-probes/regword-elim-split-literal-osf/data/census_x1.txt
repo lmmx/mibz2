@@ -1,0 +1,49 @@
+=== EXPERIMENT 1 CENSUS (1W pooled OSF, byte-exact) ===
+wall_ms: 4196.525
+open_blocks: 233
+
+--- FlatSlice::put (Endpoint Reduction Word Algebra) ---
+put_calls:          2668970
+  empty_arg:        1021224 (38.26%)
+  nonempty<=3:       589563 (22.09%)
+  nonempty 4..7:     398846 (14.94%)
+  nonempty 8..15:    266013 (9.97%)
+  nonempty>=16:      393324 (14.74%)
+  <=3 cum (incl empty): 60.35%
+  <=7 cum (incl empty): 75.30%
+flat_tape_bytes_stock:         32908218 B (32.91 MB)
+flat_tape_bytes_after_u32:     31487821 B (31.49 MB, -4.3%)
+flat_tape_bytes_after_u64:     29417868 B (29.42 MB, -10.6%)
+
+--- seal_compact (Dictionary) ---
+seal_bands:            827858
+  lit (len=1):         458991 (55.44%)
+  len 2..3:            126737 (15.31%)
+  len 4..7:             76004 (9.18%)
+  len 8..16:            59260 (7.16%)
+  LONG (>16):          106866 (12.91%)
+inline16 total entries (incl 256 lit/blk): 385965, avg/blk: 1656.5 (25.9 KiB/blk), max_blk_KiB: 55
+unique len 2..7 entries:  97606 (vs 202741 total = 51.9% dedup)
+unique len 8..16 entries: 25097 (vs 59260 total = 57.6% dedup)
+
+--- OSF Tour & SplitLiteralTape ---
+tour_steps:               26567581
+  step len=1 (lit):       21672913 (81.58%)
+  step len 2..3:           1385879 (5.22%)
+  step len 4..7:           1027657 (3.87%)
+  step len 8..16:           772999 (2.91%)
+  step LONG (>16):         1708133 (6.43%)
+tour_quanta (<=32):         841140
+  pure_lit (mask==0):        75092 (8.93%)
+  pure_word (all>=256):          0 (0.00%)
+lit_runs: count=2475557, total_bytes=21672913, avg_len=8.75, runs>=8=733231, runs>=16=402286
+stock_tape_bytes (pages*512):     59075584 B (59.08 MB, 115382 pages)
+split_tape_bytes (exact):         35367581 B (35.37 MB, -40.1%)
+stock_evac_codes:                  8143545 (30.65% of steps; u32 evac = 32.57 MB)
+
+--- Stage Timings (instrumented, ms) ---
+  pass1:    144.33 ms
+  induce:   256.64 ms
+  wire:      55.03 ms
+  phase1:   140.31 ms
+  phase2:   672.31 ms (incl evac  17.02 ms)
