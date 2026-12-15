@@ -11,4 +11,4 @@ question = "Can a 32-byte sign-XOR quadrant-packed 2-literal transformation-mono
 draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/runs.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/mtf.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/compound-mtf-collective-front/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md"]
 checkpoint = "research/pair32-collective-mtf-front"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
