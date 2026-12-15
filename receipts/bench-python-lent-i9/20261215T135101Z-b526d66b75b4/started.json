@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4",
+ "batch_seconds": 600,
+ "batches": 2,
+ "branch": "build/python-lent-reader",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-15T13:58:01Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 420,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--python-lent-reader",
+ "investigation_budget_seconds": 1200,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-python-lent-i9-20261215T135052Z.log",
+ "overdue_at": "2026-12-15T14:05:01Z",
+ "overrun_factor": 2,
+ "pin": "b526d66b75b45dac080792408825599f2682da1a",
+ "purpose": "comparative-development",
+ "recipe": "bench-python-lent-i9",
+ "registration": "5692f67b8b174fed433d4d70a88f3c26a84f9b5a8e0084275bf119b0d1eae56d",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+  "candidate": "49ca892e1518848eedfecf8e2c7154c3321180c6"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T13:51:01Z"
+}
