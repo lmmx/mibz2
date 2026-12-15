@@ -11,4 +11,4 @@ question = "On native Arm hardware (GitHub ubuntu-24.04-arm; macos-15 Apple Sili
 draws_on = ["aarch64-neon-pmull-kernels@9609e3ae515950a32c6111cd8409b203f42dcb3d"]
 checkpoint = "frontier/aarch64-neon-pmull"
 base = "9609e3ae515950a32c6111cd8409b203f42dcb3d"
-released = false
+released = true
