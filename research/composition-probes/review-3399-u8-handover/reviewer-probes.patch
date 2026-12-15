@@ -1,0 +1,196 @@
+diff --git a/src/block.rs b/src/block.rs
+index e7ae1d7ccc..06e2800f5f 100644
+--- a/src/block.rs
++++ b/src/block.rs
+@@ -1938,4 +1938,36 @@ mod tests {
+             Ok(_) => panic!("expected truncated error"),
+         }
+     }
++
++    /// Reviewer probe (#3399 B5 review, not for merge): the handover buffer of a valid
++    /// level-9 block whose every literal is symbol 256, compact vs u16.
++    #[test]
++    #[cfg_attr(miri, ignore)]
++    fn review_probe_all_256_capacity() {
++        let mut rng = Rng(0x3399_0256);
++        let mut l256 = vec![12u8; MAX_ALPHA];
++        l256[256] = 1;
++        l256[257] = 2;
++        l256[0] = 3;
++        // make a complete prefix code: lengths fixed by Huff::new's acceptance below
++        let lens256 = vec![l256.clone(), l256];
++        let tables256: Vec<Huff> = lens256.iter().map(|l| Huff::new(l)).collect();
++        let count: usize = 899_000;
++        let mut syms: Vec<u16> = vec![256; count];
++        syms.push(257);
++        let selectors = vec![0u8; (count + 1).div_ceil(50)];
++        let (data, start, _) = write_block(&mut rng, MAX_ALPHA, &lens256, &tables256, &selectors, Some(&syms), 4);
++        let mut sc = ScanScratch::default();
++        let mut br = Bits::at(&data, start);
++        let r = read_item_compact_with_scratch(&mut br, 9, SymBuf::default(), &mut sc);
++        let Ok((CompactItem::Block(blk), None)) = r else { panic!("compact read failed") };
++        let mut sc2 = ScanScratch::default();
++        let mut br2 = Bits::at(&data, start);
++        let Ok(Item::Block(b16)) = read_item_with_scratch(&mut br2, 9, Vec::new(), &mut sc2) else { panic!("u16 read failed") };
++        eprintln!(
++            "REVIEW_PROBE syms={} compact bytes_cap={} pos256_len={} pos256_cap={} byte_capacity={} u16_cap_bytes={}",
++            count, blk.syms.bytes.capacity(), blk.syms.pos256.len(), blk.syms.pos256.capacity(),
++            blk.syms.byte_capacity(), b16.syms.capacity() * 2
++        );
++    }
+ }
+diff --git a/src/mtf.rs b/src/mtf.rs
+index 93e9475d12..3f348460dc 100644
+--- a/src/mtf.rs
++++ b/src/mtf.rs
+@@ -990,9 +990,43 @@ mod compact_tests {
+     /// index (the `STEPS` / second-row boundary at 31 and 32 included), symbol 256, and runs of
+     /// exactly 1..=70 rows (the wide-store boundary at 64 and 65) and longer, with bounds that
+     /// cut some blocks short. Added from the B5 mutation testing (`B5-mutants.md`).
++
++    /// Reviewer Miri probe (#3399 B5 review; not for merge): `mtf_avx2_compact`'s 64-byte run
++    /// store at every bound around it: a literal, then a run of `run` rows, then a literal or
++    /// the end, for every `max_len` in 1..=140 and runs 1..=66, against the `u16` MTF.
++    #[test]
++    fn miri_review_wide_store_bounds() {
++        let mut s2u = [0u8; 256];
++        for (i, slot) in s2u.iter_mut().enumerate() {
++            *slot = (i as u8).wrapping_mul(29).wrapping_add(7);
++        }
++        let (mut a, mut b) = (Vec::new(), Vec::new());
++        let (mut ca, mut cb) = ([0u32; 256], [0u32; 256]);
++        let runs: &[u32] = if cfg!(miri) { &[1, 2, 63, 64, 65, 66] } else { &[1, 2, 3, 31, 32, 33, 62, 63, 64, 65, 66] };
++        let maxes: Vec<usize> = if cfg!(miri) { vec![1, 2, 64, 65, 66, 67, 68, 129, 130] } else { (1..=140).collect() };
++        for &max_len in &maxes {
++            for &run in runs {
++                for close in [false, true] {
++                    let mut syms = vec![5u16];
++                    run_syms(run, &mut syms);
++                    if close { syms.push(40); }
++                    syms.push(257);
++                    let b16 = Symbols { crc: 0, orig_ptr: 0, seq_to_unseq: s2u, syms: syms.clone(), eob: 257, max_len };
++                    let b8 = CompactSymbols { crc: 0, orig_ptr: 0, seq_to_unseq: s2u, syms: SymBuf::from_u16_slice(&syms, 257), eob: 257, max_len };
++                    for k in [Kernels::scalar(), Kernels::detect()] {
++                        let want = mtf(&b16, &mut a, &mut ca, k);
++                        let got = mtf_compact(&b8, &mut b, &mut cb, k);
++                        assert_eq!(got, want, "max {max_len} run {run} close {close} {k:?}");
++                        if got.is_ok() { assert_eq!(a, b); assert_eq!(ca, cb); }
++                    }
++                }
++            }
++        }
++    }
++
+     #[test]
+     fn compact_mtf_random_parity() {
+-        let mut x = 0x9e37_79b9_7f4a_7c15u64;
++        let mut x = 0x2545_f491_4f6c_dd1du64;
+         let mut below = |n: u64| {
+             x ^= x << 13;
+             x ^= x >> 7;
+@@ -1004,7 +1038,7 @@ mod compact_tests {
+             *slot = (i as u8).wrapping_mul(29).wrapping_add(7);
+         }
+         let kernels = [Kernels::scalar(), Kernels::detect()];
+-        for case in 0..600 {
++        for case in 0..200_000 {
+             let in_use = match below(3) {
+                 0 => 256,
+                 1 => 33 + below(224) as u16,
+diff --git a/src/runs/tests.rs b/src/runs/tests.rs
+index fb3d186c16..f013a519bd 100644
+--- a/src/runs/tests.rs
++++ b/src/runs/tests.rs
+@@ -1741,3 +1741,92 @@ mod fold_tests {
+         assert!(tried > 50, "{tried} blocks for the fold");
+     }
+ }
++
++/// Reviewer differential (#3399 B5 review; not for merge): the compact runs front, AVX2 and
++/// scalar, against the `u16` front on random long blocks without symbol 256, so the AVX2 Pass 2
++/// is taken (runs of at most 21 symbols, literals at every list index, every length mod 64),
++/// plus symbol-256 blocks on the scalar path, and bounds that cut blocks short.
++#[test]
++#[cfg_attr(miri, ignore)]
++fn review_compact_front_random_differential() {
++    let mut x = 0xd1b5_4a32_d192_ed03u64;
++    let mut below = |n: u64| {
++        x ^= x << 13;
++        x ^= x >> 7;
++        x ^= x << 17;
++        x % n
++    };
++    let mut s2u = [0u8; 256];
++    for (i, slot) in s2u.iter_mut().enumerate() {
++        *slot = (i as u8).wrapping_mul(53).wrapping_add(3);
++    }
++    let (mut r16, mut r8) = (Runs::default(), Runs::default());
++    let (mut avx_taken, mut cases_ok) = (0usize, 0usize);
++    let detected = Kernels::detect();
++    for case in 0..40_000u32 {
++        let in_use: u16 = match below(4) {
++            0 => 256,
++            1 => 255,
++            2 => 2 + below(254) as u16,
++            _ => 33 + below(222) as u16,
++        };
++        let eob = in_use + 1;
++        let allow256 = in_use == 256 && below(3) == 0;
++        let len = match below(3) {
++            0 => below(130) as usize,
++            1 => 64 * (1 + below(40) as usize) + below(3) as usize,
++            _ => below(20_000) as usize,
++        };
++        let mut syms: Vec<u16> = Vec::with_capacity(len + 1);
++        while syms.len() < len {
++            if below(3) == 0 {
++                let lim = if below(50) == 0 { 23 } else { 6 };
++                let k = 1 + below(lim);
++                for _ in 0..k {
++                    syms.push(below(2) as u16);
++                }
++            } else if in_use > 1 {
++                let hi = if allow256 { in_use as u64 } else { (in_use as u64 - 1).min(254) };
++                let nn = 1 + below(hi.max(1));
++                syms.push(nn as u16 + 1);
++            } else {
++                syms.push(below(2) as u16);
++            }
++        }
++        syms.push(eob);
++        let max_len = match below(5) {
++            0 => 1 + below(4000) as usize,
++            _ => 900_000,
++        };
++        let b16 = Symbols { crc: 0, orig_ptr: 0, seq_to_unseq: s2u, syms: syms.clone(), eob, max_len };
++        let b8 = crate::block::CompactSymbols {
++            crc: 0,
++            orig_ptr: 0,
++            seq_to_unseq: s2u,
++            syms: crate::block::SymBuf::from_u16_slice(&syms, eob),
++            eob,
++            max_len,
++        };
++        for k in [Kernels::scalar(), detected] {
++            let want = front(&b16, &mut r16, k);
++            let got = front_compact(&b8, &mut r8, k);
++            assert_eq!(got, want, "case {case} {k:?}");
++            if got.is_ok() {
++                assert_eq!(r8.records(), r16.records(), "case {case} {k:?} records");
++                assert_eq!(r8.counts, r16.counts, "case {case} {k:?} counts");
++                cases_ok += 1;
++            }
++        }
++        #[cfg(target_arch = "x86_64")]
++        if front_fast(detected) && b8.syms.pos256.is_empty() {
++            let mut r = Runs::default();
++            // SAFETY: `front_fast` detected the features; `pos256` is empty.
++            if unsafe { front_avx2_u8(&b8, &b8.syms.bytes, &mut r) }.is_some() {
++                avx_taken += 1;
++                assert_eq!(r.records(), r16.records(), "case {case} direct avx2 records");
++            }
++        }
++    }
++    eprintln!("REVIEW_DIFF front cases_ok={cases_ok} avx2_pass2_completed={avx_taken}");
++    assert!(avx_taken > 1000, "AVX2 Pass 2 must actually be exercised");
++}
