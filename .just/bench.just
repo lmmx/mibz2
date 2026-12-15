@@ -2604,6 +2604,10 @@ bench-deferred-placement:
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
+# Validate the carried LF experiment's source trees and four-arm decoder grid.
+validate-bench-deferred-lf-origin-i9:
+    python3 -B research/composition-probes/deferred-lf-origin/dry_run.py
+
 # Atomic pool diagnostic for decoder-composition--pool-ideal-delivery.
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
