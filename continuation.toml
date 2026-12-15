@@ -1,0 +1,11 @@
+action = "review-and-run"
+by = "codex"
+claim = "decoder-composition--lf-stop-distance"
+critical = false
+declared_at = 1797363850
+dep = "pr:3509@6672431cec8cfab90df8cbe67ec9a8d4b002f10a"
+independent = true
+key = "decoder-composition--lf-stop-distance--review-and-run"
+next = "Independently review #3509 at 6672431cec8cfab90df8cbe67ec9a8d4b002f10a under bench/cooperative/LIFECYCLE.md including staged code, adverse records result and frozen screen. If fit, record the exact verdict and reviewer instance. After CI and current baseline carry use one queue completion row for bench-lf-stop-distance-i9 behind release work, verify signal, read back and rescore. No production adoption."
+priority = 2
+state = "waiting"
