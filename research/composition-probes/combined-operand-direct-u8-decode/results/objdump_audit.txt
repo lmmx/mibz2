@@ -1,0 +1,10 @@
+=== BASE ===
+FastOperandTable<7, 256>>::decode_groups_leaf: insns=292 vzeroupper=0 rsp_refs=10 vpshufb=16
+FastOperandTable<6, 128>>::decode_groups_leaf: insns=317 vzeroupper=0 rsp_refs=10 vpshufb=16
+FastOperandTable<7, 256>>::diag_recurrence_only_leaf: insns=116 vzeroupper=0 rsp_refs=0 vpshufb=16
+FastOperandTable<6, 128>>::diag_recurrence_only_leaf: insns=116 vzeroupper=0 rsp_refs=0 vpshufb=16
+=== JCC-32B ===
+FastOperandTable<7, 256>>::decode_groups_leaf: insns=307 vzeroupper=0 rsp_refs=10 vpshufb=16
+FastOperandTable<6, 128>>::decode_groups_leaf: insns=316 vzeroupper=0 rsp_refs=10 vpshufb=16
+FastOperandTable<7, 256>>::diag_recurrence_only_leaf: insns=116 vzeroupper=0 rsp_refs=0 vpshufb=16
+FastOperandTable<6, 128>>::diag_recurrence_only_leaf: insns=116 vzeroupper=0 rsp_refs=0 vpshufb=16

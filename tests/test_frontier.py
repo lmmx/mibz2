@@ -190,6 +190,7 @@ class FrontierSandbox:
         (fr / "flags" / "2026-11-26-initial.md").write_text(SAMPLE_FLAG)
         (self.seed / "CLAUDE.md").write_text("# Safety rules\nNever relax C2.\n")
         (self.seed / "bench").mkdir(exist_ok=True)
+        shutil.copy2(REPO_ROOT / "bench" / "release_inputs.py", self.seed / "bench")
         (self.seed / "bench" / "workstation-queue.txt").write_text("# repo: lmmx/mibz2\n")
         (self.seed / "bench" / "gate.frozen").write_text("threshold = 0.05\n")
         (self.seed / "docs").mkdir(exist_ok=True)
@@ -5613,6 +5614,20 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn(".claude/settings.json", res["non_performance"])
         self.assertIn("docs/x.md", res["non_performance"])
 
+    def test_release_input_classification_fails_closed_without_shared_classifier(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        paths = [".github/ci_scope.py", ".github/workflows/CI.yml", ".github/workflows/deploy.yml",
+                 ".just/ship.just", "examples/ab.rs", "pyproject.toml", "src/open.rs"]
+        result = mod.classify_release_paths(paths)
+        self.assertEqual(result["separate_validation"], [".github/ci_scope.py"])
+        self.assertEqual(result["measurement"], ["examples/ab.rs"])
+        self.assertIn("pyproject.toml", result["release_build"])
+        self.assertNotIn("pyproject.toml", result["worker_cost"])
+        with mock.patch.object(mod, "_load_preflight_classifier", return_value=None):
+            fallback = mod.classify_release_paths(paths)
+        self.assertEqual(fallback["performance_inputs"], sorted(paths))
+        self.assertIn("unavailable", fallback["error"])
+
     def test_ship_01_blocked_and_held_release_keep_persistent_p1(self) -> None:
         """Blocked or held untagged release retains persistent P1 in brief and status."""
         self._ev({})
@@ -5916,7 +5931,7 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn("acquired release-0-5-18", res_claim.stdout)
 
     # Fixture (6): pinned candidate + branch work, metadata-only merge, perf deferral, invalidation
-    def test_ship_06_candidate_fingerprint_metadata_safe_deferral_and_invalidation(self) -> None:
+    def test_ship_06_candidate_survives_master_drift(self) -> None:
         """Pinned candidate tolerates metadata merges, defers perf merges, and invalidates on perf edits."""
         self._ev({})
         self._reset({}, ledger_rows=[])
@@ -5976,17 +5991,15 @@ class TestShipCompletionPressure(unittest.TestCase):
         rel_1 = self._section(brief_1, "## Release due (P1)")
         self.assertIn("Candidate validation active", rel_1)
         self.assertIn(inv1["pinned_fp"], rel_1)
-        # Unrelated performance-input claim is visibly deferred (branch work OK); docs claim is NOT
+        # Active qualification does not defer other integrations.
         take_1 = self._section(brief_1, "## What you can take")
         perf_line = [ln for ln in take_1.splitlines() if "unrelated-perf" in ln][0]
         docs_line = [ln for ln in take_1.splitlines() if "docs-update" in ln][0]
-        self.assertIn("defer merge until v0.5.18 publishes", perf_line)
-        self.assertIn("branch work OK", perf_line)
+        self.assertNotIn("defer merge", perf_line)
         self.assertNotIn("defer merge", docs_line)
-        self.assertLess(take_1.index("docs-update"), take_1.index("unrelated-perf"))
-        self.assertIn("defer merge until v0.5.18 publishes", status_1)
+        self.assertNotIn("defer merge until v0.5.18 publishes", status_1)
 
-        # (b) Required correction touching src/open.rs invalidates the pinned candidate!
+        # A new product change requires validation only if selected as a replacement.
         self._commit_default_change("src/open.rs", 1299, body="// corrected kernel\n")
         r2 = self.sb.clone("ship-06-inv")
         brief_2, _, mod2 = self._run(r2, can={"shell", "rust", "repo-write"})
@@ -5995,8 +6008,8 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn("src/open.rs", inv2["changed_perf_paths"])
         self.assertNotEqual(inv2["pinned_fp"], inv2["current_fp"])
         rel_2 = self._section(brief_2, "## Release due (P1)")
-        self.assertIn("gate-failed", rel_2)
-        self.assertIn("INVALIDATED", rel_2)
+        self.assertNotIn("gate-failed", rel_2)
+        self.assertIn("Substituting current master would change qualification inputs", rel_2)
         self.assertIn("src/open.rs", rel_2)
 
     # Fixture (7): passed candidate -> published-awaiting-reporting -> decays ONLY after done

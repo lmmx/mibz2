@@ -91,14 +91,15 @@ When accepted production changes have landed on `master`, the steward owns the r
 The release runs through the repository's existing machinery.
 
 1. **Deploy Release** (`.github/workflows/deploy.yml`) is dispatched by hand on `master` with
-   `bump` set to patch, minor or major by semver. It runs `just release`
-   (`.just/ship.just`), which:
+   the qualified `candidate` SHA and `bump` set to patch, minor or major by semver.
+   It verifies the candidate and runs `just release` in its detached worktree, which:
    - bumps the Python and Rust versions together;
    - updates both lockfiles (`Cargo.lock` and `bench/alternatives/Cargo.lock`);
    - writes the crate's changelog with release-plz;
    - commits `chore(release): bump 🐍 -> vX.Y.Z`;
    - tags `py-X.Y.Z`;
-   - pushes both the commit and the tag.
+   - pushes the tag and its commit. Deploy Release then synchronises the version commit
+     into master independently of the tag build.
 2. **The tag alone does not publish anything.** A tag pushed with the workflow's token starts
    no workflow. Deploy Release therefore starts `CI.yml` on the tag itself, by
    `workflow_dispatch`. Creating the tag is not the same as publishing.
