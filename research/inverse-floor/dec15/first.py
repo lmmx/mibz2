@@ -2,7 +2,7 @@
 from build import HERE,SOURCE,Path,sp,tarfile,io,change
 import sys
 
-def make(d,cfg):
+def make(d,cfg,variant='first'):
     d=d.resolve()
     d.mkdir(parents=True,exist_ok=True)
     src=d/'src'
@@ -44,6 +44,8 @@ def make(d,cfg):
         }
         if ok{return;}
         let use_lanes =''')
+    if variant=='middle':
+        s=change(s,'self, m as usize, mark, out, heads, &cursors, bits,','self, m as usize, mark, out, heads, &cursors, bits, records, p, limit,')
     o.write_text(s+'\npub mod first;\n')
     t=src/'open/out_tail_tour.rs'
     s=change(t.read_text(),'pub(super) struct Arena {','pub(super) struct Arena {\n    pub(super) pair_base:usize,')
@@ -81,7 +83,12 @@ def make(d,cfg):
     }
 
 '''+x))
-    (src/'open/first.rs').write_bytes((HERE/'first.rs').read_bytes())
+    body=(HERE/'first.rs').read_text()
+    if variant!='first':
+        body=body[:body.index('fn sample(')]+(HERE/(variant+'.rs')).read_text()
+        body=body.replace('pub const LAST: usize = 6;', 'pub const LAST: usize = '+{'middle':'3','tile':'5'}[variant]+';')
+        body=body.replace('#![forbid(unsafe_code)]','#![forbid(unsafe_code)]\n#![allow(dead_code)]')
+    (src/'open/first.rs').write_text(body)
     flags=['--edition','2021','-C','opt-level=3','-C','codegen-units=1','--cfg','feature="out-scratch-flat"']
     for tag in cfg:flags+=['--cfg',tag]
     def run(args):sp.run(['rustc',*flags,*args],cwd=d,check=True)
