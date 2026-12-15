@@ -1,0 +1,39 @@
+TEST_HELP 1
+
+running 14 tests
+test pooled::parallel_copy::tests::bounded_finder_partitions_and_limits ... ok
+test pooled::parallel_copy::tests::exact_errors_and_no_partial_output ... ok
+test pooled::parallel_copy::tests::frozen_density_prediction_and_fallback_after_real_output ... ok
+test pooled::parallel_copy::tests::ordered_output_across_epochs_and_false_candidates ... ok
+test pooled::parallel_copy::tests::registered_corpus_parity ... ignored, set WP_INPUT_ROOT to the checkout with the registered corpora
+test pooled::parallel_copy::tests::routing_is_only_a_hint ... ok
+test pooled::parallel_copy::tests::speculative_reader_stops_at_the_scanner_limit ... ok
+test pooled::parallel_copy::tests::unwinding_consumer_releases_a_worker_at_the_window ... ok
+test whole::b5::assembles_every_boundary ... ok
+test whole::b5::decode_parallel_differential_on_tiny_shapes ... ok
+test whole::b5::miri_whole_output_assembly ... ok
+test whole::b5::production_copiers ... ok
+test whole::b5::production_first_epoch_is_the_shipped_reservation ... ok
+test whole::b5::production_shape_small_and_across_a_piece ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 257 filtered out; finished in 8.09s
+
+TEST_HELP 2
+
+running 14 tests
+test pooled::parallel_copy::tests::bounded_finder_partitions_and_limits ... ok
+test pooled::parallel_copy::tests::exact_errors_and_no_partial_output ... ok
+test pooled::parallel_copy::tests::frozen_density_prediction_and_fallback_after_real_output ... ok
+test pooled::parallel_copy::tests::ordered_output_across_epochs_and_false_candidates ... ok
+test pooled::parallel_copy::tests::registered_corpus_parity ... ignored, set WP_INPUT_ROOT to the checkout with the registered corpora
+test pooled::parallel_copy::tests::routing_is_only_a_hint ... ok
+test pooled::parallel_copy::tests::speculative_reader_stops_at_the_scanner_limit ... ok
+test pooled::parallel_copy::tests::unwinding_consumer_releases_a_worker_at_the_window ... ok
+test whole::b5::assembles_every_boundary ... ok
+test whole::b5::decode_parallel_differential_on_tiny_shapes ... ok
+test whole::b5::miri_whole_output_assembly ... ok
+test whole::b5::production_copiers ... ok
+test whole::b5::production_first_epoch_is_the_shipped_reservation ... ok
+test whole::b5::production_shape_small_and_across_a_piece ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 257 filtered out; finished in 8.26s

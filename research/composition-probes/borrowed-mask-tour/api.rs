@@ -17,8 +17,16 @@ fn main() {
         "prefix" | "rescan" => mibz2::pooled::parallel_copy::prefix(&data,threads,mode=="prefix").unwrap(),
         #[cfg(dispatch)]
         "open" => (mibz2::open_control(&data,threads).unwrap(),false),
-        #[cfg(dispatchslots)]
-        "d2c2" | "d3c1" | "d3c2" => {
+        #[cfg(dispatchreference)]
+        "o2c2" | "o3c1" | "o3c2" => {
+            assert_eq!(usize::from(mode.as_bytes()[1] - b'0'),threads);
+            let copiers = usize::from(mode.as_bytes()[3] - b'0');
+            (mibz2::open_slots(&data,threads,copiers).unwrap(),false)
+        }
+        #[cfg(any(dispatchslots,dispatchassist,dispatchreference))]
+        mode if matches!(mode, "d2c2" | "d3c1" | "d3c2") || (cfg!(dispatchassist) && matches!(mode,"d3c1q" | "d3c1z" | "d3c2q")) => {
+            #[cfg(dispatchassist)]
+            mibz2::help_controls(match mode.as_bytes().get(4) { Some(b'q') => 1, Some(b'z') => 2, _ => 0 });
             assert_eq!(usize::from(mode.as_bytes()[1] - b'0'),threads);
             let copiers = usize::from(mode.as_bytes()[3] - b'0');
             mibz2::pooled::parallel_copy::slots(&data,threads,copiers).unwrap()

@@ -40,5 +40,41 @@ pub fn open_control(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
         "((t + 1) * stripe).min(last)", "(first + (t + 1) * stripe).min(last)").replace(
         "        let mut out = Vec::new();","")
     file.write_text(code+"\n"+suffix+"\n"+(here/"prefix.rs").read_text())
-    if arm == "dispatchslots":
+    if arm in ("dispatchslots", "dispatchassist", "dispatchreference"):
         file.write_text(file.read_text()+"\n"+(here/"slots.rs").read_text())
+    if arm == "dispatchassist":
+        lib.write_text(lib.read_text()+"""
+// One process chooses one policy before its only whole-Vec decode.
+static HELP: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+pub fn help_controls(mode: usize) {
+    assert!(mode <= 2);
+    HELP.store(mode, std::sync::atomic::Ordering::Relaxed);
+}
+""")
+        whole = src/"whole.rs"
+        swap(whole, "let (tx, rx) = sync_channel::<Piece<'_>>(shape.copiers.max(1) * 2);",
+             """let help = crate::HELP.load(std::sync::atomic::Ordering::Relaxed);
+    let depth = if help == 2 { 0 } else { shape.copiers.max(1) * 2 };
+    let (tx, rx) = sync_channel::<Piece<'_>>(depth);""")
+        swap(whole, """if let Err(e) = tx.send(p) {
+                        // (unreachable while the scope runs, the receiver being alive; kept so
+                        // that no piece could go unwritten)""", """let sent = if help == 0 {
+                        tx.send(p)
+                    } else {
+                        use std::sync::mpsc::{SendError, TrySendError};
+                        tx.try_send(p).map_err(|err| match err {
+                            TrySendError::Full(v) | TrySendError::Disconnected(v) => SendError(v),
+                        })
+                    };
+                    if let Err(e) = sent {
+                        // A failed submission still owns the whole disjoint piece.
+                        // Place it here before consuming any further results.""")
+    if arm == "dispatchreference":
+        lib.write_text(lib.read_text()+"""
+pub fn open_slots(data: &[u8], decoders: usize, copiers: usize) -> Result<Vec<u8>, Error> {
+    assert!((2..=3).contains(&decoders) && (1..=2).contains(&copiers));
+    let mut shape = whole::Shape::for_input(data.len());
+    shape.copiers = copiers;
+    matched_shaped(data, decoders, shape)
+}
+""")

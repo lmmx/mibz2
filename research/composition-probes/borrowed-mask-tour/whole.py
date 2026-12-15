@@ -18,11 +18,12 @@ parser.add_argument("--rounds",type=int,default=12)
 parser.add_argument("--part",default="train")
 parser.add_argument("--build",default="packet")
 parser.add_argument("--pages",action="store_true")
+parser.add_argument("--seed",type=int,default=3429)
 p=parser.parse_args()
 raw=target/(p.part+".raw")
 src=target/(p.part+".bz2")
 runs={m:[] for m in p.modes}
-r=random.Random(3429)
+r=random.Random(p.seed)
 ref=p.modes[0]
 hashes={}
 with (here/"data"/(p.label+".tsv")).open("x") as out:
@@ -46,7 +47,7 @@ with (here/"data"/(p.label+".tsv")).open("x") as out:
             binary=target/("stock" if execute=="plain" else p.build)/"api"
             if binary not in hashes:
                 hashes[binary]=hashlib.sha256(binary.read_bytes()).hexdigest()
-            count=int(execute[1]) if execute.startswith("d") else p.threads
+            count=int(execute[1]) if execute.startswith(("d","o2c","o3c")) else p.threads
             cmd=["taskset","-c",p.cpus,binary,src,str(count),"stream" if execute=="plain" else execute]
             if i<0:
                 cmd.append(raw)

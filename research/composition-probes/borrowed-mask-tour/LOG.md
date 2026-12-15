@@ -502,3 +502,75 @@ most the best eligible arm to confirmation, break ties by lower CPU.
 Repeat the page/slot interaction and same-worker controls independently
 before further use of the reserved data. All correctness and work
 requirements continue. No changes to installed code.
+
+assist.tsv. Both ordinary queue-depth arms qualify against their
+corresponding blocking arm. 3+1 q gives 0.86610 [0.81278,0.94739]
+16/20, and 1.00745 against 3+2. Rendezvous is 1.02480 against 3+2
+and misses. 3+2 q gives 0.93111 [0.77839,0.98592] 16/20 with CPU
+0.91858 and RSS 1.00142, 0.92707 [0.88879,1.00434] vs Open. The
+fastest eligible whole decode is 3+2 q (137.90 vs 145.02 ms for 3+1 q,
+also lower CPU). Advance only that layout. The bigger relative rescue
+against the slowest control does not choose the winner.
+
+## 16. Fresh training confirmation before data
+
+New balanced order seed 68131, same 20 complete joined repetitions,
+same CPU list, fresh processes. Cross default and hinted allocation
+with 2+2, 3+1, 3+2, 3+2 q, Open. Repeat section 14's page interaction
+gate unchanged, including same-worker 3+2 and Open controls. For 3+2 q
+repeat the section 15 wall, wins, interval and costs gate vs 3+2,
+also require it against Open to earn a further whole comparison. Treat
+hinted q as a separate diagnostic. No claim for any earlier held data
+on these comparisons. A miss closes that direction. Inspect contention
+and resource counts irrespective of timing.
+
+reallocate.tsv, fresh process order. 3+1 / 2+2 with ordinary pages
+1.07892 [0.97310,1.10995], with the hint 0.82905 [0.79214,0.91262],
+17/20, CPU 0.97792 and RSS 1.00731. Interaction 0.80466
+[0.72808,0.87087] 18/20. 3+1H / 3+2H 1.01910, / OpenH 0.96402
+(12/20). With 2+2 the hint removes 41.82 system ms but gives wall
+1.00196. With 3+1 it removes 57.57 system ms for wall 0.76555. Both
+the physical cost and the dependency it gates matter. Caller help
+3+2 q / Open 0.94242 [0.88992,0.98906] 15/20 but / 3+2 0.97279
+[0.92824,1.04965] 12/20 fails confirmation. Stop the helper arm.
+
+## 17. Replication in the second half before data
+
+Use windows 6..11 for the first time for the frozen slot allocation.
+These streams were previously used in steps 10 and 11 with different
+routes. Keep the section 14 test, 20 rounds and resource gates exactly,
+CPU 0,2,4, fresh order seed 171931. Compare to same-policy 3+2 and
+Open with three workers, and repeat the entire 2+2 vs 3+1 contrast
+using Open through the stream instead of the pool, in the same binary.
+The latter is a control, with the stream's own scan overhead and thread
+plan, not a claim of equal thread counts between the two architectures.
+Report both interactions. No attribution to the pool if it does not
+independently beat the matched worker and copier Open controls by 5%
+with the same interval, wins and costs. No change to the gate or policy,
+no attempt to vary an API caller's requested thread count. Stop this
+family after the replication.
+
+replicate.tsv. 3+1 / 2+2 1.06050 [0.96038,1.10191], 7/20 without
+advice. With advice 0.81541 [0.77044,0.88379], 16/20, CPU 0.94911,
+RSS 1.00779. Interaction 0.73309 [0.70366,0.90283], 17/20. Pass.
+At 3+1, faults drop from 31,911 to 7,020.5 and median summed system
+CPU from 123.03 to 72.09 ms. At 2+2 they also drop but the paired
+wall ratio is 1.00502. The same change in Open has interaction 0.93494
+[0.81765,1.08455], 12/20. With equal hinted 3+1, pool / stream
+0.90644 [0.86115,0.99341] 14/20, CPU 0.95041, RSS 0.97734 clears
+the screen narrowly. Against hinted 3+2 in the pool and the stream,
+0.99126/0.99328, CPU 0.92364/0.94422, RSS 0.97262/0.95625.
+No speed claim vs either 3+2 reference. No general allocator,
+thread-count or i9 conclusion. Stop the family as planned.
+
+stress.txt. The original assembler and #3429 tests, compiled in a
+separate copy with both queue policies fixed for the life of the test
+process, give 13 passes per policy and one ignored optional test for
+registered corpora. The tiny test with miri in its name ran natively.
+No Miri claim. The failed send still owns exactly the carved piece,
+which the submitter writes before advancing. No unsafe block changes.
+
+Post-hoc sensitivity only: resample a shuffled order and its reverse
+together, check the signs separately for each order, and compare the
+two interactions directly in the same rounds. This cannot advance an
+arm that failed its rule. It can expose a fragile attribution.
