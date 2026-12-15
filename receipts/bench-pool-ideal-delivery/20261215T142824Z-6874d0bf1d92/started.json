@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-ideal-delivery/20261215T142824Z-6874d0bf1d92",
+ "branch": "research/pool-ideal-delivery",
+ "eta": "2026-12-15T14:58:24Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-ideal-delivery-20261215T142815Z.log",
+ "overdue_at": "2026-12-15T15:28:24Z",
+ "overrun_factor": 2,
+ "pin": "6874d0bf1d927eeb85b67949dd9ce24fdcefdff0",
+ "recipe": "bench-pool-ideal-delivery",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-15T14:28:24Z"
+}
