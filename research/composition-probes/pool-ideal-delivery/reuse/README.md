@@ -78,3 +78,30 @@ python3 "$d/counts.py" "$input" > target/counts.json
 python3 "$d/paid.py" target/paid --input "$input" > target/paid-score.json
 python3 "$d/paid.py" target/paid
 ```
+
+## Observations at 2069051d5205dc9ba0ddbb87418466b9a3486f52
+
+Both builds matched all 132 stress comparisons and survived early drops. The 32 fresh
+processes completed both byte comparisons to libbzip2. The [raw rows](results/paid/raw.jsonl)
+have SHA-256 `06a5a93fb3acc9eb8fc3aff9ee9a7b7845fc3bff482e5c48c3f4897487079a085`.
+The [replayed score](results/paid-score.json) matches the original byte for byte.
+
+| API | Size-aware / control wall, paired 95% | Peak RSS, median ratio | Control resize bytes | Size-aware resize bytes |
+| --- | --- | --- | --- | --- |
+| Read | 1.264 [0.883, 1.808] | 0.991 | 97,202,526 | 8,110,544 |
+| Lending | 0.937 [0.522, 1.682] | 0.989 | 99,901,197 | 6,310,807 |
+
+The byte columns are medians of the three passes of the separate
+[counter builds](results/counts.json). Every pass took 233 Open constructions.
+The first counter build failed at Cargo manifest discovery because a sparse checkout
+omitted root examples, benches and tests. Including those directories at the same
+source pin corrected setup before any counter data were taken. This failure did not
+touch the paired builds or repeat the timed experiment.
+
+The mechanism worked in this cell. Across the two APIs it cut large extensions from
+658 to 45 across six passes. Changing which initialized outputs circulate also changes
+cache locality and can withhold a buffer at the moment a worker needs one. Each effect
+is charged in the paid test. The shared VM did not resolve a wall benefit for either API.
+No physical comparison recommended by this registration. One further direction is to
+keep the most recent buffer independent of logical length and reduce the emission
+consumer's own temporary traffic. The byte savings cannot be added to a timing gain.

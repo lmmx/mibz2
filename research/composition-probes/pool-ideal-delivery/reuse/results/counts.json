@@ -1,0 +1,103 @@
+{
+  "control_build": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "patch": "eaeab86295122ffb1208ce50e63e2e18fc33d39cdea734cf50c416931743e274",
+    "driver": "e029d367cfd64d66ee6a53384928d76ebc9f482fb99126a8611f4a2336e6aa99",
+    "binaries": {
+      "control": "aa2f9b6eaa5b58f669b1ba544935fcb6c1e28e00ada5d7dba845c73c58a70276",
+      "size": "b6bee479cf1ac0ae72b86e032bc93b6fbce555ab03aeeb3de6bd8b6528b0e8da"
+    }
+  },
+  "corpus": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "output": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "rows": [
+    {
+      "kind": "control",
+      "api": "real-default",
+      "binary": "5eb60a97b0a5cffc2fccd8d550e31281cb3bf1bdef2ef4dd68f1c6241e8d36e2",
+      "passes": [
+        [
+          233,
+          97202526,
+          108
+        ],
+        [
+          233,
+          93600289,
+          104
+        ],
+        [
+          233,
+          113400202,
+          126
+        ]
+      ]
+    },
+    {
+      "kind": "control",
+      "api": "paid-lend",
+      "binary": "5eb60a97b0a5cffc2fccd8d550e31281cb3bf1bdef2ef4dd68f1c6241e8d36e2",
+      "passes": [
+        [
+          233,
+          83703844,
+          93
+        ],
+        [
+          233,
+          104402411,
+          116
+        ],
+        [
+          233,
+          99901197,
+          111
+        ]
+      ]
+    },
+    {
+      "kind": "size",
+      "api": "real-default",
+      "binary": "945fdb5b77c602a3eb801a092f7b18b0c4dd72bc936e19bfa64e30044744ded5",
+      "passes": [
+        [
+          233,
+          5410950,
+          6
+        ],
+        [
+          233,
+          9910667,
+          11
+        ],
+        [
+          233,
+          8110544,
+          9
+        ]
+      ]
+    },
+    {
+      "kind": "size",
+      "api": "paid-lend",
+      "binary": "945fdb5b77c602a3eb801a092f7b18b0c4dd72bc936e19bfa64e30044744ded5",
+      "passes": [
+        [
+          233,
+          4510974,
+          5
+        ],
+        [
+          233,
+          6310851,
+          7
+        ],
+        [
+          233,
+          6310807,
+          7
+        ]
+      ]
+    }
+  ]
+}
