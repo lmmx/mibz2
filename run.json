@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "10:12Z sweep: #3425 merged 00b93901 (claim release-ready-ref-gate open). peer2 idle review_ready: #3405 merged, #3426 CI pending, own re-check 10:18Z; peer3 running on history/0-5-28-in-memory (0.5.28 History readback). Neither terminal; no archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
+  "reason": "10:18Z sweep: peer2 idle review_ready (#3426 CI, own re-check); peer3 running, waiting on #3427 checks (0.5.28 History). No archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-15T10:12:41Z"
+  "updated_at": "2026-12-15T10:18:31Z"
 }
