@@ -9,3 +9,6 @@ key = "decoder-composition--middle-workers-open--merge-registration"
 next = "Check source carry, parity and exact-head gates for research PR #3431. Integrate only its registration and candidate archive. The independent i9 queue review at 45b48404ee0f001ba0eab43696e24b0461bfdb50 and its one-row completion grant remain separate."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "a5bfb3b9a1f1"
+waiter_until = 1797331272
