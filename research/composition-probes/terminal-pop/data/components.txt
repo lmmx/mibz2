@@ -1,0 +1,30 @@
+/tmp/a1.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 68.592 ms, 1.0000x stock, 1.0000x best control
+paired 66.382 ms, 0.9678x stock, 1.0000x best control
+variant 67.744 ms, 0.9876x stock, 1.0205x best control
+/tmp/a2.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 70.504 ms, 1.0000x stock, 1.0000x best control
+paired 69.955 ms, 0.9922x stock, 1.0000x best control
+variant 70.611 ms, 1.0015x stock, 1.0094x best control
+/tmp/a3.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 69.665 ms, 1.0000x stock, 1.0000x best control
+paired 69.862 ms, 1.0028x stock, 1.0028x best control
+variant 66.438 ms, 0.9537x stock, 0.9537x best control
+/tmp/a4.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 68.267 ms, 1.0000x stock, 1.0000x best control
+paired 66.969 ms, 0.9810x stock, 1.0000x best control
+variant 62.931 ms, 0.9218x stock, 0.9397x best control
+/tmp/a5.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 67.879 ms, 1.0000x stock, 1.0000x best control
+paired 65.880 ms, 0.9705x stock, 1.0000x best control
+variant 63.212 ms, 0.9312x stock, 0.9595x best control
+/tmp/a6.log 233 narrow calls, 9 passes
+strips n nodes steps bands long_bytes 755021 209697662 1802974 2668970 827858 6853183
+stock 67.770 ms, 1.0000x stock, 1.0000x best control
+paired 66.910 ms, 0.9873x stock, 1.0000x best control
+variant 59.671 ms, 0.8805x stock, 0.8918x best control

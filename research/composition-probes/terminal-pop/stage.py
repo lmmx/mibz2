@@ -41,6 +41,30 @@ if "hole" not in options:
     m = once(m[:i]+body+m[k:],header,"    fn induced_pop").replace("L::","Narrow::")
     m = once(m, "let mut id = Narrow::next(live, 0, 0);", "let mut id = head;")
     helper = (here/"pop.rs").read_text()
+    import modifications as mods
+    if "forward" in options:
+        helper,m=mods.forward(helper,m,once)
+    if "fixed" in options:
+        assert "forward" in options
+        helper=helper[:helper.index("fn form_pop(")]+(here/"fixed.rs").read_text()+helper[helper.index("fn reduce_pop("):]
+        m=once(m,"let head=1u32;", "let head=(2*ns+2) as u32;")
+    if "tails" in options:
+        assert "fixed" in options
+        helper=(here/"tails.rs").read_text()
+        m=once(m,"let (b,ids)=rest.split_at_mut(most);","let _=rest;")
+        m=once(m,"image_order,n,a,b,ids","image_order,n,a")
+        m=once(m,"reduce_pop(a,b,x,j","reduce_pop(a,x,j")
+    if "linear" in options:
+        assert "tails" in options
+        helper=helper[:helper.index("fn form_pop(")]+(here/"linear.rs").read_text()+helper[helper.index("#[inline(always)]"):]
+    if "bridge" in options:
+        assert "tails" in options
+        if "linear" in options:
+            helper=once(helper,"let mut x = 0;", "let mut x = 0; a[0]=[if raw.first()==Some(&0){2<<16}else{1<<16},0,0,0];")
+        helper,m=mods.bridge(helper,m,once)
+    if "conditional" in options:
+        assert "bridge" in options
+        helper=mods.conditional(helper,once)
     code = code[:r]+"\n\n"+m+code[r:]+"\n"+helper
     call = "self.induced_pop(ns, n, thin, stats, most, scratch_out)"
 if phase:
@@ -57,6 +81,9 @@ fn main(){
     assert!(decode(&src).unwrap()==raw);
 }
 """)
+if "detail" in options:
+    from detail import detail
+    code=detail(code,once)
 assert code.count("unsafe {") == f.read_text().count("unsafe {")
 f.write_text(code)
 flags = ["rustc","--edition","2021","-C","opt-level=3","-C","target-cpu=native",

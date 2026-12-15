@@ -1,0 +1,12 @@
+/tmp/d2.parts setup, reduction, release, seal
+stock 12.622 41.745 1.431 11.225
+paired 8.631 39.91 4.551 12.159
+pop 8.52 42.046 0.009 11.943
+/tmp/d4.parts setup, reduction, release, seal
+stock 12.481 41.27 1.431 10.955
+paired 8.91 38.896 4.475 11.626
+pop 8.717 39.257 0.008 11.206
+/tmp/d6.parts setup, reduction, release, seal
+stock 12.54 40.463 1.421 10.909
+paired 9.151 38.767 4.475 11.773
+pop 8.548 36.69 0.008 12.282
