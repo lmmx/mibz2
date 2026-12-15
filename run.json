@@ -5,11 +5,11 @@
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Independent FIT TO QUEUE reviews at #3429 1827a6b3, #3430 a5ae4b37, #3431 45b48404, #3432 b526d66b. #3437 model under review. Five active; ARM departure unresolved incident 2026-12-15T102102Z-b4b8b8.md. Bounded join until 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Five candidates independently reviewed FIT TO QUEUE, #3429\u201332 and #3437. CI pending. 0.5.29 publication with Sonnet. ARM handoff incident 2026-12-15T102102Z-b4b8b8.md. Bounded join until 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T10:44:49Z"
+  "updated_at": "2026-12-15T10:53:58Z"
 }
