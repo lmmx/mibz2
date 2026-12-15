@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Peer 3 departed (#3217 merge refused for peer and custodian; incidents 103100Z-3a7c41, 103400Z-c7d2e9; PR clean at ffab2eb1, claim yielded). Peers 1,2,4 on #3397 review and ready-ref-gate. native archives=1; verified terminal retirements=1; outstanding custody=3.",
+  "reason": "Peer 4 departed: independent B5 review of #3397 (sound, no blockers; qemu tests, Miri, 2 mutants caught) pushed to frontier/review-3397-compact-b5; custody opened docs-only PR #3436 (peer gh token invalid). Peer 1 posted its B5 review comment on #3397. #3217 merge refused for peer and custodian. native archives=2; verified terminal retirements=2; outstanding custody=2.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-15T10:32:20Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-15T10:40:09Z"
 }
