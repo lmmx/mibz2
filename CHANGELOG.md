@@ -8,10 +8,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
 
+### Summary
+
+**Leaner, faster one-thread and Python decoding.** One-thread decoding of the Wikidata dump is
+12% faster on an Intel i9-10900K (26% on the release check) and uses 40% less peak memory, and
+Python's whole-output calls no longer hold the decompressed data twice, cutting their peak
+memory by 36–45%. Output is byte-identical; no public API changes.
+
 ### Performance
 
-- Python's mibz2.decompress(), mibz2.open(path).read() and BZ2Reader.read() no longer hold the output twice: peak memory on Wikidata (200 MiB decoded) falls 36-45% (for example 436 to 241 MiB for decompress at one thread), with the same speed
-- One-thread decoding (BzReader::new, decode, decode_blocks) now routes each block to the OpenCells or Cells inverse-BWT kernel by its run-record and symbol share: on the Wikidata dump, one-thread wall time falls 12% on an i9-10900K (22% on CI's EPYC) and peak memory by 40%.
+- **One-thread decoding routes each block to the cheaper kernel.** `BzReader::new`, `decode`
+  and `decode_blocks` now choose, block by block, between the two inverse-BWT kernels from the
+  block's run-record and symbol share ([#3047](https://github.com/lmmx/mibz2/pull/3047)).
+  - **Gains.** On Wikidata at one thread on an i9-10900K, wall time falls 12% in the adoption
+    screen (0.8825 [0.8732, 0.8919]) and 26% in the release check against 0.5.27
+    (0.738–0.740 in two runs), with peak memory 41% lower (0.591). On CI's AMD EPYC 7763 it is
+    17% faster with 40% less peak memory.
+  - **Costs.** Plain text at four threads in CI's paired bench is 5% slower
+    (1.0497 [1.0164, 1.0840], about 1.5 ms per decode), inside the policy's delegated envelope.
+- **Python holds each output once.** `mibz2.decompress()`, `mibz2.open(path).read()` and
+  `BZ2Reader.read()` now hand the decoded buffer straight into an uninitialised `bytes` instead
+  of copying it into a second one ([#3394](https://github.com/lmmx/mibz2/pull/3394)). Peak
+  memory on Wikidata (200 MiB decoded) falls 36–45%, for example from 436 to 241 MiB for
+  `decompress` at one thread, at the same speed.
+- **Streaming reader at high thread counts.** `BzReader::parallel` is unchanged by this release,
+  but its two release checks against 0.5.27 each found one high-thread Wikidata cell slower
+  beyond noise, a different one each time and neither repeating in the other run: 20 threads
+  1.5% slower (1.0150 [1.0003, 1.0299]; 1.0060 in the second run) and 12 threads 5.9% slower
+  (1.0590 [1.0176, 1.1021]; 1.0050 in the first). They were accepted for this release, and are
+  disclosed here; every other Wikidata cell from 2 to 20 threads was within noise in both runs.
+
 ## [0.5.27](https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27) - 2026-12-14
 
 ### Summary
