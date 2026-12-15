@@ -1,0 +1,11 @@
+action = "ship-complete"
+by = "codex"
+claim = "ab-arm-validation"
+critical = false
+declared_at = 1797340855
+dep = "pr:3458@80bd9f9e956c408d99e9e294e119ba372fc51580"
+independent = false
+key = "ab-arm-validation--ship-complete"
+next = "Verify CI on the exact head and squash merge #3458. The trusted waiter now enforces validation for both ready routes independently of #3455."
+priority = 1
+state = "waiting"
