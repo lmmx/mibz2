@@ -11,4 +11,4 @@ question = "Where does the public whole-block in-memory reader now pay for scan,
 draws_on = ["ideal-parts-model-renewal@a17830b731fa80436a289085ddf49e9849e1b2a2", "research/ideal-screen@a17830b731fa80436a289085ddf49e9849e1b2a2", "src/pooled.rs@a17830b731fa80436a289085ddf49e9849e1b2a2"]
 checkpoint = "research/pool-ideal-next"
 base = "a17830b731fa80436a289085ddf49e9849e1b2a2"
-released = false
+released = true
