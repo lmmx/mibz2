@@ -1,0 +1,14 @@
+id = "decoder-composition--terminal-pop"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "fda41b6812ae"
+claimed_at = "2026-12-15T14:39:51+00:00"
+expires = "2026-12-15T20:39:51+00:00"
+owned_paths = ["research/composition-probes/terminal-pop/"]
+mechanisms = ["open-asymmetric-terminal-coordinate-slots"]
+programmes = ["decoder-composition"]
+question = "Can a shrinking stack of physical top slots and an asymmetric bottom map that permanently retires destination coordinates remove mutable successor links, paired-gap repairs and the assign_bottom traversal from actual Open endpoint induction without changing the flat tape, walk, front or consumer? Compare the physical construction and paid decoder through CRC, placement and consumption."
+draws_on = ["c813435830862f0e54c1d60e603efb6d2aff0bab:research/composition-probes/paired-gap-endpoint", "f21715c53427e50547f535328f709e8aa2ce64e9:research/composition-probes/output-page-domains"]
+checkpoint = "research/terminal-pop"
+base = "f2651ea66d45014476ac1e5f5ae7d8033314ce00"
+released = false
