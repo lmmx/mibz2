@@ -1,3 +1,8 @@
+claim: release-0-5-31
+by: claude
+outcome: partial
+evidence: #3486 efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96, v0.5.30 93b115bb4d762c13f052dc874b8626c327c4bd72, port branch release/0-5-31-direct-placement d2b4a0749f
+
 # Release 0.5.31: owner registered, direct placement port prepared
 
 Release owner session a0d2fe6e8187 holds `release-0-5-31` (previous release 0.5.30 at 93b115bb). No candidate pin yet.
