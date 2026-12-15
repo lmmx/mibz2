@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--python-lent-reader",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "candidate": "49ca892e1518848eedfecf8e2c7154c3321180c6",
+    "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2"
+  },
+  "note": "Python abi3 delivery from the current in-memory reader. Separate streaming and caller-known length comparisons, measured alongside Rust controls. See research/composition-probes/python-lent-reader/PHYSICAL.md for selection, validity, exact-pin verification and scorer. A development screen only.",
+  "batches": 2,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-inmem-lent",
+      "py-file@research/composition-probes/python-lent-reader/child.sh",
+      "py-blocks@research/composition-probes/python-lent-reader/child.sh",
+      "mibz2-whole",
+      "py-decompress@research/composition-probes/python-lent-reader/child.sh",
+      "py-exact@research/composition-probes/python-lent-reader/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
