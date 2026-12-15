@@ -16,7 +16,8 @@ P = "research/composition-probes/retained-rank-events"
 def build(d, role):
     assert __debug__ and (ROOT / "target").resolve() in d.resolve().parents
     with tempfile.TemporaryDirectory() as tmp:
-        h = Path(tmp)
+        h = Path(tmp) / P
+        h.mkdir(parents=True)
         payload = sp.check_output(["git", "archive", f"{PREV}:{P}"], cwd=ROOT)
         sp.run(["tar", "-x", "-C", h], input=payload, check=True)
         spec = importlib.util.spec_from_file_location("rank", h / "stage.py")
