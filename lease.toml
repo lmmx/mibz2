@@ -11,4 +11,4 @@ question = "Can transferring #3473/#3489 earned 8 KiB OSF page settlement (100% 
 draws_on = ["9a8eecd7db23414e8abb05f2669be5d58621fcd5:research/composition-probes/osf-page-settlement", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:frontier/deltas/2026-12-15-osf-commit-frontier.md", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:src/open/out_tail_tour.rs"]
 checkpoint = "research/osf-page-settlement-guarded-production"
 base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
-released = false
+released = true
