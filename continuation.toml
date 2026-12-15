@@ -9,3 +9,6 @@ key = "decoder-composition--pool-contiguous-output--queue-direct-i9"
 next = "After green, verify #3430 FIT TO QUEUE review 6349278860, master registration 7164e6b1ddc6a4d7ac82aa65e0ce484a589c8766 and source carry from 9d7a4ce90718b7a065470675cb72b9778e883ff9. Acquire the investigation completion row for bench-pool-contiguous-output-i9, append behind release work, verify ready and read the final evidence with score.py. One cooperative screen only. Never merge #3430. Untimed caller and Python parity diagnostics b7a3cb8899598d4bed6ed27bad4383d6c18fb183."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-46563bb3ce067343"
+waiter_session = "5d49a1602c63"
+waiter_until = 1797334727
