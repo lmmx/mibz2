@@ -98,3 +98,29 @@ These rows are from different passes. **The a4 paid screen did not win**.
 With the allocator hint on all four arms, 12 rounds, through the full
 sum a4 took 1.0340 [0.9457,1.1305] of the unmodified pool and paired-gap
 took 1.0032 [0.9504,1.0589]. Public dispatch alone took 1.3586.
+
+The a7 variant uses a5's linear numbering with a6's shared upper splice.
+The a8 variant instead makes the lower terminal conditional into a
+masked store through the dead lower sentinel. a7 / stock 0.8731,
+a7 / paired 0.8927, a8 / stock 0.9027, a8 / paired 0.9182.
+Take a6 forward as the single finalist for the previously specified
+40-pair check. It has the simplest shared splice, needs no lookahead
+and is competitive with a7. Use the original and paired controls on
+the same input and with the same environment change. Seeds and calls
+frozen in run-final.sh.
+
+```sh
+python3 stage.py "$d/w6" forward fixed tails bridge
+RUSTFLAGS='-C target-cpu=native' python3 audit.py "$d/w6" "$d/tests6" focus
+bash run-final.sh "$d" "$W" ../whole-pool-parallel-copy/text-x8.bz2
+```
+
+Both a4 and a6 passed the independently expanded port arrows (122,245
+additional cases forcing useful scratch space on small columns). The a4
+build passed the full staged library suite (259 passed, 7 ignored).
+The a6 build passed all 69 unignored Open, pool-parallel-copy and whole
+tests (6 ignored, 191 outside the selection). Separate instrumented
+builds with overflow checks matched the error result on 12,900 synthetic
+bad blocks each, and all 8,734 valid rechecks after replacing the
+checksum with the control's computed CRC. These are block-level tests.
+The real stream decode also checks its combined CRC.

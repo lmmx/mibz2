@@ -41,8 +41,9 @@ static ROOM: std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(fa
             return self.induced_pop(ns,n,thin,stats,most,&mut spare).unwrap();
         }
         """+key+"}"))
+        tests=["open::", "pooled::parallel_copy::", "whole::"] if "focus" in sys.argv[3:] else []
         sp.run(["taskset","-c","0-3","cargo","test","--lib","--locked","--offline","--config",
-                "profile.test.opt-level=2","--","--test-threads=1"],cwd=d,check=True)
+                "profile.test.opt-level=2","--",*tests,"--test-threads=1"],cwd=d,check=True)
     else:
         small = pin+":research/composition-probes/strip-stream-split/differential.rs"
         test=sp.check_output(["git","-C",str(repo),"show",small],text=True)
