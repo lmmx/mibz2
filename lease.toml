@@ -11,4 +11,4 @@ question = "Can speculative offset-parallel multi-step Huffman execution over th
 draws_on = ["src/huff.rs@d9441c4703310819668404cd3c80aa8f7192f687", "src/block.rs@d9441c4703310819668404cd3c80aa8f7192f687", "research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md@d9441c4703310819668404cd3c80aa8f7192f687", "research/composition-probes/tile-mask-through-worker/README.md@d9441c4703310819668404cd3c80aa8f7192f687"]
 checkpoint = "research/speculative-offset-huff-and-gated-build"
 base = "d9441c4703310819668404cd3c80aa8f7192f687"
-released = false
+released = true
