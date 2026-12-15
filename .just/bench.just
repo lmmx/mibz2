@@ -2577,8 +2577,6 @@ bench-deferred-placement:
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
-    bash research/composition-probes/compact-flat-production-port/physical.sh
-
 # Pre-release §5c worker-count recalibration for 0.5.29 on the candidate (the u8 symbol handover #3399 and Python's multi-copier fill #3405),
 # decoder pin the master commit that contains them (docs/journal/2026-12-15-recalibration-0529-registration.md): pinned (4, 6, 8, 10) and
 # unpinned (4, 6, 8, 10, 12, 16, 20) against the shipped trims (including journal §76's
