@@ -84,9 +84,9 @@ except where the PR changes it (only test literals, `bwt::prefetch` under Miri, 
 | run | result |
 |---|---|
 | Miri aarch64 `+aes`: PR's `crc::miri_`, `rle::miri_` (3), `runs::miri_runs_front` (2), plus reviewer's `miri_b5_review_neon_adversarial` | 7 passed, 0 UB (1408 s) |
-| Miri aarch64 `+aes`: reviewer's `fresh_runs_exact_capacity`, `out_of_alphabet_symbols` | see round 2 |
+| Miri aarch64 `+aes` (round 2): reviewer's `fresh_runs_exact_capacity`, `out_of_alphabet_symbols` | 2 passed, 0 UB (241 s) |
 | qemu-aarch64 debug: `--lib` (241 passed, 6 ignored), `kernels` 3, `mtf_kernels` 4, `corpus` 2, `decode` 14 | all passed |
-| qemu-aarch64 release: reviewer's three tests (20,000 random cases) | see round 2 |
+| qemu-aarch64 release (round 2): reviewer's three tests (20,000 random cases) | 3 passed |
 | Exact-head GitHub checks at `f11bdeab` (incl. `tests (ubuntu-24.04-arm)`, `tests (macos-15)`, both `miri`) | all success |
 
 ### Mutants (Miri, aarch64 `+aes`)
@@ -97,8 +97,10 @@ except where the PR changes it (only test literals, `bwt::prefetch` under Miri, 
 | `unrle_neon` stride guard `i + 80` → `i + 72` | PR's `rle::tests::miri_edge_runs` |
 | `find_runs_neon` guard `i + 19` → `i + 18` | PR's `rle::tests::miri_edge_runs` |
 | `pmull_update` loop `1..blocks` → `1..=blocks` | PR's `crc::tests::miri_detected_crc_lengths_and_alignments` |
-| `front_neon` `words = m/64 + 3` → `m/64 + 1` | **survived** the PR's tests (each test reuses one `Runs`, so earlier capacity hides it); see round 2 for the reviewer's fresh-`Runs` test |
-| `front_neon` second level `.min(255)` → `.min(256)` | equivalent within `Symbols`' domain (`s < eob <= 257`); out of domain, see round 2 |
+| `front_neon` `words = m/64 + 3` → `m/64 + 1` | **survived** the PR's tests (each test reuses one `Runs`, so earlier capacity hides it); killed in round 2 by the reviewer's `miri_b5_review_fresh_runs_exact_capacity` (8-byte access past a 40-byte allocation) |
+| `front_neon` second level `.min(255)` → `.min(256)` | equivalent within `Symbols`' domain (`s < eob <= 257`); killed in round 2 out of domain by the reviewer's `miri_b5_review_out_of_alphabet_symbols` (`second_neon`'s `debug_assert!(t < 224)`) |
+
+All six mutants are killed once the reviewer's tests are included. Raw outputs: `mutants.out`, `round2.txt`.
 
 ## Findings
 
