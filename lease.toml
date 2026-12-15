@@ -11,4 +11,4 @@ question = "Can transferring #3481's 100%-safe interval-certified pre-tour RLE1 
 draws_on = ["7f060e134ec598cdba43ac40e6d804cee27eca76:research/composition-probes/bwt-interval-rle1-tilecrc-spell/interval_rle.rs", "7f060e134ec598cdba43ac40e6d804cee27eca76:research/composition-probes/bwt-interval-rle1-tilecrc-spell/tour_ext.rs", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:src/open/out_tail_tour.rs", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:src/open.rs"]
 checkpoint = "research/pretour-interval-rle1-transfer"
 base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
-released = false
+released = true
