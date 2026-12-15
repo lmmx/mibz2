@@ -11,4 +11,4 @@ question = "Can width-stratifying Open-OSF codes at seal time into L1d-resident 
 draws_on = ["src/open/out_tail_tour.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md"]
 checkpoint = "research/width-stratified-swar-osf-spell"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
