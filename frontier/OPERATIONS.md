@@ -242,7 +242,8 @@ effect, or because a run was noisy) is fine: say why in a delta and tag it (Loui
 **Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path to a frozen, reviewed, green recipe is P1 shared-bottleneck work. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
 
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
-An entry goes in only once nothing about it remains to be decided. One
+An entry goes in only once nothing about it remains to be decided; a row that names a release
+reference in `args=` pins it as `refs=<tag>@<commit>`, and no ready tag is issued until it is on origin there. One
 command, `just workstation-queue`, runs every ready entry once, then suspends.
 - **Several repositories, one runner:** the same runner serves every checkout listed in
   `${XDG_CONFIG_HOME:-~/.config}/workstation/repos` (one absolute path a line) or given with

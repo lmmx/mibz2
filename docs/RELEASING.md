@@ -238,9 +238,12 @@ three-team policy came from it). Every release gets one.
 1. **As soon as the tag exists, queue it** (`frontier/OPERATIONS.md`, workstation recipes):
    - update `bench-release-scaling`'s line in `bench/workstation-queue.txt` to name the new
      release and its tag commit, in a queue-only PR (merged without waiting for CI, after
-     `python3 bench/test_workstation_queue.py`);
+     `python3 bench/test_workstation_queue.py`). Pin every release reference its `args=` names as
+     `refs=<tag>@<tag commit>` (for example `refs=v0.5.28@<40 hex>,py-0.5.27@<40 hex>`);
    - dispatch `run-signal.yml` with `ready`, the recipe and the tag commit's full SHA. It
-     moves the tag left from the last release;
+     refuses, and issues no tag, until every `refs=` tag is on origin at its pinned commit
+     (`bench/run_requests.py check-refs`; the reconciler applies the same gate), so dispatch
+     once Deploy Release has created the tag; it then moves the tag left from the last release;
    - check the tag on origin: `git ls-remote --tags origin ready/bench-release-scaling`
      must show the tag commit. Then the run is queued, not before;
    - the run's `started.json` receipt on the `evidence` branch
