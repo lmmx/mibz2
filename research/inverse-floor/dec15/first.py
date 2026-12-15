@@ -88,6 +88,6 @@ def make(d,cfg):
     run(['--crate-name','mibz2','--crate-type','rlib','src/lib.rs'])
     s=change((HERE/'main.rs').read_text(),'''        eprintln!("oracle {:?}", fl::freeze());
         for m in [2, 3]''','''        for m in 2..=fl::LAST''')
-    (d/'main.rs').write_text(s)
+    (d/'main.rs').write_text(s.replace('cfg(all(audit,', 'cfg(all(any(audit,meter),'))
     run(['main.rs','--extern','mibz2=libmibz2.rlib','-o','test'])
 if __name__=='__main__':make(Path(sys.argv[1]),sys.argv[2:])

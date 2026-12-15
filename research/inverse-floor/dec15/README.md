@@ -402,3 +402,101 @@ times the compressed input. Even this replaces access by substantial
 delivery. There is no clear ×4 advantage of either in this exploratory
 comparison. The independent rank certificate *did* eliminate the need
 to complete a table first. It did not eliminate enough other work.
+
+## 12:13–12:22 · no active-set computation is necessary
+
+At any rank x install a link to P^j(x) spelling the exact concatenation
+from x through P^(j−1)(x), j ≥ 1. Require **no anchor strictly inside**.
+Keep the ordinary rank space. Old and new links can overlap arbitrarily.
+Induct on the number of underlying steps to the next anchor. The link
+consumes that many or fewer steps, preserves the emitted prefix and
+reduces the remaining distance. Thus the ordinary follower permutation
+of anchors is unchanged. There is no need to find out which other
+links will be used, even at the end. At a successful OSF phase 1 the
+anchor cycle through the primary is what matters. Retain the guard
+against taking more than m steps. A different cycle disconnected from
+all anchors can be ignored, with the shipped clamp/repeat applied to
+the primary lap. If not all anchors form one cycle the overlay falls
+back to the single-root walk over the new links. This argument relies
+on ordinary Open first returns and exact positive advance. It extends
+to different valid versions at successive reads. It grants neither
+atomic memory semantics nor a cheap way to install a valid version.
+
+[Implementation](overlap.rs) and [assembly](overlap.py) at
+`1affda0f733da6eb2df265dafb4ad2df46cbc2d0` for the first run.
+Exploratory alphabet [43,107) selected from [literal counts](labels.tsv)
+on this corpus ([source](labels.cpp), same build as pair.cpp). After
+the tour has installed its existing sentinel links, one forward pass
+replaces each eligible literal x by the pair with its current target y,
+provided y is still a literal. An anchor already has a nonliteral code.
+Of 10,958,003 installed pairs, 7,614,770 are consumed. [Audit](check-overlap.log).
+No per-row survivor bit or visit target is needed. [VM ×4](vm-overlap.log):
+paid pass/control 1.0689 [1.0216,1.1185]. Replacing forward wiring with
+a supply of 106,270,324 B of links per ×1 for each variant, modified
+vs ordinary was 1.0116 [0.959,1.0671]. Tables are captured before the
+clock for this latter *pair* of comparisons. These costs predate the
+owner's first-wire proposal.
+
+```sh
+order=032442032304304223400432302442302430032432404203
+python3 overlap.py /tmp/ot
+/tmp/ot/test /tmp/x4 /tmp/w 4 "$order"
+python3 overlap.py /tmp/oa audit
+taskset -c 0,1 /tmp/oa/test "$w" /tmp/w 2 "$order" 2>&1
+python3 stages.py stages-{phases,window,linear}.log
+```
+
+For stage prices use the later code at 31ac72dea, adding `window` and
+`window linear` to `audit` for the two alternatives. One-worker
+instrumented [phases](stages-phases.log), ×1. The supplied ordinary
+tour and speller took 62.04 ms against 51.22 with pairs, including
+dictionary extension. But the *instrumented* pass alone, counting
+provisional shortcuts too, took 67.37 ms. See [window.rs](window.rs).
+An alphabet of 64 needs only 4,097 bytes to contain each pair as a
+consecutive window. Concatenate i, then all ij with j>i in order,
+for i ascending, plus a final copy of the first byte. A compile-time
+inverse map checks every pair exactly once. A common slot formula
+min(16c, 15K+c) selects the ordinary or sliding region, K the first
+pair code. [Window](stages-window.log) 55.51 ms supplied vs 68.30
+ordinary using the same address arithmetic, [two-byte linear](stages-linear.log)
+55.85 vs 70.10. Windows cost 8 KiB inverse table, 4,112 physical
+spelling bytes and 4 KiB widths. No demonstrated advantage for this
+change to addressing. No i9 inference.
+
+## 12:25–12:39 · the information in the address
+
+[Address prediction theorem and constructive counterpoint](switch.md).
+For a sparse set of starts in valid de Bruijn columns, time measured
+in dependent rounds and width measured in individual switch probes
+have a nearly matching tradeoff. The last k *raw* output bits give
+both next load addresses in a real, very restricted bzip2 decoder.
+[39 generated streams](streams.log), [independent decode](direct.log).
+The largest case writes 507,904 B from 132,419 B and 2,056 B of parity
+index. No transfer to Wikidata assumed.
+
+## 12:30–12:39 · physical handoff, distinct from later explorations
+
+[Independent review 6350881423](https://github.com/lmmx/mibz2/pull/3446#pullrequestreview-6350881423)
+FIT TO QUEUE at d896303846e3cad3d8af8f03af878770754d31c9. Real jobs
+passed, including Rust and pre-commit. Two runnerless macOS cancellations
+with no steps as recorded in the squash. Merged #3446 at
+c6c003cdca27d5c3bc4455e8a8ed98716daed142. First completion row refused
+by live release ownership. [#3448](https://github.com/lmmx/mibz2/pull/3448)
+made independent appends possible. Reconciled after concurrent change.
+11 local tests, [queue only #3453](https://github.com/lmmx/mibz2/pull/3453)
+merged e77ea377f90472a92de1447b2a50730e94ea6bf0, [signal](https://github.com/lmmx/mibz2/actions/runs/49541057955).
+Exact master row and ready tag confirmed by queue_rows.py at
+da0a91b179c4d715858dc05971758da6fc539fc4 for
+`bench-osf-page-settlement-i9`, pin d896303846e3cad3d8af8f03af878770754d31c9.
+Released the hold and verified on origin. The independent review pin
+has already merged. The active continuation is
+`decoder-composition--osf-page-settlement--readback`.
+**Never dispatch again.** Fetch master and evidence. Verify the start
+at the exact ready SHA, candidate a5076863c64228c7716e3cdb619c1512d7751ac8,
+baseline 86e362be6c03e2755550e0acd2a2b4d5ae0e87af, registration
+e8dad21f76115b356d2b4dfa597b15a35ab6536f21d96bace3dd3a9d66e95ad5,
+final two-batch bundle completeness and SHA-256, manifest incl. generated
+binaries, i9 regime, wrapper, final and ended receipts. From reviewed
+pin run `python3 -B research/composition-probes/osf-page-settlement/score.py BUNDLE READY_SHA`
+on the extracted bundle. Record the adverse or positive decision, do
+not infer a verdict from a batch. Latest at 12:39 queued behind release.
