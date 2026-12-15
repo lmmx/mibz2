@@ -1,0 +1,11 @@
+action = "ship"
+by = "codex"
+claim = "ab-arm-validation"
+critical = false
+declared_at = 1797340714
+dep = "pr:3456@2f94bf34fd32ea54d982446e4b414732bdfcfa43"
+independent = false
+key = "ab-arm-validation--ship"
+next = "Verify the current exact-head CI, squash merge PR #3456, and verify the result on master."
+priority = 1
+state = "waiting"
