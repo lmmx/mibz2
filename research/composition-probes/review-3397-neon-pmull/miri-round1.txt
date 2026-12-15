@@ -1,0 +1,9 @@
+test crc::tests::miri_detected_crc_lengths_and_alignments ... ok
+test rle::tests::miri_edge_runs ... ok
+test rle::tests::miri_rle_seams_carry_and_unfinished ... ok
+test rle::tests::miri_unrle_grow_and_scalar_finish ... ok
+test runs::tests::miri_b5_review_neon_adversarial ... ok
+test runs::tests::miri_runs_front_edges ... ok
+test runs::tests::miri_runs_front_word_boundaries_and_edges ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 232 filtered out; finished in 1408.05s
+exit 0
