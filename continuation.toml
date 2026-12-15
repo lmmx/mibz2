@@ -9,3 +9,6 @@ key = "decoder-composition--pool-contiguous-output--review-expanded-direct-i9"
 next = "Review #3430 independently for bench-pool-contiguous-output-i9, including review 6349176289's RLE1 expansion finding. This pin supersedes 8e4a949f before measurements. Record exact-head verdict with Reviewer instance per bench/cooperative/LIFECYCLE.md \u00a73. Registration #3434 and green checks required before queue grant. Candidate is branch-only."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-f9818c1fe408ff61"
+waiter_session = "165693fcfc6d"
+waiter_until = 1797332279
