@@ -40,3 +40,15 @@ the environment followed by all 140 observations in order. Recompute
 in the order geometric mean, lower and upper 95% limits. Median times
 and peak MiB are control then candidate. The no-output lent Rust arm is
 diagnostic. No rounds were discarded or rerun.
+
+### Pool correctness
+
+With the same binaries loaded, run `python3 "$d/check_pool.py"` to
+reproduce `pool.jsonl`. This forces the real nine-worker pool for an
+untimed correctness check. On the original, final stream-CRC mutation
+and three-byte truncation, the pool and file reader returned the same
+sequence of chunk lengths and concatenated SHA-256. The valid Wikidata
+and text outputs comprised 431 and eight chunks respectively. Both late
+faults delivered every validated block before the reader raised at EOF.
+The first error, including the bit offset, matched shipped `decompress`
+and `decompress_exact` even with a deliberately short size.
