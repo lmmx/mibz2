@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-osf-page-settlement-i9/20261215T135627Z-d896303846e3",
+ "batch_seconds": 600,
+ "batches": 2,
+ "branch": "research/osf-page-settlement",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-15T14:16:27Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--osf-page-settlement",
+ "investigation_budget_seconds": 1200,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-osf-page-settlement-i9-20261215T135619Z.log",
+ "overdue_at": "2026-12-15T14:36:27Z",
+ "overrun_factor": 2,
+ "pin": "d896303846e3cad3d8af8f03af878770754d31c9",
+ "purpose": "mechanism",
+ "recipe": "bench-osf-page-settlement-i9",
+ "registration": "e8dad21f76115b356d2b4dfa597b15a35ab6536f21d96bace3dd3a9d66e95ad5",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "86e362be6c03e2755550e0acd2a2b4d5ae0e87af",
+  "candidate": "a5076863c64228c7716e3cdb619c1512d7751ac8"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T13:56:27Z"
+}
