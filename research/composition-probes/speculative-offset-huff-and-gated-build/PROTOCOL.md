@@ -65,3 +65,83 @@ All arms emit directly into production-identical compact `u8` `SymBuf { bytes: V
   - **STRONG WIN / ADVANCE:** Held-out `wikidata` (`blocks[215..431]`) paid scan CPU `<= 0.900x` `S0_stock` (disjoint 95% CI, both `BASE` and `JCC-32B`), with `text` `<= 0.950x` and no guard corpus (`records`, `random`, `runs`, `pattern`) regressing `> 1.020x`.
   - **PARTIAL / USEFUL MECHANISM:** Held-out `wikidata` paid scan CPU `<= 0.950x` (or decisive `<= 0.850x` on uniform `!multi` guard corpora `records`/`random` with `<= 1.000x` on `wikidata` and `text`, both `BASE` and `JCC-32B`).
   - **SCOPED STOP:** Neither threshold met after Attempt 1 + any justified frozen Attempt 2 rescue; record exact Callgrind/objdump root cause and leave a clean negative verdict with zero workstation spend.
+
+---
+
+## 5. Append-Only Attempt 1 Dissection & Attempt 2 Rescue Registration (Frozen Before Attempt 2 Timing)
+
+### 5.1 Attempt 1 Results & Root-Cause Attribution (pin `3e3a29105`)
+- **Rule 0:** PASS (`3,430` block-arm checks, `335,329,624` symbols, `209,700,196` decoded Wikidata bytes with CRC exact, `10/10` malformed fixtures exact, `0 vzeroupper`).
+- **Measured Attempt 1 (`n=11` warm, BASE):**
+  - `G1_per_group_gate`: neutral (`0.9937x` full `wikidata`, `0.9984x` held-out, `1.0012x` `text`), because `1,273/1,606` active Wikidata tables already have `group_sel >= 128` and `build_lut` is only `~10%` of scan CPU (`14.6 ms` vs `135.7 ms` decode in timed census).
+  - `P1`–`P4` (`spec-offset-huff`): lost decisively (`1.68x–2.39x` on `wikidata`/`text`/`records`, `1.18x–2.16x` on `random`).
+- **Disassembly & Census Root Cause:**
+  1. **`objdump -dC` proved LLVM defeated Attempt 1's speculative loads:** LLVM's `SimplifyCFG`/`Sink` pass sunk `e8, e9, e10` past `if c0 != 0` and converted the branchless `cmov` selector into a **serial branch** on `len0` (`shr $0x2e; jmp ...; shr $0x2c; mov (%rdi,%rsi,4)`), destroying parallelism, adding a ~66%-mispredicted branch on every lookup, and spilling `r.live` to `0x48(%rsp)`.
+  2. **Census exposed two huge structural opportunities:**
+     - **Opportunity A (`K <= 6` `PDEP`-packed 4 KiB `B=10` LUT):** On `wikidata.bz2`, `29.1%` of lookups hit the stock `K=3` ceiling and `23.3%` consume `<= 6` bits (wasting 4-7 bits of the 10-bit window!). On `text.bz2`, `42.7%` hit `K=3` and `28.4%` consume `<= 6` bits (`19.7%` at `len0 == 6`)! Because `>88%` of short symbols are `< 16` (4 bits) and `~70%` are `< 8` (3 bits), an 8-mask BMI2 `_pdep_u64` layout packs up to **5 symbols `< 16` or 6 symbols `< 8` (plus mixed 3- and 4-symbol `< 256` combinations)** inside the **exact same 4 KiB `u32[1024]` LUT** with zero extra L1d bytes, zero extra branches (1-cache-line `[u64; 8]` mask load + 1 off-chain `pdep` + 1 `u64` store), and a single-pass `O(1024)` LUT-composition builder!
+     - **Opportunity B (Adaptive dominant-stride `Fixed7x4`/`Fixed8x4` on `!multi`):** Census revealed `random.bz2` has `93.8%` `len0 == 7` (not 8!), giving an `82.5%` 4-step fixed-7 quad hit rate (`+0,+7,+14,+21`) with zero `cmov`s and zero load-sinking!
+
+### 5.2 Registered Attempt 2 Rescue Arms (Evaluated Under Unchanged Frozen Rules 0 & 1)
+- **`R1_pdep_k6_b10`:** Exact 4 KiB `u32[1024]` `B=10` LUT packing up to `K <= 6` symbols via 8-mask branchless BMI2 `_pdep_u64` (built by single-pass LUT self-composition after `K=1..2` fill), stock `!multi` path.
+- **`R2_pdep_k6_b10_quad`:** `R1_pdep_k6_b10` + adaptive dominant-stride `!multi` 4-step speculative quad chain (`Fixed7x4` when `counts[7]` dominates, `Fixed8x4` when `counts[8]` dominates, else stock `5`-step).
+- **`R3_pdep_k6_b11_adapt`:** Adaptive `B=11` (`8 KiB/table`) `PDEP-K6` LUT when a block's active tables fit in `<= 32 KiB` L1d (`n_active <= 4` and `group_sel >= 128`), falling back to `B=10` `PDEP-K6` (`4 KiB`) on 5-6 table blocks (`text`), plus adaptive `!multi` quad chain.
+- **`R4_true_spec_quad_only`:** Clean zero-spill `#[inline(never)]` BMI2 leaf isolating true non-sunk speculative execution (4-step `Fixed7x4`/`Fixed8x4` on `!multi` + bitwise non-sinkable 2-step `{8,9,10}` on `multi`) to cleanly separate Attempt 1's codegen bug from the underlying speculative-load mechanism.
+
+---
+
+## 6. Append-Only Attempt 2 Dissection & Attempt 3 Registration (Frozen Before Attempt 3 Timing)
+
+### 6.1 Attempt 2 Results & Root-Cause Attribution
+- **Rule 0:** PASS (`1,470` block-arm checks, `143,712,696` symbols, `209,700,196` decoded Wikidata bytes + CRC exact, `10/10` malformed fixtures exact).
+- **Measured Attempt 2 (`n=11` warm, BASE):**
+  - **`random.bz2`:** `R2_pdep_k6_b10_quad` (`Fixed7x4`) won **`0.8758x` [0.8651, 0.8966] (11/11 wins, -12.4%)**; `R1` (`Stock5` in a dedicated `#[inline(never)]` BMI2 leaf) won **`0.9163x` (11/11 wins, -8.4%)**.
+  - **`records.bz2`:** `R1` (`Stock5` clean BMI2 leaf) won **`0.9252x` [0.9168, 0.9359] (11/11 wins, -7.5%)**, while `Fixed8x4` lost (`1.137x`) because `records` has only `61.4%` `len0==8` (`23%` quad hit rate). Raising the `Fixed7x4`/`Fixed8x4` Kraft threshold to `>= 900/1024` preserves both wins cleanly.
+  - **`wikidata` & `text` (`PDEP-K6`):** Lost (`1.289x` wikidata, `1.193x` text) for three exact measured causes: (1) unoptimized `K<=6` table builder added `+12 ms` (`22.84` vs `10.90 ms`), (2) `B=10` `K<=6` only reduced lookups by `-4.1%` on Wikidata (`2.133 -> 2.217` sym/lookup in batch; `K=3` already captures `95.9%` of the 10-bit window), and (3) `MOST=24` forced `~40%` of every 50-symbol selector run out of the batch loop into the ununrolled tail.
+- **Disassembly Discovery in Production `S0_stock` (`decode_runs_bmi2_stock`):**
+  `objdump -dC` of production `S0_stock` revealed `~70` instructions per 4-step batch and `619` `%rsp` stack references: (a) `12` instructions/batch of per-step `and $0xf; sub %eax, %ebx` to maintain `r.live`, (b) `17` instructions/refill (`cmp -9`, `cmp data_len`, `movbe`, `shrx`, `or`, `(63-live)>>3`, `pos += take`, `live += take*8`), (c) per-batch `&mut chunk[ck..ck+20]` bounds check (`cmp $0x413`), (d) stack spill `mov 0xc8(%rsp), %r13` inside the hot loop, and (e) legacy `1 KiB` `chunk` staging + `Patches::flush` double-writing all 25 MB of `SymBuf.bytes` (`#3399` removed `u8->u16` widening, making `chunk` staging obsolete!).
+
+### 6.2 Registered Attempt 3 Arms (Evaluated Under Unchanged Frozen Rules 0 & 1)
+All arms use `#![forbid(unsafe_code)]` decoder core (BMI2 leaf dispatch under `#![deny(unsafe_op_in_unsafe_fn)]`), exact `B=10, K<=3` canonical `Huff` tables (`4 KiB/table`), and direct writes into `SymBuf.bytes`:
+- **`D1_bitpos_direct`:** Replaces `(pos, live)` + `Reg::refill` + `1 KiB chunk` + `Patches::flush` with:
+  1. **Direct `SymBuf.bytes` write** (zero `chunk` staging, zero `Patches::flush` copy, zero `ck & 15`, inline `pos256.push` on cold `SYM256`);
+  2. **Single-register `bit_pos` pipelined refill**: exploits `e & 0x30 == 0` so `(e0.wrapping_add(e1).wrapping_add(e2)) & 63 == len0 + len1 + len2` with zero per-step `and/sub`, reloading `v = u64::from_be_bytes(data[bp3>>3..]) << (bp3 & 7)` in parallel under step 3's `lut` load (`>= 57` live bits, leaving `>= 47` after step 3; zero `live` register, zero `pos` register, zero `take`/`or`);
+  3. **Zero-spill `#[inline(never)]` BMI2 leaf** functions (`multi` 4-step and `!multi` 5-step).
+- **`D2_bitpos_direct_quad`:** `D1_bitpos_direct` + Kraft-gated (`>= 900/1024`) `Fixed7x4`/`Fixed8x4` speculative 4-step quad chain on `!multi` tables (`random` 93.8% `len0==7`, leaving `records` on `D1`'s fast 5-step leaf).
+- **`D3_bitpos_direct_gated`:** `D2_bitpos_direct_quad` + per-group selector-usage-gated `Huff::build_into` (`group_sel[g]` gating `K=2`, `K=3`, `SubLut`).
+- **`D4_bitpos_2lane_paid`:** Composes `D2_bitpos_direct_quad`'s ultra-lean 2-GPR-per-lane `bit_pos` engine with 2-lane inter-block execution + AVX2 5-nibble stride-2 block discovery + exact bit-chain reconciliation (and end-to-end whole-decoder comparison through `mibz2::decode_block` on `wikidata` x1/x4 and guards).
+
+---
+
+## 7. Append-Only Attempt 3 Dissection & Attempt 4 Registration (Frozen Before Attempt 4 Timing)
+
+### 7.1 Attempt 3 Results & Disassembly Root-Cause Attribution
+- **Rule 0:** PASS (`1,960` block-arm checks, `191,616,928` symbols, `209,700,196` decoded Wikidata bytes + CRC exact, `10/10` malformed fixtures exact).
+- **Measured Attempt 3 (`n=11` warm, `BASE`):**
+  - `D2_bitpos4_quad` / `D4_bitpos3_quad`: `random` won **`0.8387x` [0.7999, 0.8483] (11/11 wins, -16.1%, `-6.27 ms`)**, `records` won **`0.9658x` (11/11 wins)**, `pattern` won **`0.9683x` (10/11 wins)**; `wikidata` lost (`1.053–1.061x`) because `reload_be64` every 3–4 steps adds `bswap+shlx` and `bp` latency vs `Reg::refill`.
+  - `D5_reg_direct_quad` / `D6_reg_direct_gated` (`Reg::refill` + batched `live` subtract + direct `SymBuf.bytes` write + Kraft-gated `Fixed7x4`/`Fixed8x4`):
+    - `wikidata_all`: **`0.9994x`** (`64.960` vs `65.106 ms`), `wikidata_heldout`: `1.0026x` (`32.557` vs `32.542 ms`) — neutral despite per-run `#[inline(never)]` leaf call overhead;
+    - `random`: **`0.8371x` (-16.3%, `-6.17 ms`)**; `records`: `0.9875–0.9952x` (due to `Reg <-> bit_pos` conversion per selector run instead of staying in `Reg` 5-step); `pattern`: **`0.9659x` (11/11 wins)**.
+- **Disassembly & `#3196` Callgrind Synthesis:**
+  Inspecting `#3196`'s `span_2lane_*` alongside our `RegDirect` assembly exposed why `#3196`'s `s2_b10_2l` / `m8_regime_2l` incurred `+14.3% Ir`, `+56% Dr` (`+15.7M` reads), and `+53% Dw` (`+8.6M` writes) vs `s1_u8` while STILL beating `s1_u8` by `-9%..-11%`:
+  1. Legacy `1 KiB` `chunk` staging + `flush_lane_cold` + `cka & CHUNK_MASK` double-wrote every symbol;
+  2. Per-step `ra.skip_short_shl_low4` / `rb.skip_short_shl_low4` spent `16` instructions per 2-lane batch on `and $15; sub live`;
+  3. Per-run `(inner_limit - pos) / 3` division and 11-argument leaf calls fired twice as often as single-lane (every ~25 symbols);
+  4. On `!multi` (`records`, `random`), `#3196` emitted 10 separate masked byte stores per batch with zero `u32` packing and zero `Fixed7x4`/`Fixed8x4` quad speculation.
+
+### 7.2 Registered Attempt 4 Arms (Evaluated Under Unchanged Frozen Rules 0 & 1)
+All arms preserve `#![forbid(unsafe_code)]` core (only `#[target_feature(enable = "bmi2")]` / `avx2` safe leaf wrappers under `#![deny(unsafe_op_in_unsafe_fn)]`), emit directly into compact `u8` `SymBuf`, and reuse `#3196`'s verified `F_avx2_5n_64b` discovery + exact bit-chain reconciliation for paid 2-lane arms:
+- **`D7_direct_1lane`:** Single-lane block-scoped BMI2 direct-write engine (ZERO per-run call overhead, ZERO `chunk`/`Patches::flush`, batched `live -= (e0+e1+e2) & 63` on 4-step `multi`, batched `live -= (e0+e1+e2+e3) & 63` + `u32`+`u8` direct write on 5-step `!multi`, and Kraft-gated `>= 900/1024` `Fixed7x4`/`Fixed8x4` quad chain on `!multi`).
+- **`D8_direct_2lane_unpaid`:** Direct-write batched-`live` Regime-Aware 2-lane engine (`B=10` `multi` / `B=9` `!multi` when `n_active >= 4`, zero `chunk`/`Patches::flush`, zero `/3` division, batched `live` in both lanes, packed `u32`+`u8` store on `!multi`) with pre-known block offsets (isolates pure A2+A3 gain).
+- **`D9_direct_2lane_paid`:** `D8_direct_2lane_unpaid` **fully paid** with inline `F_avx2_5n_64b` discovery + exact bit-chain reconciliation + exact serial malformed-input fallback.
+- **`D10_direct_2lane_quad_paid`:** `D9_direct_2lane_paid` + independent per-lane Kraft-gated (`>= 900/1024`) `Fixed7x4`/`Fixed8x4` 2-lane speculative quad chain on `!multi` tables (`8` parallel lookups / batch on `random`), plus full end-to-end whole-decoder comparison through `mibz2::decode_block::<OpenCells>` on `wikidata` (`x1` and `x4`) and guard corpora (1T and 2T).
+
+### 7.3 Attempt 4 Disassembly Discovery & Final Confirmation Freeze (Before Final Confirmation Matrix)
+- **Disassembly discovery on initial Attempt 4:** Passing fat slices `&mut [u8]` + batched-`live` registers to 2-lane BMI2 leaves emitted `6` `panic_bounds_check` calls and `80` `%rsp` stack spills (`1.24x` on `wikidata`). Replacing `&mut [u8]` with a **fixed-size `&mut [u8; 4112]` (`WIN_LEN = 4096 + 16`) direct window** into `SymBuf.bytes[out..out+4112]` indexed by `o & 4095` eliminates ALL inner bounds checks (`0 calls`), ALL hot-loop spills (`36` prologue/epilogue `%rsp` refs), AND ALL `chunk` staging / `Patches::flush` double-writes — cutting `D7_direct_1lane` on `random` to **`0.7564x`–`0.8051x` (`-19.5%..-24.4%`, 11/11 wins)** and `records` to **`0.9239x`–`0.9337x` (`-6.6%..-7.6%`, 11/11 wins)**, while `D8`/`D9` 2-lane hit `0.865x`/`0.907x` on `records` and `0.818x`/`0.852x` on `random`.
+- **Final confirmation arm (`D11_adaptive_1lane` & `D11g_adaptive_1lane_g`):** Selector-share regime dispatch (`single_sel * 2 >= total_sel`, zero extra pass, computed from `group_sel[g]`) selects `WIN_LEN` direct-window + Kraft-gated (`>= 900/1024`) `Fixed7x4`/`Fixed8x4` + `single5` on `!multi`-dominated blocks (`records`, `random`, `pattern`) and block-scoped `S0_stock` `multi` on `multi`-dominated blocks (`wikidata`, `text`), with `D11g` adding per-group `group_sel[g]` table-build gating (`pair >= 16, triple >= 128, sublut >= 4`).
+- **Final confirmation protocol (frozen before `release-fat` `BASE` + `JCC-32B` confirmation runs):**
+  - Exactness (Rule 0) on BOTH `BASE` and `JCC-32B` (`release-fat` LTO) binaries;
+  - `n = 11` paired alternating rounds warm + `cold32m` on `wikidata_heldout`, `wikidata_all`, `text`, `records`, `random`, `runs`, `pattern` for BOTH `BASE` and `JCC-32B`;
+  - Full paid end-to-end decompression (`bench-e2e`, `n = 7`) through `mibz2::decode_block::<OpenCells>` + CRC32 + byte-exact verification on `wikidata`, `text`, `records`, `random`;
+  - Deterministic Valgrind Callgrind (`--cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64`) + `objdump -dC` audit (`0` non-finder `vzeroupper`).
+
+

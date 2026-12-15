@@ -93,7 +93,7 @@ impl Patches {
     }
 
     #[inline(always)]
-    fn push(&mut self, at: usize) {
+    pub fn push(&mut self, at: usize) {
         if let Some(slot) = self.pos.get_mut(self.len) {
             *slot = at as u16;
             self.len += 1;
@@ -101,7 +101,7 @@ impl Patches {
     }
 
     #[inline(never)]
-    fn flush(&mut self, chunk: &[u8], syms: &mut SymBuf) {
+    pub fn flush(&mut self, chunk: &[u8], syms: &mut SymBuf) {
         syms.append_chunk(chunk, &self.pos[..self.len]);
         self.len = 0;
     }
@@ -153,6 +153,8 @@ pub struct Huff {
     pub min_len: u32,
     pub multi: bool,
     pub spec_mode: SpecMode,
+    /// 0 = none, 1 = Fixed7x4 (mass7 >= 900/1024), 2 = Fixed8x4 (mass8 >= 900/1024)
+    pub quad_mode_code: u8,
     alpha: i32,
     eob: u16,
 }
@@ -169,8 +171,29 @@ impl Default for Huff {
             min_len: 1,
             multi: false,
             spec_mode: SpecMode::Stock,
+            quad_mode_code: 0,
             alpha: 0,
             eob: 0,
+        }
+    }
+}
+
+impl Huff {
+    #[inline(always)]
+    pub fn eob_sym(&self) -> u16 {
+        self.eob
+    }
+
+    #[inline(always)]
+    pub fn sublut_lookup(&self, e: u32, buf: u64) -> Option<(u16, u32)> {
+        let sub_off = (e & 0xffff) as usize;
+        let d_w = (e >> 16) & 15;
+        let idx = ((buf >> (54 - d_w)) as usize) & ((1usize << d_w) - 1);
+        let se = self.sub_lut[sub_off + idx];
+        if se != SUB_BAD_U16 {
+            Some((se >> 6, (se & 31) as u32))
+        } else {
+            None
         }
     }
 }
@@ -244,10 +267,16 @@ impl Huff {
 
         // Choose adaptive speculative mode using only O(1) counts[]/min_len info (zero extra LUT scan!)
         if !self.multi {
-            // Kraft mass of len == 8 is counts[8] * 4 / 1024; if >= 60% (>= 154 codes of len 8),
-            // 4-step fixed-8 has >= 0.6^3 = 21.6%..95% quad hit rate; for random (counts[8]~250) it's ~95%!
+            let mass7 = counts[7] * 8;
             let mass8 = counts[8] * 4;
-            let mass789 = counts[7] * 8 + counts[8] * 4 + counts[9] * 2;
+            let mass789 = mass7 + mass8 + counts[9] * 2;
+            self.quad_mode_code = if mass7 >= 900 {
+                1
+            } else if mass8 >= 900 {
+                2
+            } else {
+                0
+            };
             if mass8 >= 512 {
                 self.spec_mode = SpecMode::SingleFixed8x4;
             } else if mass789 >= 640 {
@@ -256,13 +285,13 @@ impl Huff {
                 self.spec_mode = SpecMode::Stock;
             }
         } else if min_len == 1 {
-            // When min_len == 1, K<=3 entries have lengths 3..10 spread widely; stay Stock
+            self.quad_mode_code = 0;
             self.spec_mode = SpecMode::Stock;
         } else if min_len == 2 {
-            // min_len == 2: K<=3 max is 6..10 -> 7..=10 window captures almost everything
+            self.quad_mode_code = 0;
             self.spec_mode = SpecMode::Multi7_10;
         } else {
-            // min_len >= 3: K<=3 entries have length >= 7..=10 (mostly 8..=10!)
+            self.quad_mode_code = 0;
             self.spec_mode = SpecMode::Multi8_10;
         }
     }
@@ -1287,7 +1316,7 @@ impl Huff {
 
     #[cold]
     #[inline(never)]
-    fn decode_entry_slow(&self, e: u32, mut r: Reg, data: &[u8]) -> (Result<u16, ErrorKind>, Reg) {
+    pub fn decode_entry_slow(&self, e: u32, mut r: Reg, data: &[u8]) -> (Result<u16, ErrorKind>, Reg) {
         if (e & SUB_PTR) != 0 {
             let _ = r.peek(data, 20);
             let sub_off = (e & 0xffff) as usize;

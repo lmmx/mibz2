@@ -27,6 +27,21 @@ impl Reg {
         }
     }
 
+    /// Zero-call in-bounds refill for tight BMI2 leaf loops. Returns `false` near EOF.
+    #[inline(always)]
+    pub fn refill_inbounds(&mut self, data: &[u8]) -> bool {
+        if let Some(w) = data.get(self.pos..self.pos + 8) {
+            let v = u64::from_be_bytes(w.try_into().unwrap());
+            self.buf |= v >> self.live;
+            let take = (63 - self.live) >> 3;
+            self.pos += take as usize;
+            self.live += take * 8;
+            true
+        } else {
+            false
+        }
+    }
+
     #[cold]
     #[inline(never)]
     fn refill_slow(mut self, data: &[u8]) -> Reg {

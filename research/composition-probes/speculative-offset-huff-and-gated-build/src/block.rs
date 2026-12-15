@@ -98,7 +98,7 @@ fn mtf_take(mtf: &mut u64, j: usize) -> u8 {
 }
 
 #[inline(always)]
-fn read_selectors(
+pub(crate) fn read_selectors(
     r: &mut Reg,
     data: &[u8],
     n_groups: usize,
@@ -261,7 +261,7 @@ const fn build_delta_lut() -> [MultiDelta; 256] {
 static DELTA_LUT: [MultiDelta; 256] = build_delta_lut();
 
 #[inline(always)]
-fn read_lengths(r: &mut Reg, data: &[u8], lens: &mut [u8]) -> Result<(), ErrorKind> {
+pub(crate) fn read_lengths(r: &mut Reg, data: &[u8], lens: &mut [u8]) -> Result<(), ErrorKind> {
     let alpha = lens.len();
     let mut curr = r.bits(data, 5) as i32;
     let mut i = 0usize;
@@ -781,6 +781,598 @@ where
                         return Err(ErrorKind::Truncated);
                     }
                     return Err(k);
+                }
+            }
+        }
+    }
+    Ok(blk_idx)
+}
+
+// ==================== Attempt 2 Rescue: PDEP-K6 + Quad Chains ====================
+
+use crate::pdep_huff::{PdepCensus, PdepHuff, PDEP_CHUNK_LEN};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PdepVariant {
+    /// B=10 (4 KiB/table), K<=6 PDEP, stock !multi
+    B10K6,
+    /// B=10 (4 KiB/table), K<=6 PDEP + Fixed7x4/Fixed8x4 quad chains on !multi
+    B10K6Quad,
+    /// Adaptive B=11 (8 KiB/table when n_active<=4 && group_sel>=128, else B=10) + quad chains
+    B11AdaptQuad,
+}
+
+pub struct PdepScratch {
+    pub runs: Box<[(u8, u16); MAX_SELECTORS]>,
+    pub tables: Box<[PdepHuff; MAX_GROUPS]>,
+    pub chunk: Box<[u8; PDEP_CHUNK_LEN]>,
+    pub patches: Box<Patches>,
+}
+
+impl Default for PdepScratch {
+    fn default() -> Self {
+        Self {
+            runs: Box::new([(0u8, 0u16); MAX_SELECTORS]),
+            tables: Box::new(std::array::from_fn(|_| PdepHuff::default())),
+            chunk: Box::new([0u8; PDEP_CHUNK_LEN]),
+            patches: Box::default(),
+        }
+    }
+}
+
+pub fn read_item_pdep(
+    br: &mut Bits,
+    level: u32,
+    mut syms: SymBuf,
+    scratch: &mut PdepScratch,
+    variant: PdepVariant,
+    mut timers: Option<&mut StageTimers>,
+    mut census: Option<&mut PdepCensus>,
+) -> Result<ScanItem, (ErrorKind, SymBuf)> {
+    let t0 = timers.as_ref().map(|_| std::time::Instant::now());
+    let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
+    if magic == END_MAGIC {
+        return Ok(ScanItem::End(br.bits(32), syms));
+    }
+    if magic != BLOCK_MAGIC {
+        return Err((ErrorKind::BadBlockMagic, syms));
+    }
+    let crc = br.bits(32);
+    if br.bit() {
+        return Err((ErrorKind::Randomised, syms));
+    }
+    let orig_ptr = br.bits(24);
+    let max_len = 100_000 * level as usize;
+    if orig_ptr as usize > 10 + max_len {
+        return Err((ErrorKind::BadOrigPtr, syms));
+    }
+
+    let (data, mut r) = br.parts();
+
+    let in_use16 = r.bits(data, 16) as u16;
+    let mut seq_to_unseq = [0u8; 256];
+    let mut n_in_use = 0usize;
+    for i in 0..16 {
+        if in_use16 & (0x8000 >> i) != 0 {
+            let mut w = (r.bits(data, 16) as u16).reverse_bits();
+            let base_b = (i * 16) as u8;
+            while w != 0 {
+                let tz = w.trailing_zeros() as u8;
+                w &= w - 1;
+                seq_to_unseq[n_in_use] = base_b + tz;
+                n_in_use += 1;
+            }
+        }
+    }
+    if n_in_use == 0 {
+        br.set(r);
+        return Err((ErrorKind::NoSymbols, syms));
+    }
+    let alpha = n_in_use + 2;
+    let n_groups = r.bits(data, 3) as usize;
+    if !(2..=MAX_GROUPS).contains(&n_groups) {
+        br.set(r);
+        return Err((ErrorKind::BadGroups, syms));
+    }
+    let n_sel = r.bits(data, 15) as usize;
+    if n_sel < 1 {
+        br.set(r);
+        return Err((ErrorKind::BadSelectors, syms));
+    }
+
+    let (n_runs, used_groups, group_sel) =
+        match read_selectors(&mut r, data, n_groups, n_sel, &mut scratch.runs) {
+            Ok(v) => v,
+            Err(k) => {
+                br.set(r);
+                return Err((k, syms));
+            }
+        };
+    if let Some(ref mut tm) = timers {
+        tm.header_sel_ns += t0.unwrap().elapsed().as_nanos() as u64;
+    }
+
+    let n_active = used_groups.count_ones() as usize;
+    let mut lens = [0u8; MAX_ALPHA];
+    for g in 0..n_groups {
+        let t_len = timers.as_ref().map(|_| std::time::Instant::now());
+        if let Err(k) = read_lengths(&mut r, data, &mut lens[..alpha]) {
+            br.set(r);
+            return Err((k, syms));
+        }
+        if let Some(ref mut tm) = timers {
+            tm.code_lens_ns += t_len.unwrap().elapsed().as_nanos() as u64;
+        }
+        if (used_groups >> g) & 1 != 0 {
+            let gs = group_sel[g];
+            let pack_multi = n_sel >= STOCK_PAIR_GATE_SEL && gs >= 8;
+            let lut_bits = if variant == PdepVariant::B11AdaptQuad
+                && n_active <= 4
+                && gs >= 128
+                && pack_multi
+            {
+                11
+            } else {
+                10
+            };
+            let t_b = timers.as_ref().map(|_| std::time::Instant::now());
+            scratch.tables[g].build_into(&lens[..alpha], lut_bits, pack_multi);
+            if let Some(ref mut tm) = timers {
+                tm.build_lut_ns += t_b.unwrap().elapsed().as_nanos() as u64;
+                tm.tables_built += 1;
+            }
+        }
+    }
+
+    syms.clear();
+    syms.reserve_block(MAX_SYMS);
+
+    let t_dec = timers.as_ref().map(|_| std::time::Instant::now());
+    let data_len = data.len();
+    let mut ck = 0usize;
+    scratch.patches.clear();
+    let mut cur_r = r;
+    let mut out_res = Err(ErrorKind::SelectorOverrun);
+    let use_quad = variant != PdepVariant::B10K6;
+
+    'runs: for &(g, n) in &scratch.runs[..n_runs] {
+        let mut rem = n as usize;
+        let t = &scratch.tables[g as usize];
+        while rem > 0 {
+            let need = rem * 125 + 16;
+            let (take, check_overran) = if cur_r.pos.saturating_add(need) <= data_len {
+                (rem, false)
+            } else {
+                let safe_m = data_len.saturating_sub(cur_r.pos.saturating_add(16)) / 125;
+                if safe_m >= 1 {
+                    (safe_m, false)
+                } else {
+                    (1, true)
+                }
+            };
+            let step_res = if let Some(ref mut cs) = census {
+                // SAFETY: x86_64 host verified to support BMI2.
+                unsafe {
+                    if t.lut_bits == 11 {
+                        t.decode_run_pdep_census::<11>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                            cs,
+                        )
+                    } else {
+                        t.decode_run_pdep_census::<10>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                            cs,
+                        )
+                    }
+                }
+            } else {
+                // SAFETY: x86_64 host verified to support BMI2.
+                unsafe {
+                    match (t.lut_bits, use_quad) {
+                        (11, true) => t.decode_run_pdep_bmi2::<11, true>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                        ),
+                        (11, false) => t.decode_run_pdep_bmi2::<11, false>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                        ),
+                        (_, true) => t.decode_run_pdep_bmi2::<10, true>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                        ),
+                        (_, false) => t.decode_run_pdep_bmi2::<10, false>(
+                            &mut cur_r,
+                            data,
+                            &mut scratch.chunk,
+                            &mut scratch.patches,
+                            &mut ck,
+                            &mut syms,
+                            take * GROUP,
+                        ),
+                    }
+                }
+            };
+            match step_res {
+                Ok(true) => {
+                    out_res = Ok(());
+                    break 'runs;
+                }
+                Ok(false) => {}
+                Err(e) => {
+                    out_res = Err(e);
+                    break 'runs;
+                }
+            }
+            if check_overran && cur_r.pos > data_len && cur_r.overran(data) {
+                out_res = Err(ErrorKind::Truncated);
+                break 'runs;
+            }
+            rem -= take;
+        }
+    }
+    if let Some(ref mut tm) = timers {
+        tm.decode_run_ns += t_dec.unwrap().elapsed().as_nanos() as u64;
+    }
+
+    br.set(cur_r);
+    if let Err(err) = out_res {
+        return Err((err, syms));
+    }
+    let eob = (alpha - 1) as u16;
+    Ok(ScanItem::Block(ScannedBlock {
+        crc,
+        orig_ptr,
+        seq_to_unseq,
+        syms,
+        eob,
+        max_len,
+        end_bit: cur_r.bit_pos(),
+    }))
+}
+
+pub fn scan_all_blocks_pdep<F>(
+    data: &[u8],
+    variant: PdepVariant,
+    scratch: &mut PdepScratch,
+    syms_buf: &mut SymBuf,
+    mut timers: Option<&mut StageTimers>,
+    mut census: Option<&mut PdepCensus>,
+    mut on_block: F,
+) -> Result<usize, ErrorKind>
+where
+    F: FnMut(usize, &ScannedBlock),
+{
+    if data.is_empty() {
+        return Err(ErrorKind::Empty);
+    }
+    let mut pos = 0usize;
+    let mut blk_idx = 0usize;
+    while pos < data.len() {
+        let bad_hdr = if pos > 0 {
+            ErrorKind::TrailingData
+        } else {
+            ErrorKind::NotBz2
+        };
+        if pos + 4 > data.len() || &data[pos..pos + 3] != b"BZh" {
+            return Err(bad_hdr);
+        }
+        let lb = data[pos + 3];
+        if !(b'1'..=b'9').contains(&lb) {
+            return Err(bad_hdr);
+        }
+        let level = (lb - b'0') as u32;
+        let mut br = Bits::at(&data[pos + 4..], 0);
+        let mut syms = std::mem::take(syms_buf);
+        loop {
+            match read_item_pdep(
+                &mut br,
+                level,
+                syms,
+                scratch,
+                variant,
+                timers.as_deref_mut(),
+                census.as_deref_mut(),
+            ) {
+                Ok(ScanItem::Block(blk)) => {
+                    if br.overran() {
+                        *syms_buf = blk.syms;
+                        return Err(ErrorKind::Truncated);
+                    }
+                    on_block(blk_idx, &blk);
+                    blk_idx += 1;
+                    syms = blk.syms;
+                }
+                Ok(ScanItem::End(_stored_crc, s)) => {
+                    if br.overran() {
+                        *syms_buf = s;
+                        return Err(ErrorKind::Truncated);
+                    }
+                    let used_bytes = (br.bit_pos() as usize).div_ceil(8);
+                    pos += 4 + used_bytes;
+                    *syms_buf = s;
+                    break;
+                }
+                Err((k, s)) => {
+                    *syms_buf = s;
+                    if br.overran() {
+                        return Err(ErrorKind::Truncated);
+                    }
+                    return Err(k);
+                }
+            }
+        }
+    }
+    Ok(blk_idx)
+}
+
+// ==================== Attempt 3: Direct-Write bit_pos Pipelined Huffman ====================
+
+use crate::bitpos_huff::{decode_runs_direct_mode, BitposQuadMode, DirectEngineMode};
+
+pub fn scan_all_blocks_bitpos<F>(
+    data: &[u8],
+    mode: DirectEngineMode,
+    gate: GatePolicy,
+    use_quad: bool,
+    scratch: &mut ScanScratch,
+    syms_buf: &mut SymBuf,
+    mut on_block: F,
+) -> Result<usize, ErrorKind>
+where
+    F: FnMut(usize, &ScannedBlock, usize),
+{
+    if data.is_empty() {
+        return Err(ErrorKind::Empty);
+    }
+    let mut pos = 0usize;
+    let mut blk_idx = 0usize;
+    while pos < data.len() {
+        let bad_hdr = if pos > 0 {
+            ErrorKind::TrailingData
+        } else {
+            ErrorKind::NotBz2
+        };
+        if pos + 4 > data.len() || &data[pos..pos + 3] != b"BZh" {
+            return Err(bad_hdr);
+        }
+        let lb = data[pos + 3];
+        if !(b'1'..=b'9').contains(&lb) {
+            return Err(bad_hdr);
+        }
+        let level = (lb - b'0') as u32;
+        let slice = &data[pos + 4..];
+        let mut br = Bits::at(slice, 0);
+        let mut syms = std::mem::take(syms_buf);
+        loop {
+            let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
+            if magic == END_MAGIC {
+                let _stored_crc = br.bits(32);
+                if br.overran() {
+                    *syms_buf = syms;
+                    return Err(ErrorKind::Truncated);
+                }
+                let used_bytes = (br.bit_pos() as usize).div_ceil(8);
+                pos += 4 + used_bytes;
+                *syms_buf = syms;
+                break;
+            }
+            if magic != BLOCK_MAGIC {
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::BadBlockMagic
+                });
+            }
+            let crc = br.bits(32);
+            if br.bit() {
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::Randomised
+                });
+            }
+            let orig_ptr = br.bits(24);
+            let max_len = 100_000 * level as usize;
+            if orig_ptr as usize > 10 + max_len {
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::BadOrigPtr
+                });
+            }
+            let (sdata, mut r) = br.parts();
+            let in_use16 = r.bits(sdata, 16) as u16;
+            let mut seq_to_unseq = [0u8; 256];
+            let mut n_in_use = 0usize;
+            for i in 0..16 {
+                if in_use16 & (0x8000 >> i) != 0 {
+                    let mut w = (r.bits(sdata, 16) as u16).reverse_bits();
+                    let base_b = (i * 16) as u8;
+                    while w != 0 {
+                        let tz = w.trailing_zeros() as u8;
+                        w &= w - 1;
+                        seq_to_unseq[n_in_use] = base_b + tz;
+                        n_in_use += 1;
+                    }
+                }
+            }
+            if n_in_use == 0 {
+                br.set(r);
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::NoSymbols
+                });
+            }
+            let alpha = n_in_use + 2;
+            let n_groups = r.bits(sdata, 3) as usize;
+            if !(2..=MAX_GROUPS).contains(&n_groups) {
+                br.set(r);
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::BadGroups
+                });
+            }
+            let n_sel = r.bits(sdata, 15) as usize;
+            if n_sel < 1 {
+                br.set(r);
+                *syms_buf = syms;
+                return Err(if br.overran() {
+                    ErrorKind::Truncated
+                } else {
+                    ErrorKind::BadSelectors
+                });
+            }
+            let (n_runs, used_groups, group_sel) =
+                match read_selectors(&mut r, sdata, n_groups, n_sel, &mut scratch.runs) {
+                    Ok(v) => v,
+                    Err(k) => {
+                        br.set(r);
+                        *syms_buf = syms;
+                        return Err(if br.overran() {
+                            ErrorKind::Truncated
+                        } else {
+                            k
+                        });
+                    }
+                };
+            let mut lens = [0u8; MAX_ALPHA];
+            let mut qmodes = [BitposQuadMode::None; MAX_GROUPS];
+            for g in 0..n_groups {
+                if let Err(k) = read_lengths(&mut r, sdata, &mut lens[..alpha]) {
+                    br.set(r);
+                    *syms_buf = syms;
+                    return Err(if br.overran() {
+                        ErrorKind::Truncated
+                    } else {
+                        k
+                    });
+                }
+                if (used_groups >> g) & 1 != 0 {
+                    let (bp, bt, bs) = if gate.per_group {
+                        let gs = group_sel[g];
+                        (gs >= gate.pair_sel, gs >= gate.triple_sel, gs >= gate.sublut_sel)
+                    } else {
+                        (
+                            n_sel >= gate.pair_sel as usize,
+                            n_sel >= gate.triple_sel as usize,
+                            true,
+                        )
+                    };
+                    scratch.tables[g].build_into(&lens[..alpha], bp, bt, bs);
+                    qmodes[g] = match scratch.tables[g].quad_mode_code {
+                        1 => BitposQuadMode::Fixed7x4,
+                        2 => BitposQuadMode::Fixed8x4,
+                        _ => BitposQuadMode::None,
+                    };
+                }
+            }
+            let (res, r_after) = if mode == DirectEngineMode::Adaptive1Lane {
+                let mut single_sel = 0u32;
+                for g in 0..n_groups {
+                    if ((used_groups >> g) & 1 != 0) && !scratch.tables[g].multi {
+                        single_sel += group_sel[g];
+                    }
+                }
+                if single_sel * 2 >= (n_sel.min(MAX_SELECTORS) as u32) {
+                    decode_runs_direct_mode(
+                        DirectEngineMode::BlockScoped1Lane,
+                        &scratch.tables,
+                        &qmodes,
+                        &scratch.runs[..n_runs],
+                        r,
+                        sdata,
+                        &mut syms,
+                        use_quad,
+                        n_sel,
+                    )
+                } else {
+                    syms.clear();
+                    let (r0, r_next) = decode_runs(
+                        &scratch.tables,
+                        &scratch.runs[..n_runs],
+                        r,
+                        sdata,
+                        &mut syms,
+                        DecodeVariant::Stock,
+                        None,
+                    );
+                    (r0.map(|()| syms.bytes.len()), r_next)
+                }
+            } else {
+                decode_runs_direct_mode(
+                    mode,
+                    &scratch.tables,
+                    &qmodes,
+                    &scratch.runs[..n_runs],
+                    r,
+                    sdata,
+                    &mut syms,
+                    use_quad,
+                    n_sel,
+                )
+            };
+            br.set(r_after);
+            match res {
+                Ok(sym_len) => {
+                    if br.overran() {
+                        *syms_buf = syms;
+                        return Err(ErrorKind::Truncated);
+                    }
+                    let blk = ScannedBlock {
+                        crc,
+                        orig_ptr,
+                        seq_to_unseq,
+                        syms,
+                        eob: (alpha - 1) as u16,
+                        max_len,
+                        end_bit: r_after.bit_pos(),
+                    };
+                    on_block(blk_idx, &blk, sym_len);
+                    blk_idx += 1;
+                    syms = blk.syms;
+                }
+                Err(k) => {
+                    *syms_buf = syms;
+                    return Err(if br.overran() {
+                        ErrorKind::Truncated
+                    } else {
+                        k
+                    });
                 }
             }
         }
