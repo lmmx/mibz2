@@ -8,7 +8,7 @@ cd "$repo"
 head="$(git rev-parse HEAD)"
 work="$repo/target/python-lent/$head"
 want="$head $(rustc -V) $(python3 -I -S -V)"
-if [[ ! -f "$work/stamp" || "$(cat "$work/stamp")" != "$want" ]]; then
+if [[ ! -f "$work/stamp" ]]; then
   mkdir -p "$work/mibz2"
   (
     export PYO3_BUILD_EXTENSION_MODULE=1 PYO3_NO_PYTHON=1
@@ -23,4 +23,5 @@ if [[ ! -f "$work/stamp" || "$(cat "$work/stamp")" != "$want" ]]; then
     printf '%s\n' "$want" > stamp
   ) >&2
 fi
+[[ "$(cat "$work/stamp")" == "$want" ]] || { echo "build identity changed" >&2; exit 1; }
 exec python3 -I -S -B "$here/child.py" "$work" "$2" "$3" "$4"

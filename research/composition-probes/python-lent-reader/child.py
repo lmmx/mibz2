@@ -8,6 +8,8 @@ import sys
 import time
 from pathlib import Path
 
+SIZES = {"wikidata": 209_700_196, "text": 7_937_675}
+
 
 def load(work):
     """Load both abi3 builds from the pinned directory and verify their digests."""
@@ -32,6 +34,7 @@ def load(work):
 def sample(work, arm, threads, path):
     """Report ab-compatible timing spans, output length and streaming hash."""
     lent, mibz2, modules = load(work)
+    size = SIZES[path.stem]
     h = lent.Digest()
     n = 0
     marks = {}
@@ -60,7 +63,6 @@ def sample(work, arm, threads, path):
         marks["last_byte_s"] = (last - start) / 1e9
     elif arm in ("py-exact", "py-decompress"):
         if arm == "py-exact":
-            size = {"wikidata": 209_700_196, "text": 7_937_675}[path.stem]
             out = lent.decompress_exact(data, size, threads)
         else:
             out = mibz2.decompress(data, threads)
@@ -74,6 +76,8 @@ def sample(work, arm, threads, path):
         raise ValueError(arm)
     end = clock()
     cpu = time.process_time_ns() - cpu0
+    if n != size:
+        raise ValueError(f"decoded {n} bytes, expected {size}")
     return dict(
         wall=(end - start) / 1e9,
         cpu=cpu / 1e9,

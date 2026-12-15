@@ -33,7 +33,9 @@ def blocks(data, threads):
 
 
 @pytest.mark.parametrize("threads", THREADS)
-@pytest.mark.parametrize("data", [EMPTY, Z, EMPTY + Z + SUFFIX + EMPTY])
+@pytest.mark.parametrize(
+    "data", [EMPTY, Z, EMPTY + Z + SUFFIX + EMPTY], ids=["empty", "one", "concat"]
+)
 def test_streams(data, threads):
     """Check exact output, fused exhaustion and both wrong-size directions."""
     expected = bz2.decompress(data)
@@ -90,6 +92,7 @@ def streaming(data, threads):
 @pytest.mark.parametrize(
     "data",
     [
+        b"",
         b"bad",
         Z[:6],
         Z[:-3],
@@ -98,6 +101,17 @@ def streaming(data, threads):
         damaged(Z, -3),
         Z + SUFFIX[:-5],
         Z + damaged(SUFFIX, 10),
+    ],
+    ids=[
+        "empty",
+        "invalid",
+        "head",
+        "short",
+        "block-crc",
+        "payload",
+        "stream-crc",
+        "concat-short",
+        "concat-crc",
     ],
 )
 def test_error_prefix_and_message(data, threads):
@@ -146,3 +160,14 @@ def test_consumer_boundaries():
             for at in range(0, n, step):
                 pieces.update(source[at : at + step])
             assert pieces.finish() == whole.finish()
+
+
+@pytest.mark.parametrize("threads", [1, 4, 10])
+def test_expanded_run(threads):
+    """A block may expand beyond both the block-size setting and the default I/O buffer."""
+    raw = b"x" * 2_900_007
+    data = bz2.compress(raw, compresslevel=1)
+    for it in blocks(data, threads):
+        chunks = list(it)
+        assert b"".join(chunks) == raw and it.verified
+    assert _lent.decompress_exact(data, len(raw), threads) == raw
