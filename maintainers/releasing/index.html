@@ -64,21 +64,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=166c4f1e1c73">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=bda939ab8b04">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=166c4f1e1c73">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4568,17 +4568,17 @@
 </li>
 </ul>
 <h2 id="deploy-release">Deploy Release<a class="headerlink" href="#deploy-release" title="Permanent link">&para;</a></h2>
-<p>Run the <strong>Deploy Release</strong> workflow (<code>deploy.yml</code>) with a bump (patch, minor or major) only
-after all applicable pre-release checks—including the physical many-core regression gate on
-the exact release inputs—have passed.
-It runs <code>just release</code>, which:</p>
+<p>Run the <strong>Deploy Release</strong> workflow (<code>deploy.yml</code>) on master with the full qualified
+candidate SHA and a bump (patch, minor or major). All applicable pre-release checks,
+including the physical many-core regression gate, must have passed. The workflow verifies
+the candidate and calls <code>just release</code> in a detached worktree, which:</p>
 <ol>
 <li>bumps the version in <code>pyproject.toml</code> (<code>uv version --bump</code>) and sets the crate's in
    <code>Cargo.toml</code> to match;</li>
 <li>writes the crate's changelog with release-plz;</li>
 <li>commits <code>chore(release): bump 🐍 -&gt; vX.Y.Z</code> and tags <code>py-X.Y.Z</code>;</li>
-<li>pushes the commit and the tag, then starts <strong>CI</strong> on the tag (a tag pushed with the
-   workflow's token starts no workflow by itself).</li>
+<li>pushes the tag and its commit. Deploy Release starts <strong>CI</strong> on that tag and integrates
+   the version commit into master separately. If dispatch fails, run <strong>CI</strong> on the existing tag.</li>
 </ol>
 <p>CI on a <code>py-*</code> tag builds the wheels and the sdist and publishes them to PyPI, and
 publishes the crate to crates.io with release-plz (which tags <code>mibz2-vX.Y.Z</code> and makes the
@@ -4826,23 +4826,23 @@ and full SHA-256s (<span class="sb">`result.json`</span>'s <span class="sb">`cor
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/bench.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/couriers.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/blog.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/announce.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/frontier.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/observatory.js?v=166c4f1e1c73"></script>
       
-        <script src="../../assets/javascripts/health.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/health.js?v=166c4f1e1c73"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=bda939ab8b04"></script>
+        <script src="../../assets/javascripts/katex.js?v=166c4f1e1c73"></script>
       
     
   </body>
