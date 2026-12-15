@@ -11,4 +11,4 @@ question = "Can a fixed-stride transducer of canonical code boundaries, separati
 draws_on = ["6bbab5dd2bf0110eebe4934c55476c756906069b:src/huff.rs", "6bbab5dd2bf0110eebe4934c55476c756906069b:src/block.rs", "3ad476d6154e599949e57eb6d2db51d6202daafa:research/composition-probes/speculative-offset-huff-and-gated-build"]
 checkpoint = "research/huffman-boundary-quotient"
 base = "6bbab5dd2bf0110eebe4934c55476c756906069b"
-released = false
+released = true
