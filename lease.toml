@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "Does the preserved internal u8+pos256 SymBuf handover (build/u8-syms-handover-v2 facd5b80, from ffac2b97), reconciled with current master after 0.5.27, pass exactness/safety gates and deliver a physical i9 composed gain (Wikidata principal, scanner CPU, peak RSS) under the frozen u8-syms-handover-build stop test, and if so ship in a release?"
 draws_on = ["u8-syms-handover-build@9609e3ae515950a32c6111cd8409b203f42dcb3d"]
 base = "9609e3ae515950a32c6111cd8409b203f42dcb3d"
-released = false
+released = true
 checkpoint = "frontier/u8-handover-production"
