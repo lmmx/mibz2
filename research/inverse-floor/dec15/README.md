@@ -1,4 +1,6 @@
 # Persistent III · 15 December · the first useful transfer
+**Latest result** · [Fresh whole output, full replay and transfer decision](#13061314--fresh-whole-output-takes-priority). See also [the executable replay](run-owned.sh) and [24 paired rounds](balance.txt).
+
 
 Isolated notebook on `research/inverse-floor`. Owner resumed at 11:15:02 UTC with
 [the brief](https://github.com/lmmx/mibz2/blob/6fc36e598d4880237ea034b8c90ccd219718fa9b/docs/journal/2026-12-15-persistent/iii-inverse-design.md).
@@ -596,3 +598,166 @@ bash first_run.sh /tmp/d tile "$w" /tmp/x4 /tmp/w 5 merge merge fine
 python3 firstcost.py first.log first-meter.log middle.log tile.log merge.log
 python3 prices.py first-vm.log middle-vm.log tile-vm.log merge-vm.log
 ```
+
+## 12:49–13:06 · follow the native clock
+
+All the following development results use rustc 1.90.0, opt level 3,
+one codegen unit, target-cpu=native, default OSF on the Linux
+VM (see host.log), 5 vCPUs visible, 4 CPU quota. The i9 and its toolchain
+can behave differently. [Driver](shoot.py) runs separate children in
+shuffled order with only one active, untimed byte checks then a discarded
+round. [Prices](prices.py) uses within-round log elapsed ratios with
+two-sided exploratory t intervals, no multiplicity correction. Keep all
+observations. These are screening comparisons. Most clocks below request
+four threads, force three workers plus reader, unpinned. Input resident,
+create reader, consume every ordered loan with the LE64 sum, EOF, drop.
+Stock is the actual independently compiled source without instrumentation.
+
+[Replay control](native-middle.log), five repeats of ×1 on one worker.
+Ordinary 14.306 ms wire, 20.748 chase, 40.501 spell. Dense retained
+letter replay alone 27.140 ms plus 14.033 ordinary wire. Dense replay
+26.580 then incoming cursor selection and scatter 94.723 **without
+pairing**. This isolates the implementation's costly change of order,
+not the cost of the store instruction alone. Streaming without the dense
+array and without pairs cost 113.178. Paired fill 124.236, chase 14.295,
+spell 33.212. The expensive part is before traversal.
+
+[Partial](partial.rs) keeps slice references only for a few digit source
+bands, wiring everything else while the ordinary queue cursor advances.
+It reads only targets outside the deferred hull, vetoes intermediate
+anchors and writes the final chosen links without a rank directory,
+retained-letter replay or prefilled source table. [Whole-reader ×4](partial-short.log)
+ratios vs stock 1.0104 overlay control, 1.0153 upper targets [48,53),
+1.0092 [0.9624,1.0584] also requiring 64 rows, 1.0423 both sides
+[48,58) with 64 rows. [Other paid arms](short.log) page modes 3/5/7
+1.0551/1.0076/1.0421 and sparse 3 1.0769. Stop contraction.
+
+[Small source changes](speed.py) tested independently. [Geometry](shape.log)
+limit 8 1.0721, 12 0.9985, 12 lanes 1.0093, 160 anchors 0.9868.
+[Spelling](spell.log) grouping literals in fours 1.1044 and eights
+1.0015, grouping short words 1.0106, AVX2 adjacent mask 1.0153.
+[Stream](stream.log) the apparent 0.9078 win of 16 KiB CRC tiles
+[vanished on repeat](tile16-check.log), 0.9964 [0.9689,1.0246].
+[Two-way gap movement](gaps.log) before filling saved moves without
+a reader win. The magic finder can reject end markers and confirm in
+descending d in one loop. [Forty rounds](confirm-retest.log) 0.9999
+[0.9806,1.0196] vs unchanged four-worker pool. Drop it.
+
+[Lending the reader's CPU](lend.py) uses one extra decoder scratch,
+the existing window and at most one conditional CAS per loan. Accept
+work when the ticket is below base + 3/4 window, execute via the same
+worker path. [First screen](lend.log) 0.876 vs ordinary three workers,
+[second](dispatch.log) 0.8736 [0.8318,0.9174]. Yet 1.1207 vs four
+pool workers, 1.0675 vs public dispatch. The faster baseline matters.
+Stock four-worker pool vs public reader at four requested 0.9399
+[0.9102,0.9706] in confirm-retest. Public dispatch here runs the
+stream pipeline, including separate feeder and scanner. The pool has
+its own worker count and shares the quota with the borrower. This
+measurement motivates testing the existing pool with full placement.
+
+```sh
+p=/tmp/native
+for a in stock middle pages sparse partial; do python3 native.py "$a" "$p/$a"; done
+taskset -c 0,1 "$p/middle/test" "$w" /tmp/w 2 042153315204523401153042420135 > /tmp/price.log 2>&1
+python3 firstcost.py /tmp/price.log
+python3 shoot.py "$p" /tmp/x4 /tmp/w 4 6 801 stock:0 partial:0 partial:1 partial:2 partial:3
+python3 shoot.py "$p" /tmp/x4 /tmp/w 4 6 623 stock:0 pages:3 pages:5 pages:7 sparse:3
+bash speed.sh "$p" /tmp/x4 /tmp/w 4 6 820 limit12 limit8 lanes12 anchors160
+bash speed.sh "$p" /tmp/x4 /tmp/w 4 6 889 lit8 lit4 spell4 scan
+bash speed.sh "$p" /tmp/x4 /tmp/w 4 6 921 confirm h11 win2 tile16
+python3 shoot.py "$p" /tmp/x4 /tmp/w 4 24 2003 stock:0 tile16:0
+python3 worker.py "$p" /tmp/x4 /tmp/w 4 8 909 stock:0 stock:3 stock:4 stock:5
+bash speed.sh "$p" /tmp/x4 /tmp/w 4 6 2209 full head half room
+python3 worker.py "$p" /tmp/x4 /tmp/w 4 12 14781 stock:0 stock:3 stock:4 room:3 half:3
+bash speed.sh "$p" /tmp/x4 /tmp/w 5 8 773 confirm_only back aff confirm_only_back
+python3 worker.py "$p" /tmp/x4 /tmp/w 4 40 5741 stock:0 stock:4 confirm_only:4
+```
+
+## 13:06–13:14 · fresh whole output takes priority
+
+[Executable replay](run-owned.sh), [local conditions](host.log), [follow-up
+design](check.md), [24 complete rounds](balance.log), [paired results](balance.txt).
+Source 521af53c24c8712f5a3e1336b381a2a857e50c60. The clean stock library
+is unmodified. The second library uses the existing bounded compact pool
+from [whole-pool-parallel-copy](https://github.com/lmmx/mibz2/tree/da0a91b179c4d715858dc05971758da6fc539fc4/research/composition-probes/whole-pool-parallel-copy)
+with its actual candidate finder, worker, ordered CRC chain and shipped
+whole::assemble. [Overlay](owned.py) forces four workers locally in a
+separate build because public dispatch cannot pick this path here.
+A speculative refusal aborts the research measurement. Any deployment
+must use the originating implementation's refusal and error fallback.
+No frozen code or queue change. All decoders pay fresh allocation and
+return a **contiguous owned Vec**. Resident compressed input, API wall
+to return, then wall including one pass summing all bytes as LE64 words,
+before dropping the result. [Harness](owned.rs), [order](own.py).
+All arms validate every output byte against four copies of a bzip2
+reference before measurement. Every measured x4 returns 838,800,784 B,
+fold 8821857777123572288. The fold crosses block boundaries here.
+
+Linux x86-64 KVM guest, glibc 2.41, THP madvise, 5 visible CPUs, 4 CPU
+quota. +h sets GLIBC_TUNABLES=glibc.malloc.hugetlb=1 **on that child
+only at exec**. It requests transparent huge pages process wide,
+including allocation of scratch and input. This is a deployment experiment
+with no allocator change in the repository. Minor and major faults plus
+user and system ticks from /proc/self/stat bracket return and sum.
+AnonHugePages KiB from smaps_rollup afterwards covers the process.
+No PMU here ([attempt](counters.log)), hence no measured DRAM or cache
+miss rates. A large drop in minor faults does not identify which pages
+remain large after mremap. Do not assume the whole buffer stayed huge.
+
+|24-round arm|Median API ms|With sum ms|Minor faults|Geometric API ratio vs stock [paired 95%]|
+|---|---:|---:|---:|---|
+|Public 4|474.060|501.715|211721|1|
+|Public 4 +h|427.232|449.016|8356|0.8858 [0.8005,0.9802]|
+|Pool 4, 2 copiers|423.884|449.872|212983|0.8824 [0.8122,0.9586]|
+|Pool 4, 2 copiers +h|396.750|418.928|9878|0.8359 [0.7629,0.9159]|
+|Pool 4, 1 copier|468.651|492.082|212214|1.0242 [0.8999,1.1657]|
+|Pool 4, 1 copier +h|396.231|424.500|8966|0.8512 [0.7774,0.9321]|
+
+Keep two copiers. The primary one-copier +h arm took 1.0183
+[0.9131,1.1357] of the two-copier +h arm. With two, +h vs plain pool
+was 0.9474 [0.8826,1.0169]. [New 40-pair sample](pool-recheck.log)
+0.9837 [0.9294,1.0413], including sum 0.9793 [0.9268,1.0348].
+Median system ticks dropped 24 to 12, minor faults 212581 to 9925.
+All outliers retained. The payment for fewer faults is real but the
+elapsed increment on the strongest path is unresolved. Earlier screens
+[whole](owned.log), [stock repeat](whole-recheck.log) and [copier counts](copiers.log)
+are exploratory. The [checks](safety.log) passed 8 twice with one
+registered panel ignored each time. Includes wrong CRC, truncation,
+false magic, shutdown, concatenation, long runs and new differential.
+No claim of adoption, i9 gain or universal page policy.
+
+[In situ profiles](meter.py) report **sums of overlapping thread
+elapsed spans**, median per counter. They are not additive wall
+percentages. [Public](phase-deep.log) uses eager Cells at 4 here
+(LAZY_FROM_THREADS = 8), not Open. Worker decode 1430 ms, inverse
+1173, copy 351, scanner items 182. With +h copy drops to 82 but
+reader waiting in read_block rises from 246 to 308. [Fast pool](phase-pool.log)
+uses Open. Without +h the inverse accounts for 1052 ms summed,
+including first pass 433, induced dictionary 205, forward wiring
+79, chase 109, spelling 192. Runs front 114, in-place RLE and CRC
+91, final copying 297. With +h first pass still 430 and copy 77.
+Pool counters for the separate stream scanner, stream decode wrapper
+and read_block are inapplicable. No proof of cache or DRAM saturation.
+**Next target is Open's first pass**, already four times the chase.
+Try reducing per-run cursor load/store latency in process_chunk_slot8
+and the output zero-fill separately. Only advance on paid whole output.
+
+```sh
+bash run-owned.sh /tmp/fresh ../../../corpora/wikidata.bz2
+p=/tmp/fresh
+bash check-owned.sh "$p/owned" "$p/check"
+python3 owned.py "$p/deep" meter
+python3 own.py "$p" "$p/x4" "$p/ref" 4 6 11809 deep:0 deep+h:0 2>/tmp/public
+python3 own.py "$p" "$p/x4" "$p/ref" 4 5 3468 deep:42 deep+h:42 2>/tmp/pool
+python3 phasesum.py /tmp/public /tmp/pool
+```
+
+Columns after arm in own.py logs are API ns, consumed ns, bytes, fold,
+minor and major faults, user and system ticks, THP KiB. Meter array
+order is scanner, Runs front, inverse, RLE/CRC, copy, worker total,
+read_block, reserve, shrink, first, induction, wire, chase, spelling.
+At 13:14 UTC exact ready and queue reconfirmed. No receipt yet for
+bench-osf-page-settlement-i9. Use the physical handoff above on resume.
+Separately read the already queued bench-whole-pool-parallel-copy-i9
+at 1827a6b3ec8fcfe56688ed5833eac5fff81d7459 before considering a
+transfer. That experiment has its own owner and regime. No duplicate.

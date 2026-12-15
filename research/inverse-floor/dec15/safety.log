@@ -1,0 +1,51 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling shlex v2.0.1
+   Compiling pkg-config v0.3.34
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling syn v3.0.9
+   Compiling fearless_simd v1.2.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.28 (/tmp/p3/owned-check)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 07s
+     Running unittests src/lib.rs (target/release/deps/mibz2-a1a90a0cff4d7a6d)
+
+running 9 tests
+test pooled::parallel_copy::tests::bounded_finder_partitions_and_limits ... ok
+test pooled::parallel_copy::tests::exact_errors_and_no_partial_output ... ok
+test pooled::parallel_copy::tests::frozen_density_prediction_and_fallback_after_real_output ... ok
+test pooled::parallel_copy::tests::inverse_fresh_assembly ... ok
+test pooled::parallel_copy::tests::registered_corpus_parity ... ignored, set WP_INPUT_ROOT to the checkout with the registered corpora
+test pooled::parallel_copy::tests::routing_is_only_a_hint ... ok
+test pooled::parallel_copy::tests::speculative_reader_stops_at_the_scanner_limit ... ok
+test pooled::parallel_copy::tests::unwinding_consumer_releases_a_worker_at_the_window ... ok
+test pooled::parallel_copy::tests::ordered_output_across_epochs_and_false_candidates ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 256 filtered out; finished in 0.57s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/release/deps/mibz2-a1a90a0cff4d7a6d)
+
+running 9 tests
+test pooled::parallel_copy::tests::bounded_finder_partitions_and_limits ... ok
+test pooled::parallel_copy::tests::exact_errors_and_no_partial_output ... ok
+test pooled::parallel_copy::tests::frozen_density_prediction_and_fallback_after_real_output ... ok
+test pooled::parallel_copy::tests::inverse_fresh_assembly ... ok
+test pooled::parallel_copy::tests::registered_corpus_parity ... ignored, set WP_INPUT_ROOT to the checkout with the registered corpora
+test pooled::parallel_copy::tests::ordered_output_across_epochs_and_false_candidates ... ok
+test pooled::parallel_copy::tests::speculative_reader_stops_at_the_scanner_limit ... ok
+test pooled::parallel_copy::tests::unwinding_consumer_releases_a_worker_at_the_window ... ok
+test pooled::parallel_copy::tests::routing_is_only_a_hint ... ok
+
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 256 filtered out; finished in 0.56s
+
