@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can transferring #3473/#3489 safe grant-free earned OSF page settlement into a guarded production candidate (covering BzReader::parallel_in_memory, decode_parallel whole-output, and 4-7W OpenCells post-#3468, guarded across runs/pattern/random/records/text/text-x8) and measuring its orthogonal composition with safe buffer-class lifetime preservation (#3488 a4_zerofill) and safe direct-page/packed-u16 spelling remove independent physical costs without losing either constituent gain, and prepare an independently reviewable exact physical i9 comparison?"
 draws_on = ["decoder-composition--osf-page-settlement@8fe5056d246c67ceb6b1d4c87a9bb617029dc97d", "decoder-composition--osf-commit-frontier@ae2a87322a2fc74c21fe6588553c99f5d741e7bd", "decoder-composition--open-first-pass-construction@e8ad9684a30d71714a1642c563cbd930fb8b3f90"]
 base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
-released = false
+released = true
