@@ -12,28 +12,17 @@ fn load_dense(data: &[u8], limit: usize) -> Vec<Compact> {
     }
     blocks
 }
-fn ns_cpu() -> u64 {
-    unsafe extern "C" {
-        fn clock_gettime(clock: i32, ts: *mut [i64; 2]) -> i32;
-    }
-    let mut t = [0i64; 2];
-    // SAFETY: Linux x86-64 timespec is two i64 and the output is writable.
-    assert_eq!(unsafe { clock_gettime(3, &mut t) }, 0);
-    t[0] as u64 * 1_000_000_000 + t[1] as u64
-}
 #[inline(never)]
-fn call(bs: &[(Vec<u32>, u32)], reps: usize, test: bool) -> (u64, u64) {
+fn call(bs: &[(Vec<u32>, u32)], reps: usize, test: bool) -> u64 {
     let k = Kernels::detect();
     let mut tt = bwt::TVector::new();
     let mut s = bwt::SegScratch::default();
     let mut out = Vec::new();
     let mut total = 0;
     let mut wall = 0;
-    let mut cpu = 0;
     for _ in 0..reps {
         for (t, p) in opaque(bs) {
             tt.0.clone_from(t);
-            let c = ns_cpu();
             let w = std::time::Instant::now();
             if test {
                 bwt::ramp_walk(&mut tt, *p, &mut out, &mut s, k);
@@ -42,12 +31,11 @@ fn call(bs: &[(Vec<u32>, u32)], reps: usize, test: bool) -> (u64, u64) {
             }
             opaque(&out);
             wall += w.elapsed().as_nanos() as u64;
-            cpu += ns_cpu() - c;
             total += out.len();
         }
     }
     opaque(total);
-    (cpu, wall)
+    wall
 }
 fn main() {
     let args: Vec<_> = std::env::args().collect();
@@ -70,7 +58,7 @@ fn main() {
         assert_eq!(t.0, keep);
         bwt::ramp_walk(&mut t, q.orig_ptr, &mut b, &mut sb, k);
         assert_eq!(t.0, keep);
-        if !cfg!(form = "floor") && a != b {
+        if a != b {
             panic!(
                 "block {i} first mismatch {:?} lengths {} {}",
                 a.iter().zip(&b).position(|(a, b)| a != b),
@@ -82,9 +70,8 @@ fn main() {
         tables.push((t.0, q.orig_ptr));
     }
     eprintln!(
-        "{} blocks {bytes} rows, diagnostic only = {}",
-        bs.len(),
-        cfg!(form = "floor")
+        "{} blocks {bytes} rows, output and table verified",
+        bs.len()
     );
     let mut seed = 783954127u64;
     for i in 0..=rounds {
@@ -93,8 +80,8 @@ fn main() {
         seed ^= seed << 17;
         for j in 0u64..2 {
             let test = (seed ^ j) & 1 == 1;
-            let (cpu, wall) = call(&tables, reps, test);
-            println!("{i} {} {cpu} {wall}", if test { "test" } else { "stock" });
+            let wall = call(&tables, reps, test);
+            println!("{i} {} {wall}", if test { "test" } else { "stock" });
         }
     }
 }
