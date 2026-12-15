@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3399-u8-handover"
+holder = "claude-code"
+instance = "c54e648b6cec6573"
+session = "6382307138fe"
+claimed_at = "2026-12-15T09:10:04+00:00"
+expires = "2026-12-15T17:10:04+00:00"
+owned_paths = ["research/composition-probes/review-3399-u8-handover/"]
+mechanisms = ["review-3399"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head B5 safety review of #3399 at 189c8c3b9f7496a4ab940c86a06f40e121552053 (u8+pos256 SymBuf handover, AVX2 runs front, in-memory pool): sound to integrate after 0.5.28 towards 0.5.29, or findings to resolve?"
+checkpoint = "frontier/u8-handover-production"
+base = "7786b08d154cde102ed942df3b348ed4de45e48a"
+released = false
