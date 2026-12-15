@@ -140,3 +140,5 @@ nearly full byte alphabets, and the scanner-bound `random` faster. Neither run s
 loss beyond noise on any corpus; the Xeon run's `pattern` 2T CPU rise does not repeat. Each
 run separately passes §2 on CI's bench. Whether Wikidata gains at the i9's 8–12 threads, where
 the symbol slots' L3 traffic matters, is the registered screen's question.
+
+**Third CI run on the same decoder** (`ba092f3`, [run 49455649747](https://github.com/lmmx/mibz2/actions/runs/49455649747), Intel Xeon 6973P-C; noisier: several intervals ±5–10%): Wikidata 1T/2T/4T −2.3% / −1.8% / +3.1% (−1.7, +8.1), none beyond noise; `records` 4T −5.1% (−8.2, −2.0) faster; text 2T CPU −1.7% faster; peak RSS random −11.2% and records −8.1% at 2T. No wall loss beyond noise. Across three runs on three runner models, Wikidata wall on CI moves between −1.7% and +3.1% with no consistent sign; memory and the dense-alphabet corpora move consistently. The i9 screen decides Wikidata.
