@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "Custody deadline 02:57:22Z reached (final sweep 02:55Z). pref swarm, owner bound 6 (#3389 overnight delivery mix), all started, no refusal, no refill. Delivered: #3047 merged 2a34e816 (one-thread routing); #3394 merged bb6d710c (Python whole-output copy elimination, B5 review + independent replication #3396); release-0-5-28 registered (#3400) and re-pinned bb6d710c (#3404). Native archives 2 (peers 1, 2: holds released, unpushed_work false). Outstanding custody 4, none terminal, work and holds on origin, independently takeable: peer 4 holds release-0-5-28 (to 09:46Z; first preflight VALID FAIL Wikidata 20T +1.5%, owner \u00a73.5 waiver requested #3407; second i9 preflight at bb6d710c running; low-thread worker-only rescue next); peer 5 holds decoder-composition--u8-handover-production (to 09:12Z; PR #3399 CI, i9 adoption pending); peer 6 holds aarch64-neon-pmull-kernels (to 10:00Z; PR #3397 awaits independent B5 review, targets 0.5.29); peer 3 holds python-decompress-shrink-behind (to 07:08Z; parallel fill on build/python-handover-parallel-fill, rebase after #3394). Left unarchived. No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "Post-deadline housekeeping 03:10Z: peer 6 archived (READY TO ARCHIVE; #3397 green, parked via yield-review for independent B5 review; unpushed_work false). Peer 4 reported READY TO ARCHIVE (release-0-5-28 hold released; both \u00a73.5 preflights VALID FAIL on different non-replicating high-thread Wikidata cells, 20T 1.0150 then 12T 1.0590; owner exact-pin waiver requested #3407/#3408; low-thread rescue C6 registration PR #3402 awaits independent review) but its session still read running, so left unarchived. Peers 3 (python-decompress-shrink-behind, PR #3405) and 5 (u8 handover, PR #3399) still working with live holds. No further wakeup. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "draining",
-  "unarchived": 4,
-  "updated_at": "2026-12-15T02:56:23Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-15T03:10:59Z"
 }
