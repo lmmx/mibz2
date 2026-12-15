@@ -1,5 +1,7 @@
 # Inverse computational design · validation handoff
 
+**15 December resumption** — [Current notebook and reproduction](dec15/README.md). The frozen handoff below remains the 13 December record.
+
 **Paused at the owner's request on 13 December 2026.** This is the isolated `research/inverse-floor` branch of `lmmx/mibz2`. All paths in this note are relative to `research/inverse-floor/` unless prefixed by the repository root. [PLAN.md](PLAN.md) is the chronological design ledger, including original hypotheses, corrections and rejected approaches. CR a completed at `0c6693466b9ff62f5bff0a28cda2fbf132776ad4`. No next cycle, spending request or relay turn is open. Resume only on explicit owner instruction. The previous outer authorization was through 15 December 2026 at 17:27:50 UTC, subject to the execution deadline. Recheck the applicable boundary on resumption.
 
 ## First decision for the validation phase
