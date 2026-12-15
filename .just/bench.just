@@ -2608,3 +2608,7 @@ bench-compact-flat-pshl-i9:
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
+
+# Both batch plans and compiled arms of the prefix-budget placement comparison.
+validate-bench-prefix-budget-placement-i9:
+    python3 -B research/composition-probes/prefix-budget-placement/validate.py
