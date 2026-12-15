@@ -2581,3 +2581,7 @@ bench-compact-flat-pshl-i9:
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
+
+# One paired-gap endpoint and the stock Open reader. Atomic diagnostic only.
+bench-paired-gap-endpoint:
+    bash research/composition-probes/paired-gap-endpoint/physical.sh
