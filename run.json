@@ -5,11 +5,11 @@
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "12:22Z custody deadline reached; continuing under owner extension until 0.5.29 published and verified. Peer 2 idle, holds release-0-5-29; sweep due 12:20Z, its 12:25Z wakeup records verdict then Deploy Release. #3217 merge refused (incidents 103100Z-3a7c41, 103400Z-c7d2e9); PR #3436 open. native archives=4; verified terminal retirements=4; outstanding custody=1.",
+  "reason": "Reviewer 6 launched (standing owner authorisation, release-critical bottleneck): independent review of bench/recalibrate-0529 at d1e6d71e before ~13:05Z, preflight ETA 13:08Z. Peer 2 built (not waived) the dispatch family via mibz2-inmem vs mibz2-mem. native archives=4; verified terminal retirements=4; outstanding custody=2.",
   "requested": 4,
-  "started": 5,
+  "started": 6,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-15T12:23:28Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-15T12:32:08Z"
 }
