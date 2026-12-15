@@ -1,0 +1,11 @@
+action = "review-bounded-direct-i9"
+by = "codex-46563bb3ce067343"
+claim = "decoder-composition--pool-contiguous-output"
+critical = false
+declared_at = 1797330532
+dep = "pr:3430@8e4a949fd836e64ec31db71081b89058ca77c330"
+independent = true
+key = "decoder-composition--pool-contiguous-output--review-bounded-direct-i9"
+next = "Review #3430 independently for bench-pool-contiguous-output-i9. This bounded-scan head supersedes 13d7806f before measurements. Verify source, plans, reproduction and scoring. Record exact-head verdict with Reviewer instance per bench/cooperative/LIFECYCLE.md \u00a73. Registration on master and green checks needed before exclusive queue grant. Candidate is branch-only."
+priority = 1
+state = "waiting"
