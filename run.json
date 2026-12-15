@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Six Codex contexts opened before preflight; initial individual preferences superseded before acquisition by shared roadmap implementation, i9 validation and release mix. Independent clones, bounded join. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-15T09:53:39Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-15T09:54:52Z"
 }
