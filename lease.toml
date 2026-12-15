@@ -7,4 +7,4 @@ expires = "2026-12-15T07:07:22+00:00"
 owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/", "docs/site/benchmarks/history.md", "docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py"]
 mechanisms = ["release-0527-history"]
 base = "6288006cc0e12034692cc75a386e7d8d70136a91"
-released = false
+released = true
