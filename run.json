@@ -5,11 +5,11 @@
   "custodian": "4254fb1d4ea851f8",
   "custody_deadline": "2026-12-15T22:37:51Z",
   "mode": "swarm",
-  "reason": "Peer 1 verified and retired via native kill (clone preserved on disk; depart --repo exit 0, zero procs, PR #3516 merged 7fa72fb22a94, exact-head FIT TO QUEUE review 6360241562 on PR #3486 at efc1abc5cc8e, hold released=true at 39d1c18d8700); Peers 2-6 active; custody deadline 2026-12-15T22:37:51Z; no refill; native archives=0; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Peer 1 retired (PR #3516 merged 7fa72fb22a94; FIT TO QUEUE review 6360241562 on PR #3486 at efc1abc5cc8e); Peer 4 verified and retired via native kill (clone preserved on disk; depart --repo exit 0, zero procs, PR #3517 merged 6bef45e2c66c, NOT FIT TO QUEUE B5/soundness review 6360295419 on PR #3491 at ceec7138048f, hold released=true); Peers 2, 3, 5, 6 active; custody deadline 2026-12-15T22:37:51Z; no refill; native archives=0; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T20:37:51Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T21:17:46Z"
+  "updated_at": "2026-12-15T21:20:04Z"
 }
