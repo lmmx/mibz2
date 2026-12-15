@@ -1,0 +1,261 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -14,6 +14,7 @@
+ use crate::bwt::{InverseBwt, OpenCells};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
++use crate::whole::spare::{self, Piece, Tail};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+@@ -164,52 +165,44 @@
+ }
+
+ impl Buffer {
+-    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+-        // A literal block is already contiguous. Read the CRC from hot
+-        // scratch instead of rereading the newly faulted destination.
++    // Keep the caller-slice differential oracle in the original test module.
++    #[cfg(all(test, not(miri)))]
++    fn finish(&self, output: &mut [u8], k: Kernels) -> Option<u32> {
++        let size = output.len();
++        self.write_piece(Tail::existing(output).carve(size)?, k)
++    }
++
++    fn write_piece(&self, mut dst: Piece<'_>, k: Kernels) -> Option<u32> {
+         if self.runs.is_empty() {
+-            if self.pre.len() != dst.len() {
+-                return None;
+-            }
+             let sum = !crc::update_with(!0, &self.pre, k);
+-            dst.copy_from_slice(&self.pre);
++            dst.copy(&self.pre)?;
++            dst.finish()?;
+             return Some(sum);
+         }
+-        // We own the complete range. No ring boundary can interrupt
+-        // a run or require resuming a partial literal in the next piece.
+-        let (mut src, mut end, mut at) = (0, 0, 0);
++        let (mut src, mut at) = (0, 0);
+         let mut sum = !0;
+         for &(offset, byte, extra) in &self.runs {
+             let from = offset as usize;
+-            let literal = self.pre.get(src..from)?;
+-            if !literal.is_empty() {
+-                let stop = end + literal.len();
+-                dst.get_mut(end..stop)?.copy_from_slice(literal);
+-                end = stop;
+-            }
+-            let stop = end + 4 + extra as usize;
+-            dst.get_mut(end..stop)?.fill(byte);
+-            end = stop;
++            dst.copy(self.pre.get(src..from)?)?;
++            dst.fill(4 + extra as usize, byte)?;
+             src = from + 5;
+-            // CRC only complete tiles, up to the latest written byte.
++            let end = dst.written();
+             if end - at >= PAGE {
+                 let tiled = end / PAGE * PAGE;
+-                sum = crc::update_with(sum, &dst[at..tiled], k);
++                sum = crc::update_with(sum, dst.bytes(at..tiled)?, k);
+                 at = tiled;
+             }
+         }
+-        let rest = self.pre.get(src..)?;
+-        if dst.len() - end != rest.len() {
+-            return None;
+-        }
+-        dst[end..].copy_from_slice(rest);
+-        Some(!crc::update_with(sum, &dst[at..], k))
++        dst.copy(self.pre.get(src..)?)?;
++        sum = crc::update_with(sum, dst.bytes(at..dst.written())?, k);
++        dst.finish()?;
++        Some(!sum)
+     }
+ }
+
+ enum Work<'a> {
+     Plan(usize, Buffer),
+-    Finish(Buffer, &'a mut [u8], u32),
++    Finish(Buffer, Piece<'a>, u32),
+ }
+
+ struct State<'a> {
+@@ -218,7 +211,7 @@
+     /// Every earlier candidate has a unique, gapless destination from the
+     /// start of the output. The finish jobs may run in any order.
+     front: usize,
+-    tail: &'a mut [u8],
++    tail: Tail<'a>,
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
+@@ -256,8 +249,7 @@
+                     return None;
+                 }
+                 let buf = st.pending[i].take().unwrap();
+-                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+-                st.tail = tail;
++                let dst = st.tail.carve(plan.len).expect("checked tail length");
+                 st.front += 1;
+                 self.moved.notify_all();
+                 return Some(Work::Finish(buf, dst, plan.crc));
+@@ -291,7 +283,7 @@
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
+-                    if buf.finish(dst, k)? != stored {
++                    if buf.write_piece(dst, k)? != stored {
+                         return None;
+                     }
+                     self.state.lock().unwrap().free.push(buf);
+@@ -355,7 +347,7 @@
+         State {
+             next: 0,
+             front: 0,
+-            tail: &mut [],
++            tail: Tail::existing(&mut []),
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
+@@ -368,7 +360,7 @@
+ impl State<'_> {
+     /// Rebind only after an epoch has joined. Completed prefixes cannot
+     /// be referenced, and a pending block has no assigned destination.
+-    fn rebind(self, tail: &mut [u8]) -> State<'_> {
++    fn rebind<'b>(self, tail: Tail<'b>) -> State<'b> {
+         State {
+             next: self.next,
+             front: self.front,
+@@ -461,7 +453,7 @@
+ fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
+     let mut decode = Decode::new(data, bits, workers)?;
+     let size = output.len();
+-    let st = decode.epoch(State::fresh(bits.len()).rebind(output))?;
++    let st = decode.epoch(State::fresh(bits.len()).rebind(Tail::existing(output)))?;
+     (st.need == 0).then_some(size - st.tail.len())
+ }
+
+@@ -473,15 +465,13 @@
+     place(data, &candidates(data, workers)?, dst, workers)
+ }
+
+-/// Cap explicit initialisation past the last assigned prefix. A single
++/// Bound each spare capacity request beyond the assigned prefix. A single
+ /// larger RLE1 block is admitted only when its exact size is known.
+ const STEP: usize = 32 << 20;
+
+-/// The fallible reserve precedes all initialisation of the new epoch.
+-/// Reuse the vector's spare capacity, but expose only initialised bytes.
++/// Reserve address space only. Workers will first-touch their own pages.
+ fn grow(out: &mut Vec<u8>, end: usize) -> Option<()> {
+     out.try_reserve_exact(end.checked_sub(out.len())?).ok()?;
+-    out.resize(end, 0);
+     Some(())
+ }
+
+@@ -501,7 +491,6 @@
+     let mut decode = Decode::new(data, &bits, workers)?;
+     let mut carry = State::fresh(bits.len());
+     let mut dst = Vec::new();
+-    let mut at = 0;
+     let mut end = data
+         .len()
+         .saturating_mul(4)
+@@ -510,11 +499,13 @@
+         .min(cap);
+     loop {
+         extend(&mut dst, end)?;
+-        let st = decode.epoch(carry.rebind(&mut dst[at..]))?;
+-        at = end - st.tail.len();
+-        let need = st.need;
++        let (next, need) = spare::append(&mut dst, end, |tail| {
++            let st = decode.epoch(carry.rebind(tail))?;
++            let need = st.need;
++            Some((st.rebind(Tail::existing(&mut [])), need))
++        })?;
++        let at = dst.len();
+         if need == 0 {
+-            dst.truncate(at);
+             dst.shrink_to_fit();
+             return Some(dst);
+         }
+@@ -524,7 +515,7 @@
+         if need > cap - at {
+             return None;
+         }
+-        carry = st.rebind(&mut []);
++        carry = next;
+         // Limit growth to the smaller of one step and the next
+         // proved prefix, but always fit the entire waiting block.
+         // Before the first plan we used at most the shipped initial
+@@ -568,6 +559,69 @@
+     recover(data, threads, direct)
+ }
+
++#[cfg(test)]
++mod pooled_spare_consumer {
++    use super::*;
++
++    // Check the actual planner and writer together, including the private
++    // uninitialised case. Retain the original slice differential separately.
++    fn exercise(pre: Vec<u8>, k: Kernels) {
++        let mut input = Buffer {
++            pre,
++            ..Default::default()
++        };
++        let mut expected = Vec::new();
++        rle::unrle(&input.pre, &mut expected, k).unwrap();
++        let crc = crate::crc::crc32(&expected, k);
++        let n = rle::plan(&input.pre, &mut input.runs, k).unwrap();
++        assert_eq!(n, expected.len());
++        let mut output = Vec::with_capacity(n + 35);
++        output.extend_from_slice(b"old");
++        let end = 3 + n + 31;
++
++        // Even after the worker finished writing and recorded completion,
++        // rejecting its CRC must leave the old length and contents intact.
++        for (size, stored) in [(n + 1, crc), (n - 1, crc), (n, crc ^ 1)] {
++            let got = spare::append(&mut output, end, |mut tail| {
++                let actual = input.write_piece(tail.carve(size)?, k)?;
++                (actual == stored).then_some(())
++            });
++            assert!(got.is_none());
++            assert_eq!(output, b"old");
++        }
++        let got = spare::append(&mut output, end, |mut tail| {
++            let piece = tail.carve(n)?;
++            assert_eq!(tail.len(), 31);
++            input.write_piece(piece, k)
++        });
++        assert_eq!(got, Some(crc));
++        assert_eq!(&output[..3], b"old");
++        assert_eq!(&output[3..], expected);
++    }
++
++    #[test]
++    fn prepared_runs_use_the_actual_spare_writer() {
++        let k = Kernels::scalar();
++        exercise(b"literal only".to_vec(), k);
++        exercise(b"aaaa\0bbbb\x01cccc\xfftail".to_vec(), k);
++        exercise(b"abcdzzzz\x04".to_vec(), k);
++    }
++
++    #[test]
++    #[cfg(not(miri))]
++    fn checked_crc_reads_stop_at_the_initialised_tile() {
++        for k in [Kernels::scalar(), Kernels::detect()] {
++            for split in [PAGE - 259, PAGE - 4, PAGE - 3, PAGE, 2 * PAGE + 7] {
++                let mut pre: Vec<_> = (0..split).map(|i| (i % 31) as u8).collect();
++                pre.extend_from_slice(b"AAAA\xffBBBB\0cccc\x01");
++                pre.extend((0..PAGE + 29).map(|i| (i % 197) as u8));
++                pre.extend_from_slice(b"EEEE\x02");
++                exercise(pre, k);
++            }
++        }
++    }
++}
++
+ // Included by CI's `--features pooled-division --lib pooled` filter.
+ #[cfg(all(test, not(miri)))]
+ mod pooled_contiguous_tests {

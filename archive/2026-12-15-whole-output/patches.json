@@ -1,0 +1,46 @@
+{
+  "five/pinned-five.patch": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "files": {
+      "src/parallel.rs": {
+        "before": "d1601fb02ffacc7c25b092279957d59d570ced9f706e12fa0eec6ca246a7ab81",
+        "after": "5a166c7752d7eb3dc050c1fcbf2377ff7f37dc533f82c0ac1a927841a9cc6953"
+      }
+    }
+  },
+  "five/trace.patch": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "files": {
+      "src/open.rs": {
+        "before": "b910215ddf26444e05f9fcdeb74b391c973bfbcb12f5bc4783765d8da1ff649f",
+        "after": "dcb351df3e8a72a0f0bfa60b998a949cf8783233da24f97de2bb256c6a3ee2ef"
+      }
+    }
+  },
+  "spare/linear.patch": {
+    "base": "39bc105bb927e1b77f5f3afe54dcfa71df0b08bb",
+    "files": {
+      "src/placed/contiguous.rs": {
+        "before": "628ec062586de83d2efe658157dcd08768bc4ae801cc69582ead11283558e31a",
+        "after": "87619af97bfccec67e20b7e7d791ec229edd419a838d4ac1df48700f16c55962"
+      }
+    }
+  },
+  "signals/recheck.patch": {
+    "base": "56868764e92f4e8fd4902ef3d0f606d8cfb6aa11",
+    "files": {
+      "bench/run_requests.py": {
+        "before": "14ece0b3d8805b6d2f283b3de0adbf7fda68964207906101ed874da15c6be579",
+        "after": "9087e871f4b03fbf18d4d335690197077a34c9d6fe5c015667dfb59d8accf45c"
+      },
+      "bench/test_run_requests.py": {
+        "before": "087833b898d3dc6d6c5e90bbcbcae5db3a23a91095bc5708d43c422e7b1fef60",
+        "after": "cd62944eedad9ce2a83d6eb9fae4c889abba66813d4e2af816b85b10ad9138fa"
+      },
+      "frontier/deltas/2026-12-15-queued-workstation-signals.md": {
+        "before": "d1ae31b5ecf08378a82a1ad8ad00dd831a50f9422281a7a8a7fe8bc83f1346c1",
+        "after": "6fbfa01ff3b15471303e08ab85dddcee56add3beb70e574183a7d07934249b92"
+      }
+    }
+  }
+}

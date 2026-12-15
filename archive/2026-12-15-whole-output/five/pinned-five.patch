@@ -1,0 +1,228 @@
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -549,10 +549,11 @@
+     /// block a team (2). A plan forced with `with_plan` is never replaced by it.
+     ///
+     /// And on the measured i9 alone (`trimmed`), at the thread counts and in the affinity
+-    /// it measured, fewer workers than the plan's, the window scaled to them (`window`: 4
+-    /// blocks a worker at 4 a thread asked), the very decoder the measured arm built:
+-    /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 7/28 (`workers(7,
+-    ///   28, k, true)`); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before); at 4,
++    /// it measured, the worker count and kernel with the window scaled to them (`window`: 4
++    /// blocks a worker at 4 a thread asked), the very decoder the measured arm built:
++    /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 7/28 (`workers(7,
++    ///   28, k, true)`); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before);
++    ///   at 5, lazy 5/20 with the same worker count and window as eager; at 4,
+     ///   lazy 3/12 (`workers(3, 12, k, true)`, from 0.5.26; eager 3/12 before);
+     /// - unpinned: from 10 threads asked, lazy 8/32 (`UNPINNED_FROM_TEN`; 7/28 before journal
+     ///   §76); at 4 to 7, the plan's own workers with the lazy kernel in place of the plan's
+@@ -690,7 +691,7 @@
+     /// (`Plan::for_threads`), the same window, the same threads, so that a bench arm built
+     /// this way differs from production in the kernel alone (the 12-byte rules arm,
+     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
+-    /// (`trimmed`: 7 pinned and 8 unpinned from 10 threads, 6 pinned at 8, 5 pinned at 6, the
++    /// (`trimmed`: 7 pinned and 8 unpinned from 10 threads, 6 pinned at 8, 5 pinned at 5 or 6, the
+     /// plan's own 4 to 7 unpinned at 4 to 7, 3 pinned at 4 from 0.5.26). Where production's
+     /// decoder is not lazy workers, this is `new`.
+     #[doc(hidden)]
+@@ -3657,6 +3658,7 @@
+         8 if plan == Plan::Workers(8) => Some((TRIMMED_AT_EIGHT, true)),
+         7 if plan == Plan::Workers(7) => Some((6, true)),
+         6 if plan == Plan::Workers(6) => Some((TRIMMED_AT_SIX, true)),
++        5 if plan == Plan::Workers(5) => Some((5, true)),
+         4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, true)),
+         _ => None,
+     }
+@@ -3725,6 +3727,9 @@
+ /// - 6 threads, eager 5/20 over eager 6/24: 0.938 (`TRIMMED_AT_SIX`; `bench-eager-trim`, LOG
+ ///   6947274621); from 0.5.7, lazy 5/20 (`OpenCells`) over eager 5/20: 0.9340 [0.9264,
+ ///   0.9417] (`bench-recalibrate-057`, recalibrate-057/run-20261119T185157Z);
++/// - 5 threads, the same five workers and window on OpenCells. In the #3431 pinned
++///   stream comparison, OpenCells took 0.6441 [0.6313, 0.6572] of the eager time
++///   on Wikidata over 18 pairs (20261215T134720Z, explicit workers).
+ /// - 4 threads, eager 3/12 over eager 4/16: 0.959 (`TRIMMED_AT_FOUR`; LOG 6947274621); from
+ ///   0.5.26, lazy 3/12 (`OpenCells`) over eager 3/12: 0.6707 [0.6604, 0.6812]
+ ///   (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z).
+@@ -4007,6 +4012,45 @@
+         (z, (at[s] as u64 + 4) * 8)
+     }
+
++    #[test]
++    fn pinned_five_keeps_output_and_first_error() {
++        let k = Kernels::detect();
++        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2 && k.clmul) {
++            return;
++        }
++        let mut cases = vec![
++            Z.to_vec(),
++            Z[..Z.len() / 2].to_vec(),
++            Z[..Z.len() - 3].to_vec(),
++        ];
++        cases.extend((0..4).map(|i| flipped(i).0));
++        // With two bad block CRCs the earlier failure must win.
++        let mut both = flipped(1).0;
++        both[10] ^= 0x10;
++        cases.push(both);
++        with_machine(Machine::pinned_i9(5), || {
++            for (i, input) in cases.iter().enumerate() {
++                let decode = || crate::decode_parallel(input, 5);
++                let eager = with_plan(Plan::Workers(5), decode);
++                if i == 0 {
++                    assert_eq!(eager, Ok(want()));
++                } else {
++                    assert!(eager.is_err());
++                }
++                assert_eq!(decode(), eager, "whole case {i}");
++            }
++        });
++        for slots in [1, 17, 20] {
++            for (i, z) in cases.iter().enumerate() {
++                let dec = with_machine(Machine::pinned_i9(5), || StreamDecoder::new(5, slots, k));
++                assert!(dec.is_lazy());
++                let eager = StreamDecoder::workers(5, slots, k, false);
++                assert_eq!(dec.window(), eager.window());
++                assert_eq!(run(&dec, z), run(&eager, z), "case {i}, window {slots}");
++            }
++        }
++    }
++
+     /// A hub as `service_with_fault` makes it, with no threads: `lookahead` blocks of
+     /// lookahead and `fronts` front sets
+     fn hub(lookahead: usize, fronts: usize) -> Hub {
+@@ -5374,8 +5418,8 @@
+     }
+
+     /// The low cells' predicate (`trimmed_workers`) holds on the measured i9 alone, pinned at
+-    /// exactly 9, 8, 7, 6 and 4 threads asked with a worker per requested thread, unpinned at
+-    /// 4 to 7, and at 10 or more as `trims_from_ten` does. It leaves 9 unpinned and 5 pinned
++    /// exactly 4 to 9 threads asked with a worker per requested thread, unpinned at
++    /// 4 to 7, and at 10 or more as `trims_from_ten` does. It leaves 9 unpinned
+     /// alone, and rejects a different plan, a missing kernel, or any mismatch in the measured
+     /// machine profile (`near_misses`).
+     #[test]
+@@ -5395,6 +5439,11 @@
+         };
+         assert_eq!(pin(8, w(8), 8), on.then_some(6));
+         assert_eq!(pin(6, w(6), 6), on.then_some(5));
++        assert_eq!(pin(5, w(5), 5), on.then_some(5));
++        assert_eq!(pin(5, w(4), 5), None);
++        for cores in [4, 6, 7, 8, 9, 10] {
++            assert_eq!(pin(5, w(5), cores), None, "{cores}");
++        }
+         assert_eq!(pin(4, w(4), 4), on.then_some(3));
+         assert_eq!(pin(10, w(10), 10), on.then_some(7));
+         let kind = |t: usize| trimmed(t, w(t), both, &Machine::pinned_i9(t)).map(|c| c.1);
+@@ -5402,6 +5451,7 @@
+         assert_eq!(kind(8), on.then_some(true));
+         // (6 pinned: lazy from 0.5.7, `bench-recalibrate-057`; eager to 0.5.6)
+         assert_eq!(kind(6), on.then_some(true));
++        assert_eq!(kind(5), on.then_some(true));
+         // (4 pinned: lazy from 0.5.26, `bench-recalibrate-0525-osf`; eager to 0.5.25)
+         assert_eq!(kind(4), on.then_some(true));
+         for cores in [5, 6, 8, 10] {
+@@ -5478,7 +5528,7 @@
+                 clmul: true,
+             },
+         ] {
+-            for t in [4, 6, 7, 8, 9, 10] {
++            for t in [4, 5, 6, 7, 8, 9, 10] {
+                 assert_eq!(
+                     trimmed_workers(t, w(t), k, &pinned(&i9, t)),
+                     None,
+@@ -5488,7 +5538,7 @@
+         }
+         // one fact off the profile, pinned as measured
+         for (what, m) in near_misses() {
+-            for t in [4, 6, 7, 8, 9, 10] {
++            for t in [4, 5, 6, 7, 8, 9, 10] {
+                 let m = pinned(&m, t);
+                 assert_eq!(trimmed_workers(t, w(t), both, &m), None, "{what} at {t}");
+             }
+@@ -5507,6 +5557,7 @@
+     /// - at 6, lazy 5/20 from 0.5.7 (`bench-recalibrate-057`; eager 5/20 to 0.5.6):
+     ///   `mibz2-occ-5-20`, `workers(5, 20, k, true)`, which `Plan::Workers(5)` alone would not
+     ///   build;
++    /// - at 5, lazy 5/20, preserving the plan's worker count and window.
+     /// - at 4, lazy 3/12 from 0.5.26 (`bench-recalibrate-0525-osf`; eager 3/12 to 0.5.25):
+     ///   `mibz2-occ-3-12`, `workers(3, 12, k, true)`, which `Plan::Workers(3)` alone would not
+     ///   build.
+@@ -5530,6 +5581,7 @@
+             (8, TRIMMED_AT_EIGHT, true),
+             (7, 6, true),
+             (6, TRIMMED_AT_SIX, true),
++            (5, 5, true),
+             (4, TRIMMED_AT_FOUR, true),
+         ] {
+             let i9 = Machine::pinned_i9(t);
+@@ -5644,7 +5696,8 @@
+                 let dec = with_machine(m.clone(), || StreamDecoder::new(t, 4 * t, k));
+                 let want = masters(t, 4 * t, k, &m);
+                 assert_eq!(shape(&dec), shape(&want), "{what} at {t}");
+-                assert_ne!(dec.threads(), n, "{what} at {t}");
++                // At five the kernel alone differs. Other trims reduce the worker count.
++                assert_ne!(shape(&dec), shape(&arm), "{what} at {t}");
+                 dec.close();
+                 want.close();
+             }
+@@ -5900,6 +5953,7 @@
+         // the lazy kernel
+         for (t, n, lazy, unpinned) in [
+             (4, 3, true, Some((UNPINNED_AT_FOUR, true))),
++            (5, 5, true, Some((5, true))),
+             (6, 5, true, Some((UNPINNED_AT_SIX, true))),
+             (8, 6, true, None),
+             (10, 7, true, Some((UNPINNED_FROM_TEN, true))),
+@@ -5985,7 +6039,7 @@
+         }
+         // pinned one a core on more cores than the threads asked: refused (the measured class
+         // is exactly T cores, REVIEW 6948628221), and the default is master's
+-        for (t, cores) in [(4, 8), (6, 7), (6, 8), (6, 10), (8, 9), (8, 10)] {
++        for (t, cores) in [(4, 8), (5, 6), (6, 7), (6, 8), (6, 10), (8, 9), (8, 10)] {
+             let m = Machine::pinned_i9(cores);
+             assert!(!affinity_admits(t, &m), "{t} on {cores}");
+             let plan = with_machine(m.clone(), || Plan::for_threads(t));
+@@ -6005,6 +6059,8 @@
+         // other masks: never trimmed, and the default is master's
+         let others = [
+             // fewer cores than threads, one CPU a core
++            (5, mask(4, 4)),
++            (5, mask(4, 5)),
+             (6, mask(4, 4)),
+             (8, mask(4, 4)),
+             (8, mask(7, 7)),
+@@ -6751,6 +6807,7 @@
+             ("i9 0-9", i9_pinned("0-9")),
+             ("i9 0-7", i9_pinned("0-7")),
+             ("i9 0-5", i9_pinned("0-5")),
++            ("i9 0-4", i9_pinned("0-4")),
+             ("i9 0-3", i9_pinned("0-3")),
+             ("i9 0,10", i9_pinned("0,10")),
+             ("i9 no quota files", cpus()),
+@@ -6813,6 +6870,9 @@
+                 trimmed_read(t, Plan::Workers(t), both, &i9_pinned(mask), &c)
+             };
+             assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, true)));
++            assert_eq!(at("0-4", 5), Some((5, true)));
++            assert_eq!(at("0-3,10", 5), None);
++            assert_eq!(at("0-5", 5), None);
+             assert_eq!(at("0-7", 8), Some((TRIMMED_AT_EIGHT, true)));
+             // (unpinned from 10: 8 lazy workers, journal §76; pinned 0-9: 7)
+             assert_eq!(at("0-19", 10), Some((UNPINNED_FROM_TEN, true)));
+@@ -6839,7 +6899,7 @@
+         };
+         let cache = MachineCache::new();
+         let decide = |fs: &dyn Fs| {
+-            for t in [4, 6, 8, 10, 12, 20] {
++            for t in [4, 5, 6, 8, 10, 12, 20] {
+                 assert_eq!(trimmed_read(t, Plan::Workers(t), both, fs, &cache), None);
+                 assert!(!service_target_read(t, both, fs, &cache));
+             }
+@@ -6856,7 +6916,7 @@
+         assert_eq!(fs.read.take(), Vec::<String>::new(), "every later decoder");
+         // without the kernels, nothing is read at all
+         let fresh = MachineCache::new();
+-        for t in [4, 6, 8, 10] {
++        for t in [4, 5, 6, 8, 10] {
+             let k = Kernels {
+                 avx2: false,
+                 clmul: true,

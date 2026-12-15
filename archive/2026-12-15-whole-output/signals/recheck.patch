@@ -1,0 +1,462 @@
+--- a/bench/run_requests.py
++++ b/bench/run_requests.py
+@@ -63,6 +63,7 @@
+ import secrets
+ import subprocess
+ import sys
++import time
+ import tomllib
+ import urllib.error
+ import urllib.request
+@@ -272,7 +273,9 @@
+             col = {}
+             for field in parts[2:6]:
+                 key, eq, value = field.partition("=")
+-                if eq and key in ("args", "refs") and value and key not in col:
++                if eq and key in ("args", "refs"):
++                    if key in col or not value or "" in value.split(","):
++                        raise Refused(f"{recipe}: duplicate or empty {key}= column")
+                     col[key] = value.split(",")
+             rows.append((parts[1], col.get("args", []), col.get("refs", [])))
+         return rows
+@@ -446,7 +449,7 @@
+         return self.api.get(f"repos/{self.repo}/commits/{sha}/status?per_page=100")
+
+     # the one write: an atomic push of tags, each with a lease on its old value
+-    def push_tags(self, updates, now):
++    def push_tags(self, updates, now, fence=None):
+         """updates: [(tag name, target commit, annotation or None, expected old value or '')]"""
+         args, specs = [], []
+         when = {"GIT_COMMITTER_DATE": now.isoformat()}  # the receipt's tagger date
+@@ -471,6 +474,8 @@
+                 )
+                 specs.append(f"refs/tags/{name}:refs/tags/{name}")
+             args.append(f"--force-with-lease=refs/tags/{name}:{old}")
++        if fence is not None:
++            fence.check(self)
+         _git(self.cwd, "push", "-q", "--atomic", *args, self.remote, *specs)
+         for name, target, message, _ in updates:
+             self.tags()[name] = target
+@@ -689,7 +694,47 @@
+         )
+
+
+-def check_release_refs(world, recipe):
++class MasterMoved(Refused):
++    """Refresh a delayed manual check. Reconciliation retries on its next pass."""
++
++
++class ReadyFence:
++    """Remember the inputs actually checked. Compare them in one origin advertisement
++    after the slow work, immediately before the leased tag push. The clock supplied
++    to the reconciler is also its test clock, so charge elapsed time against it.
++    """
++
++    def __init__(self, world, now):
++        self.started = time.monotonic()
++        self.now = now
++        self.deadline = None
++        self.default = f"refs/heads/{world.default}"
++        self.expected = {self.default: world.default_head()}
++        self.releases = {}
++
++    def lease(self, world, cid, expires):
++        self.expected[f"refs/heads/hold/{cid}"] = _git(
++            world.cwd, "rev-parse", f"refs/reconcile/hold/{cid}"
++        ).stdout.strip()
++        self.deadline = min(expires, self.deadline or expires)
++
++    def check(self, world):
++        names = [*self.expected, *self.releases, *(r + "^{}" for r in self.releases)]
++        out = _git(world.cwd, "ls-remote", world.remote, *names).stdout
++        current = {ref: sha for sha, ref in (line.split() for line in out.splitlines())}
++        for ref, pin in self.expected.items():
++            if current.get(ref) != pin:
++                if ref == self.default:
++                    raise MasterMoved("default branch changed during signal checks")
++                raise Refused(f"{ref} changed during signal checks")
++        for ref, pin in self.releases.items():
++            if current.get(ref + "^{}", current.get(ref)) != pin:
++                raise Refused(f"{ref} changed during signal checks")
++        if self.deadline and (self.deadline - self.now).total_seconds() <= time.monotonic() - self.started:
++            raise Refused("lease expired during signal checks")
++
++
++def check_release_refs(world, recipe, fence=None):
+     """Fail closed unless every release reference a queued row of the recipe names exists on origin
+     at the commit the row expects (claim release-ready-ref-gate). A release reference is a tag in
+     the row's args= (RELEASE_REF); it is declared as name@<40 hex peeled commit> in the row's refs=
+@@ -708,6 +753,8 @@
+             if name not in pins:
+                 raise Refused(f"{recipe}: args= names release reference {name} with no refs= pin")
+         for name, expected in pins.items():
++            if fence is not None:
++                fence.releases[f"refs/tags/{name}"] = expected
+             got = world.resolve_tag(name)
+             if not got:
+                 raise Refused(f"{recipe}: release reference {name} is not on origin yet")
+@@ -718,7 +765,7 @@
+                 )
+
+
+-def check_signal_pin(world, recipe, sha, now, request=None):
++def check_signal_pin(world, recipe, sha, fence, request=None):
+     """Fence a delayed ready job against the current queue, independently of other appends.
+
+     Manual dispatch runs at its original HEAD. The reconciler runs on fresh master and
+@@ -747,15 +794,27 @@
+     if not match or match[3] != sha or not BRANCH.fullmatch(match[2]):
+         raise Refused(f"{recipe}: invalid completion row or different pin")
+     branch, cid, pr, review = match[2], match[4], int(match[5]), int(match[6])
+-    entries = list(world.queue())
+-    if recipe not in entries or any(name.startswith(("bench-release-", "bench-recalibrate-"))
+-           for name in entries[entries.index(recipe) + 1:]):
++    text = world._show("refs/reconcile/default", "bench/workstation-queue.txt")
++    if text is None:
++        raise Unavailable("cannot verify the live queue")
++    lines = [line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
++    if any(re.search(rf"(?<![a-z0-9-]){re.escape(cid)}(?![a-z0-9-])", line)
++           for line in lines if line != rows[0]):
++        raise Refused(f"{recipe}: duplicate investigation")
++    if any(line.split()[0].startswith(("bench-release-", "bench-recalibrate-"))
++           for line in lines[lines.index(rows[0]) + 1:]):
+         raise Refused(f"{recipe}: release priority changed")
+-    if request is not None:
+-        if (request["claim"], request["pr"], request["review"]) != (cid, pr, review):
+-            raise Refused(f"{recipe}: request differs from the reviewed completion row")
+-    else:
+-        lease = world.lease(cid) or {}
++    if request is not None and (request["claim"], request["pr"], request["review"]) != (cid, pr, review):
++        raise Refused(f"{recipe}: request differs from the reviewed completion row")
++    lease = world.lease(cid) or {}
++    # A normal registered investigation request keeps its usual route. If a
++    # completion grant exists it must describe the same authority on both paths.
++    paths = lease.get("owned_paths") or []
++    if not isinstance(paths, list):
++        raise Refused(f"{recipe}: malformed lease paths")
++    if (request is None or any(k.startswith("queue_") for k in lease)
++            or any(str(p).startswith("bench/workstation-queue.rows/") for p in paths)):
++        now = fence.now
+         try:
+             granted = dt.datetime.fromisoformat(lease["queue_granted_at"])
+             expires = dt.datetime.fromisoformat(lease["expires"])
+@@ -767,27 +826,34 @@
+             or lease.get("id") != cid or lease.get("queue_row") != recipe
+             or lease.get("queue_pin") != sha or lease.get("queue_pr") != pr
+             or lease.get("queue_review") != review
+-            or not isinstance(lease.get("owned_paths"), list)
+-            or f"bench/workstation-queue.rows/{recipe}" not in lease["owned_paths"]
++            or f"bench/workstation-queue.rows/{recipe}" not in paths
+         ):
+             raise Refused(f"{recipe}: completion grant changed or expired")
++        fence.lease(world, cid, min(expires, granted + dt.timedelta(hours=6)))
++    if request is None:
+         programme = cid.partition("--")[0]
+         if _matching_open_flag(world, cid, recipe, lease) or _matching_open_flag(
+             world, programme, recipe, world.claim(programme) or {}
+         ):
+             raise Refused(f"{recipe}: open flag while waiting")
+     tags = world.tags()
+-    if any(name in tags for name in (f"ready/{recipe}", f"hold/{recipe}", f"run-receipt/{recipe}/{sha}")):
++    absent = (f"ready/{recipe}", f"hold/{recipe}", f"run-receipt/{recipe}/{sha}")
++    if any(name in tags for name in absent):
+         raise Refused(f"{recipe}: ready, held or already receipted")
+     world._fetch("+refs/heads/evidence:refs/reconcile/evidence")
+     if _git(world.cwd, "ls-tree", "refs/reconcile/evidence", "--", f"receipts/{recipe}").stdout:
+         raise Refused(f"{recipe}: prior attempt requires readback")
+     ref = f"refs/heads/{branch}"
+-    if _git(world.cwd, "ls-remote", "--refs", world.remote, ref).stdout.split() != [sha, ref]:
+-        raise Refused(f"{recipe}: reviewed branch moved")
++    fence.expected.update({f"refs/tags/{name}": None for name in absent})
++    fence.expected["refs/heads/evidence"] = _git(
++        world.cwd, "rev-parse", "refs/reconcile/evidence"
++    ).stdout.strip()
++    if fence.expected.setdefault(ref, sha) != sha:
++        raise Refused(f"{ref} conflicts with a checked queue reference")
++    return lease
+
+
+-def evaluate_ready(world, req, now, when):
++def evaluate_ready(world, req, now, when, fence):
+     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
+     if f"run-receipt/{recipe}/{sha}" in tags:
+         return "done", "already signalled from a request (receipt exists)"
+@@ -796,8 +862,11 @@
+         raise Refused(f"hold/{recipe} is set")
+     if world.queue().get(recipe) != req["branch"]:
+         raise Refused(f"the queue does not list {recipe} on {req['branch']}")
+-    check_signal_pin(world, recipe, sha, now, req)
+-    check_release_refs(world, recipe)
++    fence.expected[f"refs/tags/hold/{recipe}"] = None
++    fence.expected[f"refs/tags/run-receipt/{recipe}/{sha}"] = None
++    fence.expected[f"refs/tags/ready/{recipe}"] = world.raw(f"ready/{recipe}") or None
++    lease = check_signal_pin(world, recipe, sha, fence, req)
++    check_release_refs(world, recipe, fence)
+     programme, sep, slug = req["claim"].partition("--")
+     investigation = bool(sep)
+     claim = world.claim(programme)
+@@ -807,6 +876,12 @@
+         raise Refused(f"claim {programme} is {claim.get('status')} or needs Louis")
+     if investigation:
+         evaluate_investigation(world, req, claim)
++        # The receipt pass fetches evidence again. A completion must have
++        # used the same snapshot for both absence and spend checks.
++        evidence = _git(world.cwd, "rev-parse", "--verify", "refs/reconcile/evidence",
++                        check=False).stdout.strip() or None
++        if fence.expected.setdefault("refs/heads/evidence", evidence) != evidence:
++            raise Refused("evidence changed during registration checks")
+     else:
+         if "workstation-queue" not in claim.get(
+             "mechanisms", []
+@@ -820,7 +895,8 @@
+     )
+     if open_flag:
+         raise Refused(f"open flag {open_flag} blocks {req['claim']}/{recipe}")
+-    lease = world.lease(req["claim"])
++    if lease is None:
++        lease = world.lease(req["claim"])
+     if (
+         not lease
+         or lease.get("released") is not False
+@@ -830,12 +906,18 @@
+     ):
+         raise Refused(f"no live lease on hold/{req['claim']} for session {req['session']}")
+     try:
+-        if dt.datetime.fromisoformat(lease["expires"]) <= now:
++        expires = dt.datetime.fromisoformat(lease["expires"])
++        if expires <= now:
+             raise Refused(f"the lease on hold/{req['claim']} expired")
++        fence.lease(world, req["claim"], expires)
+     except (KeyError, TypeError, ValueError):
+         raise Refused("the lease has no valid expiry") from None
+     if not world.on_branch(sha, req["branch"]):
+         raise Refused(f"{sha[:12]} is not on {req['branch']}")
++    target = f"refs/heads/{req['branch']}"
++    tip = _git(world.cwd, "rev-parse", f"refs/reconcile/branch/{req['branch']}").stdout.strip()
++    if fence.expected.setdefault(target, tip) != tip:
++        raise Refused(f"{target} changed during signal checks")
+     pr = world.pr(req["pr"])
+     head = pr.get("head") or {}
+     base = pr.get("base") or {}
+@@ -881,6 +963,7 @@
+
+
+ def reconcile(world, now, apply=False):
++    started = time.monotonic()
+     decisions = []
+     queue_cache = None
+     # holds first: a hold published in the same pass as a ready request always takes precedence
+@@ -927,7 +1010,10 @@
+                         world.push_tags(updates, now)
+                         d.outcome = "activated"
+             else:
+-                d.outcome, d.reason = evaluate_ready(world, req, now, when)
++                fence = ReadyFence(world, now)
++                fence.started = started
++                fence.expected[ref] = commit
++                d.outcome, d.reason = evaluate_ready(world, req, now, when, fence)
+                 if d.outcome == "eligible" and apply:
+                     sha = req["sha"]
+                     old = world.tags().get(f"ready/{recipe}", "")
+@@ -953,7 +1039,7 @@
+                         updates.insert(
+                             0, (f"ready/{recipe}", sha, None, world.raw(f"ready/{recipe}"))
+                         )
+-                    world.push_tags(updates, now)
++                    world.push_tags(updates, now, fence)
+                     d.outcome = "activated"
+         except Refused as e:
+             d.outcome, d.reason = "refused", str(e)
+@@ -1084,10 +1170,20 @@
+         return 0
+     if a.cmd == "check-refs":
+         try:
+-            world = World(a.remote, "", None, cwd, a.default)
+-            if a.sha is not None:
+-                check_signal_pin(world, a.recipe, a.sha, now)
+-            check_release_refs(world, a.recipe)
++            # An unrelated append may land during verification. Rebuild once
++            # against that head, still comparing this recipe with dispatch HEAD.
++            for attempt in range(2):
++                world = World(a.remote, "", None, cwd, a.default)
++                fence = ReadyFence(world, dt.datetime.now(dt.timezone.utc))
++                if a.sha is not None:
++                    check_signal_pin(world, a.recipe, a.sha, fence)
++                check_release_refs(world, a.recipe, fence)
++                try:
++                    fence.check(world)
++                    break
++                except MasterMoved:
++                    if attempt:
++                        raise
+         except (Refused, Unavailable) as e:
+             print(f"::error::not ready: {e}")
+             return 1
+@@ -1100,7 +1196,8 @@
+     if not (token and a.repo):
+         raise SystemExit("reconcile needs GITHUB_TOKEN and --repo (or GITHUB_REPOSITORY)")
+     world = World(a.remote, a.repo, GitHubAPI(token), cwd, a.default)
+-    decisions = reconcile(world, now, apply=a.apply)
++    # Start the grant clock after the default-branch fetch, without truncation.
++    decisions = reconcile(world, dt.datetime.now(dt.timezone.utc), apply=a.apply)
+     lines = [d.line() for d in decisions] or ["no run requests"]
+     print("\n".join(lines))
+     if os.environ.get("GITHUB_STEP_SUMMARY"):
+--- a/bench/test_run_requests.py
++++ b/bench/test_run_requests.py
+@@ -16,6 +16,7 @@
+ import tempfile
+ import textwrap
+ import unittest
++from unittest import mock
+ from pathlib import Path
+
+ HERE = Path(__file__).resolve().parent
+@@ -1213,7 +1214,7 @@
+
+     def test_branch_tip_and_attempt_are_rechecked_after_wait(self):
+         git(self.work, "push", "-qf", "origin", f"HEAD:refs/heads/{BRANCH}")
+-        self.reject("branch moved")
++        self.reject(f"refs/heads/{BRANCH} changed")
+         git(self.work, "push", "-qf", "origin", f"{self.sha}:refs/heads/{BRANCH}")
+         (self.work / f"receipts/{RECIPE}").mkdir(parents=True)
+         (self.work / f"receipts/{RECIPE}/started.json").write_text("{}")
+@@ -1249,6 +1250,66 @@
+         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+         self.assertEqual(self.tag(f"ready/{RECIPE}"), self.sha)
+
++    def test_another_recipe_cannot_take_the_same_investigation(self):
++        self.queue(self.row, f"bench-second other {self.INV} (#9, review 33)")
++        self.reject("duplicate investigation")
++
++    def test_request_cannot_ignore_a_different_grant(self):
++        self.grant(queue_granted_at=NOW.isoformat(), queue_review=100, queue_pr=8)
++        self.publish(claim=self.INV)
++        decision, = self.reconcile()
++        self.assertEqual(decision.outcome, "refused")
++        self.assertIn("grant changed", decision.reason)
++        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
++
++    def test_last_read_catches_changes_to_lease_evidence_and_expiry(self):
++        for changed in (f"hold/{self.INV}", "evidence"):
++            world = self.world()
++            fence = rr.ReadyFence(world, dt.datetime.now(dt.timezone.utc))
++            rr.check_signal_pin(world, RECIPE, self.sha, fence)
++            ref = f"refs/heads/{changed}"
++            old = git(self.work, "ls-remote", "origin", ref).split()[0]
++            git(self.work, "push", "-qf", "origin", f"{self.sha}:{ref}")
++            with self.assertRaisesRegex(rr.Refused, f"{ref} changed"):
++                fence.check(world)
++            git(self.work, "push", "-qf", "origin", f"{old}:{ref}")
++        fence.started -= 3601
++        with self.assertRaisesRegex(rr.Refused, "expired during"):
++            fence.check(world)
++
++    def test_refresh_after_master_moves_during_the_grant_check(self):
++        original = rr.World.lease
++        for replace in (False, True):
++            changed = []
++
++            def lease(world, cid):
++                if not changed:
++                    git(self.work, "checkout", "-q", "master")
++                    self.queue(
++                        self.row.replace("review 99", "review 100") if replace else self.row,
++                        "bench-third other" if replace else "bench-other other",
++                    )
++                    git(self.work, "checkout", "-q", "--detach", self.initial)
++                    changed.append(True)
++                return original(world, cid)
++
++            with self.subTest(replace=replace), mock.patch.object(rr.World, "lease", lease):
++                git(self.work, "checkout", "-q", "--detach", self.initial)
++                cwd = os.getcwd()
++                try:
++                    os.chdir(self.work)
++                    result = rr.main(["check-refs", "--recipe", RECIPE, "--sha", self.sha])
++                    self.assertEqual(result, int(replace))
++                    self.assertTrue(changed)
++                finally:
++                    os.chdir(cwd)
++
++    def test_repeated_reference_columns_cannot_hide_a_release(self):
++        for field in ("args=v9.9.9 args=other", "refs=bad refs=other", "args= refs=bogus"):
++            with self.subTest(field=field):
++                self.queue(f"{RECIPE} {BRANCH} {field}")
++                self.reject("duplicate or empty")
++
+     def test_request_cannot_substitute_its_own_review_for_a_pinned_row(self):
+         self.publish(claim=self.INV, review=100)
+         decision, = self.reconcile()
+@@ -1290,6 +1351,50 @@
+         self.assertIn(needle, report[0].reason)
+         self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
++    def test_request_inputs_rechecked_after_review(self):
++        request = self.publish()
++        for ref in (f"refs/tags/hold/{RECIPE}", f"refs/heads/{BRANCH}", request):
++            old = git(self.work, "ls-remote", "origin", ref)
++            world = self.world()
++            original = world.pr
++
++            def move(pr):
++                git(self.work, "push", "-qf", "origin", f"HEAD:{ref}")
++                return original(pr)
++
++            world.pr = move
++            decision, = rr.reconcile(world, NOW, apply=True)
++            self.assertEqual(decision.outcome, "refused")
++            self.assertIn(f"{ref} changed", decision.reason)
++            self.assertIsNone(self.tag(f"ready/{RECIPE}"))
++            git(self.work, "push", "-qf", "origin", f"{old.split()[0] if old else ''}:{ref}")
++
++    def test_release_ref_movement_during_review(self):
++        self.release_row()
++        self.push_tag(self.TAG, self.sha, annotated=True)
++        self.publish()
++        world = self.world()
++        original = world.pr
++
++        def moved(pr):
++            self.push_tag(self.TAG, git(self.work, "rev-parse", "master"), annotated=True)
++            return original(pr)
++
++        world.pr = moved
++        decision, = rr.reconcile(world, NOW, apply=True)
++        self.assertEqual(decision.outcome, "refused")
++        self.assertIn(f"refs/tags/{self.TAG} changed", decision.reason)
++        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
++
++    def test_request_rejects_a_stale_default(self):
++        self.publish()
++        world = self.world()
++        self.release_row()
++        decision, = rr.reconcile(world, NOW, apply=True)
++        self.assertEqual(decision.outcome, "refused")
++        self.assertIn("default branch changed", decision.reason)
++        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
++
+     def test_reference_absent_when_the_ready_tag_would_be_issued(self):
+         # the observed 0.5.28 race: the tag appears seconds after the signal
+         self.release_row()
+--- a/frontier/deltas/2026-12-15-queued-workstation-signals.md
++++ b/frontier/deltas/2026-12-15-queued-workstation-signals.md
+@@ -24,9 +24,17 @@
+ unrelated appends, checks completion pins again and leases the tag push.
+ The release recipe can still move its tag after its references resolve.
+
+-Twelve new tests exercise the writer, including an intervening push.
++Twenty new tests exercise the writer, including an intervening push.
+ A separate rehearsal ran the workflow script from sparse checkouts
+ against a disposable origin with the five real pins and their original
+ grants. All five tags landed locally. No workstation invocation.
+ The five original experiments each retain their independent evidence
+ gate and budget. A ready signal gives no performance verdict.
++
++Review 6351471198 found that a change during verification could escape
++the initial checks. Both routes now compare the selected refs in one
++fresh advertisement after the slow checks and account for elapsed
++lease time. A manual job retries once if master moved, still comparing
++its own row with dispatch HEAD. Conflicting grants and duplicate release
++columns refuse. The final tag update has a lease. Other refs can still
++change after the last read, so the workstation keeps its own checks.

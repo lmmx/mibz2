@@ -1,0 +1,27 @@
+# Whole-output acceleration handoff
+
+This archive is a recovery copy. Leave it out of production history. The owner allowed GitHub's default masked email only on this archive branch. Apply selected files as new changes under the repository's normal identity, ownership and review rules. Never merge or cherry-pick the archive commit. The snapshot has no deployment, publication, ready-tag or queue effect.
+
+**Target.** Time the default Rust `mibz2::decode_parallel` call from in-memory compressed bytes until the caller has the complete owned vector. On the i9, Wikidata ×4 expands to 838,800,784 bytes. The 10 GB/s budget is 83.880 ms. Track every release and actual thread and affinity setting separately. The [release request](https://github.com/lmmx/mibz2/pull/3463#issuecomment-7738288500) asks for ×4 alongside the standard two-tag comparison without delaying publication.
+
+## Recover from a fresh checkout
+
+```sh
+set -eu
+git fetch --no-tags origin refs/heads/archive/whole-output-handoff-20261215:refs/remotes/origin/archive/whole-output-handoff-20261215
+archive=$(git rev-parse refs/remotes/origin/archive/whole-output-handoff-20261215)
+tmp=$(mktemp -d)
+git archive "$archive" archive/2026-12-15-whole-output > "$tmp/handoff.tar"
+tar -xf "$tmp/handoff.tar" -C "$tmp"
+d="$tmp/archive/2026-12-15-whole-output"
+python3 "$d/verify.py"
+```
+
+Run these commands from the root of a full clone. Resolve any missing exact base by fetching its full hash from origin. Use the repository's live instructions in the new environment. The verifier only reconstructs patch targets in temporary directories. It checks saved file digests and all six before and after digests. It cannot certify Rust, safety, timing or review.
+
+* [Five threads](five/README.md) contains the narrow kernel change, tests for the public call and the separate trace repair.
+* [Direct output](spare/README.md) contains the spare-capacity writer, consumer adapter, tests, staging script and deterministic block schedule.
+* [Signal recheck](signals/README.md) contains the remaining #3455 response to independent review. The five physical submissions are already made. Do not submit them again.
+* [Recovery order](CONTINUATION.md) covers pins, remaining work and decisions. [Evidence](EVIDENCE.md) separates paid whole calls from alternate contracts.
+
+This snapshot preserves working drafts after process exhaustion in the development container. The new patches have had textual reconstruction checks only. Earlier test results belong to their respective earlier versions. Normal releases remain with the existing publication team.
