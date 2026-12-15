@@ -62,7 +62,7 @@ alone cannot qualify an owned-output change.
 
 ## Implementation
 
-At `abecc22e29e296de4aa26cba0f803ec67db5365d` on
+At `1191cfe848c1cd549977614437c498f804540b8b` on
 `research/pool-contiguous-output`, build `--features pooled-division`.
 The feature already contains #2835. The new arm is
 `src/placed/contiguous.rs`, with no new unsafe code or dependencies.
@@ -165,3 +165,14 @@ is exactly #3340's concatenation of eight text streams.
   adopts the change or permits a release. Production still needs
   allocation and dispatch controls, full correctness and safety review,
   an independently reviewed adoption comparison and release gates.
+
+### Correction before measurements
+
+The first implementation pin `abecc22e29e296de4aa26cba0f803ec67db5365d`
+used all remaining compressed input for each speculative item. #3429
+highlighted the production scanner's 64 MiB per-item bound. Even a valid
+Huffman table can contain repeated no-op coding steps. The current pin
+limits each view starting at the byte that contains the first bit, tests
+the unaligned boundary and falls back on refusal. No physical or paired
+development data were taken at the earlier pin. The rule, comparison
+and budget are unchanged.

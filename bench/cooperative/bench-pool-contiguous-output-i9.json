@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--pool-contiguous-output",
   "investigation_budget_seconds": 1800,
   "roles": {
-    "candidate": "abecc22e29e296de4aa26cba0f803ec67db5365d"
+    "candidate": "1191cfe848c1cd549977614437c498f804540b8b"
   },
   "note": "Direct expansion into disjoint returned slices against decode_parallel in one pooled-division ab build. Real scanner, compact symbols, inversion, planning, first touch, CRC, chain validation, truncation and shrink paid. The candidate rejects any fallback. Unpinned on i9, caller included in at most ten workers. Registered in research/composition-probes/pool-contiguous-output/README.md. Primary Wikidata x1 at 10T API return. Check text and text-x8 as primary guards, random secondary. Run only if git diff --quiet <candidate> <pin> -- src examples/ab.rs Cargo.toml Cargo.lock build.rs rust-toolchain.toml bench/coop_measure.py succeeds. Score with score.py BUNDLE_DIR DISPATCH_PIN. Development screen only, no adoption.",
   "batches": 2,
