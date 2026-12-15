@@ -305,3 +305,8 @@ pub fn load(file: &std::path::Path) {
     assert_eq!(w.next(), None);
     DATA.set(map).unwrap()
 }
+
+#[cfg(test)]
+pub(crate) fn arm_once(n: usize, p: u32) {
+    put(Status::Ready((0, n, p), Kernels::detect(), EARN))
+}
