@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, all started 00:57Z, no refusal. Shared preference: owner overnight delivery mix of 15 December 2026 (#3389, docs/journal/decisions.md): recover preserved implementations into production and successive releases from 0.5.28. Custody deadline 02:57:22Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "01:03Z sweep: 6 running, none terminal. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T00:57:57Z"
+  "updated_at": "2026-12-15T01:03:44Z"
 }
