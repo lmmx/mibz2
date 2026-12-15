@@ -1999,6 +1999,17 @@ fn decode(
             last();
             Ok(())
         }
+        // Output materialised directly by the compact-symbol pool. Refuse
+        // a fallback instead of timing the baseline as the research arm.
+        #[cfg(feature = "pooled-division")]
+        "mibz2-whole-placed" => whole(path, h, last, |d| {
+            let (out, fallback) = mibz2::placed::contiguous::decode_whole(d, threads, threads)
+                .map_err(|e| e.to_string())?;
+            if fallback {
+                return Err("contiguous placement fell back to decode_parallel".into());
+            }
+            Ok(out)
+        }),
         "mibz2-whole" => whole(path, h, last, |d| {
             mibz2::decode_parallel(d, threads).map_err(|e| e.to_string())
         }),
