@@ -1,0 +1,11 @@
+stock median ms 158.0007 nodes, moves, spans, hits 1802974 2668970 827858 0
+flat median ms 126.2661 nodes, moves, spans, hits 1802974 2668970 827858 0
+pop median ms 131.3452 nodes, moves, spans, hits 1802974 2668970 827858 0
+scan median ms 133.3695 nodes, moves, spans, hits 1833610 2696915 842369 233
+pack median ms 141.0916 nodes, moves, spans, hits 1833610 2696915 842369 233
+scan stock 1.0714 0.7556 1.5192 4 wins
+scan flat 1.1841 0.8157 1.7188 4 wins
+scan pop 1.2059 0.8718 1.6681 4 wins
+pack stock 0.9194 0.7105 1.1897 5 wins
+pack flat 1.016 0.7755 1.3311 5 wins
+pack pop 1.0348 0.8135 1.3162 4 wins

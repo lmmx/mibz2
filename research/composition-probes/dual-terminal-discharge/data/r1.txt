@@ -1,0 +1,7 @@
+stock median ms 149.0863 nodes, moves, spans, hits 1802974 2668970 827858 0
+flat median ms 157.9142 nodes, moves, spans, hits 1802974 2668970 827858 0
+pop median ms 127.8537 nodes, moves, spans, hits 1802974 2668970 827858 0
+d1 median ms 163.2833 nodes, moves, spans, hits 1833610 2696915 842369 233
+d1 stock 1.0385 0.8547 1.2618 5 wins
+d1 flat 0.9901 0.8831 1.11 4 wins
+d1 pop 1.1328 1.0244 1.2526 1 wins
