@@ -1,0 +1,10 @@
+id = "python-decompress-shrink-behind"
+holder = "claude-code"
+instance = "e3560f053f0fbe96"
+session = "3fb2d54cbf5b"
+claimed_at = "2026-12-15T02:08:01+00:00"
+expires = "2026-12-15T07:08:01+00:00"
+owned_paths = ["src/python.rs", "src/handover.rs"]
+mechanisms = ["python-handover-parallel-fill"]
+base = "e727ca85e74013cd035a626c6446daff148df8f3"
+released = false
