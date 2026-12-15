@@ -59,3 +59,25 @@ Every arm must pass **100%** before any timing is accepted:
   - **Rule 2 (Paid Stage `scan + front` Gate):** PASS if best composed arm (`PAIR32`, `F1_P32`, or `2L+PAIR32`) achieves **<= 0.88×** (`>= 12%` paid CPU reduction) vs production compact-`u8` `scan + front` on `wikidata.bz2` and **<= 1.02×** on guards. PARTIAL if `0.88–0.94×` disjoint.
   - **Rule 3 (Paid End-to-End Whole-Decoder Gate):** Report exact paired CPU, wall, and RSS ratios on `wikidata_x4.bz2` (`seq` and `pool W=2`) and all 4 guards; PASS for physical i9-10900K transfer recommendation if `wikidata_x4` end-to-end CPU improves by **>= 3.0%** (`<= 0.970×`, disjoint CI) with guard CPU `<= 1.02×` and peak RSS `<= 1.02×`.
   - **Diagnostic Refinement Budget:** Up to 2 justified diagnostic rescues logged append-only before timing (e.g., if `cnt[c]` RMW, `tzcnt`/`bzhi` chain, or table layout limits Attempt 1).
+
+---
+
+## 4. Append-Only Diagnostic Log
+
+### Attempt 1 (`7e4a4e5f5`) — Frozen Verdict: NEGATIVE (Diagnostic Root Cause Found)
+- `driver_default front wikidata.bz2` (n=9): `S0_stock` `61.06 ms`, `P32_lin` `72.59 ms` (`1.1923×` [1.1590, 1.2108], 0/9), `P32_lin_s32` `75.46 ms` (`1.2315×`), `P32_quad` `81.33 ms` (`1.3347×`), `P32_64b` `82.32 ms` (`1.3396×`), `P32_quad_s32` `90.18 ms` (`1.4889×`), `P32_64b_s32` `91.30 ms` (`1.5006×`).
+- `driver_default stage wikidata.bz2` (n=1): `S0_stage` `123.90 ms`, `P32_quad_s32_stage` `154.94 ms` (`1.2505×`), `P32_64b_s32_stage` `157.29 ms` (`1.2695×`), `F1_P32_stage` `170.32 ms` (`1.3747×`).
+- **Exact root cause via `objdump -dC` + function-level Callgrind (`text.bz2`, `D1=32 KiB 8-way`, `--branch-sim=yes`):**
+  - `S0_stock` (`front_avx2_u8`): `Ir=162.54M`, `Dr=30.79M`, `Dw=18.61M`, `D1mr=373,893`, `DLmr=164,615`, `Bc=18.86M`, `Bcm=567,724`.
+  - `P32_lin` (`front_avx2_u8_pair32::<0>`): `Ir=210.02M` (`+47.5M`), `Dr=28.40M` (`-2.4M`), **`Dw=33.20M` (`+14.6M`!)**, `D1mr=611,569` (`+238k`), `DLmr=165,097` (`+0.3%`), `Bc=13.68M` (`-5.2M`), `Bcm=723,475` (`+156k`).
+  - **Cause 1 (5 GPR spills/pair):** Inlining `second_level` (3×), `long!` (4×), and `seek!` (2×) inside one giant loop exhausted 15 GPRs, forcing 5 stack spills + reloads on every pair (`after`, `t2`, `c2`, `onep`, `spw` -> `+14.6M Dw`, `+47.5M Ir`).
+  - **Cause 2 (`quad_idx` & `s32` tax):** `quad_idx` added `+31.2M Ir` (+6 ALU ops/pair) for only `-30k D1mr`; packed `u32` store increased live register pressure (`+3–9 ms`).
+  - **Cause 3 (Slow-path double branch `+156k Bcm`):** Inside `(n1 | n2) >= 32`, calling `step_one_32b(s1)` then `step_one_32b(s2)` created two 50/50 branches instead of exploiting `s1 < 33 => s2 >= 33` deterministically.
+  - **Cause 4 (`F1_P32` chunk boundary tax):** Calling `#[inline(never)] drain_chunk_avx2` every `1 KiB` chunk incurred ~24k `vzeroupper`s + `f0/f1` reloads + scalar head/tail loops.
+
+### Attempt 2 Rescue #1 (Pre-Data Specification — Frozen Before Timing)
+- **Fix 1 (Zero-spill register architecture):** Outline `step_pair_slow`, `step_one_slow`, and `emit_long_cold` as `#[cold] #[inline(never)] #[target_feature(enable="avx2,bmi1,bmi2,lzcnt,popcnt")]` returning `__m256i` / `*mut u16` by value (zero stack address taken, zero `vzeroupper`). Move `idx_v` construction inside cold helpers. Kill `t1` immediately after `len1` (exact bit identity `t2 - t1 > 22 <=> len1 >= (1 << 22)` inside a 64-bit word). Emit `(c1, len1)` before reading `t3`/`len2`.
+- **Fix 2 (Zero-shift `u16` record for `c1`):** Use `(c12 & 0xff00) | (len1 as u32)` for literal 1 (zero shift on `c1`, 1 store instead of 2 byte stores), tested directly against separate `u8` stores (`P32v2_lin_u8s`).
+- **Fix 3 (Deterministic `s1 < 33 => s2 >= 33` inside `step_pair_slow`):** Eliminate redundant slow-path branch on `s2`.
+- **Fix 4 (Scientific control + linear 64B test):** Measure `S0_stock`, `S1_step32_cold` (single-literal 64B `STEPS` + outlined cold paths), `P32v2_lin` (32B linear), `P32v2_quad` (32B 4-quadrant), `P32v2_64b_lin` (64B pre-XORed linear, 0 `vpxor`), and `P32v2_lin_u8s` side-by-side under `objdump`, Callgrind, and paired `default` + `jcc32` timing.
+

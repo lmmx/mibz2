@@ -191,9 +191,64 @@ const fn build_pair32_64b_quad() -> [Perm64; 1024] {
     t
 }
 
+const fn build_step32_64b() -> [Perm64; 32] {
+    let mut t = [Perm64 {
+        a: [0; 16],
+        b: [0; 16],
+        c: [0; 16],
+        d: [0; 16],
+    }; 32];
+    let mut n = 0;
+    while n < 32 {
+        let mut i = 0;
+        while i < 16 {
+            let e0 = enc_sign(pi_single(n, i));
+            let e1 = enc_sign(pi_single(n, i + 16));
+            t[n].a[i] = e0;
+            t[n].b[i] = e0 ^ 0x80;
+            t[n].c[i] = e1;
+            t[n].d[i] = e1 ^ 0x80;
+            i += 1;
+        }
+        n += 1;
+    }
+    t
+}
+
+const fn build_pair32_64b_lin() -> [Perm64; 1024] {
+    let mut t = [Perm64 {
+        a: [0; 16],
+        b: [0; 16],
+        c: [0; 16],
+        d: [0; 16],
+    }; 1024];
+    let mut n1 = 0;
+    while n1 < 32 {
+        let mut n2 = 0;
+        while n2 < 32 {
+            let idx = (n1 << 5) | n2;
+            let mut i = 0;
+            while i < 16 {
+                let e0 = enc_sign(pi_single(n1, pi_single(n2, i)));
+                let e1 = enc_sign(pi_single(n1, pi_single(n2, i + 16)));
+                t[idx].a[i] = e0;
+                t[idx].b[i] = e0 ^ 0x80;
+                t[idx].c[i] = e1;
+                t[idx].d[i] = e1 ^ 0x80;
+                i += 1;
+            }
+            n2 += 1;
+        }
+        n1 += 1;
+    }
+    t
+}
+
 pub static STEP32_32B: [Perm32; 32] = build_step32_32b();
+pub static STEP32_64B: [Perm64; 32] = build_step32_64b();
 pub static PAIR32_LIN: [Perm32; 1024] = build_pair32_lin();
 pub static PAIR32_QUAD: [Perm32; 1024] = build_pair32_quad();
+pub static PAIR32_64B_LIN: [Perm64; 1024] = build_pair32_64b_lin();
 pub static PAIR32_64B_QUAD: [Perm64; 1024] = build_pair32_64b_quad();
 
 // ============================================================================
@@ -1363,4 +1418,441 @@ pub fn read_item_fused_pair32(
             Err(e) => Err((e, syms)),
         }
     }
+}
+
+// ============================================================================
+// 7. Attempt 2 Rescue #1: Zero-Spill Nested-Loop PAIR32 + Outlined Cold Paths
+// ============================================================================
+
+struct LongState {
+    slack: usize,
+    big: u64,
+    max_len: u64,
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[cold]
+#[inline(never)]
+unsafe fn emit_long_cold(
+    mut out: *mut u16,
+    cnt: *mut u32,
+    st: &mut LongState,
+    c: u64,
+    total: u64,
+) -> *mut u16 {
+    // Inside a 64-bit word `span > 22` iff `total >= (1 << 22)`; cross-word and opening runs
+    // pre-check `span <= 22` so valid totals are always strictly `< (1 << 22)`.
+    if total >= (1u64 << 22) {
+        return std::ptr::null_mut();
+    }
+    let recs = total.div_ceil(CAP);
+    let more = recs.saturating_sub(1) as usize;
+    st.big += total;
+    if more > st.slack || st.big > st.max_len {
+        return std::ptr::null_mut();
+    }
+    st.slack -= more;
+    *cnt.add(c as usize) += total as u32;
+    let mut left = total;
+    while left > 0 {
+        let len = left.min(CAP);
+        *out = ((c << 8) | len) as u16;
+        out = out.add(1);
+        left -= len;
+    }
+    out
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[cold]
+#[inline(never)]
+unsafe fn step_one_slow(
+    f: std::arch::x86_64::__m256i,
+    n: usize,
+    tail: *mut u8,
+) -> std::arch::x86_64::__m256i {
+    use std::arch::x86_64::*;
+    let idx_v = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let mut f0 = _mm256_castsi256_si128(f);
+    let mut f1 = _mm256_extracti128_si256::<1>(f);
+    let v = second_level(tail, n - 32, f1, idx_v);
+    f1 = _mm_alignr_epi8::<15>(f1, f0);
+    f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+    _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(f0), f1)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[cold]
+#[inline(never)]
+unsafe fn step_pair_slow(
+    f: std::arch::x86_64::__m256i,
+    n1: usize,
+    n2: usize,
+    tail: *mut u8,
+) -> std::arch::x86_64::__m256i {
+    use std::arch::x86_64::*;
+    let idx_v = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let steps64 = STEP32_64B.as_ptr();
+    let mut f0 = _mm256_castsi256_si128(f);
+    let mut f1 = _mm256_extracti128_si256::<1>(f);
+    if n1 < 32 {
+        // Guaranteed `(n1 | n2) >= 32` => `n2 >= 32` deterministically (zero branch on n2!).
+        apply_perm64(&mut f0, &mut f1, steps64.add(n1));
+        let v2 = second_level(tail, n2 - 32, f1, idx_v);
+        f1 = _mm_alignr_epi8::<15>(f1, f0);
+        f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v2 as i32));
+    } else {
+        let v1 = second_level(tail, n1 - 32, f1, idx_v);
+        f1 = _mm_alignr_epi8::<15>(f1, f0);
+        f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v1 as i32));
+        if n2 < 32 {
+            apply_perm64(&mut f0, &mut f1, steps64.add(n2));
+        } else {
+            let v2 = second_level(tail, n2 - 32, f1, idx_v);
+            f1 = _mm_alignr_epi8::<15>(f1, f0);
+            f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v2 as i32));
+        }
+    }
+    _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(f0), f1)
+}
+
+/// Attempt 2 Rescue #1 front modes:
+/// - `MODE = 0`: `S1_step32_cold` (single-literal 64B `STEP32_64B` + outlined cold paths, scientific control)
+/// - `MODE = 1`: `P32v2_lin`      (32B linear `PAIR32_LIN`, zero-shift `u16` store, outlined cold paths)
+/// - `MODE = 2`: `P32v2_quad`     (32B 4-quadrant `PAIR32_QUAD`, zero-shift `u16` store, outlined cold paths)
+/// - `MODE = 3`: `P32v2_64b_lin`  (64B pre-XORed linear `PAIR32_64B_LIN`, 0 `vpxor`, zero-shift `u16` store)
+/// - `MODE = 4`: `P32v2_lin_u8s`  (32B linear `PAIR32_LIN`, separate `u8` stores)
+pub fn front_compact_v2<const MODE: u8>(
+    b: &CompactSymbols,
+    r: &mut Runs,
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    if front_fast_p32(k) && b.syms.pos256.is_empty() {
+        if let Some(n) = unsafe { front_avx2_u8_v2::<MODE>(b, &b.syms.bytes, r) } {
+            return Ok(n);
+        }
+    }
+    crate::runs::front_scalar_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, r)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline(never)]
+unsafe fn front_avx2_u8_v2<const MODE: u8>(
+    b: &CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+) -> Option<usize> {
+    use std::arch::x86_64::*;
+    use std::mem::MaybeUninit;
+
+    f.trusted = false;
+    f.len = 0;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return None;
+    }
+
+    // ---- Pass 1: identical 64-symbol u8 bitmap extraction ----
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v0 = _mm256_setzero_si256();
+    let v1 = _mm256_set1_epi8(1);
+    let n64 = m >> 6;
+    let mut wi = 0usize;
+    while wi < n64 {
+        let p0 = sp.add(wi * 64);
+        let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+        let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+        let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+        let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+        let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+        let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+        *lit_base.add(wi) = !((r0 as u64) | ((r1 as u64) << 32));
+        *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+        wi += 1;
+    }
+    let rem = m & 63;
+    let (mut l64, mut o64) = (0u64, 0u64);
+    let tail_p = sp.add(wi * 64);
+    for t in 0..rem {
+        let s = *tail_p.add(t);
+        o64 |= ((s != 0) as u64) << t;
+        l64 |= ((s > 1) as u64) << t;
+    }
+    o64 |= 1u64 << rem;
+    *lit_base.add(wi) = l64;
+    *one_base.add(wi) = o64;
+    wi += 1;
+    *lit_base.add(wi) = 0;
+    *one_base.add(wi) = 0;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    f.lit.set_len(wi + 2);
+    f.one.set_len(wi + 2);
+    let end = m;
+
+    // ---- Pass 2: Zero-Spill Nested-Loop Front ----
+    let s2u = &b.seq_to_unseq;
+    let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
+    let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
+    #[repr(align(64))]
+    struct AlignedRows {
+        _data: [u8; 224],
+    }
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let tail = rows.as_mut_ptr() as *mut u8;
+    std::ptr::copy_nonoverlapping(s2u.as_ptr().add(32), tail, 224);
+
+    let mut long_st = LongState {
+        slack: b.max_len / CAP as usize + 1,
+        big: 0,
+        max_len: b.max_len as u64,
+    };
+    f.runs.clear();
+    f.runs.reserve(m + long_st.slack + 2);
+    let out0 = f.runs.as_mut_ptr();
+    let mut out = out0;
+    let mut cnt = [0u32; 256];
+    let cnt_ptr = cnt.as_mut_ptr();
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+    let last = end / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+
+    macro_rules! seek {
+        () => {{
+            loop {
+                if w != 0 {
+                    let t = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    break Some(t);
+                }
+                if wi == last {
+                    break None;
+                }
+                wi += 1;
+                w = *litp.add(wi);
+            }
+        }};
+    }
+    macro_rules! count {
+        ($q:expr, $q2:expr) => {{
+            let from = $q + 1;
+            let bits =
+                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+            _bzhi_u64(bits, ($q2 - $q) as u32)
+        }};
+    }
+
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 {
+        return None;
+    }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 {
+        out = emit_long_cold(out, cnt_ptr, &mut long_st, *s2u.as_ptr() as u64, open_len);
+        if out.is_null() {
+            return None;
+        }
+    }
+
+    let steps64 = STEP32_64B.as_ptr();
+    if MODE == 0 {
+        // Scientific control: single-literal 64B STEPS with outlined cold paths & nested loop.
+        if let Some(mut t1) = first {
+            'words0: loop {
+                let after = *onep.add(wi) >> 1;
+                let spw = sp.add(wi * 64);
+                let c_tail: u64;
+                loop {
+                    let n1 = (*spw.add(t1) as usize) - 1;
+                    if n1 < 32 {
+                        apply_perm64(&mut f0, &mut f1, steps64.add(n1));
+                    } else {
+                        let fv = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(f0), f1);
+                        let nf = step_one_slow(fv, n1, tail);
+                        f0 = _mm256_castsi256_si128(nf);
+                        f1 = _mm256_extracti128_si256::<1>(nf);
+                    }
+                    let c = (_mm_cvtsi128_si32(f0) as u8) as u64;
+                    if w == 0 {
+                        c_tail = c;
+                        break;
+                    }
+                    let t2 = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    let len = _bzhi_u64(after, t2 as u32) >> t1;
+                    if len <= CAP {
+                        *(out as *mut u8) = len as u8;
+                        *(out as *mut u8).add(1) = c as u8;
+                        out = out.add(1);
+                        *cnt_ptr.add(c as usize) += len as u32;
+                    } else {
+                        out = emit_long_cold(out, cnt_ptr, &mut long_st, c, len);
+                        if out.is_null() {
+                            return None;
+                        }
+                    }
+                    t1 = t2;
+                }
+                let q1 = wi * 64 + t1;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q1 > 22 {
+                    return None;
+                }
+                let len = count!(q1, q2);
+                if len <= CAP {
+                    *(out as *mut u8) = len as u8;
+                    *(out as *mut u8).add(1) = c_tail as u8;
+                    out = out.add(1);
+                    *cnt_ptr.add(c_tail as usize) += len as u32;
+                } else {
+                    out = emit_long_cold(out, cnt_ptr, &mut long_st, c_tail, len);
+                    if out.is_null() {
+                        return None;
+                    }
+                }
+                match next {
+                    Some(t) => t1 = t,
+                    None => break 'words0,
+                }
+            }
+        }
+    } else if let Some(mut t1) = first {
+        let sign = _mm_set1_epi8(-128i8);
+        let pair_lin = PAIR32_LIN.as_ptr();
+        let pair_quad = PAIR32_QUAD.as_ptr();
+        let pair_64b_lin = PAIR32_64B_LIN.as_ptr();
+        'words: loop {
+            let after = *onep.add(wi) >> 1;
+            let spw = sp.add(wi * 64);
+            let (c_tail, t_tail): (u64, usize);
+            loop {
+                if w == 0 {
+                    let n1 = (*spw.add(t1) as usize) - 1;
+                    if n1 < 32 {
+                        apply_perm64(&mut f0, &mut f1, steps64.add(n1));
+                    } else {
+                        let fv = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(f0), f1);
+                        let nf = step_one_slow(fv, n1, tail);
+                        f0 = _mm256_castsi256_si128(nf);
+                        f1 = _mm256_extracti128_si256::<1>(nf);
+                    }
+                    c_tail = (_mm_cvtsi128_si32(f0) as u8) as u64;
+                    t_tail = t1;
+                    break;
+                }
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                let len1 = _bzhi_u64(after, t2 as u32) >> t1;
+                let n1 = (*spw.add(t1) as usize) - 1;
+                let n2 = (*spw.add(t2) as usize) - 1;
+                // `t1` is dead beyond this point!
+                if (n1 | n2) < 32 {
+                    match MODE {
+                        1 | 4 => apply_perm32(&mut f0, &mut f1, pair_lin.add((n1 << 5) | n2), sign),
+                        2 => apply_perm32(&mut f0, &mut f1, pair_quad.add(quad_idx(n1, n2)), sign),
+                        _ => apply_perm64(&mut f0, &mut f1, pair_64b_lin.add((n1 << 5) | n2)),
+                    }
+                } else {
+                    let fv = _mm256_inserti128_si256::<1>(_mm256_castsi128_si256(f0), f1);
+                    let nf = step_pair_slow(fv, n1, n2, tail);
+                    f0 = _mm256_castsi256_si128(nf);
+                    f1 = _mm256_extracti128_si256::<1>(nf);
+                }
+                let c12 = _mm_cvtsi128_si32(f0) as u32;
+                let c1 = ((c12 >> 8) & 0xff) as usize;
+                let c2 = (c12 & 0xff) as usize;
+                if len1 <= CAP {
+                    if MODE == 4 {
+                        *(out as *mut u8) = len1 as u8;
+                        *(out as *mut u8).add(1) = c1 as u8;
+                    } else {
+                        *out = ((c12 & 0xff00) | (len1 as u32)) as u16;
+                    }
+                    out = out.add(1);
+                    *cnt_ptr.add(c1) += len1 as u32;
+                } else {
+                    out = emit_long_cold(out, cnt_ptr, &mut long_st, c1 as u64, len1);
+                    if out.is_null() {
+                        return None;
+                    }
+                }
+                if w == 0 {
+                    c_tail = c2 as u64;
+                    t_tail = t2;
+                    break;
+                }
+                let t3 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                let len2 = _bzhi_u64(after, t3 as u32) >> t2;
+                if len2 <= CAP {
+                    if MODE == 4 {
+                        *(out as *mut u8) = len2 as u8;
+                        *(out as *mut u8).add(1) = c2 as u8;
+                    } else {
+                        *out = (((c2 as u32) << 8) | (len2 as u32)) as u16;
+                    }
+                    out = out.add(1);
+                    *cnt_ptr.add(c2) += len2 as u32;
+                } else {
+                    out = emit_long_cold(out, cnt_ptr, &mut long_st, c2 as u64, len2);
+                    if out.is_null() {
+                        return None;
+                    }
+                }
+                t1 = t3;
+            }
+            let q1 = wi * 64 + t_tail;
+            let next = seek!();
+            let q2 = next.map_or(end, |t| wi * 64 + t);
+            if q2 - q1 > 22 {
+                return None;
+            }
+            let len = count!(q1, q2);
+            if len <= CAP {
+                *out = (((c_tail as u32) << 8) | (len as u32)) as u16;
+                out = out.add(1);
+                *cnt_ptr.add(c_tail as usize) += len as u32;
+            } else {
+                out = emit_long_cold(out, cnt_ptr, &mut long_st, c_tail, len);
+                if out.is_null() {
+                    return None;
+                }
+            }
+            match next {
+                Some(t) => t1 = t,
+                None => break 'words,
+            }
+        }
+    }
+
+    let n: u64 = cnt.iter().map(|&x| x as u64).sum();
+    if n > b.max_len as u64 {
+        return None;
+    }
+    f.runs.set_len(out.offset_from(out0) as usize);
+    f.counts = cnt;
+    let n = n as usize;
+    f.trusted = n < (1 << 24);
+    f.len = n;
+    Some(n)
 }

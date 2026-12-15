@@ -12,8 +12,8 @@ use mibz2::bits::Bits;
 use mibz2::block::{read_item_compact_with_scratch, CompactItem, CompactSymbols, ScanScratch, SymBuf};
 use mibz2::open::OpenCells;
 use mibz2::pair32::{
-    front_compact_pair32, mtf_compact_pair32, read_item_fused_pair32, verify_pair32_algebra,
-    FusedFrontItem,
+    front_compact_pair32, front_compact_v2, mtf_compact_pair32, read_item_fused_pair32,
+    verify_pair32_algebra, FusedFrontItem,
 };
 use mibz2::runs::{self, Runs};
 use mibz2::{Error, ErrorKind, Kernels, Scratch};
@@ -131,6 +131,11 @@ enum FrontArm {
     P32QuadS32,
     P32LinS32,
     P3264bS32,
+    S1Step32Cold,
+    P32v2Lin,
+    P32v2Quad,
+    P32v264bLin,
+    P32v2LinU8s,
 }
 
 impl FrontArm {
@@ -143,6 +148,11 @@ impl FrontArm {
             Self::P32QuadS32 => "P32_quad_s32",
             Self::P32LinS32 => "P32_lin_s32",
             Self::P3264bS32 => "P32_64b_s32",
+            Self::S1Step32Cold => "S1_step32_cold",
+            Self::P32v2Lin => "P32v2_lin",
+            Self::P32v2Quad => "P32v2_quad",
+            Self::P32v264bLin => "P32v2_64b_lin",
+            Self::P32v2LinU8s => "P32v2_lin_u8s",
         }
     }
 
@@ -155,6 +165,11 @@ impl FrontArm {
             "P32_quad_s32" => Some(Self::P32QuadS32),
             "P32_lin_s32" => Some(Self::P32LinS32),
             "P32_64b_s32" => Some(Self::P3264bS32),
+            "S1_step32_cold" => Some(Self::S1Step32Cold),
+            "P32v2_lin" => Some(Self::P32v2Lin),
+            "P32v2_quad" => Some(Self::P32v2Quad),
+            "P32v2_64b_lin" => Some(Self::P32v264bLin),
+            "P32v2_lin_u8s" => Some(Self::P32v2LinU8s),
             _ => None,
         }
     }
@@ -176,6 +191,11 @@ fn run_front_arm(blocks: &[CompactSymbols], arm: FrontArm, k: Kernels) -> Result
                 FrontArm::P32QuadS32 => front_compact_pair32::<3>(b, &mut r, k)?,
                 FrontArm::P32LinS32 => front_compact_pair32::<4>(b, &mut r, k)?,
                 FrontArm::P3264bS32 => front_compact_pair32::<5>(b, &mut r, k)?,
+                FrontArm::S1Step32Cold => front_compact_v2::<0>(b, &mut r, k)?,
+                FrontArm::P32v2Lin => front_compact_v2::<1>(b, &mut r, k)?,
+                FrontArm::P32v2Quad => front_compact_v2::<2>(b, &mut r, k)?,
+                FrontArm::P32v264bLin => front_compact_v2::<3>(b, &mut r, k)?,
+                FrontArm::P32v2LinU8s => front_compact_v2::<4>(b, &mut r, k)?,
             };
             total_rows += n as u64;
             total_recs += r.records().len();
@@ -473,6 +493,11 @@ fn verify_all(corpora_dir: &Path) -> Result<(), String> {
                     FrontArm::P32QuadS32,
                     FrontArm::P32LinS32,
                     FrontArm::P3264bS32,
+                    FrontArm::S1Step32Cold,
+                    FrontArm::P32v2Lin,
+                    FrontArm::P32v2Quad,
+                    FrontArm::P32v264bLin,
+                    FrontArm::P32v2LinU8s,
                 ] {
                     let n1 = match arm {
                         FrontArm::P32Lin => front_compact_pair32::<0>(b, &mut r_arm, k),
@@ -481,6 +506,11 @@ fn verify_all(corpora_dir: &Path) -> Result<(), String> {
                         FrontArm::P32QuadS32 => front_compact_pair32::<3>(b, &mut r_arm, k),
                         FrontArm::P32LinS32 => front_compact_pair32::<4>(b, &mut r_arm, k),
                         FrontArm::P3264bS32 => front_compact_pair32::<5>(b, &mut r_arm, k),
+                        FrontArm::S1Step32Cold => front_compact_v2::<0>(b, &mut r_arm, k),
+                        FrontArm::P32v2Lin => front_compact_v2::<1>(b, &mut r_arm, k),
+                        FrontArm::P32v2Quad => front_compact_v2::<2>(b, &mut r_arm, k),
+                        FrontArm::P32v264bLin => front_compact_v2::<3>(b, &mut r_arm, k),
+                        FrontArm::P32v2LinU8s => front_compact_v2::<4>(b, &mut r_arm, k),
                         FrontArm::S0Stock => unreachable!(),
                     }
                     .map_err(|e| format!("{name} b{bi} {}: {e:?}", arm.name()))?;
@@ -663,6 +693,47 @@ fn bench_front(path: &Path, rounds: usize) {
     }
 }
 
+fn bench_front2(path: &Path, rounds: usize) {
+    let k = Kernels::detect();
+    let data = std::fs::read(path).expect("read corpus");
+    let blocks = prescan_compact(&data).expect("prescan");
+    let arms = [
+        FrontArm::S0Stock,
+        FrontArm::S1Step32Cold,
+        FrontArm::P32v2Lin,
+        FrontArm::P32v2Quad,
+        FrontArm::P32v264bLin,
+        FrontArm::P32v2LinU8s,
+    ];
+    for &a in &arms {
+        black_box(run_front_arm(&blocks, a, k).unwrap());
+    }
+    let mut cpu_ms = vec![Vec::with_capacity(rounds); arms.len()];
+    for r in 0..rounds {
+        let order: Vec<usize> = if r % 2 == 0 {
+            (0..arms.len()).collect()
+        } else {
+            (0..arms.len()).rev().collect()
+        };
+        for idx in order {
+            let t0 = proc_cpu_ns();
+            let res = run_front_arm(&blocks, arms[idx], k).unwrap();
+            let dt = (proc_cpu_ns() - t0) as f64 / 1e6;
+            black_box(res);
+            cpu_ms[idx].push(dt);
+        }
+    }
+    println!(
+        "=== FRONT2 ({}, {} blks, n={}) ===",
+        path.file_name().unwrap().to_string_lossy(),
+        blocks.len(),
+        rounds
+    );
+    for (i, &a) in arms.iter().enumerate() {
+        summarize_ratios(a.name(), &cpu_ms[0], &cpu_ms[i]);
+    }
+}
+
 fn bench_stage(path: &Path, rounds: usize) {
     let k = Kernels::detect();
     let data = std::fs::read(path).expect("read corpus");
@@ -813,6 +884,10 @@ fn main() {
         "front" => {
             let rounds = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(9);
             bench_front(Path::new(&args[2]), rounds);
+        }
+        "front2" => {
+            let rounds = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(9);
+            bench_front2(Path::new(&args[2]), rounds);
         }
         "stage" => {
             let rounds = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(9);
