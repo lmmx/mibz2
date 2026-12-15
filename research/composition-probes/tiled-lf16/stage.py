@@ -88,7 +88,7 @@ def kernel(bounded):
     return local("pages.rs") + step + local("start.rs") + tail
 
 
-def build(dest, bounded, paid):
+def build(dest, bounded, paid, fast):
     dest = dest.resolve()
     if not dest.is_relative_to(ROOT / "target"):
         raise ValueError("use a fresh directory under target")
@@ -114,6 +114,16 @@ def build(dest, bounded, paid):
     (src / "bwt/pages.rs").write_text(
         kernel(bounded or paid) + (local("construct.rs") if paid else "")
     )
+    if fast:
+        assert paid
+        run = sp.run(
+            ["patch", "-s", "--fuzz=0", "-o", "-", str(HERE / "construct.rs")],
+            input=local("fast.patch"),
+            text=True,
+            check=True,
+            capture_output=True,
+        )
+        (src / "bwt/pages.rs").write_text(kernel(True) + run.stdout)
     if paid:
         with (src / "runs.rs").open("a") as f:
             f.write(
@@ -157,5 +167,6 @@ if __name__ == "__main__":
     p.add_argument("dest", type=Path)
     p.add_argument("--bounded", action="store_true")
     p.add_argument("--paid", action="store_true")
+    p.add_argument("--fast", action="store_true")
     args = p.parse_args()
-    build(args.dest, args.bounded, args.paid)
+    build(args.dest, args.bounded, args.paid or args.fast, args.fast)
