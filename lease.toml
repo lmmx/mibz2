@@ -7,4 +7,4 @@ expires = "2026-12-15T21:15:53+00:00"
 owned_paths = ["examples/ab.rs", ".just/bench.just", ".github/workflows/test.yml", ".github/workflows/bench.yml", "bench/ab_recipe_ci.py", "bench/await-submit.sh", "bench/test_workstation_queue.py", "bench/test_ab_validation.py", "bench/test_service_guarded.py", "frontier/tools/queue_rows.py"]
 mechanisms = ["ab-arm-validation"]
 base = "4d9f74d8508caa282f78a20bf35868e036936a99"
-released = false
+released = true
