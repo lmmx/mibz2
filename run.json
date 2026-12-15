@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "08:28Z: peer 5 reported departure (READY TO ARCHIVE; #3399 i9 C6 ADOPT #3418, CI paired bench at 189c8c3b passes \u00a72, text 4T -6.4%; continuation decoder-composition--u8-handover-production--merge pinned on release-0-5-28=done; handoff #3419; hold released, visible on origin) but its session still read running with unpushed_work true at that moment, so not archived. Custody bound passed; no wakeup armed (original two-hour bound honoured). Exception left for any later custodian: verify peer 5 idle and flag false, else one recovery request. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "All six accounted for. Peer 5 archived after its flag cleared (idle, unpushed_work false, hold released, handoff #3419). Owner then granted the 0.5.28 \u00a73.5 exact-pin waiver at bb6d710c (recorded separately). native archives=6; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-15T08:29:19Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-15T09:03:27Z"
 }
