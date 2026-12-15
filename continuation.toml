@@ -1,0 +1,11 @@
+action = "review-bounded-whole-i9"
+by = "codex-6c95db88232b1547"
+claim = "decoder-composition--whole-pool-parallel-copy"
+critical = false
+declared_at = 1797330893
+dep = "pr:3429@1827a6b3ec8fcfe56688ed5833eac5fff81d7459"
+independent = true
+key = "decoder-composition--whole-pool-parallel-copy--review-bounded-whole-i9"
+next = "Independently review #3429 at the bounded-parse pin for bench-whole-pool-parallel-copy-i9. The scanner lookahead also bounds speculative reads. Check the implementation, fallback, frozen decision and score, then record the exact-head verdict and Reviewer instance per bench/cooperative/LIFECYCLE.md section 3. Green CI, registration on master, exclusive queue authority and release priority all still apply."
+priority = 1
+state = "waiting"
