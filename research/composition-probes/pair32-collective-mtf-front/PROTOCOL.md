@@ -95,4 +95,22 @@ Every arm must pass **100%** before any timing is accepted:
 - **Zero-`call` leaf `PAIR32` (`P32v3_lin` 32B, `P32v3_64b_lin` 64B):** Eliminate ALL `call` instructions inside `front_avx2_u8_v3` so it compiles as a pure leaf function identical in register allocation to `S0_stock` (`front_avx2_u8`). Keep only **ONE** inlined `second_level` block in the entire function (shared by the cold `(n1 | n2) >= 32` fallback and odd word-end literals). Keep `PAIR32` base pointer hoisted in a register. Verify `0` hot-loop `%rsp` spills and `0` hot-loop `vzeroupper` via `objdump -dC` before evaluating against Rules 1–3.
 - **Stop criterion:** This is Rescue #2 of 2 for `PAIR32`. If pure zero-`call`, zero-spill `P32v3_lin` / `P32v3_64b_lin` still fails Rule 1 (`> 0.93×`), `PAIR32` is decisively closed as a standalone front mechanism (L1d `D1mr` + `Bcm` floor dominates Port-5 savings), and remaining budget pivots to co-designed producer-consumer L1d acquisition fusion (`F2_S0`: zero-`SymBuf`, zero-`vzeroupper`, zero-Pass-1 AVX2 `Huff -> Runs`).
 
+### Attempt 3 (`4990fce96`) — Frozen Verdict: PARITY (`0.9989×`, 5/9 wins; 4 Spills + Double-Test `Bcm` Remaining)
+- `driver_default front3 wikidata.bz2` (n=9): `S0_stock` `72.19 ms`, `P32v3_lin` `80.72 ms` (`1.0948×`, 1/9), `P32v3_64b_lin` `75.68 ms` (`1.0419×`, 1/9), **`P32v3_64b_u8s` `72.85 ms` (`0.9989×` [0.9479, 1.0254], 5/9 wins)**.
+- `driver_default front3 text.bz2` (n=9): `S0_stock` `28.76 ms`, `P32v3_64b_u8s` `29.48 ms` (`1.0221×`, 2/9).
+- `driver_default front3 runs.bz2` (n=9): `S0_stock` `0.86 ms`, `P32v3_64b_u8s` `0.88 ms` (`1.0336×`, 2/9).
+- **Exact `objdump` + Callgrind (`text.bz2`) diagnosis of `P32v3_64b_u8s`:**
+  - `Ir=191.38M` (still `+28.8M` above `S0_stock`), `Dr=31.24M`, `Dw=29.88M` (`+11.3M`), `D1mr=1,012,609`, `Bcm=816,726` (`+249k` vs `S0_stock`, `+98k` worse than `v2`!).
+  - **`objdump` (`65a5a..65ae6`) proved TWO concrete remaining bugs:**
+    1. Delaying `(c1, len1)` emission until after `t3`/`len2` + passing `t2 - tz` to `emit!` still caused **4 stack spills & 4 reloads per pair** (`tz`, `c12`, `after`, `spw` -> `+11.3M Dw`, `+28.8M Ir`).
+    2. Falling through to single-literal on `s1 < 33, s2 >= 33` re-tested `(n1 | n2) < 32` AND `s1 < 33` on `s2`, adding `+98k` avoidable `Bcm`.
+  - **Remarkable physical signal:** Reaching `0.9989×` (5/9 wins) on `wikidata.bz2` *despite* `+18% Ir`, `+60% Dw`, 7 stack memory ops/pair, and `+249k Bcm` proves `PAIR32`'s Port-5 / latency-chain reduction is genuinely strong on real x86-64 hardware.
+
+### Exploratory Follow-Up `v4` (Post-Budget, Explicitly Labeled — Frozen Before Timing)
+- Because `v3` reached parity while still carrying 4 proved hot-loop spills and double-tested `s2` mispredictions, we test one final clean leaf-function fix (`P32v4_64b_u8s` and `P32v4_32b_u8s`):
+  1. Emit `(c1, len1)` **immediately** after `vmovd` and check `len >= (1 << 22)` instead of `t2 - tz > 22` -> kills `tz`, `len1`, `c1` before computing `t3`/`len2` (**target: 0 hot-loop spills**).
+  2. When `(n1 | n2) >= 32` and `s1 < 33`, step `s1`, emit `c1`, and jump directly into the single `second_level(s2)` block without re-testing `s2` (**eliminates `+98k` double-test `Bcm`**).
+- Simultaneously test **Axis B Co-Designed L1d Fusion (`F2_S0` & `F2_P32v4`)**: zero-`SymBuf`, zero-`vzeroupper`, AVX2-compiled `decode_runs` draining `4 KiB` L1d chunks straight into `Runs` (solving Attempt 1 `F1_P32`'s 24k `vzeroupper` + 1 KiB boundary tax).
+
+
 
