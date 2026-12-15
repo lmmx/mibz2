@@ -11,4 +11,4 @@ question = "Can a residue of every maximal run pay for cursor-free thin queues w
 draws_on = ["decoder-composition--retained-rank-events@7876bc7d4d6a8ab87cf90a2b098c6eb292cea078", "decoder-composition--strip-stream-split@e9f255e4af2f7f17ead002e5950a1e179af57c16", "decoder-composition--open-first-pass-construction@e8ad9684a30d71714a1642c563cbd930fb8b3f90"]
 checkpoint = "research/residue-slots"
 base = "3c0ce26ab2226bd9abc443104dcd6219719ebe15"
-released = false
+released = true
