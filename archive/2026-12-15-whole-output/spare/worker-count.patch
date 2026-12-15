@@ -1,0 +1,85 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -31,6 +31,21 @@
+ /// rows limit the inverted input to RLE1, not the number of output bytes.
+ const PER_BLOCK: usize = 1 << 20;
+ 
++/// Research-only width choice for bounded whole-output placement. The input
++/// scan has already happened. These offsets are candidates, never proof of
++/// correct decoding. The regular chain and CRC checks remain mandatory.
++fn placement_workers(request: usize, bytes: usize, markers: usize) -> usize {
++    // Adapt the 512 KiB density criterion from the parallel-copy probe to
++    // the full scan. Test only the ten-worker arm. Eight includes the caller.
++    const REGION: u128 = 512 << 10;
++    let sparse = (markers as u128) * REGION < (request as u128) * (bytes as u128);
++    if request == 10 && sparse {
++        8
++    } else {
++        request
++    }
++}
++
+ /// Same disjoint probe intervals as `pooled::block_magics`. Check the
+ /// metadata limit every 64 KiB even inside an adversarial stripe, before a
+ /// list proportional to the entire input can be built. Include the caller.
+@@ -493,6 +508,7 @@
+ ) -> Option<Vec<u8>> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+     let bits = candidates(data, workers)?;
++    let workers = placement_workers(workers, data.len(), bits.len());
+     let cap = data
+         .len()
+         .saturating_mul(24)
+@@ -598,6 +614,52 @@
+     }
+ 
+     #[test]
++    fn placement_width_threshold_is_strict_and_scale_invariant() {
++        let unit = 512 << 10;
++        for scale in [1, 2, 9, 128] {
++            let bytes = scale * unit;
++            let markers = scale * 10;
++            assert_eq!(placement_workers(10, bytes, markers - 1), 8);
++            assert_eq!(placement_workers(10, bytes, markers), 10);
++            assert_eq!(placement_workers(10, bytes + 1, markers), 8);
++            assert_eq!(placement_workers(10, bytes - 1, markers), 10);
++            for workers in 1..10 {
++                assert_eq!(placement_workers(workers, bytes, 0), workers);
++                assert_eq!(placement_workers(workers, bytes, markers), workers);
++            }
++        }
++        assert_eq!(placement_workers(10, usize::MAX, MAX_BLOCKS), 8);
++        assert_eq!(placement_workers(10, usize::MAX, usize::MAX), 10);
++    }
++
++    #[test]
++    fn placement_width_preserves_bytes_refusal_and_first_fault() {
++        // Same block count, different compressed bytes per candidate.
++        for (size, width) in [(16_384, 10), (96_000, 8)] {
++            let raw = noise(size);
++            let member = bzip2(&raw, "-9");
++            let mut data = member.repeat(12);
++            let bits = candidates(&data, 10).unwrap();
++            assert_eq!(bits.len(), 12);
++            assert_eq!(placement_workers(10, data.len(), bits.len()), width);
++            let expected = raw.repeat(12);
++            let (out, fallback) = decode_whole(&data, 10, 10).unwrap();
++            assert!(!fallback);
++            assert_eq!(out, expected);
++            let (out, fallback) = decode_limited(&data, 10, 10, 0).unwrap();
++            assert!(fallback);
++            assert_eq!(out, expected);
++
++            // Flip two stored block CRCs following valid members. Completion
++            // order must not select a later error or leak a partial prefix.
++            data[9 * member.len() + 10] ^= 1;
++            data[11 * member.len() + 10] ^= 2;
++            let error = crate::decode_parallel(&data, 10).unwrap_err();
++            assert_eq!(decode_whole(&data, 10, 10).unwrap_err(), error);
++        }
++    }
++
++    #[test]
+     fn unaligned_item_limit_starts_with_its_first_byte() {
+         let n = 64 << 20;
+         let data = vec![0; n + 64];

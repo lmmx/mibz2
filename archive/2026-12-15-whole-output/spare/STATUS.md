@@ -2,6 +2,8 @@
 
 The immutable reference is commit `39bc105bb927e1b77f5f3afe54dcfa71df0b08bb`. It is a parent of the first recovery snapshot. The direct worker planner and writer in this directory adapt its bounded version. Keep the registered #3430 attempt and original safety history intact. This is a new research variant. The archived files do not change the decoder in the archive worktree.
 
+[The new i9 evidence and optional worker-count draft](TRANSFER.md) cover the text ×8 regression on the first version. The default staging commands below leave that optional change off.
+
 ## Checks completed
 
 * The reference had passed the previous 12 release tests, seven corpus comparisons and nine pressure checks. The first reviewed physical variant is older. It has the recorded constrained-memory abort.

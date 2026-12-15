@@ -45,6 +45,12 @@ On Linux x86-64 i9-10900K, 20 logical CPUs on 10 physical cores, 20 MiB L3, AVX2
 I reconstructed the original windows, verified the compressed digests, decoded the block metadata, verified the block and stream CRCs, and checked all 1,724 block lengths and symbol counts against [the Rust census](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv). The source rules give 932 Open-eligible blocks covering 838,765,216 bytes, or 99.9958% of output. The remaining 600 small run blocks and 192 column blocks cover 35,568 bytes combined. This was a deterministic replay of the decision conditions. The instrumented pool in #3437 independently counted 932 flat tours. Neither observation traces the release binary's workers. The main transfer opportunity is moving the complete block scan and output path, since the high-thread stream already selects OpenCells.
 
 
+## What the tagged 0.5.29 run established
+
+[The exact-tag whole-output job](https://github.com/lmmx/mibz2/tree/0af4fbe6bb3a1289fe44fb6d2fe50eff087b738e/receipts/bench-release-decode-parallel/20261215T151952Z-13b237d20a70) started at 15:19:52 UTC with just `v0.5.29 v0.5.28`. It ended with exit 1 at 15:20:34 UTC. There is no published evidence bundle in that attempt. It supplies **no paired rate for either size**. The [stream scaling job](https://github.com/lmmx/mibz2/tree/0af4fbe6bb3a1289fe44fb6d2fe50eff087b738e/receipts/bench-release-scaling/20261215T151807Z-13b237d20a70) also exited 1. The [in-memory reader](https://github.com/lmmx/mibz2/tree/0af4fbe6bb3a1289fe44fb6d2fe50eff087b738e/receipts/bench-release-in-memory/20261215T144317Z-13b237d20a70) succeeded under its own delivery contract. See [the three attempt records](evidence/release-attempts.json). These receipts contain no failure explanation. The pinned diagnostic's public whole call remains the comparable ×4 observation.
+
+Leave recovery with the existing release owner. Inspect the workstation logs for those attempts and confirm whether any timed rows were recorded before disposition. Retain failures and any partial results. Check for an approved successor including the extra ×4 file and a matching receipt. Avoid duplicate requests, manual repeats or changes to benchmark configuration under this handoff.
+
 ## Release measurements and earlier results
 
 [0.5.28 whole-output receipt](https://github.com/lmmx/mibz2/tree/evidence/receipts/bench-release-decode-parallel/20261215T100957Z-233673b9a921) and [archive](https://github.com/lmmx/mibz2/blob/adf4663e7c25b24d78d46862ae16513422001927/release-scaling/decode-parallel-20261215T101003Z.tar.gz). SHA-256 `036dbfb6e2c29def30822a1c7db755fd8212c126b779e7ba68b218f9b99aa971`. Recomputed from the [ten recorded rounds per count](evidence/whole-0.5.28.csv). Every 0.5.28 result has 209,700,196 bytes, hash `a8830caee5c511a6`. This is **×1**. No ×4 throughput follows from multiplying its time or bytes by four.
@@ -102,6 +108,35 @@ This answers a specific dispatch question. Borrowed input, nine whole-block work
 
 [Receipt](https://github.com/lmmx/mibz2/tree/2bcc57e7d1c4f2d605e2aeba0b3ae449adc5bc60/receipts/bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f) and [complete two-batch archive](https://github.com/lmmx/mibz2/blob/3c590ec41414cc42d78f1253080bf5b59c663f00/bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001.tar.gz), SHA-256 `eebef7e13f8a1772c5dc0ba9524db56dd39bc1d6fb39918106e4093f7761d2dc`. The [full paired data](evidence/pool.csv) include all 384 successful observations summarized by arm pair, file and thread count. These experiments used the full vector contract on ×1. Their throughputs do not measure ×4.
 
+[The independent #3474 readback](https://github.com/lmmx/mibz2/pull/3474) ran the frozen tests and scorer. It confirmed NOT-ESTABLISHED, with no primary whole-API or wall win.
+
+## Contiguous direct placement on the i9
+
+[Experiment #3430](https://github.com/lmmx/mibz2/pull/3430) **REDESIGN**. The focal input is Wikidata ×1 at ten unrestricted threads. The reference took 51.755 ms (4.052 GB/s) and the candidate 46.728 ms (4.488 GB/s). Across the 16 matched rounds the API ratio was 0.9100 [0.8930, 0.9273]. The CPU ratio was 0.9135 [0.8953, 0.9321]. Median process peak RSS was 249.46 and 265.70 MiB.
+
+The run confirms a whole-vector gain on ×1 for this experimental architecture. Median return latency fell by 5.027 ms. File-to-hash wall ratio was 0.9565 [0.9426, 0.9706]. At 20 requested threads the API ratio was 0.9128 [0.8965, 0.9293]. The pool changes worker count, scan, scheduling and delivery together. This evidence cannot assign the saving to any one component.
+
+Both API and wall fall outside the registered guard on text ×8. At 10 its API ratio was 1.0619 [1.0210, 1.1044], its CPU ratio 1.1936 and its wall ratio 1.0542 [1.0181, 1.0916]. At 20 the API ratio was 1.0570 [1.0331, 1.0814]. At 8 the same architecture improved text ×8 to 0.8979 [0.8713, 0.9254] while reducing CPU to 0.8109. Plain text and random improved at every count. The memory and random guards did not decide this screen. Neither the positive Wikidata cell nor the runner's successful exit overrides REDESIGN.
+
+The [pinned allocation](https://github.com/lmmx/mibz2/blob/5e4d34e5bf4b5f16e83fb92dccff4c0501b208c0/frontier/deltas/2026-12-15-pool-contiguous-output-pressure.md) can abort on valid inputs. Keep this arm out of production. Test [bounded placement with a lower worker count on sparse blocks](spare/TRANSFER.md) under a new registration. The archived writer was not the candidate measured here.
+
+| Input | Threads | API reference ms | API candidate ms | API ratio [95% interval] | Wall ratio [95% interval] | RSS Δ MiB |
+|---|---:|---:|---:|---|---|---:|
+| wikidata | 8 | 51.20 | 50.05 | 0.9774 [0.9641, 0.9909] | 0.9986 [0.9881, 1.0093] | 6.53 |
+| wikidata | 10 | 51.76 | 46.73 | 0.9100 [0.8930, 0.9273] | 0.9565 [0.9426, 0.9706] | 16.25 |
+| wikidata | 20 | 50.84 | 46.89 | 0.9128 [0.8965, 0.9293] | 0.9551 [0.9436, 0.9667] | 15.87 |
+| text-x8 | 8 | 73.82 | 65.61 | 0.8979 [0.8713, 0.9254] | 0.9117 [0.8885, 0.9355] | -6.68 |
+| text-x8 | 10 | 73.87 | 78.48 | 1.0619 [1.0210, 1.1044] | 1.0542 [1.0181, 1.0916] | 12.40 |
+| text-x8 | 20 | 73.71 | 78.15 | 1.0570 [1.0331, 1.0814] | 1.0500 [1.0301, 1.0702] | 14.50 |
+| text | 8 | 16.40 | 13.04 | 0.7887 [0.7763, 0.8013] | 0.7989 [0.7859, 0.8121] | 13.78 |
+| text | 10 | 16.39 | 13.20 | 0.8016 [0.7819, 0.8219] | 0.8107 [0.7928, 0.8290] | 14.05 |
+| text | 20 | 16.46 | 13.10 | 0.8017 [0.7808, 0.8233] | 0.8069 [0.7853, 0.8292] | 14.36 |
+| random | 8 | 17.59 | 12.86 | 0.7302 [0.7196, 0.7408] | 0.7421 [0.7322, 0.7521] | 1.35 |
+| random | 10 | 17.84 | 12.92 | 0.7270 [0.7151, 0.7391] | 0.7388 [0.7274, 0.7504] | 1.58 |
+| random | 20 | 17.61 | 12.89 | 0.7373 [0.7237, 0.7511] | 0.7481 [0.7369, 0.7595] | 1.60 |
+
+[Receipt](https://github.com/lmmx/mibz2/tree/3818103126dd116a92355b892cd8ba032951d7d0/receipts/bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9) and [complete two-batch archive](https://github.com/lmmx/mibz2/blob/590989db976d89b2470e87a8b4cdf2722bc1f73f/bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0001.tar.gz), SHA-256 `d70c1ad2ad8ca14dcd61c977442deb5bfaf9b9c48414436daad7771f83f7163d`. The [paired statistics](evidence/placement.csv) summarize [all 384 rows](evidence/placement-raw.csv) by arm pair, file and thread count. These experiments used the full vector contract on ×1. Their throughputs do not measure ×4.
+
 # What to change first
 
 The current stream path is already using the fast OpenCells implementation for almost every output byte at high thread counts. Its serial scanner and the cost of retaining the complete result remain separate problems. The [0.5.29 recalibration](https://github.com/lmmx/mibz2/blob/b30763d685843f482e20ef76a1c5b068bb67697a/recalibrate-0529/run-20261215T124412Z.tar.gz) selected no worker or window changes. On unrestricted Wikidata ×4 at a 10-thread request, 8/32 achieved 158.5 ms of stream wall time and 9/36 took 162.1 ms. The pool's ninth worker helps only if the work is divided differently.
@@ -123,6 +158,17 @@ The nine-worker alternative in [#3429](https://github.com/lmmx/mibz2/pull/3429) 
 
 The proposed vector in [#3430](https://github.com/lmmx/mibz2/pull/3430) has a [production blocker](https://github.com/lmmx/mibz2/blob/39bc105bb927e1b77f5f3afe54dcfa71df0b08bb/research/composition-probes/pool-contiguous-output/diagnostics/epochs.md). Its speculative allocation aborted twice under a 680 MiB virtual-memory limit on inputs that returned 80 MiB correctly in the public decoder. The [fallible bounded implementation](https://github.com/lmmx/mibz2/blob/39bc105bb927e1b77f5f3afe54dcfa71df0b08bb/src/placed/contiguous.rs) handles pressure and cancellation at epoch boundaries. Its current caller requested 866,055,216 bytes of zero initialization over 26 epochs in a ×4 schedule replay. The proposed writer uses disjoint spare slices with checked completion before extending the vector. It requires compilation, differential and adversarial tests, Miri, independent safety review, and a new end-to-end comparison before adoption.
 
+
+## A paid change that can reach the current whole decoder
+
+[The new #3473 readback](https://github.com/lmmx/mibz2/pull/3473) found that correcting RLE1 output addresses between groups of spelling pages beat both controls on the i9. The arm that found all edits itself took 134.425 ms versus 138.225 ms for stock and 137.221 ms for the same instrumentation without the change. Over 20 unrestricted 10-thread pairs on Wikidata ×4 the elapsed ratios were 0.97424 [0.96671, 0.98183] and 0.97657 [0.96180, 0.99156]. CPU relative to stock was 0.97948 [0.97089, 0.98816] and RSS 0.99886 [0.99275, 1.00502]. **All three arms lent blocks.** The experiment supports a transfer test. It does not establish any time saving for the returned vector. [Frozen source and rules](https://github.com/lmmx/mibz2/blob/d896303846e3cad3d8af8f03af878770754d31c9/research/composition-probes/osf-page-settlement/README.md).
+
+The [pool](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/pooled.rs#L343) and [stream worker](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L1391) both call [decode_owned](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/lib.rs#L773-L835). This is the shortest path to testing the result on the shipped whole decoder. Keep the shipping scanner, worker count, assembly and API intact. Check current ownership for an existing implementation before starting one.
+
+1. Extract only the earned calculation from [cursor.rs](https://github.com/lmmx/mibz2/blob/d896303846e3cad3d8af8f03af878770754d31c9/research/composition-probes/osf-page-settlement/cursor.rs) and [live.rs](https://github.com/lmmx/mibz2/blob/d896303846e3cad3d8af8f03af878770754d31c9/research/composition-probes/osf-page-settlement/live.rs). Remove the global mode, training, lookup, supplied-position code and public instrumentation from [the diagnostic patch](https://github.com/lmmx/mibz2/blob/d896303846e3cad3d8af8f03af878770754d31c9/research/composition-probes/osf-page-settlement/instrument.patch). Limit this path to owned run records and a verified tour. Make successful expansion and its computed CRC explicit to the caller. Perform the stored CRC comparison exactly once. A plain inverse still returns the original pre-RLE1 block.
+2. At ordinary page boundaries with at least 8 KiB and at end of block, advance CRC through the settled prefix only. Preserve up to four trailing raw bytes when waiting for a token count. If moving bytes risks the unread tape, postpone the entire group and its CRC. A postponed group can exceed four pending bytes. Test split quartets and counts, positive excursions, evacuation and terminal truncation.
+3. If coverage, growth or parsing fails after mutating the tape, disable the specialization and repeat inversion from retained run records. The old links are no longer a valid fallback. Exercise the forced off-cycle retry and verify the exact published error, first failing bit and block. Confirm the public vector on ×4 plus the normal controls before any adoption.
+4. Keep this distinct from the [direct placement planner](https://github.com/lmmx/mibz2/blob/39bc105bb927e1b77f5f3afe54dcfa71df0b08bb/src/placed/contiguous.rs#L132-L160). It requires exactly n **pre-expansion** bytes and scans them for RLE1. Returning expanded bytes there can reject valid lengths or expand them twice even if the lengths happen to agree. The spare writer already removes the completed intermediate block. Test the two changes as separate routes first.
 
 ## The missing five-thread dispatch
 
@@ -154,9 +200,10 @@ These are Wikidata ×1 medians. At 10 threads the Rust control returned 4.059 GB
 
 ## Reading the experiment tables
 
-The cooperative tables retain all registered input and thread combinations. Medians, differences of medians and paired geometric ratios serve different purposes. Intervals are two-sided 95% t intervals on paired log ratios. Milliseconds and MiB use separate rows. The unrounded archive data and frozen scorer govern each formal disposition. These four readbacks use an independent calculation. The official Python cooperative scorers need replay in a fresh environment. The atomic #3437 run already produced its own verified scorer report.
+The cooperative tables retain all registered input and thread combinations. Medians, differences of medians and paired geometric ratios serve different purposes. Intervals are two-sided 95% t intervals on paired log ratios. Milliseconds and MiB use separate rows. The unrounded archive data and frozen scorer govern each formal disposition. The cooperative tables use an independent calculation. The contributors to #3468 and #3474 report running the frozen scorers for #3431 and #3429. The atomic #3437 run produced its own verified scorer report. For the other readbacks check for an existing official result first and use the pinned commands in CONTINUATION.md as needed.
 
 * [Five-thread stream and controls](five/paired.csv)
 * [Python and Rust controls](evidence/python.csv)
 * [Pool with parallel copy](evidence/pool.csv)
+* [Direct placement](evidence/placement.csv)
 * [Twelve paid ×4 rounds](evidence/whole-x4.csv)

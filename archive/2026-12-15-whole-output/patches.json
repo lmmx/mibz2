@@ -51,5 +51,14 @@
         "after": "6fbfa01ff3b15471303e08ab85dddcee56add3beb70e574183a7d07934249b92"
       }
     }
+  },
+  "spare/worker-count.patch": {
+    "base": "39bc105bb927e1b77f5f3afe54dcfa71df0b08bb",
+    "files": {
+      "src/placed/contiguous.rs": {
+        "before": "628ec062586de83d2efe658157dcd08768bc4ae801cc69582ead11283558e31a",
+        "after": "c2d586aac482e23098576d9ed177f65ba774bc141e67d7ceaa7cb4e6be6a7a23"
+      }
+    }
   }
 }

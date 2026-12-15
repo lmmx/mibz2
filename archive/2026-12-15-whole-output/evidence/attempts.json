@@ -42,7 +42,9 @@
     "investigation": "decoder-composition--pool-contiguous-output",
     "registration": "cee4b3281202283ff20b9511bc593487292414933eaf9c559b7e388ad02e7d13",
     "started_at": "2026-12-15T14:15:39Z",
-    "status": "await full receipt",
+    "ended_at": "2026-12-15T15:17:46Z",
+    "status": "passed",
+    "exit": 0,
     "batches": [
       {
         "index": 0,
@@ -51,8 +53,23 @@
         "effort_seconds": 480.05732608307153,
         "evidence_commit": "435c9a764db3b57a339386e57928fc996cfbc7f2",
         "bundle": "bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0000.tar.gz"
+      },
+      {
+        "index": 1,
+        "sha256": "d70c1ad2ad8ca14dcd61c977442deb5bfaf9b9c48414436daad7771f83f7163d",
+        "completeness": "final",
+        "effort_seconds": 479.1248724581674,
+        "evidence_commit": "590989db976d89b2470e87a8b4cdf2722bc1f73f",
+        "bundle": "bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0001.tar.gz"
       }
-    ]
+    ],
+    "final": {
+      "sha256": "d70c1ad2ad8ca14dcd61c977442deb5bfaf9b9c48414436daad7771f83f7163d",
+      "bundle": "bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0001.tar.gz",
+      "evidence_commit": "590989db976d89b2470e87a8b4cdf2722bc1f73f",
+      "size": 15254,
+      "outcome": "COMPLETE registered grid; no acceptance verdict"
+    }
   },
   "3431": {
     "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",

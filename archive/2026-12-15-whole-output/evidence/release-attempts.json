@@ -1,0 +1,44 @@
+{
+  "ref": "0af4fbe6bb3a1289fe44fb6d2fe50eff087b738e",
+  "rows": [
+    {
+      "receipt": "receipts/bench-release-decode-parallel/20261215T151952Z-13b237d20a70",
+      "pin": "13b237d20a709695efcf6a3af989b752d162aa4a",
+      "recipe": "bench-release-decode-parallel",
+      "args": "v0.5.29 v0.5.28",
+      "started_at": "2026-12-15T15:19:52Z",
+      "ended_at": "2026-12-15T15:20:34Z",
+      "exit": 1,
+      "status": "failed",
+      "archive": null,
+      "evidence_commit": null,
+      "sha256": null
+    },
+    {
+      "receipt": "receipts/bench-release-scaling/20261215T151807Z-13b237d20a70",
+      "pin": "13b237d20a709695efcf6a3af989b752d162aa4a",
+      "recipe": "bench-release-scaling",
+      "args": "v0.5.29 py-0.5.28",
+      "started_at": "2026-12-15T15:18:07Z",
+      "ended_at": "2026-12-15T15:19:32Z",
+      "exit": 1,
+      "status": "failed",
+      "archive": null,
+      "evidence_commit": null,
+      "sha256": null
+    },
+    {
+      "receipt": "receipts/bench-release-in-memory/20261215T144317Z-13b237d20a70",
+      "pin": "13b237d20a709695efcf6a3af989b752d162aa4a",
+      "recipe": "bench-release-in-memory",
+      "args": "v0.5.29",
+      "started_at": "2026-12-15T14:43:17Z",
+      "ended_at": "2026-12-15T15:08:31Z",
+      "exit": 0,
+      "status": "passed",
+      "archive": "release-scaling/in-memory-20261215T144324Z.tar.gz",
+      "evidence_commit": "1cff4a59c0645d31a8d31299f13381358fb14ea6",
+      "sha256": "e21cf4d0f1fa2aa86997381e58f183d8840bceb4aa066aa8acd8d78ef61125e2"
+    }
+  ]
+}
