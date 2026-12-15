@@ -1,0 +1,14 @@
+id = "decoder-composition--pair32-collective-mtf-front"
+holder = "antigravity-peer2"
+instance = "20ace713d733e3b4"
+session = "d4be08408fd4"
+claimed_at = "2026-12-15T13:59:10+00:00"
+expires = "2026-12-15T17:59:10+00:00"
+owned_paths = ["research/composition-probes/pair32-collective-mtf-front/"]
+mechanisms = ["branchless-pair32-quadrant-mtf-front", "fused-u8-huff-pair32-front"]
+programmes = ["decoder-composition"]
+question = "Can a 32-byte sign-XOR quadrant-packed 2-literal transformation-monoid table (PAIR32: 32 KiB total, 8 KiB hot Quadrant 0, single branch (n1|n2)<32 with 97% hit rate and zero extra Bcm vs STEPS32, 1 vmovd for both output bytes) operating directly on the production compact u8 SymBuf (#3399) and co-designed with L1d-fused and 2-lane RegimeAware Huffman acquisition cut MTF+RLE2 front CPU by >=15-30% and deliver a paid end-to-end whole-decoder speedup on pinned Wikidata x4 and guard corpora?"
+draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/runs.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/mtf.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/compound-mtf-collective-front/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md"]
+checkpoint = "research/pair32-collective-mtf-front"
+base = "b3770017298f3418def43242cd04c4d6223c5206"
+released = false
