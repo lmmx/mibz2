@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Do OSF spelling-page write offsets fed back from RLE1 edit prefixes displace enough whole-block relocation to help the current in-memory loan pool with supplied or earned edits? Four-corner i9 diagnostic, full output, no production adoption."
 checkpoint = "research/osf-page-settlement"
 base = "86e362be6c03e2755550e0acd2a2b4d5ae0e87af"
-released = false
+released = true
