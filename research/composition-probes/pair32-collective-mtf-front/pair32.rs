@@ -887,11 +887,13 @@ unsafe fn mtf_avx2_compact_pair32(
 /// L1d-resident state bridging `Huff::decode_run`'s 1 KiB `chunk: [u8; CHUNK_LEN]`
 /// directly into `Runs` via `PAIR32`, eliminating `SymBuf` (`u8` Vec) and heap bitmaps
 /// for Runs-eligible blocks (`n_in_use <= 255`).
+#[repr(C, align(64))]
 struct FusedPair32State {
+    // 64-byte aligned 224-byte MTF tail at offset 0 for `_mm256_load_si256` / `_mm256_store_si256`
+    tail: [u8; 224],
     // 32-byte MTF front stored as arrays across chunk boundaries (zero vzeroupper across Huff)
     f0_arr: [u8; 16],
     f1_arr: [u8; 16],
-    tail: [u8; 224],
     counts: [u32; 256],
     // Pending literal / run state across 1 KiB chunk boundaries
     cur_byte: u8,
