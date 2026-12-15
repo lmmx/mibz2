@@ -5,11 +5,11 @@
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Five running, one unresolved ARM departure (incident 2026-12-15T102102Z-b4b8b8.md). No successor. Bounded join by 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Owner update 10:32 UTC: #3429 #3430 #3431 #3432 independent reviews and i9 validation today, low threads and ideal parts concurrent. Publication with Sonnet. Five active, ARM exception incident 2026-12-15T102102Z-b4b8b8.md. Bounded join by 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T10:24:36Z"
+  "updated_at": "2026-12-15T10:33:31Z"
 }
