@@ -99,3 +99,31 @@ of four Wikidata pairs, prioritise the extra zero fill and startup costs
 in the next design. Otherwise retain it as a viable safety reference.
 Text remains a guard for any future adoption. These shared-VM timings
 cannot extend the frozen i9 screen to this variant or settle its speed.
+
+## Local cost readback, 15 December
+
+The executable built from `f5ace8809da8e602d9f34326be2da23fbed4a62a`
+with `cargo build --release --locked --features pooled-division --example ab`
+had SHA-256
+`c1a614ee9d4247ae297afa35b963cc8eeb3012221f47934e2385f23ea1d89204`.
+The implementation and harness match `5805a5ade` exactly. All sixteen
+fresh-process samples passed their byte-count and hash checks.
+See [raw VM rows](vm-epochs.jsonl).
+
+| Input | Arm | Median API ms | Median wall ms | Median CPU ms | Median peak KiB |
+|---|---|---:|---:|---:|---:|
+| Wikidata | Public control | 2749.10 | 2981.80 | 2951.70 | 294416 |
+| Wikidata | Fallible epochs | 2170.83 | 2674.40 | 2012.30 | 267124 |
+| Text | Public control | 174.83 | 179.10 | 193.55 | 42156 |
+| Text | Fallible epochs | 307.21 | 313.50 | 223.45 | 47412 |
+
+Wikidata process CPU ratios were 0.613, 0.441, 0.633 and 0.823. Keep
+the implementation as a viable safety reference under the predeclared
+rule. Elapsed API ratios were 1.272, 0.660, 1.014 and 0.687. Summed
+run-queue time reached 10.856 seconds. This VM cannot settle throughput.
+
+Text again lost on API time in three of four pairs, with CPU higher in
+three and RSS higher in all four. Its eight blocks make a good test of
+startup, tail imbalance and the fixed cost of scanning before decoding.
+Check both registered text sizes when the physical bundle returns.
+The 4T diagnostics do not select a dispatch threshold.
