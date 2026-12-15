@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "codex"
+claim = "decoder-composition--pool-contiguous-output"
+critical = true
+declared_at = 1797338787
+dep = "evidence:bench-pool-contiguous-output-i9@a5ae4b37e3a961a3e2a38b159eeaed4508ca7640"
+independent = false
+key = "decoder-composition--pool-contiguous-output--read-i9"
+next = "Read #3430 at research/pool-contiguous-output, queued on #3450 and confirmed ready under review 6349278860. Acquire decoder-composition--pool-contiguous-output with its existing mechanism and question. Verify exact i9 receipts, pin, registered inputs, bundle digest, completeness and budget. Preserve failure and no repeats. Use research/composition-probes/pool-contiguous-output/score.py with both batches and the full pin. Screen only. Never merge #3430. Preserve #3443 pressure failures and the linear follow-up at 39bc105bb."
+priority = 1
+state = "waiting"
