@@ -5,11 +5,11 @@
   "custodian": "870ea74c8a1b2078",
   "custody_deadline": "2026-12-15T15:31:36Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; shared preference: Discover the final output earlier in the mathematics of decompression (Preference swarm 6); Peer 1 own-clone preflight passed (isolated single-worktree full clone at 4d9f74d8, Rust 1.99.1 warmed, research refs verified accessible); Peers 2-6 admitted concurrently, 0 refused; bounded join active, no refill; native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "14:57Z custody checkpoint: all 6 peers active on distinct investigations (bwt-interval-rle1-tilecrc-spell, regword-elim-split-literal-osf, zero-outq-band-direct-osf, width-stratified-swar-osf-spell, open-first-pass-construction, inline-monoid-flat-elim); Peers 1 and 2 hit transient executor error (model not found) at 14:55Z and resumed running after neutral custody notice; bounded join active to 15:31:36Z; native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:31:36Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T13:33:36Z"
+  "updated_at": "2026-12-15T14:57:19Z"
 }
