@@ -5,6 +5,9 @@
 //! ```text
 //! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR;
 //!                                     text from the pinned tree (`bench_corpora`), its SHA-256 printed
+//! ab validate --arms ARM[,ARM...]    check support in this build (or in each ARM@EXE build)
+//! ab validate run OUT.jsonl [options] FILE..  validate the run arguments without opening
+//!                                            the output or inputs, settling or decoding
 //! ab run OUT.jsonl [options] FILE..  time the arms on each file; one JSON line a run
 //!     --arms a,b,c     arms (default mibz2,pbz2,lbzip2); ARM@EXE runs ARM in another
 //!                      build of this harness (a baseline commit's, or bench/alternatives'),
@@ -1174,20 +1177,20 @@ mod cycle_tape {
     ) -> Result<(), String> {
         match arm {
             // the shipped OpenCells, twice: the A/A control
-            CycleWorkers::CellsWorkersShippedA | CycleWorkers::CellsWorkersShippedB => {
+            CycleWorkers::ShippedA | CycleWorkers::ShippedB => {
                 run::<OpenCells>(f, threads, h, last)
             }
             // the probe's own copy of the shipped coupled four-lane emitter (E0_W0): the
             // vendoring control
-            CycleWorkers::CellsWorkersCoupled4Copy => {
+            CycleWorkers::Coupled4Copy => {
                 run::<FactorCells<EMIT_COUPLED4, MODE_SPLIT16>>(f, threads, h, last)
             }
             // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
-            CycleWorkers::CellsWorkersChunk8Split16 => {
+            CycleWorkers::Chunk8Split16 => {
                 run::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads, h, last)
             }
             // cycle-tape decoupled direct-to-out emission with packed 16-byte words (E2v2_W1)
-            CycleWorkers::CellsWorkersCycletapePacked16 => {
+            CycleWorkers::CycletapePacked16 => {
                 run::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads, h, last)
             }
         }
@@ -1210,17 +1213,15 @@ mod cycle_tape {
         match arm {
             // the shipped lazy kernel by this route: production's decoder rebuilt, the
             // identity control against the `mibz2` arm
-            CycleDefault::CellsDefaultOpen => {
-                drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last)
-            }
+            CycleDefault::Open => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
             // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
-            CycleDefault::CellsDefaultChunk8Split16 => drain(
+            CycleDefault::Chunk8Split16 => drain(
                 BzReader::parallel_lazy_as::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, t),
                 h,
                 last,
             ),
             // cycle-tape V2 with packed 16-byte words (E2v2_W1)
-            CycleDefault::CellsDefaultCycletapePacked16 => drain(
+            CycleDefault::CycletapePacked16 => drain(
                 BzReader::parallel_lazy_as::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, t),
                 h,
                 last,
@@ -6650,7 +6651,11 @@ mod tests {
             ("empty", "exit 0".to_string()),
         ] {
             let p = dir.join(name);
-            std::fs::write(&p, format!("#!/bin/sh\n{tail}\n")).unwrap();
+            std::fs::write(
+                &p,
+                format!("#!/bin/sh\nif [ \"$1\" = validate ]; then echo '{VALIDATE_PARALLEL}'; exit 0; fi\n{tail}\n"),
+            )
+            .unwrap();
             std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
             arms.push(format!("{name}@{}", p.display()));
         }
@@ -6674,7 +6679,7 @@ mod tests {
         .iter()
         .map(|s| s.to_string())
         .collect();
-        run(&args);
+        run(&args, false);
         let text = std::fs::read_to_string(&out).unwrap();
         let by = |arm: &str| {
             text.lines()

@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust"]
 priority = 1
 status = "open"
-owned_paths = ["examples/ab.rs", ".just/bench.just", ".github/workflows/test.yml", ".github/workflows/bench.yml", "bench/test_ab_validation.py", "bench/test_service_guarded.py", "frontier/tools/queue_rows.py"]
+owned_paths = ["examples/ab.rs", ".just/bench.just", ".github/workflows/test.yml", ".github/workflows/bench.yml", "bench/ab_recipe_ci.py", "bench/test_ab_validation.py", "bench/test_service_guarded.py", "frontier/tools/queue_rows.py"]
 mechanisms = ["ab-arm-validation"]
 question = """
 Reject mechanical configuration errors before an A/B measurement or workstation admission.

@@ -894,7 +894,7 @@ bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
     fi
     echo "frozen $frozen" > "$W/frozen.txt"
     AB=$(build_ab)
-    grid validate
+    grid validate || fail "the compiled harness refused a planned configuration"
     cargo build -q --release --example windows
     cargo build -q --release --features trace --example occupancy
     corpus="{{CORPUS}}"
