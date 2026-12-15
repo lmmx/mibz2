@@ -124,3 +124,45 @@ builds with overflow checks matched the error result on 12,900 synthetic
 bad blocks each, and all 8,734 valid rechecks after replacing the
 checksum with the control's computed CRC. These are block-level tests.
 The real stream decode also checks its combined CRC.
+
+## Verdict on the owned and borrowed contracts
+
+The selected a6 version uses the patch at f85ac7fc4. In 40 shuffled x4
+pairs, a6/unchanged four-worker pool, API 0.9638 [0.9170,1.0129],
+consumed 0.9766 [0.9344,1.0207] and process CPU 0.9758 [0.9404,1.0125].
+Compared with paired gaps the consumed ratio was 1.0069 [0.9453,1.0725].
+Peak resident high water across four fresh runs, including the byte
+oracle, was 1,099,936 KiB vs 1,098,276 for the unchanged pool. The text x8
+guard came out 0.8339 [0.7901,0.8801]. **Zero text blocks used this
+reducer. Do not attribute that difference to the algorithm.** This
+guard demonstrates a real limitation of cross-binary timings on this VM.
+The comparison to the public four-thread dispatch (a6/public 0.7214
+[0.6826,0.7623]) also includes a different decoder and pool.
+
+Persistent II [§248](https://github.com/lmmx/mibz2/blob/f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6/research/foundations/checkpoint-20261215/record/248-eager.md)
+already used stale successors on the two tails, and direct numbering.
+The new separation is the lower destination retirement and shared upper
+splice. See [the additional test](CROSS.md). X4 borrowed, 24 pairs, a6
+alone vs unmodified reader 1.0212 [0.9714,1.0735], against fast.patch
+0.9713 [0.9200,1.0254]. Transplanting §248's put_short alone into a6
+gave 0.9967 [0.9560,1.0392] vs unmodified and 0.9480 [0.8689,1.0343]
+vs fast.patch. That combination had the best single-worker x1 point,
+0.9412 [0.8857,1.0003] vs stock. All four used the narrow path 233 times
+on x1 with no tape failure. Short-copy forms spent 34,214,439 bytes on
+the tape, ordinary forms 32,967,874 (sum of stop cursors). No evidence
+for transfer under either contract. Retain the exact construction as an
+option for combinations where the consumer can absorb the component gain.
+No production change, queue request, or unchanged retry.
+
+Fetch research/foundations/20261215-mixed-views too. On a fresh replay
+after building w6, use the following. In borrowed logs the columns are
+arm, ns, output bytes, per-loan LE64 fold, minor and major faults, user
+and system ticks. Owned logs follow the pinned output study. In the
+census, bytes, loans, then narrow calls, declines, rows and tape bytes.
+
+```sh
+python3 cross.py "$d" build
+python3 cross.py "$d" measure "$W" "$d/ref"
+python3 readscore.py "$d/borrow1.log" "$d/borrow4.log"
+python3 census.py "$d" "$W" "$d/ref" ../whole-pool-parallel-copy/text-x8.bz2 "$d/textref" stock a6 fast both
+```

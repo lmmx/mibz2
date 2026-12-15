@@ -1,0 +1,22 @@
+data/borrow1.log 12 pairs, bytes and loan fold ['209700196', '9775254206421024466']
+stock median ms / CPU ms / minor 500.679625 515.0 20.0
+  vs fast 1.0113 [0.9427,1.0850], wins 5/12
+fast median ms / CPU ms / minor 498.4815315 505.0 20.0
+  vs stock 0.9888 [0.9217,1.0608], wins 7/12
+a6 median ms / CPU ms / minor 501.3350295 525.0 20.0
+  vs stock 1.0033 [0.9167,1.0980], wins 7/12
+  vs fast 1.0146 [0.9181,1.1213], wins 7/12
+both median ms / CPU ms / minor 468.62213299999996 475.0 20.0
+  vs stock 0.9412 [0.8857,1.0003], wins 10/12
+  vs fast 0.9519 [0.8829,1.0263], wins 8/12
+data/borrow4.log 24 pairs, bytes and loan fold ['838800784', '2207528678264994632']
+stock median ms / CPU ms / minor 550.7323260000001 2155.0 202.5
+  vs fast 0.9511 [0.8757,1.0331], wins 12/24
+fast median ms / CPU ms / minor 563.3956745 2175.0 233.0
+  vs stock 1.0514 [0.9680,1.1420], wins 12/24
+a6 median ms / CPU ms / minor 561.2819724999999 2175.0 323.5
+  vs stock 1.0212 [0.9714,1.0735], wins 10/24
+  vs fast 0.9713 [0.9200,1.0254], wins 13/24
+both median ms / CPU ms / minor 555.0850605 2140.0 318.0
+  vs stock 0.9967 [0.9560,1.0392], wins 14/24
+  vs fast 0.9480 [0.8689,1.0343], wins 15/24
