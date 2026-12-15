@@ -1,0 +1,11 @@
+     Running unittests src/lib.rs (/tmp/claude-0/s/678931051684/scratchpad/tgt-qemu/aarch64-unknown-linux-gnu/debug/deps/mibz2-29d2b05e78c6c37b)
+test result: ok. 241 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 527.99s
+     Running tests/corpus.rs (/tmp/claude-0/s/678931051684/scratchpad/tgt-qemu/aarch64-unknown-linux-gnu/debug/deps/corpus-6cd389315a4ff895)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.49s
+     Running tests/decode.rs (/tmp/claude-0/s/678931051684/scratchpad/tgt-qemu/aarch64-unknown-linux-gnu/debug/deps/decode-80c96ca605c60059)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 76.47s
+     Running tests/kernels.rs (/tmp/claude-0/s/678931051684/scratchpad/tgt-qemu/aarch64-unknown-linux-gnu/debug/deps/kernels-f889789cdfe5f615)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/mtf_kernels.rs (/tmp/claude-0/s/678931051684/scratchpad/tgt-qemu/aarch64-unknown-linux-gnu/debug/deps/mtf_kernels-900b1917a8e7e0bc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.32s
+exit 0
