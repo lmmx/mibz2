@@ -159,17 +159,35 @@ fn record<const C: usize, const STRIDE: usize, const ONLINE: bool>(
             let span = (b.end() - k) as usize;
             k = b.end();
             let mut lo = b.dst() as usize;
-            if span < MINIMUM || !fits(b.code()) {
+            if (span < MINIMUM && (!cfg!(merge) || ONLINE)) || !fits(b.code()) {
                 q.wire(&mut edges[lo..lo + span], b.code() << bits);
             } else {
                 q.fragments(span, |src, hi| {
                     let len = src.len() / 2;
-                    let f = if len >= MINIMUM {
+                    let f = if len >= MINIMUM || (cfg!(merge) && !ONLINE) {
                         Descriptor::view(out, src, lo, b.code(), hi)
                     } else {
                         None
                     };
                     if let Some(f) = f {
+                        if cfg!(merge) && !ONLINE {
+                            let previous = v.last_mut();
+                            if let Some(g) = previous {
+                                if g.lo() + g.len() == lo
+                                    && g.high() == hi
+                                    && g.code() == f.code()
+                                    && g.off() + 2 * g.len() == f.off()
+                                    && g.len() + len < 1024
+                                {
+                                    g.0 += (len as u64) << 20;
+                                    lo += len;
+                                    return;
+                                }
+                            }
+                            v.push(f);
+                            lo += len;
+                            return;
+                        }
                         f.mark(t);
                         if cfg!(audit) {
                             c.frags += 1;
@@ -189,6 +207,17 @@ fn record<const C: usize, const STRIDE: usize, const ONLINE: bool>(
                     }
                     lo += len;
                 });
+            }
+        }
+    }
+    if cfg!(merge) && !ONLINE {
+        for &f in v.iter() {
+            if f.len() >= MINIMUM {
+                f.mark(t);
+            }
+            if cfg!(audit) {
+                c.frags += 1;
+                c.lits += f.len();
             }
         }
     }

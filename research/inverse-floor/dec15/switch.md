@@ -88,3 +88,86 @@ packed as bits, are the current rank. They directly select both loads
 for the next transition. The feedback register is updated before RLE1,
 even when a zero count emits nothing. No LF array, visited set, decoded
 L, command dictionary, placed intervals or precomputed future addresses.
+
+### Why the legal fraction is exact
+
+Use the order k−1 binary de Bruijn graph with N vertices and the k-bit
+states as its labelled arcs. A transition table that gives one cycle is
+an Euler tour with a particular starting arc fixed. Last exits outside
+the root form an arborescence toward the root. A directed cycle of last
+exits could never be left after the last of them. Conversely prescribe
+that tree. At each non-root vertex take the other exit first and the
+tree exit last. Both root exits are fixed by the first arc. Following
+unused edges must terminate at the root by balance. If some unused edge
+remains then its non-root source still has its last exit. Following
+those unused exits in the balanced remainder reaches the root, impossible.
+This is precisely the point where one local choice per vertex suffices.
+
+For adjacency matrix A, A^(k−1)=J (one path spelling any requested suffix).
+So the Laplacian 2I−A has one zero eigenvalue and N−1 other eigenvalues
+2, with multiplicity. The directed matrix-tree theorem gives each
+cofactor 2^(N−1)/N, because the graph is balanced and the sum of principal
+cofactors is 2^(N−1). Thus 2^(N−k) tables, as used above. This argument
+counts tours with a fixed starting arc, not strings with free rotation.
+
+### Even one recovered address has a price in input coordinates
+
+The g⇄f transform is a bijection on the unrestricted binary cube.
+Fix s disjoint consecutive intervals of length D=floor(N/s) at the
+beginning of g. Ask for the one-step successor with low bits the final
+index of each interval (known high bit zero). Their f values determine
+all s interval parities by differences. Given B bits of arbitrary
+summary including CRC, a decoder using **any number of adaptive rounds**
+and reading at most h payload bits g can fully inspect at most floor(h/D)
+intervals. For each fixed summary guess and leaf of the adaptive probe
+tree, the other parities are still independent fair bits. Thus, by the
+same union bound, at least (s−k−B)D g probes are necessary in the worst
+case when positive. An aligned or unaligned 64-bit contiguous read
+covers at most 16 g bits. An index with one parity per D bits and at
+most D fresh g reads suffices for any one address. Taking s about twice
+k+B gives a matching order of worst-case probes per address for systematic
+sparse indexing when k ≲ B ≪ N. In this statement the original input
+stays readable, only the index contents are free; building the index
+itself requires a pass. The result does not apply to arbitrary auxiliary
+computation left live without counting its state.
+
+At k=19, t=8, s=1,024 and B=32, the r=1,2,4,8 bounds for f probes are
+252,225 / 30,160 / 12,148 / 8,122. Corresponding full-subtree algorithms
+use 261,120 / 30,720 / 12,288 / 8,192. For contiguous compressed reads
+divide the f lower bounds by 17 and round up. The one-step parity bound
+for 1,024 **other** equally spaced starts is 249,088 g probes. These are
+distinct queries, not additive charges. The two facts distinguish
+knowing which switch will matter from determining its value. A small
+set of *nonadaptive* observations cannot jump very far in the first
+problem. A small *cumulative* summary from an earlier scan can change
+the answer in the second. Neither proof gives a lower bound on
+Wikidata, a generic decompressor, DRAM traffic or elapsed time.
+
+### Replay
+
+[Generator](switch.py), [direct decoder](switch.rs), [generated
+digests](streams.log), [checks](direct.log). From dec15 with Rust 1.90
+and Python 3.12, use a new scratch location.
+
+```sh
+python3 switch.py /tmp/switches
+python3 build.py /tmp/switchlib --stock
+rustc --edition 2021 -O switch.rs --extern mibz2=/tmp/switchlib/libmibz2.rlib -o /tmp/feedback
+/tmp/feedback /tmp/switches/*.bz2
+```
+
+The one-block recogniser checks exact magic, selector and length grammar,
+symbols, fixed bits, sizes, trailer and both CRC occurrences, consumes
+the final output for comparison and rejects a damaged CRC, truncation
+and a changed fixed bit on every fixture. 39 independent single-cycle
+streams, k=3…19. The parser makes no single-cycle assumption at runtime.
+It works by the semantic iteration from the primary for n symbols,
+including a short cycle. Rejection combines unsupported shapes and
+errors, so this is no production error interface. The generator uses
+the general MTF and isolated-zero spelling. libbzip2 via Python and the
+repository reader check each byte independently. The decoder does
+one additional 64-bit parity-index read and one overlapping physical
+word read per feedback step. Both logical addresses follow from x.
+All raw emission after the first k remains one serial dependency chain.
+A smaller working set alone is no speed claim. The alphabet and table
+choices are synthetic and deliberately extreme.
