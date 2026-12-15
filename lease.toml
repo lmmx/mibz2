@@ -11,4 +11,4 @@ question = "Can replacing Open's unconditional FlatSlice memory-tape concatenati
 draws_on = ["src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/endpoint.rs@b3770017298f3418def43242cd04c4d6223c5206", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/248-eager.md", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/phase-pool.log"]
 checkpoint = "research/inline-monoid-flat-elim"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
