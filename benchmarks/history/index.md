@@ -1019,6 +1019,8 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0530---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30>)
 
+- Less time and memory at five threads. On Wikidata with five threads pinned to five cores of an Intel i9-10900K, decoding took 72 ms, down from 111 ms in 0.5.29.
+
 ### 0.5.29
 
 15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0529---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29>)
