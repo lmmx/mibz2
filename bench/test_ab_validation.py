@@ -131,6 +131,41 @@ class Validation(unittest.TestCase):
 
 
 class Admission(unittest.TestCase):
+    def test_prospective_ab_recipes_cannot_omit_the_validation_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            (root / "Justfile").write_text(
+                'bench-direct:\n    "$AB" run runs.jsonl --arms "$arms"\n'
+                "bench-other:\n    python3 bench/other.py\n"
+            )
+            coop = root / "bench" / "cooperative"
+            coop.mkdir(parents=True)
+            (coop / "bench-coop.json").write_text('{"measure": {"arms": ["mibz2", "pbz2"]}}')
+            git("add", ".")
+            git("commit", "-qm", "frozen registrations")
+            legacy = git("rev-parse", "HEAD")
+            (root / "bench" / "ab_recipe_ci.py").touch()
+            git("add", ".")
+            git("commit", "-qm", "compiled validation")
+            pin = git("rev-parse", "HEAD")
+
+            def problem(ref, recipe):
+                return ab_recipe_ci.refusal(
+                    root, ref, recipe, (), lambda: self.fail("no validator declared")
+                )
+
+            for recipe in ("bench-direct", "bench-coop"):
+                self.assertIsNone(problem(legacy, recipe))
+                self.assertIn(f"needs validate-{recipe}", problem(pin, recipe))
+            self.assertIsNone(problem(pin, "bench-other"))
+
     def test_gate_requires_success_at_the_recipe_pin_and_keeps_legacy_pins(self):
         with tempfile.TemporaryDirectory() as tmp:
 
