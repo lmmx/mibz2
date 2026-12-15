@@ -64,6 +64,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
 
+### 2026-12-15: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.28** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-15-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.28>)
+
+**`wikidata`**
+
+| threads | 0.5.28 wall (median) | lbzip2 2.5 wall (median) | 0.5.27 wall (median) | lbzip2 2.5 against 0.5.28 | 0.5.27 against 0.5.28 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.262 s | 2.512 s | 0.348 s | \+857.4% (+836.1, +879.3) **slower** | \+35.1% (+31.1, +39.2) **slower** |
+| 2 | 0.216 s | 1.335 s | 0.208 s | \+518.2% (+508.7, +527.7) **slower** | −3.1% (−4.9, −1.2) **faster** |
+| 4 | 0.088 s | 0.715 s | 0.088 s | \+718.4% (+712.2, +724.7) **slower** | \+0.5% (−1.6, +2.7) |
+| 8 | 0.047 s | 0.514 s | 0.048 s | \+983.1% (+968.4, +998.0) **slower** | \+0.4% (−1.0, +1.8) |
+| 10 | 0.045 s | 0.507 s | 0.045 s | \+1030.3% (+1020.5, +1040.2) **slower** | \+2.4% (−4.2, +9.3) |
+| 12 | 0.050 s | 0.509 s | 0.050 s | \+890.8% (+853.7, +929.2) **slower** | −1.3% (−6.4, +4.0) |
+| 16 | 0.053 s | 0.501 s | 0.050 s | \+831.0% (+774.5, +891.1) **slower** | −5.4% (−11.6, +1.3) |
+| 20 | 0.050 s | 0.493 s | 0.049 s | \+854.7% (+798.9, +914.0) **slower** | −3.6% (−10.2, +3.6) |
+
+Every arm's output was the same bytes as the reference's.
+
 ### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.27** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27>)
@@ -815,6 +834,23 @@ From 0.5.27, each release's record comes from `just bench-release-decode-paralle
 
 This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
 
+### 0.5.28 against 0.5.27: whole-output `decode_parallel`, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.28's and 0.5.27's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.27 MB/s | 0.5.28 MB/s | 0.5.28 wall over 0.5.27 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 496 | 494 | \+0.8% (−1.0, +2.6) | \+0.1 MiB |
+| 2 | 794 | 798 | −0.1% (−2.6, +2.5) | −0.8 MiB |
+| 4 | 1,579 | 1,586 | −0.3% (−2.4, +1.9) | \+1.3 MiB |
+| 8 | 2,308 | 2,324 | −1.0% (−3.0, +1.1) | −0.2 MiB |
+| 10 | 2,342 | 2,279 | \+2.6% (+0.5, +4.8) **slower** | \+3.2 MiB |
+| 12 | 2,372 | 2,366 | \+0.0% (−1.0, +1.0) | −2.0 MiB |
+| 16 | 2,380 | 2,374 | \+1.0% (−0.6, +2.6) | −0.2 MiB |
+| 20 | 2,368 | 2,367 | \+0.6% (−1.3, +2.4) | \+0.4 MiB |
+
 ### 0.5.27 against 0.5.26: whole-output `decode_parallel`, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.27's and 0.5.26's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
@@ -879,6 +915,36 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 - **Where the gain is.** The in-memory reader runs the whole-block pool where `BzReader::parallel` would run its measured plan from ten threads (unpinned), and is `BzReader::parallel` elsewhere, so below ten threads its curves meet the reference's.
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
+
+### 0.5.28: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.28), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered. Its harness is 0.5.28's own examples/ab.rs at 233673b9a921fdf589c1304f24b2674f936a2fc5. Placement: ab's --spread confines a run of 10 threads or fewer to one CPU per core (CPUs 0-9), off the whole machine, where parallel\_in\_memory is BzReader::parallel by design; from 12 threads the run is unpinned and the whole-block pool dispatches. Evidence: `release-scaling/in-memory-20261215T093304Z.tar.gz` (sha256 `00c83b4cd863…`).
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 613 | 590 | 608 | 597 | \+1.6% (−2.5, +6.0) | −1.9% (−6.5, +2.8) |
+| 2 | 1,039 | 1,041 | 1,048 | 1,033 | −0.2% (−1.7, +1.3) | \+1.4% (−2.2, +5.1) |
+| 4 | 2,490 | 2,425 | 2,504 | 2,451 | \+1.5% (−1.6, +4.7) | \+1.1% (−0.0, +2.2) |
+| 8 | 4,594 | 4,519 | 4,592 | 4,521 | −0.9% (−4.0, +2.3) | −0.1% (−0.7, +0.6) |
+| 10 | 4,815 | 4,761 | 4,865 | 4,847 | \+1.8% (+1.0, +2.7) **slower** | \+1.2% (+0.2, +2.3) **slower** |
+| 12 | 5,184 | 5,105 | 4,719 | 4,697 | −10.5% (−16.1, −4.5) **faster** | −10.0% (−13.0, −7.0) **faster** |
+| 16 | 5,183 | 4,902 | 4,696 | 4,848 | −4.0% (−8.5, +0.6) | −10.0% (−12.7, −7.4) **faster** |
+| 20 | 5,145 | 4,920 | 4,830 | 4,850 | −3.8% (−8.0, +0.6) | −8.1% (−11.8, −4.2) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 630 | 620 | 632 | 618 | −1.4% (−4.8, +2.1) | −0.3% (−1.7, +1.0) |
+| 2 | 1,064 | 1,065 | 1,068 | 1,066 | \+1.0% (−0.8, +2.8) | \+0.1% (−2.5, +2.8) |
+| 4 | 2,609 | 2,629 | 2,643 | 2,626 | \+0.1% (−0.8, +1.0) | \+1.0% (−0.8, +2.9) |
+| 8 | 5,021 | 4,980 | 5,022 | 4,996 | \+0.5% (−1.0, +2.0) | −0.1% (−1.0, +0.8) |
+| 10 | 5,418 | 5,382 | 5,440 | 5,376 | \+0.1% (−0.3, +0.6) | \+0.5% (+0.1, +0.9) **slower** |
+| 12 | 6,093 | 5,936 | 5,413 | 5,336 | −12.6% (−17.2, −7.8) **faster** | −12.1% (−14.4, −9.7) **faster** |
+| 16 | 6,099 | 5,834 | 5,401 | 5,374 | −8.8% (−11.5, −6.0) **faster** | −11.2% (−15.6, −6.6) **faster** |
+| 20 | 6,002 | 5,822 | 5,425 | 5,316 | −12.3% (−17.5, −6.7) **faster** | −13.3% (−16.6, −9.9) **faster** |
 
 ### 0.5.27: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
