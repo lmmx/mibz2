@@ -35,7 +35,15 @@ def stage(d, mode):
     s=p.read_text()
     anchor='        "budget" | "placed"'
     assert s.count(anchor)==1
-    p.write_text(s.replace(anchor,WIRE+anchor))
+    wire = WIRE
+    if mode in ("slice", "counts"):
+        from slice import methods, writer
+        methods(work/"src")
+        writer(work/"src")
+        wire += '        "slice" => contiguous::slice::decode(input, w, w),\n'
+        if mode=="counts":
+            base.FEATURES.extend(["--cfg","probe_counts"])
+    p.write_text(s.replace(anchor,wire+anchor))
     if mode=="quick":
         base.OPT[base.OPT.index("opt-level=3")]="opt-level=1"
     base.lib(work)

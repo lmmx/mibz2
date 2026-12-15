@@ -58,3 +58,47 @@ python3 -B run.py "$d/v1" "$inputs" 16 763521
 python3 -B score.py "$d/v1" budget shipped vector
 python3 -B hot.py "$d/price" "$d/v1" "$inputs/wikidata" "$ref"
 ```
+
+## Direct slice
+
+In a second isolated image (`stage.py DIR slice`), reuse exactly the
+same constructor and paged tour algorithms, with checked slices in
+place of Vec resizing. Width and capacity do not depend on the file
+name. OutQ, the dictionary, code pages and the emitted rows all use
+the same frame. A final inline copy near the endpoint writes only
+the remaining bytes. If the tour is short after evacuation, ordinary
+inversion starts afresh from immutable run records. It never re-walks
+the evacuated edges. The fallback also handles non-Open blocks.
+No added unsafe code.
+
+The unknown size after RLE1 does not require a guard band. The
+first block starts out with the entire frame, including whatever
+space the second block will ultimately occupy. A single successful
+inversion already fits. Plan its run list and exact size. If that
+size also fits, shift each displaced literal interval once in its
+safe direction and fill runs on the backward pass. The second block
+owns the remaining tail after that. [repair.rs](repair.rs) states
+the order argument. The earlier
+[in-place study](../rle1-inplace-shift/) priced reserving extra room
+for maximum displacement or using a second buffer. This implementation
+needs neither. It pays the final CRC over the settled output.
+
+```sh
+python3 -B stage.py "$d/count2" counts
+"$d/count2/build/drive" slice "$inputs/wikidata" 4 write 2>"$d/count2.log" | cmp - "$ref"
+python3 -B moves.py "$d/moves"
+python3 -B stage.py "$d/v2" slice
+python3 -B verify.py "$d/v2" frame slice
+python3 -B run.py "$d/v2" "$inputs" 20 914213 shipped vector budget frame slice
+python3 -B score.py "$d/v2" frame shipped vector budget
+```
+
+[Direct-use ledger and tests](data/v2). The separate counting
+image took 233 direct slices with 209,697,662 raw and 209,691,304
+settled bytes. The remaining small blocks are charged. The fresh
+output matched the reference byte for byte. The differential test
+checked 216 cases per arm. The mover alone passed 245,751 complete
+binary strings through length 17, all 65,536 count pairs, 20,000
+mixed growth and contraction programs and 45 boundary cases. Each
+test gets exactly the larger of original and final sizes with red
+zones on both sides. No test override in the timed executable.
