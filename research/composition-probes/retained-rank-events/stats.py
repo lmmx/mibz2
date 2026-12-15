@@ -24,7 +24,7 @@ def summarize(path):
         cols = []
         for j in range(3):
             x = [d[i, a][j] for i in range(1, n + 1)]
-            cols.append(f"{median(x)*1e-6:.3f}")
+            cols.append(f"{median(x) * 1e-6:.3f}")
         print(f"{a:6}", *cols)
     for a in names[:-1]:
         fields = []
@@ -32,7 +32,7 @@ def summarize(path):
             x = [log(d[i, "order"][j] / d[i, a][j]) for i in range(1, n + 1)]
             m = mean(x)
             t = quantile * stdev(x) / sqrt(n)
-            fields.append(f"{exp(m):.4f} [{exp(m-t):.4f},{exp(m+t):.4f}]")
+            fields.append(f"{exp(m):.4f} [{exp(m - t):.4f},{exp(m + t):.4f}]")
         print("order/", a, *fields)
 
 
