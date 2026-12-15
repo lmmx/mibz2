@@ -1,14 +1,14 @@
-id = "decoder-composition--whole-output-page-provisioning"
-holder = "antigravity"
-instance = "e719872fa9d97c82"
-session = "add6c04ae99a"
-claimed_at = "2026-12-15T14:57:06+00:00"
-expires = "2026-12-15T18:57:06+00:00"
-owned_paths = ["research/composition-probes/whole-output-page-provisioning/"]
-mechanisms = ["allocator-hugetlb-whole-output-contrast"]
+id = "decoder-composition--borrowed-mask-tour"
+holder = "codex"
+instance = "c4c84b07f854e747"
+session = "8fe852cdacfa"
+claimed_at = "2026-12-15T14:01:31+00:00"
+expires = "2026-12-16T12:57:23+00:00"
+owned_paths = ["research/composition-probes/borrowed-mask-tour/"]
+mechanisms = ["osf-borrowed-mask-quantum-chase"]
 programmes = ["decoder-composition"]
-question = "How much of the 45.86 ms decode_parallel vs pooled-lent gap on i9 Wikidata x4 (#3437: 177.77 ms vs 131.91 ms) is recovered by allocator-only huge-page provisioning (GLIBC_TUNABLES=glibc.malloc.hugetlb=1) on unmodified decode_parallel and pooled whole-output assembly, measuring complete API latency, wall/consumed latency, page faults, system/user time, peak RSS, and AnonHugePages? Also characterise the #3466 mremap EFAULT failure, constrained-allocation (RLIMIT_AS) behaviour, economical output growth, and copier/worker coordination before any custom allocation port."
-draws_on = ["bda939ab8b042382faa663637ac253c88376947d:frontier/deltas/2026-12-15-output-page-domains.md", "bda939ab8b042382faa663637ac253c88376947d:src/whole.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/whole-pool-parallel-copy/parallel_copy.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/pool-ideal-delivery/README.md"]
-checkpoint = "research/whole-output-page-provisioning"
-base = "bda939ab8b042382faa663637ac253c88376947d"
+question = "Can borrowing a copying slot for compact full-block decode pay when page-fault cost has fallen? Cross the same prefix and output policy at a fixed total task budget with page hints and equal-worker controls. Research snapshots only, no requested count, safety contract or queue change."
+draws_on = ["research/composition-probes/packed32-limit-l2-overlay-open@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/out-tail-packed-tour-inline-flat@b3770017298f3418def43242cd04c4d6223c5206"]
+checkpoint = "research/borrowed-mask-tour"
+base = "b3770017298f3418def43242cd04c4d6223c5206"
 released = false
