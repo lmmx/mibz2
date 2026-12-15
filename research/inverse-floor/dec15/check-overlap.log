@@ -1,0 +1,7 @@
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 71105360 }
+oracle (233, 26567581)
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0 }
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 67529805 }
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0 }
