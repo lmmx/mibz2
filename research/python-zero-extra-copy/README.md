@@ -69,3 +69,28 @@ review). A PASS here is the paired native run that rule names, not by itself a m
 ## Results
 
 (appended below, raw rows in `runs-2040b331.jsonl`)
+
+### Run 1 (15 December 2026, 01:12–01:22Z): **PASS** on the frozen rule
+
+Raw rows: `runs-2040b331.jsonl` (504 rows: 7 rounds × 2 corpora × 2 thread counts × 6 operations × 3 arms). The report is `python3 ab.py report runs-2040b331.jsonl A Aprime B`. The primary corpus appears as `wikidata-real.bz2` in the rows. It is the bench's `wikidata.bz2` (SHA-256 `82f65ace…`), built from the `bench-data` windows because the dump URL now returns 404.
+
+**Disclosures.** A first start of this run was aborted after 6 rows. A `git stash -u` in the working tree unlinked its untracked output file while the run was writing to it. Those 6 rows were not read and are kept in `runs-2040b331-aborted.jsonl`. The run was then restarted from scratch with its output outside the tree. During the restarted run, the Python test suite ran once on the same 4 CPUs for about 7 s, which contended with a few measurements. The A/A arm is the guard against that.
+
+- **A/A validity:** valid. No A'/A cell's wall or VmHWM interval lies wholly outside [0.98, 1.02]. The extremes are `text`/1 `decompress` wall 0.934 [0.914, 0.996] and `wikidata`/4 `raw_readinto_1m` VmHWM 1.0146 [1.0043, 1.0214].
+- **Exactness:** PASS. Every output's SHA-256 was identical across arms and rounds, per corpus.
+- **1. Memory:** PASS. The `wikidata` whole-output VmHWM, B/A, with its interval:
+
+  | call | t | VmHWM ratio | MiB |
+  |---|---|---|---|
+  | `decompress` | 1 | 0.5606 [0.5606, 0.5607] | 437 → 245 |
+  | `decompress` | 4 | 0.6404 [0.6354, 0.6542] | 474 → 305 |
+  | `open_read` | 1 | 0.5626 [0.5625, 0.5627] | 439 → 247 |
+  | `open_read` | 4 | 0.6078 [0.5878, 0.6218] | 480 → 291 |
+  | `reader_read` | 1 | 0.5622 [0.5621, 0.5623] | 439 → 247 |
+  | `reader_read` | 4 | 0.6170 [0.6005, 0.6220] | 477 → 292 |
+
+- **2. Whole-output time:** PASS. No median is above 1.02 with an interval wholly above 1.00. Wall times were `decompress`/1 0.952 [0.888, 0.967], `decompress`/4 0.885 [0.875, 0.912] and `open_read`/4 0.935 [0.926, 1.002].
+- **3. Guards and `text`:** PASS. The guard medians above 1.02 all have intervals reaching below 1.00: `wikidata` `open_lines`/4 wall 1.032 [0.975, 1.065], `open_read_1m`/4 1.028 [0.9995, 1.043] and `text` `open_read_1m`/4 1.020 [0.994, 1.061]. On `text`, whole-output VmHWM fell (0.866–0.881 at t = 1; 0.965–0.969 for the reads at t = 4) or was unchanged (`decompress`/4 1.003 [0.976, 1.077]).
+- **Observed, outside the rule:** `wikidata` `open_lines`/1 VmHWM 1.065 [1.0645, 1.0672] (41 → 43 MiB). The line path is unchanged, so this is probably image or layout: about 2.7 MiB, well inside §2 rule 4's 64 MiB line.
+
+**What this run means.** Claim `python-zero-extra-copy` is held by another peer, who implemented the same mechanism in #3394 (`python-uninit-bytes-handover`). That PR's own frozen run reached the same result. This run is therefore an independent replication, not a candidate for merge. The branch is preserved as evidence and as a source for #3394's Miri wiring (`src/tail.rs`, `miri.yml`). Its tests ran against #3394's head (84 passed; 34 under `PYTHONMALLOC=debug`), as did Miri on that head's `move_back_first`. Those checks are recorded in the B5 review on #3394 (review 6342646580).
