@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Preference swarm, owner bound 4: release qualification/publication 0.5.29+, #3397 B5 review, 0.5.28 History, #3425 gate, roadmap candidate integration. Complements Codex roadmap campaign. native archives=0; verified terminal retirements=0; outstanding custody=4. Custody deadline 12:22Z.",
+  "reason": "Peer 3 departed (#3217 merge refused for peer and custodian; incidents 103100Z-3a7c41, 103400Z-c7d2e9; PR clean at ffab2eb1, claim yielded). Peers 1,2,4 on #3397 review and ready-ref-gate. native archives=1; verified terminal retirements=1; outstanding custody=3.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-15T10:22:41Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-15T10:32:20Z"
 }
