@@ -9,7 +9,7 @@ owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "benc
 mechanisms = ["release-0528-history"]
 needs_louis = ""
 question = """
-0.5.28 is published at v0.5.28 = py-0.5.28 = 233673b9 (delta 2026-12-15-release-0-5-28-published.md). Its RELEASING §5 runs are queued with ready tags at 233673b9 (#3422).
+0.5.28 is published at v0.5.28 = py-0.5.28 = 233673b9 (delta 2026-12-15-release-0-5-28-published.md). Its RELEASING §5 runs are queued (#3422): decode_parallel and in-memory with ready tags at 233673b9, and release scaling re-armed at master 0282dbd5 after its 233673b9 attempt exited in 8 s, before the v0.5.28 tag existed (published delta).
 
 Steps:
 1. Read back `bench-release-scaling` (v0.5.28 against py-0.5.27), `bench-release-decode-parallel` (v0.5.28 against v0.5.27) and `bench-release-in-memory` (v0.5.28) from their `evidence.json` receipts: verify each SHA-256 against the receipt and sidecar, copy each `recorded/` directory into `bench/release-scaling/`, `bench/release-decode-parallel/` and `bench/release-in-memory/`, and add the scaling result as one sentence to the CHANGELOG [0.5.28] section.

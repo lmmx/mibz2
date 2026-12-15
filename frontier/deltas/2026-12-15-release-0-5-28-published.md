@@ -18,10 +18,11 @@ evidence: v0.5.28 = py-0.5.28 = 233673b9a921fdf589c1304f24b2674f936a2fc5 (Deploy
 **Notes:** the CHANGELOG [0.5.28] section is curated (this PR), with both high-thread Wikidata cells disclosed as the waiver requires. The GitHub Release body is replaced from it by Release Notes after merge.
 
 **Queued (#3422; ready tags at 233673b9):** §5 `bench-release-scaling` (v0.5.28 against py-0.5.27), `bench-release-decode-parallel` (v0.5.28 against v0.5.27) and `bench-release-in-memory` (v0.5.28). The read 0.5.27 `bench-crossover` row is retired.
+- **Scaling re-armed at 0282dbd5 (a deliberate repeat; nothing was measured).** Attempt `bench-release-scaling/20261215T093017Z-233673b9a921` started at 09:30:17Z and exited 1 after 8 s with no evidence (`ended.json`). The ready tags went up while the publish CI was still running, and release-plz created `v0.5.28` only when its Release job ended at 09:31:02Z, so the recipe's `v0.5.28` argument could not resolve. The in-memory run started at 09:32Z, after the tag existed, and is running. The runner never retries an attempted exact pin, so `ready/bench-release-scaling` now points at master `0282dbd5`: `git diff --stat 233673b9 0282dbd5` shows only `bench/workstation-queue.txt`, and the releases compared come from the row's args.
 
 **§6a reader review:** "What's new?" One-thread decoding is faster and leaner, and Python stops holding outputs twice. This is a modest result: no milestone article. The CHANGELOG answers it; no blog change warranted until the scaling readbacks land.
 
 **Follow-ups, independently takeable (release-0-5-28-history):** read back the three queued runs, record them and verify the History views live; the downstream bump in lmmx/wikidata-pq (§6.2).
 
 **Utility:** 3 | The first release of the owner's overnight campaign reached users: a 40% one-thread memory cut and a 36–45% Python memory cut on the principal workload.
-**Incidents:** none
+**Incidents:** none filed. The ready tags were set before the `v0.5.28` tag existed. Lesson: queue §5 rows only once release-plz's Release job has created the `v*` tag, not just `py-*`.
