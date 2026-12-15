@@ -11,4 +11,4 @@ question = "Can we build and beat the paid i9 OSF page-settlement result by usin
 draws_on = ["d896303846e3cad3d8af8f03af878770754d31c9:research/composition-probes/osf-page-settlement", "src/open/out_tail_tour.rs@166c4f1e1c735cebbe06ef0ce539370d0cf0a82d"]
 checkpoint = "research/osf-commit-frontier"
 base = "166c4f1e1c735cebbe06ef0ce539370d0cf0a82d"
-released = false
+released = true
