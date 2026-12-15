@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--packed-quantum-uninit-spell",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "candidate": "c2cebbdddda1c0e366c21123078e017f755ebe60",
+    "baseline": "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
+  },
+  "note": "Unpinned i9-10900K 10T public whole-block pool on Wikidata repeated four times in each child (838,800,784 B, full ab streaming hash 0bb184f44d120804). Compares unmodified stock against zero-dispatch fat-LTO standalone builds of u_only (UninitOut MaybeUninit<u8>), w_u_s_o (W_SPELL_V4 + UninitOut + SelfDesc16 + ord_regw_pre), and p_u_s_o (PackedQuantumV4 + UninitOut + SelfDesc16 + ord_regw_pre). See research/composition-probes/packed-quantum-uninit-spell/README.md and B5.md. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence. Comparative development only; no production or adoption claim.",
+  "batches": 2,
+  "rounds_per_batch": 10,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/packed-quantum-uninit-spell/child.sh",
+      "u_only@research/composition-probes/packed-quantum-uninit-spell/child.sh",
+      "w_u_s_o@research/composition-probes/packed-quantum-uninit-spell/child.sh",
+      "p_u_s_o@research/composition-probes/packed-quantum-uninit-spell/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/packed-quantum-uninit-spell/child.sh": "e834c170e4aeb9e99528b8d014b78f13248d34988d466379c52ca1295e71a48c"
+    }
+  }
+}
