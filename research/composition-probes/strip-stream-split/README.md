@@ -64,3 +64,15 @@ fold, minor/major faults, user/system ticks and anonymous huge KiB.
 The prototype duplicates the pinned AVX2 bitmap and MTF reader at staging
 time. Its writes to the new streams are safe Rust. Production B5 review
 and malformed-input qualification remain separate obligations.
+
+### Reducing producer work, 1.99.1
+
+Run `bash runprobe.sh "$d/p2" "$W"`, likewise p3 with argument
+`flat` and p4 with `flat dual`. np2 inlines the strip and reduces the
+symbol max, np3 defers all except the singleton insertion to strip
+settlement, np4 writes both provisional destinations per event, advancing
+only one. Paired median combined ratios 1.0370, 1.0321, 1.0657.
+Dual also grows strip storage to 635,304 B and touches dead tails.
+Stop the dual write. The branch needs to disappear from the serial MTF
+chain without a second store. The header and execution plan in PROTOCOL.md
+still apply. Use bfb02a952 for the original p1 and s1, s2 commands.

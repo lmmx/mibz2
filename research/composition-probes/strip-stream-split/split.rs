@@ -9,7 +9,7 @@ pub(crate) struct Split {
 }
 
 impl Split {
-    #[inline(never)]
+    #[inline(always)]
     fn strip(&mut self, pos: u32, prior: u32, w: u32, a: u8, p: u32) {
         self.records += ((w-1)/127) as usize;
         if p.wrapping_sub(pos) < w {
@@ -32,7 +32,7 @@ pub(crate) fn split_front(b: &crate::block::CompactSymbols, f:&mut Runs, k:Kerne
     #[cfg(target_arch="x86_64")]
     if front_fast(k) && b.syms.pos256.is_empty() && b.max_len<=900_000 &&
         b.syms.bytes.len()<=900_000 && b.eob>=2 && b.eob<=257 &&
-        b.syms.bytes.iter().all(|&v| u16::from(v)<b.eob) {
+        u16::from(b.syms.bytes.iter().copied().max().unwrap_or(0))<b.eob {
         let mut seen=[false;256];
         for &v in &b.seq_to_unseq[..usize::from(b.eob-1)] {
             if std::mem::replace(&mut seen[v as usize],true){return None;}

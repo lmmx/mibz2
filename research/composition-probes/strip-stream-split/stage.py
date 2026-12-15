@@ -22,6 +22,21 @@ def overlay(src):
     Some(pos as usize)
 }
 '''
+    if 'flat' in sys.argv:
+        body=body.replace((HERE/'emit.rs').read_text(),(HERE/'flat.rs').read_text())
+        body=body[:body.index('    t.runs=f.lit')]+(HERE/'settle.rs').read_text()+body[body.index('    Some(pos as usize)'):]
+    if 'dual' in sys.argv:
+        body=body.replace((HERE/'flat.rs').read_text(), (HERE/'dual.rs').read_text())
+        body=body.replace('    let p=b.orig_ptr;', (HERE/'dual_end.rs').read_text()+'    let p=b.orig_ptr;')
+        body=body.replace('            t.records-=1;\n            t.runs-=1;', '')
+        body=body.replace('        let l=p-x;', '''        let mut at=0;
+        let mut left=t.mark;
+        while left!=0 {
+            left-=u32::from(t.thin[at] as u8);
+            at+=1;
+        }
+        t.thin.insert(at,((c<<8)|1) as u16);
+        let l=p-x;''')
     r.write_text(s+(HERE/'split.rs').read_text()+body)
     insert(r,'pub struct Runs {','pub struct Runs {\n    pub(crate) split: Split,')
     insert(r,'            runs: Vec::new(),','            split: Split::default(),\n            runs: Vec::new(),')
