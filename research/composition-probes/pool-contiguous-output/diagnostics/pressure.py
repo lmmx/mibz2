@@ -53,6 +53,7 @@ def probe(directory, size, level):
     print(f"{path.stem} input={path.stat().st_size} compressed bytes", flush=True)
     check("shipped", path, expected.hexdigest())
     ok = check("placed", path, expected.hexdigest())
+    ok = check("recover", path, expected.hexdigest()) and ok
     path.unlink()
     return ok
 

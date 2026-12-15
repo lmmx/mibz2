@@ -1,0 +1,66 @@
+# Bounded growth for the contiguous vector
+
+The speculative vector at the reviewed i9 pin can abort on valid low-ratio
+streams under resource limits. The address-space probes in this directory
+document the failure. This separate branch tests a portable, safe-Rust
+recovery strategy. There is no change to #3430 or to its registered attempt.
+Never set a ready tag to this branch.
+
+## Algorithm
+
+The first request is at most the shipped `max(4 × input, 1 MiB)`, the
+speculation cap and one 32 MiB step. Each request uses
+`Vec::try_reserve_exact` before any initialisation. A failed request
+refuses the entire attempt. The output vector, speculative state and
+worker scratch drop before recovery calls the shipped decoder.
+
+The scheduler pauses before taking any block whose known length exceeds
+the remaining destination. Already issued jobs finish, every scoped
+worker joins and the unassigned tail is detached from the scheduler.
+Unassigned plans, pending buffers, the completed prefix and per-worker
+scratch survive this boundary. The next epoch receives a fresh borrow
+beginning exactly after the assigned prefix. Each block is planned once
+and placed once on a successful call. No worker reference to the vector
+can cross a growth operation.
+
+Let `p` be the assigned prefix and `n` the complete next block length.
+When `p + n` would exceed the cap the attempt refuses. Otherwise the next
+request is at most `p + max(n, min(step, p + n))`. It fits the complete
+waiting block, exceeds the previous limit and is at most `2 × (p + n)`.
+Thus on successful decoding the largest request is bounded by the greater
+of the shipped first reservation and twice the decoded length. The
+original 1 GiB, input and block-count ceilings still apply. This bounds
+destination requests. An allocator may round up, and workspace and thread
+memory remain additional.
+
+## Costs and limitations
+
+A safe, fallible vector allocates uninitialised capacity and subsequently
+zeroes the new extent with `resize`. First touch and zero fill can run on
+the caller. Each epoch joins and restarts threads. A growing allocation
+may also move and copy earlier output. At most one 32 MiB step or the
+currently waiting block is initialised ahead of the prefix. This bounds
+the added writes without making them free. A production move to spare
+capacity would need a separate initialisation proof, independent safety
+review and a complete new measurement. Scratch allocations and the
+fallback retain the shipped allocation-failure behaviour.
+
+## Verification
+
+From this branch's root, build and run
+
+```sh
+D=research/composition-probes/pool-contiguous-output
+cargo test --release --locked --features pooled-division --lib pooled_contiguous_tests
+cargo build --release --locked --features pooled-division --lib
+rustc --edition 2021 -O --extern mibz2=target/release/deps/libmibz2.rlib \
+    -L dependency=target/release/deps "$D/diagnostics/pressure.rs" -o target/pressure
+python3 "$D/diagnostics/pressure.py" target/pressure
+```
+
+The driver now adds a third arm. A 48 MiB speculative limit forces a
+refusal after the first 32 MiB epoch and a full retry through the public
+decoder. Both that fallback and the direct arm must produce the exact
+expected digest on every constrained input. The unit tests inject a real
+`TryReserveError` after an already verified prefix and exercise boundaries
+smaller than one block, multiple worker counts and late CRC failure.

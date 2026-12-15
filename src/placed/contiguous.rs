@@ -200,6 +200,8 @@ struct State<'a> {
     pending: Vec<Option<Buffer>>,
     free: Vec<Buffer>,
     failed: bool,
+    /// Whole length required by the next unassigned block. Zero while running.
+    need: usize,
 }
 
 struct Pool<'a> {
@@ -220,16 +222,17 @@ impl<'a> Pool<'a> {
         let mut st = self.state.lock().unwrap();
         loop {
             let i = st.front;
-            if st.failed || i == st.pending.len() {
+            if st.failed || st.need != 0 || i == st.pending.len() {
                 return None;
             }
-            if let Some(buf) = st.pending[i].take() {
+            if st.pending[i].is_some() {
                 let plan = st.plans[i].expect("buffer accompanies its plan");
                 if plan.len > st.tail.len() {
-                    st.failed = true;
+                    st.need = plan.len;
                     self.moved.notify_all();
                     return None;
                 }
+                let buf = st.pending[i].take().unwrap();
                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
                 st.tail = tail;
                 st.front += 1;
@@ -245,8 +248,14 @@ impl<'a> Pool<'a> {
         }
     }
 
-    fn worker(&self, data: &[u8], bits: &[u64], levels: &[u32], k: Kernels) -> Option<()> {
-        let mut decoder = Decoder::default();
+    fn worker(
+        &self,
+        data: &[u8],
+        bits: &[u64],
+        levels: &[u32],
+        k: Kernels,
+        decoder: &mut Decoder,
+    ) -> Option<()> {
         while let Some(job) = self.take() {
             match job {
                 Work::Plan(i, mut buf) => {
@@ -318,63 +327,119 @@ fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
     !data.is_empty() && bit / 8 == data.len() as u64 && next == bits.len()
 }
 
-fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
-    if bits.len() > MAX_BLOCKS {
-        return None;
-    }
-    let workers = workers.clamp(1, MAX_WORKERS).min(bits.len().max(1));
-    let mut level = 9;
-    let levels: Vec<_> = bits
-        .iter()
-        .map(|&bit| {
-            if let Some(l) = header_level(data, bit) {
-                level = l;
-            }
-            level
-        })
-        .collect();
-    let size = output.len();
-    let pool = Pool {
-        state: Mutex::new(State {
+impl State<'static> {
+    fn fresh(count: usize) -> Self {
+        State {
             next: 0,
             front: 0,
-            tail: output,
-            plans: vec![None; bits.len()],
-            pending: (0..bits.len()).map(|_| None).collect(),
+            tail: &mut [],
+            plans: vec![None; count],
+            pending: (0..count).map(|_| None).collect(),
             free: Vec::new(),
             failed: false,
-        }),
-        moved: Condvar::new(),
-        window: workers * WINDOW_PER_WORKER,
-    };
-    let k = Kernels::detect();
-    let run = || {
-        // Wake every waiter even when a speculative parse panics. No
-        // reference to the destination survives the enclosing scope.
-        if !matches!(
-            catch_unwind(AssertUnwindSafe(|| pool.worker(data, bits, &levels, k))),
-            Ok(Some(()))
-        ) {
-            pool.cancel();
+            need: 0,
         }
-    };
-    std::thread::scope(|scope| {
-        for _ in 1..workers {
-            if std::thread::Builder::new()
-                .spawn_scoped(scope, run)
-                .is_err()
-            {
-                pool.cancel();
-                return;
-            }
-        }
-        run();
-    });
-    let st = pool.state.into_inner().ok()?;
-    if st.failed || st.front != bits.len() || !valid(data, bits, &st.plans) {
-        return None;
     }
-    Some(size - st.tail.len())
+}
+
+impl State<'_> {
+    /// Rebind only after an epoch has joined. Completed prefixes cannot
+    /// be referenced, and a pending block has no assigned destination.
+    fn rebind(self, tail: &mut [u8]) -> State<'_> {
+        State {
+            next: self.next,
+            front: self.front,
+            tail,
+            plans: self.plans,
+            pending: self.pending,
+            free: self.free,
+            failed: self.failed,
+            need: 0,
+        }
+    }
+}
+
+struct Decode<'a> {
+    data: &'a [u8],
+    bits: &'a [u64],
+    levels: Vec<u32>,
+    decoders: Vec<Decoder>,
+    k: Kernels,
+}
+
+impl<'a> Decode<'a> {
+    fn new(data: &'a [u8], bits: &'a [u64], workers: usize) -> Option<Self> {
+        if bits.len() > MAX_BLOCKS {
+            return None;
+        }
+        let workers = workers.clamp(1, MAX_WORKERS).min(bits.len().max(1));
+        let mut level = 9;
+        let levels = bits
+            .iter()
+            .map(|&bit| {
+                if let Some(l) = header_level(data, bit) {
+                    level = l;
+                }
+                level
+            })
+            .collect();
+        Some(Decode {
+            data,
+            bits,
+            levels,
+            decoders: (0..workers).map(|_| Decoder::default()).collect(),
+            k: Kernels::detect(),
+        })
+    }
+
+    fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
+        let pool = Pool {
+            state: Mutex::new(state),
+            moved: Condvar::new(),
+            window: self.decoders.len() * WINDOW_PER_WORKER,
+        };
+        let run = |decoder: &mut Decoder| {
+            // Wake every waiter even when a speculative parse panics. No
+            // reference to the destination survives the enclosing scope.
+            if !matches!(
+                catch_unwind(AssertUnwindSafe(|| {
+                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
+                })),
+                Ok(Some(()))
+            ) {
+                pool.cancel();
+            }
+        };
+        std::thread::scope(|scope| {
+            let (primary, others) = self.decoders.split_first_mut().unwrap();
+            for decoder in others {
+                if std::thread::Builder::new()
+                    .spawn_scoped(scope, || run(decoder))
+                    .is_err()
+                {
+                    pool.cancel();
+                    return;
+                }
+            }
+            run(primary);
+        });
+        let st = pool.state.into_inner().ok()?;
+        if st.failed {
+            return None;
+        }
+        if st.need == 0 && (st.front != self.bits.len() || !valid(self.data, self.bits, &st.plans))
+        {
+            return None;
+        }
+        Some(st)
+    }
+}
+
+fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
+    let mut decode = Decode::new(data, bits, workers)?;
+    let size = output.len();
+    let st = decode.epoch(State::fresh(bits.len()).rebind(output))?;
+    (st.need == 0).then_some(size - st.tail.len())
 }
 
 /// Fill a caller-owned destination. Only the returned prefix is valid. On
@@ -385,29 +450,99 @@ pub fn try_decode_into(data: &[u8], dst: &mut [u8], workers: usize) -> Option<us
     place(data, &candidates(data, workers)?, dst, workers)
 }
 
-/// Whole-output research arm. The boolean records fallback to production.
-/// The destination is initially zeroed (normally demand-paged on Linux).
-/// Its length is only an estimate and cannot authorise any output access.
-#[doc(hidden)]
-pub fn decode_whole(data: &[u8], threads: usize, workers: usize) -> Result<(Vec<u8>, bool), Error> {
+/// Cap explicit initialisation past the last assigned prefix. A single
+/// larger RLE1 block is admitted only when its exact size is known.
+const STEP: usize = 32 << 20;
+
+/// The fallible reserve precedes all initialisation of the new epoch.
+/// Reuse the vector's spare capacity, but expose only initialised bytes.
+fn grow(out: &mut Vec<u8>, end: usize) -> Option<()> {
+    out.try_reserve_exact(end.checked_sub(out.len())?).ok()?;
+    out.resize(end, 0);
+    Some(())
+}
+
+fn attempt(
+    data: &[u8],
+    workers: usize,
+    step: usize,
+    mut extend: impl FnMut(&mut Vec<u8>, usize) -> Option<()>,
+) -> Option<Vec<u8>> {
     let workers = workers.clamp(1, MAX_WORKERS);
-    let Some(bits) = candidates(data, workers) else {
-        return crate::decode_parallel(data, threads).map(|out| (out, true));
-    };
+    let bits = candidates(data, workers)?;
     let cap = data
         .len()
         .saturating_mul(24)
         .min(bits.len().saturating_mul(PER_BLOCK))
         .min(MAX_OUTPUT);
-    let mut dst = vec![0u8; cap];
-    if let Some(n) = place(data, &bits, &mut dst, workers) {
-        dst.truncate(n);
-        dst.shrink_to_fit();
-        return Ok((dst, false));
+    let mut decode = Decode::new(data, &bits, workers)?;
+    let mut carry = State::fresh(bits.len());
+    let mut dst = Vec::new();
+    let mut at = 0;
+    let mut end = data
+        .len()
+        .saturating_mul(4)
+        .max(PER_BLOCK)
+        .min(step)
+        .min(cap);
+    loop {
+        extend(&mut dst, end)?;
+        let st = decode.epoch(carry.rebind(&mut dst[at..]))?;
+        at = end - st.tail.len();
+        let need = st.need;
+        if need == 0 {
+            dst.truncate(at);
+            dst.shrink_to_fit();
+            return Some(dst);
+        }
+        // Nothing written into this block yet. Retain its plan, any
+        // speculative plans after it, and each worker's scratch. Never
+        // grow a vector while any worker can still borrow its elements.
+        if need > cap - at {
+            return None;
+        }
+        carry = st.rebind(&mut []);
+        // Limit growth to the smaller of one step and the next
+        // proved prefix, but always fit the entire waiting block.
+        // Before the first plan we used at most the shipped initial
+        // epoch. Thereafter every request is at most twice that prefix.
+        let advance = step.min(at + need).max(need);
+        end = at.saturating_add(advance).min(cap);
     }
-    drop(dst);
-    drop(bits);
-    crate::decode_parallel(data, threads).map(|out| (out, true))
+}
+
+fn recover(
+    data: &[u8],
+    threads: usize,
+    attempt: Option<Vec<u8>>,
+) -> Result<(Vec<u8>, bool), Error> {
+    match attempt {
+        Some(out) => Ok((out, false)),
+        None => crate::decode_parallel(data, threads).map(|out| (out, true)),
+    }
+}
+
+/// Private follow-up to the reviewed vector arm. Only use fallible
+/// reservations, bounded epochs and complete-block prefix decisions.
+#[doc(hidden)]
+pub fn decode_whole(data: &[u8], threads: usize, workers: usize) -> Result<(Vec<u8>, bool), Error> {
+    decode_limited(data, threads, workers, MAX_OUTPUT)
+}
+
+/// Limit speculative destination requests, without imposing a decoded
+/// size limit on the public fallback. Used to exercise pressure recovery.
+#[doc(hidden)]
+pub fn decode_limited(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    limit: usize,
+) -> Result<(Vec<u8>, bool), Error> {
+    let direct = attempt(data, workers, STEP, |dst, end| {
+        (end <= limit).then_some(())?;
+        grow(dst, end)
+    });
+    recover(data, threads, direct)
 }
 
 // Included by CI's `--features pooled-division --lib pooled` filter.
@@ -561,5 +696,66 @@ mod pooled_contiguous_tests {
             let got = decode_whole(data, 2, 2).map(|(out, _)| out);
             assert_eq!(got, want, "case {i}");
         }
+    }
+
+    #[test]
+    fn epoch_joins_keep_every_plan_and_finish_exactly_once() {
+        let raw = noise(555_555);
+        let enc = bzip2(&raw, "-1");
+        let bits = block_magics(&enc, 2);
+        assert!(bits.len() >= 5);
+        for workers in [1, 2, 5, MAX_WORKERS] {
+            for step in [1, 100_000, 202_137, 555_554, 555_555] {
+                let mut grows = 0;
+                let out = attempt(&enc, workers, step, |dst, end| {
+                    grows += 1;
+                    assert!(end > dst.len());
+                    grow(dst, end)
+                });
+                assert!(out.as_deref() == Some(raw.as_slice()));
+                if step < raw.len() {
+                    assert!(grows >= 2);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reservation_refusal_after_real_writes_replays_the_public_decoder() {
+        let raw = noise(315_000);
+        let enc = bzip2(&raw, "-1");
+        let mut calls = 0;
+        let out = attempt(&enc, 4, 120_000, |dst, end| {
+            calls += 1;
+            if calls == 2 {
+                assert_eq!(&dst[..90_000], &raw[..90_000]);
+                // Real TryReserveError without a process-wide OOM.
+                return grow(dst, usize::MAX);
+            }
+            grow(dst, end)
+        });
+        assert_eq!(calls, 2);
+        assert!(out.is_none());
+        let (bytes, fallback) = recover(&enc, 4, out).unwrap();
+        assert!(fallback);
+        assert!(bytes == raw);
+    }
+
+    #[test]
+    fn late_corruption_after_multiple_growths_preserves_error() {
+        let mut enc = bzip2(&noise(315_000), "-1");
+        let n = enc.len();
+        enc[n - 2] ^= 0x40;
+        let mut calls = 0;
+        let out = attempt(&enc, 4, 120_000, |dst, end| {
+            calls += 1;
+            grow(dst, end)
+        });
+        assert!(calls >= 3);
+        assert!(out.is_none());
+        assert_eq!(
+            recover(&enc, 4, out).unwrap_err(),
+            crate::decode_parallel(&enc, 4).unwrap_err()
+        );
     }
 }
