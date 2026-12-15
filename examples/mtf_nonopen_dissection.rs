@@ -5,6 +5,11 @@
 //!   cargo run --release --example mtf_nonopen_dissection -- exact       /tmp/mtf-nonopen-corpora
 //!   cargo run --release --example mtf_nonopen_dissection -- bench       /tmp/mtf-nonopen-corpora
 //!   cargo run --release --example mtf_nonopen_dissection -- bench_final /tmp/mtf-nonopen-corpora
+// x86_64-only kernels: off x86_64 their helpers go unused (aarch64 clippy, aarch64.yml)
+#![cfg_attr(
+    not(target_arch = "x86_64"),
+    allow(dead_code, unused_imports, unused_mut)
+)]
 
 use mibz2::block::Symbols;
 use mibz2::mtf::{self, CHECKPOINT};

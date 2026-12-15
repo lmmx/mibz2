@@ -47,6 +47,11 @@
 //! item from the same bit at the same level, and what it then holds is what that read gives.
 //! The finder is a hint: a false candidate costs time, a missed one costs time (the joiner
 //! reads the block itself), and neither can change a byte or an error.
+// x86_64-only kernels: off x86_64 their helpers go unused (aarch64 clippy, aarch64.yml)
+#![cfg_attr(
+    not(target_arch = "x86_64"),
+    allow(dead_code, unused_imports, unused_mut)
+)]
 
 use mibz2::bits::Bits;
 use mibz2::block::{read_item, Item, Symbols, BLOCK_MAGIC, END_MAGIC};

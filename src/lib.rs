@@ -240,7 +240,10 @@ impl Kernels {
 
     /// These kernels with some turned off: each one kept only where both `self` has it and
     /// its argument is `true`. It can only take features away, so it is safe (for example
-    /// `Kernels::detect().restrict(true, false)`, the SIMD MTF with the table CRC).
+    /// `Kernels::detect().restrict(true, false)`, the SIMD MTF with the table CRC). The
+    /// arguments name the x86_64 features and stand for their aarch64 twins as well: `avx2`
+    /// also gates NEON (the same three kernels) and `clmul` also gates PMULL (the CRC), so
+    /// `restrict(false, false)` is [`Kernels::scalar`] on either architecture.
     #[must_use]
     pub const fn restrict(self, avx2: bool, clmul: bool) -> Self {
         Kernels {

@@ -227,7 +227,9 @@ unsafe fn unrle_avx2_2load(rle: &[u8], out: &mut Vec<u8>) -> Result<(), ErrorKin
     unrle_scalar(rle, out, i)
 }
 
-/// ARMv8 NEON twin of `unrle_avx2`: tests 64 positions at once via 5 contiguous 16-byte loads,
+/// ARMv8 NEON counterpart of `unrle_avx2_2load` (same output, same `n + 64` reservation;
+/// a 5-load `vextq_u8` scan with `extend_from_slice` copies, not that kernel's direct
+/// stores): tests 64 positions at once via 5 contiguous 16-byte loads,
 /// `vextq_u8` shifts, `vceqq_u8` compares, and a single `vmaxvq_u32` fast-skip, followed by
 /// 16-position windows and the scalar tail.
 ///

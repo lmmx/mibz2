@@ -12,6 +12,11 @@
 //! canonical bit-by-bit oracle on all 431 blocks of `corpora/wikidata.bz2` (24,979,299 symbols)
 //! plus synthetic edge cases (sym 256, EOB, `SUB_PTR`, `decode_group_slice`, `decode_slow`,
 //! and `BadHuffmanCode`).
+// x86_64-only kernels: off x86_64 their helpers go unused (aarch64 clippy, aarch64.yml)
+#![cfg_attr(
+    not(target_arch = "x86_64"),
+    allow(dead_code, unused_imports, unused_mut)
+)]
 
 use std::hint::black_box;
 use std::time::Instant;
