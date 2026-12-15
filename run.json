@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "02:48Z sweep: peers 4, 5 running; peers 3, 6 idle with own armed checks / awaiting review, not terminal. Final sweep armed 02:54Z. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "Custody deadline 02:57:22Z reached (final sweep 02:55Z). pref swarm, owner bound 6 (#3389 overnight delivery mix), all started, no refusal, no refill. Delivered: #3047 merged 2a34e816 (one-thread routing); #3394 merged bb6d710c (Python whole-output copy elimination, B5 review + independent replication #3396); release-0-5-28 registered (#3400) and re-pinned bb6d710c (#3404). Native archives 2 (peers 1, 2: holds released, unpushed_work false). Outstanding custody 4, none terminal, work and holds on origin, independently takeable: peer 4 holds release-0-5-28 (to 09:46Z; first preflight VALID FAIL Wikidata 20T +1.5%, owner \u00a73.5 waiver requested #3407; second i9 preflight at bb6d710c running; low-thread worker-only rescue next); peer 5 holds decoder-composition--u8-handover-production (to 09:12Z; PR #3399 CI, i9 adoption pending); peer 6 holds aarch64-neon-pmull-kernels (to 10:00Z; PR #3397 awaits independent B5 review, targets 0.5.29); peer 3 holds python-decompress-shrink-behind (to 07:08Z; parallel fill on build/python-handover-parallel-fill, rebase after #3394). Left unarchived. No refill, successor or further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 4,
-  "updated_at": "2026-12-15T02:48:34Z"
+  "updated_at": "2026-12-15T02:56:23Z"
 }
