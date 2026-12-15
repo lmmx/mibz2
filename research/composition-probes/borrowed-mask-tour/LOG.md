@@ -56,3 +56,39 @@ Compare paid variants at 16 and 8 bytes per address unit with a single
 fallback on oversized dictionaries, which counts. Same train thresholds
 as stage 1. No competing slot8 hot tier, word classification masks, RLE
 edits or page settlement. Keep the stock order and evacuation.
+
+The price build reports 95.37% <=32 B, with 118/118 and 116/118
+fitting 16- and 8-byte units, max 86,592 and 75,280 bytes. Proceed.
+
+Screen units (grid.py units stock unit16 unit8 stock_diag unit16_diag unit8_diag):
+unit16 1.034, unit8 0.947. Phase ratios 0.864 and 0.820, with unrelated
+phase 1 also at 0.881 and 0.817. The apparent lead earns diagnosis only.
+Stock varies by 1.87x. Scope future screens to local alternation within
+windows, equal order, same fold, median paired log-ratio over windows and
+rounds. Advance at >=2% whole CPU in train or >=15% phase for a further
+distinct composition. Price Ir, branch instructions and simulated misses
+on w00 with Callgrind 3.24 (one serial decode including verification).
+No inference to hardware counters. Stock versus unit8 and unit16.
+
+Local paired diagnostic (pairs.py local unit8 unit16) reversed the ranking:
+unit8 1.027 (11/24), unit16 0.946 (14/24). No reliable win yet. w00 Ir
++3.55% on unit8 despite 5.7% fewer simulated conditional misses, 265320
+indirect branches versus 245945. All 5 original arms match all 840 guard
+outcomes including full bytes and errors (see guards.txt).
+
+## 3. Before optimizing the cost exposed by the scaled addresses
+
+Test 16-byte units with a fixed, bounded record arena and overlapping writes
+in construction. Use a single hot output loop and 32-byte chunks in place
+of general long copies. Keep 32 readable/writable bytes of slack. Contrast
+against a 16-byte hot loop on the same layout. Measure w00 instructions,
+train signed paired CPU on six windows, 6 rounds, same cutoffs. Byte gate
+on full train. No held selection. The construction cannot clobber the
+header on a refused attempt. The variable record and the existing flat
+bump tape are disjoint. Demand at least 1% fewer total instructions or 2%
+whole CPU before spending further on this layout.
+
+Stop both accelerated arms. fast16 1.046 (13/36), fast32 1.037 (15/36)
+in fast.tsv. Indirect branches fall from 245945 to about 84k, but total
+instructions rise to 328.4M and 329.2M against 295.5M. Guards identical.
+No mask or scaled-string design advances. No inference from isolated time.

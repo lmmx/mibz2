@@ -14,6 +14,63 @@ target = root / "target/borrowed-mask-tour"
 
 
 def patch(arm, op, tour):
+    if arm in ("unit16","unit8","fast16","fast32"):
+        ep = op.parent / "open/endpoint/out_scratch_flat.rs"
+        s = ep.read_text()
+        start = s.index("        // `hdr`")
+        end = s.index("        let mut cursors",start)
+        s = s[:start]+"""
+        use super::super::out_tail_tour::{record, UNIT};
+        let live = &edges[4*ns..4*ns+live_nodes_words];
+        let bits = (u32::BITS - (stats.retained as u32 - 1).leading_zeros()).max(1);
+        let ceiling = ((1usize << (31-bits)).min(65535) * UNIT).min(96 * 1024);
+        if ceiling < 256 * UNIT { return None; }
+        spelling.reserve_exact(96 * 1024 + 32);
+        spelling.resize(256 * UNIT, 0);
+        for (i,chunk) in spelling.chunks_exact_mut(UNIT).enumerate() {
+            chunk[0] = 1;
+            chunk[1] = i as u8;
+        }
+""" +s[end:]
+        start = s.index("                } else if wlen < INLINE {")
+        end = s.index("                bands.push",start)
+        s = s[:start]+"""                } else {
+                    record(spelling, tape.bytes(p,wlen), a as u8, ceiling)?
+                };
+""" +s[end:]
+        s = s.replace("        Some(cursors)\n", """        inline16.clear();
+        lens.resize(spelling.len()/UNIT, 0);
+        spelling.resize(spelling.len()+32, 0);
+        Some(cursors)\n""",1)
+        ep.write_text(s)
+        swap(op,"        let use_lanes = self.predecessor.is_none()", """        if self.inline16.is_empty() {
+            out_tail_tour::restore(&mut self.inline16, &mut self.lens, &self.spelling);
+        }
+        let use_lanes = self.predecessor.is_none()""")
+        swap(tour, "        let ok = self.spell_out", """        if slots.is_empty() {
+            let ok = self.address_spell(&path,&seg_head,&seg_tail,&seg_tail_len,back_top,long,n,out,links);
+            return ok;
+        }
+        let ok = self.spell_out""")
+        unit = arm[4:] if arm.startswith("unit") else "16"
+        tour.write_text(tour.read_text()+(here/"address.rs").read_text().replace("UNIT: usize = 16",f"UNIT: usize = {unit}"))
+        if arm.startswith("fast"):
+            swap(ep,"{record, UNIT}", "{deposit, UNIT}")
+            swap(ep,"spelling.resize(256 * UNIT, 0);","""spelling.resize(96 * 1024 + 32, 0);
+        let mut pos = 256 * UNIT;""")
+            swap(ep,"record(spelling, tape.bytes(p,wlen), a as u8, ceiling)?",
+                 "deposit(spelling, &mut pos, tape.v, p,wlen, a as u8, ceiling)?")
+            swap(ep,"lens.resize(spelling.len()/UNIT, 0);","lens.resize(pos/UNIT, 0);")
+            swap(ep,"spelling.resize(spelling.len()+32, 0);","spelling.truncate(pos+32);")
+            s = tour.read_text()
+            start = s.index("#[inline]\npub(super) fn record")
+            end = s.index("#[inline]\nfn range",start)
+            s=s[:start]+s[end:]
+            start=s.index("#[inline(always)]\nfn transfer")
+            end=s.index("impl Arena",start)
+            fast=(here/"fast.rs").read_text().replace("HEAD: usize = 32", "HEAD: usize = "+arm[4:])
+            tour.write_text(s[:start]+fast+s[end:])
+        return
     if arm == "price":
         swap(op,"if self.tour.try_walk(", """{
             let mut hist = [0usize; 5];
@@ -112,6 +169,9 @@ def build(name):
         if !ok {''')
     if arm != "stock":
         patch(arm, op, tour)
+        if name.endswith("_diag") and arm.startswith("unit"):
+            swap(tour,"            return ok;",'''            eprintln!("tour {m} {ns1} {}", end.elapsed().as_nanos());
+            return ok;''')
     base["build_rlib"].__globals__.update(BASE=folder, BIN=folder)
     opts = ["--cfg", 'feature="out-scratch-flat"']
     lib = base["build_rlib"](name, src, opts)
