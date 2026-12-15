@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3397-neon-pmull"
+holder = "claude-code"
+instance = "2444ef6a71021a6c"
+session = "f00d817f73da"
+claimed_at = "2026-12-15T09:11:55+00:00"
+expires = "2026-12-15T17:11:55+00:00"
+owned_paths = ["research/composition-probes/review-3397-neon-pmull/"]
+mechanisms = ["review-3397"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head B5 safety review of #3397 at f11bdeab686df142b291ffb6227107ef5964820b (aarch64 NEON/PMULL kernels for CRC-32, MTF, runs front, RLE1): sound to integrate after 0.5.28 towards 0.5.29, or findings to resolve?"
+checkpoint = "frontier/review-3397-neon-pmull"
+base = "7786b08d154cde102ed942df3b348ed4de45e48a"
+released = false
