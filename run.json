@@ -5,11 +5,11 @@
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Peer 2 requests an independent reviewer for #3433 (release-ready-ref-gate, head 00dbbd9f4b2c, fail-closed review of bench/run_requests.py check_release_refs/resolve_tag, run-signal.yml, ReleaseRefGate tests); author cannot self-review. All 4 owner-bound peers already started; no launch without owner decision. native archives=3; verified terminal retirements=3; outstanding custody=1.",
+  "reason": "Owner authorised one additional independent reviewer for #3433: launched with source repo, told take one with review preference. Owner also asked peer 2 to run 0.5.29 CI/paired Benchmark concurrently with the sweep; relayed. Custody extended past 12:22Z. native archives=3; verified terminal retirements=3; outstanding custody=2.",
   "requested": 4,
-  "started": 4,
+  "started": 5,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-15T11:36:06Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-15T11:45:01Z"
 }
