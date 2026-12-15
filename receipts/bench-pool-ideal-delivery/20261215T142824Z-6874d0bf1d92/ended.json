@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pool-ideal-delivery/20261215T142824Z-6874d0bf1d92",
+ "ended_at": "2026-12-15T14:34:02Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-ideal-delivery-20261215T142815Z.log",
+ "outcome": "passed",
+ "pin": "6874d0bf1d927eeb85b67949dd9ce24fdcefdff0",
+ "recipe": "bench-pool-ideal-delivery",
+ "schema": 1,
+ "started_at": "2026-12-15T14:28:24Z"
+}
