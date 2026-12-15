@@ -1,0 +1,11 @@
+action = "review-and-run"
+by = "codex"
+claim = "decoder-composition--osf-page-settlement"
+critical = false
+declared_at = 1797335005
+dep = "pr:3446@d896303846e3cad3d8af8f03af878770754d31c9"
+independent = true
+key = "decoder-composition--osf-page-settlement--review-and-run"
+next = "Inspect exact independent review and CI for #3446. Verify/merge the research registration, take the permitted completion row and signal bench-osf-page-settlement-i9 behind releases. Read final receipts and verify score.py at that pin."
+priority = 1
+state = "waiting"
