@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--u8-handover-production",
   "investigation_budget_seconds": 3600,
   "roles": {
-    "candidate": "7c1d03268d8cf168f3ed4bde7104c8471ae50aaa",
+    "candidate": "976d0850a9d20516a20a48eab21f2a432955c871",
     "baseline": "9609e3ae515950a32c6111cd8409b203f42dcb3d"
   },
   "note": "C6 adoption registration (transfer confirmation) of the internal u8 + sparse pos256 symbol handover (SymBuf) across the scanner, the job queue, the workers and the in-memory pool, in the shipped default decoder: the standing PERFORMANCE-POLICY section 2 rule applied on the i9, frozen and independently reviewed before data in research/composition-probes/u8-handover-production/adopt/ADOPTION.md. #2663's adoption harness and rule unchanged (imported through research/composition-probes/osf-production-port's adopt.py pattern): mibz2 (dispatched ab, A/A), cand and base via child.sh. One corpus per panel; panels bench-u8h-adopt-i9{,-text,-runs,-pattern}. Dispatch only where adopt.py --carry <pin> holds. Scored only after verify_grid by adopt.py there.",

@@ -3,7 +3,17 @@
 Run on a 4-vCPU cloud container before any i9 data. They check exactness, the CI matrix and the
 harness. None of them measures the candidate.
 
-## At the candidate `7c1d0326` (registration head `cee7a481` and after carry the same decoder)
+## At the candidate `976d0850` (re-pinned before any review or data)
+
+`976d0850` differs from `7c1d0326` in `src/` only by comments (`5a1636a1`) and tests
+(`976d0850`), both from B5 (`../B5.md`). The built decoder is the same code; the binary's hash
+differs only through debug line information.
+- `cargo clippy --all-targets --all-features -- -D warnings` clean; `cargo test --release` 328
+  passed, 0 failed; `cargo test --features mtf-fold --lib` 246 passed.
+- `child.sh check` (cand built from `976d0850`): 8/8 PASS, the same four hashes as below.
+- `adopt.py --carry HEAD` holds at the registration head.
+
+## At the first candidate `7c1d0326` (registration head `cee7a481`; kept for the record)
 
 - **CI's rust matrix, run locally:** `cargo fmt --check`; `cargo clippy --all-targets
   --all-features -- -D warnings`; `cargo test --release` (326 passed, 0 failed);
