@@ -1,0 +1,33 @@
+            // Every exceptional entry has zero count and zero shift. An
+            // unconditional store can only touch the uncommitted suffix.
+            // Until the final step, both cursor updates are identities
+            // at the first exception, and the next lookup sees it again.
+            batches!(BATCH_SYMS, |batch, bk| {
+                macro_rules! advance {
+                    ($e:expr) => {{
+                        let word = $e;
+                        let at = bk & 15;
+                        batch[at..at+4].copy_from_slice(&(word >> SYM1).to_le_bytes());
+                        bk += (word >> CNT_SH) as usize;
+                        r.buf = r.buf.wrapping_shl(word);
+                    }};
+                }
+                let e0 = self.lut[(r.buf >> 54) as usize];
+                advance!(e0);
+                let e1 = self.lut[(r.buf >> 54) as usize];
+                advance!(e1);
+                let e2 = self.lut[(r.buf >> 54) as usize];
+                advance!(e2);
+                let last = self.lut[(r.buf >> 54) as usize];
+                // Up to 30 bits. No high part can affect the low six.
+                r.live -= e0.wrapping_add(e1).wrapping_add(e2) & 63;
+                r.refill(data);
+                if last >> CNT_SH == 0 {
+                    cold();
+                    slow!(last, ck + bk, batch[bk & 15]);
+                    bk += 1;
+                } else {
+                    advance!(last);
+                    r.live -= last & 15;
+                }
+            });
