@@ -23,7 +23,9 @@ unsafe fn clean_avx(state: u32, src: &[u8]) -> (usize, u32) {
     let mut p = 0usize;
     let mut acc = [_mm_setzero_si128(); 4];
     let rev = _mm_setr_epi8(15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
-    let k = _mm_set_epi64x(xpow_mod(576) as i64, xpow_mod(512) as i64);
+    const HI: i64 = xpow_mod(576) as i64;
+    const LO: i64 = xpow_mod(512) as i64;
+    let k = _mm_set_epi64x(HI, LO);
     // SAFETY: each iterated window is 67 initialized bytes. The 32 byte
     // unaligned loads end at exclusive offsets 34,35,66,67. The checksum
     // loads end at 16,32,48,64. No pointer escapes the window.
