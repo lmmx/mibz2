@@ -58,3 +58,27 @@ frozen `stop_test` clause 2?
 - `tests (macos-15)`: clippy failed on pre-existing non-Linux lints (`src/trace.rs:542`, `unused_mut` off Linux). Those are outside the stop test, which asks for x86_64 and aarch64 Linux clippy. The workflow now runs clippy on Linux only, so this needed no source change.
 - `miri`: interpretation stopped at the aarch64 prefetch's inline asm (`src/bwt.rs`, reached through the runs tests' block check). The asm is now skipped under Miri, since a prefetch is only a hint. Locally, the CRC (PMULL) and RLE1 (NEON) Miri tests had already passed.
 - Local Miri (aarch64 target, `+aes`) after the prefetch gate: `runs::tests::miri_runs_front_edges` and `miri_runs_front_word_boundaries_and_edges` pass (NEON `front_neon`), alongside the CRC and RLE1 Miri tests that passed earlier.
+- `bench` (the registered measurement, ubuntu-24.04-arm, 4 CPUs, rustc 1.99.1 aarch64 host): raw records in `run-49436019469/`.
+  - **Parity:** `mibz2` and `mibz2-scalar` at 1T and 4T give the same SHA-256 as libbzip2 on all seven corpora (5 records per corpus, one digest each).
+  - **Timing:** `mibz2` (NEON + PMULL) against `mibz2-scalar`, 10 rounds paired by round. Wall ratio [95% CI]:
+
+    | corpus | 1T | 4T |
+    |---|---|---|
+    | onebyte | 0.789 [0.779, 0.800] | 0.871 [0.858, 0.884] |
+    | pattern | 0.473 [0.456, 0.490] | 0.853 [0.786, 0.926] |
+    | random | 0.878 [0.871, 0.885] | 0.888 [0.866, 0.910] |
+    | records | 0.851 [0.844, 0.857] | 0.912 [0.876, 0.949] |
+    | runs | 0.830 [0.814, 0.845] | 0.890 [0.870, 0.911] |
+    | text | 0.701 [0.699, 0.703] | 0.783 [0.752, 0.816] |
+    | wikidata | 0.479 [0.477, 0.481] | 0.577 [0.564, 0.590] |
+
+  - **Peak RSS** (median ratio): every 1T cell is 1.0000, except Wikidata at 1.0032. At 4T: text 1.1056, Wikidata 1.0889, pattern 1.0488, records 0.9523, and the rest within ±1.2%.
+
+**Verdict (frozen clause 2): PASS.**
+- The wall 95% CI upper bound is `<= 0.900` at 1T on all 7 of 7 corpora, text (0.703) and Wikidata (0.481) included.
+- No cell's lower bound exceeds 1.015; the largest lower bound is 0.876.
+- Every 1T peak-RSS ratio is `<= 1.020` (max 1.0032).
+
+On these runners, Wikidata decodes 2.09x faster at one thread (0.468 s against 0.977 s for 210 MB, about 449 MB/s) and 1.73x faster at four.
+
+**Reported, outside clause 2:** at 4T, peak RSS is higher for text (+10.6%, +5.3 MiB) and Wikidata (+8.9%, +6.5 MiB). These are consistent with a faster decoder holding more decoded blocks in flight before the consumer drains them, the same plan with less wait. They are reported here for PERFORMANCE-POLICY §2 rule 4's weighing beside the 4T wall gains, and decide nothing. Clause 1 (independent B5 review, native tests and Miri green at the head) is judged separately.

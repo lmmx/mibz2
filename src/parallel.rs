@@ -6360,7 +6360,8 @@ mod plan_tests {
             )
         };
         // (the quota is read on any Linux, whatever the architecture: `cpu_quota`)
-        let unlimited = if cfg!(target_os = "linux") {
+        let linux = cfg!(target_os = "linux");
+        let unlimited = if linux {
             Quota::Unlimited
         } else {
             Quota::Unknown
@@ -6399,7 +6400,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "max 100000\n")
                     .file(parent, "800000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(8.0)
                 } else {
                     Quota::Unknown
@@ -6408,7 +6409,7 @@ mod plan_tests {
             (
                 "an inherited quota of ten",
                 hierarchy().file(parent, "1000000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(10.0)
                 } else {
                     Quota::Unknown
@@ -6419,7 +6420,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "1500000 100000\n")
                     .file(parent, "1200000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(12.0)
                 } else {
                     Quota::Unknown
