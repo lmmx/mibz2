@@ -30,15 +30,6 @@ use std::arch::x86_64::*;
 /// Minimum selector count to compile operand tables (tiny runt blocks fall back to stock Huff).
 pub const OPERAND_RUNT_GATE: usize = 64;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum GiveMode {
-    /// Both `next` and `give` use `vpshufb` + `pack` (mirrors `encoded.hpp`).
-    Pshufb,
-    /// `vpshufb` strictly for the 1-cycle `next` state recurrence; `give[k][s & 15]` is a
-    /// scalar off-critical-path byte load (cuts Port-5 shuffle uops by ~3x).
-    ScalarGive,
-}
-
 #[derive(Default, Clone, Copy, Debug)]
 pub struct OperandStats {
     pub books_used: u64,
@@ -1070,12 +1061,10 @@ impl<const W: usize, const OV: bool> OperandTable<W, OV> {
         struct TNode {
             child: [i16; 2],
             depth: u8,
-            bit: i8,
         }
         let mut nodes = vec![TNode {
             child: [-1, -1],
             depth: 0,
-            bit: -1,
         }];
         let mut live_syms = Vec::<u8>::new();
         for d in 1..=self.ceiling {
@@ -1090,7 +1079,6 @@ impl<const W: usize, const OV: bool> OperandTable<W, OV> {
                             nodes.push(TNode {
                                 child: [-1, -1],
                                 depth: (d - k) as u8,
-                                bit: b as i8,
                             });
                             nodes[v].child[b] = idx as i16;
                         }
@@ -1370,7 +1358,6 @@ pub fn scan_block_operand<const W: usize, const OV: bool, const SCALAR_GIVE: boo
                 };
                 if s == hdr.eob {
                     sc.patches.flush(&sc.chunk[..ck], syms);
-                    ck = 0;
                     r = br_tail.parts().1;
                     run_res = Ok(());
                     break 'runs;

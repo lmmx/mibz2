@@ -163,9 +163,14 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
             return false;
         }
 
+        // Early O(1) reject for near-uniform / high-entropy books (`min_l >= 7` means no
+        // multi-symbol packing and high escape rate at <=16 columns; routes `records`/`random`
+        // straight to stock `Huff` in <50 ns with zero wasted tree build!).
+        if check_escape_gate && min_l >= 7 {
+            return false;
+        }
+
         // Compute Kraft escape mass above each ceiling `h` (in units of 2^-20).
-        // Also reject obviously flat/uniform books early (e.g., min_l >= 7 with max_l <= 9
-        // where almost all leaves live at depth 8 and cannot fit 16 columns at H=8!).
         let mut esc_mass_above = [0u32; MAX_CODE_LEN];
         let mut acc_mass = 0u32;
         for d in (1..=max_l).rev() {
@@ -436,8 +441,8 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
         };
 
         // Smart H-probe: start at `h0 = max_l.min(12).max(h_min)`.
-        // If `h0` fits, step UP to find the deepest fitting H (re-evaluating `chosen_h` only if
-        // the step-up fails); if `h0` fails, step DOWN to `h_min`!
+        // If `h0` fits and its Kraft escape mass is already <= 0.5% (5,243 / 2^20), accept
+        // immediately in ONE single `try_h` pass (no wasted upward probe + restore pass!).
         let h0 = max_l.min(12).max(h_min);
         let mut chosen_h = 0usize;
         let mut chosen_active_n = 0usize;
@@ -459,40 +464,41 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
             chosen_n_shapes = ns;
             chosen_first = f;
             chosen_tokens = sz;
-            let mut h_try = h0 + 1;
-            let mut failed_up = false;
-            while h_try <= max_l {
-                if let Some((an2, ns2, f2, sz2)) = try_h(
-                    h_try,
-                    &mut eff_child,
-                    &mut sub_height,
-                    &mut sub_lo,
-                    &mut sub_shape,
-                    &mut sub_by,
-                    &mut shape_keys,
-                ) {
-                    chosen_h = h_try;
-                    chosen_active_n = an2;
-                    chosen_n_shapes = ns2;
-                    chosen_first = f2;
-                    chosen_tokens = sz2;
-                    h_try += 1;
-                } else {
-                    failed_up = true;
-                    break;
+            if esc_mass_above[h0] > 5_243 {
+                let mut h_try = h0 + 1;
+                let mut failed_up = false;
+                while h_try <= max_l {
+                    if let Some((an2, ns2, f2, sz2)) = try_h(
+                        h_try,
+                        &mut eff_child,
+                        &mut sub_height,
+                        &mut sub_lo,
+                        &mut sub_shape,
+                        &mut sub_by,
+                        &mut shape_keys,
+                    ) {
+                        chosen_h = h_try;
+                        chosen_active_n = an2;
+                        chosen_n_shapes = ns2;
+                        chosen_first = f2;
+                        chosen_tokens = sz2;
+                        h_try += 1;
+                    } else {
+                        failed_up = true;
+                        break;
+                    }
                 }
-            }
-            if failed_up {
-                // Restore `eff_child` / `sub_*` for `chosen_h`.
-                let _ = try_h(
-                    chosen_h,
-                    &mut eff_child,
-                    &mut sub_height,
-                    &mut sub_lo,
-                    &mut sub_shape,
-                    &mut sub_by,
-                    &mut shape_keys,
-                );
+                if failed_up {
+                    let _ = try_h(
+                        chosen_h,
+                        &mut eff_child,
+                        &mut sub_height,
+                        &mut sub_lo,
+                        &mut sub_shape,
+                        &mut sub_by,
+                        &mut shape_keys,
+                    );
+                }
             }
         } else {
             let mut h_try = h0;
@@ -829,7 +835,7 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
     /// Requires SSSE3 + BMI2 (checked before calling); `chunk_ptr` must have `CHUNK_LEN` bytes
     /// with `ck <= CHUNK_STOP + 64`; `safe_end_byte <= data.len().saturating_sub(16)`.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "ssse3,bmi2")]
+    #[target_feature(enable = "avx,bmi2")]
     #[inline(never)]
     unsafe fn decode_groups_leaf(
         &self,
@@ -1129,7 +1135,7 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
     /// Diagnostic-only recurrence loop (measures pure `vpshufb` `next` + `give` traversal speed
     /// with ZERO spelling, separating recurrence cost from spelling cost).
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "ssse3,bmi2")]
+    #[target_feature(enable = "avx,bmi2")]
     #[inline(never)]
     pub unsafe fn diag_recurrence_only_leaf(
         &self,
@@ -1141,31 +1147,60 @@ impl<const W: usize, const NROWS: usize> FastOperandTable<W, NROWS> {
         let mut state_xmm = _mm_setzero_si128();
         let rows_ptr = self.rows.as_ptr();
         let mut acc = 0u64;
-        for _ in 0..groups {
-            let raw = unsafe {
-                u64::from_be((data_ptr.add(byte_idx) as *const u64).read_unaligned())
-            };
-            let bits = raw << off;
-            macro_rules! step {
-                ($shift:expr) => {{
-                    let k = ((bits >> $shift) as u8) as usize;
-                    let row = unsafe { rows_ptr.add(k) };
-                    let give_v = unsafe { _mm_load_si128((*row).give.as_ptr() as *const __m128i) };
-                    let next_v = unsafe { _mm_load_si128((*row).next.as_ptr() as *const __m128i) };
-                    let tok_x = _mm_shuffle_epi8(give_v, state_xmm);
-                    state_xmm = _mm_shuffle_epi8(next_v, state_xmm);
-                    acc = acc.wrapping_add(_mm_cvtsi128_si32(tok_x) as u64);
-                }};
+        if W == 7 {
+            for _ in 0..groups {
+                let raw = unsafe {
+                    u64::from_be((data_ptr.add(byte_idx) as *const u64).read_unaligned())
+                };
+                let bits = raw << off;
+                macro_rules! step7 {
+                    ($shift:expr) => {{
+                        let k = ((bits >> $shift) as u8) as usize;
+                        let row = unsafe { rows_ptr.add(k) };
+                        let give_v = unsafe { _mm_load_si128((*row).give.as_ptr() as *const __m128i) };
+                        let next_v = unsafe { _mm_load_si128((*row).next.as_ptr() as *const __m128i) };
+                        let tok_x = _mm_shuffle_epi8(give_v, state_xmm);
+                        state_xmm = _mm_shuffle_epi8(next_v, state_xmm);
+                        acc = acc.wrapping_add(_mm_cvtsi128_si32(tok_x) as u64);
+                    }};
+                }
+                step7!(56);
+                step7!(49);
+                step7!(42);
+                step7!(35);
+                step7!(28);
+                step7!(21);
+                step7!(14);
+                step7!(7);
+                byte_idx += 7;
             }
-            step!(56);
-            step!(49);
-            step!(42);
-            step!(35);
-            step!(28);
-            step!(21);
-            step!(14);
-            step!(7);
-            byte_idx += 7;
+        } else {
+            for _ in 0..groups {
+                let raw = unsafe {
+                    u64::from_be((data_ptr.add(byte_idx) as *const u64).read_unaligned())
+                };
+                let bits = raw << off;
+                macro_rules! step6 {
+                    ($shift:expr) => {{
+                        let k = ((bits >> $shift) & 0x7f) as usize;
+                        let row = unsafe { rows_ptr.add(k) };
+                        let give_v = unsafe { _mm_load_si128((*row).give.as_ptr() as *const __m128i) };
+                        let next_v = unsafe { _mm_load_si128((*row).next.as_ptr() as *const __m128i) };
+                        let tok_x = _mm_shuffle_epi8(give_v, state_xmm);
+                        state_xmm = _mm_shuffle_epi8(next_v, state_xmm);
+                        acc = acc.wrapping_add(_mm_cvtsi128_si32(tok_x) as u64);
+                    }};
+                }
+                step6!(57);
+                step6!(51);
+                step6!(45);
+                step6!(39);
+                step6!(33);
+                step6!(27);
+                step6!(21);
+                step6!(15);
+                byte_idx += 6;
+            }
         }
         acc.wrapping_add(_mm_cvtsi128_si32(state_xmm) as u64)
     }
@@ -1195,7 +1230,7 @@ pub fn scan_block_fast<const W: usize, const NROWS: usize, const STATS: bool>(
     };
 
     let use_operand_block = hdr.n_sel >= R2_BLOCK_SEL_GATE
-        && std::is_x86_feature_detected!("ssse3")
+        && std::is_x86_feature_detected!("avx")
         && std::is_x86_feature_detected!("bmi2");
     let build_pairs = hdr.n_sel >= PAIR_GATE_SEL;
     let build_triples = hdr.n_sel >= TRIPLE_GATE_SEL;
@@ -1209,6 +1244,7 @@ pub fn scan_block_fast<const W: usize, const NROWS: usize, const STATS: bool>(
     }
 
     let mut any_stock_built = [false; MAX_GROUPS];
+    let mut any_operand_active = false;
     for g in 0..hdr.n_groups {
         if (hdr.used_groups >> g) & 1 != 0 {
             if STATS {
@@ -1218,6 +1254,7 @@ pub fn scan_block_fast<const W: usize, const NROWS: usize, const STATS: bool>(
                 && book_sels[g] >= R2_BOOK_SEL_GATE
                 && sc.op_tables[g].build_from_lens(&hdr.lens[g][..hdr.alpha], true)
             {
+                any_operand_active = true;
                 if STATS {
                     stats.books_operand += 1;
                     stats.ceiling_sum += sc.op_tables[g].ceiling as u64;
@@ -1250,6 +1287,30 @@ pub fn scan_block_fast<const W: usize, const NROWS: usize, const STATS: bool>(
     syms.pos256.clear();
 
     let data = br.parts().0;
+    if !any_operand_active {
+        let (res, r) = crate::stock_u8::decode_runs_stock(
+            &sc.stock_tables,
+            &sc.runs[..hdr.n_runs],
+            hdr.r,
+            data,
+            &mut sc.chunk,
+            &mut sc.patches,
+            syms,
+        );
+        br.set(r);
+        if let Some(t1) = t1 {
+            *exec_ns += t1.elapsed().as_nanos() as u64;
+        }
+        res?;
+        return Ok(ScanItem::Block(ScannedBlock {
+            crc: hdr.crc,
+            orig_ptr: hdr.orig_ptr,
+            seq_to_unseq: hdr.seq_to_unseq,
+            eob: hdr.eob,
+            max_len: hdr.max_len,
+        }));
+    }
+
     let data_len = data.len();
     let mut r = hdr.r;
     let mut ck = 0usize;

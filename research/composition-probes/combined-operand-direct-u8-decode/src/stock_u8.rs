@@ -44,6 +44,7 @@ pub struct SymBuf {
 
 impl SymBuf {
     #[inline]
+    #[allow(dead_code)]
     pub fn clear(&mut self) {
         self.bytes.clear();
         self.pos256.clear();

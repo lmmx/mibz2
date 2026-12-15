@@ -224,12 +224,11 @@ fn verify_corpus(name: &str, data: &[u8], full_decode: bool) -> Result<(), Strin
     while pos < data.len() {
         let level = (data[pos + 3] - b'0') as u32;
         let mut br_ref = mibz2::bits::Bits::at(data, ((pos + 4) as u64) * 8);
-        let mut br_hdr = Bits::at(data, ((pos + 4) as u64) * 8);
 
         loop {
             // Check compiler tables on this block's codebooks (only if not End).
             let hdr_pos = br_ref.bit_pos();
-            br_hdr = Bits::at(data, hdr_pos);
+            let mut br_hdr = Bits::at(data, hdr_pos);
             if let Ok(HeaderOrEnd::Block(h)) = parse_block_header_only(&mut br_hdr, level, &mut runs_buf) {
                 for g in 0..h.n_groups {
                     if (h.used_groups >> g) & 1 != 0 {
@@ -627,10 +626,272 @@ fn cmd_callgrind(arm_name: &str, corpus_path: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Diagnostic decomposition: isolates (a) pure table build time, (b) pure zero-spelling `vpshufb`
+/// recurrence traversal time over the exact payload bytes, (c) full paid scan time, and
+/// (d) exact post-#3399 `u8` `SymBuf` vs `(enters, tokens)` receipt stream bytes.
+fn cmd_diag_split(corpus_path: &Path, rounds: usize) -> Result<(), String> {
+    use operand_v2::FastOperandTable;
+    use stock_u8::{Huff, MAX_ALPHA, MAX_GROUPS, PAIR_GATE_SEL, TRIPLE_GATE_SEL};
+
+    let data = std::fs::read(corpus_path).map_err(|e| format!("read {}: {e}", corpus_path.display()))?;
+
+    struct BlockMeta {
+        payload_start_bit: usize,
+        payload_end_bit: usize,
+        n_groups: usize,
+        alpha: usize,
+        used_groups: u8,
+        n_sel: usize,
+        book_sels: [usize; MAX_GROUPS],
+        lens: [[u8; MAX_ALPHA]; MAX_GROUPS],
+    }
+
+    let mut metas = Vec::new();
+    let mut runs_buf = Box::new([(0u8, 0u16); MAX_SELECTORS]);
+    let mut sc_stock = StockScratch::default();
+    let mut syms = SymBuf::default();
+    let mut pos = 0usize;
+    let mut total_syms = 0usize;
+    let mut total_pos256 = 0usize;
+    let mut bns = 0u64;
+    let mut ens = 0u64;
+
+    while pos < data.len() {
+        let level = (data[pos + 3] - b'0') as u32;
+        let mut br = Bits::at(&data, ((pos + 4) as u64) * 8);
+        loop {
+            let hdr_bit = br.bit_pos();
+            let mut br_hdr = Bits::at(&data, hdr_bit);
+            let hdr_opt = match parse_block_header_only(&mut br_hdr, level, &mut runs_buf)
+                .map_err(|e| format!("hdr err {e}"))?
+            {
+                HeaderOrEnd::Block(h) => {
+                    let mut book_sels = [0usize; MAX_GROUPS];
+                    for &(g, n) in &runs_buf[..h.n_runs] {
+                        book_sels[g as usize] += n as usize;
+                    }
+                    Some((br_hdr.bit_pos() as usize, h, book_sels))
+                }
+                HeaderOrEnd::End(_) => None,
+            };
+            match scan_block_stock_u8(&mut br, level, &mut syms, &mut sc_stock, &mut bns, &mut ens, false)
+                .map_err(|e| format!("scan err {e}"))?
+            {
+                ScanItem::Block(_) => {
+                    let (start_bit, h, book_sels) = hdr_opt.unwrap();
+                    let end_bit = br.bit_pos() as usize;
+                    total_syms += syms.bytes.len();
+                    total_pos256 += syms.pos256.len();
+                    metas.push(BlockMeta {
+                        payload_start_bit: start_bit,
+                        payload_end_bit: end_bit,
+                        n_groups: h.n_groups,
+                        alpha: h.alpha,
+                        used_groups: h.used_groups,
+                        n_sel: h.n_sel,
+                        book_sels,
+                        lens: h.lens,
+                    });
+                }
+                ScanItem::End(_) => {
+                    pos = (br.bit_pos() as usize).div_ceil(8);
+                    break;
+                }
+            }
+        }
+    }
+
+    let total_payload_bits: usize = metas
+        .iter()
+        .map(|m| m.payload_end_bit.saturating_sub(m.payload_start_bit))
+        .sum();
+    let symbuf_bytes = total_syms + total_pos256 * 4;
+    let w7_tiles = total_payload_bits.div_ceil(7);
+    let w6_tiles = total_payload_bits.div_ceil(6);
+    println!(
+        "CORPUS {} blocks={} syms={} pos256={} symbuf_bytes={} payload_bits={} w7_receipt_2B={} ({:.3}x symbuf) w6_receipt_2B={} ({:.3}x symbuf)",
+        corpus_path.file_name().unwrap_or_default().to_string_lossy(),
+        metas.len(),
+        total_syms,
+        total_pos256,
+        symbuf_bytes,
+        total_payload_bits,
+        w7_tiles * 2,
+        (w7_tiles * 2) as f64 / symbuf_bytes as f64,
+        w6_tiles * 2,
+        (w6_tiles * 2) as f64 / symbuf_bytes as f64,
+    );
+
+    // Prebuild one representative active W=7 and W=6 table per block (first active book) for pure recurrence benchmark.
+    let mut tab7_per_blk: Vec<Box<FastOperandTable<7, 256>>> = Vec::with_capacity(metas.len());
+    let mut tab6_per_blk: Vec<Box<FastOperandTable<6, 128>>> = Vec::with_capacity(metas.len());
+    for m in &metas {
+        let mut t7 = Box::new(FastOperandTable::<7, 256>::default());
+        let mut t6 = Box::new(FastOperandTable::<6, 128>::default());
+        for g in 0..m.n_groups {
+            if (m.used_groups >> g) & 1 != 0 {
+                if !t7.active {
+                    let _ = t7.build_from_lens(&m.lens[g][..m.alpha], false);
+                }
+                if !t6.active {
+                    let _ = t6.build_from_lens(&m.lens[g][..m.alpha], false);
+                }
+            }
+        }
+        tab7_per_blk.push(t7);
+        tab6_per_blk.push(t6);
+    }
+
+    let mut stock_t = Box::new(Huff::default());
+    let mut fast7_t = Box::new(FastOperandTable::<7, 256>::default());
+    let mut fast6_t = Box::new(FastOperandTable::<6, 128>::default());
+
+    let mut s_build_s0 = Vec::with_capacity(rounds);
+    let mut s_build_r1 = Vec::with_capacity(rounds);
+    let mut s_build_r2 = Vec::with_capacity(rounds);
+    let mut s_rec_w7 = Vec::with_capacity(rounds);
+    let mut s_rec_w6 = Vec::with_capacity(rounds);
+    let mut s_full_s0 = Vec::with_capacity(rounds);
+    let mut s_full_r1 = Vec::with_capacity(rounds);
+    let mut s_full_r2 = Vec::with_capacity(rounds);
+
+    // Warm
+    let _ = scan_stream::<false, false>(&data, Arm::S0StockU8, false);
+    let _ = scan_stream::<false, false>(&data, Arm::R1W7Ov1Leaf, false);
+    let _ = scan_stream::<false, false>(&data, Arm::R2W6Ov1Leaf, false);
+
+    for _ in 0..rounds {
+        let t0 = thread_cpu_ns();
+        let mut sink = 0u64;
+        for m in &metas {
+            let bp = m.n_sel >= PAIR_GATE_SEL;
+            let bt = m.n_sel >= TRIPLE_GATE_SEL;
+            for g in 0..m.n_groups {
+                if (m.used_groups >> g) & 1 != 0 {
+                    stock_t.build_into(&m.lens[g][..m.alpha], bp, bt);
+                    sink = sink.wrapping_add(stock_t.min_len as u64);
+                }
+            }
+        }
+        std::hint::black_box(sink);
+        s_build_s0.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let mut sink = 0u64;
+        for m in &metas {
+            let bp = m.n_sel >= PAIR_GATE_SEL;
+            let bt = m.n_sel >= TRIPLE_GATE_SEL;
+            for g in 0..m.n_groups {
+                if (m.used_groups >> g) & 1 != 0 {
+                    if m.n_sel >= 128
+                        && m.book_sels[g] >= 16
+                        && fast7_t.build_from_lens(&m.lens[g][..m.alpha], true)
+                    {
+                        sink = sink.wrapping_add(fast7_t.ceiling as u64);
+                    } else {
+                        stock_t.build_into(&m.lens[g][..m.alpha], bp, bt);
+                        sink = sink.wrapping_add(stock_t.min_len as u64);
+                    }
+                }
+            }
+        }
+        std::hint::black_box(sink);
+        s_build_r1.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let mut sink = 0u64;
+        for m in &metas {
+            let bp = m.n_sel >= PAIR_GATE_SEL;
+            let bt = m.n_sel >= TRIPLE_GATE_SEL;
+            for g in 0..m.n_groups {
+                if (m.used_groups >> g) & 1 != 0 {
+                    if m.n_sel >= 128
+                        && m.book_sels[g] >= 16
+                        && fast6_t.build_from_lens(&m.lens[g][..m.alpha], true)
+                    {
+                        sink = sink.wrapping_add(fast6_t.ceiling as u64);
+                    } else {
+                        stock_t.build_into(&m.lens[g][..m.alpha], bp, bt);
+                        sink = sink.wrapping_add(stock_t.min_len as u64);
+                    }
+                }
+            }
+        }
+        std::hint::black_box(sink);
+        s_build_r2.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let mut sink = 0u64;
+        for (i, m) in metas.iter().enumerate() {
+            let start_b = m.payload_start_bit >> 3;
+            let end_b = (m.payload_end_bit >> 3).min(data.len().saturating_sub(8));
+            if end_b > start_b + 7 {
+                let groups = (end_b - start_b) / 7;
+                sink = sink.wrapping_add(unsafe {
+                    tab7_per_blk[i].diag_recurrence_only_leaf(data.as_ptr(), start_b, groups, 0)
+                });
+            }
+        }
+        std::hint::black_box(sink);
+        s_rec_w7.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let mut sink = 0u64;
+        for (i, m) in metas.iter().enumerate() {
+            let start_b = m.payload_start_bit >> 3;
+            let end_b = (m.payload_end_bit >> 3).min(data.len().saturating_sub(8));
+            if end_b > start_b + 6 {
+                let groups = (end_b - start_b) / 6;
+                sink = sink.wrapping_add(unsafe {
+                    tab6_per_blk[i].diag_recurrence_only_leaf(data.as_ptr(), start_b, groups, 0)
+                });
+            }
+        }
+        std::hint::black_box(sink);
+        s_rec_w6.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let r = scan_stream::<false, false>(&data, Arm::S0StockU8, false).unwrap();
+        std::hint::black_box(r.total_syms);
+        s_full_s0.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let r = scan_stream::<false, false>(&data, Arm::R1W7Ov1Leaf, false).unwrap();
+        std::hint::black_box(r.total_syms);
+        s_full_r1.push((thread_cpu_ns() - t0) as f64 / 1e6);
+
+        let t0 = thread_cpu_ns();
+        let r = scan_stream::<false, false>(&data, Arm::R2W6Ov1Leaf, false).unwrap();
+        std::hint::black_box(r.total_syms);
+        s_full_r2.push((thread_cpu_ns() - t0) as f64 / 1e6);
+    }
+
+    let m_s0 = median(s_full_s0);
+    let m_r1 = median(s_full_r1);
+    let m_r2 = median(s_full_r2);
+    let b_s0 = median(s_build_s0);
+    let b_r1 = median(s_build_r1);
+    let b_r2 = median(s_build_r2);
+    let rec7 = median(s_rec_w7);
+    let rec6 = median(s_rec_w6);
+
+    println!("  full_S0_stock_u8     = {:7.3} ms (1.000x)", m_s0);
+    println!("  full_R1_w7_ov1_leaf  = {:7.3} ms ({:.3}x S0)", m_r1, m_r1 / m_s0);
+    println!("  full_R2_w6_ov1_leaf  = {:7.3} ms ({:.3}x S0)", m_r2, m_r2 / m_s0);
+    println!("  build_S0             = {:7.3} ms ({:.1}% of S0)", b_s0, 100.0 * b_s0 / m_s0);
+    println!("  build_R1 (W=7)       = {:7.3} ms ({:.2}x build_S0, {:.1}% of S0)", b_r1, b_r1 / b_s0, 100.0 * b_r1 / m_s0);
+    println!("  build_R2 (W=6)       = {:7.3} ms ({:.2}x build_S0, {:.1}% of S0)", b_r2, b_r2 / b_s0, 100.0 * b_r2 / m_s0);
+    println!("  recurrence_only_W7   = {:7.3} ms ({:.3}x full S0; zero spelling/escapes/cuts)", rec7, rec7 / m_s0);
+    println!("  recurrence_only_W6   = {:7.3} ms ({:.3}x full S0; zero spelling/escapes/cuts)", rec6, rec6 / m_s0);
+    println!("  implied_R1_spell+cut = {:7.3} ms ({:.3}x full S0)", (m_r1 - b_r1 - rec7).max(0.0), (m_r1 - b_r1 - rec7).max(0.0) / m_s0);
+    println!("  implied_R2_spell+cut = {:7.3} ms ({:.3}x full S0)", (m_r2 - b_r2 - rec6).max(0.0), (m_r2 - b_r2 - rec6).max(0.0) / m_s0);
+    Ok(())
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("usage: driver <verify|census|bench-scan|callgrind> <args...>");
+        eprintln!("usage: driver <verify|census|bench-scan|callgrind|diag-split> <args...>");
         std::process::exit(2);
     }
     let res = match args[1].as_str() {
@@ -658,6 +919,10 @@ fn main() {
             } else {
                 cmd_callgrind(&args[2], Path::new(&args[3]))
             }
+        }
+        "diag-split" => {
+            let rounds = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(11);
+            cmd_diag_split(Path::new(&args[2]), rounds)
         }
         other => Err(format!("unknown cmd {other}")),
     };
