@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import ab_recipe_ci
 
@@ -155,16 +156,27 @@ class Admission(unittest.TestCase):
             git("add", ".")
             git("commit", "-qm", "compiled validation")
             pin = git("rev-parse", "HEAD")
+            with (root / "Justfile").open("a") as justfile:
+                justfile.write('bench-new:\n    "$AB" run rows.jsonl --arms "$arms"\n')
+            (coop / "bench-coop.json").write_text(
+                '{"measure": {"arms": ["mibz2", "mibz2-dp-stream"]}}'
+            )
+            git("add", ".")
+            git("commit", "-qm", "new and changed A/B plans")
+            changed = git("rev-parse", "HEAD")
 
             def problem(ref, recipe):
                 return ab_recipe_ci.refusal(
                     root, ref, recipe, (), lambda: self.fail("no validator declared")
                 )
 
-            for recipe in ("bench-direct", "bench-coop"):
-                self.assertIsNone(problem(legacy, recipe))
-                self.assertIn(f"needs validate-{recipe}", problem(pin, recipe))
-            self.assertIsNone(problem(pin, "bench-other"))
+            with mock.patch.object(ab_recipe_ci, "LEGACY_RECIPES", legacy):
+                for recipe in ("bench-direct", "bench-coop"):
+                    self.assertIsNone(problem(legacy, recipe))
+                    self.assertIsNone(problem(pin, recipe))
+                for recipe in ("bench-new", "bench-coop"):
+                    self.assertIn(f"needs validate-{recipe}", problem(changed, recipe))
+                self.assertIsNone(problem(changed, "bench-other"))
 
     def test_gate_requires_success_at_the_recipe_pin_and_keeps_legacy_pins(self):
         with tempfile.TemporaryDirectory() as tmp:

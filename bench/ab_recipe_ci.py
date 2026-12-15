@@ -11,41 +11,64 @@ import sys
 CHECK = "ab-recipe-validation"
 VALIDATOR = r"^validate-(bench-[a-z0-9-]+):"
 JUSTFILES = ("Justfile", ".just")
+# Existing recipe definitions, including the release drivers which accept historical
+# harnesses. Carry these exact definitions forward until their plans change.
+LEGACY_RECIPES = "4d9f74d8508caa282f78a20bf35868e036936a99"
 
 
 def _git(cwd, *args):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
 
 
-def _requires_declaration(cwd, pin, recipe):
-    # Older pinned recipes predate this contract. Validate every declared dry run
-    # regardless of the age of its harness, but require declarations prospectively.
-    if _git(cwd, "cat-file", "-e", f"{pin}:bench/ab_recipe_ci.py").returncode:
-        return False
-    plan = _git(cwd, "show", f"{pin}:bench/cooperative/{recipe}.json")
-    if plan.returncode == 0 and isinstance(json.loads(plan.stdout).get("measure"), dict):
-        return True
-    header = rf"^{re.escape(recipe)}([ :])"
+def _just_definitions(cwd, pin, recipe):
+    header = rf"^{re.escape(recipe)}[ :]"
     files = _git(cwd, "grep", "-l", "-E", header, pin, "--", *JUSTFILES)
     if files.returncode not in (0, 1):
         raise ValueError(f"cannot locate {recipe} at {pin}: {files.stderr.strip()}")
+    definitions = []
     for path in files.stdout.splitlines():
         source = _git(cwd, "show", path)
         if source.returncode:
             raise ValueError(f"cannot read {path}: {source.stderr.strip()}")
-        definition = re.search(
-            rf"{header}[^\n]*\n((?:[ \t][^\n]*(?:\n|$)|\n)*)",
-            source.stdout,
-            re.MULTILINE,
+        definitions.extend(
+            re.findall(
+                rf"{header}[^\n]*\n(?:[ \t][^\n]*(?:\n|$)|\n)*",
+                source.stdout,
+                re.MULTILINE,
+            )
         )
-        if definition:
-            body = definition[2].replace("\\\n", " ")
-            # Direct Just recipes name the ab executable or its AB variable.
-            # Delegating recipes can declare the dry run for their own driver.
-            if re.search(r"\bab\b", body, re.IGNORECASE) and re.search(
-                r"\brun\b[^\n]*\s--arms\b", body
-            ):
-                return True
+    return definitions
+
+
+def _legacy_pin(cwd):
+    if _git(cwd, "cat-file", "-e", f"{LEGACY_RECIPES}^{{commit}}").returncode:
+        subprocess.run(
+            ["git", "fetch", "-q", "--no-tags", "origin", LEGACY_RECIPES],
+            cwd=cwd,
+            capture_output=True,
+            timeout=30,
+            check=True,
+        )
+    return LEGACY_RECIPES
+
+
+def _requires_declaration(cwd, pin, recipe):
+    if _git(cwd, "cat-file", "-e", f"{pin}:bench/ab_recipe_ci.py").returncode:
+        return False
+    plan_path = f"bench/cooperative/{recipe}.json"
+    plan = _git(cwd, "show", f"{pin}:{plan_path}")
+    if plan.returncode == 0 and isinstance(json.loads(plan.stdout).get("measure"), dict):
+        prior = _git(cwd, "show", f"{_legacy_pin(cwd)}:{plan_path}")
+        return plan.stdout != prior.stdout
+    definitions = _just_definitions(cwd, pin, recipe)
+    for definition in definitions:
+        body = definition.replace("\\\n", " ")
+        # The direct Just recipes name the ab executable or its AB variable.
+        # Delegated drivers can declare their own validation recipe.
+        if re.search(r"\bab\b", body, re.IGNORECASE) and re.search(
+            r"\brun\b[^\n]*\s--arms\b", body
+        ):
+            return definitions != _just_definitions(cwd, _legacy_pin(cwd), recipe)
     return False
 
 

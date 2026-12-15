@@ -117,7 +117,7 @@ def green(repo, pin, recipe=None):
         try:
             # Rows created by this tool always use the recipe's default arguments.
             problem = ab_recipe_ci.refusal(f.REPO, pin, recipe, (), lambda: runs)
-        except ValueError as e:
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
             refuse(str(e))
         if problem:
             refuse(problem)
