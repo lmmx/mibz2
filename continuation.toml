@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "codex"
+claim = "decoder-composition--python-lent-reader"
+critical = true
+declared_at = 1797338783
+dep = "evidence:bench-python-lent-i9@b526d66b75b45dac080792408825599f2682da1a"
+independent = false
+key = "decoder-composition--python-lent-reader--read-i9"
+next = "Read #3432 at build/python-lent-reader, queued on #3450 and confirmed ready under review 6349223341. Acquire decoder-composition--python-lent-reader with its existing mechanism and question. Verify exact i9 receipts, pin, registered inputs, bundle digest, completeness and budget. Preserve failure and no repeats. Use research/composition-probes/python-lent-reader/score.py and PHYSICAL.md with both batches. Distinguish fast lent reads from materialised output and keep every guard."
+priority = 1
+state = "waiting"
