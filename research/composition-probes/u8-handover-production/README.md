@@ -99,8 +99,8 @@ bytes a symbol; `e1b46ab3` corrects the ledger, and the registration is re-pinne
 
 ## CI's paired bench at the rebased head `b944b13c` (base `89435dc2`, the registered pins' decoder)
 
-[Run 49450880182](https://github.com/lmmx/mibz2/actions/runs/49450880182), EPYC 7763, 4 vCPUs on
-2 cores, 10 paired rounds; every run byte-identical. Wall change (95% interval), with CPU and peak
+[Run 49450880182](https://github.com/lmmx/mibz2/actions/runs/49450880182), Intel Xeon 6975P-C (a different runner model from the `b2afb8fc` run), 4 vCPUs,
+10 paired rounds; every run byte-identical. Wall change (95% interval), with CPU and peak
 RSS where they matter:
 
 | corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
