@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 from statistics import median
 import sys
@@ -43,10 +44,15 @@ def read(directory, pin):
     if cooperative.registration_digest(seen) != digest:
         raise ValueError("changed plan")
     identity = json.loads((directory / "identity.json").read_text())
-    if identity["pin"] != pin:
+    if not re.fullmatch(r"[0-9a-f]{40}", pin) or identity["pin"] != pin:
         raise ValueError("wrong dispatch pin")
+    if json.loads((directory / "roles.json").read_text()) != plan["roles"]:
+        raise ValueError("wrong source roles")
     comp = json.loads((directory / "completeness.json").read_text())
-    if comp != cooperative.completeness(comp["attempt"], digest, plan["batches"] - 1, plan["batches"]):
+    attempt = comp["attempt"]
+    if not attempt.startswith(RECIPE.stem + "/") or comp != cooperative.completeness(
+        attempt, digest, plan["batches"] - 1, plan["batches"]
+    ):
         raise ValueError("need the final complete bundle")
     # Checks batch identities, checksums, effort, order, stability and full grid.
     batches = cooperative.verify(directory, plan, identity)
@@ -54,8 +60,18 @@ def read(directory, pin):
     for batch in batches:
         machine = batch["machine"]
         env = machine["env"]
-        if (env["cpus"], env["cores"]) != (20, 10) or machine["files"] != plan["measure"]["files"]:
-            raise ValueError("wrong topology or corpus digest")
+        if (
+            machine["machine"] != "x86_64"
+            or (env["cpus"], env["cores"]) != (20, 10)
+            or env["cpus_allowed"] != list(range(20))
+            or machine["affinity"] != env["cpus_allowed"]
+            or env["cpu_quota"]["state"] != "unlimited"
+        ):
+            raise ValueError("wrong topology or quota")
+        if machine["files"] != plan["measure"]["files"]:
+            raise ValueError("wrong corpus digest")
+        if not re.fullmatch(r"[0-9a-f]{64}", machine["executables"][plan["measure"]["ab"]]):
+            raise ValueError("invalid harness digest")
         if batch["effort_seconds"] > plan["batch_seconds"]:
             raise ValueError("batch overran")
         for sample in batch["samples"]:
