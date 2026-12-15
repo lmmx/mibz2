@@ -1,0 +1,11 @@
+action = "review-3448"
+by = "codex-a4e34bb7bacaa88f"
+claim = "independent-queue-rows"
+critical = true
+declared_at = 1797335613
+dep = "ref:refs/heads/frontier/independent-queue-rows@a986742890881b91e8d3962447d65a7220ccdeba"
+independent = true
+key = "independent-queue-rows--review-3448"
+next = "One independent O2 review of #3448 at a986742890881b91e8d3962447d65a7220ccdeba. Challenge release priority, overlapping and damaged scope, proof and revalidation, concurrent reconciliation and duplicate prevention. Record findings as an exact-head review with reviewer instance. This is a read-only review with its own continuation. The author retains integration. Unblocks #3429 #3430 #3431 #3432 #3437 behind #3439."
+priority = 1
+state = "waiting"
