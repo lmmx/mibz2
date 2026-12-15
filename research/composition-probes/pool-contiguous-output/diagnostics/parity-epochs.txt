@@ -1,0 +1,7 @@
+wikidata bytes=209700196 guarded=direct vector=direct
+text bytes=7937675 guarded=direct vector=direct
+text-x8 bytes=63501400 guarded=direct vector=direct
+random bytes=2000000 guarded=direct vector=direct
+records bytes=2400000 guarded=direct vector=direct
+runs bytes=2500444 guarded=direct vector=fallback
+pattern bytes=4900000 guarded=direct vector=fallback

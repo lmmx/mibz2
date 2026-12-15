@@ -64,3 +64,22 @@ decoder. Both that fallback and the direct arm must produce the exact
 expected digest on every constrained input. The unit tests inject a real
 `TryReserveError` after an already verified prefix and exercise boundaries
 smaller than one block, multiple worker counts and late CRC failure.
+
+## Local verdict, 15 December
+
+The release build at `5805a5adeb846e8c2e4491e14c98ab56b10e9d9c`
+passed all eleven direct-path tests twice, including the failed
+reservation and late corruption. Clippy passed with warnings denied.
+The 69 MiB no-op code-length test preserved `BlockTooLarge` at block
+zero, bit 32.
+
+All nine constrained cases passed with matching SHA-256. On each of
+the three inputs the unrestricted speculative arm returned the direct
+result, while the 48 MiB arm returned the production fallback. All seven
+corpora also matched the production bytes and intact destination guards.
+See [pressure](pressure-epochs.txt) and [parity](parity-epochs.txt).
+
+This removes the earlier output-allocation abort on these inputs. It
+does not establish performance on the i9, global recovery from allocator
+failure or production approval. Only the original reviewed development
+screen is registered.
