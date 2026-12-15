@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f",
+ "batch_seconds": 1200,
+ "batches": 2,
+ "branch": "research/whole-pool-parallel-copy",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2026-12-15T14:25:01Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1320,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--whole-pool-parallel-copy",
+ "investigation_budget_seconds": 2400,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-pool-parallel-copy-i9-20261215T140252Z.log",
+ "overdue_at": "2026-12-15T14:47:01Z",
+ "overrun_factor": 2,
+ "pin": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-whole-pool-parallel-copy-i9",
+ "registration": "b39b82e601d0c0a12befba9279db4a7560c778157f5155fbfec4429ad0393102",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+  "candidate": "ce500eb327a04606b2acfa5d145e3aab217acb61"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T14:03:01Z"
+}
