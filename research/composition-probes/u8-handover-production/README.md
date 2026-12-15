@@ -146,3 +146,123 @@ the symbol slots' L3 traffic matters, is the registered screen's question.
 **Fourth CI run on the same decoder** (`d1b4064`, [run 49456768602](https://github.com/lmmx/mibz2/actions/runs/49456768602), AMD EPYC 9V45): Wikidata 1T/2T/4T +0.0% / −0.4% / −1.1% (−2.7, +0.4), 4T CPU −1.0% (−1.9, −0.2) faster and peak RSS −8.1%; text 1T −1.8% (−3.3, −0.2) faster; random 2T −5.1% (−8.2, −2.0) and records 4T −3.5% (−6.8, −0.1) faster. **A risk to weigh:** `pattern` 4T wall +5.5% (−0.5, +11.9) and peak RSS +8.1% (38 → 41 MB). Neither is beyond noise and neither appeared on the other three runs (pattern 4T was −0.2%, −3.7% faster, −4.5%), but the wall point is above §2 rule 3's 5% line, so it is listed. The i9 panel `bench-u8h-adopt-i9-pattern` (1, 8, 12 threads) is the physical check. CI's bench comment is overwritten on each run, so each run's figures are kept here.
 
 **Fifth CI run on the same decoder** (`f358f97`, [run 49457723828](https://github.com/lmmx/mibz2/actions/runs/49457723828), AMD EPYC 9V45): Wikidata 1T/2T/4T −1.6% / −1.4% / −0.9%, all within noise; random 4T −5.9% (−9.4, −2.3) faster; peak RSS −7.5..−10.8% on random and records. `pattern`: 1T **+1.6% (+0.4, +2.8) slower**, 2T +9.7% (−4.9, +26.4), 4T −4.1%. The fourth run's pattern 4T loss does not repeat. Across five runs `pattern` is the one corpus with scattered small losses: a 1T loss beyond noise of +1.6% is inside §2 rule 3's 5% bound and is listed; the 2T point is noise on a 12 ms decode. The i9 pattern guard panel (1, 8, 12 threads, n = 24) is the physical check.
+
+**Sixth CI run on the same decoder** (`cad805c`, [run 49460257454](https://github.com/lmmx/mibz2/actions/runs/49460257454), Intel Xeon Platinum 8573C): Wikidata 1T/2T/4T +0.6% / +0.6% / −3.1% (−7.6, +1.6), within noise, peak RSS −1.0 / −4.5 / −3.7%; text 1T −1.8% (−3.1, −0.4) faster; random 4T −3.1% and records 1T/4T −0.9%/−4.7% faster; peak RSS −11.9% (random) and −13.4% (records) at 2T; pattern within noise at every count (1T +1.2% (−0.1, +2.5)); `onebyte` 2T +6.5% (−7.1, +22.2), noise. No wall loss beyond noise.
+
+## Queued (15 December, 04:3xZ)
+
+The C6 registration was reviewed FIT TO QUEUE (review 6344227534, instance `e3560f053f0fbe96`, at `cad805c2`), registered on master by #3409, and its Wikidata panel `bench-u8h-adopt-i9` queued by #3410 under the investigation's completion-row grant. `ready/bench-u8h-adopt-i9` is at `cad805c2070c108bed4070a01288c8789a73439d`; exact-head CI was green there. The text, runs and pattern panels follow one grant at a time, each after the previous row is read back and removed (one row per grant, LIFECYCLE §3). `adopt.py` scores only the four final bundles together.
+
+## i9 panel 1 of 4: Wikidata (`bench-u8h-adopt-i9`), read back 15 December 05:2xZ
+
+Final bundle `bench-u8h-adopt-i9/20261215T043518Z-cad805c2070c-batch-0002.tar.gz` on `evidence`,
+SHA-256 `8bddbb9bc6734fe9eff83d2a4788f53ff77b0a754cb734622dac39aa59e62946` (matches its `.sha256`),
+pin `cad805c2`, registration `6b91d63b…`, 3/3 batches, 360 samples, one output hash
+`a8830caee5c511a6`, no errors. Run 04:35–04:41Z on the i9 (`louis-3xs`). Cells by the registered
+harness's own code (`a6a-v2-transfer/adopt.py` `load` and table):
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9956 [0.9846, 1.0066] | 0.9981 [0.9881, 1.0082] | 0.9910 [0.9879, 0.9942] | 0.9716 [0.9629, 0.9804] |
+| 4 | 0.9915 [0.9242, 1.0637] | 0.9954 [0.9249, 1.0713] | 0.9453 [0.9381, 0.9525] | 1.0016 [0.9283, 1.0808] |
+| 8 | 1.0114 [0.9491, 1.0777] | 1.0180 [0.9536, 1.0867] | 0.9728 [0.9564, 0.9895] | 0.9739 [0.9127, 1.0391] |
+| 10 | **0.9622 [0.9403, 0.9845]** | 0.9749 [0.9542, 0.9960] | 0.9823 [0.9652, 0.9996] | 1.0140 [0.9913, 1.0373] |
+| 12 | 0.9779 [0.9552, 1.0012] | 0.9722 [0.9548, 0.9898] | 0.9788 [0.9596, 0.9983] | 1.0084 [0.9693, 1.0491] |
+
+All five cells are readable (no A/A interval lies wholly outside [0.98, 1.02]; 1T's reaches
+0.9804). On the i9, Wikidata 10T wall is faster beyond noise (−3.8%) with CPU −2.5%; no cell
+is slower beyond noise; peak RSS is lower at every thread count (−0.9% to −5.5%). **No verdict
+yet:** the frozen rule scores the four panels together, and text, runs and pattern are still to
+run. Against the claim's stricter diagnostic stop test, 8T wall is 1.011 (not ≤ 0.985) and 8T
+peak RSS 0.973 (not ≤ 0.975 on Wikidata ×1; the test named ×4), reported only.
+**Seventh CI run on the same decoder** (`cad805c` re-run, [run 49469863572](https://github.com/lmmx/mibz2/actions/runs/49469863572), AMD EPYC 9V74): Wikidata 1T/2T/4T −2.3% / −1.1% / −1.8%, within noise; text 1T −2.3% (−3.3, −1.3) faster; random 4T −3.7% and records 2T −4.9% faster; peak RSS −7.6..−9.9% on random/records at 2T. **`pattern` 2T +10.0% (+0.3, +20.7), slower beyond noise**; pattern 4T −4.3% faster. Pattern 2T across all eight CI runs (the first on the old base): +1.6, +1.0, −5.5, +0.8, +5.1, +9.7, −2.1, +10.0 (%). The i9 pattern panel measures 1/8/12T, not 2T: §2 rule 3 at 2T rests on CI's bench at the final integration head (a 5–10% secondary loss needs a primary gain at that thread count at least twice as large).
+
+## i9 panel 2 of 4: text (`bench-u8h-adopt-i9-text`), read back 15 December 06:0xZ
+
+Final bundle `bench-u8h-adopt-i9-text/20261215T053627Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`d25dcdf7f6d922741cc054a55466d1417fb759e149623a3e5bcd53165e6cb446` (matches its `.sha256`), pin
+`cad805c2`, registration `10fc08f7…`, 3/3 batches, 360 samples, one output hash
+`fc777964fd9417b8`, no errors.
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9860 [0.9706, 1.0016] | 1.0124 [1.0008, 1.0242] | 0.9688 [0.9657, 0.9720] | 0.9805 [0.9653, 0.9960] |
+| 4 | **0.9766 [0.9627, 0.9906]** | 0.9995 [0.9877, 1.0115] | 0.9972 [0.9890, 1.0053] | 0.9918 [0.9787, 1.0051] |
+| 8 | 0.9921 [0.9773, 1.0072] | 1.0081 [0.9919, 1.0246] | 0.9840 [0.9827, 0.9853] | 1.0131 [0.9966, 1.0300] |
+| 10 | 1.0061 [0.9865, 1.0261] | 1.0116 [0.9902, 1.0335] | 0.9841 [0.9830, 0.9853] | 1.0098 [0.9933, 1.0266] |
+| 12 | 1.0115 [0.9953, 1.0281] | 1.0267 [1.0027, 1.0513] | 0.9825 [0.9810, 0.9839] | 0.9861 [0.9728, 0.9997] |
+
+Every cell readable. Text 4T wall is faster beyond noise (−2.3%); no text cell is slower beyond noise
+(12T's interval reaches 0.9953). CPU is higher beyond noise at 1T (+1.2%) and 12T (+2.7%), a §2d cost
+to weigh. Peak RSS is lower at every thread count (−0.3% to −3.1%). The reviewed scorer run over the
+two primary panels alone would print ADOPT (gains at text 4T and Wikidata 10T, no primary loss), but
+that is **not** the frozen verdict: the runs and pattern guard panels can still give OWNER or
+DEFER, and `adopt.py` scores only the four final bundles together.
+
+## i9 panel 3 of 4: runs guard (`bench-u8h-adopt-i9-runs`), read back 15 December 06:4xZ
+
+Final bundle `bench-u8h-adopt-i9-runs/20261215T062018Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`a247d37604c386e491dc19a66f652b54041d11a1a8a35a1ff9d61f20c2710b03` (matches), pin `cad805c2`,
+registration `61abf385…`, 3/3 batches, 216 samples, one output hash `2327458fba6bc7db`, no errors.
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9983 [0.9828, 1.0141] | 1.0218 [1.0105, 1.0333] | 0.9932 [0.9874, 0.9991] | 0.9945 [0.9773, 1.0119] |
+| 8 | 1.0025 [0.9779, 1.0276] | 1.0242 [1.0119, 1.0366] | 1.0035 [0.9947, 1.0124] | 0.9574 [0.9361, 0.9792] (!) |
+| 12 | 0.9864 [0.9600, 1.0136] | 1.0169 [1.0011, 1.0330] | 1.0021 [0.9940, 1.0102] | 0.9400 [0.9149, 0.9658] (!) |
+
+The guard's wall is flat (no point above 1.0025), so none of OWNER, DEFER or a listed loss above 5%
+is triggered; the scorer lists 8T's +0.25% point. Two A/A intervals lie wholly below [0.98, 1.02]
+(runs decodes 10 MB in ~10 ms, where process-shape differences show). CPU is +1.7% to +2.4% beyond
+noise at every count, a §2d diagnostic on a 38 kB input. The pattern guard is the last panel.
+
+## i9 panel 4 of 4: pattern guard (`bench-u8h-adopt-i9-pattern`), and the frozen verdict
+
+Final bundle `bench-u8h-adopt-i9-pattern/20261215T065726Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`64a2c8878689483227973ece15cec701c45cc7fbfd146cf45371dc6033a990a9` (matches), pin `cad805c2`,
+registration `3b1c2f3b…`, 3/3 batches.
+
+**Frozen scorer** (`python3 research/composition-probes/u8-handover-production/adopt/adopt.py WIKI TEXT RUNS PATTERN`
+on the four final bundles, master `99ece201`; exit 0), verbatim:
+
+```
+| corpus | T | n | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|---|---|
+| pattern | 1 | 24 | 1.0014 [0.9850, 1.0181] | 1.0079 [0.9995, 1.0164] | 1.0059 [1.0023, 1.0095] | 0.9697 [0.9494, 0.9904] |
+| pattern | 8 | 24 | 1.0119 [0.9820, 1.0428] | 1.0184 [0.9962, 1.0411] | 1.0006 [0.9987, 1.0026] | 0.9777 [0.9421, 1.0145] |
+| pattern | 12 | 24 | 1.0083 [0.9764, 1.0412] | 1.0194 [1.0020, 1.0370] | 0.9998 [0.9983, 1.0014] | 0.9705 [0.9384, 1.0037] |
+| runs | 1 | 24 | 0.9983 [0.9828, 1.0141] | 1.0218 [1.0105, 1.0333] | 0.9932 [0.9874, 0.9991] | 0.9945 [0.9773, 1.0119] |
+| runs | 8 | 24 | 1.0025 [0.9779, 1.0276] | 1.0242 [1.0119, 1.0366] | 1.0035 [0.9947, 1.0124] | 0.9574 [0.9361, 0.9792] (!) |
+| runs | 12 | 24 | 0.9864 [0.9600, 1.0136] | 1.0169 [1.0011, 1.0330] | 1.0021 [0.9940, 1.0102] | 0.9400 [0.9149, 0.9658] (!) |
+| text | 1 | 24 | 0.9860 [0.9706, 1.0016] | 1.0124 [1.0008, 1.0242] | 0.9688 [0.9657, 0.9720] | 0.9805 [0.9653, 0.9960] |
+| text | 4 | 24 | 0.9766 [0.9627, 0.9906] | 0.9995 [0.9877, 1.0115] | 0.9972 [0.9890, 1.0053] | 0.9918 [0.9787, 1.0051] |
+| text | 8 | 24 | 0.9921 [0.9773, 1.0072] | 1.0081 [0.9919, 1.0246] | 0.9840 [0.9827, 0.9853] | 1.0131 [0.9966, 1.0300] |
+| text | 10 | 24 | 1.0061 [0.9865, 1.0261] | 1.0116 [0.9902, 1.0335] | 0.9841 [0.9830, 0.9853] | 1.0098 [0.9933, 1.0266] |
+| text | 12 | 24 | 1.0115 [0.9953, 1.0281] | 1.0267 [1.0027, 1.0513] | 0.9825 [0.9810, 0.9839] | 0.9861 [0.9728, 0.9997] |
+| wikidata | 1 | 24 | 0.9956 [0.9846, 1.0066] | 0.9981 [0.9881, 1.0082] | 0.9910 [0.9879, 0.9942] | 0.9716 [0.9629, 0.9804] |
+| wikidata | 4 | 24 | 0.9915 [0.9242, 1.0637] | 0.9954 [0.9249, 1.0713] | 0.9453 [0.9381, 0.9525] | 1.0016 [0.9283, 1.0808] |
+| wikidata | 8 | 24 | 1.0114 [0.9491, 1.0777] | 1.0180 [0.9536, 1.0867] | 0.9728 [0.9564, 0.9895] | 0.9739 [0.9127, 1.0391] |
+| wikidata | 10 | 24 | 0.9622 [0.9403, 0.9845] | 0.9749 [0.9542, 0.9960] | 0.9823 [0.9652, 0.9996] | 1.0140 [0.9913, 1.0373] |
+| wikidata | 12 | 24 | 0.9779 [0.9552, 1.0012] | 0.9722 [0.9548, 0.9898] | 0.9788 [0.9596, 0.9983] | 1.0084 [0.9693, 1.0491] |
+
+verdict: ADOPT
+- primary gain at [('text', 4), ('wikidata', 10)]
+- listed secondary loss ('pattern', 1): 1.0014
+- listed secondary loss ('pattern', 8): 1.0119
+- listed secondary loss ('pattern', 12): 1.0083
+- listed secondary loss ('runs', 8): 1.0025
+```
+
+**Verdict: ADOPT** under ADOPTION.md's frozen rule. Primary gains beyond noise on the target machine:
+Wikidata 10T −3.8%, text 4T −2.3%; no primary cell slower beyond noise; guard losses (pattern 1T,
+8T, 12T, runs 8T) are all point estimates under +1.2%, listed, never above 5%. Peak RSS is lower on
+Wikidata and text at every thread count, flat on the guards. CPU is higher beyond noise on several
+small-corpus cells (runs +1.7..+2.4%, pattern 12T +1.9%, text 1T/12T) and lower on Wikidata 10T/12T:
+a §2d cost reported and weighed, not a gate.
+
+**The i9 alone never adopts.** Before merge: an independent B5 review of the new `unsafe` kernels
+(still outstanding); CI's paired bench at the exact integration head under §2 rules 2–4 (it also
+settles the `pattern` 2T risk CI's seventh run raised, which the i9 panels do not measure); green
+exact-head CI; `adopt.py --carry` at that head; a ledger row; and RELEASING §2a (0.5.28, in §3.5
+preflight, publishes first). Not covered here: the in-memory contract, to be read in the next
+release's in-memory History run (review 6344227534's note 1).
