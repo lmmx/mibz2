@@ -1,10 +1,10 @@
 """Private Open overlays, no change to production."""
 
-from pathlib import Path
+import io
 import subprocess as sp
 import sys
 import tarfile
-import io
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BASE = "31ab32cf0ac6f136b2aa90ac703267d72769889e"
@@ -101,10 +101,10 @@ def stage(d, arm, opts):
         ]
         seal = seal[: seal.index("                bands.push(")]
         tmp = (HERE / "dual.rs").read_text()
-        from variants import variant
+        from variants import seal_final, variant
 
         tmp = variant(tmp, arm, once)
-        tmp = once(tmp, "// INSERT-SEAL", seal)
+        tmp = once(tmp, "// INSERT-SEAL", seal_final(seal, arm, once))
         assert "unsafe" not in tmp
         f.write_text(code + "\n" + tmp)
         t = once(
@@ -138,6 +138,8 @@ def stage(d, arm, opts):
         t = once(t, key, key + "canonical(self,n,m,mark,bits);")
     op.write_text(t)
     lib = s / "lib.rs"
+    if "trial" in opts:
+        return
     flags = [
         "rustc",
         "--edition",

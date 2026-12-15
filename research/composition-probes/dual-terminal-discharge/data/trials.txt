@@ -1,0 +1,12 @@
+pair
+columns rows=120852022 fallback,accepted,accepted-rows,epoch [104, 208, 80290460, 68]
+cases errors unused unused positive-rechecks [13260, 13260, 0, 0, 9025]
+successful fast calls in differential 240
+tickets
+columns rows=120852022 fallback,accepted,accepted-rows,epoch [104, 208, 80290460, 68]
+cases errors unused unused positive-rechecks [13260, 13260, 0, 0, 9025]
+successful fast calls in differential 240
+literals
+columns rows=120852022 fallback,accepted,accepted-rows,epoch [104, 208, 80290460, 68]
+cases errors unused unused positive-rechecks [13260, 13260, 0, 0, 9025]
+successful fast calls in differential 240

@@ -74,3 +74,68 @@ and the reduction loop. This is a diagnosis only. No reader speedup is
 established. All data logs are compressed with gzip. Decompress in a
 new directory, then use report.py for the c1 data or run.py with
 score instead of run for r1 and r2.
+
+## Physical follow-through and verdict
+
+**Stop at the charged stage.** The final six-way process comparison
+(15 shuffled rounds, one warmup) used the original clocks and all 233
+calls per invocation. The medians were 144.165 ms shipped, 148.006 flat
+and 120.685 a6 with the same flat queue. The leftmost ratio below compares
+to flat and the last to a6. These ratios are within-round geometric
+means and have high dispersion. The decision uses the frozen medians.
+
+|Variant|ms|vs flat|vs a6 with 95% paired log t interval|
+|---|---:|---:|---:|
+|Pair|118.886|0.8654|1.0878 [0.8700, 1.3599]|
+|Tickets|122.742|0.8175|1.0275 [0.9249, 1.1415]|
+|Literals|131.106|0.8577|1.0780 [0.8794, 1.3215]|
+
+Pair saved just 1.5% by median against a6. The comparison required
+5%. High variability on this VM makes the sign uncertain. The host was
+a shared Xeon Platinum 8573C, with five visible CPU numbers and a quota
+of four cores. Some verification processes ran on other virtual CPUs
+during the screens. Measurements are local and exploratory. No full
+pool timing, transfer request or production change.
+
+The sequence below accounts for all 12 layouts, including the first four
+above. The raw data in data/c2 through c4 retain the same per-block
+protocol as c1. Summed component medians do not add to total medians.
+
+* c2. Key generation carries an address across gaps until a byte or epoch
+  expires. The common case gains about half a millisecond. This was
+  tried with emission, packing, masking the top splice through the dead
+  sentinel, and appending both fields together. The last two failed to
+  recover the reduction cost.
+* c3. Pair packs both offsets, the byte, epoch and width into one
+  64-bit word. Both incoming word handles fit in the other. A completed
+  word never reaches the tape. Short operands join inside the inline
+  dictionary value. Long ones are copied straight to the existing long
+  word pool. Single tries a special case if just one handle is nonzero.
+  This reduced the c3 reduction median from 59.664 to 46.273 ms. It
+  raised seal plus wire from 21.912 to 23.749 ms. The packing guard
+  restricts these versions to at most 262,144 retained rows and 32,768
+  rows per live span. Wider cases keep the original path.
+* c4. Tickets uses a one-word literal and an optional second word.
+  Literals stores those one-word spans separately in the reusable
+  extra vector, emptied before returning. It wires them straight from
+  the byte tag. This lowered seal plus wire to 19.960 ms. The 93.851 ms
+  diagnostic total beat the 101.267 ms a6 total in c4 and justified
+  the r3 screen. That lead failed to reproduce in the individual builds.
+
+For all three r3 variants the real reader took the experimental path
+on all 233 calls. The diagnostic compared each edge by destination
+and expanded label in every variant, including unvisited cycles.
+Separate debug-assertion runs apply the independent LF check in
+src/open/checks.rs to synthetic columns. The first 240 cases exercised
+140 fast calls but missed the epoch boundary on that route. The final
+312 cases retained all original cases and added 72 targeted columns.
+208 took the fast path including 68 with epoch cuts. 104 declined.
+All 120,852,022 input rows were covered. The original 13,100 owned
+comparisons only exercised fallback. 160 further compressed-symbol
+inputs forced the intended shape. Each finalist matched the original
+queue path over 13,260 decoder results including errors and 9,025
+positive CRC rechecks, with 240 fast calls including the rechecks.
+See data/trials.txt. The generator requires commit
+7876bc7d4d6a8ab87cf90a2b098c6eb292cea078 in addition to the two
+listed above. The differential control disables the flat hint on the
+same compact front. The separate stock build checks real stream parity.

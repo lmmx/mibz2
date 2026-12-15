@@ -1,10 +1,11 @@
 """Prepare checks across one compilation and alternate real kernels per block."""
 
-from stage import BASE, POP, HERE, archive, once, add_pop
-from variants import variant
-from pathlib import Path
-import sys
 import subprocess as sp
+import sys
+from pathlib import Path
+
+from stage import BASE, HERE, POP, add_pop, archive, once
+from variants import seal_final, variant
 
 
 def meter(c, begin, end, anchors):
@@ -80,9 +81,22 @@ impl Kernel{
             "let mut total=0u32;"
             if arm == "dual"
             else (
-                "let spans=bands.len()/2;" if arm == "emit" else "let spans=count-ties;"
+                "let spans=bands.len()/2;"
+                if "let spans=bands.len()/2;" in t
+                else "let spans=count-ties;"
             )
         )
+        advance = (
+            "for pair in bands.chunks_exact(2) {"
+            if "for pair in bands.chunks_exact(2)" in t
+            else "let mut total=0;"
+        )
+        if arm == "tickets":
+            release = "stats.steps=steps;"
+            advance = "let mut pos=0; while pos<bands.len(){"
+        elif arm == "literals":
+            release = "let spans=(bands.len()+literals.len())/2;"
+            advance = "for lit in literals.chunks_exact(2){"
         t = meter(
             t,
             "pub(in crate::open) fn discharge(",
@@ -91,12 +105,10 @@ impl Kernel{
                 "let mut tape=FlatSlice::create(scratch)?;",
                 start,
                 release,
-                "for pair in bands.chunks_exact(2) {"
-                if arm in ("dual", "emit")
-                else "let mut total=0;",
+                advance,
             ],
         )
-        t = once(t, "// INSERT-SEAL", seal)
+        t = once(t, "// INSERT-SEAL", seal_final(seal, arm, once))
         method = "discharge_" + str(i)
         t = once(t, "fn discharge(", "fn " + method + "(")
         c += "\nmod z" + str(i) + "{use super::*;\n" + t + "\n}\n"

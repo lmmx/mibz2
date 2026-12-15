@@ -1,7 +1,12 @@
 """Run shuffled one-worker screens and rescore the original logs."""
 
+import hashlib
+import math
+import random
+import statistics as st
+import subprocess as sp
+import sys
 from pathlib import Path
-import sys, subprocess as sp, statistics as st, random, math, hashlib
 
 d = Path(sys.argv[1]).resolve()
 mode = sys.argv[2]

@@ -1,0 +1,15 @@
+stock median ms 144.1651 nodes, moves, spans, hits 1802974 2668970 827858 0
+flat median ms 148.006 nodes, moves, spans, hits 1802974 2668970 827858 0
+pop median ms 120.6848 nodes, moves, spans, hits 1802974 2668970 827858 0
+pair median ms 118.886 nodes, moves, spans, hits 1833610 2696915 842369 233
+tickets median ms 122.7424 nodes, moves, spans, hits 1833610 2696915 842369 233
+literals median ms 131.1055 nodes, moves, spans, hits 1833610 2696915 842369 233
+pair stock 0.9279 0.6647 1.2954 11 wins
+pair flat 0.8654 0.6281 1.1925 12 wins
+pair pop 1.0878 0.87 1.3599 5 wins
+tickets stock 0.8765 0.7155 1.0737 12 wins
+tickets flat 0.8175 0.6555 1.0195 11 wins
+tickets pop 1.0275 0.9249 1.1415 7 wins
+literals stock 0.9196 0.738 1.1459 11 wins
+literals flat 0.8577 0.7011 1.0492 12 wins
+literals pop 1.078 0.8794 1.3215 8 wins

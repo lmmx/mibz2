@@ -1,6 +1,7 @@
 """Per-stage diagnostic, sum of per-block medians over all nine rounds."""
 
-import sys, statistics as st
+import statistics as st
+import sys
 from pathlib import Path
 
 names = ["flat", "pop", *sys.argv[2:]]
