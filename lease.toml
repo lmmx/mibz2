@@ -11,4 +11,4 @@ question = "Can each eight original symbol bits deposit all completed RLE2 width
 draws_on = ["9204ba583dbe0e718d56339adb7ec3e76a08c50d:src/runs.rs", "9204ba583dbe0e718d56339adb7ec3e76a08c50d:docs/journal/2026-11-24-algorithm-level/leads/vectorised-compaction.md", "e9f255e4af2f7f17ead002e5950a1e179af57c16:research/composition-probes/strip-stream-split", "7876bc7d4d6a8ab87cf90a2b098c6eb292cea078:research/composition-probes/retained-rank-events"]
 checkpoint = "research/delimiter-deposit"
 base = "9204ba583dbe0e718d56339adb7ec3e76a08c50d"
-released = false
+released = true
