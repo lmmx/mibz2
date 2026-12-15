@@ -1,6 +1,6 @@
 claim: none
 by: claude-code
-outcome: complete
+outcome: done
 evidence: GitHub PRs #1808, #2734 and #2253 (state closed, merged, merge commits e8ac9b89b4529ca3dc61cebcda3ac51ad577265b, fb206d9f814002bb8cb704579bffdb58348a8541, a3694a8a4ab6f89eb43177329f43ff07bc4ab84e); origin/master 000b09a1a5
 
 **What was asked:** `take one`, preferring recovery of admission capacity by legitimately reconciling stale claim state.
