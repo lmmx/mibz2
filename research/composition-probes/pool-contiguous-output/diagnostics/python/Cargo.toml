@@ -1,0 +1,14 @@
+[package]
+name = "mibz2-placed-diagnostic"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.80"
+publish = false
+
+[lib]
+name = "_placed"
+crate-type = ["cdylib"]
+
+[dependencies]
+mibz2 = { path = "../../../../..", features = ["pooled-division"] }
+pyo3 = { version = "=0.29.3", features = ["abi3-py310"] }
