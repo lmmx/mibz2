@@ -27,6 +27,9 @@ const MAX_BLOCKS: usize = 16_384;
 /// Only the research arm estimates space. A caller with storage supplies its
 /// actual bound. The estimate is a capacity limit, never an output length.
 const MAX_OUTPUT: usize = 1 << 30;
+/// Budget one production assembly piece per block. The format's 900,000
+/// rows limit the inverted input to RLE1, not the number of output bytes.
+const PER_BLOCK: usize = 1 << 20;
 
 /// Same disjoint probe intervals as `pooled::block_magics`. Check the
 /// metadata limit every 64 KiB even inside an adversarial stripe, before a
@@ -394,7 +397,7 @@ pub fn decode_whole(data: &[u8], threads: usize, workers: usize) -> Result<(Vec<
     let cap = data
         .len()
         .saturating_mul(24)
-        .min(bits.len().saturating_mul(900_000))
+        .min(bits.len().saturating_mul(PER_BLOCK))
         .min(MAX_OUTPUT);
     let mut dst = vec![0u8; cap];
     if let Some(n) = place(data, &bits, &mut dst, workers) {
@@ -475,6 +478,18 @@ mod pooled_contiguous_tests {
             assert_eq!(out, want);
             assert!(!fallback);
         }
+    }
+
+    #[test]
+    fn one_block_can_expand_beyond_the_inverted_row_limit() {
+        let mut raw = noise(120_000);
+        raw.extend(vec![b'X'; 850_000]);
+        let enc = bzip2(&raw, "-9");
+        assert_eq!(candidates(&enc, 3).unwrap().len(), 1);
+        assert!(raw.len() > 900_000);
+        let (out, fallback) = decode_whole(&enc, 3, 3).unwrap();
+        assert!(!fallback);
+        assert!(out == raw);
     }
 
     #[test]
