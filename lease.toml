@@ -1,0 +1,14 @@
+id = "decoder-composition--packed-quantum-uninit-spell"
+holder = "antigravity"
+instance = "ae9d7a97735a5eee"
+session = "1b50465822d7"
+claimed_at = "2026-12-15T16:27:44+00:00"
+expires = "2026-12-16T00:27:44+00:00"
+owned_paths = ["research/composition-probes/packed-quantum-uninit-spell/"]
+mechanisms = ["packed-quantum-collective-spell", "uninit-out-buffer-lifetime-osf"]
+programmes = ["decoder-composition"]
+question = "Can composing economical inline-packed quantum OSF pages (PackedQuantumV4, #3482) with register-packed collective / compact inline-LONG spelling (#3481/#3485) and safe MaybeUninit output-buffer lifetime management (#3485 M2b, eliminating redundant out.resize zero-fill on both fresh and recycled buffers) deliver additive physical decoder gains over current production OSF on master (#3468) across public-reader (BzReader::parallel_in_memory lent/read) and complete contiguous whole-output (decode_parallel) contracts on Wikidata x4 and guard corpora? Measure constituents independently and composed (default + JCC-32B, Callgrind, Miri/B5 safety, exactness + malformed parity), preserve negative findings, and if a candidate clears its frozen threshold, prepare a frozen physical i9 cooperative comparison for independent review."
+draws_on = ["src/open/out_tail_tour.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "src/open.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "src/pooled.rs@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "research/composition-probes/pool-ideal-delivery@9a8eecd7db23414e8abb05f2669be5d58621fcd5"]
+checkpoint = "research/packed-quantum-uninit-spell"
+base = "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
+released = false
