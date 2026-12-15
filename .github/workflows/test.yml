@@ -94,13 +94,7 @@ jobs:
         with:
           tool: just
       - name: Validate the workstation recipe plans
-        run: |
-          recipes=$(just --summary)
-          for recipe in $recipes; do
-            case "$recipe" in
-              validate-bench-*) just "$recipe" ;;
-            esac
-          done
+        run: python3 bench/ab_recipe_ci.py
 
   rust:
     needs: scope
