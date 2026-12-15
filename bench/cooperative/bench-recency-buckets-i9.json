@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--recency-buckets",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "2388830cd8dde01917b5716322636841020521a6",
+    "baseline": "932299414300129270dc412b9320aa1b31fc213a"
+  },
+  "note": "Prospective i9 transfer for composition only. Two separate default, locked release ab builds from one archived tree. Both run child mibz2. Require real i9, 10 cores and 20 unrestricted logical CPUs. The three .ab16 files pin ab gen 16 compressed streams by SHA-256. The reader rechecks the actual input digest and both builds' cache before every invocation. Verify length, hash and SHA-256 on untimed calls. Score both dense inputs and both primary guards at all three widths. Full wall, CPU, last byte, and peak memory in TRANSFER.md. Independent exact head and B5 reviews before a row or signal. No adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/recency-buckets/child.sh",
+      "recency@research/composition-probes/recency-buckets/child.sh"
+    ],
+    "threads": [
+      1,
+      4,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/recency-buckets/text.ab16": "008db4d3409af165d2ee323d66448cf4e99bbb9f70753be7c4eaad9a4e6bf3a6",
+      "research/composition-probes/recency-buckets/random.ab16": "6a69487387896ce3a8c29b5f8d79006fb391ef1cb34119f962930de3bf5297ee",
+      "research/composition-probes/recency-buckets/records.ab16": "ea1432eab95883c62d81622abefc3417970fc922b12fb7292eb167453cbad781"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/recency-buckets/child.sh": "62799ad648162043c8322bf014c43683d1437bc4cf57c9243ef16e859d3f3a2a"
+    }
+  }
+}

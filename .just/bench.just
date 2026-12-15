@@ -2608,3 +2608,7 @@ bench-compact-flat-pshl-i9:
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
+
+# Check the default stock and recency reader binaries on both registered grids.
+validate-bench-recency-buckets-i9:
+    python3 -B research/composition-probes/recency-buckets/validate.py
