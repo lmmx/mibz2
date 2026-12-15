@@ -215,3 +215,54 @@ The guard's wall is flat (no point above 1.0025), so none of OWNER, DEFER or a l
 is triggered; the scorer lists 8T's +0.25% point. Two A/A intervals lie wholly below [0.98, 1.02]
 (runs decodes 10 MB in ~10 ms, where process-shape differences show). CPU is +1.7% to +2.4% beyond
 noise at every count, a §2d diagnostic on a 38 kB input. The pattern guard is the last panel.
+
+## i9 panel 4 of 4: pattern guard (`bench-u8h-adopt-i9-pattern`), and the frozen verdict
+
+Final bundle `bench-u8h-adopt-i9-pattern/20261215T065726Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`64a2c8878689483227973ece15cec701c45cc7fbfd146cf45371dc6033a990a9` (matches), pin `cad805c2`,
+registration `3b1c2f3b…`, 3/3 batches.
+
+**Frozen scorer** (`python3 research/composition-probes/u8-handover-production/adopt/adopt.py WIKI TEXT RUNS PATTERN`
+on the four final bundles, master `99ece201`; exit 0), verbatim:
+
+```
+| corpus | T | n | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|---|---|
+| pattern | 1 | 24 | 1.0014 [0.9850, 1.0181] | 1.0079 [0.9995, 1.0164] | 1.0059 [1.0023, 1.0095] | 0.9697 [0.9494, 0.9904] |
+| pattern | 8 | 24 | 1.0119 [0.9820, 1.0428] | 1.0184 [0.9962, 1.0411] | 1.0006 [0.9987, 1.0026] | 0.9777 [0.9421, 1.0145] |
+| pattern | 12 | 24 | 1.0083 [0.9764, 1.0412] | 1.0194 [1.0020, 1.0370] | 0.9998 [0.9983, 1.0014] | 0.9705 [0.9384, 1.0037] |
+| runs | 1 | 24 | 0.9983 [0.9828, 1.0141] | 1.0218 [1.0105, 1.0333] | 0.9932 [0.9874, 0.9991] | 0.9945 [0.9773, 1.0119] |
+| runs | 8 | 24 | 1.0025 [0.9779, 1.0276] | 1.0242 [1.0119, 1.0366] | 1.0035 [0.9947, 1.0124] | 0.9574 [0.9361, 0.9792] (!) |
+| runs | 12 | 24 | 0.9864 [0.9600, 1.0136] | 1.0169 [1.0011, 1.0330] | 1.0021 [0.9940, 1.0102] | 0.9400 [0.9149, 0.9658] (!) |
+| text | 1 | 24 | 0.9860 [0.9706, 1.0016] | 1.0124 [1.0008, 1.0242] | 0.9688 [0.9657, 0.9720] | 0.9805 [0.9653, 0.9960] |
+| text | 4 | 24 | 0.9766 [0.9627, 0.9906] | 0.9995 [0.9877, 1.0115] | 0.9972 [0.9890, 1.0053] | 0.9918 [0.9787, 1.0051] |
+| text | 8 | 24 | 0.9921 [0.9773, 1.0072] | 1.0081 [0.9919, 1.0246] | 0.9840 [0.9827, 0.9853] | 1.0131 [0.9966, 1.0300] |
+| text | 10 | 24 | 1.0061 [0.9865, 1.0261] | 1.0116 [0.9902, 1.0335] | 0.9841 [0.9830, 0.9853] | 1.0098 [0.9933, 1.0266] |
+| text | 12 | 24 | 1.0115 [0.9953, 1.0281] | 1.0267 [1.0027, 1.0513] | 0.9825 [0.9810, 0.9839] | 0.9861 [0.9728, 0.9997] |
+| wikidata | 1 | 24 | 0.9956 [0.9846, 1.0066] | 0.9981 [0.9881, 1.0082] | 0.9910 [0.9879, 0.9942] | 0.9716 [0.9629, 0.9804] |
+| wikidata | 4 | 24 | 0.9915 [0.9242, 1.0637] | 0.9954 [0.9249, 1.0713] | 0.9453 [0.9381, 0.9525] | 1.0016 [0.9283, 1.0808] |
+| wikidata | 8 | 24 | 1.0114 [0.9491, 1.0777] | 1.0180 [0.9536, 1.0867] | 0.9728 [0.9564, 0.9895] | 0.9739 [0.9127, 1.0391] |
+| wikidata | 10 | 24 | 0.9622 [0.9403, 0.9845] | 0.9749 [0.9542, 0.9960] | 0.9823 [0.9652, 0.9996] | 1.0140 [0.9913, 1.0373] |
+| wikidata | 12 | 24 | 0.9779 [0.9552, 1.0012] | 0.9722 [0.9548, 0.9898] | 0.9788 [0.9596, 0.9983] | 1.0084 [0.9693, 1.0491] |
+
+verdict: ADOPT
+- primary gain at [('text', 4), ('wikidata', 10)]
+- listed secondary loss ('pattern', 1): 1.0014
+- listed secondary loss ('pattern', 8): 1.0119
+- listed secondary loss ('pattern', 12): 1.0083
+- listed secondary loss ('runs', 8): 1.0025
+```
+
+**Verdict: ADOPT** under ADOPTION.md's frozen rule. Primary gains beyond noise on the target machine:
+Wikidata 10T −3.8%, text 4T −2.3%; no primary cell slower beyond noise; guard losses (pattern 1T,
+8T, 12T, runs 8T) are all point estimates under +1.2%, listed, never above 5%. Peak RSS is lower on
+Wikidata and text at every thread count, flat on the guards. CPU is higher beyond noise on several
+small-corpus cells (runs +1.7..+2.4%, pattern 12T +1.9%, text 1T/12T) and lower on Wikidata 10T/12T:
+a §2d cost reported and weighed, not a gate.
+
+**The i9 alone never adopts.** Before merge: an independent B5 review of the new `unsafe` kernels
+(still outstanding); CI's paired bench at the exact integration head under §2 rules 2–4 (it also
+settles the `pattern` 2T risk CI's seventh run raised, which the i9 panels do not measure); green
+exact-head CI; `adopt.py --carry` at that head; a ledger row; and RELEASING §2a (0.5.28, in §3.5
+preflight, publishes first). Not covered here: the in-memory contract, to be read in the next
+release's in-memory History run (review 6344227534's note 1).
