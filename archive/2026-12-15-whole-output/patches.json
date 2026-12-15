@@ -1,10 +1,10 @@
 {
   "five/public-cases.patch": {
-    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "base": "932299414300129270dc412b9320aa1b31fc213a",
     "files": {
       "src/parallel.rs": {
-        "before": "d1601fb02ffacc7c25b092279957d59d570ced9f706e12fa0eec6ca246a7ab81",
-        "after": "2519a854a8e19152acb79b3aa5a258205d9026807e4763739a22f5e0f53aad4d"
+        "before": "b4c35157eb95aeee1179fdb7d866a5eeb4ea5adf3b5714a5d8ddb3af1c75723c",
+        "after": "a9a57118179c41b65ea072c992ecc0683dac17e2460883a4e428b427dd40cc7b"
       }
     }
   },

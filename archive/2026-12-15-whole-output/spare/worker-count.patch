@@ -3,7 +3,7 @@
 @@ -31,6 +31,21 @@
  /// rows limit the inverted input to RLE1, not the number of output bytes.
  const PER_BLOCK: usize = 1 << 20;
- 
+
 +/// Research-only width choice for bounded whole-output placement. The input
 +/// scan has already happened. These offsets are candidates, never proof of
 +/// correct decoding. The regular chain and CRC checks remain mandatory.
@@ -32,7 +32,7 @@
          .saturating_mul(24)
 @@ -598,6 +614,52 @@
      }
- 
+
      #[test]
 +    fn placement_width_threshold_is_strict_and_scale_invariant() {
 +        let unit = 512 << 10;

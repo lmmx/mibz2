@@ -14,7 +14,7 @@ git worktree add --detach "$tmp/low" ea1c945dd969b1e87c656b7f4f38fa31b33e6ad6
 )
 ```
 
-Re-read `ADOPTION.md` and confirm current test invocation. The 19 scorer tests passed previously. A temporary combined checkout with ARM changes also passed 258 library tests and five occupancy tests. That scratch merge is unavailable from the current shell. Rebuild from the exact source revisions instead of assuming those tests cover new inputs. The worker choice in `StreamDecoder::new` and its `new_lazy_as` mirror is disjoint from the five-thread cell. The trace correction in `src/open.rs` can overlap. Compare hunks and run the occupancy tests on the combined source. Do not apply the same fix twice.
+Re-read `ADOPTION.md` and confirm current test invocation. The 19 scorer tests passed previously. A temporary combined checkout with ARM changes also passed 258 library tests and five occupancy tests. That scratch merge is unavailable from the current shell. Rebuild from the exact source revisions instead of assuming those tests cover new inputs. The worker choice in `StreamDecoder::new` and its `new_lazy_as` mirror is disjoint from the five-thread cell. The trace correction in `src/open.rs` is already on master in #3468. Compare hunks and run the occupancy tests on the combined source. Do not apply the same fix twice.
 
 ## Ownership and sequencing
 
