@@ -1,0 +1,148 @@
+# u8-handover-production: the u8 symbol handover on 0.5.27
+
+*Investigation `decoder-composition--u8-handover-production`, 15 December 2026. Append-only
+record. Registration frozen before timed data: [registration.md](registration.md).*
+
+## Attempt 1: re-port and pool extension (candidate `789d06dc`)
+
+`build/u8-syms-handover-v2` `facd5b80` (the 2 December re-port of `ffac2b97`) cherry-picks onto
+master `9609e3ae` with no textual conflict in its 15 `src/` files. It no longer compiled: 0.5.27's
+in-memory pool workers (`src/pooled.rs`, `src/pooled_inc.rs`) call `decode_owned`, which the port
+moved to `CompactSymbols`. Those workers now read their blocks with
+`read_item_compact_with_scratch` and keep a recycled `SymBuf` instead of a `Vec<u16>`; the
+research-only `pooled-division` live-set probe follows. `src/placed.rs` (research, its own
+`decode_inverted` route) and `src/python.rs` keep the public `u16` path.
+
+### Exactness (this VM)
+
+- `cargo fmt --check`; `cargo clippy --all-targets --all-features -- -D warnings`: clean.
+- `cargo test --release`: 326 passed, 0 failed.
+
+### Stage 2: callgrind, one decode at one thread (`ab child ARM 1 corpora/wikidata.bz2`)
+
+Pinned Wikidata `82f65ace…`, both builds `cargo build --release --locked --example ab`.
+
+| arm (contract) | base Ir | candidate Ir | ratio |
+|---|---:|---:|---:|
+| `mibz2` (streaming `BzReader::parallel`) | 4,455,580,486 | 4,431,812,339 | 0.9947 |
+| `mibz2-inmem` (`BzReader::parallel_in_memory`) | 4,512,529,602 | 4,488,763,982 | 0.9947 |
+
+Both contracts lose the same 23.8 M instructions (−0.53%): the scanner's flush widening, as the
+2 December record found (−0.44% then). The in-memory pool adds no further removal. This is below
+the registration's 1.0% instruction bar.
+
+### Feature-gate suites (this VM)
+
+All CI feature suites pass after one repair (`7c1d0326`): `--no-default-features` lib and clippy,
+`mtf-fold` (lib and `mtf_fold`), `forward-anchor-lanes`, `ideal-parts scan-oracle`,
+`pooled-division`, `a6b-endpoint-redesign`, `trace`, `python`. The port had failed
+`mtf-fold`'s `miri_fold_open_kernel_is_the_shipped_path` (it passes on master): a synthetic block
+with no end-of-block symbol, ending in a run, which the `u16` loops leave uncounted and the
+compact form (end implicit) closed. The scanner never hands over such a block; the test-only
+converter now reads it as the `u16` loops do. The same commit lets the compact fold front read
+symbol 256 through `pos256` instead of bailing to the shipped path on every block that has one.
+
+### Stage 3: paired timing (exploratory, 4-vCPU VM)
+
+`ab run --arms mibz2,mibz2@BASE,mibz2-inmem,mibz2-inmem@BASE --threads 1,4 --rounds 16 --settle 1`,
+pinned Wikidata, candidate `7c1d0326` (default build identical to `789d06dc`), base `9609e3ae`.
+Paired by round, geometric mean, 95% t-interval (`pair.py`; raw rows in `data/`). Every run
+byte-identical.
+
+| contract | T | wall | CPU | peak RSS |
+|---|--:|---|---|---|
+| streaming (`mibz2`) | 1 | 0.977 [0.918, 1.039] | 0.974 [0.916, 1.036] | 0.994 [0.992, 0.996] |
+| in-memory (`mibz2-inmem`) | 1 | 0.997 [0.954, 1.042] | 0.998 [0.957, 1.042] | 0.991 [0.985, 0.997] |
+| streaming (`mibz2`) | 4 | **0.973 [0.951, 0.996]** | 0.969 [0.939, 0.999] | 0.990 [0.927, 1.056] |
+| in-memory (`mibz2-inmem`) | 4 | 0.962 [0.919, 1.007] | 0.987 [0.952, 1.023] | 0.980 [0.950, 1.010] |
+
+**Frozen rule: met** (streaming 4T wall interval and 1T peak-RSS intervals lie below 1.000). The
+instruction count fell only 0.53%, so the 4T wall point (−2.7%) is larger than the removed work
+explains. Cross-binary layout offsets of about 2% per cell are documented
+(`docs/notebook/2026-11-30-synthesis-forty-third-pass/`), so this is a reason to measure on the
+i9, not a gain. Next: a physical i9 screen under a frozen C6 registration.
+
+## Attempt 1, next: i9 adoption confirmation
+
+Registered in [`adopt/ADOPTION.md`](adopt/ADOPTION.md) (C6), reusing OSF's and #2663's reviewed
+harness and frozen rule with only the pins and panel names changed: panels
+`bench-u8h-adopt-i9{,-text,-runs,-pattern}`, candidate `7c1d0326`, baseline `9609e3ae`.
+Pre-data checks in [`adopt/pre-data.md`](adopt/pre-data.md). It queues after one independent
+review. B5 evidence for the new `unsafe` kernels is a separate merge gate.
+
+## CI's paired bench at `b2afb8fc` (default decoder identical to the candidate)
+
+[Run 49440257423](https://github.com/lmmx/mibz2/actions/runs/49440257423) (job 152187579992),
+AMD EPYC 7763, 4 vCPUs on 2 cores, 10 paired rounds, head over base `9609e3ae`; every run
+byte-identical. Wall change (95% interval), peak RSS change:
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | +0.3% (−2.0, +2.7) | −0.7% (−1.8, +0.4) | −1.2% (−3.1, +0.6) | −0.6% / −1.8% / +0.1% |
+| text | **−2.6% (−4.4, −0.7)** | −4.6% (−9.0, +0.0) | **−3.6% (−6.8, −0.2)** | −2.2% / −9.6% / −3.7% |
+| random | −1.2% (−2.4, +0.1) | −0.8% (−3.5, +1.9) | −1.1% (−3.4, +1.2) | −3.7% / −10.0% / −8.9% |
+| records | +0.5% (−0.0, +1.0) | +0.3% (−2.5, +3.2) | −0.1% (−2.5, +2.3) | −3.3% / −8.1% / −10.6% |
+| runs | +0.2% | −0.6% | −1.0% | ~0 |
+| pattern | −0.1% | +1.6% (−10.4, +15.0) | −1.2% | +0.2% / −0.1% / −2.4% |
+| onebyte | +0.5% | **+1.8% (+0.2, +3.3)** | −0.9% | ~0 |
+
+Under PERFORMANCE-POLICY §2 this is accepted on CI's bench: there is a primary gain beyond noise
+(`text` 1T and 4T), no primary loss beyond noise, and the one secondary loss (`onebyte` 2T, +1.8%)
+is within 5% and listed. Peak RSS falls where `n_in_use == 256` blocks are common (`random`,
+`records`: up to −10.6%), as the halved symbol slots predict. Wikidata shows no change at this
+precision. §2c still requires the i9 transfer screen before merge, because the change alters
+worker working sets and the scanner; that is the registered `bench-u8h-adopt-i9` panels.
+
+CI's `occupancy` job failed at `b2afb8fc`. Its memory ledger still priced the symbol slot at two
+bytes a symbol; `e1b46ab3` corrects the ledger, and the registration is re-pinned there
+(`adopt/ADOPTION.md`).
+
+## CI's paired bench at the rebased head `b944b13c` (base `89435dc2`, the registered pins' decoder)
+
+[Run 49450880182](https://github.com/lmmx/mibz2/actions/runs/49450880182), Intel Xeon 6975P-C (a different runner model from the `b2afb8fc` run), 4 vCPUs,
+10 paired rounds; every run byte-identical. Wall change (95% interval), with CPU and peak
+RSS where they matter:
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | −2.2% (−5.1, +0.7) | −1.1% (−2.2, +0.0) | **−1.7% (−3.2, −0.1)** | −0.6 / −3.4 / −1.1% |
+| text | −0.5% | −1.2% (CPU **−3.1%**) | −3.3% (−6.8, +0.4) | −2.6 / −9.6 / −4.4% |
+| random | −2.9% | **−4.1% (−7.0, −1.2)** | **−5.8% (−9.7, −1.8)** | −3.7 / −9.8 / −9.6% |
+| records | −0.8% | −1.2% | −2.0% | −3.3 / −8.8 / −8.0% |
+| runs | −0.1% | +0.0% | −1.7% | ~0 |
+| pattern | +0.9% | +1.0% (CPU **+4.0% (+0.5, +7.5)**) | −0.2% (CPU +5.0%) | ~0 |
+| onebyte | +1.8% | −1.9% | +0.2% | ~0 |
+
+§2: a primary gain beyond noise on Wikidata (4T) and no wall loss beyond noise anywhere, so it is
+accepted on CI's bench. The `pattern` CPU rise at 2T (no wall change; a 1.1 kB corpus decoding in
+21 ms) is a §2d cost to weigh, not a veto. The i9 transfer screen (§2c) remains the merge gate.
+
+## CI's paired bench at `ede78bf` (the same decoder as `b944b13c`; base `89435dc2`)
+
+[Run 49454146871](https://github.com/lmmx/mibz2/actions/runs/49454146871), AMD EPYC 7763, 4
+vCPUs, 10 paired rounds; every run byte-identical. This is a second CI run on the identical
+decoder, on a different runner model from the `b944b13c` run (Xeon 6975P-C).
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | −0.7% (−1.5, +0.0) | +0.4% (−1.6, +2.4) | +0.3% (−1.0, +1.7) | −1.1 / **−6.0** / −1.0% |
+| text | −3.1% (−6.2, +0.2) | **−5.1% (−8.5, −1.6)** | −2.1% (−5.4, +1.2) | −2.6 / −10.2 / −4.3% |
+| random | **−0.9% (−1.6, −0.2)** | **−2.5% (−4.6, −0.3)** | −1.7% | −3.3 / −12.4 / −9.2% |
+| records | +0.5% | −2.4% | −0.5% | −3.3 / −9.6 / −10.5% |
+| pattern | −0.8% | −5.5% | **−3.7% (−6.8, −0.6)** | ~0 |
+| runs, onebyte | within noise | | | ~0 |
+
+**Reading the two runs together.** The Xeon run's Wikidata 4T gain (−1.7%) does not repeat here
+(+0.3%). On CI's 4-vCPU runners, Wikidata wall is unchanged within a percent or two, and the
+gain beyond noise on a primary corpus is `text` (2T −5.1% here; 1T and 4T on the first base).
+What repeats on every run is the memory: peak RSS −6..−12% at 2T on every corpus with full or
+nearly full byte alphabets, and the scanner-bound `random` faster. Neither run shows a wall
+loss beyond noise on any corpus; the Xeon run's `pattern` 2T CPU rise does not repeat. Each
+run separately passes §2 on CI's bench. Whether Wikidata gains at the i9's 8–12 threads, where
+the symbol slots' L3 traffic matters, is the registered screen's question.
+
+**Third CI run on the same decoder** (`ba092f3`, [run 49455649747](https://github.com/lmmx/mibz2/actions/runs/49455649747), Intel Xeon 6973P-C; noisier: several intervals ±5–10%): Wikidata 1T/2T/4T −2.3% / −1.8% / +3.1% (−1.7, +8.1), none beyond noise; `records` 4T −5.1% (−8.2, −2.0) faster; text 2T CPU −1.7% faster; peak RSS random −11.2% and records −8.1% at 2T. No wall loss beyond noise. Across three runs on three runner models, Wikidata wall on CI moves between −1.7% and +3.1% with no consistent sign; memory and the dense-alphabet corpora move consistently. The i9 screen decides Wikidata.
+
+**Fourth CI run on the same decoder** (`d1b4064`, [run 49456768602](https://github.com/lmmx/mibz2/actions/runs/49456768602), AMD EPYC 9V45): Wikidata 1T/2T/4T +0.0% / −0.4% / −1.1% (−2.7, +0.4), 4T CPU −1.0% (−1.9, −0.2) faster and peak RSS −8.1%; text 1T −1.8% (−3.3, −0.2) faster; random 2T −5.1% (−8.2, −2.0) and records 4T −3.5% (−6.8, −0.1) faster. **A risk to weigh:** `pattern` 4T wall +5.5% (−0.5, +11.9) and peak RSS +8.1% (38 → 41 MB). Neither is beyond noise and neither appeared on the other three runs (pattern 4T was −0.2%, −3.7% faster, −4.5%), but the wall point is above §2 rule 3's 5% line, so it is listed. The i9 panel `bench-u8h-adopt-i9-pattern` (1, 8, 12 threads) is the physical check. CI's bench comment is overwritten on each run, so each run's figures are kept here.
+
+**Fifth CI run on the same decoder** (`f358f97`, [run 49457723828](https://github.com/lmmx/mibz2/actions/runs/49457723828), AMD EPYC 9V45): Wikidata 1T/2T/4T −1.6% / −1.4% / −0.9%, all within noise; random 4T −5.9% (−9.4, −2.3) faster; peak RSS −7.5..−10.8% on random and records. `pattern`: 1T **+1.6% (+0.4, +2.8) slower**, 2T +9.7% (−4.9, +26.4), 4T −4.1%. The fourth run's pattern 4T loss does not repeat. Across five runs `pattern` is the one corpus with scattered small losses: a 1T loss beyond noise of +1.6% is inside §2 rule 3's 5% bound and is listed; the 2T point is noise on a 12 ms decode. The i9 pattern guard panel (1, 8, 12 threads, n = 24) is the physical check.
