@@ -11,4 +11,4 @@ question = "Can every abnormal root hold both the bit cursor and the byte cursor
 draws_on = ["decoder-composition--canonical-octet-spans@937e509647924946088c008c2e602246873554f4", "decoder-composition--speculative-offset-huff-and-gated-build@3ad476d6154e599949e57eb6d2db51d6202daafa", "src/huff.rs@e66ea7e090f32268691a42c7a2068224411ba0c1"]
 checkpoint = "research/absorbing-huff-root"
 base = "e66ea7e090f32268691a42c7a2068224411ba0c1"
-released = false
+released = true
