@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, safety, exactness, and frozen-contract review of PR #3497 (interval-rle1-tilecrc-production, bench-interval-rle1-tilecrc-i9) at exact head eaef557b1127e536574f47913f5b6b72b429bdf2 for physical i9 queueing fitness."
 draws_on = ["decoder-composition--interval-rle1-tilecrc-production@eaef557b1127e536574f47913f5b6b72b429bdf2"]
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
