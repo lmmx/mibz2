@@ -1,0 +1,5 @@
+Exhaustive {'dummy closures': 179091, 'steps': 610339, 'extra resolution hops': 144514, 'ties': 430581, 'cases': 77367, 'closures written': 209776, 'repeat closures': 221472, 'create': 144514, 'retarget': 43673}
+Section 243 family 8 {'closures written': 2, 'steps': 13, 'repeat closures': 10, 'extra resolution hops': 1, 'ties': 8, 'create': 1, 'retarget': 5, 'dummy closures': 1, 'cases': 1}
+Section 243 family 32 {'closures written': 2, 'steps': 61, 'repeat closures': 58, 'extra resolution hops': 1, 'ties': 32, 'create': 1, 'retarget': 29, 'dummy closures': 1, 'cases': 1}
+Section 243 family 128 {'closures written': 2, 'steps': 253, 'repeat closures': 250, 'extra resolution hops': 1, 'ties': 128, 'create': 1, 'retarget': 125, 'dummy closures': 1, 'cases': 1}
+Section 243 family 512 {'closures written': 2, 'steps': 1021, 'repeat closures': 1018, 'extra resolution hops': 1, 'ties': 512, 'create': 1, 'retarget': 509, 'dummy closures': 1, 'cases': 1}
