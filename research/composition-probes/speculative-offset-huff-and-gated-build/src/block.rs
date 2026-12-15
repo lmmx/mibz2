@@ -1323,13 +1323,14 @@ where
                 } else {
                     syms.clear();
                     let (r0, r_next) = decode_runs(
+                        DecodeVariant::Stock,
                         &scratch.tables,
                         &scratch.runs[..n_runs],
                         r,
                         sdata,
+                        &mut scratch.chunk,
+                        &mut scratch.patches,
                         &mut syms,
-                        DecodeVariant::Stock,
-                        None,
                     );
                     (r0.map(|()| syms.bytes.len()), r_next)
                 }
