@@ -11,4 +11,4 @@ question = "Can the existing parallel copiers pay page population and copying to
 draws_on = ["d161dbf1e24a14a40f46b3f10a1ba6832af7ba37:research/composition-probes/strip-stream-split"]
 checkpoint = "research/output-page-domains"
 base = "c5caa69d0e7229d91849cbc6716d49aa4dce5e3a"
-released = false
+released = true
