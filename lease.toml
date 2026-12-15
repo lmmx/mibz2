@@ -11,4 +11,4 @@ question = "Can a 4 KiB/table (1024 x u32, L1d-resident) RLE2-executing Huffman 
 draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/runs/fold.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/compound-mtf-collective-front/README.md"]
 checkpoint = "research/rle2-executing-huff-front"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
