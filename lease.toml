@@ -1,0 +1,10 @@
+id = "release-0-5-28-history"
+holder = "claude-code"
+instance = "18ae445b05e67e28"
+session = "95b47a361045"
+claimed_at = "2026-12-15T10:05:15+00:00"
+expires = "2026-12-15T18:05:15+00:00"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/"]
+mechanisms = ["release-0528-history"]
+base = "a17830b731fa80436a289085ddf49e9849e1b2a2"
+released = false
