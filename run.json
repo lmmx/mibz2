@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "10:36Z sweep: peer2 idle review_ready, #3402 repair blocked on live aarch64-neon-pmull-kernels hold, own retry 12:00Z; peer3 running, merging #3428 (0.5.28 History scaling) at exact head. No archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
+  "reason": "10:42Z sweep: unchanged; peer2 idle review_ready (#3402 retry 12:00Z), peer3 running (#3428 merge). No archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-15T10:36:32Z"
+  "updated_at": "2026-12-15T10:42:43Z"
 }
