@@ -146,11 +146,64 @@ class TestScoreAndRecipe(unittest.TestCase):
         res = score.summarise(make_samples(rss=ratios(wikidata_2=0.56, text_3=1.08)))
         self.assertEqual(res["verdict"], "PASS", res)
 
-    def test_invalid_aa_drift(self):
-        """INVALID when the in-pin A/A arm drifts outside its band in any cell."""
+    def test_aa_excluding_one_inside_band_is_readable(self):
+        """A/A interval excluding 1 inside the band stays readable (no longer INVALID)."""
+        aa = {(c, t): 1.01 for c in FILES for t in score.THREADS}
+        res = score.summarise(make_samples(aa=aa))
+        self.assertEqual(res["verdict"], "PASS", res)
+        self.assertTrue(all(v["readable"] for v in res["cells"].values()))
+        self.assertTrue(all(v["aa_lo"] > 1.0 for v in res["cells"].values()))
+
+    def test_unreadable_cell_supplies_no_gain(self):
+        """An A/A interval wholly outside the band makes a cell unreadable, not INVALID.
+
+        The other Wikidata cell's gain still decides; an unreadable-only gain does not.
+        """
         res = score.summarise(make_samples(aa={("wikidata", 3): 1.03}))
-        self.assertEqual(res["verdict"], "INVALID", res)
-        self.assertTrue(any("A/A" in r for r in res["reasons"]))
+        self.assertEqual(res["verdict"], "PASS", res)
+        self.assertFalse(res["cells"]["wikidata/3"]["readable"])
+        res = score.summarise(
+            make_samples(wall=ratios(wikidata_2=1.0, wikidata_3=0.90), aa={("wikidata", 3): 1.03})
+        )
+        self.assertEqual(res["verdict"], "STOP", res)
+        self.assertTrue(any("readable Wikidata" in r for r in res["reasons"]))
+
+    def test_runs_band_is_wider(self):
+        """`runs` keeps its registered +/-0.03 band: 1.025 is readable there."""
+        res = score.summarise(make_samples(aa={("runs", 2): 1.025}))
+        self.assertTrue(res["cells"]["runs/2"]["readable"], res)
+        self.assertEqual(res["verdict"], "PASS", res)
+
+    def test_unreadable_primary_loss_is_inconclusive(self):
+        """A loss in an unreadable primary cell never passes: INCONCLUSIVE."""
+        res = score.summarise(
+            make_samples(wall=ratios(wikidata_2=0.89, text_3=1.04), aa={("text", 3): 0.96})
+        )
+        self.assertEqual(res["verdict"], "INCONCLUSIVE", res)
+        self.assertTrue(any("text/3" in r for r in res["reasons"]))
+
+    def test_unreadable_guard_loss_is_inconclusive_readable_stops(self):
+        """A guard loss beyond 1.02 is STOP when readable, INCONCLUSIVE when not."""
+        wall = ratios(wikidata_2=0.89, wikidata_3=0.93, records_2=1.05)
+        self.assertEqual(score.summarise(make_samples(wall=wall))["verdict"], "STOP")
+        res = score.summarise(make_samples(wall=wall, aa={("records", 2): 1.04}))
+        self.assertEqual(res["verdict"], "INCONCLUSIVE", res)
+
+    def test_primary_corpus_without_readable_cell_is_inconclusive(self):
+        """Either primary corpus with no readable cell: INCONCLUSIVE, never a pass."""
+        res = score.summarise(make_samples(aa={("text", 2): 1.05, ("text", 3): 0.95}))
+        self.assertEqual(res["verdict"], "INCONCLUSIVE", res)
+        self.assertTrue(any("text: no readable cell" in r for r in res["reasons"]))
+
+    def test_readable_stop_precedes_inconclusive(self):
+        """A readable loss decides STOP even beside an unreadable cell."""
+        res = score.summarise(
+            make_samples(
+                wall=ratios(wikidata_2=0.89, wikidata_3=0.93, random_3=1.06),
+                aa={("text", 2): 1.05, ("text", 3): 0.95},
+            )
+        )
+        self.assertEqual(res["verdict"], "STOP", res)
 
     def test_invalid_hash_mismatch(self):
         """INVALID when any sample's output hash differs from the registered hash."""

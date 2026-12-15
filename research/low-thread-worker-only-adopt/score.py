@@ -9,11 +9,20 @@ bench/coop_measure.py `verify_grid`, and the committed plan's `registration_dige
 then applies the frozen stop_test decision rule:
 
   - INVALID if bundle/grid/hash/plan verification fails, or if any (corpus, threads) cell
-    fails the A/A (`mibz2/cand`) or stability (`base` IQR/median <= 0.20) validity gate;
-  - PASS iff valid AND some Wikidata cell's wall 95% CI upper < 0.98 AND
-    bench/primary_tradeoff.assess over the Wikidata and text cells is `none` or `delegated`
-    (PERFORMANCE-POLICY §2 rule 2) AND no secondary (`runs`, `records`, `random`) cell has
-    wall 95% CI lower > 1.02 AND every cell's median peak RSS ratio <= 1.10 (§2 rule 4);
+    fails the stability (`base` IQR/median <= 0.20) validity gate;
+  - a cell is *readable* unless its A/A (`mibz2/cand`) wall 95% interval lies wholly outside
+    [0.98, 1.02] ([0.97, 1.03] for `runs`): #2663's rule, as the OSF and u8-handover
+    registrations use it (amended before any data, 15 December 2026; the earlier all-cells
+    "A/A interval contains 1" gate made a null bundle INVALID with probability up to ~40%);
+  - STOP if bench/primary_tradeoff.assess over the *readable* Wikidata and text cells is
+    neither `none` nor `delegated` (PERFORMANCE-POLICY §2 rule 2), or a readable secondary
+    (`runs`, `records`, `random`) cell has wall 95% CI lower > 1.02, or any cell's median peak
+    RSS ratio > 1.10 (§2 rule 4);
+  - else INCONCLUSIVE if an unreadable cell shows such a loss (a Wikidata or text wall lower
+    bound > 1.00, or a secondary wall lower bound > 1.02), or either primary corpus has no
+    readable cell (never a pass; next is the smallest justified redesign, not an unchanged
+    rerun);
+  - else PASS iff some *readable* Wikidata cell's wall 95% CI upper < 0.98;
   - STOP otherwise (every failing clause named).
 
 `--samples` scores raw `ab run` JSONL records (rehearsal only; never evidence).
@@ -188,15 +197,11 @@ def summarise(
             base_iqr = iqr_over_median([arms["base"][r]["wall"] for r in rounds])
 
             aa_band = 0.03 if c == "runs" else 0.02
-            aa_ok = (1.0 - aa_band <= aa_ci[0] <= 1.0 + aa_band) and (
-                aa_ci[1] <= 1.0 <= aa_ci[2]
-            )
+            # #2663's readability: unreadable only when the whole A/A interval is outside the
+            # band. Not a validity gate: an unreadable cell supplies no gain, and a loss there
+            # makes the bundle INCONCLUSIVE rather than passing
+            readable = not (aa_ci[1] > 1.0 + aa_band or aa_ci[2] < 1.0 - aa_band)
             stable_ok = base_iqr <= STABILITY_IQR_MAX
-            if not aa_ok:
-                invalid_reasons.append(
-                    f"{key}: A/A mibz2/cand failed ({aa_ci[0]:.4f} [{aa_ci[1]:.4f}, "
-                    f"{aa_ci[2]:.4f}], band +/-{aa_band:.2f} containing 1.0)"
-                )
             if not stable_ok:
                 invalid_reasons.append(
                     f"{key}: base wall IQR/median {base_iqr:.4f} > {STABILITY_IQR_MAX:.2f}"
@@ -225,30 +230,27 @@ def summarise(
                 "base_med_rss_kb": base_med_rss,
                 "cand_med_rss_kb": cand_med_rss,
                 "base_iqr_over_median": base_iqr,
-                "valid": aa_ok and stable_ok,
+                "aa_band": aa_band,
+                "readable": readable,
+                "valid": stable_ok,
             }
 
     if invalid_reasons:
         return {"verdict": "INVALID", "reasons": invalid_reasons, "cells": cells_out}
 
-    wiki = [v for v in cells_out.values() if v["corpus"] == PRIMARY]
-    best = min(wiki, key=lambda v: v["wall_hi"])
-    if not best["wall_hi"] < PRIMARY_UPPER_MAX:
-        stop_reasons.append(
-            f"no Wikidata cell with wall upper bound < {PRIMARY_UPPER_MAX:.2f} "
-            f"(best wikidata/{best['threads']} {best['wall_hi']:.4f})"
-        )
+    readable = {k: v for k, v in cells_out.items() if v["readable"]}
+    unreadable = {k: v for k, v in cells_out.items() if not v["readable"]}
     primary = [
         {"corpus": v["corpus"], "threads": v["threads"], "point": v["wall_gm"],
          "lo": v["wall_lo"], "hi": v["wall_hi"]}
-        for v in cells_out.values()
+        for v in readable.values()
         if v["corpus"] in (PRIMARY, TEXT)
     ]
     tradeoff, tradeoff_lines = primary_tradeoff.assess(primary)
     if tradeoff not in ("none", "delegated"):
         stop_reasons.append("primary loss outside §2 rule 2: " + "; ".join(tradeoff_lines))
     for key, v in cells_out.items():
-        if v["corpus"] in GUARDS and v["wall_lo"] > GUARD_LOWER_MAX:
+        if v["corpus"] in GUARDS and v["readable"] and v["wall_lo"] > GUARD_LOWER_MAX:
             stop_reasons.append(
                 f"guard {key} wall lower bound {v['wall_lo']:.4f} > {GUARD_LOWER_MAX:.2f}"
             )
@@ -256,6 +258,34 @@ def summarise(
             stop_reasons.append(
                 f"{key} median peak RSS ratio {v['rss_median_ratio']:.4f} > {RSS_MAX:.2f}"
             )
+
+    inconclusive: list[str] = []
+    if not stop_reasons:
+        for key, v in unreadable.items():
+            limit = 1.0 if v["corpus"] in (PRIMARY, TEXT) else GUARD_LOWER_MAX
+            if v["wall_lo"] > limit:
+                inconclusive.append(
+                    f"unreadable {key} (A/A {v['aa_gm']:.4f} [{v['aa_lo']:.4f}, "
+                    f"{v['aa_hi']:.4f}]) has wall lower bound {v['wall_lo']:.4f} > {limit:.2f}"
+                )
+        for c in (PRIMARY, TEXT):
+            if not any(v["corpus"] == c for v in readable.values()):
+                inconclusive.append(f"{c}: no readable cell")
+    if inconclusive:
+        return {
+            "verdict": "INCONCLUSIVE",
+            "reasons": inconclusive,
+            "tradeoff": [tradeoff, *tradeoff_lines],
+            "cells": cells_out,
+        }
+
+    wiki = [v for v in readable.values() if v["corpus"] == PRIMARY]
+    best = min(wiki, key=lambda v: v["wall_hi"]) if wiki else None
+    if best is None or not best["wall_hi"] < PRIMARY_UPPER_MAX:
+        stop_reasons.append(
+            f"no readable Wikidata cell with wall upper bound < {PRIMARY_UPPER_MAX:.2f}"
+            + (f" (best wikidata/{best['threads']} {best['wall_hi']:.4f})" if best else "")
+        )
 
     if stop_reasons:
         return {
@@ -270,7 +300,9 @@ def summarise(
             f"wikidata/{best['threads']} wall {best['wall_gm']:.4f} [{best['wall_lo']:.4f}, "
             f"{best['wall_hi']:.4f}] < {PRIMARY_UPPER_MAX:.2f}",
             f"§2 rule 2: {tradeoff}",
-            f"all guard lower bounds <= {GUARD_LOWER_MAX:.2f}; all median RSS <= {RSS_MAX:.2f}",
+            f"all readable guard lower bounds <= {GUARD_LOWER_MAX:.2f}; "
+            f"all median RSS <= {RSS_MAX:.2f}",
+            f"unreadable cells: {sorted(unreadable) or 'none'}",
         ],
         "tradeoff": [tradeoff, *tradeoff_lines],
         "cells": cells_out,

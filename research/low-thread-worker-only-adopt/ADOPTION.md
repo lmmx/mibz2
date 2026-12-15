@@ -66,7 +66,9 @@ The files, hashes and harness are those of the reviewed and executed u10 registr
   `git diff --quiet 5bdfd87babae00d7a905b447e19fa95be3b11848 <pin> -- src Cargo.toml Cargo.lock`
   holds.
 - **Coverage limits (stated before data):** 4 or more threads are unchanged by construction and
-  not measured here; `onebyte` and `pattern` are covered by CI's paired bench at 2 threads.
+  not measured here; `onebyte` and `pattern` are covered by CI's paired bench at 2 threads only.
+  CI's runner has 2 physical cores, so `onebyte` and `pattern` at 3 threads are measured nowhere
+  physical before adoption.
 
 ## Frozen decision rule (`score.py`)
 
@@ -74,19 +76,26 @@ Cells are (corpus, threads) for the five corpora at 2 and 3 threads (10 cells).
 
 1. **Validity (otherwise `INVALID`, nothing concluded):** `verify_bundle` and `verify_grid`
    pass; the bundled plan's `registration_digest` and `roles` equal the committed recipe's; zero
-   run errors; `n = 24` paired rounds in every cell; every output hash matches the table; in every
-   cell the A/A `mibz2 / cand` wall geometric mean is in `[0.98, 1.02]` (`[0.97, 1.03]` for
-   `runs`) with its 95% interval containing 1, and the base wall `IQR / median <= 0.20`.
-2. **Decision on a valid bundle** (`cand / base`, paired by global round, `geo_ci` 95% intervals;
-   peak RSS ratio = median cand / median base):
-   - **`PASS`** iff all hold:
-     - some Wikidata cell's wall upper bound `< 0.98`;
-     - `bench/primary_tradeoff.assess` over the four Wikidata and text cells is `none` or
-       `delegated` (PERFORMANCE-POLICY §2 rule 2: any Wikidata loss beyond noise, or a text
-       loss outside the delegated envelope, is `owner` and fails this clause);
-     - no guard cell (`runs`, `records`, `random`) has a wall lower bound `> 1.02`;
-     - every cell's median peak RSS ratio `<= 1.10` (§2 rule 4's reporting line).
-   - **`STOP`** otherwise, naming every failing clause. CPU ratios and paired RSS intervals are
+   run errors; `n = 24` paired rounds in every cell; every output hash matches the table; and in
+   every cell the base wall `IQR / median <= 0.20`.
+2. **Readability (per cell; not a validity gate).** #2663's rule
+   (`research/composition-probes/a6a-v2-transfer/adopt.py`), as the OSF and u8-handover
+   registrations use it: a cell is *readable* unless its A/A `mibz2 / cand` wall 95% interval
+   lies wholly outside `[0.98, 1.02]` (`[0.97, 1.03]` for `runs`). An unreadable cell never
+   supplies a gain, and a loss in it never passes.
+3. **Decision on a valid bundle** (`cand / base`, paired by global round, `geo_ci` 95% intervals;
+   peak RSS ratio = median cand / median base), in this order:
+   - **`STOP`** if `bench/primary_tradeoff.assess` over the *readable* Wikidata and text cells
+     is neither `none` nor `delegated` (PERFORMANCE-POLICY §2 rule 2: any Wikidata loss beyond
+     noise, or a text loss outside the delegated envelope, is `owner`), or a *readable* guard
+     cell (`runs`, `records`, `random`) has a wall lower bound `> 1.02`, or any cell's median
+     peak RSS ratio is `> 1.10` (§2 rule 4's reporting line);
+   - else **`INCONCLUSIVE`** if an unreadable cell shows such a loss (a Wikidata or text wall
+     lower bound `> 1.00`, or a guard wall lower bound `> 1.02`), or either primary corpus has
+     no readable cell. Never a pass; the next step is the smallest justified redesign, never an
+     unchanged rerun;
+   - else **`PASS`** iff some *readable* Wikidata cell's wall upper bound is `< 0.98`;
+   - **`STOP`** otherwise. Every failing clause is named; CPU ratios and paired RSS intervals are
      reported as diagnostics.
 
 These bars replace the claim's draft `stop_test` and the 30 November proposal for this distinct
@@ -94,12 +103,33 @@ rescue: they keep its structure (primary gain, no primary loss beyond noise exce
 delegates, bounded secondary and memory costs, exact bytes and errors) under the current
 PERFORMANCE-POLICY §2 rules 2–4, and drop the 1-thread cells the rescue does not change.
 
+### Amendment before data (15 December 2026)
+
+Amended under the owner's direction (#3420: "Repair #3402's statistical validity rule
+prospectively before collecting data") and the independent C6 review on #3402 (review of 02:57Z,
+instance `50727b0b61082b0c`), which named this as one of its two acceptable fixes. No physical
+data of this recipe existed when it was made. Replaced wording of clause 1, kept here: "in every
+cell the A/A `mibz2 / cand` wall geometric mean is in `[0.98, 1.02]` (`[0.97, 1.03]` for `runs`)
+with its 95% interval containing 1". Each 95% interval misses a true A/A ratio about 5% of the
+time, so over 10 partly correlated cells a perfectly null A/A made the bundle INVALID with
+probability up to 1 − 0.95¹⁰ ≈ 40%, before any build-path layout offset (synthesis 43: about 2%
+per cell, not transferring between builds). The candidate, recipe, arms, grid, budget, hashes and
+every PASS bar are unchanged; `score.py` and `test_score.py` implement the amended rule
+(`test_score.py` covers an A/A interval that excludes 1 inside the band, unreadable primary and
+guard losses, a primary corpus with no readable cell, and the order of STOP before INCONCLUSIVE).
+
 ## Integration and release-gate conditions
 
 - On `STOP`: a scoped `frontier/dead-ends.tsv` row and a delta; the `src/` diff is not merged.
 - On `PASS`, the bundle qualifies the branch for integration only with: exact-head CI green
   (`rust`, `miri`, `fuzz-smoke`, and the paired CI `bench` under §2 rules 2–4 on all seven
-  corpora); default-build inputs unchanged between the measured candidate and the merge head;
+  corpora); default-build decoder inputs unchanged between the measured candidate and the merge
+  head, checked as: `git diff <candidate> <merge-head> -- src Cargo.toml Cargo.lock` touches only
+  `src/python.rs`, `src/handover.rs` and their `#[cfg(feature = "python")]` /
+  `#[cfg(any(test, feature = "python"))]` module lines in `src/lib.rs` (true of master
+  `7786b08d` against the base `6a1a0d5a`: #3394's Python handover). Any other change there,
+  for example #3399's `src/parallel.rs` if it merges first, breaks the carry: the result is
+  then re-measured at a fresh pin under this same rule (C6 review on #3402, notes 1 and 2);
   RELEASING §2a (no default-path `src/` merge while a release candidate is in preflight or
   publication); a `Changelog-Performance` trailer, delta and exact-head merge checks. §3.5 then
   gates its release.
