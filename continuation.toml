@@ -9,3 +9,6 @@ key = "decoder-composition--pool-ideal-delivery--queue-screen"
 next = "Preserve release priority. Confirm applicable green checks and no earlier attempt or flags. Acquire decoder-composition --investigation pool-ideal-delivery under #3438 with --queue-row bench-pool-ideal-delivery --pin 6874d0bf1d927eeb85b67949dd9ce24fdcefdff0 --pr 3437 --review 6349383512. Test and land one queue row at research/pool-ideal-delivery expect=30m, dispatch and verify ready at this exact SHA, drop the queue path and declare evidence readback. No reruns."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-773af10620275091"
+waiter_session = "2c9ff6dd3d3e"
+waiter_until = 1797333244
