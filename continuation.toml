@@ -1,0 +1,11 @@
+action = "review-3455"
+by = "codex-a4e34bb7bacaa88f"
+claim = "queued-workstation-signals"
+critical = true
+declared_at = 1797339174
+dep = "ref:refs/heads/fix/workstation-signal-concurrency@56868764e92f4e8fd4902ef3d0f606d8cfb6aa11"
+independent = true
+key = "queued-workstation-signals--review-3455"
+next = "One independent O2 review of #3455 at 56868764e92f4e8fd4902ef3d0f606d8cfb6aa11 for queued-workstation-signals. Review the common writer concurrency, delayed row and tag checks, release and reconciliation paths. Post a substantive verdict with the reviewer instance. The author retains the implementation and integration hold. No tag writes, dispatches or changes to measurements."
+priority = 1
+state = "waiting"
