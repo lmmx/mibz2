@@ -77,3 +77,11 @@ tunable, huge-page advice or private spare-prefix writer.
   must be investigated first. Only a fresh prospective registration,
   exact review, CI, release priority, a queue grant and readback can
   establish a transfer. No production or adoption decision here.
+
+### Production refresh, before the second comparison
+
+After the first four-worker comparison, #3468 changed the full-count
+4–7 default. Repeat unchanged against the new control on
+15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b (src cc0a5166). Use
+the same 16 paired rounds and controls, seed 630125. Treat this
+comparison as primary on the VM. Do not pool across releases.
