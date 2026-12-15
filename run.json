@@ -5,11 +5,11 @@
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. #3429 #3431 #3432 #3437 research merged. #3430 registration #3434 merged with candidate checks pending. Queue owned by 0.5.29 recalibration and preflight. Five active; one unresolved ARM termination (incidents 2026-12-15T102102Z-b4b8b8.md, 2026-12-15T110248Z-88f3f4.md). Bounded join to 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Verified terminal retirements #3429 #3431 #3432. Two active. One ARM exception recorded 2026-12-15T102102Z-b4b8b8.md. Owner directed concurrent independent submissions behind release, expedited five enqueues through adoption decisions beyond custody. No new wave. native archives=0; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T11:16:05Z"
+  "updated_at": "2026-12-15T11:27:00Z"
 }
