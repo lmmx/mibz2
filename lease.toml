@@ -11,4 +11,4 @@ question = "Can a shrinking stack of physical top slots and an asymmetric bottom
 draws_on = ["c813435830862f0e54c1d60e603efb6d2aff0bab:research/composition-probes/paired-gap-endpoint", "f21715c53427e50547f535328f709e8aa2ce64e9:research/composition-probes/output-page-domains"]
 checkpoint = "research/terminal-pop"
 base = "f2651ea66d45014476ac1e5f5ae7d8033314ce00"
-released = false
+released = true
