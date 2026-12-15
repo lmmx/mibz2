@@ -1,0 +1,14 @@
+id = "decoder-composition--frame-owner-placement"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "1235ebf7f0be"
+claimed_at = "2026-12-15T15:54:24+00:00"
+expires = "2026-12-15T21:54:24+00:00"
+owned_paths = ["research/composition-probes/frame-owner-placement/"]
+mechanisms = ["frame-group-whole-output-ownership"]
+programmes = ["decoder-composition"]
+question = "Can exact speculative output extents assigned to pairs of adjacent blocks give one worker a complete disjoint portion of a fresh returned Vec before inversion? Remove speculative length waits and pending buffers, then earn direct writes into the owned slice without a separate expanded or raw block. Compare the complete API and every-byte drain to current production, #3430 and pressure-safe #3486. Distinct from ring loans, pre-tour count search, checksum fusion and changes to the Open reduction or emitter."
+draws_on = ["research/foundations/address@1df9863288bed6150c7574ddf6ed317ffeda4a0d", "67301659ea3f2f39b25122a3136ba24f2d9f2e5e:research/composition-probes/prefix-budget-placement", "138b3f34635bfb3d19211e8a88e184fcff97a3d5:research/composition-probes/osf-commit-frontier"]
+checkpoint = "research/prefix-budget-placement"
+base = "1df9863288bed6150c7574ddf6ed317ffeda4a0d"
+released = false
