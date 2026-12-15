@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--whole-pool-parallel-copy",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "ce500eb327a04606b2acfa5d145e3aab217acb61",
+    "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2"
+  },
+  "note": "Whole-output transfer screen, PERFORMANCE-POLICY section 2c. Frozen at research/composition-probes/whole-pool-parallel-copy/README.md. Both external arms execute one staged release ab from the pin. base returns shipped decode_parallel. cand pays for selection and, on dense large input from ten threads on the unpinned i9 only, composes the block pool with the shipped parallel assembly. Wrong dispatch fails. Guard the above-threshold text regression in #3340. Primary decision on Wikidata 10T API elapsed time. Score API and wall at all counts, text-x8 as text. Check score.py --carry PIN before dispatch and score.py BUNDLE PIN after the final receipt. No adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/composition-probes/whole-pool-parallel-copy/child.sh",
+      "cand@research/composition-probes/whole-pool-parallel-copy/child.sh"
+    ],
+    "threads": [
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/whole-pool-parallel-copy/child.sh": "7cdc633ccec245c5e2dfc248f6a76b3546c4cda7dec6120e84409e6447709760"
+    }
+  }
+}
