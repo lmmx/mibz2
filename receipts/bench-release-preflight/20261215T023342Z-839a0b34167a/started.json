@@ -1,0 +1,18 @@
+{
+ "args": "bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a py-0.5.27",
+ "attempt": "bench-release-preflight/20261215T023342Z-839a0b34167a",
+ "branch": "master",
+ "eta": "2026-12-15T03:33:42Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-preflight-20261215T023334Z.log",
+ "overdue_at": "2026-12-15T04:33:42Z",
+ "overrun_factor": 2,
+ "pin": "839a0b34167aa1c14d569be7bd615ac62aac740f",
+ "recipe": "bench-release-preflight",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-15T02:33:42Z"
+}
