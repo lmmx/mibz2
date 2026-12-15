@@ -5,11 +5,11 @@
   "custodian": "56cbee7f1c6cbbe0",
   "custody_deadline": "2026-12-15T18:14:52Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 (owner bound 6): convert strongest new constructions into physical decoder gains (#3481,#3482,#3485,#3487,#3488,#3473,#3479,#3437,#3480,#3468,#3486). Peer 1 own-clone preflight passed (distinct checkout, single worktree, full history at 525fd2f1, depart exit 0, warmed rustup 1.99.1); Peers 2-6 admitted concurrently (6 started, 0 refused). Bounded join active; custody deadline 2026-12-15T18:14:52Z. No refill or successor. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 6 retired (own-clone physical retirement via kill after idle state, custodian depart --repo exit 0, zero active procs, PR #3497 open at eaef557b1127, holds released on origin: 26143ecf, 2114029f; clone kept on disk). Peers 1-5 still active; custody deadline 2026-12-15T18:14:52Z. No refill or successor. native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T16:14:52Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T16:17:17Z"
+  "updated_at": "2026-12-15T18:02:21Z"
 }
