@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "Correction 07:28Z: peer 3 read idle (last update 05:11Z) at get_session immediately before archive, but the archive response showed a turn begun at 07:26:51Z ('reading the shared second() helper'), likely its own scheduled check-in. unpushed_work false, hold lapsed, handoff #3411 durable, so no work lost; next actions for #3405 remain independently takeable per #3411. Peer 5 remains (#3399, hold to 12:57Z). native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "08:28Z: peer 5 reported departure (READY TO ARCHIVE; #3399 i9 C6 ADOPT #3418, CI paired bench at 189c8c3b passes \u00a72, text 4T -6.4%; continuation decoder-composition--u8-handover-production--merge pinned on release-0-5-28=done; handoff #3419; hold released, visible on origin) but its session still read running with unpushed_work true at that moment, so not archived. Custody bound passed; no wakeup armed (original two-hour bound honoured). Exception left for any later custodian: verify peer 5 idle and flag false, else one recovery request. native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-15T07:27:46Z"
+  "updated_at": "2026-12-15T08:29:19Z"
 }
