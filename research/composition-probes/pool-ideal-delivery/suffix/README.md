@@ -28,3 +28,31 @@ new physical comparison only with all checks passing, at least one paired 95% up
 bound below one for wall time, neither lower bound above one and neither median
 peak RSS more than 5% above control. An incomplete comparison has no score.
 Effort ends on 15 December 2026 at 11:46 UTC. No third additional paid variant.
+
+## Candidate and reproduction
+
+The first partial page has already been decoded into a stack buffer. Convert this
+one page to little endian in a replacement stack buffer of the same size as the
+old one. For every subsequent page, load four bytes directly into a single edge.
+After an odd code the high half is zero. The next nonempty append first joins
+its initial code into that half, then handles pairs and at most one more odd code.
+Each prefix of length k therefore needs exactly ceil(k / 2) of the m obsolete edges.
+A successful tour has already covered exactly m visits, so the suffix count never
+exceeds m. Only the low half is read from an odd final slot. The spelling loop
+keeps its clamp and repeats short cycles before returning.
+
+The registration is commit `9f49fb5bb`. Use a clean checkout with the same pinned
+inputs as the primary study, and `$input` as in the recycling comparison.
+
+```sh
+d=research/composition-probes/pool-ideal-delivery/suffix
+python3 "$d/evaluate.py" --build
+python3 "$d/evaluate.py" target/suffix-paid --input "$input" > target/suffix-score.json
+python3 "$d/evaluate.py" target/suffix-paid
+```
+
+For the unit tests use a separate local checkout at the same commit. Apply
+`git apply "$d/size.patch"` there and run
+`cargo test --offline --locked --lib open:: -- --test-threads=1`.
+The new test covers all 66,049 ordered pairs of lengths from 0 through 256,
+including an empty append between each pair, and checks the first untouched edge.
