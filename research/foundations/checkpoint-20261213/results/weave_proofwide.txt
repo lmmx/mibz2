@@ -1,0 +1,1 @@
+wide {'controls': 22368, 'one_lap_input_rank': 21064, 'normalized_bound': 42115, 'raw_parity': 21062, 'nonaffine': 21051, 'cells': 209691304, 'fixed': 2656216, 'affine': 2656216, 'witnesses': 42115, 'moves': 1915702, 'missing': 0, 'blocks': 233}

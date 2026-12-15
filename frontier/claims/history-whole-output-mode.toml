@@ -1,0 +1,27 @@
+id = "history-whole-output-mode"
+title = "History: whole-output decode_parallel as a selectable mode of the interactive chart, beside streaming release scaling"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "dropped"
+merged_into = "history-whole-output-interactive"
+owned_paths = ["bench/release-decode-parallel/", "docs/site/assets/javascripts/bench.js", "docs/site/assets/stylesheets/bench.css", "docs/site/benchmarks/history.md", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py"]
+mechanisms = ["release-history"]
+needs_louis = ""
+question = """
+Strand 3 of the owner's 14 December 2026 campaign (docs/journal/decisions.md, last entry; #3350): "Add whole-output decode_parallel as a selectable mode in the existing interactive History chart, alongside streaming release scaling. Maintain independent, comparable histories, with absolute MB/s, thread-count scaling and release comparisons. Make this a permanent part of release benchmarking. Verify the actual deployed interface in a fresh and returning browser profile, including switching between views. The presence of static tables is not completion."
+
+#3347 added only static tables (docs/generated/release-decode-parallel.md) from bench/release-decode-parallel/. This claim feeds the recorded, checksummed decode_parallel bundles into the hero's JSON asset as their own series and adds a mode to the existing chart (not a new page or separate chart), with absolute MB/s by thread count and release-against-release comparison, never mixed with the streaming reader's curves or inference.
+"""
+why = """
+First-touch's Wikidata gain (about 22% sooner at 8-20T) lives in decode_parallel and is invisible in the streaming reader's curves; the owner asked for it in the interactive view, permanently.
+"""
+stop_test = """
+Use only recorded, checksummed bundles; no new measurement or verdict change. The streaming reader's views, inference and URL state behave as before (tests). The decode_parallel mode labels its contract (whole &[u8] -> Vec<u8>, in-binary A/B where that is what was run) and its timing boundary. Generator and tests cover the new series; the release runbook's decode_parallel record is named as a standing step through the ordinary route. Integrate under exact-head checks, then verify the deployed page in a fresh and a returning browser profile, switching between the streaming and whole-output views.
+"""
+done_when = """
+History's interactive chart offers whole-output decode_parallel as a selectable mode with absolute MB/s, thread scaling and release comparison, deployed and verified live in both profiles with view switching. If deployment is blocked, the exact PR, head, run and resume action are preserved and live completion is not claimed.
+"""
+premises = ["docs/journal/decisions.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-26-history.toml", "docs/RELEASING.md"]
+links = ["frontier/deltas/2026-12-14-release-0-5-26-history-done.md"]

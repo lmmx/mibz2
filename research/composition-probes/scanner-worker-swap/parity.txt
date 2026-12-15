@@ -1,0 +1,19 @@
+stock 234344877 valid bytes 146 errors including prefixes 972ec757446a2184d4d7d62f57c17e9efb720b2a640cefdccee2af8e5ea0aeba
+stock 6 parity
+stock 6 early drop
+stock 7 parity
+stock 7 early drop
+stock 8 parity
+stock 8 early drop
+issuer 6 parity
+issuer 6 early drop
+issuer 7 parity
+issuer 7 early drop
+issuer 8 parity
+issuer 8 early drop
+worker 6 parity
+worker 6 early drop
+worker 7 parity
+worker 7 early drop
+worker 8 parity
+worker 8 early drop

@@ -1,0 +1,12 @@
+=== CENSUS SUMMARY (431 pinned Wikidata blocks, 209,700,196 decoded B) ===
+open_blocks_16=233 open_blocks_8=233
+quartet_alphabet: mean_A2=21.25 max_A2=49 zero_A2_blocks=187/431 | mean_A4=3.74 max_A4=15 zero_A4_blocks=196/431 | total_A4_cands=12029
+visits[L16_A_all ]: total=26567581 fast=4540735 (17.09%: short=2971786 long=1568949) slow=22026846 (82.91%) slow_bytes=39500337 (18.84% of 209.7M) counts=12026
+visits[L16_A2    ]: total=26567581 fast=6370115 (23.98%: short=4801082 long=1569033) slow=20197466 (76.02%) slow_bytes=37662291 (17.96% of 209.7M) counts=12026
+visits[L16_A4    ]: total=26567581 fast=18609075 (70.04%: short=16967681 long=1641394) slow=7958506 (29.96%) slow_bytes=16845528 (8.03% of 209.7M) counts=12026
+visits[L16_v2    ]: total=26567581 fast=24087931 (90.67%: short=22518634 long=1569297) slow=2479650 (9.33%) slow_bytes=19875117 (9.48% of 209.7M) counts=12026
+visits[L8_A2     ]: total=20390399 fast=4824290 (23.66%: short=3488372 long=1335918) slow=15566109 (76.34%) slow_bytes=36684676 (17.49% of 209.7M) counts=12026
+dict_scanned: L16=7500721 B (246680 codes, 27.96x smaller than 209.7M) | L8=14812062 B (322498 codes)
+prog[D-Island   ]: pool=39103923 B ops=9022856 (36091424 B) stops=12029 (96232 B) logical_x1=75291579 B (75.29 MB) logical_x4=301.17 MB
+prog[O-Island-8 ]: pool=39564466 B ops=9021032 (36084128 B) stops=12029 (96232 B) logical_x1=75744826 B (75.74 MB) logical_x4=302.98 MB
+prog[O-Island-16]: pool=41310541 B ops=9424083 (37696332 B) stops=12029 (96232 B) logical_x1=79103105 B (79.10 MB) logical_x4=316.41 MB

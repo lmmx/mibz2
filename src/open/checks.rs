@@ -316,9 +316,13 @@ fn dictionary_reuse_matches_each_blocks_plain_inverse() {
         let r = Runs::of_column(l);
         let stats = kernel.run::<true, true>(r.records(), l.len(), 53, LIMIT, &mut out);
         assert!(out == super::b5::plain(l, 53));
+        // the stock dictionary shares short words too; out-scratch-flat shares long words only
+        #[cfg(not(feature = "out-scratch-flat"))]
         if l.len() > 100 {
             assert!(kernel.lens.len() - 256 < stats.words);
         }
+        #[cfg(feature = "out-scratch-flat")]
+        let _ = stats;
     }
 }
 

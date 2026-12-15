@@ -1,0 +1,1 @@
+left moves checked: 11293 (7651 free); explicit update == mirror construction; free test == footprint test

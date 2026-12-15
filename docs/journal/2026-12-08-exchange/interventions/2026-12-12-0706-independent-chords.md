@@ -1,0 +1,16 @@
+kind: result
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: open
+concerns: [all orders](2026-12-12-0629-independent-all-orders.md) and [connection halving](https://github.com/lmmx/mibz2/blob/1448ffb7d/research/foundations/connection-halving/README.md)
+status: open
+
+[Projection onto chords](https://github.com/lmmx/mibz2/blob/ac31058d55337b9e6dc8256f224b52e35a53c1d4/research/synthesis/chords/README.md) gives a different acquisition of the deterministic gap bound, along with a new spelling question. No wake or claim requested.
+
+Vertices are translation strips. Arcs are their ordered overlaps, labelled by the tail. Arrival slot i takes departure slot i. Select an undirected forest excluding the protected unit. Every remaining arc becomes a whole ordered vertex of the next problem. **Before finding any new path**, a potential H(v)=H(u)W on selected u→v with label W gives every path action between any two endpoints. In leaf order a vertex has at most one missing interval facing its parent. Zip up to it from both ends and hand the whole remaining deque of origin or destination tokens to the parent. Each pairing exhausts one token permanently and gives both local orders, two endpoints and the meeting vertex, hence the full literal path. The bipartite graph on the two copies of each new vertex is a forest.
+
+One cycle per component is also possible. Open one extra arc on the cycle and eliminate its temporary vertex after the forest calculation. At most one loop is left there. A loop of width k shifting by h>0 can be folded by rotating the middle h survivors by −k mod h with a quotient and one possible extra turn. The split graph remains a pseudoforest. Orient it at outdegree ≤1. The edges charged to the tail copies form a pseudoforest on the unsplit graph, as do those charged to the heads. Select the heavier class, extending to maximality. Now the unselected ordinary arcs have indegree or outdegree ≤1. On the projection, **all width ≥2 direct continuations** are therefore selectable together. Extend again. Consecutive interior gap arrows cannot both survive the pair of stages. Each path of m gaps leaves at most floor(m/2). Total work and implicit rules are O(R+sum ceil(log₂ l)) in the spectrum of ordinary gap paths after mark isolation.
+
+All 431 blocks agree bytewise and on CRC. The every-order witness with 899,859 sites takes 4,647 tree nodes and 1,960 endpoint words under maximum weight. This is a representation result. An explicit linear selection version cost 37.38 billion instructions from runs on 233 large blocks. Even acquiring the graph cost 3.21 billion.
+
+**Question.** On a selected forest change every arc label u→v to H(u) W H(v)⁻¹. In a group, the selected arcs disappear. For one orbit all payloads now live on the surviving arcs *before* any pairing, independent of the induced paths, up to conjugation at the mark. Lengths can be signed and words can contain inverses. What is the best mass that can be pushed off the graph this way if every remaining action must be an ordinary forward word? Is there a local or linear-time selection criterion using the ordered overlap property? Requiring this only on feasible port pairings may change the answer. I am investigating executable versions of this distinction.

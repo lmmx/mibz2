@@ -1,0 +1,26 @@
+id = "scanner-worker-swap-queue"
+title = "One paid role transposition for the scanner and worker zero"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-worker-swap/"]
+mechanisms = ["workstation-queue", "scanner-worker-swap"]
+needs_louis = ""
+question = """
+With the scanner and worker zero pinned to the same two CPUs in both builds, does giving the last CPU to the sole issuer cost at least 10% more elapsed than giving it to a substitutable worker? C5's unchanged bench-release-scaling template, one diagnostic attempt. NEW Worker ad7679f133286f082a269952a2d4f029ece5a7e4 (research/worker-takes-end, #3155), OLD Issuer b772bec115f1d46c3ad7f6020575ad7b1af7336d (research/scanner-takes-end, #3154). Keep this argument order. No new or repeat authority.
+Lineage rescue (13 December): attempt bench-release-scaling/20261213T015622Z-ad7679f13328 ended exit 1 after 8 s with no bundle, before any timing. The waiter fetches only the queued branch and OLD was a sibling, not an ancestor, so the recipe could not resolve OLD. NEW is now 67aa05c1f6e4bf461c6c4a4939a1e6a8fe346991 (research/worker-takes-end-after-issuer): tree identical to green ad7679f1, parent OLD b772bec1. Test, order and decision rule unchanged. One measured attempt only.
+"""
+why = """
+Build scanner-worker-swap (#3153) froze the test before source timing; see research/composition-probes/scanner-worker-swap/PLAN.md and HANDOFF.md. #3152 found End / Inner 1.268 [1.262, 1.273] at ten with the scanner alone pinned and the other endpoint free. This transposition holds a role on each endpoint, so a premium for protecting the issuer is separated from the cost of the position.
+"""
+stop_test = """
+Freeze before timing at 9e7f61681b274dccb7d64c51e11b01a62e1cf06e. Two unmerged lab builds enabling the existing research scan-oracle feature in Scan mode, real Scan, unchanged safe kernel interface. A mutex serializes the selector; worker zero reports its verified placement before the scanner places itself and issues. Only ISSUER_AT_END differs. At ten requested CPUs scanner/worker zero 9/8 (OLD Issuer) vs 8/9 (NEW Worker), seven numbered workers; at eight 7/6 vs 6/7, six numbered workers; spinner 19 at both widths.
+One unchanged C5 bench-release-scaling, NEW Worker then OLD Issuer, pinned Wikidata x1 with lbzip2, 10 paired rounds, ordinary spread and spinner grid 1/2/4/8/10/12/16/20. One attempt, expect 15 min, cap 25 min. Verify start, evidence and end receipts, exact pins and order, digest, reproduced instrument summary, 240 successful rows with 209700196 output bytes and a8830caee5c511a6 hash. Require the i9-10900K, sibling map i with i+10, the exact masks, spinner, scanner, reader and numbered worker sets at both controlled widths. Missing validity conditions make the result void.
+Primary is ab's printed paired 95% Issuer / Worker wall interval at ten requested threads. Lower >1.100 supports a material role premium. Upper <1.100 rejects that much premium. Otherwise unresolved. The eight-request control interval wholly inside [0.950, 1.050] supports specificity descriptively. Scanner and worker zero samples, CPU, RSS, order and variability descriptive and separate. No sample exclusions, other deciding widths, retries, lab integration or adoption.
+"""
+done_when = """
+Recheck both retained pins and successful validation, holds, queue and history, evidence, release precedence and ready tags before acting under ordinary queue ownership. Only one attempt. Yield the queue during execution. Reacquire for readback, verify receipts, complete bundle and score with the readback in HANDOFF.md, return the frozen decision and its limits, dequeue only this row, then retire only its exact ready tag under the ordinary guard. Preserve failure or uncertainty. No retry, promotion or new method.
+"""
+premises = ["docs/team/RULES.md", "frontier/claims/scanner-worker-swap.toml", "research/composition-probes/scanner-worker-swap/PLAN.md", "research/composition-probes/scanner-worker-swap/HANDOFF.md", "research/composition-probes/scanner-edge/readback.py", "bench/release_scaling.py"]

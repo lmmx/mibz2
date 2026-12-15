@@ -1,0 +1,16 @@
+steps 2 blocks 431 raw 93636008 symbols 24979299 tables 1606 stretches 189117 tiles 1515559 candidates 53282591
+all 26763304 clips 178732 digits 9830783 actions 4484471 inherited 193252 digit_mass 194558472 moves_end 15148516
+threshold_terms 122439234 jumps 34341499 distances 19430981 long 27246 short_tiles 1490741 restarts 26231
+widths 24688 59611 504672 771041 181778
+steps 5 blocks 431 raw 93636008 symbols 24979299 tables 1606 stretches 189117 tiles 1515559 candidates 37536907
+all 26763304 clips 178732 digits 9830783 actions 4484471 inherited 193252 digit_mass 194558472 moves_end 15148516
+threshold_terms 122439234 jumps 84595730 distances 19430981 long 3430 short_tiles 1512253 restarts 3314
+widths 294653 398238 610362 198509 17111
+steps 8 blocks 431 raw 93636008 symbols 24979299 tables 1606 stretches 189117 tiles 1515559 candidates 31659653
+all 26763304 clips 178732 digits 9830783 actions 4484471 inherited 193252 digit_mass 194558472 moves_end 15148516
+threshold_terms 122439234 jumps 125460289 distances 19430981 long 620 short_tiles 1514953 restarts 599
+widths 702977 437266 325317 46964 3634
+steps 12 blocks 431 raw 93636008 symbols 24979299 tables 1606 stretches 189117 tiles 1515559 candidates 28329878
+all 26763304 clips 178732 digits 9830783 actions 4484471 inherited 193252 digit_mass 194558472 moves_end 15148516
+threshold_terms 122439234 jumps 158691426 distances 19430981 long 28 short_tiles 1515531 restarts 26
+widths 1121876 280854 106597 5999 259

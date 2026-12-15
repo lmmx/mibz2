@@ -1,0 +1,3 @@
+supplied: 431 blocks, 209700196 bytes, 43114 paths at stride 256, prep 149.6 s (untimed)
+dump E4: 7519.310 ms, every block CRC checked; waits 5901 spins 9872430 opens 1969838 reuses 5413897 reuse_bytes 194552746
+exit 0

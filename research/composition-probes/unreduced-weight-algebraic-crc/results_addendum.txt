@@ -1,0 +1,159 @@
+Building actual decoder-derived pieces (Natural/Stable/Row + #3178 Coarse-W + Untrimmed B)...
+Built 431 blocks in 40.95s | Fine pieces=3992660 | #3178 Coarse-W pieces=45167 (short_raw=4136, mass=49260, lookups=3953892)
+ALL 431/431 BLOCKS BIT-EXACT across A-Add1 (Natural/Stable/Row), A-Add2 (Coarse-W), and A-Add3 (D0b + B2b paid scan)!
+
+=== Exact Operation & Algorithmic Traffic Ledger (Workload A Fine 3.99M vs #3178 Coarse-W 45.2k) ===
+Fine-A  : pieces=3992660   | A0_tbl=28004     A0_clmul=26209024  | A1_tbl=191735268  A1_clmul=2245616  | A1b_clmul=62674662  A1b_barrett=3992660  | A3_clmul=38425550  A4_clmul=45568076  (431 block reds)
+Coarse-W: pieces=45167     | W0_tbl=28004     W0_clmul=26209024  | W1_tbl=3953892    W1_clmul=25718288 | W2_clmul=26653658  W2_barrett=45167    | W3_clmul=26422661  W3b_clmul=26446039  (431 block reds)
+Fine-A Algorithmic Traffic (209.70 MB payload): A0=209.7 MB R | A1=209.7 MB scatter R + 31.9 MB desc R | A4_WPIP=209.7 MB seq R + 47.9 MB desc R + 31.9 MB suf RW | C1_gather=209.7 MB scatter R + 209.7 MB W + 209.7 MB R
+Static Tables: POW_LO(4 KiB) + POW_HI_X32(4 KiB) + POW_HI_PLAIN(4 KiB) + REP_POLY(1 KiB) + RIGHT_REV(272 B) + MASK_64(128 B) = 13712 B (13.39 KiB) vs src/crc.rs TABLES = 16384 B (16.00 KiB)
+
+=== A-Add1 WARM — Attribution on Row (PR #3103 primary) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.790    0.310    24.017    24.898     8.459    9.69x
+A1_frag_baseline_update_with           240.232    4.424   236.509   241.405     0.873    1.00x
+A1b_short_clmul_logical                163.209    6.353   157.831   168.635     1.285    1.47x
+A2_wpip_logical_rev                    121.541    5.232   117.177   123.016     1.725    1.98x
+A3_wpip_physical                        58.020    0.835    57.188    58.490     3.614    4.14x
+A4_wpip_physical_branchless             54.210    0.535    53.629    54.865     3.868    4.43x
+
+=== A-Add1 L3-COLD — Attribution on Row (PR #3103 primary) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.667    0.270    24.258    24.947     8.501    9.66x
+A1_frag_baseline_update_with           238.220    0.932   235.546   239.212     0.880    1.00x
+A1b_short_clmul_logical                160.197    1.285   157.262   163.590     1.309    1.49x
+A2_wpip_logical_rev                    121.323    2.579   119.254   122.533     1.728    1.96x
+A3_wpip_physical                        58.410    0.552    57.250    58.621     3.590    4.08x
+A4_wpip_physical_branchless             54.115    0.322    53.573    54.731     3.875    4.40x
+
+=== A-Add1 WARM — Attribution on Stable (early-then-late) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.134    0.839    23.647    24.996     8.689    7.21x
+A1_frag_baseline_update_with           174.123    1.123   172.846   174.286     1.204    1.00x
+A1b_short_clmul_logical                 80.275    0.411    79.261    81.177     2.612    2.17x
+A2_wpip_logical_rev                     55.150    0.457    54.579    55.419     3.802    3.16x
+A3_wpip_physical                        60.149    0.522    59.142    60.687     3.486    2.89x
+A4_wpip_physical_branchless             55.345    0.665    54.548    55.920     3.789    3.15x
+
+=== A-Add1 L3-COLD — Attribution on Stable (early-then-late) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.938    0.116    24.644    25.661     8.409    6.99x
+A1_frag_baseline_update_with           174.197    1.014   173.777   178.717     1.204    1.00x
+A1b_short_clmul_logical                 80.201    0.334    80.032    80.746     2.615    2.17x
+A2_wpip_logical_rev                     55.310    0.521    54.882    55.608     3.791    3.15x
+A3_wpip_physical                        60.968    0.425    60.145    61.365     3.440    2.86x
+A4_wpip_physical_branchless             55.717    0.381    55.645    58.377     3.764    3.13x
+
+=== A-Add1 WARM — Attribution on Natural (contiguous text) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.447    1.038    24.080    25.577     8.578    7.10x
+A1_frag_baseline_update_with           173.685    1.150   173.455   174.924     1.207    1.00x
+A1b_short_clmul_logical                 80.409    0.824    80.187    81.376     2.608    2.16x
+A2_wpip_logical_rev                     56.808    1.417    55.975    59.519     3.691    3.06x
+A3_wpip_physical                        59.295    2.591    57.920    61.496     3.537    2.93x
+A4_wpip_physical_branchless             55.449    0.473    54.264    58.137     3.782    3.13x
+
+=== A-Add1 L3-COLD — Attribution on Natural (contiguous text) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+A0_whole_oracle                         24.880    0.876    24.178    26.148     8.428    6.99x
+A1_frag_baseline_update_with           173.797    2.988   172.612   177.708     1.207    1.00x
+A1b_short_clmul_logical                 81.167    1.022    79.884    84.466     2.584    2.14x
+A2_wpip_logical_rev                     56.598    0.658    56.449    58.610     3.705    3.07x
+A3_wpip_physical                        58.559    0.336    58.147    59.064     3.581    2.97x
+A4_wpip_physical_branchless             54.810    0.165    54.625    56.208     3.826    3.17x
+
+=== A-Add2 WARM — #3178 Coarse-Cut Regime (openings.tsv, 45,167 pieces) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+W0_whole_oracle                         24.600    0.589    24.048    25.201     8.524    1.37x
+W1_coarse_frag_update_with              33.814    0.686    32.878    34.214     6.202    1.00x
+W2_coarse_short_clmul_logical           32.338    0.445    31.430    32.926     6.485    1.05x
+W3_coarse_wpip_physical                 27.699    0.593    26.992    27.898     7.571    1.22x
+W3b_coarse_wpip_branchless              27.570    0.416    27.098    27.873     7.606    1.23x
+W4_coarse_gather_then_whole             43.720    0.443    42.990    44.379     4.796    0.77x
+W5_coarse_fold_only                     22.976    0.450    22.682    23.313     9.127    1.47x
+W6_coarse_frag_crc_and_fold             41.447    0.696    40.447    42.921     5.059    0.82x
+W7_coarse_stack_tiled_clmul_fold        40.439    0.377    40.300    40.983     5.186    0.84x
+W8_coarse_digest_plus_reverify          27.867    0.399    27.444    28.064     7.525    1.21x
+W8b_coarse_reverify_2nd_order_only       0.392    0.092     0.347     0.468   535.104   86.28x
+
+=== A-Add2 L3-COLD — #3178 Coarse-Cut Regime (openings.tsv, 45,167 pieces) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+W0_whole_oracle                         24.129    0.498    23.997    25.035     8.691    1.40x
+W1_coarse_frag_update_with              33.728    0.107    33.526    36.202     6.217    1.00x
+W2_coarse_short_clmul_logical           32.137    0.687    31.710    32.691     6.525    1.05x
+W3_coarse_wpip_physical                 28.008    0.210    27.241    28.371     7.487    1.20x
+W3b_coarse_wpip_branchless              27.603    0.743    27.116    30.455     7.597    1.22x
+W4_coarse_gather_then_whole             44.139    1.350    43.545    49.254     4.751    0.76x
+W5_coarse_fold_only                     23.047    0.382    22.798    23.703     9.099    1.46x
+W6_coarse_frag_crc_and_fold             41.861    1.114    40.531    44.793     5.009    0.81x
+W7_coarse_stack_tiled_clmul_fold        40.933    1.363    40.350    41.824     5.123    0.82x
+W8_coarse_digest_plus_reverify          28.254    0.620    27.231    30.282     7.422    1.19x
+W8b_coarse_reverify_2nd_order_only       0.369    0.016     0.356     0.486   567.706   91.31x
+
+=== A-Add3a WARM — Streaming Fold Separation (Workload A: 3.99M fine pieces) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+D0_fold_only_logical                   159.897    6.448   153.435   166.764     1.311    1.00x
+D0b_stack_tiled_fold_only_4K           106.836    7.064   102.348   111.226     1.963    1.50x
+D3_stack_tiled_clmul_fold_4K           130.832    3.827   126.690   137.812     1.603    1.22x
+D1_frag_crc_and_fold                   329.122    1.735   327.499   330.301     0.637    0.49x
+
+=== A-Add3a L3-COLD — Streaming Fold Separation (Workload A: 3.99M fine pieces) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+D0_fold_only_logical                   158.614    1.019   155.151   160.546     1.322    1.00x
+D0b_stack_tiled_fold_only_4K           104.857    1.954   103.007   105.851     2.000    1.51x
+D3_stack_tiled_clmul_fold_4K           130.581    1.703   129.236   135.779     1.606    1.21x
+D1_frag_crc_and_fold                   334.445    1.321   333.653   336.780     0.627    0.47x
+
+=== A-Add3b WARM — Paid Pre-Expansion Pricing on Wikidata (0.99997x RLE1) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+B0_whole_expanded_oracle                25.222    0.581    24.259    26.636     8.314   22.36x
+B0b_expand_then_whole_crc              564.087   31.035   551.934   585.539     0.372    1.00x
+B2_raw_edit_wpip_pre_edits              63.006    2.234    62.143    65.877     3.328    8.95x
+B2b_scan_edits_plus_raw_wpip           458.252   26.342   431.285   473.427     0.458    1.23x
+
+=== A-Add3b L3-COLD — Paid Pre-Expansion Pricing on Wikidata (0.99997x RLE1) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+B0_whole_expanded_oracle                26.798    0.410    24.992    31.509     7.825   22.17x
+B0b_expand_then_whole_crc              594.030   58.507   567.123   653.340     0.353    1.00x
+B2_raw_edit_wpip_pre_edits              65.138    4.364    63.899    74.480     3.219    9.12x
+B2b_scan_edits_plus_raw_wpip           472.090   18.766   448.901   540.466     0.444    1.26x
+
+=== A-Add3b WARM — Paid Pre-Expansion on Synthetic RLE1-Heavy (6.52x exp) (27331521 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+F0_whole_expanded_oracle                 3.274    0.348     3.164     3.947     8.348    4.25x
+F0b_expand_then_whole_crc               13.930    0.722    13.698    14.848     1.962    1.00x
+F1_raw_edit_wpip_pre_edits               3.897    0.083     3.842     4.503     7.013    3.57x
+F1b_scan_edits_plus_raw_wpip            13.511    0.847    13.172    15.013     2.023    1.03x
+
+=== A-Add3b L3-COLD — Paid Pre-Expansion on Synthetic RLE1-Heavy (6.52x exp) (27331521 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+F0_whole_expanded_oracle                 3.273    0.143     3.123     3.346     8.351    4.40x
+F0b_expand_then_whole_crc               14.390    0.670    13.821    18.210     1.899    1.00x
+F1_raw_edit_wpip_pre_edits               3.890    0.044     3.881     4.051     7.026    3.70x
+F1b_scan_edits_plus_raw_wpip            13.269    0.091    13.185    13.686     2.060    1.08x
+
+=== A-Add3c — Stock Single-Threaded mibz2 Production Anchors (431 blocks) (209700196 B) ===
+Arm                                    Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+----------------------------------------------------------------------------------------------
+Stock_mibz2_decode_block_1T            855.982   78.038   811.905  1000.638     0.245    1.03x
+Stock_mibz2_full_decode_1T             881.678   32.864   871.988   949.451     0.238    1.00x
+
+=== FROZEN PHYSICAL i9 SPEND DECISION GATE (ADDENDUM.md §2) ===
+Gate 1 (Coarse-cut W1/W3 >= 1.10): W1=33.728 ms, W3=28.008 ms -> ratio=1.204x -> PASS
+Gate 2 (Fine-cut stack-tiled D3 < 35.0 ms): D3=130.581 ms (4x=522.3 ms vs 83.88 ms 10 GB/s) -> FAIL
+Gate 3 (Paid Wikidata pre-expansion B0b/B2b >= 1.10): B0b=594.030 ms, B2b=472.090 ms -> ratio=1.258x -> PASS
+OVERALL PHYSICAL i9 VERDICT: JUSTIFIED (proceed to cooperative recipe)

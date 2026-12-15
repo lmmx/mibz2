@@ -1,0 +1,7 @@
+# stock context right after run3: bzcat at e6e8552c, whole pipeline from the compressed corpus
+threads=4 215 ms
+threads=4 235 ms
+threads=4 222 ms
+threads=4 234 ms
+threads=4 222 ms
+threads=4 230 ms

@@ -1,0 +1,96 @@
+id = "admission-completion-deadlock"
+title = "Let an admitted investigation complete its reviewed physical experiment without ordinary open-claim capacity"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3227
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "bench/run_requests.py", "bench/test_run_requests.py", "bench/cooperative/LIFECYCLE.md", "frontier/OPERATIONS.md"]
+mechanisms = ["completion-admission"]
+regulates = ["admission", "recovery"]
+needs_louis = ""
+question = """
+Owner direction, 13 December 2026 (journal docs/journal/2026-12-13-admission-and-work-completion.md,
+dd583e8; regulatory swarm request the same afternoon): "Admission control must regulate the creation
+of new obligations, not obstruct the completion of existing ones." The owner wants an implemented,
+independently reviewed and regression-tested correction. Registration of the problem and the
+temporary ceiling raise (56f1d7fa, `max_open_claims` 15 -> 25 at the owner's direction) are not that
+correction.
+
+The defect. A physical comparison already registered and independently reviewed inside an admitted
+programme investigation still needs a separate ordinary `*-queue` run card (owning
+`bench/workstation-queue.txt`), admitted through `claim --consolidate` within `max_open_claims`, to
+publish its queue row. `investigation_scope` refuses the queue path to an investigation, and
+bench/cooperative/LIFECYCLE.md sections 3 and 8 let the investigation lease request its own ready
+signal (bench/run_requests.py `evaluate_investigation`) while keeping ordinary queue ownership. At
+saturation the projection reports `admit:<queue card>` blocked "until a terminal disposition or a
+consolidation rests an open claim", so completing an existing obligation waits on new-obligation
+capacity. Practice has diverged too: #3205 added its row under the investigation claim
+`decoder-composition--pshl-memory-relief`; #3206's Flat/Tour run proceeds under its live investigation
+lease; #3207/#3210 registered a separate idea queue card and stopped.
+
+The live instance to reproduce, uninterrupted and resumed:
+- Uninterrupted: `decoder-composition--pshl-flat-tour-i9` holds a live investigation lease (observed
+  live until 2026-12-13T20:30:20Z) and requested its ready tag at 5650ef3a while its queue card
+  `pshl-flat-tour-i9-queue` stays `idea`.
+- Resumed after departure: #3207 merged as 96fcdf69 from reviewed exact head
+  35f2ffb7dd480780a374c388650bb9ccdced96db (reviews 6320547325 and 6320620950; pin
+  research/compact-flat-production-port-pin). #3210 (83b11671) then registered
+  `compact-flat-pshl-i9-queue` as `idea` "at 15 of 15". The investigator ("peer 2" of run
+  20261213T142533Z-574978) released its `decoder-composition--compact-flat-production-port` lease
+  and departed. The reviewed experiment then had no route that did not need ordinary admission. The
+  correction must let an independent participant resume that investigation through the existing
+  investigation acquisition and carry it to queue row, signal, receipts and readback without
+  ordinary capacity.
+- Sensing discrepancy to explain, not assume: by `status == "open"` over frontier/claims/*.toml,
+  master had 14 open claims at 96fcdf69, 83b11671 and 56f1d7fa (five of them non-exclusive
+  programme entries), and `swarm.py regulate` reported 14/15. #3210 records 15 of 15. Establish
+  which count the registering participant saw and whether a reading defect contributed.
+
+Find the smallest correction within the existing investigation, workstation, run-request and recovery
+mechanisms. For example, a live investigation lease (the original or a resumed one) might take
+exclusive, time-bounded ownership of the queue file for exactly one row naming its own reviewed,
+registered recipe. The projection would then show that transition as eligible completion work, not
+as blocked admission. Keep everything else: exclusive queue ownership (any other live queue owner
+conflicts), exact-head verification and CI, frozen recipes and rules, finite investigation budgets
+and per-recipe receipt tombstones, flags, quiet/drain, independent review, evidence readback and
+every production-adoption safeguard. Do not add another scheduler, coordinator, permanent role,
+retry, or unbounded exemption. New obligations stay bounded by `max_open_claims` exactly as now.
+"""
+why = """
+Saturation should suppress new work and speed completion. Today it suppresses both. On 12 December a
+56-second i9 experiment waited 2 h 58 min after its recipe merged (docs/journal/2026-12-12-physical-admission.md).
+On 13 December two independently reviewed physical experiments (CompactFlat, Flat/Tour) were held at
+admission while the queue was starved. Recovery peers cannot drain backlog whose completion needs
+new-obligation capacity.
+"""
+stop_test = """
+Freeze hermetic fixtures before editing (tests/test_frontier.py, tests/test_pressure_relief.py,
+bench/test_run_requests.py as applicable). At `max_open_claims` equal to the open count (saturated):
+(1) Uninterrupted lifecycle: a live investigation lease whose reviewed, green, registered recipe names
+that investigation completes queue row -> ready signal without any ordinary admission. The open count
+is unchanged.
+(2) Resumed continuation: reproduce the 83b11671 state (programme decoder-composition open; investigation
+compact-flat-production-port lease released by its producer after its PR merged at the reviewed head;
+idea card compact-flat-pshl-i9-queue). An independent participant re-acquires the investigation
+through the existing acquisition. The projection lists that completion as eligible, not as
+`admit:` blocked at the cap, and the participant can publish the one row and request the signal.
+The producer's self-review stays ineligible.
+(3) Refusals: unchanged at saturation for a new obligation (an unrelated idea card's admission,
+an ordinary run card). Also refused: a recipe not registered for, not reviewed at its exact head
+for, or over budget for that investigation; a second concurrent queue owner; an open flag;
+quiet/drain; an expired or foreign lease; an existing run-receipt tombstone at the same pin; a
+second row for the same investigation.
+(4) Every existing frontier, pressure-relief, swarm and run-request test passes unchanged.
+Independent exact-head review of the authority/gate semantics before merge.
+"""
+done_when = """
+Reviewed change merged with those fixtures. The LIFECYCLE/OPERATIONS text matches the code. A
+delta records the change, and a live check names the saturated state the projection now reports
+for compact-flat-pshl-i9-queue (or its successor) or another reviewed experiment. Report whether the
+temporary 25-claim ceiling (56f1d7fa) is still needed; restoring it is the owner's decision. Or:
+a measured, scoped obstruction with an exact handoff.
+"""
+premises = ["docs/journal/2026-12-13-admission-and-work-completion.md", "docs/journal/2026-12-12-physical-admission.md", "bench/cooperative/LIFECYCLE.md", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "bench/run_requests.py", "frontier/claims/compact-flat-pshl-i9-queue.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/3207", "https://github.com/lmmx/mibz2/pull/3210", "https://github.com/lmmx/mibz2/pull/3205", "https://github.com/lmmx/mibz2/pull/3206", "frontier/deltas/2026-12-13-compact-flat-production-port-integrated.md", "frontier/claims/pshl-flat-tour-i9-queue.toml"]

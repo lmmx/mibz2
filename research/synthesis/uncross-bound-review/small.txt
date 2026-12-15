@@ -1,0 +1,4 @@
+sigma=2 maxn=14 necklaces=2538 partitions=13038372 closed=530178 unique=143443 crossing_free_terminals_in_unique=0 closed_with_crossing=353355 chain_inequality_violations=0 total_exact_slack=892615
+sigma=3 maxn=10 necklaces=9382 partitions=3697977 closed=896235 unique=263472 crossing_free_terminals_in_unique=0 closed_with_crossing=445494 chain_inequality_violations=0 total_exact_slack=1221799
+sigma=4 maxn=8 necklaces=11464 partitions=1219520 closed=550398 unique=192536 crossing_free_terminals_in_unique=0 closed_with_crossing=199291 chain_inequality_violations=0 total_exact_slack=721613
+sigma=5 maxn=7 necklaces=14569 partitions=808169 closed=474836 unique=183309 crossing_free_terminals_in_unique=0 closed_with_crossing=139172 chain_inequality_violations=0 total_exact_slack=599586

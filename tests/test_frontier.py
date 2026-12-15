@@ -5189,6 +5189,121 @@ class TestResultToRelease(unittest.TestCase):
         self.assertIn("release-due-unclaimed", sec)
         self.assertIn("1 default-path software commit(s)", sec)
 
+    # Fixture (11): a programme never joins recipes by name; its investigations join by
+    # their frozen registration (owner direction 14 December: ambiguous recipe joins)
+    def test_r2r_11_programme_recipes_join_their_investigation(self) -> None:
+        """A programme is no ambiguous unknown; a registered investigation recipe is projected."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-a.json").write_text(
+            json.dumps({"investigation": "composition--alpha", "purpose": "transfer-confirmation"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-a.json")
+        sha = self._reset_state(
+            {"composition": prog},
+            queue_text=("# repo: lmmx/mibz2\n"
+                        "bench-comp-a master expect=5m alpha (composition--alpha)\n"
+                        "bench-comp-b master expect=5m beta (composition--beta)\n"),
+        )
+        self._tag_ready("bench-comp-a", sha)
+        r = self.sb.clone("r2r-11")
+        brief_out, _ = self._run_brief_and_status(r, can={"shell", "repo-write"})
+        sec = self._section(brief_out, "## Result-to-release")
+        self.assertNotIn("ambiguous recipe join", sec)
+        self.assertNotIn("**composition**", sec)
+        self.assertIn("**composition--alpha** [`queued`]", sec)
+        self.assertIn("bench-comp-a pinned at", sec)
+        # an unregistered row joins nothing by name
+        self.assertNotIn("composition--beta", sec)
+        self.assertNotIn("(P1 effective)", sec.split("composition--alpha", 1)[1].split("\n", 1)[0])
+
+    # Fixture (12): a terminal research claim keeps its declared production obligation
+    def test_r2r_12_done_claim_successor_keeps_production_obligation(self) -> None:
+        """`done` does not extinguish a declared successor until that route is terminal."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+
+        def research(successor):
+            return (_claim_toml("first-touch", kind="build", status="done", priority=2, pr=7)
+                    + f'successor = "{successor}"\n')
+
+        cases = {
+            # an unheld investigation route: re-acquire it
+            "composition--first-touch-production": "is not held: re-acquire with `frontier.py "
+                                                   "claim composition --investigation "
+                                                   "first-touch-production",
+            # an idea claim route: admit it
+            "first-touch-adopt": "production route first-touch-adopt (idea) carries this result",
+            # an unknown id fails toward visibility, never silence
+            "no-such-route": "declared successor no-such-route is neither",
+        }
+        for i, (succ, expect) in enumerate(cases.items()):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="idea", priority=2)}
+            self._reset_state(claims)
+            r = self.sb.clone(f"r2r-12-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertIn("**first-touch**", sec)
+            self.assertIn(expect, sec)
+            self.assertNotIn("(P1 effective)", sec.split("**first-touch**", 1)[1].split("\n", 1)[0])
+
+        # discharged: a done successor claim, or a dead-ends verdict on the investigation
+        for i, (succ, kw) in enumerate([
+            ("first-touch-adopt", {}),
+            ("composition--first-touch-production",
+             {"dead_ends": ["composition--first-touch-production\tSTOP\tscoped\t#9"]}),
+        ]):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="done", priority=2)}
+            self._reset_state(claims, **kw)
+            r = self.sb.clone(f"r2r-12-done-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertNotIn("**first-touch**", sec)
+
+    # Fixture (13): an investigation's adoption already integrated is not a production demand
+    def test_r2r_13_investigation_adoption_integrated_by_merged_pr_is_terminal(self) -> None:
+        """`adopted by #N` with #N squash-merged on master ends the line; anything less keeps it."""
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-adopt.json").write_text(
+            json.dumps({"investigation": "composition--port", "purpose": "adoption-qualification"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-adopt.json")
+        queue = "# repo: lmmx/mibz2\nbench-comp-adopt master expect=5m port (composition--port)\n"
+        sha = self._reset_state({"composition": prog}, queue_text=queue)
+        self._tag_ready("bench-comp-adopt", sha)
+        ev_sha = self._publish_evidence({"comp-adopt/run-20261127T100000Z.tar.gz": sha})
+        _git(self.sb.seed, "commit", "--allow-empty", "-m", "perf: port, i9-adopted (#41)")
+        _git(self.sb.seed, "push", "origin", "master")
+        cases = [
+            ("adopted by #41 (merged)", False),   # integrated: terminal
+            ("adopted by #42", True),             # cited PR not merged: still owed
+            ("registered in #41", True),          # a merged PR without the phrase: still owed
+        ]
+        for i, (tail, expect_line) in enumerate(cases):
+            self._reset_state({"composition": prog}, queue_text=queue, deltas={
+                "2026-11-27-port.md": (
+                    f"claim: composition\nby: antigravity\noutcome: done\n"
+                    f"evidence: origin/evidence {ev_sha[:8]}; {tail}\nverdict: adoption-pass\n\n"
+                    "**What was asked:** adoption.\n")})
+            r = self.sb.clone(f"r2r-13-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            if expect_line:
+                self.assertIn("**composition--port** [`adoption-passed`]", sec, tail)
+            else:
+                self.assertNotIn("composition--port", sec, tail)
+
     # Fixture (10): missing/stale/ambiguous evidence, failed checks, owner-only, live hold, capability, cap, conflicting successors
     def test_r2r_10_fail_closed_unknown_blockers_caps_holds_capabilities_conflicts(self) -> None:
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""
@@ -7054,12 +7169,50 @@ class TestPrototypeSupply(unittest.TestCase):
             if verdict:
                 body += f"verdict: {verdict}\n"
             body += f"\nPending mention: {run}\n"
-            with mock.patch.object(self.mod, "git", side_effect=[
-                (0, "origin/master:frontier/deltas/result.md"), (0, body)
-            ]):
+            with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body)):
                 self.assertEqual(self.mod.cited_runs([run]), expected)
         with mock.patch.object(self.mod, "git", return_value=(128, "unreadable")):
             self.assertIsNone(self.mod.cited_runs([run]))
+
+    @staticmethod
+    def _fake_git(body, evidence_log="", stamp_hit=True):
+        """git for cited_runs: stamp grep, evidence-commit log, commit grep, show."""
+        path = "origin/master:frontier/deltas/result.md"
+
+        def git(*args):
+            if args[0] == "log":
+                return 0, evidence_log
+            if args[0] == "grep":
+                needles = [args[i + 1] for i, a in enumerate(args) if a == "-e"]
+                return (0, path) if (stamp_hit if not evidence_log else
+                                     any(n in body for n in needles)) else (1, "")
+            if args[0] == "show":
+                return 0, body
+            raise AssertionError(args)
+        return git
+
+    def test_readback_may_cite_the_runs_exact_evidence_commit(self):
+        # Adoption deltas cite origin/evidence commits, not bundle names (a6a-v2, #2663).
+        run = "bench-x/20261207T040124Z-e1987dc1ef68-batch-0002"
+        sha = "fd7a87a0" + "1" * 32
+        log = f"{sha} evidence: {run}\n{'2' * 40} evidence: bench-x/other\n"
+        for outcome, evidence, expected in (
+            ("done", f"origin/evidence fd7a87a0 (Wikidata), bench-x at e1987dc1", {run}),
+            ("done", f"origin/evidence {sha}", {run}),
+            ("partial", "origin/evidence fd7a87a0", set()),   # no verdict: not a readback
+            ("done", "origin/evidence fd7a87a", set()),        # 7 digits: too short
+            ("done", "origin/evidence fd7a87a0ff", set()),     # not this commit's prefix
+            ("done", "origin/evidence 22222222", set()),       # another run's commit
+        ):
+            body = f"claim: c\nby: peer\noutcome: {outcome}\nevidence: {evidence}\n"
+            with mock.patch.object(self.mod, "git",
+                                   side_effect=self._fake_git(body, evidence_log=log)):
+                self.assertEqual(self.mod.cited_runs([run]), expected, evidence)
+        # a run published by two evidence commits has no single identity: never cited by sha
+        body = f"claim: c\nby: peer\noutcome: done\nevidence: origin/evidence fd7a87a0\n"
+        dup = log + f"{sha} evidence: {run}\n"
+        with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body, evidence_log=dup)):
+            self.assertEqual(self.mod.cited_runs([run]), set())
 
     def test_readback_bundle_must_be_final_candidate_and_checksum_valid(self):
         qs = _qs(ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
@@ -9107,6 +9260,413 @@ FLAT_CATALOG = {
          "source": {"commit": "d" * 40, "path": "frontier/atlas/products/2026-12-01-composition.md"}},
     ],
 }
+
+
+QUEUE = "bench/workstation-queue.txt"
+CF_INV = f"{DC}--cf-port"
+CF_RECIPE = "bench-cf-pshl-i9"
+REVIEWER = "0f1e2d3c4b5a6978"  # an independent reviewer's checkout instance
+
+
+class TestCompletionAdmission(unittest.TestCase):
+    """Claim admission-completion-deadlock: saturation suppresses new work, not completion.
+
+    Frozen before the implementation (13 December 2026). The fixture reproduces 83b11671 in
+    miniature: the decoder-composition programme is open, the investigation that produced a
+    reviewed recipe released its lease after its PR merged at the reviewed head, and the run
+    card registered for it is an `idea` while open claims equal `max_open_claims`.
+    """
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-completion-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.seed
+        self.pin = _git(seed, "rev-parse", "HEAD")
+        claims = seed / "frontier" / "claims"
+        (claims / f"{DC}.toml").write_text(_programme_toml(DC, ["research/composition-probes/"], []))
+        (claims / "cf-queue.toml").write_text(self._run_card(
+            "cf-queue", f"One atomic {CF_RECIPE} at {self.pin} for {CF_INV}.").replace(
+            'why = "Test why"', 'why = "Composes with decoder-composition--other-investigation."'))
+        (claims / "unrelated-idea.toml").write_text(_claim_toml("unrelated-idea", status="idea"))
+        mod = _load_frontier_module(seed)
+        open_now = sum(1 for p in claims.glob("*.toml")
+                       if mod.tomllib.loads(p.read_text()).get("status") == "open")
+        cfg = seed / "frontier" / "config.toml"
+        cfg.write_text(BASE_CONFIG.replace("max_live_holds = 3", "max_live_holds = 8")
+                       .replace("max_open_claims = 12", f"max_open_claims = {open_now}"))
+        self.open_now = open_now
+        _git(seed, "add", "frontier")
+        _git(seed, "commit", "-m", "completion fixtures: saturated")
+        _git(seed, "push", "origin", "master")
+        self.pr = {"number": 3207, "head": {"sha": self.pin, "ref": "research/cf",
+                                           "repo": {"full_name": "o/r"}},
+                   "base": {"ref": "master"}, "draft": False, "state": "closed", "merged": True}
+        self.reviews = [{"id": 6320620950, "commit_id": self.pin, "state": "COMMENTED",
+                         "body": f"Verdict: FIT TO QUEUE\nReviewer instance: {REVIEWER}"}]
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _run_card(self, cid, question, status="idea"):
+        body = _claim_toml(cid, kind="run", zone="striated", status=status,
+                           owned_paths=[QUEUE], mechanisms=["workstation-queue"])
+        return body.replace(f'question = "Test question for {cid}"', f'question = "{question}"')
+
+    def _evidence(self, pr=None, reviews=None):
+        return mock.patch.object(
+            self.mod, "fetch_review_evidence",
+            return_value=("o/r", pr or self.pr, self.reviews if reviews is None else reviews, None))
+
+    def _resume(self, repo, *, recipe=CF_RECIPE, pin=None, review=6320620950, slug="cf-port"):
+        self.mod = _load_frontier_module(repo)
+        with self._evidence():
+            self.mod.claim_investigation(
+                DC, slug, repo.name, 8, mechanisms=["compact-flat:production-port"],
+                question="Carry the reviewed compact flat run to its queue row",
+                queue_row=(recipe, pin or self.pin, 3207, review))
+        return {k: v for k, (_, v) in self.mod.holds().items() if self.mod.live(v)}
+
+    def _refused(self, repo, words, **kw):
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            self._resume(repo, **kw)
+        self.assertIn(words, str(cm.exception))
+
+    def _produce_and_release(self):
+        producer = self.sb.clone("producer")
+        r = self.sb.run_frontier(producer, "claim", DC, "--by", "producer", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port the compact flat half")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        rel = self.sb.run_frontier(producer, "release", CF_INV, "--session",
+                                   _extract_session(r.stdout))
+        self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
+
+    def _open_count(self, repo):
+        _git(repo, "pull", "-q", "origin", "master")
+        mod = _load_frontier_module(repo)
+        return sum(1 for c in mod.load("claims") if c.get("status") == "open")
+
+    def test_resumed_continuation_completes_without_admission(self) -> None:
+        """(2) An independent participant re-acquires the released investigation with its row."""
+        self._produce_and_release()
+        peer = self.sb.clone("resumer")
+        mod = _load_frontier_module(peer)
+        cfg = mod.tomllib.loads((peer / "frontier/config.toml").read_text())
+        self.assertEqual(self._open_count(peer), cfg["max_open_claims"])  # saturated
+        # The projection lists the completion as eligible, not as blocked admission.
+        claims = mod.load("claims")
+        found = mod.queue_completions(claims, mod.holds(), [], set())
+        self.assertEqual([(c["id"], inv, r, st) for c, inv, r, st, _ in found],
+                         [("cf-queue", CF_INV, CF_RECIPE, "eligible")])
+        self.assertIn(f"--queue-row {CF_RECIPE}", found[0][4])
+        live = self._resume(peer)
+        lease = live[CF_INV]
+        self.assertIn(QUEUE, lease["owned_paths"])
+        self.assertEqual((lease["queue_row"], lease["queue_pin"], lease["queue_pr"],
+                          lease["queue_review"], lease["queue_registration"]),
+                         (CF_RECIPE, self.pin, 3207, 6320620950, "frontier/claims/cf-queue.toml"))
+        expires = dt.datetime.fromisoformat(lease["expires"])
+        self.assertLessEqual(expires - dt.datetime.now(dt.timezone.utc),
+                             dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1))
+        # No claim opened; the open count is unchanged and the cap untouched.
+        self.assertEqual(self._open_count(peer), self.open_now)
+        session = lease["session"]
+        verify = self.sb.run_frontier(peer, "verify", CF_INV, "--session", session)
+        self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+        # The projection now shows it in progress with the grant.
+        found = self.mod.queue_completions(self.mod.load("claims"), self.mod.holds(), [], set())
+        self.assertEqual(found[0][3], "held")
+        self.assertIn("queue row granted", found[0][4])
+        # A new obligation stays bounded exactly as before: blocked at the cap.
+        pr_mod = importlib.util.module_from_spec(importlib.util.spec_from_file_location(
+            "pr_relief_completion", FRONTIER_SRC.parent / "pressure_relief.py"))
+        pr_mod.__spec__.loader.exec_module(pr_mod)
+        a = pr_mod.admission_action("unrelated-idea", claims={c["id"]: c for c in claims},
+                                    all_holds=self.mod.holds(), live=self.mod.live,
+                                    open_count=self.open_now, max_open=cfg["max_open_claims"])
+        self.assertEqual(a.state, "blocked")
+
+    def test_uninterrupted_live_lease_takes_its_row_by_renewal(self) -> None:
+        """(1) A live investigation lease takes its one row through `renew --queue-row`."""
+        holder = self.sb.clone("holder")
+        r = self.sb.run_frontier(holder, "claim", DC, "--by", "holder", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port and run the compact flat half")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        session = _extract_session(r.stdout)
+        self.mod = _load_frontier_module(holder)
+        found = self.mod.queue_completions(self.mod.load("claims"), self.mod.holds(), [], set())
+        self.assertEqual(found[0][3], "held")
+        self.assertIn(f"renew {CF_INV}", found[0][4])
+        argv = ["frontier.py", "renew", CF_INV, "--session", session, "--queue-row", CF_RECIPE,
+                "--pin", self.pin, "--pr", "3207", "--review", "6320620950"]
+        with self._evidence(), mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.main(argv), 0)
+        self.assertIn("queue row granted", out.getvalue())
+        lease = self.mod.holds()[CF_INV][1]
+        self.assertIn(QUEUE, lease["owned_paths"])
+        self.assertEqual(lease["queue_row"], CF_RECIPE)
+        self.assertEqual(self._open_count(holder), self.open_now)
+        # A foreign session cannot widen it.
+        with self._evidence(), self.assertRaises(SystemExit) as cm:
+            self.mod.main(argv[:4] + ["0123456789ab"] + argv[5:])
+        self.assertIn("not held by session", str(cm.exception))
+        # A later plain renewal keeps the queue grant time-bounded.
+        with mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(["frontier.py", "renew", CF_INV, "--session", session,
+                                            "--hours", "24"]), 0)
+        expires = dt.datetime.fromisoformat(self.mod.holds()[CF_INV][1]["expires"])
+        self.assertLessEqual(expires - dt.datetime.now(dt.timezone.utc),
+                             dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1))
+
+    def test_refusals(self) -> None:
+        """(3) Every unrelated or unsafe route is still refused."""
+        self._produce_and_release()
+        peer = self.sb.clone("refused")
+        self.mod = _load_frontier_module(peer)
+        self._refused(peer, "not registered", recipe="bench-other-i9")
+        self._refused(peer, "freezes", pin="b" * 40)
+        self._refused(peer, "not a review at", review=1)
+        with self._evidence(reviews=self.reviews + [
+                {"id": 9, "commit_id": self.pin, "state": "CHANGES_REQUESTED", "body": "no"}]), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=(CF_RECIPE, self.pin, 3207,
+                                                                   6320620950))
+        self.assertIn("requests changes", str(cm.exception))
+        other = dict(self.pr, head={"sha": "c" * 40, "ref": "x", "repo": {"full_name": "o/r"}})
+        with self._evidence(pr=other), self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=(CF_RECIPE, self.pin, 3207,
+                                                                   6320620950))
+        self.assertIn("head is not", str(cm.exception))
+        # A different investigation named only in the card's rationale is not registered.
+        self._refused(peer, "not registered", slug="other-investigation")
+        # The queue file is never a declarable path.
+        r = self.sb.run_frontier(peer, "claim", DC, "--by", "x", "--investigation", "sneaky",
+                                 "--mechanism", "m:x", "--question", "q", "--path", QUEUE)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--queue-row", r.stderr)
+        # A second concurrent queue owner conflicts, both ways.
+        runner = self.sb.clone("runner")
+        held = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
+        self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
+        self._refused(peer, "would share")
+        self.assertEqual(self.sb.run_frontier(runner, "release", "run-a", "--session",
+                                              _extract_session(held.stdout)).returncode, 0)
+        self._resume(peer)
+        again = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
+        self.assertNotEqual(again.returncode, 0)
+        self.assertIn(QUEUE, again.stderr)
+
+    def test_queue_tombstone_flag_and_quiet_refusals(self) -> None:
+        self._produce_and_release()
+        peer = self.sb.clone("gates")
+        seed = self.sb.seed
+        # An existing receipt tombstone at the same pin.
+        _git(seed, "tag", f"run-receipt/{CF_RECIPE}/{self.pin}", self.pin)
+        _git(seed, "push", "-q", "origin", f"refs/tags/run-receipt/{CF_RECIPE}/{self.pin}")
+        self._refused(peer, "already signalled")
+        _git(seed, "push", "-q", "origin", f":refs/tags/run-receipt/{CF_RECIPE}/{self.pin}")
+        # A second row for the same investigation, and the recipe already queued.
+        _git(seed, "pull", "-q", "origin", "master")
+        q = seed / QUEUE
+        q.write_text(q.read_text() + f"bench-earlier  research/cf  first run for {CF_INV}\n")
+        _git(seed, "commit", "-qam", "earlier row")
+        _git(seed, "push", "-q", "origin", "master")
+        self._refused(peer, "one row per grant")
+        q.write_text(q.read_text().replace("bench-earlier", CF_RECIPE).replace(CF_INV, "it"))
+        _git(seed, "commit", "-qam", "already queued")
+        _git(seed, "push", "-q", "origin", "master")
+        self._refused(peer, "already queued")
+        q.write_text("# repo: lmmx/mibz2\n")
+        # An open flag on the registering card.
+        (seed / "frontier/flags/2026-12-13-cf.md").write_text(
+            SAMPLE_FLAG.replace("flags: flagged-init", "flags: cf-queue"))
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-qm", "flag the card")
+        _git(seed, "push", "-q", "origin", "master")
+        self._refused(peer, "open flag")
+        # Quiet/drain refuses every acquisition, this one included.
+        (seed / "frontier/flags/2026-12-13-cf.md").unlink()
+        cfg = seed / "frontier/config.toml"
+        cfg.write_text(cfg.read_text().replace("max_live_holds = 8", "max_live_holds = 0"))
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-qm", "quiet")
+        _git(seed, "push", "-q", "origin", "master")
+        self._refused(peer, "QUIET")
+
+    def test_registration_by_cooperative_plan(self) -> None:
+        mod = _load_frontier_module(self.sb.seed)
+        src, pins, why = mod.queue_row_registration(CF_INV, "bench-plan", [],
+                                                    {"investigation": CF_INV})
+        self.assertEqual((src, pins, why), ("bench/cooperative/bench-plan.json", (), None))
+        src, _, why = mod.queue_row_registration(CF_INV, "bench-plan", [],
+                                                 {"investigation": f"{DC}--someone-else"})
+        self.assertIsNone(src)
+        self.assertIn("registers", why)
+        # An admitted (open) card and a blocked one still register; a done one does not.
+        card = mod.tomllib.loads(self._run_card("q", f"{CF_RECIPE} for {CF_INV}", status="done"))
+        self.assertIn("is done", mod.queue_row_registration(CF_INV, CF_RECIPE, [card])[2])
+        card["status"] = "blocked"
+        self.assertIsNone(mod.queue_row_registration(CF_INV, CF_RECIPE, [card])[2])
+        card["needs_louis"] = "owner"
+        self.assertIsNotNone(mod.queue_row_registration(CF_INV, CF_RECIPE, [card])[2])
+
+    # ---- Frozen 13 December 2026 (review 6320864308 of 17227509), before the repair. ----
+
+    def _grant_by_renewal(self):
+        holder = self.sb.clone("bounded")
+        r = self.sb.run_frontier(holder, "claim", DC, "--by", "holder", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port and run the compact flat half")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        session = _extract_session(r.stdout)
+        self.mod = _load_frontier_module(holder)
+        argv = ["frontier.py", "renew", CF_INV, "--session", session, "--queue-row", CF_RECIPE,
+                "--pin", self.pin, "--pr", "3207", "--review", "6320620950"]
+        with self._evidence(), mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(argv), 0)
+        return holder, session, argv
+
+    def _renew(self, argv, at=None):
+        clock = (mock.patch.object(self.mod, "now", return_value=at) if at is not None
+                 else contextlib.nullcontext())
+        with self._evidence(), clock, mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(argv), 0)
+        return self.mod.holds()[CF_INV][1]
+
+    def test_grant_is_bounded_from_its_grant_time(self) -> None:
+        """Finding 1: renewals never carry the exclusive queue grant past grant time + 6 h."""
+        _holder, session, argv = self._grant_by_renewal()
+        lease = self.mod.holds()[CF_INV][1]
+        granted = dt.datetime.fromisoformat(lease["queue_granted_at"])
+        bound = granted + dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS)
+        plain = ["frontier.py", "renew", CF_INV, "--session", session, "--hours", "24"]
+        for later in (3, 5):  # two plain renewals spaced inside the window
+            lease = self._renew(plain, at=granted + dt.timedelta(hours=later))
+            self.assertLessEqual(dt.datetime.fromisoformat(lease["expires"]), bound)
+            self.assertEqual(lease["queue_granted_at"], granted.isoformat())
+        # Asking for the same row again does not restart the clock.
+        lease = self._renew(argv, at=granted + dt.timedelta(hours=5, minutes=30))
+        self.assertEqual(lease["queue_granted_at"], granted.isoformat())
+        self.assertLessEqual(dt.datetime.fromisoformat(lease["expires"]), bound)
+        # A grant without its grant time is a malformed lease (fails closed).
+        damaged = {k: v for k, v in lease.items() if k != "queue_granted_at"}
+        self.assertIn("queue_granted_at", self.mod._lease_defect(damaged) or "")
+
+    def test_plain_renewal_after_the_row_lands_drops_the_grant(self) -> None:
+        """Finding 1: once master's queue lists the row, the queue file is released."""
+        holder, session, _argv = self._grant_by_renewal()
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        q = seed / QUEUE
+        q.write_text(q.read_text() + f"{CF_RECIPE}  research/cf  {CF_INV}\n")
+        _git(seed, "commit", "-qam", "the granted row lands")
+        _git(seed, "push", "-q", "origin", "master")
+        lease = self._renew(["frontier.py", "renew", CF_INV, "--session", session, "--hours", "8"])
+        self.assertNotIn(QUEUE, lease["owned_paths"])
+        for key in (*self.mod.QUEUE_ROW_LEASE_KEYS, "queue_granted_at"):
+            self.assertNotIn(key, lease)
+        # The ordinary queue owner is no longer excluded.
+        runner = self.sb.clone("after-row")
+        held = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
+        self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
+
+    def _plan_commit(self, investigation, recipe="bench-plan"):
+        """Push a branch whose head registers `recipe` for `investigation`; return its SHA."""
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        _git(seed, "checkout", "-q", "-B", f"research/{recipe}-{investigation[-6:]}")
+        plan = seed / "bench" / "cooperative" / f"{recipe}.json"
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text(json.dumps({"investigation": investigation}) + "\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-qm", f"register {recipe}")
+        sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "push", "-q", "origin", "HEAD")
+        _git(seed, "checkout", "-q", "master")
+        return sha
+
+    def test_plan_registration_ties_the_pin_to_the_plan(self) -> None:
+        """Finding 2: a plan-registered grant needs the plan at the reviewed pin to name it."""
+        good = self._plan_commit(CF_INV)
+        seed = self.sb.seed
+        _git(seed, "merge", "-q", "--ff-only", f"research/bench-plan-{CF_INV[-6:]}")
+        _git(seed, "push", "-q", "origin", "master")  # master registers bench-plan for CF_INV
+        self._produce_and_release()
+        peer = self.sb.clone("plan-peer")
+        def pr_at(sha):
+            return dict(self.pr, head={"sha": sha, "ref": "research/x", "repo": {"full_name": "o/r"}})
+        def reviews_at(sha):
+            return [dict(self.reviews[0], commit_id=sha)]
+        # The seed commit carries no plan: any reviewed PR head will not do.
+        self.mod = _load_frontier_module(peer)
+        with self._evidence(pr=pr_at(self.pin), reviews=reviews_at(self.pin)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", self.pin, 3207,
+                                                                   6320620950))
+        self.assertIn("bench/cooperative/bench-plan.json", str(cm.exception))
+        # A head whose plan registers another investigation is refused too.
+        other = self._plan_commit(f"{DC}--someone-else")
+        with self._evidence(pr=pr_at(other), reviews=reviews_at(other)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", other, 3207,
+                                                                   6320620950))
+        self.assertIn("someone-else", str(cm.exception))
+        # The plan's own reviewed head is granted.
+        with self._evidence(pr=pr_at(good), reviews=reviews_at(good)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", good, 3207,
+                                                                   6320620950))
+        self.assertEqual(self.mod.holds()[CF_INV][1]["queue_pin"], good)
+
+    def test_a_recipe_queued_before_is_not_a_completion(self) -> None:
+        """A run queued and removed earlier (no receipt tag on the standing ready route) is a
+        repeat, a new obligation: neither projected nor granted as a completion."""
+        self._produce_and_release()
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        q = seed / QUEUE
+        before = q.read_text()
+        q.write_text(before + f"{CF_RECIPE}  research/cf  first run\n")
+        _git(seed, "commit", "-qam", "queue the run")
+        q.write_text(before)
+        _git(seed, "commit", "-qam", "the run finished; row removed")
+        _git(seed, "push", "-q", "origin", "master")
+        peer = self.sb.clone("repeat")
+        self.mod = _load_frontier_module(peer)
+        self.assertEqual(self.mod.queue_history_recipes("origin/master"), {CF_RECIPE})
+        self._refused(peer, "queued on master before")
+        pressure = self.mod._workstation_pressure(
+            self.mod.load("claims"), self.mod.holds(), [], [], None, [], [],
+            {"state": "idle", "entries": []})
+        self.assertEqual(pressure["completion"], [])
+
+    def test_producer_self_review_is_ineligible(self) -> None:
+        """Stop test (2): the producer's own review never grants the row."""
+        self._produce_and_release()
+        peer = self.sb.clone("independence")
+        self.mod = _load_frontier_module(peer)
+        producer = self.mod.holds()[CF_INV][1]["instance"]
+        def body(text):
+            return [dict(self.reviews[0], body=text)]
+        for text, words in (("Verdict: FIT TO QUEUE", "Reviewer instance"),
+                            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer}", "producer")):
+            with self._evidence(reviews=body(text)), self.assertRaises(SystemExit) as cm:
+                self.mod.claim_investigation(DC, "cf-port", "x", 8,
+                                             mechanisms=["compact-flat:p"], question="q",
+                                             queue_row=(CF_RECIPE, self.pin, 3207, 6320620950))
+            self.assertIn(words, str(cm.exception))
+        live = self._resume(peer)  # the attested independent review is granted
+        self.assertEqual(live[CF_INV]["queue_review"], 6320620950)
 
 
 class TestProblemFormation(unittest.TestCase):

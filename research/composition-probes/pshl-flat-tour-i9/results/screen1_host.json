@@ -1,0 +1,26 @@
+{
+ "vm": true,
+ "model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "vendor": "GenuineIntel",
+ "cpus": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+ "pin": "61de4015bd98a962bd8a279854531d68ed410b44",
+ "dirty": false,
+ "start": "2026-12-13T14:38:22Z",
+ "binaries": {
+  "S": "cddceb01553208484dd88c3c252409ee74d21c41bc1dce60d82433ccfc9b302d",
+  "FT": "3f010949745a2a4bde9396f137cd92cc62dae513b1d360a16895932149f69f40",
+  "OSF": "dbfd135af2b42eb210e8001817a01a8b468f292f4bce4dedd75d3d19018830f7",
+  "IFPT": "32adf5d3e9cb6cc70f743e250f2c8261d5e988d17245136dbe5940e782a2fb1c",
+  "SLF": "b21b890e99e96f5519bdb26b28833d38f74cd3fe6136c169a4eeada6fe959e0e",
+  "QT": "89efe5ab106abbddb33951addf3046fcfca0970789569adc1f22a7cdea9665e4",
+  "CFPT": "97bf286b18651a86de3be1c589b97c1740f73080de34e008288734a9192808a4",
+  "CF": "af363da26ed39bbf5672beee139d4d0eacfaf893624ee83a43779e7f03a0a9a1",
+  "G32": "38366453c73e1d62be2ac2777475886092f7454d285cf7a55ac10f9597b82945"
+ }
+}

@@ -1,0 +1,22 @@
+id = "pshl-flat-tour-i9-queue"
+title = "Queue the head-to-head Flat/Tour compositions inside the fully paid pool"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Which overlapping Flat/Tour composition (#3194, #3199-#3204), measured head to head on one baseline in one harness, is a fully paid physical gain inside the shipped whole-block pool (PSHL) in wall, CPU, IMC bytes, peak RSS, worker scaling and corpus guards? One atomic diagnostic bench-pshl-flat-tour-i9 from research/pshl-flat-tour-i9 for decoder-composition--pshl-flat-tour-i9.
+"""
+why = """
+Seven campaigns each reported a VM win against their own control and asked for the same physical pool test; their percentages overlap and cannot be added. The workstation queue is starved. One bounded run compares them directly against PSHL, the strongest fully paid comparator.
+"""
+stop_test = """
+Only after independent exact-head review, applicable green checks, ordinary queue ownership, verify, history, flags, tag and evidence checks. One attempt, expect=25m, execution cap 40m. Apply research/composition-probes/pshl-flat-tour-i9/README.md unchanged. No repeat on a partial result and no verdict from the signal alone.
+"""
+done_when = """
+Read exact-pin receipt and bundle, verify SHA-256 and offline score, and publish a bounded verdict, or preserve a precise resumption for external blockage. Retire a completed queue line normally.
+"""

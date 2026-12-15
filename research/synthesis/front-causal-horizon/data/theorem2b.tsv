@@ -1,0 +1,6 @@
+m	prefix_len	prefix_runs	shifts_tested	valid_primitive_shifts	distinct_prefix_contacts	ratio_to_r_sq
+8	32	31	8	6	26	0.027055
+16	64	63	16	14	121	0.030486
+32	128	127	32	27	428	0.026536
+64	256	255	64	53	1637	0.025175
+128	512	511	128	106	6351	0.024322

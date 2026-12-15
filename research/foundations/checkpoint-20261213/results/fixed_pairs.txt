@@ -1,0 +1,10 @@
+1 length 4 fixed masks per side 1 one laps 1 rank 1
+2 length 8 fixed masks per side 2 one laps 2 rank 2
+3 length 12 fixed masks per side 4 one laps 4 rank 4
+4 length 16 fixed masks per side 8 one laps 16 rank 8
+5 length 20 fixed masks per side 16 one laps 48 rank 16
+6 length 24 fixed masks per side 32 one laps 128 rank 32
+7 length 28 fixed masks per side 64 one laps 448 rank 64
+8 length 32 fixed masks per side 128 one laps 2048 rank 128
+9 length 36 fixed masks per side 256 one laps 5376 rank 256
+10 length 40 fixed masks per side 512 one laps 24576 rank 512

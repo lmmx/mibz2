@@ -1,0 +1,23 @@
+id = "pool-adaptive-dispatch-i9-queue"
+title = "Queue the size-gated first-touch pool's §2c screen on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does decode_parallel with the whole-block pool, size-gated (POOL_MIN_INPUT 8 MiB) and assembled first-touch (candidate f6d79dc1c783464682b1553ad283135b006ace24, successor to #3317's BLOCK per the owner decision of 14 December, #3336), pass its frozen PERFORMANCE-POLICY §2c transfer screen against the shipped decode_parallel (first-touch) on the i9? One atomic run, bench-pool-adaptive-dispatch-i9, from research/pool-adaptive-dispatch, for decoder-composition--pool-adaptive-dispatch, at #3340's exact-head-reviewed pin ed9d7efa05829e8a2dff83ed169b76e9de0e6d01 (review 6332514682 FIT TO QUEUE, following 6332498551; subject to green CI there).
+"""
+why = """
+The owner directed the pool's recovery through proportionate adaptive dispatch, with text weighed as materially larger. #3317's evidence localises its production shortfall to the serial whole-Vec copy and to small inputs; this candidate addresses both, and the frozen 16-minute screen (including text above the gate) is the smallest substantive physical validation it needs. For 0.5.27; it never preempts 0.5.26's workstation work.
+"""
+stop_test = """
+Only after green checks at the exact pin, ordinary queue ownership (completion row under the investigation lease), verify, history, flags, tag and evidence checks, and behind any 0.5.26 release run. One attempt, expect=18m, budget_seconds 1800 within the investigation's 3000. Apply research/composition-probes/pool-adaptive-dispatch/README.md and score.py unchanged: BLOCK / NOT-ESTABLISHED / OWNER / DEFER / WEIGH-MEMORY / SCREEN-PASS. A run the self-checking arm refuses is INVALID, never rerun unchanged. A SCREEN-PASS never merges by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the SHA-256 verified and the offline score published as a bounded verdict on #3340, or a precise resumption is preserved for an external blockage. A completed queue line is retired normally.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3340", "https://github.com/lmmx/mibz2/pull/3317"]

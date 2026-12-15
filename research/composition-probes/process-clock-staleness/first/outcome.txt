@@ -1,0 +1,7 @@
+HZ=250 tick_ms=4 bound_ms=12.5
+A excess_ms min=-2.409 median=5.983 max=11.799 median_abs=5.983 pos=42 neg=6
+B excess_ms min=-3.974 median=-0.204 max=0.931 median_abs=0.225 pos=2 neg=46
+C excess_ms min=-12.801 median=-0.248 max=2.995 median_abs=2.908 pos=24 neg=24
+A,B thread_sum/thread_spans min=0.9520 max=1.0000
+criteria 1=False 2=False 3=False
+NOT SUPPORTED

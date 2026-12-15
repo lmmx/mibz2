@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Segment-relative job coordinates survive slab reuse, chunk permutation and backward tail insertion; completed ordinary sources make fix-up order independent.	model.py; results.json; README.md	Supplied byte-exact certificates, disjoint destinations, no source contains a skipped hole; synthetic storage model only.
+obstruction	Discarding off-cycle chunks before fix-up can remove a completed source needed by a marked-cycle destination; preserve sources or prove that certificate case impossible.	model.py:witnesses; src/open/lanes.rs at 440cdb3a117fd8fdf58b818e7600d21b1c4eca32	Storage counterexample; current retained-graph certificate eligibility of the witness is not established.
+unknown	The net latency and memory-traffic effect of reservation, publication, mapping and deferred fix-up remains unmeasured.	README.md cost ledger	No production patch or physical timing; visit reductions are not speedups.

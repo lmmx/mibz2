@@ -1,0 +1,41 @@
+=== CHECK 1: Theorem 1 — Static Rectangular Chain W_chain^(r)(K, D) Breaks PD, Star-Free, Rand-PD, and Near-Core-Coin to 2 ===
+  Exact Dinic OPT confirmed on W_chain^(2)(5, 6) = 19.
+  Control: Rand-Near-Core-PD(eps=0.5, r0=1) cures W_pd^(2)(12, 8) to exact 136/136 = 1.0000x (2 coin flips).
+  W_chain^(1)(K=24, D=250) [OPT=275]: PD-unif=PD-dm=StarFree(0)=NearCore(0.5)=482 (1.753x, flips=0) | Rand-U[0,1]=487.0(1.771x) | Rand-Exp=481.7(1.752x)
+  W_chain^(2)(K=32, D=250) [OPT=534]: PD-unif=PD-dm=StarFree(1)=NearCore(0.5)=924 (1.730x, flips=0) | Rand-U[0,1]=937.0(1.755x) | Rand-Exp=976.0(1.828x)
+  W_chain^(3)(K=36, D=250) [OPT=789]: PD-unif=PD-dm=StarFree(2)=NearCore(0.5)=1383 (1.753x, flips=0) | Rand-U[0,1]=1415.7(1.794x) | Rand-Exp=1462.7(1.854x)
+
+=== CHECK 2: Theorem 2 — Impossibility of Adaptive Aspect-Ratio Caps PD-f-Cap & Randomized Side-Cap Biasing ===
+  [2A-i] f(rho) < 1 broken on W_chain^(2)(18, 120) [OPT=260, rho=9] -> 1 + 1/f(rho) > 2:
+    f(rho)=1/sqrt(rho)  : unif=724 (2.785x!) | dm_star=724 (2.785x!) [limit 1+1/f(9)=4.00x]
+    f(rho)=0.5          : unif=596 (2.292x!) | dm_star=596 (2.292x!) [limit 1+1/f(9)=3.00x]
+  [2A-ii] f(rho) > 1 (BOTH uniform & dm_star) broken on Decaying-Stride Sparse Comb W_stride_comb(R, K, delta) -> 1 + f(rho) > 2:
+    f(rho)=rho             rho=2.0 (R=12, K=24, d= 60) [OPT<=1967]: unif= 4110 (2.089x!) | dm_star= 4153 (2.111x!) [limit 1+f(rho)=3.000x]
+    f(rho)=sqrt(rho)       rho=4.0 (R=10, K=40, d= 80) [OPT<=4230]: unif= 9318 (2.203x!) | dm_star= 9306 (2.200x!) [limit 1+f(rho)=3.000x]
+    f(rho)=1+0.5*log(rho)  rho=5.0 (R= 8, K=40, d=100) [OPT<=5207]: unif=10893 (2.092x!) | dm_star=10949 (2.103x!) [limit 1+f(rho)=2.805x]
+  [2B] Rand-Side-Cap-PD(Theta) pointwise AM-GM barrier >= 1 + (Theta + 1/Theta)/2 >= 2 on W_chain,P^(1) + W_chain,S^(1):
+    Theta=1.0 [OPT=1538]: pointwise ALG(Theta)=ALG(1/Theta)=2760 (1.795x!) [AM-GM=2.000x]
+    Theta=1.5 [OPT=1538]: pointwise ALG(Theta)=ALG(1/Theta)=2854 (1.856x!) [AM-GM=2.083x]
+    Theta=2.0 [OPT=1538]: pointwise ALG(Theta)=ALG(1/Theta)=3089 (2.008x!) [AM-GM=2.250x]
+    Theta=3.0 [OPT=1538]: pointwise ALG(Theta)=ALG(1/Theta)=3606 (2.345x!) [AM-GM=2.667x]
+    Theta=4.0 [OPT=1538]: pointwise ALG(Theta)=ALG(1/Theta)=4170 (2.711x!) [AM-GM=3.125x]
+
+=== CHECK 3: Theorem 3 — Zero-Branching Realizable Matrices W(L) & Single-Chain Probing Collapse ===
+  [3A-i] Word-realizable W(L) exact Dinic OPT=12=2K+6 on double-broom; Balanced-DM=9/6 (3/2) vs Dom-Balanced-DM=6/6 (1.000x), yet Dom-Balanced-DM hits 50/40 (5/4) on scaled C_6.
+  [3A-ii] Exact zero-branching minimax: K_{2,2}={1..4} -> 1, P_6={1,3,6} -> 1, double-broom={1,3,5} -> 1, C_6(OPT=4, 15 worlds) -> 5/4 (1.2500), C_6(scaled D=2) -> 9/8 (1.1250).
+  [3B] Single-chain probing on ALL 2K+1 oblivious worlds of Long-Word K x K (collapsing 3/2 -> 1 + 1/K):
+    K= 4, D=10: worst over all  9 worlds = 5/4 = 1.2500 (-> 1.0000 vs balanced 3/2)
+    K= 8, D=10: worst over all 17 worlds = 9/8 = 1.1250 (-> 1.0000 vs balanced 3/2)
+    K=16, D=10: worst over all 33 worlds = 17/16 = 1.0625 (-> 1.0000 vs balanced 3/2)
+    K=32, D=10: worst over all 65 worlds = 33/32 = 1.0312 (-> 1.0000 vs balanced 3/2)
+
+=== CHECK 4: Theorem 4 — Exact Oblivious-Adversary Yao Randomized Lower Bounds ===
+  Abstract 2x2 (4 row/col):               exact Yao LB = 13/12 = 1.0833
+  Abstract 3x3 (6 row/col + 2x all-1):    exact Yao LB = 35/32 = 1.0938
+  Realizable A^pm K=2 (4 row/col):        exact Yao LB = 21/20 = 1.0500
+  Realizable A^pm K=3 (+1x all-short):    exact Yao LB = 52/49 = 1.0612
+  Realizable A^pm K=4 (+2x all-short):    exact Yao LB = 16/15 = 1.0667
+  Zero-branching C_6 (9 sum-8 worlds):    exact Yao LB = 37/36 = 1.0278
+  1-probe oblivious contrast on 2K-world static Abstract KxK: 1 + (K-1)/(2K(K+1)) -> 1 (K=16: 1.0276, K=64: 1.0076).
+
+ALL ROUND 23 CHECKS PASSED in 196.46s.

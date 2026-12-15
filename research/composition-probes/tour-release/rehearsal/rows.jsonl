@@ -1,0 +1,12 @@
+{"ns": 1503611481, "ticks": 584, "hwm": 441820, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 0, "cell": "LC", "temp": null}
+{"ns": 759032229, "ticks": 302, "hwm": 417332, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 1902848, "distinct": 431, "store": 50086174, "round": 0, "cell": "LT", "temp": null}
+{"ns": 1345385113, "ticks": 478, "hwm": 402176, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 0, "cell": "RC", "temp": null}
+{"ns": 1688321624, "ticks": 536, "hwm": 400144, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 1965824, "distinct": 431, "store": 50086174, "round": 0, "cell": "RT", "temp": null}
+{"ns": 805155622, "ticks": 324, "hwm": 206764, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 1, "cell": "LC", "temp": null}
+{"ns": 919442093, "ticks": 368, "hwm": 198944, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 1950976, "distinct": 431, "store": 50086174, "round": 1, "cell": "RT", "temp": null}
+{"ns": 794295187, "ticks": 311, "hwm": 202496, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 1990400, "distinct": 431, "store": 50086174, "round": 1, "cell": "LT", "temp": null}
+{"ns": 914050178, "ticks": 347, "hwm": 188848, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 1, "cell": "RC", "temp": null}
+{"ns": 852019505, "ticks": 268, "hwm": 199968, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 2017536, "distinct": 431, "store": 50086174, "round": 13, "cell": "RT", "temp": null}
+{"ns": 944286423, "ticks": 309, "hwm": 186360, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 13, "cell": "RC", "temp": null}
+{"ns": 766523245, "ticks": 307, "hwm": 217368, "calls": 932, "tours": 0, "visits": 0, "capacity": 0, "distinct": 431, "store": 50086174, "round": 13, "cell": "LC", "temp": null}
+{"ns": 740792357, "ticks": 294, "hwm": 199652, "calls": 932, "tours": 932, "visits": 106270324, "capacity": 2025728, "distinct": 431, "store": 50086174, "round": 13, "cell": "LT", "temp": null}

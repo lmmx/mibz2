@@ -1,0 +1,29 @@
+id = "whole-output-history-mode"
+title = "Whole-output decode_parallel as a selectable mode of History's interactive chart, recorded at every release"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "dropped"
+merged_into = "history-whole-output-interactive"
+owned_paths = ["docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/site/benchmarks/history.md", "bench/release-decode-parallel/", "bench/release_scaling.py", "bench/test_release_scaling.py", ".just/bench.just", "docs/RELEASING.md"]
+mechanisms = ["release-history-whole-output"]
+needs_louis = ""
+question = """
+Owner direction, 14 December 2026 (docs/journal/decisions.md, strand 3): "Add whole-output decode_parallel as a selectable mode in the existing interactive History chart, alongside streaming release scaling. Maintain independent, comparable histories, with absolute MB/s, thread-count scaling and release comparisons. Make this a permanent part of release benchmarking. Verify the actual deployed interface in a fresh and returning browser profile, including switching between views. The presence of static tables is not completion."
+
+#3347 added only static tables (docs/generated/release-decode-parallel.md) from one recorded bundle (bench/release-decode-parallel/, 0.5.26 against 0.5.25 as an in-binary A/B). The streaming Release scaling view in bench.js reads docs/site/assets/release-scaling.json. Every release from 0.5.26 on builds `ab` with the `mibz2-whole` arm, so `mibz2-whole@OLD_AB` gives a true two-release-build whole-output comparison on the release-scaling machine.
+"""
+why = """
+Dropped 14 December 2026, never acquired: a duplicate of history-whole-output-interactive (live hold, acquired 17:46Z, same strand including a release recipe). This card's tested draft (whole-output rounds folded into bench-release-scaling itself; generator and chart; Playwright checks) is preserved at preserve/whole-output-history-mode-draft e3e3a9ce for that holder to draw on.
+
+Wikidata through decode_parallel (Python mibz2.decompress) is the campaign's principal production path, and its 0.5.26 first-touch gain does not appear in the streaming curves. Without a recurring record and an interactive view, whole-output progress towards 6 GB/s is invisible on History.
+"""
+stop_test = """
+(1) bench_release_scaling.py emits whole-output records into the hero's asset as a series kept apart from the streaming reader's (never pooled, anchored or chained with it), with per-release absolute MB/s by thread count and each record's within-run release ratios; the existing bundle is carried with its provenance and in-binary label. (2) bench.js offers it as a selectable mode beside Release scaling, with absolute MB/s, thread scaling and release comparison, and the existing views unchanged. (3) bench-release-scaling also records the two releases' whole-output arms (`mibz2-whole`, `mibz2-whole@OLD`) under the 0.5.26 screen's unpinned protocol where both builds have the arm, into bench/release-decode-parallel/, so every later release run adds a point with no extra procedure. (4) Tests for the generator and the recorder; the site builds strict. (5) After merge, the deployed History page is checked in a fresh and in a returning browser profile, switching between every view, with screenshots. No measurement is made or changed; no verdict changes; timing boundaries are labelled as recorded (the arm hashes its output inside the timed region) and left to the benchmark-fidelity work.
+"""
+done_when = """
+The interactive chart on the deployed History page offers whole-output decode_parallel as its own mode, verified live in fresh and returning profiles across view switches, and the release-scaling recipe records whole-output for every subsequent release. If deployment is blocked, the exact PR, head, run and resume action are preserved and live completion is not claimed.
+"""
+premises = ["docs/journal/decisions.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-26-history.toml", "docs/RELEASING.md"]
+links = ["frontier/deltas/2026-12-14-release-0-5-26-published.md"]

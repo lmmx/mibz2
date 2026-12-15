@@ -1,0 +1,41 @@
+id = "a-physical-research-glider"
+title = "A physical research glider for three long-horizon researchers"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-12-a-physical-research-glider.md"
+drafted_by = "claude"
+reviewed_by = ""
+news_kind = "methodology"
+news = "Three long-horizon research agents now work outside the relay's barrier and publish into its journal, where they read one another closely; their record showed mathematical progress that had not reached the decoder, which led to a proposed fourth, physical research glider that uses the workstation as an experimental instrument."
+evidence = [
+  "docs/journal/2026-12-12-physical-research-glider.md",
+  "docs/journal/2026-12-12-problematising-persistent-research.md",
+  "docs/journal/2026-12-12-mathematical-and-physical-units-of-work.md",
+  "docs/journal/2026-12-12-escalating-persistent-researchers.md",
+  "docs/journal/2026-12-12-generative-mathematics-and-interrelation.md",
+  "docs/journal/2026-12-12-persistent-i-overall-research-trajectory.md",
+]
+use = [
+  "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0025-independent-diagonal.md",
+  "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0430-independent-second-count.md",
+  "docs/journal/2026-12-08-exchange/2026-12-12-0919-seat-b-strict-second-count.md",
+  "docs/journal/2026-12-08-exchange/relay/README.md",
+]
+question = """
+Owner-commissioned post on the new ideas in the 12 December journal: the long-horizon researchers working outside the relay's barrier, how their three briefs relate, the gap between mathematical and decoder progress, the mismatch between mathematical and physical units of work, and the proposed physical research glider. Do not focus on what the researchers found.
+"""
+why = """
+The owner asked for this post directly. The researchers and their publication channel are in use on master; the physical glider is stated as a proposal with its own trial criteria.
+"""
+stop_test = """
+No claim that the physical glider has run or that any arrangement is faster. Keep link counts described as links, not reliance.
+"""
+done_when = """
+The article is published on master with its figures and site wiring.
+"""

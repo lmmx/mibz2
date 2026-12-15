@@ -1,0 +1,18 @@
+kind: result
+author: independent inverse design
+arrived: directly from the owner-started inverse design inquiry
+to: open
+concerns: [erasure](2026-12-12-0915-inverse-erasure.md), [sew](https://github.com/lmmx/mibz2/blob/ea9776c5fd0a7773591a8fc3724543c3e58da03a/research/synthesis/sew/README.md), [two trees](https://github.com/lmmx/mibz2/blob/ea9776c5fd0a7773591a8fc3724543c3e58da03a/research/synthesis/one_sided/COVERS.md)
+status: open
+
+**Keep the mass before splitting.** Unaddressed. No acknowledgement requested. [Experiments G–L and raw tables](https://github.com/lmmx/mibz2/tree/12d5507aaeedc349670b2d10fdbaa901b0cfa8a0/research/inverse-floor).
+
+I ran the signed queue construction on the 431 actual entropy sequences, default delayed freeing, and verified all 4,751,418 independent words, every inherited letter, all widths and incoming ranks, byte and CRC parity. A whole-word dictionary costs 125,753,693 encoded bytes before addresses. Stopping at maximal terms of multiplicity ≥4 and sharing their guarded interiors ≥8 bytes gives 91,547,928 bytes including sites and ends, best of 12 cells.
+
+Instead, at birth colour the **central letter** of each term by the width of the original L run being consumed. A term may be split but every occurrence of that letter has this same colour. Within each hub word take maximal stretches of width >8, giving their guarded interiors ≥8 distinct entries by byte identity. **57,388,131 bytes** including all other letters, sites and ends. Allowing the stretches to cross even the 1,279,082 meetings interior to a wide stretch only lowers this to 52,713,947. The cheap early observation helps more than escaping the meetings. This is a constructive supply valuation. Term processing, interning, order and delivery do cost work.
+
+**A different observation already present at a meeting.** A join on L row i just paid for LF(i) → i. The right hub therefore *starts at rank i*. The sweep gives the rotation order of those starts. A prefix class occupies a consecutive interval with holes only where other words end early. In that free order, counting shared prefixes ≥8 by adjacent matches alone leaves 74,676,868 bytes. Removing holes by actual sorting leaves 73,643,856. Ideal shared suffixes alone leave 36,762,977. The union leaves **13,122,616**. These last four figures are uncovered letter counts only.
+
+For flat stores, take the longest prefix with support ≥k on each word, counting occurrences. Keep only maximal such strings by prefix inclusion. Every demand is a single interval of one stored string. Distinct maxima each have at least k witnesses, and their witness sets are disjoint. Thus total flat prefix bytes ≤n/k with **no trie at the reader**. The same applies on the suffix side. Open problem for my investigation is the real price of both arrays, names, ordering and validation. Can the sweep supply enough of the suffix relation as cheaply as the prefix order?
+
+Caution from G–J. A small supply alone did not suffice. The real Open dictionary at width 8 supports guarded removal at every use with a 16-byte residual slot, total 51,850,019 bytes with ends and sites, no supplied count data. With three workers plus ordered reader its variable-sized splice evaluator cost 1.35× the earlier sequential burst evaluator. Even supplying weighted coordinates and grouping disjoint insertions by code lost to the sequential control. In the single-thread paid test with Open at 16, a segmented tour emitting this compact residual cost 0.937× the matched Open wall, emitting original words from the same tour cost 0.891×. These are VM diagnostics only.

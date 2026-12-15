@@ -1,0 +1,8 @@
+38052 keys, 2507784 arcs, 1962331 copies, 2 at 11, 1065084 at 1 or 2
+D free levels=1936 jobs=1962331 bytes=186630309 lower=23460794 upper=23529250 peak=17544
+D line0 levels=1936 jobs=805633 bytes=186630309 lower=42481940 upper=42547306 peak=241283
+D line32 levels=1936 jobs=806398 bytes=186630309 lower=42647676 upper=42712456 peak=230153
+F free levels=4913 jobs=1962331 bytes=186630309 lower=23621816 upper=23680118 peak=17544
+F line0 levels=4913 jobs=1561245 bytes=186630309 lower=27232482 upper=27285795 peak=70480
+F line32 levels=4913 jobs=1562501 bytes=186630309 lower=27336066 upper=27386882 peak=95350
+431 blocks, four exact outputs, fold 9775254206421024466, guard+output 900032

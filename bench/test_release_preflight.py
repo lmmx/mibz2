@@ -779,46 +779,88 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(bad_large["secondary_failures"], bad_large)
 
     def test_04b_memory_rss_policy_bounds(self) -> None:
-        # RSS > 10% without qualifying speed gain -> REJECT
+        # PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026: peak RSS is weighed, not a veto.
+        # RSS > 10% with no primary gain of >= 5% beyond noise anywhere -> needs weighing (fails closed)
         bad_no_gain = rp.judge_runs(make_paired_rows(rss_ratios={("wikidata", 8): 1.15}))
         self.assertFalse(bad_no_gain["pass"])
-        self.assertTrue(bad_no_gain["memory_failures"], bad_no_gain)
+        self.assertIn("needs the integrating author's weighing", bad_no_gain["memory_failures"][0])
 
-        # Valid WideLazyCells-style trade: -16% wall, +14% RSS (<= 2*16%), +25 MB (<= 64 MB), single corpus
+        # WideLazyCells-style trade in the same cell: -16% wall, +14% RSS, +24.6 MiB -> accepted, reported
         ok_trade = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.84},
                 rss_ratios={("wikidata", 8): 1.14},
-                rss_base_kb_override={("wikidata", 8): 180_000},  # +14% = +24.6 MB <= 64 MB
+                rss_base_kb_override={("wikidata", 8): 180_000},
             )
         )
         self.assertTrue(ok_trade["pass"], ok_trade)
+        self.assertEqual(len(ok_trade["memory_reports"]), 1, ok_trade)
+        self.assertIn("accepted by §2 rule 4", ok_trade["memory_reports"][0])
 
-        # RSS > 10% with >=5% gain and <=2x ratio, BUT absolute delta > 64 MB -> REJECT
+        # Absolute growth above 64 MiB per process -> outside the envelope, needs weighing
         bad_abs_mb = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.80},
                 rss_ratios={("wikidata", 8): 1.20},
-                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MB > 64 MB
+                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MiB > 64 MiB
             )
         )
         self.assertFalse(bad_abs_mb["pass"])
-        self.assertTrue(bad_abs_mb["memory_failures"], bad_abs_mb)
+        self.assertIn("above 64 MiB", bad_abs_mb["memory_failures"][0])
 
-        # RSS > 10% on two corpora simultaneously violates "no other corpus grows > 10%" -> REJECT
-        bad_two_corpora = rp.judge_runs(
+        # Growth on several corpora, including secondary ones and cells without a gain, with a
+        # substantial primary gain elsewhere (#3294's shape: text 4T and random grow, Wikidata
+        # 10T faster) -> accepted by rule and reported per cell
+        ok_elsewhere = rp.judge_runs(
             make_paired_rows(
-                wall_ratios={("wikidata", 8): 0.84, ("text", 8): 0.84},
-                rss_ratios={("wikidata", 8): 1.14, ("text", 8): 1.14},
+                wall_ratios={("wikidata", 10): 0.818},
+                rss_ratios={("text", 4): 1.14, ("random", 4): 1.12, ("wikidata", 8): 1.11},
             )
         )
-        self.assertFalse(bad_two_corpora["pass"])
-        self.assertTrue(bad_two_corpora["memory_failures"], bad_two_corpora)
+        self.assertTrue(ok_elsewhere["pass"], ok_elsewhere)
+        self.assertEqual(len(ok_elsewhere["memory_reports"]), 3, ok_elsewhere)
+        self.assertTrue(
+            all("wikidata @ 10T wall 0.81" in r for r in ok_elsewhere["memory_reports"]), ok_elsewhere
+        )
 
-        # RSS > 10% on a secondary corpus -> REJECT
-        bad_secondary_rss = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.12}))
-        self.assertFalse(bad_secondary_rss["pass"])
-        self.assertTrue(bad_secondary_rss["memory_failures"], bad_secondary_rss)
+        # A gain below 5% does not carry growth by rule
+        bad_small_gain = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.97}, rss_ratios={("random", 8): 1.12})
+        )
+        self.assertFalse(bad_small_gain["pass"])
+        self.assertTrue(bad_small_gain["memory_failures"], bad_small_gain)
+
+        # Growth up to 10% is free and not reported
+        free = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.09}))
+        self.assertTrue(free["pass"], free)
+        self.assertEqual(free["memory_reports"], [])
+
+    def test_04c_primary_loss_is_workload_weighted(self) -> None:
+        """PERFORMANCE-POLICY §2 rule 2 (owner #3336): Wikidata precedence, a delegated envelope."""
+        # pinned-4-shaped: Wikidata 4T -33%, text 4T +3% -> delegated, reported, PASS
+        ok = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 4): 0.67, ("text", 4): 1.03})
+        )
+        self.assertTrue(ok["pass"], ok)
+        self.assertEqual(ok["regressions"], [])
+        self.assertIn("inside the delegated envelope", "\n".join(ok["primary_reports"]))
+        md = rp._format_markdown(ok, {"candidate": "c" * 40, "base": "b" * 40})
+        self.assertIn("accepted by §2 rule 2's delegated envelope", md)
+        # pool-shaped: Wikidata 10T -6%, text 10T +16% -> owner-reserved regression, FAIL
+        pool = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.94, ("text", 10): 1.16})
+        )
+        self.assertFalse(pool["pass"])
+        self.assertIn("outside the delegated envelope", "\n".join(pool["regressions"]))
+        # any Wikidata loss is never delegated
+        wiki = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 2): 1.04, ("wikidata", 8): 0.70})
+        )
+        self.assertFalse(wiki["pass"])
+        self.assertIn("never delegated", "\n".join(wiki["regressions"]))
+        # a text loss with no substantial Wikidata gain stays a regression
+        bare = rp.judge_runs(make_paired_rows(wall_ratios={("text", 8): 1.03}))
+        self.assertFalse(bare["pass"])
 
     # ------------------------------------------------------------------
     # 5. Missing / unread / invalid / digest-mismatched / wrong-machine / self-declared PASS
@@ -1540,6 +1582,73 @@ echo "BUMP_CALLED" >> "{call_log}"
         self.assertEqual((self.repo.work / "pyproject.toml").read_text(), before_pyproj)
         self.assertEqual(git(self.repo.work, "tag", "-l"), before_tags)
         self.assertEqual(git(self.repo.work, "rev-parse", "HEAD"), before_head)
+
+
+class PythonOnlyReleaseBase(unittest.TestCase):
+    """A release whose crate publish failed but whose Python package shipped (0.5.24: only
+    `py-0.5.24`) is the previous release; the same inventory rule as release_scaling.py."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="mibz2-preflight-pytag-"))
+        self.repo = self.tmp / "r"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "master")
+        self.shas = []
+        for i in range(4):
+            (self.repo / "f").write_text(str(i))
+            git(self.repo, "add", "f")
+            git(self.repo, "commit", "-q", "-m", f"c{i}")
+            self.shas.append(git(self.repo, "rev-parse", "HEAD"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def tag(self, name: str, sha: str) -> None:
+        git(self.repo, "tag", name, sha)
+
+    def test_python_only_release_is_the_previous_release(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("py-0.5.23", self.shas[0])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(err)
+        self.assertEqual((tag, sha), ("py-0.5.24", self.shas[1]))
+
+    def test_crate_tag_preferred_when_aliases_agree(self) -> None:
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertEqual((tag, sha, err), ("v0.5.24", self.shas[1], None))
+
+    def test_conflicting_aliases_fail_closed(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[2])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("conflicting v/py tag commits", err or "")
+
+    def test_conflicted_newer_release_on_a_side_branch_fails_closed(self) -> None:
+        # Review 7681884689: py- sorts first, so the stored alias is py-0.5.24 on a side branch
+        # while v0.5.24 is an ancestor; the conflict must not fall through to v0.5.23.
+        git(self.repo, "checkout", "-q", "-b", "side", self.shas[0])
+        (self.repo / "g").write_text("side")
+        git(self.repo, "add", "g")
+        git(self.repo, "commit", "-q", "-m", "side")
+        side = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "master")
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", side)
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("0.5.24 has conflicting v/py tag commits", err or "")
+
+    def test_explicit_python_base_tag_accepted(self) -> None:
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="py-0.5.24")
+        self.assertEqual((tag, sha, err), ("py-0.5.24", self.shas[1], None))
+        self.assertIsNotNone(rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="0.5.24")[2])
 
 
 if __name__ == "__main__":

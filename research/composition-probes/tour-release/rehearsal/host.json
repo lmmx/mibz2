@@ -1,0 +1,19 @@
+{
+  "smoke": true,
+  "pin": "6a845432da8f5d12ca165d5bb4ff190b15998b83",
+  "dirty": "",
+  "rust": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0\nLLVM version: 20.1.8",
+  "cpus": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "hz": 100,
+  "model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "vendor": "GenuineIntel",
+  "input": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "raw": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "binary": "66dc79e6d035ee1285cd350c6a40c853a13df975d7505099622fab178e2de311"
+}

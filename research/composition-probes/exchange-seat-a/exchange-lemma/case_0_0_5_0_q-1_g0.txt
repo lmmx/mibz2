@@ -1,0 +1,2 @@
+RESULT 0 0 5 0 -1 0 False | parent 0->(0, 0, 0, 0), 5->(0, 0, 5, 5) (32 parents); no child query; targets [0, 10]; fits 16? False (303s)
+exit 0

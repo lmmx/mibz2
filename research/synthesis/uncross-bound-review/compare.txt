@@ -1,0 +1,5 @@
+lap from primary (pin convention) blocks differing per column: n=0 ends=0 longest=0 good=0 mass0=0 count0=0 mass1=0 count1=0 mass2=0 count2=0 mass3=0 count3=0
+lap from row after primary blocks differing per column: n=0 ends=0 longest=0 good=0 mass0=361 count0=331 mass1=347 count1=315 mass2=354 count2=318 mass3=356 count3=316
+pin convention, 4 origins: n 209706557 gaps-between-runs 15147655 intervals>= 133554313 (63.686284%) fixed-run-boundaries>= 14115309
+row-after convention, 4 origins: n 209706557 gaps-between-runs 15147655 intervals>= 133547309 (63.682944%) fixed-run-boundaries>= 14115322
+both conventions, 8 origins: n 209706557 gaps-between-runs 15147655 intervals>= 133563184 (63.690514%) fixed-run-boundaries>= 14115609

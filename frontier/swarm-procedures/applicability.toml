@@ -1,0 +1,139 @@
+# Standing-instruction applicability (frontier/SWARM.md, "Read by operation").
+# `swarm.py context` measures each scenario's deduplicated transitive mandatory read set
+# (UTF-8 bytes and whitespace words; document size, not model tokens) and derives pressure:
+#  - a mandatory node whose `when` shares no condition with the scenario (irrelevant text made mandatory),
+#  - a paragraph of 25+ words repeated in two mandatory places (duplicated rule),
+#  - words above `budget_words` (unreviewed normal-path growth).
+# Optional and reference material is simply absent from `roots`/`imports` and is never demand.
+# Budgets: the 13 December 2026 measurement plus about 5% (delta 2026-12-13-standing-instruction-context-budget).
+# Raising a budget is a reviewed change to this file with its justification, not a waiver.
+version = 1
+
+[nodes.claude]          # every runtime's entrypoint
+path = "CLAUDE.md"
+
+[nodes.loop]            # `brief --rules` prints this section
+path = "frontier/README.md"
+section = "the-loop-autonomous-work-towards-10-gbs"
+
+[nodes.swarm-words]
+path = "frontier/SWARM.md"
+section = "words"
+
+[nodes.clean-departure]
+path = "frontier/SWARM.md"
+section = "clean-departure-every-worker"
+
+[nodes.going-quiet]
+path = "frontier/SWARM.md"
+section = "going-quiet"
+
+[nodes.swarm-common]    # the whole common contract, stubs and index included
+path = "frontier/SWARM.md"
+when = ["launcher"]
+imports = ["custody"]
+
+[nodes.custody]
+path = "frontier/swarm-procedures/custody.md"
+when = ["launcher"]
+
+[nodes.scoped-swarms]
+path = "frontier/swarm-procedures/scoped-swarms.md"
+when = ["scoped-swarm"]
+
+[nodes.scoped-peer-preference]   # a peer told `take one with preference for …`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "preference-swarm"
+when = ["scoped-peer"]
+
+[nodes.scoped-peer-release]      # a peer told `take one within release`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "release-swarm"
+when = ["scoped-peer"]
+
+[nodes.scoped-peer-regulation]   # a peer told `take one within regulation`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "regulatory-swarm"
+when = ["scoped-peer"]
+
+[nodes.flux-and-pulse]
+path = "frontier/swarm-procedures/flux-and-pulse.md"
+when = ["flux", "pulse"]
+
+[nodes.independent-peers]
+path = "frontier/swarm-procedures/independent-peers.md"
+when = ["independent-peers"]
+
+[nodes.halt-and-takeover]
+path = "frontier/swarm-procedures/halt-and-takeover.md"
+when = ["halt"]
+
+[nodes.bootstrap-recovery]
+path = "frontier/swarm-procedures/bootstrap-recovery.md"
+when = ["recover"]
+
+[nodes.consolidation]
+path = "frontier/swarm-procedures/consolidation.md"
+when = ["consolidate"]
+
+# history.md is reference only: no node, never mandatory.
+
+[[scenarios]]
+id = "take-one"
+conditions = []
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet"]
+budget_words = 2950
+
+[[scenarios]]
+id = "take-one-consolidating"
+conditions = ["consolidate"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "consolidation"]
+budget_words = 3600
+
+[[scenarios]]
+id = "take-one-scoped"       # upper bound: a scoped peer reads only its own scope's section
+conditions = ["scoped-peer"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "scoped-peer-preference", "scoped-peer-release", "scoped-peer-regulation"]
+budget_words = 4200
+
+[[scenarios]]
+id = "recover"
+conditions = ["recover"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "bootstrap-recovery"]
+budget_words = 4050
+
+[[scenarios]]
+id = "swarm"                # also re-swarm: departure feedback lives in custody
+conditions = ["launcher"]
+roots = ["claude", "loop", "swarm-common"]
+budget_words = 5900
+
+[[scenarios]]
+id = "scoped-swarm"         # pref, coverage, regulatory and release swarms
+conditions = ["launcher", "scoped-swarm"]
+roots = ["claude", "loop", "swarm-common", "scoped-swarms"]
+budget_words = 7950
+
+[[scenarios]]
+id = "flux"
+conditions = ["launcher", "flux"]
+roots = ["claude", "loop", "swarm-common", "flux-and-pulse"]
+budget_words = 9300
+
+[[scenarios]]
+id = "pulse"
+conditions = ["launcher", "pulse"]
+roots = ["claude", "loop", "swarm-common", "flux-and-pulse"]
+budget_words = 9300
+
+[[scenarios]]
+id = "swarm-independent-peers"
+conditions = ["launcher", "independent-peers"]
+roots = ["claude", "loop", "swarm-common", "independent-peers"]
+budget_words = 8100
+
+[[scenarios]]
+id = "orderly-halt"
+conditions = ["launcher", "halt"]
+roots = ["claude", "loop", "swarm-common", "halt-and-takeover"]
+budget_words = 6550

@@ -1,0 +1,129 @@
+{
+  "pair_states": 187,
+  "certificate_count": 1,
+  "smallest_witness": {
+    "k": 48,
+    "seed": 19,
+    "round": 26,
+    "rows": 8,
+    "bands": 8,
+    "phase_mass": 3,
+    "hybrid_mass": 3,
+    "compatible_upper_bound": 3,
+    "unrestricted_stretch_mass": 4,
+    "fixed_roles": 6,
+    "fixed_p": [
+      2,
+      5,
+      7
+    ],
+    "fixed_q": [
+      0,
+      1,
+      4
+    ],
+    "phase_atoms": [
+      [
+        2,
+        4
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        7,
+        1
+      ]
+    ],
+    "unrestricted_atoms": [
+      [
+        0,
+        2
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        7,
+        1
+      ]
+    ],
+    "atoms": [
+      {
+        "source": 0,
+        "target": 2,
+        "lo": 2,
+        "hi": 3
+      },
+      {
+        "source": 1,
+        "target": 3,
+        "lo": 3,
+        "hi": 4
+      },
+      {
+        "source": 2,
+        "target": 4,
+        "lo": 4,
+        "hi": 5
+      },
+      {
+        "source": 3,
+        "target": 5,
+        "lo": 5,
+        "hi": 6
+      },
+      {
+        "source": 4,
+        "target": 6,
+        "lo": 6,
+        "hi": 7
+      },
+      {
+        "source": 5,
+        "target": 0,
+        "lo": 0,
+        "hi": 1
+      },
+      {
+        "source": 6,
+        "target": 7,
+        "lo": 7,
+        "hi": 8
+      },
+      {
+        "source": 7,
+        "target": 1,
+        "lo": 1,
+        "hi": 2
+      }
+    ],
+    "corners": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "kept_rows": [
+      4096,
+      4314,
+      4317,
+      4322,
+      4325,
+      4330,
+      4333,
+      4335
+    ]
+  }
+}

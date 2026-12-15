@@ -1,0 +1,10 @@
+cost MiB flags kept cut_max_B shifted_max_B shifted_over full_windows primary_keep primary_shift
+program 20 924 787 20957456 21927480 86 916 True False
+program 19 924 695 19918285 21237742 85 916 True False
+program 18 924 605 18873948 20305711 62 916 False False
+mask 20 924 710 20965253 22398634 103 916 True True
+mask 19 924 630 19915560 21384289 105 916 False True
+mask 18 924 556 18873222 20548732 152 916 False True
+mask+bits 20 924 663 20968124 22683583 173 916 False True
+mask+bits 19 924 580 19911058 21130999 120 916 False True
+mask+bits 18 924 484 18858030 19766734 90 916 False False

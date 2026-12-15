@@ -1,0 +1,13 @@
+all 341 rows equal on block, group, bytes, lines, visits, unaligned cuts, peak held
+field total min median max
+lines 4795365 14059 14063 14063
+pieces 17157 29 49 73
+visits 4811910 14088 14111 14135
+unaligned 16545 26 48 72
+aligned 271 0 1 5
+peak 6896 7 20 40
+coalesced 4811910 14088 14111 14135
+visits/lines total 1.003450 worst 1.005120
+coalesced/lines total 1.003450
+peak held payload bytes 2560
+blocks 175

@@ -1,0 +1,25 @@
+id = "history-whole-output-interactive"
+title = "Whole-output decode_parallel as a selectable mode of the interactive History chart, permanent in release benchmarking"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3360
+owned_paths = ["docs/site/assets/javascripts/bench.js", "docs/site/assets/release-scaling.json", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/site/benchmarks/history.md", "docs/RELEASING.md", ".just/bench.just"]
+mechanisms = ["release-history"]
+needs_louis = ""
+question = """
+Campaign strand 3 (docs/journal/decisions.md, 14 December 2026, #3350): make whole-output `decode_parallel` a selectable mode of the existing interactive History hero chart, beside the streaming release-scaling view, with independent comparable histories (absolute MB/s, thread-count scaling, release comparison), fed only from recorded, checksummed bundles in bench/release-decode-parallel/, and make its recording a permanent step of release benchmarking (RELEASING). The static tables of #3347 do not complete it.
+"""
+why = """
+Owner: "The whole-output results added in #3347 are static tables, not the interactive view I requested." First-touch and any future whole-output architecture (the 6 GB/s campaign) are invisible in the streaming curves.
+"""
+stop_test = """
+The streaming and whole-output histories are never mixed: separate series, separately labelled, each from its own records. No new measurement, verdict or threshold change. Generator and chart tests pass; the page builds strictly. Integrate under exact-head checks, then verify the deployed History page in a fresh and a returning browser profile, including switching between the streaming and whole-output views.
+"""
+done_when = """
+The deployed History hero offers a whole-output decode_parallel view (absolute MB/s and thread scaling, release against release) beside Release scaling, verified live in both profiles with view switching; RELEASING names the whole-output record as a per-release step. If deployment is blocked, the exact PR, head, run and resume action are preserved and live completion is not claimed.
+"""
+premises = ["docs/journal/decisions.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-26-history.toml", "docs/RELEASING.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3347", "https://github.com/lmmx/mibz2/pull/3350"]

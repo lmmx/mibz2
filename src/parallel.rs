@@ -552,7 +552,7 @@ impl StreamDecoder {
     /// blocks a worker at 4 a thread asked), the very decoder the measured arm built:
     /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 7/28 (`workers(7,
     ///   28, k, true)`); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before); at 4,
-    ///   eager 3/12 (`workers(3, 12, k, false)`, which is `planned(Workers(3), 12)`);
+    ///   lazy 3/12 (`workers(3, 12, k, true)`, from 0.5.26; eager 3/12 before);
     /// - unpinned: from 10 threads asked, lazy 8/32 (`UNPINNED_FROM_TEN`; 7/28 before journal
     ///   §76); at 4 to 7, the plan's own workers with the lazy kernel in place of the plan's
     ///   eager one (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, at 4 from 0.5.8, at 5 and 7 from
@@ -577,10 +577,9 @@ impl StreamDecoder {
             let plan = Plan::for_threads(threads);
             // on the measured i9 alone, at a measured cell (`trimmed`): fewer workers, the
             // window scaled to them, with the kernel the measured arm held, chosen explicitly
-            // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5 and 4 workers, where `Plan::lazy`
-            // would give a slot for every letter, and eager at 3, which is what
-            // `planned(Workers(n), ..)` builds below `LAZY_FROM_THREADS`. (The machine is read
-            // only at a cell's thread count and plan.)
+            // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5, 4 and 3 workers (3, pinned at 4,
+            // from 0.5.26; eager before), where `Plan::lazy` would give a slot for every
+            // letter. (The machine is read only at a cell's thread count and plan.)
             let cell = if forced {
                 None
             } else {
@@ -691,8 +690,8 @@ impl StreamDecoder {
     /// this way differs from production in the kernel alone (the 12-byte rules arm,
     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
     /// (`trimmed`: 7 pinned and 8 unpinned from 10 threads, 6 pinned at 8, 5 pinned at 6, the
-    /// plan's own 4 to 7 unpinned at 4 to 7). Where production's decoder is not lazy workers (the eager cell pinned at 4
-    /// included), this is `new`.
+    /// plan's own 4 to 7 unpinned at 4 to 7, 3 pinned at 4 from 0.5.26). Where production's
+    /// decoder is not lazy workers, this is `new`.
     #[doc(hidden)]
     pub fn new_lazy_as<I: super::bwt::InverseBwt + 'static>(
         threads: usize,
@@ -3527,6 +3526,47 @@ pub const TRIMMED_WORKERS: usize = 7;
 /// 8/32 and 10/40 before the open kernel). Its workstation A/B is `bench-kernel-choice`
 pub const UNPINNED_FROM_TEN: usize = 8;
 
+/// The whole-block pool's workers (`pooled`, beside the delivering caller) where
+/// `decode_parallel` runs the pool in place of `StreamDecoder::new`'s decoder: wherever `new`
+/// builds the measured unpinned cell (`UNPINNED_FROM_TEN` lazy workers and a scanner thread),
+/// the pool spends the scanner's thread on a ninth worker. #3296
+/// (`bench-pool-osf-vs-shipped`, pool-osf-vs-shipped/run-20261214T015457Z, i9 unpinned): at
+/// 10 threads asked, this pool against that stream decoder took 0.8445 [0.8316, 0.8577] of
+/// its wall on Wikidata x4 and 0.8051 [0.7923, 0.8180] on x1, at 1.04 and 1.01 its peak RSS.
+/// The pool lost only where the budgets differed (4 threads: 3 pool workers against 4 and a
+/// scanner; 20: 19 against the 8 the stream keeps), so nowhere else does it replace `new`'s
+/// decoder (`pool_workers`)
+pub const POOL_WORKERS_FROM_TEN: usize = UNPINNED_FROM_TEN + 1;
+
+/// The pool's workers (`POOL_WORKERS_FROM_TEN`) where `decode_parallel` at `threads` on
+/// machine `m` with kernels `k` runs the whole-block pool instead of `StreamDecoder::new`'s
+/// decoder: exactly where `new` would build the measured unpinned cell from ten threads
+/// (`unpinned_cell`, `UNPINNED_FROM_TEN` lazy workers). `None` everywhere else: pinned, below
+/// ten threads, under a forced plan (`with_plan`), off the measured i9.
+#[doc(hidden)]
+pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
+        return None;
+    }
+    // (the plan as `Plan::for_threads` reads it on `m`: its two facts)
+    let plan = plan_with(threads, m.phys, m.l3);
+    (whole_machine(m) && trimmed(threads, plan, k, m) == Some((UNPINNED_FROM_TEN, true)))
+        .then_some(POOL_WORKERS_FROM_TEN)
+}
+
+/// `pool_workers` on this machine (`Machine::here`), the cheap conditions first, as
+/// `trimmed_here` reads it: off the cell, the affinity and quota aren't read
+pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+    if FORCED.with(|c| c.get()).is_some() || !unpinned_trims(threads) {
+        return None;
+    }
+    let plan = Plan::for_threads(threads);
+    if trimmed_here(threads, plan, k) != Some((UNPINNED_FROM_TEN, true)) {
+        return None;
+    }
+    pool_workers(threads, k, &Machine::here())
+}
+
 /// Whether the default decoder at `threads` runs trimmed lazy workers (`TRIMMED_WORKERS`, 7,
 /// pinned; `UNPINNED_FROM_TEN`, 8, unpinned), with
 /// its window scaled to them, 4 blocks a worker at 4 a thread asked (`StreamDecoder::new`):
@@ -3585,8 +3625,14 @@ pub const TRIMMED_AT_SIX: usize = 5;
 /// took 0.8531 [0.8024, 0.9071] of eager 6/24's wall on Wikidata, at 0.869 of its memory)
 pub const UNPINNED_AT_SIX: usize = 6;
 
-/// The eager workers the default decoder runs on the measured i9 pinned at exactly 4
-/// threads asked (`trimmed`), in place of the plan's four eager workers
+/// The lazy workers the default decoder runs on the measured i9 pinned at exactly 4 threads
+/// asked (`trimmed`), in place of the plan's four eager workers. Eager (`Cells`) to 0.5.25;
+/// lazy (`OpenCells`) from 0.5.26, by 0.5.25's recalibration on the OSF-default candidate
+/// (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z at a69b94ad:
+/// lazy 3/12 took 0.6707 [0.6604, 0.6812] of eager 3/12's wall on Wikidata x4, text 1.0117
+/// [0.9930, 1.0308], random 1.0034 [0.9877, 1.0193], at 0.537 of its peak memory on
+/// Wikidata). The same retune adopted at 0.5.24's recalibration failed that release's §3.5
+/// gate on text at 4 threads and was reverted (#2703, #2709)
 pub const TRIMMED_AT_FOUR: usize = 3;
 
 /// The lazy workers the default decoder runs on the measured i9 unpinned (the whole machine)
@@ -3609,7 +3655,7 @@ fn trim_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
         8 if plan == Plan::Workers(8) => Some((TRIMMED_AT_EIGHT, true)),
         7 if plan == Plan::Workers(7) => Some((6, true)),
         6 if plan == Plan::Workers(6) => Some((TRIMMED_AT_SIX, true)),
-        4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, false)),
+        4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, true)),
         _ => None,
     }
 }
@@ -3630,8 +3676,8 @@ pub const UNPINNED_LAZY_FROM: usize = 4;
 /// lazy kernel (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, `UNPINNED_AT_SIX`; at 4 from 0.5.8,
 /// `UNPINNED_AT_FOUR`; at 5 and 7 from §76). At 8 and 9, none: the plan's workers are lazy
 /// there, and unpinned, the pinned trim at 8 did not hold (`unpinned_trims`). (The pinned
-/// trim at 4, eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps the
-/// plan's four workers, on the other kernel)
+/// trim at 4, then eager 3/12, did not hold unpinned either: 0.5.8's unpinned cell at 4 keeps
+/// the plan's four workers, on the other kernel; pinned at 4 is lazy 3/12 from 0.5.26)
 fn unpinned_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
     match threads {
         t if unpinned_trims(t) => {
@@ -3677,7 +3723,9 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 /// - 6 threads, eager 5/20 over eager 6/24: 0.938 (`TRIMMED_AT_SIX`; `bench-eager-trim`, LOG
 ///   6947274621); from 0.5.7, lazy 5/20 (`OpenCells`) over eager 5/20: 0.9340 [0.9264,
 ///   0.9417] (`bench-recalibrate-057`, recalibrate-057/run-20261119T185157Z);
-/// - 4 threads, eager 3/12 over eager 4/16: 0.959 (`TRIMMED_AT_FOUR`; LOG 6947274621).
+/// - 4 threads, eager 3/12 over eager 4/16: 0.959 (`TRIMMED_AT_FOUR`; LOG 6947274621); from
+///   0.5.26, lazy 3/12 (`OpenCells`) over eager 3/12: 0.6707 [0.6604, 0.6812]
+///   (`bench-recalibrate-0525-osf`, recalibrate-0525-osf/run-20261213T235705Z).
 ///
 /// **Unpinned** (`whole_machine`, `unpinned_cell`): from 10 threads asked, lazy 8/32
 /// (`UNPINNED_FROM_TEN`, journal §76: lazy 7/28 took 1.049 [1.002, 1.098] of 8/32's wall);
@@ -5347,7 +5395,8 @@ mod plan_tests {
         assert_eq!(kind(8), on.then_some(true));
         // (6 pinned: lazy from 0.5.7, `bench-recalibrate-057`; eager to 0.5.6)
         assert_eq!(kind(6), on.then_some(true));
-        assert_eq!(kind(4), on.then_some(false));
+        // (4 pinned: lazy from 0.5.26, `bench-recalibrate-0525-osf`; eager to 0.5.25)
+        assert_eq!(kind(4), on.then_some(true));
         for cores in [5, 6, 8, 10] {
             assert_eq!(pin(4, w(4), cores), None, "{cores}");
         }
@@ -5451,8 +5500,9 @@ mod plan_tests {
     /// - at 6, lazy 5/20 from 0.5.7 (`bench-recalibrate-057`; eager 5/20 to 0.5.6):
     ///   `mibz2-occ-5-20`, `workers(5, 20, k, true)`, which `Plan::Workers(5)` alone would not
     ///   build;
-    /// - at 4, eager 3/12: `mibz2-oce-3-12`, `workers(3, 12, k, false)`, which is
-    ///   `planned(Workers(3), 12)`. The trap inverted: this must not be lazy.
+    /// - at 4, lazy 3/12 from 0.5.26 (`bench-recalibrate-0525-osf`; eager 3/12 to 0.5.25):
+    ///   `mibz2-occ-3-12`, `workers(3, 12, k, true)`, which `Plan::Workers(3)` alone would not
+    ///   build.
     #[test]
     fn the_pinned_cells_on_the_i9() {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -5473,7 +5523,7 @@ mod plan_tests {
             (8, TRIMMED_AT_EIGHT, true),
             (7, 6, true),
             (6, TRIMMED_AT_SIX, true),
-            (4, TRIMMED_AT_FOUR, false),
+            (4, TRIMMED_AT_FOUR, true),
         ] {
             let i9 = Machine::pinned_i9(t);
             let kernel = if lazy { lazy_k } else { eager_k };
@@ -5698,8 +5748,9 @@ mod plan_tests {
     /// - unpinned (the whole machine): the default decoder is lazy (`OpenCells`), the plan's 4
     ///   workers and 16 blocks, the very decoder the adopted arm measured (`mibz2-occ-4-16`,
     ///   0.9452 [0.9225, 0.9685] of eager 4/16's wall on Wikidata, at 0.927 of its memory);
-    /// - pinned one CPU a core on CPUs 0-3: unchanged, eager 3/12 (`TRIMMED_AT_FOUR`,
-    ///   `mibz2-oce-3-12`), as the pinned family adopted nothing.
+    /// - pinned one CPU a core on CPUs 0-3: eager 3/12 at 0.5.8 (`TRIMMED_AT_FOUR`,
+    ///   `mibz2-oce-3-12`), as that pinned family adopted nothing; lazy 3/12
+    ///   (`mibz2-occ-3-12`) from 0.5.26 (`bench-recalibrate-0525-osf`).
     ///
     /// Through `StreamDecoder::new`, `BzReader::parallel` and `decode_parallel`, the output
     /// the same. Every other cell at 4 is as before: another mask, a quota, other kernels or
@@ -5724,8 +5775,8 @@ mod plan_tests {
                 "pinned 0-3",
                 Machine::pinned_i9(4),
                 TRIMMED_AT_FOUR,
-                false,
-                cells,
+                true,
+                open,
             ),
             (
                 "unpinned",
@@ -5805,9 +5856,9 @@ mod plan_tests {
     /// `Machine::pinned_i9`). The cells read the machine, not the affinity, and admit two
     /// affinities alone (`affinity_admits`):
     /// - pinned one CPU on each of exactly the threads asked, no two on a core, as every
-    ///   sweep measured them: eager 3/12 at 4 (pinned 0-3), eager 5/20 at 6 (0-5), lazy 6/24
-    ///   at 8 (0-7), lazy 7/28 at 10 (0-9), where before this the 10-thread trim declined
-    ///   pinned;
+    ///   sweep measured them: lazy 3/12 at 4 (pinned 0-3; eager to 0.5.25), lazy 5/20 at 6
+    ///   (0-5), lazy 6/24 at 8 (0-7), lazy 7/28 at 10 (0-9), where before this the 10-thread
+    ///   trim declined pinned;
     /// - the whole machine (unpinned), from 10 threads (`unpinned_trims`): lazy 8/32 at 10
     ///   and more (`UNPINNED_FROM_TEN`, journal §76; lazy 7/28 before, measured unpinned at
     ///   0.873 of 10/40); master's plan at 8, where the pinned gain did not hold unpinned; at 4
@@ -5841,7 +5892,7 @@ mod plan_tests {
         // the plan's six workers on the lazy kernel, and 4's (from 0.5.8) the plan's four on
         // the lazy kernel
         for (t, n, lazy, unpinned) in [
-            (4, 3, false, Some((UNPINNED_AT_FOUR, true))),
+            (4, 3, true, Some((UNPINNED_AT_FOUR, true))),
             (6, 5, true, Some((UNPINNED_AT_SIX, true))),
             (8, 6, true, None),
             (10, 7, true, Some((UNPINNED_FROM_TEN, true))),
@@ -6754,7 +6805,7 @@ mod plan_tests {
             let at = |mask: &str, t: usize| {
                 trimmed_read(t, Plan::Workers(t), both, &i9_pinned(mask), &c)
             };
-            assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, false)));
+            assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, true)));
             assert_eq!(at("0-7", 8), Some((TRIMMED_AT_EIGHT, true)));
             // (unpinned from 10: 8 lazy workers, journal §76; pinned 0-9: 7)
             assert_eq!(at("0-19", 10), Some((UNPINNED_FROM_TEN, true)));

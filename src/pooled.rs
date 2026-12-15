@@ -1,6 +1,7 @@
-//! Research only (`pooled-division`, never default): an equal-core whole-block pool, the
-//! arm of `pooled-division-equal-cores-i9` (frontier/claims/). No scanner thread and no
-//! cross-thread symbol handover: a stride-4 finder locates every 48-bit block magic at any
+//! The equal-core whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's
+//! unpinned cell from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`, #3296),
+//! and the research arm of `pooled-division-equal-cores-i9` (its probes under `pooled-division`). No scanner thread and
+//! no cross-thread symbol handover: a stride-4 finder locates every 48-bit block magic at any
 //! bit offset, each worker reads and decodes whole blocks from those candidates with
 //! production's own kernels (`block::read_item_with_scratch`, `decode_owned` with the
 //! workers' `OpenCells`), and the calling thread follows the exact chain of blocks, checking
@@ -8,8 +9,9 @@
 //! reach (a magic inside a block's payload) is wasted work and is dropped.
 //!
 //! Anything the chain does not accept as it stands (a gap, an error, a level the speculation
-//! guessed wrong, trailing bytes) hands the whole input to `decode_parallel`, so that every
-//! error, and every byte on an accepted input, is exactly production's.
+//! guessed wrong, trailing bytes) hands the whole input to the stream decoder
+//! (`decode_parallel`, or for the reader `BzReader::parallel`), so that every error, and every
+//! byte on an accepted input, is exactly production's.
 //!
 //! The finder's completeness argument (from `research/parallel-bitstream-scan`, F4): a magic
 //! starting at bit `b` (`b + 48 <= 8 * len`) holds the aligned bytes `data[q..q + 2]`, `q = 4 *
@@ -117,7 +119,7 @@ fn confirm(data: &[u8], q: usize, out: &mut Vec<u64>) {
 }
 
 /// The last probe offset (`q + 2 <= len`, `q` a multiple of 4), or 0 if none
-fn last_probe(len: usize) -> usize {
+pub(crate) fn last_probe(len: usize) -> usize {
     if len < 6 {
         0
     } else {
@@ -126,7 +128,7 @@ fn last_probe(len: usize) -> usize {
 }
 
 /// Every block magic whose probe `q` lies in `(from, to]` (both multiples of 4), ascending
-fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
     let to = to.min(last_probe(data.len()));
     let mut q = from + 4;
     if q > to {
@@ -228,10 +230,12 @@ struct State {
     reuse: ReuseStats,
 }
 
-struct Pool<'a> {
-    data: &'a [u8],
-    cands: &'a [u64],
-    levels: &'a [u32],
+/// The pool's shared state over its input `D` (borrowed for `pooled`'s scoped threads, shared
+/// and owned for `Lent`'s)
+struct Pool<D> {
+    data: D,
+    cands: Vec<u64>,
+    levels: Vec<u32>,
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
@@ -241,7 +245,46 @@ struct Pool<'a> {
     moved: Condvar,
 }
 
-impl Pool<'_> {
+impl<D: AsRef<[u8]>> Pool<D> {
+    /// The pool over `data`: every block magic's candidate, its level as the stream headers
+    /// before it say, and a window of `WINDOW_PER_WORKER` blocks a worker
+    fn new(data: D, workers: usize, affinity: bool, extra: &[u64]) -> Self {
+        let bytes = data.as_ref();
+        let mut cands = block_magics(bytes, workers);
+        if !extra.is_empty() {
+            cands.extend_from_slice(extra);
+            cands.sort_unstable();
+            cands.dedup();
+        }
+        let mut last = None;
+        let levels: Vec<u32> = cands
+            .iter()
+            .map(|&c| {
+                if let Some(l) = header_level(bytes, c) {
+                    last = Some(l);
+                }
+                last.unwrap_or(9)
+            })
+            .collect();
+        let n = cands.len();
+        Pool {
+            data,
+            cands,
+            levels,
+            next: AtomicUsize::new(0),
+            stop: AtomicBool::new(false),
+            window: WINDOW_PER_WORKER * workers,
+            affinity,
+            state: Mutex::new(State {
+                results: (0..n).map(|_| None).collect(),
+                base: 0,
+                free: Vec::new(),
+                reuse: ReuseStats::default(),
+            }),
+            moved: Condvar::new(),
+        }
+    }
+
     fn worker(&self, k: Kernels, worker: usize) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
@@ -266,7 +309,7 @@ impl Pool<'_> {
             };
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
-                let mut br = Bits::at(self.data, bit);
+                let mut br = Bits::at(self.data.as_ref(), bit);
                 let item = block::read_item_with_scratch(
                     &mut br,
                     level,
@@ -399,29 +442,41 @@ impl Pool<'_> {
 /// Why the chain gave up: production then decodes the input itself
 struct Fallback;
 
-/// Follow the chain of streams and blocks from the start of `data`, each block from the
-/// pool, `sink` given each block's bytes in order
-fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fallback> {
-    let len_bits = data.len() as u64 * 8;
-    let mut bit = 0u64;
-    let mut first = true;
-    loop {
-        // a stream header, or the input's end after a stream
-        let at = (bit / 8) as usize;
-        if at == data.len() && !first {
-            return Ok(());
-        }
-        let level = match data.get(at..at + 4) {
-            Some([b'B', b'Z', b'h', l @ b'1'..=b'9']) => (l - b'0') as u32,
-            _ => return Err(Fallback),
-        };
-        first = false;
-        bit += 32;
-        let mut combined = 0u32;
+/// Where the chain is: following it from the start of the input, one block at a time
+#[derive(Default)]
+struct Walk {
+    bit: u64,
+    /// past the first stream's header
+    started: bool,
+    /// inside a stream: its level and its blocks' combined CRC so far
+    stream: Option<(u32, u32)>,
+}
+
+impl Walk {
+    /// The chain's next block, from the pool, or `None` at the input's end after a stream.
+    /// `Fallback` on anything the chain does not accept as it stands
+    fn next<D: AsRef<[u8]>>(&mut self, pool: &Pool<D>) -> Result<Option<Done>, Fallback> {
+        let data = pool.data.as_ref();
+        let len_bits = data.len() as u64 * 8;
         loop {
-            match read48(data, bit) {
+            let Some((level, combined)) = self.stream else {
+                // a stream header, or the input's end after a stream
+                let at = (self.bit / 8) as usize;
+                if at == data.len() && self.started {
+                    return Ok(None);
+                }
+                let level = match data.get(at..at + 4) {
+                    Some([b'B', b'Z', b'h', l @ b'1'..=b'9']) => (l - b'0') as u32,
+                    _ => return Err(Fallback),
+                };
+                self.started = true;
+                self.bit += 32;
+                self.stream = Some((level, 0));
+                continue;
+            };
+            match read48(data, self.bit) {
                 Some(END_MAGIC) => {
-                    let mut br = Bits::at(data, bit);
+                    let mut br = Bits::at(data, self.bit);
                     let item = block::read_item(&mut br, level, Vec::new());
                     if br.overran() || br.bit_pos() > len_bits {
                         return Err(Fallback);
@@ -430,11 +485,11 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
                         Ok(Item::End(stored)) if stored == combined => {}
                         _ => return Err(Fallback),
                     }
-                    bit = br.bit_pos().div_ceil(8) * 8;
-                    break;
+                    self.bit = br.bit_pos().div_ceil(8) * 8;
+                    self.stream = None;
                 }
                 Some(BLOCK_MAGIC) => {
-                    let Ok(i) = pool.cands.binary_search(&bit) else {
+                    let Ok(i) = pool.cands.binary_search(&self.bit) else {
                         return Err(Fallback);
                     };
                     let Some(done) = pool.take(i) else {
@@ -443,15 +498,25 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
                     if done.level != level {
                         return Err(Fallback);
                     }
-                    combined = combined.rotate_left(1) ^ done.crc;
-                    sink(&done.bytes);
-                    bit = done.end;
-                    pool.give_back(done.worker, done.bytes);
+                    self.stream = Some((level, combined.rotate_left(1) ^ done.crc));
+                    self.bit = done.end;
+                    return Ok(Some(done));
                 }
                 _ => return Err(Fallback),
             }
         }
     }
+}
+
+/// Follow the chain of streams and blocks from the start of the pool's input, each block from
+/// the pool, `sink` given each block's bytes in order
+fn chain<D: AsRef<[u8]>>(pool: &Pool<D>, mut sink: impl FnMut(&[u8])) -> Result<(), Fallback> {
+    let mut walk = Walk::default();
+    while let Some(done) = walk.next(pool)? {
+        sink(&done.bytes);
+        pool.give_back(done.worker, done.bytes);
+    }
+    Ok(())
 }
 
 /// `data` decoded by the pool on `threads` threads in all (`threads - 1` workers, at least
@@ -502,38 +567,7 @@ fn pooled(
     mut sink: impl FnMut(&[u8]),
 ) -> Result<ReuseStats, Error> {
     let workers = workers.max(1);
-    let mut cands = block_magics(data, workers);
-    if !extra.is_empty() {
-        cands.extend_from_slice(extra);
-        cands.sort_unstable();
-        cands.dedup();
-    }
-    let mut last = None;
-    let levels: Vec<u32> = cands
-        .iter()
-        .map(|&c| {
-            if let Some(l) = header_level(data, c) {
-                last = Some(l);
-            }
-            last.unwrap_or(9)
-        })
-        .collect();
-    let pool = Pool {
-        data,
-        cands: &cands,
-        levels: &levels,
-        next: AtomicUsize::new(0),
-        stop: AtomicBool::new(false),
-        window: WINDOW_PER_WORKER * workers,
-        affinity,
-        state: Mutex::new(State {
-            results: (0..cands.len()).map(|_| None).collect(),
-            base: 0,
-            free: Vec::new(),
-            reuse: ReuseStats::default(),
-        }),
-        moved: Condvar::new(),
-    };
+    let pool = Pool::new(data, workers, affinity, extra);
     let k = Kernels::detect();
     let mut delivered = 0usize;
     let pool_ref = &pool;
@@ -542,14 +576,14 @@ fn pooled(
             s.spawn(move || pool_ref.worker(k, worker));
         }
         // (the workers stopped however the chain ends, a panic in it or the sink included)
-        struct Halt<'p, 'a>(&'p Pool<'a>);
+        struct Halt<'p, 'a>(&'p Pool<&'a [u8]>);
         impl Drop for Halt<'_, '_> {
             fn drop(&mut self) {
                 self.0.halt();
             }
         }
         let _halt = Halt(&pool);
-        chain(data, &pool, |b| {
+        chain(&pool, |b| {
             delivered += b.len();
             sink(b)
         })
@@ -566,8 +600,108 @@ fn pooled(
     }
 }
 
+/// The pool over owned input, driven by its consumer a block at a time (`BzReader::
+/// parallel_slice`): `workers` threads decode whole blocks ahead of the chain, as `pooled`'s
+/// do, and the caller's thread follows the chain, in `next`, as it reads. A block is lent
+/// until the next one is asked for, then its buffer goes back to the workers. Dropping it
+/// stops the workers and waits for them (each finishes at most the block it is on).
+pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
+    pool: std::sync::Arc<Pool<D>>,
+    workers: Vec<std::thread::JoinHandle<()>>,
+    walk: Walk,
+    /// the block lent now
+    cur: Option<Done>,
+    /// bytes of the input's output handed out so far, the block lent now included
+    delivered: u64,
+    /// the chain did not accept the input: production decodes it, from `delivered` on
+    fell_back: bool,
+}
+
+impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
+    /// The pool on `workers` workers (at least one) over `data`, started
+    pub(crate) fn new(data: D, workers: usize) -> Self {
+        let workers = workers.max(1);
+        let pool = std::sync::Arc::new(Pool::new(data, workers, false, &[]));
+        let k = Kernels::detect();
+        let handles = (0..workers)
+            .map(|w| {
+                let pool = pool.clone();
+                std::thread::spawn(move || pool.worker(k, w))
+            })
+            .collect();
+        Lent {
+            pool,
+            workers: handles,
+            walk: Walk::default(),
+            cur: None,
+            delivered: 0,
+            fell_back: false,
+        }
+    }
+
+    /// The input
+    pub(crate) fn data(&self) -> &D {
+        &self.pool.data
+    }
+
+    /// The block lent now (empty before the first and after the last)
+    pub(crate) fn cur(&self) -> &[u8] {
+        self.cur.as_ref().map_or(&[], |d| &d.bytes)
+    }
+
+    /// The chain's next block, the one before it given back: `Some(bytes)` (never empty: a
+    /// block decodes to at least one byte), `None` at the input's end, or `Err(delivered)`
+    /// where the chain does not accept the input, `delivered` being the output's bytes handed
+    /// out before (the workers then stopped); production must decode the rest
+    pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
+        if let Some(d) = self.cur.take() {
+            self.pool.give_back(d.worker, d.bytes);
+        }
+        if self.fell_back {
+            return Err(self.delivered);
+        }
+        match self.walk.next(&self.pool) {
+            Ok(Some(d)) => {
+                self.delivered += d.bytes.len() as u64;
+                Ok(Some(&self.cur.insert(d).bytes))
+            }
+            Ok(None) => {
+                self.stop();
+                Ok(None)
+            }
+            Err(Fallback) => {
+                self.fell_back = true;
+                self.stop();
+                Err(self.delivered)
+            }
+        }
+    }
+
+    fn stop(&mut self) {
+        self.pool.halt();
+        for h in self.workers.drain(..) {
+            // (a worker catches its own decode's panics; one elsewhere is a bug, its output
+            // never delivered: the chain then had no result for it and fell back or waited
+            // for none)
+            let _ = h.join();
+        }
+        // (its buffers freed: after a hand-over production's reader runs beside it, and the
+        // pool's window must not stay resident meanwhile)
+        let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.free = Vec::new();
+        st.results.iter_mut().for_each(|r| *r = None);
+    }
+}
+
+impl<D: AsRef<[u8]> + Send + Sync + 'static> Drop for Lent<D> {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
 /// The probe's blocks (compressed bits, symbols, rows, decoded bytes), its fold of every
 /// delivered byte, and a worker's buffers by name and capacity
+#[cfg(feature = "pooled-division")]
 type ProbeResult = (
     Vec<(u64, usize, usize, usize)>,
     u64,
@@ -582,6 +716,7 @@ type ProbeResult = (
 /// LIFO as the pool's are. For a cache model (callgrind's `--toggle-collect`): `probe_read` and
 /// `probe_decode` wrap the two phases. Returns per block (compressed bits, symbols, rows,
 /// decoded bytes) and the fold, so the output is checked. Never a decoder.
+#[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 pub fn live_set_probe(
     data: &[u8],
@@ -680,6 +815,7 @@ pub fn live_set_probe(
     (rows_out, fold, peak)
 }
 
+#[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 #[inline(never)]
 pub fn probe_read(
@@ -694,6 +830,7 @@ pub fn probe_read(
     }
 }
 
+#[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_decode(
     b: &mut block::Symbols,
@@ -704,6 +841,7 @@ fn probe_decode(
     decode_owned(b, k, s, take)
 }
 
+#[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_fold(acc: u64, b: &[u8]) -> u64 {
     b.chunks(8).fold(acc, |a, c| {

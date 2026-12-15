@@ -1,0 +1,1 @@
+random: 1000000 accepted systems (1168158 rejected for an orbit without a singleton), 2288393 cycles, 3000000 random interleavings, 1139333 with at least one wait, 2017345 waits episodes, 18031389 closes, 43756659 reuses: all checks passed

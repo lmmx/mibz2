@@ -1564,7 +1564,7 @@ class RegulatoryDemandTests(unittest.TestCase):
         return {"id": cid, "status": status, "premises": list(premises), "needs": ["shell"],
                 "needs_louis": "", "owned_paths": [], "mechanisms": [], **kw}
 
-    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None):
+    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None, deltas=()):
         from unittest import mock
 
         live = lambda lease: lease.get("live", True)  # noqa: E731
@@ -1577,7 +1577,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         with mock.patch.multiple(self.pr, **{k: dict(v) for k, v in obs.items()}):
             return self.m.regulation_frontier(
                 self.pr, [], claims=claims, all_holds=holds or {}, live=live, prs=list(prs),
-                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count)
+                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count,
+                deltas=deltas)
 
     # --- classification: function, not location -------------------------------------------
 
@@ -1733,6 +1734,76 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(out["demand"], ["pulse-durable-terminal-receipts"])
         self.assertEqual(out["eligible"], {})
 
+    # --- retention: an unchanged retained idea is obstructed, never silently re-admitted --------
+
+    def retained(self, **kw):
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"], **kw)
+        name = "2026-12-06-pulse-durable-terminal-receipts.md"
+        body = (f"claim: {c['id']}\nby: claude-code\noutcome: done\n\n"
+                f"**Retain obligations:** {self.m.fingerprint(c, [c])} | durable terminal event\n")
+        return c, self.m.parse_delta(name, body)
+
+    def test_retained_idea_at_its_fingerprint_is_obstructed_naming_the_delta(self):
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn(f"admit:{c['id']}", out["actions"])
+        self.assertEqual(out["demand"], [c["id"]])
+        reasons = dict(out["blocked"])
+        self.assertIn("retained pending named lever", reasons[f"regulation:{c['id']}"])
+        self.assertIn(d["name"], reasons[f"regulation:{c['id']}"])
+        self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("retained pending named lever", lines)
+        self.assertIn("Regulatory demand: 1", lines)
+        # Without the retention the same claim is an eligible admission.
+        bare = self.frontier([c], max_open=12, open_count=0)
+        self.assertIn(f"admit:{c['id']}", bare["eligible"])
+
+    def test_changed_obligations_restore_admission(self):
+        c, d = self.retained()
+        for key in ("question", "stop_test", "done_when"):
+            changed = dict(c, **{key: "a materially new lever exists"})
+            out = self.frontier([changed], max_open=12, open_count=0, deltas=[d])
+            self.assertIn(f"admit:{c['id']}", out["eligible"], key)
+        succ = self.card("successor", status="idea", regulates=["custody"],
+                         links=[f"frontier/claims/{c['id']}.toml"])
+        out = self.frontier([c, succ], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
+        later = self.m.parse_delta("2026-12-07-pulse-durable-terminal-receipts-defer.md",
+                                   f"claim: {c['id']}\nby: x\noutcome: done\n")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[later, d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])  # a later decision supersedes it
+
+    def test_retention_never_suppresses_integration_or_verification_roots(self):
+        c, d = self.retained(links=["https://github.com/lmmx/mibz2/pull/2202"])
+        prs = [{"number": 2202, "head": {"sha": self.H2202}, "body": "Claim: other\n"},
+               {"number": 2003, "head": {"sha": self.H2003},
+                "body": "Claim: pulse-durable-terminal-receipts\n"}]
+        out = self.frontier([c], prs=prs, max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"integration:2202:{self.H2202}", out["actions"])
+        self.assertIn(f"integration:2003:{self.H2003}", out["actions"])
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+
+    def test_retention_leaves_needs_louis_and_held_classifications_unchanged(self):
+        c, d = self.retained(needs_louis="decide")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d],
+                            holds={c["id"]: (None, {"holder": "x", "live": True})})
+        reasons = " ".join(w for _r, w in out["blocked"])
+        self.assertIn("held by x", reasons)
+        self.assertNotIn("retained pending", reasons)
+
+    def test_retention_never_hides_a_release_critical_admission(self):
+        c, d = self.retained(priority=1)
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
+
     # --- reporting: empty eligibility is not health -------------------------------------------
 
     def test_report_separates_demand_eligibility_and_supply(self):
@@ -1778,6 +1849,61 @@ class RegulatoryDemandTests(unittest.TestCase):
         lines = "\n".join(self.m.regulation_report(out, 0))
         self.assertIn("open claims 0/0", lines)
         self.assertNotIn("open-claim count unknown", lines)
+
+    # --- shared open-claim capacity: free slots are charged once across all admit actions ------
+
+    def admits(self, n, open_count, max_open=15):
+        claims = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(n)]
+        return self.frontier(claims, max_open=max_open, open_count=open_count)
+
+    def test_free_slots_bound_admit_supply_and_name_the_sharing(self):
+        # (a) k free slots, n > k eligible admit candidates: at most k count toward the bound,
+        # the rest are reported as sharing the slot(s), every acquisition command still listed.
+        out = self.admits(5, open_count=13)
+        self.assertEqual(len(out["eligible"]), 5)
+        admits, free = self.m.admit_slots(out["eligible"], out["admission"])
+        self.assertEqual((len(admits), free), (5, 2))
+        n, bounds = self.m.regulatory_bound(out["eligible"], 0, 40, 10, free_slots=free)
+        self.assertEqual(n, 2)
+        self.assertEqual(bounds["free open slots"], 2)
+        lines = "\n".join(self.m.regulation_report(out, 0, (n, bounds)))
+        self.assertIn("5 admit actions share 2 free open-claim slot(s)", lines)
+        for i in range(5):
+            self.assertIn(f"claim reg-{i} --consolidate --by AGENT", lines)
+        self.assertIn("free open slots 2", lines)
+        # A claim: or take-review action still counts once on top of the shared slots.
+        bound = self.m.regulatory_bound(
+            dict(out["eligible"], **{"claim:x": ["r"], f"integration:7:{'a' * 40}": ["r"]}),
+            0, 40, 10, free_slots=free)
+        self.assertEqual(bound[0], 4)
+
+    def test_at_the_cap_every_admit_stays_blocked(self):
+        # (b) unchanged: at the cap each admit is blocked with the exact count, none eligible.
+        out = self.admits(3, open_count=15)
+        self.assertEqual(out["eligible"], {})
+        for root, why in out["blocked"]:
+            self.assertIn("open claims 15/15", why)
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+
+    def test_slot_charge_leaves_non_admit_bounds_unchanged(self):
+        # (c) without eligible admits (or with enough slots) the bound and report are unchanged.
+        b = self.m.regulatory_bound
+        eligible = {"claim:a": (), "claim:b": (), f"integration:7:{'a' * 40}": ()}
+        self.assertEqual(b(eligible, 0, 20, 10, free_slots=0), b(eligible, 0, 20, 10))
+        out = self.admits(2, open_count=10)
+        free = self.m.admit_slots(out["eligible"], out["admission"])[1]
+        self.assertEqual(b(out["eligible"], 0, 40, 10, free_slots=free)[0],
+                         b(out["eligible"], 0, 40, 10)[0])
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+        self.assertEqual(self.m.admit_slots(out["eligible"], (None, 15)),
+                         (sorted(out["eligible"]), None))
+
+    def test_a_retained_idea_takes_no_slot(self):
+        c, d = self.retained()
+        others = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(2)]
+        out = self.frontier([c, *others], max_open=15, open_count=14, deltas=[d])
+        self.assertEqual(sorted(out["eligible"]), ["admit:reg-0", "admit:reg-1"])
+        self.assertIn("2 admit actions share 1 free", "\n".join(self.m.regulation_report(out, 0)))
 
 
 PULSE = SETTINGS + """\
@@ -3152,6 +3278,144 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertIn(v["scope"], prompt)
         self.assertIn("never launches a recovery peer", prompt)
         self.assertEqual(self.charged(v)["episodes"][0]["charges"][0]["scope"], v["scope"])
+
+
+class InstructionContextTests(unittest.TestCase):
+    """`swarm.py context`: mandatory instruction read sets per scenario and their pressure
+    (claim standing-instruction-context-budget; frontier/SWARM.md, "Read by operation")."""
+
+    PARA = " ".join(f"rule{i}" for i in range(30))  # one 30-word paragraph
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+
+    def files(self, **over):
+        files = {
+            "COMMON.md": "# Common\n\nShared contract words here.\n\n## Depart\n\nLeave cleanly.\n",
+            "flux.md": "# Flux\n\nFlux only words.\n",
+            "ref.md": "# History\n\nOld story.\n",
+        }
+        files.update(over)
+        return files
+
+    def decl(self, common_imports=(), budget=100, extra_nodes=None, roots=("common",)):
+        nodes = {
+            "common": {"path": "COMMON.md", "imports": list(common_imports)},
+            "depart": {"path": "COMMON.md", "section": "depart"},
+            "flux": {"path": "flux.md", "when": ["flux"]},
+        }
+        nodes.update(extra_nodes or {})
+        return {"version": 1, "nodes": nodes, "scenarios": [
+            {"id": "swarm", "conditions": ["launcher"], "roots": list(roots), "budget_words": budget},
+            {"id": "flux", "conditions": ["launcher", "flux"], "roots": ["common", "flux"],
+             "budget_words": budget},
+        ]}
+
+    def run_(self, decl, files):
+        return {s["id"]: s for s in self.m.instruction_context(decl, files.get)["scenarios"]}
+
+    def test_clean_routing_is_in_budget_and_deduplicates_overlapping_nodes(self):
+        r = self.run_(self.decl(roots=("common", "depart")), self.files())
+        self.assertEqual(r["swarm"]["state"], "ok")
+        self.assertEqual(r["swarm"]["words"], 10)  # the depart section counts once
+        self.assertEqual(r["flux"]["state"], "ok")
+
+    def test_flux_text_made_mandatory_for_ordinary_swarm_is_pressure(self):
+        r = self.run_(self.decl(common_imports=["flux"]), self.files())
+        self.assertEqual(r["swarm"]["state"], "pressure")
+        self.assertIn("irrelevant mandatory: flux", r["swarm"]["pressures"][0])
+        self.assertEqual(r["flux"]["state"], "ok")  # applicable where invoked
+
+    def test_unnecessary_transitive_import_is_pressure(self):
+        extra = {"middle": {"path": "ref.md", "imports": ["flux"]}}
+        r = self.run_(self.decl(common_imports=["middle"], extra_nodes=extra), self.files())
+        self.assertTrue(any(p.startswith("irrelevant mandatory: flux") for p in r["swarm"]["pressures"]))
+
+    def test_duplicated_rule_is_pressure_but_short_repeats_are_not(self):
+        files = self.files(**{"COMMON.md": f"# Common\n\n{self.PARA}\n", "flux.md": f"# Flux\n\n{self.PARA}\n"})
+        r = self.run_(self.decl(), files)
+        self.assertEqual(r["swarm"]["state"], "ok")  # flux.md is not in the ordinary closure
+        self.assertTrue(any(p.startswith("duplicated rule in common, flux") for p in r["flux"]["pressures"]))
+        short = self.files(**{"flux.md": "# Flux\n\nShared contract words here.\n"})
+        self.assertEqual(self.run_(self.decl(), short)["flux"]["state"], "ok")
+
+    def test_normal_path_growth_over_budget_is_pressure_but_optional_growth_is_not(self):
+        grown = self.files(**{"COMMON.md": self.files()["COMMON.md"] + "\n" + self.PARA * 4 + "\n"})
+        self.assertIn("over budget", self.run_(self.decl(), grown)["swarm"]["pressures"][-1])
+        optional = self.files(**{"ref.md": "# History\n\n" + self.PARA * 40 + "\n"})
+        r = self.run_(self.decl(), optional)
+        self.assertEqual({s["state"] for s in r.values()}, {"ok"})
+
+    def test_repair_clears_and_unchanged_evidence_is_stable(self):
+        bad = self.decl(common_imports=["flux"])
+        first, again = self.run_(bad, self.files()), self.run_(bad, self.files())
+        self.assertEqual(first, again)
+        self.assertEqual(self.run_(self.decl(), self.files())["swarm"]["state"], "ok")
+
+    def test_unknown_and_malformed_fail_closed(self):
+        cases = {
+            "missing source": (self.decl(), {k: v for k, v in self.files().items() if k != "flux.md"}, "flux"),
+            "missing section": (self.decl(extra_nodes={"depart": {"path": "COMMON.md", "section": "nope"}},
+                                          roots=("common", "depart")), self.files(), "swarm"),
+            "cycle": (self.decl(common_imports=["loop"],
+                                extra_nodes={"loop": {"path": "ref.md", "imports": ["common"]}}),
+                      self.files(), "swarm"),
+            "unknown node": (self.decl(common_imports=["ghost"]), self.files(), "swarm"),
+            "malformed when": (self.decl(extra_nodes={"flux": {"path": "flux.md", "when": "flux"}}),
+                               self.files(), "flux"),
+        }
+        for name, (decl, files, sid) in cases.items():
+            with self.subTest(name):
+                rec = self.run_(decl, files)[sid]
+                self.assertEqual(rec["state"], "unknown")
+                self.assertNotIn("words", rec)
+        bad = self.m.instruction_context({"version": 2}, self.files().get)
+        self.assertEqual(bad["scenarios"], [])
+        self.assertTrue(bad["unknown"])
+        lines = self.m.instruction_context_lines(bad, quiet_when_ok=True)
+        self.assertTrue(lines and lines[-1].startswith("- remedy:"))
+        noroot = self.m.instruction_context(dict(self.decl(), scenarios=[{"id": "x", "roots": [],
+                                                                          "budget_words": 1}]),
+                                            self.files().get)
+        self.assertTrue(noroot["unknown"])
+
+    def test_brief_display_is_silent_only_when_everything_is_in_budget(self):
+        ok = self.m.instruction_context(self.decl(), self.files().get)
+        self.assertEqual(self.m.instruction_context_lines(ok, quiet_when_ok=True), [])
+        bad = self.m.instruction_context(self.decl(common_imports=["flux"]), self.files().get)
+        lines = self.m.instruction_context_lines(bad, quiet_when_ok=True)
+        self.assertTrue(any("irrelevant mandatory" in x for x in lines))
+        self.assertFalse(any(x.startswith("- flux:") for x in lines))
+
+    def test_section_slugs_levels_and_duplicates(self):
+        text = "# T\n\n## A (b; c)\n\nx\n\n### Sub\n\ny\n\n## A (b; c)\n\nz\n\n## Next\n"
+        self.assertEqual(self.m._section(text, "a-b-c"), "## A (b; c)\n\nx\n\n### Sub\n\ny\n")
+        self.assertEqual(self.m._section(text, "a-b-c-1"), "## A (b; c)\n\nz\n")
+        self.assertIsNone(self.m._section(text, "missing"))
+
+    def test_live_declaration_is_in_budget_and_covers_every_procedure(self):
+        report = self.m.instruction_context_at()
+        self.assertEqual(report["unknown"], [])
+        self.assertEqual({s["state"] for s in report["scenarios"]}, {"ok"}, report)
+        decl = tomllib.loads((REPO_ROOT / "frontier" / self.m.APPLICABILITY).read_text())
+        declared = {n["path"] for n in decl["nodes"].values()}
+        for proc in (REPO_ROOT / "frontier" / "swarm-procedures").glob("*.md"):
+            if proc.name != "history.md":  # reference only, never mandatory
+                self.assertIn(f"frontier/swarm-procedures/{proc.name}", declared)
+        ordinary = {s["id"]: s for s in report["scenarios"]}
+        for sid in ("take-one", "swarm", "take-one-scoped"):
+            self.assertNotIn("flux-and-pulse", ordinary[sid]["closure"])
+        # A peer told `take one within regulation`/`release`/`with preference for` still reads
+        # its scope's section, which bound it when SWARM.md was one mandatory file.
+        for node in ("scoped-peer-regulation", "scoped-peer-release", "scoped-peer-preference"):
+            self.assertIn(node, ordinary["take-one-scoped"]["closure"])
+            self.assertNotIn(node, ordinary["take-one"]["closure"])
+
+    def test_premise_on_a_moved_procedure_is_still_inferred_regulatory(self):
+        cls = self.m.regulatory_class({"id": "x", "premises": ["frontier/swarm-procedures/custody.md"]})
+        self.assertEqual(cls["source"], "inferred")
+        self.assertIsNone(self.m.regulatory_class({"id": "x", "premises": ["frontier/OTHER.md"]})["source"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+=== 1. Theorem 1: Primitive Double-Shielded Nested a-Chain (L = 2..6) ===
+  L=2: prim=True n= 139 k=( 22, 24, 4) bridge= 4 bfill_esc=3 (+2 extra a-calls) split_X1=+2 (0 esc)
+  L=3: prim=True n= 240 k=( 42, 45, 5) bridge= 4 bfill_esc=4 (+3 extra a-calls) split_X1=+2 (0 esc)
+  L=4: prim=True n= 388 k=( 69, 73, 6) bridge= 5 bfill_esc=5 (+4 extra a-calls) split_X1=+2 (0 esc)
+  L=5: prim=True n= 592 k=(101,106, 7) bridge= 5 bfill_esc=6 (+5 extra a-calls) split_X1=+2 (0 esc)
+  L=6: prim=True n= 861 k=(135,141, 8) bridge= 5 bfill_esc=7 (+6 extra a-calls) split_X1=+2 (0 esc)
+
+=== 2. Theorem 2 & 3: Primitive 3-Phase Spiral Ping-Pong (R = 2..4) ===
+  R=2: prim=True n=1466 k=(185,200,17) bridge= 6 split_X1=+7 ( 5 esc: bbabb) split_X2=+5 (2 esc)
+  R=3: prim=True n=3371 k=(386,404,20) bridge= 7 split_X1=+10 ( 8 esc: bbabbabb) split_X2=+5 (2 esc)
+  R=4: prim=True n=6611 k=(665,686,23) bridge= 7 split_X1=+13 (11 esc: bbabbabbabb) split_X2=+5 (2 esc)
+
+=== 3. Exhaustive n = 3..13 ALL early-exit primitive ternary columns ===
+  total early-exit primitive columns (n = 3..13): 4949 (and 0 primitive L[0]='a' cols on n=3..10)
+  enum_m1     :  3987 cols | max split_X1=+1 | max min(X1,X2)=+1
+  s0_ge_h     :   344 cols | max split_X1=+2 | max min(X1,X2)=+2
+  s0_lt_h     :    50 cols | max split_X1=+3 | max min(X1,X2)=+3
+  s0_lt_hX    :   568 cols | max split_X1=+3 | max min(X1,X2)=+3
+
+=== 4. Random large-n stress (n = 20, 40, 80, 150) ===
+  total random large-n early-exit primitive columns: 447
+  enum_m1     :   251 cols | max split_X1=+1 | max min(X1,X2)=+1
+  s0_ge_h     :    63 cols | max split_X1=+3 | max min(X1,X2)=+3
+  s0_lt_h     :    36 cols | max split_X1=+3 | max min(X1,X2)=+3
+  s0_lt_hX    :    97 cols | max split_X1=+4 | max min(X1,X2)=+3
+
+ALL CHECKS PASSED!

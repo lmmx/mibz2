@@ -1,0 +1,30 @@
+mask 1606
+first 63 24979299
+best miss 0 over 259 mass 20158386 lost_if 81557
+direct miss 0 over 1339 mass 1569570 lost_if 3033641
+hard miss 0 over 803 mass 9743252 lost_if 2643534
+mild miss 0 over 823 mass 9291802 lost_if 2452389
+time 1606
+first 21 24979299
+best miss 0 over 174 mass 21618615 lost_if 61222
+direct miss 0 over 1325 mass 1673353 lost_if 2016332
+hard miss 0 over 716 mass 10570611 lost_if 224679
+mild miss 0 over 717 mass 10458811 lost_if 209164
+chain 1606
+first 21 24979299
+best miss 0 over 96 mass 23086170 lost_if 50084
+direct miss 0 over 1275 mass 2033501 lost_if 679575
+hard miss 0 over 501 mass 15232523 lost_if 135096
+mild miss 0 over 495 mass 15139323 lost_if 114958
+given_raw 1606
+first 21 24979299
+best miss 0 over 96 mass 23086170 lost_if 50084
+direct miss 0 over 1274 mass 2038101 lost_if 601806
+hard miss 0 over 501 mass 15232523 lost_if 134374
+mild miss 0 over 495 mass 15139323 lost_if 114958
+depth_given_raw 1606
+first 8 24979299
+best miss 0 over 0 mass 24979299 lost_if 41026
+direct miss 0 over 438 mass 14729508 lost_if 93744
+hard miss 0 over 9 mass 24808791 lost_if 41755
+mild miss 0 over 11 mass 24475949 lost_if 42403

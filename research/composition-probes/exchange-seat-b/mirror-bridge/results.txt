@@ -1,0 +1,21 @@
+ n  primitive columns  c-primary traces  worst b descent
+ 3                  1                 1                1
+ 4                  3                 4                1
+ 5                 10                15                2
+ 6                 26                46                2
+ 7                 72               145                2
+ 8                178               408                2
+ 9                451              1146                3
+10               1099              3099                3
+11               2735              8435                3
+m   rows   ka/kb/kc    shortest b bridge    pure calls    inferred calls
+  2     21   3/5/3                    3             9                 6
+  3     40   4/7/4                    4            12                 8
+  4     60   5/9/5                    5            15                10
+  5     89   6/11/6                    6            18                12
+  8    192   9/17/9                    9            27                18
+ 16    672  17/33/17                  17            51                34
+ 32   2496  33/65/33                  33            99                66
+ 64   9600  65/129/65                  65           195               130
+128  37632 129/257/129                129           387               258
+babcaa: first c at 3, paid b target [0,1), another b at position 2.

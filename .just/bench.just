@@ -293,6 +293,126 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
 
+# Whole-output decode_parallel, the new release against the last (RELEASING §5, beside
+# bench-release-scaling; owner direction 14 December 2026, #3350). Release scaling times the
+# streaming reader (BzReader::parallel); this times `mibz2::decode_parallel` returning the whole
+# output in one buffer (Python's mibz2.decompress), each release's own, from its own `ab`
+# (`mibz2-whole`, from 0.5.26 on), with the same harness options, threads and rounds. The record
+# goes to bench/release-decode-parallel/ and feeds History's Whole-output decode_parallel view
+# (docs/scripts/bench_release_scaling.py), never the streaming curves.
+#   just bench-release-decode-parallel
+#   just bench-release-decode-parallel v0.5.27 v0.5.26 10 "1,4,10,20" /path/to/big.bz2
+bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    selection=$(python3 bench/release_scaling.py select --new "{{NEW}}" --old "{{OLD}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
+    W=$PWD/target/release-scaling
+    mkdir -p "$W"
+    O=$W/decode-parallel-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-release-decode-parallel: $NEW against $OLD (whole-output decode_parallel)"
+    echo "release commits: $(git rev-parse --verify "$NEW^{commit}") $(git rev-parse --verify "$OLD^{commit}")"
+    for v in "$NEW" "$OLD"; do
+      [ -d "$W/build-$v" ] || git worktree add -q --detach "$W/build-$v" "$v"
+      (cd "$W/build-$v" && cargo build -q --release --example ab --example windows)
+    done
+    NEWAB=$W/build-$NEW/target/release/examples/ab
+    OLDAB=$W/build-$OLD/target/release/examples/ab
+    # (both releases' harness must have the whole-output arm: 0.5.26 on)
+    for ab in "$NEWAB" "$OLDAB"; do
+      grep -qa -- 'mibz2-whole' "$ab" || { echo "bench-release-decode-parallel: $ab has no mibz2-whole arm (before 0.5.26)"; exit 1; }
+    done
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    threads="{{THREADS}}"
+    [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
+    "$NEWAB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    hold=(); hold_cpu=${HOLD_CPU:-auto}
+    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$NEWAB"; then
+      hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
+    fi
+    "$NEWAB" run "$O/runs.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB" \
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    files=(--file "wikidata=$W/wikidata.bz2")
+    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    rec=$(mktemp -d "$W/record.XXXXXX")
+    python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
+      --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
+      --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
+      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+    mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
+    bash bench/bundle.sh "$O"
+
+# The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
+# BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
+# over the same bytes in memory, each read through `Read` and lent through `fill_buf` (ab's
+# mibz2-inmem, mibz2-inmem-lent, mibz2-mem, mibz2-mem-lent), on one copy of Wikidata and on
+# four (wikidata-x4), at the release's thread grid, paired round by round, each time the
+# reader's own span (last_byte_s - read_s: the input already in memory). A release whose own
+# ab has no in-memory arms (0.5.27, tagged before them) is built with HARNESS's examples/ab.rs
+# (default: this checkout's), which the console and the record name. The record goes to
+# bench/release-in-memory/ and feeds History's In-memory reader view only.
+#   just bench-release-in-memory
+#   just bench-release-in-memory v0.5.27 10 "4,8,10,12,16,20"
+bench-release-in-memory RELEASE="" ROUNDS="10" THREADS="" HARNESS="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    selection=$(python3 bench/release_scaling.py select --new "{{RELEASE}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
+    harness="{{HARNESS}}"
+    [ -n "$harness" ] || harness=$(git rev-parse HEAD)
+    W=$PWD/target/release-scaling
+    mkdir -p "$W"
+    O=$W/in-memory-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-release-in-memory: $NEW ($NEW_LABEL), the public in-memory reader against BzReader::parallel"
+    echo "release commit: $(git rev-parse --verify "$NEW^{commit}")"
+    B=$W/inmem-build-$NEW
+    [ -d "$B" ] || git worktree add -q --detach "$B" "$NEW"
+    note=""
+    if ! grep -q '"mibz2-inmem"' "$B/examples/ab.rs"; then
+      git -C "$B" checkout -q "$NEW" -- examples/ab.rs
+      git show "$harness:examples/ab.rs" > "$B/examples/ab.rs"
+      note=" Its harness is examples/ab.rs at $harness: $NEW_LABEL's own ab predates the in-memory arms."
+      echo "bench-release-in-memory: $NEW_LABEL's ab has no in-memory arms; harness from $harness"
+    fi
+    grep -q 'fn parallel_in_memory' "$B/src/read.rs" || { echo "bench-release-in-memory: $NEW has no BzReader::parallel_in_memory (before 0.5.27)"; exit 1; }
+    (cd "$B" && cargo build -q --release --example ab --example windows)
+    AB=$B/target/release/examples/ab
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$B/target/release/examples/windows" "$W/wikidata.bz2"
+    [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+    threads="{{THREADS}}"
+    [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 10, 12, 16, n // 2, n} if t <= n))))")
+    "$AB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    "$AB" run "$O/runs.jsonl" --arms "mibz2-inmem,mibz2-inmem-lent,mibz2-mem,mibz2-mem-lent" \
+      --threads "$threads" --rounds {{ROUNDS}} --spread "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
+    "$AB" summary "$O/runs.jsonl" --ref mibz2-mem | tee "$O/summary.txt"
+    python3 bench/in_memory.py record "$O/recorded-tmp" --runs "$O/runs.jsonl" --env "$O/env.json" \
+      --lscpu "$O/lscpu.txt" --release "$NEW_LABEL" \
+      --file "wikidata=$W/wikidata.bz2" --file "wikidata-x4=$W/wikidata-x4.bz2" \
+      --note "One release build ($NEW_LABEL), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered.$note"
+    mv "$O/recorded-tmp/$(ls "$O/recorded-tmp")" "$O/recorded" && rmdir "$O/recorded-tmp"
+    bash bench/bundle.sh "$O"
+
 # The Cells induction elision (#408) against its merge base on this machine, at the thread
 # counts where the shipped decoder uses Cells (below 6 physical cores) and two above as a
 # no-change check (#145 LOG on the queue entry). The release-scaling recipe, pinned to two commits.
@@ -2402,6 +2522,57 @@ bench-pool-contention-combined:
 bench-shipped-parallel-phase-table:
     bash research/composition-probes/shipped-parallel-phase-table/physical.sh
 
+# Fixed-quantum ordering in the full reader. Atomic diagnostic only.
+bench-sentinel-tour-paid:
+    bash research/composition-probes/sentinel-tour-paid/physical.sh
+
+# Does returning a slot make earlier worker completion visible?
+bench-release-envelope:
+    bash research/composition-probes/release-envelope/physical.sh
+
 # T116 stage 3: matched lane widths, with forecasts committed before the holdout.
 bench-t116-i9-stage3:
     bash research/composition-probes/t116-i9-stage3-recipe/physical.sh
+
+# Focused single-core i9 PMU measurement of shipped K=4 Open walk L2-miss price a
+# (decoder-composition--t116-k4-l2-miss-price-recipe, omitting l1d_pend_miss.pending).
+bench-t116-k4-l2-miss-price:
+    bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
+
+# The whole-block pool with OSF against the shipped decoder (decoder-composition--pool-osf-vs-shipped):
+# matched corpus sizes, timing boundary, core budget and output contract. Decides the pool's production route.
+bench-pool-osf-vs-shipped:
+    bash research/composition-probes/pool-osf-vs-shipped/physical.sh
+
+# The public in-memory reader (BzReader::parallel_in_memory: the whole-block pool's blocks lent at
+# the measured cell) against the shipped reader, Read and BufRead (decoder-composition--pool-lent-bzreader).
+bench-pool-lent-bzreader:
+    bash research/composition-probes/pool-lent-bzreader/physical.sh
+
+# OSF (src port) x incremental discovery inside the fully paid pool. Atomic diagnostic.
+bench-osf-pshl-composed:
+    bash research/composition-probes/osf-production-port/composed/physical.sh
+
+# Flat/Tour compositions head to head inside the fully paid pool (PSHL). Atomic diagnostic.
+bench-pshl-flat-tour-i9:
+    bash research/composition-probes/pshl-flat-tour-i9/physical.sh
+
+# Atomic diagnostic of ordered lending from supplied run-colour excursions.
+bench-island-loans-i9:
+    bash research/composition-probes/island-loans-i9/physical.sh
+
+# Does recorded symbol availability expose earlier ordered completion?
+bench-tour-release:
+    bash research/composition-probes/tour-release/physical.sh
+
+# Supplied spelling under two cut policies, including the real borrower.
+bench-deferred-placement:
+    bash research/composition-probes/deferred-placement/physical.sh
+
+# Frozen physical comparison of the compact flat src port inside the fully paid pool
+# (decoder-composition--compact-flat-production-port): the pin's pool with and without the
+# `compact-flat` feature at 9, 4 and 1 workers, v0.5.24's pool (PSHL), the stream decoder, and
+# text/runs/records guards; wall, process CPU, timed peak RSS and memory-controller bytes.
+# Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
+bench-compact-flat-pshl-i9:
+    bash research/composition-probes/compact-flat-production-port/physical.sh

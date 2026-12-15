@@ -1,0 +1,9 @@
+reserve-exact-20 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-count-20 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-weighted-20 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-exact-19 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-count-19 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-weighted-19 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-exact-18 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-count-18 workers=9 groups=933 bytes=838800784 fold=2207528678264994632
+reserve-weighted-18 workers=9 groups=933 bytes=838800784 fold=2207528678264994632

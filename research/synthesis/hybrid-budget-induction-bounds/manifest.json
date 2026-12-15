@@ -1,0 +1,18 @@
+{
+  "investigation": "grothendieckian-synthesis--hybrid-budget-induction-bounds",
+  "source_pin": "f4bde7639689605b70f4120f60f3b487b8913dcc",
+  "protocol_commit": "3e8483d59c4d62197e26b0b7cfb6ad61b70f692d",
+  "files": {
+    "PROTOCOL.md": "55abf2e68a93def01df2abd966a2b5f5ca13eca8c4c92df39dbb4a5890c0e740",
+    "engine.py": "aa072b3a19c7e07d4dd0d0208ccfdad590588737084afd26ad1767f74ccda198",
+    "t35_scaling.py": "f416dbe019b22e03cf7c9c2fa9f5a22d25b589e855cce73f8038ddad7dd5e2ca",
+    "t36_budget_sweep.py": "c1f42e9d86cb3e99a59daa27f7195aa2c4b01db16a1eb0edc9ab0c89863aff72",
+    "t36_adversarial.py": "c6a8e74d4d0407b0637bf1bdffb6dfe4b5914c5bec02a6479b3b9762615521f7",
+    "t37_witnesses.py": "407c939ac8999430fa117f69468f0ae802f05ed69ecd5435ac0e920e6621a4c1",
+    "t35_scaling.csv": "37c9ad59ee9ef702fd3ccaa6c98bb36f7c851933ba700fe9ecd077ce11e92eaf",
+    "t36_budget_sweep.csv": "a5e864ed5adea0993e66714f4cc092bda726407e064d19cdf767c1c4edd212c0",
+    "t36_adversarial.csv": "7aff95e2a66fe3c9e988cb54a02c0e84f7c8fba40977819a46f2a2a826c277d2",
+    "t36_adversarial.json": "d2aaadf097f0217ac160107f7907831aca1916c9f7e8c3840b7fe9a9c08e0b44",
+    "t37_witnesses.json": "689c996e32c5d9fc71043f91672e41e577c6709ebc0b724e9205d57cfe684c25"
+  }
+}

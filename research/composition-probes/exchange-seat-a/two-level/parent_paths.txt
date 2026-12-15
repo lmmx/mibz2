@@ -1,0 +1,3 @@
+parent 11000001: found strategy queries [1, 3, 5, 6, 7] (5 calls), pays [1, 2, 3, 5, 6, 7], child budget 13 | Smart LTR: 6 calls, pays [0, 1, 2, 3, 5, 6, 7]
+parent 11100001: found strategy queries [1, 3, 5, 6, 7] (5 calls), pays [1, 2, 3, 5, 6, 7], child budget 13 | Smart LTR: 6 calls, pays [0, 1, 2, 3, 5, 6, 7]
+parent 10000001: found strategy queries [1, 3, 5, 6, 7] (5 calls), pays [0, 1, 3, 5, 6, 7], child budget 13 | Smart LTR: 5 calls, pays [0, 1, 3, 5, 6, 7]

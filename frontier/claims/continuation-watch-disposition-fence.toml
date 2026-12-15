@@ -1,0 +1,45 @@
+id = "continuation-watch-disposition-fence"
+title = "Stop a continuation watcher overwriting a live acquisition or a done disposition"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["frontier/tools/continuation.py", "tests/test_continuation.py"]
+mechanisms = ["continuation-watch-fence"]
+regulates = ["ownership", "recovery"]
+needs_louis = ""
+question = """
+Incident 2026-12-12T202901Z-5eed7f (corrupted-write). continuation.py is unchanged since #2526
+(4313d248). On wait/scanner-root-arity--read-scaling, `resume` acquired the key while a `watch` probe
+was still running. The watcher's later ready write changed `state` from acquired to ready but kept
+acquired_session and acquired_until, so the holder's `done` was refused as unacquired. The reporter
+reproduced it offline with MemoryStore: inside a watch probe, `resume` (optionally `done`), then return
+Observation("ready"). A second session could then resume even with disposed_at present.
+Observation("failed") and Observation("superseded") overwrite acquired or done the same way. The
+watcher rechecks waiter_session but makes no fresh acquisition or terminal check before `_apply`.
+
+Add that fence. Before writing a watch observation, re-read the record. If it has been acquired or
+disposed since the probe began, the watcher may only release its own waiter. It never changes state,
+acquisition or disposition. Keep CAS, the waiter identity and every existing watch, resume and done
+outcome unchanged otherwise.
+"""
+why = """
+A watcher is a reporter, not an owner. Today it can reopen a finished dependency for a second
+consequential execution, or strand a live holder. The shared key remained exclusive in the observed
+case only because its holder noticed and resumed it by hand.
+"""
+stop_test = """
+Freeze MemoryStore fixtures in tests/test_continuation.py before editing: (1) the reported interleaving
+(watch probing, resume acquires, the watcher returns ready) leaves the record acquired by the resumer,
+and its done succeeds; (2) the same with done before the watcher returns leaves it done, and a second
+resume refuses; (3) failed and superseded observations behave the same way; (4) without an
+interleaved acquisition, watch outcomes are byte-identical to today; (5) every existing continuation
+test passes unchanged.
+"""
+done_when = """
+The change merged with those fixtures, and a delta lists any other shared key that history shows was
+affected (or states that none was found).
+"""
+premises = ["frontier/tools/continuation.py", "frontier/CONTINUATIONS.md"]
+links = []

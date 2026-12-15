@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--whole-output-first-touch-production",
+  "investigation_budget_seconds": 3000,
+  "roles": {
+    "candidate": "3bb09293e18fb420ba897d2c0840a582c07b364a"
+  },
+  "note": "PERFORMANCE-POLICY section 2c transfer screen for the production admission of whole-output first-touch (exact r1 candidate 0a276e1a; owner directions #3257, #3288), frozen before data 14 December 2026 in research/composition-probes/whole-output-first-touch-production/README.md. Matched by construction: one ab executable built at the pin, so both arms share master's decoder (OSF default included); mibz2-whole-append is master's shipped decode_parallel verbatim through the public API, mibz2-whole the candidate's; same corpora, threads, --spread core budget, fresh process per run, whole-output Vec contract and output hashes. r1's arms, files, hashes and protocol; threads 2, 4, 8, 10, 12, 20 (20 = available_parallelism on the i9, the default of Python decompress; amended before data after review 6323274508; candidate re-pinned before data to the 4 x input first epoch after review 6323285680). Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds. Scored by that directory's score.py (section 2 rules 1-4 and 2d, no new threshold); SCREEN-PASS never merges by itself.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab"
+    ],
+    "arms": [
+      "mibz2-whole-append",
+      "mibz2-whole"
+    ],
+    "threads": [
+      2,
+      4,
+      8,
+      10,
+      12,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--spread",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

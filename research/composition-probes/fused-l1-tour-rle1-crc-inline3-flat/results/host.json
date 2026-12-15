@@ -1,0 +1,18 @@
+{
+  "date_utc": "2026-12-13",
+  "base_master": "878be5afb77376ff827b1bfedcd1369b18f02cad",
+  "preserved_prototype_ref": "preserve/20261212T163951Z-e16abd/fused-l1-tour-rle1-crc-inline3-flat",
+  "preserved_prototype_sha": "8d6b80e13b1dc8efdcf2b8dacde878a4c229ab25",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+  "cpus": "2",
+  "l1d": "32 KiB (1 instance)",
+  "l2": "256 KiB (1 instance)",
+  "l3": "45 MiB (1 instance)",
+  "corpus_bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "corpus_raw_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "x4_decoded_bytes": 838800784,
+  "x4_blocks": 1724,
+  "x4_fold_u64": 2207528678264994632
+}

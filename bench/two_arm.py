@@ -34,6 +34,16 @@ qualifies alone (the Researcher's REVIEW 6978182129). Otherwise it is HELD ON ME
 Coordinator's to weigh, as before. An arm that ADOPTS BY TRADE counts as one that ADOPTS: of those
 at a count, the choice is the lowest main-corpus step, as before.
 
+**The amended memory rule** (`--memory-rule 2026-12-14`, with `--primary` only; `558` by
+default, and then nothing here changes, so recorded runs replay their frozen verdicts;
+PERFORMANCE-POLICY §2 rule 4 as amended on 14 December 2026): peak memory is a cost to weigh,
+not a veto. A candidate with a gain (Holm) and no judged cell SLOWER whose peak memory is above
+the gate on any corpora, primary or not, ADOPTS BY TRADE where, at that count, some primary
+corpus has a wall gain of at least 5% beyond noise (its step FASTER and its geometric mean at
+most 0.95), not necessarily on a corpus whose memory grew, and every corpus above the gate grew
+by at most 64 MB (62,500 KiB) of peak RSS (medians). Bounded allocation is the change's PR to
+show; this reads only the run. Otherwise it is HELD ON MEMORY, the integrating author's to weigh.
+
 **Rounds by count** (`--rounds-at T=N`, repeated, with `--sparse` only; none by default, and
 then nothing here changes; `just bench-recalibrate`'s pinned 8 threads, the cell the 0.5.5
 crossover put nearest the line): N paired rounds at that judged count in place of `--rounds`.
@@ -161,6 +171,9 @@ import os
 import re
 import statistics
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared)
 
 ALPHA, RSS_GATE = 0.05, 1.10
 # rule 4's trade (#558): the gain at least 5%, the growth at most twice it and 64 MB (in KiB)
@@ -627,7 +640,36 @@ def by_count(
             and grow[(cand, t, c)] <= TRADE_KIB
         )
 
+    amended = getattr(a, "memory_rule", "558") == "2026-12-14"
+    weighted = getattr(a, "primary_rule", "absolute") == "2026-12-14"
+    ivl = {}
+
+    def workload(c):
+        # §2 rule 2's classes by corpus family: Wikidata (any scale) above text
+        return "wikidata" if c.startswith("wikidata") else c
+
+    def weighed(cand, t, slower):
+        """§2 rule 2 (workload-weighted, opt-in): (cleared, line) for a count's SLOWER cells."""
+        if not weighted or not slower or any(workload(c) != "text" for c in slower):
+            return False, None
+        cells = [
+            {"corpus": workload(c), "threads": t, "point": g, "lo": lo, "hi": hi}
+            for c in corpora
+            if workload(c) in ("wikidata", "text")
+            for g, lo, hi in [ivl[(cand, t, c)]]
+        ]
+        status, lines = primary_tradeoff.assess(cells)
+        return status == "delegated", "; ".join(lines)
+
+    def gain_at(cand, t):
+        # amended rule 4: a primary corpus at least 5% faster beyond noise at this count
+        return [
+            c for c in primary if steps[(cand, t, c)] == "FASTER" and gall[(cand, t, c)] <= TRADE_GAIN
+        ]
+
     def traded(cand, t, over):
+        if amended:  # rule 4 (14 December 2026): growth anywhere, bounded in MiB, carried by a gain
+            return bool(gain_at(cand, t)) and all(grow[(cand, t, c)] <= TRADE_KIB for c in over)
         # rule 4 (#558): one corpus may trade; no other corpus may be above the gate
         return bool(primary) and len(over) == 1 and trade_ok(cand, t, over[0])
 
@@ -650,6 +692,7 @@ def by_count(
             for corpus in corpora:
                 g, lo, hi, p = step(cell(corpus, t, cand))
                 steps[(cand, t, corpus)] = label(lo, hi)
+                ivl[(cand, t, corpus)] = (g, lo, hi)
                 mem[(cand, t, corpus)] = peak(corpus, cand, t) / peak(corpus, ref, t)
                 gall[(cand, t, corpus)] = g
                 grow[(cand, t, corpus)] = peak(corpus, cand, t) - peak(corpus, ref, t)
@@ -699,6 +742,11 @@ def by_count(
             over = [c for c in corpora if mem[(cand, t, c)] > RSS_GATE]
             head = f"VERDICT for {cand} at {t} threads"
             print()
+            cleared, why = weighed(cand, t, slower)
+            if why:
+                print(f"  (PERFORMANCE-POLICY §2 rule 2, workload-weighted: {why})")
+            if cleared:
+                slower = []
             if (cand, t) in rejected and not slower and not over:
                 adopts.append(cand)
                 print(
@@ -706,6 +754,17 @@ def by_count(
                     + ("neither cell" if len(corpora) == 2 else "no cell")
                     + f" SLOWER, and peak memory within {RSS_GATE:.2f} of the reference's in "
                     + ("both corpora" if len(corpora) == 2 else "every corpus")
+                )
+            elif (cand, t) in rejected and not slower and traded(cand, t, over) and amended:
+                adopts.append(cand)
+                print(
+                    f"{head}: ADOPTS BY TRADE (PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026). "
+                    f"A gain (Holm), no cell SLOWER, a primary wall gain of at least 5% beyond noise on "
+                    f"{gain_at(cand, t)}, and peak memory above {RSS_GATE:.2f} on {over}, each at most 64 MB: "
+                    + "; ".join(
+                        f"{c} growth {100 * (mem[(cand, t, c)] - 1):.1f}% and {grow[(cand, t, c)] / 1024:.1f} MiB"
+                        for c in over
+                    )
                 )
             elif (cand, t) in rejected and not slower and traded(cand, t, over):
                 adopts.append(cand)
@@ -716,7 +775,16 @@ def by_count(
                     + "; ".join(trade_line(cand, t, c) for c in over)
                 )
             elif (cand, t) in rejected and not slower:
-                if a.primary and len(over) > 1:
+                if amended:
+                    print(
+                        f"  (amended rule 4 does not carry it: "
+                        + (f"primary gain of at least 5% on {gain_at(cand, t)}" if gain_at(cand, t)
+                           else "no primary corpus at least 5% faster beyond noise")
+                        + "; "
+                        + "; ".join(f"{c} {grow[(cand, t, c)] / 1024:.1f} MiB" for c in over)
+                        + ")"
+                    )
+                elif a.primary and len(over) > 1:
                     print(
                         f"  (rule 4's trade does not hold: peak memory is above {RSS_GATE:.2f} on {len(over)} "
                         f"corpora, and no other corpus may be: "
@@ -823,6 +891,19 @@ def main(argv):
         help="with --judge-at: the primary corpora, comma-separated, where rule 4 may trade memory for speed",
     )
     ap.add_argument(
+        "--memory-rule",
+        choices=("558", "2026-12-14"),
+        default="558",
+        help="with --primary: rule 4 as amended by #558 (default; recorded runs) or on 14 December 2026",
+    )
+    ap.add_argument(
+        "--primary-rule",
+        choices=("absolute", "2026-12-14"),
+        default="absolute",
+        help="with --judge-at: §2 rule 2 as an absolute primary no-loss screen (default; recorded runs) "
+        "or workload-weighted (owner decision of 14 December 2026, bench/primary_tradeoff.py)",
+    )
+    ap.add_argument(
         "--rounds-at",
         action="append",
         default=[],
@@ -913,6 +994,10 @@ def main(argv):
     if not 0 < a.alpha <= ALPHA:
         errors.append(f"--alpha {a.alpha}: above 0 and at most {ALPHA}")
     primary = [c for c in a.primary.split(",") if c]
+    if a.primary_rule != "absolute" and not judge_at:
+        errors.append(f"--primary-rule {a.primary_rule}: with --judge-at only")
+    if a.memory_rule != "558" and not primary:
+        errors.append(f"--memory-rule {a.memory_rule}: with --primary only")
     if primary and (not judge_at or any(c not in corpora for c in primary)):
         errors.append(f"--primary {a.primary!r}: with --judge-at only, each a corpus of the run")
     if a.sparse and (not judge_at or controls):

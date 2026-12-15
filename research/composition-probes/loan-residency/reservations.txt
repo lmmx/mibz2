@@ -1,0 +1,21 @@
+per_copy runs 15148086
+per_copy queries 195760
+per_copy candidates 12030
+per_copy zeros 10752
+per_copy positive 4446
+per_copy peak_extra 2905
+per_copy output_over_encoded_blocks 45
+per_copy peak_over_encoded_blocks 59
+per_copy certified_blocks 431
+per_copy extra_queries 940
+per_copy certified_bytes 209700196
+MiB tariff total_B extra_B permissions retained_pct within_1pct actual_max_B
+20 exact 1140224836 0 787 100.000 True 20961907
+20 count 1152474928 12250092 773 98.221 False 20782012
+20 weighted 1140270232 45396 787 100.000 True 20961907
+19 exact 1140224836 0 695 100.000 True 19922931
+19 count 1152474928 12250092 684 98.417 False 19794562
+19 weighted 1140270232 45396 695 100.000 True 19921966
+18 exact 1140224836 0 605 100.000 True 18863863
+18 count 1152474928 12250092 595 98.347 False 18738979
+18 weighted 1140270232 45396 605 100.000 True 18863863

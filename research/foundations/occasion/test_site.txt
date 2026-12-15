@@ -1,0 +1,3 @@
+example 16 1020 1104
+example 18 1020 1021
+cases 1202 schedules 10213 max 126 states 68085 comparisons 8414

@@ -1,0 +1,2 @@
+parent site 6 branch 1 (0, 1, 5, 6); early child cut query outcome (1, 0, 0, 1) (16384 children; 3 outcomes): parent-first continuation fits 16? True  (143s)
+exit 0

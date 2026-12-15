@@ -1,0 +1,2088 @@
+{
+ "admissions": [
+  {
+   "at": "2026-12-03T01:05:55Z",
+   "pin": null,
+   "recipe": "bench-composition-transfer",
+   "ref": "5b111521eea9",
+   "until": "2026-12-03T01:24:03Z"
+  },
+  {
+   "at": "2026-12-03T09:13:37Z",
+   "pin": null,
+   "recipe": "bench-segmented-u24-transfer",
+   "ref": "a068b6d53f04",
+   "until": "2026-12-03T09:45:44Z"
+  },
+  {
+   "at": "2026-12-03T09:53:23Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-screen",
+   "ref": "6252377649c5",
+   "until": "2026-12-03T10:26:29Z"
+  },
+  {
+   "at": "2026-12-03T09:36:21Z",
+   "pin": null,
+   "recipe": "bench-packed-word-transfer",
+   "ref": "f361a7104ded",
+   "until": "2026-12-03T10:32:55Z"
+  },
+  {
+   "at": "2026-12-03T10:07:48Z",
+   "pin": null,
+   "recipe": "bench-forward-slot4-transfer",
+   "ref": "8e48645e1c5a",
+   "until": "2026-12-03T10:42:54Z"
+  },
+  {
+   "at": "2026-12-03T11:30:48Z",
+   "pin": null,
+   "recipe": "bench-outq-init-transfer",
+   "ref": "c3f466c2230d",
+   "until": "2026-12-03T12:48:51Z"
+  },
+  {
+   "at": "2026-12-03T12:37:53Z",
+   "pin": null,
+   "recipe": "bench-packed32-long-transfer",
+   "ref": "ba267d7ebc12",
+   "until": "2026-12-03T13:08:24Z"
+  },
+  {
+   "at": "2026-12-04T20:13:27Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-pattern",
+   "ref": "7df7078b1771",
+   "until": "2026-12-05T07:30:07Z"
+  },
+  {
+   "at": "2026-12-04T20:13:27Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-runs",
+   "ref": "7df7078b1771",
+   "until": "2026-12-05T07:30:07Z"
+  },
+  {
+   "at": "2026-12-04T20:13:27Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-text",
+   "ref": "7df7078b1771",
+   "until": "2026-12-05T07:30:07Z"
+  },
+  {
+   "at": "2026-12-04T20:13:27Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-wikidata",
+   "ref": "7df7078b1771",
+   "until": "2026-12-05T07:30:07Z"
+  },
+  {
+   "at": "2026-12-04T19:57:06Z",
+   "pin": null,
+   "recipe": "bench-a6b-aos6fp-ship-i9",
+   "ref": "7de3aeb71af3",
+   "until": "2026-12-05T07:38:41Z"
+  },
+  {
+   "at": "2026-12-04T19:57:06Z",
+   "pin": null,
+   "recipe": "bench-a6b-aos6fp-ship-i9-text",
+   "ref": "7de3aeb71af3",
+   "until": "2026-12-05T07:38:41Z"
+  },
+  {
+   "at": "2026-12-04T20:30:56Z",
+   "pin": null,
+   "recipe": "bench-a6b-aos6fp-ship-i9-v1",
+   "ref": "e77fb2fdce55",
+   "until": "2026-12-05T07:38:41Z"
+  },
+  {
+   "at": "2026-12-05T07:30:07Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-text14",
+   "ref": "69b5a27b9fbd",
+   "until": "2026-12-05T07:50:49Z"
+  },
+  {
+   "at": "2026-12-05T07:30:07Z",
+   "pin": null,
+   "recipe": "bench-fwd-slot4-parity-wikidata4",
+   "ref": "69b5a27b9fbd",
+   "until": "2026-12-05T07:50:49Z"
+  },
+  {
+   "at": "2026-12-04T20:38:10Z",
+   "pin": null,
+   "recipe": "bench-cycle-tape-default-i9",
+   "ref": "83e58c6fcaaf",
+   "until": "2026-12-05T08:06:37Z"
+  },
+  {
+   "at": "2026-12-05T07:38:41Z",
+   "pin": null,
+   "recipe": "bench-a6b-aos6fp-ship-i9-v2",
+   "ref": "0cd477b7e251",
+   "until": "2026-12-05T08:16:40Z"
+  },
+  {
+   "at": "2026-12-04T20:00:24Z",
+   "pin": null,
+   "recipe": "bench-cycle-tape-emitter-i9",
+   "ref": "1ecb9659e8e8",
+   "until": "2026-12-05T08:28:24Z"
+  },
+  {
+   "at": "2026-12-04T20:38:17Z",
+   "pin": null,
+   "recipe": "bench-cycle-tape-emitter-i9-rep",
+   "ref": "84f49486232e",
+   "until": "2026-12-05T08:28:24Z"
+  },
+  {
+   "at": "2026-12-05T07:45:19Z",
+   "pin": null,
+   "recipe": "bench-cycle-tape-emitter-i9-smt",
+   "ref": "77dd7a9e223b",
+   "until": "2026-12-05T08:28:24Z"
+  },
+  {
+   "at": "2026-12-05T07:45:19Z",
+   "pin": null,
+   "recipe": "bench-cycle-tape-emitter-i9-text",
+   "ref": "77dd7a9e223b",
+   "until": "2026-12-05T08:28:24Z"
+  },
+  {
+   "at": "2026-12-03T11:16:07Z",
+   "pin": null,
+   "recipe": "bench-column-direct-transfer",
+   "ref": "629bc6366694",
+   "until": "2026-12-06T16:26:59Z"
+  },
+  {
+   "at": "2026-12-05T07:27:34Z",
+   "pin": null,
+   "recipe": "bench-u9u10-runs",
+   "ref": "5aeaf36afbf8",
+   "until": "2026-12-06T17:03:39Z"
+  },
+  {
+   "at": "2026-12-05T07:27:34Z",
+   "pin": null,
+   "recipe": "bench-u9u10-text",
+   "ref": "5aeaf36afbf8",
+   "until": "2026-12-06T17:03:39Z"
+  },
+  {
+   "at": "2026-12-05T07:27:34Z",
+   "pin": null,
+   "recipe": "bench-u9u10-wiki",
+   "ref": "5aeaf36afbf8",
+   "until": "2026-12-06T17:03:39Z"
+  },
+  {
+   "at": "2026-12-06T16:44:17Z",
+   "pin": null,
+   "recipe": "bench-zero-handover-transfer",
+   "ref": "e2e632496148",
+   "until": "2026-12-06T17:46:40Z"
+  },
+  {
+   "at": "2026-12-06T18:25:38Z",
+   "pin": null,
+   "recipe": "bench-derived-wavefront",
+   "ref": "f51d6b718b92",
+   "until": "2026-12-06T19:25:50Z"
+  },
+  {
+   "at": "2026-12-06T23:25:06Z",
+   "pin": null,
+   "recipe": "bench-a6b-aos6-perch",
+   "ref": "d1ba5384f2b8",
+   "until": "2026-12-06T23:57:49Z"
+  },
+  {
+   "at": "2026-12-07T01:41:38Z",
+   "pin": null,
+   "recipe": "bench-interval-cut-consumer-i9",
+   "ref": "1d8a8d2193a2",
+   "until": "2026-12-07T01:47:36Z"
+  },
+  {
+   "at": "2026-12-07T00:46:26Z",
+   "pin": null,
+   "recipe": "bench-u10port-runs",
+   "ref": "4bb7e39e228e",
+   "until": "2026-12-07T03:19:33Z"
+  },
+  {
+   "at": "2026-12-07T00:46:26Z",
+   "pin": null,
+   "recipe": "bench-u10port-text",
+   "ref": "4bb7e39e228e",
+   "until": "2026-12-07T03:19:33Z"
+  },
+  {
+   "at": "2026-12-07T00:46:26Z",
+   "pin": null,
+   "recipe": "bench-u10port-wiki",
+   "ref": "4bb7e39e228e",
+   "until": "2026-12-07T03:19:33Z"
+  },
+  {
+   "at": "2026-12-07T00:41:35Z",
+   "pin": null,
+   "recipe": "bench-wavefront-column",
+   "ref": "02eb5815395f",
+   "until": "2026-12-07T03:28:43Z"
+  },
+  {
+   "at": "2026-12-07T01:48:24Z",
+   "pin": null,
+   "recipe": "bench-i9-bandwidth-budget",
+   "ref": "1f8c5353dbb9",
+   "until": "2026-12-07T03:32:17Z"
+  },
+  {
+   "at": "2026-12-07T03:36:42Z",
+   "pin": null,
+   "recipe": "bench-rle1-output-origin",
+   "ref": "3e19917d7f5b",
+   "until": "2026-12-07T03:49:37Z"
+  },
+  {
+   "at": "2026-12-07T03:04:41Z",
+   "pin": null,
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "ref": "9148c8b1b9ce",
+   "until": "2026-12-07T04:08:52Z"
+  },
+  {
+   "at": "2026-12-07T02:44:58Z",
+   "pin": null,
+   "recipe": "bench-mtf-rle2-handoff-split",
+   "ref": "a5c22fe6e58c",
+   "until": "2026-12-07T04:08:52Z"
+  },
+  {
+   "at": "2026-12-07T04:22:46Z",
+   "pin": null,
+   "recipe": "bench-lent-late-origin",
+   "ref": "40bad83b7d8a",
+   "until": "2026-12-07T04:37:27Z"
+  },
+  {
+   "at": "2026-12-07T03:38:28Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-adopt-i9",
+   "ref": "9acb9d66db54",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T03:38:28Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-adopt-i9-pattern",
+   "ref": "9acb9d66db54",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T03:38:28Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-adopt-i9-runs",
+   "ref": "9acb9d66db54",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T03:38:28Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-adopt-i9-text",
+   "ref": "9acb9d66db54",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T00:56:26Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-transfer-i9",
+   "ref": "6fe10f330403",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T00:56:26Z",
+   "pin": null,
+   "recipe": "bench-a6a-v2-transfer-i9-text",
+   "ref": "6fe10f330403",
+   "until": "2026-12-07T05:11:06Z"
+  },
+  {
+   "at": "2026-12-07T02:12:06Z",
+   "pin": null,
+   "recipe": "bench-pooled-division-i9",
+   "ref": "dc5581ffc37c",
+   "until": "2026-12-08T03:18:53Z"
+  },
+  {
+   "at": "2026-12-08T04:01:02Z",
+   "pin": null,
+   "recipe": "bench-pooled-buffer-affinity",
+   "ref": "b915e4a077ea",
+   "until": "2026-12-08T04:12:03Z"
+  },
+  {
+   "at": "2026-12-08T04:45:56Z",
+   "pin": null,
+   "recipe": "bench-staggered-phase-pool",
+   "ref": "97c68ffd765f",
+   "until": "2026-12-08T05:20:26Z"
+  },
+  {
+   "at": "2026-12-08T05:32:46Z",
+   "pin": null,
+   "recipe": "bench-splice-contraction-step",
+   "ref": "d45b7c8d8b83",
+   "until": "2026-12-08T05:50:50Z"
+  },
+  {
+   "at": "2026-12-08T05:56:19Z",
+   "pin": null,
+   "recipe": "bench-boxed-wide-lanes",
+   "ref": "7db0b01edadc",
+   "until": "2026-12-08T06:09:31Z"
+  },
+  {
+   "at": "2026-12-08T11:58:46Z",
+   "pin": null,
+   "recipe": "bench-fully-paid-pool-x4",
+   "ref": "00e8d2b99069",
+   "until": "2026-12-08T13:14:52Z"
+  },
+  {
+   "at": "2026-12-08T13:55:49Z",
+   "pin": null,
+   "recipe": "bench-interval-cut-real-pool-kappa",
+   "ref": "744e87bda5ea",
+   "until": "2026-12-08T15:01:21Z"
+  },
+  {
+   "at": "2026-12-09T03:01:06Z",
+   "pin": null,
+   "recipe": "bench-cells-birth-interning",
+   "ref": "f1d89f210947",
+   "until": "2026-12-09T11:22:53Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-a6b-endpoint",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-a6b-overlay-dict",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-a6b-zero-rss",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-character",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-06T16:55:52Z",
+   "pin": null,
+   "recipe": "bench-dense-anchor-crossover",
+   "ref": "0a6c34cb9669",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-ideal-screen",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-input-window-rss-trim",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-jcc-aligned-release",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-06T16:02:43Z",
+   "pin": null,
+   "recipe": "bench-openlf-rescue-transfer",
+   "ref": "b31055273f4d",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-06T22:53:08Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-2x2",
+   "ref": "1be1d819c02f",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-07T00:02:18Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-composition",
+   "ref": "2149b59e749f",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-07T09:54:33Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-pool8",
+   "ref": "c69beef07575",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-07T09:43:07Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-pooltrace",
+   "ref": "cce7701ff167",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-07T08:44:21Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-timeline",
+   "ref": "98db2aa61946",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-pinned-trim-cliffs",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-08T09:54:26Z",
+   "pin": null,
+   "recipe": "bench-pool-admission-window",
+   "ref": "de8e0e033c23",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-08T11:47:21Z",
+   "pin": null,
+   "recipe": "bench-pool-concurrency-sweep",
+   "ref": "c2aaaa6f931b",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-pooled-scan",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-runs-front-i9",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-scanner-coalesced",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-scanner-seam-window",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-segmented-scratch",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-stream-split",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-text-walk-l3",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-text-walk-snoop",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-zero-copy-floor",
+   "ref": "f5327e29fb4b^",
+   "until": "2026-12-11T09:54:26Z"
+  },
+  {
+   "at": "2026-12-08T20:35:15Z",
+   "pin": null,
+   "recipe": "bench-cells-step-counters",
+   "ref": "f2c246363c7e",
+   "until": "2026-12-11T11:52:46Z"
+  },
+  {
+   "at": "2026-12-09T11:34:19Z",
+   "pin": null,
+   "recipe": "bench-pool-contention-combined",
+   "ref": "298f8ee8c664",
+   "until": "2026-12-11T11:52:46Z"
+  },
+  {
+   "at": "2026-12-09T11:43:45Z",
+   "pin": null,
+   "recipe": "bench-shipped-parallel-phase-table",
+   "ref": "0264cd3770be",
+   "until": "2026-12-11T11:52:46Z"
+  },
+  {
+   "at": "2026-12-11T10:12:55Z",
+   "pin": null,
+   "recipe": "bench-t116-i9-stage3",
+   "ref": "8a4fa6548e85",
+   "until": "2026-12-11T11:52:46Z"
+  },
+  {
+   "at": "2026-12-11T23:57:28Z",
+   "pin": null,
+   "recipe": "bench-t116-k4-l2-miss-price",
+   "ref": "033845f7f2d1",
+   "until": "2026-12-12T12:54:11Z"
+  },
+  {
+   "at": "2026-12-12T13:06:17Z",
+   "pin": null,
+   "recipe": "bench-sentinel-tour-paid",
+   "ref": "464bec1d4835",
+   "until": "2026-12-12T14:05:41Z"
+  },
+  {
+   "at": "2026-12-12T15:40:56Z",
+   "pin": null,
+   "recipe": "bench-island-loans-i9",
+   "ref": "a75120b5a678",
+   "until": "2026-12-12T15:51:38Z"
+  },
+  {
+   "at": "2026-12-12T16:00:32Z",
+   "pin": null,
+   "recipe": "bench-tour-release",
+   "ref": "7f8e6e715c2b",
+   "until": "2026-12-12T16:14:57Z"
+  },
+  {
+   "at": "2026-12-12T17:25:47Z",
+   "pin": null,
+   "recipe": "bench-release-envelope",
+   "ref": "6c7f24dd67dc",
+   "until": "2026-12-12T17:38:40Z"
+  },
+  {
+   "at": "2026-12-12T18:29:57Z",
+   "pin": null,
+   "recipe": "bench-u10-one-thread-adopt-i9",
+   "ref": "b32daabb846a",
+   "until": "2026-12-12T18:45:15Z"
+  },
+  {
+   "at": "2026-12-07T09:43:16Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "33d2471c268a",
+   "until": "2026-12-12T19:18:55Z"
+  },
+  {
+   "at": "2026-12-12T19:39:48Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "a191f22d8fd1",
+   "until": "2026-12-12T20:03:20Z"
+  },
+  {
+   "at": "2026-12-12T21:21:04Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "1d42a4c27f45",
+   "until": "2026-12-12T21:46:48Z"
+  },
+  {
+   "at": "2026-12-12T22:44:44Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "90395ceaff66",
+   "until": "2026-12-12T23:05:29Z"
+  },
+  {
+   "at": "2026-12-13T00:07:35Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "2dc9252f1f4d",
+   "until": "2026-12-13T00:29:26Z"
+  },
+  {
+   "at": "2026-12-13T01:53:57Z",
+   "pin": null,
+   "recipe": "bench-release-scaling",
+   "ref": "b6e0b9cc378a",
+   "until": "2026-12-13T02:38:18Z"
+  },
+  {
+   "at": "2026-12-13T09:11:52Z",
+   "pin": null,
+   "recipe": "bench-deferred-placement",
+   "ref": "9422b055bb79",
+   "until": "2026-12-13T09:36:54Z"
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-admit",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-astra-e-lookahead",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-block-reader-on-wormhole",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-block-symbols-tiled-zero-fill",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T19:59:10Z",
+   "pin": null,
+   "recipe": "bench-coop-policy-paired",
+   "ref": "d6e9a31e83c4",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T23:54:18Z",
+   "pin": null,
+   "recipe": "bench-coop-policy-smt",
+   "ref": "2d6c5edf68e3",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T19:59:10Z",
+   "pin": null,
+   "recipe": "bench-coop-workers-knee",
+   "ref": "d6e9a31e83c4",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T09:43:16Z",
+   "pin": null,
+   "recipe": "bench-crossover",
+   "ref": "33d2471c268a",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-eager-trim",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-emit-cost",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-emit-cost-sq",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-four-arm",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-fused",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-ideal-matrix",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-imc-ten",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-knee",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-miss-cost",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-diet",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-lanes",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-port",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-port-3",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-r4",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-r5",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-relay8",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-return",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-stack",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-open-vec16",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-opend-sweep",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T05:57:41Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-faithful",
+   "ref": "a0e6fca14198",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T02:05:32Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-lend",
+   "ref": "ec32ecd553b0",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T01:21:53Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-mreal",
+   "ref": "4f98fbd23328",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T00:56:04Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-nocopy",
+   "ref": "e1022e60eb48",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T09:27:31Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-pool",
+   "ref": "c44e8941decf",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T08:23:21Z",
+   "pin": null,
+   "recipe": "bench-oracle-crossing-realscan",
+   "ref": "dee7e4c298be",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-parscan-c37",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-parscan-stream",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-08T14:20:35Z",
+   "pin": null,
+   "recipe": "bench-pool-contention-competitor",
+   "ref": "0472fbbe0ee1",
+   "until": null
+  },
+  {
+   "at": "2026-12-08T13:08:35Z",
+   "pin": null,
+   "recipe": "bench-pool-delivery-delay",
+   "ref": "fead3b57e1c7",
+   "until": null
+  },
+  {
+   "at": "2026-12-08T11:27:43Z",
+   "pin": null,
+   "recipe": "bench-pool-thread-counters",
+   "ref": "664a2f1dfc32",
+   "until": null
+  },
+  {
+   "at": "2026-12-13T15:51:24Z",
+   "pin": null,
+   "recipe": "bench-pshl-flat-tour-i9",
+   "ref": "de748a0f0001",
+   "until": null
+  },
+  {
+   "at": "2026-12-13T15:18:09Z",
+   "pin": null,
+   "recipe": "bench-pshl-memory-relief",
+   "ref": "fdf19612af85",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T05:38:31Z",
+   "pin": null,
+   "recipe": "bench-recalibrate-0524-a6a",
+   "ref": "ec34d1e3fee9",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate-057",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate-058",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate-diet",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate-plateau",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-recalibrate-stack",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-07T05:38:31Z",
+   "pin": null,
+   "recipe": "bench-release-preflight",
+   "ref": "ec34d1e3fee9",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-scan-profile",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-scanner-adaptive-seam",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-squared-trace-prescreen",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-sustain",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-unpinned",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  },
+  {
+   "at": "2026-12-08T12:25:08Z",
+   "pin": null,
+   "recipe": "bench-whole-output-prefault-i9",
+   "ref": "0367cb7fc933",
+   "until": null
+  },
+  {
+   "at": "2026-12-03T00:00:00Z",
+   "blocked": "present before the window; consumption unobservable",
+   "pin": null,
+   "recipe": "bench-wormhole-plateau",
+   "ref": "f5327e29fb4b^",
+   "until": null
+  }
+ ],
+ "availability": [],
+ "cutoff": "2026-12-13T16:00:00Z",
+ "note": "admissions from queue-row presence on master; pins and ready tags unrecorded",
+ "runs": [
+  {
+   "end": "2026-12-07T04:13:35Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+   "recipe": "bench-a6a-v2-adopt-i9-pattern",
+   "ref": "receipts/bench-a6a-v2-adopt-i9-pattern/20261207T040750Z-e1987dc1ef68",
+   "start": "2026-12-07T04:07:50Z"
+  },
+  {
+   "end": "2026-12-07T04:12:47Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+   "recipe": "bench-a6a-v2-adopt-i9-runs",
+   "ref": "receipts/bench-a6a-v2-adopt-i9-runs/20261207T040613Z-e1987dc1ef68",
+   "start": "2026-12-07T04:06:13Z"
+  },
+  {
+   "end": "2026-12-07T04:11:19Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+   "recipe": "bench-a6a-v2-adopt-i9-text",
+   "ref": "receipts/bench-a6a-v2-adopt-i9-text/20261207T040400Z-e1987dc1ef68",
+   "start": "2026-12-07T04:04:00Z"
+  },
+  {
+   "end": "2026-12-07T04:09:34Z",
+   "expect_s": 1200,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+   "recipe": "bench-a6a-v2-adopt-i9",
+   "ref": "receipts/bench-a6a-v2-adopt-i9/20261207T040124Z-e1987dc1ef68",
+   "start": "2026-12-07T04:01:24Z"
+  },
+  {
+   "end": "2026-12-03T10:11:29Z",
+   "expect_s": 900,
+   "outcome": "VOID",
+   "pin": "df5608c24a6eae300f07c24b71a89df0f0918086",
+   "recipe": "bench-a6a-v2-screen",
+   "ref": "receipts/bench-a6a-v2-screen/20261203T100538Z-df5608c24a6e",
+   "start": "2026-12-03T10:05:38Z"
+  },
+  {
+   "end": "2026-12-07T03:16:34Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "16bdcc0c3f872ff438574c714ef49cdf1db325a1",
+   "recipe": "bench-a6a-v2-transfer-i9-text",
+   "ref": "receipts/bench-a6a-v2-transfer-i9-text/20261207T025603Z-16bdcc0c3f87",
+   "start": "2026-12-07T02:56:03Z"
+  },
+  {
+   "end": "2026-12-07T03:13:10Z",
+   "expect_s": 1200,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "16bdcc0c3f872ff438574c714ef49cdf1db325a1",
+   "recipe": "bench-a6a-v2-transfer-i9",
+   "ref": "receipts/bench-a6a-v2-transfer-i9/20261207T024646Z-16bdcc0c3f87",
+   "start": "2026-12-07T02:46:46Z"
+  },
+  {
+   "end": "2026-12-06T23:46:29Z",
+   "expect_s": 2400,
+   "outcome": "STOP: rule 1: lazy/1 wall 0.9852 > 0.97; rule 1: lazy/1 wall CI upper 0.9948 >= ",
+   "pin": "71241b0be0e51dccf2a3fc223009be19e0a64ca2",
+   "recipe": "bench-a6b-aos6-perch",
+   "ref": "receipts/bench-a6b-aos6-perch/20261206T232556Z-71241b0be0e5",
+   "start": "2026-12-06T23:25:56Z"
+  },
+  {
+   "end": "2026-12-04T20:06:50Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "7de3aeb71af3db4ecbb5f66d3b34f892c614ba99",
+   "recipe": "bench-a6b-aos6fp-ship-i9-text",
+   "ref": "receipts/bench-a6b-aos6fp-ship-i9-text/20261204T200508Z-7de3aeb71af3",
+   "start": "2026-12-04T20:05:08Z"
+  },
+  {
+   "end": "2026-12-04T20:42:14Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "e77fb2fdce554ea14c62718e7154f195135557be",
+   "recipe": "bench-a6b-aos6fp-ship-i9-v1",
+   "ref": "receipts/bench-a6b-aos6fp-ship-i9-v1/20261204T203251Z-e77fb2fdce55",
+   "start": "2026-12-04T20:32:51Z"
+  },
+  {
+   "end": "2026-12-05T08:10:28Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "0cd477b7e2513d35eca180f0a653344b9a02de86",
+   "recipe": "bench-a6b-aos6fp-ship-i9-v2",
+   "ref": "receipts/bench-a6b-aos6fp-ship-i9-v2/20261205T074116Z-0cd477b7e251",
+   "start": "2026-12-05T07:41:16Z"
+  },
+  {
+   "end": "2026-12-04T20:04:51Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "7de3aeb71af3db4ecbb5f66d3b34f892c614ba99",
+   "recipe": "bench-a6b-aos6fp-ship-i9",
+   "ref": "receipts/bench-a6b-aos6fp-ship-i9/20261204T200023Z-7de3aeb71af3",
+   "start": "2026-12-04T20:00:23Z"
+  },
+  {
+   "end": "2026-12-08T06:02:45Z",
+   "expect_s": 1500,
+   "outcome": "STOP",
+   "pin": "e8fa7ad0463c3f2a5948492293f1bb96c6abd9fa",
+   "recipe": "bench-boxed-wide-lanes",
+   "ref": "receipts/bench-boxed-wide-lanes/20261208T055704Z-e8fa7ad0463c",
+   "start": "2026-12-08T05:57:04Z"
+  },
+  {
+   "end": "2026-12-09T10:42:01Z",
+   "expect_s": 1200,
+   "outcome": "VALID: intern_bw_local=STOP (1c 1.2733x, d_construct +45.85ms, d_write_saved +0.",
+   "pin": "f1d89f2109474a153c8728b1292f6ccd1fdbbb2e",
+   "recipe": "bench-cells-birth-interning",
+   "ref": "receipts/bench-cells-birth-interning/20261209T103345Z-f1d89f210947",
+   "start": "2026-12-09T10:33:45Z"
+  },
+  {
+   "end": "2026-12-09T10:33:25Z",
+   "expect_s": 2100,
+   "outcome": "VALID MIXED (1 copy): partly: overlap has 1.67x to 2.5x of issue headroom; SIMD ",
+   "pin": "f2c246363c7ee15721312fba2dd6f6b1df73642a",
+   "recipe": "bench-cells-step-counters",
+   "ref": "receipts/bench-cells-step-counters/20261209T094712Z-f2c246363c7e",
+   "start": "2026-12-09T09:47:12Z"
+  },
+  {
+   "end": "2026-12-03T11:31:50Z",
+   "expect_s": 900,
+   "outcome": "VOID: text A/A geometric mean outside [0.97,1.03]",
+   "pin": "64702ceea98cc99e9d9116c3ed947e8b225f805c",
+   "recipe": "bench-column-direct-transfer",
+   "ref": "receipts/bench-column-direct-transfer/20261203T112345Z-64702ceea98c",
+   "start": "2026-12-03T11:23:45Z"
+  },
+  {
+   "end": "2026-12-03T01:17:59Z",
+   "expect_s": 1500,
+   "outcome": "2391: TRANSFERS",
+   "pin": "e62385d9fad31e92b713fea80b89ea12656dbe40",
+   "recipe": "bench-composition-transfer",
+   "ref": "receipts/bench-composition-transfer/20261203T010738Z-e62385d9fad3",
+   "start": "2026-12-03T01:07:38Z"
+  },
+  {
+   "end": "2026-12-03T23:25:13Z",
+   "expect_s": 1200,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+   "recipe": "bench-coop-policy-paired",
+   "ref": "receipts/bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb",
+   "start": "2026-12-03T20:01:08Z"
+  },
+  {
+   "end": "2026-12-03T23:58:03Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "2d6c5edf68e312069625abea55c502510827c6ba",
+   "recipe": "bench-coop-policy-smt",
+   "ref": "receipts/bench-coop-policy-smt/20261203T235610Z-2d6c5edf68e3",
+   "start": "2026-12-03T23:56:10Z"
+  },
+  {
+   "end": "2026-12-03T20:02:54Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "2fceb6690fcb89e128d815e7789464fede10ce3e",
+   "recipe": "bench-coop-workers-knee",
+   "ref": "receipts/bench-coop-workers-knee/20261203T200216Z-2fceb6690fcb",
+   "start": "2026-12-03T20:02:16Z"
+  },
+  {
+   "end": "2026-12-07T10:16:14Z",
+   "expect_s": 1800,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0",
+   "recipe": "bench-crossover",
+   "ref": "receipts/bench-crossover/20261207T100110Z-a62c6de6e99e",
+   "start": "2026-12-07T10:01:10Z"
+  },
+  {
+   "end": "2026-12-04T20:57:14Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "83e58c6fcaafb47ca96ceb7523206593832fb9a0",
+   "recipe": "bench-cycle-tape-default-i9",
+   "ref": "receipts/bench-cycle-tape-default-i9/20261204T204443Z-83e58c6fcaaf",
+   "start": "2026-12-04T20:44:43Z"
+  },
+  {
+   "end": "2026-12-04T21:03:40Z",
+   "expect_s": 720,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "84f49486232e1b491080bc06850bac469bda5877",
+   "recipe": "bench-cycle-tape-emitter-i9-rep",
+   "ref": "receipts/bench-cycle-tape-emitter-i9-rep/20261204T204722Z-84f49486232e",
+   "start": "2026-12-04T20:47:22Z"
+  },
+  {
+   "end": "2026-12-05T08:18:16Z",
+   "expect_s": 720,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "77dd7a9e223b85065e47ac9568ad748b54a61261",
+   "recipe": "bench-cycle-tape-emitter-i9-smt",
+   "ref": "receipts/bench-cycle-tape-emitter-i9-smt/20261205T075205Z-77dd7a9e223b",
+   "start": "2026-12-05T07:52:05Z"
+  },
+  {
+   "end": "2026-12-05T08:04:51Z",
+   "expect_s": 480,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "77dd7a9e223b85065e47ac9568ad748b54a61261",
+   "recipe": "bench-cycle-tape-emitter-i9-text",
+   "ref": "receipts/bench-cycle-tape-emitter-i9-text/20261205T074850Z-77dd7a9e223b",
+   "start": "2026-12-05T07:48:50Z"
+  },
+  {
+   "end": "2026-12-04T20:15:08Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "1ecb9659e8e883c2821cf344e268765ff2b0af70",
+   "recipe": "bench-cycle-tape-emitter-i9",
+   "ref": "receipts/bench-cycle-tape-emitter-i9/20261204T200814Z-1ecb9659e8e8",
+   "start": "2026-12-04T20:08:14Z"
+  },
+  {
+   "end": "2026-12-13T09:15:13Z",
+   "expect_s": 240,
+   "outcome": "arm median_ms wait_ms read_ms cpu_ms credit_ms work_ms verify_ms temp_C max_out ",
+   "pin": "4adb481e39bd2c1de8fbb383dee5d295a778abca",
+   "recipe": "bench-deferred-placement",
+   "ref": "receipts/bench-deferred-placement/20261213T091359Z-4adb481e39bd",
+   "start": "2026-12-13T09:13:59Z"
+  },
+  {
+   "end": "2026-12-06T17:06:35Z",
+   "expect_s": 1200,
+   "outcome": "INCOMPLETE",
+   "pin": "1bed2f389ab0af1b38ea51362e5dea357ea3abb0",
+   "recipe": "bench-dense-anchor-crossover",
+   "ref": "receipts/bench-dense-anchor-crossover/20261206T165742Z-1bed2f389ab0",
+   "start": "2026-12-06T16:57:42Z"
+  },
+  {
+   "end": "2026-12-06T18:28:06Z",
+   "expect_s": 600,
+   "outcome": "OUTCOME STOP: valid cells 4/4; w5/v4d 1.146-1.379; w5/ctrl_open_fwd_4lane 2.464-",
+   "pin": "ee1c8875379c7429a69cdbd2eb4474914e88ea0d",
+   "recipe": "bench-derived-wavefront",
+   "ref": "receipts/bench-derived-wavefront/20261206T182559Z-ee1c8875379c",
+   "start": "2026-12-06T18:25:59Z"
+  },
+  {
+   "end": "2026-12-03T10:26:42Z",
+   "expect_s": 900,
+   "outcome": "REGRESSES",
+   "pin": "bfa9fd7b1281eaa2b27779917dec54ffbe05372a",
+   "recipe": "bench-forward-slot4-transfer",
+   "ref": "receipts/bench-forward-slot4-transfer/20261203T101803Z-bfa9fd7b1281",
+   "start": "2026-12-03T10:18:03Z"
+  },
+  {
+   "end": "2026-12-08T12:12:15Z",
+   "expect_s": 1500,
+   "outcome": "VALID: pin POOL-FASTER, NO-CROSSING; v0.5.24 POOL-FASTER, NO-CROSSING; fully rea",
+   "pin": "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf",
+   "recipe": "bench-fully-paid-pool-x4",
+   "ref": "receipts/bench-fully-paid-pool-x4/20261208T120557Z-d36ed7970c5d",
+   "start": "2026-12-08T12:05:57Z"
+  },
+  {
+   "end": "2026-12-04T20:27:12Z",
+   "expect_s": 360,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+   "recipe": "bench-fwd-slot4-parity-pattern",
+   "ref": "receipts/bench-fwd-slot4-parity-pattern/20261204T202018Z-ed523be4788e",
+   "start": "2026-12-04T20:20:18Z"
+  },
+  {
+   "end": "2026-12-04T20:22:52Z",
+   "expect_s": 360,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+   "recipe": "bench-fwd-slot4-parity-runs",
+   "ref": "receipts/bench-fwd-slot4-parity-runs/20261204T201803Z-ed523be4788e",
+   "start": "2026-12-04T20:18:03Z"
+  },
+  {
+   "end": "2026-12-04T20:29:52Z",
+   "expect_s": 720,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+   "recipe": "bench-fwd-slot4-parity-text",
+   "ref": "receipts/bench-fwd-slot4-parity-text/20261204T201632Z-ed523be4788e",
+   "start": "2026-12-04T20:16:32Z"
+  },
+  {
+   "end": "2026-12-05T07:48:33Z",
+   "expect_s": 360,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "0edc948c86a6c7da03a6b0db46f5d644872a9da3",
+   "recipe": "bench-fwd-slot4-parity-text14",
+   "ref": "receipts/bench-fwd-slot4-parity-text14/20261205T073355Z-0edc948c86a6",
+   "start": "2026-12-05T07:33:55Z"
+  },
+  {
+   "end": "2026-12-04T20:31:27Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "ed523be4788e9b1ccb42374e09308ee2b9ce4257",
+   "recipe": "bench-fwd-slot4-parity-wikidata",
+   "ref": "receipts/bench-fwd-slot4-parity-wikidata/20261204T202308Z-ed523be4788e",
+   "start": "2026-12-04T20:23:08Z"
+  },
+  {
+   "end": "2026-12-05T07:45:45Z",
+   "expect_s": 360,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "0edc948c86a6c7da03a6b0db46f5d644872a9da3",
+   "recipe": "bench-fwd-slot4-parity-wikidata4",
+   "ref": "receipts/bench-fwd-slot4-parity-wikidata4/20261205T073205Z-0edc948c86a6",
+   "start": "2026-12-05T07:32:05Z"
+  },
+  {
+   "end": "2026-12-07T01:58:23Z",
+   "expect_s": 1200,
+   "outcome": "verdict: VALID",
+   "pin": "ca9924509a23712c158e31bb31d3bea0551aa407",
+   "recipe": "bench-i9-bandwidth-budget",
+   "ref": "receipts/bench-i9-bandwidth-budget/20261207T015647Z-ca9924509a23",
+   "start": "2026-12-07T01:56:47Z"
+  },
+  {
+   "end": "2026-12-07T03:01:18Z",
+   "expect_s": 1200,
+   "outcome": "verdict: VALID",
+   "pin": "265715af303a57c8b3075ee96a357add18103701",
+   "recipe": "bench-i9-bandwidth-budget",
+   "ref": "receipts/bench-i9-bandwidth-budget/20261207T025933Z-265715af303a",
+   "start": "2026-12-07T02:59:33Z"
+  },
+  {
+   "end": "2026-12-08T01:16:11Z",
+   "outcome": "VALID (receipt_eligible=true; oracle=pass, paired=pass, cache=pass)",
+   "pin": "ebaec66307e554ae36789f83ec220ef1a539b6d6",
+   "recipe": "bench-ideal-screen",
+   "ref": "receipts/bench-ideal-screen/20261208T010304Z-ebaec66307e5",
+   "start": "2026-12-08T01:03:04Z"
+  },
+  {
+   "end": "2026-12-07T01:45:24Z",
+   "expect_s": 1200,
+   "outcome": "VALID REPLICATES, BUDGET g: residual faster in 9/9 pairs; g = 140.91 ms summed w",
+   "pin": "45516a1235652a33aa27cadc9de9e44e95203c3a",
+   "recipe": "bench-interval-cut-consumer-i9",
+   "ref": "receipts/bench-interval-cut-consumer-i9/20261207T014324Z-45516a123565",
+   "start": "2026-12-07T01:43:24Z"
+  },
+  {
+   "end": "2026-12-08T14:02:11Z",
+   "expect_s": 1800,
+   "outcome": "VALID: paid CONVERTS (kappa 0.107 [0.098, 0.110], 0.97 of 1/9; wall saving 10.90",
+   "pin": "f613e33a007cf4bb73d9f06bba23ffe0584391e4",
+   "recipe": "bench-interval-cut-real-pool-kappa",
+   "ref": "receipts/bench-interval-cut-real-pool-kappa/20261208T135708Z-f613e33a007c",
+   "start": "2026-12-08T13:57:08Z"
+  },
+  {
+   "end": "2026-12-12T15:42:24Z",
+   "expect_s": 900,
+   "outcome": "arm median_ms min max wait_ms temp_C below_62.19 below_40 below_30",
+   "pin": "3acd4f7f594d89ae4105f8dbb266320b400c1ae8",
+   "recipe": "bench-island-loans-i9",
+   "ref": "receipts/bench-island-loans-i9/20261212T154128Z-3acd4f7f594d",
+   "start": "2026-12-12T15:41:28Z"
+  },
+  {
+   "end": "2026-12-07T04:26:23Z",
+   "expect_s": 600,
+   "outcome": "VALID: LENT-ORIGIN-UNRESOLVED (CL/AL 1.0020 [0.9849, 1.0195]; median saved 0.18 ",
+   "pin": "0059d1925741992c8ced5cffef8e862fce80e186",
+   "recipe": "bench-lent-late-origin",
+   "ref": "receipts/bench-lent-late-origin/20261207T042344Z-0059d1925741",
+   "start": "2026-12-07T04:23:44Z"
+  },
+  {
+   "end": "2026-12-07T03:10:14Z",
+   "expect_s": 720,
+   "outcome": "VOID: round 0 SCa0ln: failed child; round 1 SCa0ln: failed child; round 2 SCa0ln",
+   "pin": "cd7b366acd7dfe881d106d291ce18d505587b8ae",
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "ref": "receipts/bench-mtf-rle2-handoff-perpass/20261207T030542Z-cd7b366acd7d",
+   "start": "2026-12-07T03:05:42Z"
+  },
+  {
+   "end": "2026-12-07T03:23:45Z",
+   "expect_s": 720,
+   "outcome": "VALID: PER-PASS-INFLATES (SCa0n/SCa0 0.9696 [0.9500, 0.9896]; 2.51 of 17.53 ms S",
+   "pin": "639bce201be957936a9e6c2ad9b333e9bb1971d4",
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "ref": "receipts/bench-mtf-rle2-handoff-perpass/20261207T031902Z-639bce201be9",
+   "start": "2026-12-07T03:19:02Z"
+  },
+  {
+   "end": "2026-12-07T02:54:42Z",
+   "expect_s": 720,
+   "outcome": "VALID: SHAPE-UNRESOLVED (SCa0s/SCa0 0.9765 [0.9441, 1.0101]; saves 1.88 of 18.44",
+   "pin": "c82a03f29ece996120df49a8784b1789ff8ae359",
+   "recipe": "bench-mtf-rle2-handoff-split",
+   "ref": "receipts/bench-mtf-rle2-handoff-split/20261207T025039Z-c82a03f29ece",
+   "start": "2026-12-07T02:50:39Z"
+  },
+  {
+   "end": "2026-12-06T16:26:49Z",
+   "expect_s": 2400,
+   "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+   "pin": "0ff7b640c45fded97a080d470c2910e4b99b39c1",
+   "recipe": "bench-openlf-rescue-transfer",
+   "ref": "receipts/bench-openlf-rescue-transfer/20261206T161249Z-0ff7b640c45f",
+   "start": "2026-12-06T16:12:49Z"
+  },
+  {
+   "end": "2026-12-06T23:17:58Z",
+   "expect_s": 2700,
+   "outcome": "VALID: no supplied quantity crosses under ideal scanning and construction; ideal",
+   "pin": "8133626c253d0b32cdc62bd5198ac1dad9248b5c",
+   "recipe": "bench-oracle-crossing-2x2",
+   "ref": "receipts/bench-oracle-crossing-2x2/20261206T231241Z-8133626c253d",
+   "start": "2026-12-06T23:12:41Z"
+  },
+  {
+   "end": "2026-12-07T00:09:38Z",
+   "expect_s": 2700,
+   "outcome": "VALID: OVERLAP: codes and order buy no detectable time once MTF/RLE2 is ideal; t",
+   "pin": "dddc58079811cdf6008d23214ae8abe567510654",
+   "recipe": "bench-oracle-crossing-composition",
+   "ref": "receipts/bench-oracle-crossing-composition/20261207T000423Z-dddc58079811",
+   "start": "2026-12-07T00:04:23Z"
+  },
+  {
+   "end": "2026-12-07T06:37:08Z",
+   "expect_s": 600,
+   "outcome": "VALID: faithful floor SCa0nL 78.39 ms (12/12, CROSSES, margin 5.49 ms); COUNT-IN",
+   "pin": "4203df92737580b3c9044642b981cfa00f748c93",
+   "recipe": "bench-oracle-crossing-faithful",
+   "ref": "receipts/bench-oracle-crossing-faithful/20261207T063423Z-4203df927375",
+   "start": "2026-12-07T06:34:23Z"
+  },
+  {
+   "end": "2026-12-07T02:45:21Z",
+   "expect_s": 600,
+   "outcome": "VALID: real MTF/RLE2 LEND-HELPS (SCa0L/SCa0 0.9702 [0.9448, 0.9962], SCa0L CROSS",
+   "pin": "cf8801d3fc6ea813e633b5e0a0a5542e8371e04b",
+   "recipe": "bench-oracle-crossing-lend",
+   "ref": "receipts/bench-oracle-crossing-lend/20261207T024157Z-cf8801d3fc6e",
+   "start": "2026-12-07T02:41:57Z"
+  },
+  {
+   "end": "2026-12-07T01:35:26Z",
+   "expect_s": 600,
+   "outcome": "VALID: REAL-MTF-STILL-CROSSES (SCa0/SCMa0 1.3091 [1.2753, 1.3438]; spent 19.72 o",
+   "pin": "d8425ffa74343306cb4b4714a7943aa4b894866b",
+   "recipe": "bench-oracle-crossing-mreal",
+   "ref": "receipts/bench-oracle-crossing-mreal/20261207T013243Z-d8425ffa7434",
+   "start": "2026-12-07T01:32:43Z"
+  },
+  {
+   "end": "2026-12-07T01:12:41Z",
+   "expect_s": 600,
+   "outcome": "VALID: COPY-WALL-AND-BYTES (SCMa0/SCMa 0.6896 [0.6420, 0.7407]); CODES-HELP (SCM",
+   "pin": "c0c818ef26abda1825932a4ae88216f0450e3599",
+   "recipe": "bench-oracle-crossing-nocopy",
+   "ref": "receipts/bench-oracle-crossing-nocopy/20261207T010957Z-c0c818ef26ab",
+   "start": "2026-12-07T01:09:57Z"
+  },
+  {
+   "end": "2026-12-07T09:30:46Z",
+   "expect_s": 600,
+   "outcome": "VALID: POOL-HELPS; pool PCa0nL 99.97 ms (0/12, does not cross, margin -16.09 ms)",
+   "pin": "465dd75a38c75a34f944ce4fdcaba62bfc4979d7",
+   "recipe": "bench-oracle-crossing-pool",
+   "ref": "receipts/bench-oracle-crossing-pool/20261207T092800Z-465dd75a38c7",
+   "start": "2026-12-07T09:28:00Z"
+  },
+  {
+   "end": "2026-12-07T10:00:54Z",
+   "expect_s": 600,
+   "outcome": "VALID: WALL-UNRESOLVED, LESS-TRAFFIC; eight against nine (untraced) 1.0204 [0.99",
+   "pin": "9e60440a11b25cf93a93eb04cc243f1449458bd0",
+   "recipe": "bench-oracle-crossing-pool8",
+   "ref": "receipts/bench-oracle-crossing-pool8/20261207T095723Z-9e60440a11b2",
+   "start": "2026-12-07T09:57:23Z"
+  },
+  {
+   "end": "2026-12-07T10:39:47Z",
+   "expect_s": 600,
+   "outcome": "VALID: WALL-UNRESOLVED, LESS-TRAFFIC; eight against nine (untraced) 1.0032 [0.97",
+   "pin": "7e477d588b6e3c21dc3125b9e70e409b353dd391",
+   "recipe": "bench-oracle-crossing-pool8",
+   "ref": "receipts/bench-oracle-crossing-pool8/20261207T103617Z-7e477d588b6e",
+   "start": "2026-12-07T10:36:17Z"
+  },
+  {
+   "end": "2026-12-07T09:46:24Z",
+   "expect_s": 600,
+   "outcome": "VALID: flags none; next single change: none named; output buffers fresh 36 / reu",
+   "pin": "ba6faa7d63c45273686ed0ea968bb084675ef71e",
+   "recipe": "bench-oracle-crossing-pooltrace",
+   "ref": "receipts/bench-oracle-crossing-pooltrace/20261207T094415Z-ba6faa7d63c4",
+   "start": "2026-12-07T09:44:15Z"
+  },
+  {
+   "end": "2026-12-07T08:26:11Z",
+   "expect_s": 600,
+   "outcome": "VALID: SCAN-COSTS (Ca0nL/SCa0nL 1.8956 [1.8680, 1.9235], median cost 71.35 ms); ",
+   "pin": "c5ebbad4c16b51d80f6075e0f75cb38e71a1d2f8",
+   "recipe": "bench-oracle-crossing-realscan",
+   "ref": "receipts/bench-oracle-crossing-realscan/20261207T082406Z-c5ebbad4c16b",
+   "start": "2026-12-07T08:24:06Z"
+  },
+  {
+   "end": "2026-12-07T09:13:25Z",
+   "expect_s": 600,
+   "outcome": "VALID: SCANNER-WORK; scanner busy 0.970 of wall, slot wait 0.14 ms, input wait 1",
+   "pin": "fa25974a0aa88edc82facaeeb8c22427fe446844",
+   "recipe": "bench-oracle-crossing-timeline",
+   "ref": "receipts/bench-oracle-crossing-timeline/20261207T090824Z-fa25974a0aa8",
+   "start": "2026-12-07T09:08:24Z"
+  },
+  {
+   "end": "2026-12-03T11:49:33Z",
+   "expect_s": 1200,
+   "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+   "pin": "dd8d56c05b15498b3d8839e17af4b8cec16df496",
+   "recipe": "bench-outq-init-transfer",
+   "ref": "receipts/bench-outq-init-transfer/20261203T113825Z-dd8d56c05b15",
+   "start": "2026-12-03T11:38:25Z"
+  },
+  {
+   "end": "2026-12-03T09:59:06Z",
+   "expect_s": 900,
+   "outcome": "TRANSFERS",
+   "pin": "2a1451f9eab67e0df289fdc63340fd1726164ca7",
+   "recipe": "bench-packed-word-transfer",
+   "ref": "receipts/bench-packed-word-transfer/20261203T094405Z-2a1451f9eab6",
+   "start": "2026-12-03T09:44:05Z"
+  },
+  {
+   "end": "2026-12-03T12:55:16Z",
+   "expect_s": 1500,
+   "outcome": "VOID: A/A geometric mean ratio differs by more than 3%; preserve all rows",
+   "pin": "1a3196ee3c5019f46bbd77bc61e0f8daea785802",
+   "recipe": "bench-packed32-long-transfer",
+   "ref": "receipts/bench-packed32-long-transfer/20261203T124037Z-1a3196ee3c50",
+   "start": "2026-12-03T12:40:37Z"
+  },
+  {
+   "end": "2026-12-08T10:16:05Z",
+   "expect_s": 2100,
+   "outcome": "VALID: against the default window (99.40 ms, DRAM 2.638 GB): window 9 SLOWER/LES",
+   "pin": "e2791500df3ccbd7db9b471cf75c56810c50f9b2",
+   "recipe": "bench-pool-admission-window",
+   "ref": "receipts/bench-pool-admission-window/20261208T100908Z-e2791500df3c",
+   "start": "2026-12-08T10:09:08Z"
+  },
+  {
+   "end": "2026-12-08T12:05:39Z",
+   "expect_s": 2400,
+   "outcome": "VALID: CURVE: CONCURRENCY-RAISES-COST (the slope's 95% interval lies wholly abov",
+   "pin": "9d445f31fbc98e0f12dddd315ec21eed2b94ed85",
+   "recipe": "bench-pool-concurrency-sweep",
+   "ref": "receipts/bench-pool-concurrency-sweep/20261208T115234Z-9d445f31fbc9",
+   "start": "2026-12-08T11:52:34Z"
+  },
+  {
+   "end": "2026-12-09T11:47:50Z",
+   "expect_s": 1800,
+   "outcome": "VALID: COMBINED-COMPETITOR: READ+WRITE (largest; also CAP6+WRITE). Default exces",
+   "pin": "298f8ee8c664c2653cb5a77dcd30815408debff1",
+   "recipe": "bench-pool-contention-combined",
+   "ref": "receipts/bench-pool-contention-combined/20261209T113637Z-298f8ee8c664",
+   "start": "2026-12-09T11:36:37Z"
+  },
+  {
+   "end": "2026-12-08T14:34:36Z",
+   "expect_s": 3900,
+   "outcome": "VALID: UNREPRODUCED. Default excess (invert DRAM stall over window 9) +406.6M cy",
+   "pin": "199156f1e3662b24cdad792d885efd62893df2f1",
+   "recipe": "bench-pool-contention-competitor",
+   "ref": "receipts/bench-pool-contention-competitor/20261208T142325Z-199156f1e366",
+   "start": "2026-12-08T14:23:25Z"
+  },
+  {
+   "end": "2026-12-08T13:19:25Z",
+   "expect_s": 2100,
+   "outcome": "VALID: against zero delay (135.33 ms, DRAM 4.254 GB): production pool FASTER/LES",
+   "pin": "3daa2cdaf5fca64a12abf8e06b532e2770366407",
+   "recipe": "bench-pool-delivery-delay",
+   "ref": "receipts/bench-pool-delivery-delay/20261208T131140Z-3daa2cdaf5fc",
+   "start": "2026-12-08T13:11:40Z"
+  },
+  {
+   "end": "2026-12-08T11:37:55Z",
+   "expect_s": 3000,
+   "outcome": "VALID: contention: DRAM-STALL-DOMINATES, active decoders 7.09 vs 3.70, decode cy",
+   "pin": "5ba9b1e5e4313f9ad10749f0871fe62abec3edc3",
+   "recipe": "bench-pool-thread-counters",
+   "ref": "receipts/bench-pool-thread-counters/20261208T112858Z-5ba9b1e5e431",
+   "start": "2026-12-08T11:28:58Z"
+  },
+  {
+   "end": "2026-12-08T04:03:52Z",
+   "expect_s": 600,
+   "outcome": "VALID: 8 workers: AFFINITY-SLOWER, MORE-TRAFFIC; affinity/LIFO 1.0159 [1.0133, 1",
+   "pin": "762d4c51bd4880936bf1bdbb99505359406cfd55",
+   "recipe": "bench-pooled-buffer-affinity",
+   "ref": "receipts/bench-pooled-buffer-affinity/20261208T040128Z-762d4c51bd48",
+   "start": "2026-12-08T04:01:28Z"
+  },
+  {
+   "end": "2026-12-07T02:38:29Z",
+   "expect_s": 1800,
+   "outcome": "failed",
+   "pin": "b42499532d50e8eb908ae65656ec753ac01a6456",
+   "recipe": "bench-pooled-division-i9",
+   "ref": "receipts/bench-pooled-division-i9/20261207T021258Z-b42499532d50",
+   "start": "2026-12-07T02:12:58Z"
+  },
+  {
+   "end": "2026-12-08T01:40:29Z",
+   "expect_s": 1800,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "8454a44b73375051196c58e2c541e0561a370475",
+   "recipe": "bench-pooled-division-i9",
+   "ref": "receipts/bench-pooled-division-i9/20261208T011628Z-8454a44b7337",
+   "start": "2026-12-08T01:16:28Z"
+  },
+  {
+   "end": "2026-12-13T15:58:49Z",
+   "expect_s": 1500,
+   "outcome": "VALID",
+   "pin": "5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f",
+   "recipe": "bench-pshl-flat-tour-i9",
+   "ref": "receipts/bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f",
+   "start": "2026-12-13T15:52:37Z"
+  },
+  {
+   "end": "2026-12-13T15:31:07Z",
+   "expect_s": 2400,
+   "outcome": "VALID: x4@10 TRADE; x4@6 SLOWER; origin DIFFERS; GUARDS-PASS; x4@10: PI2/PSHL wa",
+   "pin": "fdf19612af85eff1c8f907eb50bf3e61224d2567",
+   "recipe": "bench-pshl-memory-relief",
+   "ref": "receipts/bench-pshl-memory-relief/20261213T152026Z-fdf19612af85",
+   "start": "2026-12-13T15:20:26Z"
+  },
+  {
+   "end": "2026-12-07T06:34:06Z",
+   "expect_s": 4500,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "f48b0fad9e9b33dd55c6562a0c4a1f06a67d16c9",
+   "recipe": "bench-recalibrate-0524-a6a",
+   "ref": "receipts/bench-recalibrate-0524-a6a/20261207T054108Z-f48b0fad9e9b",
+   "start": "2026-12-07T05:41:08Z"
+  },
+  {
+   "end": "2026-12-12T17:27:55Z",
+   "expect_s": 300,
+   "outcome": "{\"cpu32\": [130.0, 80.0, 150.0], \"cpu8\": [150.0, 80.0, 190.0], \"credit_mediation\"",
+   "pin": "5e3463ed3c05f139a480bd7fcece23754974214d",
+   "recipe": "bench-release-envelope",
+   "ref": "receipts/bench-release-envelope/20261212T172609Z-5e3463ed3c05",
+   "start": "2026-12-12T17:26:09Z"
+  },
+  {
+   "end": "2026-12-07T07:04:45Z",
+   "expect_s": 3600,
+   "outcome": "VALID PASS",
+   "pin": "fad4dc5a502772f5b7769812e6dcb4f7a0436919",
+   "recipe": "bench-release-preflight",
+   "ref": "receipts/bench-release-preflight/20261207T063725Z-fad4dc5a5027",
+   "start": "2026-12-07T06:37:25Z"
+  },
+  {
+   "end": "2026-12-07T09:08:06Z",
+   "expect_s": 3600,
+   "outcome": "VALID FAIL: primary wall regression on text @ 4T: 1.0373 [1.0133, 1.0619] (lo95 ",
+   "pin": "3c008980d787ab5a47ba597a49fbbc01c1a3f94f",
+   "recipe": "bench-release-preflight",
+   "ref": "receipts/bench-release-preflight/20261207T084043Z-3c008980d787",
+   "start": "2026-12-07T08:40:43Z"
+  },
+  {
+   "end": "2026-12-07T09:57:06Z",
+   "expect_s": 5400,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261207T094641Z-a62c6de6e99e",
+   "start": "2026-12-07T09:46:41Z"
+  },
+  {
+   "end": "2026-12-09T09:46:54Z",
+   "expect_s": 5400,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "a165d1b870450321854e31687d9bd93eb3f3e896",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261209T093628Z-a165d1b87045",
+   "start": "2026-12-09T09:36:28Z"
+  },
+  {
+   "end": "2026-12-12T19:51:36Z",
+   "expect_s": 900,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "1f5dd5236f10df18effff74220bad26d4a45be6b",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261212T194038Z-1f5dd5236f10",
+   "start": "2026-12-12T19:40:38Z"
+  },
+  {
+   "end": "2026-12-12T21:33:03Z",
+   "expect_s": 900,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "eee377281ae2d7b8de12caaec230106cf7ff6a89",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261212T212205Z-eee377281ae2",
+   "start": "2026-12-12T21:22:05Z"
+  },
+  {
+   "end": "2026-12-12T22:56:44Z",
+   "expect_s": 900,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "02bce1e975a90faf16a4a0c005bfd12471731169",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261212T224544Z-02bce1e975a9",
+   "start": "2026-12-12T22:45:44Z"
+  },
+  {
+   "end": "2026-12-13T00:19:14Z",
+   "expect_s": 900,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "97c58e60f937e3482dc850f24a7a1c2a7d9f3674",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261213T000815Z-97c58e60f937",
+   "start": "2026-12-13T00:08:15Z"
+  },
+  {
+   "end": "2026-12-13T01:56:30Z",
+   "expect_s": 900,
+   "outcome": "failed",
+   "pin": "ad7679f133286f082a269952a2d4f029ece5a7e4",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261213T015622Z-ad7679f13328",
+   "start": "2026-12-13T01:56:22Z"
+  },
+  {
+   "end": "2026-12-13T02:17:05Z",
+   "expect_s": 900,
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "67aa05c1f6e4bf461c6c4a4939a1e6a8fe346991",
+   "recipe": "bench-release-scaling",
+   "ref": "receipts/bench-release-scaling/20261213T020542Z-67aa05c1f6e4",
+   "start": "2026-12-13T02:05:42Z"
+  },
+  {
+   "end": "2026-12-07T03:40:13Z",
+   "expect_s": 600,
+   "outcome": "VALID: NO-PLACEMENT-HEADROOM (B/A 1.0126 [0.9783, 1.0481]; C/A 1.0045 [0.9842, 1",
+   "pin": "46dc6fdd578d4e371b2a5d8a1cbd38a919bbfc95",
+   "recipe": "bench-rle1-output-origin",
+   "ref": "receipts/bench-rle1-output-origin/20261207T033728Z-46dc6fdd578d",
+   "start": "2026-12-07T03:37:28Z"
+  },
+  {
+   "end": "2026-12-03T09:31:09Z",
+   "expect_s": 900,
+   "outcome": "VOID: A/A offset exceeds 5%: onebyte/1: 1.130870123921735",
+   "pin": "953899813ebb0ff71750d8c6656870874d172696",
+   "recipe": "bench-segmented-u24-transfer",
+   "ref": "receipts/bench-segmented-u24-transfer/20261203T091725Z-953899813ebb",
+   "start": "2026-12-03T09:17:25Z"
+  },
+  {
+   "end": "2026-12-12T13:11:54Z",
+   "expect_s": 900,
+   "outcome": "pin 6c65738016f404c58a8fcaa6a8a9b575f0e73739",
+   "pin": "6c65738016f404c58a8fcaa6a8a9b575f0e73739",
+   "recipe": "bench-sentinel-tour-paid",
+   "ref": "receipts/bench-sentinel-tour-paid/20261212T130901Z-6c65738016f4",
+   "start": "2026-12-12T13:09:01Z"
+  },
+  {
+   "end": "2026-12-09T11:51:29Z",
+   "expect_s": 900,
+   "outcome": "VALID MIXED shipped_open=170.34ms (4.924GB/s) scan_busy=93.2% active_w=7.47/8 la",
+   "pin": "0264cd3770be89cc127e846781239d7a1106a0df",
+   "recipe": "bench-shipped-parallel-phase-table",
+   "ref": "receipts/bench-shipped-parallel-phase-table/20261209T114808Z-0264cd3770be",
+   "start": "2026-12-09T11:48:08Z"
+  },
+  {
+   "end": "2026-12-08T05:34:47Z",
+   "expect_s": 600,
+   "outcome": "frozen rule: STOP",
+   "pin": "61b96e4dd4b2bbfc4f511dc3da8ccb51741e4f35",
+   "recipe": "bench-splice-contraction-step",
+   "ref": "receipts/bench-splice-contraction-step/20261208T053258Z-61b96e4dd4b2",
+   "start": "2026-12-08T05:32:58Z"
+  },
+  {
+   "end": "2026-12-08T04:50:55Z",
+   "expect_s": 600,
+   "outcome": "VALID: primary PG7Ca0nL SLOWER, MORE-TRAFFIC: 1.1223 [1.0638, 1.1840], 115.31 ms",
+   "pin": "63e6b219fa67641bcf493bcc40b53f741de36a1a",
+   "recipe": "bench-staggered-phase-pool",
+   "ref": "receipts/bench-staggered-phase-pool/20261208T044806Z-63e6b219fa67",
+   "start": "2026-12-08T04:48:06Z"
+  },
+  {
+   "end": "2026-12-11T10:18:19Z",
+   "expect_s": 5400,
+   "outcome": "4/8 training wall 8/4 {'median': 1.0073886767596418, 'interval': [1.005360574491",
+   "pin": "8ebf7fde85dd98d1a306c79650249b1278409081",
+   "recipe": "bench-t116-i9-stage3",
+   "ref": "receipts/bench-t116-i9-stage3/20261211T101527Z-8ebf7fde85dd",
+   "start": "2026-12-11T10:15:27Z"
+  },
+  {
+   "end": "2026-12-12T00:02:29Z",
+   "expect_s": 1200,
+   "outcome": "WITHHELD (core PMU qualification failed); K4 wall/pass 246.59 ms",
+   "pin": "ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f",
+   "recipe": "bench-t116-k4-l2-miss-price",
+   "ref": "receipts/bench-t116-k4-l2-miss-price/20261211T235958Z-ec7d6e8b7e1b",
+   "start": "2026-12-11T23:59:58Z"
+  },
+  {
+   "end": "2026-12-12T16:03:27Z",
+   "expect_s": 360,
+   "outcome": "{",
+   "pin": "392771e38d849b5442dd2551858b40c79065a900",
+   "recipe": "bench-tour-release",
+   "ref": "receipts/bench-tour-release/20261212T160140Z-392771e38d84",
+   "start": "2026-12-12T16:01:40Z"
+  },
+  {
+   "end": "2026-12-12T18:35:47Z",
+   "expect_s": 1200,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "2d5a3fcee6e17df2e84f879d815e4a6194ac1b75",
+   "recipe": "bench-u10-one-thread-adopt-i9",
+   "ref": "receipts/bench-u10-one-thread-adopt-i9/20261212T183037Z-2d5a3fcee6e1",
+   "start": "2026-12-12T18:30:37Z"
+  },
+  {
+   "end": "2026-12-07T03:05:25Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "dc1797f675daed4282c3d078a41b05b91dc29cd7",
+   "recipe": "bench-u10port-runs",
+   "ref": "receipts/bench-u10port-runs/20261207T023845Z-dc1797f675da",
+   "start": "2026-12-07T02:38:45Z"
+  },
+  {
+   "end": "2026-12-07T02:59:16Z",
+   "expect_s": 300,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "dc1797f675daed4282c3d078a41b05b91dc29cd7",
+   "recipe": "bench-u10port-text",
+   "ref": "receipts/bench-u10port-text/20261207T022517Z-dc1797f675da",
+   "start": "2026-12-07T02:25:17Z"
+  },
+  {
+   "end": "2026-12-07T03:14:41Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "dc1797f675daed4282c3d078a41b05b91dc29cd7",
+   "recipe": "bench-u10port-wiki",
+   "ref": "receipts/bench-u10port-wiki/20261207T024032Z-dc1797f675da",
+   "start": "2026-12-07T02:40:32Z"
+  },
+  {
+   "end": "2026-12-06T16:35:05Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "79c87a3214edadced5a6e0ce80297e36c86ac48f",
+   "recipe": "bench-u9u10-runs",
+   "ref": "receipts/bench-u9u10-runs/20261206T160857Z-79c87a3214ed",
+   "start": "2026-12-06T16:08:57Z"
+  },
+  {
+   "end": "2026-12-06T16:32:54Z",
+   "expect_s": 600,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "79c87a3214edadced5a6e0ce80297e36c86ac48f",
+   "recipe": "bench-u9u10-text",
+   "ref": "receipts/bench-u9u10-text/20261206T160540Z-79c87a3214ed",
+   "start": "2026-12-06T16:05:40Z"
+  },
+  {
+   "end": "2026-12-06T16:29:16Z",
+   "expect_s": 900,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "79c87a3214edadced5a6e0ce80297e36c86ac48f",
+   "recipe": "bench-u9u10-wiki",
+   "ref": "receipts/bench-u9u10-wiki/20261206T160321Z-79c87a3214ed",
+   "start": "2026-12-06T16:03:21Z"
+  },
+  {
+   "end": "2026-12-07T00:43:18Z",
+   "expect_s": 600,
+   "outcome": "INCOMPLETE (exit 1)",
+   "pin": "b10d680b9717a4b3029be413817c7bc9f890c7c1",
+   "recipe": "bench-wavefront-column",
+   "ref": "receipts/bench-wavefront-column/20261207T004248Z-b10d680b9717",
+   "start": "2026-12-07T00:42:48Z"
+  },
+  {
+   "end": "2026-12-07T01:55:24Z",
+   "expect_s": 600,
+   "outcome": "OUTCOME: STOP (G1 fails in at least one valid cell); valid cells 4/4",
+   "pin": "f5678994e2b7a242998029934d5fd0af3d1e7250",
+   "recipe": "bench-wavefront-column",
+   "ref": "receipts/bench-wavefront-column/20261207T015321Z-f5678994e2b7",
+   "start": "2026-12-07T01:53:21Z"
+  },
+  {
+   "end": "2026-12-08T12:35:05Z",
+   "expect_s": 1200,
+   "outcome": "COMPLETE registered grid; no acceptance verdict",
+   "pin": "200ea4b8f3183043b625e98aacdcefc54fd583b8",
+   "recipe": "bench-whole-output-prefault-i9",
+   "ref": "receipts/bench-whole-output-prefault-i9/20261208T122547Z-200ea4b8f318",
+   "start": "2026-12-08T12:25:47Z"
+  },
+  {
+   "end": "2026-12-06T16:57:25Z",
+   "expect_s": 1200,
+   "outcome": "VOID: A/A median differs by more than 3%; preserve all rows",
+   "pin": "fd3bc244b5e2ccbf587063ec747555b18e5c1455",
+   "recipe": "bench-zero-handover-transfer",
+   "ref": "receipts/bench-zero-handover-transfer/20261206T164518Z-fd3bc244b5e2",
+   "start": "2026-12-06T16:45:18Z"
+  }
+ ],
+ "schema": "research-flow/1",
+ "source": {
+  "evidence": "bd683a3ad3d38e92606a501cdb073828ad0e3fb0",
+  "master": "7171cff14cdaf966d34913c36eef057d60dea691",
+  "queue": "bench/workstation-queue.txt",
+  "since": "2026-12-03T00:00:00Z"
+ }
+}

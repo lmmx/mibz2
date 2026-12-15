@@ -1,0 +1,13 @@
+I8 median 684.7 ms range 674.5-733.4
+M4x4 median 307.6 ms range 301.8-343.1
+M4x8 median 284.7 ms range 273.8-315.8
+Q4x8 median 183.4 ms range 171.2-200.7
+I8/Q4x8: median 3.8093 3rd 3.6751 10th 3.9463 min 3.4724 max 4.0610
+M4x4/Q4x8: median 1.7191 3rd 1.6621 10th 1.8012 min 1.5824 max 1.8620
+M4x4/I8: median 0.4484 3rd 0.4390 10th 0.4791 min 0.4238 max 0.4970
+M4x8/Q4x8: median 1.5648 3rd 1.5099 10th 1.6123 min 1.4963 max 1.7856
+M4x8/I8: median 0.4147 3rd 0.3976 10th 0.4294 min 0.3850 max 0.4661
+Q4x8/I8: median 0.2625 3rd 0.2534 10th 0.2721 min 0.2462 max 0.2880
+primary M4x8/Q4x8: LOSES
+rho = (I8/M4x8)/(R8/R32): median 0.8859 3rd 0.8552 10th 0.9238
+secondary: REALISED

@@ -25,6 +25,12 @@ release bump_level="patch":
     # 🦀 And the benchmark's alternatives build (bench/alternatives), which has its own lock
     # and takes this crate by path: left behind, bench.yml's --locked build fails on master
     cargo update -p mibz2 --manifest-path bench/alternatives/Cargo.toml --quiet
+    # And bench/moonshot (its own lock, the crate by path; CI.yml builds it --locked): left
+    # behind at 0.5.24 by the 0.5.25 bump, it broke the moonshot job on master
+    cargo update -p mibz2 --manifest-path bench/moonshot/Cargo.toml --quiet
+    # And the §5a crossover's architecture-panel driver (bench/composition-transfer/driver, built
+    # --locked by its screen.py): left at 0.5.23, it failed to build at 0.5.25 and 0.5.26
+    cargo update -p mibz2 --manifest-path bench/composition-transfer/driver/Cargo.toml --quiet
 
     # 📝 Writing the crate's changelog with release-plz: CI publishes the crate to crates.io
     # at this version (the crates job in CI.yml)
@@ -119,6 +125,9 @@ ship-rust-and-python bump="patch" mode="":
     # 🦀 And the benchmark's alternatives build (bench/alternatives), which has its own lock
     # and takes this crate by path: left behind, bench.yml's --locked build fails on master
     cargo update -p mibz2 --manifest-path bench/alternatives/Cargo.toml --quiet
+    # And the other path-dependent locks built --locked (as in `release` above)
+    cargo update -p mibz2 --manifest-path bench/moonshot/Cargo.toml --quiet
+    cargo update -p mibz2 --manifest-path bench/composition-transfer/driver/Cargo.toml --quiet
 
     # 📝 Writing the changelog with release-plz
     release-plz update --allow-dirty

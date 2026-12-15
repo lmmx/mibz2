@@ -1,0 +1,3 @@
+input 44700 positions 10458867 labels 1335118 asks 4931382 checks 177798 visited 39811563
+prefix 1260004 skipped 200841 tail 1764382 maps 3431511 pieces 29950339
+epochs 142820 bases 2925970 retained 3076245 words 3272374 histories 301206 tiles 224649 tail_asks 11052854 all_asks 18721110

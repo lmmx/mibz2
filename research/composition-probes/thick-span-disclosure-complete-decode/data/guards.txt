@@ -1,0 +1,3 @@
+PASS guards: binary(n<=8) valid_bwt=69 partial_ok=215 cycles_refused=293; n5_fb_joins=3; shift100_joins=100; ladder(m=20->100)_joins=191->4462; periodic_allA_refused=3/3; valid_boundaries=7/7
+PASS 431/431 exact BWT+CRC on all 12 arms
+PASS 431/431 band-for-band identity on TS-Ref-16, TS-Fast-16, TS-Linked-{16,4,1}, TS-BTree-16 vs matched Open

@@ -1,0 +1,13 @@
+wiki4.bz2: 1724 blocks, 47.4 MB -> 838.8 MB (17.69x); c/B of output at 2.1 GHz, decode order, each stage's fastest of 5 passes
+  scanner (headers, Huffman)     0.52 c/B    6.2%
+  MTF + RLE2                     1.11 c/B   13.3%
+  T-vector build                 1.08 c/B   12.9%
+  walk, room (used)              5.40 c/B   64.6%
+  RLE1                           0.14 c/B    1.7%
+  CRC                            0.10 c/B    1.2%
+  segment assembly               0.23 c/B    2.7%  (within the walk)
+  walk, room + assembly as one   5.33 c/B  (not in the total: the walk's row, timed as one)
+  walk, flagged (before #37)     6.04 c/B  (not in the total)
+  walk, bitmap (before #4)      14.23 c/B  (not in the total)
+  walk, plain                   39.64 c/B  (not in the total)
+  total                          8.36 c/B  = 251 MB/s on one thread

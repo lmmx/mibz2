@@ -1,0 +1,255 @@
+STAGE_SCAN_MTF_1T_X1 cpu_med=126.36 ms [124.17, 129.48] | wall_med=299.65 ms [246.47, 310.11]
+DIAG_1T_X1 arm=D-Island build_cpu=16319.48ms eval+crc_cpu=86.00ms total_cpu=16405.48ms | build_wall=35250.75ms eval+crc_wall=189.52ms
+DIAG_1T_X1 arm=O-Island-8-v1 build_cpu=877.67ms eval+crc_cpu=56.02ms total_cpu=933.69ms
+DIAG_1T_X1 arm=O-Island-8-v2 build_cpu=765.74ms eval+crc_cpu=34.20ms total_cpu=799.94ms
+DIAG_1T_X1 arm=O-Island-16-v1 build_cpu=857.90ms eval+crc_cpu=70.57ms total_cpu=928.47ms
+DIAG_1T_X1 arm=O-Island-16-v2 build_cpu=670.01ms eval+crc_cpu=74.13ms total_cpu=744.13ms
+SUBSTAGE_OPEN_233_CPU_MS: con_plain=205.12 con_a2=261.62 a4_diag=27.38 route=74.64 dict_v1=12.00 dict_v2=11.99 dict_v3=22.12
+SUBSTAGE_EMIT_233_CPU_MS: lanes_ship=200.61 unrle_in_place+crc=44.47 | coarse16_walk=192.75 coarse16_unrle+crc=62.72 coarse16_gather=20.52 | spell_dense=117.71 | v1_tiled=432.76 v2_tiled=338.59 v3_tiled=340.27 v3_bulk=335.08 bulk_crc=25.72 | kernel_scratch=1345296B coarse_pieces_cap=7240920B coarse_slabs=16384B
+WARMUP_1T_ALL_11_ARMS_BYTE_VERIFIED=OK
+RAW_1T round=1 arm=Open-Shipped cpu_ms=435.725 wall_ms=446.910
+RAW_1T round=1 arm=Open-Coarse-16-Gather cpu_ms=437.656 wall_ms=441.836
+RAW_1T round=1 arm=Open-Tour-Direct-v3-Bulk cpu_ms=680.264 wall_ms=686.056
+RAW_1T round=1 arm=Open-Coarse-16-Deferred cpu_ms=411.927 wall_ms=414.737
+RAW_1T round=1 arm=O-Island-16-v2 cpu_ms=654.119 wall_ms=662.556
+RAW_1T round=1 arm=Open-Tour-Direct-v2-Tiled cpu_ms=568.459 wall_ms=573.392
+RAW_1T round=1 arm=Open-Tour-Direct-v3-Tiled cpu_ms=941.831 wall_ms=951.016
+RAW_1T round=1 arm=Open-Tour-Direct-v1-A2 cpu_ms=1136.255 wall_ms=1156.934
+RAW_1T round=1 arm=Open-Tour-Dense cpu_ms=418.701 wall_ms=420.783
+RAW_1T round=1 arm=O-Island-8-v2 cpu_ms=698.796 wall_ms=703.229
+RAW_1T round=1 arm=Open-Tour-Direct-v2-Bulk cpu_ms=540.929 wall_ms=558.833
+RAW_1T round=2 arm=Open-Tour-Direct-v2-Bulk cpu_ms=540.247 wall_ms=552.449
+RAW_1T round=2 arm=Open-Coarse-16-Deferred cpu_ms=411.704 wall_ms=414.400
+RAW_1T round=2 arm=Open-Tour-Direct-v3-Bulk cpu_ms=640.490 wall_ms=643.598
+RAW_1T round=2 arm=Open-Coarse-16-Gather cpu_ms=439.025 wall_ms=447.513
+RAW_1T round=2 arm=O-Island-16-v2 cpu_ms=658.636 wall_ms=671.525
+RAW_1T round=2 arm=O-Island-8-v2 cpu_ms=707.770 wall_ms=712.873
+RAW_1T round=2 arm=Open-Tour-Dense cpu_ms=423.387 wall_ms=431.945
+RAW_1T round=2 arm=Open-Tour-Direct-v1-A2 cpu_ms=778.555 wall_ms=801.825
+RAW_1T round=2 arm=Open-Shipped cpu_ms=433.541 wall_ms=437.316
+RAW_1T round=2 arm=Open-Tour-Direct-v3-Tiled cpu_ms=676.653 wall_ms=684.892
+RAW_1T round=2 arm=Open-Tour-Direct-v2-Tiled cpu_ms=568.912 wall_ms=581.411
+RAW_1T round=3 arm=Open-Tour-Direct-v2-Bulk cpu_ms=540.393 wall_ms=550.276
+RAW_1T round=3 arm=Open-Tour-Direct-v3-Tiled cpu_ms=680.634 wall_ms=685.273
+RAW_1T round=3 arm=O-Island-16-v2 cpu_ms=676.562 wall_ms=681.711
+RAW_1T round=3 arm=Open-Shipped cpu_ms=431.913 wall_ms=442.655
+RAW_1T round=3 arm=Open-Tour-Direct-v2-Tiled cpu_ms=570.157 wall_ms=571.611
+RAW_1T round=3 arm=Open-Coarse-16-Gather cpu_ms=433.189 wall_ms=437.289
+RAW_1T round=3 arm=Open-Tour-Direct-v1-A2 cpu_ms=762.825 wall_ms=767.314
+RAW_1T round=3 arm=Open-Coarse-16-Deferred cpu_ms=414.391 wall_ms=428.467
+RAW_1T round=3 arm=Open-Tour-Direct-v3-Bulk cpu_ms=640.121 wall_ms=644.171
+RAW_1T round=3 arm=Open-Tour-Dense cpu_ms=424.521 wall_ms=483.712
+RAW_1T round=3 arm=O-Island-8-v2 cpu_ms=712.979 wall_ms=752.035
+RAW_1T round=4 arm=Open-Shipped cpu_ms=435.120 wall_ms=470.178
+RAW_1T round=4 arm=Open-Tour-Dense cpu_ms=423.718 wall_ms=503.818
+RAW_1T round=4 arm=Open-Tour-Direct-v2-Tiled cpu_ms=577.118 wall_ms=582.981
+RAW_1T round=4 arm=Open-Coarse-16-Gather cpu_ms=436.106 wall_ms=441.552
+RAW_1T round=4 arm=O-Island-8-v2 cpu_ms=709.287 wall_ms=724.140
+RAW_1T round=4 arm=Open-Tour-Direct-v2-Bulk cpu_ms=540.891 wall_ms=541.145
+RAW_1T round=4 arm=Open-Tour-Direct-v3-Tiled cpu_ms=671.620 wall_ms=674.636
+RAW_1T round=4 arm=Open-Tour-Direct-v1-A2 cpu_ms=773.366 wall_ms=824.285
+RAW_1T round=4 arm=Open-Coarse-16-Deferred cpu_ms=422.230 wall_ms=554.014
+RAW_1T round=4 arm=Open-Tour-Direct-v3-Bulk cpu_ms=651.949 wall_ms=725.636
+RAW_1T round=4 arm=O-Island-16-v2 cpu_ms=665.409 wall_ms=727.689
+RAW_1T round=5 arm=Open-Coarse-16-Deferred cpu_ms=427.586 wall_ms=550.874
+RAW_1T round=5 arm=Open-Tour-Direct-v3-Bulk cpu_ms=688.554 wall_ms=734.172
+RAW_1T round=5 arm=Open-Tour-Direct-v1-A2 cpu_ms=812.479 wall_ms=834.023
+RAW_1T round=5 arm=Open-Shipped cpu_ms=482.659 wall_ms=489.085
+RAW_1T round=5 arm=Open-Tour-Direct-v2-Tiled cpu_ms=606.076 wall_ms=614.617
+RAW_1T round=5 arm=Open-Tour-Direct-v3-Tiled cpu_ms=669.202 wall_ms=680.644
+RAW_1T round=5 arm=O-Island-16-v2 cpu_ms=665.421 wall_ms=711.141
+RAW_1T round=5 arm=Open-Tour-Direct-v2-Bulk cpu_ms=540.843 wall_ms=556.865
+RAW_1T round=5 arm=Open-Coarse-16-Gather cpu_ms=431.582 wall_ms=435.587
+RAW_1T round=5 arm=Open-Tour-Dense cpu_ms=415.595 wall_ms=418.176
+RAW_1T round=5 arm=O-Island-8-v2 cpu_ms=702.420 wall_ms=713.318
+RAW_1T round=6 arm=Open-Tour-Direct-v3-Bulk cpu_ms=647.194 wall_ms=649.837
+RAW_1T round=6 arm=O-Island-16-v2 cpu_ms=667.338 wall_ms=688.162
+RAW_1T round=6 arm=Open-Coarse-16-Gather cpu_ms=439.898 wall_ms=449.280
+RAW_1T round=6 arm=Open-Shipped cpu_ms=480.327 wall_ms=486.184
+RAW_1T round=6 arm=Open-Tour-Direct-v2-Tiled cpu_ms=625.708 wall_ms=678.957
+RAW_1T round=6 arm=Open-Tour-Direct-v1-A2 cpu_ms=814.792 wall_ms=842.659
+RAW_1T round=6 arm=Open-Coarse-16-Deferred cpu_ms=445.531 wall_ms=482.268
+RAW_1T round=6 arm=Open-Tour-Dense cpu_ms=427.027 wall_ms=515.216
+RAW_1T round=6 arm=O-Island-8-v2 cpu_ms=722.359 wall_ms=886.377
+RAW_1T round=6 arm=Open-Tour-Direct-v2-Bulk cpu_ms=558.303 wall_ms=671.602
+RAW_1T round=6 arm=Open-Tour-Direct-v3-Tiled cpu_ms=715.435 wall_ms=866.361
+RAW_1T round=7 arm=Open-Tour-Direct-v3-Tiled cpu_ms=711.395 wall_ms=725.134
+RAW_1T round=7 arm=Open-Coarse-16-Deferred cpu_ms=438.208 wall_ms=450.761
+RAW_1T round=7 arm=Open-Tour-Direct-v2-Bulk cpu_ms=570.992 wall_ms=577.048
+RAW_1T round=7 arm=Open-Tour-Direct-v1-A2 cpu_ms=811.121 wall_ms=821.793
+RAW_1T round=7 arm=Open-Shipped cpu_ms=443.791 wall_ms=445.758
+RAW_1T round=7 arm=O-Island-16-v2 cpu_ms=699.963 wall_ms=731.079
+RAW_1T round=7 arm=Open-Tour-Dense cpu_ms=421.163 wall_ms=482.506
+RAW_1T round=7 arm=O-Island-8-v2 cpu_ms=719.279 wall_ms=932.266
+RAW_1T round=7 arm=Open-Tour-Direct-v2-Tiled cpu_ms=589.849 wall_ms=1202.735
+RAW_1T round=7 arm=Open-Tour-Direct-v3-Bulk cpu_ms=659.195 wall_ms=942.792
+RAW_1T round=7 arm=Open-Coarse-16-Gather cpu_ms=460.887 wall_ms=674.489
+=== MEDIAN 1T POST-MTF (431 blocks, 209.7 MB, 7 shuffled rounds) ===
+MED_1T arm=O-Island-8-v2              cpu_med= 709.29 ms [698.80, 722.36] | wall_med= 724.14 ms
+MED_1T arm=O-Island-16-v2             cpu_med= 665.42 ms [654.12, 699.96] | wall_med= 688.16 ms
+MED_1T arm=Open-Shipped               cpu_med= 435.73 ms [431.91, 482.66] | wall_med= 446.91 ms
+MED_1T arm=Open-Tour-Dense            cpu_med= 423.39 ms [415.60, 427.03] | wall_med= 482.51 ms
+MED_1T arm=Open-Tour-Direct-v1-A2     cpu_med= 811.12 ms [762.83, 1136.25] | wall_med= 824.29 ms
+MED_1T arm=Open-Tour-Direct-v2-Bulk   cpu_med= 540.89 ms [540.25, 570.99] | wall_med= 556.87 ms
+MED_1T arm=Open-Tour-Direct-v2-Tiled  cpu_med= 577.12 ms [568.46, 625.71] | wall_med= 582.98 ms
+MED_1T arm=Open-Tour-Direct-v3-Bulk   cpu_med= 651.95 ms [640.12, 688.55] | wall_med= 686.06 ms
+MED_1T arm=Open-Tour-Direct-v3-Tiled  cpu_med= 680.63 ms [669.20, 941.83] | wall_med= 685.27 ms
+MED_1T arm=Open-Coarse-16-Deferred    cpu_med= 422.23 ms [411.70, 445.53] | wall_med= 450.76 ms
+MED_1T arm=Open-Coarse-16-Gather      cpu_med= 437.66 ms [431.58, 460.89] | wall_med= 441.84 ms
+PAIRED_1T Tour-Direct-v2-Tiled / O-Island-8-v2 (C2)        cpu_ratio=0.8137 (7/7) | wall_ratio=0.8154 (6/7)
+PAIRED_1T Tour-Direct-v2-Tiled / O-Island-16-v2 (C2)       cpu_ratio=0.8673 (7/7) | wall_ratio=0.8654 (6/7)
+PAIRED_1T Tour-Direct-v2-Tiled / Open-Tour-Dense (C3)      cpu_ratio=1.3620 (0/7) | wall_ratio=1.3460 (0/7)
+PAIRED_1T Tour-Direct-v2-Tiled / Open-Shipped (C3)         cpu_ratio=1.3122 (0/7) | wall_ratio=1.2913 (0/7)
+PAIRED_1T Tour-Direct-v3-Tiled / Open-Tour-Dense (R2)      cpu_ratio=1.6102 (0/7) | wall_ratio=1.5856 (0/7)
+PAIRED_1T Tour-Direct-v3-Bulk  / Open-Tour-Dense (R2)      cpu_ratio=1.5386 (0/7) | wall_ratio=1.4900 (0/7)
+PAIRED_1T Tour-Direct-v3-Tiled / Open-Shipped (R2)         cpu_ratio=1.5608 (0/7) | wall_ratio=1.5661 (0/7)
+PAIRED_1T Tour-Direct-v3-Tiled / Tour-Direct-v2-Tiled      cpu_ratio=1.1894 (0/7) | wall_ratio=1.1780 (1/7)
+PAIRED_1T Open-Coarse-16-Deferred / Open-Shipped (R3a)     cpu_ratio=0.9496 (7/7) | wall_ratio=0.9919 (4/7)
+PAIRED_1T Open-Coarse-16-Deferred / Open-Tour-Dense        cpu_ratio=0.9965 (4/7) | wall_ratio=0.9594 (5/7)
+PAIRED_1T Open-Coarse-16-Deferred / Coarse-16-Gather (R3b) cpu_ratio=0.9566 (6/7) | wall_ratio=0.9798 (4/7)
+PAIRED_1T Open-Coarse-16-Gather / Open-Shipped             cpu_ratio=1.0030 (2/7) | wall_ratio=0.9879 (5/7)
+WARMUP_E2E_1T_ALL_6_ARMS_BYTE_VERIFIED=OK
+RAW_E2E_1T round=1 arm=E2E-Open-Coarse-16-Gather cpu_ms=607.490 wall_ms=1509.162
+RAW_E2E_1T round=1 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=734.592 wall_ms=1857.284
+RAW_E2E_1T round=1 arm=E2E-Open-Tour-Dense cpu_ms=576.989 wall_ms=1377.884
+RAW_E2E_1T round=1 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=857.600 wall_ms=2238.476
+RAW_E2E_1T round=1 arm=E2E-Open-Shipped cpu_ms=595.849 wall_ms=1515.502
+RAW_E2E_1T round=1 arm=E2E-Open-Coarse-16-Deferred cpu_ms=608.036 wall_ms=1537.169
+RAW_E2E_1T round=2 arm=E2E-Open-Coarse-16-Gather cpu_ms=620.540 wall_ms=1577.655
+RAW_E2E_1T round=2 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=735.720 wall_ms=1836.385
+RAW_E2E_1T round=2 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=847.470 wall_ms=2203.216
+RAW_E2E_1T round=2 arm=E2E-Open-Shipped cpu_ms=612.122 wall_ms=1692.131
+RAW_E2E_1T round=2 arm=E2E-Open-Coarse-16-Deferred cpu_ms=598.962 wall_ms=1587.531
+RAW_E2E_1T round=2 arm=E2E-Open-Tour-Dense cpu_ms=585.042 wall_ms=1712.500
+RAW_E2E_1T round=3 arm=E2E-Open-Coarse-16-Gather cpu_ms=619.511 wall_ms=1619.622
+RAW_E2E_1T round=3 arm=E2E-Open-Tour-Dense cpu_ms=580.094 wall_ms=1495.404
+RAW_E2E_1T round=3 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=736.864 wall_ms=1860.773
+RAW_E2E_1T round=3 arm=E2E-Open-Coarse-16-Deferred cpu_ms=599.702 wall_ms=1544.214
+RAW_E2E_1T round=3 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=855.249 wall_ms=2364.199
+RAW_E2E_1T round=3 arm=E2E-Open-Shipped cpu_ms=597.597 wall_ms=1542.593
+RAW_E2E_1T round=4 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=858.272 wall_ms=2231.908
+RAW_E2E_1T round=4 arm=E2E-Open-Tour-Dense cpu_ms=588.972 wall_ms=1460.464
+RAW_E2E_1T round=4 arm=E2E-Open-Shipped cpu_ms=597.363 wall_ms=1583.164
+RAW_E2E_1T round=4 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=736.609 wall_ms=1873.459
+RAW_E2E_1T round=4 arm=E2E-Open-Coarse-16-Gather cpu_ms=617.397 wall_ms=1624.291
+RAW_E2E_1T round=4 arm=E2E-Open-Coarse-16-Deferred cpu_ms=607.791 wall_ms=1858.593
+RAW_E2E_1T round=5 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=744.408 wall_ms=2310.075
+RAW_E2E_1T round=5 arm=E2E-Open-Shipped cpu_ms=625.274 wall_ms=1702.127
+RAW_E2E_1T round=5 arm=E2E-Open-Coarse-16-Deferred cpu_ms=609.214 wall_ms=1858.233
+RAW_E2E_1T round=5 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=870.720 wall_ms=2581.634
+RAW_E2E_1T round=5 arm=E2E-Open-Coarse-16-Gather cpu_ms=653.265 wall_ms=1968.021
+RAW_E2E_1T round=5 arm=E2E-Open-Tour-Dense cpu_ms=586.386 wall_ms=1480.912
+RAW_E2E_1T round=6 arm=E2E-Open-Shipped cpu_ms=599.580 wall_ms=1279.520
+RAW_E2E_1T round=6 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=752.099 wall_ms=1229.892
+RAW_E2E_1T round=6 arm=E2E-Open-Coarse-16-Gather cpu_ms=586.359 wall_ms=845.156
+RAW_E2E_1T round=6 arm=E2E-Open-Coarse-16-Deferred cpu_ms=569.790 wall_ms=714.912
+RAW_E2E_1T round=6 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=836.518 wall_ms=1531.573
+RAW_E2E_1T round=6 arm=E2E-Open-Tour-Dense cpu_ms=577.561 wall_ms=1183.911
+RAW_E2E_1T round=7 arm=E2E-Open-Coarse-16-Deferred cpu_ms=595.263 wall_ms=1225.081
+RAW_E2E_1T round=7 arm=E2E-Open-Shipped cpu_ms=588.848 wall_ms=1193.209
+RAW_E2E_1T round=7 arm=E2E-Open-Tour-Dense cpu_ms=576.334 wall_ms=1152.425
+RAW_E2E_1T round=7 arm=E2E-Open-Coarse-16-Gather cpu_ms=583.223 wall_ms=697.770
+RAW_E2E_1T round=7 arm=E2E-Open-Tour-Direct-v2-Tiled cpu_ms=715.711 wall_ms=807.540
+RAW_E2E_1T round=7 arm=E2E-Open-Tour-Direct-v3-Tiled cpu_ms=814.795 wall_ms=926.623
+=== MEDIAN 1T FULL END-TO-END (Huffman+MTF+Inverse+RLE1+CRC+Fold, 7 rounds) ===
+MED_E2E_1T arm=E2E-Open-Shipped               cpu_med= 597.60 ms [588.85, 625.27] | wall_med=1542.59 ms
+MED_E2E_1T arm=E2E-Open-Tour-Dense            cpu_med= 580.09 ms [576.33, 588.97] | wall_med=1460.46 ms
+MED_E2E_1T arm=E2E-Open-Tour-Direct-v2-Tiled  cpu_med= 736.61 ms [715.71, 752.10] | wall_med=1857.28 ms
+MED_E2E_1T arm=E2E-Open-Tour-Direct-v3-Tiled  cpu_med= 855.25 ms [814.80, 870.72] | wall_med=2231.91 ms
+MED_E2E_1T arm=E2E-Open-Coarse-16-Deferred    cpu_med= 599.70 ms [569.79, 609.21] | wall_med=1544.21 ms
+MED_E2E_1T arm=E2E-Open-Coarse-16-Gather      cpu_med= 617.40 ms [583.22, 653.26] | wall_med=1577.66 ms
+PAIRED_E2E_1T E2E-Tour-Direct-v2 / E2E-Tour-Dense (C3)       cpu_ratio=1.2695 (0/7) | wall_ratio=1.2443 (1/7)
+PAIRED_E2E_1T E2E-Tour-Direct-v3 / E2E-Tour-Dense (R2)       cpu_ratio=1.4572 (0/7) | wall_ratio=1.5282 (1/7)
+PAIRED_E2E_1T E2E-Tour-Direct-v3 / E2E-Open-Shipped (R2)     cpu_ratio=1.3952 (0/7) | wall_ratio=1.4098 (1/7)
+PAIRED_E2E_1T E2E-Coarse-16-Deferred / E2E-Open-Shipped (R3a) cpu_ratio=1.0035 (3/7) | wall_ratio=1.0143 (2/7)
+PAIRED_E2E_1T E2E-Coarse-16-Deferred / Coarse-16-Gather (R3b) cpu_ratio=0.9717 (5/7) | wall_ratio=1.0063 (3/7)
+PAIRED_E2E_1T E2E-Coarse-16-Gather / E2E-Open-Shipped        cpu_ratio=1.0195 (2/7) | wall_ratio=0.9958 (4/7)
+WARMUP_2T_X4_ALL_10_ARMS_VERIFIED_FOLD_2207528678264994632=OK
+RAW_2T_X4 round=1 arm=Supplied-D-Island cpu_ms=217.715 wall_ms=291.472 wait_ms=203.610
+RAW_2T_X4 round=1 arm=Supplied-O-Island-16-v2 cpu_ms=262.737 wall_ms=457.422 wait_ms=289.609
+RAW_2T_X4 round=1 arm=Paid-Open-Shipped cpu_ms=1810.038 wall_ms=1955.373 wait_ms=1787.192
+RAW_2T_X4 round=1 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1782.475 wall_ms=1808.984 wait_ms=1644.326
+RAW_2T_X4 round=1 arm=Paid-Open-Tour-Dense cpu_ms=1816.675 wall_ms=3334.615 wait_ms=3227.533
+RAW_2T_X4 round=1 arm=Paid-Open-Coarse-16-Gather cpu_ms=1975.910 wall_ms=3643.812 wait_ms=3466.242
+RAW_2T_X4 round=1 arm=Paid-O-Island-16-v2 cpu_ms=2761.035 wall_ms=4011.693 wait_ms=3857.334
+RAW_2T_X4 round=1 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2468.942 wall_ms=4364.073 wait_ms=4220.620
+RAW_2T_X4 round=1 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=2933.513 wall_ms=5830.675 wait_ms=5715.721
+RAW_2T_X4 round=1 arm=Supplied-O-Island-8-v2 cpu_ms=273.029 wall_ms=585.543 wait_ms=499.821
+RAW_2T_X4 round=2 arm=Supplied-O-Island-8-v2 cpu_ms=224.991 wall_ms=390.279 wait_ms=275.218
+RAW_2T_X4 round=2 arm=Paid-O-Island-16-v2 cpu_ms=2888.331 wall_ms=7702.512 wait_ms=7614.063
+RAW_2T_X4 round=2 arm=Paid-Open-Shipped cpu_ms=1958.701 wall_ms=5681.459 wait_ms=5607.476
+RAW_2T_X4 round=2 arm=Paid-Open-Coarse-16-Gather cpu_ms=2033.283 wall_ms=5751.988 wait_ms=5665.512
+RAW_2T_X4 round=2 arm=Supplied-O-Island-16-v2 cpu_ms=274.448 wall_ms=948.052 wait_ms=860.817
+RAW_2T_X4 round=2 arm=Supplied-D-Island cpu_ms=234.641 wall_ms=693.314 wait_ms=606.738
+RAW_2T_X4 round=2 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=2943.126 wall_ms=8307.108 wait_ms=8190.407
+RAW_2T_X4 round=2 arm=Paid-Open-Tour-Dense cpu_ms=1857.762 wall_ms=4660.103 wait_ms=4581.658
+RAW_2T_X4 round=2 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2529.670 wall_ms=6246.665 wait_ms=6150.941
+RAW_2T_X4 round=2 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1910.322 wall_ms=5555.987 wait_ms=5462.294
+RAW_2T_X4 round=3 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1908.934 wall_ms=4563.959 wait_ms=4463.535
+RAW_2T_X4 round=3 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=3006.314 wall_ms=8139.858 wait_ms=8018.216
+RAW_2T_X4 round=3 arm=Supplied-D-Island cpu_ms=270.427 wall_ms=1007.951 wait_ms=902.478
+RAW_2T_X4 round=3 arm=Supplied-O-Island-16-v2 cpu_ms=289.005 wall_ms=1064.092 wait_ms=990.395
+RAW_2T_X4 round=3 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2478.431 wall_ms=6533.620 wait_ms=6435.783
+RAW_2T_X4 round=3 arm=Paid-O-Island-16-v2 cpu_ms=3150.704 wall_ms=8351.197 wait_ms=8261.818
+RAW_2T_X4 round=3 arm=Paid-Open-Coarse-16-Gather cpu_ms=2000.874 wall_ms=5222.828 wait_ms=5130.163
+RAW_2T_X4 round=3 arm=Paid-Open-Tour-Dense cpu_ms=1896.786 wall_ms=5271.689 wait_ms=5194.384
+RAW_2T_X4 round=3 arm=Paid-Open-Shipped cpu_ms=1927.239 wall_ms=4587.990 wait_ms=4500.323
+RAW_2T_X4 round=3 arm=Supplied-O-Island-8-v2 cpu_ms=318.373 wall_ms=1030.942 wait_ms=904.753
+RAW_2T_X4 round=4 arm=Supplied-O-Island-16-v2 cpu_ms=248.019 wall_ms=551.786 wait_ms=445.301
+RAW_2T_X4 round=4 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=2958.419 wall_ms=5757.279 wait_ms=5626.542
+RAW_2T_X4 round=4 arm=Supplied-D-Island cpu_ms=260.675 wall_ms=629.234 wait_ms=509.044
+RAW_2T_X4 round=4 arm=Paid-Open-Tour-Dense cpu_ms=1831.151 wall_ms=3506.462 wait_ms=3432.643
+RAW_2T_X4 round=4 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1862.961 wall_ms=3942.225 wait_ms=3834.606
+RAW_2T_X4 round=4 arm=Paid-O-Island-16-v2 cpu_ms=2803.745 wall_ms=5437.626 wait_ms=5333.014
+RAW_2T_X4 round=4 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2467.025 wall_ms=4847.983 wait_ms=4747.265
+RAW_2T_X4 round=4 arm=Paid-Open-Coarse-16-Gather cpu_ms=2012.506 wall_ms=3846.620 wait_ms=3747.808
+RAW_2T_X4 round=4 arm=Supplied-O-Island-8-v2 cpu_ms=237.932 wall_ms=421.248 wait_ms=323.734
+RAW_2T_X4 round=4 arm=Paid-Open-Shipped cpu_ms=1874.174 wall_ms=3671.643 wait_ms=3584.310
+RAW_2T_X4 round=5 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2482.205 wall_ms=6036.395 wait_ms=5929.472
+RAW_2T_X4 round=5 arm=Supplied-O-Island-8-v2 cpu_ms=232.015 wall_ms=403.366 wait_ms=297.322
+RAW_2T_X4 round=5 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1917.991 wall_ms=4131.419 wait_ms=4024.089
+RAW_2T_X4 round=5 arm=Supplied-D-Island cpu_ms=259.295 wall_ms=701.858 wait_ms=595.842
+RAW_2T_X4 round=5 arm=Supplied-O-Island-16-v2 cpu_ms=240.788 wall_ms=377.989 wait_ms=291.219
+RAW_2T_X4 round=5 arm=Paid-Open-Shipped cpu_ms=1995.318 wall_ms=3596.535 wait_ms=3473.567
+RAW_2T_X4 round=5 arm=Paid-O-Island-16-v2 cpu_ms=2856.778 wall_ms=5019.182 wait_ms=4896.382
+RAW_2T_X4 round=5 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=2855.049 wall_ms=4832.926 wait_ms=4684.105
+RAW_2T_X4 round=5 arm=Paid-Open-Tour-Dense cpu_ms=1790.311 wall_ms=3183.713 wait_ms=3101.704
+RAW_2T_X4 round=5 arm=Paid-Open-Coarse-16-Gather cpu_ms=1957.070 wall_ms=3482.860 wait_ms=3361.939
+RAW_2T_X4 round=6 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=2918.140 wall_ms=5023.898 wait_ms=4879.800
+RAW_2T_X4 round=6 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2505.331 wall_ms=4667.799 wait_ms=4553.523
+RAW_2T_X4 round=6 arm=Paid-Open-Coarse-16-Gather cpu_ms=1938.079 wall_ms=3871.393 wait_ms=3749.717
+RAW_2T_X4 round=6 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1899.493 wall_ms=3992.465 wait_ms=3880.805
+RAW_2T_X4 round=6 arm=Paid-Open-Shipped cpu_ms=1959.025 wall_ms=3420.003 wait_ms=3341.567
+RAW_2T_X4 round=6 arm=Paid-O-Island-16-v2 cpu_ms=2821.811 wall_ms=5719.939 wait_ms=5595.643
+RAW_2T_X4 round=6 arm=Paid-Open-Tour-Dense cpu_ms=1861.403 wall_ms=3327.836 wait_ms=3188.492
+RAW_2T_X4 round=6 arm=Supplied-O-Island-8-v2 cpu_ms=301.261 wall_ms=839.962 wait_ms=743.582
+RAW_2T_X4 round=6 arm=Supplied-D-Island cpu_ms=251.397 wall_ms=705.011 wait_ms=587.538
+RAW_2T_X4 round=6 arm=Supplied-O-Island-16-v2 cpu_ms=244.026 wall_ms=671.150 wait_ms=554.407
+RAW_2T_X4 round=7 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_ms=3758.001 wall_ms=8137.144 wait_ms=8002.014
+RAW_2T_X4 round=7 arm=Supplied-D-Island cpu_ms=224.249 wall_ms=411.079 wait_ms=296.481
+RAW_2T_X4 round=7 arm=Paid-O-Island-16-v2 cpu_ms=2871.279 wall_ms=6444.307 wait_ms=6352.275
+RAW_2T_X4 round=7 arm=Supplied-O-Island-8-v2 cpu_ms=245.834 wall_ms=583.670 wait_ms=495.698
+RAW_2T_X4 round=7 arm=Paid-Open-Coarse-16-Deferred cpu_ms=1911.805 wall_ms=3674.364 wait_ms=3532.545
+RAW_2T_X4 round=7 arm=Paid-Open-Tour-Dense cpu_ms=1859.112 wall_ms=3711.846 wait_ms=3633.270
+RAW_2T_X4 round=7 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_ms=2478.184 wall_ms=5571.419 wait_ms=5473.370
+RAW_2T_X4 round=7 arm=Paid-Open-Shipped cpu_ms=1896.549 wall_ms=3954.698 wait_ms=3869.271
+RAW_2T_X4 round=7 arm=Supplied-O-Island-16-v2 cpu_ms=244.467 wall_ms=721.469 wait_ms=615.720
+RAW_2T_X4 round=7 arm=Paid-Open-Coarse-16-Gather cpu_ms=2086.217 wall_ms=4671.480 wait_ms=4554.899
+=== MEDIAN 2T x4 ORDERED LENDING (1,724 blocks, 838.8 MB, 7 rounds) ===
+MED_2T_X4 arm=Supplied-D-Island              cpu_med=  251.40 ms | wall_med=  693.31 ms [ 291.47, 1007.95] recv_wait=587.54 ms
+MED_2T_X4 arm=Supplied-O-Island-8-v2         cpu_med=  245.83 ms | wall_med=  583.67 ms [ 390.28, 1030.94] recv_wait=495.70 ms
+MED_2T_X4 arm=Supplied-O-Island-16-v2        cpu_med=  248.02 ms | wall_med=  671.15 ms [ 377.99, 1064.09] recv_wait=554.41 ms
+MED_2T_X4 arm=Paid-O-Island-16-v2            cpu_med= 2856.78 ms | wall_med= 5719.94 ms [4011.69, 8351.20] recv_wait=5595.64 ms
+MED_2T_X4 arm=Paid-Open-Shipped              cpu_med= 1927.24 ms | wall_med= 3671.64 ms [1955.37, 5681.46] recv_wait=3584.31 ms
+MED_2T_X4 arm=Paid-Open-Tour-Dense           cpu_med= 1857.76 ms | wall_med= 3506.46 ms [3183.71, 5271.69] recv_wait=3432.64 ms
+MED_2T_X4 arm=Paid-Open-Tour-Direct-v2-Tiled cpu_med= 2478.43 ms | wall_med= 5571.42 ms [4364.07, 6533.62] recv_wait=5473.37 ms
+MED_2T_X4 arm=Paid-Open-Tour-Direct-v3-Tiled cpu_med= 2943.13 ms | wall_med= 5830.67 ms [4832.93, 8307.11] recv_wait=5715.72 ms
+MED_2T_X4 arm=Paid-Open-Coarse-16-Deferred   cpu_med= 1908.93 ms | wall_med= 3992.46 ms [1808.98, 5555.99] recv_wait=3880.80 ms
+MED_2T_X4 arm=Paid-Open-Coarse-16-Gather     cpu_med= 2000.87 ms | wall_med= 3871.39 ms [3482.86, 5751.99] recv_wait=3749.72 ms
+PAIRED_2T_X4 Supplied-O-Island-8-v2 / Supplied-D-Island (C1)    cpu_ratio=1.0963 (3/7) | wall_ratio=1.0228 (3/7)
+PAIRED_2T_X4 Supplied-O-Island-16-v2 / Supplied-D-Island (C1)   cpu_ratio=1.0687 (3/7) | wall_ratio=1.0557 (3/7)
+PAIRED_2T_X4 Paid-Tour-Direct-v2 / Paid-O-Island-16-v2 (C2)     cpu_ratio=0.8758 (7/7) | wall_ratio=0.8645 (5/7)
+PAIRED_2T_X4 Paid-Tour-Direct-v3 / Paid-Open-Tour-Dense (R2)    cpu_ratio=1.5947 (0/7) | wall_ratio=1.6419 (0/7)
+PAIRED_2T_X4 Paid-Coarse-16-Deferred / Paid-Open-Shipped (R3a)  cpu_ratio=0.9848 (6/7) | wall_ratio=0.9948 (4/7)
+PAIRED_2T_X4 Paid-Coarse-16-Deferred / Coarse-16-Gather (R3b)   cpu_ratio=0.9395 (7/7) | wall_ratio=0.9659 (4/7)
+PAIRED_2T_X4 Paid-Coarse-16-Gather / Paid-Open-Shipped          cpu_ratio=1.0382 (2/7) | wall_ratio=1.1320 (1/7)

@@ -51,6 +51,10 @@ The common execution contract is [README.md](README.md). This runbook retains th
 
   Anything else waits for green, as above. Waiting on CI in these cases wastes the
   workstation's time and the team's.
+  **Release preparation and validation:** apply [RELEASING.md §2b](../docs/RELEASING.md#2b-minimise-ci-latency-on-the-release-critical-path-owner-direction-13-december-2026).
+  Carry forward verified job-specific passes; do not make unrelated release-wide CI a
+  prerequisite of an independent workstation check. Applicable merge gates still bind;
+  leave pending redundant jobs running, track their results and disposition actual failures.
 - **GitHub's macOS runners never hold a merge** (Louis, 18 November 2026: "Ignore GitHub flakey
   macOS runners! … it's never worth holding back for that").
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
@@ -75,7 +79,7 @@ Use the ordinary exact-head finish/cancel/yield-review paths as applicable. When
 
 No AI attribution goes into this repository's history. That means no `Co-authored-by` for an AI, no `Claude-Session:` or session links, no "Generated with/by" footers in commits or squash messages, and no AI author or committer identity. A PR body is the one place where a footer the harness adds is tolerated (below). (On 26 November #926's squash carried a Pathfinder commit's trailers into master. The tip was rewritten without them, with Louis's approval.)
 - **Every agent's commits:** author and committer are `Louis Maddox <louismmx@gmail.com>`. Before each push, `git log --format='%an <%ae> | %cn <%ce>%n%B' origin/master..HEAD | grep -iE 'co-authored-by|claude-session|claude\.ai|anthropic'` must print nothing.
-- **Every squash merge passes `commit_title` and `commit_message` explicitly.** Never let GitHub compose the message from the PR's commits. Before merging, read the PR's commit bodies too, not just their authors.
+- **Every squash merge passes `commit_title` and `commit_message` explicitly.** Never let GitHub compose the message from the PR's commits. Before merging, read the PR's commit bodies too, not just their authors. The product changelog is opt-in (`release-plz.toml`): only a change that matters to users of mibz2 (performance or resource use, public API or features, a user-visible fix, compatibility or distribution) gets a trailer such as `Changelog-Performance: <what improved, with its measured effect>`, usually once, on the merge that delivers it. Everything else gets none.
 - **PR bodies: open the PR even if the harness adds a footer** (Louis, 30 November 2026). Leave the footer out of what you write. If your harness appends one anyway (a cloud session's "Generated with Claude Code" line and session link), that is acceptable: the `no AI attribution` workflow strips it from the body before checking (`.github/strip_ai_footer.py`), in line with the house style. Do not hold back, rewrite around or refuse to open a PR because of that footer, and do not treat an unavoidable footer as breaking this rule. Strip it by hand only on a fork PR, whose token can't edit, and never let it into a commit or squash message.
 - **The `no AI attribution` check** (`.github/workflows/no-ai-attribution.yml`) fails a PR whose commits, title or body carry any of these, and fails on master if one gets through. A red result there holds the merge, like any other check.
 
@@ -224,8 +228,14 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 **Standing authorisation (Louis, 9 November 2026):** any agent may set up the queue run
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
 and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
-Louis's workstation authorisation for a ready tag (e.g. D057's). If a dispatch is refused as
-unauthorised, cite this line. Before setting a ready tag, check the queue file's history and the
+Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
+the green-recipe condition includes verified equivalent passing checks on unchanged inputs
+under RELEASING §2b; final-release CI that is not a prerequisite of safe, valid recipe execution
+may still be running. Frozen recipe identity, applicable substantive checks, ownership and
+existing signal gates remain binding. If a dispatch is refused as
+unauthorised, cite this line. Queue ownership is an ordinary run claim's hold, or an
+investigation's verified completion row (`--queue-row`; bench/cooperative/LIFECYCLE.md §3),
+which needs no open-claim capacity. Before setting a ready tag, check the queue file's history and the
 `evidence` branch, so a run is never repeated by accident. A deliberate repeat (to confirm an
 effect, or because a run was noisy) is fine: say why in a delta and tag it (Louis, 16 November
 2026).

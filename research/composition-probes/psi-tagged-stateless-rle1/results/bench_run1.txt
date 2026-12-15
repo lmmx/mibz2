@@ -1,0 +1,1 @@
+Kernels: avx2=true clmul=true

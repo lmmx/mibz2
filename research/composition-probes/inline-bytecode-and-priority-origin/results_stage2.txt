@@ -1,0 +1,36 @@
+CORPUS: corpora/wikidata.bz2 (11854933 B compressed -> 209700196 B expanded, x1 fold=2558653476143091301)
+
+=== PART A1: PROGRAMME FOOTPRINT & #3101 20 MiB L3 ROTATION RESIDENCY ===
+PARITY PASS (x4): IS_ref, IB_std, IB_pair32, IB_run all exact 838,800,784 B, fold=2207528678264994632
+x1 breakdown: literal_islands=25333247 B, distinct_excursions=13756884 B, excursion_output=184373310 B
+IS_ref x4: pool=156415692 B, ops=144365696 B, stops=384928 B, hdr=165504 B -> TOTAL=301331820 B (301.33 MB)
+IB_std x4: dict_pool=54933420 B, dict_meta=3928256 B, stream=124484600 B, hdr=165504 B -> TOTAL=183511780 B (183.51 MB, -39.10% vs IS_ref)
+IB_pair32 x4: dict_pool=54933420 B, lit_stream=101437488 B, ops=44551792 B (11137948 ops), stops=384928 B, hdr=165504 B -> TOTAL=201473132 B (201.47 MB, -33.14% vs IS_ref)
+IB_run x4: dict_pool=85476804 B, dict_meta=8248192 B, stream=134317164 B, hdr=165504 B -> TOTAL=228207664 B (228.21 MB, -24.27% vs IS_ref)
+IB_std counts (x1): lit_bytes=25331788 exc_refs=1914215 stops=12029 dict_entries=122758
+IB_run counts (x1): lit_bytes=27802708 exc_refs=1901512 stops=12029 dict_entries=257756
+
+#3101 Rotation Residency Audit (x4, 20 MiB = 20,971,520 B):
+| Prog | Cell | W | Groups | Windows | Median B | Max B | >20 MiB | >19 MiB | >18 MiB |
+| IS_ref | P | 9 | 933 | 916 | 21916128 | 23165492 | 915/916 | 916/916 | 916/916 |
+| IS_ref | C | 9 | 1724 | 1707 | 11121325 | 18217673 | 0/1707 | 0/1707 | 0/1707 |
+| IS_ref | F | 5 | 933 | 924 | 12171370 | 13056874 | 0/924 | 0/924 | 0/924 |
+| IS_ref | S | 7 | 933 | 920 | 17045975 | 18217599 | 0/920 | 0/920 | 0/920 |
+| IB_std | P | 9 | 933 | 916 | 19667434 | 20786064 | 0/916 | 276/916 | 915/916 |
+| IB_std | C | 9 | 1724 | 1707 | 9976018 | 16345376 | 0/1707 | 0/1707 | 0/1707 |
+| IB_std | F | 5 | 933 | 924 | 10919842 | 11706892 | 0/924 | 0/924 | 0/924 |
+| IB_std | S | 7 | 933 | 920 | 15293948 | 16345306 | 0/920 | 0/920 | 0/920 |
+| IB_pair32 | P | 9 | 933 | 916 | 20013415 | 21114198 | 24/916 | 571/916 | 916/916 |
+| IB_pair32 | C | 9 | 1724 | 1707 | 10145019 | 16601443 | 0/1707 | 0/1707 | 0/1707 |
+| IB_pair32 | F | 5 | 933 | 924 | 11114186 | 11892225 | 0/924 | 0/924 | 0/924 |
+| IB_pair32 | S | 7 | 933 | 920 | 15565233 | 16601373 | 0/920 | 0/920 | 0/920 |
+| IB_run | P | 9 | 933 | 916 | 20498390 | 21645729 | 228/916 | 867/916 | 916/916 |
+| IB_run | C | 9 | 1724 | 1707 | 10344487 | 17010222 | 0/1707 | 0/1707 | 0/1707 |
+| IB_run | F | 5 | 933 | 924 | 11365609 | 12338683 | 0/924 | 0/924 | 0/924 |
+| IB_run | S | 7 | 933 | 920 | 15907054 | 17010222 | 0/920 | 0/920 | 0/920 |
+
+=== PART A2: SUPPLIED EVALUATOR BENCHMARK (7 rounds, x4 = 838.8 MB/call) ===
+1T_single: IS_ref=1261.44 ms | IB_std=1786.80 ms (1.3516x) | IB_pair32=1497.69 ms (1.2552x) | IB_run=1783.49 ms (1.3819x)
+2W_grouped: IS_ref=768.21 ms | IB_std=927.76 ms (1.2465x) | IB_pair32=871.75 ms (1.1513x) | IB_run=944.00 ms (1.2145x)
+
+=== PART A3: COMPLETE PAID ACQUISITION-TO-DELIVERY LEDGER (x1, 431 blocks, 5 rounds) ===

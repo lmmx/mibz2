@@ -147,6 +147,18 @@
 //!   `bz2ngrs` (Softleif's Rust port of bz2-ng: `DecompressReader`), single-threaded;
 //!   `bz2ngrs-oneshot` (`Decoder::decompress_all_to_vec` on the file read whole), beside
 //!   `mibz2-oneshot` (`mibz2::decode` likewise), so the readers' cost shows apart;
+//! - `mibz2-whole` (`mibz2::decode_parallel` on the file read whole: the shipped whole-output
+//!   path, each block placed at its offset and written there by copier threads),
+//!   `mibz2-whole-firsttouch` (the same decoder with the previous assembly, #3294's: a helper
+//!   first-touches the output ahead of the reader, which copies every block:
+//!   `whole-output-parallel-placement-production`) and `mibz2-whole-append` (the same decoder
+//!   with the assembly before that, every block appended on the reader with
+//!   `extend_from_slice` into `Vec::with_capacity(4 x input)`): `decode-parallel-prefault-output`;
+//! - `mibz2-inmem` and `mibz2-inmem-lent` (`BzReader::parallel_in_memory` on the file read whole,
+//!   read through `Read` or each block lent through `fill_buf`: the public in-memory reader,
+//!   0.5.27 on), beside `mibz2-mem` and `mibz2-mem-lent` (`BzReader::parallel` over the same
+//!   bytes in memory, likewise): its matched reference. Their `last_byte_s - read_s` is the
+//!   reader's own span, the input already in memory (bench-release-in-memory);
 //! - `bz2ng` (bz2-ng's C `bzip2 -dc`, the program AB_BZ2NG names: bench/compete.sh builds
 //!   it), single-threaded.
 //!
@@ -189,6 +201,25 @@
 //! error is reported in the record, and the child exits normally. For untimed checks only,
 //! never set by `ab run`: `AB_SHA256=1` adds `sha256`, a SHA-256 of the output (null
 //! without it), and `AB_READ_BUF=BYTES` sets the read buffer (4 MiB without it).
+//!
+//! **Phase spans** (claim whole-output-timing-fidelity; owner direction 14 December 2026,
+//! benchmark fidelity): `wall` is unchanged, one region from before the decode to after
+//! the output is verified, and keeps its meaning in every scorer and recorded bundle.
+//! Inside it, on the same clock and only for in-process arms that mark them, the record
+//! adds: for the whole-output arms (`mibz2-whole`, `mibz2-whole-firsttouch`, `mibz2-whole-append`, `mibz2-oneshot`)
+//! and, with `last_byte_s` as well, the in-memory reader arms (`mibz2-inmem`, `mibz2-inmem-lent`, `mibz2-mem`, `mibz2-mem-lent`)
+//! `read_s` (reading the compressed file whole), `api_s` (the decode call alone, to its
+//! return with every output byte in one `Vec`) and `verify_s` (the harness's serial hash
+//! of that `Vec`, single-threaded, after the call returned); and for the streaming arms
+//! `last_byte_s` (from the region's start to the read that returned end of file: the
+//! consumer's hash, overlapped with the decode, inside it; the reader's drop and every
+//! later teardown after it). `read_s + api_s` is the public API's return latency on a
+//! file read whole, `verify_s` the verification the whole-output arms pay serially and the
+//! streaming arms overlap, and `wall` the total elapsed. A comparison of architectures
+//! names its boundary: `wall` against `wall` (each consumer's verification inside), or a
+//! whole arm's `read_s + api_s` against a streaming arm's `last_byte_s` less its consumer's
+//! hash, never a mixture; no span replaces `wall` as a throughput figure. Absent for
+//! program arms and for arms that do not mark them.
 
 #[path = "../tests/common/mod.rs"]
 mod common;
@@ -1205,6 +1236,7 @@ fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> 
     loop {
         match r.read(&mut buf) {
             Ok(0) => {
+                marks().last_byte = Some(Instant::now());
                 last();
                 return Ok(());
             }
@@ -1215,6 +1247,186 @@ fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> 
                 return Err(e.to_string());
             }
         }
+    }
+}
+
+/// The phase marks of one in-process run (`read_s`, `api_s`, `verify_s`, `last_byte_s`:
+/// the header's *Phase spans*): the region's start, set by the child just before its clock
+/// starts, then each mark as the arm passes it. Main thread only; a mark costs one
+/// `Instant::now()`.
+#[derive(Clone, Copy, Default)]
+struct Marks {
+    start: Option<Instant>,
+    read: Option<Instant>,
+    api: Option<Instant>,
+    verified: Option<Instant>,
+    last_byte: Option<Instant>,
+}
+
+static MARKS: std::sync::Mutex<Marks> = std::sync::Mutex::new(Marks {
+    start: None,
+    read: None,
+    api: None,
+    verified: None,
+    last_byte: None,
+});
+
+fn marks() -> std::sync::MutexGuard<'static, Marks> {
+    MARKS.lock().unwrap_or_else(|p| p.into_inner())
+}
+
+impl Marks {
+    /// The record's phase fields (each with a leading comma), empty where none was marked.
+    /// Spans are differences of marks taken in order on one clock, so a whole arm's
+    /// `read_s + api_s + verify_s` never exceeds the `wall` measured around them
+    fn json(&self) -> String {
+        let span = |a: Option<Instant>, b: Option<Instant>| match (a, b) {
+            (Some(a), Some(b)) => Some(b.saturating_duration_since(a).as_secs_f64()),
+            _ => None,
+        };
+        let mut out = String::new();
+        for (name, v) in [
+            ("read_s", span(self.start, self.read)),
+            ("api_s", span(self.read, self.api)),
+            ("verify_s", span(self.api, self.verified)),
+            ("last_byte_s", span(self.start, self.last_byte)),
+        ] {
+            if let Some(v) = v {
+                out += &format!(",\"{name}\":{v:.6}");
+            }
+        }
+        out
+    }
+}
+
+/// A whole-output arm's run, marked: the file read whole, the decode call, then the
+/// serial hash of its output
+fn whole(
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+    call: impl FnOnce(&[u8]) -> Result<Vec<u8>, String>,
+) -> Result<(), String> {
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    marks().read = Some(Instant::now());
+    let out = call(&data)?;
+    marks().api = Some(Instant::now());
+    h.update(&out);
+    marks().verified = Some(Instant::now());
+    last();
+    Ok(())
+}
+
+/// An in-memory reader arm's run (`mibz2-inmem`, `mibz2-inmem-lent`, `mibz2-mem`,
+/// `mibz2-mem-lent`), marked: the file read whole into memory (`read_s`), then the reader built
+/// over it and drained to its last byte (`last_byte_s`), every byte hashed as it is delivered.
+/// `last_byte_s - read_s` is the in-memory reader's own span: construction, decoding and
+/// delivery of every byte, with the input already in memory.
+fn in_memory(
+    arm: &str,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    use std::io::Cursor;
+    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    marks().read = Some(Instant::now());
+    match arm {
+        "mibz2-inmem" => drain(mibz2::BzReader::parallel_in_memory(data, threads), h, last),
+        "mibz2-inmem-lent" => {
+            drain_lent(mibz2::BzReader::parallel_in_memory(data, threads), h, last)
+        }
+        "mibz2-mem" => drain(
+            mibz2::BzReader::parallel(Cursor::new(data), threads),
+            h,
+            last,
+        ),
+        _ => drain_lent(
+            mibz2::BzReader::parallel(Cursor::new(data), threads),
+            h,
+            last,
+        ),
+    }
+}
+
+/// `drain`, each block lent through `fill_buf` and hashed where the reader holds it
+fn drain_lent(mut r: impl std::io::BufRead, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
+    loop {
+        let n = match r.fill_buf() {
+            Ok([]) => {
+                marks().last_byte = Some(Instant::now());
+                last();
+                return Ok(());
+            }
+            Ok(b) => {
+                h.update(b);
+                b.len()
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => {
+                record_err_id(&e);
+                return Err(e.to_string());
+            }
+        };
+        r.consume(n);
+    }
+}
+
+#[cfg(test)]
+mod marks_tests {
+    use super::*;
+
+    /// A whole arm's spans are consecutive and lie inside the region; unmarked spans are
+    /// left out, and nothing is added for an arm that marks nothing
+    #[test]
+    fn whole_spans_partition_inside_wall() {
+        assert_eq!(Marks::default().json(), "");
+        let t0 = Instant::now();
+        let m = Marks {
+            start: Some(t0),
+            read: Some(t0 + Duration::from_millis(3)),
+            api: Some(t0 + Duration::from_millis(50)),
+            verified: Some(t0 + Duration::from_millis(80)),
+            last_byte: None,
+        };
+        let j = format!("{{\"wall\":0.081{}}}", m.json());
+        let (r, a, v) = (
+            json_f(&j, "read_s"),
+            json_f(&j, "api_s"),
+            json_f(&j, "verify_s"),
+        );
+        assert!((r - 0.003).abs() < 1e-9 && (a - 0.047).abs() < 1e-9 && (v - 0.030).abs() < 1e-9);
+        assert!(r + a + v <= json_f(&j, "wall"));
+        assert!(!j.contains("last_byte_s"));
+        let s = Marks {
+            start: Some(t0),
+            last_byte: Some(t0 + Duration::from_millis(7)),
+            ..Marks::default()
+        };
+        assert_eq!(s.json(), ",\"last_byte_s\":0.007000");
+    }
+
+    /// The whole-output arms mark read, return and verification in order, with the output
+    /// hashed exactly as before (the spans add nothing to the hash)
+    #[test]
+    fn whole_marks_in_order() {
+        let dir = std::env::temp_dir().join(format!("ab-marks-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("x.bin");
+        std::fs::write(&path, b"abc").unwrap();
+        let t0 = Instant::now();
+        marks().start = Some(t0);
+        let mut h = Hash::new();
+        whole(path.to_str().unwrap(), &mut h, &|| (), |d| Ok(d.repeat(40))).unwrap();
+        let m = *marks();
+        *marks() = Marks::default();
+        let (r, a, v) = (m.read.unwrap(), m.api.unwrap(), m.verified.unwrap());
+        assert!(t0 <= r && r <= a && a <= v);
+        let mut g = Hash::new();
+        g.update(&b"abc".repeat(40));
+        assert_eq!((h.n, h.finish()), (g.n, g.finish()));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
 
@@ -1292,6 +1504,211 @@ fn program(arm: &str, threads: usize, path: &str) -> Option<(Command, bool)> {
         }
         _ => None,
     }
+}
+
+/// `decode_parallel`'s shipped assembly before `whole-output-parallel-placement-production`
+/// (master cc340637's src/whole.rs, #3294's first-touch: one helper first-touches the output
+/// a piece ahead of the reader, which copies every block), verbatim but for the policy tuple,
+/// through the public API (the `mibz2-whole-firsttouch` arm)
+mod first_touch {
+    use std::mem::MaybeUninit;
+    use std::sync::mpsc::sync_channel;
+
+    /// The blocks, in order, as `next(spent)` yields them (`spent` is the previous block's
+    /// buffer, given back for reuse; empty the first time), assembled into one `Vec`. `None` ends
+    /// the output; an error ends it and is returned, with no bytes.
+    pub fn assemble(
+        shape: (usize, usize, usize, usize),
+        mut next: impl FnMut(Vec<u8>) -> Option<Result<Vec<u8>, mibz2::Error>>,
+    ) -> Result<Vec<u8>, mibz2::Error> {
+        let (first, piece, ahead, page) = shape;
+        let piece = piece.max(1);
+        let page = page.max(1);
+        let mut out: Vec<u8> = Vec::new();
+        let mut carry: Vec<u8> = Vec::new();
+        let mut carry_at = 0usize;
+        loop {
+            // (an epoch ends full, len == capacity, or at the end of the output)
+            let want = if out.capacity() == 0 {
+                first.max(1)
+            } else {
+                out.capacity()
+            };
+            out.reserve(want);
+            let len = out.len();
+            let (n, end) = fill_epoch(
+                out.spare_capacity_mut(),
+                &mut next,
+                &mut carry,
+                &mut carry_at,
+                piece,
+                ahead,
+                page,
+            );
+            // SAFETY: `fill_epoch` returns `n` only after it has written every one of the first
+            // `n` elements of the spare capacity it was given, which starts at index `len` of
+            // `out`'s allocation: the helper hands the spare capacity over as consecutive
+            // `chunks_mut(piece)` from its start, in order, through a FIFO channel with one
+            // sender; the reader takes the next piece only once the current one is exhausted,
+            // and writes each piece from its start with no gap (`write_into`), adding each
+            // write's length to `n` (`fill_epoch`'s invariant: `n` is the length of the written
+            // prefix). So `n <= spare.len() = capacity - len`, and the elements `len..len + n`
+            // are initialised. The borrow of the spare capacity ended when `fill_epoch`
+            // returned, the helper having been joined by its scope.
+            unsafe { out.set_len(len + n) };
+            if let Some(r) = end {
+                r?;
+                break;
+            }
+        }
+        // the over-reservation, and any touched but unused tail, go back (mremap shrink)
+        out.shrink_to_fit();
+        Ok(out)
+    }
+
+    /// `src` written over the start of `dst` (`dst.len() >= src.len()`). Safe code: the loop is
+    /// recognised as a `memcpy` (`write_copy_of_slice` is not stable at the crate's MSRV).
+    #[inline]
+    fn write_into(dst: &mut [MaybeUninit<u8>], src: &[u8]) {
+        for (d, s) in dst.iter_mut().zip(src) {
+            *d = MaybeUninit::new(*s);
+        }
+    }
+
+    /// One epoch: the blocks (from the rest of `carry`, at `carry_at`) copied into `spare` from
+    /// its start, while a helper thread first-touches `spare` a piece at a time ahead of the
+    /// copies. Returns the length of the prefix of `spare` written, and the output's end (or
+    /// error) if it was reached; otherwise the epoch is full and `carry` keeps what is left.
+    fn fill_epoch(
+        spare: &mut [MaybeUninit<u8>],
+        next: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, mibz2::Error>>,
+        carry: &mut Vec<u8>,
+        carry_at: &mut usize,
+        piece: usize,
+        ahead: usize,
+        page: usize,
+    ) -> (usize, Option<Result<(), mibz2::Error>>) {
+        // invariant: `written` is the length of the prefix of `spare` written by `write_into`
+        let mut written = 0usize;
+        let mut end: Option<Result<(), mibz2::Error>> = None;
+        std::thread::scope(|s| {
+            let (tx, rx) = sync_channel::<&mut [MaybeUninit<u8>]>(ahead);
+            s.spawn(move || {
+                for p in spare.chunks_mut(piece) {
+                    for b in p.iter_mut().step_by(page) {
+                        // the page's first touch, and its fault, are taken here
+                        *b = MaybeUninit::new(0);
+                    }
+                    if tx.send(p).is_err() {
+                        return; // the reader is done with this epoch
+                    }
+                }
+            });
+            let mut cur: &mut [MaybeUninit<u8>] = &mut [];
+            'blocks: loop {
+                // the rest of the current block first, then the next one
+                while *carry_at < carry.len() {
+                    if cur.is_empty() {
+                        match rx.recv() {
+                            Ok(p) => cur = p,
+                            // every piece taken: the epoch is full; carry keeps the rest
+                            Err(_) => break 'blocks,
+                        }
+                    }
+                    let src = &carry[*carry_at..];
+                    let k = cur.len().min(src.len());
+                    let (dst, rest) = std::mem::take(&mut cur).split_at_mut(k);
+                    write_into(dst, &src[..k]);
+                    cur = rest;
+                    *carry_at += k;
+                    written += k;
+                }
+                // the spent block's buffer goes back to the decoder for reuse
+                match next(std::mem::take(carry)) {
+                    None => {
+                        end = Some(Ok(()));
+                        break;
+                    }
+                    Some(Err(e)) => {
+                        end = Some(Err(e));
+                        break;
+                    }
+                    Some(Ok(b)) => {
+                        *carry = b;
+                        *carry_at = 0;
+                    }
+                }
+            }
+            drop(rx); // the helper stops at its next send
+        });
+        (written, end)
+    }
+}
+
+/// The `mibz2-whole-firsttouch` arm: master cc340637's `decode_parallel` (its decoder, and
+/// `Shape::for_input`'s policy: 4 x input first epoch, 1 MiB pieces, 2 ahead, 4 KiB pages)
+fn whole_first_touch(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
+    let dec = mibz2::StreamDecoder::new(
+        threads,
+        mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
+        mibz2::Kernels::detect(),
+    );
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            for c in data.chunks(4 << 20) {
+                let mut chunk = dec.spare();
+                chunk.clear();
+                chunk.extend_from_slice(c);
+                if dec.write(chunk).is_err() {
+                    return;
+                }
+            }
+            dec.close();
+        });
+        let shape = (data.len().saturating_mul(4).max(1 << 20), 1 << 20, 2, 4096);
+        let res = first_touch::assemble(shape, |spent| dec.read_block(spent).transpose());
+        dec.cancel();
+        res
+    })
+}
+
+/// `decode_parallel`'s shipped assembly before `decode-parallel-prefault-output` (master
+/// bee9c2e0's body, verbatim), through the public API: each block appended on the reader thread, whole,
+/// its buffer given back for the next (the `mibz2-whole-append` arm)
+fn whole_append(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
+    let dec = mibz2::StreamDecoder::new(
+        threads,
+        mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
+        mibz2::Kernels::detect(),
+    );
+    let mut out = Vec::with_capacity(data.len().saturating_mul(4));
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            for c in data.chunks(4 << 20) {
+                let mut chunk = dec.spare();
+                chunk.clear();
+                chunk.extend_from_slice(c);
+                if dec.write(chunk).is_err() {
+                    return;
+                }
+            }
+            dec.close();
+        });
+        let mut spent = Vec::new();
+        let res = loop {
+            match dec.read_block(spent) {
+                Ok(None) => break Ok(()),
+                Ok(Some(b)) => {
+                    out.extend_from_slice(&b);
+                    spent = b;
+                }
+                Err(e) => break Err(e),
+            }
+        };
+        dec.cancel();
+        res
+    })?;
+    Ok(out)
 }
 
 /// An in-process arm's decode of the file at `path`, every byte through `h`, `last` run
@@ -1582,12 +1999,23 @@ fn decode(
             last();
             Ok(())
         }
-        "mibz2-oneshot" => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let out = mibz2::decode(&data).map_err(|e| e.to_string())?;
-            h.update(&out);
-            last();
-            Ok(())
+        "mibz2-whole" => whole(path, h, last, |d| {
+            mibz2::decode_parallel(d, threads).map_err(|e| e.to_string())
+        }),
+        "mibz2-whole-firsttouch" => whole(path, h, last, |d| {
+            whole_first_touch(d, threads).map_err(|e| e.to_string())
+        }),
+        "mibz2-whole-append" => whole(path, h, last, |d| {
+            whole_append(d, threads).map_err(|e| e.to_string())
+        }),
+        "mibz2-oneshot" => whole(path, h, last, |d| {
+            mibz2::decode(d).map_err(|e| e.to_string())
+        }),
+        // the public in-memory reader (BzReader::parallel_in_memory, 0.5.27 on) and its matched
+        // reference, BzReader::parallel over the same bytes in memory: each read through
+        // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
+        "mibz2-inmem" | "mibz2-inmem-lent" | "mibz2-mem" | "mibz2-mem-lent" => {
+            in_memory(arm, threads, path, h, last)
         }
         #[cfg(mibz2_alternatives)]
         "fbz" => {
@@ -1727,6 +2155,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
                 p.enable();
             }
             let t0 = Instant::now();
+            marks().start = Some(t0);
             let res = decode(arm, threads, path, &mut h, &|| ());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
@@ -1749,6 +2178,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
                 p.enable();
             }
             let t0 = Instant::now();
+            marks().start = Some(t0);
             let res = decode(arm, threads, path, &mut h, &|| w.sample());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
@@ -1788,6 +2218,8 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
     // where no pass was set)
     #[cfg(feature = "phase-counters")]
     let held = format!("{held},\"phase\":{}", mibz2::phase::report());
+    // (the phase spans, where the arm marked them: the header's *Phase spans*)
+    let held = held + &marks().json();
     println!(
         "{{\"wall\":{wall:.4},\"cpu\":{:.4},\"rss_kb\":{rss},\"out\":{},\"hash\":\"{}\",\"threads_busy\":{nthreads},\"thread_cpu\":\"{per_thread}\",\"runq_s\":{runq:.4},\"sampler_s\":{sampler:.4},\"sampler_cpus\":\"{sampler_cpus}\"{perf}{held}{},\"err\":\"{err}\"}}",
         cpu_self + cpu_kids - startup - sampler - held_s,

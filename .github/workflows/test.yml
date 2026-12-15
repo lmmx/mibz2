@@ -49,6 +49,20 @@ jobs:
       - name: Validation interpretation regressions
         run: python3 tests/test_ci_checks.py
 
+  changelog-policy:
+    # The product changelog is opt-in (release-plz.toml): only commits with a
+    # Changelog-<Category> trailer appear. Runs the pinned release-plz on a sandbox history.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install release-plz
+        uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
+        with:
+          tool: release-plz@0.3.172
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: Internal commits stay out of the changelog
+        run: python3 tests/test_changelog_policy.py -v
+
   scope:
     runs-on: ubuntu-latest
     outputs:
@@ -93,6 +107,12 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings
       - name: Tests
         run: cargo test
+      # the stock Open construction and walk, which out-scratch-flat (a default feature) falls
+      # back to and which the default build no longer runs whole: its white-box tests included
+      - name: Stock construction tests
+        run: |
+          cargo test --release --no-default-features --lib
+          cargo clippy --no-default-features --all-targets -- -D warnings
       # the benchmark harness's own tests (examples/ab.rs: CPU lists, cores, --spread)
       - name: Harness tests
         run: cargo test --example ab
@@ -120,6 +140,8 @@ jobs:
       - name: The endpoint elimination redesign (research feature)
         run: |
           cargo test --features a6b-endpoint-redesign --lib open::
+          # and against the stock construction, whose dictionary statistics it is compared with
+          cargo test --no-default-features --features a6b-endpoint-redesign --lib open::
           cargo test --release --features "a6b-endpoint-redesign mtf-fold" --test mtf_fold
           cargo test --release --features a6b-endpoint-redesign --test service_default
       # the four-lane walk from sampled anchors (research feature `forward-anchor-lanes`, claim
@@ -136,6 +158,11 @@ jobs:
       # Unrun in CI until 30 November 2026, when C's assertions had been vacuous since #1222
       - name: The ideal-parts oracles (research features)
         run: cargo test --release --features "ideal-parts scan-oracle" --test ideal_oracles
+      # the whole-block pool and its memory levers (research feature `pooled-division`;
+      # decoder-composition--pshl-memory-relief): the finder against a bit scan, false
+      # candidates, and every lever (incremental discovery, window) byte- and error-exact
+      - name: The whole-block pool and its memory levers (research feature)
+        run: cargo test --release --features pooled-division --lib pooled
       # the induction recorder (#145, QUEUED 6915302968): the replay against the kernel on
       # arbitrary columns, tampered logs refused, every block of the test corpora recorded
       # and checked; then fixed prose recorded and replayed by the Python reader
@@ -169,6 +196,11 @@ jobs:
       # with a stub perf and child: a complete run read, and every defect leaves no report
       - name: The counters reader (stub perf)
         run: python3 bench/test_counters.py
+      # the in-memory reader's release record (`bench/in_memory.py`; `just bench-release-in-memory`):
+      # ab's four in-memory arms paired by round over their in-memory span, and refused where
+      # the arms' outputs differ or a row lacks its span
+      - name: The in-memory reader's record (synthetic runs)
+        run: python3 bench/test_in_memory.py
       # the memory-lever experiment's staged Cells kernel (#145 QUEUED 6901989466; its lazy
       # kernel is production's now, tested above): against the original induction state by
       # state, the store fence's model, the public route, the harness's two arms built, the

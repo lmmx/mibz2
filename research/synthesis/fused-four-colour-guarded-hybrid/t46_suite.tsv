@@ -1,0 +1,281 @@
+case	family	repr	policy	eps	n	d0	R	R_over_log2n	W	W_over_d0	W_norm	max_d	max_d_over_d0	max_F	max_F_over_s	prods	fallbacks	fallback_budget	fallback_low_score	fallback_high_score	high_fringe_rounds	max_min_deg	final_exact	violations_count
+tiers k=8	tiers	itin	hybrid	neutral	158	32	9	1.2322	164	5.1250	1.9735	32	1.0000	20	0.6452	93	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	allP_hybrid	neutral	158	32	11	1.5061	202	6.3125	2.4308	32	1.0000	14	0.4516	99	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_fused	1/1	158	32	8	1.0953	131	4.0938	1.5764	32	1.0000	11	0.3548	83	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_hybrid	1/1	158	32	8	1.0953	140	4.3750	1.6847	32	1.0000	22	0.7097	93	1	0	1	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_allP_hybrid	1/1	158	32	9	1.2322	147	4.5938	1.7690	32	1.0000	22	0.7097	93	1	0	1	0	0	2	True	0
+tiers k=8	tiers	itin	fused_rand_mean5	1/1	158	32	10.8000	1.4790	169.4000	5.2940	2.0390	35	1.0940	21	0.6770	92.0000	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_fused	1/2	158	32	8	1.0953	131	4.0938	1.5764	32	1.0000	11	0.3548	83	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_hybrid	1/2	158	32	9	1.2322	164	5.1250	1.9735	32	1.0000	20	0.6452	93	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_allP_hybrid	1/2	158	32	9	1.2322	147	4.5938	1.7690	32	1.0000	22	0.7097	93	1	0	1	0	0	2	True	0
+tiers k=8	tiers	itin	fused_rand_mean5	1/2	158	32	22.8000	3.1220	325.4000	10.1690	3.9160	34	1.0620	15	0.4840	88.4000	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_fused	1/4	158	32	8	1.0953	131	4.0938	1.5764	32	1.0000	11	0.3548	83	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_hybrid	1/4	158	32	9	1.2322	164	5.1250	1.9735	32	1.0000	20	0.6452	93	0	0	0	0	0	2	True	0
+tiers k=8	tiers	itin	guarded_allP_hybrid	1/4	158	32	9	1.2322	147	4.5938	1.7690	32	1.0000	22	0.7097	93	1	0	1	0	0	2	True	0
+tiers k=8	tiers	itin	fused_rand_mean5	1/4	158	32	47.6000	6.5170	713.2000	22.2880	8.5820	33	1.0310	16	0.5160	88.6000	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	hybrid	neutral	574	64	12	1.3093	379	5.9219	1.8542	64	1.0000	24	0.3810	195	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	allP_hybrid	neutral	574	64	18	1.9640	681	10.6406	3.3317	64	1.0000	14	0.2222	307	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_fused	1/1	574	64	10	1.0911	306	4.7812	1.4971	64	1.0000	23	0.3651	192	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_hybrid	1/1	574	64	10	1.0911	338	5.2812	1.6536	64	1.0000	50	0.7937	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_allP_hybrid	1/1	574	64	11	1.2002	354	5.5312	1.7319	64	1.0000	48	0.7619	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	fused_rand_mean5	1/1	574	64	13.6000	1.4840	398.6000	6.2280	1.9500	75	1.1720	45	0.7140	219.6000	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_fused	1/2	574	64	10	1.0911	306	4.7812	1.4971	64	1.0000	23	0.3651	192	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_hybrid	1/2	574	64	10	1.0911	338	5.2812	1.6536	64	1.0000	50	0.7937	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_allP_hybrid	1/2	574	64	11	1.2002	354	5.5312	1.7319	64	1.0000	48	0.7619	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	fused_rand_mean5	1/2	574	64	26.4000	2.8810	737.4000	11.5220	3.6080	70	1.0940	31	0.4920	215.8000	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_fused	1/4	574	64	10	1.0911	306	4.7812	1.4971	64	1.0000	23	0.3651	192	0	0	0	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_hybrid	1/4	574	64	10	1.0911	338	5.2812	1.6536	64	1.0000	50	0.7937	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	guarded_allP_hybrid	1/4	574	64	11	1.2002	354	5.5312	1.7319	64	1.0000	48	0.7619	230	1	0	1	0	0	2	True	0
+tiers k=16	tiers	itin	fused_rand_mean5	1/4	574	64	60.0000	6.5470	1694.2000	26.4720	8.2890	67	1.0470	32	0.5080	229.2000	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	hybrid	neutral	2174	128	15	1.3530	961	7.5078	1.9591	128	1.0000	50	0.3937	481	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	allP_hybrid	neutral	2174	128	27	2.4355	1992	15.5625	4.0609	128	1.0000	18	0.1417	744	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_fused	1/1	2174	128	13	1.1726	755	5.8984	1.5391	128	1.0000	57	0.4488	409	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_hybrid	1/1	2174	128	12	1.0824	802	6.2656	1.6350	128	1.0000	110	0.8661	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_allP_hybrid	1/1	2174	128	13	1.1726	844	6.5938	1.7206	128	1.0000	104	0.8189	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	fused_rand_mean5	1/1	2174	128	16.2000	1.4610	902.6000	7.0520	1.8400	155	1.2110	93	0.7320	512.0000	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_fused	1/2	2174	128	13	1.1726	755	5.8984	1.5391	128	1.0000	57	0.4488	409	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_hybrid	1/2	2174	128	12	1.0824	802	6.2656	1.6350	128	1.0000	110	0.8661	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_allP_hybrid	1/2	2174	128	13	1.1726	844	6.5938	1.7206	128	1.0000	104	0.8189	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	fused_rand_mean5	1/2	2174	128	34.8000	3.1390	1844.6000	14.4110	3.7600	142	1.1090	71	0.5590	524.0000	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_fused	1/4	2174	128	13	1.1726	758	5.9219	1.5453	128	1.0000	57	0.4488	409	0	0	0	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_hybrid	1/4	2174	128	12	1.0824	802	6.2656	1.6350	128	1.0000	110	0.8661	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	guarded_allP_hybrid	1/4	2174	128	13	1.1726	844	6.5938	1.7206	128	1.0000	104	0.8189	551	1	0	1	0	0	2	True	0
+tiers k=32	tiers	itin	fused_rand_mean5	1/4	2174	128	89.0000	8.0280	4202.8000	32.8340	8.5680	135	1.0550	56	0.4410	532.4000	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	hybrid	neutral	4798	192	16	1.3084	1522	7.9271	1.8791	192	1.0000	62	0.3246	735	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	allP_hybrid	neutral	4798	192	41	3.3529	4801	25.0052	5.9276	192	1.0000	20	0.1047	1632	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_fused	1/1	4798	192	14	1.1449	1173	6.1094	1.4482	192	1.0000	87	0.4555	650	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_hybrid	1/1	4798	192	13	1.0631	1335	6.9531	1.6483	192	1.0000	178	0.9319	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_allP_hybrid	1/1	4798	192	14	1.1449	1386	7.2188	1.7112	192	1.0000	164	0.8586	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	fused_rand_mean5	1/1	4798	192	17.4000	1.4230	1425.6000	7.4250	1.7600	235	1.2240	141	0.7380	823.6000	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_fused	1/2	4798	192	14	1.1449	1173	6.1094	1.4482	192	1.0000	87	0.4555	650	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_hybrid	1/2	4798	192	13	1.0631	1335	6.9531	1.6483	192	1.0000	178	0.9319	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_allP_hybrid	1/2	4798	192	14	1.1449	1386	7.2188	1.7112	192	1.0000	164	0.8586	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	fused_rand_mean5	1/2	4798	192	37.4000	3.0580	2949.2000	15.3600	3.6410	214	1.1150	117	0.6130	845.6000	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_fused	1/4	4798	192	14	1.1449	1198	6.2396	1.4791	192	1.0000	87	0.4555	650	0	0	0	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_hybrid	1/4	4798	192	13	1.0631	1335	6.9531	1.6483	192	1.0000	178	0.9319	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	guarded_allP_hybrid	1/4	4798	192	14	1.1449	1386	7.2188	1.7112	192	1.0000	164	0.8586	904	1	0	1	0	0	2	True	0
+tiers k=48	tiers	itin	fused_rand_mean5	1/4	4798	192	93.8000	7.6710	6740.0000	35.1040	8.3220	203	1.0570	98	0.5130	891.0000	0	0	0	0	0	2	True	0
+obstruction k=14	obstruction	itin	hybrid	neutral	784	15	16	1.6641	208	13.8667	2.7978	16	1.0667	14	1.0000	97	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	allP_hybrid	neutral	784	15	20	2.0801	264	17.6000	3.5510	16	1.0667	8	0.5714	96	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_fused	1/1	784	15	11	1.1441	140	9.3333	1.8831	18	1.2000	10	0.7143	78	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_hybrid	1/1	784	15	12	1.2481	157	10.4667	2.1118	18	1.2000	10	0.7143	88	1	0	1	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_allP_hybrid	1/1	784	15	13	1.3521	172	11.4667	2.3135	18	1.2000	10	0.7143	86	2	0	2	0	0	3	True	0
+obstruction k=14	obstruction	itin	fused_rand_mean5	1/1	784	15	15.4000	1.6020	205.8000	13.7200	2.7680	24	1.6000	20	1.4290	116.2000	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_fused	1/2	784	15	11	1.1441	140	9.3333	1.8831	18	1.2000	10	0.7143	78	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_hybrid	1/2	784	15	12	1.2481	157	10.4667	2.1118	18	1.2000	10	0.7143	88	1	0	1	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_allP_hybrid	1/2	784	15	13	1.3521	171	11.4000	2.3001	18	1.2000	8	0.5714	80	2	0	2	0	0	3	True	0
+obstruction k=14	obstruction	itin	fused_rand_mean5	1/2	784	15	25.0000	2.6000	326.0000	21.7330	4.3850	21	1.4000	14	1.0000	99.8000	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_fused	1/4	784	15	11	1.1441	143	9.5333	1.9235	18	1.2000	8	0.5714	78	0	0	0	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_hybrid	1/4	784	15	13	1.3521	164	10.9333	2.2059	17	1.1333	12	0.8571	82	2	0	2	0	0	3	True	0
+obstruction k=14	obstruction	itin	guarded_allP_hybrid	1/4	784	15	19	1.9761	249	16.6000	3.3492	16	1.0667	8	0.5714	95	1	0	1	0	0	3	True	0
+obstruction k=14	obstruction	itin	fused_rand_mean5	1/4	784	15	63.4000	6.5940	831.2000	55.4130	11.1800	25	1.6670	23	1.6430	112.2000	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	hybrid	neutral	2704	27	28	2.4560	665	24.6296	4.3929	29	1.0741	14	0.5385	272	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	allP_hybrid	neutral	2704	27	33	2.8945	802	29.7037	5.2979	28	1.0370	14	0.5385	258	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_fused	1/1	2704	27	13	1.1403	297	11.0000	1.9620	35	1.2963	18	0.6923	164	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_hybrid	1/1	2704	27	14	1.2280	300	11.1111	1.9818	33	1.2222	20	0.7692	185	2	0	2	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_allP_hybrid	1/1	2704	27	15	1.3157	344	12.7407	2.2724	33	1.2222	14	0.5385	184	2	0	2	0	0	3	True	0
+obstruction k=26	obstruction	itin	fused_rand_mean5	1/1	2704	27	16.8000	1.4740	379.2000	14.0440	2.5050	41	1.5190	30	1.1540	218.6000	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_fused	1/2	2704	27	13	1.1403	297	11.0000	1.9620	35	1.2963	18	0.6923	164	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_hybrid	1/2	2704	27	14	1.2280	300	11.1111	1.9818	33	1.2222	20	0.7692	185	2	0	2	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_allP_hybrid	1/2	2704	27	14	1.2280	315	11.6667	2.0809	33	1.2222	13	0.5000	169	2	0	2	0	0	3	True	0
+obstruction k=26	obstruction	itin	fused_rand_mean5	1/2	2704	27	34.8000	3.0520	841.0000	31.1480	5.5560	44	1.6300	36	1.3850	242.2000	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_fused	1/4	2704	27	14	1.2280	309	11.4444	2.0412	35	1.2963	17	0.6538	164	0	0	0	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_hybrid	1/4	2704	27	14	1.2280	300	11.1111	1.9818	33	1.2222	20	0.7692	185	2	0	2	0	0	3	True	0
+obstruction k=26	obstruction	itin	guarded_allP_hybrid	1/4	2704	27	15	1.3157	338	12.5185	2.2328	32	1.1852	14	0.5385	171	1	0	1	0	0	3	True	0
+obstruction k=26	obstruction	itin	fused_rand_mean5	1/4	2704	27	89.4000	7.8420	2038.0000	75.4810	13.4630	43	1.5930	34	1.3080	263.6000	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	hybrid	neutral	10000	51	52	3.9134	2431	47.6667	7.5920	52	1.0196	46	0.9200	779	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	allP_hybrid	neutral	10000	51	58	4.3649	2741	53.7451	8.5602	52	1.0196	26	0.5200	798	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_fused	1/1	10000	51	15	1.1289	562	11.0196	1.7551	63	1.2353	26	0.5200	375	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_hybrid	1/1	10000	51	18	1.3546	752	14.7451	2.3485	63	1.2353	26	0.5200	412	1	0	1	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_allP_hybrid	1/1	10000	51	16	1.2041	660	12.9412	2.0612	63	1.2353	26	0.5200	370	3	0	3	0	0	3	True	0
+obstruction k=50	obstruction	itin	fused_rand_mean5	1/1	10000	51	19.2000	1.4450	856.6000	16.7960	2.6750	81	1.5880	68	1.3600	478.4000	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_fused	1/2	10000	51	15	1.1289	562	11.0196	1.7551	63	1.2353	26	0.5200	375	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_hybrid	1/2	10000	51	18	1.3546	752	14.7451	2.3485	63	1.2353	26	0.5200	412	1	0	1	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_allP_hybrid	1/2	10000	51	16	1.2041	660	12.9412	2.0612	63	1.2353	26	0.5200	370	3	0	3	0	0	3	True	0
+obstruction k=50	obstruction	itin	fused_rand_mean5	1/2	10000	51	44.2000	3.3260	2046.8000	40.1330	6.3920	80	1.5690	68	1.3600	570.4000	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_fused	1/4	10000	51	15	1.1289	568	11.1373	1.7739	63	1.2353	26	0.5200	375	0	0	0	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_hybrid	1/4	10000	51	18	1.3546	752	14.7451	2.3485	63	1.2353	26	0.5200	412	1	0	1	0	0	3	True	0
+obstruction k=50	obstruction	itin	guarded_allP_hybrid	1/4	10000	51	16	1.2041	660	12.9412	2.0612	63	1.2353	26	0.5200	370	3	0	3	0	0	3	True	0
+obstruction k=50	obstruction	itin	fused_rand_mean5	1/4	10000	51	102.2000	7.6910	4367.6000	85.6390	13.6400	79	1.5490	58	1.1600	598.6000	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	hybrid	neutral	974	12	13	1.3095	134	11.1667	2.0692	13	1.0833	4	0.3636	58	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	allP_hybrid	neutral	974	12	13	1.3095	134	11.1667	2.0692	13	1.0833	4	0.3636	58	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_fused	1/1	974	12	9	0.9065	86	7.1667	1.3280	14	1.1667	5	0.4545	47	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_hybrid	1/1	974	12	10	1.0073	106	8.8333	1.6369	15	1.2500	8	0.7273	53	2	0	2	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_allP_hybrid	1/1	974	12	10	1.0073	106	8.8333	1.6369	15	1.2500	8	0.7273	53	1	0	1	0	0	3	True	0
+five-letter k=6	five_letter	itin	fused_rand_mean5	1/1	974	12	13.6000	1.3700	144.6000	12.0500	2.2330	18	1.5000	14	1.2730	77.8000	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_fused	1/2	974	12	9	0.9065	86	7.1667	1.3280	14	1.1667	5	0.4545	47	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_hybrid	1/2	974	12	10	1.0073	105	8.7500	1.6214	15	1.2500	8	0.7273	58	1	0	1	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_allP_hybrid	1/2	974	12	10	1.0073	106	8.8333	1.6369	15	1.2500	8	0.7273	53	1	0	1	0	0	3	True	0
+five-letter k=6	five_letter	itin	fused_rand_mean5	1/2	974	12	25.0000	2.5180	276.8000	23.0670	4.2740	17	1.4170	12	1.0910	82.6000	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_fused	1/4	974	12	9	0.9065	86	7.1667	1.3280	14	1.1667	5	0.4545	47	0	0	0	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_hybrid	1/4	974	12	10	1.0073	105	8.7500	1.6214	15	1.2500	8	0.7273	58	1	0	1	0	0	3	True	0
+five-letter k=6	five_letter	itin	guarded_allP_hybrid	1/4	974	12	10	1.0073	106	8.8333	1.6369	15	1.2500	8	0.7273	53	1	0	1	0	0	3	True	0
+five-letter k=6	five_letter	itin	fused_rand_mean5	1/4	974	12	63.0000	6.3460	703.6000	58.6330	10.8650	18	1.5000	13	1.1820	91.4000	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	hybrid	neutral	2564	20	18	1.5895	307	15.3500	2.6223	21	1.0500	10	0.5263	135	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	allP_hybrid	neutral	2564	20	18	1.5895	307	15.3500	2.6223	21	1.0500	10	0.5263	135	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_fused	1/1	2564	20	12	1.0597	192	9.6000	1.6400	23	1.1500	12	0.6316	91	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_hybrid	1/1	2564	20	11	0.9714	178	8.9000	1.5204	23	1.1500	12	0.6316	96	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_allP_hybrid	1/1	2564	20	12	1.0597	193	9.6500	1.6486	23	1.1500	12	0.6316	97	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	fused_rand_mean5	1/1	2564	20	16.2000	1.4310	289.0000	14.4500	2.4690	31	1.5500	24	1.2630	165.6000	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_fused	1/2	2564	20	12	1.0597	192	9.6000	1.6400	23	1.1500	12	0.6316	91	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_hybrid	1/2	2564	20	11	0.9714	178	8.9000	1.5204	23	1.1500	12	0.6316	96	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_allP_hybrid	1/2	2564	20	12	1.0597	193	9.6500	1.6486	23	1.1500	12	0.6316	97	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	fused_rand_mean5	1/2	2564	20	31.6000	2.7900	562.6000	28.1300	4.8060	31	1.5500	23	1.2110	158.4000	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_fused	1/4	2564	20	12	1.0597	194	9.7000	1.6571	23	1.1500	10	0.5263	91	0	0	0	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_hybrid	1/4	2564	20	11	0.9714	178	8.9000	1.5204	23	1.1500	12	0.6316	96	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	guarded_allP_hybrid	1/4	2564	20	12	1.0597	193	9.6500	1.6486	23	1.1500	12	0.6316	97	1	0	1	0	0	3	True	0
+five-letter k=10	five_letter	itin	fused_rand_mean5	1/4	2564	20	71.8000	6.3400	1194.2000	59.7100	10.2010	34	1.7000	30	1.5790	172.4000	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	hybrid	neutral	4906	28	23	1.8760	542	19.3571	3.1393	29	1.0357	12	0.4444	242	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	allP_hybrid	neutral	4906	28	23	1.8760	542	19.3571	3.1393	29	1.0357	12	0.4444	242	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_fused	1/1	4906	28	12	0.9788	270	9.6429	1.5639	32	1.1429	10	0.3704	135	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_hybrid	1/1	4906	28	13	1.0603	301	10.7500	1.7434	33	1.1786	12	0.4444	164	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_allP_hybrid	1/1	4906	28	13	1.0603	289	10.3214	1.6739	32	1.1429	10	0.3704	146	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	fused_rand_mean5	1/1	4906	28	15.8000	1.2890	343.2000	12.2570	1.9880	38	1.3570	26	0.9630	198.2000	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_fused	1/2	4906	28	12	0.9788	270	9.6429	1.5639	32	1.1429	10	0.3704	135	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_hybrid	1/2	4906	28	13	1.0603	301	10.7500	1.7434	33	1.1786	12	0.4444	164	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_allP_hybrid	1/2	4906	28	13	1.0603	289	10.3214	1.6739	32	1.1429	10	0.3704	146	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	fused_rand_mean5	1/2	4906	28	36.6000	2.9850	940.2000	33.5790	5.4460	42	1.5000	40	1.4810	248.2000	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_fused	1/4	4906	28	13	1.0603	273	9.7500	1.5812	32	1.1429	10	0.3704	135	0	0	0	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_hybrid	1/4	4906	28	13	1.0603	301	10.7500	1.7434	33	1.1786	12	0.4444	164	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	guarded_allP_hybrid	1/4	4906	28	13	1.0603	289	10.3214	1.6739	32	1.1429	10	0.3704	146	1	0	1	0	0	3	True	0
+five-letter k=14	five_letter	itin	fused_rand_mean5	1/4	4906	28	94.8000	7.7320	2323.6000	82.9860	13.4590	46	1.6430	40	1.4810	312.4000	0	0	0	0	0	3	True	0
+min-stratum k=21	min_stratum	itin	hybrid	neutral	43	22	7	1.2900	88	4.0000	2.3950	23	1.0455	9	0.4286	42	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_fused	1/1	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	11	0.5238	42	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_hybrid	1/1	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	9	0.4286	42	1	0	1	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	fused_rand_mean5	1/1	43	22	7.2000	1.3270	84.8000	3.8550	2.3080	22	1.0000	12	0.5710	42.0000	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_fused	1/2	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	11	0.5238	42	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_hybrid	1/2	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	9	0.4286	42	1	0	1	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	fused_rand_mean5	1/2	43	22	15.0000	2.7640	155.8000	7.0820	4.2400	22	1.0000	10	0.4760	42.0000	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_fused	1/4	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	11	0.5238	42	0	0	0	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	guarded_hybrid	1/4	43	22	6	1.1057	65	2.9545	1.7690	22	1.0000	9	0.4286	42	1	0	1	0	0	2	True	0
+min-stratum k=21	min_stratum	itin	fused_rand_mean5	1/4	43	22	32.6000	6.0080	357.2000	16.2360	9.7210	23	1.0450	10	0.4760	42.0000	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	hybrid	neutral	99	50	8	1.2068	201	4.0200	2.3885	51	1.0200	23	0.4694	98	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_fused	1/1	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	25	0.5102	98	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_hybrid	1/1	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	23	0.4694	98	1	0	1	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	fused_rand_mean5	1/1	99	50	9.0000	1.3580	198.8000	3.9760	2.3620	50	1.0000	26	0.5310	98.0000	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_fused	1/2	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	25	0.5102	98	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_hybrid	1/2	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	23	0.4694	98	1	0	1	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	fused_rand_mean5	1/2	99	50	20.6000	3.1070	369.6000	7.3920	4.3920	50	1.0000	18	0.3670	98.0000	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_fused	1/4	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	25	0.5102	98	0	0	0	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	guarded_hybrid	1/4	99	50	7	1.0559	150	3.0000	1.7824	50	1.0000	23	0.4694	98	1	0	1	0	0	2	True	0
+min-stratum k=49	min_stratum	itin	fused_rand_mean5	1/4	99	50	42.6000	6.4260	871.2000	17.4240	10.3520	51	1.0200	19	0.3880	98.0000	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	hybrid	neutral	163	82	9	1.2247	330	4.0244	2.3855	83	1.0122	39	0.4815	162	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_fused	1/1	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	41	0.5062	162	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_hybrid	1/1	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	39	0.4815	162	1	0	1	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	fused_rand_mean5	1/1	163	82	9.8000	1.3340	327.8000	3.9980	2.3700	82	1.0000	42	0.5190	162.0000	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_fused	1/2	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	41	0.5062	162	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_hybrid	1/2	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	39	0.4815	162	1	0	1	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	fused_rand_mean5	1/2	163	82	22.2000	3.0210	601.0000	7.3290	4.3440	82	1.0000	28	0.3460	162.0000	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_fused	1/4	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	41	0.5062	162	0	0	0	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	guarded_hybrid	1/4	163	82	8	1.0886	247	3.0122	1.7855	82	1.0000	39	0.4815	162	1	0	1	0	0	2	True	0
+min-stratum k=81	min_stratum	itin	fused_rand_mean5	1/4	163	82	48.6000	6.6130	1429.4000	17.4320	10.3330	83	1.0120	31	0.3830	162.0000	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	hybrid	neutral	323	162	10	1.1997	651	4.0185	2.3777	163	1.0062	82	0.5093	322	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_fused	1/1	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	81	0.5031	322	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_hybrid	1/1	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	79	0.4907	322	1	0	1	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	fused_rand_mean5	1/1	323	162	11.8000	1.4160	653.2000	4.0320	2.3860	162	1.0000	82	0.5090	322.0000	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_fused	1/2	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	81	0.5031	322	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_hybrid	1/2	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	79	0.4907	322	1	0	1	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	fused_rand_mean5	1/2	323	162	24.8000	2.9750	1191.6000	7.3560	4.3520	162	1.0000	62	0.3850	322.0000	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_fused	1/4	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	81	0.5031	322	0	0	0	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	guarded_hybrid	1/4	323	162	9	1.0797	488	3.0123	1.7824	162	1.0000	79	0.4907	322	1	0	1	0	0	2	True	0
+min-stratum k=161	min_stratum	itin	fused_rand_mean5	1/4	323	162	51.2000	6.1420	2850.2000	17.5940	10.4100	163	1.0060	60	0.3730	322.0000	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	hybrid	neutral	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_fused	1/1	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_hybrid	1/1	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	fused_rand_mean5	1/1	32	17	6.6000	1.3200	63.2000	3.7180	2.2770	17	1.0000	9	0.5620	31.0000	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_fused	1/2	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_hybrid	1/2	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	fused_rand_mean5	1/2	32	17	13.8000	2.7600	110.4000	6.4940	3.9780	17	1.0000	7	0.4380	31.0000	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_fused	1/4	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	9	0.5625	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	guarded_hybrid	1/4	32	17	5	1.0000	47	2.7647	1.6935	17	1.0000	8	0.5000	31	0	0	0	0	0	2	True	0
+two-storey M=16	two_storey	itin	fused_rand_mean5	1/4	32	17	27.2000	5.4400	251.0000	14.7650	9.0440	17	1.0000	7	0.4380	31.0000	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	hybrid	neutral	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_fused	1/1	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_hybrid	1/1	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	fused_rand_mean5	1/1	128	65	9.4000	1.3430	257.6000	3.9630	2.3620	65	1.0000	33	0.5160	127.0000	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_fused	1/2	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_hybrid	1/2	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	fused_rand_mean5	1/2	128	65	22.2000	3.1710	472.6000	7.2710	4.3340	65	1.0000	24	0.3750	127.0000	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_fused	1/4	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	33	0.5156	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	guarded_hybrid	1/4	128	65	7	1.0000	191	2.9385	1.7515	65	1.0000	32	0.5000	127	0	0	0	0	0	2	True	0
+two-storey M=64	two_storey	itin	fused_rand_mean5	1/4	128	65	44.0000	6.2860	1099.4000	16.9140	10.0820	65	1.0000	24	0.3750	127.0000	0	0	0	0	0	2	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	hybrid	neutral	97	2	7	1.0606	17	8.5000	1.7412	3	1.5000	3	3.0000	13	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_fused	1/1	97	2	4	0.6061	8	4.0000	0.8194	2	1.0000	1	1.0000	13	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_hybrid	1/1	97	2	7	1.0606	17	8.5000	1.7412	3	1.5000	3	3.0000	13	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	fused_rand_mean5	1/1	97	2	9.2000	1.3940	19.2000	9.6000	1.9670	3	1.5000	4	4.0000	12.2000	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_fused	1/2	97	2	9	1.3637	19	9.5000	1.9461	3	1.5000	2	2.0000	11	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_hybrid	1/2	97	2	7	1.0606	17	8.5000	1.7412	3	1.5000	3	3.0000	13	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	fused_rand_mean5	1/2	97	2	19.8000	3.0000	46.0000	23.0000	4.7120	3	1.5000	4	4.0000	12.0000	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_fused	1/4	97	2	9	1.3637	19	9.5000	1.9461	3	1.5000	2	2.0000	11	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	guarded_hybrid	1/4	97	2	7	1.0606	17	8.5000	1.7412	3	1.5000	3	3.0000	13	0	0	0	0	0	1	True	0
+rot-recur t=3 (n=97)	rot_recur	itin	fused_rand_mean5	1/4	97	2	33.2000	5.0300	74.4000	37.2000	7.6210	3	1.5000	4	4.0000	12.2000	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	hybrid	neutral	1351	2	11	1.0577	27	13.5000	1.7963	3	1.5000	3	3.0000	21	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_fused	1/1	1351	2	6	0.5769	12	6.0000	0.7984	2	1.0000	1	1.0000	21	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_hybrid	1/1	1351	2	11	1.0577	27	13.5000	1.7963	3	1.5000	3	3.0000	21	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	fused_rand_mean5	1/1	1351	2	14.6000	1.4040	32.0000	16.0000	2.1290	3	1.5000	4	4.0000	20.4000	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_fused	1/2	1351	2	15	1.4423	31	15.5000	2.0624	3	1.5000	2	2.0000	17	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_hybrid	1/2	1351	2	11	1.0577	27	13.5000	1.7963	3	1.5000	3	3.0000	21	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	fused_rand_mean5	1/2	1351	2	30.8000	2.9620	71.0000	35.5000	4.7240	3	1.5000	4	4.0000	19.2000	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_fused	1/4	1351	2	15	1.4423	31	15.5000	2.0624	3	1.5000	2	2.0000	17	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	guarded_hybrid	1/4	1351	2	11	1.0577	27	13.5000	1.7963	3	1.5000	3	3.0000	21	0	0	0	0	0	1	True	0
+rot-recur t=5 (n=1351)	rot_recur	itin	fused_rand_mean5	1/4	1351	2	54.0000	5.1920	121.8000	60.9000	8.1030	3	1.5000	4	4.0000	19.8000	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	hybrid	neutral	5042	2	13	1.0569	32	16.0000	1.8115	3	1.5000	3	3.0000	25	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_fused	1/1	5042	2	7	0.5691	14	7.0000	0.7925	2	1.0000	1	1.0000	25	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_hybrid	1/1	5042	2	13	1.0569	32	16.0000	1.8115	3	1.5000	3	3.0000	25	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	fused_rand_mean5	1/1	5042	2	16.6000	1.3500	36.4000	18.2000	2.0610	3	1.5000	4	4.0000	24.2000	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_fused	1/2	5042	2	18	1.4634	37	18.5000	2.0946	3	1.5000	2	2.0000	20	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_hybrid	1/2	5042	2	13	1.0569	32	16.0000	1.8115	3	1.5000	3	3.0000	25	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	fused_rand_mean5	1/2	5042	2	34.2000	2.7810	79.2000	39.6000	4.4830	3	1.5000	4	4.0000	23.0000	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_fused	1/4	5042	2	18	1.4634	37	18.5000	2.0946	3	1.5000	2	2.0000	20	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	guarded_hybrid	1/4	5042	2	13	1.0569	32	16.0000	1.8115	3	1.5000	3	3.0000	25	0	0	0	0	0	1	True	0
+rot-recur t=6 (n=5042)	rot_recur	itin	fused_rand_mean5	1/4	5042	2	65.2000	5.3010	146.4000	73.2000	8.2880	3	1.5000	4	4.0000	23.4000	0	0	0	0	0	1	True	0
+random binary 800	corpus	itin	hybrid	neutral	800	420	12	1.2443	1372	3.2667	1.9866	420	1.0000	176	0.4200	705	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_fused	1/1	800	420	10	1.0369	1232	2.9333	1.7839	420	1.0000	180	0.4296	697	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_hybrid	1/1	800	420	12	1.2443	1372	3.2667	1.9866	420	1.0000	176	0.4200	705	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	fused_rand_mean5	1/1	800	420	14.0000	1.4520	1559.2000	3.7120	2.2580	420	1.0000	196	0.4680	698.4000	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_fused	1/2	800	420	10	1.0369	1232	2.9333	1.7839	420	1.0000	180	0.4296	697	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_hybrid	1/2	800	420	12	1.2443	1372	3.2667	1.9866	420	1.0000	176	0.4200	705	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	fused_rand_mean5	1/2	800	420	30.2000	3.1320	3312.8000	7.8880	4.7970	420	1.0000	170	0.4060	708.4000	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_fused	1/4	800	420	10	1.0369	1232	2.9333	1.7839	420	1.0000	180	0.4296	697	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	guarded_hybrid	1/4	800	420	12	1.2443	1372	3.2667	1.9866	420	1.0000	176	0.4200	705	0	0	0	0	0	2	True	0
+random binary 800	corpus	itin	fused_rand_mean5	1/4	800	420	64.8000	6.7190	6454.4000	15.3680	9.3460	420	1.0000	176	0.4200	706.8000	0	0	0	0	0	2	True	0
+Fibonacci 610	corpus	itin	hybrid	neutral	610	2	13	1.4050	32	16.0000	2.3808	3	1.5000	3	3.0000	19	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_fused	1/1	610	2	12	1.2969	24	12.0000	1.7856	2	1.0000	1	1.0000	13	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_hybrid	1/1	610	2	12	1.2969	24	12.0000	1.7856	2	1.0000	1	1.0000	13	12	0	12	0	0	1	True	0
+Fibonacci 610	corpus	itin	fused_rand_mean5	1/1	610	2	13.2000	1.4270	28.4000	14.2000	2.1130	3	1.5000	4	4.0000	16.4000	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_fused	1/2	610	2	13	1.4050	26	13.0000	1.9344	2	1.0000	1	1.0000	13	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_hybrid	1/2	610	2	13	1.4050	26	13.0000	1.9344	2	1.0000	3	3.0000	13	11	0	11	0	0	1	True	0
+Fibonacci 610	corpus	itin	fused_rand_mean5	1/2	610	2	26.4000	2.8530	61.2000	30.6000	4.5530	3	1.5000	4	4.0000	15.8000	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_fused	1/4	610	2	13	1.4050	26	13.0000	1.9344	2	1.0000	1	1.0000	13	0	0	0	0	0	1	True	0
+Fibonacci 610	corpus	itin	guarded_hybrid	1/4	610	2	13	1.4050	26	13.0000	1.9344	2	1.0000	3	3.0000	13	11	0	11	0	0	1	True	0
+Fibonacci 610	corpus	itin	fused_rand_mean5	1/4	610	2	51.4000	5.5550	115.4000	57.7000	8.5860	3	1.5000	4	4.0000	16.4000	0	0	0	0	0	1	True	0
+Thue-Morse 1024	corpus	itin	hybrid	neutral	1024	26	12	1.2000	179	6.8846	1.4732	26	1.0000	8	0.3200	119	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_fused	1/1	1024	26	11	1.1000	153	5.8846	1.2592	26	1.0000	6	0.2400	117	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_hybrid	1/1	1024	26	11	1.1000	165	6.3462	1.3579	26	1.0000	8	0.3200	122	1	0	1	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	fused_rand_mean5	1/1	1024	26	14.2000	1.4200	205.4000	7.9000	1.6900	27	1.0380	10	0.4000	123.8000	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_fused	1/2	1024	26	11	1.1000	153	5.8846	1.2592	26	1.0000	6	0.2400	117	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_hybrid	1/2	1024	26	11	1.1000	165	6.3462	1.3579	26	1.0000	8	0.3200	122	1	0	1	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	fused_rand_mean5	1/2	1024	26	33.8000	3.3800	538.8000	20.7230	4.4340	31	1.1920	26	1.0400	144.6000	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_fused	1/4	1024	26	11	1.1000	154	5.9231	1.2674	26	1.0000	6	0.2400	117	0	0	0	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	guarded_hybrid	1/4	1024	26	11	1.1000	165	6.3462	1.3579	26	1.0000	8	0.3200	122	1	0	1	0	0	2	True	0
+Thue-Morse 1024	corpus	itin	fused_rand_mean5	1/4	1024	26	53.6000	5.3600	828.4000	31.8620	6.8180	29	1.1150	18	0.7200	129.0000	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	hybrid	neutral	2500	1549	14	1.2403	4367	2.8192	1.9066	1549	1.0000	531	0.3430	2163	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_fused	1/1	2500	1549	12	1.0631	3978	2.5681	1.7368	1549	1.0000	615	0.3973	2138	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_hybrid	1/1	2500	1549	14	1.2403	4367	2.8192	1.9066	1549	1.0000	531	0.3430	2163	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	fused_rand_mean5	1/1	2500	1549	16.2000	1.4350	5030.0000	3.2470	2.1960	1549	1.0000	679	0.4390	2154.2000	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_fused	1/2	2500	1549	12	1.0631	3978	2.5681	1.7368	1549	1.0000	615	0.3973	2138	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_hybrid	1/2	2500	1549	14	1.2403	4367	2.8192	1.9066	1549	1.0000	531	0.3430	2163	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	fused_rand_mean5	1/2	2500	1549	35.2000	3.1180	10675.6000	6.8920	4.6610	1549	1.0000	609	0.3930	2184.4000	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_fused	1/4	2500	1549	13	1.1517	3994	2.5784	1.7437	1549	1.0000	615	0.3973	2138	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	guarded_hybrid	1/4	2500	1549	14	1.2403	4367	2.8192	1.9066	1549	1.0000	531	0.3430	2163	0	0	0	0	0	2	True	0
+journal text 2500	corpus	itin	fused_rand_mean5	1/4	2500	1549	86.0000	7.6190	21673.2000	13.9920	9.4620	1549	1.0000	550	0.3550	2195.4000	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	hybrid	neutral	1500	17	10	0.9478	116	6.8235	1.2452	18	1.0588	13	0.8125	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_fused	1/1	1500	17	10	0.9478	114	6.7059	1.2237	18	1.0588	11	0.6875	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_hybrid	1/1	1500	17	10	0.9478	116	6.8235	1.2452	18	1.0588	13	0.8125	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	fused_rand_mean5	1/1	1500	17	14.6000	1.3840	159.0000	9.3530	1.7070	19	1.1180	16	1.0000	93.4000	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_fused	1/2	1500	17	10	0.9478	114	6.7059	1.2237	18	1.0588	11	0.6875	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_hybrid	1/2	1500	17	10	0.9478	116	6.8235	1.2452	18	1.0588	13	0.8125	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	fused_rand_mean5	1/2	1500	17	28.4000	2.6920	341.8000	20.1060	3.6690	19	1.1180	17	1.0620	83.2000	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_fused	1/4	1500	17	10	0.9478	115	6.7647	1.2344	17	1.0000	9	0.5625	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	guarded_hybrid	1/4	1500	17	10	0.9478	116	6.8235	1.2452	18	1.0588	13	0.8125	55	0	0	0	0	0	2	True	0
+periodic+noise 1500	corpus	itin	fused_rand_mean5	1/4	1500	17	59.4000	5.6300	701.2000	41.2470	7.5270	20	1.1760	20	1.2500	96.2000	0	0	0	0	0	2	True	0

@@ -1,0 +1,5 @@
+CORPUS: corpora/wikidata.bz2 (11854933 B compressed -> 209700196 B expanded)
+Serial_Full       : wall=1179.03 ms | cpu= 663.78 ms | cpu_stages=[read_item=85.25, mtf_runs=103.34, bwt_open=413.87, unrle=35.85, crc+fold=25.48]
+Prio_Header_75    : wall=15107.39 ms | cpu=11881.82 ms (17.900x Serial_Full) | early_entrance_cpu=682.06 ms (3.617x Serial front=188.59 ms)
+  cpu_stages (ms): hdr+rank=28.19, serial_huff_scan=192.42, anon_mtf_bind=461.46, lf+psi+rle1=1619.68, early_pieces=6206.54, late_relocate+gf2+fold=2977.23
+  obligations: sels=499822/501448 early=375936 | payload_bits=66966986/93636008 (71.52%) | disjoint_early_regions=14693 | anon_entrance=271330 B | late_mtf_shifts=46711276 | pieces_ge32=1205335 (191303382 raw B, 91.22%) | primary_attached=38042 B | total_pieces=7746604 | rle1_cands=12029 accepted=12029

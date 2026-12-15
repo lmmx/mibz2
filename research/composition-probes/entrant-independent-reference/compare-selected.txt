@@ -1,0 +1,7 @@
+selected cells (second table):
+  k= 2 stride=4096: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
+  k= 4 stride=1024: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
+  k= 8 stride= 256: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
+  k=16 stride=  64: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
+  k=32 stride=  16: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
+  k=64 stride=  16: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =  med_big =  waits =  tails =
