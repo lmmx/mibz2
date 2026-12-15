@@ -1,0 +1,23 @@
+1 3 cases cumulative steps 3
+2 18 cases cumulative steps 49
+3 162 cases cumulative steps 745
+4 1944 cases cumulative steps 12593
+5 29160 cases cumulative steps 243187
+6 46080 cases cumulative steps 610339
+('left', False, False, False) 24960
+('left', False, False, True) 18423
+('left', False, True, False) 13437
+('left', True, False, False) 18842
+('left', True, True, True) 14217
+('right', False, False, False) 24960
+('right', False, False, True) 18423
+('right', False, True, False) 18842
+('right', True, False, False) 13437
+('right', True, True, True) 14217
+('self', False, False, False) 41713
+('self', False, False, True) 137378
+('tie', False, False, False) 49152
+('tie', False, False, True) 40115
+('tie', False, True, False) 48661
+('tie', True, False, False) 48661
+('tie', True, True, True) 64901
