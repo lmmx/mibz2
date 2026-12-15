@@ -5,11 +5,11 @@
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Peer 1 archived (B5 review of #3397 posted, clean). Peer 2 idle review_ready: #3435/#3433 (release-ready-ref-gate) awaiting CI, own check 11:21Z; 0.5.29 start blocked behind #3428. native archives=3; verified terminal retirements=3; outstanding custody=1.",
+  "reason": "Owner authorised pursuing 0.5.29 through publication and verification beyond the 12:22Z custody window; no new swarm. Peer 2 (release holder, sweep ETA 12:20Z) kept alive and relayed the authorisation; custody checkpoints continue past 12:22Z until 0.5.29 is published and verified or peer 2 departs with an exact handoff. native archives=3; verified terminal retirements=3; outstanding custody=1.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-15T10:40:44Z"
+  "updated_at": "2026-12-15T11:25:02Z"
 }
