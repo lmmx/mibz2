@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, B5 safety, and frozen-contract review of PR #3486 (prefix-budget-placement, bench-prefix-budget-placement-i9) at exact head efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96 for physical i9 queueing fitness."
 checkpoint = "research/review-3486-prefix-budget-placement"
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
