@@ -305,7 +305,10 @@ class Producer(unittest.TestCase):
         for name, tail in (("ok", "exit 0"), ("seventeen", "exit 17"), ("killed", "kill -KILL $$"), ("empty", None)):
             p = self.tmp / name
             body = "exit 0\n" if tail is None else f"printf '%s\\n' '{child}'\n{tail}\n"
-            p.write_text("#!/bin/sh\n" + body)
+            p.write_text(
+                '#!/bin/sh\nif [ "$1" = validate ]; then echo "ab validate/1 parallel"; exit 0; fi\n'
+                + body
+            )
             p.chmod(0o755)
             arms.append(f"{name}@{p}")
         corpus = self.tmp / "wikidata.bz2"

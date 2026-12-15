@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.29](https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29) - 2026-12-15
+
+### Performance
+
+- mibz2.decompress() on large outputs fills its result with up to four threads: on Wikidata (200 MiB decoded) wall time falls about 20% at four threads and 7% at two, with the same peak memory
 ## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
 
 ### Summary
