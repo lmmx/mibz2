@@ -37,6 +37,12 @@ memory by 36–45%. Output is byte-identical; no public API changes.
   1.5% slower (1.0150 [1.0003, 1.0299]; 1.0060 in the second run) and 12 threads 5.9% slower
   (1.0590 [1.0176, 1.1021]; 1.0050 in the first). They were accepted for this release, and are
   disclosed here; every other Wikidata cell from 2 to 20 threads was within noise in both runs.
+- **Release scaling** (i9-10900K, after publication). Against 0.5.27 on Wikidata, the streaming
+  reader takes 26% less time at one thread with 41% less peak memory (16 against 27 MB), and is
+  within noise at 4 to 20 threads. At two threads it is 3.2% slower (0.5.27's wall over 0.5.28's,
+  0.969 [0.951, 0.988]); neither release check found that beyond noise (+0.7% and +0.9%), and the
+  two-thread worker code is unchanged. Whole-output `decode_parallel` is within noise at every
+  thread count except 10, where it is 2.7% slower (0.974 [0.954, 0.995]); its code is unchanged.
 
 ## [0.5.27](https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27) - 2026-12-14
 
