@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Preserve the third, final compact-symbol native Arm result for #3397, verify the immutable timing archive, parity and frozen clause 2. No new attempt."
 checkpoint = "frontier/aarch64-neon-pmull"
 base = "075ae5aaf4bf912ba96203c9bfad059721166155"
-released = false
+released = true
