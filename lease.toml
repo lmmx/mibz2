@@ -7,4 +7,4 @@ expires = "2026-12-15T07:49:46+00:00"
 owned_paths = ["src/parallel.rs", "src/lib.rs", "src/read.rs"]
 mechanisms = ["low-thread-open-routing"]
 base = "6a1a0d5aa50781617a9dba3992d77cbec695f595"
-released = false
+released = true
