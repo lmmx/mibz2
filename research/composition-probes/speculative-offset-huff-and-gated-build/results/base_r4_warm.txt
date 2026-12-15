@@ -1,0 +1,80 @@
+
+=== wikidata_dev (220 blks) (5960261 B, 12533796 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  32.899    1.0000               [ref]       -
+D7_direct_1lane           32.877    1.0074 [0.9921, 1.0139]    3/11 (delta -0.02 ms)
+D11_adaptive_1lane        32.914    1.0029 [0.9813, 1.0151]    4/11 (delta +0.02 ms)
+D11g_adaptive_1lane_g     32.710    1.0019 [0.9789, 1.0116]    5/11 (delta -0.19 ms)
+D8_direct_2lane_unp       34.991    1.0673 [1.0452, 1.0755]    0/11 (delta +2.09 ms)
+D9_direct_2lane_paid      36.352    1.1010 [1.0738, 1.1416]    0/11 (delta +3.45 ms)
+  VmHWM: 45456 KiB
+
+=== wikidata_heldout (211 blks) (5894672 B, 12445072 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  33.176    1.0000               [ref]       -
+D7_direct_1lane           33.250    1.0037 [0.9934, 1.0172]    5/11 (delta +0.07 ms)
+D11_adaptive_1lane        32.966    0.9969 [0.9860, 1.0150]    7/11 (delta -0.21 ms)
+D11g_adaptive_1lane_g     32.978    0.9996 [0.9876, 1.0056]    6/11 (delta -0.20 ms)
+D8_direct_2lane_unp       35.290    1.0694 [1.0432, 1.0857]    1/11 (delta +2.11 ms)
+D9_direct_2lane_paid      36.226    1.0906 [1.0778, 1.1175]    1/11 (delta +3.05 ms)
+  VmHWM: 45612 KiB
+
+=== wikidata_all (431 blks) (11854933 B, 24978868 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  66.819    1.0000               [ref]       -
+D7_direct_1lane           67.223    1.0048 [0.9940, 1.0142]    4/11 (delta +0.40 ms)
+D11_adaptive_1lane        66.148    0.9957 [0.9611, 0.9976]   10/11 (delta -0.67 ms)
+D11g_adaptive_1lane_g     66.070    0.9887 [0.9483, 1.0077]    8/11 (delta -0.75 ms)
+D8_direct_2lane_unp       71.790    1.0776 [1.0457, 1.0813]    2/11 (delta +4.97 ms)
+D9_direct_2lane_paid      75.407    1.0842 [1.0768, 1.1521]    1/11 (delta +8.59 ms)
+  VmHWM: 45984 KiB
+
+=== text (2378190 B, 5260894 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  14.433    1.0000               [ref]       -
+D7_direct_1lane           14.769    1.0397 [1.0024, 1.0680]    2/11 (delta +0.34 ms)
+D11_adaptive_1lane        14.608    1.0121 [0.9894, 1.0680]    5/11 (delta +0.17 ms)
+D11g_adaptive_1lane_g     14.154    0.9872 [0.9739, 1.0150]    7/11 (delta -0.28 ms)
+D8_direct_2lane_unp       16.165    1.1203 [1.1011, 1.1309]    1/11 (delta +1.73 ms)
+D9_direct_2lane_paid      16.276    1.1308 [1.1145, 1.1781]    1/11 (delta +1.84 ms)
+  VmHWM: 46236 KiB
+
+=== records (9587840 B, 9599920 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  43.911    1.0000               [ref]       -
+D7_direct_1lane           39.696    0.9160 [0.8871, 0.9384]   10/11 (delta -4.22 ms)
+D11_adaptive_1lane        40.421    0.9180 [0.8749, 0.9253]   11/11 (delta -3.49 ms)
+D11g_adaptive_1lane_g     40.178    0.9018 [0.8941, 0.9377]   11/11 (delta -3.73 ms)
+D8_direct_2lane_unp       38.907    0.8763 [0.8358, 0.8960]   11/11 (delta -5.00 ms)
+D9_direct_2lane_paid      40.182    0.9281 [0.8610, 0.9487]   11/11 (delta -3.73 ms)
+  VmHWM: 47816 KiB
+
+=== random (7097921 B, 7999529 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                  34.973    1.0000               [ref]       -
+D7_direct_1lane           26.564    0.7675 [0.7454, 0.7877]   11/11 (delta -8.41 ms)
+D11_adaptive_1lane        26.837    0.7637 [0.7473, 0.7874]   11/11 (delta -8.14 ms)
+D11g_adaptive_1lane_g     26.865    0.7629 [0.7499, 0.7737]   11/11 (delta -8.11 ms)
+D8_direct_2lane_unp       28.863    0.8265 [0.8067, 0.8327]   11/11 (delta -6.11 ms)
+D9_direct_2lane_paid      30.589    0.8675 [0.8443, 0.8897]   11/11 (delta -4.38 ms)
+  VmHWM: 48692 KiB
+
+=== runs (37995 B, 62342 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                   0.212    1.0000               [ref]       -
+D7_direct_1lane            0.221    1.0176 [0.9737, 1.1412]    4/11 (delta +0.01 ms)
+D11_adaptive_1lane         0.210    0.9838 [0.8779, 1.0875]    6/11 (delta -0.00 ms)
+D11g_adaptive_1lane_g      0.213    0.9826 [0.9573, 1.0535]    7/11 (delta +0.00 ms)
+D8_direct_2lane_unp        0.239    1.0677 [1.0158, 1.2215]    2/11 (delta +0.03 ms)
+D9_direct_2lane_paid       0.238    1.1141 [0.9972, 1.2499]    3/11 (delta +0.03 ms)
+  VmHWM: 48468 KiB
+
+=== pattern (1116 B, 2639 syms, n=11, warm) ===
+Arm                       Med ms     Ratio              95% CI    Wins
+S0_stock                   0.021    1.0000               [ref]       -
+D7_direct_1lane            0.020    0.9180 [0.7835, 0.9288]   11/11 (delta -0.00 ms)
+D11_adaptive_1lane         0.020    0.9084 [0.7915, 0.9166]   11/11 (delta -0.00 ms)
+D11g_adaptive_1lane_g      0.020    0.9205 [0.8570, 0.9268]   11/11 (delta -0.00 ms)
+D8_direct_2lane_unp        0.017    0.7979 [0.7440, 0.8119]   11/11 (delta -0.00 ms)
+D9_direct_2lane_paid       0.018    0.8602 [0.8315, 0.8711]    9/11 (delta -0.00 ms)
+  VmHWM: 48468 KiB
