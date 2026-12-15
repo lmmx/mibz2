@@ -20,29 +20,38 @@ impl Given {
                 len |= (s as u32) << shift;
                 shift += 1;
             } else {
-                let w = len + (1u32 << shift) - u32::from(rank==1);
+                let w = len + (1u32 << shift) - u32::from(rank == 1);
                 if w > 0 {
                     d.ranks.push(rank);
                     d.sizes.push(w << 8);
-                    d.words.push((w<<8)|u32::from(rank));
-                    d.n+=w as usize;
+                    d.words.push((w << 8) | u32::from(rank));
+                    d.n += w as usize;
                 }
-                rank=s;
-                shift=0;
-                len=0;
+                rank = s;
+                shift = 0;
+                len = 0;
             }
         }
         d
     }
 }
 
-pub(crate) fn supplied(z:&crate::block::CompactSymbols, d:&Given, f:&mut Runs, k:Kernels, separate:bool) -> Option<usize> {
+pub(crate) fn supplied(
+    z: &crate::block::CompactSymbols,
+    d: &Given,
+    f: &mut Runs,
+    k: Kernels,
+    separate: bool,
+) -> Option<usize> {
     assert!(front_fast(k));
     // SAFETY: no other caller than the benchmark. Given is derived
     // from the accepted block. Every input rank is checked below.
     unsafe {
-        if separate { dense_given::<true>(z,d,f) }
-        else { dense_given::<false>(z,d,f) }
+        if separate {
+            dense_given::<true>(z, d, f)
+        } else {
+            dense_given::<false>(z, d, f)
+        }
     }
     Some(d.n)
 }

@@ -12,26 +12,36 @@ struct Start {
 }
 
 const fn descriptors() -> [Start; 256] {
-    let empty=Start {ranks:0,sizes:0,first:0,last:0,patch:0,pop:0};
-    let mut a=[empty;256];
-    let mut m=1;
-    while m<256 {
-        let mut g=empty;
-        let mut i=0;
-        while i<8 {
-            if (m>>i)&1 !=0 {
-                if g.pop==0 {g.first=i+1;}
-                else {g.sizes |= ((1u64<<(i+1-g.last))-1) << (8*(g.pop-1));}
-                g.last=i+1;
-                g.ranks|=255u64<<(8*i);
-                g.pop+=1;
+    let empty = Start {
+        ranks: 0,
+        sizes: 0,
+        first: 0,
+        last: 0,
+        patch: 0,
+        pop: 0,
+    };
+    let mut a = [empty; 256];
+    let mut m = 1;
+    while m < 256 {
+        let mut g = empty;
+        let mut i = 0;
+        while i < 8 {
+            if (m >> i) & 1 != 0 {
+                if g.pop == 0 {
+                    g.first = i + 1;
+                } else {
+                    g.sizes |= ((1u64 << (i + 1 - g.last)) - 1) << (8 * (g.pop - 1));
+                }
+                g.last = i + 1;
+                g.ranks |= 255u64 << (8 * i);
+                g.pop += 1;
             }
-            i+=1;
+            i += 1;
         }
-        g.sizes|=255u64<<(8*(g.pop-1));
-        g.patch=4*(g.pop-1)+2;
-        a[m]=g;
-        m+=1;
+        g.sizes |= 255u64 << (8 * (g.pop - 1));
+        g.patch = 4 * (g.pop - 1) + 2;
+        a[m] = g;
+        m += 1;
     }
     a
 }
