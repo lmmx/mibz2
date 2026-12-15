@@ -154,6 +154,9 @@ pub mod trace;
 
 #[cfg(feature = "python")]
 mod python;
+// (the Python whole-output hand-over: `python`'s, and its B5 tests)
+#[cfg(any(test, feature = "python"))]
+mod tail;
 
 // (research: the cooperative waits' counts, kept only with the `wait-stats` feature, for
 // examples/wait_audit.rs)

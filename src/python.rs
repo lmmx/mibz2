@@ -7,12 +7,13 @@ use std::sync::{Arc, Mutex};
 
 use pyo3::create_exception;
 use pyo3::exceptions::{PyEOFError, PyOSError, PyValueError};
+use pyo3::ffi;
 use pyo3::intern;
 use pyo3::prelude::*;
 use pyo3::pybacked::PyBackedBytes;
 use pyo3::types::{PyBytes, PyList, PyString};
 
-use crate::{bits, block, bwt, BzReader, Error, ErrorKind, Kernels, Scratch};
+use crate::{bits, block, bwt, tail, BzReader, Error, ErrorKind, Kernels, Scratch};
 
 create_exception!(
     _mibz2,
@@ -230,6 +231,42 @@ fn utf8_take_chars(
         chars += 1;
     }
     (pos, chars, has_cr)
+}
+
+/// `out` as a Python `bytes`, copied once, without holding a second whole copy: a large
+/// result is made uninitialised and filled from the tail of `out`, which gives its pages back
+/// as it goes, the GIL detached (`tail`). A small one is copied as `PyBytes::new` does
+fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> {
+    let len = out.len();
+    if len <= tail::WINDOW {
+        let bytes = PyBytes::new(py, &out);
+        drop(out);
+        return Ok(bytes);
+    }
+    // a `Vec`'s length is at most `isize::MAX`, so this never fails
+    let size = ffi::Py_ssize_t::try_from(len)
+        .map_err(|_| PyValueError::new_err("output too large for a bytes object"))?;
+    // SAFETY: a null `str` asks for a new, uninitialised bytes object of `size` (> 1, so never
+    // one of the interpreter's shared empty or one-byte singletons); the call returns a new
+    // reference or null with an exception set, which `from_owned_ptr_or_err` turns into `Err`
+    let bytes = unsafe {
+        Bound::from_owned_ptr_or_err(py, ffi::PyBytes_FromStringAndSize(std::ptr::null(), size))?
+    }
+    .cast_into::<PyBytes>()?;
+    // SAFETY: `bytes` is a live bytes object (checked by the cast above)
+    let ptr = unsafe { ffi::PyBytes_AsString(bytes.as_ptr()) }.cast::<u8>();
+    if ptr.is_null() {
+        return Err(PyErr::fetch(py));
+    }
+    // SAFETY: `PyBytes_AsString` points at the object's `len` bytes of inline storage, which
+    // live as long as `bytes`, held here until it is returned, past the last use of `dst`.
+    // The object is new and not yet shared: its only reference is `bytes`, never given to
+    // Python code until it is returned, so nothing else reads or writes the storage while
+    // `dst` writes it, with or without the GIL. `drain_tail_into` writes every byte before it
+    // returns; if it panics, `bytes` is dropped unexposed with its storage partly written.
+    let dst = unsafe { tail::uninit_slice(ptr, len) };
+    py.detach(|| tail::drain_tail_into(dst, out, tail::WINDOW, tail::SHRINKS_IN_PLACE));
+    Ok(bytes)
 }
 
 /// Retry `fill_buf` across `Interrupted` (non-blocking Python sources returning `None`),
@@ -568,9 +605,42 @@ impl Reader {
                 .lock()
                 .unwrap_or_else(|x| x.into_inner()) = true;
         }
-        let bytes = PyBytes::new(py, &out);
-        py.detach(|| drop(out));
-        Ok(bytes)
+        bytes_from_vec(py, out)
+    }
+
+    /// Read and return all remaining decoded bytes until EOF (one GIL-detached drain, the
+    /// result made without holding the output twice: `bytes_from_vec`)
+    fn readall<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
+        let mut guard = self.shared.inner.lock().unwrap_or_else(|x| x.into_inner());
+        let state = guard
+            .as_mut()
+            .ok_or_else(|| PyValueError::new_err("I/O operation on closed file"))?;
+        // everything buffered is taken below, so nothing stays available on success or error
+        state.avail_rem = 0;
+        let out = py
+            .detach(|| -> io::Result<Vec<u8>> {
+                let mut out = Vec::new();
+                loop {
+                    let avail = match state.reader.fill_buf() {
+                        Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                        Ok(a) => a,
+                        Err(e) => return Err(e),
+                    };
+                    if avail.is_empty() {
+                        return Ok(out);
+                    }
+                    let n = avail.len();
+                    out.extend_from_slice(avail);
+                    state.reader.consume(n);
+                }
+            })
+            .map_err(|e| self.map_io_err(e))?;
+        *self
+            .shared
+            .finished
+            .lock()
+            .unwrap_or_else(|x| x.into_inner()) = true;
+        bytes_from_vec(py, out)
     }
 
     /// Return buffered bytes without advancing the stream position (at least 1 byte
@@ -1731,9 +1801,7 @@ fn decompress<'py>(
             }
         })
         .map_err(decode_err)?;
-    let bytes = PyBytes::new(py, &out);
-    py.detach(|| drop(out));
-    Ok(bytes)
+    bytes_from_vec(py, out)
 }
 
 #[pymodule]
