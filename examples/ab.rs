@@ -3076,6 +3076,80 @@ fn json_f(line: &str, key: &str) -> f64 {
         .unwrap_or(f64::NAN)
 }
 
+fn supported_arm(arm: &str) -> bool {
+    match arm {
+        "lbzip2"
+        | "bz2ng"
+        | "indexed_bzip2"
+        | "mibz2"
+        | "mibz2-scalar"
+        | "mibz2-coop2"
+        | "mibz2-coop3"
+        | "mibz2-coop4"
+        | "mibz2-team2"
+        | "mibz2-team3"
+        | "mibz2-team4"
+        | "mibz2-auto"
+        | "mibz2-workers"
+        | "mibz2-workers-w"
+        | "mibz2-workers-eager"
+        | "mibz2-workers-lazy"
+        | "mibz2-workers-lazycells"
+        | "mibz2-workers-open"
+        | "mibz2-w12"
+        | "mibz2-workers-w12"
+        | "mibz2-pipe2"
+        | "mibz2-pipe3"
+        | "mibz2-pipe4"
+        | "mibz2-pipe2-park"
+        | "mibz2-pipe3-park"
+        | "mibz2-pipe4-park"
+        | "mibz2-pipe2-small"
+        | "mibz2-pipe3-small"
+        | "mibz2-pipe4-small"
+        | "mibz2-pipe2-both"
+        | "mibz2-pipe3-both"
+        | "mibz2-pipe4-both"
+        | "mibz2-pipe2-spin2k"
+        | "mibz2-pipe3-spin2k"
+        | "mibz2-pipe4-spin2k"
+        | "pbz2"
+        | "libbzip2"
+        | "mibz2-whole"
+        | "mibz2-whole-firsttouch"
+        | "mibz2-whole-append"
+        | "mibz2-oneshot"
+        | "mibz2-inmem"
+        | "mibz2-inmem-lent"
+        | "mibz2-mem"
+        | "mibz2-mem-lent" => true,
+        #[cfg(feature = "pooled-division")]
+        "mibz2-pooled"
+        | "mibz2-pooled-w"
+        | "mibz2-placed-w"
+        | "mibz2-placed-w-bulk" => true,
+        #[cfg(feature = "memory-lever")]
+        "mibz2-workers-w-lazy"
+        | "mibz2-workers-w-nt" => true,
+        #[cfg(mibz2_alternatives)]
+        "libbz2-rs"
+        | "lbzip2-rs"
+        | "bz2ngrs"
+        | "bz2ngrs-oneshot"
+        | "fbz" => true,
+        #[cfg(feature = "moonshot")]
+        "cells-workers-shipped-a"
+        | "cells-workers-shipped-b"
+        | "cells-workers-coupled4-copy"
+        | "cells-workers-chunk8-split16"
+        | "cells-workers-cycletape-packed16"
+        | "cells-default-open"
+        | "cells-default-chunk8-split16"
+        | "cells-default-cycletape-packed16" => true,
+        _ => occ_arm(arm).is_some(),
+    }
+}
+
 fn run(args: &[String]) {
     let out_path = &args[0];
     let mut arms = vec!["mibz2".to_string(), "pbz2".into(), "lbzip2".into()];
@@ -3153,6 +3227,13 @@ fn run(args: &[String]) {
             f => files.push(f.to_string()),
         }
         i += 1;
+    }
+    for arm in &arms {
+        // An alternate executable may carry arms this build does not implement.
+        if !arm.contains('@') && !supported_arm(arm) {
+            eprintln!("ab run: unknown arm {arm:?} (in this build of the harness)");
+            std::process::exit(2);
+        }
     }
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
         eprintln!("ab run: {e}");
