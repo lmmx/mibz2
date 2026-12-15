@@ -24,7 +24,8 @@ class Screen(unittest.TestCase):
         n = self.plan["batches"]
         cp.save(self.root / "plan.json", self.plan, sort_keys=False)
         cp.save(self.root / "identity.json", identity)
-        cp.save(self.root / "completeness.json", cp.completeness("test", digest, n - 1, n))
+        cp.save(self.root / "roles.json", self.plan["roles"])
+        cp.save(self.root / "completeness.json", cp.completeness(score.RECIPE.stem + "/test", digest, n - 1, n))
         self.batches = []
         for i in range(n):
             samples = []
@@ -35,7 +36,11 @@ class Screen(unittest.TestCase):
                            cpu=0.3, rss_kb=200000, hash=score.OUTPUT[Path(path).stem][1],
                            termination="success")
                 samples.append(cm.sample_of(rec, cell))
-            machine = dict(env=dict(cpus=20, cores=10), files=self.plan["measure"]["files"])
+            machine = dict(
+                machine="x86_64", affinity=list(range(20)),
+                env=dict(cpus=20, cores=10, cpus_allowed=list(range(20)), cpu_quota={"state": "unlimited"}),
+                files=self.plan["measure"]["files"], executables={self.plan["measure"]["ab"]: "a" * 64},
+            )
             self.batches.append(dict(index=i, samples=samples, machine=machine, identity=identity,
                                      effort_seconds=50))
 
@@ -105,6 +110,15 @@ class Screen(unittest.TestCase):
             self.score("d" * 40)
         self.batches[0]["effort_seconds"] = self.plan["batch_seconds"] + 1
         with self.assertRaisesRegex(ValueError, "overran"):
+            self.score()
+
+    def test_wrong_environment_and_roles(self):
+        for b in self.batches:
+            b["machine"]["env"]["cpu_quota"]["state"] = "limited"
+        with self.assertRaisesRegex(ValueError, "quota"):
+            self.score()
+        (self.root / "roles.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "roles"):
             self.score()
 
     def test_incomplete_grid(self):

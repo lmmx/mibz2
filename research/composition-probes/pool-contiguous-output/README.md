@@ -62,7 +62,7 @@ alone cannot qualify an owned-output change.
 
 ## Implementation
 
-At `1191cfe848c1cd549977614437c498f804540b8b` on
+At `9d7a4ce90718b7a065470675cb72b9778e883ff9` on
 `research/pool-contiguous-output`, build `--features pooled-division`.
 The feature already contains #2835. The new arm is
 `src/placed/contiguous.rs`, with no new unsafe code or dependencies.
@@ -100,7 +100,7 @@ The feature already contains #2835. The new arm is
 ### Capacity and production risk
 
 The owned arm charges a fresh zero-initialised vector of length
-`min(24 × compressed bytes, 900,000 × candidates, 1 GiB)`, truncation
+`min(24 × compressed bytes, 1 MiB × candidates, 1 GiB)`, truncation
 and `shrink_to_fit`. These are upper limits on speculation. A valid stream
 can expand past every estimate, which simply refuses direct placement.
 The estimate covers many ordinary files with large blocks without
@@ -176,3 +176,14 @@ limits each view starting at the byte that contains the first bit, tests
 the unaligned boundary and falls back on refusal. No physical or paired
 development data were taken at the earlier pin. The rule, comparison
 and budget are unchanged.
+
+Review 6349176289 found that the first per-block budget of 900,000
+bytes guaranteed refusal on text. Its eight blocks produce 7,937,675
+bytes after RLE1. The bound concerns the inverted bytes before RLE1.
+The current pin uses the production assembly's 1 MiB piece as a generic
+per-candidate allowance, with the same 24× compressed and 1 GiB absolute
+caps. A new one-block regression expands to 970,000 bytes. Both text files
+remain hard direct-path guards. The scorer also requires the registered
+roles, harness digest and unrestricted target CPU set and quota. The
+decision, budget and files are unchanged. No physical or paired timing
+data preceded these changes.
