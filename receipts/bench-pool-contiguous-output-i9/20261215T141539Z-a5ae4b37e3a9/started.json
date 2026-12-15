@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9",
+ "batch_seconds": 900,
+ "batches": 2,
+ "branch": "research/pool-contiguous-output",
+ "budget_seconds": 1800,
+ "cooperative": true,
+ "eta": "2026-12-15T14:45:39Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--pool-contiguous-output",
+ "investigation_budget_seconds": 1800,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-contiguous-output-i9-20261215T141530Z.log",
+ "overdue_at": "2026-12-15T15:15:39Z",
+ "overrun_factor": 2,
+ "pin": "a5ae4b37e3a961a3e2a38b159eeaed4508ca7640",
+ "purpose": "comparative-development",
+ "recipe": "bench-pool-contiguous-output-i9",
+ "registration": "cee4b3281202283ff20b9511bc593487292414933eaf9c559b7e388ad02e7d13",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "9d7a4ce90718b7a065470675cb72b9778e883ff9"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T14:15:39Z"
+}
