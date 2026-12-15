@@ -1,0 +1,14 @@
+id = "release-0-5-29-history"
+producer = "unattested"
+base = "7b40f7b099b77b5e1ead2631c4c8c8a808f2b9e7"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/"]
+mechanisms = ["release-0529-history"]
+released = false
+provenance = "unattested"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "99144bc00cf7"
+phase = "integration"
+pr = 3484
+pr_head = "f6ba8b961a854273a550cdd0834afabfbd095cda"
+expires = "2026-12-15T17:27:15+00:00"
