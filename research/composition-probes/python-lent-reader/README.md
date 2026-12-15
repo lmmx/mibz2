@@ -55,3 +55,33 @@ acceptance or extrapolate VM numbers to the i9. Limit this investigation to
 under this comparison. Production changes need their own path ownership,
 checks and release gates. A future i9 measurement requires its own frozen
 registration and independent review.
+
+## Reproduce
+
+From the root of the candidate tree, with the pinned Rust toolchain, Linux
+CPython 3.10+ with pytest, and the exact Wikidata corpus in `corpora/`, build
+the release modules locally. The shell uses the same abi3 settings as the
+workstation. Keep a single pinned source checkout for the run.
+
+```sh
+set -eu
+d=research/composition-probes/python-lent-reader
+export CARGO_TARGET_DIR="$PWD/target/lent-release"
+export PYO3_NO_PYTHON=1 PYO3_BUILD_EXTENSION_MODULE=1
+cargo build --release --locked --manifest-path "$d/Cargo.toml"
+cargo build --release --locked --lib --features python
+export PYTHONPATH="$PWD/target/py-lent"
+mkdir -p "$PYTHONPATH/mibz2"
+cp "$CARGO_TARGET_DIR/release/lib_lent.so" "$PYTHONPATH/_lent.abi3.so"
+cp "$CARGO_TARGET_DIR/release/libmibz2.so" "$PYTHONPATH/mibz2/_mibz2.abi3.so"
+cp python/mibz2/__init__.py "$PYTHONPATH/mibz2/"
+python3 -m pytest --noconftest -q -o addopts='' "$d"
+mkdir -p target/lent-check
+python3 "$d/measure.py" verify > target/lent-check/verified.jsonl
+python3 "$d/measure.py" run target/lent-check/verified.jsonl > target/lent-check/rows.jsonl
+python3 "$d/measure.py" summary target/lent-check/rows.jsonl
+```
+
+The [separate i9 registration](PHYSICAL.md) includes a real streaming hash
+consumer on all reader arms. Its winner is determined by the preselected
+Wikidata cell at the public reader's dispatch knee, subject to all guards.
