@@ -86,9 +86,13 @@ jobs:
         with:
           components: miri, rust-src
           targets: aarch64-unknown-linux-gnu
+      # (the test oracle's bzip2-sys builds libbzip2's C for the target, even under Miri)
+      - name: aarch64 C compiler
+        run: sudo apt-get install -y -qq gcc-aarch64-linux-gnu > /dev/null
       - name: Miri (aarch64, NEON and PMULL)
         env:
           RUSTFLAGS: -Ctarget-feature=+aes
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
         run: cargo miri test --target aarch64-unknown-linux-gnu --lib -- crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
 
   # (not on pull requests: the paired timing is a registered measurement, run on the
