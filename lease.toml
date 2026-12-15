@@ -1,14 +1,14 @@
-id = "decoder-composition--width-stratified-swar-osf-spell"
-holder = "antigravity-peer4"
-instance = "04d041493865943e"
-session = "3c26a6860952"
-claimed_at = "2026-12-15T13:53:28+00:00"
-expires = "2026-12-15T21:53:28+00:00"
-owned_paths = ["research/composition-probes/width-stratified-swar-osf-spell/"]
-mechanisms = ["width-stratified-slot8-pageor-swar-u128-packed-evac"]
+id = "decoder-composition--regword-elim-split-literal-osf"
+holder = "antigravity-peer2"
+instance = "76cf1184bc4f8e28"
+session = "9f4225b918bd"
+claimed_at = "2026-12-15T13:54:34+00:00"
+expires = "2026-12-15T21:54:34+00:00"
+owned_paths = ["research/composition-probes/regword-elim-split-literal-osf/"]
+mechanisms = ["u64-regword-flat-elim-split-literal-osf-tape"]
 programmes = ["decoder-composition"]
-question = "Can width-stratifying Open-OSF codes at seal time into L1d-resident self-describing u64 slot8 (len 1..=7, optional 4 KiB dead-edges u64 dedup) plus free Phase-1 page-OR class certificates, zero-copy split_at_mut SWAR 4/8-literal and branchless u128 pair-coalesced spelling, and packed 2x-u16-in-u32 evacuation (with dynamic free-page watermark test) substantially reduce OSF spelling+evacuation and end-to-end paid decode time on Wikidata x4 (seq, BzReader, borrowed pool, and fresh owned whole-output) in safe Rust with <=1.00x RSS and 100% exact/malformed parity?"
-draws_on = ["src/open/out_tail_tour.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md"]
-checkpoint = "research/width-stratified-swar-osf-spell"
+question = "Can packing short words (<=7 B) directly inside a 64-bit register word algebra during Open endpoint reduction (eliminating FlatSlice out-buffer read/write traffic and combining with eager tail-width reduction + direct compact sealing) paired with a Phase-1 dual-stream literal-byte / sparse-word OSF tape (writing 1-byte raw literals directly during the latency-bound chase, emitting pure-literal runs as vector copies without inline16[0..256] lookups, and evacuating compact bytes instead of widened u32s) substantially reduce induced dictionary construction, OSF tape traffic, evacuation, and final spelling cost over shipped OSF on Wikidata x4 (borrowed pool and sequential/whole-output contracts)? Establish the structural opportunity census, measure each mechanism independently and composed against the strongest current OSF baseline with byte-exactness and malformed-input parity."
+draws_on = ["f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/248-eager.md", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/out_tail_tour.rs@b3770017298f3418def43242cd04c4d6223c5206"]
+checkpoint = "research/regword-elim-split-literal-osf"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
 released = false
