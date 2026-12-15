@@ -11,4 +11,4 @@ question = "Can the compact-symbol pool finish RLE1 into disjoint spans of one c
 draws_on = ["a17830b731fa80436a289085ddf49e9849e1b2a2:src/placed.rs", "a17830b731fa80436a289085ddf49e9849e1b2a2:src/pooled.rs", "a17830b731fa80436a289085ddf49e9849e1b2a2:src/whole.rs"]
 checkpoint = "research/pool-contiguous-output"
 base = "2abd4c41d5b755122839eb704f4969788fa30637"
-released = false
+released = true
