@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
+
+### Performance
+
+- Python's mibz2.decompress(), mibz2.open(path).read() and BZ2Reader.read() no longer hold the output twice: peak memory on Wikidata (200 MiB decoded) falls 36-45% (for example 436 to 241 MiB for decompress at one thread), with the same speed
+- One-thread decoding (BzReader::new, decode, decode_blocks) now routes each block to the OpenCells or Cells inverse-BWT kernel by its run-record and symbol share: on the Wikidata dump, one-thread wall time falls 12% on an i9-10900K (22% on CI's EPYC) and peak memory by 40%.
 ## [0.5.27](https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27) - 2026-12-14
 
 ### Summary
