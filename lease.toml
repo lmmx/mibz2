@@ -11,4 +11,4 @@ question = "Can a streaming move-to-front decoder lay down LF codes immediately 
 draws_on = ["decoder-composition--dated-mtf@a1405d9c0828d858d85877c8ba040ed77d635ea8", "decoder-composition--tiled-lf16@c59c782eed119b1ff76dc47715861239115150fa"]
 checkpoint = "research/deferred-lf-origin"
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
