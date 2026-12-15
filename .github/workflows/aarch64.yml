@@ -13,6 +13,9 @@
 name: aarch64
 
 on:
+  push:
+    # One native measurement of the compact decoder on its investigation branch.
+    branches: [frontier/aarch64-neon-pmull]
   pull_request:
     paths:
       - "src/lib.rs"
@@ -41,6 +44,7 @@ env:
 
 jobs:
   tests:
+    if: github.event_name != 'push'
     strategy:
       fail-fast: false
       matrix:
@@ -73,6 +77,7 @@ jobs:
   # lengths and alignments, RLE1, and the public and compact MTF and runs fronts, each
   # against the scalar kernel
   miri:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:

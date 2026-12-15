@@ -91,3 +91,21 @@ PR #3397's x86 bench at `015ae87e` found no change overall. It flagged a few sec
 - an identical disassembly once address operands are normalised (0 differing lines out of the whole binary).
 
 The raw `.text` bytes differ only in PC-relative offsets into read-only data, which moved because of panic-location line numbers. Any x86 bench movement from this head on is layout noise by construction, not a change in the code that runs.
+
+### Compact symbols, pre-data checkpoint (15 December 2026)
+
+The measurement above stands for the original decoder. Master `00b939010` now
+uses #3399's compact scanner handover. The re-port at `5e35ea763` reads those
+bytes directly, including the implicit end marker and sparse literal 256.
+It replaces two hot paths in the candidate and changes the scalar baseline.
+The earlier wall, memory and parity results cannot establish this version's
+performance.
+
+Use the third and last timing slot for this distinct implementation on the same
+branch. The registered comparison, machine, seven corpora, ten rounds, thread
+counts, reference arm, method, thresholds and STOP action above are unchanged.
+Apply the wall upper bound to 1T, the lower bound to all cells and the RSS
+bound to the 1T median ratios as before. One run only, including any harness
+failure. Keep both implementations' results separate. The existing x86_64
+policy checks, x86_64 codegen comparison and independent B5 review of the port
+remain separate gates.
