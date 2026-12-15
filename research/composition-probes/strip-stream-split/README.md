@@ -1,0 +1,66 @@
+# Separate maximal strips at MTF emission
+
+Research overlay only. No production source edits. The thin event stream is
+already in retained order. The producer knows a thick run's source position
+and its prefix count for that byte, exactly the two coordinates consumed by
+Open's endpoint reduction. Emit that triple once, retain only the primary
+singleton when it falls inside, and translate the primary by subtracting
+deleted rows to its left. Reconstruct admission's original record count by
+adding floor((width-1)/127) for each long run. Declines run the original
+front from untouched compressed symbols. The Slot8 queues, induced words,
+forward wiring, OSF tour, RLE, checksums and final assembly stay intact.
+
+## Replay
+
+Fetch c4c9d7e69441f0af8e40f92f492a43cf1074b561 from research/inverse-floor
+and the master history. From here, with the pinned bench/wikidata.json
+corpus in W and a fresh disposable directory, select RUSTUP_TOOLCHAIN
+1.90.0 for the original development screen or 1.99.1 for the transfer probe.
+
+```sh
+d=/tmp/strip/replay
+bash prepare.sh "$d"
+bzip2 -dc "$W" >"$d/ref"
+cat "$W" "$W" "$W" "$W" >"$d/x4"
+python3 probe.py "$d/p1"
+taskset -c 2 "$d/p1/probe" "$W" 12 >"$d/p1.log"
+python3 stats.py "$d/p1.log"
+python3 stage.py "$d/split"
+python3 stage.py "$d/pack" plain pack
+python3 stage.py "$d/both" pack
+cd "$d/driver"
+python3 own.py "$d" "$d/x4" "$d/ref" 4 10 2754 stock:0 owned:42 split:42 >"$d/s1.log"
+python3 own.py "$d" "$d/x4" "$d/ref" 4 12 9851 owned:42 pack:42 both:42 >"$d/s2.log"
+python3 ownstats.py "$d/s1.log" "$d/s2.log"
+```
+
+## Development checkpoint
+
+Xeon Platinum 8573C KVM (5 visible, quota 4), Linux, default glibc.
+Logs in evidence/. The probe checks complete raw inversion against stock
+on all 233 accepted blocks (209,697,662 rows), then times the live
+compact front and queue construction separately on those same inputs.
+It excludes Huffman, later work and declined blocks. It observes 755,021
+strips and 14,386,594 retained events replacing 16,320,934 capped records.
+Additional vector capacities reached 717,840 and 98,304 bytes per scratch.
+The whole screens use every block and verify every byte against libbzip2
+before timing. All timed rows check 838,800,784 bytes and fold
+8821857777123572288. Columns after arm are API ns, consumed ns, bytes,
+fold, minor/major faults, user/system ticks and anonymous huge KiB.
+
+* Rust 1.90.0 s1, split/owned consumed geometric ratio 1.0982
+  [0.9950,1.2122]. The split lost. p1 shows the producer cost.
+* Disassembly of process_chunk_slot8 showed a stack store/reload and
+  scalar extracts for the iota. s2 uses four packed additions whose
+  carries cannot reach live lanes within the epoch. Pack alone/owned
+  API 0.8962 [0.8039,0.9990], consumed 0.9055 [0.8102,1.0120].
+  Both changes together consumed 0.9057 [0.7630,1.0750].
+  This compiler-specific observation cannot justify transfer.
+* Rust 1.99.1 np1 (14 pairs) reduces the stock first pass to 44.20 ms.
+  Split takes 25.98, but front rises from 45.59 to 68.65. Combined
+  paired median ratio 1.0697. The next target is the exception handler
+  in the producer. Preserve both losses.
+
+The prototype duplicates the pinned AVX2 bitmap and MTF reader at staging
+time. Its writes to the new streams are safe Rust. Production B5 review
+and malformed-input qualification remain separate obligations.

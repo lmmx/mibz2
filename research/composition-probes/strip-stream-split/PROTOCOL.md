@@ -30,3 +30,15 @@ two-sided 95% paired log t intervals. Advance to a workstation proposal
 if consumed point <=0.97 with upper <1 and API point <1, exact guards
 clean and additional memory explained. Report unresolved intervals and
 losses. No unchanged retry. No new spend, default change or duplicate queue.
+
+## Compiler transfer, before 1.99.1 timing
+
+The installed 1.90.0 reproduces the earlier VM environment. A disassembly
+check found poor rank-store lowering there. The newly installed workstation
+compiler 1.99.1 already optimises the isolated case. Require the finalist
+test above on 1.99.1, including the ordinary shipping store in the control.
+All 1.90.0 rows stay development evidence only. Use CPU-native and one
+codegen unit in both matched arms. Component diagnostics grant scanned
+symbols, warm reused buffers and accepted blocks. Alternate order on CPU 2,
+use median of paired ratios and charge both front and construction together.
+They cannot select a transfer by themselves.
