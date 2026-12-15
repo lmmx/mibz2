@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate the existing independent B5 record #3436 at d594817f unchanged by correcting its missing PR claim header. No new review or alteration to findings."
 checkpoint = "frontier/review-3397-compact-b5"
 base = "075ae5aaf4bf912ba96203c9bfad059721166155"
-released = false
+released = true
