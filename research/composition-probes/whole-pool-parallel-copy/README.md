@@ -155,3 +155,20 @@ python3 "$p/score.py" --carry "$(git rev-parse HEAD)"
 # After verifying the final bundle's digest and extracting it
 python3 "$p/score.py" "$BUNDLE_DIR" "$READY_PIN"
 ```
+
+### Pre-execution amendment, 15 December 2026
+
+Use **ce500eb327a04606b2acfa5d145e3aab217acb61** in place of the initial
+implementation and registration **b39b82e601d0c0a12befba9279db4a7560c778157f5155fbfec4429ad0393102**
+in place of the initial digest above. The initial pin received no physical run.
+The only plan change is the candidate SHA. All outcomes, thresholds, controls,
+comparison costs, workload choices and the single 2400-second budget stand.
+
+An advance check is too late to bound speculative work on a corrupt Huffman
+length table that can alternate updates for many bytes. The staged worker now
+limits its reader to the scanner's actual `MAX_ITEM` from the byte containing
+each candidate's first bit, including false candidates. Passing the prefix
+through that endpoint keeps absolute offsets. A test exercises all eight bit
+alignments before, at and after the cap. Another unwinds the consumer with a
+worker at the admission window. Corpus parity now spans all registered counts.
+Neither the shipped worker nor the public API changes on this branch.

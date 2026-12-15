@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--whole-pool-parallel-copy",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "a7253013ed2f36f3e0bc9886c3a879f553d2b56e",
+    "candidate": "ce500eb327a04606b2acfa5d145e3aab217acb61",
     "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2"
   },
   "note": "Whole-output transfer screen, PERFORMANCE-POLICY section 2c. Frozen at research/composition-probes/whole-pool-parallel-copy/README.md. Both external arms execute one staged release ab from the pin. base returns shipped decode_parallel. cand pays for selection and, on dense large input from ten threads on the unpinned i9 only, composes the block pool with the shipped parallel assembly. Wrong dispatch fails. Guard the above-threshold text regression in #3340. Primary decision on Wikidata 10T API elapsed time. Score API and wall at all counts, text-x8 as text. Check score.py --carry PIN before dispatch and score.py BUNDLE PIN after the final receipt. No adoption authority.",
