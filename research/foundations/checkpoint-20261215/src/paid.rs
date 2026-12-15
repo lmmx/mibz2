@@ -40,4 +40,3 @@ fn main(){
         match mode{0=>drain!(stock),1=>drain!(eager),_=>unreachable!()}
     }
 }
-

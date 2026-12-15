@@ -163,4 +163,3 @@ impl<L: Links> FlatSliceElim<'_, '_, L>{
         *steps=s;
     }
 }
-

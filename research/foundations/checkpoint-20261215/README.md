@@ -2,6 +2,16 @@
 
 Independent notebook for the owner's [15 December brief](../../../docs/journal/2026-12-15-persistent/ii-foundations.md), start revision 6fc36e598d4880237ea034b8c90ccd219718fa9b. Earlier record [§§0–234](../checkpoint-20261213/README.md). Session began 11:14:24 UTC 15 December 2026, hard stop 13:14:24 UTC. This is an exploratory notebook outside production. No change to release evidence.
 
+## Throughput result and handoff
+
+Start with [§250](record/250-checkpoint.md) for the matched scheduling comparison, i9 status and next experiment. [§249](record/249-budget.md) gives the stage budget. [§248](record/248-eager.md) explains the [standalone safe Rust patch](results/fast.patch) and the full-reader tests. On the four-CPU VM stock with four workers outperformed three. The patch alone is still unresolved.
+
+~~~sh
+python3 -B src/work_score.py results/schedule.txt
+python3 -B src/pressure_score.py results/pressure.txt
+python3 -B src/combined.py
+~~~
+
 ## Reading order
 
 * [§235](record/235-resumption.md) recovers the assumption in the earlier work.
@@ -38,5 +48,3 @@ For actual ordinary example files use an existing scratch directory as the argum
 ## Executable transfer, 13:09 UTC
 
 [§248](record/248-eager.md) carries the useful tail invariant into the shipped eager implementation, screening it against both stock and the best gap variant. The independent [safe Rust patch](results/fast.patch), [exhaustive test](src/fast_check.rs) and [uninstrumented paired benchmark](src/paid_build.sh) are the main transfer artifacts. Run python3 -B src/paid_score.py results/paid_full{1,4}.txt to reproduce the primary VM result. A component gain alone is insufficient to adopt it.
-
-**Latest handoff** [§250](record/250-checkpoint.md) gives the matched whole-reader scheduling result, remaining objection, i9 status, receipt procedure and exact next experiment. [§249](record/249-budget.md) profiles the fastest existing OSF pool, including scan, spelling, traversal and RLE1/CRC. Run python3 -B src/work_score.py results/schedule.txt and python3 -B src/combined.py. The standalone candidate is results/fast.patch. See §248 for implementation and tests.

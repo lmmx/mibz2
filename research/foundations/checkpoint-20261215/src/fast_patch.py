@@ -26,4 +26,3 @@ if "old_tape" in sys.argv:
     extra=extra.replace("self.tape.put_short(","self.tape.put(")
 file.write_text(p+"\n"+extra)
 subprocess.run(["rustfmt","--edition","2021",file],check=True)
-

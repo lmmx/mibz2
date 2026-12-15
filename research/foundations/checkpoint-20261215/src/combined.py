@@ -19,4 +19,3 @@ for f in ("paid_cpu4","schedule","pressure"):
 assert len(g)==24
 d=2.06866*stdev(g)/sqrt(len(g))
 print("all 4 workers",round(exp(mean(g)),5),round(exp(mean(g)-d),5),round(exp(mean(g)+d),5),sum(t<0 for t in x),"of",len(x),"median",round(exp(median(x)),5))
-

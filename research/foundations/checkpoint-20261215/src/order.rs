@@ -64,4 +64,3 @@ fn ordered_form(raw:&[u32],order:&[u32],n:u32,a:&mut[u32],most:usize)->Option<us
     nodes[0][0]=((first as u32)<<16)|x as u32;
     Some(t+1)
 }
-

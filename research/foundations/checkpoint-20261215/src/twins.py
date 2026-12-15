@@ -133,4 +133,3 @@ if len(sys.argv)==1:
 else:
     for a,b,w,n,r,s in inputs(sys.argv[1]):check(a,b,w,n,r,False)
 print(dict(sorted(counts.items())))
-

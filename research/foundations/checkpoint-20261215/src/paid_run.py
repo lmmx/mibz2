@@ -13,4 +13,3 @@ for copies,workers,reps in [(1,1,12),(4,2,16)]:
     cmd=["taskset","-c","0-1" if workers==1 else "0-2",str(exe),str(tmp/"wiki.bz2"),str(tmp/"actual"),str(copies),str(workers)]+order
     with open(f"results/{exe.name}_full{copies}.txt","x") as f:
         subprocess.run(cmd,stdout=f,check=True)
-

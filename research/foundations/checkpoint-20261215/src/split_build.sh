@@ -9,4 +9,3 @@ rustc -V
 flags=(--edition=2021 -C opt-level=3 -C codegen-units=1 -C debuginfo=line-tables-only)
 rustc "${flags[@]}" --crate-name mibz2 --crate-type rlib --cfg 'feature="out-scratch-flat"' "$tmp/src/lib.rs" -o "$tmp/libmibz2.rlib"
 rustc "${flags[@]}" -C lto=fat src/split.rs --extern mibz2="$tmp/libmibz2.rlib" -o "$2"
-

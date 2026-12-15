@@ -46,4 +46,3 @@ base=base.replace("def extras", "def extras")
 base=base.replace("def add_fast():","def add_fast():")
 base=base.replace("    source=source.replace(\"fn induced_fast", "    source=bind(source)\n    source=source.replace(\"fn induced_fast")
 exec(compile(base,str(here/"eager_patch.py"),"exec"))
-

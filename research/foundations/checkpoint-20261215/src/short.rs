@@ -102,4 +102,3 @@ impl<'a,'b> FlatSliceElim<'a,'b,Narrow>{
         *steps=s;
     }
 }
-

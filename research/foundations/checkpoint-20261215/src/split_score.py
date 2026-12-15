@@ -36,4 +36,3 @@ for data in sys.argv[1:]:
     for left,right in dict.fromkeys(comp):
         if left not in runs or right not in runs:continue
         print("%d/%d"%(left,right)," ".join(c+" "+compare(runs[left],runs[right],c) for c in "form reduce place seal end walk tail scan rest wall".split()))
-

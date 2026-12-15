@@ -33,4 +33,3 @@ for path in sys.argv[1:]:
         for m in sorted(set(d)-{"0"}):
             paired(d,m,"0")
             if m!="1":paired(d,m,"1",4)
-

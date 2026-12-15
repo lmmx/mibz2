@@ -67,4 +67,3 @@ j=s.index(";",i)
 call=s[i:j]
 s=s[:i]+"if crate::tap::mode()==7{"+call.replace("FLAT_LONG>","FLAT_LONG,true>")+"}else{"+call.replace("FLAT_LONG>","FLAT_LONG,false>")+"}"+s[j:]
 f.write_text(s)
-

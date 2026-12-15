@@ -13,4 +13,3 @@ for workers,reps in [(4,16),(3,12)]:
     cmd=["taskset","-c","0-3",str(exe),str(tmp/"wiki.bz2"),str(tmp/"actual"),"4",str(workers)]+order
     with open(f"results/{exe.name}_cpu{workers}.txt","x") as f:
         subprocess.run(cmd,stdout=f,check=True)
-

@@ -38,4 +38,3 @@ i=s.index("pub(crate) fn unrle_in_place(")
 k=s.index("    find_runs(buf, runs, k)?;",i)
 s=s[:k]+start()+"find_runs(buf, runs, k)?;"+tick(22)+s[k+len("    find_runs(buf, runs, k)?;"):]
 f.write_text(s)
-

@@ -152,4 +152,3 @@ pub fn tick(i:usize,at:std::time::Instant){inc(i,at.elapsed().as_nanos() as u64)
 pub fn get()->[u64;16]{std::array::from_fn(|i|T[i].load(Relaxed))}
 }
 """)
-

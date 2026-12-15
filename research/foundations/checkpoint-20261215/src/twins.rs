@@ -148,4 +148,3 @@ fn halves_release(a:&mut[GNode],x:usize,mut y:usize,h:usize,mut sum:u32)->usize{
     assert_eq!(sum,0);
     next
 }
-

@@ -27,4 +27,3 @@ for f in sys.argv[1:]:
         if (la,ra)==(1,0):
             for idx,x in enumerate(contrasts):
                 print(idx,*["%.2f"%z for z in x])
-

@@ -20,4 +20,3 @@ for path in sys.argv[1:]:
         assert len(seq)==233
         if z==0:ref=seq
         print(z,len(seq),max(map(len,d[z].values())),*["%.3f"%sum(v) for v in zip(*seq)],"%.3f"%sum(a[-1]-b[-1] for a,b in zip(seq,ref)),sum(a[-1]<b[-1] for a,b in zip(seq,ref)))
-

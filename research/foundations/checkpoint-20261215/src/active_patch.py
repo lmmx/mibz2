@@ -30,4 +30,3 @@ def flipped():
     return src
 
 exec(compile(source,str(here/"split_patch.py"),"exec"))
-

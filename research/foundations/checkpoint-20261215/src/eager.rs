@@ -159,4 +159,3 @@ impl<'a,'b,L:Links> FlatSliceElim<'a,'b,L>{
         *steps=s;
     }
 }
-

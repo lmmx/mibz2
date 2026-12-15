@@ -12,4 +12,3 @@ for path in sys.argv[1:]:
     print(path,"arm count wall form reduction place seal endpoint walk scan decode")
     for key in sorted(d):
         print(key,len(d[key]),*["%.2f"%median(v) for v in zip(*d[key])])
-

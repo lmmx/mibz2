@@ -135,4 +135,3 @@ fn direct_bottom(a:&mut[GNode],mut x:usize,y:usize,h:usize,mut sum:u32)->usize{
     assert_eq!(sum,0);
     next as usize
 }
-

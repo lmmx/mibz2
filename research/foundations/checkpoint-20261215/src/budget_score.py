@@ -18,4 +18,3 @@ for file in sys.argv[1:]:
     a,b=([median(t) for t in zip(*by[key])] for key in ("0","1"))
     for name,x,y in zip("wall accounted scan front take other_invert pre_endpoint form reduce place seal wiring traverse spell other_walk find_RLE1 RLE1_move_and_CRC column residual slack".split(),a,b,strict=True):
         print(name,round(x,3),round(y,3),round(y-x,3),round(100*x/a[1],2))
-

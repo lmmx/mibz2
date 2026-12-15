@@ -632,4 +632,3 @@ test whole::b5::production_shape_small_and_across_a_piece ... ok
 test bwt::tests::room_walk_crafted_permutations ... ok
 
 test result: ok. 251 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 188.70s
-

@@ -164,4 +164,3 @@ fn passive_release<const M:u8>(a:&mut[GNode],x:usize,mut y:usize,h:usize,mut sum
     assert_eq!(sum,0);
     next
 }
-

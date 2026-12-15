@@ -89,4 +89,3 @@ fn order_every_cut(){
     assert_eq!(c,[77367,610339]);
     eprintln!("Eager-list comparisons {c:?}");
 }
-

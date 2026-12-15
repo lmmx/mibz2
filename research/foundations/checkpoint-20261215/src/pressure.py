@@ -17,4 +17,3 @@ for block in range(8):
             subprocess.run(cmd,check=True)
         workers.reverse()
         ids.reverse()
-

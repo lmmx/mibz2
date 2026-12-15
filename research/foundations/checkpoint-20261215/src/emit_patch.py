@@ -61,4 +61,3 @@ for m,w in [(3,32),(4,64)]:
     wide+=f"{m}=>{{let (u,v)=expand::<{w}>(slots,widths,long);"+other+"},"
 s=s[:i]+"match crate::tap::mode(){2=>"+call.replace("spell_out_u16_v2","spell_fixed")+","+wide+"_=>"+call+"}"+s[j:]
 f.write_text(s)
-

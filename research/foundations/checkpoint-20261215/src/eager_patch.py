@@ -20,4 +20,3 @@ call=choices[0]''')
 def extras(s,m):return s,m
 script=(here/"active_patch.py").read_text().replace("exec(compile(source,","add_fast()\nexec(compile(source,")
 exec(compile(script,str(here/"active_patch.py"),"exec"))
-

@@ -20,4 +20,3 @@ for copies,workers in [(1,1),(4,2)]:
     with out.open("x") as log:
         subprocess.run(cmd,stdout=log,check=True)
     print(out,time.monotonic()-begin,flush=True)
-

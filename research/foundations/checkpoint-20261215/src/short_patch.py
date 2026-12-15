@@ -15,4 +15,3 @@ p=p.replace("return p[:head]+code+p[tail:]","""return (p[:head]+code+p[tail:]).r
                     if a!=b{assert!((11..=16).contains(&trial)); crate::tap::inc(14,1);}
                 }\"\"\")""")
 exec(compile(p,str(here/"order_patch.py"),"exec"))
-

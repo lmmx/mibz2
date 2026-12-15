@@ -18,4 +18,3 @@ for path in sys.argv[1:]:
     g=[(a+b)/2 for a,b in zip(z[::2],z[1::2],strict=True)]
     e=stdev(g)/math.sqrt(len(g))*{6:2.5706,8:2.3646}[len(g)]
     print("geometric mean and descriptive t interval",*["%.5f"%math.exp(mean(g)+k*e) for k in (0,-1,1)],sum(t<0 for t in z),"of",len(z))
-
