@@ -137,6 +137,8 @@ The [pinned allocation](https://github.com/lmmx/mibz2/blob/5e4d34e5bf4b5f16e83fb
 
 [Receipt](https://github.com/lmmx/mibz2/tree/3818103126dd116a92355b892cd8ba032951d7d0/receipts/bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9) and [complete two-batch archive](https://github.com/lmmx/mibz2/blob/590989db976d89b2470e87a8b4cdf2722bc1f73f/bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0001.tar.gz), SHA-256 `d70c1ad2ad8ca14dcd61c977442deb5bfaf9b9c48414436daad7771f83f7163d`. The [paired statistics](evidence/placement.csv) summarize [all 384 rows](evidence/placement-raw.csv) by arm pair, file and thread count. These experiments used the full vector contract on ×1. Their throughputs do not measure ×4.
 
+[The separate #3480 readback](https://github.com/lmmx/mibz2/blob/3c3584936dd121d5eddbead1f0c753f586415781/frontier/deltas/2026-12-15-pool-contiguous-output-readback.md) reports nine passing scorer tests at the exact dispatch pin and the same REDESIGN verdict from the registered scorer. Direct placement won all 16 focal API pairs. Leave the measured benchmark on its research branch.
+
 # What to change first
 
 The current stream path is already using the fast OpenCells implementation for almost every output byte at high thread counts. Its serial scanner and the cost of retaining the complete result remain separate problems. The [0.5.29 recalibration](https://github.com/lmmx/mibz2/blob/b30763d685843f482e20ef76a1c5b068bb67697a/recalibrate-0529/run-20261215T124412Z.tar.gz) selected no worker or window changes. On unrestricted Wikidata ×4 at a 10-thread request, 8/32 achieved 158.5 ms of stream wall time and 9/36 took 162.1 ms. The pool's ninth worker helps only if the work is divided differently.
@@ -200,7 +202,7 @@ These are Wikidata ×1 medians. At 10 threads the Rust control returned 4.059 GB
 
 ## Reading the experiment tables
 
-The cooperative tables retain all registered input and thread combinations. Medians, differences of medians and paired geometric ratios serve different purposes. Intervals are two-sided 95% t intervals on paired log ratios. Milliseconds and MiB use separate rows. The unrounded archive data and frozen scorer govern each formal disposition. The cooperative tables use an independent calculation. The contributors to #3468 and #3474 report running the frozen scorers for #3431 and #3429. The atomic #3437 run produced its own verified scorer report. For the other readbacks check for an existing official result first and use the pinned commands in CONTINUATION.md as needed.
+The cooperative tables retain all registered input and thread combinations. Medians, differences of medians and paired geometric ratios serve different purposes. Intervals are two-sided 95% t intervals on paired log ratios. Milliseconds and MiB use separate rows. The unrounded archive data and frozen scorer govern each formal disposition. The cooperative tables use an independent calculation. The contributors to #3468, #3474 and #3480 report running the frozen scorers for #3431, #3429 and #3430. The atomic #3437 run produced its own verified scorer report. For the other readbacks check for an existing official result first and use the pinned commands in CONTINUATION.md as needed.
 
 * [Five-thread stream and controls](five/paired.csv)
 * [Python and Rust controls](evidence/python.csv)

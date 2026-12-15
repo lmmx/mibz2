@@ -1,6 +1,8 @@
 # Transfer the #3430 gain into the public call
 
-**Keep REDESIGN on the reviewed arm.** The [full paired table](../evidence/placement.csv) and [384 observations](../evidence/placement-raw.csv) preserve the two balanced i9 batches. The [frozen rule](https://github.com/lmmx/mibz2/blob/a5ae4b37e3a961a3e2a38b159eeaed4508ca7640/research/composition-probes/pool-contiguous-output/README.md#L119-L167) compares each arm with the public control at the same request. It found a whole-call win at ten on Wikidata ×1 and a blocking text ×8 loss. Peak memory rose 16.25 MiB at the focal cell and the known speculative allocation failure independently excludes that implementation. No trial measured this architecture on ×4.
+**Keep REDESIGN on the reviewed arm.** The [full paired table](../evidence/placement.csv) and [384 observations](../evidence/placement-raw.csv) preserve the two balanced i9 batches. The [frozen rule](https://github.com/lmmx/mibz2/blob/a5ae4b37e3a961a3e2a38b159eeaed4508ca7640/research/composition-probes/pool-contiguous-output/README.md#L119-L167) compares each arm with the public control at the same request. It found a whole-call win at ten on Wikidata ×1 and a blocking text ×8 loss. Peak memory rose 16.25 MiB at the focal cell and the known speculative allocation failure independently excludes that implementation. No trial in this comparison measured this architecture on ×4.
+
+[The separate #3480 readback](https://github.com/lmmx/mibz2/blob/3c3584936dd121d5eddbead1f0c753f586415781/frontier/deltas/2026-12-15-pool-contiguous-output-readback.md) reports nine passing scorer tests at the exact dispatch pin and the same REDESIGN verdict from the registered scorer. Direct placement won all 16 focal API pairs. Leave the measured benchmark on its research branch.
 
 ## What the new results suggest
 

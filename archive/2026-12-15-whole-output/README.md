@@ -8,6 +8,13 @@ All [five physical experiments](CONTINUATION.md#latest-state) finished. [Direct 
 
 **Target.** Time the default Rust `mibz2::decode_parallel` call from in-memory compressed bytes until the caller has the complete owned vector. On the i9, Wikidata ×4 expands to 838,800,784 bytes. The 10 GB/s budget is 83.880 ms. Track every release and actual thread and affinity setting separately. The [release request](https://github.com/lmmx/mibz2/pull/3463#issuecomment-7738288500) asks for ×4 alongside the standard two-tag comparison without delaying publication.
 
+## Resume in a fresh Codex environment
+
+1. Read current `origin/master` instructions, run the live Frontier brief with the actual capabilities, and verify ownership before implementation. Respect existing work, budgets, approval and release priority. No new general swarm. The owner authorized focused independent reviewers after checking whether someone is already reviewing.
+2. Extract and verify this archive as below. Start with [the bounded reference and new worker-count proposal](spare/TRANSFER.md). The [independent readback](https://github.com/lmmx/mibz2/pull/3480) confirmed all 16 focal wins and the blocking loss. Check the status of `decoder-composition--whole-spare-prefix` and any newer repair first. Retain the shipping fallback with exact bytes, errors, resource bounds and no recursive dispatch. Test on the physical i9 only under a new reviewed registration.
+3. Coordinate the pinned-five whole-call check with [#3468](https://github.com/lmmx/mibz2/pull/3468). Its stream result is independent of direct placement. Retain [#3402's amended registration](low/README.md) and [#3455's review response](signals/README.md) as separate work. Use the [continuation](CONTINUATION.md) for exact pins and validation commands. Do not resubmit the five jobs, duplicate benchmark configuration work, or take over publication.
+4. Record the next verified **whole-output ×4** result with the exact production source, features, request, affinity, returned length and clock. Preserve the unsuccessful release attempts. The owner-authorized request on #3463 is already posted.
+
 ## Recover from a fresh checkout
 
 ```sh
