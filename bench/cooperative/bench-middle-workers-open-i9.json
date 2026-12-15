@@ -1,0 +1,72 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--middle-workers-open",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "a17830b731fa80436a289085ddf49e9849e1b2a2"
+  },
+  "note": "Paired fixed-count OpenCells/eager at 4–7, one CPU per physical core. Same decoder and ab binary, 4 slots per worker. Pinned 5T is the open question. The shipped mibz2 arm shows the cost of the actual pinned route, including neighbour trims that the candidate preserves. Source equality and the development decision rule in research/composition-probes/middle-workers-open/README.md, verified by score.py before interpretation. No adoption verdict.",
+  "batches": 3,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-workers-eager",
+      "mibz2-workers-lazy",
+      "mibz2"
+    ],
+    "threads": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--spread",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
