@@ -1,0 +1,11 @@
+action = "ready-gate"
+by = "codex"
+claim = "ab-arm-validation"
+critical = false
+declared_at = 1797339795
+dep = "hold-free:queued-workstation-signals"
+independent = false
+key = "ab-arm-validation--ready-gate"
+next = "After #3455 is dispositioned, acquire the ready writer paths and apply bench/ab_recipe_ci.py to both ready routes. Keep the original 0.5.29 and registered pins."
+priority = 1
+state = "waiting"
