@@ -48,3 +48,39 @@ All arms are built in an isolated fat-LTO overlay (`target/rle2-executing-huff-f
 
 - Local VM computation only (zero workstation i9 queue spend).
 - Custody deadline: `2026-12-15T15:41:58Z`; integrate or durably hand off cleanly before deadline.
+
+## Append-Only Rescue Registration — Attempt 2 (Frozen Before Attempt 2 Timing)
+
+### Diagnosis of Attempt 1 (`R1` / `R2`)
+Attempt 1 passed 100% exact `Runs`, byte/CRC, and malformed-input parity across all 6 pinned corpora (`wikidata`, `text`, `runs`, `pattern`, `records`, `random`) and 15/15 malformed cases, and cut `text.bz2` cache misses sharply (`D1mr -35.9%`, `D1mw -44.9%`, `DLmw -40.0%`). However, early screening + Callgrind + `objdump` showed `R1`/`R2` lose decisively on `wikidata` `stage` CPU (`~204 ms` vs `S0` `~130 ms`, `1.57x`) for two exact architectural causes:
+1. Moving RLE2 state (`prev_lit`, `run_acc`, `run_shift`, `bad_sh`) into the serial Huffman loop inflates each fast lookup from `11` instructions (`S0`, 0 spills) to `56` instructions (`R1`, 5 stack spills + 6 CMOVs) while sacrificing mixed `K=3` triples (`+5.66%` lookups on `wikidata`, `+10.1%` on `text`).
+2. `build_bitmaps_avx2_u8` costs only `~0.4 Ir/sym`, and `tzcnt/blsr/bzhi` costs the same instruction count as unpacking `(s << 24) | total` — proving the dominant bottleneck in `front_avx2_u8` (`53.2%` of stage CPU) is the **4 `vpshufb`/literal Port-5 and critical-path latency wall**, not bitmap construction.
+
+### Attempt 2 Rescue Arms (Registered Before Timing)
+- **`P32` (32B-XOR `PAIR32` Transformation-Monoid Collective MTF on production `u8` `SymBuf`):**
+  - Replaces 1-literal `STEPS32` (4 `vpshufb` + 2 `vpor` per literal) with exact **2-literal monoid composition** `MTF(s2) ∘ MTF(s1)` for all `(s1, s2) ∈ [2..=32]^2` (`97.0%` pair coverage on `wikidata`, avoiding `#3195`'s `72%/28%` `PAIR16` branch-misprediction cliff).
+  - Encodes every 32-byte permutation in **32 bytes** (`p0, p1: [u8; 16]`, bit 7 = `f1` selector, so `a = p0, b = p0 ^ 0x80, d = p1, c = p1 ^ 0x80`): full `31 x 32` table is **`31.7 KiB <= 32 KiB L1d`** (`8 KiB` hot `16 x 16` core) with **0 ns runtime build cost** (`const` static table).
+  - Extracts BOTH output bytes `(c1, c2)` from one `vmovd` (`nf0[1] == c1, nf0[0] == c2` holds identically for all `s2 >= 2`), halves Port-5 `vpshufb` traffic (`4.0 -> 2.0`/literal), halves MTF critical latency, merges `(t1 | t2) <= 127` checks, and emits two `u16` run records in one `u32` store.
+- **`P32_2L` (2-Lane Interleaved `u8` Huffman + `P32` Collective MTF):**
+  - Combines `P32` with 2-lane interleaved `u8` `Huff::decode_run` across pairs of independent blocks (targeting both halves of the entropy+MTF stage simultaneously: hiding Huffman's 5-cycle L1d load/shift latency AND halving MTF's 4-cycle Port-5 bottleneck).
+- **Decision rule:** Same frozen thresholds as Attempt 1 (`stage` CPU ratio `<= 0.90` for STRONG WIN, `< 0.95` for PARTIAL, `>= 0.95` STOP; full exact `Runs`, byte/CRC, and malformed parity; verified on both `stock` and `jcc32` builds plus Callgrind `Ir`/`D1mr`/`Bcm` and `objdump` audit, plus `seq` and `pool w=2` whole-decode!).
+
+## Append-Only Rescue Registration — Attempt 3 (Final Rescue, Frozen Before Attempt 3 Code & Timing)
+
+### Diagnosis of Attempt 2 (`P32_XMM` / `P32_YMM` / `P24_XMM` / `P32_LEAF`)
+Attempt 2 passed 100% exact `Runs`, byte/CRC, and 15/15 malformed-input parity across all 6 corpora, and confirmed the algebraic identities (`PAIR32` 32B-XOR sign-bit encoding, zero-lookup `vmovd` dual-byte extraction, 3 Port-5 ops/2 literals on YMM). However, timed screening + Callgrind + `objdump` closed `PAIR32` decisively against stock `S0` (`2 KiB` `STEPS32`):
+- `P32_YMM`: `129.1 ms` vs `S0` `123.0 ms` (`1.049x` on `wikidata` `stage`), `text.bz2` Callgrind `80.50M Ir` (vs `76.46M`), `9.07M Dw` (`+1.20M` spills), `222.2k D1mr` (`+60.8k`), `391.9k Bcm` (`+105.7k`).
+- `P32_LEAF` (zero-spill isolated leaf): eliminated the `+1.1M Dw` stack spills (`7.96M Dw`), yet regressed to `133.4–136.5 ms` (`1.07–1.08x`), `text.bz2` Callgrind `83.54M Ir`, `220.2k D1mr` (`+58.8k` unavoidable L1d misses from the `31.7 KiB` `PAIR32` table vs `2 KiB` `STEPS32`), and `365.8k Bcm` (`+79.6k` unpredictable pair-boundary / word-boundary branches).
+- `P24_XMM`: `142.8 ms` (`1.160x`), killed by `460k Bcm` despite `-37k D1mr`.
+
+### Attempt 3 Rescue Arms (Registered Before Code & Timing)
+Pivoting from MTF fusion to the untouched **entropy-acquisition + zero-copy compact `u8` handover + equal-core pool (`PSHL`)** composition (building directly on `#3196`'s proven safe BMI2 2-lane leaf and `F_avx2_5n_64b` finder, now under `#3399`'s compact `u8` `SymBuf` and `src/pooled.rs` where block-magic discovery is already paid once across workers):
+- **`H1L_DIR` (1-Lane Direct-`SymBuf` Compact `u8` Huffman):** Ablation isolating zero-copy direct-window writes (`&mut [u8; CHUNK_LEN]` sliced directly inside persistent `SymBuf.bytes`, zero `1 KiB` `chunk` staging, zero `extend_from_slice` memcpy, zero `Patches` array) from 2-lane interleaving.
+- **`H2L_CHK` (2-Lane `RegimeAware` `chunk`-Staged Compact `u8` Huffman):** Direct port of `#3196`'s `B=10` `multi` / `B=9` `!multi` 2-lane BMI2 leaf onto production `CompactBlock` / `SymBuf` (isolates 2-lane ILP alone under `u8` handover).
+- **`H2L_DIR` (2-Lane `RegimeAware` Direct-`SymBuf` Compact `u8` Huffman):** Composes `#3196`'s zero-call `#![forbid(unsafe_code)]` BMI2 2-lane `RegimeAware` (`B=10` multi / `B=9` `!multi` packed contiguous `u32` root arena) with fixed-window direct-`SymBuf` writes (zero `chunk` staging, zero `memcpy`, zero `Patches`, zero hot-loop stack spills, `0` non-finder `vzeroupper`).
+- **`PSHL_2L` (Fully Paid Equal-Core Pool with `F_avx2_5n_64b` + Paired-Block `H2L_DIR` -> Unmodified `decode_owned`):** Replaces `src/pooled.rs`'s `F4_scalar` `find_blocks` with `F_avx2_5n_64b` (parallel stripe scan) and pairs adjacent candidate blocks `(i, i+1)` inside each pool worker using `H2L_DIR` (zero extra discovery tax), handing finished `CompactBlock`s straight into unmodified production `decode_owned` (`Runs::front_compact` + OSF BWT + RLE1 + CRC) with exact fallback to `decode_parallel` on any chain mismatch/error.
+- **Measurement scopes & decision rule:**
+  - `huff` (paid discovery + header + Huffman -> `CompactBlock` / `SymBuf`), `stage` (`huff` + `Runs::front_compact`), `seq` (1T whole decode), and `pool` (fully paid equal-core `decode_pooled` at `w=1` and `w=2`, comparing `PSHL_2L` vs unmodified `mibz2::pooled::decode_pooled` `S0`).
+  - Both `BASE` (`stock`) and `JCC-32B` (`-Cllvm-args=-x86-branches-within-32B-boundaries`) builds, `n >= 9` alternating paired rounds (`taskset -c 0` for 1T), exact order-statistic 95% CIs, Callgrind (`D1=32 KiB 8-way`), and `objdump` audit.
+  - Same frozen thresholds: `huff` or `stage` strong win (`<= 0.90` stage or `<= 0.88` huff + clean `pool` whole-decode win `< 0.985` with upper 95% CI `< 0.995` and no guard corpus regressing `> 1.03x` stage / `> 1.015x` whole-decode) -> ADVANCE TO i9 CANDIDATE; partial (`< 0.95` huff/stage or corpus-specific win) -> PARTIAL; otherwise SCOPED STOP.
+
