@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the compact-symbol pool finish RLE1 into disjoint spans of one contiguous caller-owned or returned destination, preserving every output byte, combined CRC and malformed-input error while eliminating ring-to-Vec and finished-block handover copies? Compare to current decode_parallel under API-return and paid whole-output contracts. Separate from #2835 lending and #3317/#3340 copy assembly."
 checkpoint = "research/pool-contiguous-output-readback-v"
 base = "738ed89ec4b5eb20fc6c600cb92abdd8e0ea4204"
-released = false
+released = true
