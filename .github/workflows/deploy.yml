@@ -3,38 +3,51 @@ name: Deploy Release
 on:
   workflow_dispatch:
     inputs:
+      candidate:
+        description: "Full SHA of the qualified release candidate on master"
+        type: string
+        required: true
       bump:
         description: "The version bump, the crate's and the Python package's (one version)"
         type: choice
         options: [patch, minor, major]
         default: patch
 
+# Only release writers share this group. Other CI and merges continue normally.
+concurrency:
+  group: deploy-release
+  cancel-in-progress: false
+
 jobs:
   deploy-release:
+    if: github.ref == 'refs/heads/master'
     name: Deploy release
     runs-on: ubuntu-latest
     permissions:
       actions: write
       contents: write
+    env:
+      RELEASE_EXPECTED_HEAD: ${{ github.sha }}
+      RELEASE_CANDIDATE: ${{ inputs.candidate }}
+      RELEASE_CONTROL_CHECKOUT: ${{ github.workspace }}
+      BUMP: ${{ inputs.bump }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout release control code
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: true
 
-      # Fail-closed RELEASING §3.5 i9 regression gate: runs before toolchain setup, version bump,
-      # tag, push, or publish. Rejects missing, unread, invalid, digest-mismatched, wrong-machine,
-      # stale, or failing evidence, unrecorded §5c recalibration, failed recovery vs last known
-      # good tag, or master advancing at dispatch.
       - name: Verify pre-release i9 regression gate
-        run: python3 bench/release_preflight.py verify --expected-head "${{ github.sha }}"
+        run: |
+          python3 bench/release_preflight.py verify \
+            --expected-head "$RELEASE_EXPECTED_HEAD" --candidate "$RELEASE_CANDIDATE" --bump "$BUMP"
+          git worktree add --detach "$RUNNER_TEMP/release-candidate" "$RELEASE_CANDIDATE"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v7
 
-      # (`just release` runs cargo: `cargo update`, `cargo metadata`)
       - uses: dtolnay/rust-toolchain@1.99.1
 
       - name: Install just
@@ -47,17 +60,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      # Bump the version (the crate's and the Python package's, the crate's changelog
-      # written), commit the changes, tag the version, and push both
-      - name: Run just release
-        env:
-          RELEASE_EXPECTED_HEAD: ${{ github.sha }}
-        run: just release ${{ inputs.bump }}
+      - name: Version and tag the pinned candidate
+        id: release
+        run: |
+          # Run the reviewed control recipe with the candidate as its working directory.
+          just --justfile "$GITHUB_WORKSPACE/Justfile" \
+            --working-directory "$RUNNER_TEMP/release-candidate" release "$BUMP"
+          version=$(cd "$RUNNER_TEMP/release-candidate" && uv version --short)
+          echo "tag=py-$version" >> "$GITHUB_OUTPUT"
 
-      # CI on the release's tag publishes the wheels to PyPI and the crate to crates.io. A
-      # tag pushed with this workflow's token starts no workflow, so the run is started
-      # here (workflow_dispatch, which crates.io's Trusted Publishing accepts)
+      # A tag pushed with the workflow token does not trigger push workflows.
       - name: Start CI on the release tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run CI.yml --ref "py-$(uv version --short)"
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh workflow run CI.yml --ref "$TAG"
+
+      - name: Sync version and changelog to master
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: bash bench/sync_release_version.sh "$TAG"

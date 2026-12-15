@@ -1,0 +1,60 @@
+axis	corpus	split	arm	metric_ms	ratio_vs_S0	build_ms	trav_ms	cpu_ms	wins	callgrind_Ir	callgrind_D1mr	callgrind_Bcm	notes
+axis_a	wikidata.bz2	heldout	s0_u8_full	33.370	1.0000	0.000	28.390	33.370	0/11	144884586	262883	394925	n=11 THREAD_CPU; pure decode_runs_s0_bmi2 Callgrind
+axis_a	wikidata.bz2	heldout	t0_pii_2b_100	18.923	0.5635	4.497	12.694	18.923	11/11	82315523	900824	148400	align(32) 8 KiB/book + popcnt; zero Huff build
+axis_a	wikidata.bz2	heldout	t0_pii_2b_50	12.352	0.3699	4.185	6.698	12.352	11/11	-	-	-	partial 50% scout; 0.6539x vs T0_100
+axis_a	wikidata.bz2	heldout	t1_fused_1b_100	31.915	0.9480	4.420	22.151	31.915	11/11	-	-	-	1-byte root-anchor loses to selector-cut replay (1.6983x T0)
+axis_a	wikidata.bz2	heldout	t2_lazy_100	19.640	0.5880	4.601	13.330	19.640	11/11	92207434	699866	169193	4 KiB hot fused cuts D1mr -22.3% vs T0; 1.0410x T0 wall
+axis_a	wikidata.bz2	heldout	t2_lazy_50	12.431	0.3720	4.330	6.620	12.431	11/11	45664553	438886	82085	partial 50% scout; 0.6517x T0_100
+axis_a	wikidata.bz2	heldout	t2_lazy_67	14.667	0.4334	4.361	8.687	14.667	11/11	-	-	-	partial 67% scout (K=3)
+axis_a	wikidata.bz2	heldout	t2_lazy_75	15.402	0.4611	4.317	9.627	15.402	11/11	-	-	-	partial 75% scout (K=4)
+axis_a	wikidata.bz2	all	s0_u8_full	65.615	1.0000	0.000	55.766	65.615	0/11	-	-	-	431 blocks
+axis_a	wikidata.bz2	all	t0_pii_2b_100	37.129	0.5666	8.945	24.727	37.129	11/11	-	-	-	431 blocks
+axis_a	wikidata.bz2	all	t0_pii_2b_50	24.400	0.3732	8.371	13.213	24.400	11/11	-	-	-	431 blocks
+axis_a	wikidata.bz2	all	t2_lazy_100	38.611	0.5886	9.180	26.060	38.611	11/11	-	-	-	431 blocks
+axis_a	text.bz2	all	s0_u8_full	13.780	1.0000	0.000	12.580	13.780	0/11	62688980	119506	234429	15 blocks, 6 tables/blk
+axis_a	text.bz2	all	t0_pii_2b_100	7.793	0.5637	1.270	5.875	7.793	11/11	34932075	533521	93348	15 blocks
+axis_a	text.bz2	all	t0_pii_2b_50	5.098	0.3671	1.257	3.254	5.098	11/11	-	-	-	15 blocks
+axis_a	text.bz2	all	t2_lazy_100	8.313	0.6053	1.265	6.408	8.313	11/11	42247221	452961	98627	D1mr -15.1% vs T0
+axis_a	text.bz2	all	t2_lazy_50	5.148	0.3723	1.298	3.215	5.148	11/11	21866384	221274	48814	15 blocks
+axis_a	random.bz2	all	s0_u8_full	33.317	1.0000	0.000	32.201	33.317	0/11	161271480	269980	171998	9 blocks, !multi
+axis_a	random.bz2	all	t0_pii_2b_100	14.941	0.4509	0.944	13.027	14.941	11/11	95211563	1438746	117618	9 blocks
+axis_a	random.bz2	all	t2_lazy_100	14.908	0.4485	0.990	13.020	14.908	11/11	102219503	895924	126234	D1mr -37.7% vs T0; beats T0
+axis_a	random.bz2	all	t2_lazy_50	8.065	0.2419	0.933	6.230	8.065	11/11	49286649	432448	59372	beats t0_pii_2b_50 (0.2573x)
+axis_a	records.bz2	all	s0_u8_full	41.653	1.0000	0.000	40.062	41.653	0/11	-	-	-	11 blocks, !multi
+axis_a	records.bz2	all	t0_pii_2b_100	90.250	2.1603	0.871	87.927	90.250	0/11	-	-	-	ungated 18.3% escapes (1,756,970)
+axis_b	wikidata.bz2	heldout	s0_u8	32.961	1.0000	-	-	32.961	0/11	144884586	262883	394925	216 held-out blocks
+axis_b	wikidata.bz2	heldout	o2_oracle_2l	34.198	1.0252	-	-	34.198	1/11	-	-	-	beats x2_cross_2l (-8.26 pp)
+axis_b	wikidata.bz2	heldout	o3_oracle_3l	43.479	1.3226	-	-	43.479	0/11	-	-	-	169 rsp spills
+axis_b	wikidata.bz2	heldout	o4_oracle_4l	49.528	1.4890	-	-	49.528	0/11	-	-	-	333 rsp spills
+axis_b	wikidata.bz2	heldout	p2_paid_2l	44.302	1.3435	-	-	44.302	0/11	191243727	449483	540198	pure decode_intrablock_2l Callgrind shown
+axis_b	wikidata.bz2	heldout	x2_cross_2l	37.006	1.1078	-	-	37.006	0/11	172950225	429559	405459	pure decode_cross_2l Callgrind shown
+axis_b	text.bz2	all	s0_u8	13.741	1.0000	-	-	13.741	0/11	62688980	119506	234429	15 blocks
+axis_b	text.bz2	all	o2_oracle_2l	15.776	1.1534	-	-	15.776	0/11	93360684	225090	345168	D1mr -56.9% vs x2_cross_2l, Ir +48.9% vs S0
+axis_b	text.bz2	all	p2_paid_2l	19.837	1.4502	-	-	19.837	0/11	-	-	-	paid single-core miss
+axis_b	text.bz2	all	x2_cross_2l	16.034	1.1689	-	-	16.034	0/11	86422689	522440	257644	48 KiB L1d thrash
+axis_b	records.bz2	all	s0_u8	41.160	1.0000	-	-	41.160	0/11	-	-	-	11 blocks
+axis_b	records.bz2	all	o2_oracle_2l	34.191	0.8277	-	-	34.191	11/11	-	-	-	beats x2_cross_2l (-10.49 pp)
+axis_b	records.bz2	all	p2_paid_2l	41.233	1.0000	-	-	41.233	5/11	-	-	-	Kraft gate rejects 11/11 high-escape blocks cleanly
+axis_b	records.bz2	all	x2_cross_2l	38.300	0.9326	-	-	38.300	11/11	-	-	-	48 KiB L1d thrash
+axis_b	random.bz2	all	s0_u8	33.113	1.0000	-	-	33.113	0/11	161271480	269980	171998	9 blocks
+axis_b	random.bz2	all	o2_oracle_2l	24.260	0.7320	-	-	24.260	11/11	-	-	-	beats x2_cross_2l (-7.05 pp); D1mr ~-67%
+axis_b	random.bz2	all	p2_paid_2l	33.064	0.9987	-	-	33.064	7/11	98090690	227590	225973	5/9 Kraft-gated blocks; single-core paid break-even
+axis_b	random.bz2	all	x2_cross_2l	26.521	0.8025	-	-	26.521	11/11	158674463	1255449	233908	48 KiB L1d thrash
+axis_b	runs.bz2	all	p2_paid_2l	0.218	1.0770	-	-	0.218	3/11	-	-	-	1 block (0.21 ms); Kraft gate skips 17.4% escape block
+axis_b	pattern.bz2	all	p2_paid_2l	0.022	1.0026	-	-	0.022	3/11	-	-	-	22 runt blocks; skipped cleanly
+axis_b	onebyte.bz2	all	p2_paid_2l	0.002	0.9994	-	-	0.002	6/11	-	-	-	1 runt block; skipped cleanly
+axis_c_stream	wikidata.bz2	all	scan_s0_u8	67.362	1.0000	-	-	135.411	0/7	-	-	-	metric_ms=scanner CPU; cpu_ms=2T process CPU; wall=74.412ms
+axis_c_stream	wikidata.bz2	all	scan_t0_pii_2b	38.899	0.5795	-	-	106.515	7/7	-	-	-	16 B/blk descriptor; 0.7978x 2T CPU; wall=69.897ms
+axis_c_stream	wikidata.bz2	all	scan_t2_lazy_100	40.426	0.5974	-	-	109.483	7/7	-	-	-	16 B/blk descriptor; 0.8060x 2T CPU; wall=74.985ms
+axis_c_stream	wikidata_x4.bz2	all	scan_s0_u8	260.835	1.0000	-	-	527.534	0/5	-	-	-	1724 blocks, 838.8 MB output; wall=336.961ms
+axis_c_stream	wikidata_x4.bz2	all	scan_t0_pii_2b	157.032	0.5973	-	-	425.155	5/5	-	-	-	0.8005x 2T CPU; 27.6 KiB descriptors vs 56.8 MB masks
+axis_c_stream	wikidata_x4.bz2	all	scan_t2_lazy_100	161.475	0.6156	-	-	433.419	5/5	-	-	-	0.8216x 2T CPU
+axis_c_stream	text.bz2	all	scan_s0_u8	14.290	1.0000	-	-	28.623	0/7	-	-	-	15 blocks
+axis_c_stream	text.bz2	all	scan_t0_pii_2b	7.857	0.5498	-	-	22.161	7/7	-	-	-	0.7736x 2T CPU; wall=24.037ms vs 31.293ms
+axis_c_stream	text.bz2	all	scan_t2_lazy_100	8.453	0.5908	-	-	22.739	7/7	-	-	-	0.7939x 2T CPU
+axis_c_stream	random.bz2	all	scan_t0_pii_2b	24.232	0.7092	-	-	58.883	7/7	-	-	-	Kraft-gated 5/9 blocks; 0.8641x 2T CPU
+axis_c_stream	random.bz2	all	scan_t2_lazy_100	24.124	0.6995	-	-	58.531	7/7	-	-	-	Kraft-gated 5/9 blocks; 0.8528x 2T CPU
+axis_c_stream	records.bz2	all	scan_t0_pii_2b	43.465	1.0346	-	-	85.298	0/7	-	-	-	Kraft gate avoids 2.16x escape cliff (1.0172x 2T CPU)
+axis_c_overlap	wikidata.bz2	heldout	p2_ovl_2t_70	31.792	0.9403	-	-	70.541	9/9	-	-	-	metric_ms=exact 2C crit_ms (hdr+max(t0,t1)) vs S0 33.710ms
+axis_c_overlap	text.bz2	all	p2_ovl_2t_65	12.763	0.9216	-	-	26.284	9/9	-	-	-	exact 2C crit_ms vs S0 13.916ms (VM 2 HTs share 1 core)
+axis_c_overlap	random.bz2	all	p2_ovl_2t_65	29.727	0.8927	-	-	44.786	9/9	-	-	-	exact 2C crit_ms vs S0 33.356ms (Kraft-gated 5/9 blocks)

@@ -1,0 +1,18 @@
+slim-runs prefix 24 pool 0
+prefix wall ms,process ms,rss KiB 38.373 42.7845 42528.0
+plain wall ms,process ms,rss KiB 38.6678 45.5635 42478.0
+prefix plain 1.02459 0.90896 1.17656 11 0.9963 1.00132
+slim-pattern prefix 24 pool 0
+prefix wall ms,process ms,rss KiB 64.3005 160.753 66470.0
+plain wall ms,process ms,rss KiB 64.2862 164.22 65946.0
+prefix plain 1.0179 0.90246 1.09832 12 0.99955 1.00706
+slim-records prefix 24 pool 0
+prefix wall ms,process ms,rss KiB 176.9018 471.1825 80022.0
+plain wall ms,process ms,rss KiB 170.3118 462.9835 79754.0
+prefix plain 1.01051 0.9155 1.07213 11 1.01888 1.00713
+slim-all prefix 12 pool 12
+prefix wall ms,process ms,rss KiB 273.2527 794.864 237092.0
+plain wall ms,process ms,rss KiB 395.7535 1083.936 281054.0
+open wall ms,process ms,rss KiB 299.6752 886.417 242416.0
+prefix plain 0.68174 0.62056 0.80059 11 0.7301 0.84351
+prefix open 0.88962 0.83157 0.98064 10 0.9449 0.97341
