@@ -1,0 +1,21 @@
+1101 read-api cases in 35 s (seed 639187, forward_lanes=false), 0 failures
+patterns: read_to_end=277, prepop=262, partial+drain=287, fill_buf+drain=275; read_to_string_cases=550, short_reader_cases=367
+      301  both decode, same bytes
+      109  both fail (BadBlockMagic)
+       79  both fail (BadCodeLength)
+       33  both fail (BadGroups)
+       46  both fail (BadHuffmanCode)
+       35  both fail (BadOrigPtr)
+       50  both fail (BadSelector)
+        3  both fail (BadSelectors)
+      148  both fail (BlockCrc)
+        9  both fail (BlockTooLong)
+        1  both fail (NoSymbols)
+       82  both fail (NotBz2)
+        9  both fail (Randomised)
+        4  both fail (RunTooLong)
+        4  both fail (RunUnfinished)
+       26  both fail (SelectorOverrun)
+       19  both fail (StreamCrc)
+        3  both fail (TrailingData)
+      140  both fail (Truncated)

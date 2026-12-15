@@ -183,3 +183,68 @@ python3 -B mutate.py "$T" data/remutations.json
 In data/release the columns are round, arm, CPU and wall nanoseconds
 (from ab's rounded seconds), peak KiB, output size, streaming hash,
 run queue seconds, sampling seconds and last-byte seconds.
+
+## Memory and safety
+
+Eleven new pairs with a small fork parent gave these medians of per-child
+peak RSS. The largest increase was 1.02 MiB on four-worker text. The
+change uses a fixed queue on the stack and the caller's same reserved
+output. Treat differences in parallel RSS as observations, since the
+service's live jobs can vary.
+
+| Input | 1 worker MiB | 4 workers MiB |
+|---|---:|---:|
+| random | 24.52 → 24.52 | 69.93 → 66.71 |
+| records | 24.52 → 24.52 | 72.02 → 66.87 |
+| text | 23.87 → 23.89 | 75.32 → 76.34 |
+| Wikidata | 14.77 → 14.77 | 34.96 → 34.96 |
+
+Run rss.py on data/peak for maxima as well. The independent eleven-pair
+series also records wall and CPU. Its four dense wall ratios were
+0.713, 0.828 at 1T and 0.814, 0.903 at 4T. The largest guard shift was
+1T text at 1.057 [0.997,1.120]. Preserve this warning for transfer.
+
+The candidate passed 256 release library tests under CPUs 0–3, with
+six ignored. A separate test-only change makes the small test assert
+actual AVX2 selection under Miri, fixing a constant-assertion lint.
+Formatting and Clippy with warnings denied passed. Miri with strict
+provenance and explicit AVX2 passed on the small test. The three
+debug-asserting, overflow-checked fuzz modes gave zero failures in
+49,803 classic, 596 pipeline and 1,101 read-api cases. The four
+randomised streams refused in classic are the existing compatibility
+exception. See data/fuzz-*.txt. The 1,920 paired reader calls in
+mutate.py matched byte counts, SHA-256, streaming hash, error text,
+kind and block, including prefixes delivered before failure, at both
+widths. This includes block boundaries, concatenation, CRC and header
+corruption, body bit flips and truncation. See data/mutation.json.
+The total number of calls per mode in the timed fuzz loops will vary.
+
+```sh
+cd "$T/candidate"
+taskset -c 0-3 cargo test --release --locked --lib
+cargo fmt --all --check
+cargo clippy --release --locked --lib --tests -- -D warnings
+RUSTUP_TOOLCHAIN=nightly-2026-12-15 MIRIFLAGS=-Zmiri-strict-provenance \
+ RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq' \
+ cargo miri test --locked --lib -- mtf::recency::checks::small
+cargo build --locked --profile fuzz --example fuzz
+for mode in classic read-api pipeline; do
+    taskset -c 0-3 target/fuzz/examples/fuzz 35 639187 "bad-$mode" "$mode"
+done
+```
+
+The rank comparison's sign bias preserves unsigned order. The final
+end is 255, so a rank in 1..255 always finds a live row at j ≤ 31.
+An end of 255 never increments. Every increment is safe because only
+ends below the current rank grow. A delete shortens just one row.
+The active front starts empty, receives at most one byte per move and
+is replaced on the sixteenth. No row exceeds 16, proving the pack
+and local index bounds. recency.rs bounds all accesses even if an
+invariant were wrong. All row padding is initialised. Integer SIMD
+casts are by value, sizes match and there are no invalid bit patterns.
+The sole vector-length operation follows the common success or error
+exit. n advances only after initialising a complete run or literal
+inside the borrowed spare slice. The vector does not move while the
+slice exists. No error exposes an uninitialised suffix. The existing
+Kernels guard is the only CPU capability relied upon. An independent
+adversarial review remains necessary.

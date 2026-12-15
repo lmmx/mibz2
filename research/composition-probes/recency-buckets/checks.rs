@@ -3,8 +3,10 @@ use crate::Kernels;
 
 #[test]
 fn small() {
-    if !Kernels::detect().avx2 {
-        assert!(!cfg!(miri), "Miri needs -Ctarget-feature=+avx2");
+    let avx2 = Kernels::detect().avx2;
+    #[cfg(miri)]
+    assert!(avx2, "Miri needs -Ctarget-feature=+avx2");
+    if !avx2 {
         return;
     }
     let mut a = std::array::from_fn::<u8, 256, _>(|i| i as u8);
