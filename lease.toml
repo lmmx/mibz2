@@ -7,4 +7,4 @@ expires = "2026-12-15T16:41:41+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/queue_rows.py", "tests/test_frontier.py", "frontier/OPERATIONS.md", "bench/cooperative/LIFECYCLE.md"]
 mechanisms = ["independent-queue-submission"]
 base = "3746a0d51b6ce67657fb566cab3bb85c2a3e28b9"
-released = false
+released = true
