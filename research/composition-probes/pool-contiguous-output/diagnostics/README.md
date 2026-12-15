@@ -46,3 +46,46 @@ They exclude allocation, any bulk zeroing or remapping of the vector,
 metadata, inversion and CRC reads. Some copies can stay cache-resident,
 and a compiler can elide dead writes. Only the physical comparison can
 say whether the difference in logical work reduces elapsed time.
+
+## Local results, 15 December 2026
+
+The release build returned exactly the production bytes through both APIs
+for all seven inputs. Wikidata, text, text ×8, random and records used
+direct placement for both. Runs and pattern took the exact fallback only
+for the estimated vector. The borrowed destination was a 17-byte-offset
+slice between two checked guards. On the superseded 900,000-byte allowance
+the text vector had indeed fallen back, as review 6349176289 predicted.
+That check stopped before any timing of the old candidate.
+
+An overlong but syntactically valid Huffman code-length prefix returned
+the identical production error `BlockTooLarge` at block 0 bit 32. The
+short no-op version decoded normally. Reproduce with
+
+```sh
+python3 "$D/diagnostics/pad.py"
+rustc --edition 2021 -O --extern mibz2=target/release/deps/libmibz2.rlib \
+    -L dependency=target/release/deps "$D/diagnostics/limit.rs" -o target/limit
+target/limit target/overlong.bz2
+```
+
+The frozen VM diagnostic used four requested threads, four paired rounds
+in fresh processes, order AB, BA, BA, AB, with A the production API.
+`pilot.py` ran the release `ab child` commands directly. It records
+successful subprocess termination, verifies decoded hashes and lengths
+and includes CPU and RSS. The raw rows are in [vm.jsonl](vm.jsonl).
+These diagnostics consumed four of the eight local rounds for this variant.
+
+| Input | Arm | Median API ms | Median wall ms | Median process CPU ms | Median peak KiB |
+|---|---|---:|---:|---:|---:|
+| Wikidata | production | 2107.66 | 2568.30 | 1904.60 | 300370 |
+| Wikidata | direct | 1106.58 | 1490.95 | 1086.80 | 244390 |
+| text | production | 228.33 | 244.55 | 136.95 | 40824 |
+| text | direct | 286.69 | 296.75 | 165.30 | 46030 |
+
+The candidate returned earlier in all four Wikidata pairs and one text
+pair. The shared VM was severely oversubscribed. Summed run-queue time
+reached 14.57 seconds on one Wikidata control. The paired text ratios
+span 0.54 to 1.72 and expose no reliable phase attribution. The small
+eight-block workload still warrants scrutiny of worker startup and
+scheduling. Both text sizes retain the registered i9 guard. These VM
+diagnostics support no physical speed, transfer or adoption claim.
