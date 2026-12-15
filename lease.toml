@@ -1,0 +1,14 @@
+id = "decoder-composition--retained-rank-events"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "e46e508d4fa8"
+claimed_at = "2026-12-15T16:29:42+00:00"
+expires = "2026-12-15T21:29:42+00:00"
+owned_paths = ["research/composition-probes/retained-rank-events/"]
+mechanisms = ["mtf-ordinal-scatter-to-guarded-ranks"]
+programmes = ["decoder-composition"]
+question = "Can the MTF count update itself supply each maximal thin event's destination ordinal, eliminating the second serial read-modify-write chain and all capped continuation records? Pack the address with its character and length. Preserve 16-bit expanded ranks for the SIMD wire. Price both front and scatter, then complete borrowed and owned output against shipped Open, #3488 and the prior gap path. Distinct from run-encoded OutQ32, Zero OutQ, new spelling and page policies."
+draws_on = ["e9f255e4af2f7f17ead002e5950a1e179af57c16:research/composition-probes/strip-stream-split", "research/composition-probes/open-first-pass-construction@49ab56d03bc584233663eae57c5d2811f9652cc7", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md", "src/open.rs@49ab56d03bc584233663eae57c5d2811f9652cc7"]
+checkpoint = "research/retained-rank-events"
+base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
+released = false
