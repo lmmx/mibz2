@@ -10,7 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
-- Wikidata at five pinned threads on the i9 decodes in 0.649x the wall time (95% interval 0.638-0.660), 0.611x CPU and 0.407x peak RSS of 0.5.29; four to seven default workers off the i9 or under a quota take the same kernel.
+- **Less time and memory at five threads.** On Wikidata with five threads pinned to
+  five cores of an Intel i9-10900K, decoding took 72 ms, down from 111 ms in 0.5.29.
+  Wall time fell by 35% (95% interval 34–36%), CPU time by 39% and peak memory by 59%.
+  When the default decoder uses four to seven workers at the requested thread count,
+  it can now skip repeated work on long runs. The worker count and buffering stay the same.
+  The standard release scaling run skips five threads and found no clear change in
+  streaming time at the eight counts it measures.
+
 ## [0.5.29](https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29) - 2026-12-15
 
 ### Summary

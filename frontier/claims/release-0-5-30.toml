@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "blocked"
 candidate_pin = "932299414300129270dc412b9320aa1b31fc213a"
 previous_release = "13b237d20a709695efcf6a3af989b752d162aa4a"
 owned_paths = ["bench/workstation-queue.txt"]
@@ -20,7 +20,13 @@ Contents at the registration base, v0.5.29 (13b237d2):
 Qualification pin, 15 December 2026 (delta 2026-12-15-release-0-5-30-pin.md).
 The accepted batch is #3468 alone. #3430 scored REDESIGN (#3480).
 The compiled §5c plan is #3483 at 18c723ab8106e3478d1587a441a515800dce45ee.
-The next gate is reviewed recalibration, then readback and final physical preflight.
+The recalibration retained all trims. The final physical preflight passed.
+Published on crates.io and PyPI at 93b115bb4d762c13f052dc874b8626c327c4bd72.
+See 2026-12-15-release-0-5-30-published.md. The only remaining publication check
+is to verify the successful 0.5.30 build on https://docs.rs/crate/mibz2/0.5.30
+from a network with access to docs.rs. This checkout receives HTTP 403 there.
+Record that evidence before closing this card. No repeat deployment or spending.
+The independent History work continues in release-0-5-30-history.
 
 Gate map (RELEASING §2b/§3):
 - §3.4/§5c: required (the kernel at a worker count changes what a worker costs). The #3431 pinned sweep is the §2c screen of this cell; the worker-count recalibration is re-pinned at the final candidate. A retune is a C6 adoption registration with independent review.
