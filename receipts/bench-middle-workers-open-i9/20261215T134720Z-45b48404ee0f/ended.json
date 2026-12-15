@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f",
+ "ended_at": "2026-12-15T14:15:19Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-middle-workers-open-i9-20261215T141216Z.log",
+ "outcome": "passed",
+ "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",
+ "recipe": "bench-middle-workers-open-i9",
+ "schema": 1,
+ "started_at": "2026-12-15T13:47:20Z"
+}
