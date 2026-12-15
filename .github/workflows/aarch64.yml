@@ -13,9 +13,6 @@
 name: aarch64
 
 on:
-  push:
-    # (the native-validation investigation's checkpoint branch: research, never a merge)
-    branches: [frontier/aarch64-neon-pmull]
   pull_request:
     paths:
       - "src/lib.rs"
