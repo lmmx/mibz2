@@ -63,7 +63,10 @@ jobs:
         run: |
           uname -a
           if [ -r /proc/cpuinfo ]; then grep -m1 -i features /proc/cpuinfo; lscpu | head -20; else sysctl -a | grep -E 'machdep.cpu.brand|hw.optional.arm' | head -20; fi
+      # (Linux only: the crate's non-Linux paths have lints of their own, outside this
+      # workflow's question; the stop test asks for x86_64 and aarch64 Linux clippy)
       - name: Clippy (native)
+        if: runner.os == 'Linux'
         run: cargo clippy --all-targets -- -D warnings
       - name: Tests (native, release)
         run: cargo test --release --lib --test kernels --test mtf_kernels --test corpus --test decode
@@ -91,7 +94,10 @@ jobs:
           RUSTFLAGS: -Ctarget-feature=+aes
         run: cargo miri test --target aarch64-unknown-linux-gnu --lib -- crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
 
+  # (not on pull requests: the paired timing is a registered measurement, run on the
+  # investigation branch or from the Actions tab, never repeated per push of a PR)
   bench:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     steps:

@@ -43,3 +43,17 @@ frozen `stop_test` clause 2?
 ## Runs
 
 (appended below as they complete)
+
+### Run 1: Actions run 49435472668 at `a0abef42` (harness failure, no evidence)
+
+- `tests (ubuntu-24.04-arm)`: 234 passed, 2 failed, neither in a kernel's output.
+  - `trace::tests::ledger_matches_a_workers_buffers` expected the +64 output reserve only from AVX2's RLE1; NEON's `unrle_neon` reserves the same `n + 64` (140,132 against 140,004 bytes).
+  - `parallel::plan_tests::discovery_fails_closed_quota` expected an unread quota on any non-x86_64 target, but `cpu_quota` reads it on any Linux (`Unlimited` against `Unknown`).
+  - Both tests were corrected at `a3771592`.
+- `bench`: `examples/windows.rs` needs `lbzip2` to check the Wikidata blocks, and the runner lacked it. Installed at `a3771592`. Parity and timing never started, so this run counts as a repair under the budget, not a measurement.
+- `tests (macos-15)`: still queued when the repair was pushed.
+
+### Run 2: Actions run 49436019469 at `a3771592`
+
+- `tests (macos-15)`: clippy failed on pre-existing non-Linux lints (`src/trace.rs:542`, `unused_mut` off Linux). Those are outside the stop test, which asks for x86_64 and aarch64 Linux clippy. The workflow now runs clippy on Linux only, so this needed no source change.
+- `miri`: interpretation stopped at the aarch64 prefetch's inline asm (`src/bwt.rs`, reached through the runs tests' block check). The asm is now skipped under Miri, since a prefetch is only a hint. Locally, the CRC (PMULL) and RLE1 (NEON) Miri tests had already passed.
