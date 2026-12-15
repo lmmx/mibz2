@@ -5,11 +5,11 @@
   "custodian": "50c6587e3c83f961",
   "custody_deadline": "2026-12-15T15:41:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; Peers 1-5 retired after independent depart --repo exit 0, origin handoff/merge verification (#3464 c594da2c SCOPED STOP; #3470 37943ac9e SCOPED STOP; #3476 738ed89ec SCOPED STOP/PARTIAL; #3475 open durable handoff at 3ad476d6 Rule 1 pass; #3471 ca7f99ca Rule 3 candidate), holds released=true on origin, no active processes, native kills succeeded; Peer 6 active; bounded join active, no refill; custody deadline 2026-12-15T15:41:58Z; native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "pref swarm, owner bound 6 complete (Preference swarm 6: Break the entropy acquisition bottleneck / Make discovery execute the decoder); 6 of 6 own-clone peers started, 0 refused; all 6 independently audited (swarm.py depart --repo exit 0, origin merge/handoff verified, holds released=true on origin, no active processes, clones left intact) and retired via native kill before 15:41:58Z deadline: Peer 1 PR #3464 merged (c594da2c, SCOPED STOP), Peer 2 PR #3470 merged (37943ac9e, SCOPED STOP), Peer 3 PR #3476 merged (738ed89ec, SCOPED STOP/PARTIAL), Peer 4 PR #3475 open durable handoff (3ad476d6, Rule 1 pass/useful mechanism), Peer 5 PR #3471 merged (ca7f99ca, Rule 3 streaming scanner-offload candidate), Peer 6 PR #3477 merged (adbfb8d9, SCOPED STOP); no refill, successor or further wakeup; native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:41:58Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-15T15:26:07Z"
+  "updated_at": "2026-12-15T15:29:23Z"
 }
