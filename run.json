@@ -5,11 +5,11 @@
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Release observation: brief flags .just/bench.just at dc53aebf..86e362be. Only five lines appended for #3437, existing recipes and decoder inputs unchanged; check RELEASING \u00a72b equivalence. #3430 green. Two peer turns finishing; one unresolved ARM exception incident 2026-12-15T102102Z-b4b8b8.md. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "All six turns finished and accounted for, no processes or pending wakeups. Five independent preservation, exact PR and lease checks passed (#3429\u201332, #3437). ARM peer errored and failed bounded recovery, not retired. Branch #3397 preserved, one dirty workflow restoring pushed parent, integration expires 11:58:56 UTC, no forced release. Incidents 2026-12-15T102102Z-b4b8b8.md and 2026-12-15T110248Z-88f3f4.md. No successor. Owner authorised separate bounded follow-up for concurrent admission and all five experiments, publication with Sonnet. native archives=0; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-15T11:30:41Z"
+  "updated_at": "2026-12-15T11:37:09Z"
 }
