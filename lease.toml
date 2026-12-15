@@ -11,4 +11,4 @@ question = "Can fine-grained port-complementary co-execution of canonical Huffma
 draws_on = ["b3770017298f3418def43242cd04c4d6223c5206:src/huff.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/runs.rs", "b3770017298f3418def43242cd04c4d6223c5206:src/pooled.rs", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/fused-huff-rle2-mtf-acquisition/README.md", "b3770017298f3418def43242cd04c4d6223c5206:research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md"]
 checkpoint = "research/huff-mtf-port-coexec"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
