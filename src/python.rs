@@ -29,8 +29,9 @@ fn threads_or_all(threads: Option<usize>) -> usize {
 }
 
 /// Outputs below this many bytes are copied into a fresh `bytes` as before (`PyBytes::new`);
-/// at or above it they take [`bytes_from_vec`]'s handover. Also its step: the most the source
-/// and the result hold in common at any moment
+/// at or above it they take [`bytes_from_vec`]'s handover. Also its step per copier: the
+/// source and the result hold at most `HANDOVER x copiers` bytes in common at any moment (16
+/// MiB at [`COPIERS`])
 const HANDOVER: usize = 4 << 20;
 
 /// The most threads [`bytes_from_vec`] fills a result with: fresh-memory faults scale to

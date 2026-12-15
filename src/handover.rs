@@ -41,16 +41,29 @@ pub(crate) fn move_back_first(
         if per >= from.len() {
             write_into(tail, from);
         } else {
+            // pieces whose thread the OS refused (`Scope::spawn` would panic: EAGAIN under a
+            // thread or pids limit), written here once the scope has joined the rest
+            let mut refused: Vec<usize> = Vec::new();
             std::thread::scope(|s| {
-                let mut pieces = tail.chunks_mut(per).zip(from.chunks(per));
+                let mut pieces = tail.chunks_mut(per).zip(from.chunks(per)).enumerate();
                 let last = pieces.next_back();
-                for (d, f) in pieces {
-                    s.spawn(move || write_into(d, f));
+                for (i, (d, f)) in pieces {
+                    if spawn_refused()
+                        || std::thread::Builder::new()
+                            .spawn_scoped(s, move || write_into(d, f))
+                            .is_err()
+                    {
+                        refused.push(i);
+                    }
                 }
-                if let Some((d, f)) = last {
+                if let Some((_, (d, f))) = last {
                     write_into(d, f);
                 }
             });
+            for i in refused {
+                let at = i * per; // (a refused piece is never the last, so it is `per` long)
+                write_into(&mut tail[at..at + per], &from[at..at + per]);
+            }
         }
         dst = head;
         src.truncate(at);
@@ -60,6 +73,23 @@ pub(crate) fn move_back_first(
         }
     }
 }
+
+/// Whether to treat the next copier as refused by the OS (tests: [`REFUSE_SPAWNS`])
+#[inline]
+fn spawn_refused() -> bool {
+    #[cfg(test)]
+    {
+        REFUSE_SPAWNS.load(std::sync::atomic::Ordering::Relaxed)
+    }
+    #[cfg(not(test))]
+    {
+        false
+    }
+}
+
+/// Tests: every copier counts as refused, so the fallback writes its piece
+#[cfg(test)]
+static REFUSE_SPAWNS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 #[cfg(test)]
 mod b5 {
@@ -120,5 +150,28 @@ mod b5 {
                 }
             }
         }
+    }
+
+    /// With every copier refused (as under a thread limit), the calling thread writes every
+    /// piece: the same bytes, no panic
+    #[test]
+    fn miri_move_back_first_when_threads_are_refused() {
+        super::REFUSE_SPAWNS.store(true, std::sync::atomic::Ordering::Relaxed);
+        for n in [0usize, 1, 9, 65, 257] {
+            for (step, piece, copiers) in [(0, 0, 3), (64, 1, 2), (300, 3, 5), (7, 0, 4)] {
+                let src: Vec<u8> = (0..n).map(|i| (i * 131 + 7) as u8).collect();
+                let want = src.clone();
+                let mut dst: Vec<MaybeUninit<u8>> = Vec::with_capacity(n);
+                dst.resize_with(n, MaybeUninit::uninit);
+                move_back_first(&mut dst, src, step, piece, copiers);
+                // SAFETY: as above
+                let got: Vec<u8> = dst.iter().map(|b| unsafe { b.assume_init() }).collect();
+                assert_eq!(
+                    got, want,
+                    "n {n} step {step} piece {piece} copiers {copiers}"
+                );
+            }
+        }
+        super::REFUSE_SPAWNS.store(false, std::sync::atomic::Ordering::Relaxed);
     }
 }
