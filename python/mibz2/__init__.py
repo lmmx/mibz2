@@ -23,14 +23,22 @@ import sys
 from collections.abc import Iterator
 from typing import IO, TYPE_CHECKING, Any, Literal, NoReturn, Union, cast, overload
 
-from ._mibz2 import BZ2Decompressor, DecodeError, Reader, TextReader, decompress
+from ._mibz2 import (
+    _HANDOVER_SHRINKS,
+    BZ2Decompressor,
+    DecodeError,
+    Reader,
+    TextReader,
+    decompress,
+)
 
 __all__ = ["BZ2Decompressor", "BZ2Reader", "DecodeError", "decompress", "open"]
 
 #: What a reader reads from: a path, or a binary file object open for reading
 Source = Union[str, "os.PathLike[str]", IO[bytes], io.RawIOBase, io.BufferedIOBase]
 
-#: Default ``read1`` size and buffer size (1 MiB, above the 900 kB max bzip2 block).
+#: Chunk size for whole-stream ``readall`` where the handover does not apply, and the
+#: default ``read1`` and buffer size (1 MiB, above the 900 kB max bzip2 block).
 _READALL_CHUNK = 1 << 20
 
 #: Newline mode tags shared with Rust ``TextReader``.
@@ -55,10 +63,21 @@ def _copy_into(b: Any, data: bytes) -> int:
 def _readall_from(reader: Reader) -> bytes:
     """Drain all remaining decoded bytes from ``reader`` as one ``bytes``.
 
-    ``Reader.read_full`` gathers them with the GIL detached and hands them over without
-    holding the output twice (``bytes_from_vec`` in ``src/python.rs``).
+    On Linux/glibc ``Reader.read_full`` gathers them with the GIL detached and hands them
+    over without holding the output twice (``bytes_from_vec`` in ``src/python.rs``).
+    Elsewhere a growing buffer may be copied as it grows, so 1 MiB chunks are joined once.
     """
-    return reader.read_full(sys.maxsize)
+    if _HANDOVER_SHRINKS:
+        return reader.read_full(sys.maxsize)
+    chunks: list[bytes] = []
+    read = reader.read
+    while chunk := read(_READALL_CHUNK):
+        chunks.append(chunk)
+    if not chunks:
+        return b""
+    if len(chunks) == 1:
+        return chunks[0]
+    return b"".join(chunks)
 
 
 def _detached(*_args: Any, **_kwargs: Any) -> NoReturn:

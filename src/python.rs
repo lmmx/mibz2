@@ -1817,6 +1817,12 @@ fn _mibz2(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<TextReader>()?;
     m.add_class::<BZ2Decompressor>()?;
     m.add("DecodeError", m.py().get_type::<DecodeError>())?;
+    // whether a whole read's source shrinks behind the handover (`move_back_first`): where it
+    // does not, `readall` keeps gathering 1 MiB chunks and joining them (python/mibz2)
+    m.add(
+        "_HANDOVER_SHRINKS",
+        cfg!(all(target_os = "linux", target_env = "gnu")),
+    )?;
     Ok(())
 }
 

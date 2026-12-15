@@ -17,9 +17,12 @@ Now each of these calls goes through `bytes_from_vec` in `src/python.rs`. For an
 time, with the GIL released, and truncates and shrinks the source behind each step. On
 Linux/glibc a shrinking `realloc` of a large (mmapped) block is an `mremap`, so the source's
 pages are returned as the result's are touched. The two buffers overlap by no more than 4 MiB.
-Whole reads now take one GIL-detached gather in `Reader.read_full`, not a Python loop of
-chunks. On other platforms the source is not shrunk step by step (a shrinking `realloc` might
-move the rest), so they get the same single copy as before and no memory change. Outputs under
+On Linux/glibc, whole reads now take one GIL-detached gather in `Reader.read_full` instead of
+a Python loop of chunks. Elsewhere (`_HANDOVER_SHRINKS` is false) the source is not shrunk step
+by step, because a shrinking `realloc` might move the rest, and a growing buffer might be
+copied as it grows. So whole reads keep the 1 MiB chunk-and-join route there, and
+`decompress` makes the same single copy as before into a `bytes` that is not zero-filled. A
+test runs both routes on Linux. Outputs under
 4 MiB still use `PyBytes::new`, unchanged.
 
 The safe PyO3 routes cannot do this under the Limited API.
@@ -48,7 +51,7 @@ Ratios are candidate/base: the geometric mean of paired ratios ±2 SE, and the m
 | line iteration | 1 | 0.903 [0.806, 1.011] | 0.899 | 40.3 → 40.3 |
 | line iteration | 4 | 1.012 [0.954, 1.072] | 0.998 | 101.6 → 95.1 |
 
-1. **Exactness: pass.** All 65 Python tests passed on the candidate. They include new ones at
+1. **Exactness: pass.** All 67 Python tests passed on the candidate (65 at the measured head, plus the two-route test added after it). They include new ones at
    13,000,007 bytes (past the 4 MiB step, at a length no step divides) for `decompress` at 1,
    2 and 4 threads, multi-stream, `open().read()`, `readall()`, a partial read then the rest, a
    sized read past the step, corrupt-CRC and truncated input. The new tests also pass on base,

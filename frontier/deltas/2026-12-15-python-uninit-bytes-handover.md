@@ -8,7 +8,7 @@ evidence: docs/notebook/2026-12-15-python-uninit-bytes-handover.md (raw rows, ha
 **Result (frozen rule in the claim, #3390): PASS.**
 - **Peak RSS on Wikidata:** −44.7% at 1 thread and −36.2% at 4 for `decompress` (436 → 241 MiB, 468 → 299 MiB); −44.7% / −38.8% for `open().read()`; −44.7% / −39.5% for `BZ2Reader.read()`.
 - **Wall and CPU:** within noise. One median above 1.02 (`BZ2Reader.read()`/1) did not reproduce in the rule's same-binary rerun: n = 15, median 0.991 against A/A 1.008.
-- **Exactness:** 65/65 Python tests, with new tests at 13 MB, past the step.
+- **Exactness:** 67/67 Python tests, with new tests at 13 MB, past the step.
 - **Rust:** Miri, the unit test sweep and manual mutants on the helper.
 
 **Next:** B5 independent adversarial review of the PR. Then merge, and carry it into the 0.5.28 release.

@@ -973,3 +973,18 @@ def test_handover_corrupt_and_truncated_large(threads):
         with pytest.raises(mibz2.DecodeError):
             f.read()
         assert not f.raw.verified
+
+
+@pytest.mark.parametrize("shrinks", [True, False])
+def test_readall_both_routes(monkeypatch, tmp_path, shrinks):
+    # the handover route (Linux/glibc) and the chunk-and-join route (elsewhere) agree
+    monkeypatch.setattr(mibz2, "_HANDOVER_SHRINKS", shrinks)
+    path = tmp_path / "big.bz2"
+    path.write_bytes(BIG_COMPRESSED)
+    with mibz2.open(path, threads=2) as f:
+        assert f.read() == BIG
+        assert f.raw.verified
+    with mibz2.BZ2Reader(io.BytesIO(COMPRESSED)) as r:
+        assert r.read(10) == DATA[:10]
+        assert r.readall() == DATA[10:]
+        assert r.readall() == b""
