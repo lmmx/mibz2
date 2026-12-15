@@ -1,0 +1,48 @@
+# Logical writes and parity
+
+Untimed diagnostics on the sources of #3430, pin
+`a5ae4b37e3a961a3e2a38b159eeaed4508ca7640`. Dispatch only that reviewed
+pin. This supplementary branch has no measurement authority.
+
+## Reproduce
+
+Use the repository's checked Wikidata file. From the repository root run
+
+```sh
+D=research/composition-probes/pool-contiguous-output
+A=research/composition-probes/a6b-aos6fp-ship-i9/corpora
+cargo build --release --example ab --locked --features pooled-division
+for tool in ledger parity; do
+    rustc --edition 2021 -O --extern mibz2=target/release/deps/libmibz2.rlib \
+        -L dependency=target/release/deps "$D/diagnostics/$tool.rs" -o "target/$tool"
+done
+target/ledger corpora/wikidata.bz2 "$A/text.bz2"
+target/parity corpora/wikidata.bz2 "$A/text.bz2" "$D/corpora/text-x8.bz2" \
+    research/pooled-division/corpora/{random,records}.bz2 "$A"/{runs,pattern}.bz2
+```
+
+The parity diagnostic checks every byte in an unaligned guarded destination
+and the returned vector against `decode_parallel`. Only the four registered
+cases must fit the speculative vector. The caller path must always use the
+supplied space.
+
+## What direct expansion removes
+
+The counter parses each block, inverts its column, expands RLE1 and checks
+the decoded CRC. It uses the public symbol representation. The compact
+representation preserves the run predicate, which uses the logical symbol
+count and the predicate `symbol <= 1`. It then replays the offsets and
+write lengths in `src/rle.rs::unrle_in_place` for a records block. A
+column block would otherwise produce an intermediate expanded buffer.
+Each arm still writes the whole final result once.
+
+| Input | Blocks | Records route | Decoded bytes | Shift and resize | Other writes on records route | Column output | Avoided writes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Wikidata ×1 | 431 | 383 | 209,700,196 | 49,900,464 | 186,549,187 | 465 | 236,450,116 |
+| text | 8 | 8 | 7,937,675 | 7,937,044 | 7,932,975 | 0 | 15,870,019 |
+
+The counted store lengths are 1.128× and 1.999× the final output.
+They exclude allocation, any bulk zeroing or remapping of the vector,
+metadata, inversion and CRC reads. Some copies can stay cache-resident,
+and a compiler can elide dead writes. Only the physical comparison can
+say whether the difference in logical work reduces elapsed time.
