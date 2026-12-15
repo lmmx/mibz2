@@ -65,3 +65,21 @@ hosts honour advice or preserve mappings. The 2842 grouped variant took
 0.9396 [0.8606,1.0258] through the sum. No speed verdict from these
 rows. Columns after arm are API ns, consumed ns, bytes, fold, minor and
 major faults, user and system ticks (100 Hz), anonymous huge KiB.
+
+In data/line.log the single-epoch grouped streaming arm 3042 had
+consumed ratio 0.9011 [0.7879,1.0307]. Select it as **the** confirmation
+arm before seeing the fresh rows. Compare 3042 against owned:42 without
+environment changes as primary, with the same hint on each side as a
+diagnostic, and against the public entry for context. Seed, arms and
+round counts are in validate.sh. The text and RSS comparisons use the
+primary pair. Ratios above one are slower.
+
+**Do not apply the interior hint blindly to a growing Vec.** Without
+the larger reservation, 1642 took 2.8387 [2.3677,3.4033] through the
+sum. data/tr16.txt shows Linux returned EFAULT on *all three* glibc
+mremap growth attempts after VMA splitting. The resulting copies of the
+prefix explain a severe regression. Compare data/tr24.txt for the
+single shrink. These traces were collected separately, outside timing,
+using strace -qq -e trace=mremap,madvise,munmap with stdin closed, then
+retaining only lines matching HUGEPAGE or mremap. Overruns and address
+limits are open transfer hazards even for 3042.
