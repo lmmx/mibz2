@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [A physical research glider](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/blog/2026-12-12-a-physical-research-glider/index.md>): Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine.
 - [Gliding past barriers in a research relay](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/blog/2026-12-11-sequencing-research-turns/index.md>): How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum.
 - [A band cap cannot guarantee progress](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/blog/2026-12-09-bounded-bands-and-progress/index.md>): A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts.
 - [The return boundary](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/blog/2026-12-08-the-return-boundary/index.md>): Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree.
@@ -115,9 +116,15 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [Status](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/background/status/index.md>): Where mibz2's research stands: the cooperative inverse BWT found, confirmed and explained on a 10-core workstation, and what comes next.
 - [Behind the scenes](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/background/behind-the-scenes/index.md>): What mibz2's agent team is doing, and why, as the team's observer last wrote it down, with the record it rests on and every earlier version.
 - [Journals](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/background/journals/index.md>): mibz2's development journals: where they are and what each one records.
+- [Bibliography](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/background/bibliography/index.md>): Every work mibz2's development journal cites, with the entries that cite it.
 - [Development](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/maintainers/development/index.md>): The repository's layout, how to build, test and benchmark mibz2, and the commit conventions.
 - [Documentation](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/maintainers/documentation/index.md>): How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages.
 - [Releasing](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/maintainers/releasing/index.md>): How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes.
+
+## Swarm health
+
+- [Swarm health](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/health/index.md>): The condition of mibz2's agent swarm: its six regulatory mechanisms, read live from the health observatory, with the evidence behind each reading.
+- [How to use it](<https://lmmx.github.io/mibz2/pr-preview/pr-3047/health/guide/index.md>): How to read mibz2's swarm health observatory: what each indicator means, how to tell backpressure from obstruction, how to follow a warning to its evidence, and how to have an independent observer check it.
 
 ## Reference
 
