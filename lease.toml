@@ -1,14 +1,14 @@
-id = "preflight-scope-alignment"
-producer = "unattested"
+id = "decoder-composition--whole-output-page-provisioning"
+holder = "antigravity"
+instance = "e719872fa9d97c82"
+session = "add6c04ae99a"
+claimed_at = "2026-12-15T14:57:06+00:00"
+expires = "2026-12-15T18:57:06+00:00"
+owned_paths = ["research/composition-probes/whole-output-page-provisioning/"]
+mechanisms = ["allocator-hugetlb-whole-output-contrast"]
+programmes = ["decoder-composition"]
+question = "How much of the 45.86 ms decode_parallel vs pooled-lent gap on i9 Wikidata x4 (#3437: 177.77 ms vs 131.91 ms) is recovered by allocator-only huge-page provisioning (GLIBC_TUNABLES=glibc.malloc.hugetlb=1) on unmodified decode_parallel and pooled whole-output assembly, measuring complete API latency, wall/consumed latency, page faults, system/user time, peak RSS, and AnonHugePages? Also characterise the #3466 mremap EFAULT failure, constrained-allocation (RLIMIT_AS) behaviour, economical output growth, and copier/worker coordination before any custom allocation port."
+draws_on = ["bda939ab8b042382faa663637ac253c88376947d:frontier/deltas/2026-12-15-output-page-domains.md", "bda939ab8b042382faa663637ac253c88376947d:src/whole.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/whole-pool-parallel-copy/parallel_copy.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/pool-ideal-delivery/README.md"]
+checkpoint = "research/whole-output-page-provisioning"
 base = "bda939ab8b042382faa663637ac253c88376947d"
-owned_paths = ["bench/release_preflight.py", "frontier/tools/frontier.py", "bench/test_release_preflight.py", "tests/test_frontier.py"]
-mechanisms = ["release-preflight-scope"]
 released = false
-provenance = "unattested"
-holder = "codex"
-instance = "bc5e47e8f29cd6cb"
-session = "63ea3d54e418"
-phase = "integration"
-pr = 3462
-pr_head = "cb58cc58c051b543ee57e34b2be4c5193704475c"
-expires = "2026-12-15T22:53:49+00:00"
