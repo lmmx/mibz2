@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head B5 safety review of #3399 at 189c8c3b9f7496a4ab940c86a06f40e121552053 (u8+pos256 SymBuf handover, AVX2 runs front, in-memory pool): sound to integrate after 0.5.28 towards 0.5.29, or findings to resolve?"
 checkpoint = "frontier/u8-handover-production"
 base = "7786b08d154cde102ed942df3b348ed4de45e48a"
-released = false
+released = true
