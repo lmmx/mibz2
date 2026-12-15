@@ -4,12 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "done"
+pr = 3047
 owned_paths = [
   "src/open.rs",
   "src/lib.rs",
   "src/read.rs",
   "research/u10-one-thread-port-production/",
+  "bench/cooperative/bench-u10-one-thread-adopt-i9.json",
 ]
 mechanisms = ["u10-one-thread-port-production"]
 needs_louis = ""

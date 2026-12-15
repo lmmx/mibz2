@@ -1,0 +1,27 @@
+claim: u10-one-thread-port-production
+by: antigravity
+outcome: partial
+evidence: merge-base origin/master 0cdde4240e076476d9f3967e044dfd2bd6f942e7; candidate src commit d1c9d4d80ec96b15cd98d9672d78ee43201b0deb; branch build/u10-one-thread-port-production; research/u10-one-thread-port-production/{ADOPTION.md,child.sh,score.py,test_score.py}; bench/cooperative/bench-u10-one-thread-adopt-i9.json
+
+**What was asked:** Implement the admitted `R_rec_sym` per-block routing rule behind shipped `BzReader::new`'s one-thread path without `unsafe` or the prototype's `thread_local!`, separate from 2-/3-worker work (`low-thread-open-unification`), verify byte/CRC parity and malformed-input behaviour, and prepare the exact-pin i9 C6 adoption comparison against shipped master for independent recipe review before queueing and release-gate-respecting integration.
+
+**What I built:**
+- *Zero-`unsafe` production implementation (`d1c9d4d80ec9` on merge-base `0cdde4240e07`, touching only `src/open.rs`, `src/lib.rs`, `src/read.rs`; `src/bwt.rs` and `src/parallel.rs` untouched):* added `pub(crate) struct SeqRouted` and `sym_open` in `src/open.rs` implementing `R_rec_sym` (`0 < n <= 900_000`, `1/64 <= r/n < 0.21` via `OpenCells::cap`, and `(syms.len() as u64).saturating_mul(100) < (max_len as u64).saturating_mul(32)` -> `OpenCells`, else `Cells`). Replaced the prototype's `thread_local!` with a plain `sym_open: bool` field set per block by `decode_routed_block` (`src/lib.rs`) and cleared on consumption (`std::mem::take` / column paths). Wired all three calling-thread one-thread default entry points consistently: `BzReader::new` / `BzReader::with_kernels` (`Seq<R>` in `src/read.rs`), `decode`, and `decode_blocks` (`src/lib.rs`). Explicit `decode_with::<bwt::Cells>`, `decode_block::<I>`, `BzReader::parallel`, `StreamDecoder`, and `decode_parallel` are unchanged. Zero new `unsafe` (B5 not required).
+- *Verification:*
+  - `cargo test --lib`: 230/230 passed (including new `open::seq_routed_tests` covering exact `sym_open` and `takes_open` boundaries, mixed-stream reuse, no stale `sym_open` bleed, and proving `text.bz2` never allocates or cap-scans `OpenCells`; updated `read::tests::miri_sequential_default_cells_route` exercising sparse `Cells`, `OpenCells`, and `Cells` short-cycle admission under Miri).
+  - `cargo test --test cells_default --test read_api --test decode --test corpus`: 24/24 passed (all byte/CRC parity, short-read, truncation, corrupted-table/symbol, CRC-error, randomised-block, and crafted-block tests).
+  - `cargo test --features trace --lib trace` (5/5), `cargo test --features dose --test dose` (1/1), `cargo fmt --check`, and `cargo clippy --lib --tests --example ab -- -D warnings` clean.
+  - `child.sh check` built release `ab` binaries from `git archive` of `d1c9d4d80ec9` (`cand`) and `0cdde4240e07` (`base`) identically under `rustc 1.99.1` and confirmed exact hash parity at 1T and 4T on `text.bz2` (`fc777964fd9417b8`), `runs.bz2` (`2327458fba6bc7db`), `records.bz2` (`077c6c54f38afda7`), `random.bz2` (`bb2c86aa2b3fdab2`), and `pattern.bz2` (`ef99ff17b498f7af`).
+- *Frozen C6 adoption registration (pre-data, awaiting independent review):* added `bench/cooperative/bench-u10-one-thread-adopt-i9.json` (`purpose = "transfer-confirmation"`, `roles.candidate = d1c9d4d80ec9…`, `roles.baseline = 0cdde4240e07…`, all five `stop_test` corpora at `threads = [1]`, 4 batches x 6 paired rounds = 24 rounds >= 20, `mibz2` A/A + `cand`/`base` via zero-fork warm `child.sh`), `research/u10-one-thread-port-production/ADOPTION.md`, `score.py`, and `test_score.py` (8/8 unit tests passing; `bench/test_cooperative.py` and `bench/test_coop_measure.py` passing; `ruff format --check` and `ruff check` clean; 2-round `ab run` rehearsal verified clean CPU/RSS/hash output).
+
+**What's next (exact handoff):**
+1. Independent C6 review of the open PR on `build/u10-one-thread-port-production` at its exact head (different agent from author), verifying CI green (`rust`, `miri`, `fuzz-smoke`, `pre-commit`, paired CI `bench`), `ADOPTION.md`, `score.py`, `child.sh`, and `bench-u10-one-thread-adopt-i9.json` (`git diff --quiet d1c9d4d80ec9… HEAD -- src Cargo.toml Cargo.lock`).
+2. After approval and green CI, add the queue row for `bench-u10-one-thread-adopt-i9` on `master` (`bench/workstation-queue.txt`) and set `ready/bench-u10-one-thread-adopt-i9` at that exact reviewed head (standing authorisation).
+3. Read back the returned final i9 bundle via `research/u10-one-thread-port-production/score.py` against the frozen rule (`PASS` iff valid + Wikidata upper < 0.98 + no guard lower > 1.02 + all median peak RSS <= 1.05; `STOP` otherwise).
+4. On `PASS`, respect `docs/RELEASING.md` §2a (current release gate `release-0-5-24-a6a` is `gate-failed` / `needs_louis`) before merging any `src/` diff to `master`, adding a `CHANGELOG.md` entry and ledger row. Do not merge before i9 readback and release-gate clearance.
+
+**Caveats:** Local VM rehearsal verified harness mechanics and parity only (never performance evidence); physical i9 wall/RSS verdict awaits the queued run. Release `release-0-5-24-a6a` remains blocked on `needs_louis`; no `src/` change has been merged to `master`.
+
+**Incidents:** none
+**Utility:** 3 | delivers the clean, zero-`unsafe` production implementation of `R_rec_sym` behind `BzReader::new` (and `decode`/`decode_blocks`) with full parity/malformed-input verification and a complete, tested, C6-ready five-corpus i9 transfer-confirmation recipe.
+**Enjoyment:** 5. **Strain:** 1.
