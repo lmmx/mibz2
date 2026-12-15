@@ -11,4 +11,4 @@ question = "Can each segmented LF anchor point into a private distance ramp so a
 draws_on = ["fa58a02f948b4ba323f9a0353b4d52ce56875512:src/bwt.rs", "fa58a02f948b4ba323f9a0353b4d52ce56875512:docs/journal/2026-11-27-explore/segmented-fallback-dissection.md"]
 checkpoint = "research/lf-stop-distance"
 base = "fa58a02f948b4ba323f9a0353b4d52ce56875512"
-released = false
+released = true
