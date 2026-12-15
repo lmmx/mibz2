@@ -1,0 +1,91 @@
+--- a/src/pooled.rs
++++ b/src/pooled.rs
+@@ -228,6 +228,7 @@
+     /// delivered blocks' buffers, for the workers to reuse
+     free: Vec<(usize, Vec<u8>)>,
+     reuse: ReuseStats,
++    waiting: usize,
+ }
+
+ /// The pool's shared state over its input `D` (borrowed for `pooled`'s scoped threads, shared
+@@ -241,8 +242,9 @@
+     window: usize,
+     affinity: bool,
+     state: Mutex<State>,
+-    /// a result arrived, or the base moved
+-    moved: Condvar,
++    /// Workers waiting for space cannot consume the chain's one wakeup.
++    space: Condvar,
++    ready: Condvar,
+ }
+
+ impl<D: AsRef<[u8]>> Pool<D> {
+@@ -280,8 +282,10 @@
+                 base: 0,
+                 free: Vec::new(),
+                 reuse: ReuseStats::default(),
++                waiting: 0,
+             }),
+-            moved: Condvar::new(),
++            space: Condvar::new(),
++            ready: Condvar::new(),
+         }
+     }
+
+@@ -297,7 +301,9 @@
+             let mut out = {
+                 let mut st = self.state.lock().unwrap();
+                 while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+-                    st = self.moved.wait(st).unwrap();
++                    st.waiting += 1;
++                    st = self.space.wait(st).unwrap();
++                    st.waiting -= 1;
+                 }
+                 if self.stop.load(Ordering::Acquire) {
+                     return;
+@@ -369,8 +375,13 @@
+                 // (passed while it decoded: its buffer back, never kept)
+                 Self::recycle(&mut st, self.window, d.worker, d.bytes);
+             }
++            // The one reader can only be waiting for base. Future results are
++            // already in the table when it next advances under the same lock.
++            let wake_chain = i == st.base;
+             drop(st);
+-            self.moved.notify_all();
++            if wake_chain {
++                self.ready.notify_one();
++            }
+         }
+     }
+
+@@ -386,13 +397,17 @@
+                 }
+             }
+             st.base = i;
+-            self.moved.notify_all();
++            if st.waiting != 0 {
++                // Only some workers may now have room, in ticket order. A wake
++                // of an arbitrary worker could strand the first eligible one.
++                self.space.notify_all();
++            }
+         }
+         loop {
+             if let Some(r) = st.results[i].take() {
+                 return r;
+             }
+-            st = self.moved.wait(st).unwrap();
++            st = self.ready.wait(st).unwrap();
+         }
+     }
+
+@@ -440,8 +455,9 @@
+         self.stop.store(true, Ordering::Release);
+         // (poisoned or not: this also runs while a panic unwinds)
+         let _st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+-        self.moved.notify_all();
++        self.space.notify_all();
++        self.ready.notify_one();
+     }
+ }
+
+ /// Why the chain gave up: production then decodes the input itself

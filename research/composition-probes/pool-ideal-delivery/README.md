@@ -101,3 +101,88 @@ one, neither lower bound above one and no unexplained peak-memory increase above
 5%. Otherwise retain the scoped negative or unresolved finding and pursue an
 independently supported mechanism if budget remains. Any adoption needs its own
 existing safety, statistical and release gates.
+
+## Reproduction and audit
+
+The pre-data registration above is commit `13e720c12`. Run from the repository root at the
+recorded pin with Git, Rust 1.99.1 and Python 3.11 or later. Start with an empty output
+directory name. A fresh target tree is sufficient. The crate copies have only a local
+dependency. The build validates the selected source objects, rejects code generation
+overrides, applies the overlays with Git inside temporary copies and records the executable
+digests. There is no change to the root decoder or its features.
+
+```sh
+d=research/composition-probes/pool-ideal-delivery
+python3 "$d/test_analyse.py"
+bash "$d/physical.sh" --smoke
+python3 "$d/study.py" vm target/pool-ideal-vm --input corpora/wikidata.bz2
+python3 "$d/analyse.py" vm target/pool-ideal-vm
+```
+
+The smoke command builds all three executables, compares the two paid pool implementations
+with the streaming reader on 11 fixtures and exercises every arm. For the VM command, omit
+`--input` to use the SHA-verified corpus materialiser from `bench/ideal_screen.py`. With no
+cached file this also needs the bench-data branch, the windows example and lbzip2.
+`--budget-seconds` can shorten an engineering collection. An incomplete grid has no score.
+
+For a separately authorised, reviewed exact pin, the physical command is
+`just submit bench-pool-ideal-delivery`. This atomic diagnostic retains every arm and its
+timed perf counters in the same process order. Its runner needs the SHA-verified single
+Wikidata corpus in the workstation cache or `corpora/`. The wrapper reserves the end of
+the 1800-second cap for cleanup and bundling. It bundles failures too. Check the receipt
+and archive SHA-256 before unpacking. At the attempt pin, with the extracted directory
+in `$run` and the receipt pin in `$pin`, reproduce the score with
+
+```sh
+python3 "$d/analyse.py" i9 "$run/cell" --expect-head "$pin" > target/pool-score.json
+python3 -c 'import json,sys; a,b=map(open,sys.argv[1:]); assert json.load(a)==json.load(b)' \
+  target/pool-score.json "$run/score.json"
+```
+
+Each worker writes progress once per block and pass. The instrumented process checks
+candidate bit positions, levels, ends, admission and walk routes by ordinal. The recording
+pass has to decode and the timed and checked passes have to cover the same tickets. A
+missing, duplicate or stray candidate, chain fallback or skipped Open crossing fails the
+arm. Both outside-clock passes compare all bytes to a read-only libbzip2 reference whose
+digest is checked before and after the grid. The timed reader observes each slice and
+charges copying into its 4 MiB buffer on the Read path. A whole vector is observed after
+the clock stops. `user_s + sys_s` covers the process including the two checked passes.
+Peak RSS is also process-wide. Compare these metrics only within matching control pairs.
+
+Raw vector order in `raw_runs.jsonl` is fixed.
+
+| Field | Entries, in order |
+| --- | --- |
+| `stores` | S, C, M, R retained bytes and E recorded bytes |
+| `distinct` | S, C, M and R distinct store entries |
+| `record_routes`, `routes` | tour, four lanes, scalar, supplied |
+| `real_smr`, `replay_smr` | S, M, R executions |
+| `record_c`, `construction` | real attempts, replayed admissions, replayed refusals, real admissions, real refusals |
+| `locks_scm` | S, C and M replay lock acquisitions |
+| `phase_ns` | summed worker times for admitted construction, refused construction, walk or emission copy, edge copy |
+
+Phase timings describe worker spans and include descheduling. They do not sum to wall
+time. An Open emission replay still reads one recorded byte and writes one worker byte
+for every emitted byte, even in CE. The C-only replay also copies the edges. R replaces
+the post-inversion result with the recorded decoded bytes. D preserves chain processing,
+CRC validation, lending and recycling. Reported model values are log savings, with pair
+names in lexicographic order for the first and second conditional. Ratios are geometric
+candidate/control. Each interval is ordered estimate, lower bound, upper bound.
+
+### Wakeup invariant
+
+The reader waits on the current base index only. Under the shared mutex it advances
+the base and checks the result slot before sleeping. A worker completing that index
+publishes into the slot under the same mutex and then signals the reader. Any earlier
+completion at a future index is already visible when the reader reaches it. No other
+waiter can take this signal. Workers count themselves as waiting before releasing the
+mutex in `space.wait` and recheck the window and stop conditions after waking. A move
+of the base wakes **all** workers waiting for space because an arbitrary single worker
+can own a later, still-ineligible ticket. Shutdown still wakes all waiters under the
+state lock. The candidate retains every window, buffer, recycle, error and fallback rule.
+
+Stress tests exercise streams shorter than the worker count, 48-stream chains longer
+than the largest window, empty streams, partial input, bad CRCs, trailing junk and
+dense data. Each fixture gets 1, 2 and 9 workers, three Read sizes and partial lending,
+plus repeated drops before and after the first loan. The process timeout is a liveness
+check. An ordinary production proposal still needs the full independent adoption path.
