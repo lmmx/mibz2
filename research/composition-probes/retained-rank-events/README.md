@@ -57,7 +57,7 @@ The four recorded experiments use the fixed gate.
 
 ## Replay
 
-Fetch master and the branch research/strip-stream-split if the gap
+Fetch master and the branch physical-invention if the gap
 commit is missing. W is the Wikidata input with SHA-256
 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915.
 Start in this directory with empty output paths and Rust 1.99.1.
