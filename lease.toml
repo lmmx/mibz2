@@ -11,4 +11,4 @@ question = "Can a fast direct-compiled fixed-address PSHUFB combined count-and-s
 draws_on = ["45939f64a08db583b0d6ca61c4124495ac0c28cc:research/synthesis/operands/README.md", "research/foundations/tile/README.md@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/tile-mask-through-worker/README.md@b3770017298f3418def43242cd04c4d6223c5206", "src/huff.rs@b3770017298f3418def43242cd04c4d6223c5206"]
 checkpoint = "research/combined-operand-direct-u8-decode"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
