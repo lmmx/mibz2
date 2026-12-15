@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-ideal-delivery/20261215T142824Z-6874d0bf1d92",
+ "bundle": "pool-ideal-delivery/run-20261215T142829Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "0c3947eaff66c9fce005b71c5ecf7609cf716e3e",
+ "head": "",
+ "outcome": "VALID DIAGNOSTIC {\"compare_wake\": false, \"complementary\": [\"CD\", \"CE\", \"DE\", \"DM\", \"MS\"], \"direct\": [\"C\", \"D\", \"E\", \"M\", \"S\"], \"priority\": \"CE\"}",
+ "repo": "lmmx/mibz2",
+ "run": "pool-ideal-delivery/run-20261215T142829Z",
+ "schema": 1,
+ "sha256": "d53a153bbcd247bc3cd38dfc697f11aa0a7f7f2be8a1321e575f1baaabfce0ef",
+ "size": 41155
+}
