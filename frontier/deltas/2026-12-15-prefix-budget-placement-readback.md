@@ -30,3 +30,10 @@ into [the next release investigation](../claims/release-0-5-31.toml).
 Its demand_zero.rs at 3ef7ed91 matches zero.rs byte for byte. Independent
 B5 on that integrated head and production gates remain separate. No
 default change, release authority or repeat of this transfer screen.
+
+**Width discrepancy at 3ef7ed91.** The [executable witness](../../research/composition-probes/prefix-budget-placement/check_width.py)
+observed 9 workers in decode_parallel and 10 in the measured call at
+both requested widths and sizes. All eight output digests matched.
+Use pool_workers_here only for eligibility, then pass requested threads
+into attempt_budget. Its cap already counts the caller. Retain the old
+pool's count elsewhere. No timing inference at 9. Recheck the port head.
