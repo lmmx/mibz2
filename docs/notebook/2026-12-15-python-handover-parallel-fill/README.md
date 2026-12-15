@@ -84,3 +84,24 @@ time.
   corrupt or empty inputs raising as before (91/91 on v1).
 - **Independent adversarial review:** still owed for the follow-up. For the handover's
   `unsafe` itself it was done on #3394 by another session (#3396).
+
+### C: integration rerun, the rebased follow-up against merged master bb6d710c (`ab-vs-master-bb6d710c.json`)
+
+This was rerun under the narrowed rule fixed in #3398 before the run, with the same instrument
+and n = 9.
+
+| cell | wall | CPU | peak RSS | MiB | wall ms base → cand |
+|---|---|---|---|---|---|
+| wikidata t1 | 0.990 [0.940, 1.010] | 0.990 | 1.000 | 232 → 232 | 553.1 → 546.3 |
+| wikidata t2 | **0.926** [0.904, 0.949] | 1.020 | 0.994 | 273 → 273 | 354.1 → 326.1 |
+| wikidata t4 | **0.799** [0.766, 0.848] | 1.023 | 1.006 | 305 → 305 | 314.9 → 254.8 |
+| small t1 | 1.002 | 1.008 | 1.001 | 27 | 4.7 → 4.7 |
+| small t4 | 0.990 | 1.002 | 0.996 | 36 | 8.5 → 8.6 |
+
+**PASS.**
+- At t4, wall is at most 0.95x and the interval's upper end, 0.848, is below 1.00.
+- At t1, wall is at most 1.02x.
+- Peak RSS is at most 1.02x at every `t`.
+- CPU is +2% at t2 and t4. That is reported and weighed under §2d against 7–20% less wall time.
+
+All 68 Python tests pass on the rebased head, and the Miri tests pass.

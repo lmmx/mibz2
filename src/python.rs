@@ -33,12 +33,16 @@ fn threads_or_all(threads: Option<usize>) -> usize {
 /// and the result hold in common at any moment
 const HANDOVER: usize = 4 << 20;
 
+/// The most threads [`bytes_from_vec`] fills a result with: fresh-memory faults scale to
+/// about 4 threads on one socket (`whole::copiers`)
+const COPIERS: usize = 4;
+
 /// `out` as a Python `bytes`, the GIL detached for the copy and the free. Below
 /// [`HANDOVER`] bytes this is `PyBytes::new`. Above it the result is allocated uninitialised
 /// and filled by [`crate::handover::move_back_first`], so the output is not held twice over (`PyBytes::new`
 /// copies into a second whole buffer, and PyO3's `PyBytes::new_with` zero-fills its buffer,
 /// faulting every page, before the source can go)
-fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> {
+fn bytes_from_vec(py: Python<'_>, out: Vec<u8>, copiers: usize) -> PyResult<Bound<'_, PyBytes>> {
     let n = out.len();
     if n < HANDOVER {
         let bytes = PyBytes::new(py, &out);
@@ -75,7 +79,11 @@ fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> 
     // SAFETY: `p` points to `obj`'s `n` content bytes (above), which nothing else reaches
     let dst: &mut [std::mem::MaybeUninit<u8>] =
         unsafe { std::slice::from_raw_parts_mut(p.cast::<std::mem::MaybeUninit<u8>>(), n) };
-    py.detach(move || crate::handover::move_back_first(dst, out, HANDOVER));
+    // (`copiers` steps at once, each split among the copiers: about 1 MiB a piece)
+    let copiers = copiers.clamp(1, COPIERS);
+    py.detach(move || {
+        crate::handover::move_back_first(dst, out, HANDOVER * copiers, HANDOVER / 4, copiers)
+    });
     Ok(obj)
 }
 
@@ -619,7 +627,7 @@ impl Reader {
                 .lock()
                 .unwrap_or_else(|x| x.into_inner()) = true;
         }
-        bytes_from_vec(py, out)
+        bytes_from_vec(py, out, 1)
     }
 
     /// Return buffered bytes without advancing the stream position (at least 1 byte
@@ -1780,7 +1788,7 @@ fn decompress<'py>(
             }
         })
         .map_err(decode_err)?;
-    bytes_from_vec(py, out)
+    bytes_from_vec(py, out, threads)
 }
 
 #[pymodule]
