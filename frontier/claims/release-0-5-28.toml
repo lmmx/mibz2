@@ -7,7 +7,7 @@ priority = 1      # a release is P1, always, once recognised (Louis, 27 November
 status = "open"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release-0528"]
-needs_louis = "RELEASING §3.5 exact-pin waiver to publish 0.5.28 at bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a (#3047 routed one-thread reader + #3394 Python single-copy handover) against py-0.5.27 ea0bbacc. Two frozen preflights of the same decoder code each read VALID FAIL on a different high-thread Wikidata cell that neither replicates nor runs the changed code: run 1 20T 1.0150 [1.0003, 1.0299] (run 2: 1.0060), run 2 12T 1.0590 [1.0176, 1.1021] (run 1: 1.0050). Wikidata 1T replicates at 0.7397 / 0.7380 with peak RSS 0.591. All other gates met (§3.1 Test+Miri at the exact pin, §3.2, B5 #3396). Recommend granting it and disclosing both cells in the notes. Waiver line: release-preflight-waiver: bb6d710c4fd85d3ce86f38f2e301868ea7b6a72a ea0bbacc1cbfcb5c03529b6dd688798c67143fc4. See frontier/deltas/2026-12-15-release-0-5-28-preflight-2.md."
+needs_louis = ""
 question = """
 Release mibz2 0.5.28 by docs/RELEASING.md, the first of the owner's overnight successive releases (owner direction, 15 December 2026, decisions.md via #3389: "Publish 0.5.28 as soon as a worthwhile coherent set of improvements is validated ... Do not hold validated improvements indefinitely for less mature candidates.").
 
