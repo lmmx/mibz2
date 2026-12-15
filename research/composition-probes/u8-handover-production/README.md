@@ -116,3 +116,27 @@ RSS where they matter:
 §2: a primary gain beyond noise on Wikidata (4T) and no wall loss beyond noise anywhere, so it is
 accepted on CI's bench. The `pattern` CPU rise at 2T (no wall change; a 1.1 kB corpus decoding in
 21 ms) is a §2d cost to weigh, not a veto. The i9 transfer screen (§2c) remains the merge gate.
+
+## CI's paired bench at `ede78bf` (the same decoder as `b944b13c`; base `89435dc2`)
+
+[Run 49454146871](https://github.com/lmmx/mibz2/actions/runs/49454146871), AMD EPYC 7763, 4
+vCPUs, 10 paired rounds; every run byte-identical. This is a second CI run on the identical
+decoder, on a different runner model from the `b944b13c` run (Xeon 6975P-C).
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | −0.7% (−1.5, +0.0) | +0.4% (−1.6, +2.4) | +0.3% (−1.0, +1.7) | −1.1 / **−6.0** / −1.0% |
+| text | −3.1% (−6.2, +0.2) | **−5.1% (−8.5, −1.6)** | −2.1% (−5.4, +1.2) | −2.6 / −10.2 / −4.3% |
+| random | **−0.9% (−1.6, −0.2)** | **−2.5% (−4.6, −0.3)** | −1.7% | −3.3 / −12.4 / −9.2% |
+| records | +0.5% | −2.4% | −0.5% | −3.3 / −9.6 / −10.5% |
+| pattern | −0.8% | −5.5% | **−3.7% (−6.8, −0.6)** | ~0 |
+| runs, onebyte | within noise | | | ~0 |
+
+**Reading the two runs together.** The Xeon run's Wikidata 4T gain (−1.7%) does not repeat here
+(+0.3%). On CI's 4-vCPU runners, Wikidata wall is unchanged within a percent or two, and the
+gain beyond noise on a primary corpus is `text` (2T −5.1% here; 1T and 4T on the first base).
+What repeats on every run is the memory: peak RSS −6..−12% at 2T on every corpus with full or
+nearly full byte alphabets, and the scanner-bound `random` faster. Neither run shows a wall
+loss beyond noise on any corpus; the Xeon run's `pattern` 2T CPU rise does not repeat. Each
+run separately passes §2 on CI's bench. Whether Wikidata gains at the i9's 8–12 threads, where
+the symbol slots' L3 traffic matters, is the registered screen's question.
