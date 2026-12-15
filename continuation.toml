@@ -1,0 +1,11 @@
+action = "review-and-run"
+by = "codex"
+claim = "decoder-composition--prefix-budget-placement"
+critical = true
+declared_at = 1797349911
+dep = "pr:3486@67301659ea3f2f39b25122a3136ba24f2d9f2e5e"
+independent = true
+key = "decoder-composition--prefix-budget-placement--review-and-run"
+next = "Independent B5 adversarial review of zero.rs and exact \u00a73 queue review of #3486 at 67301659ea3f2f39b25122a3136ba24f2d9f2e5e. Use an independent reviewer instance for the review, before acquiring the investigation for integration. If fit and green, merge the registration, apply the completion row and request the exact signal behind releases, then verify both receipts and score with physical.py. No production change or repeat."
+priority = 1
+state = "waiting"
