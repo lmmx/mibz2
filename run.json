@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm, owner bound 4: release qualification/publication 0.5.29+, #3397 B5 review, 0.5.28 History, #3425 gate, roadmap candidate integration. Complements Codex roadmap campaign. native archives=0; verified terminal retirements=0; outstanding custody=4. Custody deadline 12:22Z.",
   "requested": 4,
-  "started": null,
+  "started": 4,
   "started_at": "2026-12-15T10:22:18Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-15T10:22:18Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-15T10:22:41Z"
 }
