@@ -120,3 +120,35 @@ A second local variant will test fallible bounded growth. It must match
 every public control here, preserve the direct-path parity guards and
 recover through the production decoder when the destination cannot grow.
 No further physical attempt is authorised.
+
+## Read the one registered attempt
+
+On this diagnostic branch with a full checkout, run from the repository
+root, with no measurement fixture override
+
+```sh
+D=research/composition-probes/pool-contiguous-output
+git fetch -q origin refs/heads/evidence:refs/remotes/origin/evidence
+python3 "$D/diagnostics/test_readback.py"
+python3 "$D/test_score.py"
+python3 "$D/diagnostics/readback.py"
+```
+
+The readback reads only local Git objects. It checks the dispatch SHA,
+registered plan and scoring inputs, cooperative receipts and finality,
+the evidence commit, archive SHA-256 and size, and the attempt recorded
+inside the archive. It reads just the named regular files in a temporary
+directory and invokes the unchanged scorer. A missing receipt, partial
+attempt, mismatched pin or corrupt archive produces no decision. Follow
+the recovery procedure for failed publication. Never repeat the attempt
+to recover missing receipts.
+
+The transport test uses the existing whole-output placement final
+archive as an unrelated two-batch fixture. Five transport tests and
+nine synthetic decision tests passed on 15 December. These exercise
+the reader only. They supply no timings for direct placement.
+
+The [fallible growth follow-up](https://github.com/lmmx/mibz2/blob/d5944a86d64c966f588e640f5841e160d821f930/research/composition-probes/pool-contiguous-output/diagnostics/epochs.md)
+passed the constrained inputs and explicit fallback checks. It has no
+physical timing authority. The [private Python bytes probe](python/README.md)
+is also untimed.
