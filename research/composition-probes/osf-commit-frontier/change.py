@@ -8,7 +8,7 @@ def replace(s, a, b, count=1):
     return s.replace(a,b)
 
 def patch(src,arm):
-    assert arm in ("commit", "port")
+    assert arm in ("commit", "port", "fused")
     def edit(name,changes):
         p = src/name
         s = p.read_text()
@@ -16,6 +16,9 @@ def patch(src,arm):
             s = replace(s,*x)
         p.write_text(s)
     cursor = (HERE/"commit.rs").read_text()
+    if arm=="fused":
+        from fused import fuse
+        cursor=fuse(src,cursor)
     if arm=="port":
         cursor = cursor.replace("if last { self.at } else { self.at & !16383 }", "self.at")
         assert "!16383" not in cursor

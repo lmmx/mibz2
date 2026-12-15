@@ -5,7 +5,8 @@ import subprocess as sp, sys
 
 d=Path(sys.argv[1]).resolve()
 extract(d)
-patch(d/"src",sys.argv[2])
+trial=sys.argv[2]=="fused"
+patch(d/"src","commit" if trial else sys.argv[2])
 f=d/"src/open/commit.rs"
 s=f.read_text()
 s=replace(s,"    raw: usize,","    raw: usize,\n    pieces: Vec<Piece>,")
@@ -24,7 +25,12 @@ s=replace(s,"        let mut carry = if last",'''        if MODE==0 {
         }
         let mut carry = if last''')
 s=replace(s,"        if end > self.fed {","        if !matches!(MODE,3|4) && end > self.fed {")
-f.write_text(s+"\n"+(HERE/"probe.rs").read_text())
+probe=(HERE/"probe.rs").read_text()
+if trial:
+    from fused import fuse
+    s=fuse(d/"src",s,True)
+    probe=probe.replace("time::<3>,time::<4>", "time::<7>,time::<4>")
+f.write_text(s+"\n"+probe)
 driver=(HERE/"borrowed.rs").read_text().replace('5, Some(4)', '2, Some(1)')
 (d/"borrowed.rs").write_text(driver)
 sp.run(FLAGS+FLAT+["--crate-type","rlib","--crate-name","mibz2","src/lib.rs"],cwd=d,check=True)
