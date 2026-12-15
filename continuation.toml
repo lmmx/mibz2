@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "codex"
+claim = "decoder-composition--whole-pool-parallel-copy"
+critical = true
+declared_at = 1797338785
+dep = "evidence:bench-whole-pool-parallel-copy-i9@1827a6b3ec8fcfe56688ed5833eac5fff81d7459"
+independent = false
+key = "decoder-composition--whole-pool-parallel-copy--read-i9"
+next = "Read #3429 at research/whole-pool-parallel-copy, queued on #3450 and confirmed ready under review 6349220190. Acquire decoder-composition--whole-pool-parallel-copy with its existing mechanism and question. Verify exact i9 receipts, pin, registered inputs, bundle digest, completeness and budget. Preserve failure and no repeats. Use research/composition-probes/whole-pool-parallel-copy/score.py with both batches and the full pin. Report wall, API, CPU and RSS. Only a pass allows the production step."
+priority = 1
+state = "waiting"
