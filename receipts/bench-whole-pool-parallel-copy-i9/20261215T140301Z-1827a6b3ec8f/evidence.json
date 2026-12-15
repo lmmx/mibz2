@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f",
+ "batches": 2,
+ "bundle": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "3c590ec41414cc42d78f1253080bf5b59c663f00",
+ "head": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-15T14:42:45Z",
+ "registration": "b39b82e601d0c0a12befba9279db4a7560c778157f5155fbfec4429ad0393102",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+  "candidate": "ce500eb327a04606b2acfa5d145e3aab217acb61"
+ },
+ "run": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001",
+ "schema": 1,
+ "sha256": "eebef7e13f8a1772c5dc0ba9524db56dd39bc1d6fb39918106e4093f7761d2dc",
+ "size": 15460
+}
