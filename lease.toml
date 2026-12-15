@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can maximal runs from compact MTF be partitioned into a thin event stream and sparse thick exceptions to remove CAP splitting, unpredictable width branches and per-run position maintenance while retaining the existing Slot8 queues, wiring and OSF unmodified, with a fully paid pool gain? Replay fix only. Verify preparation from the probe directory without repeating a comparison."
 checkpoint = "physical-invention"
 base = "a972f97e0efc258ab0c9eb900e74c2f146e4f9a2"
-released = false
+released = true
