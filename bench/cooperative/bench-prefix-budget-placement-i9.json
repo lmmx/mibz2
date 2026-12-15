@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--prefix-budget-placement",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "861ecf28815cfec3767e0bccb8b76609f400e559",
+    "baseline": "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
+  },
+  "note": "Fully paid whole-output transfer screen on the current OpenCells decoder. Frozen at research/composition-probes/prefix-budget-placement/TRANSFER.md. Both external children use the same staged binary at this exact pin. The control returns shipped decode_parallel. The guarded candidate pays detection, scan, planning, disjoint placement, checksum, truncation, shrink and any fallback. It must select the declared 10/8/8/3 workers at 10T and 20T on Wikidata/text/text-x8/random and public recovery at 4T. Require a 10T Wikidata API win. Score API and full wall with both text guards. Run physical.py --carry PIN before dispatch, physical.py BUNDLE PIN only after the verified final receipt. No adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-whole@research/composition-probes/prefix-budget-placement/child.sh",
+      "budget@research/composition-probes/prefix-budget-placement/child.sh"
+    ],
+    "threads": [
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/prefix-budget-placement/child.sh": "9f413b13f851b1e684459daaa604e6ce420576c6f0accfc087d701584c5895a8"
+    }
+  }
+}
