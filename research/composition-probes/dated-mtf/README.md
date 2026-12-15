@@ -53,3 +53,78 @@ python3 -B score.py "$D"/hold-*.tsv
 
 The intrinsics require AVX2 and BMI2. Any transfer requires independent
 safety review. No production changes, queue work or adoption.
+
+## Locked readers
+
+**Stop both arms under the [reader rules](READER.md).** At one
+thread dates alone did not establish a gain over #3505 on either
+dense file. The combined reader cleared the dense tests but took a
+clear loss on the four-thread Wikidata guard. Keep the exact stage,
+the combination and that failure together.
+
+The six executables cross stock, #3505 and this selection step with
+ordinary LF or the #3509 distance walk. Production sources at the
+comparison pins match. All [48 checks](data/reader/checks.jsonl)
+agreed on full SHA-256, length and streaming hash. The recorded
+[1,200 children](data/reader/rows.tsv) include all 48 warm observations.
+Paired wall ratios for dates with distance, 24 measured rounds, follow.
+Intervals are individual 95% log-t intervals.
+
+| Input | Threads | Over production | Over #3505 | Over #3505 with distance |
+|---|---:|---:|---:|---:|
+| random | 1 | 0.660 [0.609, 0.715] | 0.965 [0.912, 1.021] | 0.958 [0.895, 1.026] |
+| random | 4 | 0.784 [0.729, 0.843] | 0.878 [0.779, 0.989] | 0.932 [0.795, 1.094] |
+| records | 1 | 0.711 [0.663, 0.763] | 0.924 [0.882, 0.968] | 0.922 [0.863, 0.986] |
+| records | 4 | 0.787 [0.725, 0.855] | 0.959 [0.885, 1.039] | 0.948 [0.858, 1.047] |
+| text | 1 | 0.960 [0.874, 1.054] | 0.963 [0.899, 1.031] | 1.017 [0.966, 1.072] |
+| text | 4 | 0.971 [0.909, 1.037] | 0.938 [0.857, 1.026] | 0.957 [0.869, 1.054] |
+| wiki | 1 | 1.056 [0.985, 1.133] | 0.985 [0.909, 1.068] | 0.990 [0.915, 1.072] |
+| wiki | 4 | 1.105 [1.005, 1.213] | 1.070 [0.980, 1.169] | 1.014 [0.903, 1.139] |
+
+At one thread the combined median fell from 677.8 to 452.3 ms on
+random and from 753.35 to 533.1 ms on records. Both used about a fifth
+less peak RSS. Conditional on dates, the distance step gained on
+records and text at one thread. Neither one-thread lead over #3505
+on random was established. All ratios including CPU, last-byte and
+RSS are in [paid.txt](data/paid.txt). There were no median CPU or
+RSS increases over 10% against the required controls.
+
+### Where the regression occurs
+
+Wikidata at four threads rose from 195.8 to 212.55 ms. A separate,
+untimed [entry count](data/routes.txt) shows **zero** chronological
+decodes and **zero** distance walks in that case. The AVX2 compact
+site sees just 465 symbols. The fallback hook gets 198 tiny tables
+totalling 8,895 rows. Open succeeds 233 times on 209,697,662 rows.
+One thread differs and actually runs 37 distance walks. At both
+widths every dense block reaches both changes.
+
+In these exact binaries the Open flat induction and u16 spell have
+unchanged sizes (0x3172 and 0x81a bytes) but both move by 0x34b0,
+changing their alignment modulo 32. Open's caller invert_runs also
+changes size from 0x1e62 to 0x1e31. These are distinguishable binary
+layouts. This cannot distinguish layout cost, dispatch, scheduling
+and sampling variation. The failed comparison stands.
+
+### Reproduce
+
+Use the four digest-pinned inputs under the names in reader.py,
+rustc 1.99.1, and separate new directories under target. Fetch the
+three research pins in build.py and stage.py. The measured campaign
+reused unchanged stock, #3505 and #3509 builds and built the other
+three from scratch. See [profile](data/flags.json).
+
+```sh
+for a in stock recency dates distance recency-lf dates-lf; do
+    python3 -B build.py "$T" "$a" --build
+done
+python3 -B reader.py "$T" "$I" "$D/reader"
+python3 -B readback.py "$D/reader"
+python3 -B trace.py "$D/routes" "$I"
+python3 -B mutants.py
+python3 -B mutate.py "$T" "$D/errors.json"
+```
+
+All eight negative controls were detected. The [error comparison](data/errors.json)
+agreed across four readers on 1,962 input and width pairs. See the
+[author's safety argument](B5.md). Independent B5 remains required.
