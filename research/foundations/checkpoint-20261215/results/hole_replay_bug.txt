@@ -1,0 +1,9 @@
+endpoint 3448 899931 7786 11215 89874 1
+
+thread '<unnamed>' panicked at /tmp/tmp.2XKryCWKBp/src/open/endpoint/out_scratch_flat.rs:893:13:
+assertion failed: w > 0 && w <= left
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+endpoint 3543 899992 8564 12580 98713 1
+
+thread '<unnamed>' panicked at /tmp/tmp.2XKryCWKBp/src/open/endpoint/out_scratch_flat.rs:893:13:
+assertion failed: w > 0 && w <= left

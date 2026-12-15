@@ -1,0 +1,14 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+    Updating crates.io index
+     Locking 7 packages to highest compatible versions
+      Adding bzip2 v0.4.4 (available: v0.6.1)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling pkg-config v0.3.34
+   Compiling libc v0.2.191
+   Compiling cc v1.14.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling bzip2 v0.4.4
+   Compiling mibz2 v0.0.0 (/tmp/tmp.EyHQrrbJwi)
+    Finished `release` profile [optimized] target(s) in 32.81s
+  Executable unittests src/lib.rs (/tmp/tmp.EyHQrrbJwi/target/release/deps/mibz2-c9c203ab2c7ce3d7)
