@@ -930,6 +930,7 @@ unsafe fn build_bitmaps_avx2_u8(
     let n64 = m >> 6;
     let mut wi = 0usize;
     while wi < n64 {
+        // SAFETY: `wi < m >> 6`, so `wi * 64 + 64 <= m`; both 32-byte loads are within `syms[..m]`.
         let p0 = sp.add(wi * 64);
         let x0 = _mm256_loadu_si256(p0 as *const __m256i);
         let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
@@ -940,6 +941,7 @@ unsafe fn build_bitmaps_avx2_u8(
         let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
         let l64 = !((r0 as u64) | ((r1 as u64) << 32));
         lits += l64.count_ones() as usize;
+        // SAFETY: `wi < n64 = m / 64 < words`, within the reserved capacity.
         *lit_base.add(wi) = l64;
         *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
         wi += 1;
@@ -947,6 +949,8 @@ unsafe fn build_bitmaps_avx2_u8(
     let rem = m & 63;
     let (mut l64, mut o64) = (0u64, 0u64);
     let mut max_sym = 0u8;
+    // SAFETY: `wi == m >> 6`, so `wi * 64 + rem == m` and `tail_p.add(t)` is within `syms[..m]`
+    // for `t < rem`.
     let tail_p = sp.add(wi * 64);
     for t in 0..rem {
         let s = *tail_p.add(t);
@@ -956,6 +960,9 @@ unsafe fn build_bitmaps_avx2_u8(
     }
     lits += l64.count_ones() as usize;
     o64 |= 1u64 << rem;
+    // SAFETY: `wi == m / 64`: this word and the two zero slack words after it are
+    // `m / 64 ..= m / 64 + 2 < words`, within the reserved capacity, all initialised before
+    // `set_len(m / 64 + 3)`.
     *lit_base.add(wi) = l64;
     *one_base.add(wi) = o64;
     wi += 1;

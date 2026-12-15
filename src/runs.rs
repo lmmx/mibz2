@@ -1091,7 +1091,8 @@ unsafe fn front_avx2_u8(
     }
     let rem = m & 63;
     let (mut l64, mut o64) = (0u64, 0u64);
-    // SAFETY: `wi * 64 + rem == m`.
+    // SAFETY: `wi == m >> 6`, so `wi * 64 + rem == m` and `tail_p.add(t)` is within `syms[..m]`
+    // for `t < rem`.
     let tail_p = sp.add(wi * 64);
     for t in 0..rem {
         let s = *tail_p.add(t);
@@ -1114,6 +1115,7 @@ unsafe fn front_avx2_u8(
 
     // ---- Pass 2: 2-cycle 128-bit `(f0, f1)` `STEPS` and stack `[u32; 256]` counts ----
     let s2u = &b.seq_to_unseq;
+    // SAFETY: `s2u` has 256 bytes, so loading bytes `0..16`, `16..32` and copying `32..256` are in bounds.
     let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
     let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
     #[repr(align(64))]
@@ -1130,6 +1132,8 @@ unsafe fn front_avx2_u8(
     let steps = STEPS.as_ptr();
     let mut slack = b.max_len / CAP as usize + 1;
     f.runs.clear();
+    // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+    // rows: a block within `max_len` needs at most `max_len / 127` extra records.
     f.runs.reserve(m + slack + 2);
     let out0 = f.runs.as_mut_ptr();
     let mut out = out0;
@@ -1151,6 +1155,9 @@ unsafe fn front_avx2_u8(
             let mut left = total;
             while left > 0 {
                 let len = left.min(CAP as u64);
+                // SAFETY: within the `m + slack + 2` reserved slots: this run's first record is
+                // its literal's (or the block's opening run), and the `more` extra records were
+                // deducted from `slack` above.
                 *out = ((c << 8) | len) as u16;
                 out = out.add(1);
                 left -= len;
@@ -1166,6 +1173,8 @@ unsafe fn front_avx2_u8(
                 }
                 long!(c, total);
             } else {
+                // SAFETY: the literal's own record, within the `m` reserved for literals. Writing
+                // the two bytes separately avoids lengthening `c`'s register chain before store.
                 *(out as *mut u8) = total as u8;
                 *(out as *mut u8).add(1) = c as u8;
                 out = out.add(1);
@@ -1187,6 +1196,7 @@ unsafe fn front_avx2_u8(
                     break None;
                 }
                 wi += 1;
+                // SAFETY: `wi <= last = end / 64 < f.lit.len()`
                 w = *litp.add(wi);
             }
         }};
@@ -1194,6 +1204,9 @@ unsafe fn front_avx2_u8(
     macro_rules! count {
         ($q:expr, $q2:expr) => {{
             let from = $q + 1;
+            // SAFETY: `from <= end`, so `from >> 3 <= end >> 3 <= 8 * last + 7`, and reading 8
+            // unaligned bytes stays inside `0..(8 * (last + 2)) < 8 * f.one.len()` (two zero
+            // slack words written past `last`).
             let bits =
                 ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
             _bzhi_u64(bits, ($q2 - $q) as u32)
@@ -1204,6 +1217,7 @@ unsafe fn front_avx2_u8(
     if q > 21 {
         return None;
     }
+    // SAFETY: `f.one` holds `m / 64 + 3 >= 1` words; `wi <= last < f.one.len()` below.
     let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
     if open_len > 0 {
         long!(*s2u.as_ptr() as u64, open_len);
@@ -1215,6 +1229,9 @@ unsafe fn front_avx2_u8(
             // SAFETY: bit `tz` was set in `lit[wi]`, so `wi * 64 + tz < end == m` and `s >= 2`.
             let s = *spw.add(tz) as usize;
             if s < 33 {
+                // SAFETY: `2 <= s <= 32`, so `s - 1 < 32` is within `STEPS: [Step; 32]`;
+                // `Step` is `#[repr(C, align(64))]`, so `a` (+0), `b` (+16), `c` (+32), and
+                // `d` (+48) are 16-byte aligned for `_mm_load_si128`.
                 let t = steps.add(s - 1);
                 let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
                 let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
@@ -1254,6 +1271,7 @@ unsafe fn front_avx2_u8(
     if n > b.max_len as u64 {
         return None;
     }
+    // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
     f.runs.set_len(out.offset_from(out0) as usize);
     f.counts = cnt;
     #[cfg(any(test, feature = "ideal-mtf"))]

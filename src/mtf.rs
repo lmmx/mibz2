@@ -692,6 +692,7 @@ unsafe fn mtf_avx2_compact(
     ll.reserve(max);
     *counts = [0; 256];
     let s2u = &b.seq_to_unseq;
+    // SAFETY: `s2u` has 256 bytes, so loading bytes `0..16` and `16..32` is in bounds.
     let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
     let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
     #[repr(align(64))]
@@ -719,9 +720,12 @@ unsafe fn mtf_avx2_compact(
                 counts[c as usize] += run;
                 if run <= 64 && n + 64 <= max {
                     let v = _mm256_broadcastb_epi8(f0);
+                    // SAFETY: `n + 64 <= max <= ll.capacity()`: both 32-byte stores are inside the
+                    // reserved buffer; only the first `run` bytes count (`n += run`).
                     _mm256_storeu_si256(out.add(n) as *mut __m256i, v);
                     _mm256_storeu_si256(out.add(n + 32) as *mut __m256i, v);
                 } else {
+                    // SAFETY: `n + run <= max <= ll.capacity()`, checked above.
                     std::ptr::write_bytes(out.add(n), c, run as usize);
                 }
                 n += run as usize;
@@ -750,6 +754,8 @@ unsafe fn mtf_avx2_compact(
                 }
                 let nn = (sb - 1) as usize;
                 if nn < 32 {
+                    // SAFETY: `2 <= sb`, so `1 <= nn < 32` is within `STEPS: [Step; 32]`, whose
+                    // `#[repr(C, align(64))]` fields are 16-byte aligned for `_mm_load_si128`.
                     let t = steps.add(nn);
                     let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
                     let bb = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
@@ -758,12 +764,15 @@ unsafe fn mtf_avx2_compact(
                     f1 = _mm_blendv_epi8(f1, _mm_alignr_epi8::<15>(f1, f0), m);
                     f0 = g0;
                 } else {
+                    // SAFETY: `32 <= nn <= 254` (`sb <= 255`), so `nn - 32 <= 222 < 224`; `tail` is
+                    // 64-byte aligned with 224 initialised bytes.
                     let v = second(tail, nn - 32, f1, idx);
                     f1 = _mm_alignr_epi8::<15>(f1, f0);
                     f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
                 }
                 let c = _mm_cvtsi128_si32(f0) as u8;
                 counts[c as usize] += 1;
+                // SAFETY: `n < max <= ll.capacity()`, checked above.
                 *out.add(n) = c;
                 n += 1;
             }
@@ -784,11 +793,13 @@ unsafe fn mtf_avx2_compact(
             return Err(ErrorKind::BlockTooLong);
         }
         // `s == 256` => `nn == 255` => `tail` index `223`.
+        // SAFETY: index `223 < 224` (as above).
         let v = second(tail, 223, f1, idx);
         f1 = _mm_alignr_epi8::<15>(f1, f0);
         f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
         let c = _mm_cvtsi128_si32(f0) as u8;
         counts[c as usize] += 1;
+        // SAFETY: `n < max <= ll.capacity()`, checked above.
         *out.add(n) = c;
         n += 1;
         cur = pi + 1;
@@ -803,9 +814,11 @@ unsafe fn mtf_avx2_compact(
         counts[c as usize] += run;
         if run <= 64 && n + 64 <= max {
             let v = _mm256_broadcastb_epi8(f0);
+            // SAFETY: as in `flush_run!`: `n + 64 <= max <= ll.capacity()`.
             _mm256_storeu_si256(out.add(n) as *mut __m256i, v);
             _mm256_storeu_si256(out.add(n + 32) as *mut __m256i, v);
         } else {
+            // SAFETY: `n + run <= max <= ll.capacity()`, checked above.
             std::ptr::write_bytes(out.add(n), c, run as usize);
         }
         n += run as usize;
