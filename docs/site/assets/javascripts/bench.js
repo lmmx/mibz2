@@ -1271,12 +1271,17 @@
     const cpu = shortCpu(run.cpu);
     const tw = (t) => `${t} thread${t === "1" ? "" : "s"}`;
     const ms = run.milestone && run.milestone.corpus === state.imCorpus ? run.milestone : null;
+    // the milestone is drawn on every run of its corpus: on another record, as the screen's
+    // own figure at its thread count, labelled as such (never as this run's measurement)
+    const msRun = runs.find((r) => r.milestone && r.milestone.corpus === state.imCorpus);
+    const msRef = !ms && msRun ? { ...msRun.milestone, value: msRun.corpora[state.imCorpus].mbps[msRun.milestone.arm][String(msRun.milestone.threads)], from: msRun } : null;
     const peak = ms ? String(ms.threads) : ts.reduce((a, t) => ((mb("inmem_lent", t) || 0) > (mb("inmem_lent", a) || 0) ? t : a), ts[0]);
     const lead = el("p", { class: "bh-hero-focus" }, box);
     el("strong", { text: `${cname(state.imCorpus)}, the in-memory reader on the ${cpu}: ${fmtMB(mb("inmem_lent", peak) || 0)} MB/s at ${tw(peak)} lent through fill_buf (${fmtMB(mb("inmem", peak) || 0)} through Read), against ${fmtMB(mb("mem_lent", peak) || 0)} MB/s for BzReader::parallel` }, lead);
     const chPeak = (c.change.lent || {})[peak];
     if (chPeak) lead.append(`. Lent wall time ${fmtPct(chPeak[0])} (95%: ${fmtPct(chPeak[1])} to ${fmtPct(chPeak[2])}); below 0 is faster.`);
     if (ms) lead.append(` Ringed: ${ms.text}.`);
+    else if (msRef) lead.append(` Ringed: the milestone, ${(msRef.value / 1000).toFixed(2)} GB/s at ${tw(String(msRef.threads))}, from the research screen at ${(msRef.from.pin || "").slice(0, 8)} (unpinned), not this run.`);
     const body = el("div", { class: "bh-hero-chart" }, box);
     const legend = el("p", { class: "bh-hero-commit" }, box);
     const readout = el("p", { class: "bh-hero-commit", "aria-live": "polite" }, box);
@@ -1286,7 +1291,7 @@
     const H1 = narrow ? 220 : 260, H2 = narrow ? 120 : 140, gap = 34;
     const H = H1 + gap + H2, M = { l: 56, r: 14, t: 18, b: 36 };
     const arms = ["inmem_lent", "inmem", "mem_lent", "mem"];
-    const vals = arms.flatMap((a) => ts.map((t) => mb(a, t)).filter((v) => v));
+    const vals = arms.flatMap((a) => ts.map((t) => mb(a, t)).filter((v) => v)).concat(msRef ? [msRef.value] : []);
     const yt = ticks(0, Math.max(...vals), narrow ? 4 : 5);
     while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
     const y1 = (v) => M.t + (H1 - M.t) * (1 - v / yt[yt.length - 1]);
@@ -1329,6 +1334,15 @@
         svg("text", { x: x(i) + (anchor === "end" ? -12 : 12), y: y1(v) - 10, class: "bh-unit", "text-anchor": anchor }, s).textContent = `${(v / 1000).toFixed(2)} GB/s`;
       }
     }
+    if (msRef) {
+      const i = ts.indexOf(String(msRef.threads));
+      if (i >= 0) {
+        svg("circle", { cx: x(i), cy: y1(msRef.value), r: 9, fill: "none", stroke: "var(--bh-s1)", "stroke-width": 2, "stroke-dasharray": "3 3", class: "bh-milestone" }, s);
+        svg("circle", { cx: x(i), cy: y1(msRef.value), r: 3, fill: "var(--bh-s1)" }, s);
+        const anchor = i === ts.length - 1 ? "end" : "start";
+        svg("text", { x: x(i) + (anchor === "end" ? -12 : 12), y: y1(msRef.value) - 10, class: "bh-unit", "text-anchor": anchor }, s).textContent = `${(msRef.value / 1000).toFixed(2)} GB/s milestone (research screen)`;
+      }
+    }
     for (const a of arms) {
       const item = el("span", { class: "bh-ws-key" }, legend);
       const [col, dash] = style[a];
@@ -1360,7 +1374,7 @@
     });
     show(peak);
     const cores = run.cores ? `${run.cores} cores, ${run.cpus} CPUs` : `${run.cpus} CPUs`;
-    const src = run.source ? ` Evidence: ${run.source.bundle} (sha256 ${run.source.sha256.slice(0, 12)}…); its frozen verdict: ${run.source.verdict}.` : "";
+    const src = run.source ? ` Evidence: ${run.source.bundle} (sha256 ${run.source.sha256.slice(0, 12)}…)${run.source.verdict ? `; its frozen verdict: ${run.source.verdict}` : ""}.` : "";
     note.textContent = `${run.date} · ${cores} · ${run.rounds} paired rounds · ${(c.bytes / 1e6).toFixed(c.bytes < 1e7 ? 1 : 0)} MB of output · ${run.kind === "screen" ? `the frozen research screen at ${(run.pin || "").slice(0, 8)}, released in ${run.release}` : `release ${run.release}`}. ${run.method} ` +
       "The in-memory reader runs the whole-block pool where BzReader::parallel would run its measured ten-thread plan (ten or more threads, unpinned), and is BzReader::parallel elsewhere. These figures are not the streaming reader's (Release scaling) or decode_parallel's (Whole-output) and are never chained with them." + src;
   }
