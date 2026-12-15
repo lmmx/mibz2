@@ -1,0 +1,11 @@
+action = "queue-comparison"
+by = "codex"
+claim = "decoder-composition--middle-workers-open"
+critical = false
+declared_at = 1797332838
+dep = "hold-free:release-0-5-29"
+independent = false
+key = "decoder-composition--middle-workers-open--queue-comparison"
+next = "Release priority. Recheck latest master, exact #3431 head 45b48404ee0f001ba0eab43696e24b0461bfdb50, all CI and source carry, prior queue/tags/receipts and open flags. Reacquire decoder-composition --investigation middle-workers-open --mechanism full-count-untrimmed-open-4-7 with the same question and --queue-row bench-middle-workers-open-i9 --pin 45b48404ee0f001ba0eab43696e24b0461bfdb50 --pr 3431 --review 6349208257. Verify first grant. Signal and append exactly this one row after release work, branch research/middle-workers-open, expect=12m. Verify both tag and row, drop queue ownership, then wait for evidence:bench-middle-workers-open-i9@45b48404ee0f001ba0eab43696e24b0461bfdb50. Score only the final receipt with research/composition-probes/middle-workers-open/score.py, inspect the full grid and costs. One attempt, 3 x 6 rounds. Production gates separate. A tested pinned-only option is preserved at becfb5b4e236c7cb04739ecf116fd691d29f5447, never a dispatch pin."
+priority = 2
+state = "waiting"
