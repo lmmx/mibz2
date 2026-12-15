@@ -1,0 +1,8 @@
+confirm2 prefix 24 pool 24
+prefix wall ms,process ms,rss KiB 180.3129 439.283 122498.0
+plain wall ms,process ms,rss KiB 249.2788 602.063 144740.0
+stream wall ms,process ms,rss KiB 233.4332 560.5965 144752.0
+open wall ms,process ms,rss KiB 181.6276 432.6295 124292.0
+prefix plain 0.70989 0.65268 0.82402 20 0.73605 0.84806
+prefix stream 0.77031 0.69729 0.86441 21 0.76582 0.84543
+prefix open 1.04043 0.90679 1.16159 9 1.01094 0.98517

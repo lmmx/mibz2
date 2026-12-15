@@ -1,0 +1,30 @@
+check-runs prefix 30 pool 0
+prefix wall ms,process ms,rss KiB 45.3601 48.092 42538.0
+plain wall ms,process ms,rss KiB 41.9561 47.2645 42470.0
+stream wall ms,process ms,rss KiB 43.8629 48.4845 42550.0
+prefix plain 1.09957 1.00655 1.15121 10 1.07667 1.00141
+prefix stream 1.01354 0.93862 1.10408 14 0.99557 1.00047
+check-runs stream 30 pool 0
+stream wall ms,process ms,rss KiB 43.8629 48.4845 42550.0
+plain wall ms,process ms,rss KiB 41.9561 47.2645 42470.0
+stream plain 1.06742 0.95441 1.14764 11 1.0043 1.00236
+check-pattern prefix 30 pool 0
+prefix wall ms,process ms,rss KiB 68.0125 176.6565 64956.0
+plain wall ms,process ms,rss KiB 66.7713 167.081 65660.0
+stream wall ms,process ms,rss KiB 68.2383 168.656 66842.0
+prefix plain 1.03663 0.97046 1.1236 12 1.05649 0.99505
+prefix stream 1.00647 0.91902 1.05419 14 1.0227 0.9888
+check-pattern stream 30 pool 0
+stream wall ms,process ms,rss KiB 68.2383 168.656 66842.0
+plain wall ms,process ms,rss KiB 66.7713 167.081 65660.0
+stream plain 1.04507 0.97175 1.12109 11 1.0207 1.00483
+check-records prefix 30 pool 0
+prefix wall ms,process ms,rss KiB 205.1436 561.5 79822.0
+plain wall ms,process ms,rss KiB 218.8764 600.4265 79984.0
+stream wall ms,process ms,rss KiB 194.328 530.446 79608.0
+prefix plain 0.92616 0.84055 1.03407 19 0.91834 0.99945
+prefix stream 1.02511 0.96967 1.10681 12 1.02267 1.00634
+check-records stream 30 pool 0
+stream wall ms,process ms,rss KiB 194.328 530.446 79608.0
+plain wall ms,process ms,rss KiB 218.8764 600.4265 79984.0
+stream plain 0.91799 0.78446 0.99487 21 0.90795 1.00098

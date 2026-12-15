@@ -354,3 +354,87 @@ seed 3200. Report paired medians, no censoring. Check 2 and 4 workers in
 costs separately for any substantial lead. No extension of the 32 designs
 or 2500 corpus equivalents. Preserve any scoped miss, without retuning on
 the reserve or spending a workstation slot.
+
+Primary: 24/24 accepted, prefix/plain 0.74651 [0.67881,0.78635]
+(21/24), prefix/stream 0.77223 [0.72862,0.82710] (19/24). CPU
+0.76306 and 0.79811, RSS 0.79128 and 0.78579. Pass for the whole
+route. Incremental attribution fails: 0.97979 [0.83805,1.14638],
+15/24 vs matched Open. The 0.94027 ratio vs rescan is not credible
+as an estimate of time in 512 KiB of probing alone. Keep the full
+uncertainty and measure the discovery operation separately.
+
+Portability: same pinned CPUs 0,2,4 at 2 and 4 workers (the latter
+oversubscribed). Each has 12 rounds including both stocks and the
+matched open variant. Add a 4-vCPU check on 0,1,2,4, with 0 and 1
+sharing L2. Apply the same whole wall and memory/CPU bars and scaled
+9/12 wins as diagnostics only. All 6 fixed guard corpora get eight
+fresh pairs vs both stocks at three workers. Flag a wall or CPU
+regression >5%, or any speculative acceptance on them, for closer
+examination. Include text x8, the old above-minimum risk. Check
+allocation pressure and actual long-input fallback independently.
+
+Portability: at two workers, prefix 0.7641/0.7700 vs plain/stream
+(10 & 12 wins), 0.8668 vs matched Open (9/12). At four on three
+CPUs 0.7296/0.6897 (12 & 12), 0.9301 vs Open (8/12). At four
+on four vCPUs 0.6887/0.6862 (10 & 10), 0.9786 vs Open (8/12).
+All three whole-route checks clear. Do not replace the primary with
+the stronger two-worker observation. All guard cases use the stream.
+Flagged screen differences: pattern 1.0511 and runs 1.1430 vs plain,
+runs 1.0940 vs stream and records 1.0512, CPU 1.0835 vs stream.
+Random and records also have implausibly large speedups in some pairs.
+Pattern and runs return before searching a single byte on length alone.
+
+## 11. Cost controls before follow-up
+
+Investigate the three flagged guards in 30 more rounds, with A/A
+controls on the same files and an identical decoder image. Expose the
+actual cost of finding the prefix in the eligible small-worker case by
+100 search repetitions on each file, reporting total median per search,
+no subtraction from any timing. Preserve the first eight. Confirm the
+incremental two-worker lead separately with 24 *new runs on the same
+reserved bytes*, no refitting. Require <=0.95 wall and >=17 wins, upper
+95% paired endpoint <1, vs matched Open, in addition to the same primary
+gates vs both stocks. Repeatability on this workload only. No guard
+loss is exonerated just because a confidence interval includes one.
+
+confirm2: the whole lead repeats, 0.7099 vs plain, 0.7703 vs stream.
+The pool-specific lead fails, 1.0404 vs Open (9/24). Guard repeats:
+records 1.0251 and pattern 1.0065 vs same binary. Runs is 1.0996
+[1.0066,1.1512] vs separate plain, 1.0135 [0.9386,1.1041] vs stream.
+The two stock controls differ by 1.0674. Runs and pattern still pay
+7.7% and 5.6% excess median CPU vs separate plain. Preserve this risk.
+No production interpretation.
+
+## 12. Separate allocation from placement, before data
+
+The output-page-domains readback (#3466, code f21715c53427) identified a
+large apparent gain that transferred to an unchanged four-worker pool
+under glibc's allocator alone. It did not cross the low-count selector
+with the same kernel, or account for page cost in our causal comparison.
+The i9 #3429 receipt has also returned. Inspection with its own unchanged
+scorer after checking final SHA-256 gives NOT-ESTABLISHED at 10T, API
+0.9962 [0.9802,1.0125] with CPU 1.1114. Do not promote a forced
+higher-count pool.
+
+Run unchanged dispatch at 3 workers, 20 counterbalanced train rounds.
+Cross prefix, matched Open and shipped stream with default policy and
+GLIBC_TUNABLES=glibc.malloc.hugetlb=1 **in each individual child only**.
+Add separate plain stock at both policies. Record user and system CPU and
+minor faults. Require >=5% paired wall reduction on the same route,
+>=14/20 victories, upper 95% paired endpoint <1, no more than 5% extra
+CPU/RSS and <=0.5 faults vs default before crediting a page benefit.
+Test interaction as ratio of per-round ratios on prefix/open; same bar
+without the faults constraint. The selector remains frozen. Test the
+mechanism further only for a distinct real effect. No allocator change
+in library or user environment.
+
+pages.tsv: prefix/default same-route ratio under the hint 0.94064
+[0.85352,0.97242] (16/20), CPU 0.93005, RSS 1.01351. Median minor
+faults 33,287.5 to 8,140, system ms 135.732 to 92.729. This is real
+page relief. Prefix vs Open interaction 1.00791 (9/20), no incremental
+effect established. Stock alone gained too. No library change justified.
+deep.txt: median selector 0.356 ms in training, 0.238..0.278 ms on
+rejected larger guards, 24 ns on small ones. This cannot directly explain
+the 6% rescan ratio nor runs gap. Both sides of the 512 KiB seam, an
+exactly aligned probe, mixed levels and late rejection through the last
+block satisfy the differential check, including bit and block numbers.

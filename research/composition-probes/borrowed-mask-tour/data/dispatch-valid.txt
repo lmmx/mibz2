@@ -1,0 +1,7 @@
+train 137070661 106200085 true
+guards/onebyte 68057112 40000000 false
+guards/pattern 60178208 39200000 false
+guards/random 171744694 16000000 false
+guards/records 203958543 19200000 false
+guards/runs 38314988 20000375 false
+guards/text 116602003 31750742 false

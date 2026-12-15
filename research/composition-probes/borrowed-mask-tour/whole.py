@@ -17,6 +17,7 @@ parser.add_argument("--cpus",default="0,2,4")
 parser.add_argument("--rounds",type=int,default=12)
 parser.add_argument("--part",default="train")
 parser.add_argument("--build",default="packet")
+parser.add_argument("--pages",action="store_true")
 p=parser.parse_args()
 raw=target/(p.part+".raw")
 src=target/(p.part+".bz2")
@@ -25,7 +26,10 @@ r=random.Random(3429)
 ref=p.modes[0]
 hashes={}
 with (here/"data"/(p.label+".tsv")).open("x") as out:
-    print("part threads cpus round arm wall_ns process_us hwm_kib minflt nvcsw nivcsw bytes pool sha256".replace(" ","\t"),file=out)
+    columns="part threads cpus round arm wall_ns process_us hwm_kib minflt nvcsw nivcsw bytes pool sha256"
+    if p.pages:
+        columns+=" user_us system_us"
+    print(columns.replace(" ","\t"),file=out)
     for i in range(-1,p.rounds):
         if i<0 or i%2==0:
             order=p.modes[:]
@@ -33,13 +37,19 @@ with (here/"data"/(p.label+".tsv")).open("x") as out:
         else:
             order.reverse()
         for mode in order:
-            binary=target/("stock" if mode=="plain" else p.build)/"api"
+            execute=mode.removesuffix("H") if p.pages else mode
+            env=os.environ.copy()
+            if p.pages:
+                env.pop("GLIBC_TUNABLES",None)
+                if mode.endswith("H"):
+                    env["GLIBC_TUNABLES"]="glibc.malloc.hugetlb=1"
+            binary=target/("stock" if execute=="plain" else p.build)/"api"
             if binary not in hashes:
                 hashes[binary]=hashlib.sha256(binary.read_bytes()).hexdigest()
-            cmd=["taskset","-c",p.cpus,binary,src,str(p.threads),"stream" if mode=="plain" else mode]
+            cmd=["taskset","-c",p.cpus,binary,src,str(p.threads),"stream" if execute=="plain" else execute]
             if i<0:
                 cmd.append(raw)
-            child=subprocess.Popen(cmd,stdout=subprocess.PIPE,text=True)
+            child=subprocess.Popen(cmd,env=env,stdout=subprocess.PIPE,text=True)
             result=child.stdout.read()
             _, status, usage = os.wait4(child.pid,0)
             child.returncode=os.waitstatus_to_exitcode(status)
@@ -51,8 +61,9 @@ with (here/"data"/(p.label+".tsv")).open("x") as out:
             if i<0:
                 print(mode,n,pool,flush=True)
                 continue
+            times=[round(usage.ru_utime*1e6),round(usage.ru_stime*1e6)] if p.pages else []
             print(p.part,p.threads,p.cpus,i,mode,wall,cpu,usage.ru_maxrss,usage.ru_minflt,usage.ru_nvcsw,
-                usage.ru_nivcsw,n,pool,hashes[binary],sep="\t",file=out,flush=True)
+                usage.ru_nivcsw,n,pool,hashes[binary],*times,sep="\t",file=out,flush=True)
             runs[mode].append((int(wall),cpu,usage.ru_maxrss))
     for m,v in runs.items():
         print(m,"medians",*[statistics.median(a) for a in zip(*v)])
