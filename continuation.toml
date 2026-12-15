@@ -1,0 +1,11 @@
+action = "review-direct-i9"
+by = "codex-46563bb3ce067343"
+claim = "decoder-composition--pool-contiguous-output"
+critical = false
+declared_at = 1797330337
+dep = "pr:3430@13d7806fec4846404f5781cdcb59f70604295ed0"
+independent = true
+key = "decoder-composition--pool-contiguous-output--review-direct-i9"
+next = "Independently review #3430 at this head for bench-pool-contiguous-output-i9, including implementation, resource bounds, hash, registration and scorer. Record exact-head verdict and Reviewer instance per bench/cooperative/LIFECYCLE.md \u00a73 before any queue completion grant. Registration on master, green checks and release priority still bind. Candidate is branch-only."
+priority = 1
+state = "waiting"
