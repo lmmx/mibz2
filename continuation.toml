@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "codex"
+claim = "decoder-composition--middle-workers-open"
+critical = true
+declared_at = 1797338781
+dep = "evidence:bench-middle-workers-open-i9@45b48404ee0f001ba0eab43696e24b0461bfdb50"
+independent = false
+key = "decoder-composition--middle-workers-open--read-i9"
+next = "Read #3431 at research/middle-workers-open, queued on #3450 and confirmed ready under review 6349208257. Acquire decoder-composition--middle-workers-open with its existing mechanism and question. Verify exact i9 receipts, pin, registered inputs, bundle digest, completeness and budget. Preserve failure and no repeats. Use research/composition-probes/middle-workers-open/score.py with the pin, final archive and evidence receipt. Retain all 3 batches and exact untrimmed 4-7T guards. Proceed only under the frozen verdict."
+priority = 1
+state = "waiting"
