@@ -1,0 +1,44 @@
+# Does block size explain avoidable output writes?
+
+Second paid variant under the parent registration. The consumer is still the shipped
+compact reader on the same default-feature tree, Rust 1.99.1, with the same byte,
+error, ordering and memory safety contract. This is a local engineering comparison.
+It leaves the frozen physical plan for #3437 untouched.
+
+## Pre-data decision
+
+The ledger in `../../pool-output-writeback-bounds/blocks_x4.tsv` alternates hundreds of
+tiny outputs with full blocks. When a worker receives a tiny output from the shared LIFO
+for a full Open block, `Open::construct_capped` grows its initialized length to the row
+count plus sixteen. That operation zeros the extension even if the allocation already
+has sufficient capacity. #2807 kept buffers near their writer and lost locality.
+Here the question is whether preserving initialized lengths can avoid these writes
+while keeping the most recent available buffer within each size.
+
+Model 1,724 tickets in order on the SHA-verified Wikidata x4 corpus, at each fixed
+delivery lag 1 through 36, the full production window. Return ticket i minus the lag
+immediately before admitting ticket i. Charge a conservative 800 KiB of potential
+initialization on a missing or short buffer for each full block. A full output means
+at least 800 KiB, a short output at most 4 KiB. Require every sample to belong to one
+of these two groups. Report logical bytes, never a claim about DRAM or actual ordering.
+
+Compare the shared stack, a supplied correct size class, and a hint using only a gap
+of at most 4 KiB of compressed data until the next candidate or end of input. Classify
+returned buffers by their decoded length. Use the newest matching size first. When
+none matches keep at most one spare of the other kind, drawing the newest mismatch
+otherwise. Preserve the global window cap. Keep the unchanged writer-affinity path for
+the earlier research arm. The hint influences recycling only, never correctness.
+
+Build that paid change only if the hinted and supplied policies each save more than
+10% of decoded bytes in more than half the lag scenarios. Stop this approach otherwise.
+Require the same 132 stress and error comparisons as the main study. Time the paid
+candidate and control in two matching pairs, Read and lending, with 3 threads and the
+same 2 workers and 8 slots as the engineering screen on Wikidata x1. Use eight complete
+rounds in one collection, fresh processes shuffled with seed 20261215 times 1000 plus
+the round index starting at zero. Check both untimed passes as in the parent registration.
+Any incomplete arm, wrong output, failed stress check or timeout voids the comparison.
+Report paired geometric wall ratios and Student 95% intervals for each API, and peak
+process RSS. Recommend a subsequent independent physical comparison only if at least
+one upper bound is below one, neither lower bound exceeds one and neither median RSS
+grows by more than 5%. VM results carry no adoption weight. No tuning on the times.
+Budget ends at the parent deadline, 11:46 UTC on 15 December 2026.
