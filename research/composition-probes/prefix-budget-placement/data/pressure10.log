@@ -1,0 +1,12 @@
+level9-1024KiB input=63360560 compressed bytes
+level9-1024KiB shipped exit=0 width=0 size=83886080 capacity=83886080
+level9-1024KiB placed exit=0 width=8 size=83886080 capacity=83886080
+level9-1024KiB recover exit=0 width=0 size=83886080 capacity=83886080
+level1-1024KiB input=63471200 compressed bytes
+level1-1024KiB shipped exit=0 width=0 size=83886080 capacity=83886080
+level1-1024KiB placed exit=0 width=8 size=83886080 capacity=83886080
+level1-1024KiB recover exit=0 width=0 size=83886080 capacity=83886080
+level9-64KiB input=63554560 compressed bytes
+level9-64KiB shipped exit=0 width=0 size=83886080 capacity=83886080
+level9-64KiB placed exit=0 width=8 size=83886080 capacity=83886080
+level9-64KiB recover exit=0 width=0 size=83886080 capacity=83886080
