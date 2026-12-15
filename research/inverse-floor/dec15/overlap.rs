@@ -1,7 +1,11 @@
 //! A stopping rule, independent of which other shortcuts exist.
 //! This is isolated oracle code for trusted workloads only.
 #![forbid(unsafe_code)]
-use super::{emit, Kernel, INLINE};
+#[cfg(not(window))]
+use super::INLINE;
+use super::{emit, Kernel};
+#[cfg(window)]
+pub(super) mod window;
 use std::{
     cell::Cell,
     collections::BTreeMap,
@@ -45,6 +49,9 @@ pub struct Counts {
     ok: usize,
     no: usize,
     prep_ns: usize,
+    chase_ns: usize,
+    spell_ns: usize,
+    extend_ns: usize,
 }
 static COUNTS: Mutex<Option<Counts>> = Mutex::new(None);
 pub fn report() -> Counts {
@@ -69,13 +76,18 @@ const WIDTH: u32 = 1 << LOG;
 const SLOTS: usize = (WIDTH * WIDTH) as usize;
 fn extend(o: &mut Kernel) {
     let z = o.lens.len();
-    o.inline16.reserve(SLOTS);
-    for a in S..S + WIDTH {
-        for b in S..S + WIDTH {
-            let mut pair = [0; INLINE];
-            pair[0] = a as u8;
-            pair[1] = b as u8;
-            o.inline16.push(pair);
+    #[cfg(window)]
+    window::append(&mut o.inline16);
+    #[cfg(not(window))]
+    {
+        o.inline16.reserve(SLOTS);
+        for a in S..S + WIDTH {
+            for b in S..S + WIDTH {
+                let mut pair = [0; INLINE];
+                pair[0] = a as u8;
+                pair[1] = b as u8;
+                o.inline16.push(pair);
+            }
         }
     }
     o.lens.resize(z + SLOTS, 2);
@@ -101,7 +113,13 @@ pub(super) fn walk(
         return false;
     }
     let old = o.lens.len();
+    let start = cfg!(audit).then(std::time::Instant::now);
     extend(o);
+    if let Some(t) = start {
+        let ns = t.elapsed().as_nanos() as usize;
+        let mut all = COUNTS.lock().unwrap();
+        all.get_or_insert_with(Counts::default).extend_ns += ns;
+    }
     LIVE.with(|s| s.set(true));
     let ok = o.tour.try_walk(
         &mut o.edges[..m],
@@ -185,6 +203,9 @@ pub(super) fn prepend(
         let b = (y >> bits).wrapping_sub(S);
         let join = (a | b) < WIDTH;
         // Ineligible rows are selected away. Arithmetic is modular there.
+        #[cfg(window)]
+        let w = (base.wrapping_add(window::pair(a, b)) << bits) | (y & mask);
+        #[cfg(not(window))]
         let w = (base.wrapping_sub(S).wrapping_add(a << LOG) << bits).wrapping_add(y);
         if cfg!(audit) {
             joined += join as usize;
@@ -210,4 +231,13 @@ pub(super) fn prepend(
             map.insert(key, (x, y));
         }
     }
+}
+
+#[cfg(audit)]
+pub(super) fn phases(a: std::time::Instant, b: std::time::Instant) {
+    let c = std::time::Instant::now();
+    let mut all = COUNTS.lock().unwrap();
+    let s = all.get_or_insert_with(Counts::default);
+    s.chase_ns += (b - a).as_nanos() as usize;
+    s.spell_ns += (c - b).as_nanos() as usize;
 }

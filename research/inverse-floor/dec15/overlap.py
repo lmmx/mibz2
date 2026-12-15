@@ -25,6 +25,22 @@ def make(d,cfg):
     s=change(t.read_text(),'        let mut seg_head = [NONE_PAGE; N];','''        super::overlap::prepend(links,&at,&initial,bits,widths.len());
         let mut seg_head = [NONE_PAGE; N];''')
     s=change(s,'if taken != m {','if !super::overlap::accepted(taken, m) {')
+    if 'audit' in cfg:
+        s=change(s,'        let phase1 = self.run_out','''        let begin=std::time::Instant::now();
+        let phase1 = self.run_out''')
+        s=change(s,'        let ok = self.spell_out','''        let split=std::time::Instant::now();
+        let ok = self.spell_out''')
+        s=change(s,'        if !ok {','''        super::overlap::phases(begin,split);
+        if !ok {''')
+    if 'window' in cfg:
+        s=change(s,'copy_from_slice(&slots[w]);','copy_from_slice(super::overlap::window::get(slots,widths.len(),w));',2)
+        source=o.read_text()
+        i=source.index('fn emit(')
+        j=source.index('fn emit_bidirectional(',i)
+        part=change(source[i:j],'copy_from_slice(&inline16[code]);','copy_from_slice(overlap::window::get(inline16,lens.len(),code));')
+        o.write_text(source[:i]+part+source[j:])
+        (d/'src/open/overlap').mkdir(exist_ok=True)
+        (d/'src/open/overlap/window.rs').write_bytes((HERE/'window.rs').read_bytes())
     t.write_text(s)
     (d/'src/open/overlap.rs').write_bytes((HERE/'overlap.rs').read_bytes())
     flags=['--edition','2021','-C','opt-level=3','-C','codegen-units=1','--cfg','feature="out-scratch-flat"']

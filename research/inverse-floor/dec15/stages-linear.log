@@ -1,0 +1,103 @@
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 22806265, spell_ns: 48220080, extend_ns: 0 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 74822585, chase_ns: 17451178, spell_ns: 40060796, extend_ns: 72356 }
+oracle (233, 26567581)
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 14874643, spell_ns: 38059698, extend_ns: 274927 }
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 69583976, chase_ns: 14894872, spell_ns: 39856537, extend_ns: 63803 }
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 19981410, spell_ns: 46561560, extend_ns: 0 }
+0	2	297428547	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 21675438, spell_ns: 46055596, extend_ns: 0 }
+3	2	388963883	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 71809461, chase_ns: 16761356, spell_ns: 42374026, extend_ns: 85703 }
+2	2	333857637	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 21657687, spell_ns: 42031135, extend_ns: 62686 }
+4	2	316796559	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 23884136, spell_ns: 47709138, extend_ns: 0 }
+4	2	297376265	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20518237, spell_ns: 46749072, extend_ns: 0 }
+2	2	281718447	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 15254010, spell_ns: 38952382, extend_ns: 64321 }
+0	2	299825715	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20521785, spell_ns: 45718985, extend_ns: 0 }
+3	2	355067263	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 69437768, chase_ns: 14229419, spell_ns: 37454219, extend_ns: 58310 }
+2	2	325599399	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 20308804, spell_ns: 43362471, extend_ns: 280421 }
+3	2	355303325	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 69053208, chase_ns: 14329450, spell_ns: 38715947, extend_ns: 58568 }
+0	2	295015679	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 19618915, spell_ns: 45271078, extend_ns: 0 }
+4	2	287687363	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 19758539, spell_ns: 45398913, extend_ns: 0 }
+3	2	351868941	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 67853031, chase_ns: 14170274, spell_ns: 37982213, extend_ns: 55465 }
+0	2	309773346	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 22384889, spell_ns: 46601928, extend_ns: 0 }
+4	2	336991169	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 26542467, spell_ns: 51561044, extend_ns: 0 }
+2	2	316917006	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 17219610, spell_ns: 44955498, extend_ns: 72223 }
+2	2	293470061	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 15843044, spell_ns: 40655424, extend_ns: 65581 }
+3	2	384107782	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 72290456, chase_ns: 16565362, spell_ns: 41439070, extend_ns: 79274 }
+4	2	299998308	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 21931898, spell_ns: 46675900, extend_ns: 0 }
+0	2	308490238	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 21635109, spell_ns: 47799018, extend_ns: 0 }
+0	2	340318379	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 24450078, spell_ns: 50897693, extend_ns: 0 }
+4	2	308048616	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 21742787, spell_ns: 46662762, extend_ns: 0 }
+3	2	363066502	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 68856021, chase_ns: 17799606, spell_ns: 38690129, extend_ns: 64978 }
+2	2	279594921	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 15775251, spell_ns: 38287314, extend_ns: 70493 }
+3	2	355468333	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 68582219, chase_ns: 14636703, spell_ns: 37723283, extend_ns: 63928 }
+0	2	318520773	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20964746, spell_ns: 49335162, extend_ns: 0 }
+2	2	302781977	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 17445042, spell_ns: 42426379, extend_ns: 66979 }
+4	2	387457083	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 32276952, spell_ns: 55976457, extend_ns: 0 }
+4	2	306459205	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 22305222, spell_ns: 49651812, extend_ns: 0 }
+2	2	294640112	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 15384453, spell_ns: 43996742, extend_ns: 77541 }
+3	2	369636916	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 71396146, chase_ns: 15040276, spell_ns: 39685145, extend_ns: 59710 }
+0	2	305747512	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20842562, spell_ns: 46843516, extend_ns: 0 }
+2	2	276062039	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 14854830, spell_ns: 38992696, extend_ns: 62341 }
+4	2	340982823	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 25198531, spell_ns: 51075995, extend_ns: 0 }
+3	2	384681107	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 75202077, chase_ns: 15080715, spell_ns: 40909376, extend_ns: 61259 }
+0	2	308244792	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 21644769, spell_ns: 47879445, extend_ns: 0 }
+0	2	290087046	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 19378603, spell_ns: 44521900, extend_ns: 0 }
+3	2	343674165	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 66232868, chase_ns: 13849522, spell_ns: 38056569, extend_ns: 59441 }
+2	2	267877830	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 14256400, spell_ns: 36811553, extend_ns: 62193 }
+4	2	419359167	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 32835760, spell_ns: 61869581, extend_ns: 0 }
+3	2	413749492	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 75706487, chase_ns: 16657470, spell_ns: 42510255, extend_ns: 141963 }
+2	2	288808402	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 15008115, spell_ns: 40049788, extend_ns: 69257 }
+4	2	297617730	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20692235, spell_ns: 46231384, extend_ns: 0 }
+0	2	303345654	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20093691, spell_ns: 46724565, extend_ns: 0 }
+4	2	296307463	209700196	9775254206421024466	431
+mode 4: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 20825425, spell_ns: 46414968, extend_ns: 0 }
+2	2	272306024	209700196	9775254206421024466	431
+mode 2: Counts { used: 233, m: 26567581, active: 18952811, joined: 0, spec: 0, ok: 233, no: 0, prep_ns: 0, chase_ns: 14383710, spell_ns: 37333730, extend_ns: 60421 }
+0	2	359400088	209700196	9775254206421024466	431
+mode 0: Counts { used: 0, m: 0, active: 26567581, joined: 0, spec: 0, ok: 0, no: 0, prep_ns: 0, chase_ns: 22108069, spell_ns: 48542704, extend_ns: 0 }
+3	2	364394025	209700196	9775254206421024466	431
+mode 3: Counts { used: 233, m: 26567581, active: 18952811, joined: 10958003, spec: 5867815, ok: 233, no: 0, prep_ns: 70107524, chase_ns: 14878763, spell_ns: 38673291, extend_ns: 63159 }
