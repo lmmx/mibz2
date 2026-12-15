@@ -9,4 +9,4 @@ mechanisms = ["review-3397"]
 programmes = ["decoder-composition"]
 question = "Independent exact-head B5 safety review of #3397 at 15eba6fb0f63 (compact-symbol aarch64 dispatch, MTF and runs fronts, new unsafe boundaries) against master 00b939010: sound to integrate, or findings to resolve?"
 base = "88b05630938ad7b20d8e016a6bb37eb594e2597e"
-released = false
+released = true
