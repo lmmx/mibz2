@@ -5,11 +5,11 @@
   "custodian": "870ea74c8a1b2078",
   "custody_deadline": "2026-12-15T15:31:36Z",
   "mode": "swarm",
-  "reason": "Custody deadline 15:31:36Z reached (final sweep 15:39Z). pref swarm, owner bound 6, all 6 started in isolated own clones, 0 refused; shared preference: Discover the final output earlier in the mathematics of decompression (Preference swarm 6, plus owner 13:06-13:14 addendum relayed verbatim). Retired 2 verified completed peers after custodian depart --repo exit 0, zero active procs, and origin hold-release verification (clones kept on disk): Peer 1 PR #3481 at 7f060e13 (bwt-interval-rle1-tilecrc-spell, hold released 54105a10); Peer 2 PR #3482 at 2daca626 (regword-elim-split-literal-osf, hold released 3c07e189). Outstanding custody 4, all still actively running (waiting_for_dependents, not terminal; left unretired): Peer 3 zero-outq-band-direct-osf (hold live to 21:49Z), Peer 4 width-stratified-swar-osf-spell (hold live to 21:53Z), Peer 5 open-first-pass-construction (hold live to 17:52Z), Peer 6 inline-monoid-flat-elim (hold live to 21:53Z). Transient executor error (model not found) on Peers 1-2 at 14:55Z recovered via neutral custody notice. No refill, successor or further wakeup. native archives=0; verified terminal retirements=2; outstanding custody=4",
+  "reason": "15:54Z post-deadline drain sweep: Peer 3 retired after independent custodian depart --repo exit 0, zero active procs, PR #3485 at c779ca58, hold released df33c698 (clones kept on disk). Now 3 verified terminal retirements: Peer 1 PR #3481 (7f060e13), Peer 2 PR #3482 (2daca626), Peer 3 PR #3485 (c779ca58). Outstanding custody 3 (still running, left unretired): Peer 4 width-stratified-swar-osf-spell, Peer 5 open-first-pass-construction, Peer 6 inline-monoid-flat-elim (opening PR). No refill, successor or further wakeup. native archives=0; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:31:36Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-15T15:39:15Z"
+  "updated_at": "2026-12-15T15:54:03Z"
 }
