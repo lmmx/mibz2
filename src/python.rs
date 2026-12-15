@@ -1731,8 +1731,65 @@ fn decompress<'py>(
             }
         })
         .map_err(decode_err)?;
-    let bytes = PyBytes::new(py, &out);
-    py.detach(|| drop(out));
+    bytes_moved_from(py, out, threads)
+}
+
+/// Outputs shorter than this are copied into an ordinary `PyBytes::new` (one copy, no GIL
+/// detach), as before
+const MOVE_FROM: usize = 1 << 20;
+
+/// `out` as a new `bytes`, with no second full-size buffer alongside it (claim
+/// `python-decompress-shrink-behind`): the `bytes` is allocated uninitialised through the
+/// limited API (`abi3-py310` unchanged; PyO3's `PyBytes::new_with` would first zero-fill it on
+/// one thread) and, with the GIL detached, filled tail-first by up to `min(threads, 4)` copiers
+/// while `out` shrinks behind them (`whole::move_tail_first`; on Linux only, where a large
+/// allocation shrinks by `mremap`: elsewhere `out` is dropped at the end)
+fn bytes_moved_from(py: Python<'_>, out: Vec<u8>, threads: usize) -> PyResult<Bound<'_, PyBytes>> {
+    let len = out.len();
+    if len < MOVE_FROM {
+        let bytes = PyBytes::new(py, &out);
+        drop(out);
+        return Ok(bytes);
+    }
+    // a `Vec`'s length is at most `isize::MAX`, as is a `Py_ssize_t`
+    let size = pyo3::ffi::Py_ssize_t::try_from(len)
+        .map_err(|_| pyo3::exceptions::PyOverflowError::new_err("output too long"))?;
+    // SAFETY: the GIL is held (`py`). `PyBytes_FromStringAndSize(NULL, size)` (limited API)
+    // returns a new reference to a new `bytes` of `size` uninitialised bytes, or NULL with a
+    // Python exception set, which `from_owned_ptr_or_err` returns as the error. `len >=
+    // MOVE_FROM > 1`, so the object is never CPython's shared empty `bytes`; nothing else holds
+    // a reference to it.
+    let obj = unsafe {
+        Bound::from_owned_ptr_or_err(
+            py,
+            pyo3::ffi::PyBytes_FromStringAndSize(std::ptr::null(), size),
+        )?
+    };
+    let bytes = obj.cast_into::<PyBytes>()?;
+    // SAFETY: the GIL is held and `bytes` is a `bytes` object, so `PyBytes_AsString` (limited
+    // API) returns a pointer to its `len` bytes (followed by CPython's own terminating NUL,
+    // outside the slice) and cannot fail. The buffer is owned by `bytes`, which lives on this
+    // frame until it is returned, after the slice's last use, and is not moved or resized
+    // (a `bytes` buffer is inline in its object). Nothing else can reach the object (its only
+    // reference is ours, not yet returned to Python), so the slice is the only access to the
+    // buffer while it lives, including while the GIL is detached. Its bytes are
+    // `MaybeUninit<u8>`, so no uninitialised byte is read; `move_tail_first` writes all `len`
+    // of them (it asserts the lengths match, and a panic in it drops `bytes` unreturned).
+    let dst: &mut [std::mem::MaybeUninit<u8>] = unsafe {
+        let p = pyo3::ffi::PyBytes_AsString(bytes.as_ptr());
+        assert!(!p.is_null(), "PyBytes_AsString on a bytes");
+        std::slice::from_raw_parts_mut(p.cast(), len)
+    };
+    py.detach(|| {
+        crate::whole::move_tail_first(
+            dst,
+            out,
+            crate::whole::MOVE_STEP,
+            crate::whole::MOVE_PIECE,
+            threads.clamp(1, 4),
+            cfg!(target_os = "linux"),
+        )
+    });
     Ok(bytes)
 }
 

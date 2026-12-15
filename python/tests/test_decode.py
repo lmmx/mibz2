@@ -32,6 +32,50 @@ def test_decompress_bytearray_and_multistream():
     assert mibz2.decompress(two) == DATA + b"tail"
 
 
+# `decompress` outputs from 1 MiB on are moved into an uninitialised `bytes` tail-first in
+# 32 MiB steps (src/python.rs `bytes_moved_from`): lengths around the 1 MiB switch, and an
+# output of several steps with a partial last one
+MOVE_FROM = 1 << 20
+MOVE_STEP = 32 << 20
+
+
+@pytest.mark.parametrize("threads", [1, 2, 4, None])
+@pytest.mark.parametrize("n", [0, 1, MOVE_FROM - 1, MOVE_FROM, MOVE_FROM + 1, len(DATA)])
+def test_decompress_around_the_move(threads, n):
+    data = (DATA * (n // len(DATA) + 1))[:n]
+    z = bz2.compress(data, compresslevel=1)
+    got = mibz2.decompress(z, threads=threads)
+    assert type(got) is bytes
+    assert got == data
+
+
+@pytest.mark.parametrize("threads", [1, 2, 4, None])
+def test_decompress_several_steps(threads):
+    copies = MOVE_STEP * 2 // len(DATA) + 3  # past two steps, the last one partial
+    got = mibz2.decompress(COMPRESSED * copies, threads=threads)
+    assert len(got) == len(DATA) * copies
+    assert len(got) % MOVE_STEP != 0
+    assert got == DATA * copies
+    # an equal `bytes` is an ordinary one: hashable, sliceable, independent of later calls
+    assert hash(got) == hash(DATA * copies)
+    again = mibz2.decompress(COMPRESSED * copies, threads=threads)
+    assert again == got and again is not got
+
+
+@pytest.mark.parametrize("threads", [1, 2, 4])
+def test_decompress_large_corrupt_raises(threads):
+    z = bytearray(COMPRESSED * 12)
+    z[-len(COMPRESSED) // 2] ^= 0x10
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.decompress(bytes(z), threads=threads)
+
+
+def test_decompress_empty_input_unchanged():
+    # (an empty input is not a .bz2 here, unlike bz2.decompress's b""; unchanged)
+    with pytest.raises(mibz2.DecodeError):
+        mibz2.decompress(b"")
+
+
 @pytest.mark.parametrize("threads", [1, 4])
 def test_open_path(tmp_path, threads):
     path = tmp_path / "a.bz2"

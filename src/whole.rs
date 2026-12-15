@@ -270,6 +270,60 @@ fn fill_epoch(
     carved
 }
 
+/// The bytes [`move_tail_first`] writes per step in production: 32 MiB, so the output and
+/// its source overlap by at most one step (a Wikidata `decompress` is 210 MB)
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) const MOVE_STEP: usize = 32 << 20;
+
+/// The least bytes [`move_tail_first`] gives one copier in production: a thread is not
+/// started for less than 1 MiB
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) const MOVE_PIECE: usize = 1 << 20;
+
+/// `src` written over all of `dst` (claim `python-decompress-shrink-behind`): from the end
+/// back, `step` bytes at a time (at least 1). Each step's range is split among at most
+/// `copiers` threads, none given less than `piece` bytes (the last piece is written by this
+/// thread), and, with `shrink`, `src` is then truncated to the bytes still to be written and
+/// shrunk to them, so that the destination's pages are faulted as the source's are given back
+/// (a large allocation shrinks in place by `mremap` on Linux: the two full-size buffers never
+/// coexist). `src` is dropped at the end. Safe code throughout.
+///
+/// # Panics
+/// If `dst.len() != src.len()`.
+#[cfg_attr(not(feature = "python"), allow(dead_code))]
+pub(crate) fn move_tail_first(
+    mut dst: &mut [MaybeUninit<u8>],
+    mut src: Vec<u8>,
+    step: usize,
+    piece: usize,
+    copiers: usize,
+    shrink: bool,
+) {
+    assert_eq!(dst.len(), src.len(), "move_tail_first: lengths differ");
+    let step = step.max(1);
+    while !src.is_empty() {
+        let at = src.len().saturating_sub(step);
+        let (head, tail) = std::mem::take(&mut dst).split_at_mut(at);
+        let from = &src[at..];
+        let per = from.len().div_ceil(copiers.max(1)).max(piece.max(1));
+        std::thread::scope(|s| {
+            let mut pieces = tail.chunks_mut(per).zip(from.chunks(per));
+            let last = pieces.next_back();
+            for (d, f) in pieces {
+                s.spawn(move || write_into(d, f));
+            }
+            if let Some((d, f)) = last {
+                write_into(d, f);
+            }
+        });
+        dst = head;
+        src.truncate(at);
+        if shrink {
+            src.shrink_to_fit();
+        }
+    }
+}
+
 #[cfg(test)]
 mod b5 {
     use super::*;
@@ -490,6 +544,84 @@ mod b5 {
                 std::mem::discriminant(&seq.kind)
             );
             assert_eq!(e.block, seq.block);
+        }
+    }
+
+    /// `move_tail_first` against a plain copy over every small length, step, piece and
+    /// copier count (both shrink modes): every byte lands at its own position, and the
+    /// lengths must match
+    fn move_sweep(max_len: usize, seed: u64) {
+        let mut r = Rng(seed);
+        for len in 0..=max_len {
+            let src: Vec<u8> = (0..len)
+                .map(|i| ((i as u32).wrapping_mul(2654435761) >> 24) as u8)
+                .collect();
+            for _ in 0..3 {
+                let step = r.below(len as u64 + 3);
+                let piece = r.below(len as u64 + 3);
+                let copiers = r.below(5);
+                let shrink = r.below(2) == 0;
+                let mut src_v = src.clone();
+                if r.below(2) == 0 {
+                    src_v.reserve(r.below(64)); // spare capacity to shrink away
+                }
+                let mut dst = vec![MaybeUninit::new(0xa5u8); len];
+                move_tail_first(&mut dst, src_v, step, piece, copiers, shrink);
+                let got: Vec<u8> = dst.iter().map(|b| unsafe { b.assume_init() }).collect();
+                assert!(
+                    got == src,
+                    "len {len} step {step} piece {piece} copiers {copiers} shrink {shrink}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn move_tail_first_every_boundary() {
+        move_sweep(300, 0x51ed270b);
+    }
+
+    /// production's step and piece on outputs around them, from uninitialised memory
+    #[test]
+    fn move_tail_first_production_shape() {
+        for len in [0, 1, MOVE_PIECE - 1, MOVE_PIECE + 1, 3 * MOVE_PIECE + 7] {
+            let src: Vec<u8> = (0..len).map(|i| (i % 251) as u8).collect();
+            let mut dst: Vec<MaybeUninit<u8>> = Vec::with_capacity(len);
+            dst.resize_with(len, MaybeUninit::uninit);
+            move_tail_first(&mut dst, src.clone(), MOVE_PIECE, MOVE_PIECE, 3, true);
+            assert!(dst
+                .iter()
+                .zip(&src)
+                .all(|(d, s)| unsafe { d.assume_init() } == *s));
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "lengths differ")]
+    fn move_tail_first_refuses_unequal_lengths() {
+        let mut dst = vec![MaybeUninit::new(0u8); 3];
+        move_tail_first(&mut dst, vec![1, 2], 1, 1, 1, true);
+    }
+
+    /// Miri (`cargo miri test --lib -- miri_`): the steps' hand-over between threads, from
+    /// uninitialised memory (a byte left unwritten is a read of uninitialised memory here)
+    #[test]
+    fn miri_move_tail_first() {
+        let mut r = Rng(0x2545f491);
+        for len in [0usize, 1, 2, 7, 33, 64, 97] {
+            for _ in 0..if cfg!(miri) { 6 } else { 60 } {
+                let src: Vec<u8> = (0..len).map(|i| (i * 7 + 3) as u8).collect();
+                let mut dst: Vec<MaybeUninit<u8>> = Vec::with_capacity(len);
+                dst.resize_with(len, MaybeUninit::uninit);
+                let (step, piece) = (r.below(len as u64 + 2), r.below(len as u64 + 2));
+                let (copiers, shrink) = (r.below(4), r.below(2) == 0);
+                move_tail_first(&mut dst, src.clone(), step, piece, copiers, shrink);
+                let got: Vec<u8> = dst.iter().map(|b| unsafe { b.assume_init() }).collect();
+                assert_eq!(
+                    got, src,
+                    "len {len} step {step} piece {piece} copiers {copiers}"
+                );
+            }
         }
     }
 }
