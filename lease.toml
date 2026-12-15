@@ -1,14 +1,13 @@
 id = "decoder-composition--aarch64-native-validation"
-holder = "claude-code"
-instance = "a06fd135c71f9846"
-session = "8d83aa9a4e49"
-claimed_at = "2026-12-15T01:06:46+00:00"
-expires = "2026-12-15T07:06:46+00:00"
+holder = "codex"
+instance = "fe05b4cce62a2433"
+session = "02f8b2a12850"
+claimed_at = "2026-12-15T12:03:24+00:00"
+expires = "2026-12-15T14:03:24+00:00"
 owned_paths = ["research/composition-probes/aarch64-native-validation/"]
 mechanisms = ["aarch64-neon-pmull-native-screen"]
 programmes = ["decoder-composition"]
-question = "On native Arm hardware (GitHub ubuntu-24.04-arm; macos-15 Apple Silicon for tests), is the preserved NEON/PMULL candidate (ba4afe19 rebased on 9609e3ae) byte-exact against libbzip2 on all seven corpora, and does it meet aarch64-neon-pmull-kernels frozen stop_test clause 2 (paired ab, mibz2 vs mibz2-scalar, n>=10)?"
-draws_on = ["aarch64-neon-pmull-kernels@9609e3ae515950a32c6111cd8409b203f42dcb3d"]
+question = "Preserve the third, final compact-symbol native Arm result for #3397, verify the immutable timing archive, parity and frozen clause 2. No new attempt."
 checkpoint = "frontier/aarch64-neon-pmull"
-base = "9609e3ae515950a32c6111cd8409b203f42dcb3d"
-released = true
+base = "075ae5aaf4bf912ba96203c9bfad059721166155"
+released = false
