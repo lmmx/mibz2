@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.30](https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30) - 2026-12-15
+
+### Performance
+
+- Wikidata at five pinned threads on the i9 decodes in 0.649x the wall time (95% interval 0.638-0.660), 0.611x CPU and 0.407x peak RSS of 0.5.29; four to seven default workers off the i9 or under a quota take the same kernel.
 ## [0.5.29](https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29) - 2026-12-15
 
 ### Summary
