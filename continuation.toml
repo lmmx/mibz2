@@ -1,0 +1,11 @@
+action = "qualify"
+by = "codex"
+claim = "decoder-composition--paired-gap-endpoint"
+critical = false
+declared_at = 1797337209
+dep = "manual:Independent workstation review of PR 3449 at c813435830862f0e54c1d60e603efb6d2aff0bab under LIFECYCLE section 3"
+independent = false
+key = "decoder-composition--paired-gap-endpoint--qualify"
+next = "Verify review id, CI, flags, receipt absence and release guard. Register bench-paired-gap-endpoint on an idea run card with pin c813435830862f0e54c1d60e603efb6d2aff0bab, then use one investigation completion row, verify master and exact ready tag, and score the returned bundle with readback.py. Preserve the 900s cap."
+priority = 2
+state = "waiting"
