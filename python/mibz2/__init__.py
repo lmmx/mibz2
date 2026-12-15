@@ -30,7 +30,7 @@ __all__ = ["BZ2Decompressor", "BZ2Reader", "DecodeError", "decompress", "open"]
 #: What a reader reads from: a path, or a binary file object open for reading
 Source = Union[str, "os.PathLike[str]", IO[bytes], io.RawIOBase, io.BufferedIOBase]
 
-#: Chunk size for whole-stream ``readall`` (1 MiB, above the 900 kB max bzip2 block).
+#: Default ``read1`` size and buffer size (1 MiB, above the 900 kB max bzip2 block).
 _READALL_CHUNK = 1 << 20
 
 #: Newline mode tags shared with Rust ``TextReader``.
@@ -53,16 +53,12 @@ def _copy_into(b: Any, data: bytes) -> int:
 
 
 def _readall_from(reader: Reader) -> bytes:
-    """Drain all remaining decoded bytes from ``reader`` in 1 MiB chunks."""
-    chunks: list[bytes] = []
-    read = reader.read
-    while chunk := read(_READALL_CHUNK):
-        chunks.append(chunk)
-    if not chunks:
-        return b""
-    if len(chunks) == 1:
-        return chunks[0]
-    return b"".join(chunks)
+    """Drain all remaining decoded bytes from ``reader`` as one ``bytes``.
+
+    ``Reader.read_full`` gathers them with the GIL detached and hands them over without
+    holding the output twice (``bytes_from_vec`` in ``src/python.rs``).
+    """
+    return reader.read_full(sys.maxsize)
 
 
 def _detached(*_args: Any, **_kwargs: Any) -> NoReturn:
