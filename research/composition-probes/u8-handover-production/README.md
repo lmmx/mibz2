@@ -198,3 +198,20 @@ to weigh. Peak RSS is lower at every thread count (−0.3% to −3.1%). The revi
 two primary panels alone would print ADOPT (gains at text 4T and Wikidata 10T, no primary loss), but
 that is **not** the frozen verdict: the runs and pattern guard panels can still give OWNER or
 DEFER, and `adopt.py` scores only the four final bundles together.
+
+## i9 panel 3 of 4: runs guard (`bench-u8h-adopt-i9-runs`), read back 15 December 06:4xZ
+
+Final bundle `bench-u8h-adopt-i9-runs/20261215T062018Z-cad805c2070c-batch-0002.tar.gz`, SHA-256
+`a247d37604c386e491dc19a66f652b54041d11a1a8a35a1ff9d61f20c2710b03` (matches), pin `cad805c2`,
+registration `61abf385…`, 3/3 batches, 216 samples, one output hash `2327458fba6bc7db`, no errors.
+
+| T | wall cand/base | CPU | peak RSS | A/A mibz2/cand |
+|---|---|---|---|---|
+| 1 | 0.9983 [0.9828, 1.0141] | 1.0218 [1.0105, 1.0333] | 0.9932 [0.9874, 0.9991] | 0.9945 [0.9773, 1.0119] |
+| 8 | 1.0025 [0.9779, 1.0276] | 1.0242 [1.0119, 1.0366] | 1.0035 [0.9947, 1.0124] | 0.9574 [0.9361, 0.9792] (!) |
+| 12 | 0.9864 [0.9600, 1.0136] | 1.0169 [1.0011, 1.0330] | 1.0021 [0.9940, 1.0102] | 0.9400 [0.9149, 0.9658] (!) |
+
+The guard's wall is flat (no point above 1.0025), so none of OWNER, DEFER or a listed loss above 5%
+is triggered; the scorer lists 8T's +0.25% point. Two A/A intervals lie wholly below [0.98, 1.02]
+(runs decodes 10 MB in ~10 ms, where process-shape differences show). CPU is +1.7% to +2.4% beyond
+noise at every count, a §2d diagnostic on a 38 kB input. The pattern guard is the last panel.
