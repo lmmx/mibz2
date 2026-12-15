@@ -5,11 +5,11 @@
   "custodian": "56cbee7f1c6cbbe0",
   "custody_deadline": "2026-12-15T18:14:52Z",
   "mode": "swarm",
-  "reason": "Peer 6 retired (own-clone physical retirement via kill after idle state, custodian depart --repo exit 0, zero active procs, PR #3497 open at eaef557b1127, holds released on origin: 26143ecf, 2114029f; clone kept on disk). Peers 1-5 still active; custody deadline 2026-12-15T18:14:52Z. No refill or successor. native archives=0; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Peer 3 retired (own-clone physical retirement via kill after idle state, custodian depart --repo exit 0, zero active procs, PR #3498 open at 7acc879b8208, hold decoder-composition--osf-page-settlement-guarded-production released=true on origin; clone kept on disk). Previously retired: Peer 6 (PR #3497 at eaef557b1127). Peers 1, 2, 4, 5 still active; custody deadline 2026-12-15T18:14:52Z. No refill or successor. native archives=0; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T16:14:52Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T18:02:21Z"
+  "updated_at": "2026-12-15T18:05:49Z"
 }
