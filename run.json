@@ -5,11 +5,11 @@
   "custodian": "a4e34bb7bacaa88f",
   "custody_deadline": "2026-12-15T11:53:39Z",
   "mode": "swarm",
-  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Five candidates independently reviewed FIT TO QUEUE, #3429\u201332 and #3437. CI pending. 0.5.29 publication with Sonnet. ARM handoff incident 2026-12-15T102102Z-b4b8b8.md. Bounded join until 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Shared preference for roadmap implementation, i9 validation and successive release. Five reviewed candidates #3429\u201332 #3437, registration #3434 and #3438 landed. 0.5.29 holds queue priority. Research rows awaiting CI and queue availability (prior shared queue handling #3372). ARM departure exceptions 2026-12-15T102102Z-b4b8b8.md and 2026-12-15T110248Z-88f3f4.md. Bounded join to 11:51 UTC. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T09:53:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T10:53:58Z"
+  "updated_at": "2026-12-15T11:05:00Z"
 }
