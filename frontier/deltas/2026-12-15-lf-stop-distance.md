@@ -1,7 +1,7 @@
 claim: decoder-composition--lf-stop-distance
 by: codex
 outcome: partial
-evidence: [candidate 7165e044](https://github.com/lmmx/mibz2/tree/7165e04411823646bceeae7899286ae55a9cd7fd/research/composition-probes/lf-stop-distance), [raw data and replay](../../research/composition-probes/lf-stop-distance/README.md), [transfer](../../research/composition-probes/lf-stop-distance/TRANSFER.md)
+evidence: [candidate a59a525d](https://github.com/lmmx/mibz2/tree/a59a525dff0419856525dae075e7f0aef86ac164/research/composition-probes/lf-stop-distance), [raw data and replay](../../research/composition-probes/lf-stop-distance/README.md), [transfer](../../research/composition-probes/lf-stop-distance/TRANSFER.md)
 
 Redirect an LF anchor to the first of 32 extra rows. The lane's address
 after 32 ordinary steps gives the next segment and its overshoot. This
@@ -22,6 +22,8 @@ The transfer implementation is checked Rust. The earlier unchecked
 exploratory variants stay outside the candidate. All 562 forced LF
 tables restored, 1,934 paired public outputs and errors matched, five
 code mutants detected, strict Miri and 48,419 fuzz cases passed.
+The staged ledger now checks the retained table ramps, single array
+and metadata. The default executable retained its original SHA-256.
 Request independent exact-head review of bench-lf-stop-distance-i9,
 then only if fit one cooperative completion row behind release work,
 after rechecking the strongest baseline. Require primary text and

@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--lf-stop-distance",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "7165e04411823646bceeae7899286ae55a9cd7fd",
+    "candidate": "a59a525dff0419856525dae075e7f0aef86ac164",
     "baseline": "932299414300129270dc412b9320aa1b31fc213a"
   },
   "note": "Validate the checked LF walk on the i9-10900K, 10 cores and 20 unrestricted logical CPUs. Compare the unmodified stock and three private Segmented call sites in two locked, default release ab builds. Require length, streaming hash and external SHA-256 references on the actual generated inputs. Two 8-pair batches. A text win at 1T or 4T must survive dense, Wikidata, CPU and memory checks in TRANSFER.md. Preserve the opposite records results. This is a transfer screen. Independent exact review and current source carry required before signalling.",
