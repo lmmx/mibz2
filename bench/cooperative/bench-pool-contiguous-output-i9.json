@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--pool-contiguous-output",
+  "investigation_budget_seconds": 1800,
+  "roles": {
+    "candidate": "9d7a4ce90718b7a065470675cb72b9778e883ff9"
+  },
+  "note": "Direct expansion into disjoint returned slices against decode_parallel in one pooled-division ab build. Real scanner, compact symbols, inversion, planning, first touch, CRC, chain validation, truncation and shrink paid. The candidate rejects any fallback. Unpinned on i9, caller included in at most ten workers. Registered in research/composition-probes/pool-contiguous-output/README.md. Primary Wikidata x1 at 10T API return. Check text and text-x8 as primary guards, random secondary. Run only if git diff --quiet <candidate> <pin> -- src examples/ab.rs Cargo.toml Cargo.lock build.rs rust-toolchain.toml bench/coop_measure.py succeeds. Score with score.py BUNDLE_DIR DISPATCH_PIN. Development screen only, no adoption.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked",
+      "--features",
+      "pooled-division"
+    ],
+    "arms": [
+      "mibz2-whole",
+      "mibz2-whole-placed"
+    ],
+    "threads": [
+      8,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/pool-contiguous-output/corpora/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
