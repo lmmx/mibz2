@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "decoder-composition--direct-spell-fused-clmul-settlement",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "candidate": "e394352cd2415804f7e46b1f507d9d50d93ea940",
+    "baseline": "ee2c52e59be4ee6a3f4a4a74ed3873d66c13659c"
+  },
+  "note": "Unpinned i9 10T on Wikidata repeated four times in each child. Whole-block pool, borrowed output, full ab hash. Compares unpatched stock against direct-page hoisted spelling + packed-u16 evac + bounds-free chase + AVX2 slot8 (direct), plus local 8 KiB unfused settlement (unfused) and early-break AVX2+PCLMULQDQ fused settlement (fused). See research/composition-probes/direct-spell-fused-clmul-settlement/README.md for the decision rule. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
+  "batches": 2,
+  "rounds_per_batch": 10,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/direct-spell-fused-clmul-settlement/child.sh",
+      "direct@research/composition-probes/direct-spell-fused-clmul-settlement/child.sh",
+      "unfused@research/composition-probes/direct-spell-fused-clmul-settlement/child.sh",
+      "fused@research/composition-probes/direct-spell-fused-clmul-settlement/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/direct-spell-fused-clmul-settlement/child.sh": "4150fee989691f0e71f259c00140158c282b4275b379ce49459179b3610f48ab"
+    }
+  }
+}
