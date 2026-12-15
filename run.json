@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "56cbee7f1c6cbbe0",
   "custody_deadline": "2026-12-15T18:14:52Z",
   "mode": "swarm",
-  "reason": "Peers 2 and 5 retired (own-clone physical retirement via kill after idle state, custodian depart --repo exit 0, zero active procs, origin holds released=true; clones kept on disk): Peer 2 PR #3503 open at c519ca1c3aec, Peer 5 PR #3502 open at 7f32d1bb0fb7. Previously retired: Peer 6 (PR #3497 at eaef557b1127), Peer 3 (PR #3498 at 7acc879b8208), Peer 4 (PR #3501 at 8a2ba7cc709d). Peer 1 still active (checking PR #3499); custody deadline 2026-12-15T18:14:52Z. No refill or successor. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Final custody close (preference swarm 6, owner bound 6, custody deadline 2026-12-15T18:14:52Z): 6 started, 0 refused; all 6 peers completed turns with clean clones (depart --repo exit 0), durable open PRs at verified exact heads, and released origin holds. 5 verified own-clone physical retirements via kill (clones kept on disk, zero active procs): Peer 2 PR #3503 (c519ca1c3aec), Peer 3 PR #3498 (7acc879b8208), Peer 4 PR #3501 (8a2ba7cc709d), Peer 5 PR #3502 (7f32d1bb0fb7), Peer 6 PR #3497 (eaef557b1127). 1 unresolved custody exception left unretired (blocked=1): Peer 1 is idle with PR #3499 open at 0afb91df225e, hold decoder-composition--worker-survival-safe-stack released=true, and depart --repo exit 0, but an orphaned verify subprocess from its clone remains alive (PID 245081 bench.py verify in do_wait / PID 247329 driver-default-stock-placed verify text_x8.bz2 blocked in anon_pipe_write >1h); left unretired without speculative kill. No refill, successor, or further wakeup. native archives=0; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T16:14:52Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-15T18:09:53Z"
+  "updated_at": "2026-12-15T18:13:14Z"
 }
