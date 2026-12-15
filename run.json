@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "09:31Z sweep: 3 running (0.5.28 tag CI publishing; #3399 second review; #3397 B5 review underway); 2 idle review_ready with live holds, not terminal. native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "09:37Z sweep: 3 running (0.5.28 tag CI publishing, #3422 merged; #3399 second review; #3397 B5 review round two); 2 idle review_ready with live holds, not terminal. native archives=0; verified terminal retirements=0; outstanding custody=5",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-15T09:31:36Z"
+  "updated_at": "2026-12-15T09:37:40Z"
 }
