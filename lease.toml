@@ -11,4 +11,4 @@ question = "Can an implicit 255-element recency queue with one SIMD vector of cu
 draws_on = ["d17f767699525122f1343a66b86e751d69531900:src/mtf.rs", "d17f767699525122f1343a66b86e751d69531900:docs/journal/2026-11-27-explore/mtf-column-front-dissection.md"]
 checkpoint = "research/recency-buckets"
 base = "d17f767699525122f1343a66b86e751d69531900"
-released = false
+released = true
