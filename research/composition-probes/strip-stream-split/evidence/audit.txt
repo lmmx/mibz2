@@ -1,0 +1,2 @@
+accepted blocks rows records maximal strips retained events [233, 209697662, 16320934, 15141602, 755021, 26567581, 15141602]
+extra capacities events 1435680 strips 0

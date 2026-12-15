@@ -123,3 +123,32 @@ The stock pool's instrumented profile (columns as in the pinned driver)
 shows high and variable final copy times, 731–2708 ms summed across the
 two copiers. Neither summed time nor the difference between separate
 runs is a wall saving. Per-process system ticks and faults are in each row.
+
+### Final gap checks
+
+Build the gap arm above. From this directory run
+`python3 check.py "$d/gap"` against the disposable staged source.
+This compiles with overflow and debug checks, including the pinned
+decode_owned body as a separate unchanged control. All 12,900 initial
+synthetic blocks compared equal as errors (including the computed CRC
+when available). 8,734 had a CRC mismatch suitable for a second pass
+with the computed CRC, all successful and byte-equal. On 7,567 accepted
+blocks the raw inverses also matched across 99,179,909 rows. The cases
+include 16/17, 127/128, 254/255/256 boundaries, extreme marks, short
+cycles, non-injective maps, overlong digits and very small length limits.
+These are deterministic differential checks, not B5 acceptance. Run
+`python3 probe.py "$d/audit" events slots gap` and then
+`"$d/audit/probe" "$W" 0` for an independent strip and retained count
+audit added after the timing runs. It supersedes the weak event-mode
+count assertions of the early harness. The complete raw byte comparison
+was present in every run.
+
+The gap AVX2 fork preserves the original load bounds on symbols, trailing
+bitmap padding, MTF steps and tail. The wrapper checks compact range and
+alphabet injectivity. Each appended u32 goes through checked spare indexing
+before incrementing used. Starting at zero after clear, that proves all
+slots made visible by set_len are initialised. Any early return exposes no
+partial events. The ordinary fallback runs from unmodified symbols. The
+new decoder does extra work on rejected blocks and has not qualified on
+the guard workloads. No unsafe code should move to production from this
+checkpoint without independent review.
