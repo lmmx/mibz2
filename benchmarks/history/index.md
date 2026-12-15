@@ -66,6 +66,25 @@ Each table gives an arm's median wall time. It also gives the geometric mean of 
 
 ### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.27** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27>)
+
+**`wikidata`**
+
+| threads | 0.5.27 wall (median) | lbzip2 2.5 wall (median) | 0.5.26 wall (median) | lbzip2 2.5 against 0.5.27 | 0.5.26 against 0.5.27 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.357 s | 2.510 s | 0.360 s | \+601.5% (+578.9, +624.8) **slower** | \+0.8% (−2.9, +4.7) |
+| 2 | 0.214 s | 1.339 s | 0.215 s | \+528.5% (+517.9, +539.3) **slower** | \+0.0% (−1.6, +1.6) |
+| 4 | 0.087 s | 0.719 s | 0.086 s | \+719.1% (+698.7, +740.1) **slower** | −1.2% (−4.3, +1.9) |
+| 8 | 0.047 s | 0.516 s | 0.047 s | \+992.3% (+981.0, +1003.7) **slower** | \+0.3% (−1.5, +2.1) |
+| 10 | 0.045 s | 0.512 s | 0.045 s | \+1043.1% (+1035.0, +1051.4) **slower** | \+0.4% (−0.2, +0.9) |
+| 12 | 0.051 s | 0.518 s | 0.050 s | \+906.1% (+868.4, +945.3) **slower** | −2.2% (−7.3, +3.1) |
+| 16 | 0.049 s | 0.501 s | 0.050 s | \+870.8% (+819.6, +924.9) **slower** | −2.3% (−8.4, +4.2) |
+| 20 | 0.050 s | 0.492 s | 0.051 s | \+877.6% (+853.0, +902.8) **slower** | \+1.6% (−1.6, +5.0) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.26** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26>)
 
 **`wikidata`**
@@ -795,6 +814,23 @@ From 0.5.27, each release's record comes from `just bench-release-decode-paralle
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20 threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly: 2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it is up to about 3% slower at some thread counts, about half a millisecond per call. That loss failed the release gate and was admitted by the owner for the Wikidata gain ([decision](<https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md>)).
 
 This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
+
+### 0.5.27 against 0.5.26: whole-output `decode_parallel`, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.27's and 0.5.26's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.26 MB/s | 0.5.27 MB/s | 0.5.27 wall over 0.5.26 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 492 | 493 | \+0.2% (−1.7, +2.2) | −1.0 MiB |
+| 2 | 794 | 782 | \+0.6% (−2.2, +3.5) | \+0.2 MiB |
+| 4 | 1,647 | 1,600 | \+1.4% (−1.0, +3.8) | −1.1 MiB |
+| 8 | 2,249 | 2,282 | −1.7% (−3.7, +0.4) | \+1.7 MiB |
+| 10 | 2,071 | 2,306 | −6.8% (−9.6, −3.9) **faster** | \+3.6 MiB |
+| 12 | 2,159 | 2,404 | −9.9% (−11.9, −7.8) **faster** | \+6.9 MiB |
+| 16 | 2,143 | 2,383 | −10.0% (−12.1, −7.8) **faster** | \+5.0 MiB |
+| 20 | 2,154 | 2,366 | −10.2% (−11.9, −8.5) **faster** | \+5.7 MiB |
 
 ### 0.5.26 against 0.5.25: whole-output `decode_parallel`, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
