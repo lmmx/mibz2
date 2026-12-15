@@ -83,3 +83,19 @@ This removes the earlier output-allocation abort on these inputs. It
 does not establish performance on the i9, global recovery from allocator
 failure or production approval. Only the original reviewed development
 screen is registered.
+
+## Local cost check before timing
+
+Use the original registration's interleaved four-thread VM diagnostic
+on the fallible variant at `5805a5adeb846e8c2e4491e14c98ab56b10e9d9c`.
+Build one release `ab` binary with `pooled-division`. Run
+`diagnostics/pilot.py` at the repository root with the same checked
+Wikidata and text inputs. Four paired rounds per input in fresh processes,
+order AB, BA, BA, AB, A the public control. Verify every hash and length.
+Keep the raw rows and report API, wall, CPU and RSS separately.
+
+If the fallible arm uses more process CPU than control on at least three
+of four Wikidata pairs, prioritise the extra zero fill and startup costs
+in the next design. Otherwise retain it as a viable safety reference.
+Text remains a guard for any future adoption. These shared-VM timings
+cannot extend the frozen i9 screen to this variant or settle its speed.
