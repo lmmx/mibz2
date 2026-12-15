@@ -43,6 +43,7 @@ def main():
     scalar = scalar[start : scalar.index("\n}", start) + 2]
     checks = (HERE / "late_checks.rs").read_text()
     checks = checks[checks.index("fn supported()") : checks.index("#[derive(Default)]")]
+    checks = checks[: checks.index("fn oracle(")] + checks[checks.index("#[test]") :]
     s = late_source()
     carry = s[s.index("mod carry {") + len("mod carry {") : s.index("\nmod dated {")]
     carry = (

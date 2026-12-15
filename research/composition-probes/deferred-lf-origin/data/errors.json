@@ -1,0 +1,37 @@
+{
+  "counts": {
+    "1T/BadBlockMagic": 96,
+    "1T/BadCodeLength": 54,
+    "1T/BadGroups": 16,
+    "1T/BadHuffmanCode": 12,
+    "1T/BadOrigPtr": 20,
+    "1T/BlockCrc": 649,
+    "1T/Empty": 1,
+    "1T/NotBz2": 32,
+    "1T/Randomised": 1,
+    "1T/StreamCrc": 40,
+    "1T/Truncated": 170,
+    "1T/ok": 46,
+    "4T/BadBlockMagic": 96,
+    "4T/BadCodeLength": 54,
+    "4T/BadGroups": 16,
+    "4T/BadHuffmanCode": 12,
+    "4T/BadOrigPtr": 20,
+    "4T/BlockCrc": 649,
+    "4T/Empty": 1,
+    "4T/NotBz2": 32,
+    "4T/Randomised": 1,
+    "4T/StreamCrc": 40,
+    "4T/Truncated": 170,
+    "4T/ok": 46
+  },
+  "cases": 2274,
+  "arms": [
+    "stock",
+    "dated16",
+    "group",
+    "group-lf",
+    "fused"
+  ],
+  "sha256": "4d7fbff52dad02fb8a722a85d320836aa177124a529425eec1d8efa9eb189924"
+}

@@ -3,7 +3,7 @@
 import hashlib
 import importlib.util
 
-from stage import HERE, PD, D, T, git, groups, program, replace
+from stage import HERE, T, groups, program, replace
 
 
 def plain_group(f):
@@ -45,7 +45,10 @@ def late_source():
     spec = importlib.util.spec_from_file_location("tiles", T / "stage.py")
     tile = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tile)
-    dates = git("show", D + ":" + PD + "/split.rs").decode()
+    # Both unmerged ingredients are on the ready tree. Keep the exact
+    # generated source guard below, independent of the git fetch depth.
+    tile.get = lambda name: (HERE / "support" / name).read_text()
+    dates = (HERE / "support/split.rs").read_text()
     dated = program(dates)
     dated = dated[: dated.rindex("/// # Safety\n/// AVX2 and BMI2 must be available.")]
     text = (
