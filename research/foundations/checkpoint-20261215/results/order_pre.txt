@@ -1,0 +1,16 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+error[E0425]: cannot find value `terminals` in this scope
+   --> /tmp/tmp.jlzjXmJexA/src/open/endpoint/out_scratch_flat.rs:809:27
+    |
+809 |             e.close(side, terminals[side], order[side]);
+    |                           ^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `order` in this scope
+   --> /tmp/tmp.jlzjXmJexA/src/open/endpoint/out_scratch_flat.rs:809:44
+    |
+809 |             e.close(side, terminals[side], order[side]);
+    |                                            ^^^^^ not found in this scope
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0425`.

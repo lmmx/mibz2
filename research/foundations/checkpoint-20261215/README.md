@@ -34,3 +34,7 @@ For actual ordinary example files use an existing scratch directory as the argum
 * [§244](record/244-partners.md) rules out the first possible nontrivial rank obstruction for the canonical code, using commuting partners. [§245](record/245-bridge.md) checks the owner's bridge and switch construction, depth distributions and acquisition. Run python3 -B src/bridge_audit.py from this directory for the exhaustive guard.
 
 * [§246](record/246-costs.md) prices those alternatives on the VM including the actual consumer. [§247](record/247-active.md) carries only a tail width, identifies pure reads, flips the direction of final placement and tests a pair of slots sharing the answer to one predecessor read.
+
+## Executable transfer, 13:09 UTC
+
+[§248](record/248-eager.md) carries the useful tail invariant into the shipped eager implementation, screening it against both stock and the best gap variant. The independent [safe Rust patch](results/fast.patch), [exhaustive test](src/fast_check.rs) and [uninstrumented paired benchmark](src/paid_build.sh) are the main transfer artifacts. Run python3 -B src/paid_score.py results/paid_full{1,4}.txt to reproduce the primary VM result. A component gain alone is insufficient to adopt it.

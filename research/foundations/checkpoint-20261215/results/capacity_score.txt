@@ -1,0 +1,10 @@
+results/paid_cpu4.txt
+0 median, geometric mean ms 651.893 641.234
+1 median, geometric mean ms 605.751 621.182
+ratios 0.8795 0.9835 0.9392 0.9487 1.1681 0.9640 0.9884 0.7827 0.8936 1.0415 0.8238 1.0945 0.9771 0.9907 1.0661 1.0346
+geometric mean and descriptive t interval 0.96873 0.91960 1.02049 11 of 16
+results/paid_cpu3.txt
+0 median, geometric mean ms 772.755 760.548
+1 median, geometric mean ms 756.515 763.788
+ratios 0.9905 0.9857 0.9714 0.9638 1.2314 0.9774 0.9708 0.9694 1.0710 0.9408 0.9858 1.0234
+geometric mean and descriptive t interval 1.00426 0.95676 1.05412 9 of 12
