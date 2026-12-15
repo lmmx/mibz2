@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-15T21:49:13Z",
+ "active_started_at": "2026-12-15T21:38:13Z",
+ "attempt": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e",
+ "batch_seconds": 1200,
+ "bundle": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 660.2339050793089,
+ "event": "batch-0000",
+ "evidence_commit": "e9ed6ca9dd69992a635313490542fef0f8fc5008",
+ "head": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
+ "index": 0,
+ "occupancy_seconds": 5.148,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-15T21:49:18Z",
+ "registration": "1223eb540efcc5d8484fb2fac185546a8701d1a79872fe798ec785008f7508c6",
+ "repo": "lmmx/mibz2",
+ "run": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e-batch-0000",
+ "schema": 1,
+ "sha256": "ff51e02876baa5e5c2b8b29ee521d74d09d3cecfc18aa2b95ac4e5f08d4cb27f",
+ "size": 9568
+}
