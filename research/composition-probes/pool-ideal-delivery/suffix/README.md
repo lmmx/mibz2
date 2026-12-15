@@ -56,3 +56,18 @@ For the unit tests use a separate local checkout at the same commit. Apply
 `cargo test --offline --locked --lib open:: -- --test-threads=1`.
 The new test covers all 66,049 ordered pairs of lengths from 0 through 256,
 including an empty append between each pair, and checks the first untouched edge.
+
+## Verify the complete handover
+
+The untimed `witness/compare.py` builds disposable copies of the same two decoders.
+It records every code at the return from evacuation, before spelling. The control
+converts each edge to a checked 16-bit value. The candidate uses the new code
+iterator. The witness decodes through lending with two workers, checking every
+byte against libbzip2, then sorts the complete suffixes to remove worker completion
+order. Length-prefixed records must match byte for byte, retaining every code and
+within-block order. The slot count includes the final partially occupied word on
+odd suffixes. Run this after `--build` with
+
+```sh
+CARGO_BUILD_JOBS=1 python3 "$d/witness/compare.py" "$input"
+```
