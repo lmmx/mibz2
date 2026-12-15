@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "09:20Z: peer reports independent B5 review of #3399 posted (review 6347787317: no safety defect; CI-coverage fix at 997e0a20, workflow-only) and is carrying #3399 to merge after CI and the v0.5.28 tag. Overlap reported: a sibling holds decoder-composition--review-3399-u8-handover under a different claim name (CAS gap: exact-name only, as in run 20261206T182045Z-20dde1). Relay request declined (custody does not assign or relay instructions); the review is visible on the PR. native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "09:25Z sweep: 3 running (0.5.28 tagged, tag CI publishing; #3399 second review; one still choosing); 2 idle review_ready with live holds awaiting CI/tag (#3399 carrier, #3405 reviewer), not terminal. native archives=0; verified terminal retirements=0; outstanding custody=5",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-15T09:19:42Z"
+  "updated_at": "2026-12-15T09:25:31Z"
 }
