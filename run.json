@@ -5,11 +5,11 @@
   "custodian": "dd7e34ebabb70176",
   "custody_deadline": "2026-12-15T12:22:18Z",
   "mode": "swarm",
-  "reason": "Reviewer 6 archived (recalibrate-0529 review posted on #3451, no blocker, verdict carries to c5d05102; depart clean, flag false). Peer 2: preflight to 13:08Z, repaired sweep ~14:10Z, #3451 merge, Deploy Release. native archives=5; verified terminal retirements=5; outstanding custody=1.",
+  "reason": "13:20Z: peer 2 woke after nudge; 0.5.29 preflight VALID PASS (12:43:47Z), #3451 merged, repaired sweep running to ~13:59Z, peer wakeup 14:02Z then Deploy Release; hold renewed 4 h. native archives=5; verified terminal retirements=5; outstanding custody=1.",
   "requested": 4,
   "started": 6,
   "started_at": "2026-12-15T10:22:18Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-15T12:45:39Z"
+  "updated_at": "2026-12-15T13:20:59Z"
 }
