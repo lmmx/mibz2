@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "01:21Z sweep: 5 running; peer 6 idle between its own CI watches on #3397 (not terminal, unpushed_work false). native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "01:27Z sweep: peer 2 archived (closed duplicate #3391, B5 review on #3394, independent replication delta #3396; no hold, unpushed_work false). 4 running; peer 6 idle between own CI watches on #3397. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-15T01:21:29Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-15T01:29:35Z"
 }
