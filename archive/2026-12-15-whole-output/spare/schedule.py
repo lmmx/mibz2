@@ -44,6 +44,12 @@ def main(path):
         if (len(result), written, reserved) != expected[copies]:
             raise ValueError("unexpected growth schedule")
         print(f"x{copies}   epochs={len(result)}   used={written}   last_request={reserved}")
+        for mib in (32, 64, 128, 256):
+            rows = list(epochs(sizes[:431 * copies], 11854933 * copies, mib << 20))
+            if rows[-1][1] != written or sum(row[0] for row in rows) != 431 * copies:
+                raise ValueError("alternative schedule lost output")
+            print(f"x{copies}   step_MiB={mib}   epochs={len(rows)}"
+                  f"   scoped_launches_10T={9 * len(rows)}   last_request={rows[-1][2]}")
 
 
 if __name__ == "__main__":

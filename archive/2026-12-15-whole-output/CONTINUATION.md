@@ -2,6 +2,16 @@
 
 Read current origin/master, AGENTS.md and the live Frontier brief. Resolve ownership through the ordinary tools. No archive branch, lease string, wait entry, old reviewer reservation or historical session is authority to act. The owner authorized bounded follow-up and focused independent reviewers when needed after checking active reviews. No broad swarm. Leave publication with the existing release team. Do not duplicate separate benchmark configuration work.
 
+## Latest state
+
+| PR | i9 ended | Decision |
+|---|---|---|
+| #3437 | 14:34:02 UTC (passed) | 4.718 GB/s on ×4 through public whole API, matching 0.5.29 source. Wake changes do not advance. |
+| #3429 | 14:42:57 UTC (passed) | NOT-ESTABLISHED on Wikidata ×1 at ten. API ratio 0.9962 [0.9802, 1.0125]. |
+| #3430 | await final | First balanced batch saved. Release measurements have priority before the remaining batch. |
+| #3431 | 14:15:19 UTC (passed) | Advance the five-pinned-worker option to whole-output transfer only. No broad retune. |
+| #3432 | 14:02:41 UTC (passed) | Repair or defer both candidates. Python exact length and block delivery each regressed on primary cells. |
+
 ## Physical measurements
 
 Queue repair #3448 and append #3450 landed. All five experiments have actually started. Keep each original reviewed hash and registration. Look for a final bundle and an ended receipt under the following paths on origin/evidence. A completed batch alone carries no verdict. Preserve all data including a failed attempt. Never replay a job to get a better result.
@@ -72,3 +82,23 @@ For #3429 the corrected registration is `b39b82e601d0c0a12befba9279db4a7560c7781
 * [Low-thread work](low/README.md) records #3402's statistical correction, its compiled precursor, the overlapping #3397 reservation and shared source re-pinning. [The five-thread patch](five/README.md) should remain independent.
 * The open signal repair has its own [recovery instructions](signals/README.md). Verify both the producer's ownership and the old focused review disposition. The independent reviewer could not finish local cleanup after process exhaustion. Archival of that old session has not been verified. Limit effort to the pending fix. Leave other validation changes with their existing owners.
 * Check the released tag, source-level equivalence and paired receipt directly. Continue towards a paid time below 139.800 ms, then 111.840 and 83.880 ms. Keep independent release progress moving.
+
+## Release comparison
+
+The current [release](https://github.com/lmmx/mibz2/releases/tag/v0.5.29) and the measured compact control use the same `src` tree. The [release queue at #3465](https://github.com/lmmx/mibz2/pull/3465) binds `v0.5.29` to `13b237d20a709695efcf6a3af989b752d162aa4a` and `v0.5.28` to `233673b9a921fdf589c1304f24b2674f936a2fc5`. The queue entry for the whole call carries those two arguments only. [The shipped recipe](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/.just/bench.just#L305-L354) always includes ×1 and only adds other files when supplied. Its separate in-memory recipe includes ×4. Check actual raw corpus names and output sizes. The [single authorized comment](https://github.com/lmmx/mibz2/pull/3463#issuecomment-7738288500) already requested the additional whole-output measurement. Do not repeat the request or delay publication.
+
+If that intervention yields no ×4 whole receipt, a fresh session should prepare the shortest independently reviewed paired measurement on the same i9. Check existing submissions and exact release refs before any action. Reuse the same harness in a controlled, separately authorized run. Once the standard input exists, the following shows the arguments accepted by the recipe on the physical host. These are **not** queue fields or permission to run manually.
+
+```sh
+w=target/release-scaling
+printf '%s  %s\n' 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 "$w/wikidata.bz2" | sha256sum -c -
+if [ ! -e "$w/wikidata-x4.bz2" ]; then
+    cat "$w/wikidata.bz2" "$w/wikidata.bz2" "$w/wikidata.bz2" "$w/wikidata.bz2" > "$w/wikidata-x4.bz2"
+fi
+printf '%s  %s\n' 0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e "$w/wikidata-x4.bz2" | sha256sum -c -
+just bench-release-decode-parallel v0.5.29 v0.5.28 10 "1,2,4,8,10,12,16,20" "$w/wikidata-x4.bz2"
+```
+
+Use a clean build directory or verify each detached tag checkout first. Keep this invocation out of the comma-separated `args=` field. The thread set is a single quoted argument. Preserve the registered release grid and report the held spinner and affinity metadata. A ten-thread spread run is a different comparison from unrestricted ten. For continuity with #3437 the direct unrestricted comparison needs the same effective affinity and a separate prospective comparison if it is absent. Reject a mismatched hash or size before reporting speed.
+
+For any new transfer experiment, use both public `decode_parallel` implementations, default production features and the same build settings, with a fresh returned vector. Retain API time through return, verification, full wall, process CPU and peak RSS. Require the 838,800,784-byte output and `0bb184f44d120804` ab hash, and verify SHA-256 separately. The ×4 API time leads. The existing policy's correctness, control, memory, safety, independent review and release gates stay in force. A release-to-release curve establishes the shipped baseline. Claim adoption of a proposed change only from a properly paired change-specific comparison.

@@ -6,7 +6,9 @@
     "investigation": "decoder-composition--whole-pool-parallel-copy",
     "registration": "b39b82e601d0c0a12befba9279db4a7560c778157f5155fbfec4429ad0393102",
     "started_at": "2026-12-15T14:03:01Z",
-    "status": "await full receipt",
+    "ended_at": "2026-12-15T14:42:57Z",
+    "status": "passed",
+    "exit": 0,
     "batches": [
       {
         "index": 0,
@@ -15,8 +17,23 @@
         "effort_seconds": 519.4224346657284,
         "evidence_commit": "f651b918dace7a951e1ab1f227530a7afe61dbf5",
         "bundle": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0000.tar.gz"
+      },
+      {
+        "index": 1,
+        "sha256": "eebef7e13f8a1772c5dc0ba9524db56dd39bc1d6fb39918106e4093f7761d2dc",
+        "completeness": "final",
+        "effort_seconds": 489.342926769983,
+        "evidence_commit": "3c590ec41414cc42d78f1253080bf5b59c663f00",
+        "bundle": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001.tar.gz"
       }
-    ]
+    ],
+    "final": {
+      "sha256": "eebef7e13f8a1772c5dc0ba9524db56dd39bc1d6fb39918106e4093f7761d2dc",
+      "bundle": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001.tar.gz",
+      "evidence_commit": "3c590ec41414cc42d78f1253080bf5b59c663f00",
+      "size": 15460,
+      "outcome": "COMPLETE registered grid; no acceptance verdict"
+    }
   },
   "3430": {
     "pin": "a5ae4b37e3a961a3e2a38b159eeaed4508ca7640",

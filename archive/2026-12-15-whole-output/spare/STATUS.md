@@ -40,4 +40,21 @@ tar -xf "$tmp/probes.tar" -C "$tmp/variant"
 
 Exercise the caller-owned output slice and the growing writer, corruption and cancellation after earlier successful epochs, forced refusal during a later growth, extreme run expansion and overlong item behavior, short writes, panics, mixed epochs and guards. Audit both fresh-slice reads and length extension. Do not relax `forbid(unsafe_code)` on the placement consumer. Obtain independent B5 review before using this code as evidence of production readiness.
 
-An alternative to evaluate only if the paid results justify it is to reduce the number of joins and worker restarts. At ten workers each full epoch starts nine scoped workers. The reference requests 26 epochs on ×4. Keep the fallible pressure recovery and non-overlap proof intact. Read the physical transfer result before making the scope larger.
+## Cost of starting workers again
+
+The bounded implementation joins all scoped decoders at every growth. The actual `attempt` implementation accepts a step, so it is possible to test shorter restart schedules without changing the initialization or ownership proof. The deterministic table follows the checked Rust block census, with ten workers including the caller. Launches count nine additional decoder threads per epoch. The discovery stage is separate. The last column is the requested end position in bytes, independent of RSS and materialized length.
+
+| Input | Step MiB | Epochs | Thread launches | Final request |
+|---|---:|---:|---:|---:|
+| ×1 | 32 | 7 | 63 | 233,354,628 |
+| ×1 | 64 | 4 | 36 | 227,309,022 |
+| ×1 | 128 | 4 | 36 | 284,518,392 |
+| ×1 | 256 | 4 | 36 | 284,518,392 |
+| ×4 | 32 | 26 | 234 | 866,055,216 |
+| ×4 | 64 | 13 | 117 | 866,309,610 |
+| ×4 | 128 | 7 | 63 | 938,818,474 |
+| ×4 | 256 | 4 | 36 | 915,536,057 |
+
+For ×4 the 64 MiB step halves restarts with a final reservation only 254,394 bytes larger. At ×1 it removes three epochs and ends with a smaller reservation. The 256 MiB ceiling admits four ×4 epochs with 915,536,057 bytes requested. It also raises the first request and can put pressure on worker allocations. These are deterministic counts with no speedup claim. Preserve 32 MiB as the recovery reference. Test pressure, failures after growth and full paid delivery before selecting a change. The overlay continues using 32 MiB.
+
+[The independent page placement study](https://github.com/lmmx/mibz2/blob/216c36a719420c5d7545059d47fe5df057cfca58/frontier/deltas/2026-12-15-output-page-domains.md) reports an important trap for this exact design. Advice applied to an interior region split a growing allocation on the VM. All three subsequent mremap operations failed with EFAULT and time through consumption rose to 2.84×. Do not add interior page advice to the growing vector on the strength of the VM timings. A future measured comparison should record system time, minor faults and actual page policy. The allocator-only control already matched the custom placement variant there. No i9 effect was established.

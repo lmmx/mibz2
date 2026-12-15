@@ -16,7 +16,7 @@ copier stage. It materializes each decoded block before copying it again.
 ## How much work the reference requests
 
 `schedule.py` applies the immutable reference's 32 MiB growth rule to the
-existing Rust [block census](../pool-output-writeback-bounds/blocks_x4.tsv).
+existing Rust [block census](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv).
 An independent reconstruction of all twelve Wikidata windows reproduced the
 registered SHA-256 of both compressed inputs. Decoding each block and checking
 its CRC and each stream CRC produced the same lengths and symbol counts at
@@ -72,11 +72,10 @@ directory. The script checks the source hashes and applies only the
 consumer adaptation and new module in that directory.
 
 ```sh
-d=research/composition-probes/whole-spare-prefix
-python3 "$d/schedule.py"
-tmp=$(mktemp -d)
-python3 "$d/stage.py" "$tmp/reference" --reference
-python3 "$d/stage.py" "$tmp/variant"
+# d and tmp are set by the archive's top-level recovery instructions.
+python3 "$d/spare/schedule.py"
+python3 "$d/spare/stage.py" "$tmp/reference" --reference
+python3 "$d/spare/stage.py" "$tmp/variant"
 (cd "$tmp/variant" && cargo test --release --locked --features pooled-division --lib pooled)
 (cd "$tmp/variant" && cargo +nightly miri test --features pooled-division --lib pooled_spare)
 ```

@@ -1,5 +1,7 @@
 # What reaches a caller of decode_parallel
 
+[Current paid whole result](evidence/whole-control.md) on released 0.5.29 source, 10 unrestricted threads, i9 Wikidata ×4. **177.773 ms, 4.718 GB/s**. The two-tag release comparison remains separate. [Coverage, readback and dispositions](CONTINUATION.md).
+
 The primary measurement starts with compressed bytes in memory, calls the public default-feature Rust `decode_parallel` and stops when the complete owned `Vec<u8>` returns. It includes allocation, scanning, all decoding, ordering, CRC checks, delivery, growth, final shrink and joins. Record file I/O, verification, process CPU, RSS and any warm-up separately. Throughput is output bytes divided by elapsed seconds in decimal GB/s.
 
 Wikidata ×4 comprises four repetitions of the same 11,854,933-byte member set. The 47,419,732 compressed bytes expand to 838,800,784 bytes in 1,724 blocks. The compressed SHA-256 is `0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e`. The independently registered decoded SHA-256 is `02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`. The ab hash is `0bb184f44d120804`.
@@ -10,7 +12,9 @@ Wikidata ×4 comprises four repetitions of the same 11,854,933-byte member set. 
 | 7.50 GB/s | 111.840 ms |
 | 10.00 GB/s | 83.880 ms |
 
-## Dispatch in release 0.5.28
+## Dispatch in releases 0.5.28 and 0.5.29
+
+The [published 0.5.29 tag](https://github.com/lmmx/mibz2/releases/tag/v0.5.29) peels to `13b237d20a709695efcf6a3af989b752d162aa4a`. The table gives the same routing at both releases. The compact handover between scanner and workers ships in 0.5.29. Source links below are pinned to that version.
 
 On Linux x86-64 i9-10900K, 20 logical CPUs on 10 physical cores, 20 MiB L3, AVX2 and CLMUL, all CPUs online and no cgroup quota, with no forced plan, the same public function runs at every count. The stream worker count, kernel, window and copier count vary. Each cell lists kernel, decoder workers and admission slots. E denotes eager Cells. O denotes OpenCells with fallback. The worker count excludes the scanner, feeder, caller and copier threads.
 
@@ -28,22 +32,22 @@ On Linux x86-64 i9-10900K, 20 logical CPUs on 10 physical cores, 20 MiB L3, AVX2
 | 10 | O 8/32 | O 7/28 |
 | 11–20 | O 8/32 | O 8/32 with unrestricted affinity |
 
-`--spread` uses one logical CPU per core up to 10, then allows all CPUs. Other affinity restrictions, CPU quotas, disabled features or explicit overrides can change dispatch. The 9/36 stream row above still has a serial scanner. It does not call the 9-worker whole-block pool.
+`--spread` uses one logical CPU per core up to 10, then allows all CPUs. Other affinity restrictions, CPU quotas, disabled features or explicit overrides can change dispatch. The 9/36 stream row above retains its serial scanner. The nine-worker pool instead has each worker scan its own block.
 
-* [Public entry and feeder](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/lib.rs#L1011-L1044) select `StreamDecoder::new` and feed owned copies of compressed data in 4 MiB chunks. The serial scanner reads the Huffman information and schedules block jobs. [The worker kernel](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L664-L670) inverts, expands and checks each block into private storage.
-* [Dispatch](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L562-L595) applies [the measured affinity rules](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L3649-L3709) to [the worker plan](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L3813-L3837). The 10-core machine stays on block workers even for SMT thread counts. [The window](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L3506-L3512) scales to four slots per actual worker here.
-* [Output assembly](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/whole.rs#L54-L78) uses scoped copiers, two for the spread masks through 10 and four with 20 CPUs available. The caller assigns disjoint ordered pieces of up to 1 MiB. The copier backlog threshold is 16 MiB, with one block allowed past it. [Growth and initialization](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/whole.rs#L122-L266) start with four times compressed length or 1 MiB, grow geometrically, join writers before extending length, and shrink the finished vector. For ×4 this means a first request of 189,678,928 bytes, then nominal capacities of 379,357,856, 758,715,712 and 1,517,431,424. Reserved capacity does not measure resident memory.
-* [The in-memory reader](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/read.rs#L192-L210) calls `pool_workers_here`. For unrestricted requests of at least 10 it replaces the scanner with a ninth block worker. The comment above [the pool selector](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/parallel.rs#L3531-L3568) incorrectly names `decode_parallel` as that consumer. Its call sites and the public whole-output body establish the distinction.
+* [Public entry and feeder](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/lib.rs#L1077-L1111) select `StreamDecoder::new` and feed owned copies of compressed data in 4 MiB chunks. The serial scanner reads the Huffman information and schedules block jobs. [The worker kernel](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L664-L670) inverts, expands and checks each block into private storage.
+* [Dispatch](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L563-L595) applies [the measured affinity rules](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L3651-L3710) to [the worker plan](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L3815-L3839). The 10-core machine stays on block workers even for SMT thread counts. [The window](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L3506-L3512) scales to four slots per actual worker here.
+* [Output assembly](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/whole.rs#L54-L78) uses scoped copiers, two for spread masks through 10 and four with 20 CPUs available. In general the number is the ceiling of available parallelism divided by five, clamped to two through four, independent of the thread request. The caller assigns disjoint ordered pieces of up to 1 MiB. The copier backlog threshold is 16 MiB, with one block allowed past it. [Growth and initialization](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/whole.rs#L122-L266) start with four times compressed length or 1 MiB, grow geometrically, join writers before extending length, and shrink the finished vector. For ×4 this means a first request of 189,678,928 bytes, then nominal capacities of 379,357,856, 758,715,712 and 1,517,431,424. Reserved capacity does not measure resident memory.
+* [The in-memory reader](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/read.rs#L192-L210) calls `pool_workers_here`. For unrestricted requests of at least 10 it replaces the scanner with a ninth block worker. The comment above [the pool selector](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/parallel.rs#L3531-L3568) incorrectly names `decode_parallel` as that consumer. Its call sites and the public whole-output body establish the distinction.
 * The sequential `decode` and `decode_blocks` use `SeqRouted`. A 1-thread call of `decode_parallel` still selects eager stream workers and the parallel assembler. A delegation to the sequential slice API must preserve the bounded stream scanner's item limit and exact error coordinates.
 
 ### What the worker actually sees
 
-I reconstructed the original windows, verified the compressed digests, decoded the block metadata, verified the block and stream CRCs, and checked all 1,724 block lengths and symbol counts against [the Rust census](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv). The source rules give 932 Open-eligible blocks covering 838,765,216 bytes, or 99.9958% of output. The remaining 600 small run blocks and 192 column blocks cover 35,568 bytes combined. This was a deterministic replay of the decision conditions. A special instrumented predecessor also recorded 932 successful flat tours. Neither is a fresh runtime trace of the release. The main transfer opportunity is moving the complete block scan and output path, since the high-thread stream already selects OpenCells.
+I reconstructed the original windows, verified the compressed digests, decoded the block metadata, verified the block and stream CRCs, and checked all 1,724 block lengths and symbol counts against [the Rust census](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv). The source rules give 932 Open-eligible blocks covering 838,765,216 bytes, or 99.9958% of output. The remaining 600 small run blocks and 192 column blocks cover 35,568 bytes combined. This was a deterministic replay of the decision conditions. The instrumented pool in #3437 independently counted 932 flat tours. Neither observation traces the release binary's workers. The main transfer opportunity is moving the complete block scan and output path, since the high-thread stream already selects OpenCells.
 
 
 ## Release measurements and earlier results
 
-[0.5.28 whole-output receipt](https://github.com/lmmx/mibz2/tree/evidence/receipts/bench-release-decode-parallel/20261215T100957Z-233673b9a921) and [archive](https://github.com/lmmx/mibz2/blob/adf4663e7c25b24d78d46862ae16513422001927/release-scaling/decode-parallel-20261215T101003Z.tar.gz). SHA-256 `036dbfb6e2c29def30822a1c7db755fd8212c126b779e7ba68b218f9b99aa971`. Recomputed from the ten recorded rounds per count. Every 0.5.28 result has 209,700,196 bytes, hash `a8830caee5c511a6`. This is **×1**. No ×4 throughput follows from multiplying its time or bytes by four.
+[0.5.28 whole-output receipt](https://github.com/lmmx/mibz2/tree/evidence/receipts/bench-release-decode-parallel/20261215T100957Z-233673b9a921) and [archive](https://github.com/lmmx/mibz2/blob/adf4663e7c25b24d78d46862ae16513422001927/release-scaling/decode-parallel-20261215T101003Z.tar.gz). SHA-256 `036dbfb6e2c29def30822a1c7db755fd8212c126b779e7ba68b218f9b99aa971`. Recomputed from the [ten recorded rounds per count](evidence/whole-0.5.28.csv). Every 0.5.28 result has 209,700,196 bytes, hash `a8830caee5c511a6`. This is **×1**. No ×4 throughput follows from multiplying its time or bytes by four.
 
 | Requested | Observed block workers | Median API ms | API GB/s | Wall GB/s with input and hash |
 |---:|---:|---:|---:|---:|
@@ -65,12 +69,38 @@ The release recipe [pins through ten threads](https://github.com/lmmx/mibz2/blob
 | 6.36 GB/s, [#3296](https://github.com/lmmx/mibz2/pull/3296) | ×4, nine-worker pool pushing borrowed blocks, 131.787 ms | Demonstrates scan and worker partitioning potential. Still owes final materialization. |
 | [#3317](https://github.com/lmmx/mibz2/pull/3317) | Whole-output pool with older serial delivery. Wikidata ×1 ratio 0.9416 [0.9201, 0.9637] at 10. Text 1.1583 [1.1383, 1.1788]. | Blocked by text. |
 | [#3340](https://github.com/lmmx/mibz2/pull/3340) | Whole-output pool with first-touch and an 8 MiB gate. Wikidata ×1 ratio 1.0104 [0.9997, 1.0213]. Text ×8 ratio 1.1271 [1.1083, 1.1462]. | Blocked. Larger input alone did not identify a profitable pool route. |
-| [#3399](https://github.com/lmmx/mibz2/pull/3399) | Compact handover, Wikidata 10-thread stream wall ratio 0.962 [0.940, 0.985]. | Accepted in the 0.5.29 source. No independent whole-output gain follows from that stream ratio. |
+| [#3399](https://github.com/lmmx/mibz2/pull/3399) | Compact handover, Wikidata 10-thread stream wall ratio 0.962 [0.940, 0.985]. | Shipped in 0.5.29 and exercised by the compact worker path. No independent whole-output gain follows from that stream ratio. |
 | [10.58 and 8.50 GB/s](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/research/composition-probes/fully-paid-pool-x4/findings.tsv) | ×4, lent. Both received construction, codes and order. The first also received scanner output. | Experimental limits on an earlier decoder. The pool paying for its own work managed 5.25 GB/s lending in that study. |
+| [#3246](https://github.com/lmmx/mibz2/pull/3246) and [#3253](https://github.com/lmmx/mibz2/pull/3253) | Pool lending ×4 at 130.69 ms, around 6.42 GB/s. Separate adoption test of the fast tour in production. | The fast tour ships and is available on admitted Open blocks. Its lending rate belongs to the other contract. |
 | Isolated bandwidth, lookup, walk, RLE, CRC or VM timings | A particular operation, grant or host | They can suggest a change. Only a complete paid run can establish a production gain. |
 
 The [#3366 batches](https://github.com/lmmx/mibz2/tree/evidence/receipts/bench-whole-output-placement-i9/20261214T203609Z-1a9770b6e231) cover 576 successful observations over two arms, three inputs, six thread settings and 16 rounds. The [#3364 reader wrapper](https://github.com/lmmx/mibz2/blob/c1e36815d5429760389a7a2f28b4679474e6da32/research/composition-probes/pool-lent-bzreader/real/src/main.rs#L355-L446) prints the untimed reference plan in the numeric thread and window fields even for pool arms. Its timed path, layout, actual reader and 1,724 candidates distinguish the pool. Across its 12 paired rounds, reading into recycled storage versus borrowing cost 1.0130 [1.0044, 1.0216]. That is a different memory workload from retaining an 839 MB allocation.
 
+
+## Pool scanning and parallel copying on the i9
+
+[Experiment #3429](https://github.com/lmmx/mibz2/pull/3429) **NOT-ESTABLISHED**. The focal input is Wikidata ×1 at ten unrestricted threads. The reference took 52.367 ms (4.004 GB/s) and the candidate 51.804 ms (4.048 GB/s). Across the 16 matched rounds the API ratio was 0.9962 [0.9802, 1.0125]. The CPU ratio was 1.1114 [1.0931, 1.1301]. Median process peak RSS was 249.19 and 260.20 MiB.
+
+Keep this version out of production. The full wall ratio was 0.9985 [0.9849, 1.0123]. At 20, the API ratio was 0.9945 [0.9804, 1.0089] with 12.6% more CPU. At 10 and 20 the staged arm checks that the measured pool route actually ran on Wikidata. Its small-input and text controls check ordinary fallback. None of the text cells tripped the primary loss rule. The additional work and RSS bought no established improvement.
+
+This answers a specific dispatch question. Borrowed input, nine whole-block workers and the existing four parallel copiers together did not preserve the reader's lending advantage on ×1. Paying for block discovery, more simultaneous work, retained buffers and final copying all remain plausible costs. This screen cannot attribute the loss to one of those operations alone. The next paid implementation should avoid at least one of them. Preserve the negative screen and do not repeat the unchanged arms.
+
+| Input | Threads | API reference ms | API candidate ms | API ratio [95% interval] | Wall ratio [95% interval] | RSS Δ MiB |
+|---|---:|---:|---:|---|---|---:|
+| wikidata | 4 | 65.54 | 65.31 | 1.0041 [0.9907, 1.0177] | 1.0054 [0.9954, 1.0155] | -0.32 |
+| wikidata | 10 | 52.37 | 51.80 | 0.9962 [0.9802, 1.0125] | 0.9985 [0.9849, 1.0123] | 11.00 |
+| wikidata | 20 | 52.07 | 51.66 | 0.9945 [0.9804, 1.0089] | 0.9941 [0.9821, 1.0062] | 10.62 |
+| text-x8 | 4 | 62.83 | 63.14 | 1.0035 [0.9877, 1.0196] | 1.0049 [0.9906, 1.0195] | 0.08 |
+| text-x8 | 10 | 73.32 | 73.70 | 0.9843 [0.9628, 1.0062] | 0.9842 [0.9649, 1.0038] | -0.52 |
+| text-x8 | 20 | 73.10 | 73.87 | 1.0094 [0.9865, 1.0328] | 1.0085 [0.9885, 1.0290] | 1.36 |
+| text | 4 | 15.87 | 15.73 | 0.9983 [0.9749, 1.0222] | 0.9937 [0.9698, 1.0181] | -0.14 |
+| text | 10 | 16.50 | 16.32 | 0.9844 [0.9554, 1.0143] | 0.9858 [0.9578, 1.0147] | 0.33 |
+| text | 20 | 16.29 | 16.34 | 0.9899 [0.9606, 1.0201] | 0.9895 [0.9631, 1.0166] | 0.08 |
+| random | 4 | 17.50 | 17.49 | 0.9966 [0.9854, 1.0080] | 0.9970 [0.9855, 1.0086] | -0.08 |
+| random | 10 | 17.83 | 17.85 | 0.9992 [0.9835, 1.0151] | 0.9976 [0.9832, 1.0123] | 0.07 |
+| random | 20 | 17.71 | 17.43 | 0.9870 [0.9753, 0.9989] | 0.9897 [0.9784, 1.0011] | -0.07 |
+
+[Receipt](https://github.com/lmmx/mibz2/tree/2bcc57e7d1c4f2d605e2aeba0b3ae449adc5bc60/receipts/bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f) and [complete two-batch archive](https://github.com/lmmx/mibz2/blob/3c590ec41414cc42d78f1253080bf5b59c663f00/bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0001.tar.gz), SHA-256 `eebef7e13f8a1772c5dc0ba9524db56dd39bc1d6fb39918106e4093f7761d2dc`. The [full paired data](evidence/pool.csv) include all 384 successful observations summarized by arm pair, file and thread count. These experiments used the full vector contract on ×1. Their throughputs do not measure ×4.
 
 # What to change first
 
@@ -78,7 +108,7 @@ The current stream path is already using the fast OpenCells implementation for a
 
 ## Where output handling moves bytes
 
-For the shipped [run path](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/lib.rs#L720-L782), the inverse BWT writes the pre-RLE1 bytes into a block vector. [In-place expansion](https://github.com/lmmx/mibz2/blob/233673b9a921fdf589c1304f24b2674f936a2fc5/src/rle.rs#L247-L314) may first move data up, then compacts literals forward. Once verified, the assembler copies the block to its final address. Replaying the original run offsets, counts and prefix growth gives the following logical lengths for ×4.
+For the shipped [run path](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/lib.rs#L760-L835), the inverse BWT writes the pre-RLE1 bytes into a block vector. [In-place expansion](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/src/rle.rs#L247-L314) may first move data up, then compacts literals forward. Once verified, the assembler copies the block to its final address. Replaying the original run offsets, counts and prefix growth gives the following logical lengths for ×4.
 
 | Operation | Bytes | Scope |
 |---|---:|---|
@@ -121,3 +151,12 @@ Use [the pinned-five implementation](https://github.com/lmmx/mibz2/blob/9118cb2f
 | 20 | 51.675 | 82.240 | 96.861 |
 
 These are Wikidata ×1 medians. At 10 threads the Rust control returned 4.059 GB/s. The length-assisted implementation allocated and zeroed a Python result and copied blocks into it serially. Relative to the existing Python function, it took 1.1801 [1.1625, 1.1979] of the API time despite lower median process CPU (483 vs 558 ms) and RSS (285 vs 306 MiB). It also lost at 4 and 20 threads on Wikidata. The separate block reader lowered Wikidata time through EOF by 9.0% at 10 threads and 10.0% at 20. Text regressed by 9.9% and 13.1%. The [frozen rule](https://github.com/lmmx/mibz2/blob/b526d66b75b45dac080792408825599f2682da1a/research/composition-probes/python-lent-reader/PHYSICAL.md#L68-L76) points to repair or deferral for both routes. Neither establishes a whole-output ×4 gain.
+
+## Reading the experiment tables
+
+The cooperative tables retain all registered input and thread combinations. Medians, differences of medians and paired geometric ratios serve different purposes. Intervals are two-sided 95% t intervals on paired log ratios. Milliseconds and MiB use separate rows. The unrounded archive data and frozen scorer govern each formal disposition. These four readbacks use an independent calculation. The official Python cooperative scorers need replay in a fresh environment. The atomic #3437 run already produced its own verified scorer report.
+
+* [Five-thread stream and controls](five/paired.csv)
+* [Python and Rust controls](evidence/python.csv)
+* [Pool with parallel copy](evidence/pool.csv)
+* [Twelve paid ×4 rounds](evidence/whole-x4.csv)
