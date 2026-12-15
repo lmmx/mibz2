@@ -1,0 +1,22 @@
+{
+  "n_cores": 5,
+  "n_cpus": 5,
+  "cpus_allowed": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "governor": null,
+  "no_turbo": null,
+  "aslr": "2",
+  "perf_event_paranoid": "2",
+  "perf_bin": null,
+  "cpu_quota": {
+    "state": "limited",
+    "raw": "400000 100000",
+    "path": "/sys/fs/cgroup/cpu.max"
+  },
+  "require_i9": false
+}
