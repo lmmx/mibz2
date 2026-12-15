@@ -1,0 +1,4 @@
+wide
+cases errors accepted raw-rows positive-rechecks [13310, 13310, 1664, 481035356, 9071]
+packed
+cases errors accepted raw-rows positive-rechecks [13310, 13310, 1472, 316151040, 9071]
