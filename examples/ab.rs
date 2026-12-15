@@ -5,6 +5,9 @@
 //! ```text
 //! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR;
 //!                                     text from the pinned tree (`bench_corpora`), its SHA-256 printed
+//! ab validate --arms ARM[,ARM...]    check support in this build (or in each ARM@EXE build)
+//! ab validate run OUT.jsonl [options] FILE..  validate the run arguments without opening
+//!                                            the output or inputs, settling or decoding
 //! ab run OUT.jsonl [options] FILE..  time the arms on each file; one JSON line a run
 //!     --arms a,b,c     arms (default mibz2,pbz2,lbzip2); ARM@EXE runs ARM in another
 //!                      build of this harness (a baseline commit's, or bench/alternatives'),
@@ -1145,7 +1148,7 @@ mod ship_open;
 /// The cycle-tape transfer arms (`cells-workers-*`): one plan, five inverse BWTs
 #[cfg(feature = "moonshot")]
 mod cycle_tape {
-    use super::{drain, Hash};
+    use super::{drain, CycleDefault, CycleWorkers, Hash};
     use crate::emitters::{EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8_V2, MODE_PACKED16, MODE_SPLIT16};
     use crate::ship_open::FactorCells;
     use mibz2::bwt::{InverseBwt, OpenCells};
@@ -1166,7 +1169,7 @@ mod cycle_tape {
     }
 
     pub(super) fn decode(
-        arm: &str,
+        arm: CycleWorkers,
         f: std::fs::File,
         threads: usize,
         h: &mut Hash,
@@ -1174,23 +1177,22 @@ mod cycle_tape {
     ) -> Result<(), String> {
         match arm {
             // the shipped OpenCells, twice: the A/A control
-            "cells-workers-shipped-a" | "cells-workers-shipped-b" => {
+            CycleWorkers::ShippedA | CycleWorkers::ShippedB => {
                 run::<OpenCells>(f, threads, h, last)
             }
             // the probe's own copy of the shipped coupled four-lane emitter (E0_W0): the
             // vendoring control
-            "cells-workers-coupled4-copy" => {
+            CycleWorkers::Coupled4Copy => {
                 run::<FactorCells<EMIT_COUPLED4, MODE_SPLIT16>>(f, threads, h, last)
             }
             // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
-            "cells-workers-chunk8-split16" => {
+            CycleWorkers::Chunk8Split16 => {
                 run::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads, h, last)
             }
             // cycle-tape decoupled direct-to-out emission with packed 16-byte words (E2v2_W1)
-            "cells-workers-cycletape-packed16" => {
+            CycleWorkers::CycletapePacked16 => {
                 run::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads, h, last)
             }
-            _ => Err(format!("unknown arm {arm} (cells-workers-*)")),
         }
     }
 
@@ -1201,7 +1203,7 @@ mod cycle_tape {
     /// Where production's decoder is not lazy workers, `parallel_lazy_as` builds production's
     /// own decoder, so such a cell compares nothing.
     pub(super) fn decode_default(
-        arm: &str,
+        arm: CycleDefault,
         f: std::fs::File,
         threads: usize,
         h: &mut Hash,
@@ -1211,20 +1213,19 @@ mod cycle_tape {
         match arm {
             // the shipped lazy kernel by this route: production's decoder rebuilt, the
             // identity control against the `mibz2` arm
-            "cells-default-open" => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
+            CycleDefault::Open => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
             // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
-            "cells-default-chunk8-split16" => drain(
+            CycleDefault::Chunk8Split16 => drain(
                 BzReader::parallel_lazy_as::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, t),
                 h,
                 last,
             ),
             // cycle-tape V2 with packed 16-byte words (E2v2_W1)
-            "cells-default-cycletape-packed16" => drain(
+            CycleDefault::CycletapePacked16 => drain(
                 BzReader::parallel_lazy_as::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, t),
                 h,
                 last,
             ),
-            _ => Err(format!("unknown arm {arm} (cells-default-*)")),
         }
     }
 }
@@ -1323,7 +1324,7 @@ fn whole(
 /// `last_byte_s - read_s` is the in-memory reader's own span: construction, decoding and
 /// delivery of every byte, with the input already in memory.
 fn in_memory(
-    arm: &str,
+    arm: InMemory,
     threads: usize,
     path: &str,
     h: &mut Hash,
@@ -1333,16 +1334,16 @@ fn in_memory(
     let data = std::fs::read(path).map_err(|e| e.to_string())?;
     marks().read = Some(Instant::now());
     match arm {
-        "mibz2-inmem" => drain(mibz2::BzReader::parallel_in_memory(data, threads), h, last),
-        "mibz2-inmem-lent" => {
+        InMemory::Inmem => drain(mibz2::BzReader::parallel_in_memory(data, threads), h, last),
+        InMemory::InmemLent => {
             drain_lent(mibz2::BzReader::parallel_in_memory(data, threads), h, last)
         }
-        "mibz2-mem" => drain(
+        InMemory::Mem => drain(
             mibz2::BzReader::parallel(Cursor::new(data), threads),
             h,
             last,
         ),
-        _ => drain_lent(
+        InMemory::MemLent => drain_lent(
             mibz2::BzReader::parallel(Cursor::new(data), threads),
             h,
             last,
@@ -1467,15 +1468,228 @@ fn err_id_json() -> String {
     s
 }
 
-/// Whether an arm decodes a stream's blocks in parallel. A single-threaded arm (libbzip2
-/// and its Rust port, which have no thread count) runs once a round on each file, at the
-/// smallest thread count (pinned to one CPU, as every 1-thread run), and the summaries
-/// pair that run with the reference's at every thread count
-fn parallel(arm: &str) -> bool {
-    !matches!(
-        arm,
-        "libbzip2" | "libbz2-rs" | "bz2ngrs" | "bz2ngrs-oneshot" | "mibz2-oneshot" | "bz2ng"
-    )
+/// Decoding routes compiled into this harness. CLI spellings are resolved at the boundary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Arm {
+    Decode(Decoder),
+    Program(Program),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Decoder {
+    Mibz2,
+    Scalar,
+    WorkersEager,
+    WorkersLazy,
+    WorkersLazycells,
+    WorkersOpen,
+    W12,
+    WorkersW12,
+    Pbz2,
+    Libbzip2,
+    Whole,
+    WholeFirsttouch,
+    WholeAppend,
+    Oneshot,
+    #[cfg(feature = "pooled-division")]
+    Pooled,
+    #[cfg(feature = "pooled-division")]
+    PooledW,
+    #[cfg(feature = "pooled-division")]
+    PlacedW,
+    #[cfg(feature = "pooled-division")]
+    PlacedWBulk,
+    #[cfg(feature = "memory-lever")]
+    WorkersWLazy,
+    #[cfg(feature = "memory-lever")]
+    WorkersWNt,
+    #[cfg(mibz2_alternatives)]
+    Libbz2Rs,
+    #[cfg(mibz2_alternatives)]
+    Lbzip2Rs,
+    #[cfg(mibz2_alternatives)]
+    Bz2ngrs,
+    #[cfg(mibz2_alternatives)]
+    Bz2ngrsOneshot,
+    #[cfg(mibz2_alternatives)]
+    Fbz,
+    Planned(Schedule),
+    Pipe(usize, PipeMode),
+    InMemory(InMemory),
+    Occupancy {
+        workers: usize,
+        slots: usize,
+    },
+    #[cfg(feature = "moonshot")]
+    CycleWorkers(CycleWorkers),
+    #[cfg(feature = "moonshot")]
+    CycleDefault(CycleDefault),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Schedule {
+    Auto,
+    Workers,
+    WorkersWindow,
+    Coop(usize),
+    Team(usize),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PipeMode {
+    Plain,
+    Park,
+    Small,
+    Both,
+    Spin2k,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Program {
+    Lbzip2,
+    Bz2ng,
+    IndexedBzip2,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum InMemory {
+    Inmem,
+    InmemLent,
+    Mem,
+    MemLent,
+}
+
+#[cfg(feature = "moonshot")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CycleWorkers {
+    ShippedA,
+    ShippedB,
+    Coupled4Copy,
+    Chunk8Split16,
+    CycletapePacked16,
+}
+
+#[cfg(feature = "moonshot")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CycleDefault {
+    Open,
+    Chunk8Split16,
+    CycletapePacked16,
+}
+
+impl std::str::FromStr for Arm {
+    type Err = String;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let decoder = match name {
+            "mibz2" => Decoder::Mibz2,
+            "mibz2-scalar" => Decoder::Scalar,
+            "mibz2-workers-eager" => Decoder::WorkersEager,
+            "mibz2-workers-lazy" => Decoder::WorkersLazy,
+            "mibz2-workers-lazycells" => Decoder::WorkersLazycells,
+            "mibz2-workers-open" => Decoder::WorkersOpen,
+            "mibz2-w12" => Decoder::W12,
+            "mibz2-workers-w12" => Decoder::WorkersW12,
+            "pbz2" => Decoder::Pbz2,
+            "libbzip2" => Decoder::Libbzip2,
+            "mibz2-whole" => Decoder::Whole,
+            "mibz2-whole-firsttouch" => Decoder::WholeFirsttouch,
+            "mibz2-whole-append" => Decoder::WholeAppend,
+            "mibz2-oneshot" => Decoder::Oneshot,
+            #[cfg(feature = "pooled-division")]
+            "mibz2-pooled" => Decoder::Pooled,
+            #[cfg(feature = "pooled-division")]
+            "mibz2-pooled-w" => Decoder::PooledW,
+            #[cfg(feature = "pooled-division")]
+            "mibz2-placed-w" => Decoder::PlacedW,
+            #[cfg(feature = "pooled-division")]
+            "mibz2-placed-w-bulk" => Decoder::PlacedWBulk,
+            #[cfg(feature = "memory-lever")]
+            "mibz2-workers-w-lazy" => Decoder::WorkersWLazy,
+            #[cfg(feature = "memory-lever")]
+            "mibz2-workers-w-nt" => Decoder::WorkersWNt,
+            #[cfg(mibz2_alternatives)]
+            "libbz2-rs" => Decoder::Libbz2Rs,
+            #[cfg(mibz2_alternatives)]
+            "lbzip2-rs" => Decoder::Lbzip2Rs,
+            #[cfg(mibz2_alternatives)]
+            "bz2ngrs" => Decoder::Bz2ngrs,
+            #[cfg(mibz2_alternatives)]
+            "bz2ngrs-oneshot" => Decoder::Bz2ngrsOneshot,
+            #[cfg(mibz2_alternatives)]
+            "fbz" => Decoder::Fbz,
+            "mibz2-auto" => Decoder::Planned(Schedule::Auto),
+            "mibz2-workers" => Decoder::Planned(Schedule::Workers),
+            "mibz2-workers-w" => Decoder::Planned(Schedule::WorkersWindow),
+            "mibz2-coop2" => Decoder::Planned(Schedule::Coop(2)),
+            "mibz2-team2" => Decoder::Planned(Schedule::Team(2)),
+            "mibz2-coop3" => Decoder::Planned(Schedule::Coop(3)),
+            "mibz2-team3" => Decoder::Planned(Schedule::Team(3)),
+            "mibz2-coop4" => Decoder::Planned(Schedule::Coop(4)),
+            "mibz2-team4" => Decoder::Planned(Schedule::Team(4)),
+            "mibz2-pipe2" => Decoder::Pipe(2, PipeMode::Plain),
+            "mibz2-pipe2-park" => Decoder::Pipe(2, PipeMode::Park),
+            "mibz2-pipe2-small" => Decoder::Pipe(2, PipeMode::Small),
+            "mibz2-pipe2-both" => Decoder::Pipe(2, PipeMode::Both),
+            "mibz2-pipe2-spin2k" => Decoder::Pipe(2, PipeMode::Spin2k),
+            "mibz2-pipe3" => Decoder::Pipe(3, PipeMode::Plain),
+            "mibz2-pipe3-park" => Decoder::Pipe(3, PipeMode::Park),
+            "mibz2-pipe3-small" => Decoder::Pipe(3, PipeMode::Small),
+            "mibz2-pipe3-both" => Decoder::Pipe(3, PipeMode::Both),
+            "mibz2-pipe3-spin2k" => Decoder::Pipe(3, PipeMode::Spin2k),
+            "mibz2-pipe4" => Decoder::Pipe(4, PipeMode::Plain),
+            "mibz2-pipe4-park" => Decoder::Pipe(4, PipeMode::Park),
+            "mibz2-pipe4-small" => Decoder::Pipe(4, PipeMode::Small),
+            "mibz2-pipe4-both" => Decoder::Pipe(4, PipeMode::Both),
+            "mibz2-pipe4-spin2k" => Decoder::Pipe(4, PipeMode::Spin2k),
+            "lbzip2" => return Ok(Self::Program(Program::Lbzip2)),
+            "bz2ng" => return Ok(Self::Program(Program::Bz2ng)),
+            "indexed_bzip2" => return Ok(Self::Program(Program::IndexedBzip2)),
+            "mibz2-inmem" => Decoder::InMemory(InMemory::Inmem),
+            "mibz2-inmem-lent" => Decoder::InMemory(InMemory::InmemLent),
+            "mibz2-mem" => Decoder::InMemory(InMemory::Mem),
+            "mibz2-mem-lent" => Decoder::InMemory(InMemory::MemLent),
+            #[cfg(feature = "moonshot")]
+            "cells-workers-shipped-a" => Decoder::CycleWorkers(CycleWorkers::ShippedA),
+            #[cfg(feature = "moonshot")]
+            "cells-workers-shipped-b" => Decoder::CycleWorkers(CycleWorkers::ShippedB),
+            #[cfg(feature = "moonshot")]
+            "cells-workers-coupled4-copy" => Decoder::CycleWorkers(CycleWorkers::Coupled4Copy),
+            #[cfg(feature = "moonshot")]
+            "cells-workers-chunk8-split16" => Decoder::CycleWorkers(CycleWorkers::Chunk8Split16),
+            #[cfg(feature = "moonshot")]
+            "cells-workers-cycletape-packed16" => {
+                Decoder::CycleWorkers(CycleWorkers::CycletapePacked16)
+            }
+            #[cfg(feature = "moonshot")]
+            "cells-default-open" => Decoder::CycleDefault(CycleDefault::Open),
+            #[cfg(feature = "moonshot")]
+            "cells-default-chunk8-split16" => Decoder::CycleDefault(CycleDefault::Chunk8Split16),
+            #[cfg(feature = "moonshot")]
+            "cells-default-cycletape-packed16" => {
+                Decoder::CycleDefault(CycleDefault::CycletapePacked16)
+            }
+            _ => match occ_arm(name) {
+                Some((workers, slots)) => Decoder::Occupancy { workers, slots },
+                None => return Err(format!("unknown arm {name:?} in this build of the harness")),
+            },
+        };
+        Ok(Self::Decode(decoder))
+    }
+}
+
+impl Arm {
+    /// Single-threaded arms run once per round, at the smallest requested count.
+    fn parallel(self) -> bool {
+        match self {
+            Self::Program(Program::Bz2ng) | Self::Decode(Decoder::Libbzip2 | Decoder::Oneshot) => {
+                false
+            }
+            #[cfg(mibz2_alternatives)]
+            Self::Decode(Decoder::Libbz2Rs | Decoder::Bz2ngrs | Decoder::Bz2ngrsOneshot) => false,
+            _ => true,
+        }
+    }
 }
 
 /// An arm that is another program writing the decoded bytes to stdout, read through a
@@ -1483,26 +1697,25 @@ fn parallel(arm: &str) -> bool {
 /// from the repository's root; AB_PYTHON the interpreter that has it, default python3).
 /// The flag: the program starts an interpreter first, and says when it is ready to
 /// decode, and the CPU it took to get there, in a first line ("ready SECONDS")
-fn program(arm: &str, threads: usize, path: &str) -> Option<(Command, bool)> {
+fn program(arm: Program, threads: usize, path: &str) -> (Command, bool) {
     let t = threads.to_string();
     match arm {
-        "lbzip2" => {
+        Program::Lbzip2 => {
             let mut c = Command::new("lbzip2");
             c.args(["-dc", "-n", &t, path]);
-            Some((c, false))
+            (c, false)
         }
-        "bz2ng" => {
+        Program::Bz2ng => {
             let mut c = Command::new(std::env::var("AB_BZ2NG").unwrap_or_else(|_| "bz2ng".into()));
             c.args(["-dc", path]);
-            Some((c, false))
+            (c, false)
         }
-        "indexed_bzip2" => {
+        Program::IndexedBzip2 => {
             let mut c =
                 Command::new(std::env::var("AB_PYTHON").unwrap_or_else(|_| "python3".into()));
             c.args(["bench/ib.py", &t, path]);
-            Some((c, true))
+            (c, true)
         }
-        _ => None,
     }
 }
 
@@ -1714,7 +1927,7 @@ fn whole_append(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
 /// An in-process arm's decode of the file at `path`, every byte through `h`, `last` run
 /// after its last byte (`drain`)
 fn decode(
-    arm: &str,
+    arm: Decoder,
     threads: usize,
     path: &str,
     h: &mut Hash,
@@ -1722,43 +1935,39 @@ fn decode(
 ) -> Result<(), String> {
     let open = || std::fs::File::open(path).map_err(|e| e.to_string());
     match arm {
-        "mibz2" if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
-        "mibz2" => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
-        "mibz2-scalar" if threads == 1 => drain(
+        Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
+        Decoder::Mibz2 => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
+        Decoder::Scalar if threads == 1 => drain(
             mibz2::BzReader::with_kernels(open()?, mibz2::Kernels::scalar()),
             h,
             last,
         ),
-        "mibz2-scalar" => drain(
+        Decoder::Scalar => drain(
             mibz2::BzReader::parallel_with(open()?, threads, 2 * threads, mibz2::Kernels::scalar()),
             h,
             last,
         ),
         // the cooperative decoder (bwt::Cooperative): THREADS cores as THREADS / K teams of
         // K, or as the policy plans THREADS (`Plan::for_threads`)
-        "mibz2-coop2" | "mibz2-coop3" | "mibz2-coop4" | "mibz2-team2" | "mibz2-team3"
-        | "mibz2-team4" | "mibz2-auto" | "mibz2-workers" | "mibz2-workers-w" => {
+        Decoder::Planned(schedule) => {
             use mibz2::parallel::Plan;
-            let plan = match arm {
-                "mibz2-auto" => Plan::for_threads(threads),
-                "mibz2-workers" | "mibz2-workers-w" => Plan::Workers(threads),
-                _ => {
-                    let k = (arm.as_bytes()[arm.len() - 1] - b'0') as usize;
-                    Plan::Teams {
-                        teams: (threads / k).max(1),
-                        k,
-                    }
-                }
+            let plan = match schedule {
+                Schedule::Auto => Plan::for_threads(threads),
+                Schedule::Workers | Schedule::WorkersWindow => Plan::Workers(threads),
+                Schedule::Coop(k) | Schedule::Team(k) => Plan::Teams {
+                    teams: (threads / k).max(1),
+                    k,
+                },
             };
-            // the coopK arms keep 2 blocks in flight a team, as they always have; the teamK
-            // arms keep the default's window, SLOTS_PER_THREAD a team (what
-            // `BzReader::parallel` gives the policy's plan), so a teamK arm differs from
-            // `mibz2` in its plan alone
-            let slots = if arm.starts_with("mibz2-team") || arm == "mibz2-workers-w" {
-                mibz2::parallel::SLOTS_PER_THREAD * plan.workers()
-            } else {
-                2 * plan.workers()
-            };
+            // Coop keeps two blocks in flight per team. Team and WorkersWindow use
+            // the default window, so their worker plan is the only difference.
+            let slots_per_worker =
+                if matches!(schedule, Schedule::Team(_) | Schedule::WorkersWindow) {
+                    mibz2::parallel::SLOTS_PER_THREAD
+                } else {
+                    2
+                };
+            let slots = slots_per_worker * plan.workers();
             drain(
                 mibz2::BzReader::parallel_planned(open()?, plan, slots, mibz2::Kernels::detect()),
                 h,
@@ -1769,13 +1978,13 @@ fn decode(
         // `mibz2-workers-w` takes the plan's choice (lazy letters from `LAZY_FROM_THREADS`):
         // a slot for every letter (`-eager`), or lazy letters (`-lazy`). The plan and the
         // window are `mibz2-workers-w`'s, so the two differ in the kernel alone
-        "mibz2-workers-eager" | "mibz2-workers-lazy" => drain(
+        Decoder::WorkersEager | Decoder::WorkersLazy => drain(
             mibz2::BzReader::parallel_workers(
                 open()?,
                 threads,
                 mibz2::parallel::SLOTS_PER_THREAD * threads,
                 mibz2::Kernels::detect(),
-                arm == "mibz2-workers-lazy",
+                arm == Decoder::WorkersLazy,
             ),
             h,
             last,
@@ -1785,7 +1994,7 @@ fn decode(
         // kernel-only neighbours, the plan and window `-lazy`'s: `LazyCells` alone, as 0.5.6
         // shipped it (`-lazycells`), and the open kernel on every run-route block, ungated
         // (`-open`, `ForcedOpenCells`)
-        "mibz2-workers-lazycells" => drain(
+        Decoder::WorkersLazycells => drain(
             mibz2::BzReader::parallel_workers_with::<mibz2::bwt::LazyCells>(
                 open()?,
                 threads,
@@ -1795,7 +2004,7 @@ fn decode(
             h,
             last,
         ),
-        "mibz2-workers-open" => drain(
+        Decoder::WorkersOpen => drain(
             mibz2::BzReader::parallel_workers_with::<mibz2::bwt::ForcedOpenCells>(
                 open()?,
                 threads,
@@ -1810,12 +2019,12 @@ fn decode(
         // production's decoder, plan and window, with that kernel wherever the plan runs lazy
         // workers (`BzReader::parallel_lazy_as`); `mibz2-workers-w12` is `mibz2-workers-lazy`
         // with that kernel. Each differs from its reference in the kernel alone
-        "mibz2-w12" => drain(
+        Decoder::W12 => drain(
             mibz2::BzReader::parallel_lazy_as::<mibz2::bwt::W12LazyCells>(open()?, threads),
             h,
             last,
         ),
-        "mibz2-workers-w12" => drain(
+        Decoder::WorkersW12 => drain(
             mibz2::BzReader::parallel_workers_with::<mibz2::bwt::W12LazyCells>(
                 open()?,
                 threads,
@@ -1831,9 +2040,9 @@ fn decode(
         // (`mibz2-pooled`) or `threads` (`mibz2-pooled-w`) beside this thread, which follows
         // the chain; the bytes copied through a 4 MiB buffer into `h`, as `drain` does
         #[cfg(feature = "pooled-division")]
-        "mibz2-pooled" | "mibz2-pooled-w" => {
+        Decoder::Pooled | Decoder::PooledW => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let workers = if arm == "mibz2-pooled" {
+            let workers = if arm == Decoder::Pooled {
                 threads.saturating_sub(1).max(1)
             } else {
                 threads
@@ -1865,9 +2074,9 @@ fn decode(
         // up to that size (`mibz2-placed-w-bulk`, the bulk `decode_into` cell). A run that
         // falls back to production's decoder is refused, so the timed path is the placement
         #[cfg(feature = "pooled-division")]
-        "mibz2-placed-w" | "mibz2-placed-w-bulk" => {
+        Decoder::PlacedW | Decoder::PlacedWBulk => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
-            let ring = if arm == "mibz2-placed-w" {
+            let ring = if arm == Decoder::PlacedW {
                 32 << 20
             } else {
                 1 << 30
@@ -1907,13 +2116,13 @@ fn decode(
         // staged and stored past the cache. The plan and the window are `mibz2-workers-w`'s,
         // so an arm differs from it in the kernel alone
         #[cfg(feature = "memory-lever")]
-        "mibz2-workers-w-lazy" | "mibz2-workers-w-nt" => drain(
+        Decoder::WorkersWLazy | Decoder::WorkersWNt => drain(
             mibz2::BzReader::parallel_lever(
                 open()?,
                 threads,
                 mibz2::parallel::SLOTS_PER_THREAD * threads,
                 mibz2::Kernels::detect(),
-                arm == "mibz2-workers-w-lazy",
+                arm == Decoder::WorkersWLazy,
             ),
             h,
             last,
@@ -1921,76 +2130,58 @@ fn decode(
         // the pipelined team (research, `StreamDecoder::pipelined`): THREADS cores as
         // THREADS / K teams of K, as the teamK arms, and their window (SLOTS_PER_THREAD a
         // team), so a pipeK arm differs from its teamK arm in the pipeline alone
-        "mibz2-pipe2" | "mibz2-pipe3" | "mibz2-pipe4" => {
-            let k = (arm.as_bytes()[arm.len() - 1] - b'0') as usize;
+        Decoder::Pipe(k, mode) => {
             let teams = (threads / k).max(1);
             let slots = mibz2::parallel::SLOTS_PER_THREAD * teams;
-            drain(
-                mibz2::BzReader::parallel_pipelined(
-                    open()?,
-                    teams,
-                    k,
-                    slots,
-                    mibz2::Kernels::detect(),
-                ),
-                h,
-                last,
-            )
-        }
-        // the pipelined team's levers (research, `StreamDecoder::pipelined_levers`): a
-        // pipeK arm's plan and window, with lever A (park), lever B (small) or both
-        "mibz2-pipe2-park" | "mibz2-pipe3-park" | "mibz2-pipe4-park" | "mibz2-pipe2-small"
-        | "mibz2-pipe3-small" | "mibz2-pipe4-small" | "mibz2-pipe2-both" | "mibz2-pipe3-both"
-        | "mibz2-pipe4-both" | "mibz2-pipe2-spin2k" | "mibz2-pipe3-spin2k"
-        | "mibz2-pipe4-spin2k" => {
-            let (base, lever) = arm.rsplit_once('-').expect("mibz2-pipeK-LEVER");
-            let k = (base.as_bytes()[base.len() - 1] - b'0') as usize;
-            let teams = (threads / k).max(1);
-            let slots = mibz2::parallel::SLOTS_PER_THREAD * teams;
-            let levers = mibz2::parallel::Levers {
-                park: lever == "park" || lever == "both",
-                small: lever == "small" || lever == "both",
-                spin2k: lever == "spin2k",
+            let kernels = mibz2::Kernels::detect();
+            let reader = match mode {
+                PipeMode::Plain => {
+                    mibz2::BzReader::parallel_pipelined(open()?, teams, k, slots, kernels)
+                }
+                PipeMode::Park | PipeMode::Small | PipeMode::Both | PipeMode::Spin2k => {
+                    let levers = mibz2::parallel::Levers {
+                        park: matches!(mode, PipeMode::Park | PipeMode::Both),
+                        small: matches!(mode, PipeMode::Small | PipeMode::Both),
+                        spin2k: mode == PipeMode::Spin2k,
+                    };
+                    mibz2::BzReader::parallel_pipelined_levers(
+                        open()?,
+                        teams,
+                        k,
+                        slots,
+                        kernels,
+                        levers,
+                    )
+                }
             };
-            drain(
-                mibz2::BzReader::parallel_pipelined_levers(
-                    open()?,
-                    teams,
-                    k,
-                    slots,
-                    mibz2::Kernels::detect(),
-                    levers,
-                ),
-                h,
-                last,
-            )
+            drain(reader, h, last)
         }
-        "pbz2" if threads == 1 => drain(pbz2::DecoderReader::new(open()?), h, last),
-        "pbz2" => drain(
+        Decoder::Pbz2 if threads == 1 => drain(pbz2::DecoderReader::new(open()?), h, last),
+        Decoder::Pbz2 => drain(
             pbz2::ParallelDecoder::with_threads(open()?, threads),
             h,
             last,
         ),
         // libbzip2 1.0.8 (C: the bzip2 crate's bundled source, the tests' oracle), one
         // stream after another, as `bzip2 -dc` and Python's bz2 decode a file
-        "libbzip2" => drain(bzip2::read::MultiBzDecoder::new(open()?), h, last),
+        Decoder::Libbzip2 => drain(bzip2::read::MultiBzDecoder::new(open()?), h, last),
         // (bench/alternatives' build of this harness only)
         #[cfg(mibz2_alternatives)]
-        "libbz2-rs" => drain(bzip2_rs::read::MultiBzDecoder::new(open()?), h, last),
+        Decoder::Libbz2Rs => drain(bzip2_rs::read::MultiBzDecoder::new(open()?), h, last),
         // (no thread count: it takes the CPUs this process may run on, so a 1-thread
         // run's pin decides)
         #[cfg(mibz2_alternatives)]
-        "lbzip2-rs" => drain(
+        Decoder::Lbzip2Rs => drain(
             lbzip2::reader::StreamingBz2Read::new(open()?).map_err(|e| format!("{e:?}"))?,
             h,
             last,
         ),
         // (one stream after another, as `MultiBzDecoder`)
         #[cfg(mibz2_alternatives)]
-        "bz2ngrs" => drain(bz2ngrs::DecompressReader::new(open()?), h, last),
+        Decoder::Bz2ngrs => drain(bz2ngrs::DecompressReader::new(open()?), h, last),
         // (the file read whole, then decoded into one growing Vec: no reader between)
         #[cfg(mibz2_alternatives)]
-        "bz2ngrs-oneshot" => {
+        Decoder::Bz2ngrsOneshot => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
             let out = bz2ngrs::Decoder::new()
                 .decompress_all_to_vec(&data, usize::MAX)
@@ -1999,26 +2190,24 @@ fn decode(
             last();
             Ok(())
         }
-        "mibz2-whole" => whole(path, h, last, |d| {
+        Decoder::Whole => whole(path, h, last, |d| {
             mibz2::decode_parallel(d, threads).map_err(|e| e.to_string())
         }),
-        "mibz2-whole-firsttouch" => whole(path, h, last, |d| {
+        Decoder::WholeFirsttouch => whole(path, h, last, |d| {
             whole_first_touch(d, threads).map_err(|e| e.to_string())
         }),
-        "mibz2-whole-append" => whole(path, h, last, |d| {
+        Decoder::WholeAppend => whole(path, h, last, |d| {
             whole_append(d, threads).map_err(|e| e.to_string())
         }),
-        "mibz2-oneshot" => whole(path, h, last, |d| {
+        Decoder::Oneshot => whole(path, h, last, |d| {
             mibz2::decode(d).map_err(|e| e.to_string())
         }),
         // the public in-memory reader (BzReader::parallel_in_memory, 0.5.27 on) and its matched
         // reference, BzReader::parallel over the same bytes in memory: each read through
         // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
-        "mibz2-inmem" | "mibz2-inmem-lent" | "mibz2-mem" | "mibz2-mem-lent" => {
-            in_memory(arm, threads, path, h, last)
-        }
+        Decoder::InMemory(mode) => in_memory(mode, threads, path, h, last),
         #[cfg(mibz2_alternatives)]
-        "fbz" => {
+        Decoder::Fbz => {
             let opts = fbz::DecodeOptions {
                 format: fbz::DecodeFormat::Bzip2,
                 threads,
@@ -2034,27 +2223,26 @@ fn decode(
         // route) with N workers and S blocks in flight whatever the thread count asked, so a
         // pinned 8-core cell and a pinned 10-core cell run the same workers on the same blocks
         // (`fallback-walk-footprint`; carried from `bench/recalibrate-0520`)
-        a if a.starts_with("mibz2-occ-") => {
-            let (n, s) =
-                occ_arm(a).ok_or_else(|| format!("unknown arm {a} (mibz2-occ-WORKERS-SLOTS)"))?;
-            drain(
-                mibz2::BzReader::parallel_workers(open()?, n, s, mibz2::Kernels::detect(), true),
-                h,
-                last,
-            )
-        }
+        Decoder::Occupancy { workers, slots } => drain(
+            mibz2::BzReader::parallel_workers(
+                open()?,
+                workers,
+                slots,
+                mibz2::Kernels::detect(),
+                true,
+            ),
+            h,
+            last,
+        ),
         // research only (`moonshot`): the decoupled Open emitters of the emitter-interaction
         // probe (#2489), vendored unchanged under research/composition-probes/cycle-tape-emitter-i9/
         // and swapped in as the parallel workers' inverse BWT, every arm with the same plan
         // (`threads` eager workers, 4 blocks a worker in flight), so that only the Open kernel's
         // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
         #[cfg(feature = "moonshot")]
-        a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
+        Decoder::CycleWorkers(mode) => cycle_tape::decode(mode, open()?, threads, h, last),
         #[cfg(feature = "moonshot")]
-        a if a.starts_with("cells-default-") => {
-            cycle_tape::decode_default(a, open()?, threads, h, last)
-        }
-        _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
+        Decoder::CycleDefault(mode) => cycle_tape::decode_default(mode, open()?, threads, h, last),
     }
 }
 
@@ -2103,7 +2291,7 @@ fn piped(mut cmd: Command, ready: bool, h: &mut Hash) -> (Result<(), String>, f6
     (r, wall, threads, startup.unwrap_or(0.0))
 }
 
-fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
+fn child(arm: Arm, threads: usize, path: &str, hold: Option<Hold>) {
     // (`ab child ... --hold-cpu`, for a driver that spawns the child itself: the spinner is
     // this process's thread, started first, before the sampler and the counters, and its CPU
     // taken off the decode's. `ab run --hold-cpu` holds its own and never passes the option)
@@ -2130,16 +2318,16 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
     #[cfg(feature = "walk-stats")]
     let _walk_stats = WalkStats;
     let mut h = Hash::new();
-    let external = program(arm, threads, path);
-    let is_program = external.is_some();
+    let is_program = matches!(arm, Arm::Program(_));
     // (`ab run --machine-state` only: the counters, opened before and read after the timed
     // region, enabled and disabled at its edges; None leaves every path as it was)
     let counted = machine::requested();
     let mut perf = None;
     // (with the counters: the region's affinity, context switches and the CPUs seen)
     let mut region: Option<machine::Region> = None;
-    let (res, wall, (nthreads, per_thread, runq, sampler, sampler_cpus), startup) = match external {
-        Some((cmd, ready)) => {
+    let (res, wall, (nthreads, per_thread, runq, sampler, sampler_cpus), startup) = match arm {
+        Arm::Program(kind) => {
+            let (cmd, ready) = program(kind, threads, path);
             if counted {
                 perf = Some(machine::Perf::skipped("not counted for a program's arm"));
             }
@@ -2148,7 +2336,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
         // (a 1-thread in-process run has one thread to account for, so no sampler at all:
         // reading another thread's /proc entries cost a 12 ms run up to 17% (#69). Its split
         // is its own thread's CPU, RUSAGE_THREAD, and its run-queue wait its own schedstat)
-        None if threads == 1 => {
+        Arm::Decode(decoder) if threads == 1 => {
             perf = counted.then(machine::Perf::open);
             if let Some(p) = &perf {
                 region = Some(machine::Region::start(None));
@@ -2156,7 +2344,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
             }
             let t0 = Instant::now();
             marks().start = Some(t0);
-            let res = decode(arm, threads, path, &mut h, &|| ());
+            let res = decode(decoder, threads, path, &mut h, &|| ());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
                 p.disable();
@@ -2168,7 +2356,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
             let main = format!("main={:.2}", rusage(1).0);
             (res, wall, (1, main, wait, 0.0, "none".into()), 0.0)
         }
-        None => {
+        Arm::Decode(decoder) => {
             let w = Threads::watch(std::process::id(), counted);
             let seen_cpus = w.cpu_set();
             // (opened after the sampler starts, so it is never counted)
@@ -2179,7 +2367,7 @@ fn child(arm: &str, threads: usize, path: &str, hold: Option<Hold>) {
             }
             let t0 = Instant::now();
             marks().start = Some(t0);
-            let res = decode(arm, threads, path, &mut h, &|| w.sample());
+            let res = decode(decoder, threads, path, &mut h, &|| w.sample());
             let wall = t0.elapsed().as_secs_f64();
             if let Some(p) = &perf {
                 p.disable();
@@ -3076,9 +3264,92 @@ fn json_f(line: &str, key: &str) -> f64 {
         .unwrap_or(f64::NAN)
 }
 
-fn run(args: &[String]) {
-    let out_path = &args[0];
-    let mut arms = vec!["mibz2".to_string(), "pbz2".into(), "lbzip2".into()];
+/// The label is preserved verbatim in rows, caps and summaries. An alternate
+/// executable owns its parser, including feature-gated or branch-local routes.
+struct RunArm<'a> {
+    label: &'a str,
+    name: &'a str,
+    executable: Option<&'a str>,
+    parallel: bool,
+}
+
+const VALIDATE_SERIAL: &str = "ab validate/1 serial";
+const VALIDATE_PARALLEL: &str = "ab validate/1 parallel";
+
+impl<'a> RunArm<'a> {
+    fn parse(label: &'a str) -> Result<Self, String> {
+        let (name, executable, parallel) = match label.split_once('@') {
+            Some((name, exe)) if !name.is_empty() && !exe.is_empty() => {
+                let output = Command::new(exe)
+                    .args(["validate", "--arms", name])
+                    .output()
+                    .map_err(|e| format!("cannot validate {label:?}: {e}"))?;
+                let reply = String::from_utf8_lossy(&output.stdout);
+                let parallel = match (output.status.success(), reply.trim_end()) {
+                    (true, VALIDATE_SERIAL) => false,
+                    (true, VALIDATE_PARALLEL) => true,
+                    _ => {
+                        let error = String::from_utf8_lossy(&output.stderr);
+                        return Err(format!(
+                            "cannot validate {label:?}: {exe:?} did not accept the arm ({})\n{}",
+                            output.status,
+                            error.trim_end()
+                        ));
+                    }
+                };
+                (name, Some(exe), parallel)
+            }
+            Some(_) => return Err(format!("expected ARM@EXE, got {label:?}")),
+            None => (label, None, label.parse::<Arm>()?.parallel()),
+        };
+        Ok(Self {
+            label,
+            name,
+            executable,
+            parallel,
+        })
+    }
+}
+
+fn configuration_error(command: &str, error: String) -> ! {
+    eprintln!("ab {command}: {error}");
+    std::process::exit(2);
+}
+
+fn requested_arms(spec: &str) -> Result<Vec<RunArm<'_>>, String> {
+    spec.split(',').map(RunArm::parse).collect()
+}
+
+fn validate(args: &[String]) {
+    if args.first().map(String::as_str) == Some("run") {
+        run(&args[1..], true);
+        return;
+    }
+    let [flag, spec] = args else {
+        configuration_error("validate", "usage: ab validate --arms ARM[,ARM...]".into());
+    };
+    if flag != "--arms" {
+        configuration_error("validate", "usage: ab validate --arms ARM[,ARM...]".into());
+    }
+    let arms = requested_arms(spec).unwrap_or_else(|e| configuration_error("validate", e));
+    for arm in arms {
+        println!(
+            "{}",
+            if arm.parallel {
+                VALIDATE_PARALLEL
+            } else {
+                VALIDATE_SERIAL
+            }
+        );
+    }
+}
+
+fn run(args: &[String], validate_only: bool) {
+    let command = if validate_only { "validate run" } else { "run" };
+    let out_path = args
+        .first()
+        .unwrap_or_else(|| configuration_error(command, "expected OUT.jsonl".into()));
+    let mut arm_spec = "mibz2,pbz2,lbzip2";
     let mut threads = vec![1usize, 4];
     let mut rounds = 5;
     let mut round_start = 0usize;
@@ -3099,7 +3370,7 @@ fn run(args: &[String]) {
     while i < args.len() {
         match args[i].as_str() {
             "--arms" => {
-                arms = args[i + 1].split(',').map(String::from).collect();
+                arm_spec = &args[i + 1];
                 i += 1;
             }
             "--threads" => {
@@ -3154,9 +3425,24 @@ fn run(args: &[String]) {
         }
         i += 1;
     }
+    let arms = requested_arms(arm_spec).unwrap_or_else(|e| configuration_error(command, e));
+    for label in capped.keys() {
+        if !arms.iter().any(|arm| arm.label == label) {
+            configuration_error(command, format!("--cap names unrequested arm {label:?}"));
+        }
+    }
+    if threads.contains(&0) {
+        configuration_error(command, "--threads must be positive".into());
+    }
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
-        eprintln!("ab run: {e}");
-        std::process::exit(2);
+        configuration_error(command, e.into());
+    }
+    if validate_only {
+        println!(
+            "ab validate: {} arm(s) for {threads:?}: {arm_spec}",
+            arms.len()
+        );
+        return;
     }
     // (--unpinned: every run on every online CPU, named explicitly)
     let all = unpinned.then(|| {
@@ -3180,11 +3466,15 @@ fn run(args: &[String]) {
         for file in &files {
             for &t in &threads {
                 for arm in arm_order(round, arms.len()).into_iter().map(|i| &arms[i]) {
-                    let name = arm.split_once('@').map_or(arm.as_str(), |x| x.0);
-                    // (a single-threaded arm once a round, at the fewest threads; a capped
-                    // arm in its first rounds only)
-                    if (!parallel(name) && t != fewest)
-                        || capped.get(arm).is_some_and(|&n| round >= n)
+                    // A single-threaded arm runs at the fewest threads, a capped arm
+                    // in its first rounds only.
+                    let RunArm {
+                        label,
+                        name,
+                        executable,
+                        parallel,
+                    } = *arm;
+                    if (!parallel && t != fewest) || capped.get(label).is_some_and(|&n| round >= n)
                     {
                         continue;
                     }
@@ -3222,19 +3512,16 @@ fn run(args: &[String]) {
                         std::thread::sleep(Duration::from_secs(20));
                         (busy, one, raw) = others_busy(settle, held.as_ref());
                     }
-                    let (name, exe) = match arm.split_once('@') {
-                        Some((n, e)) => (n.to_string(), std::path::PathBuf::from(e)),
-                        None => (arm.clone(), me.clone()),
-                    };
+                    let exe = executable.map_or(me.as_os_str(), std::ffi::OsStr::new);
                     let mut cmd = match &cpus {
                         Some(list) => {
                             let mut c = Command::new("taskset");
-                            c.args(["-c", list]).arg(&exe);
+                            c.args(["-c", list]).arg(exe);
                             c
                         }
-                        None => Command::new(&exe),
+                        None => Command::new(exe),
                     };
-                    cmd.args(["child", &name, &t.to_string(), file]);
+                    cmd.args(["child", name, &t.to_string(), file]);
                     // (--machine-state: the child counts its cycles, and the clock and the
                     // package temperature are read before and after, outside the run's
                     // other readings; without it the variable is cleared, so an inherited
@@ -3328,8 +3615,8 @@ fn run(args: &[String]) {
                         .to_string_lossy()
                         .to_string();
                     let rec = format!(
-                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{arm}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
-                        parallel(&name),
+                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{label}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
+                        parallel,
                         cpus.as_deref().unwrap_or("all"),
                         opt(throttle.map(|x| x.0 as f64)),
                         opt(throttle.map(|x| x.1 as f64 / 1000.0)),
@@ -3339,7 +3626,7 @@ fn run(args: &[String]) {
                         fields
                     );
                     eprintln!(
-                        "r{round} {base:<12} t={t} {arm:<16} wall {:>7.3} cpu {:>7.3} rss {:>5.0}MB others {others:.2} steal {steal:.1}% {}",
+                        "r{round} {base:<12} t={t} {label:<16} wall {:>7.3} cpu {:>7.3} rss {:>5.0}MB others {others:.2} steal {steal:.1}% {}",
                         json_f(line, "wall"),
                         cpu,
                         json_f(line, "rss_kb") / 1024.0,
@@ -3584,9 +3871,11 @@ fn main() {
                 Some(a) => panic!("ab child: unknown argument {a}"),
                 None => None,
             };
-            child(&args[1], args[2].parse().unwrap(), &args[3], hold)
+            let arm = args[1].parse().unwrap_or_else(|e| configuration_error("child", e));
+            child(arm, args[2].parse().unwrap(), &args[3], hold)
         }
-        Some("run") => run(&args[1..]),
+        Some("run") => run(&args[1..], false),
+        Some("validate") => validate(&args[1..]),
         Some("summary") => summary(&args[1..]),
         Some("gen") => gen(&args[1..]),
         Some("env") => match args.get(1).map(String::as_str) {
@@ -3603,7 +3892,7 @@ fn main() {
             machine::sample(&args[1..], &cpus)
         }
         Some("telemetry-check") => std::process::exit(machine::check()),
-        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--round-start N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
+        _ => eprintln!("usage: ab gen DIR [SCALE] | ab validate --arms ARM[,ARM...] | ab validate run OUT.jsonl [RUN OPTIONS] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--round-start N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
     }
 }
 
@@ -6362,7 +6651,11 @@ mod tests {
             ("empty", "exit 0".to_string()),
         ] {
             let p = dir.join(name);
-            std::fs::write(&p, format!("#!/bin/sh\n{tail}\n")).unwrap();
+            std::fs::write(
+                &p,
+                format!("#!/bin/sh\nif [ \"$1\" = validate ]; then echo '{VALIDATE_PARALLEL}'; exit 0; fi\n{tail}\n"),
+            )
+            .unwrap();
             std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
             arms.push(format!("{name}@{}", p.display()));
         }
@@ -6386,7 +6679,7 @@ mod tests {
         .iter()
         .map(|s| s.to_string())
         .collect();
-        run(&args);
+        run(&args, false);
         let text = std::fs::read_to_string(&out).unwrap();
         let by = |arm: &str| {
             text.lines()

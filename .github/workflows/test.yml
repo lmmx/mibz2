@@ -79,6 +79,23 @@ jobs:
           python3 .github/ci_scope.py --self-test
           python3 .github/ci_scope.py
 
+  ab-recipe-validation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
+        with:
+          tool: just
+      - name: Validate the workstation recipe plans
+        run: python3 bench/ab_recipe_ci.py
+
   rust:
     needs: scope
     if: needs.scope.outputs.full != 'false'
@@ -220,6 +237,7 @@ jobs:
       - name: The guarded service A/B's producer and judge (stand-in children, untimed)
         run: |
           cargo build --example ab
+          python3 bench/test_ab_validation.py target/debug/examples/ab
           SG_AB=target/debug/examples/ab SG_REQUIRE_AB=1 python3 bench/test_service_guarded.py
       # the scanner diagnostic's harness (examples/par_scan.rs): a panic at each role of each
       # arm ends the decode, and the finder against the bit-by-bit reference

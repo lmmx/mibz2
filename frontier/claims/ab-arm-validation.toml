@@ -1,0 +1,20 @@
+id = "ab-arm-validation"
+title = "Validate compiled A/B arms before timing and workstation admission"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust"]
+priority = 1
+status = "done"
+owned_paths = ["examples/ab.rs", ".just/bench.just", ".github/workflows/test.yml", ".github/workflows/bench.yml", "bench/ab_recipe_ci.py", "bench/await-submit.sh", "bench/test_workstation_queue.py", "bench/test_ab_validation.py", "bench/test_service_guarded.py", "frontier/tools/queue_rows.py"]
+mechanisms = ["ab-arm-validation"]
+question = """
+Reject mechanical configuration errors before an A/B measurement or workstation admission.
+Carry the owner's 0.5.29 instruction through the existing Test and workstation admission machinery.
+"""
+stop_test = """
+Unknown oce and dp arms, a malformed occupancy arm, and an arm absent from an alternate
+build all fail before output or any timed child. Dry runs exercise the measured plan with
+the real binary. The workstation admission gate refuses missing or failed applicable exact-pin CI.
+Supported scientific failures still produce the same records. Existing pins stand.
+"""
+done_when = "Test and workstation admission gates use untimed validation of the compiled harness. Existing releases and frozen evidence keep their scope."

@@ -814,13 +814,43 @@ bench-telemetry-check:
 # report and verdict. About 40 minutes. Close the browser and anything busy first.
 #   just submit bench-pipeline-levers
 # DRY=1 is the untimed check of the recipe itself (one round, one trace round, no settling):
-# never evidence, and the report never calls it VALID. CORPUS= a .bz2 to use instead of
+# DRY=validate checks every planned ab invocation before opening a corpus or timing.
+# Neither dry mode is evidence. CORPUS= a .bz2 to use instead of
 # building the bench's sample.
 
 # The pipelined team's levers (park, spin2k, small blocks, both) against the registered pipe
 bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
     #!/usr/bin/env bash
     set -euo pipefail
+    rounds={{ROUNDS}}; trace_rounds=6; busy=(); dry="{{DRY}}"
+    if [ -n "$dry" ] && [ "$dry" != validate ]; then
+      rounds=1; trace_rounds=1; busy=(--max-busy 64 --settle 0.2)
+    fi
+    build_ab() {
+      cargo build -q --locked --release --example ab --message-format=json-render-diagnostics \
+        | python3 -c 'import json, sys
+    paths = [m["executable"] for m in map(json.loads, sys.stdin)
+             if m.get("reason") == "compiler-artifact" and m["target"]["name"] == "ab"
+             and "example" in m["target"]["kind"] and m.get("executable")]
+    sys.exit("expected one executable for ab") if len(paths) != 1 else print(paths[0])'
+    }
+    # Both passes use the same arguments and binary. Validate the entire grid before
+    # starting even its first cell.
+    grid() {
+      for tk in 10:3 12:4; do
+        local t k arms
+        IFS=: read -r t k <<< "$tk"
+        if [ "$t" = 10 ]; then arms="mibz2,mibz2-team3"; else arms="mibz2-team4"; fi
+        arms="$arms,mibz2-pipe$k,mibz2-pipe$k-spin2k,mibz2-pipe$k-park,mibz2-pipe$k-small,mibz2-pipe$k-both"
+        "$AB" "$@" run "$W/runs.jsonl" --arms "$arms" --threads "$t" --rounds "$rounds" "${busy[@]}" "$W/wikidata.bz2" || return
+      done
+    }
+    if [ "$dry" = validate ]; then
+      AB=$(build_ab)
+      W=$PWD/target/pipeline-levers/validation
+      grid validate
+      exit 0
+    fi
     # each attempt in a directory of its own, never overwritten
     B=$PWD/target/pipeline-levers
     W=$B/$(date -u +%Y%m%dT%H%M%SZ)
@@ -843,9 +873,7 @@ bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
     }
     trap finish EXIT
     fail() { outcome="REFUSED: $*"; echo "bench-pipeline-levers: $*"; exit 1; }
-    rounds={{ROUNDS}}; trace_rounds=6; busy=(); dry="{{DRY}}"
     if [ -n "$dry" ]; then
-      rounds=1; trace_rounds=1; busy=(--max-busy 64 --settle 0.2)
       echo "bench-pipeline-levers: DRY RUN: one round, untimed; not evidence" | tee "$W/DRY-RUN.txt"
     fi
     git rev-parse HEAD > "$W/commit.txt"
@@ -865,9 +893,10 @@ bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
       fail "HEAD's measured inputs differ from the frozen $frozen"
     fi
     echo "frozen $frozen" > "$W/frozen.txt"
-    cargo build -q --release --example ab --example windows
+    AB=$(build_ab)
+    grid validate || fail "the compiled harness refused a planned configuration"
+    cargo build -q --release --example windows
     cargo build -q --release --features trace --example occupancy
-    AB=$PWD/target/release/examples/ab
     corpus="{{CORPUS}}"
     if [ -z "$corpus" ]; then
       dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
@@ -883,14 +912,7 @@ bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
     sha256sum "$corpus" > "$W/corpus.sha256"
     "$AB" env > "$W/env.json"
     lscpu > "$W/lscpu.txt"
-    # one ab run a plan (each lever is compared within its own thread count), appended to one
-    # file: 3 × 3 at 10 threads, then 3 × 4 at 12
-    for tk in 10:3 12:4; do
-      IFS=: read -r t k <<< "$tk"
-      if [ "$t" = 10 ]; then arms="mibz2,mibz2-team3"; else arms="mibz2-team4"; fi
-      arms="$arms,mibz2-pipe$k,mibz2-pipe$k-spin2k,mibz2-pipe$k-park,mibz2-pipe$k-small,mibz2-pipe$k-both"
-      "$AB" run "$W/runs.jsonl" --arms "$arms" --threads "$t" --rounds "$rounds" "${busy[@]}" "$W/wikidata.bz2"
-    done
+    grid
     "$AB" summary "$W/runs.jsonl" --ref mibz2-pipe3 > "$W/summary.txt" || true
     occ=()
     for tkl in 10:3: 10:3:spin2k 10:3:park 10:3:small 10:3:both 12:4: 12:4:spin2k 12:4:park 12:4:small 12:4:both; do
@@ -915,6 +937,11 @@ bench-pipeline-levers ROUNDS="20" DRY="" CORPUS="":
       INVALID) outcome="INVALID: see pipeline-levers.md's validity checks" ;;
       *) outcome="REPORT FAILED (status $status): see console.log" ;;
     esac
+
+# Test CI discovers validate-<recipe> entries. The check covers the recipe's
+# default arguments, so a plan whose arguments change its arms needs its own entry.
+validate-bench-pipeline-levers:
+    just bench-pipeline-levers 20 validate
 
 # The pipelined default's workstation A/B (docs/journal/2026-11-07-pipelined-default-registration.md,
 # registered before any run): this commit's default decoder (pipelined teams with park and
