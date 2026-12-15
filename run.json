@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "Post-deadline housekeeping 03:10Z: peer 6 archived (READY TO ARCHIVE; #3397 green, parked via yield-review for independent B5 review; unpushed_work false). Peer 4 reported READY TO ARCHIVE (release-0-5-28 hold released; both \u00a73.5 preflights VALID FAIL on different non-replicating high-thread Wikidata cells, 20T 1.0150 then 12T 1.0590; owner exact-pin waiver requested #3407/#3408; low-thread rescue C6 registration PR #3402 awaits independent review) but its session still read running, so left unarchived. Peers 3 (python-decompress-shrink-behind, PR #3405) and 5 (u8 handover, PR #3399) still working with live holds. No further wakeup. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Post-deadline housekeeping 04:36Z: peer 4 archived (READY TO ARCHIVE, release-0-5-28 hold released, unpushed_work false; owner \u00a73.5 waiver request preserved in release-0-5-28 needs_louis). Remaining custody 2, both working with live holds: peer 5 (u8 handover #3399; i9 adoption panel queued at ready cad805c2 via #3409/#3410; B5 review of AVX2 kernels outstanding; hold to 10:34Z) and peer 3 (python parallel fill #3405, B5 review given by peer 5; hold to 07:08Z). No further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "draining",
-  "unarchived": 3,
-  "updated_at": "2026-12-15T03:10:59Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-15T04:36:58Z"
 }
