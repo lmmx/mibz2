@@ -1,7 +1,6 @@
 """Use sentinel-tour-paid fixtures and compare complete per-route outcomes."""
 import bz2
 import hashlib
-import random
 import struct
 import subprocess
 import sys
@@ -9,17 +8,9 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 target = here.parents[2] / "target/borrowed-mask-tour"
-template = (here.parent / "sentinel-tour-paid/guards.py").read_text()
-# Keep the original truncation positions and bit-flip seed.
-ns = {"bz2":bz2,"Path":Path,"random":random,"sys":sys}
-code = template[template.index("r = random.Random"):template.index("fixtures =")].replace("Path(sys.argv[1])","data_path")
-ns["data_path"] = target / "train.bz2"
-exec(code,ns)
-valid, broken = ns["valid"], ns["broken"]
-r = random.Random(3847)
-for length in [15,16,17,31,32,33,254,255,256,1023]:
-    raw = b"".join(r.randbytes(4) + bytes(range(65,65+length%50)) + b"0"*(length//2) for _ in range(2000))
-    valid.append(bz2.compress(raw))
+from fixtures import suite
+
+valid, broken = suite(target/"train.bz2")
 fixtures = b"".join(struct.pack("<I",len(x))+x for x in valid+broken)
 print(len(valid),len(broken),hashlib.sha256(fixtures).hexdigest(),flush=True)
 for arm in ["stock",*sys.argv[1:]]:

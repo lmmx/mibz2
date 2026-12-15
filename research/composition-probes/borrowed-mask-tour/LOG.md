@@ -236,3 +236,121 @@ vs cutboth vs cutblend. Freeze <=0.98 median CPU and 16/24 wins, and a
 ratio <=0.98 of lower-quartile CPU (sensitivity to high VM preemption).
 No outliers excluded. Use held data only for a candidate clearing all
 three. Stop here otherwise. No i9, production or performance-policy claim.
+
+linkconfirm.tsv: cutboth 0.98556 (15/24), Q1 ratio 0.98813,
+cutblend 1.01923 (11/24), Q1 ratio 0.99997. Close these changes.
+All six variants match the stock error and output digest. No held use.
+
+## 8. Borrow the end of the worker's verified output, before data
+
+A changed boundary now worth testing is the compact whole-block worker
+feeding the parallel output assembler. In #2391's zero-handover descendant
+(zero-handover-high-concurrency-pipeline/REPORT.md) 198/431 blocks contributed
+0.005% of bytes yet still incurred handovers. We saw 102 small training
+blocks. Before #3366 a reader copied serially. Now each emitted tiny
+buffer also owns a ticket for the copiers, competes for a pooled buffer
+and can stall a much larger block. A completed OSF buffer at its logical
+end can instead accept a tiny block via the sequential compact decoder.
+The same output does both jobs. No independent output prefix is predicted.
+
+Reuse the measured code of whole-pool-parallel-copy (#3429) as the matched
+control with its machine-specific eligibility predicate bypassed explicitly
+for both pool arms on this VM. Preserve its scanner view limit and genuine
+chain refusal, and compare stock decode_parallel independently. The
+coalescing arm borrows one level value to suppress the secondary job, then
+verifies the exact successor bit, full block and CRC and counts two rotations
+at stream commit. Never skip a magic on size evidence. Run stock on every
+refusal. Stop speculating for >4096 RLE2 rows in a guessed follower. Use
+<=1024 compressed bytes to next magic as the guess, never cross a header.
+Predict spare room with 4096 extra bytes and price all growth. Pre-screen
+on train using the real finder's gap distribution. Require at least 30%
+fewer jobs for this packet form. If it misses, re-examine the delivery
+cost instead. Any content-specific routing remains separate from this
+mechanical test. No changed assembly safety argument or new unsafe.
+
+Compare the full fresh Vec through return on the joined train half at 3
+worker threads, no reuse between calls, including setup, full validation,
+assembly, shrinking, fallback and joins. Process CPU and RSS also include
+input load, output destruction and fixed-cost reporting, wall times exclude
+those. Use 12 counterbalanced pairs of all arms. Initial lead requires
+>=3% wall and >=8 wins with <=1.05 CPU vs matched base, and better whole
+wall vs stock. A route-only effect is separate. A new scheduling change
+needs an identified obstruction. The same 32 design and 2500 full-decode
+budget stands. 18 designs through step 7. Preserve the held half.
+
+gaps.tsv: 97/220 candidates attach (44.1% fewer jobs). Implement with
+three routes in the same paired executable. stream is the unchanged
+decode_parallel call. base and pair use the same bounded #3429 worker
+and copier code with a mode set before workers launch. In addition
+compare against a control built directly from unpatched source to see
+whether inclusion in this executable shifts the stock result. No warmup
+per process for fresh-Vec latency. Check all bytes independently off-clock.
+
+handoff.tsv: pair accepted all 12. Relative to the same worker base,
+1.0234 wall (5/12), 1.0105 process CPU, 0.9692 RSS (12/12). Stop pair.
+There is a real route question. Unmodified whole decode took 1.3369
+times the pool wall (separate stock), 1.2999 in the same binary. This VM
+uses eager Cells at three workers. These data give no attribution to
+compact scheduling or to any new construction.
+
+## 9. Can the transfer survive an equal-kernel comparison? Before data
+
+Hold the actual Open workers and output contract constant. Use #3429 as
+above, and a diagnostic copy of decode_parallel_shaped selecting the same
+OpenCells via the existing explicit worker interface. Compare inline
+placement (Shape.copiers = 0) and shipped parallel placement in both;
+the stock unmodified stream also remains in the cell. This is a causal
+control, not a change to the separately owned low-thread worker default.
+All counts as step 8. Test 16 balanced fresh-Vec rounds at three workers
+on CPUs 0,2,4. If the entire advantage vanishes (<3% at matched kernel),
+seek a distinct cost centre. If either matched placement saves >=5%
+median wall with >=11/16 wins versus its other execution path or placement
+and <=1.05 CPU and RSS, test a paid rule and independent confirmation.
+Do not extrapolate any of the original i9 queue results or dispatch this
+probe to the workstation.
+
+equal.tsv: base/open 0.9481 (11/16), CPU 1.0009, RSS 1.0065.
+base0/open0 with inline copying 1.0009 (8/16), base/base0 0.8913
+(13/16), open/open0 0.9250 (12/16). Median per-round interaction
+(base/base0)/(open/open0) 0.9634, 10/16. base/stream 0.7352 (15/16).
+This passes the development screen. All packet and control routes match
+the reference through 63 valid and 246 malformed cases. 20 independent
+four-block streams exercise all eight bit alignments, including second
+block and combined CRC corruptions. Pair accepts 59/63 valid cases.
+
+## 10. Pay for the route once, before data
+
+Use #3429's worker view limit, bounded candidates, borrowed compressed
+slice, true verification chain and shipped parallel placement as written.
+Remove the packet experiments for these trials. This changes neither the
+higher-count i9 selector nor the public worker plan at any count. New
+research rule for whole Vec calls with 2..4 requested workers only, at
+least 2 MiB compressed and a header. F4 probes the first 512 KiB. Want
+at least two substantial jobs per worker in it, a gap of 4..128 KiB
+between consecutive block magic candidates. These are speculative cost
+hints. No member, filename, decoded length, special corpus metadata or
+expected CRC triggers admission. Reuse all prefix candidates as the first
+part of the actual work list. Complete the remainder with bounded stripes.
+Any speculative failure drops the partial result before stock. No changed
+initialization proof or new unsafe code. Contrast a discard-and-rescan
+control to locate the cost of discovery. If there is no further saving
+from reuse, attribute precisely. Do not present an existing kernel win
+as an independent pool win.
+
+Freeze the winner now as prefix reuse. Validate on train, the ab corpus
+and all packet fixtures. Require both training and held halves to actually
+use the pool and the six generated guards at three workers to stay on the
+stream without reclassifying anything. A failure stops this exact rule.
+Primary test on reserved windows 6..11, 24 counterbalanced fresh processes
+per arm as in step 8, three workers CPUs 0,2,4. Compare prefix to plain
+separate stock and same-binary stream (both required), same-kernel open
+stream and rescan. Require <=0.90 median wall, >=18/24 victories and the
+upper 95% paired bootstrap endpoint below 1 vs both stocks, with median
+process CPU <=1.02 and high water <=1.03, for a substantial whole lead.
+For specifically attributing an additional effect to the pool, require
+<=0.97 wall with >=16/24 victories vs open. 10,000 whole-pair resamples,
+seed 3200. Report paired medians, no censoring. Check 2 and 4 workers in
+12 additional rounds for portability if the primary passes. Check guard
+costs separately for any substantial lead. No extension of the 32 designs
+or 2500 corpus equivalents. Preserve any scoped miss, without retuning on
+the reserve or spending a workstation slot.

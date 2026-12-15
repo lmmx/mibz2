@@ -172,6 +172,12 @@ def build(name):
         folding.patch(op,driver,arm,swap)
         if arm.endswith("mask"):
             patch("borrow",op,tour)
+    elif arm.startswith("dispatch"):
+        import dispatch
+        dispatch.patch(src,arm,swap)
+    elif arm.startswith("packet"):
+        import packet
+        packet.patch(src,arm,swap)
     elif arm.startswith("cut"):
         import links
         links.patch(src / "open/endpoint/out_scratch_flat.rs", arm, swap)
@@ -185,6 +191,17 @@ def build(name):
     if arm.startswith("fold"):
         opts += ["--cfg", 'feature="mtf-fold"']
     lib = base["build_rlib"](name, src, opts)
+    if arm.startswith("dispatch"):
+        base["link_bin"]("api", lib, here/"api.rs", [*opts, "--cfg", "dispatch"], lto=True)
+        print(name, hashlib.sha256((folder/"api").read_bytes()).hexdigest())
+        return
+    if arm.startswith("packet"):
+        driver_opts = [*opts, "--cfg", "packet"]
+        if arm != "packet":
+            driver_opts.extend(["--cfg",arm])
+        base["link_bin"]("api",lib,here/"api.rs",driver_opts,lto=True)
+        print(name,hashlib.sha256((folder/"api").read_bytes()).hexdigest())
+        return
     base["link_bin"]("run", lib, driver, opts, lto=True)
     print(name, hashlib.sha256((folder / "run").read_bytes()).hexdigest())
 
