@@ -143,3 +143,100 @@ into dictionary spelling without learning any chronological locations.
 Can a cheap certificate learned on ordered last-column runs recognise
 that circumstance? Prior rank search, run-constant weighted labels and
 the small set of rank-interval tests constrain what is still new here.
+
+## 11:43–11:52 · local shift plus sparse contradiction
+
+The physical matrix is frozen separately as [#3446](https://github.com/lmmx/mibz2/pull/3446),
+head `d896303846e3cad3d8af8f03af878770754d31c9`. Its continuation is
+`decoder-composition--osf-page-settlement--review-and-run`. Do not
+change that implementation on the strength of the following investigation.
+
+Read the two complete [expositions by source](https://github.com/appendens/exp/tree/master/2026/12)
+and [the exchange](https://github.com/lmmx/mibz2/blob/a38ed0f73/docs/journal/2026-12-13-exposition-relevance-exchange.md).
+Amram, Rubin, Svoray and Weiss, de-bruijn-games.md blob 13729314fa23220a01e05b4c4471d46d9904e604.
+Saarela and Vanhatalo, unbordered-partial-words-sparse-rulers.md blob
+fc113c6f5bc0770ab74def9c897006f4e77f93b2. These are the expositions.
+No independent audit of the underlying papers implied. The games rule
+uses a local rotation predicate selecting one per necklace to replace
+visited history in a special cycle. The ruler uses disagreements on
+selected pairs to exclude every wrong offset. Neither asserts cheap
+navigation on an arbitrary compressed column.
+
+The exchange's de Bruijn obstruction is also a positive example. In the
+binary cycle of order k, L[2i:2i+2] contains both letters. Before pair i
+each has occurred i times, independent of every earlier orientation.
+LF(2i+j) = i + (n/2)L[2i+j]. Ψ(a n/2+i) = 2i + (L[2i] xor a).
+Global order can be difficult while the next step is local. With unequal
+pair counts the formula fails immediately. The problem becomes one of
+finding the property **other than equal counts** which lets most earlier
+decisions be ignored.
+
+### A sparse set of tests on the induced alphabet
+
+For any marked single cycle choose retained ranks S, including the
+primary. A vertex x in sorted S order emits W(x), from x inclusive to
+its first return P(x) exclusive. Ranks compare by the infinite spelling
+from them. For each a and k, the ranks starting with a^k form one
+interval J(a,k). Two boundary searches certify all its members and all
+its nonmembers. Looking ahead k touches at most k nonempty commands.
+For a common word w=a₁…aₗ on a band of successive retained ranks, P is
+strictly increasing (stable removal of the prefix). Even if the bands
+have no useful order between them, all **endpoints** of words ending
+in b form the sorted list Q(b) of retained L=b rows. This last fact
+comes from the last emitted byte being the predecessor of the endpoint.
+The decoder's wiring has exactly such lists already.
+
+Find every cyclic candidate count by exhausting the following disjoint
+cases for the associated quartet.
+
+* If its fifth byte is in the same word as its first, inspect that word
+  once per band. Every occurrence in that band qualifies at the same offset.
+* Otherwise j of the first four bytes occur before the **first** return,
+  1 ≤ j ≤ 4. For j=1 the entire answer is Q(b) ∩ J(b,3) for every b.
+  No per-band decision is required. Walk three more bytes from each
+  recovered endpoint to identify the count. For j=2,3,4 inspect only
+  bands ending in b^j. Intersect their increasing P images with
+  J(b,4−j), with J(b,0) the whole range. Advance 4−j bytes from each
+  reported endpoint. Cross any number of short commands as necessary.
+
+This is the ruler principle in rank coordinates. An excluded interval
+requires only extremal disagreements. There is no chronological offset
+and no seam stream. In particular, exempting singleton commands from the
+band scan cannot hide the quartet spanning four or five commands. Every
+candidate is found exactly once because the first return after its
+start is unique. An arbitrary-length pattern works with the corresponding
+suffix/prefix splits and its first letter's Q. Actual repeated candidate
+starts that overlap must be reconciled by greedy semantics.
+
+[Executable census](ruler.cpp) uses the trusted [pin parser](../payload.hpp)
+and constructs a mathematical h16 return map from dense reference Ψ.
+The census sees its spellings, bands, destination identifiers and the
+ordered endpoints, never the chronological answer. The checker compares
+to every raw position, recomputes block and combined CRCs and reconstructs
+every entropy code. Its rank map and q vectors are reference costs, **not**
+a proposal to build them afresh. Band coalescing here is by identical
+word and monotone continuation rather than shipped band numbering.
+
+```sh
+g++ -std=c++20 -O3 -march=native ruler.cpp -o /tmp/ruler
+/tmp/ruler ../../../corpora/wikidata.bz2 >ruler.tsv
+python3 sum.py ruler.tsv
+```
+
+[Results](ruler.tsv) on 431 blocks, 209,706,557 raw bytes, 26,576,381
+retained. 408,334 bands cover 10,007,885 representative bytes.
+1,437,154 prefix word inspections, of which 414,645 continued a
+preceding inspection. Only 11,600 bands end in a doublet or longer.
+Hits by j=1,2,3,4 and interior are 3,781, 50, 15, 1,000, 7,184.
+All 12,030 cyclic candidates matched. One wraps, 12,029 are accepted.
+All 4,845 accepted counts at a word head are singleton words. A single
+per-symbol homomorphism does not suffice. 111 accepted count bytes
+share their value with a literal in their block. At least 427 positive
+counts have differing repeated letters for that value. This last test
+uses a 32-way projection, so is deliberately only a lower bound.
+
+Next try changing the word **at the count alone**. Output the four
+original letters normally. Replace the count by that many copies of
+its predecessor (possibly the empty string), then let the unmodified
+length adder derive every later address. The order actually toured is
+unchanged. This removes even the page classifier if affordable.
