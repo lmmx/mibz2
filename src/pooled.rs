@@ -25,7 +25,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
 
 use crate::bits::Bits;
-use crate::block::{self, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
+use crate::block::{self, CompactItem, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
 use crate::{bwt, decode_owned, Error, Kernels, Scratch};
 
 /// Blocks a worker may run ahead of the block being delivered, per worker (as production's
@@ -288,7 +288,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
     fn worker(&self, k: Kernels, worker: usize) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
-        let mut syms: Vec<u16> = Vec::new();
+        let mut syms = block::SymBuf::default();
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
             if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
@@ -310,24 +310,29 @@ impl<D: AsRef<[u8]>> Pool<D> {
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
                 let mut br = Bits::at(self.data.as_ref(), bit);
-                let item = block::read_item_with_scratch(
+                let item = block::read_item_compact_with_scratch(
                     &mut br,
                     level,
                     std::mem::take(&mut syms),
                     &mut scan,
                 );
                 if br.overran() {
-                    if let Ok(Item::Block(b)) = item {
+                    if let Ok((CompactItem::Block(b), _)) = item {
                         syms = b.syms;
-                    } else if let Err((_, s)) = item {
+                    } else if let Ok((CompactItem::End(_), Some(s))) | Err((_, s)) = item {
                         syms = s;
                     }
                     return None;
                 }
                 let end = br.bit_pos();
                 let mut b = match item {
-                    Ok(Item::Block(b)) => b,
-                    Ok(Item::End(_)) => return None,
+                    Ok((CompactItem::Block(b), _)) => b,
+                    Ok((CompactItem::End(_), s)) => {
+                        if let Some(s) = s {
+                            syms = s;
+                        }
+                        return None;
+                    }
                     Err((_, s)) => {
                         syms = s;
                         return None;
@@ -341,7 +346,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
                     v.reserve(n.saturating_sub(v.len()));
                     v
                 });
-                if syms.capacity() == 0 {
+                if syms.bytes.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
                 }
                 bytes.ok().map(|bytes| Done {
@@ -733,9 +738,11 @@ pub fn live_set_probe(
     let mut scratches: Vec<Scratch<bwt::OpenCells>> =
         (0..workers).map(|_| Scratch::default()).collect();
     let mut scans: Vec<ScanScratch> = (0..workers).map(|_| ScanScratch::default()).collect();
-    let mut symss: Vec<Vec<u16>> = (0..workers).map(|_| Vec::new()).collect();
+    let mut symss: Vec<block::SymBuf> = (0..workers).map(|_| block::SymBuf::default()).collect();
     let mut scan_other = ScanScratch::default();
-    let mut slots: Vec<Vec<u16>> = (0..batch.max(1)).map(|_| Vec::new()).collect();
+    let mut slots: Vec<block::SymBuf> = (0..batch.max(1))
+        .map(|_| block::SymBuf::default())
+        .collect();
     let mut free: Vec<Vec<u8>> = Vec::new();
     let mut held: std::collections::VecDeque<Vec<u8>> = std::collections::VecDeque::new();
     let mut rows_out = Vec::new();
@@ -752,8 +759,8 @@ pub fn live_set_probe(
             free.push(b);
         }
     };
-    let decode_one = |b: &mut block::Symbols,
-                      back: &mut Vec<u16>,
+    let decode_one = |b: &mut block::CompactSymbols,
+                      back: &mut block::SymBuf,
                       free: &mut Vec<Vec<u8>>,
                       scratch: &mut Scratch<bwt::OpenCells>|
      -> (usize, Vec<u8>) {
@@ -767,7 +774,7 @@ pub fn live_set_probe(
             v
         })
         .expect("probe input decodes");
-        if back.capacity() == 0 {
+        if back.bytes.capacity() == 0 {
             *back = std::mem::take(&mut b.syms);
         }
         (rows, out)
@@ -777,14 +784,14 @@ pub fn live_set_probe(
             let w = i % workers;
             let mut br = Bits::at(data, bit);
             let mut b = probe_read(&mut br, level, std::mem::take(&mut symss[w]), &mut scans[w]);
-            let start = (bit, b.syms.len());
+            let start = (bit, b.syms.bytes.len() + 1);
             let (rows, out) = decode_one(&mut b, &mut symss[w], &mut free, &mut scratches[w]);
             rows_out.push((br.bit_pos() - start.0, start.1, rows, out.len()));
             deliver(out, &mut held, &mut free, &mut fold);
         }
     } else {
         for chunk in spans.chunks(batch.max(1)) {
-            let mut read: Vec<(block::Symbols, u64, usize)> = Vec::new();
+            let mut read: Vec<(block::CompactSymbols, u64, usize)> = Vec::new();
             for (j, &(bit, level)) in chunk.iter().enumerate() {
                 let mut br = Bits::at(data, bit);
                 let b = probe_read(
@@ -793,7 +800,7 @@ pub fn live_set_probe(
                     std::mem::take(&mut slots[j]),
                     &mut scan_other,
                 );
-                let n = b.syms.len();
+                let n = b.syms.bytes.len() + 1;
                 read.push((b, br.bit_pos() - bit, n));
             }
             for (j, (mut b, bits, n)) in read.into_iter().enumerate() {
@@ -811,21 +818,20 @@ pub fn live_set_probe(
     for buf in scratches[0].buffers() {
         peak.push((buf.name, buf.cap));
     }
-    peak.push(("syms", symss[0].capacity() * 2));
+    peak.push(("syms", symss[0].byte_capacity()));
     (rows_out, fold, peak)
 }
 
 #[cfg(feature = "pooled-division")]
-#[doc(hidden)]
 #[inline(never)]
-pub fn probe_read(
+fn probe_read(
     br: &mut Bits,
     level: u32,
-    syms: Vec<u16>,
+    syms: block::SymBuf,
     scan: &mut ScanScratch,
-) -> block::Symbols {
-    match block::read_item_with_scratch(br, level, syms, scan) {
-        Ok(Item::Block(b)) if !br.overran() => b,
+) -> block::CompactSymbols {
+    match block::read_item_compact_with_scratch(br, level, syms, scan) {
+        Ok((CompactItem::Block(b), _)) if !br.overran() => b,
         _ => panic!("probe span is not a block"),
     }
 }
@@ -833,10 +839,10 @@ pub fn probe_read(
 #[cfg(feature = "pooled-division")]
 #[inline(never)]
 fn probe_decode(
-    b: &mut block::Symbols,
+    b: &mut block::CompactSymbols,
     k: Kernels,
     s: &mut Scratch<bwt::OpenCells>,
-    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+    take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
 ) -> Result<Vec<u8>, crate::ErrorKind> {
     decode_owned(b, k, s, take)
 }
