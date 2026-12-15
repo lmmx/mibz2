@@ -5,7 +5,7 @@ Isolated notebook on `research/inverse-floor`. Owner resumed at 11:15:02 UTC wit
 Stop by 13:15:02 UTC. [Prior handoff](../README.md) pinned at
 `9988f73aa6b4ff7220b451d379e6c2dc492a9440`. Paths here are relative to this file.
 Current source anchor `6fc36e598d4880237ea034b8c90ccd219718fa9b` (src tree
-`9747fed2cff1fe610ac5ec6b416f1c0be1de68d`, default out-scratch-flat).
+`9747fed2cff1fe6110ac5ec6b416f1c0be1de68d`, default out-scratch-flat).
 All local timings are exploratory Linux VM values.
 
 ## 11:15–11:24 · recovering the objection
@@ -44,3 +44,64 @@ the count looks like a letter or the next run continues it. Only a true
 terminal quartet without a count is an error. Expanding a prefix can move
 the next write offset. Never let it overwrite an unread tape page. Preserve
 short-cycle repeat **before** RLE1, including off-cycle thick strips.
+
+## 11:27 · a closed path from compressed bits to output
+
+`build.py` overlays that pinned source in a fresh temporary directory. In
+the ordinary owned Runs route only, apply the alternative at **successful
+OSF phase one**. Otherwise keep shipped behaviour. Reuse all 96 anchors,
+eight lanes, 32-step quanta and 256-command, 512-byte pages in the output
+tail. Each page spells with the existing width test and overshoot store.
+The new address is a single correction between pages. The maximum prefix
+growth H over completed edits in this page is an escrow for unconsumed
+source. Shift only from the first edit through this page by H, then consume
+forward. Every write ends at or below the next source, by definition of H.
+A positive H that would touch live tape postpones the entire correction.
+On evacuation spell dead-edge chunks with the remaining nominal length
+rebased in output coordinates. CRC follows committed prefix chunks (16 KiB
+threshold) plus the tail. Keep the same check, loans and ordered reader.
+
+On a non-covering raw lap, clamped word or unfinished terminal quartet,
+rebuild from retained Runs, with the experiment disabled. Calling the old
+walk directly could consume a clobbered graph. A retry has not yet handed
+out a loan or certified a block. For a repeated short cycle which reaches a
+clamp in an earlier word this also leaves the stock terminal logic intact.
+A generic paid path needs no content hint. A separate **pinned input only**
+oracle takes a BTreeMap by (CRC,n,primary) prepared outside timing by the
+paid algorithm, duplicate keys checked against complete offsets. These
+are *not* collision-proof identifiers of arbitrary streams. Each offset
+describes a true quartet start. Both the count and its letter come from
+the paid spelling. The oracle still pays lookup, traversal, emission,
+local correction, CRC and consumption.
+
+Rehearsal from here, with root corpus SHA-256
+`82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`.
+
+```sh
+w=../../../corpora/wikidata.bz2
+bzip2 -dc "$w" >/tmp/w
+cat "$w" "$w" "$w" "$w" >/tmp/x4
+python3 build.py /tmp/f-a --cfg audit
+/tmp/f-a/test "$w" /tmp/w 4 ''
+python3 build.py /tmp/f-t
+/tmp/f-t/test /tmp/x4 /tmp/w 4 032230302023320203
+```
+
+VM, forced 3 workers, reader as fourth, 12 slots, no affinity. Reference
+sha256 `3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf`.
+All three arms byte-checked vs bzip2, x4 1,724 loans, 838,800,784 B,
+2207528678264994632 (LE64 sum, add residual bytes individually at each
+loan). First debug build used zero-padding on partial words, fixed before
+these logs. Modes 0 shipped algorithm within overlay, 1 learn, 2 supplied,
+3 paid. [Audit ×1](audit.log) counts **only blocks with edits** for block
+accounting (233 OSF plus two others with three edits). 12,026 OSF offsets
+take 48,104 B plus keys and containers shared across copies. 112,300
+queries include true terminal checks, 5,808 positives, zero spills or
+retries. 59,782,024 raw bytes settled after evacuation. Largest interval
+18,344 B, peak forward drift 193 B. Stock moved 236,392,962 B in
+copy_within against 8,194,655 B including unchanged short blocks.
+53,784 B run fills each. These are logical transfer lengths, **not** DRAM
+bytes. Scans now cover 210,145,680 B incl. seams. [First smoke ×4](vm0.log)
+(columns arm, threads, ns, bytes, fold, loans) is exploratory, including
+mixed noise and allocation history. A large logical change still has to
+beat page overhead and compete with nine concurrent workers.

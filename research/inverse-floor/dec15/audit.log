@@ -1,0 +1,6 @@
+mode 0: Counts { blocks: 235, bytes: 209698895, queries: 0, hits: 0, spill: 0, runs: 12029, read: 0, moved: 236392962, fills: 53784, retries: 0, evac: 0, peak: 0, drift: 193 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 210145680, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+oracle (233, 12026)
+mode 2: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 0, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+mode 3: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 210145680, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
