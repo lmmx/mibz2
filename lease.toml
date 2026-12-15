@@ -1,0 +1,14 @@
+id = "decoder-composition--output-page-domains"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "8c075ac7a667"
+claimed_at = "2026-12-15T14:21:59+00:00"
+expires = "2026-12-15T20:21:59+00:00"
+owned_paths = ["research/composition-probes/output-page-domains/"]
+mechanisms = ["copier-owned-populate-and-large-folio-assembly"]
+programmes = ["decoder-composition"]
+question = "Can the existing parallel copiers pay page population and copying together once per final output extent, with Linux bulk writable population, large-folio reservation and stores chosen for the real consumer, to remove fresh whole-output faults and cache pollution without changing worker scratch, exact order, allocation ownership or the decoder?"
+draws_on = ["d161dbf1e24a14a40f46b3f10a1ba6832af7ba37:research/composition-probes/strip-stream-split"]
+checkpoint = "research/output-page-domains"
+base = "c5caa69d0e7229d91849cbc6716d49aa4dce5e3a"
+released = false
