@@ -4873,6 +4873,8 @@ mod plateau_tests;
 mod service_unwind_tests;
 
 #[cfg(test)]
+// (`..Kernels::scalar()` fills aarch64's NEON/PMULL fields; elsewhere it fills nothing)
+#[allow(clippy::needless_update)]
 mod plan_tests {
     use super::*;
 

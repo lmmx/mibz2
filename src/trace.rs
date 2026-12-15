@@ -1057,7 +1057,7 @@ mod tests {
         data.extend(compress(&letters(99_000, 11), level));
         let k = Kernels::detect();
         // (the SIMD RLE1, AVX2's or NEON's, reserves 64 bytes past the rows)
-        let pad = if k.avx2 || k.neon { 64 } else { 0 };
+        let pad = if k.avx2 || k.neon() { 64 } else { 0 };
         let mut sc = Scanner::new(SliceSource(&data));
         let mut scratch = Scratch::<crate::bwt::Segmented>::default();
         let (mut out, mut syms) = (Vec::new(), Vec::new());

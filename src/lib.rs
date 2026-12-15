@@ -189,9 +189,12 @@ pub struct Kernels {
     avx2: bool,
     /// PCLMULQDQ (with SSE4.1 and SSSE3): the CRC on x86_64
     clmul: bool,
-    /// ARMv8 NEON: the move-to-front, RLE1 and run records on aarch64
+    /// ARMv8 NEON: the move-to-front, RLE1 and run records on aarch64 (a field on aarch64
+    /// only, so x86_64's `Kernels` and its code are unchanged)
+    #[cfg(target_arch = "aarch64")]
     neon: bool,
     /// ARMv8 PMULL (with NEON): the CRC on aarch64
+    #[cfg(target_arch = "aarch64")]
     pmull: bool,
 }
 
@@ -201,7 +204,9 @@ impl Kernels {
         Kernels {
             avx2: false,
             clmul: false,
+            #[cfg(target_arch = "aarch64")]
             neon: false,
+            #[cfg(target_arch = "aarch64")]
             pmull: false,
         }
     }
@@ -216,8 +221,6 @@ impl Kernels {
                 clmul: std::is_x86_feature_detected!("pclmulqdq")
                     && std::is_x86_feature_detected!("sse4.1")
                     && std::is_x86_feature_detected!("ssse3"),
-                neon: false,
-                pmull: false,
             }
         }
         #[cfg(target_arch = "aarch64")]
@@ -249,7 +252,9 @@ impl Kernels {
         Kernels {
             avx2: self.avx2 && avx2,
             clmul: self.clmul && clmul,
+            #[cfg(target_arch = "aarch64")]
             neon: self.neon && avx2,
+            #[cfg(target_arch = "aarch64")]
             pmull: self.pmull && clmul,
         }
     }
@@ -267,7 +272,9 @@ impl Kernels {
         Kernels {
             avx2,
             clmul,
+            #[cfg(target_arch = "aarch64")]
             neon: false,
+            #[cfg(target_arch = "aarch64")]
             pmull: false,
         }
     }
@@ -284,12 +291,18 @@ impl Kernels {
 
     /// Whether the ARMv8 NEON kernels (move-to-front, RLE1, the run records) are used
     pub const fn neon(self) -> bool {
-        self.neon
+        #[cfg(target_arch = "aarch64")]
+        return self.neon;
+        #[cfg(not(target_arch = "aarch64"))]
+        false
     }
 
     /// Whether the ARMv8 PMULL CRC is used
     pub const fn pmull(self) -> bool {
-        self.pmull
+        #[cfg(target_arch = "aarch64")]
+        return self.pmull;
+        #[cfg(not(target_arch = "aarch64"))]
+        false
     }
 }
 
