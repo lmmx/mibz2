@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, B5 memory-safety, exactness/malformed-input, and frozen-contract review of PR #3501 (decoder-composition--packed-quantum-uninit-spell, bench-packed-quantum-uninit-spell-i9) at exact head 8a2ba7cc709de84a3c43d83ad9f19fb435e18401 for physical i9 cooperative queue fitness."
 draws_on = ["decoder-composition--packed-quantum-uninit-spell@8a2ba7cc709de84a3c43d83ad9f19fb435e18401"]
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
