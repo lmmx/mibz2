@@ -29,3 +29,9 @@ evidence: PR #3397 (frontier/aarch64-neon-pmull); Actions run 49436019469 (ubunt
 
 **Incidents:** none. One self-inflicted mistake: a mistyped checkout detached the working tree mid-Miri. It was caught at once, and that Miri run was repeated on the candidate.
 **Utility:** 3 | A >2x single-thread Wikidata gain for every Apple Silicon and Graviton user, natively measured, behind one review and one path release.
+
+**Handoff (02:5xZ):**
+- `src/lib.rs` was freed when #3047 merged (01:41Z). This session took PR #3397's integration (`take-review`) and made the change x86_64-invisible: the `neon`/`pmull` fields of `Kernels` now exist on aarch64 only. The release `ab` disassembly is identical to master's once addresses are normalised.
+- PR #3397 was all green at `bff7f019`, including native tests on ubuntu-24.04-arm and macos-15, the aarch64 Miri job, x86 Miri, rust, the x86 bench and the wheels.
+- **The one remaining gate is an independent adversarial B5 review** of the new `unsafe` in `src/{crc,mtf,runs,rle}.rs` and of the aarch64-only `Kernels` invariant. No reviewer arrived before the swarm's custody deadline, so the integration is parked with `yield-review`.
+- Next participant: run `take-review aarch64-neon-pmull-kernels --pr 3397 --head <exact head>`, obtain the independent review (`Verdict:` plus `Reviewer instance:`), then merge under the exact-head gates with an explicit squash message. A release after 0.5.28 then ships it. 0.5.28's candidate was already pinned at `2a34e816`.
