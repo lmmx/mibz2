@@ -11,4 +11,4 @@ question = "Can free BWT-coordinate prefix intervals J(a,1)->J(a,2)->J(a,3) from
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-15-1159-inverse-local.md@4d9f74d8508caa282f78a20bf35868e036936a99", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/sparse.rs", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "src/open/out_tail_tour.rs@4d9f74d8508caa282f78a20bf35868e036936a99", "src/open/endpoint/out_scratch_flat.rs@4d9f74d8508caa282f78a20bf35868e036936a99"]
 checkpoint = "research/bwt-interval-rle1-tilecrc-spell"
 base = "4d9f74d8508caa282f78a20bf35868e036936a99"
-released = false
+released = true
