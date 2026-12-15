@@ -7,7 +7,7 @@ evidence: bench-release-in-memory/20261215T093258Z-233673b9a921 (i9-10900K, exit
 - **Wikidata ×4:** faster beyond noise from 12 threads. Lent: 12T 0.865 [0.826, 0.907] (6,093 against 5,413 MB/s), 16T 0.904, 20T 0.872. Read: 0.892, 0.927 and 0.899.
 - **Wikidata ×1:** lent 12T 0.893, 16T 0.926, 20T 0.938. Read 0.905 at 12T, 0.960 at 20T, and 0.967 [0.930, 1.005] at 16T (within noise).
 - **1–10 threads:** within noise on ×4, except lent 8T 0.990 [0.984, 0.996], slightly faster. On ×1 the in-memory reader read through `Read` was 1.019 [1.012, 1.026] at 10T, where both arms run the same `BzReader::parallel` under `--spread` placement. 0.5.27 showed the same, at +1.2–1.5%.
-- **CPU and memory:** from 12T the pool's Read arm uses 3.4–8.8% more CPU (lent: −2.1% to +2.4%), with peak RSS about 62–63 MB against 44–45 MB on ×1 and 98–99 MB against 99 MB on ×4.
+- **CPU and memory:** from 12T the pool's Read arm uses 3.4–8.8% more CPU (lent: −2.1% to +2.4%), with peak RSS about 62–63 MB against 44–45 MB on ×1 and 98–99 MB against 104–105 MB on ×4.
 
 **What's next:**
 - check History's In-memory reader view opens on 0.5.28 in a fresh and a returning profile once the site deploys;
