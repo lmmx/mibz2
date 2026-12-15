@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "Post-deadline housekeeping 07:27Z: peer 3 archived (#3405 green, reviewed, held by RELEASING \u00a72a behind 0.5.28; handoff #3411; hold lapsed; unpushed_work false). Peer 5 remains: #3399 u8 handover i9 C6 ADOPT (Wikidata 10T 0.962 [0.940, 0.985], text 4T 0.977; records #3412/#3414/#3416/#3418); needs independent B5 review of AVX2 kernels, CI paired bench at integration head, and 0.5.28 first; hold to 12:57Z. 0.5.28 unpublished, awaiting owner \u00a73.5 waiver at bb6d710c. No further wakeup. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Correction 07:28Z: peer 3 read idle (last update 05:11Z) at get_session immediately before archive, but the archive response showed a turn begun at 07:26:51Z ('reading the shared second() helper'), likely its own scheduled check-in. unpushed_work false, hold lapsed, handoff #3411 durable, so no work lost; next actions for #3405 remain independently takeable per #3411. Peer 5 remains (#3399, hold to 12:57Z). native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-15T07:27:36Z"
+  "updated_at": "2026-12-15T07:27:46Z"
 }
