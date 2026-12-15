@@ -88,7 +88,7 @@ def kernel(bounded):
     return local("pages.rs") + step + local("start.rs") + tail
 
 
-def build(dest, bounded):
+def build(dest, bounded, paid):
     dest = dest.resolve()
     if not dest.is_relative_to(ROOT / "target"):
         raise ValueError("use a fresh directory under target")
@@ -111,7 +111,14 @@ def build(dest, bounded):
             + "\n}\npub(crate) use stop::ramp_walk;\npub(crate) mod pages;\n"
         )
     (src / "bwt").mkdir(exist_ok=True)
-    (src / "bwt/pages.rs").write_text(kernel(bounded))
+    (src / "bwt/pages.rs").write_text(
+        kernel(bounded or paid) + (local("construct.rs") if paid else "")
+    )
+    if paid:
+        with (src / "runs.rs").open("a") as f:
+            f.write(
+                "\nimpl Runs { pub(crate) fn page_counts(&self) -> &[u32;256]{ &self.counts } }\n"
+            )
     prefix = get("driver.rs").split("#[inline(never)]")[0]
     clock = git("show", f"{BASE}:src/trace.rs").decode()
     prefix += (
@@ -123,7 +130,7 @@ def build(dest, bounded):
         ]
     )
     with (src / "lib.rs").open("a") as f:
-        f.write("\n" + prefix + local("driver.rs"))
+        f.write("\n" + prefix + local("paid.rs" if paid else "driver.rs"))
     sp.run(
         [
             "rustc",
@@ -149,5 +156,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dest", type=Path)
     p.add_argument("--bounded", action="store_true")
+    p.add_argument("--paid", action="store_true")
     args = p.parse_args()
-    build(args.dest, args.bounded)
+    build(args.dest, args.bounded, args.paid)
