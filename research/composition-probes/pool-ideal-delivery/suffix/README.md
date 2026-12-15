@@ -1,0 +1,30 @@
+# Keep the evacuated suffix at its original code width
+
+Final paid variant under the parent's registration, before data. The shared-VM CE
+oracle crossed jointly, without resolving an individual or complementary factor.
+That gives the construction-to-emission boundary a budget for a small, fully paid
+implementation. The particular opportunity comes from the #3200
+[diagnostic counter](../../out-tail-packed-tour-inline-flat/results/diag_rescue.tsv).
+All three OT2_U16_OSF rows recorded 65,148,360 logical suffix bytes on Wikidata x4.
+That counter counts two bytes per code. The tour evacuates each code into a four-byte
+slot of the dead construction edges, then reads that slot in the spelling loop. Two
+native codes per slot could cut up to 130,296,720 logical bytes of stores and loads
+per x4 without a new pool. This is potential logical movement, not DRAM traffic.
+
+Unlike #3200's costly 12-bit packing across the entire tour, keep the 16-bit coding,
+the hoisted page test and every tour lookup. Change only the evacuated suffix.
+Append two codes per dead edge and join partial pairs at page boundaries. Read
+only the exact number of valid codes. Keep the existing short-cycle repeat,
+overrun clamp and stock fallback conditions. No unsafe code or extra persistent state.
+
+Use the same source and compiler, default-feature driver, VM protocol, output and
+liveness checks, two matched API pairs and 8 complete rounds as
+[the recycling comparison](../reuse/README.md). Compare directly to an unchanged
+control. The shared harness calls its candidate arm `size`, here the reduced suffix
+size. Require exact round and process identities, two untimed byte comparisons per
+arm to the libbzip2 reference and both 132-case stress runs. Also test odd, even and
+empty suffixes at every page boundary and run the library's Open tests. Recommend a
+new physical comparison only with all checks passing, at least one paired 95% upper
+bound below one for wall time, neither lower bound above one and neither median
+peak RSS more than 5% above control. An incomplete comparison has no score.
+Effort ends on 15 December 2026 at 11:46 UTC. No third additional paid variant.
