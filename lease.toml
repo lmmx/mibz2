@@ -11,4 +11,4 @@ question = "Can absent bits identify the source of a dense MTF output without mo
 draws_on = ["3949c3e2b9e6b366e2dc81356873011e03c73bb4:research/composition-probes/recency-buckets/recency.rs", "6672431cec8cfab90df8cbe67ec9a8d4b002f10a:research/composition-probes/lf-stop-distance/stop.rs", "b866e1585115acd455496a163506bbb72cd8bed1:src/mtf.rs"]
 checkpoint = "research/dated-mtf"
 base = "b866e1585115acd455496a163506bbb72cd8bed1"
-released = false
+released = true
