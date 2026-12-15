@@ -11,4 +11,4 @@ question = "Can maximal runs from compact MTF be partitioned into a thin event s
 draws_on = ["c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md"]
 checkpoint = "physical-invention"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
