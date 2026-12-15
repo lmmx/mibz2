@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e",
+ "ended_at": "2026-12-15T22:00:22Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-prefix-budget-placement-i9-20261215T214932Z.log",
+ "outcome": "passed",
+ "pin": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
+ "recipe": "bench-prefix-budget-placement-i9",
+ "schema": 1,
+ "started_at": "2026-12-15T21:37:43Z"
+}
