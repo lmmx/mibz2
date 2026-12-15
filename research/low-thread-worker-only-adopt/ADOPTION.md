@@ -1,0 +1,107 @@
+# low-thread-open-unification, worker-only rescue: frozen C6 i9 adoption registration
+
+**Frozen 15 December 2026, before any physical data of this recipe.** This is a C6 adoption
+registration (`purpose = "transfer-confirmation"`) for claim
+[`low-thread-open-unification`](../../frontier/claims/low-thread-open-unification.toml),
+under the owner's overnight direction (#3389, preference 3: "Recover the preserved worker-only
+implementation on build/low-thread-open-two-three. Complete its physical transfer and production
+adoption. Preserve the earlier scoped STOP verdict; this is the distinct worker-only rescue.").
+It requires one independent review by a different agent before queueing.
+
+## What is preserved
+
+- The 2 December i9 STOP of the **full** low-thread route (`d7335292`; `text/1` 1.0240,
+  `frontier/dead-ends.tsv`, delta `2026-12-02-low-thread-open-i9-stop.md`) stands. This
+  registration does not test or reopen it: one-worker plans and the one-thread `Seq` path are
+  not changed here (the one-thread path is #3047's routed reader, shipped in 0.5.28's pin).
+- The worker-only diagnostic and its CI re-score
+  (`2026-12-08-low-thread-open-unification-cold-review.md`: Wikidata/2 wall 0.894 [0.877,
+  0.911], CPU 0.891, median peak RSS 0.561 on CI's 2-core runner) are evidence for the
+  mechanism, not for adoption.
+
+## Scope of the candidate
+
+Candidate commit `5bdfd87babae00d7a905b447e19fa95be3b11848` on base `origin/master`
+`6a1a0d5aa50781617a9dba3992d77cbec695f595` (includes #3047). The `src/` diff is the preserved
+branch's (`build/low-thread-open-two-three` at `1e23cf87`), applied without change:
+
+- `StreamDecoder::new`: when no plan is forced, the request is exactly 2 or 3 threads, no trimmed
+  cell applies and the plan is that many workers, build `workers(threads, window, k, true)`
+  (the lazy `OpenCells` kernel) instead of `defaulted(plan, ..)` (`Cells`).
+- `StreamDecoder::new_lazy_as` (the hidden bench-arm mirror of `new` that swaps the lazy
+  kernel) gets the matching arm, so its arms keep differing from production in the kernel alone.
+- Unchanged: one-worker plans, explicit `planned(..)` and forced (`with_plan`) plans, `Seq`,
+  `decode`, `decode_blocks`, `decode_parallel`'s whole-output assembly, the service core and
+  every trimmed cell at 4 and more threads. Zero new `unsafe`; B5 not required.
+- Tests: `two_three_worker_default_preserves_bytes_and_malformed_errors` (truncated, cut and
+  bit-flipped streams on scalar and detected kernels: identical bytes and errors to the eager
+  decoder) and `default_two_three_workers_keep_explicit_and_one_worker_routes` (the i9 and every
+  near-miss machine). `cargo test --release --lib` 241 passed on the candidate.
+
+## Recipe (`bench/cooperative/bench-low-thread-worker-only-i9.json`)
+
+| corpus | class | path | input sha256 | expected `ab` hash |
+|---|---|---|---|---|
+| `wikidata` | primary | `corpora/wikidata.bz2` | `82f65ace…` | `a8830caee5c511a6` |
+| `text` | primary (§2 rule 2) | `research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2` | `ef63d469…` | `fc777964fd9417b8` |
+| `runs` | guard | `research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2` | `24141e11…` | `2327458fba6bc7db` |
+| `records` | guard | `research/pooled-division/corpora/records.bz2` | `616e54bd…` | `077c6c54f38afda7` |
+| `random` | guard | `research/pooled-division/corpora/random.bz2` | `69a37c69…` | `bb2c86aa2b3fdab2` |
+
+The files, hashes and harness are those of the reviewed and executed u10 registration
+(`research/u10-one-thread-port-production/`), whose bundle verified all five hashes on the i9.
+
+- **Arms (registered order):**
+  - `mibz2`: the dispatched `target/release/examples/ab` built at `HEAD` by `measure.prepare`;
+    runs `BzReader::parallel` at `threads` (A/A twin of `cand`).
+  - `cand@research/low-thread-worker-only-adopt/child.sh`: `git archive HEAD` built with
+    `cargo build --release --locked --example ab`, execs `ab child mibz2 THREADS FILE ...`.
+  - `base@research/low-thread-worker-only-adopt/child.sh`: `git archive 6a1a0d5a…` built
+    identically with the same toolchain.
+- **Grid & budget:** `threads = [2, 3]`; 4 batches × 6 paired global rounds (`n = 24`), 1
+  discarded warmup per batch; `--settle 0 --unpinned --prespin-ms 100 --sysfs-state`; 60 s
+  pre-batch settle; `batch_seconds = 600`, `budget_seconds = 1200`,
+  `investigation_budget_seconds = 3600`.
+- **Pin invariant:** dispatch only where
+  `git diff --quiet 5bdfd87babae00d7a905b447e19fa95be3b11848 <pin> -- src Cargo.toml Cargo.lock`
+  holds.
+- **Coverage limits (stated before data):** 4 or more threads are unchanged by construction and
+  not measured here; `onebyte` and `pattern` are covered by CI's paired bench at 2 threads.
+
+## Frozen decision rule (`score.py`)
+
+Cells are (corpus, threads) for the five corpora at 2 and 3 threads (10 cells).
+
+1. **Validity (otherwise `INVALID`, nothing concluded):** `verify_bundle` and `verify_grid`
+   pass; the bundled plan's `registration_digest` and `roles` equal the committed recipe's; zero
+   run errors; `n = 24` paired rounds in every cell; every output hash matches the table; in every
+   cell the A/A `mibz2 / cand` wall geometric mean is in `[0.98, 1.02]` (`[0.97, 1.03]` for
+   `runs`) with its 95% interval containing 1, and the base wall `IQR / median <= 0.20`.
+2. **Decision on a valid bundle** (`cand / base`, paired by global round, `geo_ci` 95% intervals;
+   peak RSS ratio = median cand / median base):
+   - **`PASS`** iff all hold:
+     - some Wikidata cell's wall upper bound `< 0.98`;
+     - `bench/primary_tradeoff.assess` over the four Wikidata and text cells is `none` or
+       `delegated` (PERFORMANCE-POLICY §2 rule 2: any Wikidata loss beyond noise, or a text
+       loss outside the delegated envelope, is `owner` and fails this clause);
+     - no guard cell (`runs`, `records`, `random`) has a wall lower bound `> 1.02`;
+     - every cell's median peak RSS ratio `<= 1.10` (§2 rule 4's reporting line).
+   - **`STOP`** otherwise, naming every failing clause. CPU ratios and paired RSS intervals are
+     reported as diagnostics.
+
+These bars replace the claim's draft `stop_test` and the 30 November proposal for this distinct
+rescue: they keep its structure (primary gain, no primary loss beyond noise except as §2 now
+delegates, bounded secondary and memory costs, exact bytes and errors) under the current
+PERFORMANCE-POLICY §2 rules 2–4, and drop the 1-thread cells the rescue does not change.
+
+## Integration and release-gate conditions
+
+- On `STOP`: a scoped `frontier/dead-ends.tsv` row and a delta; the `src/` diff is not merged.
+- On `PASS`, the bundle qualifies the branch for integration only with: exact-head CI green
+  (`rust`, `miri`, `fuzz-smoke`, and the paired CI `bench` under §2 rules 2–4 on all seven
+  corpora); default-build inputs unchanged between the measured candidate and the merge head;
+  RELEASING §2a (no default-path `src/` merge while a release candidate is in preflight or
+  publication); a `Changelog-Performance` trailer, delta and exact-head merge checks. §3.5 then
+  gates its release.
+
+Score: `python3 research/low-thread-worker-only-adopt/score.py BUNDLE.tar.gz`
