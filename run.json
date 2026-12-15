@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "09:43Z sweep: unchanged; 3 running, 2 idle review_ready with live holds, none terminal. native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "09:50Z sweep: v0.5.28 GitHub Release published 09:30:26Z; peer3 writing record PR; peer5 #3397 B5 review posted, opening record PR; peer4 second #3399 review (Miri); peer1 idle awaiting #3399 CI (own check armed); peer2 idle, #3402 validity repair local, hold retry 10:02Z. None terminal; unpushed_work false for idle peers. Note: workstation bench-release-scaling at 233673b9 shows failed (owner-only inspection). native archives=0; verified terminal retirements=0; outstanding custody=5",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-15T09:43:27Z"
+  "updated_at": "2026-12-15T09:51:26Z"
 }
