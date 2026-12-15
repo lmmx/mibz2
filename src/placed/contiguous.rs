@@ -32,6 +32,7 @@ const MAX_OUTPUT: usize = 1 << 30;
 /// metadata limit every 64 KiB even inside an adversarial stripe, before a
 /// list proportional to the entire input can be built. Include the caller.
 fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+    (data.len() as u64).checked_mul(8)?;
     let last = last_probe(data.len());
     let width = last.div_ceil(workers).div_ceil(4).max(1) * 4;
     let scan = |i: usize| {
@@ -90,6 +91,14 @@ struct Decoder {
     syms: SymBuf,
 }
 
+/// Match the 64 MiB limit in stream::Scanner even for a Huffman table
+/// padded with no-op steps. Include the byte containing the first bit.
+/// A conservative refusal near the boundary defers to the stream decoder.
+fn item_window(data: &[u8], bit: u64) -> &[u8] {
+    let until = (bit / 8) as usize + (64 << 20);
+    &data[..until.min(data.len())]
+}
+
 impl Decoder {
     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan.
     /// The column path transfers its scratch allocation to the same buffer.
@@ -101,7 +110,7 @@ impl Decoder {
         buf: &mut Buffer,
         k: Kernels,
     ) -> Option<Plan> {
-        let mut br = Bits::at(data, bit);
+        let mut br = Bits::at(item_window(data, bit), bit);
         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
             &mut br,
             level,
@@ -264,7 +273,10 @@ fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
     let mut bit = 0u64;
     let mut next = 0;
     while bit / 8 < data.len() as u64 {
-        bit += 32;
+        let Some(after_header) = bit.checked_add(32) else {
+            return false;
+        };
+        bit = after_header;
         let Some(level) = header_level(data, bit) else {
             return false;
         };
@@ -422,6 +434,17 @@ mod pooled_contiguous_tests {
         assert_eq!(&dst[..n], raw);
         assert!(bytes[..23].iter().all(|&b| b == 0xad));
         assert!(bytes[23 + n..].iter().all(|&b| b == 0xad));
+    }
+
+    #[test]
+    fn unaligned_item_limit_starts_with_its_first_byte() {
+        let n = 64 << 20;
+        let data = vec![0; n + 64];
+        for bit in 32..40 {
+            assert_eq!(item_window(&data, bit).len(), 4 + n);
+        }
+        assert_eq!(item_window(&data, 40).len(), 5 + n);
+        assert_eq!(item_window(&data[..64], 39).len(), 64);
     }
 
     #[test]
