@@ -1,0 +1,13 @@
+id = "decoder-composition--interval-rle1-tilecrc-production"
+holder = "antigravity"
+instance = "77fd1589cfa25b6f"
+session = "558b8cd11c02"
+claimed_at = "2026-12-15T16:31:24+00:00"
+expires = "2026-12-16T00:31:24+00:00"
+owned_paths = ["research/composition-probes/interval-rle1-tilecrc-production/"]
+mechanisms = ["guarded-interval-rle1-tilecrc-wide-spell-production"]
+programmes = ["decoder-composition"]
+question = "Can transferring #3481 safe interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + 16-code register-packed wide-bitmask collective spelling (EW_V4, forbid(unsafe_code)) into a guarded production OpenCells candidate on post-#3468 master eliminate the random/seq overhead, survive pooled scheduling (BzReader::parallel_in_memory lent/read) and complete contiguous whole-output decode_parallel on Wikidata x4 (charging allocation, verification, and final consumption), preserve additive gains over each constituent (wide-spell alone vs interval-RLE1+tile-CRC alone vs composed), and clear an exact physical i9 cooperative comparison registration?"
+draws_on = ["decoder-composition--bwt-interval-rle1-tilecrc-spell@7f060e134ec598cdba43ac40e6d804cee27eca76"]
+base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
+released = false
