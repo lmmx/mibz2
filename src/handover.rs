@@ -79,7 +79,7 @@ pub(crate) fn move_back_first(
 fn spawn_refused() -> bool {
     #[cfg(test)]
     {
-        REFUSE_SPAWNS.load(std::sync::atomic::Ordering::Relaxed)
+        REFUSE_SPAWNS.with(std::cell::Cell::get)
     }
     #[cfg(not(test))]
     {
@@ -87,9 +87,12 @@ fn spawn_refused() -> bool {
     }
 }
 
-/// Tests: every copier counts as refused, so the fallback writes its piece
+// Tests: every copier counts as refused, so the fallback writes its piece. Per thread, so the
+// refusal test does not leak into tests libtest runs beside it (the copiers' own coverage)
 #[cfg(test)]
-static REFUSE_SPAWNS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+std::thread_local! {
+    static REFUSE_SPAWNS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 
 #[cfg(test)]
 mod b5 {
@@ -156,7 +159,7 @@ mod b5 {
     /// piece: the same bytes, no panic
     #[test]
     fn miri_move_back_first_when_threads_are_refused() {
-        super::REFUSE_SPAWNS.store(true, std::sync::atomic::Ordering::Relaxed);
+        super::REFUSE_SPAWNS.with(|r| r.set(true));
         for n in [0usize, 1, 9, 65, 257] {
             for (step, piece, copiers) in [(0, 0, 3), (64, 1, 2), (300, 3, 5), (7, 0, 4)] {
                 let src: Vec<u8> = (0..n).map(|i| (i * 131 + 7) as u8).collect();
@@ -172,6 +175,6 @@ mod b5 {
                 );
             }
         }
-        super::REFUSE_SPAWNS.store(false, std::sync::atomic::Ordering::Relaxed);
+        super::REFUSE_SPAWNS.with(|r| r.set(false));
     }
 }
