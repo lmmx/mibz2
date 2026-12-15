@@ -1,0 +1,11 @@
+action = "review-x4-and-run"
+by = "codex"
+claim = "decoder-composition--prefix-budget-placement"
+critical = true
+declared_at = 1797351809
+dep = "pr:3486@efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96"
+independent = true
+key = "decoder-composition--prefix-budget-placement--review-x4-and-run"
+next = "Supersedes the unattempted 67301659 review wait. Independent adversarial B5 and queue fitness under LIFECYCLE \u00a73 for #3486 at efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96, before taking the investigation. If fit and green, integrate and request a single cooperative completion row for bench-prefix-budget-placement-i9. Preserve release priority. Verify exact-ready and both receipts, run physical.py --carry PIN and score only the final bundle. Require both 10T Wikidata \u00d71 and \u00d74 on unpinned i9, paired elapsed through fresh Vec, through wall, GB/s and RSS. Same 2,400 s total, no adoption or unchanged repeat."
+priority = 1
+state = "waiting"
