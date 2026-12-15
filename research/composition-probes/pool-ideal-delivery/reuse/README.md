@@ -42,3 +42,39 @@ process RSS. Recommend a subsequent independent physical comparison only if at l
 one upper bound is below one, neither lower bound exceeds one and neither median RSS
 grows by more than 5%. VM results carry no adoption weight. No tuning on the times.
 Budget ends at the parent deadline, 11:46 UTC on 15 December 2026.
+
+## Model evaluation and a mechanism check
+
+Registration `d53787f66`. The hint made zero class errors on this corpus, whose 792
+small and 932 full outputs have disjoint compressed sizes at the chosen threshold.
+Both policies met the 10% rule in 36 of 36 scenarios. Between the shared and hinted
+stacks the modeled differences range from 94,208,000 through 618,496,000 logical bytes
+with median 294,092,800. Each scenario pays one extra allocation. The model permits
+implementation. It makes no prediction for other corpora or for wall time.
+
+Check the mechanism on the same x1 corpus with a counter added to two *separate*
+builds. Record `(n + INLINE).saturating_sub(out.len())` before the resize, the number
+of Open calls and the number of extensions of at least 800 KiB. Use the same
+three-pass consumer with Read and lending and the same byte checks. Report all three
+passes of a single invocation per API and variant. No elapsed-time comparison of
+these instrumented builds. This measures the logical quantity under one schedule.
+The clean paired wall experiment remains decisive for the registered next step.
+
+## Reproduce
+
+Use the same clean source tree and per-process baseline settings as the main experiment.
+Each collection requires a new output directory. Pass the verified single Wikidata file
+as `$input`. The counter builds require new private `counts-*` directories within
+`target/pool-reuse`. In a counter triple, entries give Open attempts, length-extension
+bytes and extensions of at least 800 KiB, in that order.
+
+```sh
+d=research/composition-probes/pool-ideal-delivery/reuse
+python3 "$d/test_paid.py"
+python3 "$d/ledger.py" "$input" > target/ledger.json
+cmp "$d/ledger.json" target/ledger.json
+python3 "$d/stage.py"
+python3 "$d/counts.py" "$input" > target/counts.json
+python3 "$d/paid.py" target/paid --input "$input" > target/paid-score.json
+python3 "$d/paid.py" target/paid
+```
