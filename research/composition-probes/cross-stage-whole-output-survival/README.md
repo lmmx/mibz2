@@ -130,4 +130,14 @@ python3 research/composition-probes/cross-stage-whole-output-survival/bench.py i
 python3 research/composition-probes/cross-stage-whole-output-survival/bench.py stage3 --with-direct --rounds 4 --arms stock e ce sce
 ```
 
-`child.sh` packages `stock`, `e`, `ce`, and `sce` as exact-pin `examples/ab` external children (`*-lend`, `*-read`, `*-whole`) ready for a bounded cooperative physical i9-10900K comparison (behind releases, after independent review and registration under `bench/cooperative/LIFECYCLE.md`).
+`child.sh` and `transfer.py` package the minimal decisive 2×2 physical i9-10900K comparison (`bench/cooperative/bench-cross-stage-spell-direct-i9.json`, protocol in `TRANSFER.md`) over complete contiguous `decode_parallel` output at 10 unrestricted threads on Wikidata ×4 (`838,800,784 B`) plus Wikidata ×1, `text-x8`, `text`, and `random` guards:
+- `stock` (`stock-ab` `mibz2-whole`): unmodified 0.5.30 `decode_parallel`
+- `direct` (`stock-ab` `direct`): `#3528` corrected production direct placement semantics (measured widths `10/10/8/8/3`, never `9`)
+- `spell` (`spell-ab` `mibz2-whole`): `#3492 B3_movups` safe `SelfDesc16` spelling (`#![forbid(unsafe_code)]`) alone
+- `spell-direct` (`spell-ab` `direct`): `#3492 B3_movups` safe spelling composed with `#3528` direct placement
+
+```sh
+# 3. Validate compiled-child handshake, cached builds, and frozen scorer tests
+just validate-bench-cross-stage-spell-direct-i9
+python3 -B research/composition-probes/cross-stage-whole-output-survival/score.py --carry "$(git rev-parse HEAD)"
+```
