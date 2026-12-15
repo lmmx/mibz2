@@ -2576,3 +2576,8 @@ bench-deferred-placement:
 # Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
+
+# Atomic pool diagnostic for decoder-composition--pool-ideal-delivery.
+# The interactions include emission and lending, with independently built paid controls.
+bench-pool-ideal-delivery:
+    bash research/composition-probes/pool-ideal-delivery/physical.sh

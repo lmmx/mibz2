@@ -1,0 +1,264 @@
+--- a/src/pooled.rs
++++ b/src/pooled.rs
+@@ -267,6 +267,7 @@
+             })
+             .collect();
+         let n = cands.len();
++        crate::probe::candidates(&cands, &levels, workers, WINDOW_PER_WORKER * workers);
+         Pool {
+             data,
+             cands,
+@@ -309,35 +310,48 @@
+             };
+             let (bit, level) = (self.cands[i], self.levels[i]);
+             let res = catch_unwind(AssertUnwindSafe(|| {
+-                let mut br = Bits::at(self.data.as_ref(), bit);
+-                let item = block::read_item_compact_with_scratch(
+-                    &mut br,
+-                    level,
+-                    std::mem::take(&mut syms),
+-                    &mut scan,
+-                );
+-                if br.overran() {
+-                    if let Ok((CompactItem::Block(b), _)) = item {
+-                        syms = b.syms;
+-                    } else if let Ok((CompactItem::End(_), Some(s))) | Err((_, s)) = item {
+-                        syms = s;
+-                    }
+-                    return None;
+-                }
+-                let end = br.bit_pos();
+-                let mut b = match item {
+-                    Ok((CompactItem::Block(b), _)) => b,
+-                    Ok((CompactItem::End(_), s)) => {
+-                        if let Some(s) = s {
++                let _block = crate::ideal::enter_block(i as u64);
++                use crate::scan_oracle;
++                let (mut b, end) = if scan_oracle::mode() == scan_oracle::Mode::Replay {
++                    let (b, _) = scan_oracle::replay_header_compact(i as u64)?;
++                    (b, crate::probe::end(i))
++                } else {
++                    let mut br = Bits::at(self.data.as_ref(), bit);
++                    let item = block::read_item_compact_with_scratch(
++                        &mut br,
++                        level,
++                        std::mem::take(&mut syms),
++                        &mut scan,
++                    );
++                    if br.overran() {
++                        if let Ok((CompactItem::Block(b), _)) = item {
++                            syms = b.syms;
++                        } else if let Ok((CompactItem::End(_), Some(s))) | Err((_, s)) = item {
+                             syms = s;
+                         }
+                         return None;
+                     }
+-                    Err((_, s)) => {
+-                        syms = s;
+-                        return None;
++                    let end = br.bit_pos();
++                    let b = match item {
++                        Ok((CompactItem::Block(b), _)) => b,
++                        Ok((CompactItem::End(_), s)) => {
++                            if let Some(s) = s {
++                                syms = s;
++                            }
++                            return None;
++                        }
++                        Err((_, s)) => {
++                            syms = s;
++                            return None;
++                        }
++                    };
++                    scan_oracle::count_scanned();
++                    if scan_oracle::mode() == scan_oracle::Mode::Record {
++                        scan_oracle::record_compact(i as u64, &b);
+                     }
++                    (b, end)
+                 };
++                crate::probe::scanned(i, end);
+                 let crc = b.crc;
+                 let given = out.take();
+                 let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
+@@ -675,6 +689,7 @@
+                 Ok(None)
+             }
+             Err(Fallback) => {
++                crate::probe::reject_fallback();
+                 self.fell_back = true;
+                 self.stop();
+                 Err(self.delivered)
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -627,10 +627,6 @@
+     ) -> Option<(Counts, u32, u32)> {
+         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
+         out.resize(n as usize + INLINE, 0);
+-        #[cfg(feature = "ideal-construction")]
+-        if let Some((lo, hi)) = crate::ideal::construction::keep_interval(records, n, p) {
+-            return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
+-        }
+         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
+             self.construct_first_slot8(records, p, cap, &mut out[..])
+         } else {
+@@ -1067,50 +1063,16 @@
+                     match ic::with_built(idx, n as u32, |b| {
+                         let m = b.m as usize;
+                         debug_assert_eq!(b.edges.len(), m);
+-                        if b.predecessor.is_none()
+-                            && lanes::fits(!b.extra.is_empty(), b.lens.len(), b.m, b.bits)
+-                        {
+-                            let t_copy = std::time::Instant::now();
+-                            if self.edges.len() < m {
+-                                self.edges.reserve_exact(m - self.edges.len());
+-                                self.edges.resize(m, 0);
+-                            }
+-                            self.edges[..m].copy_from_slice(&b.edges[..m]);
+-                            let copy_ns = t_copy.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+-                            let t_walk = std::time::Instant::now();
+-                            lanes::walk(
+-                                &mut self.edges[..m],
+-                                &b.spelling,
+-                                &b.inline16,
+-                                &b.lens,
+-                                n,
+-                                b.mark,
+-                                b.bits,
+-                                &mut self.lanes,
+-                                out,
++                        if !crate::probe::supply(n, out) {
++                            let start = std::time::Instant::now();
++                            self.edges.clear();
++                            self.edges.extend_from_slice(&b.edges);
++                            let copy_ns = start.elapsed().as_nanos() as u64;
++                            measured_walk(
++                                &mut self.tour, &mut self.lanes, &mut self.edges, b.predecessor,
++                                &b.extra, &b.spelling, &b.inline16, &b.lens, n, b.mark, b.bits, out,
++                                (copy_ns, m as u64 * 4),
+                             );
+-                            let walk_ns = t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+-                            ic::record_replay_lanes(
+-                                copy_ns,
+-                                (m * std::mem::size_of::<u32>()) as u64,
+-                                walk_ns,
+-                            );
+-                        } else {
+-                            let t_walk = std::time::Instant::now();
+-                            walk_slices(
+-                                b.predecessor,
+-                                &b.edges,
+-                                &b.extra,
+-                                &b.spelling,
+-                                &b.inline16,
+-                                &b.lens,
+-                                n,
+-                                b.mark,
+-                                b.bits,
+-                                out,
+-                            );
+-                            let walk_ns = t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
+-                            ic::record_replay_fallback(walk_ns);
+                         }
+                         Counts {
+                             n,
+@@ -1200,56 +1162,51 @@
+
+     /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
+     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
+-        #[cfg(feature = "out-scratch-flat")]
+-        if self.tour.try_walk(
+-            &mut self.edges[..m],
+-            self.predecessor.is_none() && self.extra.is_empty(),
+-            mark,
+-            bits,
+-            &self.inline16,
+-            &self.lens,
+-            &self.spelling,
+-            n,
+-            out,
+-        ) {
+-            return;
+-        }
+-        let use_lanes = self.predecessor.is_none()
+-            && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits);
+-        #[cfg(feature = "ideal-construction")]
+-        let t_walk = std::time::Instant::now();
+-        if use_lanes {
+-            lanes::walk(
+-                &mut self.edges[..m],
+-                &self.spelling,
+-                &self.inline16,
+-                &self.lens,
+-                n,
+-                mark,
+-                bits,
+-                &mut self.lanes,
+-                out,
++        if !crate::probe::supply(n, out) {
++            measured_walk(
++                &mut self.tour, &mut self.lanes, &mut self.edges[..m], self.predecessor,
++                &self.extra, &self.spelling, &self.inline16, &self.lens, n, mark, bits, out,
++                (0, 0),
+             );
+-        } else {
+-            walk_slices(
+-                self.predecessor,
+-                &self.edges[..m],
+-                &self.extra,
+-                &self.spelling,
+-                &self.inline16,
+-                &self.lens,
+-                n,
+-                mark,
+-                bits,
+-                out,
+-            );
+-        }
+-        #[cfg(feature = "ideal-construction")]
+-        crate::ideal::construction::record_walk(
+-            use_lanes,
+-            t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+-        );
+-    }
++        }
++    }
++}
++
++// Both real and replay run the production route in the production order. The
++// out-tail tour may overwrite the links, so replay uses a paid scratch copy.
++#[allow(clippy::too_many_arguments)]
++fn measured_walk(
++    tour: &mut out_tail_tour::Arena,
++    arena: &mut lanes::Arena,
++    edges: &mut [u32],
++    predecessor: Option<u32>,
++    extra: &[u32],
++    spelling: &[u8],
++    inline16: &[[u8; INLINE]],
++    lens: &[u8],
++    n: usize,
++    mark: u32,
++    bits: u32,
++    out: &mut Vec<u8>,
++    copy: (u64, u64),
++) {
++    use crate::probe::Route;
++    let start = std::time::Instant::now();
++    let route = if tour.try_walk(
++        edges, predecessor.is_none() && extra.is_empty(), mark, bits,
++        inline16, lens, spelling, n, out,
++    ) {
++        Route::Tour
++    } else if predecessor.is_none()
++        && lanes::fits(!extra.is_empty(), lens.len(), edges.len() as u32, bits)
++    {
++        lanes::walk(edges, spelling, inline16, lens, n, mark, bits, arena, out);
++        Route::Lanes
++    } else {
++        walk_slices(predecessor, edges, extra, spelling, inline16, lens, n, mark, bits, out);
++        Route::Scalar
++    };
++    crate::probe::walked(route, n, out, start.elapsed().as_nanos() as u64, copy);
+ }
+
+ /// Outlined bidirectional XOR wiring: keeping this out of `Kernel::finish` / `StreamDecoder`
