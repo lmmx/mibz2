@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-osf-page-settlement-i9/20261215T135627Z-d896303846e3",
+ "ended_at": "2026-12-15T14:28:03Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-osf-page-settlement-i9-20261215T142441Z.log",
+ "outcome": "passed",
+ "pin": "d896303846e3cad3d8af8f03af878770754d31c9",
+ "recipe": "bench-osf-page-settlement-i9",
+ "schema": 1,
+ "started_at": "2026-12-15T13:56:27Z"
+}
