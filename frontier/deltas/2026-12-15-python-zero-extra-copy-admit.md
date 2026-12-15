@@ -1,0 +1,8 @@
+claim: python-zero-extra-copy
+by: claude-code
+outcome: partial
+evidence: owner direction docs/journal/decisions.md (#3389, merged 9609e3ae); shipped abi3 subset `_readall_from` in python/mibz2/__init__.py at 9609e3ae; boundary audit docs/notebook/2026-11-28-explore-python-abi3-delivery.md §2.4
+
+**What was decided:** consolidation admits `python-zero-extra-copy` to open. Its `needs_louis` asked whether to drop abi3-py310 for per-version wheels. The owner's overnight direction of 15 December (#3389) answers it: keep the existing Python API and the abi3 wheel policy unless he explicitly authorises a distribution change. So `needs_louis` is cleared and the non-abi3 `PyBytesWriter` arm is deferred, not pursued. The abi3 `readall` subset has already shipped. What remains is the 2x peak RSS of whole-stream `read()` and `decompress()`. The claim is narrowed to the abi3 route that the 28 November notebook left open, as mechanism `python-uninit-pybytes-tail-fill`. The result `bytes` is allocated uninitialised through the Limited API, which skips PyO3's zero fill. It is then filled from the tail of the decoded `Vec`, which is shrunk after each window so that its pages are returned as they are consumed. The new FFI is `unsafe` and takes B5 review. The frozen `stop_test` and `done_when` are unchanged. The new arm's decision rule is stated in the question and frozen before data.
+**What's next:** claim it, implement in `src/python.rs` with tests, freeze the A/B contract, measure locally (wall, CPU, VmHWM; wikidata/text at t = 1, 4), get the B5 review, merge, and carry the change into 0.5.28.
+**Incidents:** none

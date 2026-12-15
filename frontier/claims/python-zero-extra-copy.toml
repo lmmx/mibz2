@@ -4,10 +4,10 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "python"]
 priority = 2
-status = "idea"
+status = "open"
 owned_paths = ["src/python.rs", "python/mibz2/__init__.py", "python/tests/", "Cargo.toml"]
-mechanisms = ["python-readall-pybyteswriter", "python-readinto-pybuffer"]
-needs_louis = "Packaging decision if dropping abi3-py310 for per-version CPython wheels: PyO3 0.29 PyBytes::new_with_writer uses CPython native _PyBytes_Resize only under not(Py_LIMITED_API) (delivering -14..-40% wall and -36..-46% peak RSS), and PyBuffer<u8> requires abi3-py311 or not(Py_LIMITED_API). A pure abi3-py310 subset (BZ2Reader.readall() 1 MiB chunks + b''.join) needs no packaging change and saves -7..-11% CPU on open().read()."
+mechanisms = ["python-readall-pybyteswriter", "python-readinto-pybuffer", "python-uninit-pybytes-tail-fill"]
+needs_louis = ""
 question = """
 `docs/journal/2026-11-27-explore/python-binding-dissection.md` audited `src/python.rs` and `python/mibz2/__init__.py` after `#1033` against native Rust `BzReader` ceilings on `wikidata.bz2` (209.7 MB) and `text.bz2` (12.0 MB) at `t = 1, 2, 4`:
 1. `BZ2Reader` does not override `readall()` or `read(-1)`, so both `mibz2.open(path).read()` and `BZ2Reader(path).read()` inherit `io.RawIOBase.readall()` and execute **25,829 × 8 KiB** `readinto` calls on `wikidata.bz2` (`+62%` CPU above native Rust `fill_buf` at `t = 1`, `441–480 MiB` peak RSS = `2.1–2.3×` output).
@@ -17,6 +17,10 @@ question = """
    - `BZ2Reader(path).read()`: wall **-36.4% / -37.6% / -29.8%**, CPU **-20.5% / -20.7% / -15.2%**, peak RSS **-45.9% / -40.7% / -37.5%**;
    - `mibz2.decompress(data)`: wall **-21.8% / -33.1% / -40.4%**, CPU **-15.2% / -18.0% / -16.4%**, peak RSS **-42.7% / -40.9% / -37.1%** (matching native Rust `decode` CPU and RSS!).
    - Also adds safe `Reader::readinto` via `PyBuffer<u8>::as_mut_slice` (`-0.8..-3.7%` CPU on `open_read_1m`/`raw_readinto_1m`, `-9..-10%` RSS at `t=1`). Do NOT add scratch-`PyByteArray` `readinto` to `PyFile` (measured `< 2%` CPU, `+13.6%` RSS at `t=4`).
+Admitted 15 December 2026 (consolidation, delta `2026-12-15-python-zero-extra-copy-admit.md`, on master `9609e3ae`; frozen `stop_test` and `done_when` unchanged). The owner's overnight direction (#3389, docs/journal/decisions.md) answers the packaging question: preserve the existing Python API and the abi3-py310 wheel policy unless he explicitly authorises a distribution change. The non-abi3 `PyBytesWriter` arm is therefore deferred, not taken. The abi3 subset (`BZ2Reader.readall()` 1 MiB chunks + `b"".join`) already shipped (`_readall_from` in `python/mibz2/__init__.py`), so whole-stream `read()` and `decompress()` still peak at about 2x the output. Narrowed to the route the 28 November abi3 notebook (`docs/notebook/2026-11-28-explore-python-abi3-delivery.md` §2.4(b)) left open, mechanism `python-uninit-pybytes-tail-fill`:
+- the result `bytes` is allocated uninitialised through the Limited API (`PyBytes_FromStringAndSize(NULL, n)` + `PyBytes_AsString`, both in abi3-py310), skipping PyO3's `new_with` zero fill, so its pages are not resident until written;
+- the decoded `Vec<u8>` (unchanged `decode`/`decode_parallel`, or a GIL-detached `fill_buf` drain for `Reader` whole reads) is copied into it from the tail in bounded windows, the GIL detached, the `Vec` truncated and `shrink_to_fit` after each window, so a large allocation returns its pages as it is consumed (glibc `mremap` shrink in place);
+- peak RSS falls from about 2x to about 1x output plus one window, one copy as before, no packaging change. The new FFI is `unsafe` and takes B5 independent review. Its own decision rule is frozen in the investigation record before data: byte-exact and malformed-input parity across `python/tests/`, Miri-free safe-copy core tested in Rust, and on `wikidata.bz2` peak `VmHWM` at least 30% lower on `decompress()` and `open().read()` at t = 1 and 4, with wall and CPU no worse than 1.02x, and no regression above 2% on the small-read and `text.bz2` guards.
 """
 why = """
 Directly attacks the largest remaining Python-facing wall and memory overhead in mibz2: whole-file reads (`mibz2.open(path).read()`, `BZ2Reader(path).read()`) and in-memory `mibz2.decompress()` currently pay 2.0-2.3x output peak RSS (~440-480 MiB for a 210 MiB file) and +15-40% extra wall/CPU time over native Rust. Eliminating both in 100% safe Rust brings Python whole-stream delivery to parity with native Rust `decode_parallel`.
