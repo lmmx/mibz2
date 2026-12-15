@@ -13,7 +13,7 @@ use crate::bits::Bits;
 use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
 use crate::bwt::{InverseBwt, OpenCells};
 use crate::pooled::{find_blocks, last_probe};
-use crate::rle::{self, Expand, Run};
+use crate::rle::{self, Run};
 use crate::{crc, mtf, runs, Error, Kernels, Scratch};
 use std::mem;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -168,19 +168,42 @@ impl Buffer {
         // A literal block is already contiguous. Read the CRC from hot
         // scratch instead of rereading the newly faulted destination.
         if self.runs.is_empty() {
+            if self.pre.len() != dst.len() {
+                return None;
+            }
             let sum = !crc::update_with(!0, &self.pre, k);
             dst.copy_from_slice(&self.pre);
             return Some(sum);
         }
-        let mut exp = Expand::new(&self.pre, &self.runs);
-        let mut s = !0;
-        for piece in dst.chunks_mut(PAGE) {
-            if !exp.fill_next(piece) {
-                return None;
+        // We own the complete range. No ring boundary can interrupt
+        // a run or require resuming a partial literal in the next piece.
+        let (mut src, mut end, mut at) = (0, 0, 0);
+        let mut sum = !0;
+        for &(offset, byte, extra) in &self.runs {
+            let from = offset as usize;
+            let literal = self.pre.get(src..from)?;
+            if !literal.is_empty() {
+                let stop = end + literal.len();
+                dst.get_mut(end..stop)?.copy_from_slice(literal);
+                end = stop;
             }
-            s = crc::update_with(s, piece, k);
+            let stop = end + 4 + extra as usize;
+            dst.get_mut(end..stop)?.fill(byte);
+            end = stop;
+            src = from + 5;
+            // CRC only complete tiles, up to the latest written byte.
+            if end - at >= PAGE {
+                let tiled = end / PAGE * PAGE;
+                sum = crc::update_with(sum, &dst[at..tiled], k);
+                at = tiled;
+            }
         }
-        Some(!s)
+        let rest = self.pre.get(src..)?;
+        if dst.len() - end != rest.len() {
+            return None;
+        }
+        dst[end..].copy_from_slice(rest);
+        Some(!crc::update_with(sum, &dst[at..], k))
     }
 }
 
@@ -757,5 +780,38 @@ mod pooled_contiguous_tests {
             recover(&enc, 4, out).unwrap_err(),
             crate::decode_parallel(&enc, 4).unwrap_err()
         );
+    }
+
+    #[test]
+    fn linear_finish_matches_the_ring_at_run_and_tile_boundaries() {
+        let k = Kernels::detect();
+        for lead in [0, 1, PAGE - 1, PAGE, PAGE + 1, PAGE * 3 - 2] {
+            let mut buf = Buffer {
+                pre: (0..lead).map(|i| (i % 31) as u8).collect(),
+                ..Default::default()
+            };
+            for count in 0..=255u8 {
+                let c = 45 + count % 191;
+                buf.pre.extend_from_slice(&[c, c, c, c, count]);
+                if count % 3 == 0 {
+                    buf.pre.extend_from_slice(b"abc");
+                }
+            }
+            buf.pre.extend_from_slice(b"tail");
+            let total = rle::plan(&buf.pre, &mut buf.runs, k).unwrap();
+            let mut expected = vec![0; total];
+            let mut expander = rle::Expand::new(&buf.pre, &buf.runs);
+            for piece in expected.chunks_mut(331) {
+                assert!(expander.fill_next(piece));
+            }
+            let mut actual = vec![0x5d; total + 32];
+            let crc = buf.finish(&mut actual[15..15 + total], k);
+            assert_eq!(crc, Some(crate::crc::crc32(&expected, k)));
+            assert!(actual[15..15 + total] == expected);
+            assert_eq!(&actual[..15], &[0x5d; 15]);
+            assert_eq!(&actual[15 + total..], &[0x5d; 17]);
+            assert!(buf.finish(&mut actual[..total - 1], k).is_none());
+            assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
     }
 }
