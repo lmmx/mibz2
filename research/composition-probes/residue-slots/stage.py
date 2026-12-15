@@ -13,7 +13,7 @@ PREV = "7876bc7d4d6a8ab87cf90a2b098c6eb292cea078"
 P = "research/composition-probes/retained-rank-events"
 
 
-def build(d, role):
+def build(d, role, form):
     assert __debug__ and (ROOT / "target").resolve() in d.resolve().parents
     with tempfile.TemporaryDirectory() as tmp:
         h = Path(tmp) / P
@@ -72,6 +72,10 @@ def build(d, role):
             "std::array::from_fn(|a| (ends[a] - starts[a]) / 2)",
             "snapshot(&ends, &base, &starts)",
         )
+        if form == "packed":
+            from compact import narrow
+
+            narrow(h, old)
         old.stage(d.resolve(), role)
 
 
@@ -79,5 +83,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("d", type=Path)
     p.add_argument("--role", choices=["micro", "order"], default="micro")
+    p.add_argument("--form", choices=["wide", "packed"], default="wide")
     a = p.parse_args()
-    build(a.d, a.role)
+    build(a.d, a.role, a.form)
