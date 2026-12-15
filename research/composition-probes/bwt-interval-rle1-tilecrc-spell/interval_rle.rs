@@ -100,8 +100,9 @@ pub(crate) fn swar_u128_has_interior_quartet(arr: [u8; INLINE], len: usize) -> b
     z != 0
 }
 
-/// Fast one-pass scan of a newly created unique `LONG` word (`len >= 17`) to certify whether it
-/// contains any interior quartet (`k + 4 < len`) and count its trailing run length (`1..=4`).
+/// Fast SWAR-u128 13-byte-stride scan of a newly created unique `LONG` word (`len >= 17`) to
+/// certify whether it contains any interior quartet (`k + 4 < len`) and count its trailing run
+/// length (`1..=4`). Zero `unsafe`, zero false negatives.
 #[inline]
 pub(crate) fn scan_long_word_flags(bytes: &[u8]) -> u8 {
     let len = bytes.len();
@@ -117,18 +118,27 @@ pub(crate) fn scan_long_word_flags(bytes: &[u8]) -> u8 {
             }
         }
     }
+    const MASK13: u128 = !0u128 << (13 * 8);
+    const LO: u128 = 0x0101_0101_0101_0101_0101_0101_0101_0101;
+    const HI: u128 = 0x8080_8080_8080_8080_8080_8080_8080_8080;
+    let check16 = |slice: &[u8]| -> bool {
+        let u = u128::from_le_bytes(slice.try_into().unwrap());
+        let d = u ^ (u >> 8);
+        let q = d | (d >> 8) | (d >> 16) | MASK13;
+        (q.wrapping_sub(LO) & !q & HI) != 0
+    };
     let mut has_int = 0u8;
-    // Check k in 0..len-4 for bytes[k]==bytes[k+1]==bytes[k+2]==bytes[k+3]
-    // Use u32 loads (safe, 4 bytes at a time) checking adjacent equality via XOR.
     let mut i = 0usize;
-    let end = len - 4;
-    while i < end {
-        let c = bytes[i];
-        if bytes[i + 1] == c && bytes[i + 2] == c && bytes[i + 3] == c {
+    let limit = len - 17;
+    while i < limit {
+        if check16(&bytes[i..i + 16]) {
             has_int = 1;
             break;
         }
-        i += 1;
+        i += 13;
+    }
+    if has_int == 0 && check16(&bytes[limit..limit + 16]) {
+        has_int = 1;
     }
     (has_int << 3) | suff
 }
@@ -674,7 +684,6 @@ pub(super) fn try_pre_tour_rle1(
                 }
 
                 // Fast negative certificate: does ANY aa_band for byte `a` overlap [lo2, hi2)?
-                // (Since aa_bands[s0..s1] is sorted by y, just check [first, last] range!)
                 if aa_bands[s1 - 1].y_last < lo2 || aa_bands[s0].y_first >= hi2 {
                     continue;
                 }
