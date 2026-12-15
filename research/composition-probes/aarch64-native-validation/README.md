@@ -57,3 +57,4 @@ frozen `stop_test` clause 2?
 
 - `tests (macos-15)`: clippy failed on pre-existing non-Linux lints (`src/trace.rs:542`, `unused_mut` off Linux). Those are outside the stop test, which asks for x86_64 and aarch64 Linux clippy. The workflow now runs clippy on Linux only, so this needed no source change.
 - `miri`: interpretation stopped at the aarch64 prefetch's inline asm (`src/bwt.rs`, reached through the runs tests' block check). The asm is now skipped under Miri, since a prefetch is only a hint. Locally, the CRC (PMULL) and RLE1 (NEON) Miri tests had already passed.
+- Local Miri (aarch64 target, `+aes`) after the prefetch gate: `runs::tests::miri_runs_front_edges` and `miri_runs_front_word_boundaries_and_edges` pass (NEON `front_neon`), alongside the CRC and RLE1 Miri tests that passed earlier.
