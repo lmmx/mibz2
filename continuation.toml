@@ -9,3 +9,6 @@ key = "decoder-composition--whole-pool-parallel-copy--integrate-whole-i9"
 next = "Check #3429 at 1827a6b3ec8fcfe56688ed5833eac5fff81d7459 and independent review 6349220190 FIT TO QUEUE, current master and exact-head CI. If green, carry the frozen comparison with score.py --carry, integrate research only then obtain the verified completion row for bench-whole-pool-parallel-copy-i9 under LIFECYCLE section 3, after release work. Signal only the exact reviewed pin. Keep the 2400s budget and preserve branch research/whole-pool-parallel-copy. Verify final receipt and read back using score.py. Staged clippy, 8 cases including corpus parity at all registered cells, 22 VM release wrapper arms and the non-i9 pooled refusal checked. No i9 result yet."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-6c95db88232b1547"
+waiter_session = "a361da22dbcd"
+waiter_until = 1797332824
