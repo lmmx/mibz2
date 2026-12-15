@@ -695,10 +695,10 @@ pub fn decode_placed(data: &[u8], threads: usize, ring: usize) -> Result<Vec<u8>
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    pub(super) fn bzip2(text: &[u8], level: &str) -> Vec<u8> {
+    pub(crate) fn bzip2(text: &[u8], level: &str) -> Vec<u8> {
         let mut c = std::process::Command::new("bzip2")
             .args(["-c", level])
             .stdin(std::process::Stdio::piped())
@@ -717,7 +717,7 @@ mod tests {
         enc
     }
 
-    pub(super) fn text(n: u32) -> Vec<u8> {
+    pub(crate) fn text(n: u32) -> Vec<u8> {
         (0..n)
             .flat_map(|i| {
                 format!("{} {}\n", i % 977, i.wrapping_mul(2_654_435_761) % 13).into_bytes()

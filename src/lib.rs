@@ -1074,20 +1074,22 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
 /// helper thread first-touches it ahead of the copies (`whole`)
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
-    // On the measured cell only (`parallel::pool_workers_here`: the i9 unpinned from ten
-    // threads), one guarded attempt decodes straight into one contiguous destination
-    // (`placed::contiguous::budget`, #3486). Any refusal drops it whole and production
-    // decides the result or the exact error.
-    if let Some(workers) = parallel::pool_workers_here(threads, Kernels::detect()) {
-        if let Some((out, _)) = placed::contiguous::budget::attempt_budget(
-            data,
-            workers,
-            placed::contiguous::MAX_OUTPUT,
-        ) {
-            return Ok(out);
-        }
+    if let Some((out, _)) = decode_parallel_direct(data, threads) {
+        return Ok(out);
     }
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
+}
+
+/// On the measured cell only (`parallel::pool_workers_here`: the i9 unpinned from ten
+/// threads), one guarded attempt decodes straight into one contiguous destination
+/// (`placed::contiguous::budget`, #3486). Admission is only the eligibility test: the
+/// attempt asks for the `threads` requested, as the measured adapter did (its own cap of
+/// ten includes the caller), not the count the old pool takes (nine on the service
+/// topology). Any refusal drops the attempt whole and production decides the result or
+/// the exact error. Returns the output and the workers the attempt used.
+pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
+    parallel::pool_workers_here(threads, Kernels::detect())?;
+    placed::contiguous::budget::attempt_budget(data, threads, placed::contiguous::MAX_OUTPUT)
 }
 
 /// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny

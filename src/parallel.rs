@@ -5197,6 +5197,48 @@ mod plan_tests {
         })
     }
 
+    /// The direct contiguous placement (#3486) asks for the threads requested, as the
+    /// measured adapter did (the weight rule then caps it at ten, or eight on dense
+    /// streams), not the nine workers the old pool takes on the service topology (#3529):
+    /// admission is only the eligibility test.
+    #[test]
+    fn direct_placement_keeps_the_measured_width() {
+        let i9 = Machine::service_target();
+        let mut x = 0x9e3779b97f4a7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        // six words at random: about 19x, so the compressed bits are below the row weight,
+        // which is the Wikidata projection (ten); five letters at random: about 3x (eight)
+        let words: Vec<Vec<u8>> = (0..6)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let mut dense = Vec::new();
+        while dense.len() < 6_000_000 {
+            dense.extend_from_slice(&words[(next() % 6) as usize]);
+        }
+        let sparse: Vec<u8> = (0..4_000_000).map(|_| (next() % 5) as u8 + b'a').collect();
+        for (raw, want) in [(&dense, 10), (&sparse, 8)] {
+            let enc = crate::placed::tests::bzip2(raw, "-1");
+            for t in [10, 12, 16, 20] {
+                let (out, used) =
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t))
+                        .unwrap_or_else(|| panic!("direct placement refused at {t}"));
+                assert_eq!(&out, raw, "{t}");
+                assert_eq!(used, want, "{t}: workers the attempt used, never nine");
+            }
+            // off the cell the old route is untouched and nothing is attempted
+            for t in [1, 4, 8, 9] {
+                assert!(
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t)).is_none()
+                );
+            }
+        }
+    }
+
     /// The unpinned cells from 10 threads (#145, the Researcher's REVIEW 6943617731, then
     /// journal §76): on the measured i9 unpinned at 10, 12, 16 and 20 threads asked (and every
     /// other count from 10), the default decoder, through each public entry point, is lazy,

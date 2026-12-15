@@ -60,7 +60,12 @@ def stage(dest):
         ["git", "archive", "HEAD", *others, *(PROBE / name for name in SOURCE)], cwd=ROOT
     )
     sp.run(["tar", "-x", "-C", dest], check=True, input=archive)
-    base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+    try:
+        base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+    except sp.CalledProcessError:
+        # a shallow checkout (CI fetches two commits) has no such tree: fetch exactly it
+        sp.run(["git", "fetch", "--no-tags", "--depth=1", "origin", BASELINE], cwd=ROOT, check=True)
+        base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
     sp.run(["tar", "-x", "-C", dest], check=True, input=base)
     src = dest / "src"
     probe = dest / PROBE
