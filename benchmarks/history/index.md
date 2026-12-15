@@ -880,6 +880,36 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
 
+### 0.5.28: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.28), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered. Its harness is 0.5.28's own examples/ab.rs at 233673b9a921fdf589c1304f24b2674f936a2fc5. Placement: ab's --spread confines a run of 10 threads or fewer to one CPU per core (CPUs 0-9), off the whole machine, where parallel\_in\_memory is BzReader::parallel by design; from 12 threads the run is unpinned and the whole-block pool dispatches. Evidence: `release-scaling/in-memory-20261215T093304Z.tar.gz` (sha256 `00c83b4cd863…`).
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 613 | 590 | 608 | 597 | \+1.6% (−2.5, +6.0) | −1.9% (−6.5, +2.8) |
+| 2 | 1,039 | 1,041 | 1,048 | 1,033 | −0.2% (−1.7, +1.3) | \+1.4% (−2.2, +5.1) |
+| 4 | 2,490 | 2,425 | 2,504 | 2,451 | \+1.5% (−1.6, +4.7) | \+1.1% (−0.0, +2.2) |
+| 8 | 4,594 | 4,519 | 4,592 | 4,521 | −0.9% (−4.0, +2.3) | −0.1% (−0.7, +0.6) |
+| 10 | 4,815 | 4,761 | 4,865 | 4,847 | \+1.8% (+1.0, +2.7) **slower** | \+1.2% (+0.2, +2.3) **slower** |
+| 12 | 5,184 | 5,105 | 4,719 | 4,697 | −10.5% (−16.1, −4.5) **faster** | −10.0% (−13.0, −7.0) **faster** |
+| 16 | 5,183 | 4,902 | 4,696 | 4,848 | −4.0% (−8.5, +0.6) | −10.0% (−12.7, −7.4) **faster** |
+| 20 | 5,145 | 4,920 | 4,830 | 4,850 | −3.8% (−8.0, +0.6) | −8.1% (−11.8, −4.2) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 630 | 620 | 632 | 618 | −1.4% (−4.8, +2.1) | −0.3% (−1.7, +1.0) |
+| 2 | 1,064 | 1,065 | 1,068 | 1,066 | \+1.0% (−0.8, +2.8) | \+0.1% (−2.5, +2.8) |
+| 4 | 2,609 | 2,629 | 2,643 | 2,626 | \+0.1% (−0.8, +1.0) | \+1.0% (−0.8, +2.9) |
+| 8 | 5,021 | 4,980 | 5,022 | 4,996 | \+0.5% (−1.0, +2.0) | −0.1% (−1.0, +0.8) |
+| 10 | 5,418 | 5,382 | 5,440 | 5,376 | \+0.1% (−0.3, +0.6) | \+0.5% (+0.1, +0.9) **slower** |
+| 12 | 6,093 | 5,936 | 5,413 | 5,336 | −12.6% (−17.2, −7.8) **faster** | −12.1% (−14.4, −9.7) **faster** |
+| 16 | 6,099 | 5,834 | 5,401 | 5,374 | −8.8% (−11.5, −6.0) **faster** | −11.2% (−15.6, −6.6) **faster** |
+| 20 | 6,002 | 5,822 | 5,425 | 5,316 | −12.3% (−17.5, −6.7) **faster** | −13.3% (−16.6, −9.9) **faster** |
+
 ### 0.5.27: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
 One release build (0.5.27), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered. Its harness is examples/ab.rs at 638a3bf1bd92f678f25f7d859ed0a31a79c2cab4: 0.5.27's own ab predates the in-memory arms. Placement: ab's --spread confines a run of 10 threads or fewer to one CPU per core (CPUs 0-9), off the whole machine, where parallel\_in\_memory is BzReader::parallel by design; from 12 threads the run is unpinned and the whole-block pool dispatches. The research screen ran unpinned at 10 threads, where its 6.30 GB/s was measured. Evidence: `release-scaling/in-memory-20261214T234612Z.tar.gz` (sha256 `9c6f29a7d73f…`).
@@ -952,6 +982,11 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 ### 0.5.28
 
 15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0528---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28>)
+
+- Leaner, faster one-thread and Python decoding. One-thread decoding of the Wikidata dump is 12% faster on an Intel i9-10900K (26% on the release check) and uses 40% less peak memory, and Python's whole-output calls no longer hold the decompressed data twice, cutting their peak memory by 36–45%.
+- Streaming reader at high thread counts. `BzReader::parallel` is unchanged by this release, but its two release checks against 0.5.27 each found one high-thread Wikidata cell slower beyond noise, a different one each time and neither repeating in the other run: 20 threads 1.5% slower (1.0150 \[1.0003, 1.0299\]; 1.0060 in…
+
+**Changes:** One-thread decoding routes each block to the cheaper kernel ([\#3047](<https://github.com/lmmx/mibz2/pull/3047>)); Python holds each output once ([\#3394](<https://github.com/lmmx/mibz2/pull/3394>)).
 
 ### 0.5.27
 
