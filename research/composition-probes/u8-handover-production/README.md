@@ -96,3 +96,23 @@ worker working sets and the scanner; that is the registered `bench-u8h-adopt-i9`
 CI's `occupancy` job failed at `b2afb8fc`. Its memory ledger still priced the symbol slot at two
 bytes a symbol; `e1b46ab3` corrects the ledger, and the registration is re-pinned there
 (`adopt/ADOPTION.md`).
+
+## CI's paired bench at the rebased head `b944b13c` (base `89435dc2`, the registered pins' decoder)
+
+[Run 49450880182](https://github.com/lmmx/mibz2/actions/runs/49450880182), EPYC 7763, 4 vCPUs on
+2 cores, 10 paired rounds; every run byte-identical. Wall change (95% interval), with CPU and peak
+RSS where they matter:
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | −2.2% (−5.1, +0.7) | −1.1% (−2.2, +0.0) | **−1.7% (−3.2, −0.1)** | −0.6 / −3.4 / −1.1% |
+| text | −0.5% | −1.2% (CPU **−3.1%**) | −3.3% (−6.8, +0.4) | −2.6 / −9.6 / −4.4% |
+| random | −2.9% | **−4.1% (−7.0, −1.2)** | **−5.8% (−9.7, −1.8)** | −3.7 / −9.8 / −9.6% |
+| records | −0.8% | −1.2% | −2.0% | −3.3 / −8.8 / −8.0% |
+| runs | −0.1% | +0.0% | −1.7% | ~0 |
+| pattern | +0.9% | +1.0% (CPU **+4.0% (+0.5, +7.5)**) | −0.2% (CPU +5.0%) | ~0 |
+| onebyte | +1.8% | −1.9% | +0.2% | ~0 |
+
+§2: a primary gain beyond noise on Wikidata (4T) and no wall loss beyond noise anywhere, so it is
+accepted on CI's bench. The `pattern` CPU rise at 2T (no wall change; a 1.1 kB corpus decoding in
+21 ms) is a §2d cost to weigh, not a veto. The i9 transfer screen (§2c) remains the merge gate.
