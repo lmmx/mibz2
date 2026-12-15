@@ -9,4 +9,4 @@ mechanisms = ["open-workers-4-7"]
 programmes = ["decoder-composition"]
 question = "Carry the #3431 four-to-seven full-count OpenCells default (open-workers.patch) onto current master, with production transfer evidence for the public default at five pinned threads, to ordinary production integration and the 0.5.30 release."
 base = "bda939ab8b042382faa663637ac253c88376947d"
-released = false
+released = true
