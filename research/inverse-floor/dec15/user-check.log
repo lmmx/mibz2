@@ -1,0 +1,5 @@
+All permutations through 8, two-row groups {'segments': 92465, 'actual skips': 14639, 'cases': 46233, 'certified groups': 20099, 'anchor vetoes': 10231, 'offered': 29967, 'overlap starts': 11865, 'gapped groups': 5534}
+Monotone fragments, eight-row groups {'certified groups': 16947, 'gapped groups': 16938, 'offered': 133604, 'anchor vetoes': 1972, 'overlap starts': 73688, 'segments': 3000, 'actual skips': 62566, 'cases': 1000}
+Option 0 candidate rows 19222225 in bands >=16 14785641
+Aligned eight-row geometric lower bound before guards 9852604
+These are potential rows, never a count of visits saved.

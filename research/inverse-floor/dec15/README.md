@@ -500,3 +500,99 @@ binaries, i9 regime, wrapper, final and ended receipts. From reviewed
 pin run `python3 -B research/composition-probes/osf-page-settlement/score.py BUNDLE READY_SHA`
 on the extracted bundle. Record the adverse or positive decision, do
 not infer a verdict from a batch. Latest at 12:39 queued behind release.
+
+## 12:39–12:56 · the owner's first-wire challenge
+
+[Replay of the attached Python check](user-check.log) on pair.tsv, option 0.
+The 14,785,641 and 9,852,604 counts concern geometry. In an increasing
+eight-tuple, y7 ≥ y0 + 7, hence q = 8 ceil(y0 / 8) lies between them.
+A single sampled interval containing q and enclosing both endpoints
+certifies **every** y. It need not contain consecutive y's. Compute
+P(y) from the target slice at y minus its base plus its high epoch.
+Both literal codes are known. Check each y for an anchor independently
+and store the final two-letter tagged P²(x) or the original P(x) once.
+There is no wait for completed destination links. An audit-only reference
+materialises every ordinary edge and checks replacements. Sorted literal
+pieces are also checked directly. The tour audit counts pair codes actually
+read and checks steps + pairs = retained count. The timed mixed tour
+keeps the upper bound and anchor cycle test, using the distance argument
+above for the rest. Failed tours walk from the protected primary using
+the mixed labels. This is experimental code, with pinned byte checks and
+the original error/CRC path, without production validation of every
+possible malformed input.
+
+[C++ reconstruction](cuts.cpp) over 233 large blocks of ×1, [matrix](cuts.tsv).
+Each new split restarts groups at the fragment beginning. Equal increasing
+spelling alone gives 13,552,560 common-target rows. Requiring consecutive
+ordinals in the same original queues on both sides leaves 10,797,560.
+Also split by epoch and ordinal / 1008 chunk, leaving 9,562,816. The
+encoding [43,107)² fits 8,535,136. Independent of this reconstruction,
+[real Rust OutQ](first.rs) also splits at the implementation's band
+boundaries. [Audit](first.log) of 26,567,581 retained rows gives
+
+|After guard in mode 2|Rows|
+|---|---:|
+|Source literal|21,672,913|
+|Complete eight|20,063,368|
+|Common target literal band|8,973,144|
+|Same target epoch|8,614,480|
+|Same physical fragment|8,055,920|
+|Fits pair code|7,139,568|
+|Veto 5,947 anchors|7,133,621|
+|Actually skips a visit|4,839,598|
+
+3,488,082 overlapping starts. 1,175,560 rows in groups with consecutive
+y's. About 1.39M within a single 64-byte target line (allocator alignment
+varies), 1,137,192 skips under this restriction. Zero discrepancies and
+no tour retries. Per ×1 the u32 directory is 13,285,132 logical bytes,
+peak 115,804 per block, plus peak 256,224 B fragment storage, 28,952 B
+anchor bits and 4096 × 17 B of pair spelling and length. These are
+payloads and per-array peaks, not a simultaneous RSS or DRAM measure.
+
+[One-worker ×1](first-meter.log) instrumented median wiring in ms,
+ordinary mode 0 14.235, fragment-only 4 15.066, directory-only 1
+22.895 including 7.742 directory, join 2 48.830, pitch-64 join 5 49.255.
+Mode 6 moves through eligible targets in order without rank sampling,
+64.142 ms. Literal sources arrive in increasing y within the same code.
+[Whole ×4](first-vm.log) geometric elapsed vs 0, mode 2 1.1046
+[1.0628,1.1482], mode 1 1.0315 [0.9862,1.0788]. These use generic
+rustc optimised code and the overlay control. first-meter-no-report.log
+is the original driver missing reports, superseded by first-meter.log.
+
+[Tile](tile.rs) packs lo, length, byte offset, epoch, code in 20+10+20+4+6
+bits. Decline overflow slices individually. At pitch 32, mode 2 gets
+4,676,389 skips and mode 4 publishes opportunistically in the same pass
+(2,654,176), [elapsed ratios](tile-vm.log) 1.0788 and 1.0789. Mode 3
+tries contiguous y only. Mode 5 adds dictionary setup to directory
+construction without pairs. [Coalescing](merge.log) neighbouring bands
+with identical code, epoch and adjacent slices plus pitch 8 **matches
+the independent model**. 8,535,136 before veto, 8,527,967 after, 4,502,255
+overlapping starts, 5,631,149 realised. [Elapsed](merge-vm.log) 1.0766
+[1.0385,1.116]. This is why maximising the count lost priority.
+
+[Middle](middle.rs) removes the directory completely. For intermediate
+rank y, its retained letter selects the next incoming cursor, which gives
+x with P(x)=y and the source spelling. Meanwhile the literal outgoing
+pieces can be streamed in increasing order of their domains, yielding
+P(y) and its code from the original Q. Every x receives one final write.
+[Audit](middle.log) 16,349,191 offered, 14,513,563 overlapping, 8,803,565
+actual, [elapsed](middle-vm.log) 1.2628 [1.1974,1.3319]. The weak point
+is this change of write order. See native isolation below.
+
+```sh
+g++ -std=c++20 -O3 -march=native cuts.cpp -o /tmp/cuts
+/tmp/cuts "$w" >/tmp/cuts.tsv
+python3 cuts.py /tmp/cuts.tsv
+for variant in first middle tile; do
+  python3 "$variant.py" "/tmp/$variant-a" audit
+  "/tmp/$variant-a/test" "$w" /tmp/w 4 ''
+done
+python3 tile.py /tmp/merge-a audit merge fine
+/tmp/merge-a/test "$w" /tmp/w 4 ''
+bash first_run.sh /tmp/f first "$w" /tmp/x4 /tmp/w 6 first
+bash first_run.sh /tmp/m middle "$w" /tmp/x4 /tmp/w 3 middle
+bash first_run.sh /tmp/t tile "$w" /tmp/x4 /tmp/w 5 tile
+bash first_run.sh /tmp/d tile "$w" /tmp/x4 /tmp/w 5 merge merge fine
+python3 firstcost.py first.log first-meter.log middle.log tile.log merge.log
+python3 prices.py first-vm.log middle-vm.log tile-vm.log merge-vm.log
+```
