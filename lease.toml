@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial code, B5 safety, and frozen cooperative physical-recipe review of PR #3503 (decoder-composition--flat-outq-wide-spell-lifetime) at exact head c519ca1c3aec60fc5ab3337c70b696ffc122c8ff, plus verification of integration readiness and exact-head fitness verdict."
 draws_on = ["decoder-composition--flat-outq-wide-spell-lifetime@c519ca1c3aec60fc5ab3337c70b696ffc122c8ff"]
 base = "78358b211829c098fc2f73dd93f182591b4a3640"
-released = false
+released = true
