@@ -5,11 +5,11 @@
   "custodian": "50c6587e3c83f961",
   "custody_deadline": "2026-12-15T15:41:58Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; Peers 1-2 retired after independent depart --repo exit 0, merged PRs (#3464 c594da2c SCOPED STOP; #3470 37943ac9e SCOPED STOP), holds released=true on origin, no active processes, native kills succeeded; Peers 3-6 active; bounded join active, no refill; custody deadline 2026-12-15T15:41:58Z; native archives=0; verified terminal retirements=2; outstanding custody=4",
+  "reason": "pref swarm, owner bound 6; Peers 1, 2, 4, 5 retired after independent depart --repo exit 0, origin handoff/merge verification (#3464 c594da2c SCOPED STOP; #3470 37943ac9e SCOPED STOP; #3471 ca7f99ca Rule 3 candidate; #3475 open durable handoff at 3ad476d6 Rule 1 pass), holds released=true on origin, no active processes, native kills succeeded; Peers 3 and 6 active; bounded join active, no refill; custody deadline 2026-12-15T15:41:58Z; native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:41:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T15:12:58Z"
+  "updated_at": "2026-12-15T15:16:33Z"
 }
