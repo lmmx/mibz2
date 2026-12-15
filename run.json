@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "02:11Z sweep: peer 1 archived (#3394 merged bb6d710c, python-zero-extra-copy closed #3403, hold released, READY TO ARCHIVE, unpushed_work false). release-0-5-28 re-pinned at bb6d710c, preflight running (peer 4). Peers 4, 5 running; peers 3, 6 idle with own armed checks. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "02:18Z sweep: peers 3, 4, 5, 6 all running, none terminal. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-15T02:12:23Z"
+  "updated_at": "2026-12-15T02:18:40Z"
 }
