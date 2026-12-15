@@ -266,3 +266,14 @@ settles the `pattern` 2T risk CI's seventh run raised, which the i9 panels do no
 exact-head CI; `adopt.py --carry` at that head; a ledger row; and RELEASING §2a (0.5.28, in §3.5
 preflight, publishes first). Not covered here: the in-memory contract, to be read in the next
 release's in-memory History run (review 6344227534's note 1).
+
+**CI's paired bench at the integration head `189c8c3` against master `1594c5b`** ([run 49487973011](https://github.com/lmmx/mibz2/actions/runs/49487973011), AMD EPYC 7763; every run byte-identical): Wikidata 1T/2T/4T +0.3% / +0.3% / −1.0%, within noise; **text 4T −6.4% (−11.0, −1.7) faster**; random 1T −1.7% and 4T −3.0% faster; records 2T −3.6% faster; pattern 1T/2T/4T −1.7% / +2.5% (−9.5, +16.1) / −1.4%, within noise; peak RSS −7.0% text 4T, −7.6..−10.1% random/records 2–4T. §2 at this head: a primary gain beyond noise (text 4T), no primary or secondary loss beyond noise, every point under +2.5%, memory lower. The `pattern` 2T risk from the seventh run is not repeated here.
+
+## Handoff (15 December 08:2xZ)
+
+The investigation's measurement is complete: frozen C6 verdict ADOPT (#3418). #3399 is mergeable at
+`189c8c3b` (master merged in, records only; `adopt.py --carry` holds; exact-head CI green; CI's paired
+bench at that head passes §2). Two gates remain, neither this investigation's to clear: an
+independent B5 review of the new `unsafe` AVX2 kernels, and 0.5.28's publication (RELEASING §2a;
+0.5.28 waits on the owner's §3.5 waiver). The exact next action is the continuation
+`decoder-composition--u8-handover-production--merge` (pin `claim:release-0-5-28=done`) on origin.
