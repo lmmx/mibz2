@@ -81,3 +81,18 @@ Every arm must pass **100%** before any timing is accepted:
 - **Fix 3 (Deterministic `s1 < 33 => s2 >= 33` inside `step_pair_slow`):** Eliminate redundant slow-path branch on `s2`.
 - **Fix 4 (Scientific control + linear 64B test):** Measure `S0_stock`, `S1_step32_cold` (single-literal 64B `STEPS` + outlined cold paths), `P32v2_lin` (32B linear), `P32v2_quad` (32B 4-quadrant), `P32v2_64b_lin` (64B pre-XORed linear, 0 `vpxor`), and `P32v2_lin_u8s` side-by-side under `objdump`, Callgrind, and paired `default` + `jcc32` timing.
 
+### Attempt 2 (`77bca54d5`) — Frozen Verdict: NEGATIVE (Control Exposed `call`-Pollution Tax)
+- `driver_default front2 wikidata.bz2` (n=9): `S0_stock` `65.33 ms`, **`S1_step32_cold` (control!) `76.15 ms` (`1.1783×`)**, `P32v2_lin` `78.52 ms` (`1.1943×`), `P32v2_quad` `89.44 ms` (`1.3687×`), `P32v2_64b_lin` `79.69 ms` (`1.2089×`), `P32v2_lin_u8s` `80.10 ms` (`1.1995×`).
+- `driver_default front2 text.bz2` (n=9): `S0_stock` `24.59 ms`, **`S1_step32_cold` `29.45 ms` (`1.1974×`)**, `P32v2_lin` `30.75 ms` (`1.2505×`), `P32v2_64b_lin` `30.74 ms` (`1.2512×`).
+- **Diagnostic proof via `S1_step32_cold` control + Callgrind (`text.bz2`) + `objdump`:**
+  - `S0_stock` (`front_avx2_u8`, leaf function, 0 `call`s): `Ir=162.54M`, `Dr=30.79M`, `Dw=18.61M`, `D1mr=373,893`, `Bc=18.86M`, `Bcm=567,724`.
+  - `S1_step32_cold` (identical algorithm, outlined `call`s): `Ir=194.88M` (`+32.34M`!!), `Dr=38.82M` (`+8.03M`!), `Dw=20.04M`, `D1mr=373,863`, `Bcm=567,859`.
+  - `P32v2_lin`: `Ir=183.84M` (`-11.0M` vs S1), `Dr=23.35M` (`-15.5M` vs S1), **`Dw=14.43M` (`-4.2M` vs S0!)**, `D1mr=645,097` (`+271k`), `Bcm=718,145` (`+150k`).
+  - `P32v2_64b_lin`: `Ir=173.13M` (`-21.8M` vs S1), `Dr=28.26M`, **`Dw=14.43M`**, `D1mr=1,012,597` (`+639k`), `Bcm=718,153`.
+  - **Root cause:** Adding `#[inline(never)]` `call` sites inside the loop broke leaf-function register allocation, forcing caller-saved spills (`spw`, `after`), `sret`, `vzeroupper`, and out-of-line hot branches (`+32.3M Ir` on the identical single-literal algorithm!).
+
+### Attempt 3 Rescue #2 (Final `PAIR32` Rescue — Pre-Data Specification Frozen Before Timing)
+- **Zero-`call` leaf `PAIR32` (`P32v3_lin` 32B, `P32v3_64b_lin` 64B):** Eliminate ALL `call` instructions inside `front_avx2_u8_v3` so it compiles as a pure leaf function identical in register allocation to `S0_stock` (`front_avx2_u8`). Keep only **ONE** inlined `second_level` block in the entire function (shared by the cold `(n1 | n2) >= 32` fallback and odd word-end literals). Keep `PAIR32` base pointer hoisted in a register. Verify `0` hot-loop `%rsp` spills and `0` hot-loop `vzeroupper` via `objdump -dC` before evaluating against Rules 1–3.
+- **Stop criterion:** This is Rescue #2 of 2 for `PAIR32`. If pure zero-`call`, zero-spill `P32v3_lin` / `P32v3_64b_lin` still fails Rule 1 (`> 0.93×`), `PAIR32` is decisively closed as a standalone front mechanism (L1d `D1mr` + `Bcm` floor dominates Port-5 savings), and remaining budget pivots to co-designed producer-consumer L1d acquisition fusion (`F2_S0`: zero-`SymBuf`, zero-`vzeroupper`, zero-Pass-1 AVX2 `Huff -> Runs`).
+
+

@@ -1858,3 +1858,297 @@ unsafe fn front_avx2_u8_v2<const MODE: u8>(
     f.len = n;
     Some(n)
 }
+
+// ============================================================================
+// 8. Attempt 3 Rescue #2: Pure Zero-Call Leaf PAIR32 (Single `second_level`)
+// ============================================================================
+
+/// Attempt 3 pure leaf modes (zero `call`s, single `second_level`, hoisted base ptr):
+/// - `MODE = 0`: `P32v3_lin`     (32B linear PAIR32, zero-shift u16 stores)
+/// - `MODE = 1`: `P32v3_64b_lin` (64B pre-XORed linear PAIR32, 0 vpxor, zero-shift u16 stores)
+/// - `MODE = 2`: `P32v3_64b_u8s` (64B pre-XORed linear PAIR32, 0 vpxor, separate u8 stores)
+pub fn front_compact_v3<const MODE: u8>(
+    b: &CompactSymbols,
+    r: &mut Runs,
+    k: Kernels,
+) -> Result<usize, ErrorKind> {
+    if front_fast_p32(k) && b.syms.pos256.is_empty() {
+        if let Some(n) = unsafe { front_avx2_u8_v3::<MODE>(b, &b.syms.bytes, r) } {
+            return Ok(n);
+        }
+    }
+    crate::runs::front_scalar_compact_with_syms(b, &b.syms.bytes, &b.syms.pos256, r)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline(never)]
+unsafe fn front_avx2_u8_v3<const MODE: u8>(
+    b: &CompactSymbols,
+    syms: &[u8],
+    f: &mut Runs,
+) -> Option<usize> {
+    use std::arch::x86_64::*;
+    use std::mem::MaybeUninit;
+
+    f.trusted = false;
+    f.len = 0;
+    let m = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len >= 1 << 31 || m >= 1 << 24 {
+        return None;
+    }
+
+    // ---- Pass 1: identical 64-symbol u8 bitmap extraction ----
+    let words = m / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v0 = _mm256_setzero_si256();
+    let v1 = _mm256_set1_epi8(1);
+    let n64 = m >> 6;
+    let mut wi = 0usize;
+    while wi < n64 {
+        let p0 = sp.add(wi * 64);
+        let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+        let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+        let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+        let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+        let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+        let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+        *lit_base.add(wi) = !((r0 as u64) | ((r1 as u64) << 32));
+        *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+        wi += 1;
+    }
+    let rem = m & 63;
+    let (mut l64, mut o64) = (0u64, 0u64);
+    let tail_p = sp.add(wi * 64);
+    for t in 0..rem {
+        let s = *tail_p.add(t);
+        o64 |= ((s != 0) as u64) << t;
+        l64 |= ((s > 1) as u64) << t;
+    }
+    o64 |= 1u64 << rem;
+    *lit_base.add(wi) = l64;
+    *one_base.add(wi) = o64;
+    wi += 1;
+    *lit_base.add(wi) = 0;
+    *one_base.add(wi) = 0;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    f.lit.set_len(wi + 2);
+    f.one.set_len(wi + 2);
+    let end = m;
+
+    // ---- Pass 2: Pure Leaf Zero-Call PAIR32 ----
+    let s2u = &b.seq_to_unseq;
+    let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
+    let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
+    #[repr(align(64))]
+    struct AlignedRows {
+        _data: [u8; 224],
+    }
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let tail = rows.as_mut_ptr() as *mut u8;
+    std::ptr::copy_nonoverlapping(s2u.as_ptr().add(32), tail, 224);
+    let idx_v = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let sign = _mm_set1_epi8(-128i8);
+    let steps64 = STEP32_64B.as_ptr();
+    let pair_lin = PAIR32_LIN.as_ptr();
+    let pair_64b = PAIR32_64B_LIN.as_ptr();
+
+    let mut slack = b.max_len / CAP as usize + 1;
+    f.runs.clear();
+    f.runs.reserve(m + slack + 2);
+    let out0 = f.runs.as_mut_ptr();
+    let mut out = out0;
+    let mut cnt = [0u32; 256];
+    let mut big = 0u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+
+    macro_rules! long {
+        ($c:expr, $total:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            let recs = total.div_ceil(CAP);
+            let more = recs.saturating_sub(1) as usize;
+            big += total;
+            if more > slack || big > b.max_len as u64 {
+                return None;
+            }
+            slack -= more;
+            cnt[c as usize] += total as u32;
+            let mut left = total;
+            while left > 0 {
+                let len = left.min(CAP);
+                *out = ((c << 8) | len) as u16;
+                out = out.add(1);
+                left -= len;
+            }
+        }};
+    }
+    macro_rules! emit {
+        ($c:expr, $total:expr, $span:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            if total > CAP {
+                if $span > 22 {
+                    return None;
+                }
+                long!(c, total);
+            } else {
+                *(out as *mut u8) = total as u8;
+                *(out as *mut u8).add(1) = c as u8;
+                out = out.add(1);
+                cnt[c as usize] += total as u32;
+            }
+        }};
+    }
+
+    let last = end / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+    macro_rules! seek {
+        () => {{
+            loop {
+                if w != 0 {
+                    let t = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    break Some(t);
+                }
+                if wi == last {
+                    break None;
+                }
+                wi += 1;
+                w = *litp.add(wi);
+            }
+        }};
+    }
+    macro_rules! count {
+        ($q:expr, $q2:expr) => {{
+            let from = $q + 1;
+            let bits =
+                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+            _bzhi_u64(bits, ($q2 - $q) as u32)
+        }};
+    }
+
+    let first = seek!();
+    let q = first.map_or(end, |t| wi * 64 + t);
+    if q > 21 {
+        return None;
+    }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 {
+        long!(*s2u.as_ptr() as u64, open_len);
+    }
+
+    if let Some(mut tz) = first {
+        let mut after = *onep.add(wi) >> 1;
+        let mut spw = sp.add(wi * 64);
+        loop {
+            let s1 = *spw.add(tz) as usize;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                let s2 = *spw.add(t2) as usize;
+                let n1 = s1 - 1;
+                let n2 = s2 - 1;
+                if (n1 | n2) < 32 {
+                    w &= w - 1;
+                    let len1 = _bzhi_u64(after, t2 as u32) >> tz;
+                    let idx = (n1 << 5) | n2;
+                    if MODE == 0 {
+                        apply_perm32(&mut f0, &mut f1, pair_lin.add(idx), sign);
+                    } else {
+                        apply_perm64(&mut f0, &mut f1, pair_64b.add(idx));
+                    }
+                    let c12 = _mm_cvtsi128_si32(f0) as u32;
+                    let c1 = ((c12 >> 8) & 0xff) as u64;
+                    let c2 = (c12 & 0xff) as u64;
+                    if w != 0 {
+                        let t3 = w.trailing_zeros() as usize;
+                        w &= w - 1;
+                        let len2 = _bzhi_u64(after, t3 as u32) >> t2;
+                        if (len1 | len2) <= CAP {
+                            if MODE == 2 {
+                                *(out as *mut u8) = len1 as u8;
+                                *(out as *mut u8).add(1) = c1 as u8;
+                                *(out as *mut u8).add(2) = len2 as u8;
+                                *(out as *mut u8).add(3) = c2 as u8;
+                            } else {
+                                *out = ((c12 & 0xff00) | (len1 as u32)) as u16;
+                                *out.add(1) = (((c2 as u32) << 8) | (len2 as u32)) as u16;
+                            }
+                            out = out.add(2);
+                            cnt[c1 as usize] += len1 as u32;
+                            cnt[c2 as usize] += len2 as u32;
+                            tz = t3;
+                            continue;
+                        }
+                        emit!(c1, len1, t2 - tz);
+                        emit!(c2, len2, t3 - t2);
+                        tz = t3;
+                        continue;
+                    }
+                    // Pair ended on last literal `t2` of word `wi`
+                    emit!(c1, len1, t2 - tz);
+                    let q = wi * 64 + t2;
+                    let next = seek!();
+                    let q2 = next.map_or(end, |t| wi * 64 + t);
+                    if q2 - q > 22 {
+                        return None;
+                    }
+                    emit!(c2, count!(q, q2), q2 - q);
+                    match next {
+                        Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                        None => break,
+                    }
+                    continue;
+                }
+            }
+            // Single-literal path (word-end odd literal OR `(n1 | n2) >= 32` cold fallback).
+            // ONLY ONE `second_level` in the entire function!
+            if s1 < 33 {
+                apply_perm64(&mut f0, &mut f1, steps64.add(s1 - 1));
+            } else {
+                let v = second_level(tail, s1 - 33, f1, idx_v);
+                f1 = _mm_alignr_epi8::<15>(f1, f0);
+                f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+            }
+            let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            } else {
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(end, |t| wi * 64 + t);
+                if q2 - q > 22 {
+                    return None;
+                }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                    None => break,
+                }
+            }
+        }
+    }
+
+    let n: u64 = cnt.iter().map(|&x| x as u64).sum();
+    if n > b.max_len as u64 {
+        return None;
+    }
+    f.runs.set_len(out.offset_from(out0) as usize);
+    f.counts = cnt;
+    let n = n as usize;
+    f.trusted = n < (1 << 24);
+    f.len = n;
+    Some(n)
+}
