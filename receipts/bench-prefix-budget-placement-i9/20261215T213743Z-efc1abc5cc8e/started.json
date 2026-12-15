@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-prefix-budget-placement-i9/20261215T213743Z-efc1abc5cc8e",
+ "batch_seconds": 1200,
+ "batches": 2,
+ "branch": "research/prefix-budget-placement",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2026-12-15T22:17:43Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--prefix-budget-placement",
+ "investigation_budget_seconds": 2400,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-prefix-budget-placement-i9-20261215T213735Z.log",
+ "overdue_at": "2026-12-15T22:57:43Z",
+ "overrun_factor": 2,
+ "pin": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-prefix-budget-placement-i9",
+ "registration": "1223eb540efcc5d8484fb2fac185546a8701d1a79872fe798ec785008f7508c6",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b",
+  "candidate": "f3cc20d6cb1311042ba91d96b515f04ceb52c423"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T21:37:43Z"
+}
