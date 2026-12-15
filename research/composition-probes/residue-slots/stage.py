@@ -48,6 +48,11 @@ def build(d, role):
         edit("order.rs", "v >> 12", "v >> 8")
         edit("order.rs", "r >= 0xf0000000", "r >> 32 > 16")
         edit("order.rs", "((r >> 8) & 0xfffff)", "(r >> 32)")
+        # The bucket reservation over-counts strips. Eligibility
+        # still needs the *actual* retained number in the uncertain band.
+        edit("order.rs", "let mut strips = 0;", "let mut strips = 0; let mut actual=retained;")
+        edit("order.rs", "strips += 1;", "strips += 1; actual -= w & 31;")
+        edit("order.rs", "retained + 1 <= cap.m", "actual + 1 <= cap.m")
         s = (h / "consume.rs").read_text()
         i = s.index("                    let thin = r <")
         j = s.index("                    if x + w > p", i)

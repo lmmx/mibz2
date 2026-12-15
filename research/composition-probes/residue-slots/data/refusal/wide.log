@@ -1,0 +1,6 @@
+
+thread 'main' (2417613) panicked at src/open.rs:3177:17:
+assertion `left == right` failed: block 23, arm 3
+  left: None
+ right: Some(899982)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
