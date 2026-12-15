@@ -1,0 +1,298 @@
+=== CALLGRIND text ===
+--- text / S0_stock_u8 ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_text_S0_stock_u8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 17163064
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind S0_stock_u8 /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/text.bz2 (PID 106051, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr             D1mw             ILmr           DLmr            DLmw            Bc                  Bcm              Bi              Bim          
+--------------------------------------------------------------------------------
+141,929,879 (100.0%) 17,277,137 (100.0%) 13,043,954 (100.0%) 2,403 (100.0%) 247,853 (100.0%) 200,369 (100.0%) 2,297 (100.0%) 76,034 (100.0%) 18,935 (100.0%) 15,931,083 (100.0%) 549,052 (100.0%) 12,260 (100.0%) 420 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  Dr                  Dw                 I1mr         D1mr             D1mw             ILmr         DLmr            DLmw            Bc                 Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+54,180,147 (38.17%) 11,494,023 (66.53%) 3,475,706 (26.65%) 111 ( 4.62%) 154,351 (62.28%)      92 ( 0.05%) 111 ( 4.83%)      0               0          8,661,616 (54.37%) 461,765 (84.10%)      .            .           src/stock_u8.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2 [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+37,838,659 (26.66%)          4 ( 0.00%)   121,714 ( 0.93%)  12 ( 0.50%)       0                0           12 ( 0.52%)      0               0            153,450 ( 0.96%)   5,195 ( 0.95%)      .            .           src/bits.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+13,928,874 ( 9.81%)          2 ( 0.00%)   121,718 ( 0.93%)   7 ( 0.29%)       0                0            7 ( 0.30%)      0               0          3,593,936 (22.56%)     131 ( 0.02%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+ 7,812,634 ( 5.50%)    918,137 ( 5.31%) 1,016,412 ( 7.79%)  51 ( 2.12%)   1,581 ( 0.64%)   7,771 ( 3.88%)  50 ( 2.18%)     56 ( 0.07%)      1 ( 0.01%)   922,288 ( 5.79%)  11,665 ( 2.12%)    150 ( 1.22%)   5 ( 1.19%)  src/stock_u8.rs:combined_operand_direct_u8_decode::stock_u8::scan_block_stock_u8 [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 5,733,115 ( 4.04%)          0          4,646,568 (35.62%)   2 ( 0.08%)       0              506 ( 0.25%)   2 ( 0.09%)      .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+ 5,221,680 ( 3.68%)  1,305,420 ( 7.56%) 1,196,635 ( 9.17%)   6 ( 0.25%)   9,267 ( 3.74%)       0            6 ( 0.26%)      0               0            326,355 ( 2.05%)      48 ( 0.01%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::decode_entry_slow [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 2,398,341 ( 1.69%)    326,782 ( 1.89%)   545,194 ( 4.18%)   2 ( 0.08%)       0                2 ( 0.00%)   2 ( 0.09%)      0               0            108,785 ( 0.68%)     618 ( 0.11%)      .            .           src/bits.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::decode_entry_slow
+ 1,611,448 ( 1.14%)    669,784 ( 3.88%)   637,563 ( 4.89%)  15 ( 0.62%)   5,458 ( 2.20%) 165,868 (82.78%)  13 ( 0.57%)      1 ( 0.00%) 10,984 (58.01%)   436,959 ( 2.74%)   1,881 ( 0.34%)      .            .           ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 1,605,947 ( 1.13%)    192,472 ( 1.11%)   121,826 ( 0.93%)  39 ( 1.62%)      30 ( 0.01%)   1,734 ( 0.87%)  38 ( 1.65%)      1 ( 0.00%)      0            219,036 ( 1.37%)  15,335 ( 2.79%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::build_into [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 1,368,010 ( 0.96%)    261,958 ( 1.52%)    91,049 ( 0.70%)  30 ( 1.25%)       0            5,837 ( 2.91%)  28 ( 1.22%)      0               0            191,805 ( 1.20%)   3,364 ( 0.61%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::fill_lut [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 1,236,882 ( 0.87%)  1,236,882 ( 7.16%)         0            0           68,028 (27.45%)       0            0          68,001 (89.43%)      .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+--- text / C1_w7_ov1_pshufb ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_text_C1_w7_ov1_pshufb.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 21520740
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind C1_w7_ov1_pshufb /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/text.bz2 (PID 106078, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr               D1mw             ILmr           DLmr            DLmw            Bc                  Bcm              Bi              Bim          
+--------------------------------------------------------------------------------
+295,433,847 (100.0%) 62,327,416 (100.0%) 35,842,081 (100.0%) 2,380 (100.0%) 4,370,362 (100.0%) 295,633 (100.0%) 2,271 (100.0%) 76,036 (100.0%) 19,010 (100.0%) 17,604,829 (100.0%) 970,361 (100.0%) 16,584 (100.0%) 497 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr         D1mr               D1mw             ILmr         DLmr            DLmw            Bc                 Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+189,734,183 (64.22%) 50,634,554 (81.24%) 22,250,702 (62.08%)  61 ( 2.56%) 4,094,648 (93.69%)      30 ( 0.01%)  61 ( 2.69%)      0               1 ( 0.01%) 5,303,813 (30.13%) 422,711 (43.56%)      .            .           src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 31,150,711 (10.54%)  4,320,959 ( 6.93%)  3,035,250 ( 8.47%) 129 ( 5.42%)        60 ( 0.00%)  34,225 (11.58%) 123 ( 5.42%)      2 ( 0.00%)      0          4,850,875 (27.55%) 206,303 (21.26%)  4,510 (27.19%)  19 ( 3.82%)  src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 12,838,400 ( 4.35%)          0             755,200 ( 2.11%)   1 ( 0.04%)         0                0            1 ( 0.04%)      .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+  8,078,321 ( 2.73%)    106,507 ( 0.17%)          0            2 ( 0.08%)         0                0            2 ( 0.09%)      0               0            106,507 ( 0.60%)       4 ( 0.00%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+  7,552,000 ( 2.56%)    755,200 ( 1.21%)          .            .                  .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+  7,348,591 ( 2.49%)    666,191 ( 1.07%)    527,855 ( 1.47%)  30 ( 1.26%)     1,342 ( 0.03%)   7,779 ( 2.63%)  30 ( 1.32%)     56 ( 0.07%)      6 ( 0.03%)   922,018 ( 5.24%)  12,092 ( 1.25%)     90 ( 0.54%)   3 ( 0.60%)  src/stock_u8.rs:combined_operand_direct_u8_decode::scan_stream::<false, false>
+  7,279,838 ( 2.46%)    755,200 ( 1.21%)  6,524,638 (18.20%)   1 ( 0.04%)    65,302 ( 1.49%)  61,162 (20.69%)   1 ( 0.04%) 65,273 (85.84%)      .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+  5,184,800 ( 1.75%)          0                   0            2 ( 0.08%)         0                0            2 ( 0.09%)      0               0            681,975 ( 3.87%)   7,618 ( 0.79%)      .            .           src/bits.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_escape
+  4,945,199 ( 1.67%)  1,175,472 ( 1.89%)    493,497 ( 1.38%)   4 ( 0.17%)    55,921 ( 1.28%)   1,508 ( 0.51%)   4 ( 0.18%)      0               0          1,418,783 ( 8.06%)  54,837 ( 5.65%)      .            .           src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_escape [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  3,778,002 ( 1.28%)  1,218,591 ( 1.96%)    731,930 ( 2.04%)  23 ( 0.97%)    25,126 ( 0.57%)      92 ( 0.03%)  21 ( 0.92%)      0               2 ( 0.01%)   609,160 ( 3.46%)      60 ( 0.01%)     90 ( 0.54%)   3 ( 0.60%)  src/operand.rs:combined_operand_direct_u8_decode::scan_stream::<false, false>
+  2,799,276 ( 0.95%)    338,028 ( 0.54%)        360 ( 0.00%)   8 ( 0.34%)         0               30 ( 0.01%)   8 ( 0.35%)      0               0             45,540 ( 0.26%)     365 ( 0.04%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::build_from_lens
+--- text / R1_w7_ov1_leaf ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_text_R1_w7_ov1_leaf.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 20070582
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind R1_w7_ov1_leaf /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/text.bz2 (PID 106112, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr               D1mw             ILmr           DLmr            DLmw            Bc                  Bcm              Bi              Bim          
+--------------------------------------------------------------------------------
+280,039,958 (100.0%) 57,994,123 (100.0%) 23,418,572 (100.0%) 2,871 (100.0%) 2,767,845 (100.0%) 259,379 (100.0%) 2,477 (100.0%) 76,040 (100.0%) 18,945 (100.0%) 15,748,693 (100.0%) 864,513 (100.0%) 15,656 (100.0%) 436 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                 I1mr         D1mr               D1mw             ILmr         DLmr            DLmw            Bc                 Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+127,257,185 (45.44%) 33,267,623 (57.36%) 2,362,763 (10.09%)  19 ( 0.66%) 2,491,105 (90.00%)       0           16 ( 0.65%)      0               0          2,955,556 (18.77%) 204,997 (23.71%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 42,735,803 (15.26%) 10,758,247 (18.55%) 4,706,948 (20.10%)  36 ( 1.25%)    46,898 ( 1.69%)       0           27 ( 1.09%)      0               0          2,203,991 (13.99%) 211,027 (24.41%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::replay_boundary_group [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 15,254,208 ( 5.45%)  1,905,034 ( 3.28%) 1,987,591 ( 8.49%) 125 ( 4.35%)        90 ( 0.00%)  34,022 (13.12%) 103 ( 4.16%)      2 ( 0.00%)      0          2,303,671 (14.63%)  82,668 ( 9.56%)  3,222 (20.58%)  13 ( 2.98%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 14,194,096 ( 5.07%)  5,446,825 ( 9.39%) 3,854,904 (16.46%)  79 ( 2.75%)    17,870 ( 0.65%)      63 ( 0.02%)  48 ( 1.94%)      0               1 ( 0.01%) 1,817,455 (11.54%)  47,392 ( 5.48%)     60 ( 0.38%)   2 ( 0.46%)  src/operand_v2.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<7, 256, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 11,977,568 ( 4.28%)          .                  .            .                  .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+  8,993,348 ( 3.21%)  1,360,332 ( 2.35%)   921,957 ( 3.94%) 153 ( 5.33%)    10,710 ( 0.39%)   7,807 ( 3.01%)  85 ( 3.43%)     56 ( 0.07%)      0            989,912 ( 6.29%)  16,092 ( 1.86%)     90 ( 0.57%)   3 ( 0.69%)  src/stock_u8.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<7, 256, false>
+  8,893,062 ( 3.18%)  1,141,059 ( 1.97%)   477,207 ( 2.04%)   7 ( 0.24%)    44,291 ( 1.60%)       0            5 ( 0.20%)      0               0          1,991,556 (12.65%)  53,107 ( 6.14%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_escape [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  7,485,980 ( 2.67%)    748,598 ( 1.29%)         .            .                  .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+  6,737,382 ( 2.41%)    748,598 ( 1.29%) 5,988,784 (25.57%)   0             64,858 ( 2.34%)  29,494 (11.37%)   0          64,830 (85.26%)      .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+  6,737,382 ( 2.41%)          0                  0            1 ( 0.03%)         0                0            1 ( 0.04%)      .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+  5,988,784 ( 2.14%)          0                  0            1 ( 0.03%)         0                0            1 ( 0.04%)      .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+--- text / R2_w6_ov1_leaf ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_text_R2_w6_ov1_leaf.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 19400030
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind R2_w6_ov1_leaf /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/text.bz2 (PID 106193, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr             D1mw             ILmr           DLmr            DLmw            Bc                  Bcm              Bi              Bim          
+--------------------------------------------------------------------------------
+312,420,849 (100.0%) 62,069,116 (100.0%) 23,670,104 (100.0%) 3,154 (100.0%) 793,721 (100.0%) 213,468 (100.0%) 2,412 (100.0%) 76,041 (100.0%) 18,951 (100.0%) 14,925,647 (100.0%) 812,607 (100.0%) 15,711 (100.0%) 437 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                 I1mr         D1mr             D1mw             ILmr         DLmr            DLmw            Bc                 Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+159,270,998 (50.98%) 38,110,829 (61.40%) 2,356,627 ( 9.96%)  17 ( 0.54%) 606,825 (76.45%)       0           17 ( 0.70%)      0               0          3,420,696 (22.92%) 202,787 (24.96%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 45,137,638 (14.45%) 10,719,956 (17.27%) 4,927,071 (20.82%)  96 ( 3.04%)  32,858 ( 4.14%)       0           29 ( 1.20%)      0               0          2,172,006 (14.55%) 211,480 (26.02%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::replay_boundary_group [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 14,093,894 ( 4.51%)  5,410,380 ( 8.72%) 3,835,494 (16.20%)  95 ( 3.01%)  12,072 ( 1.52%)      66 ( 0.03%)  44 ( 1.82%)      0               1 ( 0.01%) 1,803,010 (12.08%)  41,612 ( 5.12%)     60 ( 0.38%)   2 ( 0.46%)  src/operand_v2.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<6, 128, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 13,824,272 ( 4.42%)          .                  .            .                .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+  9,839,171 ( 3.15%)  1,235,709 ( 1.99%) 1,288,410 ( 5.44%) 239 ( 7.58%)      60 ( 0.01%)  20,396 ( 9.55%) 107 ( 4.44%)      2 ( 0.00%)      0          1,599,726 (10.72%)  73,119 ( 9.00%)  3,060 (19.48%)  13 ( 2.97%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  8,640,170 ( 2.77%)    864,017 ( 1.39%)         .            .                .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+  8,597,217 ( 2.75%)  1,281,483 ( 2.06%)   893,064 ( 3.77%)  88 ( 2.79%)   1,341 ( 0.17%)   7,811 ( 3.66%)  28 ( 1.16%)     56 ( 0.07%)      0            922,018 ( 6.18%)  11,696 ( 1.44%)     90 ( 0.57%)   3 ( 0.69%)  src/stock_u8.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<6, 128, false>
+  8,572,056 ( 2.74%)  1,098,798 ( 1.77%)   458,442 ( 1.94%)   3 ( 0.10%)  35,067 ( 4.42%)       0            3 ( 0.12%)      0               0          1,921,068 (12.87%)  50,962 ( 6.27%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_escape [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  7,776,153 ( 2.49%)    864,017 ( 1.39%) 6,912,136 (29.20%)   0           66,579 ( 8.39%)   1,251 ( 0.59%)   0          66,550 (87.52%)      .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+  7,776,153 ( 2.49%)          .                  .            .                .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+  6,912,136 ( 2.21%)          .                  .            .                .                .            .               .               .                  .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+=== CALLGRIND wikidata ===
+--- wikidata / S0_stock_u8 ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_wikidata_S0_stock_u8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 39905261
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind S0_stock_u8 /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/wikidata.bz2 (PID 106224, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr             D1mw             ILmr           DLmr             DLmw            Bc                  Bcm                Bi              Bim          
+--------------------------------------------------------------------------------
+335,671,727 (100.0%) 37,994,149 (100.0%) 27,768,786 (100.0%) 2,548 (100.0%) 520,438 (100.0%) 506,331 (100.0%) 2,318 (100.0%) 186,810 (100.0%) 15,485 (100.0%) 37,520,361 (100.0%) 1,167,327 (100.0%) 33,205 (100.0%) 420 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr         D1mr             D1mw             ILmr         DLmr             DLmw           Bc                  Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+119,049,941 (35.47%) 24,525,028 (64.55%)  6,542,966 (23.56%) 206 ( 8.08%) 302,097 (58.05%)     716 ( 0.14%) 121 ( 5.22%)       0              0          19,085,795 (50.87%) 743,836 (63.72%)      .            .           src/stock_u8.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2 [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 92,699,465 (27.62%)         17 ( 0.00%)    189,127 ( 0.68%)  19 ( 0.75%)       0                0           19 ( 0.82%)       0              0             258,696 ( 0.69%)  17,176 ( 1.47%)      .            .           src/bits.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+ 33,622,934 (10.02%)          0             189,128 ( 0.68%)   9 ( 0.35%)       0                0            9 ( 0.39%)       0              0           8,842,524 (23.57%)     257 ( 0.02%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+ 14,342,597 ( 4.27%)          0          11,580,122 (41.70%)   1 ( 0.04%)       0            3,758 ( 0.74%)   1 ( 0.04%)       .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+ 13,481,574 ( 4.02%)  1,631,772 ( 4.29%)  1,735,106 ( 6.25%)  49 ( 1.92%)  10,749 ( 2.07%)  12,770 ( 2.52%)  49 ( 2.11%)      56 ( 0.03%)     1 ( 0.01%)  1,671,940 ( 4.46%)  33,849 ( 2.90%)  2,155 ( 6.49%)   5 ( 1.19%)  src/stock_u8.rs:combined_operand_direct_u8_decode::stock_u8::scan_block_stock_u8 [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  9,432,211 ( 2.81%)  1,101,349 ( 2.90%)    737,848 ( 2.66%)  38 ( 1.49%)     233 ( 0.04%)  11,076 ( 2.19%)  38 ( 1.64%)       1 ( 0.00%)     0           1,277,723 ( 3.41%)  85,362 ( 7.31%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::build_into [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  8,287,355 ( 2.47%)  1,677,097 ( 4.41%)    636,557 ( 2.29%)  28 ( 1.10%)       0           39,974 ( 7.89%)  28 ( 1.21%)       0              0           1,122,130 ( 2.99%)  26,072 ( 2.23%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::fill_lut [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  8,181,630 ( 2.44%)  2,045,952 ( 5.38%)  1,875,621 ( 6.75%)   7 ( 0.27%)  11,222 ( 2.16%)       0            7 ( 0.30%)       0              0             511,389 ( 1.36%)     255 ( 0.02%)      .            .           src/stock_u8.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::decode_entry_slow [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+  3,754,536 ( 1.12%)    511,548 ( 1.35%)    853,716 ( 3.07%)   1 ( 0.04%)       0                0            1 ( 0.04%)       0              0             170,331 ( 0.45%)   1,714 ( 0.15%)      .            .           src/bits.rs:<combined_operand_direct_u8_decode::stock_u8::Huff>::decode_entry_slow
+  3,549,284 ( 1.06%)  1,230,175 ( 3.24%)  1,148,135 ( 4.13%)  15 ( 0.59%)   6,461 ( 1.24%) 393,154 (77.65%)  13 ( 0.56%)       1 ( 0.00%) 7,532 (48.64%)    659,461 ( 1.76%)   7,517 ( 0.64%)      .            .           ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  3,007,685 ( 0.90%)  3,007,685 ( 7.92%)          0            0          175,319 (33.69%)       0            0          175,137 (93.75%)     .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/result.rs:combined_operand_direct_u8_decode::stock_u8::decode_runs_bmi2
+--- wikidata / C1_w7_ov1_pshufb ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_wikidata_C1_w7_ov1_pshufb.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 63007604
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind C1_w7_ov1_pshufb /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/wikidata.bz2 (PID 106259, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr            D1mr               D1mw             ILmr           DLmr             DLmw            Bc                  Bcm                Bi              Bim          
+--------------------------------------------------------------------------------
+761,499,565 (100.0%) 154,584,483 (100.0%) 90,190,187 (100.0%) 18,223 (100.0%) 5,742,402 (100.0%) 815,197 (100.0%) 2,378 (100.0%) 186,815 (100.0%) 15,540 (100.0%) 53,944,357 (100.0%) 2,623,689 (100.0%) 61,261 (100.0%) 927 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr           D1mr               D1mw             ILmr         DLmr             DLmw           Bc                  Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+440,120,270 (57.80%) 118,295,114 (76.52%) 50,114,277 (55.57%) 3,210 (17.62%) 5,307,993 (92.44%)     233 ( 0.03%)  62 ( 2.61%)       0              1 ( 0.01%) 11,077,264 (20.53%) 692,610 (26.40%)      .            .           src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+150,109,331 (19.71%)  21,571,582 (13.95%) 16,284,994 (18.06%) 4,781 (26.24%)       466 ( 0.01%) 256,716 (31.49%) 123 ( 5.17%)       2 ( 0.00%)     0          24,509,896 (45.44%) 906,067 (34.53%) 29,108 (47.51%)  30 ( 3.24%)  src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 30,795,551 ( 4.04%)           0           1,811,503 ( 2.01%)     1 ( 0.01%)         0                0            1 ( 0.04%)       .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+ 18,291,972 ( 2.40%)     165,137 ( 0.11%)          0             81 ( 0.44%)         0                0            3 ( 0.13%)       0              0             165,137 ( 0.31%)       1 ( 0.00%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+ 18,115,030 ( 2.38%)   1,811,503 ( 1.17%)          .              .                  .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+ 17,578,364 ( 2.31%)   1,811,503 ( 1.17%) 15,766,861 (17.48%)    38 ( 0.21%)   169,781 ( 2.96%)  68,044 ( 8.35%)   1 ( 0.04%) 169,557 (90.76%)     .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_run_x86::<false, false>
+ 12,868,105 ( 1.69%)   1,225,881 ( 0.79%)    969,020 ( 1.07%) 1,317 ( 7.23%)     8,906 ( 0.16%)  13,056 ( 1.60%)  74 ( 3.11%)      56 ( 0.03%)     6 ( 0.04%)  1,679,838 ( 3.11%)  38,166 ( 1.45%)  1,293 ( 2.11%)   3 ( 0.32%)  src/stock_u8.rs:combined_operand_direct_u8_decode::scan_stream::<false, false>
+ 11,650,030 ( 1.53%)     380,185 ( 0.25%)     15,378 ( 0.02%)   322 ( 1.77%)       699 ( 0.01%)       0           12 ( 0.50%)       2 ( 0.00%)     0           7,398,913 (13.72%) 541,537 (20.64%)  1,398 ( 2.28%)   1 ( 0.11%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::build_from_lens
+ 11,236,355 ( 1.48%)     927,625 ( 0.60%)      2,796 ( 0.00%)   639 ( 3.51%)         0              233 ( 0.03%)   8 ( 0.34%)       0              0             353,694 ( 0.66%)   2,792 ( 0.11%)      .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::build_from_lens
+  9,591,580 ( 1.26%)           0                   0              3 ( 0.02%)         0                0            2 ( 0.08%)       0              0           1,260,394 ( 2.34%)  14,355 ( 0.55%)      .            .           src/bits.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_escape
+  9,172,250 ( 1.20%)   2,182,984 ( 1.41%)    922,590 ( 1.02%)   129 ( 0.71%)    51,628 ( 0.90%)   1,329 ( 0.16%)   4 ( 0.17%)       0              0           2,623,298 ( 4.86%) 102,523 ( 3.91%)      .            .           src/operand.rs:<combined_operand_direct_u8_decode::operand::OperandTable<7, true>>::decode_escape [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+--- wikidata / R1_w7_ov1_leaf ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_wikidata_R1_w7_ov1_leaf.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 55247711
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind R1_w7_ov1_leaf /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/wikidata.bz2 (PID 106320, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr            D1mr               D1mw             ILmr           DLmr             DLmw            Bc                  Bcm                Bi              Bim          
+--------------------------------------------------------------------------------
+678,105,273 (100.0%) 129,088,955 (100.0%) 53,635,318 (100.0%) 31,593 (100.0%) 3,879,341 (100.0%) 754,918 (100.0%) 2,569 (100.0%) 186,816 (100.0%) 15,483 (100.0%) 45,760,011 (100.0%) 2,280,505 (100.0%) 58,710 (100.0%) 437 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr               D1mw             ILmr         DLmr             DLmw           Bc                  Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+292,548,836 (43.14%) 75,794,023 (58.71%)  3,624,530 ( 6.76%)   565 ( 1.79%) 3,377,870 (87.07%)       0           16 ( 0.62%)       0              0           6,910,302 (15.10%) 305,255 (13.39%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 94,251,848 (13.90%) 11,744,558 ( 9.10%) 12,538,730 (23.38%) 4,945 (15.65%)       705 ( 0.02%) 242,955 (32.18%) 103 ( 4.01%)       2 ( 0.00%)     0          13,886,282 (30.35%) 495,518 (21.73%) 24,381 (41.53%)  13 ( 2.97%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 63,547,492 ( 9.37%) 15,996,898 (12.39%)  7,002,242 (13.06%) 1,099 ( 3.48%)    70,644 ( 1.82%)       1 ( 0.00%)  26 ( 1.01%)       0              0           3,280,628 ( 7.17%) 313,510 (13.75%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::replay_boundary_group [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 27,803,504 ( 4.10%)          .                   .              .                  .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+ 21,771,637 ( 3.21%)  3,043,632 ( 2.36%)  1,776,208 ( 3.31%) 1,037 ( 3.28%)         0            1,428 ( 0.19%)  36 ( 1.40%)       0              0           3,101,255 ( 6.78%) 204,837 ( 8.98%)  3,736 ( 6.36%)   2 ( 0.46%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::build_from_lens::{closure#0} [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 21,769,995 ( 3.21%)  8,340,621 ( 6.46%)  5,894,677 (10.99%) 2,829 ( 8.95%)    34,328 ( 0.88%)     514 ( 0.07%)  56 ( 2.18%)       0              1 ( 0.01%)  2,776,724 ( 6.07%)  68,002 ( 2.98%)    862 ( 1.47%)   3 ( 0.69%)  src/operand_v2.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<7, 256, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 19,305,510 ( 2.85%)  3,158,208 ( 2.45%)  1,896,066 ( 3.54%) 4,507 (14.27%)    70,513 ( 1.82%)  13,338 ( 1.77%)  87 ( 3.39%)      56 ( 0.03%)     0           2,422,986 ( 5.29%)  76,975 ( 3.38%)  1,293 ( 2.20%)   3 ( 0.69%)  src/stock_u8.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<7, 256, false>
+ 17,377,190 ( 2.56%)  1,737,719 ( 1.35%)          .              .                  .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+ 15,639,471 ( 2.31%)  1,737,719 ( 1.35%) 13,901,752 (25.92%)     0            164,626 ( 4.24%)  24,394 ( 3.23%)   0          164,428 (88.02%)     .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+ 15,639,471 ( 2.31%)          0                   0              8 ( 0.03%)         0                0            1 ( 0.04%)       .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+ 13,901,752 ( 2.05%)          0                   0              1 ( 0.00%)         0                0            1 ( 0.04%)       .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<7, 256>>::decode_groups_leaf
+--- wikidata / R2_w6_ov1_leaf ---
+--------------------------------------------------------------------------------
+Profile data file '/home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/cg_pin_wikidata_R2_w6_ov1_leaf.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 16777216 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 49136294
+Trigger: Program termination
+Profiled target:  ./target/release/combined-operand-direct-u8-decode callgrind R2_w6_ov1_leaf /home/antigravity/.gemini/jetski/brain/e59681d79f932ef5ab498366d4658d74/scratch/corpora/wikidata.bz2 (PID 106362, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Events shown:     Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+Thresholds:       99 0 0 0 0 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   Dw                  I1mr            D1mr               D1mw             ILmr           DLmr             DLmw            Bc                  Bcm                Bi              Bim          
+--------------------------------------------------------------------------------
+731,104,984 (100.0%) 136,839,450 (100.0%) 50,402,798 (100.0%) 28,859 (100.0%) 1,270,895 (100.0%) 631,078 (100.0%) 2,570 (100.0%) 186,817 (100.0%) 15,487 (100.0%) 39,306,442 (100.0%) 2,109,521 (100.0%) 59,972 (100.0%) 438 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  Dw                  I1mr           D1mr             D1mw             ILmr         DLmr             DLmw           Bc                  Bcm              Bi              Bim           file:function
+--------------------------------------------------------------------------------
+377,804,416 (51.68%) 89,577,832 (65.46%)  3,603,496 ( 7.15%)   289 ( 1.00%) 926,985 (72.94%)       0           18 ( 0.70%)       0              0           8,239,815 (20.96%) 297,717 (14.11%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 67,496,393 ( 9.23%) 16,023,205 (11.71%)  7,310,516 (14.50%) 2,431 ( 8.42%)  51,577 ( 4.06%)       0           29 ( 1.13%)       0              0           3,241,697 ( 8.25%) 309,561 (14.67%)      .            .           src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::replay_boundary_group [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 63,319,528 ( 8.66%)  7,938,597 ( 5.80%)  8,391,307 (16.65%) 5,356 (18.56%)     470 ( 0.04%) 149,634 (23.71%) 107 ( 4.16%)       2 ( 0.00%)     0          10,022,189 (25.50%) 483,237 (22.91%) 23,662 (39.46%)  13 ( 2.97%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::build_from_lens [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 33,060,144 ( 4.52%)          .                   .              .                .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+ 21,252,643 ( 2.91%)  8,157,515 ( 5.96%)  5,805,963 (11.52%) 1,912 ( 6.63%)  20,552 ( 1.62%)     477 ( 0.08%)  53 ( 2.06%)       0              1 ( 0.01%)  2,700,117 ( 6.87%)  53,194 ( 2.52%)    862 ( 1.44%)   3 ( 0.68%)  src/operand_v2.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<6, 128, false> [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 20,693,706 ( 2.83%)  2,934,243 ( 2.14%)  1,684,415 ( 3.34%) 2,496 ( 8.65%)       0              942 ( 0.15%)  35 ( 1.36%)       0              0           3,121,696 ( 7.94%) 198,097 ( 9.39%)  4,532 ( 7.56%)   2 ( 0.46%)  src/operand_v2.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::build_from_lens::{closure#0} [/home/antigravity/lmmx/peers/20261215T134158Z-01e3b1-1/research/composition-probes/combined-operand-direct-u8-decode/target/release/combined-operand-direct-u8-decode]
+ 20,662,590 ( 2.83%)  2,066,259 ( 1.51%)          .              .                .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+ 18,596,331 ( 2.54%)  2,066,259 ( 1.51%) 16,530,072 (32.80%)     0          172,582 (13.58%)   4,573 ( 0.72%)   0          172,360 (92.26%)     .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+ 18,596,331 ( 2.54%)          .                   .              .                .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/const_ptr.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+ 16,530,072 ( 2.26%)          .                   .              .                .                .            .                .              .                   .                .               .            .           /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/macros.rs:<combined_operand_direct_u8_decode::operand_v2::FastOperandTable<6, 128>>::decode_groups_leaf
+ 14,941,823 ( 2.04%)  2,230,278 ( 1.63%)  1,542,966 ( 3.06%) 1,199 ( 4.15%)  14,797 ( 1.16%)  13,260 ( 2.10%)  83 ( 3.23%)      56 ( 0.03%)     0           1,713,943 ( 4.36%)  37,638 ( 1.78%)  1,293 ( 2.16%)   3 ( 0.68%)  src/stock_u8.rs:combined_operand_direct_u8_decode::operand_v2::scan_block_fast::<6, 128, false>
