@@ -8,7 +8,7 @@ status = "open"
 pr = 3484
 owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/"]
 mechanisms = ["release-0529-history"]
-needs_louis = "The 0.5.29 release-scaling and decode_parallel runs (pin 13b237d2) exited 1 within two minutes with no evidence; the cause is only in the workstation logs (await-submit-bench-release-scaling-20261215T151758Z.log and await-submit-bench-release-decode-parallel-20261215T151944Z.log, under /home/louis/.local/state/mibz2/workstation/logs/). Please read them. Recommendation: fix the cause, then re-arm each at a new pin commit (queue-only PR, ready one recipe at a time). Details: frontier/deltas/2026-12-15-release-0-5-29-scaling-failed.md."
+needs_louis = ""
 question = """
 0.5.29 is published at v0.5.29 = py-0.5.29 = 13b237d2 (delta 2026-12-15-release-0-5-29-published.md). Its RELEASING §5 runs are queued (#3465) with ready tags at 13b237d2, through the release-reference gate: `bench-release-scaling` (v0.5.29 against py-0.5.28), `bench-release-decode-parallel` (v0.5.29 against v0.5.28) and `bench-release-in-memory` (v0.5.29).
 
