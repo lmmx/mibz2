@@ -149,3 +149,46 @@ the unsafe producer. Test this alone and with the earlier borrowed mask
 (2x2 with foldslot and masked foldslot). If no arm saves >=2% on train
 or >=2% Ir move on. If any qualifies, take best by median of per-window
 paired CPU ratios for further control. 8 alternated rounds.
+
+recover.tsv: foldslot 0.966 (27/48), mask 1.006 (22/48), once 0.968
+(26/48), oncemask 0.912 (31/48). w00 Ir for once and oncemask
+are +0.15% and +0.90% vs stock. Conditional simulator misses fall by
+~4%. Select foldslotoncemask. Selection in a noisy VM can easily find
+a false lead. Confirm on the joined training half for 24 counterbalanced
+pairs, one warm then one measured copy, stock vs selected. Require median
+serial CPU <=0.98 and >=16/24 wins before separate held or parallel
+confirmation of the fold. No native worker counts inferred from VM.
+
+recheck.tsv: 0.9957, 12/24. Stop fold and its mask combination here.
+All three new variants pass the malformed and valid controls. This screen
+does not justify consuming the held inputs.
+
+## 6. Borrow the dead rule domain during induction, before data
+
+The mask chase failed on coverage. Induction has a stronger property:
+arena_words admits 8 * (3 ns + 3) words for Narrow after the strip header,
+although OSF needs just 4 per node there. The next power of two times
+four fits without any growth. That gives a safe Rust leaf with a static
+upper bound on every neighbor index. Cost ceiling on stock w00:
+46.73M Ir (15.8% total) and 324k simulated conditional misses attributed
+to the two leading source rows of induced_out_scratch_flat_with. This
+includes setup and seal. Use the existing 2.67M cut census across 233
+blocks (open-strict-suffix-price) and its 8.41M logical strict stores.
+The separate strict entry test in open-strict-phase-loop lost on generated
+work. endpoint-packed-tie also lost. Use the tail registers of the top3gram
+hybrid investigation without its full constructor. Leave each moving
+list's final next and sentinel prev unconstrained. A proper move needs
+only predecessor and interior successor. The equal-width move can use
+the same operation with the other node's predecessor instead of that node.
+No grouping, lookahead, changed record, word or arena allocation. Restore
+both end invariants before assign_bottom. Keep Wide and spirals on stock.
+
+Screen stock vs bounded, holes and their combination. Price real training
+coverage and elimination share first. Implement if at least 90% of ordinary
+steps fit two static bounds and elimination costs >=7% of serial wall,
+or use the dynamic arm only if time clears. Demand byte and error parity.
+Require >=2% full w00 instruction reduction, >=10% full w00 simulated
+conditional miss reduction, or >=2% median CPU and 2/3 wins on six joined
+train pairs to advance any combination. A generated-work win still needs
+an independent timing confirmation. Test straight branch orientation and
+one merged update as needed. No changes to active Flat representations.

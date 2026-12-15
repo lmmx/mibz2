@@ -172,6 +172,9 @@ def build(name):
         folding.patch(op,driver,arm,swap)
         if arm.endswith("mask"):
             patch("borrow",op,tour)
+    elif arm.startswith("cut"):
+        import links
+        links.patch(src / "open/endpoint/out_scratch_flat.rs", arm, swap)
     elif arm != "stock":
         patch(arm, op, tour)
         if name.endswith("_diag") and arm.startswith("unit"):
