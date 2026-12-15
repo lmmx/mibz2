@@ -67,6 +67,44 @@ pub(crate) fn attempt_budget(
     Some((dst, shape.workers))
 }
 
+/// Direct measurement and refusal tests (test builds only). Zero workers in the result
+/// denotes full recovery through the public API.
+#[cfg(all(test, not(miri)))]
+fn probe(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    limit: usize,
+) -> Result<(Vec<u8>, usize), Error> {
+    if let Some(out) = attempt_budget(data, workers, limit) {
+        return Ok(out);
+    }
+    crate::decode_parallel_shaped(data, threads, crate::whole::Shape::for_input(data.len()))
+        .map(|out| (out, 0))
+}
+
+/// The dispatch as the overlay had it (test builds only).
+#[cfg(all(test, not(miri)))]
+fn guarded(data: &[u8], threads: usize) -> Result<(Vec<u8>, usize), Error> {
+    if crate::parallel::pool_workers_here(threads, Kernels::detect()).is_some() {
+        probe(data, threads, threads, MAX_OUTPUT)
+    } else {
+        crate::decode_parallel(data, threads).map(|out| (out, 0))
+    }
+}
+
+/// Separate, untimed check of the projections at any requested width (test builds only).
+#[cfg(all(test, not(miri)))]
+fn projected(data: &[u8], workers: usize) -> Option<(usize, usize, usize)> {
+    let bits = candidates(data, workers.clamp(1, MAX_WORKERS))?;
+    let dec = Decode::new(data, &bits, 1)?;
+    let v = budget(data, &bits, &dec.levels, workers)?;
+    Some((bits.len(), v.capacity, v.workers))
+}
+
+#[cfg(all(test, not(miri)))]
+mod pooled_budget_tests;
+
 #[cfg(all(test, not(miri)))]
 mod tests {
     use super::*;
