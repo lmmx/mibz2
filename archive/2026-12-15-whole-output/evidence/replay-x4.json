@@ -1,0 +1,19 @@
+{
+  "scope": "Independent algorithm replay of the bounded writer and actual original block lengths. No Rust execution or throughput claim.",
+  "input_sha256": "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e",
+  "input_bytes": 47419732,
+  "reference": "39bc105bb927e1b77f5f3afe54dcfa71df0b08bb",
+  "x1": {
+    "blocks": 431,
+    "total": 209700196,
+    "sum": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf"
+  },
+  "x4": {
+    "size": 838800784,
+    "epochs": 26,
+    "blocks": 1724,
+    "reservation": 866055216,
+    "fold": "0bb184f44d120804",
+    "sha": "02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf"
+  }
+}

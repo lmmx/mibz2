@@ -1,0 +1,138 @@
+{
+  "3429": {
+    "pin": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
+    "recipe": "bench-whole-pool-parallel-copy-i9",
+    "receipt": "receipts/bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f",
+    "investigation": "decoder-composition--whole-pool-parallel-copy",
+    "registration": "b39b82e601d0c0a12befba9279db4a7560c778157f5155fbfec4429ad0393102",
+    "started_at": "2026-12-15T14:03:01Z",
+    "status": "await full receipt",
+    "batches": [
+      {
+        "index": 0,
+        "sha256": "ae13c9fd16a431ef296dca025a9a7b93c0b7e1550f19c7825ee2f287d147a596",
+        "completeness": "partial",
+        "effort_seconds": 519.4224346657284,
+        "evidence_commit": "f651b918dace7a951e1ab1f227530a7afe61dbf5",
+        "bundle": "bench-whole-pool-parallel-copy-i9/20261215T140301Z-1827a6b3ec8f-batch-0000.tar.gz"
+      }
+    ]
+  },
+  "3430": {
+    "pin": "a5ae4b37e3a961a3e2a38b159eeaed4508ca7640",
+    "recipe": "bench-pool-contiguous-output-i9",
+    "receipt": "receipts/bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9",
+    "investigation": "decoder-composition--pool-contiguous-output",
+    "registration": "cee4b3281202283ff20b9511bc593487292414933eaf9c559b7e388ad02e7d13",
+    "started_at": "2026-12-15T14:15:39Z",
+    "status": "await full receipt",
+    "batches": [
+      {
+        "index": 0,
+        "sha256": "f1fd4c9281380fadabaa95c07df94c607b6130e2c8c1adb277d1269b8371a1b3",
+        "completeness": "partial",
+        "effort_seconds": 480.05732608307153,
+        "evidence_commit": "435c9a764db3b57a339386e57928fc996cfbc7f2",
+        "bundle": "bench-pool-contiguous-output-i9/20261215T141539Z-a5ae4b37e3a9-batch-0000.tar.gz"
+      }
+    ]
+  },
+  "3431": {
+    "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",
+    "recipe": "bench-middle-workers-open-i9",
+    "receipt": "receipts/bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f",
+    "investigation": "decoder-composition--middle-workers-open",
+    "registration": "466560c56427ff0c25c28b751bd4f1b39265326a44ead58f238f0c108f2e9809",
+    "started_at": "2026-12-15T13:47:20Z",
+    "ended_at": "2026-12-15T14:15:19Z",
+    "status": "passed",
+    "exit": 0,
+    "batches": [
+      {
+        "index": 0,
+        "sha256": "0d962957ae4f6fc7ebebce69dd668f395226a618de07b5cd7e1106503fcf1c8a",
+        "completeness": "partial",
+        "effort_seconds": 164.46687926305458,
+        "evidence_commit": "60eaa0560d08099de4d359c1bb700268cd1e59fb",
+        "bundle": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f-batch-0000.tar.gz"
+      },
+      {
+        "index": 1,
+        "sha256": "c349e7470b9eb85eace4f9bf8996aa96375d39d677fdd19ac181a863b9679b1d",
+        "completeness": "partial",
+        "effort_seconds": 90.4664621213451,
+        "evidence_commit": "f6bbd421083d9b2c57481f7a5e2519244322eb3e",
+        "bundle": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f-batch-0001.tar.gz"
+      },
+      {
+        "index": 2,
+        "sha256": "4bb4c469b54d59b542c1ee2051aec8a1e68f9e260807f5338b0e128f6a5600b7",
+        "completeness": "final",
+        "effort_seconds": 144.52339512808248,
+        "evidence_commit": "d5fd561f16aed0fe054218d392a944867cd008c5",
+        "bundle": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f-batch-0002.tar.gz"
+      }
+    ],
+    "final": {
+      "sha256": "4bb4c469b54d59b542c1ee2051aec8a1e68f9e260807f5338b0e128f6a5600b7",
+      "bundle": "bench-middle-workers-open-i9/20261215T134720Z-45b48404ee0f-batch-0002.tar.gz",
+      "evidence_commit": "d5fd561f16aed0fe054218d392a944867cd008c5",
+      "size": 33767,
+      "outcome": "COMPLETE registered grid; no acceptance verdict"
+    }
+  },
+  "3432": {
+    "pin": "b526d66b75b45dac080792408825599f2682da1a",
+    "recipe": "bench-python-lent-i9",
+    "receipt": "receipts/bench-python-lent-i9/20261215T135101Z-b526d66b75b4",
+    "investigation": "decoder-composition--python-lent-reader",
+    "registration": "5692f67b8b174fed433d4d70a88f3c26a84f9b5a8e0084275bf119b0d1eae56d",
+    "started_at": "2026-12-15T13:51:01Z",
+    "ended_at": "2026-12-15T14:02:41Z",
+    "status": "passed",
+    "exit": 0,
+    "batches": [
+      {
+        "index": 0,
+        "sha256": "441e6be11937ec56d4d080689dbe0abc6853272f5c725e79658e3e00cf933e94",
+        "completeness": "partial",
+        "effort_seconds": 170.59742615558207,
+        "evidence_commit": "498375a03309bce16984aa0442f5e7999713f3f1",
+        "bundle": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0000.tar.gz"
+      },
+      {
+        "index": 1,
+        "sha256": "5540753b6a5220e74400c35ab37eb0551cb91a4de8fbd1321092be50a5097997",
+        "completeness": "final",
+        "effort_seconds": 110.54207909619436,
+        "evidence_commit": "6dcd187b26a71f1bbbae3f5a9d08e6df40232a7c",
+        "bundle": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0001.tar.gz"
+      }
+    ],
+    "final": {
+      "sha256": "5540753b6a5220e74400c35ab37eb0551cb91a4de8fbd1321092be50a5097997",
+      "bundle": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0001.tar.gz",
+      "evidence_commit": "6dcd187b26a71f1bbbae3f5a9d08e6df40232a7c",
+      "size": 24585,
+      "outcome": "COMPLETE registered grid; no acceptance verdict"
+    }
+  },
+  "3437": {
+    "pin": "6874d0bf1d927eeb85b67949dd9ce24fdcefdff0",
+    "recipe": "bench-pool-ideal-delivery",
+    "receipt": "receipts/bench-pool-ideal-delivery/20261215T142824Z-6874d0bf1d92",
+    "investigation": "decoder-composition--pool-ideal-delivery",
+    "started_at": "2026-12-15T14:28:24Z",
+    "ended_at": "2026-12-15T14:34:02Z",
+    "status": "passed",
+    "exit": 0,
+    "batches": [],
+    "final": {
+      "sha256": "d53a153bbcd247bc3cd38dfc697f11aa0a7f7f2be8a1321e575f1baaabfce0ef",
+      "bundle": "pool-ideal-delivery/run-20261215T142829Z.tar.gz",
+      "evidence_commit": "0c3947eaff66c9fce005b71c5ecf7609cf716e3e",
+      "size": 41155,
+      "outcome": "VALID DIAGNOSTIC {\"compare_wake\": false, \"complementary\": [\"CD\", \"CE\", \"DE\", \"DM\", \"MS\"], \"direct\": [\"C\", \"D\", \"E\", \"M\", \"S\"], \"priority\": \"CE\"}"
+    }
+  }
+}
