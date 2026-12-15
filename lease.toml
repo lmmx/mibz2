@@ -11,4 +11,4 @@ question = "Can packing the canonical seven-bit codes of a whole input word into
 draws_on = ["decoder-composition--deferred-lf-origin@700a948305ea1afbc7ba16538bb327d17e0b2cd6", "decoder-composition--speculative-offset-huff-and-gated-build@3ad476d6154e599949e57eb6d2db51d6202daafa", "src/huff.rs@0f3763b5766a79e2bdecd3658cd95af6f1f54aa3"]
 checkpoint = "research/canonical-octet-spans"
 base = "0f3763b5766a79e2bdecd3658cd95af6f1f54aa3"
-released = false
+released = true
