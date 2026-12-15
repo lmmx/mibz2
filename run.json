@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T11:06:56Z",
   "mode": "swarm",
-  "reason": "10:24Z sweep: both running (peer2 on #3426 python-decompress-shrink-behind; peer3 on history/0-5-28-scaling, #3427). No archive. native archives=3; verified terminal retirements=3; outstanding custody=2",
+  "reason": "10:30Z sweep: peer2 idle review_ready (#3426), peer3 running (live History check, #3428 CI). No archive. Observed a separate concurrent run 20261215T102218Z-010f09 (other custodian), not in this custody. native archives=3; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-15T09:06:56Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-15T10:24:39Z"
+  "updated_at": "2026-12-15T10:30:44Z"
 }
