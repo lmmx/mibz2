@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-u8h-adopt-i9-pattern/20261215T065726Z-cad805c2070c",
+ "batch_seconds": 600,
+ "batches": 3,
+ "branch": "frontier/u8-handover-production",
+ "budget_seconds": 450,
+ "cooperative": true,
+ "eta": "2026-12-15T07:07:26Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--u8-handover-production",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u8h-adopt-i9-pattern-20261215T065718Z.log",
+ "overdue_at": "2026-12-15T07:17:26Z",
+ "overrun_factor": 2,
+ "pin": "cad805c2070c108bed4070a01288c8789a73439d",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-u8h-adopt-i9-pattern",
+ "registration": "3b1c2f3bde70cc5a949ca39146ee096b1f46bb369fb472e2f778576a1144fadf",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "89435dc27bfd004a79a9740e9a4b1abf148b7b07",
+  "candidate": "0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4"
+ },
+ "schema": 1,
+ "started_at": "2026-12-15T06:57:26Z"
+}
