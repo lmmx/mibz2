@@ -39,6 +39,9 @@ def before(path, needle, insert):
     path.write_text(data.replace(needle, insert + needle))
 
 
+BASELINE = "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
+
+
 def append(path, data):
     with path.open("a") as file:
         file.write("\n" + data + "\n")
@@ -49,10 +52,16 @@ def stage(dest):
     if (ROOT / "target").resolve() not in dest.parents:
         raise ValueError("choose a fresh directory in target/")
     dest.mkdir(parents=True)
+    # The overlay is on the registered baseline's decoder source (the control, 15b5aaa0),
+    # not on whatever master's src has since become: once the placement is ported into src
+    # (0.5.31) staging it from HEAD would define its modules twice.
+    others = [f for f in FILES if f != "src"]
     archive = sp.check_output(
-        ["git", "archive", "HEAD", *FILES, *(PROBE / name for name in SOURCE)], cwd=ROOT
+        ["git", "archive", "HEAD", *others, *(PROBE / name for name in SOURCE)], cwd=ROOT
     )
     sp.run(["tar", "-x", "-C", dest], check=True, input=archive)
+    base = sp.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+    sp.run(["tar", "-x", "-C", dest], check=True, input=base)
     src = dest / "src"
     probe = dest / PROBE
     if hashlib.sha256((probe / "linear.rs").read_bytes()).hexdigest() != LINEAR_DIGEST:

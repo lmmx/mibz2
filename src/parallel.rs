@@ -5275,7 +5275,12 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
+            // (the pool's direct contiguous placement, #3486, builds no stream decoder where
+            // it is admitted; where it refuses, the stream decoder is the one built)
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (8, 32),
+                "{t}: {b:?}"
+            );
         }
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
         // is `new`'s decoder, and with another it differs in the kernel alone
@@ -5988,7 +5993,11 @@ mod plan_tests {
                     })
                 });
                 assert_eq!(out, service_tests::want(), "{what} decode_parallel at {t}");
-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
+                // (a stream decoder is built unless the pool's direct placement is admitted)
+                assert!(
+                    b.is_empty() || (b[0].threads, b[0].window) == (wn, ww as u64),
+                    "{what} {t}: {b:?}"
+                );
                 let w12 = with_machine(m.clone(), || {
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both)
                 });
