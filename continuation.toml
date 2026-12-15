@@ -1,7 +1,7 @@
-acquired_at = 1797332812
+acquired_at = 1797332887
 acquired_by = "codex"
 acquired_session = "eb19872d9049"
-acquired_until = 1797334612
+acquired_until = 1797334687
 action = "merge-registration"
 by = "codex"
 claim = "decoder-composition--middle-workers-open"
@@ -16,4 +16,4 @@ next = "Check source carry, parity and exact-head gates for research PR #3431. I
 priority = 2
 ready_authoritative = 1797332791
 ready_observed = 1797332812
-state = "ready"
+state = "acquired"
