@@ -548,7 +548,8 @@ def im_section(r: dict) -> str:
     lines = [f"### {r['release']}: the public in-memory reader, {r['date']}, {r['cpu']} ({what})", "", r["method"]]
     if r.get("source"):
         src = r["source"]
-        lines[-1] += f" Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`); its frozen verdict: {src['verdict']}."
+        lines[-1] += f" Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`)" + (
+            f"; its frozen verdict: {src['verdict']}." if src.get("verdict") else ".")
     for corpus, c in r["corpora"].items():
         lines += ["", f"**{corpus}** ({c['bytes']:,} bytes of output)", "",
                   "| threads | " + " | ".join(f"{v} MB/s" for v in IM_ARMS.values()) +
