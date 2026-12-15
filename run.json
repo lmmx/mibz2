@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "475fe93ca75de9e4",
   "custody_deadline": "2026-12-14T22:07:33Z",
   "mode": "swarm",
-  "reason": "Custody deadline 22:07:33Z reached (final sweep 22:09Z). pref swarm, owner bound 2, both started, no refill. Owner decisions recorded verbatim: #3374 de1d35f5 (#3366 4T exception; adopt #3366/#3364; 0.5.27 tonight) and #3378 97bcf9f6 (in-memory reader History mode, 6.30 GB/s graphically, permanent release benchmarking; History follow-up after publication). Delivered: #3366 merged 96b71023; #3364 merged 0e5fb4d9 (i9 VALID, IM/SH and IML/SHL ADVANCE, 6.30 GB/s Wikidata x4 10T lent fill_buf); release-0-5-27 admitted #3375; History milestone section #3377 merged. Native archive 1 (peer 1: #3366 reviews, queue #3370, readback #3373, #3372; hold handed off). Outstanding custody 1: peer 2 idle, not terminal, own background watch armed, holds release-0-5-27 (to 03:46Z; i9 release preflight from 21:48Z, then Deploy Release 0.5.27, CHANGELOG and Release notes, History in-memory mode follow-up) and decoder-composition--pool-lent-bzreader (to 03:42Z). Left unarchived; holds and work on origin, independently takeable if it fails. No refill, successor or further wakeup. native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Closed 01:30Z. pref swarm, owner bound 2, both started, no refill. Delivered: #3366 (owner 4T exception #3374) and #3364 adopted; 0.5.27 published (v0.5.27 = ea0bbacc; crates.io, PyPI, docs.rs) under owner \u00a73.5 waiver #3380; 6.30 GB/s milestone in CHANGELOG/Release (#3382) and History (#3377); in-memory History mode live and verified (#3385, #3388, owner direction #3378); post-tag i9 runs read back (#3387, #3388). Peer 2 archived after verified release of release-0-5-27, release-0-5-27-history and pool-lent-bzreader holds. Open, unassigned: wikidata-pq bump (\u00a76.2), \u00a76a reader review; unpinned in-memory 10T run before next release. native archives=2; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-14T20:07:33Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-14T22:09:39Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-15T01:30:23Z"
 }
