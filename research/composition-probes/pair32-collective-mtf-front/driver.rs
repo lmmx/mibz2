@@ -13,7 +13,7 @@ use mibz2::block::{read_item_compact_with_scratch, CompactItem, CompactSymbols, 
 use mibz2::open::OpenCells;
 use mibz2::pair32::{
     front_compact_pair32, front_compact_v2, front_compact_v3, front_compact_v4, mtf_compact_pair32,
-    read_item_fused_pair32, verify_pair32_algebra, FusedFrontItem,
+    read_item_fused_pair32, read_item_fused_s0, verify_pair32_algebra, FusedFrontItem,
 };
 use mibz2::runs::{self, Runs};
 use mibz2::{Error, ErrorKind, Kernels, Scratch};
@@ -238,6 +238,7 @@ enum StageArm {
     P32QuadS32,
     P3264bS32,
     F1P32,
+    F2S0,
 }
 
 impl StageArm {
@@ -247,6 +248,7 @@ impl StageArm {
             Self::P32QuadS32 => "P32_quad_s32_stage",
             Self::P3264bS32 => "P32_64b_s32_stage",
             Self::F1P32 => "F1_P32_stage",
+            Self::F2S0 => "F2_S0_stage",
         }
     }
     fn from_name(s: &str) -> Option<Self> {
@@ -255,6 +257,7 @@ impl StageArm {
             "P32_quad_s32_stage" | "p32" => Some(Self::P32QuadS32),
             "P32_64b_s32_stage" | "p32_64b" => Some(Self::P3264bS32),
             "F1_P32_stage" | "f1_p32" => Some(Self::F1P32),
+            "F2_S0_stage" | "f2_s0" => Some(Self::F2S0),
             _ => None,
         }
     }
@@ -289,9 +292,13 @@ fn run_stage_arm(data: &[u8], arm: StageArm, k: Kernels) -> Result<(u64, usize),
         let level = h3 - b'0' as u32;
         loop {
             match arm {
-                StageArm::F1P32 => {
-                    let (item, back) = read_item_fused_pair32(&mut br, level, syms, &mut r, &mut sc, k)
-                        .map_err(|(e, _)| if br.overran() { ErrorKind::Truncated } else { e })?;
+                StageArm::F1P32 | StageArm::F2S0 => {
+                    let (item, back) = if matches!(arm, StageArm::F2S0) {
+                        read_item_fused_s0(&mut br, level, syms, &mut r, &mut sc, k)
+                    } else {
+                        read_item_fused_pair32(&mut br, level, syms, &mut r, &mut sc, k)
+                    }
+                    .map_err(|(e, _)| if br.overran() { ErrorKind::Truncated } else { e })?;
                     syms = back;
                     match item {
                         FusedFrontItem::End(_) => {
@@ -305,11 +312,19 @@ fn run_stage_arm(data: &[u8], arm: StageArm, k: Kernels) -> Result<(u64, usize),
                         }
                         FusedFrontItem::Column(b) => {
                             if runs::takes_runs_compact(&b) {
-                                let n = front_compact_pair32::<3>(&b, &mut r, k)?;
+                                let n = if matches!(arm, StageArm::F2S0) {
+                                    runs::front_compact_pub(&b, &mut r, k)?
+                                } else {
+                                    front_compact_pair32::<3>(&b, &mut r, k)?
+                                };
                                 total_rows += n as u64;
                                 total_recs += r.records().len();
                             } else {
-                                let n = mtf_compact_pair32(&b, &mut ll, &mut counts, k)?;
+                                let n = if matches!(arm, StageArm::F2S0) {
+                                    mibz2::mtf::mtf_compact_pub(&b, &mut ll, &mut counts, k)?
+                                } else {
+                                    mtf_compact_pair32(&b, &mut ll, &mut counts, k)?
+                                };
                                 total_rows += n as u64;
                             }
                             syms = b.syms;
@@ -331,7 +346,7 @@ fn run_stage_arm(data: &[u8], arm: StageArm, k: Kernels) -> Result<(u64, usize),
                                     StageArm::S0Stock => runs::front_compact_pub(&b, &mut r, k)?,
                                     StageArm::P32QuadS32 => front_compact_pair32::<3>(&b, &mut r, k)?,
                                     StageArm::P3264bS32 => front_compact_pair32::<5>(&b, &mut r, k)?,
-                                    StageArm::F1P32 => unreachable!(),
+                                    StageArm::F1P32 | StageArm::F2S0 => unreachable!(),
                                 };
                                 total_rows += n as u64;
                                 total_recs += r.records().len();
@@ -397,13 +412,17 @@ fn decode_seq_arm(data: &[u8], arm: StageArm, k: Kernels) -> Result<Vec<u8>, Err
         loop {
             let bbit = br.bit_pos();
             match arm {
-                StageArm::F1P32 => {
-                    let (item, back) = read_item_fused_pair32(&mut br, level, syms, &mut s.runs_mut(), &mut sc, k)
-                        .map_err(|(kind, _)| Error {
-                            kind: if br.overran() { ErrorKind::Truncated } else { kind },
-                            block: Some(block_idx),
-                            bit: Some(bbit),
-                        })?;
+                StageArm::F1P32 | StageArm::F2S0 => {
+                    let (item, back) = if matches!(arm, StageArm::F2S0) {
+                        read_item_fused_s0(&mut br, level, syms, &mut s.runs_mut(), &mut sc, k)
+                    } else {
+                        read_item_fused_pair32(&mut br, level, syms, &mut s.runs_mut(), &mut sc, k)
+                    }
+                    .map_err(|(kind, _)| Error {
+                        kind: if br.overran() { ErrorKind::Truncated } else { kind },
+                        block: Some(block_idx),
+                        bit: Some(bbit),
+                    })?;
                     syms = back;
                     match item {
                         FusedFrontItem::End(stored) => {
@@ -559,8 +578,8 @@ fn verify_all(corpora_dir: &Path) -> Result<(), String> {
             }
         }
 
-        // Exact end-to-end seq parity for P32_quad_s32, P32_64b_s32, F1_P32
-        for arm in [StageArm::P32QuadS32, StageArm::P3264bS32, StageArm::F1P32] {
+        // Exact end-to-end seq parity for P32_quad_s32, P32_64b_s32, F1_P32, F2_S0
+        for arm in [StageArm::P32QuadS32, StageArm::P3264bS32, StageArm::F1P32, StageArm::F2S0] {
             let out = decode_seq_arm(&data, arm, k).map_err(|e| format!("{name} {}: {e:?}", arm.name()))?;
             if out.len() != ref_out.len() || fold64(&out) != ref_fold || out != ref_out {
                 return Err(format!("{name} {}: decoded output mismatch", arm.name()));
@@ -615,7 +634,7 @@ fn verify_all(corpora_dir: &Path) -> Result<(), String> {
 
     for (label, buf) in &bad_cases {
         let r0 = mibz2::decode(buf).map(|_| ()).map_err(|e| e.kind);
-        for arm in [StageArm::P32QuadS32, StageArm::F1P32] {
+        for arm in [StageArm::P32QuadS32, StageArm::F1P32, StageArm::F2S0] {
             let r1 = decode_seq_arm(buf, arm, k).map(|_| ()).map_err(|e| e.kind);
             if r1 != r0 {
                 return Err(format!("malformed {label} {}: got {r1:?}, want {r0:?}", arm.name()));
@@ -638,11 +657,12 @@ fn verify_all(corpora_dir: &Path) -> Result<(), String> {
         let f0 = fold64(&r0);
         let r1 = decode_seq_arm(&x4, StageArm::P32QuadS32, k).map_err(|e| format!("x4 p32: {e:?}"))?;
         let r2 = decode_seq_arm(&x4, StageArm::F1P32, k).map_err(|e| format!("x4 f1_p32: {e:?}"))?;
+        let r2s = decode_seq_arm(&x4, StageArm::F2S0, k).map_err(|e| format!("x4 f2_s0: {e:?}"))?;
         let r3 = mibz2::decode_pooled_pair32_pub(&x4, 2).map_err(|e| format!("x4 pool_p32: {e:?}"))?;
-        if r1.len() != r0.len() || fold64(&r1) != f0 || r2.len() != r0.len() || fold64(&r2) != f0 || r3.len() != r0.len() || fold64(&r3) != f0 {
+        if r1.len() != r0.len() || fold64(&r1) != f0 || r2.len() != r0.len() || fold64(&r2) != f0 || r2s.len() != r0.len() || fold64(&r2s) != f0 || r3.len() != r0.len() || fold64(&r3) != f0 {
             return Err("wikidata_x4 parity mismatch".into());
         }
-        println!("[PASS] wikidata_x4.bz2: {} B, fold={f0:016x} (seq P32/F1_P32 & pool W=2 exact)", r0.len());
+        println!("[PASS] wikidata_x4.bz2: {} B, fold={f0:016x} (seq P32/F1_P32/F2_S0 & pool W=2 exact)", r0.len());
     }
     Ok(())
 }
@@ -847,9 +867,8 @@ fn bench_stage(path: &Path, rounds: usize) {
     let data = std::fs::read(path).expect("read corpus");
     let arms = [
         StageArm::S0Stock,
-        StageArm::P32QuadS32,
-        StageArm::P3264bS32,
         StageArm::F1P32,
+        StageArm::F2S0,
     ];
     for &a in &arms {
         black_box(run_stage_arm(&data, a, k).unwrap());
@@ -880,9 +899,7 @@ fn bench_seq(path: &Path, rounds: usize) {
     let data = std::fs::read(path).expect("read corpus");
     let arms = [
         StageArm::S0Stock,
-        StageArm::P32QuadS32,
-        StageArm::P3264bS32,
-        StageArm::F1P32,
+        StageArm::F2S0,
     ];
     for &a in &arms {
         black_box(decode_seq_arm(&data, a, k).unwrap());

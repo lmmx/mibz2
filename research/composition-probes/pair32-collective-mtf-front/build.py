@@ -116,6 +116,28 @@ pub(crate) enum ParsedHeaderPub {""",
     btxt = btxt.replace("fn decode_runs<S: SymSink>(", "pub(crate) fn decode_runs_pub<S: SymSink>(")
     btxt = btxt.replace("let (res, r) = decode_runs(", "let (res, r) = decode_runs_pub(")
     btxt = btxt.replace(
+        """#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+unsafe fn decode_runs_bmi2<S: SymSink>(""",
+        """#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+pub(crate) unsafe fn decode_runs_avx2<S: SymSink>(
+    tables: &[Huff; MAX_GROUPS],
+    runs: &[(u8, u16)],
+    r: Reg,
+    data: &[u8],
+    chunk: &mut [u8; CHUNK_LEN],
+    patches: &mut Patches,
+    syms: &mut S,
+) -> (Result<(), ErrorKind>, Reg) {
+    decode_runs_inner(tables, runs, r, data, chunk, patches, syms)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+unsafe fn decode_runs_bmi2<S: SymSink>(""",
+    )
+    btxt = btxt.replace(
         "pub(crate) fn read_item_compact_with_scratch(",
         "pub fn read_item_compact_with_scratch(",
     )

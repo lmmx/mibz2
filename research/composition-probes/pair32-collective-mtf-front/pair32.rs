@@ -8,8 +8,8 @@
 
 use crate::bits::Bits;
 use crate::block::{
-    decode_runs_pub, read_block_header_pub, CompactSymbols, ParsedHeaderPub, ScanScratch, SymBuf,
-    MAX_SYMS,
+    decode_runs_avx2, decode_runs_pub, read_block_header_pub, CompactSymbols, ParsedHeaderPub,
+    ScanScratch, SymBuf, MAX_SYMS,
 };
 use crate::huff::CHUNK_LEN;
 use crate::runs::Runs;
@@ -2473,4 +2473,446 @@ unsafe fn front_avx2_u8_v4<const MODE: u8>(
     f.trusted = n < (1 << 24);
     f.len = n;
     Some(n)
+}
+
+// ============================================================================
+// 10. Axis B Rescue: Zero-SymBuf, Zero-vzeroupper L1d Fusion (`F2_S0`)
+// ============================================================================
+
+#[repr(C, align(64))]
+struct FusedS0State {
+    // 64-byte aligned 224-byte MTF tail at offset 0 for `_mm256_load_si256` / `_mm256_store_si256`
+    tail: [u8; 224],
+    f0_arr: [u8; 16],
+    f1_arr: [u8; 16],
+    counts: [u32; 256],
+    cur_byte: u8,
+    has_pending: bool,
+    pending_run: u64,
+    pending_weight: u32,
+    total_rows: u64,
+    max_len: usize,
+    slack: usize,
+    err: Option<ErrorKind>,
+}
+
+impl FusedS0State {
+    fn new(seq_to_unseq: &[u8; 256], max_len: usize, runs: &mut Runs) -> Self {
+        let mut tail = [0u8; 224];
+        let mut f0_arr = [0u8; 16];
+        let mut f1_arr = [0u8; 16];
+        f0_arr.copy_from_slice(&seq_to_unseq[0..16]);
+        f1_arr.copy_from_slice(&seq_to_unseq[16..32]);
+        tail.copy_from_slice(&seq_to_unseq[32..256]);
+        runs.trusted = false;
+        runs.len = 0;
+        runs.runs.clear();
+        let slack = max_len / CAP as usize + 1;
+        runs.runs.reserve(max_len + slack + 16);
+        Self {
+            tail,
+            f0_arr,
+            f1_arr,
+            counts: [0u32; 256],
+            cur_byte: seq_to_unseq[0],
+            has_pending: false,
+            pending_run: 0,
+            pending_weight: 1,
+            total_rows: 0,
+            max_len,
+            slack,
+            err: None,
+        }
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[inline(never)]
+    unsafe fn drain_chunk_s0_avx2(&mut self, chunk: &[u8], runs: &mut Runs) {
+        use std::arch::x86_64::*;
+        if self.err.is_some() || chunk.is_empty() {
+            return;
+        }
+        let m = chunk.len();
+        debug_assert!(m <= CHUNK_LEN);
+        let sp = chunk.as_ptr();
+
+        // Stack-resident 20-word L1d-hot bitmaps (320 B total, zero heap alloc!)
+        let mut lit_arr = [0u64; 20];
+        let mut one_arr = [0u64; 20];
+        let v0 = _mm256_setzero_si256();
+        let v1 = _mm256_set1_epi8(1);
+        let n64 = m >> 6;
+        let mut wi = 0usize;
+        while wi < n64 {
+            let p0 = sp.add(wi * 64);
+            let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+            let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+            let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+            let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+            let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+            let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+            *lit_arr.as_mut_ptr().add(wi) = !((r0 as u64) | ((r1 as u64) << 32));
+            *one_arr.as_mut_ptr().add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+            wi += 1;
+        }
+        let rem = m & 63;
+        let (mut l64, mut o64) = (0u64, 0u64);
+        let tail_p = sp.add(wi * 64);
+        for t in 0..rem {
+            let s = *tail_p.add(t);
+            o64 |= ((s != 0) as u64) << t;
+            l64 |= ((s > 1) as u64) << t;
+        }
+        o64 |= 1u64 << rem;
+        *lit_arr.as_mut_ptr().add(wi) = l64;
+        *one_arr.as_mut_ptr().add(wi) = o64;
+        let last = m / 64;
+
+        let litp = lit_arr.as_ptr();
+        let onep = one_arr.as_ptr();
+        let mut wi = 0usize;
+        let mut w = *litp;
+
+        macro_rules! seek {
+            () => {{
+                loop {
+                    if w != 0 {
+                        let t = w.trailing_zeros() as usize;
+                        w &= w - 1;
+                        break Some(t);
+                    }
+                    if wi == last {
+                        break None;
+                    }
+                    wi += 1;
+                    w = *litp.add(wi);
+                }
+            }};
+        }
+        macro_rules! count_bits {
+            ($q:expr, $q2:expr) => {{
+                let from = $q + 1;
+                let bits = ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned()
+                    >> (from & 7);
+                _bzhi_u64(bits, ($q2 - $q) as u32)
+            }};
+        }
+
+        // Absorb leading RUNA/RUNB into pending_run
+        let first = seek!();
+        let q0 = first.map_or(m, |t| wi * 64 + t);
+        if q0 > 0 {
+            let mut weight = self.pending_weight;
+            let mut run = self.pending_run;
+            for i in 0..q0 {
+                if weight >= MAX_RUN_WEIGHT {
+                    self.err = Some(ErrorKind::RunTooLong);
+                    return;
+                }
+                let sb = *sp.add(i) as u64;
+                run += (sb + 1) * (weight as u64);
+                weight <<= 1;
+            }
+            self.pending_run = run;
+            self.pending_weight = weight;
+        }
+
+        let Some(mut tz) = first else {
+            return;
+        };
+
+        let base_len = runs.runs.len();
+        let out0 = runs.runs.as_mut_ptr().add(base_len);
+        let mut out = out0;
+        let out_limit = runs.runs.as_mut_ptr().add(self.max_len + self.slack);
+        let cnt = self.counts.as_mut_ptr();
+        let mut chunk_rows = 0u64;
+
+        // Flush previous chunk's pending byte+run
+        let close_len = self.pending_run + if self.has_pending { 1 } else { 0 };
+        if close_len > 0 {
+            chunk_rows += close_len;
+            if self.total_rows + chunk_rows > self.max_len as u64 {
+                self.err = Some(ErrorKind::BlockTooLong);
+                return;
+            }
+            let c = self.cur_byte as u64;
+            *cnt.add(c as usize) += close_len as u32;
+            let mut left = close_len;
+            while left > 0 {
+                let len = left.min(CAP);
+                if out >= out_limit {
+                    self.err = Some(ErrorKind::BlockTooLong);
+                    return;
+                }
+                *out = ((c << 8) | len) as u16;
+                out = out.add(1);
+                left -= len;
+            }
+        }
+        self.pending_run = 0;
+        self.pending_weight = 1;
+        self.has_pending = false;
+
+        if out.add(m + 2) > out_limit {
+            self.err = Some(ErrorKind::BlockTooLong);
+            return;
+        }
+
+        // Exact `S0_stock` 24-instruction leaf `STEP32_64B` loop (`2 KiB` L1d-hot!)
+        let mut f0 = _mm_loadu_si128(self.f0_arr.as_ptr() as *const __m128i);
+        let mut f1 = _mm_loadu_si128(self.f1_arr.as_ptr() as *const __m128i);
+        let tail_ptr = self.tail.as_mut_ptr();
+        let idx_v = _mm256_setr_epi8(
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+            24, 25, 26, 27, 28, 29, 30, 31,
+        );
+        let steps = STEP32_64B.as_ptr();
+        let mut after = *onep.add(wi) >> 1;
+        let mut spw = sp.add(wi * 64);
+
+        macro_rules! emit_s0 {
+            ($c:expr, $total:expr, $span:expr) => {{
+                let (c, total): (u64, u64) = ($c, $total);
+                if total <= CAP {
+                    *(out as *mut u8) = total as u8;
+                    *(out as *mut u8).add(1) = c as u8;
+                    out = out.add(1);
+                    *cnt.add(c as usize) += total as u32;
+                    chunk_rows += total;
+                } else {
+                    if $span > 22 {
+                        self.err = Some(ErrorKind::RunTooLong);
+                        return;
+                    }
+                    chunk_rows += total;
+                    if self.total_rows + chunk_rows > self.max_len as u64 {
+                        self.err = Some(ErrorKind::BlockTooLong);
+                        return;
+                    }
+                    *cnt.add(c as usize) += total as u32;
+                    let mut left = total;
+                    while left > 0 {
+                        let len = left.min(CAP);
+                        if out >= out_limit {
+                            self.err = Some(ErrorKind::BlockTooLong);
+                            return;
+                        }
+                        *out = ((c << 8) | len) as u16;
+                        out = out.add(1);
+                        left -= len;
+                    }
+                }
+            }};
+        }
+
+        let last_byte: u8;
+        let last_pos: usize;
+        loop {
+            let s = *spw.add(tz) as usize;
+            if s < 33 {
+                apply_perm64(&mut f0, &mut f1, steps.add(s - 1));
+            } else {
+                let v = second_level(tail_ptr, s - 33, f1, idx_v);
+                f1 = _mm_alignr_epi8::<15>(f1, f0);
+                f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+            }
+            let c = (_mm_cvtsi128_si32(f0) as u8) as u64;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit_s0!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            } else {
+                let q1 = wi * 64 + tz;
+                let next = seek!();
+                match next {
+                    Some(t2) => {
+                        let q2 = wi * 64 + t2;
+                        if q2 - q1 > 22 {
+                            self.err = Some(ErrorKind::RunTooLong);
+                            return;
+                        }
+                        emit_s0!(c, count_bits!(q1, q2), q2 - q1);
+                        tz = t2;
+                        after = *onep.add(wi) >> 1;
+                        spw = sp.add(wi * 64);
+                    }
+                    None => {
+                        last_byte = c as u8;
+                        last_pos = q1;
+                        break;
+                    }
+                }
+            }
+        }
+
+        let cur_n = out.offset_from(out0) as usize;
+        runs.runs.set_len(base_len + cur_n);
+        self.total_rows += chunk_rows;
+        if self.total_rows > self.max_len as u64 {
+            self.err = Some(ErrorKind::BlockTooLong);
+            return;
+        }
+        _mm_storeu_si128(self.f0_arr.as_mut_ptr() as *mut __m128i, f0);
+        _mm_storeu_si128(self.f1_arr.as_mut_ptr() as *mut __m128i, f1);
+
+        self.cur_byte = last_byte;
+        self.has_pending = true;
+        let mut run = 0u64;
+        let mut weight = 1u32;
+        for i in (last_pos + 1)..m {
+            if weight >= MAX_RUN_WEIGHT {
+                self.err = Some(ErrorKind::RunTooLong);
+                return;
+            }
+            let sb = *sp.add(i) as u64;
+            run += (sb + 1) * (weight as u64);
+            weight <<= 1;
+        }
+        self.pending_run = run;
+        self.pending_weight = weight;
+    }
+
+    fn finish(mut self, runs: &mut Runs) -> Result<usize, ErrorKind> {
+        if let Some(e) = self.err {
+            return Err(e);
+        }
+        let close_len = self.pending_run + if self.has_pending { 1 } else { 0 };
+        if close_len > 0 {
+            self.total_rows += close_len;
+            if self.total_rows > self.max_len as u64 {
+                return Err(ErrorKind::BlockTooLong);
+            }
+            let c = self.cur_byte;
+            self.counts[c as usize] += close_len as u32;
+            let mut left = close_len;
+            while left > 0 {
+                let len = left.min(CAP);
+                runs.runs.push(((c as u16) << 8) | (len as u16));
+                left -= len;
+            }
+        }
+        if self.total_rows > self.max_len as u64 {
+            return Err(ErrorKind::BlockTooLong);
+        }
+        runs.counts = self.counts;
+        let n = self.total_rows as usize;
+        runs.trusted = n < (1 << 24);
+        runs.len = n;
+        Ok(n)
+    }
+}
+
+struct FusedS0Sink<'a> {
+    st: FusedS0State,
+    runs: &'a mut Runs,
+}
+
+impl<'a> crate::huff::SymSink for FusedS0Sink<'a> {
+    #[inline(always)]
+    fn append_chunk(&mut self, chunk: &[u8], _pos: &[u16]) {
+        unsafe { self.st.drain_chunk_s0_avx2(chunk, self.runs) };
+    }
+    #[inline(always)]
+    fn push_end(&mut self, _eob: u16) {}
+}
+
+/// Zero-`SymBuf`, zero-`vzeroupper`, L1d-resident `Huff::decode_run` -> `S0_stock` `STEP32_64B`
+/// fusion (`F2_S0`). Uses `decode_runs_avx2` so both producer and consumer share the exact
+/// `avx2,bmi1,bmi2,lzcnt,popcnt` target feature set with zero `vzeroupper` transitions.
+pub fn read_item_fused_s0(
+    br: &mut Bits,
+    level: u32,
+    mut syms: SymBuf,
+    runs: &mut Runs,
+    sc: &mut ScanScratch,
+    k: Kernels,
+) -> Result<(FusedFrontItem, SymBuf), (ErrorKind, SymBuf)> {
+    let (crc, orig_ptr, seq_to_unseq, eob, max_len, n_runs, r) =
+        match read_block_header_pub(br, level, sc) {
+            Ok(ParsedHeaderPub::End(stored)) => return Ok((FusedFrontItem::End(stored), syms)),
+            Ok(ParsedHeaderPub::Block {
+                crc,
+                orig_ptr,
+                seq_to_unseq,
+                eob,
+                max_len,
+                n_runs,
+                r,
+            }) => (crc, orig_ptr, seq_to_unseq, eob, max_len, n_runs, r),
+            Err(e) => return Err((e, syms)),
+        };
+
+    let total_sel: usize = sc.runs[..n_runs].iter().map(|&(_, c)| c as usize).sum();
+    let max_syms_est = total_sel * 50;
+    let use_fused = front_fast_p32(k)
+        && eob <= 256
+        && total_sel >= 16
+        && max_syms_est <= (max_len / 4) * 3;
+
+    let data = br.parts().0;
+    if use_fused {
+        let mut sink = FusedS0Sink {
+            st: FusedS0State::new(&seq_to_unseq, max_len, runs),
+            runs,
+        };
+        let (res, r) = unsafe {
+            decode_runs_avx2(
+                &sc.tables,
+                &sc.runs[..n_runs],
+                r,
+                data,
+                &mut sc.chunk,
+                &mut sc.patches,
+                &mut sink,
+            )
+        };
+        br.set(r);
+        match res {
+            Ok(()) => match sink.st.finish(sink.runs) {
+                Ok(n) => Ok((
+                    FusedFrontItem::Runs {
+                        crc,
+                        orig_ptr,
+                        max_len,
+                        n,
+                    },
+                    syms,
+                )),
+                Err(e) => Err((e, syms)),
+            },
+            Err(e) => Err((e, syms)),
+        }
+    } else {
+        syms.clear();
+        if syms.bytes.capacity() < MAX_SYMS {
+            syms.bytes.reserve(MAX_SYMS);
+        }
+        let (res, r) = decode_runs_pub(
+            &sc.tables,
+            &sc.runs[..n_runs],
+            r,
+            data,
+            &mut sc.chunk,
+            &mut sc.patches,
+            &mut syms,
+        );
+        br.set(r);
+        match res {
+            Ok(()) => Ok((
+                FusedFrontItem::Column(CompactSymbols {
+                    crc,
+                    orig_ptr,
+                    seq_to_unseq,
+                    syms,
+                    eob,
+                    max_len,
+                }),
+                SymBuf::default(),
+            )),
+            Err(e) => Err((e, syms)),
+        }
+    }
 }

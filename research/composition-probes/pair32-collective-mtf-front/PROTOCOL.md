@@ -112,5 +112,20 @@ Every arm must pass **100%** before any timing is accepted:
   2. When `(n1 | n2) >= 32` and `s1 < 33`, step `s1`, emit `c1`, and jump directly into the single `second_level(s2)` block without re-testing `s2` (**eliminates `+98k` double-test `Bcm`**).
 - Simultaneously test **Axis B Co-Designed L1d Fusion (`F2_S0` & `F2_P32v4`)**: zero-`SymBuf`, zero-`vzeroupper`, AVX2-compiled `decode_runs` draining `4 KiB` L1d chunks straight into `Runs` (solving Attempt 1 `F1_P32`'s 24k `vzeroupper` + 1 KiB boundary tax).
 
+### Exploratory `v4` (`3b1dfa7d8`) — Frozen Verdict: SCOPED STOP ON STANDALONE `PAIR32` (JCC Erratum Caught!)
+- **Critical JCC-32B finding:** Under `driver_default`, `S0_stock` shifted onto a 32-byte JCC boundary (`60.57 ms -> 79.60 ms`, `+31.4%`), producing a **spurious `0.9366×` (9/9 wins)** false positive for `P32v4_32b_u8s`. Under JCC-clean `driver_jcc32`:
+  - `wikidata.bz2` (n=9): `S0_stock` `60.57 ms`, `P32v4_64b_u8s` `65.15 ms` (`1.0706×` [1.0660, 1.0859], 0/9), `P32v4_32b_u8s` `66.06 ms` (`1.0905×`, 0/9).
+  - `text.bz2` (n=9): `S0_stock` `24.41 ms`, `P32v4_64b_u8s` `27.14 ms` (`1.1031×`, 0/9), `P32v4_32b_u8s` `27.96 ms` (`1.1365×`, 0/9).
+- **Complete Callgrind proof on `wikidata.bz2` (`driver_jcc32`, zero spill writes achieved!):**
+  - `S0_stock` (`front_avx2_u8`): `Ir=423.06M`, `Dr=80.22M`, `Dw=48.09M`, `D1mr=895,747`, `Bc=49.55M`, `Bcm=1,060,908`.
+  - `P32v4_64b_u8s` (64 KiB): `Ir=443.90M` (`+4.9%`), `Dr=64.41M` (`-19.7%`), `Dw=48.51M` (`+0.9%` = **0 hot spills!**), `D1mr=3,272,297` (**`3.65×`!**), `Bc=42.49M` (`-14.3%`), `Bcm=1,184,790` (`+11.7%`).
+  - `P32v4_32b_u8s` (32 KiB): `Ir=501.90M` (`+18.6%`), `Dr=49.82M` (`-37.9%`), `Dw=48.51M` (`+0.9%`), `D1mr=1,593,234` (`1.78×`), `Bcm=1,271,090` (`+19.8%`).
+- **Closure of Axis A (`PAIR32` standalone front):** Even at 0 stack spills and `-37.9%` reads, replacing 2× `STEPS` (`2 KiB`) with 1× `PAIR32` (`32–64 KiB`) saves 7 vector insns/pair while adding `+10` scalar insns/pair (`+4.9% Ir`), `+697k–2.38M` L1d read misses (`1.78×–3.65×`), and `+124k–210k` `Bcm`. Standalone `PAIR32` is decisively closed (`STOP`).
+
+### Axis B Rescue (`F2_S0`: Zero-`SymBuf`, Zero-`vzeroupper`, L1d-Resident `Huff -> S0_stock` Fusion — Frozen Before Timing)
+- Attempt 1 `F1_P32` lost because it combined (a) 5-spill `PAIR32` and (b) `decode_runs_bmi2` (non-AVX2) calling AVX2 `drain_chunk` every `1 KiB` (~24k `vzeroupper`s).
+- `F2_S0` replaces both: compile `decode_runs_avx2` with `#[target_feature(enable="avx2,bmi1,bmi2,lzcnt,popcnt")]` (0 `vzeroupper`s across chunks!) and drain `Huff::decode_run`'s L1d-hot `1 KiB` chunk directly into `S0_stock`'s `2 KiB` `STEP32_64B` leaf front with stack-resident `[u64; 20]` bitmaps (total L1d working set `~9.25 KiB`, zero `SymBuf` write/read-back, zero heap `lit`/`one`). Also wire `F2_S0` into `stage`, `seq`, and `pool W=2` and test on both `default` and `jcc32` + Callgrind (`D1mr`, `D1mw`, `DLmw`, `Ir`, `Bcm`).
+
+
 
 
