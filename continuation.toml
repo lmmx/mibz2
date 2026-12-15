@@ -1,0 +1,11 @@
+action = "review-expanded-direct-i9"
+by = "codex-46563bb3ce067343"
+claim = "decoder-composition--pool-contiguous-output"
+critical = false
+declared_at = 1797331067
+dep = "pr:3430@a5ae4b37e3a961a3e2a38b159eeaed4508ca7640"
+independent = true
+key = "decoder-composition--pool-contiguous-output--review-expanded-direct-i9"
+next = "Review #3430 independently for bench-pool-contiguous-output-i9, including review 6349176289's RLE1 expansion finding. This pin supersedes 8e4a949f before measurements. Record exact-head verdict with Reviewer instance per bench/cooperative/LIFECYCLE.md \u00a73. Registration #3434 and green checks required before queue grant. Candidate is branch-only."
+priority = 1
+state = "waiting"
