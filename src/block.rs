@@ -59,11 +59,17 @@ impl SymBuf {
         self.pos256.clear();
     }
 
+    /// A `u16` block's symbols up to its end-of-block symbol. A synthetic block without one
+    /// (the scanner never hands one over) is read as the `u16` loops read it: a trailing run
+    /// that no symbol closes adds no rows, so it is dropped here rather than closed by the
+    /// implicit end.
     #[cfg(test)]
     pub(crate) fn from_u16_slice(syms: &[u16], eob: u16) -> Self {
         let mut out = Self::new();
+        let mut ended = false;
         for &s in syms {
             if s > 1 && s == eob {
+                ended = true;
                 break;
             }
             if s >= 256 {
@@ -71,6 +77,11 @@ impl SymBuf {
                 out.bytes.push(255);
             } else {
                 out.bytes.push(s as u8);
+            }
+        }
+        if !ended {
+            while out.bytes.last().is_some_and(|&s| s <= 1) {
+                out.bytes.pop();
             }
         }
         out

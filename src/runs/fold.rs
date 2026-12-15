@@ -202,8 +202,9 @@ pub(crate) fn front<S: Sink>(
     }
 }
 
-/// Compact `u8` twin of [`front`], operating directly on [`CompactSymbols`]. Bails cleanly
-/// to the shipped path when `pos256` is non-empty (only `n_in_use == 256` blocks).
+/// Compact `u8` twin of [`front`], operating directly on [`CompactSymbols`]. A block with a
+/// symbol `256` (non-empty `pos256`, only `n_in_use == 256` blocks) takes the scalar loop, which
+/// reads each `255` placeholder at a `pos256` index as `256`.
 pub(crate) fn front_compact<S: Sink>(
     b: &crate::block::CompactSymbols,
     f: &mut Runs,
@@ -232,21 +233,22 @@ fn front_compact_with_syms<S: Sink>(
     sink: &mut S,
     lits_refused: usize,
 ) -> Result<(usize, usize), Outcome> {
-    if !pos256.is_empty() {
-        return Err(Outcome::Bailed);
-    }
     #[cfg(target_arch = "x86_64")]
-    if super::front_fast(k) {
+    if pos256.is_empty() && super::front_fast(k) {
         // SAFETY: `front_fast` guarantees AVX2, BMI1, BMI2, LZCNT, POPCNT.
         return unsafe { front_avx2_compact(b, bytes, f, sink, lits_refused) };
     }
     let _ = (k, f);
-    front_scalar_compact_u8(b, bytes, sink, lits_refused)
+    front_scalar_compact_u8(b, bytes, pos256, sink, lits_refused)
 }
 
+/// [`front_scalar_with_syms`] on the compact symbols: the same records and outcomes. `bytes`
+/// holds no end-of-block symbol, and the `255` at each (ascending) `pos256` index is symbol
+/// `256`, list index `255`.
 fn front_scalar_compact_u8<S: Sink>(
     b: &crate::block::CompactSymbols,
     bytes: &[u8],
+    pos256: &[u32],
     sink: &mut S,
     lits_refused: usize,
 ) -> Result<(usize, usize), Outcome> {
@@ -267,7 +269,8 @@ fn front_scalar_compact_u8<S: Sink>(
     let (mut run, mut weight) = (0u32, 1u32);
     let mut n = 0usize;
     let mut open = (0u8, 0u32);
-    for &sb in bytes {
+    let mut next256 = pos256.iter().map(|&p| p as usize).peekable();
+    for (i, &sb) in bytes.iter().enumerate() {
         if sb <= 1 {
             if weight >= MAX_RUN_WEIGHT {
                 return Err(Outcome::Bailed);
@@ -288,7 +291,11 @@ fn front_scalar_compact_u8<S: Sink>(
         if n >= b.max_len {
             return Err(Outcome::Bailed);
         }
-        let nn = (sb - 1) as usize;
+        let nn = if next256.next_if_eq(&i).is_some() {
+            255
+        } else {
+            (sb - 1) as usize
+        };
         let v = list[nn];
         list.copy_within(0..nn, 1);
         list[0] = v;
