@@ -76,3 +76,50 @@ Dual also grows strip storage to 635,304 B and touches dead tails.
 Stop the dual write. The branch needs to disappear from the serial MTF
 chain without a second store. The header and execution plan in PROTOCOL.md
 still apply. Use bfb02a952 for the original p1 and s1, s2 commands.
+
+### A single maximal event and the gap coordinate
+
+Rust 1.99.1. Use runprobe.sh as above with the following arguments after W.
+Each np log contains 12 alternating pairs. The first pass and front are
+both charged. The baseline uses the actual record checks and gates.
+
+|Log|Options|Median paired combined ratio|
+|---|---|---:|
+|np5|events|1.0290|
+|np6|events slots|0.9723|
+|np7|events slots window|1.0543|
+|np8|events slots gap|0.9281|
+|np9|events slots gap carry|0.9523|
+
+A single u32 holds one whole width and one byte. The raw event count
+lower-bounds the old record count. Adding n/127 upper-bounds it. If
+both bounds are inside outright admission, do no additional pass. In the
+uncertain band count original records exactly and conservatively charge a
+singleton and an extra strip. Slots use checked writes to reserved spare
+capacity then one set_len. Window used overlapping bitmap words. Carry
+eliminated both bitmap vectors with one incomplete integer per word.
+Neither offset its new loop dependencies.
+
+In gap, source position equals retained rank plus deleted mass. Only
+strips change the difference. Keep the difference constant across thin
+runs and recover the primary in one scan of at most 256 events in its
+batch. No per-thin mark test. The event vector peaked at 1,435,680 B.
+Full test, after preparing at 1.99.1:
+
+```sh
+python3 stage.py "$d/gap" events slots gap
+cd "$d/driver"
+python3 own.py "$d" "$d/x4" "$d/ref" 4 12 7751 stock:0 owned:42 gap:42 >gap99.log
+python3 ownstats.py gap99.log
+python3 owned.py "$d/deep" meter
+python3 own.py "$d" "$d/x4" "$d/ref" 4 6 7462 deep:42 >profile.log 2>profile.txt
+```
+
+Gap/owned API 1.0155 [0.8967,1.1500], consumed 0.9988 [0.9050,1.1022].
+Gap/public consumed 0.7971 [0.7039,0.9025], owned/public 0.7980
+[0.7130,0.8932]. The pool explains the large gain over public. No
+evidence the new representation improved paid delivery. No transfer.
+The stock pool's instrumented profile (columns as in the pinned driver)
+shows high and variable final copy times, 731–2708 ms summed across the
+two copiers. Neither summed time nor the difference between separate
+runs is a wall saving. Per-process system ticks and faults are in each row.
