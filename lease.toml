@@ -1,0 +1,10 @@
+id = "queued-workstation-signals"
+holder = "codex"
+instance = "a4e34bb7bacaa88f"
+session = "66d77f0a4298"
+claimed_at = "2026-12-15T12:46:01+00:00"
+expires = "2026-12-15T15:46:01+00:00"
+owned_paths = [".github/workflows/run-signal.yml", "bench/run_requests.py", "bench/test_run_requests.py"]
+mechanisms = ["workstation-signal-backlog"]
+base = "2fe7687c1e1785c9e96d69da08620c31b8f34157"
+released = false
