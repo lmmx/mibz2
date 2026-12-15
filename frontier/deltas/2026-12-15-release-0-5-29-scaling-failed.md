@@ -9,3 +9,21 @@ evidence: receipts/bench-release-scaling/20261215T151807Z-13b237d20a70 (exit 1, 
 **What's next:** read the two logs on the workstation. A re-arm needs a new pin commit, because the waiter runs once per ready commit (as for 0.5.28's scaling run, re-armed at a later master commit): fix the cause, queue-only PR, then dispatch `ready` one recipe at a time (run-signal serialises). Then the readbacks of all three runs, the History views and the downstream bump as in `release-0-5-29-history`.
 **Caveats:** `frontier.py workstation` shows the scaling row's readback with the in-memory bundle's name; that is the tool's pairing, not a scaling result.
 **Incidents:** none filed.
+
+## Integration readback
+
+The exact 13b237d2 receipts still show exit 1 for the two
+comparisons, with no evidence receipt for either. The decode_parallel
+log is `await-submit-bench-release-decode-parallel-20261215T151944Z.log`.
+The branch had no declared reservation. Recovered #3484 at f6ba8b96
+with unattested provenance and linked the card. The owner step is to
+read the workstation logs after this record lands.
+
+The in-memory bundle matches both its receipt and sidecar SHA-256,
+`e21cf4d0f1fa2aa86997381e58f183d8840bceb4aa066aa8acd8d78ef61125e2`.
+All 640 rows succeeded with the expected sizes and hashes. The
+64 medians recompute from individual rates. On Wikidata ×4, the
+lent in-memory reader delivered 5.5565 GB/s at 10 threads pinned
+to CPUs 0–9 and 6.2929 GB/s at 20 threads on all CPUs. Neither case
+measures unpinned 10-thread whole-output return. The separate
+History publication and downstream work remain open.
