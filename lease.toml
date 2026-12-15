@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read the completed bench-prefix-budget-placement-i9 registration at efc1abc5cc8e, verify final receipt and both size-wise API and wall decisions against the unchanged criteria, and retire or advance the existing placement investigation. No new runs."
 checkpoint = "report/prefix-budget-i9"
 base = "70ba1c34dd41e4c562a309eceab135baadf0b2bd"
-released = false
+released = true
