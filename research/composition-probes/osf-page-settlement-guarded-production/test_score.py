@@ -72,8 +72,12 @@ class ScoreTests(unittest.TestCase):
         grid = make_grid(wiki_settle=0.970, wiki_comp=0.975)
         self.assertEqual(score.decision(grid), "ADVANCE-SETTLE")
 
-    def test_guard_conflict_on_composed(self):
-        grid = make_grid(wiki_settle=0.970, wiki_comp=0.940, guard_comp=1.05)
+    def test_advance_settle_when_composed_fails_guard(self):
+        grid = make_grid(wiki_settle=0.970, wiki_comp=0.940, guard_settle=0.995, guard_comp=1.05)
+        self.assertEqual(score.decision(grid), "ADVANCE-SETTLE")
+
+    def test_guard_conflict_on_composed_when_settle_null(self):
+        grid = make_grid(wiki_settle=0.995, wiki_comp=0.940, guard_comp=1.05)
         self.assertEqual(score.decision(grid), "GUARD-CONFLICT")
 
     def test_memory_conflict(self):

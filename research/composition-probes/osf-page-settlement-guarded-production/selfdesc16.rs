@@ -28,16 +28,9 @@ pub(in crate::open) struct SelfDesc16 {
 
 impl Default for SelfDesc16 {
     fn default() -> Self {
-        let mut slot16 = Vec::with_capacity(2048);
-        for b in 0..=255u8 {
-            let mut s = [0u8; INLINE];
-            s[0] = b;
-            s[15] = 1;
-            slot16.push(s);
-        }
         Self {
-            slot16,
-            long_spans: Vec::with_capacity(256),
+            slot16: Vec::new(),
+            long_spans: Vec::new(),
             cut_long: 256,
             total_codes: 256,
             active: false,
@@ -49,7 +42,19 @@ impl SelfDesc16 {
     #[inline(always)]
     pub(in crate::open) fn reset_for_block(&mut self) {
         self.active = false;
-        self.slot16.truncate(256);
+        if self.slot16.len() < 256 {
+            self.slot16.clear();
+            self.slot16.reserve(2048);
+            for b in 0..=255u8 {
+                let mut s = [0u8; INLINE];
+                s[0] = b;
+                s[15] = 1;
+                self.slot16.push(s);
+            }
+            self.long_spans.reserve(256);
+        } else {
+            self.slot16.truncate(256);
+        }
         self.long_spans.clear();
         self.cut_long = 256;
         self.total_codes = 256;

@@ -37,7 +37,7 @@ EXPECTED_ARMS = {
     "settle-whole",
     "composed-whole",
 }
-EXPECTED_THREADS = (5, 10)
+EXPECTED_THREADS = (10,)
 GUARDS = ("text", "runs", "random")
 
 
@@ -63,6 +63,7 @@ def carry(plan: dict, pin: str) -> None:
             "driver.rs",
             "stage.py",
             "child.sh",
+            "validate.py",
         )
     ]
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
@@ -207,13 +208,12 @@ def decision(by_cell: dict[tuple[str, int], list[dict[str, dict]]]) -> str:
         and not adverse(w10_lent_wall["composed/stock"])
         and not adverse(w10_whole_wall["composed/stock"])
     )
+    comp_conflict: str | None = None
     if comp_ok:
         g_ok, m_ok = _passes_guards(by_cell, "composed")
-        if not m_ok:
-            return "MEMORY-CONFLICT"
-        if not g_ok:
-            return "GUARD-CONFLICT"
-        return "ADVANCE-COMPOSED"
+        if m_ok and g_ok:
+            return "ADVANCE-COMPOSED"
+        comp_conflict = "MEMORY-CONFLICT" if not m_ok else "GUARD-CONFLICT"
 
     set_ok = (
         improves(w10_lent_api["settle/stock"], 0.98)
@@ -227,6 +227,9 @@ def decision(by_cell: dict[tuple[str, int], list[dict[str, dict]]]) -> str:
         if not g_ok:
             return "GUARD-CONFLICT"
         return "ADVANCE-SETTLE"
+
+    if comp_conflict is not None:
+        return comp_conflict
 
     if w10_lent_api["composed/stock"][1] > 0.98 and w10_lent_api["settle/stock"][1] > 0.98:
         return "RETIRE"

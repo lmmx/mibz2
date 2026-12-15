@@ -2608,3 +2608,7 @@ bench-compact-flat-pshl-i9:
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
+
+# Batch plans, compiled arms, and scorer unit tests for bench-osf-settled-guarded-i9.
+validate-bench-osf-settled-guarded-i9:
+    python3 -B research/composition-probes/osf-page-settlement-guarded-production/validate.py
