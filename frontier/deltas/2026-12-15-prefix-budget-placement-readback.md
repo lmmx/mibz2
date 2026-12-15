@@ -25,6 +25,8 @@ at 10T and 20T. Bound the zeroed trial by the sum of per-block charges,
 24× input and 1 GiB. Largest adverse peak difference 27.9 MiB.
 Both decision grids independently accept the memory cost under rule 4.
 
-Advance [the guarded production port](../claims/block-budget-placement-production.toml)
-under its own review and performance gates. This screen grants no change
-to production, release authority or repeat of the existing comparison.
+[Port #3528](https://github.com/lmmx/mibz2/pull/3528) already carries this
+into [the next release investigation](../claims/release-0-5-31.toml).
+Its demand_zero.rs at 3ef7ed91 matches zero.rs byte for byte. Independent
+B5 on that integrated head and production gates remain separate. No
+default change, release authority or repeat of this transfer screen.
