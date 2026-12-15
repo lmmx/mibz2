@@ -52,3 +52,52 @@ and text outputs comprised 431 and eight chunks respectively. Both late
 faults delivered every validated block before the reader raised at EOF.
 The first error, including the bit offset, matched shipped `decompress`
 and `decompress_exact` even with a deliberately short size.
+
+The [official input build](wikidata-windows.txt) verified the 12 pinned
+windows and the same 431 blocks with libbzip2, lbzip2 and all the decoder
+routes checked by `examples/windows`. Its compressed SHA-256 matches the
+file used in the panel,
+`82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`.
+
+With isolated CPython imports (`-I -S -B`), feeding the libbzip2 output
+through the child’s streaming hash in 469,983-byte pieces reproduced both
+registered hashes, `a8830caee5c511a6` for Wikidata and `fc777964fd9417b8`
+for text.
+
+The first pool check forces only the block iterator. To exercise the known-size
+fill on the same pool, use a separate copy of the probe in `target/`. Its only
+source change selects `parallel_in_memory_as` with nine workers for a request
+of ten threads. This is an untimed dispatch test. The reviewed build and
+physical plan continue to use automatic dispatch.
+
+```sh
+set -eu
+d=research/composition-probes/python-lent-reader
+p=target/python-pool-test
+mkdir -p "$p/crate/src"
+cp "$d"/Cargo.lock "$d"/Cargo.toml "$p/crate/"
+cp "$d"/src/digest.rs "$p/crate/src/"
+python3 - "$d/src/lib.rs" "$p/crate/src/lib.rs" <<'PY'
+from pathlib import Path
+import sys
+original = Path(sys.argv[1]).read_text()
+dispatch = "BzReader::parallel_in_memory(data, threads)"
+if original.count(dispatch) != 1:
+    raise ValueError("reader selection changed")
+forced = "if threads == 10 { BzReader::parallel_in_memory_as(data, threads, Some(9)) }"
+Path(sys.argv[2]).write_text(original.replace(dispatch, forced + " else { " + dispatch + " }"))
+PY
+PYO3_NO_PYTHON=1 PYO3_BUILD_EXTENSION_MODULE=1 cargo build --release --locked \
+  --manifest-path "$p/crate/Cargo.toml" --target-dir "$p/build"
+cp "$p/build/release/lib_lent.so" "$p/_lent.abi3.so"
+export PYTHONPATH="$PWD/$p:$PWD/target/py-lent"
+python3 -m pytest --noconftest -q -o addopts='' "$d/test_delivery.py"
+python3 "$d/check_exact.py"
+```
+
+All 71 delivery regressions passed on that separate build. Its
+[full-input checks](forced_exact.jsonl) matched every byte from libbzip2,
+rejected sizes one byte below or above the true length, and raised the
+same late errors at the same bit offsets even with a short destination.
+The first row identifies the test binary. None of these checks contributes
+a timing sample.
