@@ -192,3 +192,47 @@ conditional miss reduction, or >=2% median CPU and 2/3 wins on six joined
 train pairs to advance any combination. A generated-work win still needs
 an independent timing confirmation. Test straight branch orientation and
 one merged update as needed. No changes to active Flat representations.
+
+cutprice: 1,311,186/1,311,186 training cuts fit a single 16,384-node
+domain with >=65,536 pre-existing initialized arena words. All 118 blocks
+ordinary. 25.996 ms of 267.30 ms wall (9.73%) on the diagnostic decode.
+This permits three designs. cutbound uses the old scalar updates with the
+static range. cutholes uses stale tail successors and checked dynamic
+indices. cutboth is the conjunction. The index mask is an identity on all
+live handles, never an admission test. Keep the source cap test too.
+
+cutbound 291.473M Ir, cutholes 294.896M and cutboth 288.932M,
+against 295.523M stock. Together -2.23%, including an extra 1.914M
+beyond the separate reductions. Screening CPU 1.144/0.982/1.079 with
+2,3,2 victories of six. Only cutboth earns a generated-work follow-up.
+Source attribution on its w00 profile: 68,991 and 38,471 simulated
+conditional misses at width decisions, 49,953 and 24,581 at the two
+empty operands. The adjacency branches together have 438.
+
+## 7. Unify the two dominant tests, before data
+
+Test cutmerge, a single index-selected splice retaining the adjacency
+branch. Also exploit the 32-byte write guard already paid in FlatSlice.
+When both handles have lengths 0..16, write both payloads speculatively
+and advance only when both nonempty. On an empty operand return the
+other handle, with no birth and unchanged capacity. Dead trailing bytes
+do not participate in logical words. This is the same word representation
+with no tagged registers or monoid, computed in the ordinary Flat arena.
+Compare on cutboth both separately and together (cutmerge, cutguard,
+cutblend) under the stage 6 rule, then confirm the lowest-miss survivor
+vs stock and cutboth. Incremental test must remove >=5% w00 conditional
+misses or >=1% Ir vs cutboth. Do not extrapolate simulation to speed.
+
+Results: cutmerge 296.421M Ir / 1,141,408 Bcm, cutguard 292.914M /
+1,109,482 and cutblend 299.601M / 1,076,803. Only cutblend passes the
+conditional-miss gate at -10.65% vs stock and -7.74% vs cutboth, but it
+adds 1.38% instructions vs stock. CPU ratios 1.042/1.019/1.011. The
+standalone transition check exhausts every prefix on 1..5 labelled nodes
+with arbitrary second permutation and widths 1..3. Both code paths, with
+and without the guard, agree through 243,187 prefixes per schedule.
+
+Confirmation rule: 24 joined training pairs, measured as before, stock
+vs cutboth vs cutblend. Freeze <=0.98 median CPU and 16/24 wins, and a
+ratio <=0.98 of lower-quartile CPU (sensitivity to high VM preemption).
+No outliers excluded. Use held data only for a candidate clearing all
+three. Stop here otherwise. No i9, production or performance-policy claim.

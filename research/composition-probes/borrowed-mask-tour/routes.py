@@ -16,4 +16,4 @@ for arm in sys.argv[1:]:
                     r.check_returncode()
                 row=r.stdout.split()
                 assert int(row[9])==src.with_suffix(".raw").stat().st_size
-                print(src.stem,route,row[9],row[11],r.stderr.strip(),sep="\t",file=f,flush=True)
+                print(src.stem,route,row[9],row[11],r.stderr.strip() or "-",sep="\t",file=f,flush=True)
