@@ -1019,6 +1019,10 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0529---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29>)
 
+- Faster multi-thread decoding and lower peak memory. The decoder moves each block's symbols from the scanner to its workers at one byte each instead of two, and Python's whole-output calls fill their result with several threads.
+
+**Changes:** Symbols travel from scanner to workers at one byte each ([\#3399](<https://github.com/lmmx/mibz2/pull/3399>)).
+
 ### 0.5.28
 
 15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0528---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28>)
