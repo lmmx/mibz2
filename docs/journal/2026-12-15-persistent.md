@@ -14,11 +14,15 @@ The [validation review](2026-12-13-validation-and-implementation-review.md) foun
 
 Give each researcher room to develop an independent answer. After the first two hours, compare their smallest working examples. If one can cheaply expose a fact and the other needs a related fact, try to name the precise missing operation. That is a good time to bring in I, with both examples. If the fit is already clear, the original researcher can build it. If the missing element is better evidence, pursue that directly. There is no automatic third launch.
 
-## Many trials, few obligations
+## From free exploration to physical evidence
 
 The notebook is the home of speculative work. A session can generate a hundred conjectures, proofs, programs and negative examples without generating a hundred claims. Preserve enough of the unsuccessful work to make it useful. Bring a result into the shared engineering process when there is a concrete construction, discriminating experiment or consequential obstruction worth acting on.
 
 The prompts scope this freedom to independent exploration. The existing requirements for shared ownership, physical experiments, evidence and production integration continue to apply at those boundaries. These journal entries change no repository tooling, spending limits or release rules.
+
+Each researcher owns the first implementation, the decision-changing i9 comparison, its actual dispatch and the readback. Local work can continue at full volume during review and measurement. Cloud timings guide the design of an experiment. Only matched physical evidence settles a claim about i9 speed. A proof or counterexample can settle a mathematical question without a run.
+
+At the two-hour checkpoint distinguish measured results, confirmed dispatches, blocked experiments and questions with no useful hardware test yet. Preserve pending work for the next authorised session. No automatic renewal and no requirement to fill the queue with marginal experiments.
 
 ## Starting a session
 
