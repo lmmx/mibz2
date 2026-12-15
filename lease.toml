@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does borrowing the compressed input and feeding the shipped parallel copiers from the compact-symbol block pool, on dense large streams at measured concurrency only, improve owned whole-output API return without text or malformed-input loss? Compare current whole::assemble, preserve #3317/#3340 BLOCK and validate exact fallback."
 checkpoint = "research/whole-pool-parallel-copy-readback-v"
 base = "166c4f1e1c735cebbe06ef0ce539370d0cf0a82d"
-released = false
+released = true
