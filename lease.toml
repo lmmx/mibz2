@@ -7,4 +7,4 @@ expires = "2026-12-15T18:26:54+00:00"
 owned_paths = ["frontier/tools/release_scope.py", "tests/test_release_scope.py", "frontier/tools/swarm.py", ".github/workflows/frontier.yml", "frontier/SWARM.md"]
 mechanisms = ["release-swarm-scope", "swarm-admission"]
 base = "88b05630938ad7b20d8e016a6bb37eb594e2597e"
-released = false
+released = true
