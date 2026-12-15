@@ -5,11 +5,11 @@
   "custodian": "870ea74c8a1b2078",
   "custody_deadline": "2026-12-15T15:31:36Z",
   "mode": "swarm",
-  "reason": "16:13Z post-deadline drain sweep: Peer 5 retired after independent custodian depart --repo exit 0, zero active procs, PR #3488 merged at 97f0f433 (head e8ad9684), hold released bdab7203 (clones kept on disk). Now 5 verified terminal retirements: Peer 1 PR #3481 (7f060e13), Peer 2 PR #3482 (2daca626), Peer 3 PR #3485 (c779ca58), Peer 5 PR #3488 merged (97f0f433), Peer 6 PR #3487 merged (ee2c52e5). Outstanding custody 1 (still running, left unretired): Peer 4 width-stratified-swar-osf-spell. No refill, successor or further wakeup. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "16:30Z final custody closure: all 6 of 6 peers completed, passed independent custodian depart --repo exit 0, zero active procs, origin hold release verification, and retired via native kill (clones preserved on disk). Contributions: Peer 1 PR #3481 (7f060e13, bwt-interval-rle1-tilecrc-spell, hold released 54105a10); Peer 2 PR #3482 (2daca626, regword-elim-split-literal-osf, hold released 3c07e189); Peer 3 PR #3485 (c779ca58, zero-outq-band-direct-osf, hold released df33c698); Peer 4 PR #3492 merged at 49ab56d0 (bbb98457, width-stratified-swar-osf-spell, hold released 3d5afc14); Peer 5 PR #3488 merged at 97f0f433 (e8ad9684, open-first-pass-construction, hold released bdab7203); Peer 6 PR #3487 merged at ee2c52e5 (a57dc557, inline-monoid-flat-elim, hold released c8346ad3). Transient executor error (model not found) on Peers 1-2 at 14:55Z recovered via neutral custody notice. Zero refill, zero successor, zero outstanding custody. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T13:31:36Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-15T16:12:56Z"
+  "updated_at": "2026-12-15T16:30:16Z"
 }
