@@ -1,0 +1,153 @@
+--- a/src/trace.rs
++++ b/src/trace.rs
+@@ -313,0 +314 @@
++            in_place: check_segments,
+@@ -341 +342 @@
+-            .filter(|b| b.name == "counts" || (check_segments && b.name == "seg.starts"))
++            .filter(|b| b.name == "counts" || (check_segments && b.name.starts_with("seg.")))
+@@ -352,2 +353,2 @@
+-        // Deduplication can yield fewer than FLAGGED_SEGMENTS. These two Vecs
+-        // resize to that actual count, unlike starts' pre-dedup allocation.
++        // The single byte array has one header. The successor vector
++        // has a distinct entry for each of the evenly spaced anchors.
+@@ -779 +779,0 @@
+-    let segmented = rows >= crate::bwt::MIN_SEGMENTED;
+@@ -790,0 +791,9 @@
++    // A successful private walk extends the table by 32 words per anchor.
++    // A failed reservation uses the scalar fallback, outside this prediction.
++    // Only a fallback block (not a Cells hit) requests these arrays.
++    let segmented = needs.tt_rows >= crate::bwt::MIN_SEGMENTED;
++    let distance = segmented && s.in_place && needs.tt_rows <= 900_000;
++    let table_rows = needs.tt_rows + if distance { ns * 32 } else { 0 };
++    let headers = std::mem::size_of::<Vec<u8>>();
++    let links = ns * std::mem::size_of::<usize>();
++    let starts = if distance { 0 } else { 2 * (ns - 1) * 4 };
+@@ -809 +818,3 @@
+-            alloc: TT_ROW * needs.tt_rows,
++            alloc: TT_ROW * table_rows,
++            // Exact extension never grows past this bound (32*512 < MIN_SEGMENTED).
++            // A doubling on a later ordinary request is strictly below 2 * that request.
+@@ -811,2 +822,2 @@
+-            live: TT_ROW * rows,
+-            hot: TT_ROW * rows,
++            live: TT_ROW * table_rows,
++            hot: TT_ROW * table_rows,
+@@ -814 +825 @@
+-            note: "the T-vector: live rows exclude AVX2 run fill's eight slack slots; growth bounds include that request and retained history",
++            note: "peak walk table including any distance ramps, excluding fill slack. Growth allows AVX2 fill and retained capacity",
+@@ -863,3 +874,3 @@
+-                alloc: ns * seg_cap,
+-                alloc_max: None,
+-                live: rows,
++                alloc: if distance { table_rows } else { ns * seg_cap },
++                alloc_max: distance.then_some(table_rows),
++                live: if distance { table_rows } else { rows },
+@@ -868 +879,5 @@
+-                note: "the walk's segments, joined into rle: each reserved 2 x the mean segment, doubled when its segment fills it, so each ratchets with the longest it has held",
++                note: if distance {
++                    "one strided byte array with up to 32 extra bytes per segment"
++                } else {
++                    "separately grown buffers for all segments"
++                },
+@@ -875,3 +890,7 @@
+-                alloc: ns * std::mem::size_of::<Vec<u8>>(),
+-                alloc_max: Some(2 * ns * std::mem::size_of::<Vec<u8>>()),
+-                live: ns * std::mem::size_of::<Vec<u8>>(),
++                alloc: if distance { 4 * headers } else { ns * headers },
++                alloc_max: Some(if distance {
++                    4 * headers
++                } else {
++                    2 * ns * headers
++                }),
++                live: if distance { headers } else { ns * headers },
+@@ -887,4 +906,4 @@
+-                alloc: 2 * (ns - 1) * 4,
+-                alloc_max: Some(2 * (ns - 1) * 4),
+-                live: ns * 4,
+-                hot: ns * 4,
++                alloc: starts,
++                alloc_max: Some(starts),
++                live: if distance { 0 } else { ns * 4 },
++                hot: if distance { 0 } else { ns * 4 },
+@@ -892 +911 @@
+-                note: "the segments' start rows, binary-searched at each segment's end",
++                note: "start rows kept only for the ordinary segmented walk",
+@@ -899,3 +918,3 @@
+-                alloc: ns * 8,
+-                alloc_max: Some(2 * ns * 8),
+-                live: ns * 8,
++                alloc: links,
++                alloc_max: Some(if distance { links } else { 2 * links }),
++                live: links,
+@@ -1076 +1095 @@
+-            tt = grown(tt, n);
++            tt = grown(tt, n).max(n + FLAGGED * 32);
+@@ -1102,2 +1121 @@
+-        // the T-vector: grown as Vec grows, doubled by the second block (2 x 70,000 rows
+-        // reserved, 99,000 used)
++        // Exact extension on the first walk, doubled by the second fill.
+@@ -1105 +1123 @@
+-        assert_eq!(tt, 2 * rows[0]);
++        assert_eq!(tt, 2 * (rows[0] + FLAGGED * 32));
+@@ -1118,2 +1136,5 @@
+-        let ns = next.len / 8;
+-        assert!(ns > FLAGGED - 8 && ns <= FLAGGED, "{ns} segments");
++        assert_eq!(next.len, FLAGGED * std::mem::size_of::<usize>());
++        assert_eq!(
++            get(&b, "seg.bufs.outer").len,
++            std::mem::size_of::<Vec<u8>>()
++        );
+@@ -1122,2 +1142,0 @@
+-        // each segment's buffer reserved 2 x the mean segment at least: the ledger's
+-        // figure, less the starts that coincided
+@@ -1125,4 +1144,4 @@
+-        let cap0 = 2 * rows[1] / ns + 64;
+-        assert!(seg.cap >= ns * cap0 && seg.cap >= seg.len, "{seg:?}");
+-        assert!(seg.cap + (FLAGGED - ns) * cap0 >= entry(&l, "seg.bufs").alloc);
+-        assert!(seg.len >= rows[1] && seg.len <= rows[1] + FLAGGED);
++        assert_eq!(seg.cap, rows[1] + FLAGGED * 32);
++        assert_eq!(seg.len, seg.cap);
++        assert_eq!(seg.cap, entry(&l, "seg.bufs").alloc);
++        within("seg.bufs", seg.cap);
+@@ -1292,2 +1311,6 @@
+-                    800_000,
+-                    "n+8 reservation doubles at 99,992 -> 100,000 rows"
++                    if cooperative {
++                        800_000
++                    } else {
++                        TT_ROW * (100_000 + FLAGGED * 32)
++                    },
++                    "private ramps absorb the next fill's eight slack positions"
+@@ -1370 +1393,8 @@
+-        for buffer in ["ll", "tt"] {
++        for buffer in [
++            "ll",
++            "tt",
++            "seg.bufs",
++            "seg.bufs.outer",
++            "seg.next",
++            "seg.starts",
++        ] {
+@@ -1379 +1409 @@
+-    /// The arithmetic at -9 (docs/ledger.md's table): exact figures for full blocks
++    /// Full level-nine blocks with the private distance walk.
+@@ -1384 +1414 @@
+-        assert_eq!(entry(&l, "tt").alloc, 3_600_000);
++        assert_eq!(entry(&l, "tt").alloc, 3_665_536);
+@@ -1386 +1416 @@
+-        assert_eq!(entry(&l, "tt").hot, 3_600_000);
++        assert_eq!(entry(&l, "tt").hot, 3_665_536);
+@@ -1399 +1429,6 @@
+-        assert_eq!(entry(&l, "seg.bufs").alloc, 512 * (2 * 900_000 / 512 + 64));
++        assert_eq!(entry(&l, "seg.bufs").alloc, 916_384);
++        assert_eq!(entry(&l, "seg.bufs").alloc_max, Some(916_384));
++        assert_eq!(
++            entry(&sep, "seg.bufs").alloc,
++            512 * (2 * 900_000 / 512 + 64)
++        );
+@@ -1401,2 +1436,3 @@
+-        assert_eq!(max, None);
+-        assert_eq!(hot, 4 * (3_600_000 + 1024 + 2048));
++        assert!(max.is_some());
++        assert_eq!(totals(&sep).1, None);
++        assert_eq!(hot, 4 * (3_665_536 + 1024));

@@ -1,6 +1,7 @@
 """Build an isolated crate from one git tree. Only the candidate links the new module."""
 
 import argparse
+import hashlib
 import subprocess as sp
 from pathlib import Path
 
@@ -32,6 +33,24 @@ def stage(dest, role, tree="HEAD"):
     src = dest / "src"
     if role != "distance":
         raise ValueError("unknown role")
+    # The private allocation model is compiled only for tests or --features trace.
+    # Check both endpoints, including old lines without context in the patch.
+    trace = src / "trace.rs"
+    before = "a1c69d3c1c9db959e806f6996d77340dc9b25bcdec83b7f5d5a89a66ebb7a26a"
+    after = "e5ec2c7fc5f35352469c4a83852fdbb7cd9ac219cfd6a19af2cf96d6acbe251d"
+    if hashlib.sha256(trace.read_bytes()).hexdigest() != before:
+        raise ValueError("trace source changed")
+    sp.run(
+        ["patch", "--batch", "--fuzz=0", "-p1", "src/trace.rs"],
+        input=sp.check_output(
+            ["git", "show", f"{tree}:{PROBE}/ledger.patch"], cwd=ROOT
+        ),
+        stdout=sp.DEVNULL,
+        cwd=dest,
+        check=True,
+    )
+    if hashlib.sha256(trace.read_bytes()).hexdigest() != after:
+        raise ValueError("wrong staged ledger")
     f = src / "bwt.rs"
     s = f.read_text()
     for dst in ("ll", "out"):

@@ -64,6 +64,7 @@ def carry(plan, pin):
         probe / name
         for name in (
             "stop.rs",
+            "ledger.patch",
             "checks.rs",
             "transfer.py",
             "child.sh",

@@ -18,8 +18,10 @@ performance inputs. A stronger decoder needs a new comparison.
 [transfer.py](transfer.py) stages separate clean archives of the committed
 tree beneath target. Both are cargo build --locked --release --example ab
 on the pinned compiler, default features, fat LTO, one codegen unit. The
-candidate alone links the checked module. Validate both compiled children
-on the registered schedule. The external driver [child.sh](child.sh) caches
+candidate alone links the checked module. Its staged test and trace builds
+also apply [ledger.patch](ledger.patch) with GNU patch. Both source
+hashes are checked. The measured default features exclude that module.
+Validate both compiled children on the registered schedule. The external driver [child.sh](child.sh) caches
 by commit, compiler and flags, checks a two-binary manifest on each use and
 executes the ordinary ab child mibz2 in a fresh process. The caller verifies
 each compressed digest before opening the measured child. No helper times

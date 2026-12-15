@@ -112,9 +112,29 @@ segment, disjoint cycles, all byte values and 4,096 random permutations.
 Five deliberately wrong variants failed the test suite. The small
 cycle test passed under Miri with strict provenance.
 
+## Allocation checks
+
+The old ledger expected 512 growing per-segment buffers and a sorted
+start table. Three tests caught the change. The candidate stages a
+[separate ledger](ledger.patch) for tests and trace builds only.
+The level-nine private walk now predicts a peak table of 3,665,536
+bytes and one 916,384-byte array. The 512 successor entries remain.
+Account for the largest block that used the fallback, excluding
+Cells hits, and for Vec doubling after previous exact extensions.
+The test deliberately falsifies each of the four segment capacities.
+The estimates cover successful reservations. A scalar walk after a
+failed reservation can allocate less and falls outside this model.
+
+The default timed build excludes trace. Its executable on the same
+local build path remained SHA-256
+4c7de4a3d4598d7b70c21920e8b5f364abc6d4ee5249736f04123f3dacc1c470.
+The VM exposes five CPUs with four CPUs of quota, which trips the
+existing topology test. Restrict the release library suite to four
+CPUs here. Keep normal affinity for the compiled reader plan tests.
+
 ## Replay
 
-Use Linux x86-64, rustc 1.99.1, a fresh D below target, and inputs in I
+Use Linux x86-64, GNU patch, rustc 1.99.1, a fresh D below target, and inputs in I
 named text, random, records and wiki as specified in reader.py. From this
 directory run the following.
 
@@ -126,6 +146,7 @@ for f in text records random wiki; do
 done
 python3 -B transfer.py "$D/stock" stock
 python3 -B transfer.py "$D/candidate" distance
+(cd "$D/candidate" && taskset -c 0-3 cargo test --locked --release --lib)
 for role in stock candidate; do
     (cd "$D/$role" && cargo build --locked --release --example ab)
 done
