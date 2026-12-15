@@ -62,12 +62,26 @@ def render(base, rows):
     return base + ("\n".join(additions) + "\n").encode()
 
 
+def verify_landed(base, row):
+    """Exactly one matching row, still behind every release and recalibration."""
+    expected = render(b"#\n", [row]).splitlines()[-1]
+    lines = [line for line in base.splitlines() if line.strip() and not line.lstrip().startswith(b"#")]
+    actual = [line for line in lines if f.queue_row_queue_error(row[0], row[1], [line.decode()])]
+    if actual != [expected]:
+        refuse(f"{row[1]}: master lacks the unique submitted row")
+    if any(line.split()[0].startswith((b"bench-release-", b"bench-recalibrate-"))
+           for line in lines[lines.index(expected) + 1:]):
+        refuse(f"{row[1]}: release priority was lost")
+
+
 def remote_refs():
     return {ref: sha for sha, ref in (line.split() for line in
             git("ls-remote", "--refs", "origin").decode().splitlines())}
 
 
-def check_refs(refs, master, evidence, grants, confirm):
+def check_refs(refs, master, evidence, grants, confirm, epoch):
+    if refs.get(f.ADMISSION_REF, "") != epoch:
+        refuse("admission changed during the final hold check; refresh and reconcile again")
     if refs.get("refs/heads/master") != master or refs.get("refs/heads/evidence") != evidence:
         refuse("master or evidence moved; refresh and reconcile again")
     for cid, (tip, row) in grants.items():
@@ -96,6 +110,9 @@ def green(repo, pin):
     """Manual route only. Never infer a runner outage from a red job alone."""
     runs = get(repo, f"commits/{pin}/check-runs?per_page=100")
     status = get(repo, f"commits/{pin}/status?per_page=100")
+    suites = get(repo, f"commits/{pin}/check-suites?per_page=100")
+    actions = [s for s in ci_checks.complete_items(suites, "check_suites")
+               if (s.get("app") or {}).get("slug") == "github-actions"]
     checks = ci_checks.complete_items(runs, "check_runs")
     ci_checks.complete_items(status, "statuses")
     if not checks or any(r.get("head_sha") != pin for r in checks) or status.get("sha") != pin:
@@ -105,16 +122,20 @@ def green(repo, pin):
     winners = {(r["app"]["id"], r["name"]): r["id"] for r in ci_checks.latest_runs(checks)
                if r.get("status") == "completed" and r.get("conclusion") == "success"
                and (r.get("app") or {}).get("id") and type(r.get("id")) is int}
-    passed = set()
+    required = {"check-commit", "no-ai-attribution"}
+    passed, unstarted, superseded = set(), set(), set()
     for run in checks:
         name = run.get("name", "")
         if run.get("status") == "completed" and run.get("conclusion") in ("success", "neutral", "skipped"):
+            if name in required and run["conclusion"] != "success":
+                refuse(f"{pin}: required check {name} did not succeed")
             if run["conclusion"] == "success" and (run.get("app") or {}).get("slug") == "github-actions":
                 passed.add(name)
             continue
         if (run.get("status") == "completed" and run.get("conclusion") == "cancelled"
                 and type(run.get("id")) is int
                 and winners.get(((run.get("app") or {}).get("id"), name), -1) > run["id"]):
+            superseded.add(run["id"])
             continue
         if (run.get("status") == "completed" and run.get("conclusion") == "cancelled" and name.startswith("macos (")
                 and (run.get("app") or {}).get("slug") == "github-actions"):
@@ -122,11 +143,35 @@ def green(repo, pin):
             if (job.get("id") == run["id"] and job.get("head_sha") == pin and job.get("name") == name
                     and job.get("conclusion") == "cancelled" and job.get("runner_id") == 0
                     and job.get("steps") == []):
+                unstarted.add(run["id"])
                 print(f"{pin}: {name}, no runner or steps, OPERATIONS exception {run['id']}")
                 continue
         refuse(f"{pin}: check {name} not green")
+    # A failed Actions suite is eligible only when the complete job list
+    # accounts for that failure by unstarted macOS jobs. Never infer this
+    # from a suite colour, a truncated list, or an unrelated cancellation.
+    seen = set()
+    for suite in actions:
+        sid = suite.get("id")
+        jobs = [r for r in checks if (r.get("check_suite") or {}).get("id") == sid]
+        if (type(sid) is not int or sid in seen or suite.get("head_sha") != pin
+                or suite.get("status") != "completed" or suite.get("latest_check_runs_count") != len(jobs)):
+            refuse(f"{pin}: incomplete or inconsistent Actions suite {sid}")
+        seen.add(sid)
+        result = suite.get("conclusion")
+        if result in ("success", "skipped", "neutral"):
+            continue
+        cancelled = {r["id"] for r in jobs if r["conclusion"] == "cancelled"}
+        if result == "cancelled" and cancelled and cancelled <= superseded | unstarted:
+            continue
+        if result == "failure" and cancelled and cancelled <= unstarted:
+            continue
+        refuse(f"{pin}: Actions suite {sid} concluded {result}")
+    if not seen or any((r.get("check_suite") or {}).get("id") not in seen for r in checks
+                       if (r.get("app") or {}).get("slug") == "github-actions"):
+        refuse(f"{pin}: missing Actions suite")
     eff = ci_checks.effective_status(checks, status, pin)
-    if (not {"check-commit", "no-ai-attribution"} <= passed
+    if (not required <= passed
             or (not ci_checks.equivalent_precommit(checks, pin) and not any(
                 s.get("context") == "pre-commit.ci - pr" and s.get("state") == "success"
                 for s in status["statuses"]))
@@ -194,6 +239,8 @@ def main():
     if git("status", "--porcelain", "--untracked-files=no"):
         refuse("commit or preserve local changes first")
     if args.check:
+        if f.git("merge-base", "--is-ancestor", master, "HEAD")[0]:
+            refuse("queue commit must descend from fresh master")
         if git("diff", "--name-only", master, "HEAD").decode().splitlines() != [f.QUEUE_PATH]:
             refuse("require a queue-only tree at fresh master")
     elif git("rev-parse", "HEAD").decode().strip() != master:
@@ -216,17 +263,19 @@ def main():
     rows = [row for _, row in grants.values()]
     if landed:
         for row in rows:
-            expected = render(b"#\n", [row]).splitlines()[-1]
-            actual = [line for line in base.splitlines() if line.strip() and not line.lstrip().startswith(b"#")
-                      and f.queue_row_queue_error(row[0], row[1], [line.decode()])]
-            if actual != [expected]:
-                refuse(f"{row[1]}: master lacks the unique submitted row")
+            verify_landed(base, row)
     else:
         proposed = render(base, rows)
-    check_refs(remote_refs(), master, evidence, grants, args.confirm)
+    # New independent reservations during the slow proof pass are fine.
+    # Fence just the short final conflict check, including maintenance.
+    epoch = f.admission_snapshot()
+    latest = f.holds()
+    check_refs(remote_refs(), master, evidence, grants, args.confirm, epoch)
     for cid in grants:
         lease = snapshot[cid][1]
-        f.mine(cid, lease["session"], snapshot)
+        f.mine(cid, lease["session"], latest)
+        if f.conflicts(cid, lease["owned_paths"], lease["mechanisms"], latest):
+            refuse(f"{cid}: conflicting live hold")
         if f.now() >= f.queue_grant_bound(lease):
             refuse(f"{cid}: grant expired")
     if landed:

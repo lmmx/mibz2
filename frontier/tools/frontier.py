@@ -833,24 +833,29 @@ def _lease_defect(data):
     for key in ("queue_pr", "queue_review"):
         if key in data and type(data[key]) is not int:
             return f"{key} must be an integer"
-    if "queue_row" in data or "queue_granted_at" in data:
-        # a completion grant is bounded from its grant time; without one it is unbounded
-        try:
-            granted = dt.datetime.fromisoformat(data.get("queue_granted_at"))
-        except (TypeError, ValueError):
-            return "queue_granted_at must be an ISO-8601 time when a queue row is granted"
-        if granted.tzinfo is None:
-            return "queue_granted_at must carry a timezone"
-    keys = [p for p in data.get("owned_paths", []) if p.startswith(QUEUE_ROW_ROOT)]
-    if keys and (len(keys) != 1 or not queue_key_recipe(keys[0])
-                 or queue_key_recipe(keys[0]) != data.get("queue_row")
-                 or not _FULL_SHA_RE.fullmatch(data.get("queue_pin", ""))
-                 or not all(data.get(k) for k in QUEUE_ROW_LEASE_KEYS)
-                 or data["queue_pr"] < 1 or data["queue_review"] < 1):
-        return "inconsistent queue append reservation"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
+    paths = data.get("owned_paths", [])
+    keys = [p for p in paths if _queue_reservation(p)]
+    if any(k in data for k in QUEUE_ROW_LEASE_KEYS) or any(p != QUEUE_PATH for p in keys):
+        if _parse_aware(data.get("queue_granted_at")) is None:
+            return "queue_granted_at must be an ISO-8601 time with a timezone"
+        # Legacy grants owned the file; a logical grant must own exactly
+        # its canonical key. Neither can lose its investigation or identity.
+        inv = split_investigation(data.get("id"))
+        recipe = data.get("queue_row", "")
+        if (not inv or not data.get("programmes") or data["programmes"][0] != inv[0]
+                or not data.get("mechanisms") or not data.get("holder")
+                or not re.fullmatch(r"[0-9a-f]{16}", data.get("instance", ""))
+                or not re.fullmatch(r"[0-9a-f]{12}", data.get("session", ""))
+                or not any(p.endswith(f"/{inv[1]}/") for p in paths)
+                or not _RECIPE_RE.fullmatch(recipe)
+                or keys not in ([QUEUE_PATH], [queue_key(recipe)])
+                or not _FULL_SHA_RE.fullmatch(data.get("queue_pin", ""))
+                or not all(data.get(k) for k in QUEUE_ROW_LEASE_KEYS)
+                or data["queue_pr"] < 1 or data["queue_review"] < 1):
+            return "inconsistent queue append reservation"
     return None
 
 
@@ -885,6 +890,8 @@ def _read_lease(sha, ref, raw=None):
     except tomllib.TOMLDecodeError as exc:
         return bad(f"invalid TOML ({exc})")
     reason = _lease_defect(data)
+    if not reason and "queue_row" in data and data["id"] != ref.rsplit("/", 1)[-1]:
+        reason = "queue reservation on the wrong investigation ref"
     return bad(reason, data) if reason else data
 
 
@@ -937,6 +944,8 @@ def _damaged_scope(cid, lease):
     paths, mechs = _trunk_scope(cid)
     inv = split_investigation(cid.rsplit("/", 1)[-1])
     if not inv:
+        if any(k in lease for k in QUEUE_ROW_LEASE_KEYS):
+            paths.append(QUEUE_PATH)
         return paths, mechs
     def typed(key):
         v = lease.get(key)
@@ -949,8 +958,7 @@ def _damaged_scope(cid, lease):
         roots, shared = _str_list(p, "investigation_roots"), _str_list(p, "shared_paths")
         paths += roots if whole else [f"{r.rstrip('/')}/{inv[1]}/" for r in roots]
         paths += shared
-    if "queue_row" in lease or "queue_granted_at" in lease or any(
-            p.startswith(QUEUE_ROW_ROOT) for p in (owned or [])):
+    if any(k in lease for k in QUEUE_ROW_LEASE_KEYS) or any(_queue_reservation(p) for p in (owned or [])):
         paths.append(QUEUE_PATH)
     paths += owned or []
     mechs += held or []
@@ -1214,6 +1222,12 @@ def is_queue_card(c):
                  or "workstation-queue" in _str_list(c, "mechanisms")))
 
 
+def _queue_reservation(path):
+    """Recognise even damaged spellings of the file and logical reservation namespace."""
+    path = str(pathlib.PurePosixPath(path.strip().lstrip("/")))
+    return path in (QUEUE_PATH, QUEUE_ROW_ROOT.rstrip("/")) or path.startswith(QUEUE_ROW_ROOT)
+
+
 def queue_key(recipe):
     """Logical lease path only. The runner continues to read one queue on master."""
     if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
@@ -1312,6 +1326,11 @@ def queue_row_review_error(repo, pr, reviews, review_id, pin):
     if any(isinstance(r, dict) and r.get("commit_id") == pin
            and r.get("state") == "CHANGES_REQUESTED" for r in reviews):
         return f"a review at {pin[:12]} requests changes"
+    if any(isinstance(r, dict) and r.get("commit_id") == pin and r.get("id") != review_id
+           and r.get("state") in ("COMMENTED", "APPROVED")
+           and any(neg or word.lower() != "fit" for neg, word in _VERDICT_RE.findall(r.get("body") or ""))
+           for r in reviews):
+        return f"a review at {pin[:12]} has an adverse verdict"
     return None
 
 
@@ -1430,16 +1449,16 @@ def queue_row_independence_error(review, producers, review_id):
         return "the investigation was never held: its producer, and so review independence, is unknown"
     body = (review or {}).get("body") or ""
     verdicts = _VERDICT_RE.findall(body)
-    if not verdicts or any(neg or word == "unfit" for neg, word in verdicts):
+    if not verdicts or any(neg or word.lower() != "fit" for neg, word in verdicts):
         return f"review {review_id} has no fit verdict line (`Verdict: FIT TO ...`)"
-    attested = set(_REVIEWER_INSTANCE_RE.findall(body))
+    attested = {x.lower() for x in _REVIEWER_INSTANCE_RE.findall(body)}
     if not attested:
         return (f"review {review_id} names no `Reviewer instance: <16 hex>` line: the producer's "
                 "self-review is ineligible and an unattested review cannot show otherwise")
     if len(attested) > 1:
         return f"review {review_id} attests several reviewer instances"
     who = attested.pop()
-    if who in producers:
+    if who in {x.lower() for x in producers}:
         return f"review {review_id} is by a producer of the investigation (instance {who[:8]})"
     return None
 
@@ -1524,6 +1543,9 @@ def queue_row_proof(cid, recipe, pin, pr_number, review_id, *, claims):
     source, pins, why = queue_row_registration(cid, recipe, claims, plan)
     if why:
         sys.exit(f"refused: {why}")
+    if open_flags(recipe, claim_data={"owned_paths": [source, QUEUE_PATH, queue_key(recipe)]},
+                  fetch=False, strict=True):
+        sys.exit(f"refused: {recipe} or its registration has an open flag")
     if plan is not None:  # the plan at the reviewed pin must register this investigation too
         at_pin, why = plan_at_pin(recipe, pin, pr_number)
         if why:
@@ -7169,7 +7191,7 @@ def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
             sys.exit(f"not renewed: programme {pid} is not an open, unreserved programme")
         if open_flags(pid, claim_data=p, fetch=False, strict=True):
             sys.exit(f"not renewed: programme {pid} has an open flag")
-    if open_flags(cid, claim_data={"owned_paths": [*lease.get("owned_paths", []), QUEUE_PATH]},
+    if open_flags(cid, claim_data={"owned_paths": [*lease.get("owned_paths", []), QUEUE_PATH, queue_key(row[0])]},
                   fetch=False, strict=True):
         sys.exit(f"not renewed: {cid} has an open flag")
     if cid in _dead_end_ids("origin/master"):

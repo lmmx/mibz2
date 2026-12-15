@@ -268,9 +268,11 @@ hours. The fresh queue remains the single input to the unchanged, locked runner.
 4. Once the rows land, switch to fresh master and run `--before-signal` with each
    investigation argument immediately before its separate dispatch. This rechecks the
    exact row, review, live gates, receipts and signals. Never retag an observed attempt.
-   Keep release priority. Confirm from fresh master with the same arguments
-   and `--confirm` while the grants remain live, then renew without `--queue-row` or
-   release. Each investigation owns its original evidence, stop rule and readback.
+   Keep release priority. For the manual `run-signal.yml` route, confirm from fresh
+   master with the same arguments and `--confirm` while the grants remain live, then
+   renew without `--queue-row` or release. The separate request reconciler writes a
+   receipt tag, which stops this manual route. Each investigation owns its original
+   evidence, stop rule and readback. Refresh old clients before acquiring queue locks.
 
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
 An entry goes in only once nothing about it remains to be decided. One

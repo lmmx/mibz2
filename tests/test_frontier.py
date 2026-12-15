@@ -9496,6 +9496,44 @@ class TestCompletionAdmission(unittest.TestCase):
         _git(seed, "push", "-q", "origin", "master")
         self._refused(peer, "QUIET")
 
+    def test_landed_row_rechecks_flags_and_verdict(self):
+        self._produce_and_release()
+        peer = self.sb.clone("dispatch")
+        self._resume(peer)
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        path = seed / QUEUE
+        path.write_text(path.read_text() + f"{CF_RECIPE}  research/cf  {CF_INV}\n")
+        _git(seed, "commit", "-am", "land row")
+        _git(seed, "push", "origin", "master")
+        def prove():
+            self.mod._fetch_master(strict=True)
+            return self.mod.queue_row_proof(CF_INV, CF_RECIPE, self.pin, 3207, 6320620950,
+                                            claims=self.mod.load("claims"))
+        registration = "frontier/claims/cf-queue.toml"
+        with self._evidence():
+            self.assertEqual(prove(), registration)
+        for target in (CF_RECIPE, registration, QUEUE, self.mod.queue_key(CF_RECIPE)):
+            (seed / "frontier/flags/2026-12-13-cf.md").write_text(
+                SAMPLE_FLAG.replace("flags: flagged-init", "flags: " + target))
+            _git(seed, "add", "-A")
+            _git(seed, "commit", "-qm", "flag " + target)
+            _git(seed, "push", "-q", "origin", "master")
+            with self._evidence(), self.assertRaisesRegex(SystemExit, "open flag"):
+                prove()
+        (seed / "frontier/flags/2026-12-13-cf.md").unlink()
+        _git(seed, "commit", "-am", "resolve flag")
+        _git(seed, "push", "origin", "master")
+        adverse = dict(self.reviews[0], id=2, body="Verdict: UNFIT")
+        with self._evidence(reviews=self.reviews + [adverse]), self.assertRaisesRegex(SystemExit, "adverse"):
+            prove()
+        with self._evidence(reviews=self.reviews + [dict(adverse, commit_id="0" * 40)]):
+            self.assertEqual(prove(), registration)
+        producer = self.mod.holds()[CF_INV][1]["instance"]
+        spoof = dict(self.reviews[0], body=f"Verdict: FIT\nReviewer instance: {producer.upper()}")
+        with self._evidence(reviews=[spoof]), self.assertRaisesRegex(SystemExit, "producer"):
+            prove()
+
     def test_registration_by_cooperative_plan(self) -> None:
         mod = _load_frontier_module(self.sb.seed)
         src, pins, why = mod.queue_row_registration(CF_INV, "bench-plan", [],
@@ -9584,10 +9622,23 @@ class TestCompletionAdmission(unittest.TestCase):
     def test_damage_locks_the_queue_instead_of_sharing_it(self):
         self._grant_by_renewal()
         sha, row = self.mod.holds()[CF_INV]
-        for broken in ({"queue_row": "bench-another"}, {"queue_pin": "a" * 12},
-                       {"queue_pr": 0}, {"queue_review": -1}, {"queue_registration": ""},
-                       {"owned_paths": [self.mod.QUEUE_ROW_ROOT + "invalid/child"]}):
-            bad = dict(row, **broken)
+        key = self.mod.queue_key(CF_RECIPE)
+        scope = [p for p in row["owned_paths"] if p != key]
+        legacy = dict(row, owned_paths=[*scope, QUEUE])
+        self.assertIsNone(self.mod._lease_defect(legacy))
+        defects = [{"queue_row": "bench-another"}, {"queue_pin": "a" * 12},
+                   {"queue_pr": 0}, {"queue_review": -1}, {"queue_registration": ""},
+                   {"instance": "x"}, {"programmes": ["other"]}, {"mechanisms": []}]
+        damaged = [dict(row, **change) for change in defects]
+        damaged += [{k: v for k, v in row.items() if k != field}
+                    for field in (*self.mod.QUEUE_ROW_LEASE_KEYS, "id", "instance", "session",
+                                  "holder", "programmes", "mechanisms", "owned_paths")]
+        damaged += [dict(row, owned_paths=paths) for paths in (
+            scope, [key], [*scope, key, key], [*scope, key, QUEUE], [*scope, "/" + key],
+            [*scope, key.replace("/", "//")], [*scope, key + "/child"])]
+        damaged.append({k: v for k, v in dict(row, owned_paths=[*scope, "/" + key]).items()
+                        if k not in self.mod.QUEUE_ROW_LEASE_KEYS})
+        for bad in damaged:
             bad["_malformed"] = self.mod._lease_defect(bad)
             self.assertTrue(bad["_malformed"])
             holds = {CF_INV: (sha, bad)}
@@ -9721,6 +9772,9 @@ class TestCompletionAdmission(unittest.TestCase):
         def body(text):
             return [dict(self.reviews[0], body=text)]
         for text, words in (("Verdict: FIT TO QUEUE", "Reviewer instance"),
+                            (f"Verdict: UNFIT\nReviewer instance: {REVIEWER}", "no fit"),
+                            (f"Verdict: FIT\nVerdict: UnFiT\nReviewer instance: {REVIEWER}", "no fit"),
+                            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer.upper()}", "producer"),
                             (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer}", "producer")):
             with self._evidence(reviews=body(text)), self.assertRaises(SystemExit) as cm:
                 self.mod.claim_investigation(DC, "cf-port", "x", 8,
@@ -10019,12 +10073,21 @@ class TestQueueReconciliation(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 render(self.base, [bad])
 
+    def test_landed_exact_row_and_release_priority(self):
+        landed = self.rows.render(self.base, [self.row])
+        self.rows.verify_landed(landed, self.row)
+        for damage in (self.base, landed + landed, landed.replace(b"20m", b"21m"),
+                       landed + self.base, landed + b"    bench-recalibrate-0530 branch\n"):
+            with self.assertRaises(SystemExit):
+                self.rows.verify_landed(damage, self.row)
+
     def test_ref_fences(self):
         cid, recipe, branch, _, pin, _, _ = self.row
-        refs = {"refs/heads/master": "m", "refs/heads/evidence": "e", "refs/heads/" + branch: pin,
+        refs = {self.rows.f.ADMISSION_REF: "a", "refs/heads/master": "m", "refs/heads/evidence": "e",
+                "refs/heads/" + branch: pin,
                 "refs/heads/hold/" + cid: "h", "refs/tags/ready/" + recipe: pin}
         def verify(snapshot, confirm=True):
-            self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm)
+            self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm, "a")
         verify(refs)
         for ref in refs:
             with self.assertRaises(SystemExit):
@@ -10068,12 +10131,27 @@ class TestQueueReconciliation(unittest.TestCase):
         runs.append(dict(runs[0], id=1, conclusion="cancelled"))
         status = {"sha": sha, "total_count": 1, "state": "success",
                   "statuses": [{"context": "other", "state": "success"}]}
+        for run in runs:
+            run["check_suite"] = {"id": 7 if run["id"] == 5 else 8}
         job = dict(runs[-2], runner_id=0, steps=[])
-        def check(records=runs, details=job, legacy=status):
+        failed = {"id": 7, "head_sha": sha, "app": {"slug": "github-actions"},
+                  "latest_check_runs_count": 1, "status": "completed", "conclusion": "failure"}
+        good = dict(failed, id=8, latest_check_runs_count=4, conclusion="success")
+        def check(records=runs, details=job, legacy=status, suites=(failed, good)):
             with mock.patch.object(self.rows, "get", side_effect=[
-                    {"check_runs": records, "total_count": len(records)}, legacy, details]):
+                    {"check_runs": records, "total_count": len(records)}, legacy,
+                    {"check_suites": list(suites), "total_count": len(suites)}, details]):
                 self.rows.green("o/r", sha)
         check()
+        for change in ({"status": "queued"}, {"head_sha": "c"*40}, {"conclusion": "failure"},
+                       {"latest_check_runs_count": 5}, {"id": 7}):
+            with self.assertRaises(SystemExit):
+                check(suites=(failed, dict(good, **change)))
+        with self.assertRaises(SystemExit):
+            check(suites=(good,))
+        with self.assertRaises(SystemExit):
+            check(records=runs + [dict(runs[0], id=99, conclusion="skipped")],
+                  suites=(failed, dict(good, latest_check_runs_count=5)))
         for change in ({"steps": [{}]}, {"runner_id": 1}, {"head_sha": "c"*40}, {"id": 0}):
             with self.assertRaises(SystemExit):
                 check(details=dict(job, **change))
