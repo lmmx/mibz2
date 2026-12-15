@@ -5,7 +5,7 @@ zone = "striated"
 needs = ["shell", "rust", "python"]
 priority = 2
 status = "open"
-owned_paths = ["src/python.rs", "python/tests/test_decode.py"]
+owned_paths = ["src/python.rs", "src/whole.rs", "python/tests/test_decode.py"]
 mechanisms = ["python-bytes-shrink-behind"]
 question = """
 `mibz2.decompress(data, threads)` decodes the whole output into one `Vec<u8>` (`crate::decode`
@@ -42,7 +42,7 @@ Frozen before validation data (exploratory figures above are not evidence):
    spanning several steps with a partial last step, multi-stream input, `threads` in
    {1, 2, 4, None}, and corrupt-CRC/truncated input raising `DecodeError` as before.
 2. Safety (B5): a written safety argument at the single `unsafe` site group; the copy routine is
-   safe Rust over `&mut [MaybeUninit<u8>]` with Rust unit tests that also run under Miri
+   safe Rust over `&mut [MaybeUninit<u8>]` in `src/whole.rs` with Rust unit tests that also run under Miri
    (every step/copier/length boundary); the Python differential tests above; a randomized
    differential over lengths straddling step and copier boundaries; at least five deliberate
    mutations of the copy routine each caught by the tests; and an adversarial review by an
@@ -56,7 +56,7 @@ Frozen before validation data (exploratory figures above are not evidence):
    VM scope (as python-abi3-delivery-build); no claim about the i9 is made from it.
 """
 done_when = """
-Striated PR on `src/python.rs` and `python/tests/test_decode.py` passing all CI, the frozen stop
+Striated PR on `src/python.rs`, `src/whole.rs` and `python/tests/test_decode.py` passing all CI, the frozen stop
 test and B5's independent review, merged under exact-head gates, with a delta, `surface.tsv`
 row `D` and a ledger row; then carried into the next release (0.5.28 or later).
 """
