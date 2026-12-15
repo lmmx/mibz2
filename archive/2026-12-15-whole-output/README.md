@@ -19,9 +19,9 @@ d="$tmp/archive/2026-12-15-whole-output"
 python3 "$d/verify.py"
 ```
 
-Run these commands from the root of a full clone. Resolve any missing exact base by fetching its full hash from origin. Use the repository's live instructions in the new environment. The verifier only reconstructs patch targets in temporary directories. It checks saved file digests and all six before and after digests. It cannot certify Rust, safety, timing or review.
+Run these commands from the root of a full clone. Resolve any missing exact base by fetching its full hash from origin. Use the repository's live instructions in the new environment. The verifier only reconstructs patch targets in temporary directories. It checks saved file digests and the per-file digests before and after applying each patch independently. It cannot certify Rust, safety, timing or review.
 
-* [Five threads](five/README.md) contains the narrow kernel change, tests for the public call and the separate trace repair.
+* [Five threads](five/README.md) contains the narrow kernel change, tests for the public call and the separate trace repair. [#3468](https://github.com/lmmx/mibz2/pull/3468) already proposes a broader change. Coordinate there first.
 * [Direct output](spare/STATUS.md) contains the spare-capacity writer, consumer adapter, tests, staging script and deterministic block schedule.
 * [Signal recheck](signals/README.md) contains the remaining #3455 response to independent review. The five physical submissions are already made. Do not submit them again.
 * [Recovery order](CONTINUATION.md) covers pins, remaining work and decisions. [Evidence](EVIDENCE.md) separates paid whole calls from alternate contracts.

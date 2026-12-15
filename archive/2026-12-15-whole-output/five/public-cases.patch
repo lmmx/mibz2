@@ -1,0 +1,55 @@
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -3997,6 +3997,52 @@
+         }
+     }
+
++    /// Public whole-output parity for full-count defaults at 2..=7, including
++    /// the pinned five-worker gap. The reference explicitly keeps eager workers.
++    #[test]
++    #[cfg(not(miri))]
++    fn whole_worker_transfer_preserves_bytes_and_first_error() {
++        let mut cases = vec![
++            Z.to_vec(),
++            Z[..Z.len() / 2].to_vec(),
++            Z[..Z.len() - 3].to_vec(),
++        ];
++        cases.extend((0..4).map(|i| flipped(i).0));
++        // Damage two CRCs after a good first member. Check the earlier
++        // failure's exact bit offset independently of the reference result.
++        let (_, bit) = flipped(1);
++        let mut two = flipped(3).0;
++        two[(bit / 8) as usize + 6] ^= 0x10;
++        cases.push(two);
++        for t in 2..=7 {
++            let mut machines = vec![Machine::default()];
++            if t == 5 {
++                machines.extend([Machine::pinned_i9(5), Machine::service_target()]);
++            }
++            for machine in machines {
++                with_machine(machine, || {
++                    for (i, z) in cases.iter().enumerate() {
++                        let decode = || crate::decode_parallel(z, t);
++                        let eager = with_plan(Plan::Workers(t), decode);
++                        let (got, builds) = observe_builds(decode);
++                        assert_eq!(got, eager, "case {i} at {t} workers");
++                        assert_eq!(builds.len(), 1);
++                        assert_eq!((builds[0].threads, builds[0].window), (t, 4 * t as u64));
++                        if i == 0 {
++                            assert_eq!(got, Ok(want()));
++                        } else {
++                            let err = got.unwrap_err();
++                            if i + 1 == cases.len() {
++                                assert!(matches!(err.kind, ErrorKind::BlockCrc { .. }));
++                                assert_eq!((err.block, err.bit), (Some(1), Some(bit)));
++                            }
++                        }
++                    }
++                });
++            }
++        }
++    }
++
+     /// Each stream's block's stored CRC flipped in turn, and stream `s`'s first block's bit
+     fn flipped(s: usize) -> (Vec<u8>, u64) {
+         let at: Vec<usize> = (0..Z.len() - 3)

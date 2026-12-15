@@ -9,7 +9,7 @@ Read current origin/master, AGENTS.md and the live Frontier brief. Resolve owner
 | #3437 | 14:34:02 UTC (passed) | 4.718 GB/s on ×4 through public whole API, matching 0.5.29 source. Wake changes do not advance. |
 | #3429 | 14:42:57 UTC (passed) | NOT-ESTABLISHED on Wikidata ×1 at ten. API ratio 0.9962 [0.9802, 1.0125]. |
 | #3430 | await final | First balanced batch saved. Release measurements have priority before the remaining batch. |
-| #3431 | 14:15:19 UTC (passed) | Advance the five-pinned-worker option to whole-output transfer only. No broad retune. |
+| #3431 | 14:15:19 UTC (passed) | Five-pinned-worker gain on stream. Check broader #3468 first. Keep the narrow patch as a fallback for paid validation. |
 | #3432 | 14:02:41 UTC (passed) | Repair or defer both candidates. Python exact length and block delivery each regressed on primary cells. |
 
 ## Physical measurements
@@ -78,10 +78,17 @@ For #3429 the corrected registration is `b39b82e601d0c0a12befba9279db4a7560c7781
 ## Coordination and recovery
 
 * Read the current brief and check live holds and continuations. The old instance hit a process ceiling with thousands of defunct Git subprocesses. Do not reuse old instance IDs. In a similar container, keep process launches bounded, reap child processes and use a single fetched snapshot for inspections. Avoid shell polling loops.
-* For each investigation in [the receipt index](evidence/attempts.json) check the matching `--read-i9` continuation. The five queue submissions already exist. Preserve terminal dispositions and clear superseded waiters only via the supported Frontier commands with verified authority. Keep the independently reviewed pins and release ordering intact.
-* [Low-thread work](low/README.md) records #3402's statistical correction, its compiled precursor, the overlapping #3397 reservation and shared source re-pinning. [The five-thread patch](five/README.md) should remain independent.
+* For each investigation in [the receipt index](evidence/attempts.json) check the matching `--read-i9` continuation. The five queue submissions already exist. Check whether each readback is now owned by another participant before taking it. Preserve terminal dispositions and clear superseded waiters only via the supported Frontier commands with verified authority. Keep the independently reviewed pins and release ordering intact.
+* [Low-thread work](low/README.md) records #3402's statistical correction, its compiled precursor, the overlapping #3397 reservation and shared source re-pinning. [The five-thread patch](five/README.md) is a fallback to #3468. That PR already carries the trace patch. Do not duplicate its implementation or transfer submission.
 * The open signal repair has its own [recovery instructions](signals/README.md). Verify both the producer's ownership and the old focused review disposition. The independent reviewer could not finish local cleanup after process exhaustion. Archival of that old session has not been verified. Limit effort to the pending fix. Leave other validation changes with their existing owners.
 * Check the released tag, source-level equivalence and paired receipt directly. Continue towards a paid time below 139.800 ms, then 111.840 and 83.880 ms. Keep independent release progress moving.
+
+## 0.5.30 coordination
+
+The [new gate map](https://github.com/lmmx/mibz2/pull/3469) and [#3468](https://github.com/lmmx/mibz2/pull/3468) are owned elsewhere. Recheck their latest status before any new work.
+
+1. **Five-thread whole output needs explicit coverage.** [§3.5](https://github.com/lmmx/mibz2/blob/166c4f1e1c735cebbe06ef0ce539370d0cf0a82d/bench/release_preflight.py#L2023-L2034) runs [the streaming arm](https://github.com/lmmx/mibz2/blob/13b237d20a709695efcf6a3af989b752d162aa4a/examples/ab.rs#L1939). [§5 whole-output](https://github.com/lmmx/mibz2/blob/166c4f1e1c735cebbe06ef0ce539370d0cf0a82d/.just/bench.just#L335-L345) defaults to 1, 2, 4, 8, 10, 12, 16, 20 on the i9. Neither measures the changed pinned 5T `decode_parallel` cell. Please include a paired `mibz2-whole` 5T spread comparison against 0.5.29, including ×4, and retain `api_s` to the full Vec return. The 0.649 result in #3431 is stream wall.
+2. **#3430 can return ADVANCE at most.** [Its registration](https://github.com/lmmx/mibz2/blob/a5ae4b37e3a961a3e2a38b159eeaed4508ca7640/research/composition-probes/pool-contiguous-output/README.md#L164-L167) requires a separate adoption comparison. [The submitted implementation aborted twice](https://github.com/lmmx/mibz2/blob/39bc105bb927e1b77f5f3afe54dcfa71df0b08bb/research/composition-probes/pool-contiguous-output/diagnostics/pressure-reviewed.txt) under a 680 MiB address-space limit on valid 80 MiB outputs the shipped decoder returned. The [fallible follow-up](https://github.com/lmmx/mibz2/blob/39bc105bb927e1b77f5f3afe54dcfa71df0b08bb/research/composition-probes/pool-contiguous-output/diagnostics/epochs.md) passed those checks. Keep the submitted variant out of production and require the repaired implementation's own safety and performance evidence.
 
 ## Release comparison
 

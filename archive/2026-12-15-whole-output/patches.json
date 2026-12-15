@@ -1,4 +1,13 @@
 {
+  "five/public-cases.patch": {
+    "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
+    "files": {
+      "src/parallel.rs": {
+        "before": "d1601fb02ffacc7c25b092279957d59d570ced9f706e12fa0eec6ca246a7ab81",
+        "after": "2519a854a8e19152acb79b3aa5a258205d9026807e4763739a22f5e0f53aad4d"
+      }
+    }
+  },
   "five/pinned-five.patch": {
     "base": "a17830b731fa80436a289085ddf49e9849e1b2a2",
     "files": {
