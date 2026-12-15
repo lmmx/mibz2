@@ -2633,7 +2633,7 @@ bench-recalibrate-0529 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     cat /sys/devices/system/cpu/online > "$O/cpus-online.txt"
     files=("$W/wikidata-x{{COPIES}}.bz2" "$G/text.bz2" "$G/random.bz2")
     if [ -n "$dry" ]; then
-      arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
+      arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
       for f in "${files[@]}"; do
         for arm in $arms; do
           printf '%s %s ' "$(basename "$f")" "$arm"
@@ -2685,6 +2685,14 @@ bench-recalibrate-0529 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
       "$AB" run "$O/unpinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds {{ROUNDS}} \
         --settle "$st" --unpinned "${files[@]}"
     done
+    # the guarded architecture choice (RELEASING §5c.2): the public in-memory reader's pool dispatch
+    # from ten threads unpinned (#3317, now BzReader::parallel_in_memory), the shipped dispatch
+    # (mibz2-inmem) against its forced stream path over the same bytes (mibz2-mem)
+    for t in 10 12 16 20; do
+      echo "dispatch, unpinned at $t threads, {{ROUNDS}} rounds, settle {{SETTLE_HI}} s: mibz2-inmem,mibz2-mem"
+      "$AB" run "$O/dispatch.jsonl" --arms mibz2-inmem,mibz2-mem --threads "$t" --rounds {{ROUNDS}} \
+        --settle {{SETTLE_HI}} --unpinned "${files[@]}"
+    done
     date -u +%FT%TZ > "$O/timed.txt"
     # each placement one Holm family at α 0.025: pinned, 14 cells
     python3 bench/two_arm.py "$O/pinned.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
@@ -2730,6 +2738,14 @@ bench-recalibrate-0529 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
       --pair mibz2-occ-10-80/mibz2-occ-10-40 --pair mibz2-occ-9-27/mibz2-occ-9-36 \
       | tee "$O/unpinned-verdict.txt" \
       || echo "bench-recalibrate-0529: the unpinned family is VOID (unpinned-verdict.txt says why); the bundle is kept"
+    # the dispatch, one Holm family at α 0.025: 4 cells, shipped dispatch against the forced stream path
+    python3 bench/two_arm.py "$O/dispatch.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
+      --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
+      --primary wikidata-x{{COPIES}},text --judged 10,12,16,20 --hold-max-threads 0 --unpinned \
+      --ref-at mibz2-inmem=10,12,16,20 \
+      --cand mibz2-mem --judge-at mibz2-mem=10,12,16,20 \
+      | tee "$O/dispatch-verdict.txt" \
+      || echo "bench-recalibrate-0529: the dispatch family is VOID (dispatch-verdict.txt says why); the bundle is kept"
     # DRAM diagnostic (decides nothing): system-wide IMC when perf_event_paranoid <= 0
     paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)
     echo "kernel.perf_event_paranoid $paranoid" | tee "$O/perf_event_paranoid.txt"
