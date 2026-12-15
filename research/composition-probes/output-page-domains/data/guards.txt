@@ -1,0 +1,10 @@
+   Compiling mibz2 v0.5.28 (/tmp/new/check)
+    Finished `test` profile [optimized + debuginfo] target(s) in 22.80s
+     Running unittests src/lib.rs (target/debug/deps/mibz2-92f2e0ffd7b0fcbd)
+
+running 3 tests
+test pooled::parallel_copy::tests::mode_errors_and_order ... ok
+test whole::b5::placement_modes ... ok
+test whole::b5::streamed_guards ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 265 filtered out; finished in 16.53s

@@ -18,7 +18,7 @@ PY
 cat >> "$case_dir/src/pooled/parallel_copy/tests.rs" <<'RS'
 #[test]
 fn mode_errors_and_order() {
-    for mode in [1, 3, 5, 24, 28, 29] {
+    for mode in [1, 3, 5, 14, 16, 24, 25, 26, 28, 29, 30] {
         crate::mode(mode);
         ordered_output_across_epochs_and_false_candidates();
         exact_errors_and_no_partial_output();
@@ -28,4 +28,4 @@ fn mode_errors_and_order() {
 RS
 cd "$case_dir"
 export RUSTFLAGS="-C target-cpu=native"
-taskset -c 0-3 cargo test --locked --offline --lib --profile test --config 'profile.test.opt-level=2' -- placement_modes mode_errors_and_order --test-threads=1
+taskset -c 0-3 cargo test --locked --offline --lib --profile test --config 'profile.test.opt-level=2' -- placement_modes mode_errors_and_order streamed_guards --test-threads=1
