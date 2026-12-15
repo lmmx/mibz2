@@ -7,4 +7,4 @@ expires = "2026-12-16T07:16:04+00:00"
 owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
 mechanisms = ["merged-review-closure"]
 base = "000b09a1a5fc816284ee3a19eee502b195338b5e"
-released = false
+released = true
