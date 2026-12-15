@@ -3,6 +3,16 @@
 Run on a 4-vCPU cloud container before any i9 data. They check exactness, the CI matrix and the
 harness. None of them measures the candidate.
 
+## At the rebased candidate `0bcf0b19` on master `89435dc2` (the registered pins)
+
+- `cargo clippy -D warnings` with all features and with no default features: clean.
+- `cargo test --release`: 335 passed, 0 failed. `--lib` with `mtf-fold` 253, `trace` 248,
+  `forward-anchor-lanes` 248, `python` 252, `pooled-division` 255, `--no-default-features` 251:
+  all pass. The new `sym_open_compact_is_sym_open` holds #3047's one-thread routing rule and its
+  compact twin equal at #3047's own boundaries.
+- `child.sh check` (cand built from `b944b13c`, base `89435dc2`): 8/8 PASS, the same four hashes.
+- `adopt.py --carry`: holds at the registration head, fails at `89435dc2`.
+
 ## At the candidate `e1b46ab3` (re-pinned before any review or data)
 
 `e1b46ab3` differs from `7c1d0326` in `src/` only by comments (`5a1636a1`), tests (`976d0850`),
