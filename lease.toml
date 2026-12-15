@@ -11,4 +11,4 @@ question = "Can unforced full-count 4..7 worker requests use OpenCells on the co
 draws_on = ["pinned-trim-cliffs-rescue@1bf62b2396e31311f5e52d2db7244736ede6b4f1", "low-thread-open-unification@1bf62b2396e31311f5e52d2db7244736ede6b4f1", "plan-schedule-and-lazy-threshold@1bf62b2396e31311f5e52d2db7244736ede6b4f1"]
 checkpoint = "research/middle-workers-open"
 base = "a17830b731fa80436a289085ddf49e9849e1b2a2"
-released = false
+released = true
