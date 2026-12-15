@@ -240,3 +240,92 @@ original letters normally. Replace the count by that many copies of
 its predecessor (possibly the empty string), then let the unmodified
 length adder derive every later address. The order actually toured is
 unchanged. This removes even the page classifier if affordable.
+
+## 11:52–11:58 · from bits to a post-RLE1 tour without a post-spell scan
+
+[Paid Rust proof of concept](sparse.rs), [isolated builder](index.py),
+[stock and grant driver](main.rs), [pass counters](ia.log). This is
+a new experiment in the notebook, separate from #3446. From here
+
+```sh
+python3 index.py /tmp/sparse-a audit
+/tmp/sparse-a/test "$w" /tmp/w 4 032
+python3 index.py /tmp/sparse-t
+/tmp/sparse-t/test /tmp/x4 /tmp/w 4 032230302023320203230032203320023302 >vm-index.log
+python3 prices.py vm-index.log
+g++ -std=c++20 -O3 finite.cpp -o /tmp/finite && /tmp/finite
+```
+
+The old J and Q reference vectors disappear. Use the actual kernel's
+bands in image order. The wiring gives the monotone endpoints themselves
+as the low bits of the already constructed edges. All bands ending in
+one byte are consecutive there. To find Q(b) ∩ J(b,3) binary-search
+the **last** endpoint of each band by three-byte prefix, then compare
+inside just the surviving bands and stop on the first overrun. The
+other crossings use the same boundary contradiction on just their own
+bands. This needs no index construction, rank directory, or new per-row
+work pass. Membership needs at most three live word probes (or four
+including locating a count); a band endpoint does not need an affine
+target progression.
+
+Only change the occurrence holding the count. A hit is (source rank,
+offset within command, predecessor byte). Replace its count by the
+associated number of repetitions. A zero count disappears. The new
+command may have width zero, still advancing the permutation. Append
+temporary dictionary entries and change just the high code bits. Roll
+back on refusal. Induction, stable ranks, image order and the tape tour
+are all ordinary paid operations. The usual word-width addition now
+places **decoded** bytes. CRC is a full separate contiguous scan, still
+checked in the usual place and consumed as usual.
+
+Sufficient guard. Search need only report nonoverlapping internal hits,
+because a skipped overlapping start would also expose an unsafe one
+that was reported. If two quartet starts differ by 1,2 or 3, the first
+count equals the repeated letter. If separated by 4, the first count
+starts a quartet, detectable with just three successors. Decline either
+case. Decline hits in the first four positions including a possible
+terminal error at the cyclic origin. The current replacement is then
+exact by induction on raw tokens. First check total raw mass by summing
+width × word length over bands. If the marked lap omits thick-only
+cycles this detects it. The ordinary OSF tour must separately prove one
+cycle on **all retained ranks**. If either fails, take the unchanged
+stock path, including its handling of short and clamped laps. Code and
+space limits also decline. This proof assumes the shipped rank, band
+and dictionary invariants. It is research code, with unoptimised
+allocation and no production memory or malformed-input qualification.
+In particular the 2n output check follows the speculative dictionary
+edits. Before production it must also bound *temporary* expansion.
+
+The [small exhaustive test](finite.cpp) checks the reference geometry
+on all single-cycle binary columns through n=10, every primary and
+every choice of retained set containing it, 677,022 tuples. All candidate
+sets agreed. The guard accepted 391,712, including 95,648 nonempty,
+always giving exact substituted output. This finite check uses the dense
+reference's all-hits variant. [Log](finite.log).
+
+On the actual shipping band structure all 233 large blocks used the
+new path with no declines. 827,858 bands, 11,226,735 dictionary bytes
+submitted to internal run finding, 593,176 edge accesses instrumented
+in the query (excludes editing and the tour). 7,184 interior + 4,842
+crossing hits. 11,465 commands needed edits, 1,552,283 raw command bytes
+became 1,545,925. All other commands are untouched. 209,697,662 raw
+bytes became 209,691,304 B in these blocks. Stock handles the remaining
+198 blocks totalling 8,892 decoded bytes. 431/431 and ×4 exact.
+
+Modes 0 unchanged within overlay, 1 learn, 2 supply **certified**
+unplaced hits (12,026 × 12 B native + keys and map, shared across
+identical copies), 3 earn. Mode 2 omits both search and guards, still
+edits the dictionary. [VM ×4](vm-index.log), exploratory only, twelve
+paired triple rounds, three forced workers plus reader. The medians for
+0/2/3 were 465.64/433.38/456.49 ms. Paired geometric 95% t intervals in
+the same process, 2/0 0.930 [0.865,0.999], 3/0 0.987 [0.935,1.043],
+3/2 1.062 [1.004,1.123]. Neither the same-process experiment nor this
+VM settles the i9 question. The supplied list does not grant command
+order. The real version acquires the same edits before order exists.
+
+Open question. Can we use disagreement witnesses to **remove actual
+traversal steps**? The paired-map STOP concerns affine images of
+constant-label pieces (1.69 rows per piece). Increasing instead of
+consecutive images make a strictly weaker requirement. Test whether
+a local independence rule gives *large* increasing pieces that a wire
+operation can contract without a separate pass.

@@ -1,0 +1,12 @@
+mode 0: Counts { attempted: 0, ok: 0, covered: 0, final_bytes: 0, bands: 0, scans: 0, edge: 0, comparisons: 0, direct: 0, interior: 0, hits: 0, edits: 0, readword: 0, extra: 0, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 0, prepare_ns: 0 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { attempted: 233, ok: 233, covered: 209697662, final_bytes: 209691304, bands: 827858, scans: 11226735, edge: 593176, comparisons: 228735, direct: 0, interior: 7184, hits: 12026, edits: 11465, readword: 1552283, extra: 1545925, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 15431220, prepare_ns: 16277935 }
+oracle (233, 12026)
+mode 2: Counts { attempted: 233, ok: 233, covered: 209697662, final_bytes: 209691304, bands: 0, scans: 0, edge: 0, comparisons: 0, direct: 0, interior: 0, hits: 12026, edits: 11465, readword: 1552283, extra: 1545925, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 189141, prepare_ns: 818560 }
+mode 3: Counts { attempted: 233, ok: 233, covered: 209697662, final_bytes: 209691304, bands: 827858, scans: 11226735, edge: 593176, comparisons: 228735, direct: 0, interior: 7184, hits: 12026, edits: 11465, readword: 1552283, extra: 1545925, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 18301473, prepare_ns: 19494830 }
+0	4	109984185	209700196	9775254206421024466	431
+mode 0: Counts { attempted: 0, ok: 0, covered: 0, final_bytes: 0, bands: 0, scans: 0, edge: 0, comparisons: 0, direct: 0, interior: 0, hits: 0, edits: 0, readword: 0, extra: 0, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 0, prepare_ns: 0 }
+3	4	124277394	209700196	9775254206421024466	431
+mode 3: Counts { attempted: 233, ok: 233, covered: 209697662, final_bytes: 209691304, bands: 827858, scans: 11226735, edge: 593176, comparisons: 228735, direct: 0, interior: 7184, hits: 12026, edits: 11465, readword: 1552283, extra: 1545925, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 16809578, prepare_ns: 17563381 }
+2	4	102676403	209700196	9775254206421024466	431
+mode 2: Counts { attempted: 233, ok: 233, covered: 209697662, final_bytes: 209691304, bands: 0, scans: 0, edge: 0, comparisons: 0, direct: 0, interior: 0, hits: 12026, edits: 11465, readword: 1552283, extra: 1545925, declined: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], search_ns: 139886, prepare_ns: 537376 }

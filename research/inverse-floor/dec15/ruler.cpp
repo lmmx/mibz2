@@ -150,8 +150,10 @@ struct Test {
         std::cout<<'\n';
     }
 };
+#ifndef RULER_TEST
 int main(int argc,char**argv){
     assert(argc==2);
     std::cout<<"i\tn\tm\tbands\tbandbytes\tnonsingle\treads\tdependent\tq1\tq2\tq3\ttails\tinterior\tj1\tj2\tj3\tj4\tj5\taccepted\tzero\tzero_at_head\tzero_single\tcount_at_head\tcount_single\tlabels\tmixed\tpoly_lower\n";
     each(argv[1],[&](u i,const Block&z,const Lap&l,const Bytes&){Test().check(i,z,l);});
 }
+#endif
