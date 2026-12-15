@@ -11,4 +11,4 @@ question = "How much of the 45.86 ms decode_parallel vs pooled-lent gap on i9 Wi
 draws_on = ["bda939ab8b042382faa663637ac253c88376947d:frontier/deltas/2026-12-15-output-page-domains.md", "bda939ab8b042382faa663637ac253c88376947d:src/whole.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/whole-pool-parallel-copy/parallel_copy.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/pool-ideal-delivery/README.md"]
 checkpoint = "research/whole-output-page-provisioning"
 base = "bda939ab8b042382faa663637ac253c88376947d"
-released = false
+released = true
