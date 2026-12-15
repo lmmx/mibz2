@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Record independent adversarial, B5 safety, and frozen-contract review verdict (NOT FIT TO QUEUE, review 6360317725 + addendum 7750097355) for PR #3503 at exact head c519ca1c3aec60fc5ab3337c70b696ffc122c8ff."
 draws_on = ["decoder-composition--flat-outq-wide-spell-lifetime@c519ca1c3aec60fc5ab3337c70b696ffc122c8ff"]
 base = "81c4c0b746ffaa25aed01945d67219509ddc94a7"
-released = false
+released = true
