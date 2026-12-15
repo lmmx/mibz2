@@ -1,7 +1,7 @@
 claim: release-ready-ref-gate
 by: claude-code
-outcome: done
-evidence: merged #3433 at 0fe811fd (independent review 6350369958 at 00dbbd9f, no blocking findings); bench/run_requests.py check_release_refs; bench/test_run_requests.py ReleaseRefGate (87 tests green); .github/workflows/run-signal.yml; bench/workstation-queue.txt refs= pins
+outcome: partial
+evidence: bench/run_requests.py check_release_refs; bench/test_run_requests.py ReleaseRefGate (87 tests green); .github/workflows/run-signal.yml; bench/workstation-queue.txt refs= pins
 
 **What was asked:** make every issuer of a `ready/<recipe>` tag refuse, fail-closed, unless the release references the recipe's queue row names exist on origin at the expected commit (owner direction, 15 December 2026).
 **What I found:** the 0.5.28 race (ready tag issued 8 s before Deploy Release created `v0.5.28`) is closed mechanically at both issuers that exist: the `run-signal.yml` manual `ready` path and `run_requests.py reconcile`. No release-workflow step issues a ready tag; §5 queueing goes through the manual path.
