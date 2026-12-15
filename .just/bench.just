@@ -3032,3 +3032,7 @@ bench-recalibrate-0533 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     fi
     date -u +%FT%TZ > "$O/finished.txt"
     bash bench/bundle.sh "$O"
+
+# One paired-gap endpoint and the stock Open reader. Atomic diagnostic only.
+bench-paired-gap-endpoint:
+    bash research/composition-probes/paired-gap-endpoint/physical.sh
