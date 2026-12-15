@@ -69,3 +69,30 @@ harness and frozen rule with only the pins and panel names changed: panels
 `bench-u8h-adopt-i9{,-text,-runs,-pattern}`, candidate `7c1d0326`, baseline `9609e3ae`.
 Pre-data checks in [`adopt/pre-data.md`](adopt/pre-data.md). It queues after one independent
 review. B5 evidence for the new `unsafe` kernels is a separate merge gate.
+
+## CI's paired bench at `b2afb8fc` (default decoder identical to the candidate)
+
+[Run 49440257423](https://github.com/lmmx/mibz2/actions/runs/49440257423) (job 152187579992),
+AMD EPYC 7763, 4 vCPUs on 2 cores, 10 paired rounds, head over base `9609e3ae`; every run
+byte-identical. Wall change (95% interval), peak RSS change:
+
+| corpus | 1T | 2T | 4T | peak RSS 1T / 2T / 4T |
+|---|---|---|---|---|
+| wikidata | +0.3% (−2.0, +2.7) | −0.7% (−1.8, +0.4) | −1.2% (−3.1, +0.6) | −0.6% / −1.8% / +0.1% |
+| text | **−2.6% (−4.4, −0.7)** | −4.6% (−9.0, +0.0) | **−3.6% (−6.8, −0.2)** | −2.2% / −9.6% / −3.7% |
+| random | −1.2% (−2.4, +0.1) | −0.8% (−3.5, +1.9) | −1.1% (−3.4, +1.2) | −3.7% / −10.0% / −8.9% |
+| records | +0.5% (−0.0, +1.0) | +0.3% (−2.5, +3.2) | −0.1% (−2.5, +2.3) | −3.3% / −8.1% / −10.6% |
+| runs | +0.2% | −0.6% | −1.0% | ~0 |
+| pattern | −0.1% | +1.6% (−10.4, +15.0) | −1.2% | +0.2% / −0.1% / −2.4% |
+| onebyte | +0.5% | **+1.8% (+0.2, +3.3)** | −0.9% | ~0 |
+
+Under PERFORMANCE-POLICY §2 this is accepted on CI's bench: there is a primary gain beyond noise
+(`text` 1T and 4T), no primary loss beyond noise, and the one secondary loss (`onebyte` 2T, +1.8%)
+is within 5% and listed. Peak RSS falls where `n_in_use == 256` blocks are common (`random`,
+`records`: up to −10.6%), as the halved symbol slots predict. Wikidata shows no change at this
+precision. §2c still requires the i9 transfer screen before merge, because the change alters
+worker working sets and the scanner; that is the registered `bench-u8h-adopt-i9` panels.
+
+CI's `occupancy` job failed at `b2afb8fc`. Its memory ledger still priced the symbol slot at two
+bytes a symbol; `e1b46ab3` corrects the ledger, and the registration is re-pinned there
+(`adopt/ADOPTION.md`).
