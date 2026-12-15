@@ -11,4 +11,4 @@ question = "Can composing four orthogonal demonstrated mechanisms across the phy
 draws_on = ["research/composition-probes/open-first-pass-construction@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "research/composition-probes/inline-monoid-flat-elim@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "research/composition-probes/osf-page-settlement@9a8eecd7db23414e8abb05f2669be5d58621fcd5", "research/composition-probes/pool-ideal-delivery@9a8eecd7db23414e8abb05f2669be5d58621fcd5"]
 checkpoint = "research/flat-outq-wide-spell-lifetime"
 base = "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
-released = false
+released = true
