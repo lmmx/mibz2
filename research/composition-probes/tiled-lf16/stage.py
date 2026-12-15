@@ -23,7 +23,7 @@ def local(name):
     return (HERE / name).read_text()
 
 
-def kernel():
+def kernel(bounded):
     s = get("stop.rs")
     step = s[s.index("#[inline(always)]") : s.index("#[inline(never)]")]
     step = step.replace("t: &[u32]", "t: &Pages").replace(
@@ -52,10 +52,43 @@ def kernel():
     t.base.truncate(old);
 """,
     )
+    if bounded:
+        entry = local("start.rs").replace("let n = t.words.len();", "let n = t.n;")
+        entry = (
+            entry[: entry.index("    let old = ")]
+            + """
+    let old = stop / TILE * PAGES;
+    for (i,slot) in t.words[stop..stop+EXTRA].iter_mut().enumerate(){
+        *slot=i as u16;
+    }
+    for (i,base) in t.base[old..old+EXTRA/128].iter_mut().enumerate(){
+        let next = (i * 128 + S) % EXTRA;
+        *base=((stop + next) as u32).wrapping_sub((i * 128) as u32);
+    }
+"""
+            + entry[entry.index("    let anchor = ") :]
+        )
+        entry = entry.replace(
+            "((stop + first - ANCHOR as usize) as u32) << 8",
+            "(stop + first - ANCHOR as usize) as u32",
+        )
+        assert "<< 8" not in entry
+        tail = tail.replace(
+            "t.words.truncate(n);", "t.words[stop..stop+EXTRA].fill(0);"
+        )
+        tail = tail.replace(
+            "t.base.truncate(old);", "t.base[old..old+EXTRA/128].fill(0);"
+        )
+        return (
+            local("bounded.rs")
+            + step[step.index("// In a fixed-width") :]
+            + entry
+            + tail
+        )
     return local("pages.rs") + step + local("start.rs") + tail
 
 
-def build(dest):
+def build(dest, bounded):
     dest = dest.resolve()
     if not dest.is_relative_to(ROOT / "target"):
         raise ValueError("use a fresh directory under target")
@@ -78,7 +111,7 @@ def build(dest):
             + "\n}\npub(crate) use stop::ramp_walk;\npub(crate) mod pages;\n"
         )
     (src / "bwt").mkdir(exist_ok=True)
-    (src / "bwt/pages.rs").write_text(kernel())
+    (src / "bwt/pages.rs").write_text(kernel(bounded))
     prefix = get("driver.rs").split("#[inline(never)]")[0]
     clock = git("show", f"{BASE}:src/trace.rs").decode()
     prefix += (
@@ -115,4 +148,6 @@ def build(dest):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("dest", type=Path)
-    build(p.parse_args().dest)
+    p.add_argument("--bounded", action="store_true")
+    args = p.parse_args()
+    build(args.dest, args.bounded)
