@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-15T13:54:00Z",
+ "active_started_at": "2026-12-15T13:51:09Z",
+ "attempt": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4",
+ "batch_seconds": 600,
+ "bundle": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 170.59742615558207,
+ "event": "batch-0000",
+ "evidence_commit": "498375a03309bce16984aa0442f5e7999713f3f1",
+ "head": "b526d66b75b45dac080792408825599f2682da1a",
+ "index": 0,
+ "occupancy_seconds": 4.948,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-15T13:54:05Z",
+ "registration": "5692f67b8b174fed433d4d70a88f3c26a84f9b5a8e0084275bf119b0d1eae56d",
+ "repo": "lmmx/mibz2",
+ "run": "bench-python-lent-i9/20261215T135101Z-b526d66b75b4-batch-0000",
+ "schema": 1,
+ "sha256": "441e6be11937ec56d4d080689dbe0abc6853272f5c725e79658e3e00cf933e94",
+ "size": 12515
+}
