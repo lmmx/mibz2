@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-15T14:27:45Z",
+ "active_started_at": "2026-12-15T14:25:26Z",
+ "attempt": "bench-osf-page-settlement-i9/20261215T135627Z-d896303846e3",
+ "batch_seconds": 600,
+ "bundle": "bench-osf-page-settlement-i9/20261215T135627Z-d896303846e3-batch-0001.tar.gz",
+ "completeness": "final",
+ "effort_seconds": 139.37562982505187,
+ "event": "batch-0001",
+ "evidence_commit": "a4cccce63a65cf36bfa6e123919c0d159f3e87af",
+ "head": "d896303846e3cad3d8af8f03af878770754d31c9",
+ "index": 1,
+ "occupancy_seconds": 4.838,
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-15T14:27:50Z",
+ "registration": "e8dad21f76115b356d2b4dfa597b15a35ab6536f21d96bace3dd3a9d66e95ad5",
+ "repo": "lmmx/mibz2",
+ "run": "bench-osf-page-settlement-i9/20261215T135627Z-d896303846e3-batch-0001",
+ "schema": 1,
+ "sha256": "606596ae58b4a770b797be91fb14d7237391e180ac18390bb919f871e3d62674",
+ "size": 6098
+}
