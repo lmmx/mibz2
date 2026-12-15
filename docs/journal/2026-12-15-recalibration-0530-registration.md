@@ -19,3 +19,22 @@ Nothing about the rule moves: an ADOPT is recorded (C2) and needs its C6 review 
 Open is already the shipped kernel at 4, 6, 7 and the unpinned counts above them on the i9, so those references should not move. The new default at five is not a sweep cell. The likeliest finding is therefore no adoption in any family. If one occurs, the likeliest is the dispatch family's text cells again. No MONODROMY contention-model prediction is computed (§5c.3); that is recorded as not run, not as agreement.
 
 Record the physical bundle digest, run commit, decoder pin and every family's verdict. Publication stays blocked until `bench/release_preflight.py verify` passes on exact-pin evidence.
+
+## Compiled plan repair before dispatch
+
+The original #3483 regression test still required rejection of the now
+supported eager occupancy arm. On 37a59d4df2ffd3e73c43b9a8a958b7af5e4913ee
+that case instead created the common rows file and contaminated both
+following assertions. Validate the eager arm and the real reader pair as
+supported. Check malformed eager arms and both unsupported dp names after
+a valid arm with independent paths for each negative case.
+
+`just validate-bench-recalibrate-0530` builds the locked release binary
+and walks the same 4 pinned, 7 unpinned and 4 dispatch calls with
+`ab validate run`. It also checks the dry and optional diagnostic arm
+lists. The shallow checkout check hashes the exact tree entries from
+`git ls-tree 932299414300129270dc412b9320aa1b31fc213a -- src Cargo.toml Cargo.lock .github/ci_scope.py`.
+The full recipe retains the git comparison to that commit and validates
+the whole grid again using the measured binary before opening the first
+row. The untimed preflight checks child success and SHA-256 agreement
+across every arm. No timing parameters, hypotheses or verdicts changed.

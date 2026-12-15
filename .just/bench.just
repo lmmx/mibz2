@@ -2609,6 +2609,10 @@ bench-compact-flat-pshl-i9:
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
 
+# The public validator exercises the complete default grid without opening a corpus.
+validate-bench-recalibrate-0530:
+    just bench-recalibrate-0530 4 12 12 0.25 2 5 validate
+
 # Pre-release §5c worker-count recalibration for 0.5.30 on the candidate (the lazy OpenCells kernel at full count for four to seven default workers, #3468),
 # decoder pin the master commit that contains them (docs/journal/2026-12-15-recalibration-0530-registration.md): pinned (4, 6, 8, 10) and
 # unpinned (4, 6, 8, 10, 12, 16, 20) against the shipped trims (including journal §76's
@@ -2619,6 +2623,79 @@ bench-recalibrate-0530 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     PIN=932299414300129270dc412b9320aa1b31fc213a
     [ "$PIN" != PENDING ] || { echo "bench-recalibrate-0530: the decoder pin is not set yet"; exit 1; }
     W=$PWD/target/recalibrate-0530
+    dry="{{DRY}}"
+    export RUSTUP_TOOLCHAIN=1.99.1
+    AB=$PWD/target/release/examples/ab
+    # The CI checkout can be shallow. Freeze the tree entries from PIN as
+    # well as the full candidate comparison below on the workstation.
+    inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
+    digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
+    [ "$digest" = 9569daaf419c1ceeb757c558ea533d9a2f19b44c48685594d5c2dabbef2b28a2 ] \
+      && git diff --quiet HEAD -- "${inputs[@]}" \
+      || { echo "bench-recalibrate-0530: candidate input mismatch at $PIN" >&2; exit 1; }
+    arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
+    dram_specs=("u:10:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40" \
+                  "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
+                  "u:6:mibz2-occ-6-24:mibz2-oce-6-24" \
+                  "p:4:mibz2-occ-3-12:mibz2-oce-3-12")
+    # pinned, one CPU a core: one `ab run` a count, its own arms alone (the shipped trim first);
+    # the spinner held on a free core where there is one (4, 6 and 8 threads); at 10, with no
+    # spinner, settle SETTLE_HI (2 s)
+    hold=(); hold_cpu=${HOLD_CPU:-auto}; hold_max=0
+    [ "$hold_cpu" = off ] || { hold=(--hold-cpu "$hold_cpu" --hold-max-threads 9); hold_max=9; }
+    # Pass "validate" for the same grid with no child, corpus or row file.
+    grid() {
+      local t spec r st
+      for spec in "10:mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-8-32,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
+                  "8:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-occ-7-28,mibz2-occ-8-32" \
+                  "6:mibz2-occ-5-20,mibz2-occ-4-16,mibz2-occ-6-24,mibz2-oce-6-24" \
+                  "4:mibz2-occ-3-12,mibz2-occ-2-8,mibz2-occ-4-16,mibz2-oce-3-12"; do
+        t=${spec%%:*}; r={{ROUNDS}}; [ "$t" = 8 ] && r={{ROUNDS_P8}}
+        st={{SETTLE}}; [ "$t" = 10 ] && st={{SETTLE_HI}}
+        echo "pinned at $t threads, $r rounds, settle $st s: ${spec#*:}"
+        "$AB" "$@" run "$O/pinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds "$r" \
+          --settle "$st" --spread "${hold[@]}" "${files[@]}" || return
+      done
+      # unpinned, every online CPU, no spinner; settle SETTLE_HI (2 s) at EVERY count so slow
+      # clock mode (b) hysteresis is excluded (RELEASING.md §5.4). Shipped unpinned trim from
+      # 10 threads is lazy 8/32 (UNPINNED_FROM_TEN = 8, journal §76), listed first.
+      for spec in "10:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
+                  "12:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-48,mibz2-occ-9-27" \
+                  "16:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-64,mibz2-occ-9-27" \
+                  "20:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-80,mibz2-occ-9-27" \
+                  "8:mibz2-occ-8-32,mibz2-occ-7-28" \
+                  "6:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-oce-6-24" \
+                  "4:mibz2-occ-4-16,mibz2-occ-3-12,mibz2-oce-4-16"; do
+        t=${spec%%:*}; st={{SETTLE_HI}}
+        echo "unpinned at $t threads, {{ROUNDS}} rounds, settle $st s: ${spec#*:}"
+        "$AB" "$@" run "$O/unpinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds {{ROUNDS}} \
+          --settle "$st" --unpinned "${files[@]}" || return
+      done
+      # the guarded architecture choice (RELEASING §5c.2): the public in-memory reader's pool dispatch
+      # from ten threads unpinned (#3317, now BzReader::parallel_in_memory), the shipped dispatch
+      # (mibz2-inmem) against its forced stream path over the same bytes (mibz2-mem)
+      for t in 10 12 16 20; do
+        echo "dispatch, unpinned at $t threads, {{ROUNDS}} rounds, settle {{SETTLE_HI}} s: mibz2-inmem,mibz2-mem"
+        "$AB" "$@" run "$O/dispatch.jsonl" --arms mibz2-inmem,mibz2-mem --threads "$t" --rounds {{ROUNDS}} \
+          --settle {{SETTLE_HI}} --unpinned "${files[@]}" || return
+      done
+    }
+    validate_plan() {
+      local spec place t ref cands
+      grid validate || return
+      "$AB" validate --arms "${arms// /,}" || return
+      for spec in "${dram_specs[@]}"; do
+        IFS=: read -r place t ref cands <<< "$spec"
+        "$AB" validate --arms "$ref,$cands" || return
+      done
+    }
+    if [ "$dry" = validate ]; then
+      cargo build -q --release --locked --target-dir "$PWD/target" --example ab
+      O=$W/validation
+      files=("$W/wikidata-x{{COPIES}}.bz2" "$O/text.bz2" "$O/random.bz2")
+      validate_plan
+      exit 0
+    fi
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
@@ -2627,18 +2704,15 @@ bench-recalibrate-0530 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     date -u +%FT%TZ > "$O/started.txt"
     [ -z "$(git status --porcelain --untracked-files=no)" ] \
       || { echo "bench-recalibrate-0530: the checkout has local changes"; exit 1; }
-    dry="{{DRY}}"
     [ -z "$dry" ] || echo "bench-recalibrate-0530: DRY RUN: the untimed preflight; no timing kept; not evidence" | tee "$O/DRY-RUN.txt"
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin master 2>/dev/null || true
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin $PIN 2>/dev/null || true
     git diff --quiet $PIN HEAD -- src Cargo.toml Cargo.lock .github/ci_scope.py \
       || { echo "bench-recalibrate-0530: src, Cargo.toml, Cargo.lock or .github/ci_scope.py differs from ${PIN:0:8}'s"; exit 1; }
     echo "src, Cargo.toml, Cargo.lock and .github/ci_scope.py: $PIN's" | tee "$O/pin.txt"
-    export RUSTUP_TOOLCHAIN=1.99.1
     rustc -V | grep -q '^rustc 1\.99\.1 ' \
       || { echo "bench-recalibrate-0530: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
-    cargo build -q --release --example ab --example windows
-    AB=$PWD/target/release/examples/ab
+    cargo build -q --locked --release --target-dir "$PWD/target" --example ab --example windows
     git rev-parse HEAD > "$O/commit.txt"
     { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
     sha256sum "$AB" | tee "$O/binaries.sha256"
@@ -2662,22 +2736,33 @@ bench-recalibrate-0530 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt"
     cat /sys/devices/system/cpu/online > "$O/cpus-online.txt"
     files=("$W/wikidata-x{{COPIES}}.bz2" "$G/text.bz2" "$G/random.bz2")
+    validate_plan | tee "$O/plan.txt"
     if [ -n "$dry" ]; then
-      arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
       for f in "${files[@]}"; do
         for arm in $arms; do
           printf '%s %s ' "$(basename "$f")" "$arm"
-          "$AB" child "$arm" 4 "$f" | tail -1 | python3 -c 'import json,sys; r=json.loads(sys.stdin.read()); print(r["out"], r.get("sha256") or r.get("hash"), r.get("err") or "")'
+          AB_SHA256=1 "$AB" child "$arm" 4 "$f" | tail -1 | python3 -c 'import json,sys
+    r = json.load(sys.stdin)
+    if r.get("err") or not r["out"] or not r["sha256"]:
+        sys.exit(f"failed child: {r}")
+    print(r["out"], r["sha256"])'
         done
       done | tee "$O/untimed-check.txt"
-      python3 - "$O/untimed-check.txt" <<'PY' | tee -a "$O/untimed-check.txt"
+      python3 - "$O/untimed-check.txt" $arms <<'PY' | tee -a "$O/untimed-check.txt"
     import sys
     outs = {}
     for line in open(sys.argv[1]):
-        corpus, arm, *rest = line.split()
-        outs.setdefault(corpus, set()).add(tuple(rest))
-    bad = {c: o for c, o in outs.items() if len(o) != 1}
-    print("every arm's output the same on every corpus" if not bad else f"DIFFER: {bad}")
+        corpus, arm, size, digest = line.split()
+        seen = outs.setdefault(corpus, {})
+        if arm in seen:
+            raise SystemExit(f"duplicate row: {corpus} {arm}")
+        seen[arm] = (size, digest)
+    for corpus, rows in outs.items():
+        if set(rows) != set(sys.argv[2:]) or len(set(rows.values())) != 1:
+            raise SystemExit(f"missing or unequal outputs: {corpus} {rows}")
+    if len(outs) != 3:
+        raise SystemExit(f"missing corpus: {list(outs)}")
+    print("every arm's output the same on every corpus")
     PY
       python3 bench/test_two_arm.py | tail -1 | tee "$O/scorer-checks.txt"
       cargo test -q --release --test recalibrate_arms 2>&1 | tail -3 | tee "$O/arm-checks.txt"
@@ -2685,44 +2770,7 @@ bench-recalibrate-0530 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
       bash bench/bundle.sh "$O"
       exit 0
     fi
-    # pinned, one CPU a core: one `ab run` a count, its own arms alone (the shipped trim first);
-    # the spinner held on a free core where there is one (4, 6 and 8 threads); at 10, with no
-    # spinner, settle SETTLE_HI (2 s)
-    hold=(); hold_cpu=${HOLD_CPU:-auto}; hold_max=0
-    [ "$hold_cpu" = off ] || { hold=(--hold-cpu "$hold_cpu" --hold-max-threads 9); hold_max=9; }
-    for spec in "10:mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-8-32,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
-                "8:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-occ-7-28,mibz2-occ-8-32" \
-                "6:mibz2-occ-5-20,mibz2-occ-4-16,mibz2-occ-6-24,mibz2-oce-6-24" \
-                "4:mibz2-occ-3-12,mibz2-occ-2-8,mibz2-occ-4-16,mibz2-oce-3-12"; do
-      t=${spec%%:*}; r={{ROUNDS}}; [ "$t" = 8 ] && r={{ROUNDS_P8}}
-      st={{SETTLE}}; [ "$t" = 10 ] && st={{SETTLE_HI}}
-      echo "pinned at $t threads, $r rounds, settle $st s: ${spec#*:}"
-      "$AB" run "$O/pinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds "$r" \
-        --settle "$st" --spread "${hold[@]}" "${files[@]}"
-    done
-    # unpinned, every online CPU, no spinner; settle SETTLE_HI (2 s) at EVERY count so slow
-    # clock mode (b) hysteresis is excluded (RELEASING.md §5.4). Shipped unpinned trim from
-    # 10 threads is lazy 8/32 (UNPINNED_FROM_TEN = 8, journal §76), listed first.
-    for spec in "10:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
-                "12:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-48,mibz2-occ-9-27" \
-                "16:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-64,mibz2-occ-9-27" \
-                "20:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-80,mibz2-occ-9-27" \
-                "8:mibz2-occ-8-32,mibz2-occ-7-28" \
-                "6:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-oce-6-24" \
-                "4:mibz2-occ-4-16,mibz2-occ-3-12,mibz2-oce-4-16"; do
-      t=${spec%%:*}; st={{SETTLE_HI}}
-      echo "unpinned at $t threads, {{ROUNDS}} rounds, settle $st s: ${spec#*:}"
-      "$AB" run "$O/unpinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds {{ROUNDS}} \
-        --settle "$st" --unpinned "${files[@]}"
-    done
-    # the guarded architecture choice (RELEASING §5c.2): the public in-memory reader's pool dispatch
-    # from ten threads unpinned (#3317, now BzReader::parallel_in_memory), the shipped dispatch
-    # (mibz2-inmem) against its forced stream path over the same bytes (mibz2-mem)
-    for t in 10 12 16 20; do
-      echo "dispatch, unpinned at $t threads, {{ROUNDS}} rounds, settle {{SETTLE_HI}} s: mibz2-inmem,mibz2-mem"
-      "$AB" run "$O/dispatch.jsonl" --arms mibz2-inmem,mibz2-mem --threads "$t" --rounds {{ROUNDS}} \
-        --settle {{SETTLE_HI}} --unpinned "${files[@]}"
-    done
+    grid
     date -u +%FT%TZ > "$O/timed.txt"
     # each placement one Holm family at α 0.025: pinned, 14 cells
     python3 bench/two_arm.py "$O/pinned.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
@@ -2782,10 +2830,7 @@ bench-recalibrate-0530 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     if command -v perf >/dev/null && [ "$paranoid" != unknown ] && [ "$paranoid" -le 0 ]; then
       perf --version | tee "$O/perf_version.txt"
       : > "$O/dram.txt"
-      for spec in "u:10:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40" \
-                  "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
-                  "u:6:mibz2-occ-6-24:mibz2-oce-6-24" \
-                  "p:4:mibz2-occ-3-12:mibz2-oce-3-12"; do
+      for spec in "${dram_specs[@]}"; do
         IFS=: read -r place t ref cands <<< "$spec"
         IFS=, read -ra cs <<< "$cands"
         un=(); [ "$place" = u ] && un=(--unpinned)
