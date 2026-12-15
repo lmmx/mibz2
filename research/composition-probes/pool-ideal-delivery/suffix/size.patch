@@ -74,7 +74,7 @@
                                  end,
                                  slots,
                                  widths,
-@@ -478,9 +466,69 @@
+@@ -478,9 +466,70 @@
      // 6. PoolU16: Single Flat Paged `Vec<u16>` Pool (`512`-code `1 KiB` pages)
  }
 
@@ -94,10 +94,11 @@
 +        *count += 1;
 +        src = &src[2..];
 +    }
-+    let (pairs, odd) = src.as_chunks::<4>();
++    let pairs = src.chunks_exact(4);
++    let odd = pairs.remainder();
 +    let end = at + pairs.len();
-+    for (slot, &pair) in edges[at..end].iter_mut().zip(pairs) {
-+        *slot = u32::from_le_bytes(pair);
++    for (slot, pair) in edges[at..end].iter_mut().zip(pairs) {
++        *slot = u32::from_le_bytes([pair[0], pair[1], pair[2], pair[3]]);
 +    }
 +    if !odd.is_empty() {
 +        edges[end] = u32::from(u16::from_le_bytes([odd[0], odd[1]]));
@@ -144,7 +145,7 @@
      mut d: usize,
      slots: &[[u8; INLINE]],
      widths: &[u8],
-@@ -488,7 +536,7 @@
+@@ -488,7 +537,7 @@
      n: usize,
      out: &mut Vec<u8>,
  ) -> bool {
