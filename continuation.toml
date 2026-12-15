@@ -9,3 +9,6 @@ key = "decoder-composition--python-lent-reader--queue-python-lent"
 next = "Complete the i9 screen registered in #3432. Use the investigation completion grant for bench-python-lent-i9, build/python-lent-reader at b526d66b75b45dac080792408825599f2682da1a, PR 3432, review 6349223341. Confirm no previous queue row, hold, ready tag or evidence, verify the live lease, check source and checks, preserve release priority and set the exact signal with one expect=7m row under OPERATIONS. The lone macOS x86_64 cancellation had no runner or steps. Verify the exact receipt and SHA-256, score the final bundle using PHYSICAL.md, preserve findings and retire the row. One attempt, comparative development only."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-4ab5b156b05e8a6b"
+waiter_session = "03e86ca1f413"
+waiter_until = 1797334069
