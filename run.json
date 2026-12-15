@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "Post-deadline housekeeping 04:36Z: peer 4 archived (READY TO ARCHIVE, release-0-5-28 hold released, unpushed_work false; owner \u00a73.5 waiver request preserved in release-0-5-28 needs_louis). Remaining custody 2, both working with live holds: peer 5 (u8 handover #3399; i9 adoption panel queued at ready cad805c2 via #3409/#3410; B5 review of AVX2 kernels outstanding; hold to 10:34Z) and peer 3 (python parallel fill #3405, B5 review given by peer 5; hold to 07:08Z). No further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Post-deadline housekeeping 07:27Z: peer 3 archived (#3405 green, reviewed, held by RELEASING \u00a72a behind 0.5.28; handoff #3411; hold lapsed; unpushed_work false). Peer 5 remains: #3399 u8 handover i9 C6 ADOPT (Wikidata 10T 0.962 [0.940, 0.985], text 4T 0.977; records #3412/#3414/#3416/#3418); needs independent B5 review of AVX2 kernels, CI paired bench at integration head, and 0.5.28 first; hold to 12:57Z. 0.5.28 unpublished, awaiting owner \u00a73.5 waiver at bb6d710c. No further wakeup. native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-15T04:36:58Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-15T07:27:36Z"
 }
