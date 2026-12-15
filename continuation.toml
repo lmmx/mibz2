@@ -9,3 +9,6 @@ key = "decoder-composition--whole-pool-parallel-copy--review-whole-i9"
 next = "Independently review #3429 for bench-whole-pool-parallel-copy-i9 on this exact head. Check paid assembly, stream fallback and resource bounds, the comparison, frozen decision and scorer. Record the exact-head verdict and Reviewer instance per bench/cooperative/LIFECYCLE.md section 3. This is a research-only registration. Green CI, registration on master, exclusive queue authority and release priority all still apply."
 priority = 1
 state = "waiting"
+waiter_holder = "codex-6c95db88232b1547"
+waiter_session = "b9e28cb1ef44"
+waiter_until = 1797333126
