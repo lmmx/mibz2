@@ -105,3 +105,41 @@ bytes. Scans now cover 210,145,680 B incl. seams. [First smoke ×4](vm0.log)
 (columns arm, threads, ns, bytes, fold, loans) is exploratory, including
 mixed noise and allocation history. A large logical change still has to
 beat page overhead and compete with nine concurrent workers.
+
+## 11:30–11:39 · the unit is elastic
+
+[Sweep](sweep.log) with `python3 build.py /tmp/sw --cfg audit` followed
+by `/tmp/sw/test "$w" /tmp/w 4 345678`. Modes 3–8 checkpoint on page ends
+after 0/4/8/16/32/64 KiB available. This revision uses an 8 KiB CRC threshold.
+Use b6d0cc8222e0d696ac0adbb08aab89043c6dad47 for the exact 16 KiB CRC
+threshold used for the earlier logs. Compare **counts**, ignore timings in
+this instrumented sweep. At 8 KiB the scan frontier makes 22,405 checks,
+3,413 positive and maximum input extent 24,673. Relocation 19,461,925 B
+(-91.8% vs 236,392,962). At 16 KiB it already moves 28,986,679 B, at
+64 KiB 71,703,695 B. The maximum extent can exceed a threshold whenever
+a long command or a whole page crosses it. The tail-after-evacuation
+counter charges the whole first settlement across the cut, so is an upper
+bound on evacuated raw bytes, not a literal code count.
+
+Decision before physical timing. Use 8 KiB to recover most of the lost
+movement and shed ~80% of the page queries. Give exact positions separately
+to both ordinary and local placement to expose their interaction. The
+shipped pool's paired-oracle renewal has a different question (including
+granted final bytes). This comparison grants neither order nor output.
+Hardware investigation `decoder-composition--osf-page-settlement`, frozen
+source a5076863c64228c7716e3cdb619c1512d7751ac8 on
+`research/osf-page-settlement`, under `research/composition-probes/osf-page-settlement/`.
+That source uses the same seam invariant with a bounded 2n speculative
+growth rule, exact stock training, single update per settlement and adds
+an uninstrumented library control. Staged test exercise includes an actual
+off-cycle replay, malformed input checks and binary words through length
+13 at every seam. VM first broad library test on 5 allowed cores with a
+4 CPU quota failed the upstream topology assertion. Use taskset -c 0-3
+on this VM, rerun passed. Physical selection requires the unpinned i9.
+
+Next mathematical objection. Is a sparse action table still too strong a
+grant? Identify a **commuting change of alphabet** that folds corrections
+into dictionary spelling without learning any chronological locations.
+Can a cheap certificate learned on ordered last-column runs recognise
+that circumstance? Prior rank search, run-constant weighted labels and
+the small set of rank-interval tests constrain what is still new here.

@@ -93,6 +93,14 @@ pub(crate) fn begin() -> Option<Cursor> {
         learn: mode == 1,
         local: vec![],
         found: vec![],
+        batch: match mode {
+            4 => 4096,
+            5 => 8192,
+            6 => 16384,
+            7 => 32768,
+            8 => 65536,
+            _ => 0,
+        },
         at: 0,
         raw: 0,
         d: 0,
@@ -108,6 +116,7 @@ pub(crate) struct Cursor {
     learn: bool,
     local: Vec<u32>,
     found: Vec<Run>,
+    batch: usize,
     at: usize,
     raw: usize,
     d: usize,
@@ -161,6 +170,9 @@ impl Cursor {
         n: usize,
         last: bool,
     ) -> bool {
+        if !last && *d - self.at < self.batch {
+            return true;
+        }
         let raw = self.raw + (*d - self.d);
         if raw > n {
             return false;
@@ -271,7 +283,7 @@ impl Cursor {
             }
         }
         self.at = *d - carry;
-        if last || (!cfg!(late) && self.at - self.check >= 16 * 1024) {
+        if last || (!cfg!(late) && self.at - self.check >= 8192) {
             self.crc = crc::update_with(self.crc, &out[self.check..self.at], self.k);
             self.check = self.at;
         }

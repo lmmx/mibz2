@@ -1,0 +1,18 @@
+mode 0: Counts { blocks: 235, bytes: 209698895, queries: 0, hits: 0, spill: 0, runs: 12029, read: 0, moved: 236392962, fills: 53784, retries: 0, evac: 0, peak: 0, drift: 193 }
+reference (209700196, 9775254206421024466, 431)
+mode 1: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 210145680, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+oracle (233, 12026)
+mode 2: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 0, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+mode 3: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 210145680, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+3	4	133495689	209700196	9775254206421024466	431
+mode 3: Counts { blocks: 235, bytes: 209698895, queries: 112300, hits: 5808, spill: 0, runs: 12029, read: 210145680, moved: 8194655, fills: 53784, retries: 0, evac: 59782024, peak: 18344, drift: 193 }
+4	4	113326944	209700196	9775254206421024466	431
+mode 4: Counts { blocks: 235, bytes: 209698895, queries: 39563, hits: 4049, spill: 0, runs: 12029, read: 209854886, moved: 13862902, fills: 53784, retries: 0, evac: 60125282, peak: 20307, drift: 193 }
+5	4	121907763	209700196	9775254206421024466	431
+mode 5: Counts { blocks: 235, bytes: 209698895, queries: 22405, hits: 3413, spill: 0, runs: 12029, read: 209786287, moved: 19461925, fills: 53784, retries: 0, evac: 60537279, peak: 24673, drift: 193 }
+6	4	111551276	209700196	9775254206421024466	431
+mode 6: Counts { blocks: 235, bytes: 209698895, queries: 12036, hits: 2766, spill: 0, runs: 12029, read: 209744848, moved: 28986679, fills: 53784, retries: 0, evac: 61454950, peak: 27941, drift: 192 }
+7	4	100873709	209700196	9775254206421024466	431
+mode 7: Counts { blocks: 235, bytes: 209698895, queries: 6296, hits: 2240, spill: 0, runs: 12029, read: 209721898, moved: 45353088, fills: 53784, retries: 0, evac: 63643420, peak: 49035, drift: 191 }
+8	4	104203422	209700196	9775254206421024466	431
+mode 8: Counts { blocks: 235, bytes: 209698895, queries: 3262, hits: 1760, spill: 0, runs: 12029, read: 209709772, moved: 71703695, fills: 53784, retries: 0, evac: 66628430, peak: 73037, drift: 191 }
