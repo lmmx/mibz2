@@ -5,11 +5,11 @@
   "custodian": "4254fb1d4ea851f8",
   "custody_deadline": "2026-12-15T22:37:51Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6 (Qualification swarm 6: unblock physical performance pipeline, review/register/queue/signal backlog PRs using independent queue-row acquisition alongside release lease); Peer 1 independent-clone preflight verified (isolated full-history clone, single worktree, live GitHub/frontier instance, shared Rust 1.99.1 pre-warmed); Peers 2-6 admitted concurrently, 0 refused; finite bounded join active; custody deadline 2026-12-15T22:37:51Z; no refill or successor; native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 1 verified and retired via native kill (clone preserved on disk; depart --repo exit 0, zero procs, PR #3516 merged 7fa72fb22a94, exact-head FIT TO QUEUE review 6360241562 on PR #3486 at efc1abc5cc8e, hold released=true at 39d1c18d8700); Peers 2-6 active; custody deadline 2026-12-15T22:37:51Z; no refill; native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T20:37:51Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-15T20:41:42Z"
+  "updated_at": "2026-12-15T21:17:46Z"
 }
