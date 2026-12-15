@@ -1,0 +1,11 @@
+action = "review-allocation-safety"
+by = "codex"
+claim = "decoder-composition--prefix-budget-placement"
+critical = false
+declared_at = 1797353643
+dep = "manual:Independent adversarial B5 review of the initialized allocation at PR 3486 efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96"
+independent = true
+key = "decoder-composition--prefix-budget-placement--review-allocation-safety"
+next = "Review zero.rs and the pressure, malformed and identity guards at efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96 without taking a producer lease. Include a queue verdict and Reviewer instance per LIFECYCLE section 3 if fit. Review only. The separate exact-PR continuation gates any execution. MacOS hosted job 152698983505 never acquired a runner. Other checks passed including hook retry 152717905495. OPERATIONS treats that class B cancellation as exempt for merge, but coord checks reports failure. Do not bypass any execution gate or rerun the cancelled macOS job."
+priority = 1
+state = "waiting"
