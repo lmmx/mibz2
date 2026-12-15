@@ -5,11 +5,11 @@
   "custodian": "4d748c26778d03a4",
   "custody_deadline": "2026-12-15T02:57:22Z",
   "mode": "swarm",
-  "reason": "01:47Z sweep: #3047 merged 2a34e816; release-0-5-28 registered and pinned (#3400 a4bd32ef). 3 running (peers 1, 4, 5); peers 3 and 6 idle with own armed checks, not terminal. native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "01:53Z sweep: 3 running (peers 1, 4, 5); peers 3 and 6 idle with own armed checks, not terminal. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T00:57:22Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-15T01:47:42Z"
+  "updated_at": "2026-12-15T01:53:43Z"
 }
