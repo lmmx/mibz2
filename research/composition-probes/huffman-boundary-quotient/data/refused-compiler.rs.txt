@@ -1,0 +1,33 @@
+    #[inline(always)]
+    fn packed_at<const D:usize>(&self,key:usize,limit:usize)->u64 {
+        let bits=STEP+D;
+        let raw=(key|!(ROWS-1))&((1<<bits)-1);
+        let e=self.lut[(raw<<10)>>bits];
+        let cnt=(e>>30) as usize;
+        let full=(e&15) as usize;
+        let mut code=(cnt<<6)|(bits.wrapping_sub(full)<<3);
+        if bits<10 && full>bits {
+            let a=self.sym_len[((e>>6)&255) as usize]as usize;
+            let b=self.sym_len[((e>>14)&255) as usize]as usize;
+            code=if bits<a{bits<<3}
+            else if cnt==3 && bits>=a+b{128|((bits-a-b)<<3)}
+            else {64|((bits-a)<<3)};
+        }
+        if cnt==0 {code=bits<<3;}
+        if code&63>limit<<3 || cnt==0 && bits>=8 || bits>=10 && full+7<bits {
+            return 0;
+        }
+        (code as u64)<<(8*D)
+    }
+    #[inline(never)]
+    pub(crate) fn plan_boundaries(&mut self,active:bool) {
+        self.use_jump=active&&self.multi;
+        if !self.use_jump{return;}
+        for key in 0..ROWS {
+            let limit=7.min(PRIOR+((!(key>>PRIOR)).trailing_zeros() as usize));
+            self.jumps[key]=self.packed_at::<0>(key,limit)|self.packed_at::<1>(key,limit)
+                |self.packed_at::<2>(key,limit)|self.packed_at::<3>(key,limit)
+                |self.packed_at::<4>(key,limit)|self.packed_at::<5>(key,limit)
+                |self.packed_at::<6>(key,limit)|self.packed_at::<7>(key,limit);
+        }
+    }

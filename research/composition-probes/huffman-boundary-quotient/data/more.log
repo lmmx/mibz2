@@ -1,0 +1,24 @@
+stockp
+(431, 20357884080)
+books tests accepted deferred [0, 0, 0, 0]
+adverse books, checks, accepted, deferred [0, 0, 0, 0]
+adverse len=41624 tests=1073
+8eb3bc35217aff61ddb7fcc26b71cf1cd7d44259aa87514df85e300d3eb8b0bc  -
+53xp
+(431, 20357884080)
+books tests accepted deferred [1398, 7515648, 7176565, 325416]
+adverse books, checks, accepted, deferred [5437, 29229312, 26670359, 1333208]
+adverse len=41624 tests=1073
+8eb3bc35217aff61ddb7fcc26b71cf1cd7d44259aa87514df85e300d3eb8b0bc  -
+63xp
+(431, 20357884080)
+books tests accepted deferred [1398, 8589312, 7695009, 144936]
+adverse books, checks, accepted, deferred [5437, 33404928, 28475879, 598968]
+adverse len=41624 tests=1073
+8eb3bc35217aff61ddb7fcc26b71cf1cd7d44259aa87514df85e300d3eb8b0bc  -
+81xtp
+(431, 20357884080)
+books tests accepted deferred [1398, 7157760, 3134107, 0]
+adverse books, checks, accepted, deferred [5437, 27837440, 11374457, 0]
+adverse len=41624 tests=1073
+8eb3bc35217aff61ddb7fcc26b71cf1cd7d44259aa87514df85e300d3eb8b0bc  -
