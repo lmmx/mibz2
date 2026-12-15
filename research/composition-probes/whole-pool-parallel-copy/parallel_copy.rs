@@ -1,13 +1,14 @@
 //! Installed as a child of the shipped `pooled` module by stage.py.
 #![forbid(unsafe_code)]
 
-use super::{find_blocks, last_probe, Error, Fallback, Kernels, Pool, Walk};
+use super::{find_blocks, last_probe, Bits, Error, Fallback, Kernels, Pool, Walk};
 use crate::{parallel, whole, ErrorKind};
 use std::thread;
 
 const MIN_INPUT: usize = 8 << 20;
 const SAMPLES: usize = 16;
 const SAMPLE: usize = 32 << 10;
+const MAX_ADVANCE_BITS: u64 = (crate::stream::MAX_ITEM as u64 - (1 << 20)) * 8;
 
 /// Amortise starting a pool over four projected admission windows. This hint
 /// can only choose a decoder. It never establishes an offset or a valid block.
@@ -32,6 +33,18 @@ fn workers_for(data: &[u8], threads: usize) -> Option<usize> {
         return None;
     }
     parallel::pool_workers_here(threads, Kernels::detect())
+}
+
+/// Keep speculative parsing within the scanner's largest item view. A
+/// corrupt length table can alternate updates without finishing a symbol.
+/// Limit the reader before it starts, including on a false block candidate.
+/// A prefix slice preserves the pool's absolute bit coordinates.
+pub(super) fn item_bits(data: &[u8], bit: u64) -> Bits<'_> {
+    let start = (bit / 8) as usize;
+    let end = start
+        .saturating_add(crate::stream::MAX_ITEM)
+        .min(data.len());
+    Bits::at(&data[..end], bit)
 }
 
 /// Keep even a stream filled with false magic from inflating the results
@@ -103,7 +116,7 @@ fn assemble(data: &[u8], workers: usize, cands: Vec<u64>, shape: whole::Shape) -
             }
             let before = walk.bit;
             match walk.next(pool) {
-                Ok(Some(done)) if done.end - before < (63 << 23) => Some(Ok(done.bytes)),
+                Ok(Some(done)) if done.end - before < MAX_ADVANCE_BITS => Some(Ok(done.bytes)),
                 Ok(None) => None,
                 // Preserve the stream scanner's 64 MiB item limit by refusing
                 // even a near-limit advance. Cancel discards the partial Vec

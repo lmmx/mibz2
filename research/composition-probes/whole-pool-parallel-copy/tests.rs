@@ -106,6 +106,49 @@ fn exact_errors_and_no_partial_output() {
 }
 
 #[test]
+fn unwinding_consumer_releases_a_worker_at_the_window() {
+    use std::sync::atomic::Ordering;
+    let input = [0; 512];
+    let pool = Pool::from_candidates(&input[..], 1, false, (0..64).map(|i| i * 8).collect());
+    assert!(pool.window < pool.cands.len());
+    pool.next.store(pool.window, Ordering::Relaxed);
+    let result = std::panic::catch_unwind(|| {
+        thread::scope(|s| {
+            let _halt = Halt(&pool);
+            s.spawn(|| pool.worker(Kernels::detect(), 0));
+            // The worker has claimed an index it cannot enter until the
+            // consumer advances the frontier or halts the pool.
+            while pool.next.load(Ordering::Relaxed) == pool.window {
+                thread::yield_now();
+            }
+            panic!("test consumer stopped");
+        });
+    });
+    assert!(result.is_err());
+    assert!(pool.stop.load(Ordering::Acquire));
+}
+
+#[test]
+fn speculative_reader_stops_at_the_scanner_limit() {
+    let limit = crate::stream::MAX_ITEM;
+    let data = vec![0; limit + 41];
+    for offset in [0, 1, 40, 41, 42, data.len() - 1] {
+        for shift in 0..8 {
+            let bit = (offset * 8 + shift) as u64;
+            let reader = item_bits(&data, bit);
+            assert_eq!(reader.bit_pos(), bit);
+            let prefix = reader.parts().0;
+            assert_eq!(prefix.len(), (offset + limit).min(data.len()));
+            let mut last = Bits::at(prefix, prefix.len() as u64 * 8 - 8);
+            last.bits(8);
+            assert!(!last.overran());
+            last.bits(1);
+            assert!(last.overran());
+        }
+    }
+}
+
+#[test]
 fn bounded_finder_partitions_and_limits() {
     for n in [0, 1, 6, 7, 65_535, 65_536, 65_537, 193_391, 900_000] {
         let mut data = random(n, 255);
@@ -209,14 +252,20 @@ fn registered_corpus_parity() {
         ("research/pooled-division/corpora/random.bz2", false),
     ] {
         let input = std::fs::read(root.join(path)).unwrap();
-        let target = Machine::service_target();
-        let route = expected && parallel::pool_workers(10, Kernels::detect(), &target).is_some();
         assert_eq!(dense(&input), expected, "{path}");
-        with_machine(target, || {
-            let (got, pooled) = decode(&input, 10).unwrap();
-            assert_eq!(pooled, route, "{path}");
-            assert!(decode_parallel(&input, 10).unwrap() == got, "{path}");
-            eprintln!("PASS {path} pool={pooled} bytes={}", got.len());
-        });
+        for threads in [4, 10, 20] {
+            let target = Machine::service_target();
+            let route =
+                expected && parallel::pool_workers(threads, Kernels::detect(), &target).is_some();
+            with_machine(target, || {
+                let (got, pooled) = decode(&input, threads).unwrap();
+                assert_eq!(pooled, route, "{path} {threads}T");
+                assert!(
+                    decode_parallel(&input, threads).unwrap() == got,
+                    "{path} {threads}T"
+                );
+                eprintln!("PASS {path} {threads}T pool={pooled} bytes={}", got.len());
+            });
+        }
     }
 }

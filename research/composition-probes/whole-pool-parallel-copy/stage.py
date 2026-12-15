@@ -2,7 +2,7 @@
 """Build an isolated test tree from the shipping sources at HEAD.
 
 Factor the part of Pool::new that accepts an ordered list of candidates, then
-add a child module and two ab test arms. No installed source file is changed.
+cap the worker view at the scanner limit and add a child module and two ab arms. No installed source file is changed.
 """
 
 from pathlib import Path
@@ -53,6 +53,11 @@ def stage(dest):
     archive = subprocess.check_output(["git", "archive", "HEAD", *inputs], cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", dest], check=True, input=archive)
     rewrite(dest / "src/pooled.rs", NEW, FACTOR, '\n#[doc(hidden)]\npub mod parallel_copy;\n')
+    # Use the canonical scanner bound. In this staged executable the control
+    # is the shipped stream path and only the candidate uses block workers.
+    rewrite(dest / "src/stream.rs", "const MAX_ITEM: usize =", "pub(crate) const MAX_ITEM: usize =")
+    rewrite(dest / "src/pooled.rs", "Bits::at(self.data.as_ref(), bit);",
+            "parallel_copy::item_bits(self.data.as_ref(), bit);")
     rewrite(dest / "examples/ab.rs", MATCH, ARMS)
     module = dest / "src/pooled/parallel_copy"
     module.mkdir(parents=True)
