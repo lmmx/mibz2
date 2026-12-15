@@ -278,7 +278,9 @@ class World:
         full = f"refs/tags/{name}"
         p = _git(self.cwd, "ls-remote", "--tags", self.remote, full, full + "^{}", check=False)
         if p.returncode:
-            raise Unavailable(f"could not read tag {name} on {self.remote}: {p.stderr.strip()[:200]}")
+            raise Unavailable(
+                f"could not read tag {name} on {self.remote}: {p.stderr.strip()[:200]}"
+            )
         plain = peeled = ""
         for line in p.stdout.splitlines():
             sha, _, ref = line.partition("\t")
