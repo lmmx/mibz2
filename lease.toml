@@ -11,4 +11,4 @@ question = "Can borrowing a copying slot for compact full-block decode pay when 
 draws_on = ["research/composition-probes/packed32-limit-l2-overlay-open@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/out-tail-packed-tour-inline-flat@b3770017298f3418def43242cd04c4d6223c5206"]
 checkpoint = "research/borrowed-mask-tour"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
