@@ -1,6 +1,6 @@
 import statistics,sys,math
 for path in sys.argv[1:]:
- rows=[line.split() for line in open(path) if line[0].isdigit()]
+ rows=[line.split() for line in open(path) if len(line.split())==6 and line.split()[2].isdigit()]
  arms={x[0] for x in rows}
  width=len(arms)
  assert len(rows)%width==0
@@ -16,6 +16,6 @@ for path in sys.argv[1:]:
    if base==arm:continue
    xs=[math.log(x[arm]/x[base]) for x in rounds]
    m=statistics.mean(xs)
-   h=2.201*statistics.stdev(xs)/len(xs)**0.5 if len(xs)==12 else 0
+   h={5:2.776,6:2.571,8:2.365,10:2.262,12:2.201,16:2.131,20:2.093,24:2.069,30:2.045,32:2.040,36:2.030,40:2.023}.get(len(xs),float('nan'))*statistics.stdev(xs)/len(xs)**0.5
    print('vs',base,' '.join(str(round(math.exp(v),4)) for v in [m,m-h,m+h]),end=' ')
   print()

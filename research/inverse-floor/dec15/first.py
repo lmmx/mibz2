@@ -86,7 +86,7 @@ def make(d,cfg,variant='first'):
     body=(HERE/'first.rs').read_text()
     if variant!='first':
         body=body[:body.index('fn sample(')]+(HERE/(variant+'.rs')).read_text()
-        body=body.replace('pub const LAST: usize = 6;', 'pub const LAST: usize = '+{'middle':'3','tile':'5'}[variant]+';')
+        body=body.replace('pub const LAST: usize = 6;', 'pub const LAST: usize = '+{'middle':'3','tile':'5','partial':'3'}[variant]+';')
         body=body.replace('#![forbid(unsafe_code)]','#![forbid(unsafe_code)]\n#![allow(dead_code)]')
     (src/'open/first.rs').write_text(body)
     flags=['--edition','2021','-C','opt-level=3','-C','codegen-units=1','--cfg','feature="out-scratch-flat"']
