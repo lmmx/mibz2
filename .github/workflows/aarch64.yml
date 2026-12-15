@@ -70,7 +70,7 @@ jobs:
 
   # The NEON and PMULL kernels' unsafe code under Miri, interpreted for the aarch64 target
   # (NEON is part of its baseline; `+aes` lets Kernels::detect select PMULL): the CRC's
-  # lengths and alignments, the RLE1 kernels' edges and the runs front's edges, each
+  # lengths and alignments, RLE1, and the public and compact MTF and runs fronts, each
   # against the scalar kernel
   miri:
     runs-on: ubuntu-latest
@@ -93,7 +93,10 @@ jobs:
         env:
           RUSTFLAGS: -Ctarget-feature=+aes
           CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-        run: cargo miri test --target aarch64-unknown-linux-gnu --lib -- crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
+        run: >-
+          cargo miri test --target aarch64-unknown-linux-gnu --lib --
+          crc::tests::miri_ rle::tests::miri_ runs::tests::miri_runs_front
+          runs::tests::miri_compact_runs_front mtf::compact_tests::miri_compact_mtf
 
   # (not on pull requests: the paired timing is a registered measurement, run on the
   # investigation branch or from the Actions tab, never repeated per push of a PR)

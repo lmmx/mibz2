@@ -28,6 +28,57 @@ fn threads_or_all(threads: Option<usize>) -> usize {
         .max(1)
 }
 
+/// Outputs below this many bytes are copied into a fresh `bytes` as before (`PyBytes::new`);
+/// at or above it they take [`bytes_from_vec`]'s handover. Also its step: the most the source
+/// and the result hold in common at any moment
+const HANDOVER: usize = 4 << 20;
+
+/// `out` as a Python `bytes`, the GIL detached for the copy and the free. Below
+/// [`HANDOVER`] bytes this is `PyBytes::new`. Above it the result is allocated uninitialised
+/// and filled by [`crate::handover::move_back_first`], so the output is not held twice over (`PyBytes::new`
+/// copies into a second whole buffer, and PyO3's `PyBytes::new_with` zero-fills its buffer,
+/// faulting every page, before the source can go)
+fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> {
+    let n = out.len();
+    if n < HANDOVER {
+        let bytes = PyBytes::new(py, &out);
+        py.detach(|| drop(out));
+        return Ok(bytes);
+    }
+    let len = pyo3::ffi::Py_ssize_t::try_from(n)
+        .map_err(|_| pyo3::exceptions::PyOverflowError::new_err("output too large"))?;
+    // SAFETY (B5; docs/notebook/2026-12-15-python-uninit-bytes-handover.md):
+    // - `PyBytes_FromStringAndSize(NULL, len)` (stable ABI) returns a new reference to a
+    //   fresh `bytes` of `len` bytes whose contents are uninitialised, or NULL with an
+    //   exception set (`from_owned_ptr_or_err` raises it). Its terminating NUL is set by
+    //   CPython. The GIL is held (`py`).
+    // - The new object is referenced only by `obj` until this function returns it: no other
+    //   code, Python or Rust, can reach it while the GIL is detached below, so writing its
+    //   contents there races with nothing. `obj` is not touched inside `detach`.
+    // - `PyBytes_AsString` on a `bytes` returns a pointer to its `len` contiguous content
+    //   bytes (never NULL for an exact `bytes`, and checked), valid while `obj` is alive, which it is for
+    //   the whole of `dst`'s use (`dst` ends before `obj` is returned).
+    // - `dst` is formed as `[MaybeUninit<u8>]`, so the uninitialised contents are never read
+    //   as `u8`; `handover::move_back_first` writes all `len` of them before Python can see `obj`.
+    let obj = unsafe {
+        Bound::from_owned_ptr_or_err(
+            py,
+            pyo3::ffi::PyBytes_FromStringAndSize(std::ptr::null(), len),
+        )?
+        .cast_into_unchecked::<PyBytes>()
+    };
+    // SAFETY: `obj` is an exact `bytes` (above); its content pointer is checked non-NULL
+    let p = unsafe { pyo3::ffi::PyBytes_AsString(obj.as_ptr()) };
+    if p.is_null() {
+        return Err(PyErr::fetch(py));
+    }
+    // SAFETY: `p` points to `obj`'s `n` content bytes (above), which nothing else reaches
+    let dst: &mut [std::mem::MaybeUninit<u8>] =
+        unsafe { std::slice::from_raw_parts_mut(p.cast::<std::mem::MaybeUninit<u8>>(), n) };
+    py.detach(move || crate::handover::move_back_first(dst, out, HANDOVER));
+    Ok(obj)
+}
+
 fn decode_err(e: Error) -> PyErr {
     match e.kind {
         ErrorKind::Io(_, msg) => PyOSError::new_err(msg),
@@ -568,9 +619,7 @@ impl Reader {
                 .lock()
                 .unwrap_or_else(|x| x.into_inner()) = true;
         }
-        let bytes = PyBytes::new(py, &out);
-        py.detach(|| drop(out));
-        Ok(bytes)
+        bytes_from_vec(py, out)
     }
 
     /// Return buffered bytes without advancing the stream position (at least 1 byte
@@ -1731,9 +1780,7 @@ fn decompress<'py>(
             }
         })
         .map_err(decode_err)?;
-    let bytes = PyBytes::new(py, &out);
-    py.detach(|| drop(out));
-    Ok(bytes)
+    bytes_from_vec(py, out)
 }
 
 #[pymodule]
@@ -1743,6 +1790,12 @@ fn _mibz2(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<TextReader>()?;
     m.add_class::<BZ2Decompressor>()?;
     m.add("DecodeError", m.py().get_type::<DecodeError>())?;
+    // whether a whole read's source shrinks behind the handover (`move_back_first`): where it
+    // does not, `readall` keeps gathering 1 MiB chunks and joining them (python/mibz2)
+    m.add(
+        "_HANDOVER_SHRINKS",
+        cfg!(all(target_os = "linux", target_env = "gnu")),
+    )?;
     Ok(())
 }
 

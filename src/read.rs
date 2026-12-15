@@ -2,9 +2,10 @@
 //! thread or block-parallel; and `scan`, the blocks of a .bz2 in memory without decoding
 //! them past their Huffman symbols (for a caller that splits the work itself).
 
+use crate::block::SymBuf;
 use crate::parallel::{Plan, SLOTS_PER_THREAD};
-use crate::stream::{Event, Scanner, SliceSource, Source};
-use crate::{decode_routed_block, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
+use crate::stream::{CompactEvent, Scanner, SliceSource, Source};
+use crate::{decode_routed_block_compact, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
 use std::io::{self, BufRead, Read};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -116,7 +117,7 @@ struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
     scratch: Scratch<crate::open::SeqRouted>,
-    syms: Vec<u16>,
+    syms: SymBuf,
     out: Vec<u8>,
     at: usize,
     done: bool,
@@ -153,7 +154,7 @@ impl<R: Read> BzReader<R> {
                 scanner: Scanner::new(src),
                 kernels,
                 scratch: Scratch::default(),
-                syms: Vec::new(),
+                syms: SymBuf::default(),
                 out: Vec::new(),
                 at: 0,
                 done: false,
@@ -601,15 +602,16 @@ impl<R: Read> Seq<R> {
             self.at = 0;
         }
         while !self.done {
-            match self.scanner.next(std::mem::take(&mut self.syms)) {
-                Ok(Event::Block {
+            match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+                Ok(CompactEvent::Block {
                     index,
                     bit,
                     symbols,
                     ..
                 }) => {
                     let before = buf.len();
-                    let res = decode_routed_block(&symbols, self.kernels, &mut self.scratch, buf);
+                    let res =
+                        decode_routed_block_compact(&symbols, self.kernels, &mut self.scratch, buf);
                     self.syms = symbols.syms;
                     if let Err(kind) = res {
                         buf.truncate(before);
@@ -622,7 +624,7 @@ impl<R: Read> Seq<R> {
                         return Err(err.into());
                     }
                 }
-                Ok(Event::Done) => self.done = true,
+                Ok(CompactEvent::Done) => self.done = true,
                 Err(e) => {
                     if let ErrorKind::Io(kind, msg) = &e.kind {
                         return Err(io::Error::new(*kind, msg.clone()));
@@ -646,14 +648,14 @@ impl<R: Read> Seq<R> {
             }
             self.out.clear();
             self.at = 0;
-            match self.scanner.next(std::mem::take(&mut self.syms)) {
-                Ok(Event::Block {
+            match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+                Ok(CompactEvent::Block {
                     index,
                     bit,
                     symbols,
                     ..
                 }) => {
-                    if let Err(kind) = decode_routed_block(
+                    if let Err(kind) = decode_routed_block_compact(
                         &symbols,
                         self.kernels,
                         &mut self.scratch,
@@ -667,7 +669,7 @@ impl<R: Read> Seq<R> {
                     }
                     self.syms = symbols.syms;
                 }
-                Ok(Event::Done) => self.done = true,
+                Ok(CompactEvent::Done) => self.done = true,
                 Err(e) => {
                     if let ErrorKind::Io(kind, msg) = &e.kind {
                         return Err(io::Error::new(*kind, msg.clone()));
@@ -760,14 +762,14 @@ pub struct BlockSpan {
 pub fn scan(data: &[u8]) -> Scan<'_> {
     Scan {
         scanner: Scanner::new(SliceSource(data)),
-        syms: Vec::new(),
+        syms: SymBuf::default(),
         done: false,
     }
 }
 
 pub struct Scan<'a> {
     scanner: Scanner<SliceSource<'a>>,
-    syms: Vec<u16>,
+    syms: SymBuf,
     done: bool,
 }
 
@@ -778,8 +780,8 @@ impl Iterator for Scan<'_> {
         if self.done {
             return None;
         }
-        match self.scanner.next(std::mem::take(&mut self.syms)) {
-            Ok(Event::Block {
+        match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+            Ok(CompactEvent::Block {
                 index,
                 bit,
                 end,
@@ -798,7 +800,7 @@ impl Iterator for Scan<'_> {
                 self.syms = symbols.syms;
                 Some(Ok(span))
             }
-            Ok(Event::Done) => {
+            Ok(CompactEvent::Done) => {
                 self.done = true;
                 None
             }
@@ -867,7 +869,7 @@ mod tests {
         // 3. Same block with sym_open = false (default unrouted SeqRouted): routes to Cells and
         // exercises Cells' own admission and short-cycle writer under Miri.
         let mut sc = Scanner::new(SliceSource(open_encoded));
-        let Event::Block { symbols, .. } = sc.next(Vec::new()).unwrap() else {
+        let crate::stream::Event::Block { symbols, .. } = sc.next(Vec::new()).unwrap() else {
             panic!("expected block");
         };
         let mut s = Scratch::<crate::open::SeqRouted>::default();

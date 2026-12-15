@@ -23,7 +23,9 @@ fn detect_is_the_cpu() {
     }
     #[cfg(target_arch = "aarch64")]
     {
-        let neon = std::arch::is_aarch64_feature_detected!("neon");
+        // The bitmap lane order and PMULL fold both require little endian.
+        let neon =
+            cfg!(target_endian = "little") && std::arch::is_aarch64_feature_detected!("neon");
         assert!(!k.avx2() && !k.clmul());
         assert_eq!(k.neon(), neon);
         assert_eq!(
