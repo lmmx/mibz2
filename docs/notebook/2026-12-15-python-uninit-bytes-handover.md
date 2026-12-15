@@ -85,8 +85,8 @@ The unsafe operations are: the FFI calls `PyBytes_FromStringAndSize(NULL, len)` 
   checked `Py_ssize_t::try_from`.
 - **Type.** The object was just created by `PyBytes_FromStringAndSize`, so it is an exact
   `bytes` and `cast_into_unchecked` is sound.
-- **Pointer.** For an exact `bytes`, `PyBytes_AsString` returns its inline content pointer
-  (never NULL; `debug_assert`). That is `len` contiguous bytes, valid while the object lives
+- **Pointer.** For an exact `bytes`, `PyBytes_AsString` returns its inline content pointer.
+  It is never NULL there, and is checked anyway: a NULL raises instead of forming a slice. That is `len` contiguous bytes, valid while the object lives
   and never moved (CPython objects do not move).
 - **No aliasing.** Until `bytes_from_vec` returns, `obj` is the only reference to the object.
   Nothing has been published to Python, so no Python or Rust code can reach it while the GIL
@@ -104,12 +104,13 @@ The unsafe operations are: the FFI calls `PyBytes_FromStringAndSize(NULL, len)` 
 - **Platforms.** Only the stable-ABI functions above are used, so abi3-py310 is unchanged.
   The per-step shrink is compiled only for `linux`/`gnu`.
 
-**Proof scope and tests.** The safe helper `move_back_first` is checked under Miri
-(`python::tests::miri_move_back_first_writes_every_byte`): every length in {0, 1, 2, 7, 8, 9,
+**Proof scope and tests.** The safe helper `move_back_first` lives in `src/handover.rs`, which
+has no PyO3 dependency. It is checked under Miri
+(`handover::b5::miri_move_back_first_writes_every_byte`, selected by the repository's Miri job
+since the B5 review's correction): every length in {0, 1, 2, 7, 8, 9,
 63, 64, 65, 257} against every step in {0, 1, 3, 8, 64, 65, 300}, reading back through
 `assume_init`, so an unwritten byte would be reported. A length-mismatch test covers the
-assert. Run locally with nightly Miri and `--features python`; it passes. The repository's Miri
-job does not build the `python` feature. The FFI part cannot run under Miri. It is exercised
+assert. It also passes locally under nightly Miri. The FFI part cannot run under Miri. It is exercised
 by the differential Python tests against the stdlib `bz2` (libbzip2) output, at sizes that
 cross the step boundary, with error paths.
 
@@ -122,4 +123,12 @@ cross the step boundary, with error paths.
 **Fuzzing.** The decoder's fuzz targets are unchanged. The new code depends only on the
 output's length, which the unit test sweeps exhaustively over small lengths and steps.
 
-**Reviewer's involvement:** to be stated by the reviewer.
+**Independent review:** #3394 review 6342646580, at 66968578, by a peer who had
+independently built the same mechanism (stated in the review). It found no safety defect. It
+requested that the Miri test run in CI, which is done here with `src/handover.rs` and the
+`miri.yml` selection. It suggested a NULL check on `PyBytes_AsString`, also done. It noted
+three follow-ups, none of which changes safety:
+- Ctrl-C during a multi-GB whole read: one detached gather, as `decompress` already was;
+- the reader mutex held across `detach` (pre-existing);
+- PEP 782 soft-deprecating the NULL-filled pattern in 3.15 (the stable-ABI behaviour stays).
+Its independent replication agreed with this result (for example, `decompress`/1 437 → 245 MiB).

@@ -33,39 +33,9 @@ fn threads_or_all(threads: Option<usize>) -> usize {
 /// and the result hold in common at any moment
 const HANDOVER: usize = 4 << 20;
 
-/// `src` written over the start of `dst` (`dst.len() >= src.len()`). Safe code: the loop is
-/// recognised as a `memcpy` (as `whole::write_into`)
-#[inline]
-fn write_into(dst: &mut [std::mem::MaybeUninit<u8>], src: &[u8]) {
-    for (d, s) in dst.iter_mut().zip(src) {
-        *d = std::mem::MaybeUninit::new(*s);
-    }
-}
-
-/// `src` moved into `dst` (`dst.len() == src.len()`) from the back, `step` bytes at a time,
-/// `src` truncated and shrunk behind each step, so the two hold no more than `step` bytes in
-/// common: where the allocator returns a shrunk large allocation's pages (glibc's `realloc`
-/// of an `mmap`ped chunk is an `mremap`), the source's pages go as the destination's are
-/// faulted in. Every byte of `dst` is written. Safe code (the caller's `dst` may be
-/// uninitialised: it is written, never read)
-fn move_back_first(dst: &mut [std::mem::MaybeUninit<u8>], mut src: Vec<u8>, step: usize) {
-    assert_eq!(dst.len(), src.len());
-    let step = step.max(1);
-    while !src.is_empty() {
-        let end = src.len();
-        let at = end.saturating_sub(step);
-        write_into(&mut dst[at..end], &src[at..]);
-        src.truncate(at);
-        if cfg!(all(target_os = "linux", target_env = "gnu")) {
-            // (elsewhere a shrinking `realloc` may move the rest: keep it, as before)
-            src.shrink_to(at);
-        }
-    }
-}
-
 /// `out` as a Python `bytes`, the GIL detached for the copy and the free. Below
 /// [`HANDOVER`] bytes this is `PyBytes::new`. Above it the result is allocated uninitialised
-/// and filled by [`move_back_first`], so the output is not held twice over (`PyBytes::new`
+/// and filled by [`crate::handover::move_back_first`], so the output is not held twice over (`PyBytes::new`
 /// copies into a second whole buffer, and PyO3's `PyBytes::new_with` zero-fills its buffer,
 /// faulting every page, before the source can go)
 fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> {
@@ -86,10 +56,10 @@ fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> 
     //   code, Python or Rust, can reach it while the GIL is detached below, so writing its
     //   contents there races with nothing. `obj` is not touched inside `detach`.
     // - `PyBytes_AsString` on a `bytes` returns a pointer to its `len` contiguous content
-    //   bytes (never NULL for an exact `bytes`), valid while `obj` is alive, which it is for
+    //   bytes (never NULL for an exact `bytes`, and checked), valid while `obj` is alive, which it is for
     //   the whole of `dst`'s use (`dst` ends before `obj` is returned).
     // - `dst` is formed as `[MaybeUninit<u8>]`, so the uninitialised contents are never read
-    //   as `u8`; `move_back_first` writes all `len` of them before Python can see `obj`.
+    //   as `u8`; `handover::move_back_first` writes all `len` of them before Python can see `obj`.
     let obj = unsafe {
         Bound::from_owned_ptr_or_err(
             py,
@@ -97,12 +67,15 @@ fn bytes_from_vec(py: Python<'_>, out: Vec<u8>) -> PyResult<Bound<'_, PyBytes>> 
         )?
         .cast_into_unchecked::<PyBytes>()
     };
-    let dst: &mut [std::mem::MaybeUninit<u8>] = unsafe {
-        let p = pyo3::ffi::PyBytes_AsString(obj.as_ptr());
-        debug_assert!(!p.is_null());
-        std::slice::from_raw_parts_mut(p.cast::<std::mem::MaybeUninit<u8>>(), n)
-    };
-    py.detach(move || move_back_first(dst, out, HANDOVER));
+    // SAFETY: `obj` is an exact `bytes` (above); its content pointer is checked non-NULL
+    let p = unsafe { pyo3::ffi::PyBytes_AsString(obj.as_ptr()) };
+    if p.is_null() {
+        return Err(PyErr::fetch(py));
+    }
+    // SAFETY: `p` points to `obj`'s `n` content bytes (above), which nothing else reaches
+    let dst: &mut [std::mem::MaybeUninit<u8>] =
+        unsafe { std::slice::from_raw_parts_mut(p.cast::<std::mem::MaybeUninit<u8>>(), n) };
+    py.detach(move || crate::handover::move_back_first(dst, out, HANDOVER));
     Ok(obj)
 }
 
@@ -1828,38 +1801,7 @@ fn _mibz2(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        find_cr, find_newline, find_nl_or_cr, move_back_first, translate_cr_in_place,
-        utf8_take_chars,
-    };
-    use std::mem::MaybeUninit;
-
-    /// `move_back_first` writes every byte of an uninitialised destination exactly from the
-    /// source, at every length against every step (none, one, partial and many steps; a
-    /// step of 0 is taken as 1). Miri checks no uninitialised byte is read.
-    #[test]
-    fn miri_move_back_first_writes_every_byte() {
-        for n in [0usize, 1, 2, 7, 8, 9, 63, 64, 65, 257] {
-            for step in [0usize, 1, 3, 8, 64, 65, 300] {
-                let src: Vec<u8> = (0..n).map(|i| (i * 131 + 7) as u8).collect();
-                let want = src.clone();
-                let mut dst: Vec<MaybeUninit<u8>> = Vec::with_capacity(n);
-                dst.resize_with(n, MaybeUninit::uninit);
-                move_back_first(&mut dst, src, step);
-                // SAFETY: move_back_first wrote all n bytes (what this test checks; under
-                // Miri, reading an unwritten byte here is reported)
-                let got: Vec<u8> = dst.iter().map(|b| unsafe { b.assume_init() }).collect();
-                assert_eq!(got, want, "n {n} step {step}");
-            }
-        }
-    }
-
-    #[test]
-    #[should_panic]
-    fn move_back_first_rejects_a_length_mismatch() {
-        let mut dst = vec![MaybeUninit::<u8>::uninit(); 3];
-        move_back_first(&mut dst, vec![1, 2], 1);
-    }
+    use super::{find_cr, find_newline, find_nl_or_cr, translate_cr_in_place, utf8_take_chars};
 
     #[test]
     fn find_newline_swar_matches_scalar_all_bytes_and_alignments() {

@@ -154,6 +154,9 @@ pub mod trace;
 
 #[cfg(feature = "python")]
 mod python;
+// (the Python whole-output handover's safe half, and its B5 tests under Miri)
+#[cfg(any(test, feature = "python"))]
+mod handover;
 
 // (research: the cooperative waits' counts, kept only with the `wait-stats` feature, for
 // examples/wait_audit.rs)
