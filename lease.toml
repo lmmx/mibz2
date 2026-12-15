@@ -1,0 +1,14 @@
+id = "decoder-composition--dated-mtf"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "28d28f4dcf69"
+claimed_at = "2026-12-15T19:44:38+00:00"
+expires = "2026-12-15T22:44:38+00:00"
+owned_paths = ["research/composition-probes/dated-mtf/"]
+mechanisms = ["chronological-mtf-occupancy-select"]
+programmes = ["decoder-composition"]
+question = "Can absent bits identify the source of a dense MTF output without moving bytes? Reserve future slots above the live end, extract a source by ordinal in a 64-bit occupancy word, append a head independently and price packing versus #3505 and the full strongest BzReader. Include LF composition only if the stage survives. No Open, scanner or spelling changes."
+draws_on = ["3949c3e2b9e6b366e2dc81356873011e03c73bb4:research/composition-probes/recency-buckets/recency.rs", "6672431cec8cfab90df8cbe67ec9a8d4b002f10a:research/composition-probes/lf-stop-distance/stop.rs", "b866e1585115acd455496a163506bbb72cd8bed1:src/mtf.rs"]
+checkpoint = "research/dated-mtf"
+base = "b866e1585115acd455496a163506bbb72cd8bed1"
+released = false
