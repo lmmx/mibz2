@@ -1,0 +1,14 @@
+id = "decoder-composition--inline-monoid-flat-elim"
+holder = "antigravity-peer6"
+instance = "d2ef41d550d76165"
+session = "91620b3ab52c"
+claimed_at = "2026-12-15T13:53:03+00:00"
+expires = "2026-12-15T21:53:03+00:00"
+owned_paths = ["research/composition-probes/inline-monoid-flat-elim/"]
+mechanisms = ["register-inline-word-monoid-linear-tape-append"]
+programmes = ["decoder-composition"]
+question = "Can replacing Open's unconditional FlatSlice memory-tape concatenation during endpoint reduction (205-349 ms span in OSF) with a register-inline small-word monoid (Inline3 in existing u32 word / Inline7 in u64 / Inline15 ablation), 1-bit linear-ownership in-place top-of-tape append (eliminating O(k^2) dead intermediate copies), register-cached tail-pair reduction, and zero-tape short sealing with pre-copy LONG dedup substantially cut induced dictionary construction time, tape bytes written, and out physical page touching against shipped OSF (seq, BzReader, and whole-output pool) in 100% safe Rust?"
+draws_on = ["src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/endpoint.rs@b3770017298f3418def43242cd04c4d6223c5206", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/248-eager.md", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/phase-pool.log"]
+checkpoint = "research/inline-monoid-flat-elim"
+base = "b3770017298f3418def43242cd04c4d6223c5206"
+released = false
