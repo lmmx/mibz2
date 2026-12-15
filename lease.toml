@@ -1,0 +1,14 @@
+id = "decoder-composition--recency-buckets"
+holder = "codex"
+instance = "dd04950bdd899c47"
+session = "4bc44cf9ea26"
+claimed_at = "2026-12-15T18:09:19+00:00"
+expires = "2026-12-15T22:09:19+00:00"
+owned_paths = ["research/composition-probes/recency-buckets/"]
+mechanisms = ["dense-mtf-cumulative-end-selection"]
+programmes = ["decoder-composition"]
+question = "Can an implicit 255-element recency queue with one SIMD vector of cumulative endpoints issue dense MTF ranks independently of byte selection, moving only one small bucket per literal? Compare to the production compact Column decoder on random and records including bucket rebuild, escapes, allocation, output and error paths. Distinct from fixed row shifts, variable-trip moving bases, and independent symbolic renaming. No changes to Open, entropy, spelling or output placement."
+draws_on = ["d17f767699525122f1343a66b86e751d69531900:src/mtf.rs", "d17f767699525122f1343a66b86e751d69531900:docs/journal/2026-11-27-explore/mtf-column-front-dissection.md"]
+checkpoint = "research/recency-buckets"
+base = "d17f767699525122f1343a66b86e751d69531900"
+released = false
