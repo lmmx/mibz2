@@ -11,4 +11,4 @@ question = "Which 100%-safe (#![forbid(unsafe_code)]) independent worker improve
 draws_on = ["3ad476d6154e599949e57eb6d2db51d6202daafa:research/composition-probes/speculative-offset-huff-and-gated-build", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:research/composition-probes/inline-monoid-flat-elim/monoid_arms.rs", "7f060e134ec598cdba43ac40e6d804cee27eca76:research/composition-probes/bwt-interval-rle1-tilecrc-spell/tour_ext.rs", "67301659ea3f2f39b25122a3136ba24f2d9f2e5e:research/composition-probes/prefix-budget-placement/budget.rs", "9a8eecd7db23414e8abb05f2669be5d58621fcd5:src/parallel.rs"]
 checkpoint = "research/worker-survival-safe-stack"
 base = "49ab56d03bc584233663eae57c5d2811f9652cc7"
-released = false
+released = true
