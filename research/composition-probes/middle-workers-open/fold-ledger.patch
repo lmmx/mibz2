@@ -1,0 +1,506 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -416,7 +416,15 @@
+         block_bound: usize,
+         k: Kernels,
+     ) {
+-        self.record_owned(route, rows, block_bound, k, None, false);
++        self.record_owned(
++            route,
++            rows,
++            block_bound,
++            k,
++            None,
++            #[cfg(feature = "mtf-fold")]
++            trace::FoldBuffer::Untouched,
++        );
+     }
+
+     /// `record_allocation`, for a block decoded into its own buffer `owned` (after its
+@@ -428,8 +436,8 @@
+         rows: usize,
+         block_bound: usize,
+         k: Kernels,
+-        owned: Option<&Vec<u8>>,
+-        staged: bool,
++        owned: Option<(&Vec<u8>, bool)>,
++        #[cfg(feature = "mtf-fold")] fold: trace::FoldBuffer,
+     ) {
+         if !cfg!(test) && trace::level() == 0 {
+             return;
+@@ -441,8 +449,10 @@
+             rows,
+             block_bound,
+             buffers: self.buffers(),
+-            owned: owned.map(|o| trace::Buffer::of("out", o)),
+-            staged,
++            owned: owned.map(|(o, _)| trace::Buffer::of("out", o)),
++            staged: owned.is_some_and(|(_, staged)| staged),
++            #[cfg(feature = "mtf-fold")]
++            fold,
+         });
+     }
+     /// Its buffers' sizes, for the footprint ledger (src/trace.rs): tests and the `trace`
+@@ -646,7 +656,9 @@
+         trace::Kind::InvertStart,
+         trace::NONE,
+         b.max_len as u64,
+-        trace::UNREAD,
++        // Distinguish a fold attempt from an inversion after MTF. The symbols
++        // are still live until admission, or through the normal retry.
++        buf.capacity() as u64,
+     );
+     let outcome = s
+         .inverse
+@@ -681,7 +693,14 @@
+             trace::OutputRoute::Runs
+         };
+         let staged = s.ll.as_ptr() != ll_before;
+-        s.record_owned(route, n, b.max_len, k, Some(&out), staged);
++        s.record_owned(
++            route,
++            n,
++            b.max_len,
++            k,
++            Some((&out, staged)),
++            trace::FoldBuffer::Exchanged,
++        );
+     }
+     #[cfg(not(any(test, feature = "trace")))]
+     let _ = n;
+@@ -721,12 +740,19 @@
+     s: &mut Scratch<I>,
+     take: impl FnOnce(usize, block::SymBuf) -> Vec<u8>,
+ ) -> Result<Vec<u8>, ErrorKind> {
++    #[cfg(all(feature = "mtf-fold", any(test, feature = "trace")))]
++    let mut fold = trace::FoldBuffer::Untouched;
+     #[cfg(feature = "mtf-fold")]
+     let take = {
+         let mut take = Some(take);
+         if s.inverse.folds() && runs::fold::wants_compact(b) && runs::takes_runs_compact(b) {
+             if let Some(res) = decode_folded(b, k, s, &mut take) {
+                 return res;
++            }
++            // OpenCells reserved the stream bound before it could reject the fold.
++            #[cfg(any(test, feature = "trace"))]
++            {
++                fold = trace::FoldBuffer::Reserved;
+             }
+         }
+         take.expect("not taken: the fold handed nothing over")
+@@ -809,7 +835,15 @@
+                         } else {
+                             trace::OutputRoute::Runs
+                         };
+-                        s.record_owned(route, n, b.max_len, k, Some(&out), false);
++                        s.record_owned(
++                            route,
++                            n,
++                            b.max_len,
++                            k,
++                            Some((&out, false)),
++                            #[cfg(feature = "mtf-fold")]
++                            fold,
++                        );
+                     }
+                     return Ok(out);
+                 }
+@@ -835,7 +869,15 @@
+                 trace::OutputRoute::Runs
+             };
+             let staged = s.ll.as_ptr() != ll_before;
+-            s.record_owned(route, n, b.max_len, k, Some(&out), staged);
++            s.record_owned(
++                route,
++                n,
++                b.max_len,
++                k,
++                Some((&out, staged)),
++                #[cfg(feature = "mtf-fold")]
++                fold,
++            );
+         }
+         let computed = computed?;
+         if computed != crc {
+--- a/src/trace.rs
++++ b/src/trace.rs
+@@ -164,7 +164,9 @@
+     pub wait_ns: u64,
+     pub slices: u64,
+     /// the sizes a mark carries (`Issued`, `DecodeEnd`, `Window`: bytes in use and
+-    /// reserved; `InvertStart`: the block's rows in `len`), else `UNREAD`
++    /// reserved; `InvertStart`: the block's rows in `len`). A folded `InvertStart`
++    /// carries the stream bound in `len` and the incoming scratch capacity in `cap`,
++    /// since the fold has yet to discover the rows. Otherwise `UNREAD`.
+     pub len: u64,
+     pub cap: u64,
+ }
+@@ -186,6 +188,16 @@
+     Cells,
+     ColumnInPlace,
+     ColumnSeparate,
++}
++
++/// The fold uses the column buffer before the normal run route. Record whether
++/// it kept its reservation or exchanged it for the pool buffer supplied by take.
++#[cfg(feature = "mtf-fold")]
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum FoldBuffer {
++    Untouched,
++    Reserved,
++    Exchanged,
+ }
+
+ /// One successful inversion on one reused Scratch, before cross-worker averaging.
+@@ -201,12 +213,16 @@
+     pub buffers: Vec<Buffer>,
+     /// The block's own output buffer, after its RLE1, where the block was decoded into one
+     /// (`decode_owned`, the plain workers' run route): its decoded bytes and capacity. Such a
+-    /// block requests nothing of `ll`; None for every other route (`decode_block`)
++    /// block ordinarily requests nothing of `ll` before RLE1. The optional fold reserves
++    /// its scratch here first. None for every other route (`decode_block`).
+     pub owned: Option<Buffer>,
+     /// The owned block's inverted bytes were staged into `ll` for its RLE1 (a block that
+     /// more than doubles: `rle::unrle_in_place` swaps the two buffers), so `ll` now holds the
+     /// buffer the block was inverted into
+     pub staged: bool,
++    /// Transfer before RLE1. A later RLE1 staging swap is tracked independently.
++    #[cfg(feature = "mtf-fold")]
++    pub fold: FoldBuffer,
+ }
+
+ /// The most rows a block has (level 9)
+@@ -250,13 +266,17 @@
+             self.tt_rows = self.tt_rows.max(s.rows);
+         }
+         self.ll = self.ll.max(match s.route {
+-            // a block decoded into its own buffer writes no `ll` (`decode_owned`)
++            // The ordinary owned route writes no ll. The fold is accounted for below.
+             OutputRoute::Runs | OutputRoute::Cells if s.owned.is_some() => 0,
+             OutputRoute::Runs => s.rows,
+             // Cells writes its output with 32 bytes of slack (src/cells.rs, `out.resize`)
+             OutputRoute::Cells => s.rows + 32,
+             _ => s.block_bound,
+         });
++        #[cfg(feature = "mtf-fold")]
++        if s.fold == FoldBuffer::Reserved && !s.staged {
++            self.ll = self.ll.max(fold_room(s.block_bound));
++        }
+         if s.route == OutputRoute::ColumnSeparate {
+             self.rle = self.rle.max(s.rows);
+         }
+@@ -272,6 +292,12 @@
+     } else {
+         8.max(q.saturating_mul(2).saturating_sub(1))
+     }
++}
++
++/// Independent request from OpenCellsOf::fold, including its refused attempts.
++#[cfg(feature = "mtf-fold")]
++fn fold_room(bound: usize) -> usize {
++    bound + bound / 16 + 64
+ }
+
+ /// Validate each worker's history and final buffers before aggregation. This model
+@@ -298,16 +324,15 @@
+     let mut needs = WorkerNeeds::default();
+     let mut previous = [0; 3];
+     let mut segment_live = [0; 2];
+-    // whether `ll` has taken an owned block's inverted buffer (`AllocationSample::staged`):
+-    // then its capacity is that buffer's, bounded as an owned buffer's
+-    // (`owned_capacity_bound`), and only the column requests after it bound it below
+-    let mut ll_staged = false;
++    // A pooled buffer can enter ll at the fold handover or the RLE1 staging
++    // swap. Its previous capacity and requests no longer bound it below.
++    let mut ll_pooled = false;
+     let mut check = |errors: &mut Vec<String>,
+                      previous: &mut [usize; 3],
+                      sample: usize,
+                      buffers: &[Buffer],
+                      needs: WorkerNeeds,
+-                     ll_staged: bool| {
++                     ll_pooled: bool| {
+         let settings = Settings {
+             rows: needs.rows,
+             worker: Some(needs),
+@@ -320,7 +345,7 @@
+                 continue;
+             };
+             let e = entries.iter().find(|e| e.name == name).unwrap();
+-            let max = if name == "ll" && ll_staged {
++            let max = if name == "ll" && ll_pooled {
+                 e.alloc_max.unwrap().max(owned_capacity_bound())
+             } else {
+                 e.alloc_max.unwrap()
+@@ -380,12 +405,37 @@
+         }
+     };
+     for (i, sample) in history.iter().enumerate() {
+-        if sample.staged {
+-            // (`ll` is now the block's inverted buffer: its earlier requests no longer bound
+-            // it below, and its capacity may be smaller than before)
+-            ll_staged = true;
++        #[cfg(feature = "mtf-fold")]
++        let exchanged = {
++            let exchanged = sample.fold == FoldBuffer::Exchanged;
++            if (exchanged && sample.route != OutputRoute::Cells)
++                || (sample.fold != FoldBuffer::Untouched && sample.owned.is_none())
++            {
++                errors.push(format!("sample {i}: invalid fold route"));
++            }
++            // The work buffer starts in ll. An admitted fold exchanges it for a
++            // pooled buffer. RLE1 staging exchanges the buffers once more.
++            if sample.fold != FoldBuffer::Untouched {
++                let work = if exchanged ^ sample.staged {
++                    sample.owned.as_ref()
++                } else {
++                    sample.buffers.iter().find(|b| b.name == "ll")
++                };
++                let requested = previous[0].max(fold_room(sample.block_bound));
++                if work.map_or(true, |b| b.cap < requested) {
++                    errors.push(format!("sample {i}: lost fold reservation {requested}"));
++                }
++            }
++            exchanged
++        };
++        #[cfg(not(feature = "mtf-fold"))]
++        let exchanged = false;
++        if sample.staged || exchanged {
++            ll_pooled = true;
+             needs.ll = 0;
+             previous[0] = 0;
++        }
++        if sample.staged {
+             if let Some(b) = sample.buffers.iter().find(|b| b.name == "ll") {
+                 if b.len != sample.rows {
+                     errors.push(format!(
+@@ -422,7 +472,7 @@
+             i,
+             &sample.buffers,
+             needs,
+-            ll_staged,
++            ll_pooled,
+         );
+     }
+     check(
+@@ -431,7 +481,7 @@
+         history.len(),
+         final_buffers,
+         needs,
+-        ll_staged,
++        ll_pooled,
+     );
+     if let Some(last) = history.last() {
+         for name in ["ll", "rle", "tt"] {
+@@ -1405,3 +1455,82 @@
+         assert_eq!(max_decoded(900_000), 46_620_000);
+     }
+ }
++
++#[cfg(all(test, feature = "mtf-fold"))]
++mod folded_tests {
++    use super::*;
++
++    const ROOM: usize = 106_314;
++
++    fn sample(fold: FoldBuffer, ll: usize) -> AllocationSample {
++        let buffer = |name, len, cap| Buffer { name, len, cap };
++        AllocationSample {
++            route: OutputRoute::Cells,
++            cooperative: false,
++            avx2: false,
++            rows: 90_000,
++            block_bound: 100_000,
++            buffers: vec![
++                buffer("ll", 0, ll),
++                buffer("rle", 0, 0),
++                buffer("tt", 0, 0),
++                buffer("counts", 1024, 1024),
++            ],
++            owned: Some(buffer("out", 90_000, ROOM)),
++            staged: false,
++            fold,
++        }
++    }
++
++    fn valid(history: &[AllocationSample]) -> bool {
++        validate_worker(history, &history.last().unwrap().buffers, false).is_empty()
++    }
++
++    #[test]
++    fn only_a_real_handover_can_shrink_the_column_buffer() {
++        use FoldBuffer::*;
++        let refused = sample(Reserved, ROOM);
++        let taken = sample(Exchanged, 2048);
++        assert!(valid(&[
++            refused.clone(),
++            taken.clone(),
++            sample(Untouched, 2048)
++        ]));
++        assert!(!valid(&[refused, sample(Untouched, 2048)]));
++        assert!(!valid(&[taken, sample(Untouched, 2047)]));
++        assert!(!valid(&[sample(Untouched, ROOM)]));
++        assert!(!valid(&[sample(Reserved, ROOM - 1)]));
++        assert!(!valid(&[sample(Exchanged, owned_capacity_bound() + 1)]));
++        let mut missing = sample(Exchanged, ROOM);
++        missing.owned = None;
++        assert!(!valid(&[missing]));
++        let mut small = sample(Exchanged, 2048);
++        small.owned.as_mut().unwrap().cap = ROOM - 1;
++        assert!(!valid(&[small]));
++        // A previous, larger column reservation must follow the work buffer.
++        assert!(!valid(&[
++            sample(Reserved, ROOM * 2 - 1),
++            sample(Exchanged, 2048)
++        ]));
++    }
++
++    #[test]
++    fn rle_staging_moves_the_fold_reservation_a_second_time() {
++        for fold in [FoldBuffer::Reserved, FoldBuffer::Exchanged] {
++            let mut staged = sample(fold, ROOM);
++            staged.staged = true;
++            staged.buffers[0].len = staged.rows;
++            staged.owned.as_mut().unwrap().cap = 200_000;
++            assert!(valid(&[staged.clone()]));
++            let mut bad = staged.clone();
++            bad.buffers[0].len -= 1;
++            assert!(!valid(&[bad]));
++            if fold == FoldBuffer::Exchanged {
++                staged.buffers[0].cap = ROOM - 1;
++            } else {
++                staged.owned.as_mut().unwrap().cap = ROOM - 1;
++            }
++            assert!(!valid(&[staged]));
++        }
++    }
++}
+--- a/examples/occupancy.rs
++++ b/examples/occupancy.rs
+@@ -762,7 +762,8 @@
+ ///   a block (the reader behind), or waiting with the next block ready (the handoff: its
+ ///   wake-up);
+ /// - symbols held: from `Issued` until the worker returns the buffer (`Ready`), and of
+-///   them, dead: after MTF has read them (`InvertStart` on), still held;
++///   them, dead: after MTF has read them (an ordinary `InvertStart`, or
++///   `OpenPass1End` on an admitted fold), still held;
+ /// - the handoff: the reader waiting while the next block in order is ready (its wake-up),
+ ///   and of the scanner's backpressure, the part while the reader was so waiting.
+ #[derive(Default)]
+@@ -843,6 +844,11 @@
+         self.issued - self.taken + self.scan_holds as i64
+     }
+
++    fn symbols_consumed(&mut self, w: usize) {
++        self.dead[w] = true;
++        self.syms_dead += *self.syms_len.get(&self.place_of[w]).unwrap_or(&0) as i64;
++    }
++
+     fn step(
+         &mut self,
+         role: Option<Role>,
+@@ -888,8 +894,19 @@
+                 self.tv_hw = self.tv_hw.max(self.tv_n);
+                 self.tv_rows_hw = self.tv_rows_hw.max(self.tv_rows);
+                 self.rows_max = self.rows_max.max(m.len);
+-                self.dead[w] = true;
+-                self.syms_dead += *self.syms_len.get(&self.place_of[w]).unwrap_or(&0) as i64;
++                // A fold carries its scratch capacity and starts before MTF. On
++                // refusal the retry still needs the symbols, so only charge them
++                // once, at admission or the ordinary retry's inversion.
++                if m.cap == UNREAD {
++                    self.symbols_consumed(w);
++                }
++            }
++            #[cfg(feature = "mtf-fold")]
++            (Some(Role::Worker), Kind::OpenPass1End) => {
++                let w = w.unwrap();
++                if !self.dead[w] {
++                    self.symbols_consumed(w);
++                }
+             }
+             (Some(Role::Worker), Kind::InvertEnd) => {
+                 let w = w.unwrap();
+@@ -1051,14 +1068,23 @@
+                     .owned
+                     .map(|b| format!(",owned.{}:{}:{}", b.name, b.len, b.cap))
+                     .unwrap_or_default();
++                #[cfg(feature = "mtf-fold")]
++                let fold = match s.fold {
++                    trace::FoldBuffer::Untouched => "",
++                    trace::FoldBuffer::Reserved => ",fold-reserved",
++                    trace::FoldBuffer::Exchanged => ",fold-exchanged",
++                };
++                #[cfg(not(feature = "mtf-fold"))]
++                let fold = "";
+                 format!(
+-                    "{:?}:{}:{}:{}:{}:{bufs}{owned}{}",
++                    "{:?}:{}:{}:{}:{}:{bufs}{owned}{}{}",
+                     s.route,
+                     s.cooperative,
+                     s.avx2,
+                     s.rows,
+                     s.block_bound,
+-                    if s.staged { ",staged" } else { "" }
++                    if s.staged { ",staged" } else { "" },
++                    fold
+                 )
+             })
+             .collect::<Vec<_>>()
+@@ -2445,6 +2471,47 @@
+         }
+     }
+
++    #[cfg(feature = "mtf-fold")]
++    #[test]
++    fn fold_attempts_charge_symbols_only_after_consumption() {
++        use Kind::*;
++        for admitted in [true, false] {
++            let mut q = Queues::default();
++            q.step(
++                Some(Role::Scanner),
++                None,
++                Issued,
++                0,
++                mk(0, Issued, 0, 64, 128),
++            );
++            let step = |q: &mut Queues, kind, len, cap| {
++                q.step(
++                    Some(Role::Worker),
++                    Some(0),
++                    kind,
++                    0,
++                    mk(0, kind, 0, len, cap),
++                )
++            };
++            step(&mut q, DecodeStart, UNREAD, UNREAD);
++            step(&mut q, InvertStart, 100_000, 0);
++            assert_eq!((q.syms_held, q.syms_dead), (64, 0));
++            if !admitted {
++                step(&mut q, InvertEnd, UNREAD, UNREAD);
++                assert_eq!(q.syms_dead, 0);
++                step(&mut q, InvertStart, 10_000, UNREAD);
++                assert_eq!(q.syms_dead, 64);
++            }
++            // An ordinary retry can itself use OpenCells.
++            step(&mut q, OpenPass1End, UNREAD, UNREAD);
++            assert_eq!(q.syms_dead, 64);
++            step(&mut q, InvertEnd, UNREAD, UNREAD);
++            step(&mut q, DecodeEnd, 100, 128);
++            step(&mut q, Ready, UNREAD, UNREAD);
++            assert_eq!((q.syms_held, q.syms_dead, q.tv_n, q.tv_rows), (0, 0, 0, 0));
++        }
++    }
++
+     #[test]
+     fn actual_workers_export_route_history() {
+         use std::io::{Cursor, Write};
+@@ -2563,6 +2630,8 @@
+                 buffers,
+                 owned: None,
+                 staged: false,
++                #[cfg(feature = "mtf-fold")]
++                fold: trace::FoldBuffer::Untouched,
+             });
+             t
+         };
