@@ -5,11 +5,11 @@
   "custodian": "4254fb1d4ea851f8",
   "custody_deadline": "2026-12-15T22:37:51Z",
   "mode": "swarm",
-  "reason": "Peer 1 retired (PR #3516 merged 7fa72fb22a94; FIT TO QUEUE review 6360241562 on PR #3486 at efc1abc5cc8e); Peer 3 retired (PR #3520 merged 7e66ee09e122; NOT FIT TO QUEUE review 6360371137 on PR #3497 at eaef557b1127); Peer 4 retired (PR #3517 merged 6bef45e2c66c; NOT FIT TO QUEUE review 6360295419 on PR #3491 at ceec7138048f); Peer 5 retired (PR #3519 merged 57a6524dab44; NOT FIT TO QUEUE review 6360317725 on PR #3503 at c519ca1c3aec); Peer 6 verified and retired via native kill (clone preserved on disk; depart --repo exit 0, zero procs, NOT FIT TO QUEUE review 6360285820 on PR #3498 at 7acc879b8208, PR #3486 merged 72c3c0774837, independent queue row PR #3518 merged 6d6bd4c299a1, ready/bench-prefix-budget-placement-i9 confirmed at efc1abc5cc8e, delta PR #3521 merged e2c59f3fe9e3, both holds released=true); Peer 2 active; custody deadline 2026-12-15T22:37:51Z; no refill; native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Final custody close (Qualification swarm 6, pref swarm, owner bound 6, deadline 2026-12-15T22:37:51Z, closed 21:48Z): 6 of 6 own-clone peers started (0 refused), all 6 independently audited (depart --repo exit 0, zero active procs, origin merges/reviews/handoffs and all holds released=true verified) and retired via native kill (clones intact). Outcomes: PR #3486 reviewed (FIT TO QUEUE 6360241562, Peer 1 delta PR #3516 merged 7fa72fb22a94), exact-head merged (72c3c0774837, Peer 6), independently queued behind 0.5.30 via PR #3518 (6d6bd4c299a1) and signalled ready/bench-prefix-budget-placement-i9 at efc1abc5cc8e (run 49650082819, --confirm passed, delta PR #3521 merged e2c59f3fe9e3); PR #3491 reviewed NOT FIT TO QUEUE (6360295419, 3 blocking B5/soundness defects, Peer 4 delta PR #3517 merged 6bef45e2c66c); PR #3497 reviewed NOT FIT TO QUEUE (6360371137, 3 blocking admission/budget/scoring defects, Peer 3 delta PR #3520 merged 7e66ee09e122); PR #3498 reviewed NOT FIT TO QUEUE (6360285820, Peer 6), then remediated by separate eligible owner Peer 2 to dae44df85156 (ab-recipe-validation PASS, awaiting fresh independent re-review); PR #3501 reviewed NOT FIT TO QUEUE (6360309409, B5/Valgrind PASS, 2 mechanical admission/handshake blockers, Peer 2 delta PR #3523 merged 0f3763b5766a); PR #3503 reviewed NOT FIT TO QUEUE (6360317725, Rust/B5 sound, 2 mechanical admission/handshake blockers, Peer 5 delta PR #3519 merged 57a6524dab44). Zero duplicate i9 spend; no refill, successor, or further wakeup. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-15T20:37:51Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-15T21:28:54Z"
+  "updated_at": "2026-12-15T21:47:40Z"
 }
