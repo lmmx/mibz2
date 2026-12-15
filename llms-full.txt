@@ -938,6 +938,36 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
 
+### 0.5.27: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.27), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered. Its harness is examples/ab.rs at 638a3bf1bd92f678f25f7d859ed0a31a79c2cab4: 0.5.27's own ab predates the in-memory arms. Placement: ab's --spread confines a run of 10 threads or fewer to one CPU per core (CPUs 0-9), off the whole machine, where parallel\_in\_memory is BzReader::parallel by design; from 12 threads the run is unpinned and the whole-block pool dispatches. The research screen ran unpinned at 10 threads, where its 6.30 GB/s was measured. Evidence: `release-scaling/in-memory-20261214T234612Z.tar.gz` (sha256 `9c6f29a7d73f…`).
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 613 | 580 | 598 | 599 | \+0.9% (−1.8, +3.6) | −0.7% (−5.6, +4.5) |
+| 2 | 1,059 | 1,042 | 1,047 | 1,027 | −0.9% (−3.2, +1.4) | −0.8% (−3.6, +2.2) |
+| 4 | 2,511 | 2,501 | 2,523 | 2,500 | −1.1% (−4.5, +2.4) | \+0.4% (−0.5, +1.3) |
+| 8 | 4,595 | 4,537 | 4,621 | 4,510 | −0.3% (−1.2, +0.6) | \+0.4% (−0.4, +1.3) |
+| 10 | 4,824 | 4,801 | 4,906 | 4,876 | \+1.2% (+0.4, +2.0) **slower** | \+1.5% (+0.6, +2.3) **slower** |
+| 12 | 5,149 | 5,047 | 4,458 | 4,649 | −8.8% (−12.8, −4.5) **faster** | −8.4% (−15.1, −1.0) **faster** |
+| 16 | 5,260 | 4,974 | 4,846 | 4,687 | −6.2% (−9.2, −3.0) **faster** | −8.3% (−10.5, −6.1) **faster** |
+| 20 | 5,252 | 4,935 | 4,807 | 4,682 | −8.3% (−13.9, −2.3) **faster** | −8.9% (−11.7, −6.0) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 629 | 625 | 636 | 623 | −0.2% (−2.1, +1.8) | \+1.4% (−0.6, +3.4) |
+| 2 | 1,086 | 1,077 | 1,088 | 1,069 | −0.3% (−2.1, +1.5) | \+0.5% (−0.8, +1.9) |
+| 4 | 2,661 | 2,653 | 2,653 | 2,649 | −0.3% (−1.2, +0.6) | −0.2% (−1.2, +0.8) |
+| 8 | 5,057 | 5,003 | 5,075 | 5,005 | \+0.2% (−0.8, +1.2) | \+0.2% (−0.3, +0.8) |
+| 10 | 5,440 | 5,399 | 5,454 | 5,415 | \+0.3% (−0.1, +0.6) | \+0.4% (−0.2, +0.9) |
+| 12 | 6,156 | 5,896 | 5,415 | 5,345 | −11.2% (−16.1, −5.9) **faster** | −13.9% (−16.4, −11.2) **faster** |
+| 16 | 6,014 | 5,975 | 5,444 | 5,365 | −13.1% (−17.3, −8.7) **faster** | −11.9% (−14.5, −9.2) **faster** |
+| 20 | 6,004 | 5,897 | 5,447 | 5,397 | −9.6% (−13.7, −5.2) **faster** | −9.6% (−10.8, −8.4) **faster** |
+
 ### 0.5.27: the public in-memory reader, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (frozen research screen)
 
 The frozen research screen bench-pool-lent-bzreader at the pin, one production build: each arm times building its reader over input already in memory, decoding and delivering every byte, to the last byte after the reader is dropped; every byte is checked against its SHA-256 outside the clock. Unpinned, a fresh process per run, rounds interleaved. Evidence: `pool-lent-bzreader/run-20261214T210141Z.tar.gz` (sha256 `50b85395f674…`); its frozen verdict: VALID: IM/SH ADVANCE; IML/SHL ADVANCE.
