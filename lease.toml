@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is the #3446 page-settlement overlay fit for the one frozen mechanism diagnostic at d896303846e3cad3d8af8f03af878770754d31c9? Review only, no implementation or dispatch."
 checkpoint = "research/osf-page-settlement"
 base = "2abd4c41d5b755122839eb704f4969788fa30637"
-released = false
+released = true
