@@ -124,7 +124,7 @@ def main():
                     file=out,
                     flush=True,
                 )
-            print(name, t, "eight verified", flush=True)
+            print(name, t, len(ARMS), "verified", flush=True)
     with (opt.report / "rows.tsv").open("x") as out:
         print("round", "input", "threads", "arm", *COLUMNS, sep="\t", file=out)
         last = -1
