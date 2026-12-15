@@ -31,3 +31,26 @@ and records files as in PROTOCOL.md. Use Rust 1.99.1 on x86-64 AVX2
 and Python 3.12. Run `bash group.sh D has a` then
 `taskset -c 2 D/a/probe D/random 500 7 1` and likewise for records.
 Redirect each output to a separate file, then run score.py on them.
+
+## First paid result
+
+Separate release-optimised stock and integrated test executables,
+Haswell target with 32-byte branch alignment, single worker, resident
+compressed bytes through decode(), black-box consumption and drop.
+CPU includes startup, file input and exit. Both SHA-256 hashes matched
+independent lbzip2. Same branch, compilation settings and harness. The
+test samples 256 ranks only when the compact Column decoder receives
+at least 8192 symbols, taking buckets only for at least 128 large codes.
+The comparison charges this dispatch and uses stock in all other cases.
+
+| Local 15 paired rounds | Wall ms stock → test | Paired wall ratio [95%] | CPU ratio [95%] |
+|---|---:|---:|---:|
+| random | 794.85 → 595.25 | 0.760 [0.702,0.822] | 0.774 [0.716,0.836] |
+| records | 779.85 → 692.77 | 0.897 [0.851,0.946] | 0.902 [0.858,0.947] |
+
+Replay with `bash group.sh D has stock-has paid-a` followed by
+`python3 paid.py D stock-has paid-a 1 15 rerun random records`.
+Use a fresh label. The raw columns are round (zero is a warmup), arm,
+process CPU ns, decode wall ns, peak KiB, output bytes and minor faults.
+This is a development comparison. Four-worker exposure, native target,
+guard workloads and adverse tests are pending.
