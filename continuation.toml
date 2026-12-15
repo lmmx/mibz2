@@ -1,0 +1,11 @@
+action = "review-and-run"
+by = "codex"
+claim = "decoder-composition--recency-buckets"
+critical = false
+declared_at = 1797360670
+dep = "pr:3505@3949c3e2b9e6b366e2dc81356873011e03c73bb4"
+independent = true
+key = "decoder-composition--recency-buckets--review-and-run"
+next = "Review #3505 at 3949c3e2b9e6b366e2dc81356873011e03c73bb4 independently of producer history before taking a producer hold. Adversarial B5 of recency.rs, guard and adverse checks, plus exact queue fitness with reviewer instance under LIFECYCLE section 3. Only after exact green, fit review, current baseline and source carry checks, request one cooperative completion row for bench-recency-buckets-i9 behind release work. Check final receipt, digest, roles, same pin, reader costs and text risk with physical.py. Two eight-round batches, 2400 seconds total. Secondary gain only advances to composition, no adoption."
+priority = 2
+state = "waiting"
