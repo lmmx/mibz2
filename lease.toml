@@ -11,4 +11,4 @@ question = "Can a 1-byte fused (esc:1|cnt:3|next:4) single-pshufb 4 KiB/book fix
 draws_on = ["research/foundations/tile/clock_tiles.hpp@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/tile-mask-through-worker/README.md@b3770017298f3418def43242cd04c4d6223c5206", "research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md@b3770017298f3418def43242cd04c4d6223c5206", "src/huff.rs@b3770017298f3418def43242cd04c4d6223c5206"]
 checkpoint = "research/fused-tile-scout-multilane-entropy"
 base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = false
+released = true
