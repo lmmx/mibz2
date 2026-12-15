@@ -1,0 +1,4 @@
+{'steps': 610339, 'winner-empty-T': 95839, 'strict': 179758, 'payload': 292620, 'winner-empty-B': 32396, 'join': 187831, 'flex': 100102, 'switch': 164374, 'winner-empty-A': 41670, 'stored': 106154, 'pure-A': 3811, 'pure': 27418, 'pure-B': 23607}
+[(1, 23544), (2, 1937)]
+{'steps': 610339, 'winner-empty-T': 114430, 'strict': 179758, 'flex': 100102, 'switch': 164374, 'payload': 274029, 'winner-empty-A': 32396, 'stored': 106154, 'join': 187831, 'winner-empty-B': 41670, 'pure-B': 31635, 'pure': 34728, 'pure-A': 3093}
+[(1, 30330), (2, 2199)]

@@ -32,3 +32,5 @@ For actual ordinary example files use an existing scratch directory as the argum
 * [§242](record/242-i9.md) records the independent exact-source comparison and the full VM rehearsal including the negative transfer result. [§243](record/243-debt.md) eliminates the forward half-map as well and gives the exact cost and sharp span counterexample for doing that.
 
 * [§244](record/244-partners.md) rules out the first possible nontrivial rank obstruction for the canonical code, using commuting partners. [§245](record/245-bridge.md) checks the owner's bridge and switch construction, depth distributions and acquisition. Run python3 -B src/bridge_audit.py from this directory for the exhaustive guard.
+
+* [§246](record/246-costs.md) prices those alternatives on the VM including the actual consumer. [§247](record/247-active.md) carries only a tail width, identifies pure reads, flips the direction of final placement and tests a pair of slots sharing the answer to one predecessor read.
