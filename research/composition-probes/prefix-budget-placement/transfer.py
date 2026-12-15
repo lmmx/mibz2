@@ -10,7 +10,7 @@ ROOT = HERE.parents[2]
 PROBE = HERE.relative_to(ROOT)
 FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md",
          "src", "examples", "tests", "benches", "research/composition-probes/cycle-tape-emitter-i9/src")
-SOURCE = ("budget.rs", "linear.rs", "zero.rs", "tests.rs")
+SOURCE = ("budget.rs", "linear.rs", "zero.rs", "tests.rs", "x4.rs")
 LINEAR_DIGEST = "628ec062586de83d2efe658157dcd08768bc4ae801cc69582ead11283558e31a"
 ROUTE = """        Decoder::Budget => whole(path, h, last, |d| {
             let (out, width) = mibz2::placed::contiguous::budget::guarded(d, threads)
@@ -19,7 +19,7 @@ ROUTE = """        Decoder::Budget => whole(path, h, last, |d| {
             let expected = match (threads, std::path::Path::new(path).file_name()
                                              .and_then(|f| f.to_str())) {
                 (4, _) => 0,
-                (10 | 20, Some("wikidata.bz2")) => 10,
+                (10 | 20, Some("wikidata.bz2" | "wikidata-x4.concat")) => 10,
                 (10 | 20, Some("text.bz2" | "text-x8.bz2")) => 8,
                 (10 | 20, Some("random.bz2")) => 3,
                 _ => return Err("unregistered placement cell".to_owned()),
@@ -70,6 +70,23 @@ def stage(dest):
     for helper in ("bzip2", "text"):
         before(src / "placed.rs", f"fn {helper}(", "pub(super) ")
     ab = dest / "examples/ab.rs"
+    # Both arms read the identical full input before the read mark.
+    s = ab.read_text()
+    old = ("    let data = std::fs::read(path).map_err(|e| e.to_string())?;\n"
+           "    marks().read = Some(Instant::now());\n"
+           "    let out = call(&data)?;\n"
+           "    marks().api = Some(Instant::now());")
+    assert s.count(old) == 1
+    s = s.replace(old, """    let data = compressed_input(path)?;
+    marks().read = Some(Instant::now());
+    let out = call(&data)?;
+    marks().api = Some(Instant::now());
+    if is_repeat(path) && out.len() != X4_OUT {
+        return Err("wrong x4 output length".to_string());
+    }""")
+    ab.write_text(s)
+    append(ab, (probe / "x4.rs").read_text())
+    before(ab, '        Some("child") => {\n', '        Some("check-placement-x4") => check_placement_x4(),\n')
     before(ab, "    WholeFirsttouch,\n", "    Budget,\n")
     before(ab, '            "mibz2-whole" => Decoder::Whole,',
            '            "budget" => Decoder::Budget,\n')

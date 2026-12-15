@@ -31,4 +31,10 @@ if [[ ! -d "$cache" ]]; then
     mv -T "$work" "$cache"
 fi
 (cd "$cache" && sha256sum --check --quiet manifest)
+# Before any samples, make the exact-output gate independent of the
+# timing children. The compiler-only validator needs no corpus.
+if [[ "$1" == child && ! -f "$cache/x4-ok" ]]; then
+    (cd "$root" && "$cache/build/release/examples/ab" check-placement-x4) >&2
+    touch "$cache/x4-ok"
+fi
 exec "$cache/build/release/examples/ab" "$@"
