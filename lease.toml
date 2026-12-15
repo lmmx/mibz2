@@ -1,0 +1,10 @@
+id = "python-zero-extra-copy"
+holder = "claude-code"
+instance = "286551b7469ea89f"
+session = "10cabe4d701d"
+claimed_at = "2026-12-15T01:11:14+00:00"
+expires = "2026-12-15T07:11:14+00:00"
+owned_paths = ["src/python.rs", "python/mibz2/__init__.py", "python/tests/", "Cargo.toml"]
+mechanisms = ["python-readall-pybyteswriter", "python-readinto-pybuffer", "python-uninit-bytes-handover"]
+base = "9f91d6a8fffedf80b5d920bc45014c6c9b75dc2e"
+released = false
