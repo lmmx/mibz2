@@ -6,7 +6,7 @@ HERE = Path(__file__).resolve().parent
 
 def edit(dst, arm, audit):
     from build import replace
-    if arm not in ("A", "B"):
+    if arm not in ("A", "B", "C"):
         raise ValueError(arm)
     kernel = dst / "src/open.rs"
     tour = dst / "src/open/out_tail_tour.rs"
@@ -61,8 +61,10 @@ def edit(dst, arm, audit):
         }""")
     with tour.open("a") as f:
         f.write((HERE / "spell.rs").read_text())
-    if arm == "B":
+    if arm in ("B", "C"):
         ordinal(replace, seal, tour)
+    if arm == "C":
+        project(replace, seal, tour, audit)
     if audit:
         replace(seal, "    (emitted == u64::from(n)).then_some(cursors)",
                 """    if emitted == u64::from(n) {
@@ -114,3 +116,61 @@ def ordinal(replace, seal, tour):
                 dst[at..at + INLINE].copy_from_slice(&book[p..p + INLINE]);""",
             """            if len <= 64 && at + 64 <= dst.len() {
                 dst[at..at + 64].copy_from_slice(&book[p..p + 64]);""")
+
+
+def project(replace, seal, tour, audit):
+    replace(seal, "if refs >= 4096", "if refs >= 3840")
+    replace(tour, "        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > n {",
+            """        let stride = if ADDRESSED { PROJECTED_PAGE } else { U16_PAGE_BYTES };
+        if max_pages >= usize::from(NONE_PAGE) || max_pages * stride > n {""")
+    replace(tour, "let tape_bytes = num_pages * U16_PAGE_BYTES;", "let tape_bytes = num_pages * stride;")
+    replace(tour, "let phase1 = self.run_out_u16_v2(", "let phase1 = self.run_out_u16_v2::<ADDRESSED>(")
+    replace(tour, "fn run_out_u16_v2(", "fn run_out_u16_v2<const PROJECT: bool>(")
+    replace(tour, """                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                if len == QUANTUM {
+                    write_u16_quantum32(&mut out[base..base + 64], &batch[lane]);
+                } else {
+                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                }""",
+            """                if PROJECT {
+                    let base = page_start(n, tpage, PROJECTED_PAGE) + tlen * 3 / 2;
+                    project_quantum(&mut out[base..base + 48], &batch[lane]);
+                } else {
+                    let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                    if len == QUANTUM {
+                        write_u16_quantum32(&mut out[base..base + 64], &batch[lane]);
+                    } else {
+                        write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    }
+                }""")
+    prefix, tail = tour.read_text().split("/// Input pages are independent")
+    assert tail.count("#[inline(always)]\nfn read_code") == 1
+    tail = tail.split("#[inline(always)]\nfn read_code")[0]
+    tail = tail.replace("U16_PAGE_BYTES", "PROJECTED_PAGE")
+    tour.write_text(prefix + "/// Input pages are independent" + tail + (HERE / "project.rs").read_text())
+    replace(tour, "        for &seg in path {", "        for (idx, &seg) in path.iter().enumerate() {")
+    replace(tour, "                let base = page_start(n, p, PROJECTED_PAGE);",
+            """                let first_unread = p;
+                let base = page_start(n, p, PROJECTED_PAGE);""")
+    replace(tour, """                    for (w, b) in links.iter_mut().zip(out[top..n].chunks_exact(4)) {
+                        *w = u32::from_le_bytes(b.try_into().unwrap());
+                    }""",
+            """                    // Keep each page's physical index. Only the unread
+                    // suffix of the logical path will ever be referenced.
+                    for &s in &path[idx..] {
+                        let mut q = if s == seg { first_unread } else { head[s] };
+                        while q != NONE_PAGE {
+                            let from = page_start(n, q, PROJECTED_PAGE);
+                            let to = (from - top) / 4;
+                            for (w, b) in links[to..].iter_mut().zip(
+                                out[from..from + PROJECTED_PAGE].chunks_exact(4)
+                            ) {
+                                *w = u32::from_le_bytes(b.try_into().unwrap());
+                            }
+                            q = self.next_page[usize::from(q)];
+                        }
+                    }""")
+    if audit:
+        replace(tour, "                            let to = (from - top) / 4;",
+                """                            eprintln!("move {}", PROJECTED_PAGE);
+                            let to = (from - top) / 4;""")

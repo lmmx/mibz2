@@ -56,7 +56,7 @@ def exact(exe, route, name, audit=False):
     print(exe.parent.name, route, name, n, h.hexdigest(), sep="\t", flush=True)
     if audit:
         lines = [line.split() for line in error.read_text().splitlines()]
-        for kind in ["direct", "open", "address", "scalar", "evac"]:
+        for kind in ["direct", "open", "address", "scalar", "evac", "move"]:
             selected = [row for row in lines if row[0] == kind]
             summary = [sum(map(int, column)) for column in list(zip(*selected))[1:]]
             print(exe.parent.name, route, name, kind, len(selected), *summary,

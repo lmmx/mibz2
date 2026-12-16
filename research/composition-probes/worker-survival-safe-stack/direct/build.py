@@ -31,7 +31,7 @@ def build(arm, mode, audit=False, tests=False):
     dst = TMP / label
     stage(dst)
     features = ["out-scratch-flat"]
-    if arm == "B":
+    if arm in ("B", "C"):
         # Import only I. No entropy, reader or allocator overlays.
         work = TMP / (label + "-induction")
         stage(work)
@@ -54,6 +54,9 @@ def build(arm, mode, audit=False, tests=False):
         if n >= 65536 { eprintln!("open {n} {m}"); }""")
     flags = previous.JCC_FLAGS if mode == "jcc32" else []
     if tests:
+        if arm == "C":
+            with (dst / "src/open/out_tail_tour.rs").open("a") as source:
+                source.write((HERE / "project_tests.rs").read_text())
         env = {**os.environ, "RUSTFLAGS": " ".join(flags)}
         sp.run(["cargo", "test", "--offline", "--locked", "--lib",
                 "--target-dir", TMP / "test-target", "--features", ",".join(features), "--", "--test-threads=2"], cwd=dst,

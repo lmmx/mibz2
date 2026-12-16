@@ -68,3 +68,18 @@
   the bounded page rollback but copy only still unread pages. Charge the
   extra work at production. Above 3,840 nonliteral records use the exact
   stock dictionary. All timing/selection rules remain frozen.
+* B trained exact at the same coverage as A in the [audit](raw/audit-b.tsv).
+  Its reported byte end includes the 16 KiB prefix reserved for descriptors.
+  C implements the projected tape. Its producer writes full quanta including
+  a padded last quantum. Only the certified live digits can activate.
+  Fold each four-bit digit onto its own low bit, iterate those set bits,
+  combine the high digit with that output position's existing low byte,
+  and restore later literals after the expansion. On rollback, preserve
+  physical page indices in dead links but copy just the remaining suffix
+  of the logical path. Isolated projection tests passed for each of the
+  4,096 codes at every position of the 32-code quantum and for all page
+  tails from 1 to 256 before and after evacuation, including failed writes.
+* On pinned 0afb91df / 9a8eecd7 full_safe with placed and pooled-division,
+  the original release library suite completed with 272 passes, no failures,
+  six ignored. CPU-intensive crafted permutations included. Keep this
+  historical result distinct from the current safe scanner file.
