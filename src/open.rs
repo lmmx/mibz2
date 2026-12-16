@@ -1989,6 +1989,7 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         k: Kernels,
     ) -> crate::bwt::RunsInvertResult {
         #[cfg(not(feature = "out-scratch-flat"))]
+        #[allow(clippy::needless_return)]
         {
             let _ = (r, n, p, out, rle_runs, k);
             return crate::bwt::RunsInvertResult::NotHandled;
