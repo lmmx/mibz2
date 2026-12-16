@@ -42,7 +42,8 @@ code. No new unsafe code is needed. This replay checks semantics only.
 The archived PDEP prices and generated code describe the historical pin.
 
 From the repository root on an x86-64 BMI2 host, first make the
-[fixtures](overlap/README.md). run the following to replay the old checks at the recovered head.
+[fixtures](overlap/README.md). Run the following to replay the old
+checks at the recovered head.
 
 ```sh
 r=research/composition-probes/speculative-offset-huff-and-gated-build
@@ -72,15 +73,13 @@ The narrow walk earned implementation. It extends 2,638,996 of 4,291,540
 joint steps. Counting one suffix read per probe gives 8,985,216 reads
 against 5,935,109 stock before 696 extra table constructions. The
 compiler subsequently suppressed 72,410 of those suffix loads on
-special cases. The trade is
-dependent depth for parallel work. Counts include EOB. The last row is a
+special cases. This trades serial depth for more parallel work. Counts include EOB. The last row is a
 greedy capacity diagnostic subject to selector budget and the same batch
 entry rule, with unlimited symbol delivery. It is not a proved optimum.
 
-Prediction before held data or timing: narrow will remove 18–24% of
-serial roots on blocks [215,431). The extra root bandwidth and variable
-shift will make the paid scan slower unless the branch and refill savings
-cover them. No projected x4 API speedup is booked.
+Before timing or inspecting held data, the prediction was a reduction
+of 18–24% in serial roots on blocks [215,431). The extra root bandwidth and variable shift were expected to slow
+the paid scan unless branch and refill savings covered them. No projected x4 API speedup is booked.
 
 ## Replay and representation
 
