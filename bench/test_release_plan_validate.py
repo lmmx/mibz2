@@ -7,6 +7,7 @@ stand-in harnesses for the two generations (bench/test_legacy_ab.py's).
 """
 
 from pathlib import Path
+import os
 import subprocess
 import tempfile
 import unittest
@@ -104,6 +105,59 @@ class Admission(unittest.TestCase):
         )
         self.assertEqual(ab_recipe_ci.parameterised(self.repo, self.pin),
                          {"bench-release-scaling": 2, "bench-release-decode-parallel": 2})
+
+
+class SignalAncestry(unittest.TestCase):
+    """A squash-merged queue PR: its head carries the rows and passed CI, its merge commit has the
+    same tree on another history. The runner takes only a pin on the branch, so only the merge
+    commit may be signalled (the 0.5.32-campaign x4 signal at the PR head idled the workstation)."""
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        root = Path(t.name)
+        self.sh("init", "-q", "--bare", "-b", "master", str(root / "origin.git"), cwd=root)
+        self.repo = root / "clone"
+        self.sh("clone", "-q", str(root / "origin.git"), str(self.repo), cwd=root)
+        for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+            self.sh("config", k, v)
+        (self.repo / "bench").mkdir()
+        (self.repo / "bench/workstation-queue.txt").write_text("# queue\n")
+        self.sh("add", "."); self.sh("commit", "-qm", "base"); self.sh("push", "-q", "origin", "HEAD:master")
+        self.sh("checkout", "-qb", "queue-pr")
+        (self.repo / "bench/workstation-queue.txt").write_text(QUEUE)
+        self.sh("commit", "-qam", "queue rows")
+        self.pr_head = self.sh("rev-parse", "HEAD")
+        # the squash merge: the PR's tree as one new commit on master; the head is not in master
+        self.sh("checkout", "-q", "master")
+        self.sh("checkout", "-q", self.pr_head, "--", "bench/workstation-queue.txt")
+        self.sh("commit", "-qm", "queue rows (#1)")
+        self.merge = self.sh("rev-parse", "HEAD")
+        self.sh("push", "-q", "origin", "master")
+        self.sh("fetch", "-q", "origin")
+
+    def sh(self, *args, cwd=None):
+        return subprocess.check_output(["git", *args], cwd=cwd or self.repo, text=True).strip()
+
+    def test_the_trees_match_but_only_the_merge_commit_is_on_the_branch(self):
+        self.assertEqual(self.sh("rev-parse", f"{self.pr_head}^{{tree}}"), self.sh("rev-parse", f"{self.merge}^{{tree}}"))
+        self.assertNotEqual(self.pr_head, self.merge)
+
+    def test_a_squash_merged_pr_head_is_refused_and_its_merge_commit_admitted(self):
+        for recipe in (SCALING[0], DECODE[0]):
+            why = ab_recipe_ci.ancestry_refusal(self.repo, self.pr_head, recipe, queue_at="origin/master")
+            self.assertIn("is not on master", why)
+            self.assertIn("squash-merged", why)
+            self.assertIn(self.merge[:12], why)  # the branch head to signal instead
+            self.assertIsNone(ab_recipe_ci.ancestry_refusal(self.repo, self.merge, recipe, queue_at="origin/master"))
+
+    def test_the_signal_command_refuses_the_head_before_the_tag_moves(self):
+        env = {**os.environ, "GH": "false"}
+        done = subprocess.run(
+            ["python3", str(Path(__file__).with_name("ab_recipe_ci.py")), "signal", self.pr_head, SCALING[0], "o/r"],
+            cwd=self.repo, env=env, capture_output=True, text=True)
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("is not on master", done.stderr)
 
 
 class WikidataX4(unittest.TestCase):
