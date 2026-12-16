@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, B5 safety, exactness, route-verification, and scientific-contract review of PR #3503 (decoder-composition--flat-outq-wide-spell-lifetime, project construction) at exact head 0442a36ba25ab45c7b1fda52feda6c666fd9b950, integration as research record if fit, and preparation of a fresh separately registered physical i9 qualification package for project."
 draws_on = ["decoder-composition--flat-outq-wide-spell-lifetime@0442a36ba25ab45c7b1fda52feda6c666fd9b950"]
 base = "9b9e18b4ab8e4b98a769e4557c16fbfd446e6781"
-released = false
+released = true
