@@ -123,8 +123,9 @@ pub mod parallel;
 #[cfg(feature = "phase-counters")]
 #[doc(hidden)]
 pub mod phase;
-// Research only: the placed pool (pooled-division)
-#[cfg(feature = "pooled-division")]
+// The placed pool: its contiguous direct placement serves `decode_parallel` at the measured
+// cell (`placed::contiguous`, #3486); the rest of the module stays research
+mod demand_zero;
 #[doc(hidden)]
 pub mod placed;
 // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
@@ -893,7 +894,6 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
 }
 
 /// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)
-#[cfg(feature = "pooled-division")]
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Inverted {
     /// in the caller's buffer (`pre`)
@@ -909,7 +909,6 @@ pub(crate) enum Inverted {
 /// The run route inverts into `pre` (reused as `decode_owned`'s `take` buffer is); the column
 /// route into `s`'s own buffers. The research oracles (`ideal-*`, `mtf-fold`) are never
 /// consulted: this path decodes for real.
-#[cfg(feature = "pooled-division")]
 pub(crate) fn decode_inverted<I: bwt::InverseBwt>(
     b: &mut block::Symbols,
     k: Kernels,
@@ -1075,7 +1074,22 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
 /// helper thread first-touches it ahead of the copies (`whole`)
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+    if let Some((out, _)) = decode_parallel_direct(data, threads) {
+        return Ok(out);
+    }
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
+}
+
+/// On the measured cell only (`parallel::pool_workers_here`: the i9 unpinned from ten
+/// threads), one guarded attempt decodes straight into one contiguous destination
+/// (`placed::contiguous::budget`, #3486). Admission is only the eligibility test: the
+/// attempt asks for the `threads` requested, as the measured adapter did (its own cap of
+/// ten includes the caller), not the count the old pool takes (nine on the service
+/// topology). Any refusal drops the attempt whole and production decides the result or
+/// the exact error. Returns the output and the workers the attempt used.
+pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
+    parallel::pool_workers_here(threads, Kernels::detect())?;
+    placed::contiguous::budget::attempt_budget(data, threads, placed::contiguous::MAX_OUTPUT)
 }
 
 /// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny

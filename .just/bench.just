@@ -265,18 +265,29 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     "$NEWAB" env > "$W/env.json"
     lscpu > "$W/lscpu.txt"
     rm -f "$W/runs.jsonl"
-    # (the held spinner where NEW's harness has it: runs of 10 threads or fewer)
+    # Which harness drives. NEW's `ab` validates an external ARM@EXE with the `ab validate/1`
+    # protocol, which a release before 0.5.29 does not speak (its `validate` prints usage and
+    # exits 0). bench/legacy_ab.py then has OLD's own driver run both builds as ARM@EXE
+    # children (the bench.yml LEGACY_AB_BASE path) after probing both for the same output,
+    # and refuses every other unsupported arm before any run. `mibz2` is relabelled after.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2 --work "$W") \
+      || { echo "bench-release-scaling: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-scaling: $MODE comparison driven by $DRIVER"
+    # (the held spinner where the driving harness has it: runs of 10 threads or fewer)
     hold=(); hold_cpu=${HOLD_CPU:-auto}
     if [ "$hold_cpu" = off ]; then
       echo "bench-release-scaling: held spinner off (HOLD_CPU=off)"
-    elif grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    elif grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
       echo "bench-release-scaling: held spinner on ($hold_cpu) around runs of 10 threads or fewer"
     else
-      echo "bench-release-scaling: $NEW's ab has no --hold-cpu (before bench 3.8.0): no held spinner"
+      echo "bench-release-scaling: the driving ab has no --hold-cpu (before bench 3.8.0): no held spinner"
     fi
-    "$NEWAB" run "$W/runs.jsonl" --arms "mibz2,mibz2@$OLDAB,lbzip2" \
+    # one paired run, lbzip2 an arm of the same rounds as in a current comparison
+    "$DRIVER" run "$W/runs.jsonl" --arms "$ARMS,lbzip2" \
       --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$W/runs.jsonl" "$RELABEL" mibz2
     "$NEWAB" summary "$W/runs.jsonl" --ref mibz2 | tee "$W/summary.txt"
     lb=$(lbzip2 --version 2>&1 | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)
     files=(--file "wikidata=$W/wikidata.bz2")
@@ -336,12 +347,21 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
     "$NEWAB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"
+    # Which harness drives: as bench-release-scaling. A release before 0.5.29 has no
+    # `ab validate/1`, so its own driver runs both builds as mibz2-whole@EXE children after
+    # bench/legacy_ab.py has probed both for the same output; any other unsupported arm
+    # stops here.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2-whole --work "$W") \
+      || { echo "bench-release-decode-parallel: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-decode-parallel: $MODE comparison driven by $DRIVER"
     hold=(); hold_cpu=${HOLD_CPU:-auto}
-    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
-    "$NEWAB" run "$O/runs.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB" \
+    "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
       --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
     for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
@@ -2612,6 +2632,16 @@ bench-pool-ideal-delivery:
 # Both batch plans and compiled arms of the prefix-budget placement comparison.
 validate-bench-prefix-budget-placement-i9:
     python3 -B research/composition-probes/prefix-budget-placement/validate.py
+
+# The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
+# commit its queue row pins, built, and planned by the code the recipe runs, the older
+# release's own driver included (bench/release_plan_validate.py). Test CI runs these once
+# for every queue row; the workstation admits only those argument sets.
+validate-bench-release-scaling NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-scaling mibz2 {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
 
 # Batch plans, compiled arms, and scorer unit tests for bench-osf-settled-guarded-i9.
 validate-bench-osf-settled-guarded-i9:
