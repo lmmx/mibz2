@@ -5,11 +5,11 @@
   "custodian": "7e980a1f8f3ff689",
   "custody_deadline": "2026-12-16T15:55:41Z",
   "mode": "swarm",
-  "reason": "Preference for executable Wikidata decoder inventions. Six requested, six started, none refused. First independent full clone verified with a separate live atomic hold. Bounded join, no refill. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Preference for executable Wikidata decoder inventions. All six independent clones and distinct live investigation holds verified on origin. Recovery priorities apply to #3481, #3485, #3482, #3499, #3475 and #3503. Finite bounded join, no refusal or refill. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T13:55:41Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T14:02:17Z"
+  "updated_at": "2026-12-16T14:11:46Z"
 }
