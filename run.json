@@ -5,11 +5,11 @@
   "custodian": "c04f08cadd845f8c",
   "custody_deadline": "2026-12-16T12:41:56Z",
   "mode": "swarm",
-  "reason": "pref swarm 6 (owner bound 6, all 6 started, 0 refused): Wikidata x4 0.5.32 acceleration; shared preference: experimental completion, adversarial review, repair, physical qualification, i9 admission and integration of existing decoder-composition candidates. Preflight passed on Peer 1 (isolated clone, Rust 1.99.1 prewarmed, live GitHub/atomic hold verified on origin); Peers 2-6 admitted concurrently in own clones. Finite bounded join active; custody deadline 2026-12-16T12:41:56Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 3 verified terminally retired (idle, depart --repo exit 0, zero holds, PR #3502 review 6369931113 FIT TO QUEUE at 00c6424c7273 confirmed on origin, native kill succeeded, clone preserved on disk). Peers 1, 2, 4, 5, 6 active in bounded join; custody deadline 2026-12-16T12:41:56Z. native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T10:41:56Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T10:48:42Z"
+  "updated_at": "2026-12-16T11:16:14Z"
 }
