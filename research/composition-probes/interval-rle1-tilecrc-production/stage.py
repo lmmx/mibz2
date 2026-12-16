@@ -9,12 +9,16 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PROBE = HERE.relative_to(ROOT)
+# Pinned v0.5.31 baseline `src/` tree (pre-#3577) so staged builds and
+# `validate-bench-interval-rle1-tilecrc-i9` remain exact on post-#3577 `master`.
+BASELINE = "a264d6e965dd982982eafc67d75472ea60091b70"
+SRC_TREE = "e5899f22d6c01ed581c0dabf81cb70fa24aa944d"
+
 INPUTS = (
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
     "README.md",
-    "src",
     "examples",
     "tests",
     "benches",
@@ -32,6 +36,31 @@ def replace_once(text: str, old: str, new: str, label: str) -> str:
     return text.replace(old, new, 1)
 
 
+def _archive_baseline_src() -> bytes:
+    """Return a tar archive of pinned v0.5.31 `src/`, avoiding network when local."""
+    head_tree = subprocess.check_output(
+        ["git", "rev-parse", "HEAD:src"], cwd=ROOT, text=True
+    ).strip()
+    if head_tree == SRC_TREE:
+        return subprocess.check_output(["git", "archive", "HEAD", "src"], cwd=ROOT)
+    try:
+        base_tree = subprocess.check_output(
+            ["git", "rev-parse", f"{BASELINE}:src"], cwd=ROOT, text=True
+        ).strip()
+    except subprocess.CalledProcessError:
+        subprocess.run(
+            ["git", "fetch", "--no-tags", "--depth=1", "origin", BASELINE],
+            cwd=ROOT,
+            check=True,
+        )
+        base_tree = subprocess.check_output(
+            ["git", "rev-parse", f"{BASELINE}:src"], cwd=ROOT, text=True
+        ).strip()
+    if base_tree != SRC_TREE:
+        raise ValueError(f"unexpected baseline src tree {base_tree} != {SRC_TREE}")
+    return subprocess.check_output(["git", "archive", BASELINE, "src"], cwd=ROOT)
+
+
 def stage(dest: Path, kind: str) -> None:
     if kind not in ("stock", "w", "e", "ew"):
         raise ValueError(f"unknown stage kind: {kind}")
@@ -43,6 +72,7 @@ def stage(dest: Path, kind: str) -> None:
     dest.mkdir(parents=True)
     archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, str(PROBE)], cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
+    subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=_archive_baseline_src())
     probe = dest / PROBE
     if kind != "stock":
         bp.apply_overlay(dest, include_unit_tests=False, arm_mode=kind, probe_dir=probe)

@@ -22,6 +22,7 @@ import coop_measure as cm  # noqa: E402
 RECIPE = "bench-interval-rle1-tilecrc-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
 WIKIDATA_EXPECTED_HASH = "0bb184f44d120804"
+BASELINE_SRC_TREE = "e5899f22d6c01ed581c0dabf81cb70fa24aa944d"
 ARMS = (
     "stock_lent",
     "w_lent",
@@ -43,7 +44,7 @@ def require(ok: bool, message: str) -> None:
 
 def carry(plan: dict, pin: str) -> None:
     require(bool(re.fullmatch("[0-9a-f]{40}", pin)), "expected a full 40-hex SHA")
-    src = ["src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "examples"]
+    non_src = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "examples"]
     harness = [
         "bench/" + n + ".py"
         for n in ("cooperative", "coop_measure", "coop_decoder", "primary_tradeoff")
@@ -68,9 +69,16 @@ def carry(plan: dict, pin: str) -> None:
         actual = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         require(actual == digest, f"stale build digest for {rel}: {actual} != {digest}")
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
+    base_src_tree = subprocess.check_output(
+        ["git", "rev-parse", f"{base}:src"], cwd=ROOT, text=True
+    ).strip()
+    require(
+        base_src_tree == BASELINE_SRC_TREE,
+        f"unexpected baseline src tree {base_src_tree} != {BASELINE_SRC_TREE}",
+    )
     for a, b, paths in [
-        (base, candidate, src + harness),
-        (candidate, pin, src + harness + frozen),
+        (base, candidate, non_src + harness),
+        (candidate, pin, non_src + harness + frozen),
     ]:
         subprocess.run(
             ["git", "diff", "--exit-code", "--quiet", a, b, "--", *paths],
