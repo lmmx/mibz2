@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3498-osf-settled-dae44df8"
+holder = "antigravity"
+instance = "ac68d6d340998809"
+session = "116062970a1b"
+claimed_at = "2026-12-16T10:58:05+00:00"
+expires = "2026-12-16T18:58:05+00:00"
+owned_paths = ["research/composition-probes/review-3498-osf-settled-dae44df8/"]
+mechanisms = ["independent-review-3498-dae44df8"]
+programmes = ["decoder-composition"]
+question = "Independent adversarial, safety, exactness, and frozen-contract review of PR #3498 (osf-page-settlement-guarded-production, bench-osf-settled-guarded-i9) at exact head dae44df851566e61256a67333b21bc563954aee2 for physical i9 queueing fitness and incremental settlement-vs-spelling attribution."
+draws_on = ["decoder-composition--osf-page-settlement-guarded-production@dae44df851566e61256a67333b21bc563954aee2"]
+base = "682f189a82e3dad5a4899b9e09965ac04320da85"
+released = false
