@@ -1,0 +1,11 @@
+stage,elapsed_s,cpu_s,exit
+initial_allowance,,25,
+fixtures,310.07,154.854,0
+development_oracle,43.465,8.068,0
+canonical_audit,36.274,6.484,0
+historical_replay,646.649,113.172,0
+paid_builds,803.452,100.875,0
+held_oracle,2.898,0.488,0
+exactness,207.118,46.183,0
+paired_matrix,301.626,127.994,0
+recheck_routes_correction,130.616,17.554,0

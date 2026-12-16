@@ -156,6 +156,34 @@ def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
     return None
 
 
+def queue_branches(cwd, recipe, queue_at="HEAD"):
+    """The branch column of every queue row of the recipe (the branch its ready pin must be on)."""
+    queue = _git(cwd, "show", f"{queue_at}:{QUEUE}")
+    if queue.returncode:
+        raise ValueError(f"cannot read {QUEUE} at {queue_at}: {queue.stderr.strip()}")
+    rows = [line.split() for line in queue.stdout.splitlines() if not line.lstrip().startswith("#")]
+    return sorted({f[1] for f in rows if len(f) > 2 and f[0] == recipe})
+
+
+def ancestry_refusal(cwd, pin, recipe, queue_at="HEAD"):
+    """Refuse a ready pin that is not on the branch the runner requires it to be on.
+
+    bench/await-submit.sh refuses a ready commit that is not an ancestor of origin/<branch>. A
+    queue PR's squash-merge has the same tree as its head but a different commit, so the head
+    (which carries the rows and passed CI) is not on the branch; its merge commit is."""
+    for branch in queue_branches(cwd, recipe, queue_at):
+        ref = f"origin/{branch}"
+        if _git(cwd, "rev-parse", "-q", "--verify", f"{ref}^{{commit}}").returncode:
+            continue  # a branch this checkout cannot see is not judged here; the runner judges it
+        if _git(cwd, "merge-base", "--is-ancestor", pin, ref).returncode:
+            head = _git(cwd, "rev-parse", "--short=12", ref).stdout.strip()
+            return (
+                f"{pin[:12]} is not on {branch} (a squash-merged PR's head is not; its merge commit is): "
+                f"the runner would refuse it; signal a commit on {branch}, whose head is {head}, that carries the queue rows"
+            )
+    return None
+
+
 def _checks(repo, pin):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("workstation queue does not name a GitHub repository")
@@ -189,7 +217,9 @@ def signal(pin, recipe, repo):
     if not re.fullmatch(r"[0-9a-f]{40}", pin):
         raise SystemExit("a ready signal needs the exact commit")
     try:
-        problem = signal_refusal(Path.cwd(), pin, recipe, lambda: _checks(repo, pin))
+        problem = ancestry_refusal(Path.cwd(), pin, recipe) or signal_refusal(
+            Path.cwd(), pin, recipe, lambda: _checks(repo, pin)
+        )
     except (ValueError, OSError, subprocess.SubprocessError) as e:
         raise SystemExit(f"cannot verify benchmark validation: {e}") from None
     if problem:

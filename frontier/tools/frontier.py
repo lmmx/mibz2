@@ -4193,6 +4193,16 @@ def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
     return lines
 
 
+def workstation_refusals(rows, mod, queue_state):
+    """Unresolved refusal receipts (a job the runner saw and would not start), as pairs for
+    frontier/tools/workstation_receipts.py's refusal_lines; [] when none or unreadable."""
+    if mod is None:
+        return []
+    refusals, _ = mod.read_refusals(cwd=str(ROOT.parent))
+    current = {r: sha for r, sha in (queue_state.get("runnable") or [])} if queue_state else {}
+    return mod.unresolved_refusals(refusals, rows, current)
+
+
 def workstation_report():
     """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
     claims = load("claims")
@@ -4205,6 +4215,9 @@ def workstation_report():
         print(f"- unknown: {error}")
     else:
         print("\n".join(mod.lines(rows, error)))
+        refused = mod.refusal_lines(workstation_refusals(rows, mod, queue_state), limit=8)
+        if refused:
+            print("\n".join(refused))
     print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
@@ -6645,7 +6658,11 @@ def brief(can, rules=False, full=False):
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
     ws_rows, ws_error, ws_mod = workstation_receipt_rows()
-    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    ws_lines = (
+        ws_mod.brief_lines(ws_rows, ws_error, workstation_refusals(ws_rows, ws_mod, queue_state))
+        if ws_mod
+        else [f"- unknown: {ws_error}"]
+    )
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"
