@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can composing four orthogonal demonstrated mechanisms across the physical i9 #3437 CE priority zone and pooled buffer lifetime — (1) 1-pass guarded flat OutQ + O(256) injectivity (#3488), (2) uniform branchless FlatSlice + register-cached (word_x,word_y) + pre-copy LONG dedup (#3487), (3) zero-copy register-packed wide-bitmask collective spelling + packed-u16 evacuation (#3481) tested against economical PackedQuantumV4 (#3482) and earned 8 KiB OSF page settlement (#3473/#3489), and (4) safe large/small buffer-class lifetime preservation (#3488) — compose without losing constituent gains, survive pooled scheduling (BzReader::parallel_in_memory, BzReader::parallel) and complete contiguous whole-output (decode_parallel) on Wikidata x4, preserve exact bytes/malformed/guard parity, and produce a review-ready physical i9 cooperative comparison?"
 checkpoint = "research/flat-outq-wide-spell-lifetime"
 base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
-released = false
+released = true
