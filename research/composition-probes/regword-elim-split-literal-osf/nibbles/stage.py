@@ -32,7 +32,7 @@ def module(path):
     return mod
 
 
-def nibbles(src):
+def nibbles(src, arm):
     page = src / "open/out_tail_tour.rs"
     t = page.read_text()
     t = '#![forbid(unsafe_code)]\n' + t[t.index('use super::{long_word, INLINE, LONG};'):]
@@ -53,6 +53,13 @@ def nibbles(src):
                 store(&batch[lane], (&mut out[base..base + Q_BYTES]).try_into().unwrap());
 ''' + t[j:]
     t += '\n' + (P / 'nibbles.rs').read_text().replace('//!', '//')
+    if arm == "pairs":
+        # Use exactly the same dictionary and evacuation as nib.
+        start = t.index("#[inline(always)]\nfn store(")
+        dictionary = t[t.index("struct Dictionary<"):t.index("impl Dictionary<")]
+        pair = (P / "pairs.rs").read_text().replace("//!", "//")
+        tail = t.index("impl Arena {", start)
+        t = t[:start] + dictionary + pair + "\n" + t[tail:]
     page.write_text(t)
 
 
@@ -102,8 +109,8 @@ def stage(name, arm, mode, instrument, tests=False):
         clean_text = clean.strip_timers_from_v4(raw.decode())
         assert "probe_mode" not in clean_text
         (src / "open/packed_quantum_v4.rs").write_text(clean_text)
-    if arm == "nib":
-        nibbles(src)
+    if arm in ("nib", "pairs"):
+        nibbles(src, arm)
     path = src / "open.rs"
     text = path.read_text()
     if arm == "pq":
@@ -144,7 +151,7 @@ def build(folder, driver="decode.rs"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("arms", nargs="+", choices=["stock", "b3", "pq", "nib"])
+    parser.add_argument("arms", nargs="+", choices=["stock", "b3", "pq", "nib", "pairs"])
     parser.add_argument("--mode", choices=["direct", "api"], default="direct")
     parser.add_argument("--instrument", choices=["plain", "oracle", "route", "meter"], default="plain")
     parser.add_argument("--tests", action="store_true")

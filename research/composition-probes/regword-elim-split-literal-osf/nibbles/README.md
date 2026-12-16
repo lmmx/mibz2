@@ -167,3 +167,28 @@ executables count in a whole-output comparison. Rank by the geometric
 mean combined-stage ratio for all eight, no trimming. Also retain
 independent route-only checks. If the position planes lose to the
 original, keep the original in the final screen.
+
+### Final screen plan, before any held-out call
+
+* Primary, eight pairs of fresh direct ten-thread x4 calls. Every round
+  includes stock, B3, PackedQuantumV4 and exactly one of nib and pairs,
+  determined by the stage ranking above. The strongest comparator is the
+  faster of B3 and PackedQuantumV4 by paired geometric mean API ratio to
+  stock in this cell. The 3% peak RSS guard uses the ratio of geometric
+  means of per-process peaks.
+* Two guards with eight pairs each. Compare stock and the candidate on
+  the untouched ten windows at the same direct ten-thread setting, and
+  on x4 through the untouched public admission check at ten threads.
+  Record a material API loss when the guard ratio exceeds 1.03 and its
+  lower endpoint exceeds 1. Show uncertainty and all point estimates
+  even where this cannot detect a loss.
+* Before each cell verify every full result against the reference file,
+  including each of four copies. Distinct diagnostic route builds may
+  print placement, budget, epochs, fallback and movement counts. Their
+  intervals, RSS and debug checks do not score. The API benchmark uses
+  the original uninstrumented release build method. Seeds 7482, 7483
+  and 7484 respectively determine independent shuffled and reversed
+  pairs, with each pair optionally protected by the shared advisory lock.
+  Timing order is primary, held out, ordinary admission. An incomplete
+  cell is inconclusive. The finite cap in the first registration applies
+  across the entire investigation.

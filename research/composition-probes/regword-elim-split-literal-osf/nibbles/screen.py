@@ -1,6 +1,7 @@
 """Paired fresh-process screens. Run one batch at a time under an external advisory lock."""
 import argparse
 import csv
+import fcntl
 import hashlib
 import os
 import random
@@ -52,6 +53,9 @@ def run(binary, data, expected, threads, exact):
         assert length == expected.stat().st_size * (4 if data.stem == "x4" else 1)
         route = {k: 0 for k in ["placed", "tours", "steps", "fallbacks", "fallsteps", "active",
                                  "metered", "pages", "tape", "phase1", "phase2"]}
+        if "route" in str(binary):
+            route.update(dict(epochs=0, epoch_peak=0, reserve=0, literals=0, short=0, long=0,
+                              long_bytes=0, copied=0, reopened=0))
         for line in notes:
             f = line.split("\t")
             if f[0] == "placed":
@@ -65,6 +69,16 @@ def run(binary, data, expected, threads, exact):
                 route["fallsteps"] += int(f[1])
             elif f[0] == "b3":
                 route["active"] += f[1] == "true"
+            elif f[0] == "moves":
+                keys = ["literals", "short", "long", "long_bytes", "copied", "reopened"]
+                assert len(f) == len(keys) + 1
+                for key, value in zip(keys, f[1:]):
+                    route[key] += int(value)
+            elif f[0] == "reserve":
+                route["reserve"] = int(f[1])
+            elif f[0] == "epoch":
+                route["epochs"] += 1
+                route["epoch_peak"] = max(route["epoch_peak"], int(f[1]))
             elif f[0] == "meter":
                 route["metered"] += 1
                 route["pages"] += int(f[2])
@@ -91,6 +105,8 @@ if __name__ == "__main__":
     ap.add_argument("--exact", action="store_true")
     ap.add_argument("--budget", type=int, required=True, help="CPU seconds remaining for this batch")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--lock", help="share the advisory lock for each order/reverse pair")
+    ap.add_argument("--until", type=float, help="latest Unix time for another child")
     args = ap.parse_args()
     data, expected, threads, mode = cell(args.spec)
     binaries = {arm: OUT / f"{arm}-{mode}-{args.instrument}/run" for arm in args.arms}
@@ -99,13 +115,19 @@ if __name__ == "__main__":
     order = args.arms[:]
     rows = []
     fold = None
+    lock = open(args.lock, "a") if args.lock else None
     with open(args.out, "x") as table:
         for r in range(args.rounds):
             if r % 2 == 0:
+                if lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX)
                 rng.shuffle(order)
             else:
                 order.reverse()
             for pos, arm in enumerate(order):
+                if args.until and time.time() >= args.until:
+                    print("# stopped at UTC boundary", file=table)
+                    raise SystemExit("time boundary")
                 row = dict(spec=args.spec, build=args.instrument, exact=int(args.exact), arm=arm,
                            sha256=pins[arm], rep=r + 1, pos=pos + 1)
                 try:
@@ -126,3 +148,5 @@ if __name__ == "__main__":
                 print(r + 1, arm, row["api"] * 1e-6, round(cpu, 3), flush=True)
                 if cpu >= args.budget and (r + 1, pos + 1) != (args.rounds, len(order)):
                     raise SystemExit("batch CPU stop")
+            if lock and r % 2:
+                fcntl.flock(lock, fcntl.LOCK_UN)
