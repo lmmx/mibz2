@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3588-project-rle1-crc"
+holder = "antigravity"
+instance = "7a889e531f649da0"
+session = "837766219623"
+claimed_at = "2026-12-16T23:13:28+00:00"
+expires = "2026-12-17T07:13:28+00:00"
+owned_paths = ["research/composition-probes/review-3588-project-rle1-crc/"]
+mechanisms = ["review-3588-e1857241"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head adversarial, B5 unsafe-memory, Runs state reset, RLE1/CRC seam, output lifetime/placement, route-activation, and frozen-scorer review of PR #3588 (decoder-composition--project-rle1-crc-direct-i9, bench-project-rle1-crc-direct-i9) at exact head e1857241901b2e05a7b73b378ec991718ebd5931."
+draws_on = ["decoder-composition--project-rle1-crc-direct-i9@e1857241901b2e05a7b73b378ec991718ebd5931"]
+base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
+released = false
