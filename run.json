@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "7e980a1f8f3ff689",
   "custody_deadline": "2026-12-16T15:55:41Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference for executable Wikidata decoder inventions. One of six started for own-clone preflight, Rust 1.99.1 warmed, finite bounded join. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-16T13:55:41Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-16T13:55:41Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-16T13:56:20Z"
 }
