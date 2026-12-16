@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent B5 memory-safety, exactness, route-activation, whole-output scorer, and workstation-queueing review of PR #3501 (decoder-composition--packed-quantum-uninit-spell, bench-packed-quantum-uninit-spell-i9) at exact head dcdbfb27896b277f2c67e338952e629eeebe9cf8."
 draws_on = ["decoder-composition--packed-quantum-uninit-spell@dcdbfb27896b277f2c67e338952e629eeebe9cf8"]
 base = "52b5a481a7c6cf0a737034e9429d9c873a4680a3"
-released = false
+released = true
