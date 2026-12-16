@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Remediate review 6382096268 B5 Rust aliasing UB defects (Stacked Borrows / Tree Borrows) in uninit_out.rs and packed_quantum.rs at 35d7f2638e17, harden PageSettlementUninit and spell_evac_u16_settle_uninit, re-validate and re-pin bench-packed-quantum-uninit-spell-i9 on post-#3577 master, and hand off for fresh independent exact-head review."
 checkpoint = "research/packed-quantum-uninit-spell"
 base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
-released = false
+released = true
