@@ -1,14 +1,13 @@
 id = "decoder-composition--speculative-offset-huff-and-gated-build"
-holder = "antigravity-peer4"
-instance = "e2a18052e967033a"
-session = "09b6b4df75ba"
-claimed_at = "2026-12-15T14:02:15+00:00"
-expires = "2026-12-15T18:02:15+00:00"
+holder = "codex"
+instance = "4c133a233cb48e74"
+session = "aba334e7a95b"
+claimed_at = "2026-12-16T14:09:44+00:00"
+expires = "2026-12-16T15:54:44+00:00"
 owned_paths = ["research/composition-probes/speculative-offset-huff-and-gated-build/"]
 mechanisms = ["speculative-offset-parallel-huff-decode", "per-group-usage-gated-huff-build"]
 programmes = ["decoder-composition"]
 question = "Can speculative offset-parallel multi-step Huffman execution over the existing 4 KiB L1d-resident B=10 LUT (zero extra table compilation, zero L1d table multiplication; branchless 2-/3-step lookahead on multi tables and 4-step fixed-stride chains on !multi tables) combined with per-group selector-usage-gated table construction break the serial buf->lut->shlx dependency chain and cut paid entropy acquisition and whole-decode time across Wikidata x4 and contrasting guard corpora?"
-draws_on = ["src/huff.rs@d9441c4703310819668404cd3c80aa8f7192f687", "src/block.rs@d9441c4703310819668404cd3c80aa8f7192f687", "research/composition-probes/budgeted-multilane-entropy/INVESTIGATION.md@d9441c4703310819668404cd3c80aa8f7192f687", "research/composition-probes/tile-mask-through-worker/README.md@d9441c4703310819668404cd3c80aa8f7192f687"]
 checkpoint = "research/speculative-offset-huff-and-gated-build"
-base = "d9441c4703310819668404cd3c80aa8f7192f687"
-released = true
+base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
+released = false
