@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head adversarial, safety (forbid(unsafe_code)), exactness, pinned .31 source & tree identity, scorer carry, compiled validation against current master, route activation, guard corpora, batch cost, CI macOS inspection, and workstation-queueing review of PR #3497 (decoder-composition--interval-rle1-tilecrc-production, bench-interval-rle1-tilecrc-i9) at exact head f7ade6543baff2a1d865cdfb5b79994a136ae425."
 draws_on = ["decoder-composition--interval-rle1-tilecrc-production@f7ade6543baff2a1d865cdfb5b79994a136ae425"]
 base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
-released = false
+released = true
