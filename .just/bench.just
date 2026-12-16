@@ -265,18 +265,29 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     "$NEWAB" env > "$W/env.json"
     lscpu > "$W/lscpu.txt"
     rm -f "$W/runs.jsonl"
-    # (the held spinner where NEW's harness has it: runs of 10 threads or fewer)
+    # Which harness drives. NEW's `ab` validates an external ARM@EXE with the `ab validate/1`
+    # protocol, which a release before 0.5.29 does not speak (its `validate` prints usage and
+    # exits 0). bench/legacy_ab.py then has OLD's own driver run both builds as ARM@EXE
+    # children (the bench.yml LEGACY_AB_BASE path) after probing both for the same output,
+    # and refuses every other unsupported arm before any run. `mibz2` is relabelled after.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2 --work "$W") \
+      || { echo "bench-release-scaling: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-scaling: $MODE comparison driven by $DRIVER"
+    # (the held spinner where the driving harness has it: runs of 10 threads or fewer)
     hold=(); hold_cpu=${HOLD_CPU:-auto}
     if [ "$hold_cpu" = off ]; then
       echo "bench-release-scaling: held spinner off (HOLD_CPU=off)"
-    elif grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    elif grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
       echo "bench-release-scaling: held spinner on ($hold_cpu) around runs of 10 threads or fewer"
     else
-      echo "bench-release-scaling: $NEW's ab has no --hold-cpu (before bench 3.8.0): no held spinner"
+      echo "bench-release-scaling: the driving ab has no --hold-cpu (before bench 3.8.0): no held spinner"
     fi
-    "$NEWAB" run "$W/runs.jsonl" --arms "mibz2,mibz2@$OLDAB,lbzip2" \
+    # one paired run, lbzip2 an arm of the same rounds as in a current comparison
+    "$DRIVER" run "$W/runs.jsonl" --arms "$ARMS,lbzip2" \
       --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$W/runs.jsonl" "$RELABEL" mibz2
     "$NEWAB" summary "$W/runs.jsonl" --ref mibz2 | tee "$W/summary.txt"
     lb=$(lbzip2 --version 2>&1 | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)
     files=(--file "wikidata=$W/wikidata.bz2")
@@ -332,26 +343,68 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     fi
     python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
     [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    # RELEASE_DP_X4=1 (set by bench-release-decode-parallel-x4 only) adds Wikidata x4, four copies
+    # of the corpus end to end (838,800,784 output bytes), as a second file beside the x1 one.
+    extra=({{FILES}})
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+      extra=("$W/wikidata-x4.bz2" "${extra[@]}")
+    fi
     threads="{{THREADS}}"
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
     "$NEWAB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"
+    # Which harness drives: as bench-release-scaling. A release before 0.5.29 has no
+    # `ab validate/1`, so its own driver runs both builds as mibz2-whole@EXE children after
+    # bench/legacy_ab.py has probed both for the same output; any other unsupported arm
+    # stops here.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2-whole --work "$W") \
+      || { echo "bench-release-decode-parallel: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-decode-parallel: $MODE comparison driven by $DRIVER"
     hold=(); hold_cpu=${HOLD_CPU:-auto}
-    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
-    "$NEWAB" run "$O/runs.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    # RELEASE_DP_X4=1 measures the shipped call as a user's process runs it: unrestricted, every
+    # online CPU (`--unpinned`, as the cooperative i9 plans do), not pinned to cores 0-9 with a
+    # spinner held beside it. 0.5.31's direct contiguous placement is chosen only on that
+    # unrestricted i9 cell (`pool_workers_here`), so the pinned release run never exercises it.
+    placement=(--spread "${hold[@]}")
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      grep -qa -- '--unpinned' "$DRIVER" \
+        || { echo "bench-release-decode-parallel: $DRIVER has no --unpinned (before 0.5.30)"; exit 1; }
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+    fi
+    "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
+      --threads "$threads" --rounds {{ROUNDS}} "${placement[@]}" "$W/wikidata.bz2" "${extra[@]}"
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    # which route each cell took, from the threads the harness observed: the pool names its
+    # workers mibz2-N beside mibz2-scan; direct placement's workers are unnamed (inferred, not asserted)
+    python3 bench/release_scaling.py route "$O/runs.jsonl" | tee "$O/dispatch.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
-    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    for f in "${extra[@]}"; do files+=(--file "$(basename "$f" .bz2)=$f"); done
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
       --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
       --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
-      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+      --note "${RELEASE_DP_X4:+Unrestricted (every online CPU, no held spinner). }Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
+
+# Whole-output decode_parallel on Wikidata x4 as well as x1: the same recipe, the same harness
+# arm (`mibz2-whole`, the complete public call returning one contiguous Vec<u8>; ab records
+# `api_s`, `wall`, `cpu` and `rss_kb` per paired round) and the same hold, with the corpus four
+# times over (838,800,784 output bytes) added beside x1; the record keeps `wikidata` and
+# `wikidata-x4` apart. It runs unrestricted (`--unpinned`: every online CPU, nothing held), the
+# condition under which the shipped call chooses direct placement at all; the plain release
+# recipe pins to cores 0-9 and never does. Ten threads are the primary cell; 20 brackets it. Its queue row is
+# args=NEW,OLD with refs= exactly like bench-release-decode-parallel's, and its validator
+# checks the same plan.
+#   just bench-release-decode-parallel-x4 v0.5.31 v0.5.30
+bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
@@ -2608,3 +2661,28 @@ bench-compact-flat-pshl-i9:
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
+
+# Both batch plans and compiled arms of the prefix-budget placement comparison.
+validate-bench-prefix-budget-placement-i9:
+    python3 -B research/composition-probes/prefix-budget-placement/validate.py
+
+# Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
+validate-bench-direct-spell-fused-clmul-i9:
+    python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
+
+# The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
+# commit its queue row pins, built, and planned by the code the recipe runs, the older
+# release's own driver included (bench/release_plan_validate.py). Test CI runs these once
+# for every queue row; the workstation admits only those argument sets.
+validate-bench-release-scaling NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-scaling mibz2 {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-x4 NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
+
+# Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
+validate-bench-cross-stage-spell-direct-i9:
+    python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py

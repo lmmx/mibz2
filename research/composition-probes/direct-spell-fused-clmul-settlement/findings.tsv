@@ -1,0 +1,15 @@
+arm	environment	corpus	threads	rounds	metric	value	vs_stock	ci_lo	ci_hi	wins	status	notes
+0:stock	callgrind_x86_64	wikidata_x1	2	1	Ir_total	3449511545	1.0000	1.0000	1.0000	-	control	Dr=752.32M Dw=493.65M D1mr=48.16M D1mw=11.67M (decoder-only Ir=3377.41M)
+4:full+unfus	callgrind_x86_64	wikidata_x1	2	1	Ir_total	2854801748	0.8276	-	-	-	measured	Dr=550.41M Dw=303.79M D1mr=39.94M D1mw=11.47M (decoder-only Ir=2782.70M -17.61%)
+5:full+fus2	callgrind_x86_64	wikidata_x1	2	1	Ir_total	2840202176	0.8234	-	-	-	winner	Dr=529.51M Dw=304.24M D1mr=39.93M D1mw=11.43M (decoder-only Ir=2768.10M -18.04%)
+0:stock	vm_open_2t	wikidata_x1	2	12	wall_ms_med	312.70	1.0000	1.0000	1.0000	0/12	control	Exploratory VM paired ablation (real OpenCells 2T)
+1:direct_v2	vm_open_2t	wikidata_x1	2	12	wall_ms_med	294.08	0.9399	0.9192	0.9611	11/12	measured	2x hoisted direct-page spell + packed-u16 evac + copy_long_slice + bounds-free fast chase
+2:dir_v2+unfus	vm_open_2t	wikidata_x1	2	12	wall_ms_med	297.36	0.9459	0.8934	1.0014	10/12	measured	1 + local 8 KiB unfused PageSettlement<false>
+3:dir_v2+fus2	vm_open_2t	wikidata_x1	2	12	wall_ms_med	289.85	0.9511	0.8669	1.0434	11/12	measured	1 + local 8 KiB early-break AVX2+PCLMULQDQ PageSettlement<true>
+4:full+unfus	vm_open_2t	wikidata_x1	2	12	wall_ms_med	285.96	0.8963	0.8726	0.9206	12/12	measured	2 + AVX2 branchless process_chunk_slot8_avx2 + O(256) Runs::injective
+5:full+fus2	vm_open_2t	wikidata_x1	2	12	wall_ms_med	280.63	0.8852	0.8644	0.9066	12/12	winner	3 + AVX2 branchless process_chunk_slot8_avx2 + O(256) Runs::injective (-32.07 ms)
+5:full+fus2	vm_open_2t	runs	2	10	wall_ms_med	3.34	1.0331	0.9119	1.1705	7/10	guard_ok	med 3.34ms vs stock 3.50ms (7/10 wins)
+5:full+fus2	vm_open_2t	pattern	2	10	wall_ms_med	9.36	1.0523	0.8482	1.3055	3/10	guard_ok	med 9.36ms vs stock 9.70ms
+5:full+fus2	vm_open_2t	records	2	10	wall_ms_med	34.00	1.0060	0.9613	1.0527	5/10	guard_ok	flat vs stock 32.70ms (5/10 wins)
+p1_xmm_fused	vm_open_2t	wikidata_x1	2	10	wall_ms_med	297.54	0.8971	0.8477	0.9493	9/10	abandoned	128-bit XMM non-early-break clmul_update_detect_rle1 cost 242.7M Ir vs 187.7M unfused; replaced by early-break AVX2+PCLMULQDQ
+p1_w1_branch	vm_open_2t	wikidata_x1	2	10	wall_ms_med	318.84	0.9561	-	-	-	abandoned	w==1 scalar branch in process_chunk_slot8 regressed +21ms from branch misprediction; replaced by branchless AVX2 32B store

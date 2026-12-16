@@ -159,15 +159,17 @@ def _version(v: str) -> tuple[int, ...] | None:
 
 
 def newest_first(dirs: list[Path]) -> list[Path]:
-    """Runs newest first: by the recorded date, then by the release measured, as a version.
+    """Runs newest first: by the release measured, as a version, then by the recorded date.
 
     Not by directory name: on one date, "…-0.5.9" sorts after "…-0.5.10" as text, which put
-    0.5.9's run at the top once 0.5.10's was recorded the same day.
+    0.5.9's run at the top once 0.5.10's was recorded the same day. Not by date first either:
+    a run recovered after its release's successor was recorded (0.5.29's, recorded on 16
+    December after 0.5.30's on the 15th) would be shown first and displace the newest release.
     """
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
         ref = meta.get("arms", {}).get(meta.get("ref"), "")
-        return (meta.get("date", ""), _version(ref) or (), d.name)
+        return (_version(ref) or (), meta.get("date", ""), d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
@@ -337,7 +339,7 @@ def dp_records() -> list[Path]:
 
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
-        return (meta.get("date", ""), _version(_dp_pair(meta)[0]) or (), d.name)
+        return (_version(_dp_pair(meta)[0]) or (), meta.get("date", ""), d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
@@ -500,14 +502,14 @@ def dp_lineage(runs: list[dict]) -> list[dict]:
 
 
 def im_records() -> list[Path]:
-    """The in-memory reader's records, newest first (release before screen on one date)."""
+    """The in-memory reader's records, newest release first (release before screen on one date)."""
     if not IM_RUNS.exists():
         return []
     dirs = [p for p in IM_RUNS.glob("*/") if (p / "meta.json").exists() and (p / "cells.json").exists()]
 
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
-        return (meta.get("date", ""), _version(meta.get("release", "")) or (), meta.get("kind") == "release", d.name)
+        return (_version(meta.get("release", "")) or (), meta.get("date", ""), meta.get("kind") == "release", d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
