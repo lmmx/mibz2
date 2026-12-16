@@ -218,9 +218,12 @@ pub(crate) fn run() {
         queue();
         println!("queue ok");
     }
-    walk::<true, true>();
-    println!("compact walk ok");
-    walk::<false, false>();
-    println!("walk ok");
-    random_columns();
+    #[cfg(not(queue_miri))]
+    {
+        walk::<true, true>();
+        println!("compact walk ok");
+        walk::<false, false>();
+        println!("walk ok");
+        random_columns();
+    }
 }

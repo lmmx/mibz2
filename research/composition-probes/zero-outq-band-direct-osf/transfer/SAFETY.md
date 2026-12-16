@@ -153,3 +153,28 @@ first witness, a shifted rank the second, and a wrong last byte of a
 LONG copy the third. The unperturbed binary must pass all three. These
 are value faults, so detecting them does not first require executing
 undefined behaviour.
+
+## Evidence and limits of this review
+
+[Native U3_full](logs/native.txt) on Rust 1.99.1, opt 3 and fat LTO
+completed both tour formats, the queue and dictionary cases, and all
+7,200 plain-inverse comparisons. The [first fault run](logs/mutations-first.txt)
+and [repeated run](logs/mutations-final.txt) each caught all three value
+mutations at their intended checks. Both intact controls succeeded. The
+second version compares slices, with one check for the original prefix
+and one for its possible repetition. This accounts for the changed LONG
+assertion line number.
+
+The Miri interpreter was from Rust 1.102.0-nightly
+`2c3183f9cef74f42992e26affac98c07c2e24ac2`, x86-64 Linux, with
+`-Zmiri-strict-provenance`. The first combined execution completed its
+dictionary and queue assertions, then used an excessively slow iterator
+to compare the emitted words. I stopped this superseded process after
+a separate [tour execution](logs/miri-tour.txt) finished both formats
+and all twelve small differential cases (15,852 rows). The interrupted
+run is partial. It is not the result of a complete Miri check. I
+compared the two generated source trees. Only the assertion harness
+differed. Under Miri the mode was always U3_full. No safety property
+of the production crate, general absence of undefined behaviour, future
+integration, or alternate mode combinations follows from these finite
+witnesses.

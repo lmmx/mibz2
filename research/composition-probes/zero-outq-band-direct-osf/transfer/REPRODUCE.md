@@ -62,9 +62,13 @@ python3 -B "$D/build.py" audit
 "$T/audit/audit"
 python3 -B "$D/mutate.py"
 cargo +nightly miri setup
-"$(rustup which --toolchain nightly miri)" \
-  --sysroot "$(cargo +nightly miri setup --print-sysroot)" --edition=2021 \
-  --cfg 'feature="out-scratch-flat"' -Zmiri-strict-provenance "$T/audit/src/lib.rs"
+for part in queue_miri tour_miri
+do
+  "$(rustup which --toolchain nightly miri)" \
+    --sysroot "$(cargo +nightly miri setup --print-sysroot)" --edition=2021 \
+    --cfg 'feature="out-scratch-flat"' --cfg "$part" \
+    -Zmiri-strict-provenance "$T/audit/src/lib.rs" || exit 1
+done
 ```
 
 ## End-to-end calls
@@ -171,3 +175,57 @@ do
   MIBZ2_AUDIT_ARM="$arm" "$T/audit-other"
 done
 ```
+
+For the two recorded focused library subsets, after the early release
+test binary exists use its actual filename from cargo's output or the
+following filters in the staged directory. The late standalone
+assertions are the `--tests late` command above.
+
+```sh
+(
+  cd "$T/early-tests" || exit 1
+  for part in open::ticket:: placed::contiguous::
+  do
+    taskset -c 0-3 cargo test --release --offline --locked --lib -- \
+      --test-threads=1 "$part" || exit 1
+  done
+)
+```
+
+### Exact source identity
+
+[The measured crates](logs/paid-sources.txt) are fingerprinted with
+the same path and byte hashing as [the native mirror](unforced.py).
+I compared every staged Rust file between each direct arm and the
+corresponding native mirror. All differences are the one admission
+line and, in early only, an additional `#[cfg(test)]` module. The
+first early build was staged before those two tests were added. The
+test module is excluded in every timing build. The regenerated early
+crate does have later source line numbers in its tape impl. For the
+exact historical early source, including line numbers, use this
+replacement for the ordinary early build command in a fresh target.
+
+```sh
+python3 -B "$D/build.py" --stage-only early
+python3 -B - "$T/early/src/open/ticket.rs" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+s = path.read_bytes()
+start = s.index(b'#[cfg(test)]\nmod tests {')
+end = s.index(b'impl Tape {', start)
+path.write_bytes(s[:start] + s[end:])
+PY
+driver=$PWD/$D/driver.rs
+(
+  cd "$T/early" || exit 1
+  rustc --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Clto=fat \
+    --cfg 'feature="out-scratch-flat"' src/lib.rs --crate-name=mibz2 \
+    --crate-type=rlib -o libmibz2.rlib &&
+  rustc --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Clto=fat \
+    "$driver" --extern mibz2=libmibz2.rlib -o decode
+)
+```
+
+The VM context source digest equals the native stock digest. No
+other differences in any Rust source file were found.

@@ -63,7 +63,12 @@ damage, malformed RLE and mutations of multi-level members. Each arm
 returns an identical stream of lengths and full bytes or complete
 debug errors for requested widths 1, 4 and 10. [The two handoffs and
 both baseline routes](logs/cases-vm-stock-early-late.txt) use the same
-packet as [the legacy check](logs/cases-legacy.txt).
+packet as [the legacy check](logs/cases-legacy.txt) and
+[EW](logs/cases-ew.txt). [The original five optimized calls](logs/preflight-x4.txt)
+and [EW](logs/full-ew-x4-x1-text-runs-random-records.txt) all returned
+exactly 838,800,784 bytes with LE64 sum 8821857777123572288.
+The same byte comparison passed on [one copy](logs/full-vm-stock-early-late-legacy-x1.txt)
+and on [text, runs, random and records](logs/full-vm-stock-early-late-legacy-text-runs-random-records.txt).
 
 [Early-cut delivery](logs/witness-early-x1-x4.txt) at ten requested
 threads used ten workers. On ×4 it published and finished 932 tickets
@@ -77,6 +82,16 @@ moves this queue or copies the entire link allocation. Adding capacities
 over reused objects still counts the same allocation many times. The
 paid RSS, faults, worker count and CPU ultimately decide whether the
 smaller logical handoff is useful.
+
+[Late-cut delivery](logs/witness-late-vm-x1-x4.txt) at ten also
+published and finished all 932 large blocks. It carried 461,528 pages
+across the handoff, or 236,302,336 bytes including the unused portions
+of the last pages. With the 60,503,976 dictionary bytes the live logical
+payload summed over blocks was 296,806,312. The measured sum of the
+tickets' vector capacities was 521,426,432 bytes. This is substantially
+below the early graph's capacity sum, but much higher than the logical
+payload. Estimated savings from payload alone would overstate the
+available memory benefit.
 
 ## Did this just move the output mapping?
 
@@ -103,3 +118,24 @@ this measurement is that even a large reduction in logical intermediate
 traffic can coexist with more mapped storage. The receiver has to bring
 its own private tape or retain typed pages in the pool. Detached
 dictionaries and queues add lifetime overlap too.
+
+## Check the route separately from the clock
+
+The [stock and EW](logs/witness-stock-ew-x4.txt) and
+[legacy](logs/witness-legacy-x4.txt) witnesses also returned ten
+workers on ×4 at ten, and four at four. The unmodified VM witness
+returned the fallback path in both cases. The control arms produce
+zero tickets because they do not implement this handoff. The witness
+programs share the staged decoder source with their corresponding
+timed arms, with added route reporting and lower optimisation.
+No logging appears inside the paid decoder. The mapping trace is a
+second check on placement using the actual [timed builds](logs/build.sha256).
+
+The release-mode early library passed [both hostile ticket tests](logs/ticket-early.txt)
+and [all 21 contiguous-adapter tests](logs/placed-early.txt), including
+bad late checksums, an already written prefix, output limits and the
+exact recovery error. The late build [passed the same ticket assertions](logs/ticket-late.txt)
+in a standalone driver. The two focused tests check page and graph
+reuse with poisoned destination margins, a split cycle and invalid
+or incomplete graphs. They exercise the same ticket implementation
+directly, independent of the machine gate.

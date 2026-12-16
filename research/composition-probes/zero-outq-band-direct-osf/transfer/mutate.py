@@ -30,7 +30,8 @@ subprocess.run(["rustc", "--edition=2021", "--cfg", 'feature="out-scratch-flat"'
 for i, which in enumerate(["BAD_FLAT", "BAD_QUEUE", "BAD_LONG", "BASE"]):
     r = subprocess.run([dst / "bad"], env={**os.environ, which: "1"},
                        capture_output=True, text=True)
-    assert r.stdout.splitlines() == ["flat ok", "queue ok", "walk ok"][:i]
+    phases = ["flat ok", "queue ok", "compact walk ok", "walk ok"]
+    assert r.stdout.splitlines() == phases[:i if which != "BASE" else len(phases)]
     if which == "BASE":
         r.check_returncode()
         print("BASE intact")
