@@ -20,6 +20,9 @@ const NONE_PAGE: u16 = u16::MAX;
 /// Local settlement target chunk size (fits comfortably in 32 KiB L1d alongside dictionary).
 const SETTLE_TARGET: usize = 8192;
 
+/// Phase 1 setup: the eight chase starts, the first run length, and three u16 page lanes.
+type Phase1Setup = ([usize; N], usize, [u16; N], [u16; N], [u16; N]);
+
 /// Outcome of `Arena::try_walk_settle`:
 /// - `NotApplied`: Phase 1 declined (`out` untouched / `edges` restored -> run fallback walk).
 /// - `Finished(crc)`: Block spelled, RLE1-expanded, and CRC-32 computed directly into `out`.
@@ -387,7 +390,7 @@ impl Arena {
         widths: &[u8],
         n: usize,
         out: &mut Vec<u8>,
-    ) -> Option<([usize; N], usize, [u16; N], [u16; N], [u16; N])> {
+    ) -> Option<Phase1Setup> {
         let m = links.len();
         if !(N..=900_000).contains(&m)
             || root as usize >= m

@@ -2,6 +2,8 @@
 //! direct-page hoisted spelling + packed-u16 evacuation + fused AVX2+PCLMULQDQ
 //! local 8 KiB settlement + AVX2 slot8 first-pass candidate.
 
+#![allow(clippy::single_element_loop, clippy::needless_range_loop)]
+
 use super::*;
 use crate::crc;
 use crate::runs::Runs;
