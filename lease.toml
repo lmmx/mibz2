@@ -1,0 +1,11 @@
+id = "whole-output-placement-i9-queue"
+holder = "codex"
+instance = "da1a9ec33d2b08e1"
+session = "5059f4c01d06"
+claimed_at = "2026-12-16T10:12:25+00:00"
+expires = "2026-12-16T18:12:25+00:00"
+owned_paths = []
+mechanisms = []
+base = "0ff829a8bc9331be53cbaa674e000e715f94afb9"
+released = false
+purpose = "consolidation"
