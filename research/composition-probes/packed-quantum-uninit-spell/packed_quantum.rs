@@ -11,9 +11,13 @@
 
 use std::mem::MaybeUninit;
 
+use crate::rle::Run;
+use crate::Kernels;
+
+use super::out_tail_tour::SettleOutcome;
 use super::uninit_out::{
-    repeat_uninit, trace_cycle, write_bytes_uninit, write_long_inline_uninit, write_slot16_uninit,
-    OUT_SLACK,
+    ensure_uninit_cap, raw_uninit_slice, repeat_uninit, trace_cycle, write_bytes_uninit,
+    write_long_inline_uninit, write_slot16_uninit, PageSettlementUninit, OUT_SLACK,
 };
 use super::{long_word, INLINE, LONG};
 
@@ -1049,3 +1053,626 @@ fn spell_evac_packed_pages<const SLOT16: bool, const INLINE_LONG: bool>(
     }
     d.min(n)
 }
+
+// ============================================================================
+// Post-#3577 PackedQuantumV4 + SelfDesc16 driving 8 KiB PageSettlementUninit
+// ============================================================================
+
+impl PackedQuantumArena {
+    /// Packed-quantum Phase 1 (AVX2 PSHUFB / pure-safe SWAR) + collective `tzcnt` Phase 2
+    /// spelling driving `#3577`'s 8 KiB local fused CLMUL/RLE1 `PageSettlementUninit<FUSED>`
+    /// directly on `MaybeUninit<u8>` (`out.len() == 0`), eliminating pre-output zero-fill.
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_walk_settle<
+        const USE_AVX2: bool,
+        const SLOT16: bool,
+        const INLINE_LONG: bool,
+        const FUSED: bool,
+    >(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        if !eligible || slots.len() != widths.len() {
+            return SettleOutcome::NotApplied;
+        }
+        let m = links.len();
+        if !(N..=900_000).contains(&m) || root as usize >= m || !(1..=20).contains(&bits) {
+            return SettleOutcome::NotApplied;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return SettleOutcome::NotApplied;
+        }
+        let max_pages = (n / PAGE_BYTES)
+            .min((m * 4) / PAGE_BYTES)
+            .min(usize::from(NONE_PAGE) - 1);
+        if max_pages < N + 2 {
+            return SettleOutcome::NotApplied;
+        }
+        let need = n + OUT_SLACK;
+        out.clear();
+        if out.capacity() < need {
+            out.reserve(need);
+        }
+
+        self.page_next.clear();
+        self.page_meta.clear();
+        self.page_bound.clear();
+
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            let a = at[i];
+            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
+        });
+        let mut seg_head = [NONE_PAGE; N];
+        let mut seg_tail = [NONE_PAGE; N];
+
+        let phase1 = {
+            // SAFETY: `out.capacity() >= need` and `out.len() == 0`.
+            let buf = unsafe { raw_uninit_slice(out, need) };
+            let res = {
+                #[cfg(target_arch = "x86_64")]
+                if USE_AVX2 && k.avx2 {
+                    // SAFETY: `k.avx2` confirmed AVX2 support.
+                    unsafe {
+                        self.run_phase1_avx2_pshufb(
+                            links,
+                            &initial,
+                            root,
+                            bits,
+                            stop,
+                            n,
+                            max_pages,
+                            buf,
+                            &mut seg_head,
+                            &mut seg_tail,
+                        )
+                    }
+                } else {
+                    self.run_phase1_swar(
+                        links,
+                        &initial,
+                        root,
+                        bits,
+                        stop,
+                        n,
+                        max_pages,
+                        buf,
+                        &mut seg_head,
+                        &mut seg_tail,
+                    )
+                }
+                #[cfg(not(target_arch = "x86_64"))]
+                self.run_phase1_swar(
+                    links,
+                    &initial,
+                    root,
+                    bits,
+                    stop,
+                    n,
+                    max_pages,
+                    buf,
+                    &mut seg_head,
+                    &mut seg_tail,
+                )
+            };
+            if res.is_some() {
+                for &p in &seg_tail {
+                    if p != NONE_PAGE {
+                        let used = (self.page_meta[usize::from(p)] >> 16) as usize;
+                        seal_page_pad(buf, n, p, used);
+                    }
+                }
+            }
+            res
+        };
+
+        for (a, e) in at.into_iter().zip(initial) {
+            links[a] = e;
+        }
+        let Some((path, num_pages)) = phase1 else {
+            return SettleOutcome::NotApplied;
+        };
+
+        let safe_top = n - num_pages * PAGE_BYTES;
+        let mut st = PageSettlementUninit::<FUSED>::new(k, rle_runs);
+        match self.spell_phase2_settle::<SLOT16, INLINE_LONG, FUSED>(
+            &mut st, &path, &seg_head, safe_top, slots, widths, long, n, out, links,
+        ) {
+            Some(crc) => SettleOutcome::Finished(crc),
+            None => SettleOutcome::RetryFromRuns,
+        }
+    }
+
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn spell_phase2_settle<
+        const SLOT16: bool,
+        const INLINE_LONG: bool,
+        const FUSED: bool,
+    >(
+        &mut self,
+        st: &mut PageSettlementUninit<'_, FUSED>,
+        path: &[usize; N],
+        seg_head: &[u16; N],
+        safe_top: usize,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        links: &mut [u32],
+    ) -> Option<u32> {
+        let dict_len = widths.len().min(slots.len());
+        let slots = &slots[..dict_len];
+        let widths = &widths[..dict_len];
+        let mut d = 0usize;
+
+        enum EvacAction<'a> {
+            None,
+            AtPageStart {
+                idx: usize,
+                p: u16,
+            },
+            MidPageLong {
+                idx: usize,
+                p: u16,
+                next_p: u16,
+                qi: usize,
+                q_cnt: usize,
+                last_len: usize,
+                used: usize,
+                pos: usize,
+                w_off: usize,
+                mask: u32,
+                prev: usize,
+                pending_long: &'a [u8],
+            },
+        }
+
+        let mut evac = EvacAction::None;
+
+        'fast: for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let meta = self.page_meta[usize::from(p)];
+                let q_cnt = (meta & 0xFF) as usize;
+                let last_len = ((meta >> 8) & 0xFF) as usize;
+                let used = (meta >> 16) as usize;
+                let bound = usize::from(self.page_bound[usize::from(p)]);
+                let next_p = self.page_next[usize::from(p)];
+
+                if d + bound + OUT_SLACK > safe_top {
+                    evac = EvacAction::AtPageStart { idx, p };
+                    break 'fast;
+                }
+
+                // SAFETY: `d + bound + OUT_SLACK <= safe_top <= page_start(n, p) < n < out.capacity()`,
+                // `out[0..safe_top]` and `out[safe_top..n]` are disjoint, and Phase 1 + `seal_page_pad`
+                // initialized `[page_start(n, p) .. page_start(n, p) + used + PAGE_PAD]`.
+                let dst_ptr = out.as_mut_ptr();
+                let page_ptr = unsafe { out.as_ptr().add(page_start(n, p)) };
+                let mut pos = 0usize;
+
+                for qi in 0..q_cnt {
+                    let q_len = if qi + 1 == q_cnt { last_len } else { QUANTUM };
+                    let mut mask = unsafe {
+                        u32::from_le((page_ptr.add(pos) as *const u32).read_unaligned())
+                    };
+                    let lit_base = pos + 4;
+                    let mut w_off = pos + 36;
+                    if mask == 0 {
+                        unsafe {
+                            std::ptr::copy_nonoverlapping(
+                                page_ptr.add(lit_base),
+                                dst_ptr.add(d),
+                                32,
+                            );
+                        }
+                        d += q_len;
+                        pos = w_off;
+                        continue;
+                    }
+                    let mut prev = 0usize;
+                    while mask != 0 {
+                        let bit = mask.trailing_zeros() as usize;
+                        let run = bit - prev;
+                        let lpos = lit_base + prev;
+                        unsafe {
+                            std::ptr::copy_nonoverlapping(
+                                page_ptr.add(lpos),
+                                dst_ptr.add(d),
+                                16,
+                            );
+                            if run > 16 {
+                                std::ptr::copy_nonoverlapping(
+                                    page_ptr.add(lpos + 16),
+                                    dst_ptr.add(d + 16),
+                                    16,
+                                );
+                            }
+                        }
+                        d += run;
+                        prev = bit + 1;
+                        mask &= mask - 1;
+
+                        let w = usize::from(unsafe {
+                            u16::from_le((page_ptr.add(w_off) as *const u16).read_unaligned())
+                        });
+                        w_off += 2;
+                        let slot = &slots[w];
+                        let len = if SLOT16 { slot[15] } else { widths[w] };
+                        if len == LONG {
+                            let value = long_word(slot, long);
+                            let end = d + value.len();
+                            if end > st.ceiling(n) {
+                                return None;
+                            }
+                            if end + bound + OUT_SLACK > safe_top {
+                                evac = EvacAction::MidPageLong {
+                                    idx,
+                                    p,
+                                    next_p,
+                                    qi,
+                                    q_cnt,
+                                    last_len,
+                                    used,
+                                    pos,
+                                    w_off,
+                                    mask,
+                                    prev,
+                                    pending_long: value,
+                                };
+                                break 'fast;
+                            }
+                            // SAFETY: `end <= safe_top < out.capacity()`, `out.len() == 0`.
+                            let dst_slice = unsafe { raw_uninit_slice(out, end) };
+                            if INLINE_LONG {
+                                write_long_inline_uninit(dst_slice, d, value);
+                            } else {
+                                write_bytes_uninit(dst_slice, d, value);
+                            }
+                            d = end;
+                        } else {
+                            unsafe {
+                                std::ptr::write_unaligned(
+                                    dst_ptr.add(d).cast::<[u8; INLINE]>(),
+                                    *slot,
+                                );
+                            }
+                            d += usize::from(len);
+                        }
+                    }
+                    let tail_run = q_len - prev;
+                    if tail_run > 0 {
+                        let lpos = lit_base + prev;
+                        unsafe {
+                            std::ptr::copy_nonoverlapping(
+                                page_ptr.add(lpos),
+                                dst_ptr.add(d),
+                                16,
+                            );
+                            if tail_run > 16 {
+                                std::ptr::copy_nonoverlapping(
+                                    page_ptr.add(lpos + 16),
+                                    dst_ptr.add(d + 16),
+                                    16,
+                                );
+                            }
+                        }
+                        d += tail_run;
+                    }
+                    pos = w_off;
+                }
+
+                if !st.page(out, &mut d, Some(safe_top), n) {
+                    return None;
+                }
+                p = next_p;
+            }
+        }
+
+        match evac {
+            EvacAction::None => st.complete(out, d, n),
+            EvacAction::AtPageStart { idx, p } => {
+                {
+                    // SAFETY: `out.capacity() >= n + OUT_SLACK` and `out.len() == 0`.
+                    let buf = unsafe { raw_uninit_slice(out, n + OUT_SLACK) };
+                    self.evacuate_remaining_pages(path, idx, p, seg_head, n, buf, links);
+                }
+                spell_evac_packed_pages_settle::<SLOT16, INLINE_LONG, FUSED>(
+                    st,
+                    &self.evac_pages,
+                    links,
+                    d,
+                    slots,
+                    widths,
+                    long,
+                    n,
+                    out,
+                )
+            }
+            EvacAction::MidPageLong {
+                idx,
+                p,
+                next_p,
+                qi,
+                q_cnt,
+                last_len,
+                used,
+                pos: cur_pos,
+                w_off: cur_w_off,
+                mask: cur_mask,
+                prev: cur_prev,
+                pending_long,
+            } => {
+                let mut cur_page_buf = [0u8; PAGE_BYTES];
+                let valid = used + PAGE_PAD;
+                let base = page_start(n, p);
+                // SAFETY: Phase 1 + `seal_page_pad` initialized `[base..base + valid]`, `valid <= PAGE_BYTES`.
+                unsafe {
+                    std::ptr::copy_nonoverlapping(
+                        out.as_ptr().add(base),
+                        cur_page_buf.as_mut_ptr(),
+                        valid,
+                    );
+                }
+                {
+                    // SAFETY: `out.capacity() >= n + OUT_SLACK` and `out.len() == 0`.
+                    let buf = unsafe { raw_uninit_slice(out, n + OUT_SLACK) };
+                    self.evacuate_remaining_pages(path, idx, next_p, seg_head, n, buf, links);
+                }
+
+                let end = d + pending_long.len();
+                if end > st.ceiling(n) {
+                    return None;
+                }
+                // SAFETY: Post-evacuation, `out[0..d]` is 100% initialized, `out.len() == 0`.
+                unsafe {
+                    ensure_uninit_cap(out, d, st.ceiling(n).max(end) + OUT_SLACK);
+                    let dst_slice = raw_uninit_slice(out, end);
+                    if INLINE_LONG {
+                        write_long_inline_uninit(dst_slice, d, pending_long);
+                    } else {
+                        write_bytes_uninit(dst_slice, d, pending_long);
+                    }
+                }
+                d = end;
+
+                let ceiling = st.ceiling(n);
+                // SAFETY: `out.capacity() >= ceiling + OUT_SLACK` and `out.len() == 0`.
+                unsafe {
+                    ensure_uninit_cap(out, d, ceiling + OUT_SLACK);
+                }
+                let q_len0 = if qi + 1 == q_cnt { last_len } else { QUANTUM };
+                let (d_mid, next_pos) = {
+                    let buf = unsafe { raw_uninit_slice(out, ceiling + OUT_SLACK) };
+                    spell_evac_quantum_tail_settle::<SLOT16, INLINE_LONG>(
+                        &cur_page_buf[..valid],
+                        cur_pos,
+                        cur_w_off,
+                        cur_mask,
+                        cur_prev,
+                        q_len0,
+                        d,
+                        slots,
+                        widths,
+                        long,
+                        ceiling,
+                        buf,
+                    )?
+                };
+                d = d_mid;
+                if qi + 1 < q_cnt {
+                    let buf = unsafe { raw_uninit_slice(out, ceiling + OUT_SLACK) };
+                    d = spell_evac_page_from_settle::<SLOT16, INLINE_LONG>(
+                        &cur_page_buf[..valid],
+                        next_pos,
+                        qi + 1,
+                        q_cnt,
+                        last_len,
+                        d,
+                        slots,
+                        widths,
+                        long,
+                        ceiling,
+                        buf,
+                    )?;
+                }
+                if !st.page(out, &mut d, None, n) {
+                    return None;
+                }
+                spell_evac_packed_pages_settle::<SLOT16, INLINE_LONG, FUSED>(
+                    st,
+                    &self.evac_pages,
+                    links,
+                    d,
+                    slots,
+                    widths,
+                    long,
+                    n,
+                    out,
+                )
+            }
+        }
+    }
+}
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_quantum_tail_settle<const SLOT16: bool, const INLINE_LONG: bool>(
+    page: &[u8],
+    pos: usize,
+    mut w_off: usize,
+    mut mask: u32,
+    mut prev: usize,
+    q_len: usize,
+    mut d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    ceiling: usize,
+    buf: &mut [MaybeUninit<u8>],
+) -> Option<(usize, usize)> {
+    let lit_base = pos + 4;
+    let dst_ptr = buf.as_mut_ptr().cast::<u8>();
+    let page_ptr = page.as_ptr();
+
+    while mask != 0 {
+        let bit = mask.trailing_zeros() as usize;
+        let run = bit - prev;
+        if d + run > ceiling {
+            return None;
+        }
+        let lpos = lit_base + prev;
+        // SAFETY: `d + run <= ceiling` and `buf.len() >= ceiling + OUT_SLACK` (`OUT_SLACK == 32`).
+        unsafe {
+            std::ptr::copy_nonoverlapping(page_ptr.add(lpos), dst_ptr.add(d), 16);
+            if run > 16 {
+                std::ptr::copy_nonoverlapping(page_ptr.add(lpos + 16), dst_ptr.add(d + 16), 16);
+            }
+        }
+        d += run;
+        prev = bit + 1;
+        mask &= mask - 1;
+
+        let w = usize::from(u16::from_le_bytes([page[w_off], page[w_off + 1]]));
+        w_off += 2;
+        let slot = &slots[w];
+        let len = if SLOT16 { slot[15] } else { widths[w] };
+        if len == LONG {
+            let value = long_word(slot, long);
+            if d + value.len() > ceiling {
+                return None;
+            }
+            if INLINE_LONG {
+                write_long_inline_uninit(buf, d, value);
+            } else {
+                write_bytes_uninit(buf, d, value);
+            }
+            d += value.len();
+        } else {
+            let l = usize::from(len);
+            if d + l > ceiling {
+                return None;
+            }
+            write_slot16_uninit(buf, d, slot);
+            d += l;
+        }
+    }
+    let tail_run = q_len - prev;
+    if tail_run > 0 {
+        if d + tail_run > ceiling {
+            return None;
+        }
+        let lpos = lit_base + prev;
+        unsafe {
+            std::ptr::copy_nonoverlapping(page_ptr.add(lpos), dst_ptr.add(d), 16);
+            if tail_run > 16 {
+                std::ptr::copy_nonoverlapping(page_ptr.add(lpos + 16), dst_ptr.add(d + 16), 16);
+            }
+        }
+        d += tail_run;
+    }
+    Some((d, w_off))
+}
+
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_page_from_settle<const SLOT16: bool, const INLINE_LONG: bool>(
+    page: &[u8],
+    mut pos: usize,
+    start_qi: usize,
+    q_cnt: usize,
+    last_len: usize,
+    mut d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    ceiling: usize,
+    buf: &mut [MaybeUninit<u8>],
+) -> Option<usize> {
+    let dst_ptr = buf.as_mut_ptr().cast::<u8>();
+    let page_ptr = page.as_ptr();
+    for qi in start_qi..q_cnt {
+        let q_len = if qi + 1 == q_cnt { last_len } else { QUANTUM };
+        let mask = u32::from_le_bytes([page[pos], page[pos + 1], page[pos + 2], page[pos + 3]]);
+        let lit_base = pos + 4;
+        let w_off = pos + 36;
+        if mask == 0 {
+            if d + q_len > ceiling {
+                return None;
+            }
+            // SAFETY: `d + q_len <= ceiling`, `buf.len() >= ceiling + 32`, `lit_base + 32 <= page.len()`.
+            unsafe {
+                std::ptr::copy_nonoverlapping(page_ptr.add(lit_base), dst_ptr.add(d), 32);
+            }
+            d += q_len;
+            pos = w_off;
+            continue;
+        }
+        let (nd, next_pos) = spell_evac_quantum_tail_settle::<SLOT16, INLINE_LONG>(
+            page, pos, w_off, mask, 0, q_len, d, slots, widths, long, ceiling, buf,
+        )?;
+        d = nd;
+        pos = next_pos;
+    }
+    Some(d)
+}
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_packed_pages_settle<
+    const SLOT16: bool,
+    const INLINE_LONG: bool,
+    const FUSED: bool,
+>(
+    st: &mut PageSettlementUninit<'_, FUSED>,
+    evac_pages: &[(u32, u32)],
+    links: &[u32],
+    mut d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    raw_n: usize,
+    out: &mut Vec<u8>,
+) -> Option<u32> {
+    if !st.page(out, &mut d, None, raw_n) {
+        return None;
+    }
+    // SAFETY: `links` is an initialized `&[u32]` populated by `evacuate_remaining_pages`.
+    let evac_bytes: &[u8] =
+        unsafe { std::slice::from_raw_parts(links.as_ptr().cast::<u8>(), links.len() * 4) };
+    for &(byte_off, meta) in evac_pages {
+        let ceiling = st.ceiling(raw_n);
+        // SAFETY: Post-evacuation, `out[0..d]` is initialized and `out.len() == 0`.
+        unsafe {
+            ensure_uninit_cap(out, d, ceiling + OUT_SLACK);
+        }
+        let q_cnt = (meta & 0xFF) as usize;
+        let last_len = ((meta >> 8) & 0xFF) as usize;
+        let used = (meta >> 16) as usize;
+        let start = byte_off as usize;
+        let page = &evac_bytes[start..start + used + PAGE_PAD];
+        let buf = unsafe { raw_uninit_slice(out, ceiling + OUT_SLACK) };
+        d = spell_evac_page_from_settle::<SLOT16, INLINE_LONG>(
+            page, 0, 0, q_cnt, last_len, d, slots, widths, long, ceiling, buf,
+        )?;
+        if !st.page(out, &mut d, None, raw_n) {
+            return None;
+        }
+    }
+    st.complete(out, d, raw_n)
+}
+

@@ -144,4 +144,62 @@ mod packed_quantum_uninit_tests {
         }
         probe_cfg::set_mode(prev);
     }
+
+    #[test]
+    fn settled_rle1_expansion_shrink_and_decode_parallel_10t() {
+        // Exercises post-#3577 `try_run_with_settle` + `PageSettlementUninit<true>` +
+        // `PackedQuantumArena::try_walk_settle` + `ensure_uninit_cap` (upward RLE1 expansion
+        // triggering buffer reallocation, zero-count RLE1 shrink `AAAA\0`, evacuation, and
+        // `placed::contiguous` 10T `decode_parallel`) under dirty 0xA5 spare-capacity poison.
+        let prev = probe_cfg::mode();
+        let mut mixed = Vec::with_capacity(320_000);
+        let mut x: u64 = 0xdead_beef_cafe_babe;
+        for i in 0..2200 {
+            x = x
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            // Mix RLE1-expanding runs (length 5..=40), exact-4 runs (zero-count shrink),
+            // structured dictionary keys, and pseudo-random bytes.
+            if i % 7 == 0 {
+                mixed.extend(std::iter::repeat_n(b'Z', 4 + (i % 37)));
+            } else if i % 5 == 0 {
+                mixed.extend_from_slice(b"QQQQ");
+            }
+            let s = format!(
+                "{{\"id\":\"Q{}\",\"k\":\"{:016x}\",\"r\":\"{}\"}}\n",
+                i % 41,
+                x,
+                i % 13
+            );
+            mixed.extend_from_slice(s.as_bytes());
+        }
+        // Heavy-expansion block (net RLE1 expansion > raw_n -> triggers `ensure_uninit_cap` growth)
+        let mut expand = Vec::with_capacity(350_000);
+        for i in 0..1600 {
+            expand.extend(std::iter::repeat_n(b'A' + (i % 26) as u8, 4 + 12 + (i % 19)));
+            expand.extend_from_slice(format!("{i:04x}").as_bytes());
+        }
+
+        use std::io::Write;
+        let mut stream = Vec::new();
+        for chunk in [&mixed[..], &expand[..], &mixed[..], &expand[..]] {
+            let mut enc = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::best());
+            enc.write_all(chunk).unwrap();
+            stream.extend_from_slice(&enc.finish().unwrap());
+        }
+        let expected: Vec<u8> = [&mixed[..], &expand[..], &mixed[..], &expand[..]].concat();
+
+        for arm in ["base", "u", "u_o", "p_u_s_o", "p_safe_u_s"] {
+            probe_cfg::set_mode(probe_cfg::parse_arm(arm));
+            let got_mixed = decode_raw_bwt_via_open(&mixed, true);
+            assert_eq!(got_mixed, mixed, "dirty-poison settled mixed mismatch arm {arm}");
+            let got_expand = decode_raw_bwt_via_open(&expand, true);
+            assert_eq!(got_expand, expand, "dirty-poison settled expand mismatch arm {arm}");
+            let got_4t = crate::decode_parallel(&stream, 4).unwrap();
+            assert_eq!(got_4t, expected, "decode_parallel 4T mismatch arm {arm}");
+            let got_10t = crate::decode_parallel(&stream, 10).unwrap();
+            assert_eq!(got_10t, expected, "decode_parallel 10T mismatch arm {arm}");
+        }
+        probe_cfg::set_mode(prev);
+    }
 }

@@ -1,4 +1,4 @@
-"""Verify and score the final `bench-packed-quantum-uninit-spell-i9` bundle against its ready pin."""
+"""Verify and score the final `bench-packed-quantum-uninit-spell-i9` whole-output bundle against its ready pin."""
 
 import argparse
 from collections import defaultdict
@@ -19,13 +19,33 @@ import coop_measure as cm  # noqa: E402
 
 RECIPE = "bench-packed-quantum-uninit-spell-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
-EXPECTED = "0bb184f44d120804"
-ARMS = ("stock", "u_only", "w_u_s_o", "p_u_s_o")
+ARMS = ("stock", "u_only", "u_o", "p_u_s_o")
+EXPECTED_HASHES = {
+    "wikidata-x4": "0bb184f44d120804",
+    "wikidata": "a8830caee5c511a6",
+    "text-x8": "826eacf18008d332",
+    "text": "fc777964fd9417b8",
+    "random": "bb2c86aa2b3fdab2",
+}
+PRIMARY_FILE = "wikidata-x4"
+GUARD_FILES = ("wikidata", "text-x8", "text", "random")
+BYTES = {"wikidata-x4": 838_800_784, "wikidata": 209_700_196}
+WHOLE_TIMING_KEYS = ("api_s", "read_s", "verify_s", "wall", "cpu", "rss_kb")
 
 
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def validate_sample_timing(sample):
+    """Validate whole-output `ab` child timing fields (without requiring streaming-only `last_byte_s`)."""
+    for key in WHOLE_TIMING_KEYS:
+        require(key in sample, f"missing {key}")
+        x = sample[key]
+        require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
+    total = sample["read_s"] + sample["api_s"] + sample["verify_s"]
+    require(total <= sample["wall"] + 0.000052, "impossible timing")
 
 
 def carry(plan, pin):
@@ -47,6 +67,9 @@ def carry(plan, pin):
             "stage.py",
             "child.sh",
             "tests.rs",
+            "validate.py",
+            "score.py",
+            "test_score.py",
         )
     ]
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
@@ -102,7 +125,7 @@ def verify(bundle, plan, pin):
     )
     rows = coop.verify(bundle, plan, identity)
     m = plan["measure"]
-    pairs = defaultdict(dict)
+    by_file = defaultdict(lambda: defaultdict(dict))
     for b, row in enumerate(rows):
         machine = row["machine"]
         require(machine["files"] == m["files"], "corpus digest mismatch")
@@ -114,23 +137,24 @@ def verify(bundle, plan, pin):
             )
         require(row["effort_seconds"] <= plan["batch_seconds"], "batch overrun")
         for s in row["samples"]:
-            require(s["termination"] == "success" and s["hash"] == EXPECTED, "wrong hash or error")
-            for key in ("api_s", "read_s", "last_byte_s", "wall", "cpu", "rss_kb"):
-                x = s[key]
-                require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
-            end = s["read_s"] + s["api_s"]
+            stem = Path(s["file"]).stem
+            require(stem in EXPECTED_HASHES, f"unexpected file {s['file']}")
             require(
-                s["read_s"] < s["last_byte_s"] <= end + 0.000002
-                and end <= s["wall"] + 0.000052,
-                "impossible timing",
+                s["termination"] == "success" and s["hash"] == EXPECTED_HASHES[stem],
+                f"wrong hash or error on {stem}",
             )
+            validate_sample_timing(s)
             arm = s["arm"].split("@")[0]
-            pairs[b, s["round"]][arm] = s
+            by_file[stem][b, s["round"]][arm] = s
+    require(set(by_file) == set(EXPECTED_HASHES), "missing corpus")
     expected_pairs = plan["batches"] * plan["rounds_per_batch"]
-    require(len(pairs) == expected_pairs, "incomplete pairs")
-    for pair in pairs.values():
-        require(set(pair) == set(ARMS), "arm grid")
-    return list(pairs.values())
+    out = {}
+    for stem, pairs in by_file.items():
+        require(len(pairs) == expected_pairs, f"incomplete pairs on {stem}")
+        for pair in pairs.values():
+            require(set(pair) == set(ARMS), f"arm grid on {stem}")
+        out[stem] = list(pairs.values())
+    return out
 
 
 def ratios(pairs, metric):
@@ -140,18 +164,33 @@ def ratios(pairs, metric):
     return {
         f"{a}/{b}": cd.geo_ci(relative(a, b))
         for a, b in (
-            ("p_u_s_o", "stock"),
-            ("w_u_s_o", "stock"),
             ("u_only", "stock"),
+            ("u_o", "stock"),
+            ("p_u_s_o", "stock"),
+            ("u_o", "u_only"),
+            ("p_u_s_o", "u_o"),
             ("p_u_s_o", "u_only"),
-            ("p_u_s_o", "w_u_s_o"),
-            ("w_u_s_o", "u_only"),
         )
     }
 
 
-def decision(pairs):
-    r = ratios(pairs, "api_s")
+def _check_arm_gates(by_file, arm):
+    p_wall = ratios(by_file[PRIMARY_FILE], "wall")[f"{arm}/stock"]
+    if p_wall[1] > 1.0:
+        return "WALL-CONFLICT"
+    if median(p[arm]["rss_kb"] / p["stock"]["rss_kb"] for p in by_file[PRIMARY_FILE]) > 1.10:
+        return "MEMORY-CONFLICT"
+    for g in GUARD_FILES:
+        for metric in ("api_s", "wall"):
+            if ratios(by_file[g], metric)[f"{arm}/stock"][1] > 1.05:
+                return "GUARD-CONFLICT"
+        if median(p[arm]["rss_kb"] / p["stock"]["rss_kb"] for p in by_file[g]) > 1.15:
+            return "MEMORY-CONFLICT"
+    return None
+
+
+def decision(by_file):
+    r = ratios(by_file[PRIMARY_FILE], "api_s")
 
     def improves(key):
         point, _, hi = r[key]
@@ -160,46 +199,54 @@ def decision(pairs):
     def ruled_out(key):
         return r[key][1] > 0.98
 
-    def adverse_wall(key):
-        return ratios(pairs, "wall")[key][1] > 1.0
+    pq_conflict = None
+    if improves("p_u_s_o/stock") and r["p_u_s_o/u_o"][1] <= 1.0 and r["p_u_s_o/u_only"][1] <= 1.0:
+        pq_conflict = _check_arm_gates(by_file, "p_u_s_o")
+        if pq_conflict is None:
+            if r["p_u_s_o/u_o"][2] < 1.0:
+                return "DEVELOP-PQ-COMPOSED"
+            return "DEVELOP-COMPOSED"
 
-    def rss_over(arm):
-        return median(p[arm]["rss_kb"] / p["stock"]["rss_kb"] for p in pairs) > 1.05
+    uo_conflict = None
+    if improves("u_o/stock") and r["u_o/u_only"][1] <= 1.0:
+        uo_conflict = _check_arm_gates(by_file, "u_o")
+        if uo_conflict is None:
+            if r["u_o/u_only"][2] < 1.0:
+                return "DEVELOP-U-O"
+            return "DEVELOP-UNINIT-OR-UO"
 
-    if improves("p_u_s_o/stock"):
-        if adverse_wall("p_u_s_o/stock"):
-            return "WALL-CONFLICT"
-        if rss_over("p_u_s_o"):
-            return "MEMORY-CONFLICT"
-        if r["p_u_s_o/w_u_s_o"][2] < 1.0:
-            return "DEVELOP-PQ-COMPOSED"
-        return "DEVELOP-COMPOSED"
-    if improves("w_u_s_o/stock"):
-        if adverse_wall("w_u_s_o/stock"):
-            return "WALL-CONFLICT"
-        if rss_over("w_u_s_o"):
-            return "MEMORY-CONFLICT"
-        return "DEVELOP-WIDE-COMPOSED"
-    if improves("u_only/stock") and ruled_out("p_u_s_o/u_only"):
-        return "UNINIT-ONLY"
-    if ruled_out("p_u_s_o/stock") and ruled_out("w_u_s_o/stock"):
+    u_conflict = None
+    if improves("u_only/stock"):
+        u_conflict = _check_arm_gates(by_file, "u_only")
+        if u_conflict is None:
+            return "DEVELOP-UNINIT-ONLY"
+
+    for conflict in (pq_conflict, uo_conflict, u_conflict):
+        if conflict is not None:
+            return conflict
+
+    if ruled_out("p_u_s_o/stock") and ruled_out("u_o/stock") and ruled_out("u_only/stock"):
         return "RETIRE-COMPOSITION"
     return "UNRESOLVED"
 
 
-def report(pairs):
-    for key in ARMS:
-        vals = [p[key] for p in pairs]
-        api = median(v["api_s"] for v in vals)
-        wall = median(v["wall"] for v in vals)
-        print(
-            f"{key:8s} 10T wall {1000 * wall:.3f} ms, resident {1000 * api:.3f} ms "
-            f"({0.838800784 / api:.3f} GB/s), RSS {median(v['rss_kb'] for v in vals) / 1024:.2f} MiB"
-        )
-    for metric in ("wall", "api_s", "cpu", "rss_kb"):
-        for name, (point, lo, hi) in ratios(pairs, metric).items():
-            print(f"{metric} {name} {point:.5f} [{lo:.5f}, {hi:.5f}]")
-    print("VERDICT", decision(pairs))
+def report(by_file):
+    for stem in (PRIMARY_FILE, *GUARD_FILES):
+        pairs = by_file[stem]
+        print(f"=== {stem} (10T unpinned decode_parallel, {len(pairs)} pairs) ===")
+        for key in ARMS:
+            vals = [p[key] for p in pairs]
+            api = median(v["api_s"] for v in vals)
+            wall = median(v["wall"] for v in vals)
+            bw = f" ({BYTES[stem] / 1e9 / api:.3f} GB/s)" if stem in BYTES else ""
+            print(
+                f"  {key:8s} wall {1000 * wall:.3f} ms, api {1000 * api:.3f} ms{bw}, "
+                f"RSS {median(v['rss_kb'] for v in vals) / 1024:.2f} MiB"
+            )
+        for metric in ("wall", "api_s", "cpu", "rss_kb"):
+            for name, (point, lo, hi) in ratios(pairs, metric).items():
+                print(f"  {metric} {name} {point:.5f} [{lo:.5f}, {hi:.5f}]")
+    print("VERDICT", decision(by_file))
 
 
 def main():

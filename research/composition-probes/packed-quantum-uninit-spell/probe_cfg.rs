@@ -38,6 +38,7 @@ pub fn parse_arm(name: &str) -> u32 {
         "sd" => F_SELFDESC | F_SLOT_DEDUP,
         "w" => F_WIDE_SPELL,
         "o" => F_ORD_INDUCE,
+        "u_o" => F_UNINIT | F_ORD_INDUCE,
         "u_s" => F_UNINIT | F_SELFDESC,
         "u_sd" => F_UNINIT | F_SELFDESC | F_SLOT_DEDUP,
         "p_s" => F_PQ_AVX2 | F_SELFDESC,

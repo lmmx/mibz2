@@ -26,6 +26,7 @@ ARM_BITS = {
     "sd": "F_SELFDESC | F_SLOT_DEDUP",
     "w": "F_WIDE_SPELL",
     "o": "F_ORD_INDUCE",
+    "u_o": "F_UNINIT | F_ORD_INDUCE",
     "u_s": "F_UNINIT | F_SELFDESC",
     "u_sd": "F_UNINIT | F_SELFDESC | F_SLOT_DEDUP",
     "p_s": "F_PQ_AVX2 | F_SELFDESC",
@@ -113,33 +114,59 @@ def stage(
             shutil.copy2(ROOT / name, dest / name)
         shutil.copytree(ROOT / "src", dest / "src")
         (dest / "examples").mkdir()
-        if with_tests and (ROOT / "tests").exists():
+        if ab_arm is not None:
+            shutil.copy2(ROOT / "examples" / "ab.rs", dest / "examples" / "ab.rs")
+            if (ROOT / "tests").exists():
+                shutil.copytree(ROOT / "tests", dest / "tests")
+            if (ROOT / "benches").exists():
+                shutil.copytree(ROOT / "benches", dest / "benches")
+            if (ROOT / "README.md").exists():
+                shutil.copy2(ROOT / "README.md", dest / "README.md")
+        elif with_tests and (ROOT / "tests").exists():
             shutil.copytree(ROOT / "tests", dest / "tests")
         probe_src = HERE
 
     if ab_arm is not None:
         ab_path = dest / "examples" / "ab.rs"
-        needle = """        InMemory::InmemLent => {
-            drain_lent(mibz2::BzReader::parallel_in_memory(data, threads), h, last)
-        }"""
-        repl = """        InMemory::InmemLent => {
-            assert_eq!(threads, 10);
-            assert_eq!(data.len(), 11854933);
-            let data = data.repeat(4);
-            marks().read = Some(Instant::now());
-            let reader = mibz2::BzReader::parallel_in_memory(data, threads);
-            assert!(
-                reader.parallel_decoder().is_none(),
-                "expected the public whole-block pool"
-            );
-            drain_lent(reader, h, last)?;
-            marks().api = Some(Instant::now());
-            assert_eq!(h.n, 838800784);
-            Ok(())
-        }"""
         ab_src = ab_path.read_text()
-        assert ab_src.count(needle) == 1, "unexpected examples/ab.rs InmemLent needle"
-        ab_path.write_text(ab_src.replace(needle, repl, 1))
+        enum_needle = "enum Decoder {\n    Mibz2,"
+        parse_needle = "            _ => match occ_arm(name) {"
+        decode_needle = (
+            "        Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),"
+        )
+        cmd_needle = '        Some("child") => {\n'
+        assert ab_src.count(enum_needle) == 1, "unexpected examples/ab.rs Decoder enum needle"
+        assert ab_src.count(parse_needle) == 1, "unexpected examples/ab.rs parse needle"
+        assert ab_src.count(decode_needle) == 1, "unexpected examples/ab.rs decode needle"
+        assert ab_src.count(cmd_needle) == 1, "unexpected examples/ab.rs cmd needle"
+        assert "fn pq_whole_run" not in ab_src
+        ab_src = ab_src.replace(
+            enum_needle,
+            "enum Decoder {\n    PqWhole(&'static str),\n    Mibz2,",
+            1,
+        )
+        ab_src = ab_src.replace(
+            parse_needle,
+            f'            "{ab_arm}" => Decoder::PqWhole("{ab_arm}"),\n' + parse_needle,
+            1,
+        )
+        ab_src = ab_src.replace(
+            decode_needle,
+            "        Decoder::PqWhole(name) => pq_whole_run(name, threads, path, h, last),\n"
+            + decode_needle,
+            1,
+        )
+        ab_src = ab_src.replace(
+            cmd_needle,
+            '        Some("check-pq-x4") => check_pq_x4(),\n' + cmd_needle,
+            1,
+        )
+        driver_src = (probe_src / "ab_driver.rs").read_text().replace(
+            "// PQ_ASSERT_ARM",
+            f'assert_eq!(arm, "{ab_arm}", "standalone binary built for {ab_arm}");',
+            1,
+        )
+        ab_path.write_text(ab_src + "\n" + driver_src)
     else:
         # Strip unrelated examples/benches from staged Cargo.toml and register our driver
         lines = (dest / "Cargo.toml").read_text().splitlines()
@@ -221,7 +248,7 @@ def stage(
             return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
         }
         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
-            self.construct_first_slot8(records, p, cap, &mut out[..])
+            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)
         } else {"""
     new_cc = """        // U: Zero-Zero-Fill OutQ16 + FlatUninit + TourUninit
         if INDUCE && QUEUE && injective && limit == LIMIT && crate::probe_cfg::has(crate::probe_cfg::F_UNINIT) {
@@ -239,6 +266,7 @@ def stage(
                 p,
                 cap,
                 uninit_slice,
+                avx2,
             );
             if over || f.m > cap.m || ns > cap.strips {
                 return None;
@@ -257,10 +285,23 @@ def stage(
             return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
         }
         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
-            self.construct_first_slot8(records, p, cap, &mut out[..])
+            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)
         } else {"""
     assert old_cc in open_src
     open_src = open_src.replace(old_cc, new_cc, 1)
+
+    # Clear slot16_ready on the !INDUCE inline_words path as well.
+    old_iw = """            inline_words(
+                &self.spelling,
+                &self.offsets,
+                &mut self.inline16,"""
+    new_iw = """            self.slot16_ready = false;
+            inline_words(
+                &self.spelling,
+                &self.offsets,
+                &mut self.inline16,"""
+    assert old_iw in open_src
+    open_src = open_src.replace(old_iw, new_iw, 1)
 
     # Route non-uninit induced_out_scratch_flat through induced_out_scratch_flat_init when any
     # induce/seal flag (O or S) is enabled
@@ -482,11 +523,91 @@ def stage(
     assert old_walk in open_src
     open_src = open_src.replace(old_walk, new_walk, 1)
 
+    # Patch try_run_with_settle (#3577 production entry for both decode_parallel and BzReader)
+    old_settle = """        match self.tour.try_walk_settle(
+            &mut self.edges[..stats.retained],
+            self.predecessor.is_none() && self.extra.is_empty(),
+            mark,
+            bits,
+            &self.inline16,
+            &self.lens,
+            &self.spelling,
+            n,
+            out,
+            rle_runs,
+            k,
+        ) {"""
+    new_settle = """        let eligible = self.predecessor.is_none() && self.extra.is_empty();
+        let pq_avx2 = crate::probe_cfg::has(crate::probe_cfg::F_PQ_AVX2);
+        let pq_safe = crate::probe_cfg::has(crate::probe_cfg::F_PQ_SAFE);
+        let uninit = crate::probe_cfg::has(crate::probe_cfg::F_UNINIT);
+        let selfdesc = crate::probe_cfg::has(crate::probe_cfg::F_SELFDESC) && self.slot16_ready;
+        let inline_long = crate::probe_cfg::has(crate::probe_cfg::F_SELFDESC);
+        let outcome = if pq_avx2 || pq_safe {
+            match (pq_avx2, selfdesc, inline_long) {
+                (true, true, true) => self.pq_arena.try_walk_settle::<true, true, true, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+                (true, false, true) => self.pq_arena.try_walk_settle::<true, false, true, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+                (true, false, false) => self.pq_arena.try_walk_settle::<true, false, false, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+                (false, true, true) => self.pq_arena.try_walk_settle::<false, true, true, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+                (false, false, true) => self.pq_arena.try_walk_settle::<false, false, true, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+                _ => self.pq_arena.try_walk_settle::<false, false, false, true>(
+                    &mut self.edges[..stats.retained], eligible, mark, bits,
+                    &self.inline16, &self.lens, &self.spelling, n, out, rle_runs, k,
+                ),
+            }
+        } else if uninit {
+            self.tour.try_walk_settle_uninit::<true>(
+                &mut self.edges[..stats.retained],
+                eligible,
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                out,
+                rle_runs,
+                k,
+            )
+        } else {
+            self.tour.try_walk_settle(
+                &mut self.edges[..stats.retained],
+                eligible,
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                out,
+                rle_runs,
+                k,
+            )
+        };
+        match outcome {"""
+    assert old_settle in open_src
+    open_src = open_src.replace(old_settle, new_settle, 1)
+
     if with_tests:
         open_src += "\n" + (probe_src / "tests.rs").read_text()
     open_path.write_text(open_src)
 
-    # 3. Patch src/open/out_tail_tour.rs to add try_walk_composed wrapper
+    # 3. Patch src/open/out_tail_tour.rs to add try_walk_composed and try_walk_settle_uninit wrappers
     tour_path = dest / "src" / "open" / "out_tail_tour.rs"
     tour_src = tour_path.read_text()
     wrapper = """
@@ -517,6 +638,37 @@ def stage(
             long,
             n,
             out,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_settle_uninit<const FUSED: bool>(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        super::uninit_out::try_walk_u16_settle_uninit::<FUSED>(
+            &mut self.next_page,
+            links,
+            eligible,
+            root,
+            bits,
+            slots,
+            widths,
+            long,
+            n,
+            out,
+            rle_runs,
+            k,
         )
     }
 """
