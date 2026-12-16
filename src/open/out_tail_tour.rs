@@ -89,6 +89,88 @@ fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
 }
 
 impl Arena {
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_movups(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        strat: &super::ws_b3movups::SelfDesc16,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        size: usize,
+        out: &mut Vec<u8>,
+    ) -> bool {
+        if !eligible {
+            return false;
+        }
+        if !strat.active {
+            return self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out);
+        }
+        let m = links.len();
+        let n = size;
+        if !(N..=900_000).contains(&m) || root as usize >= m || !(1..=20).contains(&bits) {
+            return false;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if strat.total_codes > stop as usize || m > (1usize << bits) {
+            return false;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > n {
+            return false;
+        }
+        if out.len() < n + INLINE {
+            out.resize(n + INLINE, 0);
+        }
+        self.next_page.clear();
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            let a = at[i];
+            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
+        });
+        let mut seg_head = [NONE_PAGE; N];
+        let mut seg_tail = [NONE_PAGE; N];
+        let mut seg_tail_len = [0u16; N];
+        let phase1 = self.run_out_u16_v2(
+            links,
+            &initial,
+            root,
+            bits,
+            stop,
+            n,
+            max_pages,
+            out,
+            &mut seg_head,
+            &mut seg_tail,
+            &mut seg_tail_len,
+        );
+        for (a, e) in at.into_iter().zip(initial) {
+            links[a] = e;
+        }
+        let Some((path, num_pages)) = phase1 else {
+            return false;
+        };
+        let tape_bytes = num_pages * U16_PAGE_BYTES;
+        let back_top = n - tape_bytes;
+        super::ws_b3movups::spell_selfdesc16_movups::<N, PAGE_CODES>(
+            &self.next_page,
+            &path,
+            &seg_head,
+            &seg_tail,
+            &seg_tail_len,
+            back_top,
+            strat,
+            long,
+            n,
+            out,
+            links,
+        )
+    }
+
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
     /// caller then walks it the stock way, rewriting `out`)
     #[inline]

@@ -415,8 +415,7 @@ impl Kernel {
             bands,
             spelling,
             edges,
-            inline16,
-            lens,
+            strat,
             ..
         } = self;
         let nodes_words = L::STRIDE * most;
@@ -493,7 +492,7 @@ impl Kernel {
         e.assign_bottom(stats.retained as u32);
         let live_nodes_words = L::STRIDE * e.nodes as usize;
         let tape = e.tape;
-        // `hdr` (`edges[0..4*ns]`) is dead now that nodes are built; reuse for 4 KiB LONG dedup!
+        use super::super::ws_b3movups::TAG_LONG;
         const LONG_TABLE: usize = 1024;
         let (header, arena) = edges.split_at_mut(4 * ns);
         let (live, tail) = arena.split_at_mut(live_nodes_words);
@@ -507,7 +506,12 @@ impl Kernel {
             &mut [][..]
         };
 
-        begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
+        strat.reset_for_block();
+        let slot16 = &mut strat.slot16;
+        if n >= 65_536 && slot16.capacity() < 2048 {
+            slot16.reserve_exact(2048 - slot16.len());
+        }
+        let long_spans = &mut strat.long_spans;
         let mut cursors = [0; 256];
         let mut id = L::next(live, 0, 0);
         let mut in_node = 0;
@@ -524,40 +528,44 @@ impl Kernel {
                 let (p, wlen) = tape.get(node_word);
                 let code = if wlen == 0 {
                     a as u32
-                } else if wlen < INLINE {
+                } else if wlen <= 14 {
                     let mut arr = tape.short_array(p);
                     arr[wlen] = a as u8;
-                    let code = lens.len() as u32;
-                    inline16.push(arr);
-                    lens.push((wlen + 1) as u8);
-                    code
+                    arr[15] = (wlen + 1) as u8;
+                    let c = slot16.len() as u32;
+                    slot16.push(arr);
+                    c
                 } else {
                     let start = spelling.len();
                     spelling.extend_from_slice(tape.bytes(p, wlen));
                     spelling.push(a as u8);
+                    let end_sp = spelling.len();
                     if !long_table.is_empty() {
-                        let bytes = &spelling[start..];
+                        let bytes = &spelling[start..end_sp];
                         let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
-                        let old = long_table[idx] as usize;
-                        if old != 0
-                            && lens[old] == LONG
-                            && super::super::long_word(&inline16[old], spelling) == bytes
-                        {
-                            spelling.truncate(start);
-                            old as u32
+                        let old_p1 = long_table[idx] as usize;
+                        if old_p1 != 0 {
+                            let oi = old_p1 - 1;
+                            let (os, oe) = long_spans[oi];
+                            if &spelling[os as usize..oe as usize] == bytes {
+                                spelling.truncate(start);
+                                TAG_LONG | (oi as u32)
+                            } else {
+                                let li = long_spans.len() as u32;
+                                long_spans.push((start as u32, end_sp as u32));
+                                long_table[idx] = li + 1;
+                                TAG_LONG | li
+                            }
                         } else {
-                            let code = lens.len() as u32;
-                            inline16
-                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
-                            lens.push(LONG);
-                            long_table[idx] = code;
-                            code
+                            let li = long_spans.len() as u32;
+                            long_spans.push((start as u32, end_sp as u32));
+                            long_table[idx] = li + 1;
+                            TAG_LONG | li
                         }
                     } else {
-                        let code = lens.len() as u32;
-                        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
-                        lens.push(LONG);
-                        code
+                        let li = long_spans.len() as u32;
+                        long_spans.push((start as u32, end_sp as u32));
+                        TAG_LONG | li
                     }
                 };
                 bands.push(Band::new(k + width, dst, code));
@@ -571,6 +579,17 @@ impl Kernel {
         }
         assert_eq!(id, 0);
 
+        let cut_long = slot16.len();
+        let total_codes = cut_long + long_spans.len();
+        for b in bands.iter_mut() {
+            let c = b.code();
+            if c >= TAG_LONG {
+                *b = Band::new(b.end(), b.dst(), (cut_long as u32) + (c - TAG_LONG));
+            }
+        }
+        strat.cut_long = cut_long;
+        strat.total_codes = total_codes;
+        strat.active = true;
         Some(cursors)
     }
 }

@@ -117,6 +117,7 @@ pub struct Kernel {
     /// the out-tail tour's page list (`out_tail_tour`)
     #[cfg(feature = "out-scratch-flat")]
     tour: out_tail_tour::Arena,
+    strat: ws_b3movups::SelfDesc16,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -880,6 +881,7 @@ impl Kernel {
                 }
             }
         }
+        self.strat.reset_for_block();
         self.bands.clear();
         self.spelling.clear();
         if INDUCE && n >= 65_536 {
@@ -943,7 +945,8 @@ impl Kernel {
             self.edges.fill(0xA5A5_A5A5);
         }
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
-        let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+        let __num_codes = if self.strat.active { self.strat.total_codes } else { self.lens.len() };
+        let wide = __num_codes - 1 > (u32::MAX >> bits) as usize;
         // (the memory diet) `edges` keeps its length: its rows from `m` are stale, and its
         // first `m` are all written below (the bands partition the retained ranks)
         if self.edges.len() < m as usize {
@@ -956,7 +959,7 @@ impl Kernel {
         stats.table_bytes = 4 * (m as usize + self.extra.len());
         self.predecessor = None;
         // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
-        let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+        let xor = !lanes::fits(wide, __num_codes, m, bits);
         if QUEUE && !wide && m >= 65_536 && xor {
             self.predecessor = Some(wire_xor_edges::<CHUNK, STRIDE>(
                 out,
@@ -1201,11 +1204,12 @@ impl Kernel {
     /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
         #[cfg(feature = "out-scratch-flat")]
-        if self.tour.try_walk(
+        if self.tour.try_walk_movups(
             &mut self.edges[..m],
             self.predecessor.is_none() && self.extra.is_empty(),
             mark,
             bits,
+            &self.strat,
             &self.inline16,
             &self.lens,
             &self.spelling,
@@ -1213,6 +1217,9 @@ impl Kernel {
             out,
         ) {
             return;
+        }
+        if self.strat.active {
+            self.strat.materialize_stock(&mut self.inline16, &mut self.lens);
         }
         let use_lanes = self.predecessor.is_none()
             && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits);
@@ -2258,6 +2265,7 @@ mod endpoint;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 mod out_tail_tour;
+mod ws_b3movups;
 mod outq;
 
 #[cfg(test)]
