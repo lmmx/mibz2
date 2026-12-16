@@ -43,6 +43,26 @@ impl """ + name + """ {
     if variant:
         measure("open/interval_rle.rs", "RleMeta", "aa_bands suffix_bands interior_bands hits revert edit_buf")
     meta = "k.rle_meta.placement_bytes()" if variant else "0"
+    strat = (" + crate::owned(&k.strat.slot16) + crate::owned(&k.strat.long_spans)"
+             if arm == "B" else "")
+    if arm in ("S", "B"):
+        # Successful OSF walk in stock, successful *active* self-describing
+        # walk in B. Retain RAW for both. They leave RLE1 for the planner.
+        guard = "self.strat.active" if arm == "B" else "true"
+        path = src / "open.rs"
+        text = path.read_text()
+        start = text.index("        if self.tour.try_walk")
+        end = text.index("            return;", start)
+        witness = """
+            #[cfg(placement_audit)]
+            if """ + guard + """ {
+                use crate::placement_probe::{PROGRAMS, RAW};
+                use std::sync::atomic::Ordering::Relaxed;
+                PROGRAMS.fetch_add(1, Relaxed);
+                RAW.fetch_add(n, Relaxed);
+            }
+"""
+        path.write_text(text[:end] + witness + text[end:])
     suffix(src / "open.rs", """
 #[cfg(placement_audit)]
 impl OpenCellsOf<false> {
@@ -51,7 +71,7 @@ impl OpenCellsOf<false> {
         [
             self.fallback.placement_bytes(),
             k.placement_bytes(),
-            crate::owned(&k.spelling) + crate::owned(&k.inline16) + crate::owned(&k.lens),
+            crate::owned(&k.spelling) + crate::owned(&k.inline16) + crate::owned(&k.lens)""" + strat + """,
             """ + meta + """,
         ]
     }

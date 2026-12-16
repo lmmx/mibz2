@@ -38,7 +38,10 @@ def suffix(path, content):
 
 def stage(arm, observe=False):
     assert arm in ARMS
-    dst = STAGE / (arm + ("-audit" if observe else ""))
+    # The release controls were frozen before the queue refinement.
+    # Keep their original build directories and their executable hashes.
+    root = OUT if arm in ("S", "B") and not observe else STAGE
+    dst = root / (arm + ("-audit" if observe else ""))
     if dst.is_symlink():
         raise ValueError(dst)
     prior.copy_base_crate(dst)
@@ -70,7 +73,7 @@ def stage(arm, observe=False):
 
 def compile_arm(arm, observe, quick):
     dst = stage(arm, observe)
-    exe = STAGE / (arm + ("-audit" if observe else "") + ("-dev" if quick else "") + ".exe")
+    exe = dst.parent / (arm + ("-audit" if observe else "") + ("-dev" if quick else "") + ".exe")
     cmd = ["rustc", "--edition=2021", "--crate-name", "mibz2", "--cfg", 'feature="out-scratch-flat"',
            "--cfg", "placement_probe", "-Adead_code", "-Aunused_imports", "-Aunused_variables"]
     if arm in ("E", "Q", "T"):

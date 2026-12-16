@@ -59,3 +59,14 @@ There are 194 raw timing rows across the non-verification TSV files.
 The extension retains the cumulative bound and asks a different
 question about the same earned edits. It does not change any of the
 original verdicts or the separate qualification of #3497.
+
+## Readback of the activation
+
+At 41ad2b68033b23e9c052844ca914028a91414313, Test job 153482753244
+ran ab-recipe-validation successfully. Both macOS jobs passed, as
+did Linux, Windows, sdist, fuzz-smoke and the complete Python matrix.
+The next research checkpoint superseded a running Rust job. At
+185bfc0a6541ee8a06e490ce146cda1a00f6adcc the validator passed again
+in job 153496137883. The cause of the original validation failure is
+resolved. These observations concern the jobs named here. Integration
+uses a separate check of the final head.

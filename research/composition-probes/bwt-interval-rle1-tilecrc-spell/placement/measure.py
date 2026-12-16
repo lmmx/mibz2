@@ -46,7 +46,7 @@ def parse(line):
 
 
 def executable(arm):
-    return STAGE / (arm + ".exe")
+    return (OUT if arm in ("S", "B") else STAGE) / (arm + ".exe")
 
 
 def check(arm, mode, path):
