@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-direct-spell-fused-clmul-i9/20261216T175536Z-1f18fc89adcf",
+ "batch_seconds": 1000,
+ "batches": 2,
+ "branch": "research/direct-spell-fused-clmul-settlement",
+ "budget_seconds": 2000,
+ "cooperative": true,
+ "eta": "2026-12-16T18:29:36Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2040,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--direct-spell-fused-clmul-settlement",
+ "investigation_budget_seconds": 2000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-direct-spell-fused-clmul-i9-20261216T175514Z.log",
+ "overdue_at": "2026-12-16T19:03:36Z",
+ "overrun_factor": 2,
+ "pin": "1f18fc89adcf3d89f707ed898dc933c28f30ecd0",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-direct-spell-fused-clmul-i9",
+ "registration": "dbff0c29a729d80a356776df601f2cab2ad3aa4fbbc800ac6a5e639f8fc35346",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85",
+  "candidate": "c577982b1603809d07b38bfa79cd8d19243c2c93"
+ },
+ "schema": 1,
+ "started_at": "2026-12-16T17:55:36Z"
+}
