@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-cross-stage-spell-direct-i9/20261216T114105Z-00c6424c7273",
+ "batches": 2,
+ "bundle": "bench-cross-stage-spell-direct-i9/20261216T114105Z-00c6424c7273-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "0bf9daf54b30ea4e868908e87fe2605a02b237c5",
+ "head": "00c6424c7273da38a392b0f978c2fa28a205ba0c",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-16T11:57:46Z",
+ "registration": "bf1d8e2bcfe7023bc93841102ff626f02cc1158238d0805123f878ffb765197e",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "000b09a1a5fc816284ee3a19eee502b195338b5e",
+  "candidate": "58f940fb1ca49ef146c5bb85c3ebeee3b4dbf884"
+ },
+ "run": "bench-cross-stage-spell-direct-i9/20261216T114105Z-00c6424c7273-batch-0001",
+ "schema": 1,
+ "sha256": "d4e4ed1417ce3edef1020c338b1dea02479181c53d078beafc885b837f729a4c",
+ "size": 14715
+}
