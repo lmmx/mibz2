@@ -140,3 +140,16 @@
 * The standalone ledgers.py check reconciles 85 complete byte observations,
   the archived 98-case transcript, activation and evacuation counters
   against the training geometry and the full ×4 matched block set.
+* Completed all paid cells under the shared lock, acquired separately
+  by cell. The primary and alignment launchers were outstanding at the
+  same time. Held returns A/S API 0.9192 [0.2492, 3.3906], native 0.7761
+  [0.3816, 1.5786], and the two-worker reader through EOF 1.0506
+  [0.6321, 1.7463]. No causal interpretation of those wide intervals.
+  The guard CPU point estimates on runs, pattern and onebyte exceed 1.03.
+  The frozen score checked all 202 observations, 453.542 child CPU
+  seconds including historical alignment. Stop on the transfer miss.
+  No resampling, selection changes, receipt signals or workstation spend.
+* The complete Cargo test build of A at opt 3 finished in 1787.28 s
+  elapsed under load. All 282 active tests passed, including the 20,000
+  crafted BWT permutations. Six existing tests were ignored. The isolated
+  boundary tests are additional to this count.

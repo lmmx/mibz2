@@ -56,6 +56,38 @@ with 4272 and 2134 ms in the primary cell. Between-cell differences
 mix machine conditions and layout. This exploratory comparison neither
 isolates alignment nor overturns the primary decision.
 
+## Other paid observations
+
+Ratios are A / S, paired within each corpus and layout. The reader
+clock includes consumption up to EOF. Native is the public ×4 call
+without the service-target override. Held uses only the last eight
+windows, with the same request for ten workers as the primary call.
+
+| Cell | Rounds | API | Through consumption | CPU |
+| --- | ---: | ---: | ---: | ---: |
+| [held](raw/held.tsv) | 4 | 0.9192 [0.2492, 3.3906] | 1.0394 [0.2692, 4.0129] | 1.0235 [0.3436, 3.0485] |
+| [native](raw/native.tsv) | 3 | 0.7761 [0.3816, 1.5786] | 0.7718 [0.3680, 1.6188] | 0.9245 [0.5905, 1.4473] |
+| [pool](raw/pool.tsv) | 3 | — | 1.0506 [0.6321, 1.7463] | 1.0148 [0.9481, 1.0861] |
+| [text](raw/guards.tsv) | 4 | 1.1570 [0.5585, 2.3967] | 1.1313 [0.5555, 2.3038] | 0.9941 [0.6961, 1.4197] |
+| [text_x8](raw/guards.tsv) | 4 | 0.4493 [0.2382, 0.8475] | 0.4560 [0.2311, 0.8996] | 0.5510 [0.3235, 0.9385] |
+| [runs](raw/guards.tsv) | 4 | 1.1646 [0.3787, 3.5820] | 1.1863 [0.3685, 3.8192] | 1.2366 [0.5554, 2.7534] |
+| [records](raw/guards.tsv) | 4 | 1.0516 [0.8077, 1.3691] | 1.0510 [0.8080, 1.3671] | 0.8776 [0.7102, 1.0845] |
+| [pattern](raw/guards.tsv) | 4 | 1.7285 [0.9516, 3.1398] | 1.7248 [0.9521, 3.1244] | 1.6496 [0.6388, 4.2597] |
+| [random](raw/guards.tsv) | 4 | 1.0429 [0.2743, 3.9647] | 1.0428 [0.2746, 3.9600] | 0.9649 [0.3249, 2.8651] |
+| [onebyte](raw/guards.tsv) | 4 | 1.2375 [0.5294, 2.8927] | 1.2376 [0.5304, 2.8874] | 1.0760 [0.5631, 2.0560] |
+
+Guard CPU point estimates above 1.03 occurred for runs, pattern, onebyte.
+These small, noisy process measurements cannot isolate the cost of
+the worker. All seven enter the screen without exceptions.
+
+All 202 paid observations including development and the historical
+alignment cell took 453.542 child CPU seconds in total, against a
+1,800-second cap. The [ledger check](validate.py) verifies seeds, round
+order, per-worker executable consistency, length, consumption and the
+screen. The primary threshold, W comparison and guard condition failed.
+Held and JCC-32B direction and the peak RSS guard passed. This decision
+applies to the selected construction on this shared VM only.
+
 ## Development choice
 
 The VM has five visible logical CPUs sharing a four-CPU cgroup quota
@@ -112,6 +144,8 @@ They include exact header, selector, code length, origin, truncation,
 block CRC, trailing-data, periodic and mixed-stream cases. B and C
 passed respectively 93 and 95 focused library tests with five ignored
 each, including both packing tests on C.
+The A library suite passed 282 tests with six ignored and no failures,
+including whole-output assembly and the 20,000 crafted permutation cases.
 
 ## What changes
 

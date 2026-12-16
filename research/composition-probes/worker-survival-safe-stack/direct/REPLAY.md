@@ -15,6 +15,7 @@ also be checked without rebuilding or downloading any data.
 ```bash
 D=research/composition-probes/worker-survival-safe-stack/direct
 python3 "$D/ledgers.py" "$D/raw"
+python3 "$D/validate.py" "$D/raw"
 python3 "$D/score.py" "$D"/raw/{legacy-jcc,dev,direct,jcc}.tsv
 ```
 
@@ -122,7 +123,7 @@ tape extent. `move` reports C's copied page count and destination bytes.
 
 Use the printed strongest development arm. Preserve the original choice
 for the recorded transfer, even if a rerun ranks the candidates differently.
-Each cell uses a separate lock and a new output path. Keep incomplete runs
+Each cell acquires the shared lock separately and uses a new output path. Keep incomplete runs
 and report them as incomplete. Do not pool differing alignments.
 
 ```bash
