@@ -130,3 +130,62 @@ the final placement copy disappears. The direction differs from #3490
 because no final destination fault moves into inversion. The edit list
 is evaluated by the release placement worker. No duplicate decoded
 member or externally supplied length is available to that worker.
+
+## 16 December, execution and disposition
+
+The [before-screen note](results/direct-before-screen.txt) recorded the
+shared-VM constraint and the concurrent checks before any timing. The
+initial empty-prefix test erroneously passed an empty orbit to
+`repeat`, which requires non-empty input. This was found by inspection.
+A real block must pass `orig_ptr < n`. The corrected test exercises the
+empty parser identity and keeps every nonempty case. The corrected
+isolated [seam tests](results/direct-seams.txt) passed before collection.
+All conditional code used by the timed binaries remains unchanged.
+
+The collector finished all 55 calls and [recorded the raw SHA-256](results/direct-collected.txt)
+before 15:20 UTC. No new timed work is authorized by this recovery.
+The [staged library record](results/verified-library.txt) covers the
+corrected sources. The earlier, stale release build is accounted for
+[separately](results/original-fixture.txt).
+
+At 15:18 UTC the original-affinity suite reported
+`parallel::plan_tests::the_policy_here` failed. The pre-screen rule
+makes any such failure disqualifying. [The invalidation](results/direct-invalidation.txt)
+records the digest before any comparison or scoring. No timing result
+is inferred, no gate is relaxed and no row is replaced. The
+[integrity check](check_rows.py) verifies order, routes, binary proofs,
+length, fold, chronology and internal time accounting without computing
+relative performance. It [passes](results/direct-integrity.txt).
+
+The same topology check [fails on stock](results/direct-topology.txt)
+without using the adapter. The VM allowed five distinct physical cores
+and four quota-backed CPUs. Rust reported four available threads. The
+unchanged Linux assertion compares these incompatible counts. The
+control rerun under CPUs 0–3 changes the affinity of the tests only.
+[Per-test outcomes](results/library-matrix.tsv) preserve all three
+configurations. Neither an explanation of the failure nor a pass under
+other conditions can validate the original rows.
+
+The direct hypothesis has an executable structural result only. All
+932 eligible OSF blocks returned length, absolute edits and CRC. The
+late raw search examines 35,580 bytes and the placement-time CRC
+reads 35,568 bytes on this input. The actual computation now runs during spelling.
+The remaining contiguous write is exactly as large. CPU savings and
+wall-time savings are unknown. The old lending study remains closed.
+
+## Integration boundary
+
+The historical fixture and the new activation check have independent
+stops. The former lacks the recorded admission evidence, and the latter
+fails its test condition. Nothing is ready for the workstation. Review
+the exact research head of #3503 for the prior objections, all eight
+sites in unsafe functions, and the direct adapter. An eligible holder
+may re-acquire this investigation and integrate the research record
+after independent scrutiny. This does not authorize a further run.
+
+The corrected executable recorded 285 passed, 1 failed, 6 ignored, 0 unfinished on CPUs 0–4.
+On CPUs 0–3 the same executable recorded 286 passed, 0 failed, 6 ignored, 0 unfinished.
+The earlier release diagnostic recorded 184 passed, 2 failed, 5 ignored, 101 unfinished.
+Its two failures were isolated in the superseded executable before
+that diagnostic was stopped. The [outcome table](results/library-matrix.tsv)
+distinguishes ignored tests from tests without a verdict.
