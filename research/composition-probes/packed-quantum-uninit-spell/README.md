@@ -66,3 +66,16 @@ From Stage 1b (`wikidata.bz2`, `pool_lent`, `N=6` reversed pairs; `multi` compil
   - `p_u_s_o`: standalone `PackedQuantumV4 + U + S + O` (1024 B inline-packed quantum pages)
 - **Frozen scorer & tests:** `score.py` and `test_score.py` (7/7 unit tests passing).
 - **Caveat:** All timings above are 2-vCPU Xeon VM + deterministic Callgrind evidence (plus `JCC-32B` confirmation pending physical i9 run); no physical i9 throughput speedup is claimed before the i9 bundle returns. Requesting independent B5 + workstation review before queueing under normal queue authority.
+
+## 4. Review Remediation (16 December 2026)
+
+Addressing the two blocking mechanical admission/execution defects from independent review (`Reviewer instance: 82f97adfc95bb00e` at `8a2ba7cc709d`, where the B5 memory-safety and correctness audit passed):
+
+1. **`child.sh` `validate --arms` support and shared Cargo target-dir (`9cb0020b9c55`):**
+   - Added `validate --arms <arm>` dispatch alongside `child <arm> 10 ...` for `stock|u_only|w_u_s_o|p_u_s_o`, rejecting any unknown arm or malformed invocation with exit `2`.
+   - Shared a single `--target-dir "$work/build"` across the four standalone fat-LTO arm builds (cleaning only `-p mibz2` between arms so external crate dependencies compile once rather than four times), removing temporary build directories before sealing `$cache`, and verifying all four binary SHA-256 digests in `manifest` are distinct.
+   - Gated the `corpora/wikidata.bz2` SHA-256 check to `child` execution so GitHub Actions `ab-recipe-validation` executes `validate --arms` against the four real compiled child binaries without requiring external corpus files, while preserving exact corpus digest verification on every workstation `child` run.
+2. **Compiled-harness validator (`validate.py` + `.just/bench.just`):**
+   - Merged current `origin/master` (`a264d6e965dd982982eafc67d75472ea60091b70`, v0.5.31; zero diff across `src/open*`, `src/pooled.rs`, and `examples/ab.rs`) with zero conflicts, updated `roles.baseline` (`a264d6e965dd...`), `roles.candidate` (`9cb0020b9c55...`), and `measure.builds["...child.sh"]` (`1f12803e...`) in `bench/cooperative/bench-packed-quantum-uninit-spell-i9.json`, and registered `validate-bench-packed-quantum-uninit-spell-i9` in `.just/bench.just`.
+   - All B5-audited Rust overlay modules (`probe_cfg.rs`, `uninit_out.rs`, `packed_quantum.rs`, `osf_ext.rs`, `tests.rs`), `stage.py`, `score.py`, `test_score.py`, `B5.md`, and `PROTOCOL.md` remain byte-for-byte unchanged from `8a2ba7cc709d`.
+   - Local verification: `validate.py` cold-built all four distinct fat-LTO binaries and passed `ab validate run` on both batches, negative `unknown_arm` exit-`2` check, and `test_score.py` (`7/7`) in `347 s` wall on this 4-vCPU VM (leaving substantial headroom inside `batch_seconds = 600` on the 10-core i9); `bench/test_cooperative.py` + `bench/test_coop_measure.py` + `tests/test_experiment_lifecycle.py` (`72/72`) and `score.py --carry HEAD` pass. Ready for fresh independent exact-head review.

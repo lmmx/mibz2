@@ -4,8 +4,8 @@
   "investigation": "decoder-composition--packed-quantum-uninit-spell",
   "investigation_budget_seconds": 1200,
   "roles": {
-    "candidate": "c2cebbdddda1c0e366c21123078e017f755ebe60",
-    "baseline": "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
+    "candidate": "9cb0020b9c550a2ca3980788cb5d00e6e44ae7cf",
+    "baseline": "a264d6e965dd982982eafc67d75472ea60091b70"
   },
   "note": "Unpinned i9-10900K 10T public whole-block pool on Wikidata repeated four times in each child (838,800,784 B, full ab streaming hash 0bb184f44d120804). Compares unmodified stock against zero-dispatch fat-LTO standalone builds of u_only (UninitOut MaybeUninit<u8>), w_u_s_o (W_SPELL_V4 + UninitOut + SelfDesc16 + ord_regw_pre), and p_u_s_o (PackedQuantumV4 + UninitOut + SelfDesc16 + ord_regw_pre). See research/composition-probes/packed-quantum-uninit-spell/README.md and B5.md. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence. Comparative development only; no production or adoption claim.",
   "batches": 2,
@@ -62,7 +62,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/packed-quantum-uninit-spell/child.sh": "e834c170e4aeb9e99528b8d014b78f13248d34988d466379c52ca1295e71a48c"
+      "research/composition-probes/packed-quantum-uninit-spell/child.sh": "1f12803e79c55317736ea9783a4ed3c555a118b373d45c11885624ed0f733f8b"
     }
   }
 }
