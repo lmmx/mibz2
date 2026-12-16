@@ -343,6 +343,13 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     fi
     python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
     [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    # RELEASE_DP_X4=1 (set by bench-release-decode-parallel-x4 only) adds Wikidata x4, four copies
+    # of the corpus end to end (838,800,784 output bytes), as a second file beside the x1 one.
+    extra=({{FILES}})
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+      extra=("$W/wikidata-x4.bz2" "${extra[@]}")
+    fi
     threads="{{THREADS}}"
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
     "$NEWAB" env > "$O/env.json"
@@ -359,19 +366,45 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
+    # RELEASE_DP_X4=1 measures the shipped call as a user's process runs it: unrestricted, every
+    # online CPU (`--unpinned`, as the cooperative i9 plans do), not pinned to cores 0-9 with a
+    # spinner held beside it. 0.5.31's direct contiguous placement is chosen only on that
+    # unrestricted i9 cell (`pool_workers_here`), so the pinned release run never exercises it.
+    placement=(--spread "${hold[@]}")
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      grep -qa -- '--unpinned' "$DRIVER" \
+        || { echo "bench-release-decode-parallel: $DRIVER has no --unpinned (before 0.5.30)"; exit 1; }
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+    fi
     "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+      --threads "$threads" --rounds {{ROUNDS}} "${placement[@]}" "$W/wikidata.bz2" "${extra[@]}"
     [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    # which route each cell took, from the threads the harness observed: the pool names its
+    # workers mibz2-N beside mibz2-scan; direct placement's workers are unnamed (inferred, not asserted)
+    python3 bench/release_scaling.py route "$O/runs.jsonl" | tee "$O/dispatch.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
-    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    for f in "${extra[@]}"; do files+=(--file "$(basename "$f" .bz2)=$f"); done
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
       --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
       --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
-      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+      --note "${RELEASE_DP_X4:+Unrestricted (every online CPU, no held spinner). }Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
+
+# Whole-output decode_parallel on Wikidata x4 as well as x1: the same recipe, the same harness
+# arm (`mibz2-whole`, the complete public call returning one contiguous Vec<u8>; ab records
+# `api_s`, `wall`, `cpu` and `rss_kb` per paired round) and the same hold, with the corpus four
+# times over (838,800,784 output bytes) added beside x1; the record keeps `wikidata` and
+# `wikidata-x4` apart. It runs unrestricted (`--unpinned`: every online CPU, nothing held), the
+# condition under which the shipped call chooses direct placement at all; the plain release
+# recipe pins to cores 0-9 and never does. Ten threads are the primary cell; 20 brackets it. Its queue row is
+# args=NEW,OLD with refs= exactly like bench-release-decode-parallel's, and its validator
+# checks the same plan.
+#   just bench-release-decode-parallel-x4 v0.5.31 v0.5.30
+bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
@@ -2633,6 +2666,10 @@ bench-pool-ideal-delivery:
 validate-bench-prefix-budget-placement-i9:
     python3 -B research/composition-probes/prefix-budget-placement/validate.py
 
+# Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
+validate-bench-direct-spell-fused-clmul-i9:
+    python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
+
 # The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
 # commit its queue row pins, built, and planned by the code the recipe runs, the older
 # release's own driver included (bench/release_plan_validate.py). Test CI runs these once
@@ -2643,6 +2680,13 @@ validate-bench-release-scaling NEW OLD:
 validate-bench-release-decode-parallel NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
 
-# All four batch plans and all six compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
+validate-bench-release-decode-parallel-x4 NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
+
+# Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
+validate-bench-cross-stage-spell-direct-i9:
+    python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
+
+# All four batch plans and all eight compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
 validate-bench-interval-rle1-tilecrc-i9:
     python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
