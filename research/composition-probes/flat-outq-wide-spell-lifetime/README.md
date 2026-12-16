@@ -265,3 +265,29 @@ python3 -B "$d/maps.py" capture target/maps > target/direct-maps.tsv
 
 The archived lent contract has its own untimed `python3 -B "$d/validate.py"`
 dry run. It does not time the adapter or test the service machine.
+
+## Controlled follow-up: Word-Monoid Deferred Direct-Spell (`monoid-direct/`)
+
+A prospectively registered follow-up ([`monoid-direct/PROTOCOL.md`](monoid-direct/PROTOCOL.md),
+[`monoid-direct/PROTOCOL_V2.md`](monoid-direct/PROTOCOL_V2.md),
+[`monoid-direct/README.md`](monoid-direct/README.md)) tested whether a 100%-safe
+(`#![forbid(unsafe_code)]`) Word-Monoid RLE1 projection with single-word count-byte
+replacement can eliminate `buf.pre` materialization, out-tail evacuation, and the
+final 838.8 MB copy on 0.5.31 direct placement, evaluated under verified quota-aligned
+affinity (`0-3`, stock `parallel::plan_tests::the_policy_here` PASS, 284/284 library
+tests PASS) and exclusive heavy-lock windows.
+
+- **Verdict for `monoid` / `monoid_sd` (`v1`) and `monoid_sd_v2` (`v2`): HOLD.**
+  The construction eliminated 99.996% of `buf.pre` (`35,580` B vs `838,826,228` B across
+  all 932 Open blocks), cut Callgrind `Dw` by `-38.24%` and `D1mw` by `-33.49%`, and
+  lowered peak RSS by `-11.5 MiB` (`0.9875×`) and Sys CPU by `-5.1%`, but `v2` still
+  cost `1.0990 [1.0079, 1.1983]` API and `1.0876 [1.0019, 1.1806]` CPU vs `stock`
+  (`1.1834` vs `project`) because walking `106.27M` `u16` tour codes (`81.3%` 1-byte
+  literals interleaved with multi-byte words) cost `59.30M Ir` and `597K Bcm` vs
+  `8.08M Ir` and `1.7K Bcm` for AVX2 `rle::find_runs_avx2`.
+- **Clean VM replication of `project` control:** Under the verified `0-3` topology
+  and exclusive heavy lock, `#3503`'s `project` arm replicated `0.9302 [0.8761, 0.9877]`
+  (Grid v1) and `0.9287 [0.8831, 0.9766]` (Grid v2) API vs `stock` (6/8 wins in both,
+  CPU `0.9260` / `0.9297`, Sys `0.8657` / `0.8165`, RSS `0.9916` / `0.9906`, Callgrind
+  `-11.92% Ir` / `-19.77% Dw`). VM diagnostic evidence only; no workstation queue action.
+
