@@ -18,6 +18,7 @@ import random
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -44,17 +45,21 @@ def bin_for(variant: str, arm: str, placed: bool) -> Path:
 
 def run_child(cmd: list[str], env: dict[str, str]) -> tuple[str, float, float]:
     """Run cmd in a fresh child process; return (stdout, user_ms, sys_ms) via os.wait4."""
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
-    _, status, rusage = os.wait4(proc.pid, 0)
-    out = proc.stdout.read().decode("utf-8") if proc.stdout else ""
-    err = proc.stderr.read().decode("utf-8") if proc.stderr else ""
-    if proc.stdout:
-        proc.stdout.close()
-    if proc.stderr:
-        proc.stderr.close()
-    if not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:
-        raise RuntimeError(f"cmd failed ({status}): {cmd}\nstderr:\n{err}\nstdout:\n{out}")
-    return out.strip(), rusage.ru_utime * 1e3, rusage.ru_stime * 1e3
+    # Reading pipes after wait4 can block forever if either writer fills
+    # its pipe. A large diagnostic must not turn a mismatch into a hang.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        proc = subprocess.Popen(cmd, stdout=out, stderr=err, env=env)
+        _, status, rusage = os.wait4(proc.pid, 0)
+        proc.returncode = os.waitstatus_to_exitcode(status)
+        out.seek(0)
+        if proc.returncode:
+            err.seek(0)
+            diagnostic = err.read(4096).decode("utf-8", errors="replace")
+            context = out.read(4096).decode("utf-8", errors="replace")
+            raise RuntimeError(
+                f"cmd failed ({proc.returncode}): {cmd}\nstderr:\n{diagnostic}\nstdout:\n{context}"
+            )
+        return out.read().decode("utf-8").strip(), rusage.ru_utime * 1e3, rusage.ru_stime * 1e3
 
 
 def geomean_ci(ratios: list[float]) -> tuple[float, float, float]:

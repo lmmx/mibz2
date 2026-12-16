@@ -218,6 +218,15 @@ every mutation malformed failed even on stock. Flipping onebyte's origin
 within the period and truncating text_x8 at a member boundary are both
 valid. They are explicitly retained as successes.
 
+The repaired original [runner](../bench.py) captures both descriptors in
+temporary files before wait4 and bounds failure diagnostics. A [regression
+test](harness_test.py) writes 256 KiB on each descriptor on both success
+and failure. The [verification driver](../driver.rs) never formats complete
+vectors on mismatch and now truncates the last stream or flips a CRC.
+Both historical triggers [pass](raw/repaired-verify.tsv) with six deliberate
+errors each on the old library. Historical performance observations still
+refer to the original executable.
+
 The original H source contained unsafe target-feature calls. The archived
 pin documents what ran then. In this branch H now forbids unsafe code
 and the updated combined overlay was separately compiled through Rust

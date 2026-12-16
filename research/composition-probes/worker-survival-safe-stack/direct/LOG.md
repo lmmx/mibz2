@@ -130,3 +130,13 @@
   orbit tests use 65,536 ranks, maximum-size records, a forced page
   rollback and an explicit restored-link comparison on tour failure.
   The measured workers, admission rules and observations are unchanged.
+* Corrected the original verification sources as well as using the new
+  independent verifier. The historical runner now captures two 256 KiB
+  descriptors in the regression test on both exit paths. A separate
+  verification driver against the previously built historical placed
+  library passes onebyte and text_x8 with six invalid inputs each. This is
+  an untimed repair. The two previously misclassified mutations remain
+  explicit successes in the independent verification ledger.
+* The standalone ledgers.py check reconciles 85 complete byte observations,
+  the archived 98-case transcript, activation and evacuation counters
+  against the training geometry and the full ×4 matched block set.

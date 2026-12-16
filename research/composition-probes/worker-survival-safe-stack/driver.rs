@@ -81,29 +81,42 @@ fn verify_corpus(path: &str, workers: usize) {
     let mut pool_out = Vec::with_capacity(seq.len());
     std::io::Read::read_to_end(&mut r, &mut pool_out).expect("bz_pool decode");
     assert_eq!(pool_out.len(), seq.len(), "bz_pool len mismatch on {path}");
-    assert_eq!(pool_out, seq, "bz_pool byte mismatch on {path}");
+    assert!(pool_out == seq, "bz_pool byte mismatch on {path}");
 
+    drop(pool_out);
     let par_out = mibz2::decode_parallel(&data, workers).expect("decode_parallel");
     assert_eq!(par_out.len(), seq.len(), "decode_parallel len mismatch on {path}");
-    assert_eq!(par_out, seq, "decode_parallel byte mismatch on {path}");
+    assert!(par_out == seq, "decode_parallel byte mismatch on {path}");
 
+    drop(par_out);
     #[cfg(feature = "with-placed")]
     {
         let (placed_out, width) =
             mibz2::placed::contiguous::budget::probe(&data, workers, workers, usize::MAX)
                 .expect("placed_budget probe");
         assert_eq!(placed_out.len(), seq.len(), "placed_budget len mismatch on {path}");
-        assert_eq!(placed_out, seq, "placed_budget byte mismatch on {path}");
+        assert!(placed_out == seq, "placed_budget byte mismatch on {path}");
+        drop(placed_out);
         let (guarded_out, _gw) =
             mibz2::placed::contiguous::budget::guarded(&data, workers).expect("placed_budget guarded");
-        assert_eq!(guarded_out, seq, "placed_budget guarded mismatch on {path}");
+        assert!(guarded_out == seq, "placed_budget guarded mismatch on {path}");
         let _ = width;
+    }
+
+    // Length and route are enough for a diagnostic. Never format the
+    // complete successful output as part of an error message.
+    fn rejected<T>(r: Result<T, mibz2::Error>, name: &str, route: &str) -> mibz2::Error {
+        match r {
+            Err(e) => e,
+            Ok(_) => panic!("{name}: {route} accepted malformed input"),
+        }
     }
 
     // Malformed-input ErrorKind parity checks across routes
     let mut cases: Vec<(&str, Vec<u8>)> = Vec::new();
     if raw.len() > 20 {
-        cases.push(("trunc_half", raw[..raw.len() / 2].to_vec()));
+        // A half cut of an even concatenation may still be a full stream.
+        cases.push(("trunc_final", raw[..raw.len() - 1].to_vec()));
         cases.push(("trunc_12", raw[..12].to_vec()));
         let mut bad_crc = raw.clone();
         let last = bad_crc.len() - 1;
@@ -115,17 +128,17 @@ fn verify_corpus(path: &str, workers: usize) {
         let mut bad_hdr = raw.clone();
         bad_hdr[0] = b'X';
         cases.push(("bad_stream_hdr", bad_hdr));
-        let mut bad_mid = raw.clone();
-        let mid = bad_mid.len() / 3;
-        bad_mid[mid] ^= 0x55;
-        cases.push(("corrupt_mid", bad_mid));
+        // A changed primary index can spell the same periodic block.
+        // Target the first CRC after the 4-byte header and 6-byte magic.
+        let mut bad_first_crc = raw.clone();
+        bad_first_crc[10] ^= 1;
+        cases.push(("bad_first_crc", bad_first_crc));
     }
 
     let mut malformed_ok = 0usize;
     for (name, bad) in &cases {
-        let e_seq = mibz2::decode(bad).expect_err(&format!("{name}: seq accepted"));
-        let e_par = mibz2::decode_parallel(bad, workers)
-            .expect_err(&format!("{name}: decode_parallel accepted"));
+        let e_seq = rejected(mibz2::decode(bad), name, "seq");
+        let e_par = rejected(mibz2::decode_parallel(bad, workers), name, "decode_parallel");
         assert_eq!(
             e_seq.kind,
             e_par.kind,
@@ -145,8 +158,11 @@ fn verify_corpus(path: &str, workers: usize) {
         );
         #[cfg(feature = "with-placed")]
         {
-            let e_pl = mibz2::placed::contiguous::budget::guarded(bad, workers)
-                .expect_err(&format!("{name}: placed accepted"));
+            let e_pl = rejected(
+                mibz2::placed::contiguous::budget::guarded(bad, workers),
+                name,
+                "placed",
+            );
             assert_eq!(
                 e_seq.kind,
                 e_pl.kind,

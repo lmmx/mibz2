@@ -7,6 +7,17 @@ dependencies are already cached. This worktree supplies the research
 overlay only. Builders reconstruct their own pinned decoder under
 `target/`. No production edit or cooperative queue entry is needed.
 
+## Verify archived ledgers
+
+From the repository root, the byte, coverage and timing summaries can
+also be checked without rebuilding or downloading any data.
+
+```bash
+D=research/composition-probes/worker-survival-safe-stack/direct
+python3 "$D/ledgers.py" "$D/raw"
+python3 "$D/score.py" "$D"/raw/{legacy-jcc,dev,direct,jcc}.tsv
+```
+
 ## Inputs
 
 ```bash
@@ -54,6 +65,22 @@ the reader, omitting the unguarded probe on invalid inputs. In the recorded
 run each arm ran separately and its full verifier transcript was compared
 with the other using `cmp`. See [the log](LOG.md) on valid mutations the
 original verifier called errors.
+
+### Regression checks for the repaired verification harness
+
+Use the old library built in the gate step above. Keep the timed historical
+driver at its original pin. Never use the old verification command with
+the old piped runner. See [the original report](../README.md).
+
+```bash
+U=target/legacy/target/worker-survival
+timeout 30 python3 "$D/harness_test.py"
+rustc --edition=2021 -Copt-level=1 -Ccodegen-units=1 --cfg 'feature="with-placed"' \
+  --extern mibz2="$U/build-jcc32/release/deps/libmibz2.rlib" "$P/driver.rs" -o "$W/fixed-driver"
+for c in onebyte text_x8; do
+  taskset -c 0,1 "$W/fixed-driver" verify "$T/$c.bz2" 2
+done
+```
 
 ## Current release
 
