@@ -221,7 +221,7 @@ index c1aebbf..9def881 100644
 +    }
  }
 diff --git a/src/lib.rs b/src/lib.rs
-index b2695bf..97e36b1 100644
+index a8a19f7..a83d6f5 100644
 --- a/src/lib.rs
 +++ b/src/lib.rs
 @@ -105,6 +105,11 @@ pub mod itrace;
@@ -236,7 +236,7 @@ index b2695bf..97e36b1 100644
  // (research only, `census`: the open kernel's blocks' structure, block by block)
  #[cfg(feature = "census")]
  #[doc(hidden)]
-@@ -789,14 +794,54 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+@@ -790,14 +795,54 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
              n as u64,
              trace::UNREAD,
          );
@@ -298,7 +298,7 @@ index b2695bf..97e36b1 100644
          #[cfg(feature = "ideal-rle1")]
          if ideal::rle1::mode() == ideal::Mode::Replay {
 diff --git a/src/open.rs b/src/open.rs
-index 2305259..5c5d25e 100644
+index 2305259..f64200d 100644
 --- a/src/open.rs
 +++ b/src/open.rs
 @@ -15,10 +15,12 @@
@@ -318,7 +318,7 @@ index 2305259..5c5d25e 100644
  //! `0 < n <= 900_000` and `p < n`, the kernel's own entry condition.
  use crate::bwt::{InverseBwt, Segmented};
  use crate::{runs::Runs, Kernels};
-@@ -486,6 +488,71 @@ fn process_chunk_slot8<const NO_MARK: bool, const NO_EPOCH: bool>(
+@@ -486,6 +488,74 @@ fn process_chunk_slot8<const NO_MARK: bool, const NO_EPOCH: bool>(
      (i, m, pos)
  }
  
@@ -332,7 +332,10 @@ index 2305259..5c5d25e 100644
 +///   because `CHUNK + 16 <= STRIDE` (32-byte guard zone at the end of every in-`out` chunk).
 +/// - Because `w <= LIMIT == 16`, `s.cur + (w << 1)` cannot overflow `u32`, and `next_cur <= s.end`
 +///   implies `s.cur as usize + 32 <= out.len()`.
-+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
++#[cfg(all(
++    feature = "out-scratch-flat",
++    any(target_arch = "x86", target_arch = "x86_64")
++))]
 +#[target_feature(enable = "avx2")]
 +#[inline(never)]
 +#[allow(clippy::too_many_arguments)]
@@ -390,7 +393,7 @@ index 2305259..5c5d25e 100644
  fn starts(counts: [u32; 256]) -> [u32; 256] {
      let mut total = 0;
      counts.map(|w| {
-@@ -607,7 +674,7 @@ impl Kernel {
+@@ -607,7 +677,7 @@ impl Kernel {
          limit: u32,
          out: &mut Vec<u8>,
      ) -> (Counts, u32, u32) {
@@ -399,7 +402,7 @@ index 2305259..5c5d25e 100644
              .expect("no cap")
      }
  
-@@ -624,6 +691,7 @@ impl Kernel {
+@@ -624,6 +694,7 @@ impl Kernel {
          limit: u32,
          cap: Cap,
          out: &mut Vec<u8>,
@@ -407,7 +410,7 @@ index 2305259..5c5d25e 100644
      ) -> Option<(Counts, u32, u32)> {
          // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
          out.resize(n as usize + INLINE, 0);
-@@ -632,7 +700,7 @@ impl Kernel {
+@@ -632,7 +703,7 @@ impl Kernel {
              return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
          }
          let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
@@ -416,7 +419,7 @@ index 2305259..5c5d25e 100644
          } else {
              let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
              maximal(records, |c, pos, width| {
-@@ -686,10 +754,10 @@ impl Kernel {
+@@ -686,10 +757,10 @@ impl Kernel {
          Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, out, &heads))
      }
  
@@ -429,7 +432,7 @@ index 2305259..5c5d25e 100644
      #[inline(never)]
      fn construct_first_slot8(
          &mut self,
-@@ -697,6 +765,7 @@ impl Kernel {
+@@ -697,6 +768,7 @@ impl Kernel {
          p: u32,
          cap: Cap,
          out: &mut [u8],
@@ -437,7 +440,7 @@ index 2305259..5c5d25e 100644
      ) -> (First, usize, outq::Heads, bool) {
          const BATCH: usize = 256;
          let mut slots = [outq::Slot8::default(); 256];
-@@ -717,11 +786,46 @@ impl Kernel {
+@@ -717,11 +789,46 @@ impl Kernel {
          };
          let (mut i, mut m, mut pos) = (0usize, 0u32, 0u32);
          let total_recs = records.len();
@@ -484,7 +487,7 @@ index 2305259..5c5d25e 100644
              (i, m, pos) = match (no_mark, no_epoch) {
                  (true, true) => process_chunk_slot8::<true, true>(
                      records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
-@@ -1043,7 +1147,7 @@ impl Kernel {
+@@ -1043,7 +1150,7 @@ impl Kernel {
          cap: Cap,
          out: &mut Vec<u8>,
      ) -> Option<Counts> {
@@ -493,7 +496,7 @@ index 2305259..5c5d25e 100644
      }
  
      #[allow(clippy::too_many_arguments)]
-@@ -1056,6 +1160,7 @@ impl Kernel {
+@@ -1056,6 +1163,7 @@ impl Kernel {
          limit: u32,
          cap: Cap,
          out: &mut Vec<u8>,
@@ -501,7 +504,7 @@ index 2305259..5c5d25e 100644
      ) -> Option<Counts> {
          assert!(n > 0 && n <= 900_000 && (p as usize) < n);
          #[cfg(feature = "ideal-construction")]
-@@ -1126,12 +1231,52 @@ impl Kernel {
+@@ -1126,12 +1234,52 @@ impl Kernel {
              }
          }
          let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE>(
@@ -555,7 +558,7 @@ index 2305259..5c5d25e 100644
      /// Runs `construct_capped` and, under `ideal-construction`, counts and times the real
      /// construction and records Open's built structures (with the 256 literal slots
      /// pre-populated) in `Mode::Record`.
-@@ -1146,12 +1291,15 @@ impl Kernel {
+@@ -1146,12 +1294,15 @@ impl Kernel {
          limit: u32,
          cap: Cap,
          out: &mut Vec<u8>,
@@ -572,7 +575,7 @@ index 2305259..5c5d25e 100644
          #[cfg(feature = "ideal-construction")]
          crate::ideal::construction::record_construct(
              res.is_some(),
-@@ -1792,12 +1940,6 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+@@ -1792,12 +1943,6 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
          }
          let recs = r.records();
          if let Some(cap) = Self::cap(recs.len(), n, p) {
@@ -585,7 +588,7 @@ index 2305259..5c5d25e 100644
              if cap.m != u32::MAX
                  && !crate::cells::lazy_counts_admit(recs.len(), n)
                  && !within_cap(recs, p, LIMIT, cap)
-@@ -1808,14 +1950,9 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+@@ -1808,14 +1953,9 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                  }
                  return self.fallback.invert_runs(r, n, p, out, k);
              }
@@ -602,7 +605,7 @@ index 2305259..5c5d25e 100644
              );
              #[cfg(feature = "census")]
              if let Some(c) = &ran {
-@@ -1839,6 +1976,93 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+@@ -1839,6 +1979,93 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
          }
          self.fallback.invert_runs(r, n, p, out, k)
      }
@@ -696,7 +699,7 @@ index 2305259..5c5d25e 100644
      fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
          self.fallback.invert(l, c, p, out);
      }
-@@ -1959,6 +2183,48 @@ impl InverseBwt for SeqRouted {
+@@ -1959,6 +2186,49 @@ impl InverseBwt for SeqRouted {
          }
      }
  
@@ -715,14 +718,15 @@ index 2305259..5c5d25e 100644
 +            {
 +                self.last_cells = false;
 +            }
-+            #[cfg(test)]
-+            {
-+                self.open_blocks += 1;
-+            }
 +            let res = self.open.invert_and_unrle_runs(r, n, p, out, rle_runs, k);
 +            if matches!(res, crate::bwt::RunsInvertResult::NotHandled) {
 +                // Restore `sym_open` so fallback `invert_runs` takes the exact same route.
 +                self.sym_open = sym;
++            } else {
++                #[cfg(test)]
++                {
++                    self.open_blocks += 1;
++                }
 +            }
 +            res
 +        } else {
@@ -745,7 +749,7 @@ index 2305259..5c5d25e 100644
      fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
          self.sym_open = false;
          self.cells.invert(l, c, p, out);
-@@ -2257,7 +2523,7 @@ fn records_of(l: &[u8]) -> Vec<u16> {
+@@ -2257,7 +2527,7 @@ fn records_of(l: &[u8]) -> Vec<u16> {
  mod endpoint;
  mod lanes;
  #[cfg(feature = "out-scratch-flat")]
@@ -754,7 +758,7 @@ index 2305259..5c5d25e 100644
  mod outq;
  
  #[cfg(test)]
-@@ -2549,3 +2815,6 @@ mod allocation_tests {
+@@ -2549,3 +2819,6 @@ mod allocation_tests {
          }
      }
  }
@@ -840,7 +844,7 @@ index e2c0a7e..1ef4b71 100644
          assert_eq!(r0.is_some(), r1.is_some());
          assert_eq!(out0, out1, "p = {p}");
 diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
-index 86304fe..be5bd1f 100644
+index 86304fe..1a6ca1d 100644
 --- a/src/open/out_tail_tour.rs
 +++ b/src/open/out_tail_tour.rs
 @@ -1,27 +1,14 @@
@@ -928,7 +932,7 @@ index 86304fe..be5bd1f 100644
  
  /// The tour's only retained state: the page list
  #[derive(Default)]
-@@ -55,42 +82,277 @@ fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
+@@ -55,42 +82,280 @@ fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
  }
  
  #[inline(always)]
@@ -941,12 +945,11 @@ index 86304fe..be5bd1f 100644
 -            | (u64::from(src[j + 2]) << 32)
 -            | (u64::from(src[j + 3]) << 48);
 -        dst_arr[i * 8..i * 8 + 8].copy_from_slice(&v.to_le_bytes());
-+fn write_u16_quantum32_fast(dst: &mut [u8], src: &[u16; QUANTUM]) {
-+    debug_assert_eq!(dst.len(), 64);
++fn write_u16_quantum32_fast(dst: &mut [u8; 64], src: &[u16; QUANTUM]) {
 +    #[cfg(target_endian = "little")]
 +    {
-+        // SAFETY: `src` is 32 initialized `u16`s (64 bytes) in little-endian layout, `dst` has
-+        // length 64, and `src` (stack) is disjoint from `dst` (`out`).
++        // SAFETY: `src` is 32 initialized `u16`s (64 bytes) in little-endian layout, `dst` is
++        // `[u8; 64]`, and `src` (`&`) is disjoint from `dst` (`&mut`).
 +        unsafe {
 +            std::ptr::copy_nonoverlapping(src.as_ptr() as *const u8, dst.as_mut_ptr(), 64);
 +        }
@@ -954,19 +957,23 @@ index 86304fe..be5bd1f 100644
 +    #[cfg(not(target_endian = "little"))]
 +    {
 +        write_u16_slice_le(dst, src);
-+    }
-+}
-+
+     }
+ }
+ 
 +/// Inline copy for unclamped LONG dictionary words (`len >= INLINE == 16`), avoiding GLIBC
 +/// `memcpy` PLT dispatch overhead on ~1.71M calls per Wikidata x1.
-+#[inline(always)]
+ #[inline(always)]
+-fn read_u16_slice_le(src: &[u8], dst: &mut [u16]) {
+-    debug_assert_eq!(src.len(), dst.len() * 2);
+-    for (out, chunk) in dst.iter_mut().zip(src.chunks_exact(2)) {
+-        *out = u16::from_le_bytes([chunk[0], chunk[1]]);
 +fn copy_long_slice(dst: &mut [u8], src: &[u8]) {
 +    let len = src.len();
-+    debug_assert_eq!(dst.len(), len);
++    assert_eq!(dst.len(), len);
 +    if len >= 16 {
 +        let s = src.as_ptr();
 +        let d = dst.as_mut_ptr();
-+        // SAFETY: `dst` and `src` are disjoint slices of length `len >= 16`.
++        // SAFETY: `dst` and `src` are disjoint slices of equal length `len >= 16` (asserted above).
 +        unsafe {
 +            let mut i = 0usize;
 +            while i + 32 <= len {
@@ -985,10 +992,15 @@ index 86304fe..be5bd1f 100644
  
 +/// View dead `edges: &mut [u32]` as a byte buffer for zero-widen packed-`u16` evacuation.
  #[inline(always)]
--fn read_u16_slice_le(src: &[u8], dst: &mut [u16]) {
--    debug_assert_eq!(src.len(), dst.len() * 2);
--    for (out, chunk) in dst.iter_mut().zip(src.chunks_exact(2)) {
--        *out = u16::from_le_bytes([chunk[0], chunk[1]]);
+-fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
+-    let src_arr: &[u8; U16_PAGE_BYTES] = src.try_into().unwrap();
+-    for i in 0..64 {
+-        let v = u64::from_le_bytes(src_arr[i * 8..i * 8 + 8].try_into().unwrap());
+-        let j = i * 4;
+-        dst[j] = v as u16;
+-        dst[j + 1] = (v >> 16) as u16;
+-        dst[j + 2] = (v >> 32) as u16;
+-        dst[j + 3] = (v >> 48) as u16;
 +fn edges_as_bytes_mut(edges: &mut [u32]) -> &mut [u8] {
 +    // SAFETY: `u32` has no uninitialized padding bytes, alignment 4 >= 1, and `edges.len() * 4`
 +    // is the exact byte length of the uniquely borrowed slice.
@@ -1026,7 +1038,7 @@ index 86304fe..be5bd1f 100644
 +    #[inline(always)]
 +    fn page(&mut self, out: &mut Vec<u8>, d: &mut usize, top: Option<usize>, raw_n: usize) -> bool {
 +        *d - self.at < SETTLE_TARGET || self.settle(out, d, top, raw_n, false)
-+    }
+     }
 +
 +    #[inline]
 +    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<u32> {
@@ -1128,11 +1140,12 @@ index 86304fe..be5bd1f 100644
 +        self.at = *d - carry;
 +        self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
 +        true
-     }
- }
- 
++    }
++}
++
 +/// Step result from spelling a direct-page slice until either completion or a `LONG` word.
-+enum ChunkHit {
++#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
++pub(super) enum ChunkHit {
 +    Done(usize),
 +    Long { wi: usize, w: usize, d: usize },
 +}
@@ -1142,23 +1155,14 @@ index 86304fe..be5bd1f 100644
 +/// `((l0 | l1) & 0x80) == 0` check (all short lengths are in `1..=16`, while `LONG == 0xFF`).
 +///
 +/// # Safety (B5)
-+/// - `page_bytes.len() == cnt * 2`.
++/// - `start_wi <= cnt` and `page_bytes.len() == cnt * 2`.
 +/// - `out_ptr` points to a writable buffer of at least `d + (cnt - start_wi) * INLINE` bytes,
 +///   disjoint from `page_bytes`.
 +/// - `slots.len() == widths.len()`, every `u16` code `w` in `page_bytes` satisfies
 +///   `(w as usize) < widths.len()`, and every non-`LONG` entry `widths[w]` satisfies
 +///   `usize::from(widths[w]) <= INLINE` (hence `(len & 0x80) == 0`).
- #[inline(always)]
--fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
--    let src_arr: &[u8; U16_PAGE_BYTES] = src.try_into().unwrap();
--    for i in 0..64 {
--        let v = u64::from_le_bytes(src_arr[i * 8..i * 8 + 8].try_into().unwrap());
--        let j = i * 4;
--        dst[j] = v as u16;
--        dst[j + 1] = (v >> 16) as u16;
--        dst[j + 2] = (v >> 32) as u16;
--        dst[j + 3] = (v >> 48) as u16;
-+unsafe fn spell_codes_until_long(
++#[inline(always)]
++pub(super) unsafe fn spell_codes_until_long(
 +    page_bytes: &[u8],
 +    start_wi: usize,
 +    cnt: usize,
@@ -1167,17 +1171,20 @@ index 86304fe..be5bd1f 100644
 +    slots: &[[u8; INLINE]],
 +    widths: &[u8],
 +) -> ChunkHit {
++    debug_assert!(start_wi <= cnt);
 +    debug_assert_eq!(page_bytes.len(), cnt * 2);
 +    debug_assert_eq!(slots.len(), widths.len());
 +    let p_base = page_bytes.as_ptr();
 +    let mut p_cur = p_base.add(start_wi * 2);
 +    let p_end = p_base.add(cnt * 2);
++    let pair_end = p_cur.add(((cnt - start_wi) & !1) * 2);
 +    let w_ptr = widths.as_ptr();
 +    let s_ptr = slots.as_ptr();
 +    let mut dst = out_ptr.add(d);
 +
-+    while p_cur.add(4) <= p_end {
-+        // SAFETY: `p_cur + 4 <= p_end`, reading two little-endian `u16` codes in one load.
++    while p_cur < pair_end {
++        // SAFETY: `pair_end <= p_end` and `pair_end - p_cur` is a positive multiple of 4, so
++        // `p_cur..p_cur + 4` is strictly within `page_bytes` and `p_cur.add(4)` never exceeds `p_end`.
 +        let pair = u32::from_le((p_cur as *const u32).read_unaligned());
 +        let w0 = (pair & 0xFFFF) as usize;
 +        let w1 = (pair >> 16) as usize;
@@ -1204,7 +1211,7 @@ index 86304fe..be5bd1f 100644
 +        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
 +        let cur_d = dst.offset_from(out_ptr) as usize;
 +        return ChunkHit::Long { wi, w: w0, d: cur_d };
-     }
++    }
 +    if p_cur < p_end {
 +        let word = u16::from_le((p_cur as *const u16).read_unaligned());
 +        let w = usize::from(word);
@@ -1229,7 +1236,7 @@ index 86304fe..be5bd1f 100644
      #[inline]
      #[allow(clippy::too_many_arguments)]
      pub(super) fn try_walk(
-@@ -105,35 +367,67 @@ impl Arena {
+@@ -105,35 +370,67 @@ impl Arena {
          size: usize,
          out: &mut Vec<u8>,
      ) -> bool {
@@ -1308,7 +1315,7 @@ index 86304fe..be5bd1f 100644
          }
          if out.len() < n + INLINE {
              out.resize(n + INLINE, 0);
-@@ -147,28 +441,51 @@ impl Arena {
+@@ -147,28 +444,51 @@ impl Arena {
          let mut seg_head = [NONE_PAGE; N];
          let mut seg_tail = [NONE_PAGE; N];
          let mut seg_tail_len = [0u16; N];
@@ -1377,7 +1384,7 @@ index 86304fe..be5bd1f 100644
              &path,
              &seg_head,
              &seg_tail,
-@@ -180,16 +497,356 @@ impl Arena {
+@@ -180,16 +500,356 @@ impl Arena {
              n,
              out,
              links,
@@ -1427,8 +1434,8 @@ index 86304fe..be5bd1f 100644
 +            None => SettleOutcome::RetryFromRuns,
          }
 -        true
-     }
- 
++    }
++
 +    /// Packed-`u16` zero-widen evacuation into dead `links` (half the bytes of `u32` evac,
 +    /// bulk page `copy_from_slice`, zero scalar widening). Returns evacuated code count.
 +    #[cold]
@@ -1480,10 +1487,11 @@ index 86304fe..be5bd1f 100644
 +            }
 +        }
 +        bpos / 2
-+    }
-+
-+    #[inline(never)]
-+    #[allow(clippy::too_many_arguments)]
+     }
+ 
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+-    fn run_out_u16_v2(
 +    fn spell_direct_no_settle(
 +        &self,
 +        path: &[usize; N],
@@ -1732,14 +1740,13 @@ index 86304fe..be5bd1f 100644
 +    ///
 +    /// # Safety (B5)
 +    /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
-     #[inline(never)]
-     #[allow(clippy::too_many_arguments)]
--    fn run_out_u16_v2(
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
 +    unsafe fn run_out_u16_v2_fast(
          &mut self,
          links: &[u32],
          initial: &[u32; N],
-@@ -203,8 +860,11 @@ impl Arena {
+@@ -203,8 +863,11 @@ impl Arena {
          seg_tail: &mut [u16; N],
          seg_tail_len: &mut [u16; N],
      ) -> Option<([usize; N], usize)> {
@@ -1752,7 +1759,7 @@ index 86304fe..be5bd1f 100644
          let mut follower = [N; N];
          let mut owner: [usize; LANES] = std::array::from_fn(|k| k);
          let mut state: [u32; LANES] = std::array::from_fn(|k| initial[k]);
-@@ -215,13 +875,14 @@ impl Arena {
+@@ -215,13 +878,14 @@ impl Arena {
          let mut num_pages = 0usize;
  
          while complete < N {
@@ -1769,16 +1776,19 @@ index 86304fe..be5bd1f 100644
                  }
              }
              for lane in 0..LANES {
-@@ -262,7 +923,7 @@ impl Arena {
+@@ -262,7 +926,10 @@ impl Arena {
                  }
                  let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
                  if len == QUANTUM {
 -                    write_u16_quantum32(&mut out[base..base + 64], &batch[lane]);
-+                    write_u16_quantum32_fast(&mut out[base..base + 64], &batch[lane]);
++                    write_u16_quantum32_fast(
++                        (&mut out[base..base + 64]).try_into().unwrap(),
++                        &batch[lane],
++                    );
                  } else {
                      write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
                  }
-@@ -294,231 +955,196 @@ impl Arena {
+@@ -294,231 +961,196 @@ impl Arena {
          Some((path, num_pages))
      }
  
@@ -2172,11 +2182,102 @@ index 86304fe..be5bd1f 100644
  #[inline]
  fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
      out.truncate(d.min(n));
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 6d18367..4363189 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -77,6 +77,7 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+ struct Buffer {
+     pre: Vec<u8>,
+     runs: Vec<Run>,
++    settled_crc: Option<u32>,
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -103,7 +104,8 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+ }
+ 
+ impl Decoder {
+-    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan.
++    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
++    /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
+     fn plan(
+         &mut self,
+@@ -129,14 +131,39 @@ impl Decoder {
+         }
+         let s = &mut self.scratch;
+         let ptr = b.orig_ptr;
+-        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
++        buf.settled_crc = None;
++        let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
+             }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+-            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
+-                return None;
++            match s
++                .inverse
++                .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
++            {
++                crate::bwt::RunsInvertResult::FinishedCrc(crc) => {
++                    if crc != b.crc {
++                        return None;
++                    }
++                    buf.settled_crc = Some(crc);
++                    buf.runs.clear();
++                    buf.pre.len()
++                }
++                crate::bwt::RunsInvertResult::Inverted => {
++                    if buf.pre.len() != n {
++                        return None;
++                    }
++                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++                }
++                crate::bwt::RunsInvertResult::NotHandled => {
++                    if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k)
++                        || buf.pre.len() != n
++                    {
++                        return None;
++                    }
++                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++                }
+             }
+         } else {
+             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
+@@ -151,9 +178,9 @@ impl Decoder {
+             if buf.pre.len() != n {
+                 return None;
+             }
+-        }
++            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++        };
+         self.syms = b.syms;
+-        let len = rle::plan(&buf.pre, &mut buf.runs, k).ok()?;
+         Some(Plan {
+             end: br.bit_pos(),
+             level,
+@@ -165,6 +192,13 @@ impl Decoder {
+ 
+ impl Buffer {
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
++        if let Some(sum) = self.settled_crc {
++            if self.pre.len() != dst.len() {
++                return None;
++            }
++            dst.copy_from_slice(&self.pre);
++            return Some(sum);
++        }
+         // A literal block is already contiguous. Read the CRC from hot
+         // scratch instead of rereading the newly faulted destination.
+         if self.runs.is_empty() {
 diff --git a/src/rle.rs b/src/rle.rs
-index fab9d34..1e582c8 100644
+index 4f804d9..11002a9 100644
 --- a/src/rle.rs
 +++ b/src/rle.rs
-@@ -391,7 +391,7 @@ impl<'a> Expand<'a> {
+@@ -388,7 +388,7 @@ impl<'a> Expand<'a> {
  
  /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
  /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
@@ -2186,7 +2287,7 @@ index fab9d34..1e582c8 100644
      #[cfg(target_arch = "x86_64")]
      {
 diff --git a/src/runs.rs b/src/runs.rs
-index 8450126..6aa41f7 100644
+index 8450126..d9d2a63 100644
 --- a/src/runs.rs
 +++ b/src/runs.rs
 @@ -162,6 +162,9 @@ pub struct Runs {
@@ -2223,7 +2324,63 @@ index 8450126..6aa41f7 100644
      #[inline]
      fn records_slice(&self) -> &[u16] {
          #[cfg(feature = "ideal-mtf")]
-@@ -907,6 +922,24 @@ pub(crate) fn front_compact(
+@@ -233,6 +248,7 @@ impl Runs {
+     ) {
+         self.trusted = false;
+         self.len = 0;
++        self.injective = false;
+         self.shared_runs = Some(runs);
+         self.counts = *counts;
+         self.per = *per;
+@@ -269,6 +285,7 @@ impl Runs {
+     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
+         self.trusted = false;
+         self.len = 0;
++        self.injective = false;
+         &mut self.runs
+     }
+ }
+@@ -320,6 +337,7 @@ fn front_with_syms(
+     r: &mut Runs,
+     k: Kernels,
+ ) -> Result<usize, ErrorKind> {
++    r.injective = false;
+     #[cfg(target_arch = "x86_64")]
+     if front_fast(k) {
+         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
+@@ -371,6 +389,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
+     }
+     r.trusted = false;
+     r.len = 0;
++    r.injective = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+     *counts = [0; 256];
+@@ -429,6 +448,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
+     close(open, runs);
+     r.trusted = n < (1 << 24);
+     r.len = n;
++    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+     Ok(n)
+ }
+ 
+@@ -574,6 +594,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     use std::mem::MaybeUninit;
+     f.trusted = false;
+     f.len = 0;
++    f.injective = false;
+     let m = syms.len();
+     let sp = syms.as_ptr();
+     if b.max_len >= 1 << 31 || m >= 1 << 24 {
+@@ -881,6 +902,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     let n = n as usize;
+     f.trusted = n < (1 << 24);
+     f.len = n;
++    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+     Some(n)
+ }
+ 
+@@ -907,6 +929,24 @@ pub(crate) fn front_compact(
      }
  }
  
@@ -2248,7 +2405,7 @@ index 8450126..6aa41f7 100644
  fn front_compact_with_syms(
      b: &crate::block::CompactSymbols,
      bytes: &[u8],
-@@ -914,16 +947,22 @@ fn front_compact_with_syms(
+@@ -914,16 +954,22 @@ fn front_compact_with_syms(
      r: &mut Runs,
      k: Kernels,
  ) -> Result<usize, ErrorKind> {
@@ -2272,3 +2429,35 @@ index 8450126..6aa41f7 100644
  }
  
  pub(crate) fn front_scalar_compact_with_syms(
+@@ -953,6 +999,7 @@ pub(crate) fn front_scalar_compact_with_syms(
+     }
+     r.trusted = false;
+     r.len = 0;
++    r.injective = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+     *counts = [0; 256];
+@@ -1022,6 +1069,7 @@ pub(crate) fn front_scalar_compact_with_syms(
+     close(open, runs);
+     r.trusted = n < (1 << 24);
+     r.len = n;
++    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+     Ok(n)
+ }
+ 
+@@ -1056,6 +1104,7 @@ unsafe fn front_avx2_u8(
+     use std::mem::MaybeUninit;
+     f.trusted = false;
+     f.len = 0;
++    f.injective = false;
+     let m = syms.len();
+     let sp = syms.as_ptr();
+     if b.max_len >= 1 << 31 || m >= 1 << 24 {
+@@ -1284,6 +1333,7 @@ unsafe fn front_avx2_u8(
+     let n = n as usize;
+     f.trusted = n < (1 << 24);
+     f.len = n;
++    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+     Some(n)
+ }
+ 

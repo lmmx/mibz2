@@ -1,61 +1,95 @@
-"""Unit tests for score.py decision rules and integrity checks."""
+"""Unit tests for score.py decision logic across primary and guard corpora."""
 
 import unittest
+
 import score
 
 
-def make_pairs(api, wall=None, rss=None, n=20):
-    wall = wall or api
-    rss = rss or {k: 112_000 for k in score.ARMS}
-    pairs = []
+def make_pairs(api_ratios, wall_ratios=None, rss_ratios=None, n=16):
+    wall_ratios = wall_ratios or api_ratios
+    rss_ratios = rss_ratios or {a: 1.0 for a in score.ARMS}
+    out = []
     for i in range(n):
-        jitter = 1.0 + ((i % 5) - 2) * 0.001
-        pair = {}
+        jitter = 1.0 + ((i % 4) - 1.5) * 0.002
+        row = {}
         for arm in score.ARMS:
-            a = api[arm] * jitter
-            w = wall[arm] * jitter
-            pair[arm] = {
-                "api_s": a,
-                "wall": w + 0.015,
-                "read_s": 0.010,
-                "last_byte_s": 0.010 + a,
-                "cpu": a * 9.0,
-                "rss_kb": rss[arm],
+            row[arm] = {
+                "api_s": 0.172 * api_ratios[arm] * jitter,
+                "wall": 0.250 * wall_ratios[arm] * jitter,
+                "cpu": 1.600 * api_ratios[arm] * jitter,
+                "rss_kb": 1_000_000 * rss_ratios[arm],
             }
-        pairs.append(pair)
-    return pairs
+        out.append(row)
+    return out
 
 
-class ScoreDecisionTests(unittest.TestCase):
+def make_grid(primary_api, primary_wall=None, primary_rss=None, guard_overrides=None):
+    neutral = {"stock": 1.0, "direct": 1.0, "unfused": 1.0, "fused": 1.0}
+    grid = {
+        score.PRIMARY_FILE: make_pairs(primary_api, primary_wall, primary_rss),
+    }
+    for g in score.GUARD_FILES:
+        ov = (guard_overrides or {}).get(g, {})
+        grid[g] = make_pairs(
+            ov.get("api", neutral),
+            ov.get("wall", ov.get("api", neutral)),
+            ov.get("rss", neutral),
+        )
+    return grid
+
+
+class ScoreDecisionTest(unittest.TestCase):
     def test_ship_fused(self):
-        pairs = make_pairs({"stock": 0.132, "direct": 0.122, "unfused": 0.118, "fused": 0.115})
-        self.assertEqual(score.decision(pairs), "SHIP-FUSED")
+        grid = make_grid({"stock": 1.0, "direct": 0.96, "unfused": 0.94, "fused": 0.92})
+        self.assertEqual(score.decision(grid), "SHIP-FUSED")
 
-    def test_ship_unfused_when_fused_regresses_vs_unfused(self):
-        pairs = make_pairs({"stock": 0.132, "direct": 0.122, "unfused": 0.116, "fused": 0.121})
-        self.assertEqual(score.decision(pairs), "SHIP-UNFUSED")
+    def test_ship_unfused_when_fused_regresses(self):
+        grid = make_grid({"stock": 1.0, "direct": 0.96, "unfused": 0.93, "fused": 0.96})
+        self.assertEqual(score.decision(grid), "SHIP-UNFUSED")
 
     def test_ship_direct_when_settlement_loses(self):
-        pairs = make_pairs({"stock": 0.132, "direct": 0.124, "unfused": 0.129, "fused": 0.130})
-        self.assertEqual(score.decision(pairs), "SHIP-DIRECT")
+        grid = make_grid({"stock": 1.0, "direct": 0.95, "unfused": 0.99, "fused": 1.01})
+        self.assertEqual(score.decision(grid), "SHIP-DIRECT")
+
+    def test_fallback_to_direct_if_fused_violates_guard(self):
+        grid = make_grid(
+            {"stock": 1.0, "direct": 0.95, "unfused": 0.94, "fused": 0.92},
+            guard_overrides={
+                "random": {
+                    "api": {"stock": 1.0, "direct": 1.00, "unfused": 1.08, "fused": 1.09}
+                }
+            },
+        )
+        self.assertEqual(score.decision(grid), "SHIP-DIRECT")
+
+    def test_guard_conflict_when_all_improving_arms_regress_guard(self):
+        grid = make_grid(
+            {"stock": 1.0, "direct": 0.95, "unfused": 0.94, "fused": 0.92},
+            guard_overrides={
+                "text": {
+                    "api": {"stock": 1.0, "direct": 1.07, "unfused": 1.08, "fused": 1.08}
+                }
+            },
+        )
+        self.assertEqual(score.decision(grid), "GUARD-CONFLICT")
 
     def test_wall_conflict(self):
-        pairs = make_pairs(
-            {"stock": 0.132, "direct": 0.122, "unfused": 0.118, "fused": 0.115},
-            wall={"stock": 0.132, "direct": 0.132, "unfused": 0.132, "fused": 0.150},
+        grid = make_grid(
+            {"stock": 1.0, "direct": 0.99, "unfused": 0.98, "fused": 0.92},
+            primary_wall={"stock": 1.0, "direct": 1.01, "unfused": 1.02, "fused": 1.03},
         )
-        self.assertEqual(score.decision(pairs), "WALL-CONFLICT")
+        self.assertEqual(score.decision(grid), "WALL-CONFLICT")
 
     def test_memory_conflict(self):
-        pairs = make_pairs(
-            {"stock": 0.132, "direct": 0.122, "unfused": 0.118, "fused": 0.115},
-            rss={"stock": 112_000, "direct": 112_000, "unfused": 112_000, "fused": 130_000},
+        grid = make_grid(
+            {"stock": 1.0, "direct": 0.99, "unfused": 0.98, "fused": 0.92},
+            primary_rss={"stock": 1.0, "direct": 1.00, "unfused": 1.02, "fused": 1.15},
         )
-        self.assertEqual(score.decision(pairs), "MEMORY-CONFLICT")
+        self.assertEqual(score.decision(grid), "MEMORY-CONFLICT")
 
     def test_retire(self):
-        pairs = make_pairs({"stock": 0.132, "direct": 0.131, "unfused": 0.132, "fused": 0.133})
-        self.assertEqual(score.decision(pairs), "RETIRE")
+        grid = make_grid({"stock": 1.0, "direct": 1.00, "unfused": 1.01, "fused": 1.00})
+        self.assertEqual(score.decision(grid), "RETIRE")
 
 
 if __name__ == "__main__":

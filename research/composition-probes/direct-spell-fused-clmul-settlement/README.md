@@ -91,31 +91,48 @@ Guard corpora (`5:full+fus2` vs `0:stock`, 10 rounds): `runs.bz2` `3.34 ms vs 3.
 - Zero `vzeroupper` instructions inside hot loops of `process_chunk_slot8_avx2` and `clmul_update_clean_rle1_avx2`.
 - Full B5 memory-safety proof in [B5.md](B5.md).
 
+### 3.4 Post-Review Soundness Repairs & 0.5.31 Direct-Placement Composition (`682f189a` base)
+
+Following independent exact-head review at `ceec7138048f` (`Verdict: NOT FIT TO QUEUE`, reviewer `321db5b750bb3500`), all three blocking soundness defects and all four non-blocking nits were repaired and verified on top of 0.5.31 `origin/master` (`682f189a`, which ships guarded direct placement in `decode_parallel`):
+
+1. **Strict in-bounds GEP in `spell_codes_until_long`:** replaced `while p_cur.add(4) <= p_end` with `let pair_end = p_cur.add(((cnt - start_wi) & !1) * 2); while p_cur < pair_end`, eliminating past-the-end pointer arithmetic on both even and odd slices. Verified under Miri on zero-slack `Box<[u8]>` buffers (`miri_spell_codes_until_long_exact_even_and_odd_slices`).
+2. **Sound safe helpers:** `write_u16_quantum32_fast` now takes `dst: &mut [u8; 64]` (statically checked) and `copy_long_slice` enforces `assert_eq!(dst.len(), len)` unconditionally (zero-cost in release; elided at all call sites).
+3. **Complete `Runs::injective` reset on reuse:** cleared `injective = false` in every `Runs` mutator (`load_shared`, `records_mut`, `front_with_syms`, `front_scalar_with_syms`, `front_avx2`, `front_compact_with_syms`, `front_scalar_compact_with_syms`, `front_avx2_u8`) and verified with `miri_runs_reuse_resets_injective_flag` under Miri and native tests.
+4. **Nits resolved:** gated `process_chunk_slot8_avx2` on `feature = "out-scratch-flat"` (zero warnings under `cargo check --locked --no-default-features`), aligned `B5.md` §3 prose with `src/crc.rs`, fixed `SeqRouted::invert_and_unrle_runs` `open_blocks` test counter on `NotHandled`, and added `PYTHONPATH` to the `unittest` reproduction command.
+5. **0.5.31 `placed::contiguous` direct-placement composition (zero new `unsafe`):** wired `invert_and_unrle_runs` into `placed::contiguous::Decoder::plan` and `Buffer::finish` so settled blocks (`unfused`, `fused`) skip both the `rle::plan` L2/L3 re-scan and the `Buffer::finish` RLE1+CRC pass (pure `dst.copy_from_slice`), while `direct` isolates C1+E1+E2 on stock `rle::plan + finish`.
+6. **Miri & debug-assert verification:** all 289 library tests pass in debug-assert mode (`cargo test --locked --lib`), and all six Miri witnesses (`miri_open_kernel_small_columns`, `miri_slot8_default_a6a_parity_and_batch_straddle_mark`, `miri_clmul_detect_rle1_boundaries`, `miri_runs_reuse_resets_injective_flag`, `miri_spell_codes_until_long_exact_even_and_odd_slices`, and `-C target-feature=+avx2` `miri_slot8_avx2_and_injective_boundaries`) pass under nightly Miri.
+
 ---
 
 ## 4. Frozen Physical i9-10900K Qualification Contract
 
 - **Recipe:** [bench/cooperative/bench-direct-spell-fused-clmul-i9.json](../../../bench/cooperative/bench-direct-spell-fused-clmul-i9.json)
-- **Workload:** Unpinned i9-10900K, 10T, public `BzReader::parallel_in_memory` whole-block lent pool on `corpora/wikidata.bz2` repeated 4× (`838,800,784` decoded bytes, expected `ab` hash `0bb184f44d120804`), matching `#3437` and `#3446`.
-- **Grid:** 2 batches × 10 paired rounds = 20 pairs, 4 arms (`stock`, `direct`, `unfused`, `fused`), 1200s total budget (600s/batch).
-  - `stock`: completely unpatched `HEAD` (`stock-child`).
-  - `direct`: direct-page 2× hoisted spell + packed-`u16` evac + `copy_long_slice` + `run_out_u16_v2_fast` + `process_chunk_slot8_avx2` + O(256) `Runs::injective`, stock whole-block RLE1.
-  - `unfused`: `direct` + local 8 KiB `PageSettlement<false>`.
-  - `fused`: `direct` + local 8 KiB `PageSettlement<true>` (early-break AVX2+PCLMULQDQ).
-- **Pre-data decision rule (`score.py`):**
-  - `SHIP-FUSED`: `fused/stock` `api_s` point `<= 0.96`, `hi < 1.0`, `fused/unfused` `lo <= 1.0`, no `wall` conflict (`lo <= 1.0`), median RSS `<= 1.10x stock`.
-  - `SHIP-UNFUSED`: `unfused/stock` `api_s` point `<= 0.96`, `hi < 1.0`, `fused/unfused` `lo > 1.0`, no wall/RSS conflict.
-  - `SHIP-DIRECT`: `direct/stock` `api_s` point `<= 0.97`, `hi < 1.0`, both settlement arms lose (`lo > 1.0`), no wall/RSS conflict.
-  - `WALL-CONFLICT` / `MEMORY-CONFLICT` / `RETIRE` / `UNRESOLVED`.
+- **Validator:** `just validate-bench-direct-spell-fused-clmul-i9` (`.just/bench.just` + `validate.py`, discovered by `bench/ab_recipe_ci.py`).
+- **Workload:** Unpinned i9-10900K, 10T, public Rust `mibz2::decode_parallel(&data, 10)` returning a complete contiguous `Vec<u8>` on top of 0.5.31 direct placement across five pinned corpora:
+  - Primary focal workload: `research/composition-probes/prefix-budget-placement/wikidata-x4.concat` (`47,419,732` B input → `838,800,784` B output, SHA-256 `02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`, `ab` hash `0bb184f44d120804`).
+  - Guards: `corpora/wikidata.bz2` (`a8830caee5c511a6`), `text-x8.bz2` (`826eacf18008d332`), `text.bz2` (`fc777964fd9417b8`), `random.bz2` (`bb2c86aa2b3fdab2`).
+- **Grid:** 2 batches × 8 paired rounds + 1 warmup = 16 pairs/cell, 4 arms (`stock`, `direct`, `unfused`, `fused`), `batch_seconds = 1000`, `budget_seconds = 2000` (`expect=34m`, calibrated from `#3529` / `#3502`).
+  - `stock`: completely unpatched 0.5.31 `HEAD` (`stock-child`, 4.868 GB/s direct placement).
+  - `direct`: direct-page 2× hoisted spell + packed-`u16` evac + `copy_long_slice` + `run_out_u16_v2_fast` + `process_chunk_slot8_avx2` + O(256) `Runs::injective`, on stock `placed::contiguous` `rle::plan + finish`.
+  - `unfused`: `direct` + local 8 KiB `PageSettlement<false>` wired into `placed::contiguous`.
+  - `fused`: `direct` + local 8 KiB `PageSettlement<true>` (early-break AVX2+PCLMULQDQ) wired into `placed::contiguous`.
+- **Pre-data decision rule (`score.py`, `test_score.py` 8/8):**
+  - Hierarchical selection across `SHIP-FUSED` → `SHIP-UNFUSED` → `SHIP-DIRECT`: requires `wikidata-x4` `api_s` point `<= 0.97` and `hi < 1.0` (>5.0 GB/s on top of 0.5.31's 4.868 GB/s), non-inferiority to simpler constituents (`lo <= 1.0`), no primary `wall` regression (`lo <= 1.0`), no guard regression `> 5%` (`lo <= 1.05` on `api_s` and `wall` across `wikidata`, `text-x8`, `text`, `random`), and bounded median peak RSS (`<= 1.10x` on `wikidata-x4`, `<= 1.15x` on guards).
+  - Otherwise `WALL-CONFLICT` / `GUARD-CONFLICT` / `MEMORY-CONFLICT` / `RETIRE` / `UNRESOLVED`.
 
 ## 5. Reproduction
 
 ```bash
 # Stage and test candidate locally without touching root src/
 python3 research/composition-probes/direct-spell-fused-clmul-settlement/stage.py target/ds-test probe
-cargo test --release --locked --manifest-path target/ds-test/Cargo.toml --lib
+cargo check --locked --no-default-features --manifest-path target/ds-test/Cargo.toml
+cargo test --locked --manifest-path target/ds-test/Cargo.toml --lib
+
+# Compiled-child validation across both batches + unit tests
+python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
 
 # Verify score.py unit tests and carry check
-python3 -m unittest research/composition-probes/direct-spell-fused-clmul-settlement/test_score.py
+PYTHONPATH=research/composition-probes/direct-spell-fused-clmul-settlement \
+  python3 -m unittest research/composition-probes/direct-spell-fused-clmul-settlement/test_score.py
 python3 research/composition-probes/direct-spell-fused-clmul-settlement/score.py --carry <READY_PIN>
 ```

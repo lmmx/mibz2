@@ -132,6 +132,7 @@ fn page_settlement_seams_expansion_and_crc_parity() {
     // Short periodic cycle
     let periodic = b"abcd".repeat(4000);
 
+    let _guard = ARM_TEST_LOCK.lock().unwrap();
     for (name, raw) in [
         ("seam_8k", &seam_payload),
         ("high_exp", &high_exp),
@@ -165,7 +166,12 @@ fn page_settlement_seams_expansion_and_crc_parity() {
 fn miri_slot8_avx2_and_injective_boundaries() {
     let avx2 = Kernels::detect().avx2;
     // Exact boundary n = 2032 => out.len() = 2032 + 16 = 2048 == 2 * STRIDE
-    for n in [100usize, 2031, 2032, 2033, 5000] {
+    let sizes: &[usize] = if cfg!(miri) {
+        &[100, 2031, 2032, 2033]
+    } else {
+        &[100, 2031, 2032, 2033, 5000]
+    };
+    for &n in sizes {
         let mut recs = Vec::new();
         let mut rem = n;
         let mut idx = 0usize;
@@ -179,8 +185,10 @@ fn miri_slot8_avx2_and_injective_boundaries() {
         let p = (n / 3) as u32;
         let (mut k0, mut k1) = (Kernel::default(), Kernel::default());
         let (mut out0, mut out1) = (Vec::new(), Vec::new());
-        let r0 = k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, Cap::NONE, &mut out0, false);
-        let r1 = k1.try_run_with::<true, true>(&recs, true, n, p, LIMIT, Cap::NONE, &mut out1, avx2);
+        let r0 =
+            k0.try_run_with::<true, true>(&recs, false, n, p, LIMIT, Cap::NONE, &mut out0, false);
+        let r1 =
+            k1.try_run_with::<true, true>(&recs, true, n, p, LIMIT, Cap::NONE, &mut out1, avx2);
         assert_eq!(r0.is_some(), r1.is_some(), "n={n}");
         assert_eq!(out0[..n], out1[..n], "n={n}");
     }
@@ -215,3 +223,263 @@ fn miri_slot8_avx2_and_injective_boundaries() {
     .unwrap();
     assert_eq!(out0[..n], out1[..n]);
 }
+
+/// Directly exercises `spell_codes_until_long` on exact-sized even and odd `Box<[u8]>` buffers
+/// (zero trailing slack) across `Done`, `Long` at `w0`, `Long` at `w1`, and `Long` at odd tail,
+/// verifying both byte-exact output and absence of past-the-end pointer arithmetic (B5).
+#[test]
+fn miri_spell_codes_until_long_exact_even_and_odd_slices() {
+    let mut slots = [[0u8; 16]; 8];
+    let mut widths = [0u8; 8];
+    for i in 0..7usize {
+        let len = (i % 5) + 1;
+        widths[i] = len as u8;
+        for j in 0..len {
+            slots[i][j] = b'a' + ((i * 3 + j) % 26) as u8;
+        }
+    }
+    widths[7] = 0xFF; // LONG sentinel
+
+    for cnt in [0usize, 1, 2, 3, 4, 5, 15, 16, 255, 256] {
+        for start_wi in [0usize, 1, 2] {
+            if start_wi > cnt {
+                continue;
+            }
+            // All-short exact slice: must reach Done without past-the-end GEP.
+            let mut bytes = Vec::with_capacity(cnt * 2);
+            let mut want = Vec::new();
+            for wi in 0..cnt {
+                let code = (wi % 7) as u16;
+                bytes.extend_from_slice(&code.to_le_bytes());
+                if wi >= start_wi {
+                    let len = usize::from(widths[usize::from(code)]);
+                    want.extend_from_slice(&slots[usize::from(code)][..len]);
+                }
+            }
+            let exact: Box<[u8]> = bytes.into_boxed_slice();
+            let prefix = 5usize;
+            let mut out = vec![0xCCu8; prefix + (cnt - start_wi) * 16 + 16];
+            let hit = unsafe {
+                out_tail_tour::spell_codes_until_long(
+                    &exact,
+                    start_wi,
+                    cnt,
+                    out.as_mut_ptr(),
+                    prefix,
+                    &slots,
+                    &widths,
+                )
+            };
+            assert_eq!(
+                hit,
+                out_tail_tour::ChunkHit::Done(prefix + want.len()),
+                "cnt={cnt} start_wi={start_wi}"
+            );
+            assert_eq!(&out[prefix..prefix + want.len()], want.as_slice());
+
+            // Inject LONG at first, second, penultimate, and final code positions.
+            let mut long_positions = Vec::new();
+            for offset in [0usize, 1, 2] {
+                if start_wi + offset < cnt {
+                    long_positions.push(start_wi + offset);
+                }
+            }
+            if cnt > start_wi {
+                long_positions.push(cnt - 1);
+            }
+            for lp in long_positions {
+                let mut lbytes = exact.to_vec();
+                lbytes[lp * 2..lp * 2 + 2].copy_from_slice(&7u16.to_le_bytes());
+                let lexact = lbytes.into_boxed_slice();
+                let mut lwant = Vec::new();
+                for wi in start_wi..lp {
+                    let code = wi % 7;
+                    let len = usize::from(widths[code]);
+                    lwant.extend_from_slice(&slots[code][..len]);
+                }
+                let mut lout = vec![0xCCu8; prefix + (cnt - start_wi) * 16 + 16];
+                let lhit = unsafe {
+                    out_tail_tour::spell_codes_until_long(
+                        &lexact,
+                        start_wi,
+                        cnt,
+                        lout.as_mut_ptr(),
+                        prefix,
+                        &slots,
+                        &widths,
+                    )
+                };
+                assert_eq!(
+                    lhit,
+                    out_tail_tour::ChunkHit::Long {
+                        wi: lp,
+                        w: 7,
+                        d: prefix + lwant.len(),
+                    },
+                    "cnt={cnt} start_wi={start_wi} lp={lp}"
+                );
+                assert_eq!(&lout[prefix..prefix + lwant.len()], lwant.as_slice());
+            }
+        }
+    }
+}
+
+/// Verifies `Runs::injective` is always reset when a `Runs` buffer is reused across
+/// `front_compact`, `front`, `front_scalar`, and `records_mut` (preventing stale injectivity
+/// from bypassing `records_injective` on non-injective tables).
+#[test]
+fn miri_runs_reuse_resets_injective_flag() {
+    use crate::block::{CompactSymbols, SymBuf, Symbols};
+    use crate::bwt::InverseBwt;
+    use crate::runs;
+
+    let mut r = Runs::default();
+    assert!(!r.is_injective());
+
+    // 1. Populate via `front_compact` with injective seq_to_unseq => `injective == true`.
+    let mut seq_inj = [0u8; 256];
+    seq_inj[0] = b'a';
+    seq_inj[1] = b'b';
+    seq_inj[2] = b'c';
+    let mut sb = SymBuf::default();
+    sb.bytes.push(0); // RUNA (1)
+    sb.bytes.push(2); // lit rank 1
+    sb.bytes.push(3); // lit rank 2
+    sb.bytes.push(0); // RUNA (1)
+    let compact = CompactSymbols {
+        crc: 0,
+        orig_ptr: 0,
+        seq_to_unseq: seq_inj,
+        syms: sb,
+        eob: 4, // in_use = 3
+        max_len: 100_000,
+    };
+    let n1 = runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
+    assert!(n1 > 0);
+    assert!(
+        r.is_injective(),
+        "injective compact block must set injective=true"
+    );
+
+    // 2. Reuse the SAME `Runs` via `runs::front` with a NON-injective seq_to_unseq (duplicate b'a').
+    let mut seq_dup = [0u8; 256];
+    seq_dup[0] = b'a';
+    seq_dup[1] = b'a';
+    seq_dup[2] = b'b';
+    let syms_dup = Symbols {
+        crc: 0,
+        orig_ptr: 0,
+        seq_to_unseq: seq_dup,
+        syms: vec![0, 2, 0, 3, 2, 4], // ends with eob=4; emits adjacent 'a' records
+        eob: 4,
+        max_len: 100_000,
+    };
+    let n2 = runs::front(&syms_dup, &mut r, Kernels::detect()).unwrap();
+    assert!(
+        !r.is_injective(),
+        "front() reuse with duplicate byte must clear injective"
+    );
+    // Decode through OpenCells and compare against Segmented reference.
+    let mut open = OpenCells::default();
+    let mut seg = crate::bwt::Segmented::default();
+    let (mut out_open, mut out_seg) = (Vec::new(), Vec::new());
+    assert!(open.invert_runs(&r, n2, 0, &mut out_open, Kernels::detect()));
+    assert!(seg.invert_runs(&r, n2, 0, &mut out_seg, Kernels::detect()));
+    assert_eq!(out_open, out_seg);
+
+    // 3. Re-arm injective=true, then reuse via `front_scalar` with duplicate byte => false.
+    runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
+    assert!(r.is_injective());
+    runs::front_scalar(&syms_dup, &mut r).unwrap();
+    assert!(
+        !r.is_injective(),
+        "front_scalar() reuse with duplicate byte must clear injective"
+    );
+
+    // 4. Re-arm injective=true, then mutate via `records_mut()` => false.
+    runs::front_compact(&compact, &mut r, Kernels::detect()).unwrap();
+    assert!(r.is_injective());
+    let _ = r.records_mut();
+    assert!(!r.is_injective(), "records_mut() must clear injective");
+}
+
+/// Verifies `placed::contiguous::budget::attempt_budget` (0.5.31 direct placement) with all three
+/// direct-spell arms (`direct`, `unfused`, `fused`) on multi-block seam, high-expansion, periodic,
+/// and damaged-CRC streams.
+#[test]
+fn placed_contiguous_direct_spell_all_arms_exact_and_malformed() {
+    // 240 KiB semi-structured text compressed at level 1 (3 blocks, ~2.3:1 ratio < 4x single-block
+    // budget) with RLE1 quartets at every offset around 8 KiB settlement seams.
+    let mut seam_payload = Vec::with_capacity(240_000);
+    let mut seed = 0x9E37_79B9u32;
+    let vocab = b"abcdefghijklmnopqrstuvwxyz0123456789 \n,:{}[]\"";
+    for i in 0..240_000usize {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        let b = if (seed >> 28) == 0 {
+            b'a' + (i % 4) as u8
+        } else {
+            vocab[((seed >> 16) as usize) % vocab.len()]
+        };
+        seam_payload.push(b);
+    }
+    for k in 1..=28usize {
+        let base = k * 8192;
+        for delta in [-4isize, -3, -2, -1, 0, 1, 2, 3] {
+            let p = (base as isize + delta * 17) as usize;
+            if p + 6 < seam_payload.len() {
+                seam_payload[p..p + 6].fill(b'Z');
+            }
+        }
+    }
+    let mut high_exp = Vec::with_capacity(60_000);
+    for i in 0..300usize {
+        let ch = b'a' + (i % 20) as u8;
+        high_exp.extend(std::iter::repeat_n(ch, 180));
+        high_exp.extend_from_slice(b"XY");
+    }
+    let periodic = b"abcd".repeat(4000);
+
+    let _guard = ARM_TEST_LOCK.lock().unwrap();
+    for (name, raw, level, expect_placed) in [
+        ("seam_8k_multi", &seam_payload, 1u32, true),
+        ("high_exp", &high_exp, 9u32, false),
+        ("periodic", &periodic, 9u32, false),
+    ] {
+        let bz = compress_bz2(raw, level);
+        for arm in ["direct", "unfused", "fused"] {
+            out_tail_tour::configure_arm(arm);
+            if let Some((got, width)) =
+                crate::placed::contiguous::budget::attempt_budget(&bz, 4, usize::MAX)
+            {
+                assert!(width >= 1);
+                assert_eq!(got, *raw, "placed::contiguous mismatch {name} arm={arm}");
+            } else {
+                assert!(
+                    !expect_placed,
+                    "expected placed::contiguous to accept {name} arm={arm}"
+                );
+            }
+            let got_par = crate::decode_parallel(&bz, 4).unwrap();
+            assert_eq!(got_par, *raw, "decode_parallel mismatch {name} arm={arm}");
+        }
+    }
+
+    // Corrupt block CRC byte (stored right after 4-byte stream header + 6-byte block magic = bytes 10..14)
+    let mut bad = compress_bz2(&seam_payload, 1);
+    bad[11] ^= 0xFF;
+    for arm in ["direct", "unfused", "fused"] {
+        out_tail_tour::configure_arm(arm);
+        assert!(
+            crate::placed::contiguous::budget::attempt_budget(&bad, 4, usize::MAX).is_none(),
+            "damaged CRC must decline placed::contiguous arm={arm}"
+        );
+        let err = crate::decode_parallel(&bad, 4).unwrap_err();
+        assert!(
+            matches!(err.kind, crate::ErrorKind::BlockCrc { .. }),
+            "arm={arm} err={err:?}"
+        );
+    }
+    out_tail_tour::configure_arm("fused");
+}
+
+static ARM_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());

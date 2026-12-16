@@ -2633,6 +2633,10 @@ bench-pool-ideal-delivery:
 validate-bench-prefix-budget-placement-i9:
     python3 -B research/composition-probes/prefix-budget-placement/validate.py
 
+# Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
+validate-bench-direct-spell-fused-clmul-i9:
+    python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
+
 # The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
 # commit its queue row pins, built, and planned by the code the recipe runs, the older
 # release's own driver included (bench/release_plan_validate.py). Test CI runs these once
