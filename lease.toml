@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Resolve PR #3481 .just/bench.just merge conflict with origin/master (164a3078c, post-#3497/#3577), align i9/score.py carry() with pinned BASELINE_SRC_TREE (matching #3497), refresh roles.candidate, verify validate/carry/tests, and hand off for fresh independent exact-head review."
 checkpoint = "research/bwt-interval-rle1-tilecrc-spell"
 base = "953d2bc7dde1d77d3929b4525054e7401c1a6eb8"
-released = false
+released = true
