@@ -6,7 +6,7 @@ import subprocess
 from stage import P, replace, stage
 
 
-def movements(src):
+def movements(src, stock=False):
     """A private per-block counter, only in route builds of the two safe arms."""
     path = src / "open/out_tail_tour.rs"
     t = path.read_text()
@@ -29,6 +29,30 @@ impl Drop for Moves {
 }
 """
     t += counts
+    if stock:
+        # Same counter layout, with evacuated u32 codes (not 384-byte pages).
+        t = replace(t, "        let mut d = 0usize;",
+                    "        let mut stats = Moves::default();\n        let mut d = 0usize;")
+        t = replace(t, "    evac: &[u32],", "    stats: &mut Moves,\n    evac: &[u32],")
+        t = replace(t, "        let w = word as usize;",
+                    "        stats.reopened += 1;\n        let w = word as usize;")
+        edits = [
+            ("return spell_evac_u32::<FLAT_LONG>(",
+             "stats.copied += evac_len; return spell_evac_u32::<FLAT_LONG>(&mut stats,", 2),
+            ("out[d..d + INLINE].copy_from_slice(&slots[w]);",
+             "out[d..d + INLINE].copy_from_slice(&slots[w]); " +
+             "if w < 256 {stats.literals += 1;} else {stats.short += 1;}", 2),
+            ("out[d..n].copy_from_slice(&value[..n - d]);",
+             "out[d..n].copy_from_slice(&value[..n - d]); stats.long += 1; stats.long_bytes += n-d;", 2),
+            ("out[d..d + value.len()].copy_from_slice(value);",
+             "out[d..d + value.len()].copy_from_slice(value); stats.long += 1; " +
+             "stats.long_bytes += value.len();", 3),
+        ]
+        for old, new, count in edits:
+            assert t.count(old) == count
+            t = t.replace(old, new)
+        path.write_text(t)
+        return
     t = replace(t, "        count: usize,\n        dst: &mut [u8],",
                 "        count: usize,\n        stats: &mut Moves,\n        dst: &mut [u8],")
     t = replace(t, "        let dict = Dictionary", "        let mut stats = Moves::default();\n        let dict = Dictionary")
@@ -58,6 +82,8 @@ def build(arm, mode):
     src = folder / "src"
     if arm in ("nib", "pairs"):
         movements(src)
+    elif arm == "stock" and mode == "direct":
+        movements(src, stock=True)
     budget = src / "placed/contiguous/budget.rs"
     b = budget.read_text()
     b = replace(b, "    let mut dst = crate::demand_zero::try_zeroed(shape.capacity)?;",

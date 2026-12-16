@@ -249,3 +249,90 @@ vectors. Both user and system CPU point ratios were adverse (1.11336
 and 1.26447). The user/system split is descriptive. The public API
 result gives no basis to claim that the saved stage CPU transferred, nor
 to assign the entire loss to contention. No i9 queue or adoption request.
+
+### The two guard comparisons with stock
+
+The [ten disjoint windows](data/hold-10-direct.tsv) returned 176,400,166
+bytes each. The [ordinary admission comparison](data/x4-10-api.tsv)
+returned the same 838,800,784 bytes as the primary. Both sets of
+[holdout](data/exact-hold-10-direct.tsv) and [ordinary](data/exact-x4-10-api.tsv)
+exact checks agreed with libbzip2. All 16 additional pairs scored.
+The ratios are nib / stock, with the same paired log method.
+
+| measure | disjoint, direct 10T | x4, normal admission 10T |
+|---|---:|---:|
+| API | 0.82237 [0.56845, 1.18971] | 1.18244 [0.91776, 1.52346] |
+| API wins | 7/8 | 2/8 |
+| consumed | 0.78510 [0.61557, 1.00132] | 1.31282 [0.82460, 2.09010] |
+| child wall | 0.77133 [0.63616, 0.93523] | 1.26856 [0.84175, 1.91178] |
+| CPU | 0.84240 [0.65069, 1.09058] | 1.11052 [0.92377, 1.33502] |
+| peak RSS | 1.00321 [0.99730, 1.00916] | 0.99720 [0.99325, 1.00116] |
+| minor faults | 1.00268 [0.99650, 1.00889] | 0.99650 [0.99262, 1.00040] |
+
+The disjoint cell's child wall time favors nib. That clock includes
+loading compressed bytes and consuming the output. The corresponding
+API interval includes parity. A material guard loss was undetected by
+the registered test, despite the unfavorable ordinary API point ratio.
+This does not establish equivalence. Both x4 API comparisons point
+toward a slowdown. Each has a wide interval. The clocks outside the
+API can move independently on this host. For example, in the first
+ordinary nib row, folding the already returned bytes consumed another
+40.38 seconds of elapsed time. It remains in [all scores](data/scores.tsv).
+The three conditions missed in the primary are decisive for this screen.
+
+### What the implementation actually removed
+
+All four [separately metered builds](data/routes-direct.tsv) took the
+direct path with ten workers. Each accepted 932 tours with 106,270,324
+steps and zero tour fallback. B3 was active on all 932. Stock and B3
+recorded 236,302,336 bytes of page-rounded tape, PackedQuantumV4
+214,863,872 and nib 177,226,752. The metered durations sum overlapping
+worker spans. They are unsuitable as API timings.
+
+The [direct movement witnesses](data/movement.tsv) count successful
+Rust transfers, including speculative stores and replay. Their
+[byte accounting](data/requested.tsv) uses 16 bytes for each fixed
+copy and actual requested lengths for LONGs. Both builds again used
+ten workers and exactly the same steps. The direct reserve request
+was 962,315,200 bytes in both cases. The [normal API witnesses](data/routes-api.tsv)
+used stream assembly, each making four epoch reservations, peaking
+at 1,517,431,424 bytes of vector capacity before returning a vector
+of capacity 838,800,784. They traversed the same tours. The nib
+movement counts agreed across both paths.
+
+| x4 count or sum | stock | nib |
+|---|---:|---:|
+| literal transfers | 86,691,652 | 25,058,148 |
+| nonliteral short transfers | 12,746,140 | 12,757,016 |
+| LONG transfers | 6,832,532 | 6,840,300 |
+| all spelling transfers | 106,270,324 | 44,655,464 |
+| LONG bytes | 681,844,192 | 682,774,776 |
+| requested spelling bytes | 2,272,848,864 | 1,287,817,400 |
+| bytes copied into dead links | 130,296,720 | 40,344,576 |
+| bytes reopened from dead links | 130,296,720 | 40,344,576 |
+
+The ten-thread constructor saved 25% of the tape with the same 461,528
+pages. Its representation let it evacuate 105,064 smaller pages where
+stock expanded 32,574,180 unread codes to u32. The total bytes copied
+into dead links fell 69.04%. For nib the final pass also reconstructs
+a local 384-byte array per reopened page. Stock reads the u32s directly.
+These are sums over blocks. The memory backing each worker is reused.
+
+Compared with the ideal copy count, the [training witness](data/train-nib-moves.tsv)
+issued 1,792,275 transfers including unnecessary writes for empty runs
+and page replay, versus the oracle's 1,379,998. On x4, nib issued
+57.98% fewer spelling transfers than stock even after the 18,644
+extra substitutions from page replay. The requested spelling lengths
+fell 43.34%, or 985,031,464 bytes. Consecutive stock literal transfers
+overlap by 15 bytes. Adjacent stores can touch the same cache line
+many times. Neither this sum nor the page total measures memory-bus
+traffic, executed machine instructions or the critical path.
+
+The structural premise survived a charged implementation. Its economic
+premise remains unresolved. Under a simple serial-share model, a
+0.8243 stage ratio would need a 28.45% initial share of critical-path
+time to save 5% overall, even with no other costs. The older stage share
+is a different machine and a different clock. This run cannot supply
+that missing premise. Bounds, digit dependencies, overdraw, replay and
+the surviving 683 MB of LONG copies all remain in the implementation.
+The opposed holdout and x4 estimates cannot identify a single cause.
