@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "purpose": "mechanism",
+  "purpose": "transfer-confirmation",
   "investigation": "decoder-composition--direct-spell-fused-clmul-settlement",
-  "investigation_budget_seconds": 1200,
+  "investigation_budget_seconds": 2000,
   "roles": {
-    "candidate": "e394352cd2415804f7e46b1f507d9d50d93ea940",
-    "baseline": "ee2c52e59be4ee6a3f4a4a74ed3873d66c13659c"
+    "candidate": "c577982b1603809d07b38bfa79cd8d19243c2c93",
+    "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85"
   },
-  "note": "Unpinned i9 10T on Wikidata repeated four times in each child. Whole-block pool, borrowed output, full ab hash. Compares unpatched stock against direct-page hoisted spelling + packed-u16 evac + bounds-free chase + AVX2 slot8 (direct), plus local 8 KiB unfused settlement (unfused) and early-break AVX2+PCLMULQDQ fused settlement (fused). See research/composition-probes/direct-spell-fused-clmul-settlement/README.md for the decision rule. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
+  "note": "Unpinned i9 10T public decode_parallel returning one complete contiguous Vec<u8> on top of 0.5.31 direct placement (4.868 GB/s stock). Compares unpatched 0.5.31 stock against direct-page 2x hoisted spelling + packed-u16 evac + copy_long_slice + bounds-free chase + AVX2 slot8 + O(256) Runs::injective (direct), plus local 8 KiB unfused settlement in placed::contiguous (unfused) and early-break AVX2+PCLMULQDQ fused settlement in placed::contiguous (fused). Primary focal cell: wikidata-x4.concat (47,419,732 B input -> 838,800,784 B output, SHA-256 02949df2...); guards: wikidata, text-x8, text, random. Untimed check-direct-spell-x4 runs on both compiled binaries once per cache before any timed sample. See research/composition-probes/direct-spell-fused-clmul-settlement/README.md for the frozen hierarchical decision rule. Verify score.py --carry PIN before dispatch and score only the verified final receipt. No adoption authority.",
   "batches": 2,
-  "rounds_per_batch": 10,
+  "rounds_per_batch": 8,
   "warmups": 1,
-  "batch_seconds": 600,
-  "budget_seconds": 1200,
+  "batch_seconds": 1000,
+  "budget_seconds": 2000,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [
@@ -33,7 +33,11 @@
       10
     ],
     "files": {
-      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
     },
     "args": [
       "--settle",
@@ -62,7 +66,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/direct-spell-fused-clmul-settlement/child.sh": "4150fee989691f0e71f259c00140158c282b4275b379ce49459179b3610f48ab"
+      "research/composition-probes/direct-spell-fused-clmul-settlement/child.sh": "7bd60fbe1be3d176188716d80f641bfe61ec63d7e66defc5e8ff4862117bf67a"
     }
   }
 }
