@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Which demonstrated safe-Rust worker improvements — Stage S (#3475 D11g gated Huffman + direct-window SymBuf), Stage C (#3487 ord_regw_pre branchless FlatSlice + regword + pre-copy LONG dedup), and Stage E (#3492 B3_movups self-describing 16B OSF spelling) — survive independently and composed across pooled pool_reader, public StreamDecoder/BzReader (accounting for #3468 4-7T OpenCells), complete contiguous decode_parallel, and #3486 bounded direct placement on Wikidata x4 and guard corpora, charging full allocation, verification and consumption? Do cross-stage worker gains compound multiplicatively with #3486 bounded direct placement without losing either constituent gain?"
 checkpoint = "research/cross-stage-whole-output-survival"
 base = "000b09a1a5fc816284ee3a19eee502b195338b5e"
-released = false
+released = true
