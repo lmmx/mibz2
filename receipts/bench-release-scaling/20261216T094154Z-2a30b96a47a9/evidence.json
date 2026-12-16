@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-scaling/20261216T094154Z-2a30b96a47a9",
+ "bundle": "release-scaling/run-20261216T094200Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "69fe19248a79a0bb7b4068dce889c451ef01e22e",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-scaling/run-20261216T094200Z",
+ "schema": 1,
+ "sha256": "690692034d475fe5c0d456aeb3717e7081b4f7d6d6cee9af88c9fe53ee2c8331",
+ "size": 34072
+}
