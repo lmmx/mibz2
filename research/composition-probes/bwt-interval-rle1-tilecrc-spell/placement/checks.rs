@@ -126,3 +126,40 @@ fn reject_a_disconnected_primary_cycle() {
     );
     assert!(p.segments.is_empty());
 }
+
+#[test]
+fn size_the_tape_independently_of_the_construction_area() {
+    let mut p = fixture();
+    let mut scratch = Vec::new();
+    let m = 8192;
+    let pages = m / PAGE_CODES + N + 2;
+    let k = Kernels::detect();
+    for (root, reserve) in [(13, 0), (8099, 100_019), (0, 0)] {
+        if reserve != 0 {
+            scratch.resize(reserve, 0xa5);
+        }
+        let mut links: Vec<u32> = (0..m)
+            .map(|i| (((i & 255) << 13) | ((i + 1) % m)) as u32)
+            .collect();
+        assert_eq!(
+            p.record(&mut links, root, 13, 65535, 70000, pages, &mut scratch),
+            Some(())
+        );
+        assert_eq!(
+            scratch.len(),
+            if root == 13 {
+                pages * U16_PAGE_BYTES
+            } else {
+                100_019
+            }
+        );
+        let expected: Vec<u8> = (0..m).map(|i| (i + root as usize) as u8).collect();
+        p.len = m;
+        let mut out = vec![0; m];
+        assert_eq!(
+            p.finish(&scratch, &mut out, k),
+            Some(crc::crc32(&expected, k))
+        );
+        assert_eq!(out, expected);
+    }
+}

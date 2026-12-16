@@ -67,7 +67,7 @@ pub(crate) use out_tail_tour::program::Program;
 
 impl OpenCellsOf<false> {
     pub(crate) fn try_program(
-        &mut self, runs: &Runs, n: usize, p: u32, scratch: &mut Vec<u8>,
+        &mut self, runs: &Runs, n: usize, p: u32, work: &mut Vec<u8>, scratch: &mut Vec<u8>,
         plan: &mut Program, k: Kernels,
     ) -> Option<usize> {
         let recs = runs.records();
@@ -76,8 +76,9 @@ impl OpenCellsOf<false> {
             && !within_cap(recs, p, LIMIT, cap) {
             return None;
         }
+        let build = if cfg!(materialize) { &mut *scratch } else { work };
         let (stats, root, bits) = self.open.construct_capped::<true,true>(
-            recs, records_injective(recs), n as u32, p, LIMIT, cap, scratch)?;
+            recs, records_injective(recs), n as u32, p, LIMIT, cap, build)?;
         plan.capture(&mut self.open, n, stats.retained, root, bits, scratch, k)
     }
 }
@@ -89,15 +90,20 @@ impl OpenCellsOf<false> {
         }
         let ptr = b.orig_ptr;""")
     change(c, "            buf.pre.reserve(n.saturating_sub(buf.pre.len()));",
-           """            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+           """            if cfg!(materialize) {
+                buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+            }
             if n >= 65_536 {
                 let program = buf.program.get_or_insert_with(Box::default);
-                if let Some(len) = s.inverse.try_program(&s.runs, n, ptr, &mut buf.pre, program, k) {
+                if let Some(len) = s.inverse.try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k) {
                     self.syms = b.syms;
                     return Some(Plan { end: br.bit_pos(), level, len, crc: b.crc });
                 }
                 #[cfg(placement_audit)]
                 crate::placement_probe::DECLINES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+            if !cfg!(materialize) {
+                buf.pre.reserve(n.saturating_sub(buf.pre.len()));
             }""")
     change(c, "        // A literal block is already contiguous.",
            """        if let Some(prog) = &self.program {

@@ -16,7 +16,8 @@ def verify():
             for mode, arm in pairs:
                 status, actual, ledger = check(arm, mode, path)
                 row = parse(status)
-                out.writerow(dict(name=name, mode=mode, arm=arm, sha256=actual, **row, **ledger))
+                out.writerow(dict(name=name, mode=mode, arm=arm, sha256=actual, **row,
+                                  **(ledger or dict.fromkeys(LEDGER, "-"))))
                 f.flush()
                 assert actual == wanted and row["bytes"] == n
                 assert row["api_ns"] == row["wall_ns"] == 0

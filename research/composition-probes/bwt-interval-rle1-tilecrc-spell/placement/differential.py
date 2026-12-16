@@ -10,7 +10,7 @@ from corpus import bits
 from measure import ARMS, HERE, OUT, DATA, RESULTS, check, digest, parse, writer
 
 
-def cases():
+def cases(tiny):
     edge = OUT / "edges"
     sp.run([sys.executable, HERE.parent / "gen_edge.py", edge], check=True)
     for path in sorted((edge / "valid").glob("*.bz2")):
@@ -21,9 +21,13 @@ def cases():
     # Keep whole independent samples. A mixed-level tail with budget to
     # spare admits highly compressible standalone blocks through the route.
     rng = random.Random(0x3481_B177)
-    pad = rng.randbytes(210_000)
-    tail = bz2.compress(pad, 1)
-    generated = edge / "mixed"
+    if tiny:
+        pad = rng.randbytes(210_000)
+        tail = bz2.compress(pad, 1)
+    else:
+        pad = rng.randbytes(2 * 262_144)
+        tail = bz2.compress(pad[:262_144], 9) + bz2.compress(pad[262_144:], 9)
+    generated = edge / ("mixed" if tiny else "full")
     generated.mkdir(exist_ok=True)
     for path in sorted((edge / "valid").glob("*.bz2")):
         raw = path.with_suffix(".raw").read_bytes()
@@ -31,15 +35,19 @@ def cases():
         p.write_bytes(path.read_bytes() + tail)
         yield p, sha256(raw + pad).hexdigest()
 
-    # Isolate the first genuine, full, compressed Wikidata block. The CRC
+    # The first block expands to 13 bytes, the second to a full block. The CRC
     # of a one-block member equals its block CRC (still encoded MSB-first).
     head = (DATA / "w00.bz2").read_bytes()
     body = bits(int.from_bytes(head, "big"), 8 * len(head))
-    boundary = body.index(bits(0x314159265359, 48), 80)
+    marker = bits(0x314159265359, 48)
+    if not tiny:
+        body = body[:32] + body[body.index(marker, 80):]
+    boundary = body.index(marker, 80)
     body = body[:boundary] + bits(0x177245385090, 48) + body[80:112]
     body += "0" * (-len(body) % 8)
     single = int(body, 2).to_bytes(len(body) // 8, "big")
     original = bz2.decompress(single)
+    assert len(original) == 13 if tiny else len(original) >= 899_000
     for i in range(14):
         # A count becoming the first byte of another apparent quartet, a
         # primary-cut quartet, near-maximum counts, dense edits, and a
@@ -109,9 +117,12 @@ def outcome(arm, path):
 
 def main():
     count = failures = offered = 0
-    with (RESULTS / "differential.tsv").open("x") as f:
+    assert sys.argv[1:] in ([], ["--tiny"])
+    tiny = "--tiny" in sys.argv
+    table = "differential-small.tsv" if tiny else "differential.tsv"
+    with (RESULTS / table).open("x") as f:
         w = writer(f, ["case", "input_sha256", "outcome", *ARMS, "audit_programs"])
-        for p, wanted in cases():
+        for p, wanted in cases(tiny):
             expected, sw, _ = outcome("S", p)
             row = dict(case=p.stem, input_sha256=digest(p), outcome=expected, S=sw)
             if wanted:
@@ -131,7 +142,8 @@ def main():
             if count % 20 == 0:
                 print(count, failures, offered, flush=True)
     print(f"Checked {count} streams, {failures} public errors, {offered} successes with new plans")
-    assert count == 323 and offered >= 8 and failures > 220
+    assert count == 323 and failures > 220
+    assert offered == 0 if tiny else offered >= 8
 
 
 if __name__ == "__main__":

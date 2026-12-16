@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 PIN = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
 OUT = ROOT / "target" / "interval-placement"
+STAGE = OUT / "bounded"
 ARMS = ("S", "B", "E", "Q", "T")
 
 
@@ -37,7 +38,7 @@ def suffix(path, content):
 
 def stage(arm, observe=False):
     assert arm in ARMS
-    dst = OUT / arm
+    dst = STAGE / (arm + ("-audit" if observe else ""))
     if dst.is_symlink():
         raise ValueError(dst)
     prior.copy_base_crate(dst)
@@ -69,7 +70,7 @@ def stage(arm, observe=False):
 
 def compile_arm(arm, observe, quick):
     dst = stage(arm, observe)
-    exe = OUT / (arm + ("-audit" if observe else "") + ("-dev" if quick else "") + ".exe")
+    exe = STAGE / (arm + ("-audit" if observe else "") + ("-dev" if quick else "") + ".exe")
     cmd = ["rustc", "--edition=2021", "--crate-name", "mibz2", "--cfg", 'feature="out-scratch-flat"',
            "--cfg", "placement_probe", "-Adead_code", "-Aunused_imports", "-Aunused_variables"]
     if arm in ("E", "Q", "T"):

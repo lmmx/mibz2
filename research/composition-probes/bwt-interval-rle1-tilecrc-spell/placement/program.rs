@@ -128,11 +128,28 @@ impl Program {
         let mut head = [NONE_PAGE; N];
         let mut tail = [NONE_PAGE; N];
         let mut used = [0; N];
-        // Pages count backwards from the raw length, even when RLE1 makes
-        // the permanent slice smaller or larger. The links are dead here.
-        scratch.truncate(n);
+        // Only the ordered page tape crosses the queue. The endpoints and
+        // out-queues remain in the decoder's own n-byte work area. The
+        // page origin can be anywhere if writer and reader agree.
+        let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+        if bytes > n {
+            return None;
+        }
+        if scratch.len() < bytes {
+            scratch.reserve_exact(bytes - scratch.len());
+            scratch.resize(bytes, 0);
+        }
         let (path, _) = self.arena.run_out_u16_v2(
-            links, &initial, root, bits, stop, n, max_pages, scratch, &mut head, &mut tail,
+            links,
+            &initial,
+            root,
+            bits,
+            stop,
+            scratch.len(),
+            max_pages,
+            scratch,
+            &mut head,
+            &mut tail,
             &mut used,
         )?;
         self.segments

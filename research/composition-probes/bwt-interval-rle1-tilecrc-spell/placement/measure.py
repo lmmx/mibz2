@@ -1,13 +1,14 @@
 """Common I/O for untimed exactness and the finite paid trial."""
 import csv
 from hashlib import sha256
+import os
 from pathlib import Path
 import subprocess as sp
 
-from compile import HERE, ROOT, OUT, ARMS, PIN
+from compile import HERE, ROOT, OUT, STAGE, ARMS, PIN
 
 DATA = OUT / "data"
-RESULTS = HERE / "results"
+RESULTS = Path(os.environ.get("PLACEMENT_OUTPUT", HERE / "results"))
 COUNTS = """bytes fold workers budget capacity api_ns wall_ns user system minor major
 programs raw final tape peak_job peak_buffers declines""".split()
 LEDGER = "buffers lists scratch fallback open dict metadata pre runs program bytes_at_join".split()
@@ -45,7 +46,7 @@ def parse(line):
 
 
 def executable(arm):
-    return OUT / (arm + ".exe")
+    return STAGE / (arm + ".exe")
 
 
 def check(arm, mode, path):
