@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "a393ea2aab121f3d",
   "custody_deadline": "2026-12-16T19:51:19Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm 6 (owner bound 6, shared preference #3491/#3497/#3498/#3481/#3503, shared heavy lock /tmp/mibz2-antigravity-1001-heavy.lock). Peer 1 independent-clone preflight started; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-16T17:51:19Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-16T17:51:19Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-16T17:52:18Z"
 }
