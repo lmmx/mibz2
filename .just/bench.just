@@ -2668,6 +2668,15 @@ validate-bench-prefix-budget-placement-i9:
 
 # Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
 validate-bench-direct-spell-fused-clmul-i9:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Spent once the candidate is in src (its production port): the overlay no longer applies, and
+    # the screen's evidence was taken at its ready pin.
+    if ! git apply --check research/composition-probes/direct-spell-fused-clmul-settlement/candidate.patch 2>/dev/null \
+       && grep -q 'fn spell_codes_until_long' src/open/out_tail_tour.rs; then
+      echo "validate-bench-direct-spell-fused-clmul-i9: the candidate is already in src; the screen ran at its ready pin"
+      exit 0
+    fi
     python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
 
 # The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
