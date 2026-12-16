@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3502-cross-stage-spell-direct"
+holder = "antigravity"
+instance = "115bb7d030cc375d"
+session = "b605cc76e3b3"
+claimed_at = "2026-12-16T10:56:02+00:00"
+expires = "2026-12-16T18:56:02+00:00"
+owned_paths = ["research/composition-probes/review-3502-cross-stage-spell-direct/"]
+mechanisms = ["adversarial-review-3502-00c6424c7273"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head adversarial review of PR #3502 (bench-cross-stage-spell-direct-i9, head 00c6424c7273da38a392b0f978c2fa28a205ba0c): verify B5/safety of ws_b3movups.rs and #3528 placement overlay, byte-exactness and malformed-input parity, compiled validate --arms handshake, ab-recipe-validation/admission/signal compatibility (#3555), shared-target cached builds, calibrated batch/budget bounds, 10-worker dispatch and full 838,800,784 B return, and frozen score.py rules."
+draws_on = ["decoder-composition--cross-stage-whole-output-survival@00c6424c7273da38a392b0f978c2fa28a205ba0c"]
+base = "682f189a82e3dad5a4899b9e09965ac04320da85"
+released = false
