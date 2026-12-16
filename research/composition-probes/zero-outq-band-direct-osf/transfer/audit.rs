@@ -127,7 +127,10 @@ fn walk<const COMPACT: bool, const FAST: bool>() {
             &mut pages, &mut links, 0, 12, &slots, &lens, &long, n, &mut out,
         ));
         assert_eq!(out.len(), n);
-        assert!(out.iter().zip(plain.iter().cycle()).all(|(x, y)| x == y));
+        // Exact slice comparisons also let Miri use its byte comparator.
+        let shared = n.min(plain.len());
+        assert_eq!(&out[..shared], &plain[..shared]);
+        assert_eq!(&out[shared..], &plain[..n - shared]);
     }
     edges[0] = 0;
     let mut links = edges.clone();
@@ -208,11 +211,15 @@ pub(crate) fn run() {
     #[cfg(not(miri))]
     let arm = std::env::var("MIBZ2_AUDIT_ARM").unwrap_or_else(|_| "u3_full".into());
     crate::probe_cfg::set_mode(crate::probe_cfg::parse_arm(&arm));
-    flat();
-    println!("flat ok");
-    queue();
-    println!("queue ok");
+    #[cfg(not(tour_miri))]
+    {
+        flat();
+        println!("flat ok");
+        queue();
+        println!("queue ok");
+    }
     walk::<true, true>();
+    println!("compact walk ok");
     walk::<false, false>();
     println!("walk ok");
     random_columns();

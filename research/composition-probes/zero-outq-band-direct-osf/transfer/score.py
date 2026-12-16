@@ -30,7 +30,7 @@ def metric(row, key):
 
 def pairs(index):
     name, width, rounds = GROUPS[index]
-    want = metadata()[name]
+    want = metadata([name])[name]
     with trial_file(name, width).open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
     assert len(rows) == (rounds + 1) * len(ARMS)

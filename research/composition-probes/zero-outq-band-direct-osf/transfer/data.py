@@ -3,15 +3,17 @@
 import bz2
 import hashlib
 import itertools
+import os
 import random
 import struct
 import subprocess
+from pathlib import Path
 
 from build import HERE, ROOT, STOCK, TARGET
 
 WIKI = ROOT / "target/simd-cert-2l/corpus"
 OUT = TARGET / "data"
-LOGS = HERE / "logs"
+LOGS = Path(os.environ.get("MIBZ2_TRANSFER_LOGS", HERE / "logs"))
 ARMS = ["vm", "stock", "legacy", "ew", "late", "early"]
 RAW = "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf"
 X1 = "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
@@ -102,13 +104,16 @@ def malformed(seed_bytes):
     print("cases", len(valid), len(probes), digest((OUT / "cases.bin").read_bytes()))
 
 
-def metadata():
+def metadata(names=None):
     result = {}
     for row in (LOGS / "inputs.txt").read_text().splitlines():
         if not row.startswith("cases "):
             name, _, length, checksum, _, _ = row.split()
             result[name] = (int(length), int(checksum))
-    return result
+    selected = names or ["x1", "x4", *GUARDS]
+    assert set(selected) <= set(result)
+    assert result["x4"] == (838800784, 8821857777123572288)
+    return {name: result[name] for name in selected}
 
 
 if __name__ == "__main__":

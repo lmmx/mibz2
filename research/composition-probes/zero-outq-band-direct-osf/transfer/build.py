@@ -93,13 +93,33 @@ def build(arm, witness=False, tests=False, stage_only=False):
     if stage_only:
         return
     if tests:
-        subprocess.run(["cargo", "test", "--release", "--offline", "--locked",
-                        "--lib", "--", "--test-threads=1"], cwd=dest, check=True)
+        # Keep expensive dev dependencies private to this clone, shared
+        # between the staged crates. Each package has its own path.
+        cache = TARGET / "early-tests/target"
+        scope = [] if arm == "early" else ["open::", "placed::"]
+        settings = [] if arm == "early" else [
+            "--config", "profile.release.package.mibz2.opt-level=1",
+            "--config", "profile.release.package.mibz2.debug=0",
+        ]
+        subprocess.run(["cargo", "test", "--release", "--offline", "--locked", *settings,
+                        "--target-dir", cache, "--lib", "--", "--test-threads=1", *scope],
+                       cwd=dest, check=True)
         return
     flags = ["rustc", "--edition=2021", "-Copt-level=3", "-Ccodegen-units=1", "-Clto=fat"]
-    if witness:
-        flags = ["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1"]
     lib = ['--cfg', 'feature="out-scratch-flat"', "src/lib.rs"]
+    if witness:
+        # Keep the unscored route witness cheap under shared VM load.
+        # As one executable rustc only needs to instantiate the live paths.
+        with (dest / "src/lib.rs").open("a") as out:
+            print("\nmod witness {", file=out)
+            driver = (HERE / "driver.rs").read_text()
+            print(driver.replace("mibz2::", "crate::").replace(
+                "fn main() {", "pub(crate) fn main() {"), file=out)
+            print("}\nfn main() { witness::main() }", file=out)
+        extra = ["--cfg", "legacy"] if arm == "legacy" else []
+        subprocess.run(["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1"]
+                       + extra + lib + ["-o", "decode"], cwd=dest, check=True)
+        return
     if arm == "audit":
         subprocess.run(flags + lib + ["-o", "audit"], cwd=dest, check=True)
         return

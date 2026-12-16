@@ -1,0 +1,117 @@
+# Independent review of the retained storage probe
+
+I took over the existing checkpoint after the original producer had
+finished. I did not write, edit, select or tune its unsafe implementation.
+I read the code and generated calls, wrote the independent tests, and
+implemented the separate safe placement experiment. This is my review of
+the inherited code at `c779ca58b06e8719558da6157c65074bbeeeb51a`.
+I am **not** an independent reviewer of my own placement code.
+
+## Boundary
+
+This finding covers the isolated default-feature research executables
+in this PR, using a single named mode selected before decoding. The public
+call under test takes compressed bytes. Malformed input can reach the
+compact and replay decoders. Only internally produced run records,
+bounded block lengths, valid marked rows and constructor-owned dictionary
+handles reach the storage routines. The tests also supply these objects
+directly. No claim for forged internal arguments, dynamic mode changes
+mid-inversion, arbitrary combinations of research features, new target
+architectures or a future production port.
+
+There are three raw-slice calls in the generated `open.rs` in addition
+to the implementation inside [uninit_out.rs](../uninit_out.rs).
+[stage.py](../stage.py) emits them. Treat that file and the generated
+endpoint and dispatch code as part of the review surface. The original
+report's statement of confinement misses these calls. Nor does the
+original benchmark driver prove its claimed full byte and SHA comparison.
+The fixed-width reference comparison here checks every byte.
+
+## What must remain true
+
+1. **Ownership and interval.** `construct_capped` takes &mut Vec, requires
+   the injective run route and LIMIT, clears it and reserves at least
+   n + 16 before exposing spare capacity. The M2a direct-strip branch
+   has its own clear and reserve. Neither strip preparation nor the call
+   to `finish_outq_uninit` grows this Vec. The first queue view is dead
+   by the time a new mutable view is formed. Its flat subview dies before
+   the wire reads the queues. `try_walk_uninit` independently reserves
+   the shortfall relative to *length*, then clears. This includes calls
+   from the ordinary constructor when the special first pass declined.
+   The last raw view dies before setting length. Capacity arithmetic here
+   is bounded by 900,016 and views never escape. Unwinding with length
+   zero cannot publish the spare bytes.
+
+2. **OutQ writes and reads.** `in_out = floor((n+16)/2048)`. A chunk
+   grants 1008 two-byte positions, leaving 32 bytes for speculative
+   full-width stores even at the last nonempty position. The logical
+   cursor advances only by the actual width. A run crossing a full
+   chunk or a 65536-rank boundary is split before continuing. Overflow
+   chunks extend a separate initialized Vec by the entire stride, reset
+   their links on allocation and count actual fills. `free_offset` is
+   the smaller of chunks used and chunks fitting, times 2048. Hence
+   dictionary construction cannot overwrite a live queue. A cap
+   refusal cannot reach the consumer.
+
+   The subtle point is the final chunk. The raw spill view can include
+   its unused tail, since the overflow allocation always contains all
+   2048 bytes. The in-output view uses a checked slice of MaybeUninit
+   with the same bound. The only conversion back to initialized bytes
+   in wiring is of the prefix actually consumed after splitting. This
+   uses the constructor's mass invariant. For byte a the bands start
+   at the preceding cumulative thin count, end at that count plus
+   `thin[a]`, and cover this interval contiguously. Empty letters do not
+   dereference a head. Nonempty letters have a head and sufficient
+   full or partially filled chunks. Cuts are cumulative per-letter
+   counts and repeated cuts are skipped before the next consumption.
+   A bad band mass or a missing head would be a safety issue here.
+   This is why the witness computes both ranks and independently split
+   bands, uses spill and an epoch boundary, and compares every edge.
+
+3. **Dictionary.** A nonzero handle is either a literal or was constructed
+   by `put`. Literals and a 16-byte pad initialize the first 272 bytes.
+   Inductively all references lie in the committed prefix through stop.
+   A successful append fits the lesser of 2^19 and the remaining
+   allocation less 32 bytes. Its nonempty body starts strictly below
+   2^19. Length ≥8191 is represented by an escape and a preceding
+   four-byte initialized length. Short concatenation reads two padded
+   words before writes. Longer copies read disjoint committed bytes.
+   The new prefix plus a 16-byte pad is initialized before publishing
+   the handle. Failure yields zero and the constructor falls back.
+   Short arrays therefore have the full 16 bytes available even at
+   the final handle. `get`, `bytes` and `short_array` rely on this
+   provenance. Their debug assertions alone are insufficient.
+
+4. **Dictionary to output.** When compact slots are active the last
+   byte is the tag. Literal tags are one. Short slots carry at most
+   fifteen data bytes and are deduplicated by exact equality of
+   length and masked data. Ordinary slots carry at most sixteen.
+   LONG offsets occupy the first eight bytes, separate from the tag.
+   The constructor resets readiness when falling back. A stale or
+   oversized short tag could expose holes through set_len. The fixed
+   mode and the tag/width construction above exclude it here.
+
+5. **Tour.** Each 32-code quantum fits a 256-code page. A partial
+   quantum ends a segment. The anchor path must be one cycle and the
+   sum of accepted steps equal m. Until then all refusal paths decline
+   without publishing length and any overwritten anchors are restored.
+   Full-page reads use completed pages, short reads the exact initialized
+   prefix. The lowest page starts at `n - pages * 512`. Before each
+   page the loop reserves a full sixteen bytes per remaining short word
+   below that boundary. Every LONG checks its end plus the remaining
+   short allowance before crossing it. Evacuation copies precisely the
+   current remainder and subsequent segments, bounded by m, into dead
+   links before writing into unread tape. A clamped LONG that ends
+   output has no subsequent tape read. The wide writes in the tail
+   can overshoot by at most fifteen bytes into the reserved pad. LONG
+   head and tail copies may overlap each other but never their source.
+   They cover the full word, including lengths 16, 32 and 64.
+   `set_len` only publishes the sequentially initialized prefix. Any
+   repeat uses that prefix with safe Vec operations. Refusal restores
+   initialized storage before replay.
+
+The prior prototype relies on internal proofs across module boundaries.
+In particular I would keep the unsafe queue consumer and raw dictionary
+readers private to their producers or use checked slice interfaces in
+any implementation intended to ship. The new transfer uses neither
+these readers nor uninitialized storage.

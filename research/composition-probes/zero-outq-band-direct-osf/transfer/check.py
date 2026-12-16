@@ -2,6 +2,7 @@
 
 import argparse
 import collections
+import contextlib
 import re
 import struct
 import subprocess
@@ -9,22 +10,25 @@ import tempfile
 from pathlib import Path
 
 from build import TARGET
-from data import ARMS, LOGS, OUT, digest, inputs, metadata
+from data import ARMS, GUARDS, LOGS, OUT, digest, inputs, metadata
 
 
 def exe(arm):
     return TARGET / arm / "decode"
 
 
-def cases():
-    reference = None
+def cases(arms=ARMS, packet=OUT):
+    pack = (packet / "cases.bin").read_bytes()
+    source = LOGS if packet == OUT else packet
+    label, valid, malformed, checksum = (source / "inputs.txt").read_text().splitlines()[-1].split()
+    assert label == "cases" and digest(pack) == checksum
+    print("packet", checksum, flush=True)
+    reference = subprocess.check_output([exe("vm"), "1", "cases", packet / "cases.bin"])
+    assert reference.startswith((packet / "valid.bin").read_bytes())
     for width in (1, 4, 10):
-        for arm in ARMS:
-            args = [exe(arm), str(width), "cases", OUT / "cases.bin"]
-            data = subprocess.check_output(args)
-            if reference is None:
-                reference = data
-                assert reference.startswith((OUT / "valid.bin").read_bytes())
+        for arm in arms:
+            args = [exe(arm), str(width), "cases", packet / "cases.bin"]
+            data = reference if (width, arm) == (1, "vm") else subprocess.check_output(args)
             if data != reference:
                 i = next((i for i, (x, y) in enumerate(zip(data, reference)) if x != y),
                          min(len(data), len(reference)))
@@ -38,14 +42,14 @@ def cases():
                 else:
                     ok += 1
                 at += 8 + length
-            assert at == len(data)
+            assert at == len(data) and ok + err == int(valid) + int(malformed)
             print("cases", arm, width, ok, err, digest(data), flush=True)
 
 
-def full():
-    for name, answer in metadata().items():
+def full(names=None, arms=ARMS):
+    for name, answer in metadata(names).items():
         packed, raw = inputs(name)
-        for arm in ARMS:
+        for arm in arms:
             data = subprocess.check_output([exe(arm), "10", packed, raw])
             expected = tuple(map(int, data.split()[:2]))
             assert expected == answer, (arm, name, expected, answer)
@@ -90,7 +94,7 @@ def allocations():
     # One file per thread avoids interleaved unfinished system calls.
     name = "x4"
     packed, _ = inputs(name)
-    want = metadata()[name]
+    want = metadata([name])[name]
     events = "brk,mmap,mremap,mprotect,munmap,madvise"
     for arm in ARMS:
         with tempfile.TemporaryDirectory(dir=TARGET) as folder:
@@ -133,9 +137,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     jobs = {"cases": cases, "full": full, "witness": witness, "alloc": allocations}
     parser.add_argument("check", choices=jobs)
-    job = parser.parse_args().check
-    with (LOGS / (job + ".txt")).open("w") as log:
-        import contextlib
+    parser.add_argument("--arms", nargs="+", choices=ARMS)
+    parser.add_argument("--packet", type=Path, default=OUT)
+    parser.add_argument("--names", nargs="+", choices=["x4", "x1", *GUARDS])
+    opts = parser.parse_args()
+    job = opts.check
+    assert job in ("cases", "full") or not opts.arms
+    assert job == "cases" or opts.packet == OUT
+    assert job == "full" or not opts.names
+    suffix = "".join("-" + a for a in (opts.arms or []) + (opts.names or []))
+    with (LOGS / (job + suffix + ".txt")).open("w") as log:
         with contextlib.redirect_stdout(log):
-            jobs[job]()
+            if job == "cases":
+                cases(opts.arms or ARMS, opts.packet)
+            elif job == "full":
+                full(opts.names, opts.arms or ARMS)
+            else:
+                jobs[job]()
     print(job, "ok")

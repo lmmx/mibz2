@@ -66,7 +66,7 @@ def trial_file(name, width):
 
 def run_group(index):
     name, width, rounds = GROUPS[index]
-    expected = metadata()[name]
+    expected = metadata([name])[name]
     print(name, width, datetime.datetime.now(datetime.timezone.utc).isoformat(), flush=True)
     with trial_file(name, width).open("x", newline="") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")

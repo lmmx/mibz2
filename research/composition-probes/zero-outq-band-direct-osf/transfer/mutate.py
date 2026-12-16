@@ -14,9 +14,13 @@ change(path, "slot.write(x as u8);",
 change(path, "let iota: [u16; 16] =",
        'let lo = lo ^ u16::from(std::env::var_os("BAD_QUEUE").is_some());\n'
        '    let iota: [u16; 16] =')
-change(path, "let b = std::ptr::read_unaligned(s.add(len - 16).cast::<[u8; 16]>());",
-       'let mut b = std::ptr::read_unaligned(s.add(len - 16).cast::<[u8; 16]>());\n'
-       '                b[15] ^= u8::from(std::env::var_os("BAD_LONG").is_some());')
+change(path, "\n}\n\n/// `FlatSlice` operating", """
+    if len > 0 && std::env::var_os("BAD_LONG").is_some() {
+        dst[at + len - 1].write(src[len - 1] ^ 1);
+    }
+}
+
+/// `FlatSlice` operating""")
 # Keep the unmutated column differential in audit. Only these three
 # witnesses are intended to detect the three bad writes above.
 change(dst / "src/open/audit.rs", "    random_columns();", "")
