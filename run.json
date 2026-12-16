@@ -5,11 +5,11 @@
   "custodian": "a393ea2aab121f3d",
   "custody_deadline": "2026-12-16T19:51:19Z",
   "mode": "swarm",
-  "reason": "Peer 6 verified terminally retired (PR #3501 remediated and pushed at 9f0dd1222336, ab-recipe-validation and rust CI green, handed off for fresh independent review; depart --repo exit 0, hold released=true on origin, no active processes, native kill succeeded, clone preserved). Peers 3,4,5 still active. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Peer 5 verified terminally retired (PR #3498 remediated and pushed at bbb035ef60b2, score.py verify stem/topology fix, 4-arm distinct binary guard, ab-recipe-validation green, handed off for fresh independent review; depart --repo exit 0, hold released=true on origin, no active processes, native kill succeeded, clone preserved). Peers 3 and 4 still active. native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T17:51:19Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T19:08:48Z"
+  "updated_at": "2026-12-16T19:23:35Z"
 }
