@@ -5,11 +5,11 @@
   "custodian": "7e980a1f8f3ff689",
   "custody_deadline": "2026-12-16T15:55:41Z",
   "mode": "swarm",
-  "reason": "Preference for executable Wikidata decoder inventions. Midpoint check, six distinct decoder-composition PRs with new remote checkpoints. Shared VM, bounded join in progress. Six started and zero refused, no refill. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Preference for executable Wikidata decoder inventions. One terminal peer verified. #3475 merged at c6819793, hold released on origin, independent depart passed, incident 2026-12-16T141029Z-3e0e6d7a preserved. Five still active, finite bounded join. native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T13:55:41Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T14:56:09Z"
+  "updated_at": "2026-12-16T15:34:42Z"
 }
