@@ -9,6 +9,3 @@ key = "decoder-composition--zero-outq-band-direct-osf--integrate-transfer-pr3485
 next = "Inspect #3485 at c7ee8396e70cd3858b2f1c478c680d7796c88946. Read transfer/README.md and SAFETY.md. Reacquire this investigation if needed and finish its squash under OPERATIONS exact-head and equivalent CI gates. Preserve both VM HOLDs, partial extended testing and zero workstation spend. No experiment rerun or qualification."
 priority = 3
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "a3b5821b8007"
-waiter_until = 1797436313
