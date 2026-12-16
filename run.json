@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "c04f08cadd845f8c",
   "custody_deadline": "2026-12-16T12:41:56Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 6 (owner bound 6): Wikidata x4 0.5.32 acceleration; shared preference: experimental completion, adversarial review, repair, physical qualification, i9 admission and integration of decoder-composition candidates (#3502, #3491, #3498, #3478, #3497, #3501, #3503, #3499). Shared Rust 1.99.1 prewarmed. Peer 1 own-clone isolation verified; awaiting atomic hold preflight before admitting peers 2-6. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-16T10:41:56Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-16T10:41:56Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-16T10:43:54Z"
 }
