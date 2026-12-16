@@ -106,6 +106,21 @@ class Admission(unittest.TestCase):
                          {"bench-release-scaling": 2, "bench-release-decode-parallel": 2})
 
 
+class WikidataX4(unittest.TestCase):
+    """The Wikidata x4 form takes the same two releases and the same whole-output arm."""
+
+    def test_x4_recipe_is_a_whole_output_release_comparison(self):
+        r = "bench-release-decode-parallel-x4"
+        self.assertEqual(rpv.ARMS[r], rpv.ARMS["bench-release-decode-parallel"])
+        self.assertEqual(rpv.WHOLE[r], b"mibz2-whole")
+
+    def test_x4_row_is_found_by_its_own_name_only(self):
+        row = (f"bench-release-decode-parallel-x4    master    args=v0.5.29,v0.5.28    expect=90m    "
+               f"refs=v0.5.29@{NEW_COMMIT},v0.5.28@{OLD_COMMIT}    desc\n")
+        self.assertEqual(len(list(rpv.queue_rows(QUEUE + row, "bench-release-decode-parallel-x4"))), 1)
+        self.assertEqual(len(list(rpv.queue_rows(QUEUE + row, "bench-release-decode-parallel"))), 1)
+
+
 class Validator(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory()

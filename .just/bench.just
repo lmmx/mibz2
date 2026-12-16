@@ -343,6 +343,13 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     fi
     python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
     [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    # RELEASE_DP_X4=1 (set by bench-release-decode-parallel-x4 only) adds Wikidata x4, four copies
+    # of the corpus end to end (838,800,784 output bytes), as a second file beside the x1 one.
+    extra=({{FILES}})
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+      extra=("$W/wikidata-x4.bz2" "${extra[@]}")
+    fi
     threads="{{THREADS}}"
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
     "$NEWAB" env > "$O/env.json"
@@ -360,11 +367,11 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
     "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" "${extra[@]}"
     [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
-    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    for f in "${extra[@]}"; do files+=(--file "$(basename "$f" .bz2)=$f"); done
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
       --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
@@ -372,6 +379,17 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
       --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
+
+# Whole-output decode_parallel on Wikidata x4 as well as x1: the same recipe, the same harness
+# arm (`mibz2-whole`, the complete public call returning one contiguous Vec<u8>; ab records
+# `api_s`, `wall`, `cpu` and `rss_kb` per paired round) and the same hold, with the corpus four
+# times over (838,800,784 output bytes) added beside x1; the record keeps `wikidata` and
+# `wikidata-x4` apart. Ten threads are the primary cell; 4 and 20 bracket it. Its queue row is
+# args=NEW,OLD with refs= exactly like bench-release-decode-parallel's, and its validator
+# checks the same plan.
+#   just bench-release-decode-parallel-x4 v0.5.31 v0.5.30
+bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="4,10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
@@ -2642,6 +2660,9 @@ validate-bench-release-scaling NEW OLD:
 
 validate-bench-release-decode-parallel NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-x4 NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
 
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
