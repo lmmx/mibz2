@@ -5,11 +5,11 @@
   "custodian": "a393ea2aab121f3d",
   "custody_deadline": "2026-12-16T19:51:19Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 (owner bound 6, shared preference #3491/#3497/#3498/#3481/#3503, shared heavy lock /tmp/mibz2-antigravity-1001-heavy.lock). Peer 1 independent-clone preflight started; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Preference swarm 6 active (owner bound 6, 0 refusals, no refill). Shared preference: #3491/#3497/#3498 qualification/review/integration/queueing and controlled follow-up of #3481/#3503. Shared heavy lock /tmp/mibz2-antigravity-1001-heavy.lock verified; Rust 1.99.1 prewarmed; Peer 1 own-clone preflight verified before admitting Peers 2-6. Finite bounded join active (custody deadline 2026-12-16T19:51:19Z). native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-16T17:51:19Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-16T17:52:18Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-16T17:54:16Z"
 }
