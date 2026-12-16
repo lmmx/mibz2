@@ -2,17 +2,17 @@
   "schema": 2,
   "purpose": "comparative-development",
   "investigation": "decoder-composition--interval-rle1-tilecrc-production",
-  "investigation_budget_seconds": 1800,
+  "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "a93921da9ef43ad3c6087bac9f73b6d067406050",
-    "baseline": "9a8eecd7db23414e8abb05f2669be5d58621fcd5"
+    "candidate": "350afcf316ae182524b31350907759e48eabca6d",
+    "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85"
   },
-  "note": "Unpinned i9 10T factored comparison of safe zero-TLS interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + zero-copy 16-code register-packed wide-bitmask collective spelling with packed-u16 evacuation (EW) vs constituents (W, E) and unmodified stock on Wikidata x4 (resident BzReader::parallel_in_memory lent and complete contiguous decode_parallel) plus five guard corpora (text, runs, pattern, records, random). See research/composition-probes/interval-rle1-tilecrc-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence.",
-  "batches": 2,
-  "rounds_per_batch": 8,
+  "note": "Unpinned i9-10900K 10T factored comparison on v0.5.31 master of safe zero-TLS interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + zero-copy 16-code register-packed wide-bitmask collective spelling with packed-u16 evacuation (EW, forbid(unsafe_code)) vs constituents (W, E) and unmodified stock on Wikidata x4 (838,800,784 B, resident BzReader::parallel_in_memory lent and complete contiguous v0.5.31 direct-placement decode_parallel) plus five guard corpora (text, runs, pattern, records, random). 4 batches x 4 measured rounds + 1 warmup (16 pairs/cell, 180 invocations/batch, shared-target cold build in Batch 0, batch_seconds=900, budget_seconds=2400). See research/composition-probes/interval-rle1-tilecrc-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence.",
+  "batches": 4,
+  "rounds_per_batch": 4,
   "warmups": 1,
   "batch_seconds": 900,
-  "budget_seconds": 1800,
+  "budget_seconds": 2400,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [
@@ -69,7 +69,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/interval-rle1-tilecrc-production/child.sh": "651ab5f7e57e248dde0ff77baa73b1864bdff212ab3a8a6d15e79d6f8aa5255c"
+      "research/composition-probes/interval-rle1-tilecrc-production/child.sh": "447e2cbf7a7f9c4b179089a5bdec9c7b2bf649ada310dc6cd1d7bf3c9d71edb7"
     }
   }
 }
