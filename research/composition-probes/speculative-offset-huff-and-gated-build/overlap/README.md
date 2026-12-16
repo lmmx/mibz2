@@ -33,6 +33,7 @@ python3 "$o/check.py" join > target/overlap/check.csv
 target/overlap/audit/probe target/fixtures/{wikidata,text,random,records,runs,pattern,onebyte,long256,short256}.bz2
 python3 "$o/assembly.py" stock join
 target/overlap/oracle/probe target/fixtures/wikidata.bz2 215 431
+target/overlap/oracle/probe target/fixtures/wikidata.bz2 0 431 routes
 ```
 
 3. See [check.py](check.py) for valid and malformed parity. Each compact
@@ -70,3 +71,15 @@ The scorer uses median candidate/stock ratios and the narrowest symmetric
 order-statistic interval with binomial coverage at least 95% under
 independent continuous pairs. Shared-machine interference can be
 correlated across pairs.
+
+The failed development gate licenses only the frozen correction census.
+Run it on the development prefix after the paired screen.
+
+```sh
+target/overlap/oracle/probe target/fixtures/wikidata.bz2 0 215 correction
+```
+
+For the historical replay, follow [the recovery note](../RECOVERY.md).
+The campaign's local accounting reports child user plus system CPU
+seconds for each command, along with elapsed seconds. File assembly and
+the diagnostic stages ran separately from the locked timing process.
