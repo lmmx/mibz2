@@ -1,0 +1,11 @@
+action = "integrate-3482"
+by = "codex"
+claim = "decoder-composition--regword-elim-split-literal-osf"
+critical = false
+declared_at = 1797435926
+dep = "pr:3482@389ea3b63887624d42cff82d97cf661aa08c9df1"
+independent = false
+key = "decoder-composition--regword-elim-split-literal-osf--integrate-3482"
+next = "Reacquire this existing investigation. Check reviews, exact-head checks and applicable CI scope on #3482 at 389ea3b63887624d42cff82d97cf661aa08c9df1, integrate the research archive by explicit squash and verify --merged. All scored runs and the recovery audit are complete. No more benchmarking, qualification or queue action."
+priority = 2
+state = "waiting"
