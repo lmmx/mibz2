@@ -1,4 +1,4 @@
-#![deny(unsafe_op_in_unsafe_fn)]
+#![forbid(unsafe_code)]
 
 use crate::bits::{Bits, Reg};
 use crate::huff::{
@@ -362,8 +362,7 @@ fn decode_runs_inner(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2_stock(
+fn decode_runs_bmi2_stock(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -376,8 +375,7 @@ unsafe fn decode_runs_bmi2_stock(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2_spec4(
+fn decode_runs_bmi2_spec4(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -399,8 +397,7 @@ unsafe fn decode_runs_bmi2_spec4(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2_spec3(
+fn decode_runs_bmi2_spec3(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -422,8 +419,7 @@ unsafe fn decode_runs_bmi2_spec3(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2_adaptive(
+fn decode_runs_bmi2_adaptive(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -445,8 +441,7 @@ unsafe fn decode_runs_bmi2_adaptive(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
-unsafe fn decode_runs_bmi2_3step(
+fn decode_runs_bmi2_3step(
     tables: &[Huff; MAX_GROUPS],
     runs: &[(u8, u16)],
     r: Reg,
@@ -479,8 +474,7 @@ pub fn decode_runs(
 ) -> (Result<(), ErrorKind>, Reg) {
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("bmi2") {
-        // SAFETY: BMI2 feature verified; all inner bodies are `#![forbid(unsafe_code)]`.
-        return unsafe {
+        return {
             match variant {
                 DecodeVariant::Stock => {
                     decode_runs_bmi2_stock(tables, runs, r, data, chunk, patches, syms)
@@ -951,8 +945,7 @@ pub fn read_item_pdep(
                 }
             };
             let step_res = if let Some(ref mut cs) = census {
-                // SAFETY: x86_64 host verified to support BMI2.
-                unsafe {
+                {
                     if t.lut_bits == 11 {
                         t.decode_run_pdep_census::<11>(
                             &mut cur_r,
@@ -978,8 +971,7 @@ pub fn read_item_pdep(
                     }
                 }
             } else {
-                // SAFETY: x86_64 host verified to support BMI2.
-                unsafe {
+                {
                     match (t.lut_bits, use_quad) {
                         (11, true) => t.decode_run_pdep_bmi2::<11, true>(
                             &mut cur_r,

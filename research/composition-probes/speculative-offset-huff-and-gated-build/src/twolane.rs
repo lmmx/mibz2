@@ -1,4 +1,4 @@
-#![deny(unsafe_op_in_unsafe_fn)]
+#![forbid(unsafe_code)]
 //! Direct-Write Batched-`live` Single-Lane (`D7`) & Regime-Aware 2-Lane (`D8`/`D9`/`D10`)
 //! Entropy Acquisition Engine with Kraft-Gated Speculative Quad Chains (`Fixed7x4`/`Fixed8x4`)
 //! and Paid AVX2 5-Nibble Block Discovery (`finder::find_avx2_5n_64b`).
@@ -594,9 +594,8 @@ fn decode_slow_1lane(
 /// into `&mut syms.bytes[out..out+WIN_LEN]`. Handles the full 4-step loop with batched
 /// `r.live -= (e0 + e1 + e2) & 63` (zero per-step `and+sub`).
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_multi_bmi2(
+fn leaf_1lane_multi_bmi2(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -668,9 +667,8 @@ unsafe fn leaf_1lane_multi_bmi2(
 
 /// Zero-call, zero-bounds-check single-lane 5-step `!multi` BMI2 leaf writing directly into `&mut syms.bytes[out..out+WIN_LEN]`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_single5_bmi2(
+fn leaf_1lane_single5_bmi2(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -711,9 +709,8 @@ unsafe fn leaf_1lane_single5_bmi2(
 
 /// Zero-spill single-lane speculative 4-step `Fixed7x4`/`Fixed8x4` quad leaf with pipelined reload!
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_quad_bmi2<const D: u32>(
+fn leaf_1lane_quad_bmi2<const D: u32>(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -810,7 +807,7 @@ pub fn decode_runs_direct_1lane(
 
             if !check_overran {
                 if t.multi {
-                    match unsafe {
+                    match {
                         crate::bitpos_huff::decode_run_reg_direct_multi_bmi2(
                             t,
                             &mut r,
@@ -834,7 +831,7 @@ pub fn decode_runs_direct_1lane(
                         let win: &mut [u8; WIN_LEN] =
                             (&mut out_buf[out..out + WIN_LEN]).try_into().unwrap();
                         let mut wrote = 0usize;
-                        let slow = unsafe {
+                        let slow = {
                             if qm == BitposQuadMode::Fixed7x4 {
                                 leaf_1lane_quad_bmi2::<7>(lut, data, win, &mut bp, stop, &mut wrote)
                             } else {
@@ -865,7 +862,7 @@ pub fn decode_runs_direct_1lane(
                         let win: &mut [u8; WIN_LEN] =
                             (&mut out_buf[out..out + WIN_LEN]).try_into().unwrap();
                         let mut wrote = 0usize;
-                        let slow = unsafe {
+                        let slow = {
                             leaf_1lane_single5_bmi2(lut, data, win, &mut r, stop, &mut wrote)
                         };
                         out += wrote;
@@ -1245,9 +1242,8 @@ impl LaneState {
     }
 
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "bmi2")]
     #[inline(never)]
-    unsafe fn finish_solo_bmi2(&mut self, data: &[u8]) {
+    fn finish_solo_bmi2(&mut self, data: &[u8]) {
         let data_len = data.len();
         let safe_limit = data_len.saturating_sub(NEAR_EOF_BYTES);
         while self.active {
@@ -1446,9 +1442,8 @@ struct PairCursors {
 /// `out_a` and `out_b` point directly into `syms.bytes[out..out + WIN_LEN]` (1-word thin pointers,
 /// ZERO `chunk` staging, ZERO `Patches::flush`, ZERO bounds checks via `oa & WIN_MASK`).
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn span_2lane_multi_direct_bmi2<const SHA: u32, const SHB: u32>(
+fn span_2lane_multi_direct_bmi2<const SHA: u32, const SHB: u32>(
     lut_a: &[u32; 1024],
     lut_b: &[u32; 1024],
     out_a: &mut [u8; WIN_LEN],
@@ -1506,9 +1501,8 @@ unsafe fn span_2lane_multi_direct_bmi2<const SHA: u32, const SHB: u32>(
 
 /// Zero-call, zero-bounds-check, zero-spill direct-write 5-step 2-lane `!multi` BMI2 leaf (`records` / `random`).
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn span_2lane_single_direct_bmi2<const SHA: u32, const SHB: u32>(
+fn span_2lane_single_direct_bmi2<const SHA: u32, const SHB: u32>(
     lut_a: &[u32; 1024],
     lut_b: &[u32; 1024],
     out_a: &mut [u8; WIN_LEN],
@@ -1560,9 +1554,8 @@ unsafe fn span_2lane_single_direct_bmi2<const SHA: u32, const SHB: u32>(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn run_2lane_direct_driver(
+fn run_2lane_direct_driver(
     a: &mut LaneState,
     b: &mut LaneState,
     data: &[u8],
@@ -1629,8 +1622,7 @@ unsafe fn run_2lane_direct_driver(
             .try_into()
             .unwrap();
 
-        // SAFETY: x86_64 host verified for BMI2.
-        let slow = unsafe {
+        let slow = {
             if both_single {
                 match (sh_a, sh_b) {
                     (55, 55) => span_2lane_single_direct_bmi2::<55, 55>(
@@ -1905,8 +1897,7 @@ pub fn run_2lane_cands<F>(
 
     loop {
         if lane_a.active && lane_b.active {
-            // SAFETY: x86_64 host verified for BMI2.
-            unsafe { run_2lane_direct_driver(lane_a, lane_b, data, use_quad) };
+            run_2lane_direct_driver(lane_a, lane_b, data, use_quad);
             if !lane_a.active {
                 record_done(lane_a, receipts);
                 load_next(lane_a, &mut next_cand);
@@ -1919,11 +1910,11 @@ pub fn run_2lane_cands<F>(
                 // One lane hit near-EOF safe_limit; finish it solo then reload.
                 let safe_limit = data.len().saturating_sub(NEAR_EOF_BYTES);
                 if lane_a.r.pos > safe_limit {
-                    unsafe { lane_a.finish_solo_bmi2(data) };
+                    lane_a.finish_solo_bmi2(data);
                     record_done(lane_a, receipts);
                     load_next(lane_a, &mut next_cand);
                 } else {
-                    unsafe { lane_b.finish_solo_bmi2(data) };
+                    lane_b.finish_solo_bmi2(data);
                     record_done(lane_b, receipts);
                     load_next(lane_b, &mut next_cand);
                 }
@@ -1936,7 +1927,7 @@ pub fn run_2lane_cands<F>(
             } else {
                 break;
             };
-            unsafe { lane.finish_solo_bmi2(data) };
+            lane.finish_solo_bmi2(data);
             record_done(lane, receipts);
             load_next(lane, &mut next_cand);
         }

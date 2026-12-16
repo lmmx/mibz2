@@ -66,25 +66,8 @@ const ARMS: &[ArmSpec] = &[
 fn thread_cpu_ns() -> u64 {
     #[cfg(target_os = "linux")]
     {
-        // Use std::time::Instant fallback? No, exact CLOCK_THREAD_CPUTIME_ID via syscall/FFI!
-        // Keep main.rs zero-libc-dep? Actually libc is already in the dep graph or we can use
-        // extern "C" clock_gettime(CLOCK_THREAD_CPUTIME_ID = 3) safely.
-        #[repr(C)]
-        struct Timespec {
-            tv_sec: i64,
-            tv_nsec: i64,
-        }
-        extern "C" {
-            fn clock_gettime(clk_id: i32, tp: *mut Timespec) -> i32;
-        }
-        let mut ts = Timespec {
-            tv_sec: 0,
-            tv_nsec: 0,
-        };
-        const CLOCK_THREAD_CPUTIME_ID: i32 = 3;
-        unsafe {
-            clock_gettime(CLOCK_THREAD_CPUTIME_ID, &mut ts);
-        }
+        use rustix::time::{clock_gettime, ClockId};
+        let ts = clock_gettime(ClockId::ThreadCPUTime);
         (ts.tv_sec as u64) * 1_000_000_000 + (ts.tv_nsec as u64)
     }
     #[cfg(not(target_os = "linux"))]

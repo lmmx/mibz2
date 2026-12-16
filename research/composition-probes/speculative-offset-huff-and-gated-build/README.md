@@ -160,3 +160,9 @@ CARGO_BUILD_JOBS=2 cargo build --manifest-path research/composition-probes/specu
 ```
 
 **Production port note:** `D11g_adaptive_1lane_g` (`WIN_LEN = 4112` direct window + Kraft-gated `Fixed7x4`/`Fixed8x4` quad leaf + `single5` leaf + `group_sel[g]` table-build gating) is a clean ~140-line drop-in candidate for `src/huff.rs` / `src/block.rs` with zero new `unsafe`, zero extra memory, and zero regressions on `wikidata` or `text`, delivering `-24%` scan (`-4.8%` full decode) on high-entropy uniform streams (`random`) and `-6%..-10%` scan on structured uniform streams (`records`). Because it leaves `wikidata` `multi`-block scan essentially unchanged (`0.987x–0.9996x`), it does not by itself move the Wikidata ×4 10 GB/s target and therefore does not warrant standalone i9 workstation queue spend.
+
+## 16 December 2026 recovery
+
+The historical report above belongs to the original confirmation pin.
+For the source safety corrections, replay boundary and separate 0.5.31
+overlapping-suffix investigation, see [RECOVERY.md](RECOVERY.md).

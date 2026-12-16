@@ -1,4 +1,4 @@
-#![deny(unsafe_op_in_unsafe_fn)]
+#![forbid(unsafe_code)]
 
 use crate::bits::{Bits, Reg};
 use crate::huff::{Patches, SymBuf, GROUP, MAX_ALPHA};
@@ -46,6 +46,19 @@ static PDEP_MASKS: AlignedMasks = AlignedMasks([
     0x0000_0000_0f0f_ff0f, // 6: (4,8,4,4) -> 1..=4 syms: s1<256, others<16
     0x0000_0000_0fff_0f0f, // 7: (4,4,8,4) -> 1..=4 syms: s2<256, others<16
 ]);
+
+// Semantic replay for the retired PDEP arms. Their hardware measurements
+// and executable remain pinned separately at 8a1da853. This version
+// exercises their packing and width checks without a CPU precondition.
+fn deposit(mut bits: u64, mut mask: u64) -> u64 {
+    let mut word = 0;
+    while mask != 0 {
+        word |= (bits & 1) << mask.trailing_zeros();
+        bits >>= 1;
+        mask &= mask - 1;
+    }
+    word
+}
 
 #[inline(always)]
 fn pack_syms(syms: &[u8]) -> Option<(u32, u32)> {
@@ -447,12 +460,10 @@ impl PdepHuff {
         self.symbol(zn, zvec).ok_or(ErrorKind::BadHuffmanCode)
     }
 
-    /// BMI2 leaf hot loop for `B`-bit (`10` or `11`) `PDEP-K6` multi-symbol decode.
-    /// Zero `vzeroupper`, zero memory unsafe (`_pdep_u64` is pure ALU).
+    /// Semantic replay of the BMI2 leaf for `B`-bit (`10` or `11`) `PDEP-K6` multi-symbol decode.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "bmi2")]
     #[inline(never)]
-    pub unsafe fn decode_run_pdep_bmi2<const B: u32, const USE_QUAD: bool>(
+    pub fn decode_run_pdep_bmi2<const B: u32, const USE_QUAD: bool>(
         &self,
         r_out: &mut Reg,
         data: &[u8],
@@ -462,7 +473,6 @@ impl PdepHuff {
         syms: &mut SymBuf,
         target: usize,
     ) -> Result<bool, ErrorKind> {
-        use std::arch::x86_64::_pdep_u64;
         debug_assert!(target >= GROUP && *ck_out <= PDEP_CHUNK_STOP);
         let mut r = *r_out;
         let mut ck = *ck_out;
@@ -513,7 +523,7 @@ impl PdepHuff {
                 if c != 0 {
                     r.skip_short_shl_low4(e);
                     let mask = masks[((e >> P_MODE_SH) & 7) as usize];
-                    let out_u64 = _pdep_u64((e >> P_SYM_SH) as u64, mask);
+                    let out_u64 = deposit((e >> P_SYM_SH) as u64, mask);
                     let idx = $bk & 31;
                     $batch[idx..idx + 8].copy_from_slice(&out_u64.to_le_bytes());
                     $bk += c;
@@ -684,7 +694,7 @@ impl PdepHuff {
             if c != 0 {
                 r.skip_short_shl_low4(e);
                 let mask = masks[((e >> P_MODE_SH) & 7) as usize];
-                let out_u64 = _pdep_u64((e >> P_SYM_SH) as u64, mask);
+                let out_u64 = deposit((e >> P_SYM_SH) as u64, mask);
                 let idx = ck & PDEP_CHUNK_MASK;
                 chunk[idx..idx + 8].copy_from_slice(&out_u64.to_le_bytes());
                 ck += c;
@@ -727,8 +737,7 @@ impl PdepHuff {
 
     /// Untimed census for `PDEP-K6` counting exact lookups & `K=1..=6` symbol packing histogram.
     #[cfg(target_arch = "x86_64")]
-    #[target_feature(enable = "bmi2")]
-    pub unsafe fn decode_run_pdep_census<const B: u32>(
+    pub fn decode_run_pdep_census<const B: u32>(
         &self,
         r_out: &mut Reg,
         data: &[u8],
@@ -739,7 +748,6 @@ impl PdepHuff {
         target: usize,
         stats: &mut PdepCensus,
     ) -> Result<bool, ErrorKind> {
-        use std::arch::x86_64::_pdep_u64;
         let mut r = *r_out;
         let mut ck = *ck_out;
         let eob = self.eob;
@@ -762,7 +770,7 @@ impl PdepHuff {
                 stats.syms += c as u64;
                 r.skip_short_shl_low4(e);
                 let mask = masks[((e >> P_MODE_SH) & 7) as usize];
-                let out_u64 = _pdep_u64((e >> P_SYM_SH) as u64, mask);
+                let out_u64 = deposit((e >> P_SYM_SH) as u64, mask);
                 let idx = ck & PDEP_CHUNK_MASK;
                 chunk[idx..idx + 8].copy_from_slice(&out_u64.to_le_bytes());
                 ck += c;

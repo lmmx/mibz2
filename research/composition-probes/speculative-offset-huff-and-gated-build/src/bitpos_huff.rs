@@ -1,4 +1,4 @@
-#![deny(unsafe_op_in_unsafe_fn)]
+#![forbid(unsafe_code)]
 
 use crate::bits::{Bits, Reg};
 use crate::huff::{Huff, SymBuf, BAD, CNT_SH, EOB_FAST, GROUP, LUT_BITS, SUB_PTR, SYM1, SYM256};
@@ -93,9 +93,8 @@ fn decode_slow_bitpos(
 /// Entry invariant: `bit_pos >> 3` has at least `target / 50 * 125 + 16` bytes remaining in `data`,
 /// and `out_buf.len() >= *out_idx + target + 24`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-pub unsafe fn decode_run_bitpos_multi_bmi2(
+pub fn decode_run_bitpos_multi_bmi2(
     h: &Huff,
     bit_pos_out: &mut usize,
     data: &[u8],
@@ -249,9 +248,8 @@ pub unsafe fn decode_run_bitpos_multi_bmi2(
 /// Zero-spill BMI2 leaf for `!multi` (`K = 1`) direct-write `bit_pos` pipelined decoding,
 /// with optional Kraft-gated `Fixed7x4` / `Fixed8x4` speculative quad chain (5 cycles / 4 syms!).
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-pub unsafe fn decode_run_bitpos_single_bmi2<const QUAD_MODE: u8>(
+pub fn decode_run_bitpos_single_bmi2<const QUAD_MODE: u8>(
     h: &Huff,
     bit_pos_out: &mut usize,
     data: &[u8],
@@ -500,8 +498,7 @@ pub fn decode_runs_bitpos(
             let cur_byte = bit_pos >> 3;
             if cur_byte.saturating_add(need_bytes) <= data_len {
                 // Fast path: mathematically guaranteed zero overrun for the whole run!
-                // SAFETY: x86_64 host verified for BMI2.
-                let res = unsafe {
+                let res = {
                     if t.multi {
                         decode_run_bitpos_multi_bmi2(
                             t,
@@ -562,7 +559,7 @@ pub fn decode_runs_bitpos(
                 let safe_m = data_len.saturating_sub(cur_byte.saturating_add(16)) / 125;
                 if safe_m >= 1 {
                     let take = safe_m.min(rem);
-                    let res = unsafe {
+                    let res = {
                         if t.multi {
                             decode_run_bitpos_multi_bmi2(
                                 t,
@@ -633,9 +630,8 @@ pub fn decode_runs_bitpos(
 /// shifts `v2 = v.wrapping_shl(e1)` under Step 2's LUT load, and finishes `buf = v2.wrapping_shl(e2)`
 /// in 1 cycle -> EXACT 6.00 cycles/step critical path, 0 `live` reg, 0 `pos` reg, 0 `chunk` copy!
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-pub unsafe fn decode_run_bitpos_3step_multi_bmi2(
+pub fn decode_run_bitpos_3step_multi_bmi2(
     h: &Huff,
     bit_pos_out: &mut usize,
     data: &[u8],
@@ -771,9 +767,8 @@ pub unsafe fn decode_run_bitpos_3step_multi_bmi2(
 /// combined with direct writes to `SymBuf.bytes` (zero `chunk` staging, zero `Patches::flush`),
 /// zero-spill `#[inline(never)]` BMI2 leaf, and Kraft-gated `Fixed7x4`/`Fixed8x4` on `!multi`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-pub unsafe fn decode_run_reg_direct_multi_bmi2(
+pub fn decode_run_reg_direct_multi_bmi2(
     h: &Huff,
     r_out: &mut Reg,
     data: &[u8],
@@ -1010,7 +1005,7 @@ pub fn decode_runs_direct_mode(
                 decode_run_eof_safe(t, &mut r, data, out_buf, pos256, &mut out_idx, take * GROUP)
             } else if t.multi {
                 match mode {
-                    DirectEngineMode::RegDirect => unsafe {
+                    DirectEngineMode::RegDirect => {
                         decode_run_reg_direct_multi_bmi2(
                             t,
                             &mut r,
@@ -1023,7 +1018,7 @@ pub fn decode_runs_direct_mode(
                     },
                     DirectEngineMode::Bitpos3Step => {
                         let mut bp = r.bit_pos() as usize;
-                        let out_r = unsafe {
+                        let out_r = {
                             decode_run_bitpos_3step_multi_bmi2(
                                 t,
                                 &mut bp,
@@ -1045,7 +1040,7 @@ pub fn decode_runs_direct_mode(
                 }
             } else {
                 let mut bp = r.bit_pos() as usize;
-                let out_r = unsafe {
+                let out_r = {
                     match qm {
                         BitposQuadMode::Fixed7x4 => decode_run_bitpos_single_bmi2::<1>(
                             t,

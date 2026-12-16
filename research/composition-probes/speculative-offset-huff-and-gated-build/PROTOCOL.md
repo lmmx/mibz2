@@ -145,3 +145,74 @@ All arms preserve `#![forbid(unsafe_code)]` core (only `#[target_feature(enable 
   - Deterministic Valgrind Callgrind (`--cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64`) + `objdump -dC` audit (`0` non-finder `vzeroupper`).
 
 
+
+## 8. Attempt 5 · overlapping suffixes · 16 December recovery, before census
+
+This extends the speculative-offset mechanism on multi tables only. The
+decisions and measurements in sections 1–7 stand at their original pins.
+The comparison here is against the current 0.5.31 source at
+`36f630fede3cc69cb7c5995becd1f69a59a372b8`, including compact scanning,
+OSF and contiguous placement. D11g already falls back to a stock multi
+decoder on Wikidata. Its separate uniform-block win motivates no new
+work on random data.
+
+**Prediction.** A 10-bit root's shift names a boundary inside an 8-bit
+window that we can read at the same time. Price one fixed second load,
+regardless of how many boundaries are possible. This avoids P1's four
+speculative data loads, branches on guessing right, a second dependent
+table lookup to recover symbols, and a 15-bit root. A second read at a
+known offset adds bandwidth, a variable shift and a store. In return it
+could remove about one in five trips through the Huffman dependency
+chain. That is a possible tens-of-core-ms saving on x4 before paying the
+join, with no assumed wall conversion. The scanner is only part of total
+work.
+
+**Oracle first.** Use the actual sequence of root lengths and symbols on
+Wikidata x1 blocks [0,215). For a triple-enabled multi table, simulate
+three joint steps when at least twelve symbols remain in the selector run,
+then the unchanged tail. The first step reads the production root.
+Given its end at depth d in 7..10, admit one ordinary successor of rank
+below 16 if it ends at or before 15. A miss costs a full joint step.
+Count EOB, short tails, long codes, misses and ineligible groups as paid.
+Only if this removes at least 15% of serial lookup steps against stock
+on that development prefix does a constructor earn implementation.
+Also count the upper limit with arbitrary complete successors through
+bit 15. A failure of the narrow test permits one different representation
+only if the upper limit clears the same gate. Freeze any such change
+before its kernel and timings.
+
+**Construction if earned.** At offset 7 a byte names four possible suffix
+actions. Each 11-bit field carries the absolute shift in its low six bits,
+an extra count and a four-bit symbol. The 20 remaining bits can overlap
+six identity fields for short advances. The left root names the field to
+shift out, including identities. Budget 2 KiB/table plus the root, no
+per-stream persistent cache. Preserve all original special, refill,
+selector-tail, scratch reuse and error behaviour. No cross-copy reuse.
+
+**Rules for this new screen.** Freeze one build per arm before held-out
+timings. Rule 0 applies before timing. Compare exact compact bytes,
+patches, endpoints, CRC-checked output and malformed errors against the
+pin, including guards from section 2, x1 and concatenated x4. Include
+synthetic codebooks and bad streams. Use Linux CPU, wall, fault and RSS
+observations, matched optimized fat-LTO single-CGU builds and alternating
+orders on this shared VM. Inspect emitted assembly. No Valgrind is
+installed here. For the new development screen use 11 warm pairs of
+single-thread paid scans including header and construction. Regardless
+of direction run a diagnostic of 7 paired full x4 `decode_parallel`
+calls, 10 requested threads with identical service-target topology for
+the shipped direct path. Report medians, paired signed wins and a
+conservative distribution-free median interval. No claim of i9 transfer.
+A loss on development is a stop for this representation, with disjoint
+[215,431) predictions and observations reported as a check. A possible
+win needs the original Rule 1 held-out and guard matrix on both layouts,
+plus an x4 API improvement with its interval below parity to advance.
+Only a distinct new cost-removal argument earns one predeclared rescue,
+never repeated tuning. Stop on a decisive obstruction or budget cap.
+
+**Bound.** Recovery consumes at most 1,000 additional CPU seconds for
+local builds, fixtures and experiments combined, counting 25 s for the
+initial check and measuring child CPU thereafter. This fits inside 90
+active minutes if the whole earlier 71m31s lease interval is reserved.
+The custody limit is earlier than 15:55 UTC. No queue, workstation,
+production, root default or release edits. Evidence remains local VM
+research only.
