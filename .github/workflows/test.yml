@@ -352,6 +352,7 @@ jobs:
       - name: The workstation queue, several repositories
         run: |
           python3 bench/test_run_queue_multi.py
+          python3 bench/test_refusal_receipts.py
           python3 bench/test_tee_restore.py
       # bench/cooperative.py (the cooperative lifecycle's batch runner: balanced resumable
       # batches, crash, integrity and cumulative budget) and bench/coop_measure.py (its real

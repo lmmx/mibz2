@@ -1,0 +1,49 @@
+verify-r4
+=== RULE 0 VERIFICATION (ATTEMPT 4: DIRECT 1-LANE & 2-LANE QUAD ENGINE) ===
+  PASS wikidata.bz2: 431 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS text.bz2: 15 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS records.bz2: 11 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS random.bz2: 9 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS runs.bz2: 1 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS pattern.bz2: 22 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS onebyte.bz2: 1 blocks x 3 arms (D7, D9, D10) = exact symbol+pos256+bit_pos+reconcile parity
+  PASS wikidata.bz2 end-to-end byte-exact + CRC parity for D7 & D10 (209700196 decoded bytes)
+  PASS planted interior false-positive BLOCK_MAGIC rejection (5 fakes discarded, 15/15 real blocks reconciled)
+  PASS malformed-input parity: 10 fixtures x 3 arms (D7, D9, D10)
+RULE 0 R4 PASS: 1960 block-arm checks, 191616928 symbols, 0 mismatches.
+verify
+=== RULE 0 VERIFICATION ===
+  PASS wikidata.bz2: 431 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS text.bz2: 15 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS records.bz2: 11 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS random.bz2: 9 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS runs.bz2: 1 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS pattern.bz2: 22 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS onebyte.bz2: 1 blocks x 7 arms = exact symbol+pos256+bit_pos parity with production mibz2
+  PASS wikidata.bz2 end-to-end byte-exact + CRC parity (209700196 decoded bytes)
+  PASS malformed-input parity: 10 fixtures x 7 arms = 100% exact ErrorKind match
+RULE 0 PASS: 3430 block-arm checks, 335329624 symbols, 0 mismatches.
+verify-r2
+=== RULE 0 VERIFICATION (ATTEMPT 2: PDEP-K6 + QUAD) ===
+  PASS wikidata.bz2: 431 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS text.bz2: 15 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS records.bz2: 11 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS random.bz2: 9 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS runs.bz2: 1 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS pattern.bz2: 22 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS onebyte.bz2: 1 blocks x 3 PDEP arms = exact symbol+pos256+bit_pos parity
+  PASS wikidata.bz2 end-to-end byte-exact + CRC parity (209700196 decoded bytes)
+  PASS malformed-input parity: 10 fixtures x 3 PDEP arms
+RULE 0 R2 PASS: 1470 block-arm checks, 143712696 symbols, 0 mismatches.
+verify-r3
+=== RULE 0 VERIFICATION (ATTEMPT 3: DIRECT-WRITE BITPOS PIPELINED) ===
+  PASS wikidata.bz2: 431 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS text.bz2: 15 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS records.bz2: 11 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS random.bz2: 9 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS runs.bz2: 1 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS pattern.bz2: 22 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS onebyte.bz2: 1 blocks x 4 direct arms = exact symbol+pos256+bit_pos parity
+  PASS wikidata.bz2 end-to-end byte-exact + CRC parity (209700196 decoded bytes)
+  PASS malformed-input parity: 10 fixtures x 4 direct arms
+RULE 0 R3 PASS: 1960 block-arm checks, 191616928 symbols, 0 mismatches.
