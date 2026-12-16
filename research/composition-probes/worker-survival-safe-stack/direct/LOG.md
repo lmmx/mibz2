@@ -18,3 +18,28 @@
   (1.0230), peak 73,912 bytes. Four-byte and two-byte units place 81 and
   70 respectively. Select eight. This is a geometry observation. It omits
   allocated slack, lookup cost, delay and CPU. No speedup is inferred.
+* Pinned historical verification hit two defects in the untimed driver.
+  On the 49-byte onebyte stream, flipping byte 16 by 0x55 (inside
+  `orig_ptr`) still produces exactly 5,000,000 'a' bytes under libbzip2.
+  `expect_err` printed a 20 MB vector into an undrained pipe before
+  `wait4` could finish. The first half of text_x8 is likewise four valid
+  concatenated members. Preserve both as success cases. Use a separate
+  verifier on the same staged libraries for exact hashes, every byte
+  and deliberately broken bitfields including selectors and code lengths.
+  Run the original pinned timing executables unchanged.
+* First executable A. One 128 KiB retained arena replaces the inline
+  slots and separate widths on the addressed path. Check the sentinel
+  limit at construction, before modifying links. A tour must take all
+  retained rows and form a single cycle. Additionally check the
+  multiplicity-weighted length against the output. A rejected seal falls
+  back to the original dictionary over the intact list. A rejected tour
+  falls back to a bounded marked walk. On success, expand 16-code groups
+  with speculative literal projections. Every exception overwrites
+  itself and restores the remaining projection at the displaced address.
+  A page touching unread tape rolls back to its first output byte.
+  Copy the tape to the dead links once and complete with the same loop.
+  The extra full-tape transfer is charged.
+* For development selection on this heavily shared VM, rank by total
+  child CPU geometric ratio to S over matching rounds. Also show API
+  and full wall, memory and faults. Use the frozen transfer gate even
+  on a noisy or negative development result.
