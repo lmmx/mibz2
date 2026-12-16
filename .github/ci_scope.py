@@ -59,6 +59,7 @@ FRONTIER_TESTS = {
     "tests/test_permutation_atlas.py",
     "tests/test_editorial_pressure.py",
     "tests/test_convergence.py",
+    "tests/test_release_scope.py",
     "tests/test_ledger.py",
     "tests/test_workstation_receipts.py",
     "tests/test_health.py",
