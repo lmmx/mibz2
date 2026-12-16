@@ -157,6 +157,14 @@ class SignalAncestry(unittest.TestCase):
         with self.assertRaisesRegex(rpv.Refused, "is not on master"):
             rpv.resolve(self.repo, self.pr_head)
 
+    def test_a_shallow_checkout_needs_only_the_candidate_commit(self):
+        # the CI validation job clones at depth 2: ancestry is unanswerable there and is enforced
+        # by the ready gate at full depth, so the validator accepts a present commit
+        shallow = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(shallow, ignore_errors=True))
+        self.sh("clone", "-q", "--depth=1", f"file://{self.repo.parent / 'origin.git'}", str(shallow / "c"), cwd=shallow)
+        self.assertEqual(rpv.resolve(shallow / "c", self.merge), self.merge)
+
     def test_the_signal_command_refuses_the_head_before_the_tag_moves(self):
         env = {**os.environ, "GH": "false"}
         done = subprocess.run(

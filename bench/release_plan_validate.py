@@ -79,7 +79,28 @@ def pinned_row(queue: Path, recipe: str, new: str, old: str) -> dict:
 
 def resolve(repo: Path, tag: str) -> str:
     if len(tag) == 40 and all(c in "0123456789abcdef" for c in tag):
-        # an untagged release candidate, named by its own full commit: it must be on master
+        # an untagged release candidate, named by its own full commit: it must be on master.
+        # A shallow CI checkout cannot answer ancestry (the history is cut), so there it needs
+        # only the commit itself; the ready gate (run_requests.check_release_refs, full depth)
+        # is where the ancestry is enforced before any run.
+        def present():
+            return subprocess.run(
+                ["git", "cat-file", "-e", f"{tag}^{{commit}}"], cwd=repo, capture_output=True
+            ).returncode == 0
+
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"], cwd=repo, capture_output=True, text=True
+        ).stdout.strip() == "true"
+        if shallow:
+            if not present():
+                subprocess.run(
+                    ["git", "fetch", "-q", "--no-tags", "--depth=1", "origin", tag],
+                    cwd=repo,
+                    capture_output=True,
+                )
+            if not present():
+                raise Refused(f"candidate {tag[:12]} is not available")
+            return tag
         subprocess.run(
             ["git", "fetch", "-q", "--no-tags", "origin", "master"], cwd=repo, capture_output=True
         )
