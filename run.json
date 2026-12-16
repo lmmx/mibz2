@@ -5,11 +5,11 @@
   "custodian": "c04f08cadd845f8c",
   "custody_deadline": "2026-12-16T12:41:56Z",
   "mode": "swarm",
-  "reason": "Peers 2, 3, 4, 5, 6 verified terminally retired (all idle, depart --repo exit 0, holds released/none, exact origin evidence verified: Peer 2 PR #3502 review 6370061388 FIT TO QUEUE at 00c6424c7273 + merged review PR #3564 at 769bc6d8237c; Peer 3 PR #3502 review 6369931113 FIT TO QUEUE at 00c6424c7273; Peer 4 PR #3497 remediated/rebased onto 0.5.31 at d8a9c63b2eb4, wired placed::contiguous.rs + ab-recipe-validation green; Peer 5 PR #3498 remediated/rebased onto 0.5.31 at fcb2f19a0a8f, wired placed::contiguous.rs + 2x2 factorial; Peer 6 PR #3498 review 6370034345 NOT FIT TO QUEUE at dae44df85156 + merged delta PR #3563 at 39509b5f9208; native kill succeeded, clones preserved on disk). Peer 1 (#3491) active in bounded join; custody deadline 2026-12-16T12:41:56Z. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Finite preference swarm 6 complete (owner bound 6, requested 6, started 6, refused 0; finished ~11:47Z before 12:41:56Z deadline). All 6 peers passed independent depart --repo (exit 0), zero active processes, holds released/none, exact origin evidence verified, and native kill succeeded (clones preserved on disk): Peer 1 PR #3491 repaired/Miri-verified/rebased on 0.5.31 at 1f18fc89adcf (ab-recipe-validation green); Peer 2 PR #3502 review 6370061388 FIT TO QUEUE at 00c6424c7273 + merged PR #3564 at 769bc6d8237c; Peer 3 PR #3502 review 6369931113 FIT TO QUEUE at 00c6424c7273; Peer 4 PR #3497 repaired/rebased on 0.5.31 at d8a9c63b2eb4 (ab-recipe-validation green); Peer 5 PR #3498 repaired/rebased on 0.5.31 at fcb2f19a0a8f (placed::contiguous wired + 2x2 factorial); Peer 6 PR #3498 review 6370034345 NOT FIT TO QUEUE at dae44df85156 + merged PR #3563 at 39509b5f9208. No refill, no successor, no wakeup armed. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T10:41:56Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-16T11:42:42Z"
+  "updated_at": "2026-12-16T11:47:40Z"
 }
