@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can speculative offset-parallel multi-step Huffman execution over the existing 4 KiB L1d-resident B=10 LUT (zero extra table compilation, zero L1d table multiplication; branchless 2-/3-step lookahead on multi tables and 4-step fixed-stride chains on !multi tables) combined with per-group selector-usage-gated table construction break the serial buf->lut->shlx dependency chain and cut paid entropy acquisition and whole-decode time across Wikidata x4 and contrasting guard corpora?"
 checkpoint = "research/speculative-offset-huff-and-gated-build"
 base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
-released = false
+released = true
