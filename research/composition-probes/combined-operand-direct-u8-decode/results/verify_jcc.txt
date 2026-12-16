@@ -1,0 +1,10 @@
+PASS synthetic_88_307tok: W7_ov1(ok=true, H=8, tok=227, chk=4096) W7_noov(ok=true, H=8, tok=227, chk=3968) W6_ov1(ok=true, H=9, tok=146, chk=5632) W6_noov(ok=true, H=8, tok=109, chk=704)
+PASS onebyte      blocks=1    syms=39         hash=05b113e88402c1b7 self_checks=1728
+PASS pattern      blocks=44   syms=5280       hash=a37cc1a2884ade2b self_checks=143616
+PASS runs         blocks=1    syms=124189     hash=d3b2473fff40115d self_checks=76032
+PASS text         blocks=30   syms=10536709   hash=51eb11e35c249b7a self_checks=3131520
+PASS records      blocks=22   syms=19199838   hash=0fe729d6ef0d3304 self_checks=773056
+PASS random       blocks=18   syms=15999059   hash=cbf43cd9049fb47c self_checks=1897664
+PASS wikidata     blocks=431  syms=24978868   hash=5daf1282c9f0dee0 self_checks=21709312
+PASS malformed_parity (10 cases across all 4 arms)
+ALL RULE 0 VERIFICATION GATES PASSED.

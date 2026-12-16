@@ -24,7 +24,14 @@ BASELINE = "b65b2aa54488f072cf005b8fe62461c32e6ef083"
 # (adding py-*), selector delegation (`bench/release_scaling.py select`), resolved
 # commit logging (`release commits:`), and arm label normalization changed; the
 # build, held-spinner, paired timing, summary, record and bundle steps are identical.
-DRIVER_SHA256 = "a200f81191c63c3e6e43a34f8adca6329215173e36382398e0409a1689217dab"
+#
+# Updated for the release-comparison harness generations (the 0.5.29 History runs): the
+# diff against the pin above is exactly the driver selection. `bench/legacy_ab.py plan`
+# runs before the comparison; it keeps the newer `ab` driving `mibz2,mibz2@$OLDAB` (the
+# arms of this contrast, both commits being before `ab validate/1`) after an untimed probe
+# run, and the held-spinner test reads the driving `ab`. The build, paired timing,
+# summary, record and bundle steps and the lbzip2 arm are identical.
+DRIVER_SHA256 = "ea7f2c02491f0f3d895c6aa71c5de2a74aef320d83ee53f62368c749dea435d8"
 
 
 def recipe(name):
@@ -76,7 +83,8 @@ class OnecoreRecipe(unittest.TestCase):
     def test_driver_is_frozen(self):
         driver = recipe("bench-release-scaling")
         self.assertEqual(hashlib.sha256(driver.encode()).hexdigest(), DRIVER_SHA256)
-        self.assertIn('--arms "mibz2,mibz2@$OLDAB,lbzip2"', driver)
+        self.assertIn('legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2', driver)
+        self.assertIn('--arms "$ARMS,lbzip2"', driver)
         self.assertIn('--threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}"', driver)
         self.assertIn('summary "$W/runs.jsonl" --ref mibz2', driver)
         self.assertIn('bash bench/bundle.sh "$O"', driver)

@@ -1,0 +1,170 @@
+{
+  "S": {
+    "exec_ms": 499.202,
+    "wall_ms": 502.1773,
+    "seal_ms": 15.0266,
+    "phase1_ms": 48.5766,
+    "spell_pre_ms": 66.4425,
+    "evac_copy_ms": 3.2725,
+    "spell_post_ms": 24.7204,
+    "spell_total_ms": 94.2378,
+    "seal_plus_spell_ms": 109.2644
+  },
+  "B3_movups": {
+    "exec_ms": 487.2717,
+    "wall_ms": 488.8612,
+    "seal_ms": 17.9624,
+    "phase1_ms": 48.1534,
+    "spell_pre_ms": 51.7262,
+    "evac_copy_ms": 1.6404,
+    "spell_post_ms": 24.0084,
+    "spell_total_ms": 78.05420000000001,
+    "seal_plus_spell_ms": 96.0587
+  },
+  "ratio": {
+    "exec_ms": 0.9761012576071411,
+    "wall_ms": 0.9734832697535313,
+    "seal_ms": 1.1953735375933343,
+    "phase1_ms": 0.9912879863967424,
+    "spell_pre_ms": 0.7785107423712233,
+    "evac_copy_ms": 0.5012681436210848,
+    "spell_post_ms": 0.9711978770570056,
+    "spell_total_ms": 0.8282684867431117,
+    "seal_plus_spell_ms": 0.8791399577538522
+  },
+  "delta_ms": {
+    "exec_ms": -11.930299999999988,
+    "wall_ms": -13.316100000000006,
+    "seal_ms": 2.9357999999999986,
+    "phase1_ms": -0.42320000000000135,
+    "spell_pre_ms": -14.716299999999997,
+    "evac_copy_ms": -1.6320999999999999,
+    "spell_post_ms": -0.7119999999999997,
+    "spell_total_ms": -16.183599999999984,
+    "seal_plus_spell_ms": -13.205699999999993
+  },
+  "raw_S": [
+    {
+      "bytes": 209700196,
+      "exec_ms": 499.7766,
+      "wall_ms": 504.778,
+      "wait_ms": 0.0,
+      "seal_ms": 14.7591,
+      "phase1_ms": 48.5832,
+      "spell_pre_ms": 66.7335,
+      "evac_copy_ms": 3.2676,
+      "spell_post_ms": 25.2118,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 499.202,
+      "wall_ms": 501.2085,
+      "wait_ms": 0.0602,
+      "seal_ms": 15.0266,
+      "phase1_ms": 47.9114,
+      "spell_pre_ms": 66.4425,
+      "evac_copy_ms": 3.3305,
+      "spell_post_ms": 24.4648,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 543.6911,
+      "wall_ms": 543.9949,
+      "wait_ms": 0.0432,
+      "seal_ms": 16.8158,
+      "phase1_ms": 54.0758,
+      "spell_pre_ms": 71.5464,
+      "evac_copy_ms": 3.7284,
+      "spell_post_ms": 27.1503,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 495.7907,
+      "wall_ms": 497.978,
+      "wait_ms": 0.0,
+      "seal_ms": 14.7784,
+      "phase1_ms": 47.7634,
+      "spell_pre_ms": 64.6203,
+      "evac_copy_ms": 3.0745,
+      "spell_post_ms": 24.7204,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 498.2885,
+      "wall_ms": 502.1773,
+      "wait_ms": 0.017,
+      "seal_ms": 15.2788,
+      "phase1_ms": 48.5766,
+      "spell_pre_ms": 65.8107,
+      "evac_copy_ms": 3.2725,
+      "spell_post_ms": 24.7055,
+      "blocks": 233
+    }
+  ],
+  "raw_B3_movups": [
+    {
+      "bytes": 209700196,
+      "exec_ms": 487.2717,
+      "wall_ms": 486.4838,
+      "wait_ms": 0.0,
+      "seal_ms": 18.0754,
+      "phase1_ms": 47.388,
+      "spell_pre_ms": 51.3564,
+      "evac_copy_ms": 1.77,
+      "spell_post_ms": 24.1509,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 486.3659,
+      "wall_ms": 488.8612,
+      "wait_ms": 0.0145,
+      "seal_ms": 17.7845,
+      "phase1_ms": 47.4387,
+      "spell_pre_ms": 51.5292,
+      "evac_copy_ms": 1.777,
+      "spell_post_ms": 25.0074,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 491.061,
+      "wall_ms": 495.3709,
+      "wait_ms": 0.0172,
+      "seal_ms": 18.092,
+      "phase1_ms": 49.3267,
+      "spell_pre_ms": 52.5317,
+      "evac_copy_ms": 1.6404,
+      "spell_post_ms": 23.8821,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 482.1751,
+      "wall_ms": 486.0278,
+      "wait_ms": 0.0161,
+      "seal_ms": 17.3021,
+      "phase1_ms": 48.4728,
+      "spell_pre_ms": 53.1278,
+      "evac_copy_ms": 1.6204,
+      "spell_post_ms": 24.0084,
+      "blocks": 233
+    },
+    {
+      "bytes": 209700196,
+      "exec_ms": 487.8741,
+      "wall_ms": 497.9851,
+      "wait_ms": 0.0424,
+      "seal_ms": 17.9624,
+      "phase1_ms": 48.1534,
+      "spell_pre_ms": 51.7262,
+      "evac_copy_ms": 1.5812,
+      "spell_post_ms": 23.6079,
+      "blocks": 233
+    }
+  ]
+}

@@ -143,7 +143,7 @@ stop_watcher() {
   wait "$watcher" 2>/dev/null || true
   watcher=""
 }
-cleanup_tmp() { stop_watcher; rm -f "${watcher_script:-}"; rm -f "${receipt_sh:-}" "${housing_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
+cleanup_tmp() { stop_watcher; rm -f "${watcher_script:-}"; rm -f "${receipt_sh:-}" "${housing_py:-}" "${ab_validation_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
   [[ -z ${runner_dir:-} ]] || rm -rf "$runner_dir"; }
 trap cleanup_tmp EXIT
 # bench/receipt.sh from origin's default branch (else this checkout's), copied now, before the
@@ -254,6 +254,15 @@ fi
 git fetch origin "$branch" || finish "REFUSED: could not fetch $branch" 5
 git merge-base --is-ancestor "$ready" "origin/$branch" 2>/dev/null \
   || finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5
+# Check CI using the trusted default branch's reader. The ready commit is only
+# inspected as Git data, and a refusal leaves the attempt marker unconsumed.
+if git cat-file -e "$def_branch:bench/ab_recipe_ci.py" 2>/dev/null; then
+  ab_validation_py=$(mktemp /tmp/ab-validation.XXXXXX.py) \
+    || finish "REFUSED: could not stage the benchmark validation reader" 5
+  git show "$def_branch:bench/ab_recipe_ci.py" > "$ab_validation_py" \
+    && timeout 45 python3 -I "$ab_validation_py" admit "$ready" "$recipe" "$repo" "${args[@]}" \
+    || finish "REFUSED: benchmark validation check failed; nothing was run" 5
+fi
 # Housed, the pin is never checked out here: the host checkout stays as it is (no host tool can
 # then read the pin's configuration), and the housing makes its own exact-pin clone.
 if [[ $housing == native ]]; then

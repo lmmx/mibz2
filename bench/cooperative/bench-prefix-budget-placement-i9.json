@@ -1,0 +1,72 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--prefix-budget-placement",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "f3cc20d6cb1311042ba91d96b515f04ceb52c423",
+    "baseline": "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
+  },
+  "note": "Prospective replacement for the unattempted 67301659 registration. Same budget and #3486 decoder. Score Wikidata x1 and x4 separately at 10T on unpinned i9. Both children use one staged binary. The control returns a fresh contiguous Vec from shipped decode_parallel. The guarded challenger pays detection, discovery, reservation, decoding, placement, truncation, shrink, verification and fallback. wikidata-x4.concat names four copies of the pinned input in the same read phase for both children, producing one 47,419,732-byte input and one 838,800,784-byte output. Require the expected 10/10/8/8/3 workers at 10T and 20T on Wikidata/Wikidata-x4/text/text-x8/random and public recovery at 4T. See research/composition-probes/prefix-budget-placement/TRANSFER.md for the paired API and wall gates and peak memory. Check physical.py --carry PIN before dispatch and score only the verified final receipt. No adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2-whole@research/composition-probes/prefix-budget-placement/child.sh",
+      "budget@research/composition-probes/prefix-budget-placement/child.sh"
+    ],
+    "threads": [
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/prefix-budget-placement/child.sh": "0c977a3dc7190c47404024926e07c9f3394de5a54984d680d4bafe3aecc14324"
+    }
+  }
+}

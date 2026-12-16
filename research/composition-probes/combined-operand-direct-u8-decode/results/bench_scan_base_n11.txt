@@ -1,0 +1,33 @@
+corpus       arm                    med_ms      vs_S0          order_stat_CI     wins
+wikidata     S0_stock_u8            65.646     1.0000                control        -
+wikidata     C1_w7_ov1_pshufb      109.356     1.6659 [  1.6360,   1.6781]   0/11 
+wikidata     R1_w7_ov1_leaf        106.543     1.6267 [  1.6017,   1.6472]   0/11 
+wikidata     R2_w6_ov1_leaf        105.870     1.6099 [  1.6007,   1.6256]   0/11 
+wikidata_x4  S0_stock_u8           263.847     1.0000                control        -
+wikidata_x4  C1_w7_ov1_pshufb      440.814     1.6648 [  1.5824,   1.6961]   0/11 
+wikidata_x4  R1_w7_ov1_leaf        430.171     1.6370 [  1.5290,   1.7286]   0/11 
+wikidata_x4  R2_w6_ov1_leaf        429.362     1.6341 [  1.5731,   1.6535]   0/11 
+text         S0_stock_u8            28.456     1.0000                control        -
+text         C1_w7_ov1_pshufb       42.844     1.5040 [  1.4913,   1.5113]   0/11 
+text         R1_w7_ov1_leaf         44.394     1.5609 [  1.5459,   1.6392]   0/11 
+text         R2_w6_ov1_leaf         45.530     1.6014 [  1.5894,   1.6079]   0/11 
+runs         S0_stock_u8             0.521     1.0000                control        -
+runs         C1_w7_ov1_pshufb        2.729     5.2274 [  5.1577,   5.4910]   0/11 
+runs         R1_w7_ov1_leaf          0.657     1.2468 [  1.1851,   1.3272]   0/11 
+runs         R2_w6_ov1_leaf          0.633     1.2096 [  1.1619,   1.2750]   0/11 
+records      S0_stock_u8            82.844     1.0000                control        -
+records      C1_w7_ov1_pshufb      758.712     9.1545 [  8.9198,   9.3264]   0/11 
+records      R1_w7_ov1_leaf         83.946     1.0136 [  0.9815,   1.0291]   4/11 
+records      R2_w6_ov1_leaf         84.197     1.0184 [  0.9849,   1.0299]   2/11 
+random       S0_stock_u8            67.124     1.0000                control        -
+random       C1_w7_ov1_pshufb      127.133     1.8896 [  1.8206,   2.0327]   0/11 
+random       R1_w7_ov1_leaf         86.950     1.2924 [  1.2740,   1.5577]   0/11 
+random       R2_w6_ov1_leaf         91.728     1.3595 [  1.3433,   1.4560]   0/11 
+pattern      S0_stock_u8             0.166     1.0000                control        -
+pattern      C1_w7_ov1_pshufb        0.168     1.0126 [  0.8951,   1.2221]   4/11 
+pattern      R1_w7_ov1_leaf          0.167     0.9951 [  0.8815,   1.0361]   6/11 
+pattern      R2_w6_ov1_leaf          0.164     1.0005 [  0.8532,   1.2121]   5/11 
+onebyte      S0_stock_u8             0.125     1.0000                control        -
+onebyte      C1_w7_ov1_pshufb        0.125     0.9990 [  0.8212,   1.0458]   6/11 
+onebyte      R1_w7_ov1_leaf          0.125     0.9996 [  0.8176,   1.0424]   6/11 
+onebyte      R2_w6_ov1_leaf          0.130     1.0064 [  0.8908,   1.2219]   5/11 

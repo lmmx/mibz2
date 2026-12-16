@@ -54,6 +54,7 @@ jobs:
           SIGNAL: ${{ inputs.signal }}
           RECIPE: ${{ inputs.recipe }}
           SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           [[ "$RECIPE" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "bad recipe name: $RECIPE"; exit 1; }
@@ -67,6 +68,11 @@ jobs:
               # on origin at its declared commit before the signal exists (claim
               # release-ready-ref-gate); fail closed, no override
               python3 bench/run_requests.py check-refs --recipe "$RECIPE"
+              # the workstation takes the recipe's arguments from this branch's queue but admits
+              # the pin only for the rows its own commit carries: refuse a pin (such as a release's
+              # tag commit, which predates its queue rows) that does not carry them, before the
+              # tag moves rather than at the runner (bench/ab_recipe_ci.py signal)
+              python3 bench/ab_recipe_ci.py signal "$SHA" "$RECIPE" "$GITHUB_REPOSITORY"
               # moves the tag when it is already set (a repeat recipe, such as each release's
               # release scaling): the waiter runs once per commit, so the new commit runs
               git tag -f "ready/$RECIPE" "$SHA"

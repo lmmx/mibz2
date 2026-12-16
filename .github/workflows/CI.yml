@@ -48,7 +48,13 @@ jobs:
           persist-credentials: false
       - name: Check changed inputs
         id: scope
-        run: python3 .github/ci_scope.py
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/py-* ]]; then
+            # Never let development-only path routing skip a publication build.
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          else
+            python3 .github/ci_scope.py
+          fi
 
   linux:
     needs: [check-commit]

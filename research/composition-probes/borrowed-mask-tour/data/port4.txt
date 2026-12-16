@@ -1,0 +1,8 @@
+port4 prefix 12 pool 12
+prefix wall ms,process ms,rss KiB 174.2602 452.7115 129866.0
+plain wall ms,process ms,rss KiB 246.2804 643.3495 176210.0
+stream wall ms,process ms,rss KiB 242.2386 648.022 178788.0
+open wall ms,process ms,rss KiB 184.6013 473.958 131492.0
+prefix plain 0.72955 0.70832 0.80929 12 0.72253 0.74224
+prefix stream 0.68967 0.63291 0.79098 12 0.7101 0.73214
+prefix open 0.93009 0.88706 1.07699 8 0.96048 0.99661

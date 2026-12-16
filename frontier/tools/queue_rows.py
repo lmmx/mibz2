@@ -19,12 +19,16 @@ import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 import ci_checks
 import experiment_lifecycle as lifecycle
 import frontier as f
 import workstation_receipts
+
+sys.path.insert(0, str(f.REPO / "bench"))
+import ab_recipe_ci
 
 
 def refuse(message):
@@ -106,9 +110,17 @@ def get(repo, path):
     return data
 
 
-def green(repo, pin):
+def green(repo, pin, recipe=None):
     """Manual route only. Never infer a runner outage from a red job alone."""
     runs = get(repo, f"commits/{pin}/check-runs?per_page=100")
+    if recipe is not None:
+        try:
+            # Rows created by this tool always use the recipe's default arguments.
+            problem = ab_recipe_ci.refusal(f.REPO, pin, recipe, (), lambda: runs)
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
+            refuse(str(e))
+        if problem:
+            refuse(problem)
     status = get(repo, f"commits/{pin}/status?per_page=100")
     suites = get(repo, f"commits/{pin}/check-suites?per_page=100")
     actions = [s for s in ci_checks.complete_items(suites, "check_suites")
@@ -218,7 +230,7 @@ def verify(cid, duration, snapshot, evidence, claims, landed, confirm, attempts)
         if git("ls-tree", "-r", "--name-only", evidence, "--", f"receipts/{recipe}/"):
             refuse(f"{recipe}: prior receipts require readback")
     repo = f.github_repository()
-    green(repo, pin)
+    green(repo, pin, recipe)
     head = get(repo, f"pulls/{pr}")["head"]
     if head["sha"] != pin or head["repo"]["full_name"] != repo:
         refuse(f"#{pr}: changed head")

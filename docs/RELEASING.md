@@ -71,15 +71,12 @@ do not print "nothing" as though the release were complete.
   under the existing rules where appropriate. On evidence or dependency completion, recheck
   and reopen/resume the release automatically at ordinary frontier checkpoints. A blocked
   claim must not be an invisible terminal state.
-- **Use a stable release candidate.** Take the accepted default-path batch already on master
-  as the candidate. Do not hold it for optional future optimisations, including a promising
-  experimental feature not yet adopted. During final recalibration and preflight, participants
-  inspect the shared release state before merging changes that invalidate the pinned
-  performance inputs; defer those unrelated merges on their branches until publication.
-  Continue research, preparation, reviews, documentation and non-invalidating work in
-  parallel. A necessary repair or retune may change the candidate; explicitly supersede the
-  pin, retain old evidence, and run only the required new checks. No perpetual moving target,
-  global code freeze, or extra approval authority.
+- **Pin the accepted batch.** Set `candidate_pin` on the release card to the full accepted
+  master SHA and record the previous release SHA before qualification. Update the field when
+  superseding a pin so dispatch rejects the old candidate. Later commits on master belong to a later release unless the holder explicitly
+  supersedes the pin. Development and infrastructure merges can proceed during qualification.
+  A repair or retune that changes the candidate requires the affected checks on the replacement
+  tree. Record the supersession and retain the old evidence and verdict.
 - **Finish the critical path.** Give the next eligible release-critical workstation recipe
   priority over not-yet-started discretionary validation using the existing queue protocol.
   Never interrupt a running job, bypass another repository's runner lock, or spend beyond
@@ -155,10 +152,12 @@ action, not simply "CI pending". Do not let avoidable CI waiting starve the work
 
 Apply §2b: satisfy these gates before publication; start independent validation as soon as its own prerequisites are met.
 
-1. **Master is green:** Test, Fingerprint and the site.
-2. **One paired bench run of the last tag against master:** a `workflow_dispatch` of the Benchmark
-   workflow on master, with `base=<the last tag's commit SHA>`. Give it the SHA, never the
-   tag name.
+1. **Candidate checks are green:** Test, Fingerprint and the site on the candidate or with
+   documented job-specific equivalence under §2b.
+2. **One paired bench run of the last tag against the candidate:** dispatch Benchmark with
+   `base=<the last tag's commit SHA>`. Verify the exact head and base of the resulting run.
+   When carrying forward a run from another SHA, compare the Benchmark workflow, harness,
+   corpora, and both build inputs under §2b.
    - It checks that nothing got worse. It is not a gate to re-run until the result looks good.
    - Name its CPU. It is in the run's `env.json` artifact and in its step summary.
 3. **Review the research features' retention notes** (the comments above each entry of
@@ -210,19 +209,33 @@ Apply §2b: satisfy these gates before publication; start independent validation
      exact next action and do not let unrelated queue activity remove this pressure. No extra owner
      approval for routine passes; an exception to this gate needs explicit maintainer authority.
    - Record the candidate/base SHAs, evidence SHA/digest, verdict and relevant build inputs in
-     the release delta before dispatch. Re-check master at publication: if performance-relevant
-     inputs changed, the evidence is stale and the new candidate must pass. Only verified
-     non-performance metadata changes may reuse a result. Do not publish first and test later.
+     the release delta before dispatch. Use `verdict: preflight-pass` or `verdict: preflight-fail`
+     for the structured Frontier disposition. The archive carries its measurement contract,
+     runner SHA and original outcome alongside the data.
+     To reuse it on a replacement candidate, compare release build inputs and the physical
+     harness and corpus inputs using `bench/release_inputs.py`. The §5c freshness check uses
+     worker-cost inputs, including the compiler and Rust build configuration. A Python packaging
+     change can require fresh §3.5 evidence without requiring fresh native worker trims.
+   - The paired CI benchmark and physical i9 preflight have separate measurement contracts.
+     Changes to CI routing, queue admission, or the paired CI benchmark leave the i9 measurement
+     intact. Changes to how a required measurement is sampled, judged or built must be addressed
+     using its own reproducible inputs and frozen rule.
    - 0.5.17 (#1222, #1228) is the motivating counterexample: the 1–4-thread CI result was neutral,
      yet pinned 8/10-thread i9 elapsed time rose 2.6%/1.5%. A route census that retained every
      Wikidata block missed added work within those routes. This rule would have blocked it.
 
 ## 4. The release
 
-1. **Dispatch Deploy Release only after all applicable §3 gates pass**, including §3.5 on the
-   exact release inputs. Use `bump`: patch, or minor for a public API change. It bumps the crate
-   and the Python package together, tags `vX.Y.Z` and `py-X.Y.Z`, and starts CI.yml. CI.yml
-   publishes the crate (release-plz, Trusted Publishing) and the PyPI wheels.
+1. **Dispatch Deploy Release on master after all applicable §3 gates pass.** Supply
+   `candidate` as the full qualified SHA and `bump` as patch or minor as appropriate.
+   The verifier reads the committed receipts and owner decisions from a fetched master snapshot.
+   It requires the candidate to be on master and based on the latest stable release. The
+   workflow versions and tags the candidate in a detached worktree, checks that the versioning
+   step preserves the qualified inputs, then dispatches CI on the tag.
+   Master receives the version and changelog in a separate integration step. Concurrent master
+   commits are preserved. If that step reports a conflict, reconcile the tagged release commit
+   into master before preparing the next release so its version and ancestry are available.
+   If CI dispatch fails after tagging, retry CI on the existing tag.
 2. **Verify the publication:**
    - crates.io and PyPI are at the new version, with every wheel and the sdist;
    - docs.rs has built it.
@@ -240,12 +253,21 @@ three-team policy came from it). Every release gets one.
      release and its tag commit, in a queue-only PR (merged without waiting for CI, after
      `python3 bench/test_workstation_queue.py`). Pin every release reference its `args=` names as
      `refs=<tag>@<tag commit>` (for example `refs=v0.5.28@<40 hex>,py-0.5.27@<40 hex>`);
-   - dispatch `run-signal.yml` with `ready`, the recipe and the tag commit's full SHA. It
-     refuses, and issues no tag, until every `refs=` tag is on origin at its pinned commit
-     (`bench/run_requests.py check-refs`; the reconciler applies the same gate), so dispatch
-     once Deploy Release has created the tag; it then moves the tag left from the last release;
+   - dispatch `run-signal.yml` with `ready`, the recipe and the full SHA of **the queue-only
+     PR's merge commit**, not the tag commit (0.5.31: the tag commit `020a96d3` predates its
+     rows, so it still carried the previous release's arguments, the workstation refused it as
+     "queue arguments that no validated queue row carries" and nothing ran for hours). The
+     rows exist only at commits from the merge onward, the workstation admits a pin only for
+     the rows its own commit carries (`bench/ab_recipe_ci.py`), and the
+     `ab-recipe-validation` check must have succeeded at that commit, so wait for it on the
+     merge commit before signalling. The workflow now refuses a pin that does not carry the
+     default branch's rows (`ab_recipe_ci.py signal`) and refuses until every `refs=` tag is on
+     origin at its pinned commit (`bench/run_requests.py check-refs`; the reconciler applies
+     the same gate), so dispatch once Deploy Release has created the tag and the queue PR has
+     merged; it then moves the tag left from the last release. The release itself stays pinned
+     by `refs=`: the ready commit is only the queue's;
    - check the tag on origin: `git ls-remote --tags origin ready/bench-release-scaling`
-     must show the tag commit. Then the run is queued, not before;
+     must show that merge commit. Then the run is queued, not before;
    - the run's `started.json` receipt on the `evidence` branch
      (`receipts/bench-release-scaling/<UTC start stamp>-<pin first 12 hex>/`, shown by
      `python3 frontier/tools/frontier.py workstation` under "Workstation receipts" with its
@@ -272,7 +294,7 @@ three-team policy came from it). Every release gets one.
      not done (10 November 2026: the hero stayed on 0.2.4 against 0.2.1 after 0.2.9's run).
    - **Whole-output `decode_parallel` too** (owner direction, 14 December 2026, #3350). Release
      scaling times the streaming reader only, so queue `bench-release-decode-parallel` beside it,
-     the same way (its queue line and ready tag at the tag commit). It runs each release's own
+     the same way (its queue line and ready tag at the queue PR's merge commit, as above). It runs each release's own
      `decode_parallel` (`mibz2-whole`, in each release's own `ab`; 0.5.26 and later) at the same
      thread counts and rounds. When its evidence lands, verify it the same way and copy its
      `recorded/` directory to `bench/release-decode-parallel/<date>-<machine>-<release>/`. The
@@ -313,7 +335,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
 
    Not for docs, bench or packaging releases. When unsure, run it: it takes about 15 minutes.
 2. **The run:** queue `bench-crossover` (`bench/workstation-queue.txt`, its ready tag at the
-   release's tag commit, set and checked as in §5.1) beside the release scaling. It runs the
+   queue PR's merge commit, set and checked as in §5.1) beside the release scaling. It runs the
    shipped decoder against one block a thread (`mibz2-workers-w`) and teams of 2 and 3
    (`mibz2-team2`, `mibz2-team3`) at 4 to 10, 12, 16 and 20 threads, every arm with the default window.
    The same recipe also revisits the dense-anchor architecture contrast at 1–8, 10 and
