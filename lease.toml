@@ -16,4 +16,4 @@ queue_review = 6382294333
 queue_registration = "bench/cooperative/bench-interval-rle1-tilecrc-i9.json"
 queue_granted_at = "2026-12-16T23:33:39+00:00"
 base = "164a3078cf8a2248c88bd44bfed6e1fe306f5ec0"
-released = false
+released = true
