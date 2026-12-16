@@ -4,10 +4,10 @@
   "investigation": "decoder-composition--osf-page-settlement-guarded-production",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85",
-    "candidate": "41a986bd0583699aacfad2c66dd9d2363edcfb43"
+    "baseline": "a264d6e965dd982982eafc67d75472ea60091b70",
+    "candidate": "e62bec469166517e82e12e00493c13febac7e195"
   },
-  "note": "Exact 2x2 factorial on post-0.5.31 direct-placement decode_parallel (stock-whole, settle-whole, selfdesc-whole, composed-whole) plus streaming lent controls (stock-lent, composed-lent) at 10T unpinned on Wikidata x4 (838,800,784 B) and pinned text/runs/random guards. Guarded 8 KiB OSF page settlement is wired into both src/placed/contiguous.rs (skipping rle::plan and cold-dst CRC32) and src/lib.rs decode_owned. Directly establishes incremental settlement contribution over SelfDesc16 spelling alone (composed-whole / selfdesc-whole). Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
+  "note": "Exact 2x2 factorial on post-0.5.31 direct-placement decode_parallel (stock-whole, settle-whole, selfdesc-whole, composed-whole) plus streaming lent controls (stock-lent, composed-lent) at 10T unpinned on Wikidata x4 (838,800,784 B) and pinned text/runs/random guards. Guarded 8 KiB OSF page settlement is wired into both src/placed/contiguous.rs (skipping rle::plan and cold-dst CRC32) and src/lib.rs decode_owned. Directly establishes incremental settlement contribution over SelfDesc16 spelling alone (composed-whole / selfdesc-whole) and verifies unrestricted 10-core/20-CPU i9 topology in score.py. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
   "batches": 2,
   "rounds_per_batch": 8,
   "warmups": 1,
@@ -67,7 +67,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/osf-page-settlement-guarded-production/child.sh": "47d4dc6595aeb58784dbc83bc46d02af96f0913014a65333e16e9598551912b7"
+      "research/composition-probes/osf-page-settlement-guarded-production/child.sh": "bd387b1597559ded2d57fe319093c77b8bf443f87b82a46e71b7a17ba1610738"
     }
   }
 }
