@@ -178,3 +178,11 @@ differed. Under Miri the mode was always U3_full. No safety property
 of the production crate, general absence of undefined behaviour, future
 integration, or alternate mode combinations follows from these finite
 witnesses.
+
+I also started a dictionary-and-queue-only rerun with `--cfg queue_miri`.
+I interrupted it at the finite handoff boundary after the dictionary
+check, with the queue still running. Thus the queue completion observed
+in the original combined process was not independently repeated to
+completion under Miri. The separate tour run finished normally. The
+native mutation runs finished normally. **Partial Miri coverage** is
+the aggregate finding under B7. No full Miri pass is claimed.
