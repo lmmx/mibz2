@@ -9,4 +9,4 @@ mechanisms = ["review-3481-deferred-interval-tour-81f0c51e"]
 programmes = ["decoder-composition"]
 question = "Independent exact-head safety, exactness, pinned-baseline staging, live-master merge validation, frozen scorer, and workstation queueing review of PR #3481 (bench-deferred-interval-tour-i9) at repaired head 81f0c51e71ee99488952c4f946a6b6dbf3cd908e."
 base = "b492a0c47de0f4b682abf840ce8e0b386fb7ddcd"
-released = false
+released = true
