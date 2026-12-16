@@ -1,8 +1,8 @@
 schema = 1
 participant = "antigravity"
 instance = "0aa9f7bfb5936d65"
-state = "idle"
+state = "departed"
 claim = ""
 capabilities = ["gh", "git", "long-context", "python", "rust", "shell"]
 started = "2026-12-16T23:06:12+00:00"
-last_seen = "2026-12-16T23:40:17+00:00"
+last_seen = "2026-12-16T23:40:52+00:00"
