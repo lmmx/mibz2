@@ -1,0 +1,38 @@
+parallel.rs: OK
+Cpus_allowed_list:	0-4
+400000 100000
+Stock Linux assertion with inherited affinity
+
+thread 'main' (1042318) panicked at stock.rs:55:13:
+5 cores of 4 CPUs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failed
+Stock Linux assertion with affinity 0-3
+pass
+
+Corrected staged library on original VM and on CPUs 0-3
+
+running 1 test
+
+thread 'parallel::plan_tests::the_policy_here' (1000398) panicked at src/parallel.rs:7218:13:
+5 cores of 4 CPUs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test parallel::plan_tests::the_policy_here ... FAILED
+
+failures:
+
+failures:
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 291 filtered out; finished in 0.00s
+
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 291 filtered out; finished in 0.04s
+
+Version and staging agreement
+980e88dc03799c39911d60396bf6950e6783d2904e86f882d5ddb686afe63f53  -
+980e88dc03799c39911d60396bf6950e6783d2904e86f882d5ddb686afe63f53  target/flat-direct/stock/src/parallel.rs
+980e88dc03799c39911d60396bf6950e6783d2904e86f882d5ddb686afe63f53  target/repair/corrected-suite/src/parallel.rs

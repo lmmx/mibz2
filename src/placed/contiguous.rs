@@ -77,6 +77,7 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
 struct Buffer {
     pre: Vec<u8>,
     runs: Vec<Run>,
+    settled_crc: Option<u32>,
 }
 
 #[derive(Clone, Copy)]
@@ -103,7 +104,8 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
 }
 
 impl Decoder {
-    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan.
+    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+    /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
     /// The column path transfers its scratch allocation to the same buffer.
     fn plan(
         &mut self,
@@ -129,14 +131,39 @@ impl Decoder {
         }
         let s = &mut self.scratch;
         let ptr = b.orig_ptr;
-        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+        buf.settled_crc = None;
+        let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
             if ptr as usize >= n {
                 return None;
             }
             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
-            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
-                return None;
+            match s
+                .inverse
+                .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
+            {
+                crate::bwt::RunsInvertResult::FinishedCrc(crc) => {
+                    if crc != b.crc {
+                        return None;
+                    }
+                    buf.settled_crc = Some(crc);
+                    buf.runs.clear();
+                    buf.pre.len()
+                }
+                crate::bwt::RunsInvertResult::Inverted => {
+                    if buf.pre.len() != n {
+                        return None;
+                    }
+                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+                }
+                crate::bwt::RunsInvertResult::NotHandled => {
+                    if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k)
+                        || buf.pre.len() != n
+                    {
+                        return None;
+                    }
+                    rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+                }
             }
         } else {
             let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;
@@ -151,9 +178,9 @@ impl Decoder {
             if buf.pre.len() != n {
                 return None;
             }
-        }
+            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+        };
         self.syms = b.syms;
-        let len = rle::plan(&buf.pre, &mut buf.runs, k).ok()?;
         Some(Plan {
             end: br.bit_pos(),
             level,
@@ -165,6 +192,13 @@ impl Decoder {
 
 impl Buffer {
     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        if let Some(sum) = self.settled_crc {
+            if self.pre.len() != dst.len() {
+                return None;
+            }
+            dst.copy_from_slice(&self.pre);
+            return Some(sum);
+        }
         // A literal block is already contiguous. Read the CRC from hot
         // scratch instead of rereading the newly faulted destination.
         if self.runs.is_empty() {

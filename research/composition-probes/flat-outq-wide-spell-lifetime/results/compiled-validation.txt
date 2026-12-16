@@ -1,0 +1,44 @@
+Withdrawn lent fixture only. Pin 133627972a18e62983df09a16045c5378b9bb580.
+No physical run. No i9 build or admission claim. The example driver
+and all four child executables use the real compiled Rust parser.
+Use a clean target directory. The special cfg gives an isolated cache
+stamp, and only the dry-run harness has its optimization lowered.
+
+d=research/composition-probes/flat-outq-wide-spell-lifetime
+export CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true
+export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_DEBUG=0
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+export RUSTFLAGS='--cfg archived_lent_parser_only'
+"$d/child.sh" validate --arms stock
+python3 -B "$d/validate.py"
+
+Staging manifest and stdout
+flat-outq-wide-spell 133627972a18e62983df09a16045c5378b9bb580 fa1ee6ef2c3604908ef4f8862dfb81db7e95092c7c1be02962fd7bdae8a37abe  stock-child
+24af3d1e9a2b0ad2d3d82d7afd95b38bd87c1c6baa5b53d533c52165537dc8f7  e_wide-child
+0b73002a78a9ec8c5b32765493951543f39bc13c75abfad77d4515309453cdc4  ber_wide-child
+d710d08743c7f5dd645f1f02c87930fa5527b3e177bb59b549821f23b31c5e34  full_wide-child
+ab validate/1 parallel
+
+validate.py summary
+    Finished `release` profile [unoptimized] target(s) in 8m 09s
+ab validate: 4 arm(s) for [10]: stock@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,e_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,ber_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,full_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh
+ab validate: 4 arm(s) for [10]: stock@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,e_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,ber_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,full_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh
+Ran 6 tests in 0.076s
+OK
+Ran 3 tests in 0.064s
+OK
+Archived plan, no ready authority 242ba8d385c5a3c279c0451508086e2e9be8ee7930b554fb11bd61ac40dc9cab
+Current wrapper for validation only a97510651ab8ae10da02f7c959bf0ea48fbb7c218797819bedd709219b2eda65
+Compiled validation passed. Historical admission remains HOLD.
+
+Separate stock outer driver built using cargo build --release --example ab --locked, no profile overrides
+Independent full-optimization outer validator a5a6eec4044a02d9af4a1902820bcff5d6d45b1cd0fdeac68d4897db193c3c82
+Validation batch 0 rounds 0 to 9
+ab validate: 4 arm(s) for [10]: stock@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,e_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,ber_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,full_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh
+Validation batch 1 rounds 10 to 19
+ab validate: 4 arm(s) for [10]: stock@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,e_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,ber_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh,full_wide@research/composition-probes/flat-outq-wide-spell-lifetime/child.sh
+stock ab validate/1 parallel
+e_wide ab validate/1 parallel
+ber_wide ab validate/1 parallel
+full_wide ab validate/1 parallel
+Compiled parser and protocol validation only, no run or admission.

@@ -1,0 +1,39 @@
+
+running 2 tests
+test open::monoid_tour::tests::adversarial_long_inert_and_long_quad_words_v2 ... ok
+test open::monoid_tour::tests::exhaustive_binary_word_partitions_up_to_13_v2 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 0.13s
+
+
+running 21 tests
+test placed::contiguous::budget::pooled_budget_tests::accepted_level_transitions_and_limit_refusal ... ok
+test placed::contiguous::budget::pooled_budget_tests::dispatched_width_is_bounded_by_useful_work_and_request ... ok
+test placed::contiguous::budget::pooled_budget_tests::empty_dense_and_fake_magics ... ok
+test placed::contiguous::budget::pooled_budget_tests::geometry_ignores_no_bad_offset_and_charges_local_spans ... ok
+test placed::contiguous::budget::pooled_budget_tests::refuse_after_writing_a_prefix_and_on_late_checksum_damage ... ok
+test placed::contiguous::budget::pooled_budget_tests::deterministic_differential_damage ... ok
+test placed::contiguous::budget::tests::a_limit_below_the_output_refuses_whole ... ok
+test placed::contiguous::budget::tests::refuses_or_matches_on_malformed_input ... ok
+test placed::contiguous::pooled_contiguous_tests::dense_magics_are_bounded_across_stripes_and_tiles ... ok
+test placed::contiguous::pooled_contiguous_tests::empty_streams_and_short_destinations ... ok
+test placed::contiguous::pooled_contiguous_tests::epoch_joins_keep_every_plan_and_finish_exactly_once ... ok
+test placed::contiguous::pooled_contiguous_tests::late_corruption_after_multiple_growths_preserves_error ... ok
+test placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries ... ok
+test placed::contiguous::budget::tests::matches_production_across_widths_and_levels ... ok
+test placed::contiguous::pooled_contiguous_tests::one_block_can_expand_beyond_the_inverted_row_limit ... ok
+test placed::contiguous::pooled_contiguous_tests::multiple_streams_and_routes ... ok
+test placed::contiguous::pooled_contiguous_tests::recovery_matches_error_kind_block_and_bit ... ok
+test placed::contiguous::pooled_contiguous_tests::runs_across_tiles_and_capacity_fallback ... ok
+test placed::contiguous::pooled_contiguous_tests::reservation_refusal_after_real_writes_replays_the_public_decoder ... ok
+test placed::contiguous::pooled_contiguous_tests::unaligned_item_limit_starts_with_its_first_byte ... ok
+test placed::contiguous::pooled_contiguous_tests::speculative_candidates_cannot_escape_the_chain ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 269 filtered out; finished in 2.14s
+
+
+running 1 test
+test parallel::plan_tests::the_policy_here ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 289 filtered out; finished in 0.00s
+
