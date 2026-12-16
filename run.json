@@ -5,11 +5,11 @@
   "custodian": "a393ea2aab121f3d",
   "custody_deadline": "2026-12-16T19:51:19Z",
   "mode": "swarm",
-  "reason": "Peer 3 verified terminally retired (PR #3503 controlled follow-up pushed at 0442a36ba25a: monoid-direct v1/v2 HOLD + clean VM replication of project arm under exclusive heavy lock; depart --repo exit 0, hold released=true on origin, no active processes, native kill succeeded, clone preserved). Peer 4 still active. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Preference swarm 6 complete before custody deadline 19:51:19Z (6 requested, 6 started, 0 refusals, no refill). All 6 independent own-clone peers verified terminally retired (depart --repo exit 0, origin holds released=true, zero active processes, native kills succeeded, clones preserved): Peer 1 PR #3497 dca6f3e5bd15; Peer 2 PR #3575 merged 40543aef9; Peer 3 PR #3503 0442a36ba25a; Peer 4 PR #3481 9fccbaef0b38; Peer 5 PR #3498 bbb035ef60b2; Peer 6 PR #3501 9f0dd1222336. Shared heavy lock /tmp/mibz2-antigravity-1001-heavy.lock serialised all VM builds/benchmarks cleanly. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T17:51:19Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-16T19:31:04Z"
+  "updated_at": "2026-12-16T19:43:24Z"
 }
