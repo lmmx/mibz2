@@ -790,14 +790,58 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
-        let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+        #[cfg(not(feature = "ideal-rle1"))]
+        let settled_crc = match s.inverse.invert_and_unrle_runs(
+            &s.runs,
+            n,
+            orig_ptr,
+            &mut out,
+            &mut s.rle_runs,
+            k,
+        ) {
+            bwt::RunsInvertResult::FinishedCrc(computed) => Some(computed),
+            bwt::RunsInvertResult::Inverted => None,
+            bwt::RunsInvertResult::NotHandled => {
+                let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+                if !done {
+                    debug_assert!(false, "the run records don't tile the block");
+                    return Err(ErrorKind::Internal(
+                        "the run records don't tile the block".into(),
+                    ));
+                }
+                None
+            }
+        };
+        #[cfg(feature = "ideal-rle1")]
+        let settled_crc: Option<u32> = {
+            let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+            if !done {
+                debug_assert!(false, "the run records don't tile the block");
+                return Err(ErrorKind::Internal(
+                    "the run records don't tile the block".into(),
+                ));
+            }
+            None
+        };
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);
-        if !done {
-            debug_assert!(false, "the run records don't tile the block");
-            return Err(ErrorKind::Internal(
-                "the run records don't tile the block".into(),
-            ));
+        if let Some(computed) = settled_crc {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                let route = if s.inverse.took_cells() {
+                    trace::OutputRoute::Cells
+                } else {
+                    trace::OutputRoute::Runs
+                };
+                s.record_owned(route, n, b.max_len, k, Some(&out), false);
+            }
+            if computed != crc {
+                return Err(ErrorKind::BlockCrc {
+                    stored: crc,
+                    computed,
+                });
+            }
+            return Ok(out);
         }
         #[cfg(feature = "ideal-rle1")]
         if ideal::rle1::mode() == ideal::Mode::Replay {
