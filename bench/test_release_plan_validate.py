@@ -151,6 +151,20 @@ class SignalAncestry(unittest.TestCase):
             self.assertIn(self.merge[:12], why)  # the branch head to signal instead
             self.assertIsNone(ab_recipe_ci.ancestry_refusal(self.repo, self.merge, recipe, queue_at="origin/master"))
 
+    def test_an_untagged_candidate_is_resolved_by_its_own_commit_only_on_master(self):
+        # a release candidate named by its full commit (0.5.32 candidate against 0.5.31)
+        self.assertEqual(rpv.resolve(self.repo, self.merge), self.merge)
+        with self.assertRaisesRegex(rpv.Refused, "is not on master"):
+            rpv.resolve(self.repo, self.pr_head)
+
+    def test_a_shallow_checkout_needs_only_the_candidate_commit(self):
+        # the CI validation job clones at depth 2: ancestry is unanswerable there and is enforced
+        # by the ready gate at full depth, so the validator accepts a present commit
+        shallow = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(shallow, ignore_errors=True))
+        self.sh("clone", "-q", "--depth=1", f"file://{self.repo.parent / 'origin.git'}", str(shallow / "c"), cwd=shallow)
+        self.assertEqual(rpv.resolve(shallow / "c", self.merge), self.merge)
+
     def test_the_signal_command_refuses_the_head_before_the_tag_moves(self):
         env = {**os.environ, "GH": "false"}
         done = subprocess.run(

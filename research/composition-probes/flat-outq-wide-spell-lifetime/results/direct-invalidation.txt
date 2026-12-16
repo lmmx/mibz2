@@ -1,0 +1,4 @@
+2026-12-16T15:18:21Z
+Stopped. No more rows or gate scoring. The corrected suite reported the_policy_here FAILED after the raw collector exited.
+test parallel::plan_tests::the_policy_here ... FAILED
+d2ae280d575875128ec20d5957d19cf073491198e3a1c849a622b6150be08f22  research/composition-probes/flat-outq-wide-spell-lifetime/results/direct.tsv
