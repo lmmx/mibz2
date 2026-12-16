@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Compose PackedQuantumV4, SelfDesc16, UninitOut, and ord_regw_pre onto post-#3577 master (direct-page + 8 KiB fused CLMUL/RLE1 settlement) and register a clean physical i9 comparison on complete contiguous decode_parallel Wikidata x4 (10T unrestricted) plus guard corpora (text, runs, random) against both frozen released 0.5.31 (020a96d3) and #3577 (631ac4bf), remediating review 6380484240 blockers."
 checkpoint = "research/packed-quantum-uninit-spell"
 base = "aef9da47f400679f83a2e221342494921e258cba"
-released = false
+released = true
