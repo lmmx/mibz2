@@ -5,11 +5,11 @@
   "custodian": "becc67cc2a60c457",
   "custody_deadline": "2026-12-17T00:56:52Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 6, all 6 started, 0 refused) under Section A: independent exact-head review and physical i9 delivery of #3481, #3588, #3501, #3497, #3498. Peer 1 own-clone preflight verified (isolated non-shallow clone at 05cf41cc, 1 worktree, live lifecycle); Rust 1.99.1 prewarmed; shared lock /tmp/mibz2-antigravity-1001-heavy.lock verified; peers 2-6 admitted concurrently. Bounded join active; custody deadline 2026-12-17T00:56:52Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 4 verified terminally retired (independent swarm.py depart --repo exit 0, zero clone processes, origin hold decoder-composition--review-3497-interval-rle1-tilecrc released=true; PR #3497 reviewed FIT TO QUEUE 6382294333, delta PR #3591 merged 52b5a481a7c6; clone left intact). Peers 1, 2, 3, 5, 6 active. native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T22:56:52Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T23:00:07Z"
+  "updated_at": "2026-12-16T23:38:50Z"
 }
