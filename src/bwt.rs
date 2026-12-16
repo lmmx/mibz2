@@ -141,6 +141,30 @@ pub trait InverseBwt: Default + Send {
         let _ = (r, n, orig_ptr, out, k);
         unreachable!("invert_runs on a kernel that doesn't read runs");
     }
+
+    /// Optional combined BWT inversion + local RLE1 expansion + block CRC-32 computation.
+    fn invert_and_unrle_runs(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+    ) -> RunsInvertResult {
+        let _ = (r, n, orig_ptr, out, rle_runs, k);
+        RunsInvertResult::NotHandled
+    }
+}
+
+/// Result of [`InverseBwt::invert_and_unrle_runs`].
+pub enum RunsInvertResult {
+    /// Kernel declined (or requested clean retry from retained `Runs`): caller runs `invert_runs` + `rle::unrle_in_place`.
+    NotHandled,
+    /// Block inverted into `out` (raw pre-RLE1 bytes): caller runs `rle::unrle_in_place`.
+    Inverted,
+    /// Block inverted, RLE1-expanded, and block CRC-32 computed directly into `out`.
+    FinishedCrc(u32),
 }
 
 /// The plain walk: one chain of dependent loads (lbzip2's and libbzip2's)
