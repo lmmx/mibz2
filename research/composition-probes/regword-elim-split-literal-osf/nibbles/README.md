@@ -336,3 +336,54 @@ is a different machine and a different clock. This run cannot supply
 that missing premise. Bounds, digit dependencies, overdraw, replay and
 the surviving 683 MB of LONG copies all remain in the implementation.
 The opposed holdout and x4 estimates cannot identify a single cause.
+
+The separate [disjoint route check](data/routes-hold.tsv) accepted all
+196 tours at ten workers on both arms, 22,248,634 steps. Requested
+spelling lengths fell 43.20% there and evacuation bytes fell 69.03%.
+The relative movement change is very similar on these different inputs.
+Every x4 nib transfer count, including LONG bytes and page replay,
+equals four times the sum of the two disjoint measurements. This
+reconciles the counters with the inputs independently of timing.
+All scored final batches used the advisory lock. The unscored holdout
+route witness ran after a lock timeout with no earlier child started.
+
+### Validation and decision
+
+[Nine staged binaries](evidence.py) were exercised in the
+correctness checks. Five had the hardware admission removed and four
+used the ordinary API. Every [normal API guard](data/guards-api.tsv)
+and [additional control check](data/guards-ordinary-controls.tsv)
+matched the earlier direct results on all 26 valid and damaged inputs.
+The [compiled driver table](data/compiled.tsv) covers the four ordinary
+arms only. Each one's decoder rlib linked into the original `ab` example
+and accepted the `mibz2-whole` parallel protocol. The check drivers use
+unoptimized glue and contribute no timings. For each arm the source
+trees for direct and ordinary builds differ only by the single
+hardware admission call.
+
+The [archival check](evidence.py) reconciles 118 screen children,
+234 guard calls, eight development shadow calls and the oracle.
+The 361 child invocations stayed inside the 900-call budget. The
+recorded screen CPU plus the complete shadow harness totaled 523.116
+seconds against the 1,200-second timing budget. This excludes fixture
+generation, builds and untimed tests. Every measured cell completed.
+The direct screen and both guards used the full registered order.
+
+For setup, `lbzip2` was unavailable. Reference checks used libbzip2.
+The first attempt to build the separate check driver omitted Cargo's
+manifest directory for an example macro. A later hash read raced a
+still-linking control. Both were addressed before the complete
+compiled validation. Neither attempt involved a scored run.
+
+Retain these executable constructions and the [review package](TRANSFER.md).
+There is no default-path change, adoption, ready signal or workstation
+request. A materially different design would have to demonstrate paid
+survival of the movement reduction on the public clock.
+
+The [0.5.31 library ledger](data/library.tsv) covers all 288 tests of the
+ordinary nib API build. Across serial batches of the same optimized
+test binary, 282 passed and six were ignored by the source. There were
+no failures. I ended the original serial command after the long
+permutation case completed, when its entire remaining tail was
+already covered by the other batches. Cargo reported SIGTERM on that overlap.
+The ledger records the union of completed individual tests.

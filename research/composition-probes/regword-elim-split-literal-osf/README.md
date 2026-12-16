@@ -1,5 +1,12 @@
 # PackedQuantumV4 OSF: Single-Stream Inline-Packed Quantum Pages & Causal Ablation
 
+> **Recovery, 16 December 2026.** The historical ×1 findings below remain
+> specific to their earlier tree. See the [0.5.31 whole-output ×4 result](nibbles/README.md),
+> [review of the original controls](nibbles/AUDIT.md) and
+> [transfer decision](nibbles/TRANSFER.md). The new representation
+> reduced spelling requests and evacuation bytes but missed the API gate.
+> This research does not advance to production or a workstation run.
+
 **Claim:** `decoder-composition--regword-elim-split-literal-osf`  
 **Base pin:** `origin/master` (`075ae5aaf4bf` / `mibz2 0.5.28`, `pooled-division` with shipped `out-scratch-flat` OSF)  
 **Environment:** Remote Linux x86-64 AVX2 VM (`nproc = 2`, Rust 1.99.1). **All timings below are VM evidence, not target-machine (i9) evidence.**

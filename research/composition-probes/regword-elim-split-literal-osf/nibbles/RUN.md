@@ -31,7 +31,10 @@ do
 done
 python3 "$d/checks.py" stock-direct-plain nib-direct-plain pq-direct-plain b3-direct-plain pairs-direct-plain
 python3 "$d/stage.py" nib --mode api --tests
-cargo test --locked --offline --manifest-path target/nibbles/nib-api-plain/Cargo.toml --lib -j1 -- --test-threads=1
+manifest=target/nibbles/nib-api-plain/Cargo.toml
+cargo test --locked --offline --manifest-path "$manifest" --lib -j1 -- --list >target/list.txt
+cargo test --locked --offline --manifest-path "$manifest" --lib -j1 -- --test-threads=1 >target/tests.log
+python3 "$d/library.py" target/list.txt target/tests.log >target/library.tsv
 ```
 
 The source object used for all comparisons is the Linux x86-64 release
@@ -47,6 +50,25 @@ existing cross-stage probe on that same source tree. The AVX2 control
 checks the SHA-256 of the V4 module before stripping its clocks using
 the original confirmation helper. Its earlier safety evidence and
 review scope are separate in [AUDIT.md](AUDIT.md).
+
+The offline Cargo commands require the locked dependencies in the
+local cache. [library.py](library.py) accepts one or more serial libtest
+logs from this binary and compares their union with its 288-test list.
+Duplicate observations must agree. An unexpected test name, failure or
+missing result fails the check. The single run above can also be split
+by test name. Keep each batch on the same executable. Ignore counts
+refer to tests marked ignored by the source, never filtered-out tests.
+The original nib API test executable had SHA-256
+`c071948704098c70aa29f45de7ad7b676c88639fad1dbd8fcb3fea49ab8729e8`.
+It was built with the locked Cargo test profile (opt-level 3) on
+guest CPUs 0 through 3. I kept the first serial invocation for the
+initial module names through the long permutation case. Additional
+serial batches of the same executable covered the remaining BWT cases,
+cells through MTF, Open, parallel and placed, and pooled through whole.
+Use `--test-threads=1` and module name filters on the executable for
+these batches. An extra 20-test overlap covered later names during
+the long synthetic run. The ledger counts each unique disposition
+exactly once.
 
 [fixtures.py](fixtures.py) uses the `windows` example from the source pin.
 Only the optional external lbzip2 comparison was unavailable in this VM.
@@ -81,13 +103,13 @@ instrumentation inside the library, environment dispatch or route logging.
 winner=$(python3 "$d/shadow_score.py" target/replay/shadow.tsv |
     awk -F'\t' '$2=="combined" && ($1=="nib" || $1=="pairs"){print $5, $1}' |
     sort -n | head -1 | cut -d' ' -f2)
-python3 "$d/stage.py" stock "$winner" --mode api
+python3 "$d/stage.py" stock "$winner" pq b3 --mode api
+python3 "$d/checks.py" stock-api-plain "$winner-api-plain"
+python3 "$d/checks.py" b3-api-plain pq-api-plain
+python3 "$d/validate.py" stock "$winner" b3 pq
 python3 "$d/stage.py" stock nib pq b3 --instrument meter
 python3 "$d/route.py" api stock "$winner"
-python3 "$d/route.py" direct "$winner"
-python3 "$d/screen.py" x4-10-direct stock pq b3 --instrument meter --rounds 1 --exact --budget 100 --out target/replay/routes-direct.tsv
-python3 "$d/screen.py" x4-10-direct "$winner" --instrument route --rounds 1 --exact --budget 50 --out target/replay/movement.tsv
-python3 "$d/screen.py" x4-10-api stock "$winner" --instrument route --rounds 1 --exact --budget 100 --out target/replay/routes-api.tsv
+python3 "$d/route.py" direct stock "$winner"
 ```
 
 For repeating the exact and timed cells in an empty result folder,
@@ -99,8 +121,14 @@ one all-byte exact check and eight balanced timing rounds per cell.
 ```sh
 python3 "$d/campaign.py" x4-10-direct "$winner" --destination target/replay --budget 540
 python3 "$d/campaign.py" hold-10-direct "$winner" --destination target/replay --budget 130
-python3 "$d/campaign.py" x4-10-api "$winner" --destination target/replay --budget 280
+python3 "$d/campaign.py" x4-10-api "$winner" --destination target/replay --budget 370
 python3 "$d/score.py" target/replay/x4-10-direct.tsv target/replay/hold-10-direct.tsv target/replay/x4-10-api.tsv
+python3 "$d/judge.py" "$winner" --destination target/replay
+python3 "$d/screen.py" x4-10-api stock "$winner" --instrument route --rounds 1 --exact --budget 105 --out target/replay/routes-api.tsv
+python3 "$d/screen.py" x4-10-direct stock pq b3 "$winner" --instrument meter --rounds 1 --exact --budget 155 --out target/replay/routes-direct.tsv
+python3 "$d/screen.py" x4-10-direct stock "$winner" --instrument route --rounds 1 --exact --budget 90 --out target/replay/movement.tsv
+python3 "$d/screen.py" hold-10-direct stock "$winner" --instrument route --rounds 1 --exact --budget 45 --out target/replay/routes-hold.tsv
+python3 "$d/movement.py" "$winner" --destination target/replay
 ```
 
 ## Reading a raw screen
@@ -128,6 +156,12 @@ stores, including overdraw and a partially replayed page. The counts
 capture logical Rust transfers. They cannot establish hardware memory
 traffic or instruction counts. Reserve and epoch columns follow the
 output vector. They do not inventory allocator metadata.
+For stock, `copied` and `reopened` count individual u32 codes.
+For the address-plane arm each unit is one 384-byte page. The
+movement report converts these to bytes. A fixed transfer requests 16
+bytes, even if its useful run length is zero. LONGs request the actual
+bounded length. These are distinct from both page construction and
+evacuation. Only the direct route builds have counters for both arms.
 
 Use `python3 "$d/score.py" FILE...` on the uninstrumented timing
 tables for every ratio, interval and pair count. Raw medians and paired
@@ -136,3 +170,12 @@ named arm for time and resource measures. Intervals use a two-sided
 Student multiplier on all paired log differences. This environment was
 a Xeon Platinum 8573C VM with five visible logical CPUs, a quota of
 four and concurrently running builds. It does not resolve the i9 case.
+
+For a readback of this investigation without rebuilding, run
+`python3 "$d/evidence.py"`, `python3 "$d/judge.py" nib` and
+`python3 "$d/movement.py" nib`. The first reconciles all 26 guard
+outcomes across nine binaries, checks each registered seed and order,
+and counts the decode calls and timed CPU cost. Its optional
+`--binaries` flag compares the stored SHA-256 values with the actual
+ELFs in the original checkout. It is only for that checkout, since a
+different build path or toolchain can change binary hashes.
