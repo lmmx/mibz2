@@ -135,3 +135,22 @@ sample, including slow and throttled ones, with no timing retries.
   for every release arm and the Q audit acceptance count on successes.
   Each family includes late checksum and truncation cases, and some
   changed padding still decodes successfully.
+
+For the recorded checks the independent executable builds became
+available at different times. The two generated families already
+existed from the initial checks. To repeat those checks one binary
+at a time, leave the generated files under target/interval-placement/edges.
+Run the following in a fresh validation directory after rebuilding.
+The two final tables have the same format as differential.py.
+
+```sh
+python3 "$p/recheck.py" --prepare Q Q-audit-dev S B
+python3 "$p/recheck.py" --prepare T E
+python3 "$p/recheck.py" --collect
+```
+
+This verifies every input SHA-256 against the initial table, reruns
+every binary including S and B, compares its complete result to the
+original stock result, and collects the observed route widths. Only
+the untimed check uses this reference. No compressed-input identity
+or previously decoded output enters a decoder.
