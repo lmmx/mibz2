@@ -2725,6 +2725,99 @@ class TestFrontierStress(unittest.TestCase):
                 mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]])
             self.assertIn("consolidation hold decides", str(cm.exception))
 
+    def test_take_review_recovers_admission_pr_with_finished_consolidation_lease(self) -> None:
+        """An admission-shaped PR whose consolidator released before integrating is recoverable.
+
+        admission-pr-consolidation-lease-ancestry (incident 2026-12-03T002100Z-a6a2405, #2405):
+        the bare decision lease's base is master at the consolidation decision, which an older
+        admission PR cannot descend from. Only a released or expired, pathless, mechanism-free,
+        phase-less, non-terminal consolidation lease is dropped; everything else refuses as before.
+        """
+        author = self.sb.clone("admission-author")
+        _git(author, "switch", "-c", "admit-idea-one")
+        card = author / "frontier" / "claims" / "idea-one.toml"
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# admit', 1))
+        _git(author, "add", str(card))
+        _git(author, "commit", "-m", "admit idea-one")
+        _git(author, "push", "origin", "HEAD:refs/pull/71/head")
+        head = _git(author, "rev-parse", "HEAD")
+        # An implementation-shaped PR of the same idea claim (case 6).
+        _git(author, "switch", "-c", "implement-idea-one", "origin/master")
+        impl = author / "src" / "idea_one.rs"
+        impl.parent.mkdir(parents=True, exist_ok=True)
+        impl.write_text("// implementation\n")
+        _git(author, "add", str(impl))
+        _git(author, "commit", "-m", "implement idea-one")
+        _git(author, "push", "origin", "HEAD:refs/pull/72/head")
+        impl_head = _git(author, "rev-parse", "HEAD")
+
+        def pr(number, sha):
+            return {"number": number, "body": "Claim: idea-one", "head": {"sha": sha},
+                    "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+
+        mod = _load_frontier_module(self.sb.clone("admission-integrator"))
+        base_lease = {"id": "idea-one", "holder": "consolidator", "instance": "consolidator-inst",
+                      "session": "c0ffee000000", "claimed_at": "2026-12-03T00:00:00+00:00",
+                      "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [],
+                      "mechanisms": [], "base": "f" * 40, "released": True,
+                      "purpose": "consolidation"}
+
+        def reset(**changes):
+            sha = mod.holds().get("idea-one", (None, None))[0]
+            lease = {k: v for k, v in {**base_lease, **changes}.items() if v is not None}
+            self.assertTrue(mod.write_lease("idea-one", lease, sha, sha)[0])
+
+        def refused(number, sha, message):
+            before = mod.holds()["idea-one"]
+            with mock.patch.object(mod, "read_pr", return_value=pr(number, sha)):
+                with self.assertRaises(SystemExit) as cm:
+                    mod.take_review("idea-one", number, sha, "integrator", 1)
+            self.assertIn(message, str(cm.exception))
+            self.assertEqual(mod.holds()["idea-one"], before)
+
+        merge_base = _git(self.sb.clone("admission-mb"), "merge-base", "origin/master", head)
+        # (1) released and (2) expired bare decision leases: unattested recovery.
+        for state in ({"released": True},
+                      {"released": False, "expires": "2000-01-01T00:00:00+00:00"}):
+            reset(**state)
+            with mock.patch.object(mod, "read_pr", return_value=pr(71, head)):
+                mod.take_review("idea-one", 71, head, "integrator", 1)
+            got = mod.holds()["idea-one"][1]
+            self.assertEqual((got["phase"], got["pr"], got["pr_head"], got["holder"]),
+                             ("integration", 71, head, "integrator"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertEqual(got["purpose"], "consolidation")
+            self.assertEqual((got["owned_paths"], got["mechanisms"]), ([], []))
+            self.assertEqual(got["base"], merge_base)
+            self.assertNotIn("producer_instance", got)
+
+        # The consolidator itself stays ineligible: by instance, or by name with no instance.
+        reset(instance=mod.checkout_instance())
+        refused(71, head, "different from the consolidator")
+        reset(instance=None, holder="integrator")
+        refused(71, head, "different from the consolidator")
+        # (3) A live decision lease still refuses with the existing message.
+        reset(released=False)
+        refused(71, head, "consolidation is still held by consolidator")
+        # (4) A finished consolidation lease owning paths or mechanisms keeps its ancestry check.
+        reset(owned_paths=["frontier/tools/frontier.py"])
+        refused(71, head, "does not descend from the reserved work base")
+        reset(mechanisms=["queue"])
+        refused(71, head, "does not descend from the reserved work base")
+        # (5) An ordinary finished producer lease (no consolidation purpose) likewise.
+        reset(purpose=None)
+        refused(71, head, "does not descend from the reserved work base")
+        # A finished earlier integration of a different PR keeps its phase/terminal refusals.
+        reset(phase="parked", pr=70, pr_head="a" * 40)
+        refused(71, head, "reserved for a different PR")
+        reset(terminal="a" * 40, pr=70)
+        refused(71, head, "closed for a different PR")
+        # (6) An implementation-shaped PR of the idea claim still refuses as unadmitted.
+        reset()
+        refused(72, impl_head, "implements an unadmitted claim")
+        # (7) Exact head is still enforced.
+        refused(71, impl_head, "")
+
     def test_take_review_acquires_closing_disposition_pr(self) -> None:
         """A pending PR whose head card closes an open claim is acquirable by take-review.
 

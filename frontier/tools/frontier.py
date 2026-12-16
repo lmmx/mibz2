@@ -2537,6 +2537,20 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
         lease = None
+    # The same holds for an admission-shaped PR (checked above) whose consolidator released
+    # before integrating, but only for the bare decision lease (well formed, owning no paths
+    # or mechanisms, never an integration/parked phase, never terminal) and only when the
+    # PR's head does not descend from its base. A descending PR keeps the lease, and with it
+    # the recorded producer. Anything else keeps its ancestry, phase and terminal refusals.
+    # The dropped lease's holder stays ineligible below: recovery is never self-review.
+    finished_decision = None
+    if (lease is not None and admission and lease.get("purpose") == "consolidation"
+            and not lease.get("_malformed") and not live(lease)
+            and lease.get("owned_paths", []) == [] and lease.get("mechanisms", []) == []
+            and lease.get("phase") is None and not lease.get("terminal")
+            and (not lease.get("base")
+                 or git("merge-base", "--is-ancestor", lease["base"], head)[0])):
+        finished_decision, lease = lease, None
     # A released reservation whose terminal records the verified merge of a different PR
     # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
     # is no part of it, so it is recovered like never-reserved work below. The previous
@@ -2599,6 +2613,15 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if by == producer and not producer_instance:
         sys.exit("refused: integration handoff requires a participant different from the producer "
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
+    if finished_decision is not None:
+        decided_by = finished_decision.get("producer", finished_decision.get("holder"))
+        decided_instance = (finished_decision.get("producer_instance")
+                            if "producer" in finished_decision
+                            else finished_decision.get("instance"))
+        if (decided_instance and instance == decided_instance) or (
+                not decided_instance and by == decided_by):
+            sys.exit("refused: integration handoff requires a participant different from the "
+                     "consolidator whose released decision lease this recovery drops")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     diff_paths = []
