@@ -11,4 +11,4 @@ question = "Physical i9 qualification of #3503 project construction (flat OutQ +
 draws_on = ["research/composition-probes/flat-outq-wide-spell-lifetime/README.md@1e0d7a8f503b58df0be5d0e789d7b331503ef150"]
 checkpoint = "research/project-rle1-crc-direct-i9"
 base = "1e0d7a8f503b58df0be5d0e789d7b331503ef150"
-released = false
+released = true
