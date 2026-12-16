@@ -926,20 +926,38 @@ impl Drop for Held {
 
 /// An occupancy arm's workers and blocks in flight: `mibz2-occ-N-S`, N and S at least 1
 fn occ_arm(arm: &str) -> Option<(usize, usize)> {
-    let (n, s) = arm.strip_prefix("mibz2-occ-")?.split_once('-')?;
+    counts(arm.strip_prefix("mibz2-occ-")?)
+}
+
+/// An eager occupancy arm's workers and blocks in flight: `mibz2-oce-N-S`, N and S at least 1
+fn oce_arm(arm: &str) -> Option<(usize, usize)> {
+    counts(arm.strip_prefix("mibz2-oce-")?)
+}
+
+/// `N-S`, N and S at least 1
+fn counts(ns: &str) -> Option<(usize, usize)> {
+    let (n, s) = ns.split_once('-')?;
     let (n, s): (usize, usize) = (n.parse().ok()?, s.parse().ok()?);
     (n >= 1 && s >= 1).then_some((n, s))
 }
 
 #[cfg(test)]
 mod occ_arm_tests {
-    use super::occ_arm;
+    use super::{occ_arm, oce_arm};
 
     #[test]
     fn occupancy_arms_parse() {
         assert_eq!(occ_arm("mibz2-occ-8-32"), Some((8, 32)));
         assert_eq!(occ_arm("mibz2-occ-6-24"), Some((6, 24)));
         assert_eq!(occ_arm("mibz2-occ-2-8"), Some((2, 8)));
+        assert_eq!(occ_arm("mibz2-occ-5-20"), Some((5, 20)));
+        assert_eq!(occ_arm("mibz2-occ-4-16"), Some((4, 16)));
+        assert_eq!(oce_arm("mibz2-oce-5-20"), Some((5, 20)));
+        assert_eq!(oce_arm("mibz2-oce-7-28"), Some((7, 28)));
+        assert_eq!(occ_arm("mibz2-oce-5-20"), None);
+        assert_eq!(oce_arm("mibz2-occ-5-20"), None);
+        assert_eq!(oce_arm("mibz2-oce-0-20"), None);
+        assert_eq!(oce_arm("mibz2-oce-5-20-1"), None);
         for bad in [
             "mibz2-occ-9",
             "mibz2-occ-0-36",
@@ -1520,6 +1538,11 @@ enum Decoder {
         workers: usize,
         slots: usize,
     },
+    /// the same fixed workers on the eager kernel: `mibz2-oce-N-S`
+    OccupancyEager {
+        workers: usize,
+        slots: usize,
+    },
     #[cfg(feature = "moonshot")]
     CycleWorkers(CycleWorkers),
     #[cfg(feature = "moonshot")]
@@ -1669,9 +1692,10 @@ impl std::str::FromStr for Arm {
             "cells-default-cycletape-packed16" => {
                 Decoder::CycleDefault(CycleDefault::CycletapePacked16)
             }
-            _ => match occ_arm(name) {
-                Some((workers, slots)) => Decoder::Occupancy { workers, slots },
-                None => return Err(format!("unknown arm {name:?} in this build of the harness")),
+            _ => match (occ_arm(name), oce_arm(name)) {
+                (Some((workers, slots)), _) => Decoder::Occupancy { workers, slots },
+                (_, Some((workers, slots))) => Decoder::OccupancyEager { workers, slots },
+                _ => return Err(format!("unknown arm {name:?} in this build of the harness")),
             },
         };
         Ok(Self::Decode(decoder))
@@ -2230,6 +2254,17 @@ fn decode(
                 slots,
                 mibz2::Kernels::detect(),
                 true,
+            ),
+            h,
+            last,
+        ),
+        Decoder::OccupancyEager { workers, slots } => drain(
+            mibz2::BzReader::parallel_workers(
+                open()?,
+                workers,
+                slots,
+                mibz2::Kernels::detect(),
+                false,
             ),
             h,
             last,
