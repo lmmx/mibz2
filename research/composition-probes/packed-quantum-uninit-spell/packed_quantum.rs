@@ -16,8 +16,9 @@ use crate::Kernels;
 
 use super::out_tail_tour::SettleOutcome;
 use super::uninit_out::{
-    ensure_uninit_cap, raw_uninit_slice, repeat_uninit, trace_cycle, write_bytes_uninit,
-    write_long_inline_uninit, write_slot16_uninit, PageSettlementUninit, OUT_SLACK,
+    ensure_uninit_cap, raw_uninit_slice, repeat_uninit, trace_cycle, write_bytes_ptr,
+    write_bytes_uninit, write_long_inline_ptr, write_long_inline_uninit, write_slot16_ptr,
+    write_slot16_uninit, PageSettlementUninit, OUT_SLACK,
 };
 use super::{long_word, INLINE, LONG};
 
@@ -755,10 +756,13 @@ impl PackedQuantumArena {
                                     };
                                     break 'fast;
                                 }
-                                if INLINE_LONG {
-                                    write_long_inline_uninit(dst_out, d, value);
-                                } else {
-                                    write_bytes_uninit(dst_out, d, value);
+                                // SAFETY: `end <= safe_top == dst_out.len()` and `value` is disjoint from `dst_out`.
+                                unsafe {
+                                    if INLINE_LONG {
+                                        write_long_inline_ptr(dst_ptr, d, value);
+                                    } else {
+                                        write_bytes_ptr(dst_ptr, d, value);
+                                    }
                                 }
                                 d = end;
                             } else {
@@ -922,6 +926,7 @@ fn spell_evac_quantum_tail<const SLOT16: bool, const INLINE_LONG: bool>(
     buf: &mut [MaybeUninit<u8>],
 ) -> (usize, usize) {
     let lit_base = pos + 4;
+    let buf_len = buf.len();
     let dst_ptr = buf.as_mut_ptr().cast::<u8>();
     let page_ptr = page.as_ptr();
 
@@ -929,7 +934,7 @@ fn spell_evac_quantum_tail<const SLOT16: bool, const INLINE_LONG: bool>(
         let bit = mask.trailing_zeros() as usize;
         let run = bit - prev;
         let lpos = lit_base + prev;
-        // SAFETY: `d < n` and `buf.len() == n + OUT_SLACK` (`OUT_SLACK == 32`), so 16 B / 32 B
+        // SAFETY: `d < n` and `buf_len == n + OUT_SLACK` (`OUT_SLACK == 32`), so 16 B / 32 B
         // writes stay strictly in-bounds; `lpos + 16 <= page.len()` (and `lpos + 32 <= page.len()`
         // when `run > 16`) by the `PAGE_PAD` invariant.
         unsafe {
@@ -952,14 +957,22 @@ fn spell_evac_quantum_tail<const SLOT16: bool, const INLINE_LONG: bool>(
         if len == LONG {
             let value = long_word(slot, long);
             let take = value.len().min(n - d);
-            if INLINE_LONG && take == value.len() {
-                write_long_inline_uninit(buf, d, value);
-            } else {
-                write_bytes_uninit(buf, d, &value[..take]);
+            debug_assert!(d + take <= buf_len);
+            // SAFETY: `d + take <= n < buf_len` and `value` is disjoint from `buf`.
+            unsafe {
+                if INLINE_LONG && take == value.len() {
+                    write_long_inline_ptr(dst_ptr, d, value);
+                } else {
+                    write_bytes_ptr(dst_ptr, d, &value[..take]);
+                }
             }
             d += take;
         } else {
-            write_slot16_uninit(buf, d, slot);
+            debug_assert!(d + INLINE <= buf_len);
+            // SAFETY: `d < n` and `buf_len == n + OUT_SLACK >= d + INLINE`.
+            unsafe {
+                write_slot16_ptr(dst_ptr, d, slot);
+            }
             d = (d + usize::from(len)).min(n);
         }
     }
@@ -994,7 +1007,6 @@ fn spell_evac_page_from<const SLOT16: bool, const INLINE_LONG: bool>(
     n: usize,
     buf: &mut [MaybeUninit<u8>],
 ) -> usize {
-    let dst_ptr = buf.as_mut_ptr().cast::<u8>();
     let page_ptr = page.as_ptr();
     for qi in start_qi..q_cnt {
         if d >= n {
@@ -1007,7 +1019,11 @@ fn spell_evac_page_from<const SLOT16: bool, const INLINE_LONG: bool>(
         if mask == 0 {
             // SAFETY: `d < n`, `buf.len() == n + 32`, `lit_base + 32 <= page.len()`.
             unsafe {
-                std::ptr::copy_nonoverlapping(page_ptr.add(lit_base), dst_ptr.add(d), 32);
+                std::ptr::copy_nonoverlapping(
+                    page_ptr.add(lit_base),
+                    buf.as_mut_ptr().cast::<u8>().add(d),
+                    32,
+                );
             }
             d = (d + q_len).min(n);
             pos = w_off;
@@ -1258,122 +1274,126 @@ impl PackedQuantumArena {
                     break 'fast;
                 }
 
-                // SAFETY: `d + bound + OUT_SLACK <= safe_top <= page_start(n, p) < n < out.capacity()`,
-                // `out[0..safe_top]` and `out[safe_top..n]` are disjoint, and Phase 1 + `seal_page_pad`
-                // initialized `[page_start(n, p) .. page_start(n, p) + used + PAGE_PAD]`.
-                let dst_ptr = out.as_mut_ptr();
-                let page_ptr = unsafe { out.as_ptr().add(page_start(n, p)) };
-                let mut pos = 0usize;
+                // SAFETY: `raw_uninit_slice(out, n + OUT_SLACK).split_at_mut(safe_top)` yields
+                // strictly disjoint `dst_out` (`[0..safe_top)`) and `src_pages` (`[safe_top..n + OUT_SLACK)`),
+                // `d + bound + OUT_SLACK <= safe_top <= page_start(n, p) < n < out.capacity()`, and
+                // Phase 1 + `seal_page_pad` initialized `[page_start(n, p) .. page_start(n, p) + used + PAGE_PAD]`.
+                {
+                    let buf = unsafe { raw_uninit_slice(out, n + OUT_SLACK) };
+                    let (dst_out, src_pages) = buf.split_at_mut(safe_top);
+                    let dst_ptr = dst_out.as_mut_ptr().cast::<u8>();
+                    let poff = page_start(n, p) - safe_top;
+                    let page_ptr = unsafe { src_pages.as_ptr().add(poff).cast::<u8>() };
+                    let mut pos = 0usize;
 
-                for qi in 0..q_cnt {
-                    let q_len = if qi + 1 == q_cnt { last_len } else { QUANTUM };
-                    let mut mask = unsafe {
-                        u32::from_le((page_ptr.add(pos) as *const u32).read_unaligned())
-                    };
-                    let lit_base = pos + 4;
-                    let mut w_off = pos + 36;
-                    if mask == 0 {
-                        unsafe {
-                            std::ptr::copy_nonoverlapping(
-                                page_ptr.add(lit_base),
-                                dst_ptr.add(d),
-                                32,
-                            );
-                        }
-                        d += q_len;
-                        pos = w_off;
-                        continue;
-                    }
-                    let mut prev = 0usize;
-                    while mask != 0 {
-                        let bit = mask.trailing_zeros() as usize;
-                        let run = bit - prev;
-                        let lpos = lit_base + prev;
-                        unsafe {
-                            std::ptr::copy_nonoverlapping(
-                                page_ptr.add(lpos),
-                                dst_ptr.add(d),
-                                16,
-                            );
-                            if run > 16 {
-                                std::ptr::copy_nonoverlapping(
-                                    page_ptr.add(lpos + 16),
-                                    dst_ptr.add(d + 16),
-                                    16,
-                                );
-                            }
-                        }
-                        d += run;
-                        prev = bit + 1;
-                        mask &= mask - 1;
-
-                        let w = usize::from(unsafe {
-                            u16::from_le((page_ptr.add(w_off) as *const u16).read_unaligned())
-                        });
-                        w_off += 2;
-                        let slot = &slots[w];
-                        let len = if SLOT16 { slot[15] } else { widths[w] };
-                        if len == LONG {
-                            let value = long_word(slot, long);
-                            let end = d + value.len();
-                            if end > st.ceiling(n) {
-                                return None;
-                            }
-                            if end + bound + OUT_SLACK > safe_top {
-                                evac = EvacAction::MidPageLong {
-                                    idx,
-                                    p,
-                                    next_p,
-                                    qi,
-                                    q_cnt,
-                                    last_len,
-                                    used,
-                                    pos,
-                                    w_off,
-                                    mask,
-                                    prev,
-                                    pending_long: value,
-                                };
-                                break 'fast;
-                            }
-                            // SAFETY: `end <= safe_top < out.capacity()`, `out.len() == 0`.
-                            let dst_slice = unsafe { raw_uninit_slice(out, end) };
-                            if INLINE_LONG {
-                                write_long_inline_uninit(dst_slice, d, value);
-                            } else {
-                                write_bytes_uninit(dst_slice, d, value);
-                            }
-                            d = end;
-                        } else {
+                    for qi in 0..q_cnt {
+                        let q_len = if qi + 1 == q_cnt { last_len } else { QUANTUM };
+                        let mut mask = unsafe {
+                            u32::from_le((page_ptr.add(pos) as *const u32).read_unaligned())
+                        };
+                        let lit_base = pos + 4;
+                        let mut w_off = pos + 36;
+                        if mask == 0 {
                             unsafe {
-                                std::ptr::write_unaligned(
-                                    dst_ptr.add(d).cast::<[u8; INLINE]>(),
-                                    *slot,
+                                std::ptr::copy_nonoverlapping(
+                                    page_ptr.add(lit_base),
+                                    dst_ptr.add(d),
+                                    32,
                                 );
                             }
-                            d += usize::from(len);
+                            d += q_len;
+                            pos = w_off;
+                            continue;
                         }
-                    }
-                    let tail_run = q_len - prev;
-                    if tail_run > 0 {
-                        let lpos = lit_base + prev;
-                        unsafe {
-                            std::ptr::copy_nonoverlapping(
-                                page_ptr.add(lpos),
-                                dst_ptr.add(d),
-                                16,
-                            );
-                            if tail_run > 16 {
+                        let mut prev = 0usize;
+                        while mask != 0 {
+                            let bit = mask.trailing_zeros() as usize;
+                            let run = bit - prev;
+                            let lpos = lit_base + prev;
+                            unsafe {
                                 std::ptr::copy_nonoverlapping(
-                                    page_ptr.add(lpos + 16),
-                                    dst_ptr.add(d + 16),
+                                    page_ptr.add(lpos),
+                                    dst_ptr.add(d),
                                     16,
                                 );
+                                if run > 16 {
+                                    std::ptr::copy_nonoverlapping(
+                                        page_ptr.add(lpos + 16),
+                                        dst_ptr.add(d + 16),
+                                        16,
+                                    );
+                                }
+                            }
+                            d += run;
+                            prev = bit + 1;
+                            mask &= mask - 1;
+
+                            let w = usize::from(unsafe {
+                                u16::from_le((page_ptr.add(w_off) as *const u16).read_unaligned())
+                            });
+                            w_off += 2;
+                            let slot = &slots[w];
+                            let len = if SLOT16 { slot[15] } else { widths[w] };
+                            if len == LONG {
+                                let value = long_word(slot, long);
+                                let end = d + value.len();
+                                if end > st.ceiling(n) {
+                                    return None;
+                                }
+                                if end + bound + OUT_SLACK > safe_top {
+                                    evac = EvacAction::MidPageLong {
+                                        idx,
+                                        p,
+                                        next_p,
+                                        qi,
+                                        q_cnt,
+                                        last_len,
+                                        used,
+                                        pos,
+                                        w_off,
+                                        mask,
+                                        prev,
+                                        pending_long: value,
+                                    };
+                                    break 'fast;
+                                }
+                                // SAFETY: `end <= safe_top == dst_out.len()` and `value` is disjoint from `dst_out`.
+                                unsafe {
+                                    if INLINE_LONG {
+                                        write_long_inline_ptr(dst_ptr, d, value);
+                                    } else {
+                                        write_bytes_ptr(dst_ptr, d, value);
+                                    }
+                                }
+                                d = end;
+                            } else {
+                                unsafe {
+                                    write_slot16_ptr(dst_ptr, d, slot);
+                                }
+                                d += usize::from(len);
                             }
                         }
-                        d += tail_run;
+                        let tail_run = q_len - prev;
+                        if tail_run > 0 {
+                            let lpos = lit_base + prev;
+                            unsafe {
+                                std::ptr::copy_nonoverlapping(
+                                    page_ptr.add(lpos),
+                                    dst_ptr.add(d),
+                                    16,
+                                );
+                                if tail_run > 16 {
+                                    std::ptr::copy_nonoverlapping(
+                                        page_ptr.add(lpos + 16),
+                                        dst_ptr.add(d + 16),
+                                        16,
+                                    );
+                                }
+                            }
+                            d += tail_run;
+                        }
+                        pos = w_off;
                     }
-                    pos = w_off;
                 }
 
                 if !st.page(out, &mut d, Some(safe_top), n) {
@@ -1526,6 +1546,7 @@ fn spell_evac_quantum_tail_settle<const SLOT16: bool, const INLINE_LONG: bool>(
     buf: &mut [MaybeUninit<u8>],
 ) -> Option<(usize, usize)> {
     let lit_base = pos + 4;
+    let buf_len = buf.len();
     let dst_ptr = buf.as_mut_ptr().cast::<u8>();
     let page_ptr = page.as_ptr();
 
@@ -1536,7 +1557,7 @@ fn spell_evac_quantum_tail_settle<const SLOT16: bool, const INLINE_LONG: bool>(
             return None;
         }
         let lpos = lit_base + prev;
-        // SAFETY: `d + run <= ceiling` and `buf.len() >= ceiling + OUT_SLACK` (`OUT_SLACK == 32`).
+        // SAFETY: `d + run <= ceiling` and `buf_len >= ceiling + OUT_SLACK` (`OUT_SLACK == 32`).
         unsafe {
             std::ptr::copy_nonoverlapping(page_ptr.add(lpos), dst_ptr.add(d), 16);
             if run > 16 {
@@ -1556,10 +1577,14 @@ fn spell_evac_quantum_tail_settle<const SLOT16: bool, const INLINE_LONG: bool>(
             if d + value.len() > ceiling {
                 return None;
             }
-            if INLINE_LONG {
-                write_long_inline_uninit(buf, d, value);
-            } else {
-                write_bytes_uninit(buf, d, value);
+            debug_assert!(d + value.len() <= buf_len);
+            // SAFETY: `d + value.len() <= ceiling < buf_len` and `value` is disjoint from `buf`.
+            unsafe {
+                if INLINE_LONG {
+                    write_long_inline_ptr(dst_ptr, d, value);
+                } else {
+                    write_bytes_ptr(dst_ptr, d, value);
+                }
             }
             d += value.len();
         } else {
@@ -1567,7 +1592,11 @@ fn spell_evac_quantum_tail_settle<const SLOT16: bool, const INLINE_LONG: bool>(
             if d + l > ceiling {
                 return None;
             }
-            write_slot16_uninit(buf, d, slot);
+            debug_assert!(d + INLINE <= buf_len);
+            // SAFETY: `d + l <= ceiling` and `buf_len >= ceiling + OUT_SLACK >= d + INLINE`.
+            unsafe {
+                write_slot16_ptr(dst_ptr, d, slot);
+            }
             d += l;
         }
     }
@@ -1603,7 +1632,6 @@ fn spell_evac_page_from_settle<const SLOT16: bool, const INLINE_LONG: bool>(
     ceiling: usize,
     buf: &mut [MaybeUninit<u8>],
 ) -> Option<usize> {
-    let dst_ptr = buf.as_mut_ptr().cast::<u8>();
     let page_ptr = page.as_ptr();
     for qi in start_qi..q_cnt {
         let q_len = if qi + 1 == q_cnt { last_len } else { QUANTUM };
@@ -1616,7 +1644,11 @@ fn spell_evac_page_from_settle<const SLOT16: bool, const INLINE_LONG: bool>(
             }
             // SAFETY: `d + q_len <= ceiling`, `buf.len() >= ceiling + 32`, `lit_base + 32 <= page.len()`.
             unsafe {
-                std::ptr::copy_nonoverlapping(page_ptr.add(lit_base), dst_ptr.add(d), 32);
+                std::ptr::copy_nonoverlapping(
+                    page_ptr.add(lit_base),
+                    buf.as_mut_ptr().cast::<u8>().add(d),
+                    32,
+                );
             }
             d += q_len;
             pos = w_off;

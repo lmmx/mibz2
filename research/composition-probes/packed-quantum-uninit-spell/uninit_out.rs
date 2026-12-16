@@ -58,6 +58,19 @@ pub(crate) unsafe fn ensure_uninit_cap(out: &mut Vec<u8>, init_len: usize, need_
     }
 }
 
+/// Write a 16-byte slot directly into `dst_ptr.add(at)` via a single unaligned `movups` store
+/// without reborrowing a `&mut [MaybeUninit<u8>]` slice.
+///
+/// # Safety
+/// Caller guarantees `dst_ptr` is valid for writes up to `at + INLINE` bytes.
+#[inline(always)]
+pub(crate) unsafe fn write_slot16_ptr(dst_ptr: *mut u8, at: usize, slot: &[u8; INLINE]) {
+    // SAFETY: Caller guarantees `at + INLINE` is within `dst_ptr`'s writable allocation.
+    unsafe {
+        std::ptr::write_unaligned(dst_ptr.add(at).cast::<[u8; INLINE]>(), *slot);
+    }
+}
+
 /// Write a 16-byte slot directly into `dst[at..at + 16]` via a single unaligned `movups` store
 /// (avoiding PLT `memcpy` calls).
 #[inline(always)]
@@ -65,7 +78,19 @@ pub(crate) fn write_slot16_uninit(dst: &mut [MaybeUninit<u8>], at: usize, slot: 
     debug_assert!(at + INLINE <= dst.len());
     // SAFETY: `at + INLINE <= dst.len()`, `slot` is an initialized `[u8; 16]`.
     unsafe {
-        std::ptr::write_unaligned(dst.as_mut_ptr().add(at).cast::<[u8; INLINE]>(), *slot);
+        write_slot16_ptr(dst.as_mut_ptr().cast::<u8>(), at, slot);
+    }
+}
+
+/// Copy `src` directly into `dst_ptr.add(at)` without reborrowing a `&mut [MaybeUninit<u8>]` slice.
+///
+/// # Safety
+/// Caller guarantees `dst_ptr` is valid for writes up to `at + src.len()` bytes and non-overlapping with `src`.
+#[inline(always)]
+pub(crate) unsafe fn write_bytes_ptr(dst_ptr: *mut u8, at: usize, src: &[u8]) {
+    // SAFETY: Caller guarantees `at + src.len()` is within `dst_ptr`'s writable allocation and disjoint from `src`.
+    unsafe {
+        std::ptr::copy_nonoverlapping(src.as_ptr(), dst_ptr.add(at), src.len());
     }
 }
 
@@ -76,18 +101,21 @@ pub(crate) fn write_bytes_uninit(dst: &mut [MaybeUninit<u8>], at: usize, src: &[
     debug_assert!(at + n <= dst.len());
     // SAFETY: `at + n <= dst.len()`, `src` and `dst` are disjoint slices of valid memory.
     unsafe {
-        std::ptr::copy_nonoverlapping(src.as_ptr(), dst.as_mut_ptr().add(at).cast::<u8>(), n);
+        write_bytes_ptr(dst.as_mut_ptr().cast::<u8>(), at, src);
     }
 }
 
-/// Zero-PLT inline copy for `LONG` dictionary words (`src.len() >= 15`) into `MaybeUninit<u8>`.
+/// Zero-PLT inline copy for `LONG` dictionary words (`src.len() >= 15`) directly via `dst_ptr`
+/// without reborrowing a `&mut [MaybeUninit<u8>]` slice.
+///
+/// # Safety
+/// Caller guarantees `dst_ptr` is valid for writes up to `at + src.len()` bytes and disjoint from `src`.
 #[inline(always)]
-pub(crate) fn write_long_inline_uninit(dst: &mut [MaybeUninit<u8>], at: usize, src: &[u8]) {
+pub(crate) unsafe fn write_long_inline_ptr(dst_ptr: *mut u8, at: usize, src: &[u8]) {
     let len = src.len();
-    debug_assert!(at + len <= dst.len());
-    // SAFETY: `at + len <= dst.len()`, `src` is a valid initialized slice disjoint from `dst`.
+    // SAFETY: Caller guarantees `at + len` is within `dst_ptr`'s writable allocation and disjoint from `src`.
     unsafe {
-        let d = dst.as_mut_ptr().add(at).cast::<u8>();
+        let d = dst_ptr.add(at);
         let s = src.as_ptr();
         if len <= 32 {
             if len >= 16 {
@@ -113,6 +141,17 @@ pub(crate) fn write_long_inline_uninit(dst: &mut [MaybeUninit<u8>], at: usize, s
             let tail = std::ptr::read_unaligned(s.add(len - 32).cast::<[u8; 32]>());
             std::ptr::write_unaligned(d.add(len - 32).cast::<[u8; 32]>(), tail);
         }
+    }
+}
+
+/// Zero-PLT inline copy for `LONG` dictionary words (`src.len() >= 15`) into `MaybeUninit<u8>`.
+#[inline(always)]
+pub(crate) fn write_long_inline_uninit(dst: &mut [MaybeUninit<u8>], at: usize, src: &[u8]) {
+    let len = src.len();
+    debug_assert!(at + len <= dst.len());
+    // SAFETY: `at + len <= dst.len()`, `src` is a valid initialized slice disjoint from `dst`.
+    unsafe {
+        write_long_inline_ptr(dst.as_mut_ptr().cast::<u8>(), at, src);
     }
 }
 
@@ -1882,12 +1921,16 @@ impl<'a, const FUSED: bool> PageSettlementUninit<'a, FUSED> {
             }
             let first = at + first_rel as usize;
             if shift != 0 {
-                // When `top` is `Some(safe_top)`, `end <= safe_top <= raw_n < out.capacity()`,
-                // so reallocation never occurs while unread tail pages live in `out`.
+                // When `top` is `Some(safe_top)`, `end <= safe_top < raw_n < out.capacity()`,
+                // so unread tail pages live in `out` and reallocation is structurally forbidden.
                 // When `top` is `None` (post-evac), `ensure_uninit_cap` preserves `[0..cur_d]`.
-                // SAFETY: `out[0..cur_d]` is 100% initialized and `out.len() == 0`.
-                unsafe {
-                    ensure_uninit_cap(out, cur_d, end + OUT_SLACK);
+                if top.is_none() {
+                    // SAFETY: `out[0..cur_d]` is 100% initialized, `out.len() == 0`, post-evacuation.
+                    unsafe {
+                        ensure_uninit_cap(out, cur_d, end + OUT_SLACK);
+                    }
+                } else {
+                    debug_assert!(end + OUT_SLACK <= out.capacity());
                 }
                 debug_assert!(end <= out.capacity());
                 // SAFETY: `first <= cur_d`, `first + shift + (cur_d - first) == end <= out.capacity()`.
@@ -2057,8 +2100,12 @@ fn spell_evac_u16_settle_uninit<const FUSED: bool>(
                                     write_long_inline_uninit(buf, d, val);
                                     d += val.len();
                                 } else {
+                                    let l = usize::from(len);
+                                    if d + l > ceiling {
+                                        return None;
+                                    }
                                     write_slot16_uninit(buf, d, &slots[cw]);
-                                    d += usize::from(len);
+                                    d += l;
                                 }
                             }
                             break;
@@ -2083,8 +2130,12 @@ fn spell_evac_u16_settle_uninit<const FUSED: bool>(
                     write_long_inline_uninit(buf, d, value);
                     d += value.len();
                 } else {
+                    let l = usize::from(len);
+                    if d + l > ceiling {
+                        return None;
+                    }
                     write_slot16_uninit(buf, d, &slots[w]);
-                    d += usize::from(len);
+                    d += l;
                 }
             }
         }
@@ -2303,12 +2354,25 @@ pub(crate) fn try_walk_u16_settle_uninit<const FUSED: bool>(
             }
             let mut wi = 0usize;
             while wi < cnt {
-                // SAFETY: `d + (cnt - wi) * INLINE <= safe_top`, `out[0..safe_top]` and
-                // `out[base..base + cnt * 2]` (`base >= safe_top`) are strictly disjoint,
-                // `[base..base + cnt * 2]` was initialized by Phase 1, and every code `< widths.len()`.
+                // SAFETY: `raw_uninit_slice(out, n + OUT_SLACK).split_at_mut(safe_top)` yields
+                // strictly disjoint `head` (`[0..safe_top)`) and `tail` (`[safe_top..n + OUT_SLACK)`),
+                // `d + (cnt - wi) * INLINE <= safe_top`, `[base..base + cnt * 2]` (`base >= safe_top`)
+                // was initialized by Phase 1, and every code `< widths.len()`.
                 let hit = unsafe {
-                    let page_bytes = std::slice::from_raw_parts(out.as_ptr().add(base), cnt * 2);
-                    spell_codes_until_long(page_bytes, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    let (head, tail) = raw_uninit_slice(out, n + OUT_SLACK).split_at_mut(safe_top);
+                    let page_bytes = std::slice::from_raw_parts(
+                        tail.as_ptr().add(base - safe_top).cast::<u8>(),
+                        cnt * 2,
+                    );
+                    spell_codes_until_long(
+                        page_bytes,
+                        wi,
+                        cnt,
+                        head.as_mut_ptr().cast::<u8>(),
+                        d,
+                        slots,
+                        widths,
+                    )
                 };
                 match hit {
                     ChunkHit::Done(new_d) => {
