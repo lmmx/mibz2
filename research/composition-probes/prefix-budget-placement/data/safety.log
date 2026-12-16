@@ -1,0 +1,7 @@
+allocation + growth + shrink + drop checks passed
+null allocation recovered
+allocation + growth + shrink + drop checks passed
+initialization mutation detected error: Undefined Behavior: reading memory at alloc969[0x0..0x1], but memory is uninitialized at [0x0..0x1], and this operation requires initialized memory
+length mutation detected thread 'main' (1000) panicked at zero_check.rs:8:5:
+capacity mutation detected thread 'main' (1000) panicked at zero_check.rs:8:5:
+empty mutation detected error: Undefined Behavior: creating allocation with size 0

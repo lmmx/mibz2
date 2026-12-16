@@ -1,0 +1,32 @@
+id = "release-0-5-30-history"
+title = "Record and verify the three 0.5.30 History views and read the team threshold"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/", "docs/scripts/test_bench_release_scaling.py"]
+mechanisms = ["release-0530-history"]
+needs_louis = ""
+question = """
+Remaining check after #3522 and 2026-12-15-release-0-5-30-crossover.md:
+on a network with access to https://lmmx.github.io/mibz2/benchmarks/history/
+verify fresh and returning profiles and switching among the three live views.
+Check the 0.5.30 selection (or its entry if a later version has arrived).
+The deployed assets passed locally. Direct HTTP here returned 403. Record the
+live result before closing. No new runs or republishing.
+
+Read back the four runs at v0.5.30 = py-0.5.30 = 93b115bb4d762c13f052dc874b8626c327c4bd72, queued by #3512 and #3514. See the publication delta. Apply docs/RELEASING.md §§5–6.
+
+Verify each archive at the receipt's evidence commit against both digests, release sources and inputs. Commit the unmodified recorded directories for the three separate public contracts. Check their default selections in fresh and returning profiles after deployment and after switching views. Read the team crossover and the reporting-only dense-anchor panel. Carry forward the release reader review and the downstream bump under the downstream repository's own rules.
+"""
+why = """
+Five threads is outside the standard comparison. Preserve the eight-count grid and the separate five-thread evidence so readers can see where the change applies.
+"""
+stop_test = """
+Do not rerun a failed, missing or delayed attempt. Preserve its receipts and diagnose it. Apply the frozen team test, CPU safeguard and physical-core limit. No adoption of a research arm. Record any outstanding live checks explicitly.
+"""
+done_when = """
+All three verified records are on master and shown in the correct live views, the crossover disposition is recorded and downstream work is complete or handed off with its exact remaining step.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3512", "https://github.com/lmmx/mibz2/pull/3514"]
