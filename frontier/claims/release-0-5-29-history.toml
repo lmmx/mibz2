@@ -1,0 +1,29 @@
+id = "release-0-5-29-history"
+title = "0.5.29's History follow-up: release scaling, decode_parallel and in-memory readbacks, and the downstream bump"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3484
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/"]
+mechanisms = ["release-0529-history"]
+needs_louis = ""
+question = """
+0.5.29 is published at v0.5.29 = py-0.5.29 = 13b237d2 (delta 2026-12-15-release-0-5-29-published.md). Its RELEASING §5 runs are queued (#3465) with ready tags at 13b237d2, through the release-reference gate: `bench-release-scaling` (v0.5.29 against py-0.5.28), `bench-release-decode-parallel` (v0.5.29 against v0.5.28) and `bench-release-in-memory` (v0.5.29).
+
+Steps:
+1. Read back the three runs from their `evidence.json` receipts: verify each SHA-256 against the receipt and sidecar, copy each `recorded/` directory into `bench/release-scaling/`, `bench/release-decode-parallel/` and `bench/release-in-memory/`, and add the scaling result as one sentence to the CHANGELOG [0.5.29] section.
+2. After the site deploys, check that History's Release scaling, Whole-output decode_parallel and In-memory reader views open on 0.5.29 in a fresh and a returning browser profile, each keeping its own run when switching.
+3. The downstream bump (§6.2): mibz2 0.5.29 in lmmx/wikidata-pq's `reshape/Cargo.toml`, in a PR, if that repository is reachable; otherwise record it as an exact handoff.
+"""
+why = """
+Every release gets its release-scaling record on the real many-core machine; the History page is where users see it.
+"""
+stop_test = """
+Only recorded, verified runs are shown. A run that does not land within its ETA plus a reasonable margin is recorded in needs_louis (the queue runs on his workstation), not re-queued speculatively.
+"""
+done_when = """
+The three 0.5.29 runs are verified, recorded and shown live on History; the downstream bump is merged or exactly handed off.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3465"]

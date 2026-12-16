@@ -116,8 +116,7 @@ bundle must be read and judged; a queued run or green CI alone is not a pass. A 
 
 **Release priority persists through blockers** (RELEASING §2a). Follow the shortest eligible dependency
 through review, recalibration, queueing, result readback and publication before discretionary work.
-A blocked or held release does not discharge this pressure. Stabilise the candidate during final
-validation, deferring unrelated performance-input-changing merges without stopping branch work.
+A blocked or held release does not discharge this pressure. Qualify and publish the pinned candidate while development continues on master.
 Use the reviewed existing harness if mechanical helpers are pending; never waive the release gate.
 Resume on changed shared evidence, without requiring another maintainer instruction.
 

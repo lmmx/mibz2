@@ -6,6 +6,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.31](https://github.com/lmmx/mibz2/compare/v0.5.30...v0.5.31) - 2026-12-16
+
+### Performance
+
+- Wikidata at ten unpinned workers on the i9 decodes in 0.956x API time (95% interval 0.941-0.971) at 1x and 0.936x (0.924-0.948) at 4x, 4.557 to 4.868 GB/s for 838,800,784 output bytes, against the pre-placement route; other thread counts take the unchanged route.
+
+  The standard release scaling run, which times the streaming reader, found no clear change at its
+  eight counts (ten threads 1.001, interval 0.993-1.009). The whole-output `decode_parallel`
+  run on the single Wikidata corpus found none at ten threads either (0.996, 0.971-1.023);
+  the gain is measured on the larger 4x output.
+## [0.5.30](https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30) - 2026-12-15
+
+### Performance
+
+- **Less time and memory at five threads.** On Wikidata with five threads pinned to
+  five cores of an Intel i9-10900K, decoding took 72 ms, down from 111 ms in 0.5.29.
+  Wall time fell by 35% (95% interval 34–36%), CPU time by 39% and peak memory by 59%.
+  When the default decoder uses four to seven workers at the requested thread count,
+  it can now skip repeated work on long runs. The worker count and buffering stay the same.
+  The standard release scaling run skips five threads and found no clear change in
+  streaming time at the eight counts it measures.
+
+## [0.5.29](https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29) - 2026-12-15
+
+### Summary
+
+**Faster multi-thread decoding and lower peak memory.** The decoder moves each block's symbols
+from the scanner to its workers at one byte each instead of two, and Python's whole-output
+calls fill their result with several threads. On an Intel i9-10900K, against 0.5.28, Wikidata
+at 10 threads is 2% faster and text at 8 threads 4–5% faster, with peak memory lower at most
+thread counts. Output is byte-identical; no public API changes.
+
+### Performance
+
+- **Symbols travel from scanner to workers at one byte each.** The decoder hands each block's
+  Huffman symbols to its workers as one byte per symbol, with a sparse list of the rare
+  larger symbols, instead of two bytes per symbol, in the streaming reader and the in-memory
+  pool alike ([#3399](https://github.com/lmmx/mibz2/pull/3399)).
+  - **Gains.** On the i9-10900K the release check against 0.5.28 reads Wikidata 0.978
+    [0.973, 0.983] of 0.5.28's wall time at 10 threads and 0.949 [0.902, 0.999] at 12; text
+    0.968 [0.947, 0.991] at 4 threads and 0.955 [0.936, 0.975] at 8. No cell is slower beyond
+    its interval, and peak memory is lower on text at every thread count and on Wikidata at all
+    but two threads.
+- mibz2.decompress() on large outputs fills its result with up to four threads: on Wikidata (200 MiB decoded) wall time falls about 20% at four threads and 7% at two, with the same peak memory
+- **Release scaling** (i9-10900K, after publication). Against 0.5.28 on Wikidata, the streaming
+  reader is faster at four of the eight thread counts (0.5.28's wall over 0.5.29's, each with its
+  95% interval): 1.009 [1.003, 1.014] at 1 thread, 1.017 [1.003, 1.032] at 4, 1.023 [1.004, 1.042]
+  at 8 and 1.035 [1.024, 1.046] at 10, about 3% less time at 10 threads. At 2, 12, 16 and 20
+  threads it is within noise. Whole-output `decode_parallel` is within noise at six counts and
+  2.2% and 2.5% faster at 16 and 20 threads (1.022 [1.002, 1.043] and 1.025 [1.009, 1.041]).
+  Both runs (`bench/release-scaling/2026-12-16-...-0.5.29/` and
+  `bench/release-decode-parallel/2026-12-16-...-0.5.29/`) compare 0.5.29 with 0.5.28 in the older
+  release's own harness, which the first attempts could not do.
+
 ## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
 
 ### Summary

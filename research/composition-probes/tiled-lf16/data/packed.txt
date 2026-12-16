@@ -1,0 +1,12 @@
+packed-random cpu stock 1.14337 1.02748 1.27233
+packed-random cpu ramp 1.28670 1.11421 1.48590
+packed-random wall stock 1.13987 1.02259 1.27060
+packed-random wall ramp 1.28606 1.11420 1.48442
+packed-records cpu stock 1.04896 0.93038 1.18265
+packed-records cpu ramp 1.17604 1.04539 1.32302
+packed-records wall stock 1.04741 0.92926 1.18057
+packed-records wall ramp 1.17562 1.04513 1.32241
+packed-text cpu stock 1.27514 1.16509 1.39558
+packed-text cpu ramp 1.28208 1.14538 1.43509
+packed-text wall stock 1.27600 1.16674 1.39549
+packed-text wall ramp 1.28143 1.14527 1.43378

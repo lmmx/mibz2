@@ -13,6 +13,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: deploy-release
+  cancel-in-progress: false
+
 jobs:
   tag:
     name: Tag the commit and start CI on the tag

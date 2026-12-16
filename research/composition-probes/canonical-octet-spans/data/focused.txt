@@ -1,0 +1,7 @@
+running 3 tests
+test huff::spans::concrete_certificates ... ok
+test huff::spans::lane_boundaries ... ok
+test huff::spans::same_table_paths ... 1389 certified tables, 33600 runs, certified normal/EOB/error [22907, 2392, 3870], 1201 patches, 17478 overruns
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 259 filtered out; finished in 0.29s

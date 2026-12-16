@@ -122,16 +122,7 @@ DELTA_VERDICTS = {
     "incomplete",
     "not-adopted",
 }
-RECALIBRATION_PATHS = (
-    "src/open.rs",
-    "src/open/",
-    "src/parallel.rs",
-    "src/parallel/",
-    "src/bwt.rs",
-    "src/block.rs",
-    "src/runs.rs",
-    "src/runs/",
-)
+# Historical research baselines depend on this exact scope and digest format.
 PERFORMANCE_INPUT_PATHS = (
     "src",
     "python",
@@ -140,26 +131,6 @@ PERFORMANCE_INPUT_PATHS = (
     "pyproject.toml",
     "build.rs",
     "examples/ab.rs",
-)
-NON_PERFORMANCE_PREFIXES = (
-    "docs/",
-    "frontier/",
-    "tests/",
-    ".github/",
-    ".just/",
-    "bench/",
-)
-NON_PERFORMANCE_EXACT = frozenset(
-    {
-        "CHANGELOG.md",
-        "README.md",
-        "CLAUDE.md",
-        "AGENTS.md",
-        "GEMINI.md",
-        "Justfile",
-        "LICENSE",
-        "SECURITY.md",
-    }
 )
 NON_DEFAULT_LEDGER_STATES = {"experimental", "prototype", "target"}
 
@@ -2566,6 +2537,20 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
         lease = None
+    # The same holds for an admission-shaped PR (checked above) whose consolidator released
+    # before integrating, but only for the bare decision lease (well formed, owning no paths
+    # or mechanisms, never an integration/parked phase, never terminal) and only when the
+    # PR's head does not descend from its base. A descending PR keeps the lease, and with it
+    # the recorded producer. Anything else keeps its ancestry, phase and terminal refusals.
+    # The dropped lease's holder stays ineligible below: recovery is never self-review.
+    finished_decision = None
+    if (lease is not None and admission and lease.get("purpose") == "consolidation"
+            and not lease.get("_malformed") and not live(lease)
+            and lease.get("owned_paths", []) == [] and lease.get("mechanisms", []) == []
+            and lease.get("phase") is None and not lease.get("terminal")
+            and (not lease.get("base")
+                 or git("merge-base", "--is-ancestor", lease["base"], head)[0])):
+        finished_decision, lease = lease, None
     # A released reservation whose terminal records the verified merge of a different PR
     # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
     # is no part of it, so it is recovered like never-reserved work below. The previous
@@ -2628,6 +2613,15 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if by == producer and not producer_instance:
         sys.exit("refused: integration handoff requires a participant different from the producer "
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
+    if finished_decision is not None:
+        decided_by = finished_decision.get("producer", finished_decision.get("holder"))
+        decided_instance = (finished_decision.get("producer_instance")
+                            if "producer" in finished_decision
+                            else finished_decision.get("instance"))
+        if (decided_instance and instance == decided_instance) or (
+                not decided_instance and by == decided_by):
+            sys.exit("refused: integration handoff requires a participant different from the "
+                     "consolidator whose released decision lease this recovery drops")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     diff_paths = []
@@ -2860,7 +2854,16 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
-    """Recover terminal reservations before admitting new work; never release on uncertainty."""
+    """Recover terminal reservations before admitting new work; never release on uncertainty.
+
+    The inventory is re-read only after this call attempted a release write or met
+    uncertainty, never merely because an integration or parked hold exists (claim
+    admission-read-window, slice 2). Freshness: every acquisition (claim, investigation,
+    take-review, renew, editorial acquire) pushes atomically against the admission epoch the
+    caller read before `all_holds`, so a later rival acquisition fails the caller's push; the
+    writes that skip the epoch only release or park a lease, so an unrefreshed view can only
+    over-count live holds and refuse, never admit a conflict.
+    """
     refresh = False
     master_ok = True
     has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
@@ -2871,7 +2874,6 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
-            refresh = True
             try:
                 pr = read_pr(lease["pr"])
                 if pr.get("state") == "closed" and isinstance(pr.get("merged"), bool):
@@ -2882,6 +2884,8 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
                             head = pr_head
                     elif _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
                         head = pr["head"]["sha"]
+                    # A release write is attempted: re-read even if it ends uncertainly.
+                    refresh = True
                     finish_review(cid, lease["pr"], head, cancelled=not pr["merged"])
             except (SystemExit, KeyError, TypeError, ValueError):
                 print(
@@ -4575,13 +4579,10 @@ def _commits_since_tag():
     experimental_only = bool(commits) and not default_commits
     recal = False
     if default_commits:
-        rc_d, changed = git("diff", "--name-only", f"{tag}..origin/master", "--", *RELEASE_PATHS)
-        if rc_d == 0:
-            recal = any(
-                any(overlaps(p, rp) for rp in RECALIBRATION_PATHS)
-                for p in changed.splitlines()
-                if p.strip()
-            )
+        rc_d, changed = git_bytes(
+            "diff", "--name-only", "--no-renames", "-z", tag, "origin/master", "--",
+        )
+        recal = rc_d != 0 or bool(classify_release_paths(_decode_git_paths(changed))["worker_cost"])
     return {
         "tag": tag,
         "commits": commits,
@@ -4594,74 +4595,45 @@ def _commits_since_tag():
 
 
 def _load_preflight_classifier():
-    """Dynamically reuse bench/release_preflight.py's classify_paths when present."""
-    mod_path = REPO / "bench" / "release_preflight.py"
-    if not mod_path.is_file():
-        return None
-    try:
-        import importlib.util
+    """Use the same release inputs as the publication verifier."""
+    import importlib.util
 
-        spec = importlib.util.spec_from_file_location("_mibz2_release_preflight", mod_path)
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "_mibz2_release_inputs", REPO / "bench" / "release_inputs.py",
+        )
         if spec is None or spec.loader is None:
             return None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        fn = getattr(mod, "classify_paths", None)
-        return fn if callable(fn) else None
+        return mod.classify_paths
     except Exception:
         return None
 
 
+def _decode_git_paths(raw):
+    import os
+
+    return [os.fsdecode(path) for path in raw.split(b"\0") if path]
+
+
 def classify_release_paths(paths):
-    """Classify changed paths into performance inputs, worker-cost (§5c), and safe metadata."""
-    # Strip a leading "./" or "/" only: str.lstrip("./") would also eat the dot of
-    # .gitignore, .claude/ or .github/ and misclassify them.
-    norm = [
-        str(p).strip().removeprefix("./").lstrip("/") for p in paths if str(p).strip()
-    ]
+    """Fail closed if the shared release input classifier cannot be loaded."""
+    norm = sorted(set(str(p) for p in paths if p))
     fn = _load_preflight_classifier()
     if fn is not None:
-        try:
-            res = fn(norm)
-            if isinstance(res, dict):
-                perf = list(
-                    res.get("performance_relevant")
-                    or res.get("performance_paths")
-                    or res.get("performance")
-                    or []
-                )
-                worker = list(res.get("worker_cost_paths") or res.get("worker_cost") or [])
-                non_perf = list(res.get("non_performance_paths") or res.get("non_performance") or [])
-                if perf or worker or non_perf or not norm:
-                    return {
-                        "performance_inputs": perf,
-                        "worker_cost": worker,
-                        "non_performance": non_perf,
-                        "source": "bench/release_preflight.py",
-                    }
-        except Exception:
-            pass
-    perf, worker, non_perf = [], [], []
-    for p in norm:
-        if any(overlaps(p, rp) for rp in PERFORMANCE_INPUT_PATHS):
-            perf.append(p)
-            if any(overlaps(p, wp) for wp in RECALIBRATION_PATHS):
-                worker.append(p)
-        elif p in NON_PERFORMANCE_EXACT or any(p.startswith(pref) for pref in NON_PERFORMANCE_PREFIXES):
-            non_perf.append(p)
-        else:
-            # Fail closed: unknown top-level paths count as performance-relevant.
-            perf.append(p)
+        res = fn(norm)
+        return {**res, "performance_inputs": res["performance_relevant"]}
     return {
-        "performance_inputs": perf,
-        "worker_cost": worker,
-        "non_performance": non_perf,
-        "source": "frontier-builtin",
+        "performance_inputs": norm,
+        "worker_cost": norm,
+        "non_performance": [],
+        "error": "release input classifier unavailable",
     }
 
 
 def performance_input_fingerprint(ref="origin/master"):
-    """Compute a stable SHA-256 fingerprint of performance-input files at `ref`."""
+    """Read the stable fingerprint used by existing research baselines."""
     rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
     if rc_c != 0 or not commit:
         return {
@@ -4694,54 +4666,57 @@ def performance_input_fingerprint(ref="origin/master"):
     }
 
 
-def candidate_invalidation_check(pinned_commit, current_ref="origin/master"):
-    """Check whether `current_ref` invalidates a candidate validated at `pinned_commit`."""
-    pin_fp = performance_input_fingerprint(pinned_commit)
-    cur_fp = performance_input_fingerprint(current_ref)
-    if pin_fp["error"] or cur_fp["error"]:
-        return {
-            "invalidated": None,
-            "safe_metadata_only": False,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": pin_fp["error"] or cur_fp["error"],
-        }
-    if pin_fp["commit"] == cur_fp["commit"]:
-        return {
-            "invalidated": False,
-            "safe_metadata_only": True,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": None,
-        }
-    rc, diff = git("diff", "--name-only", pin_fp["commit"], cur_fp["commit"])
-    if rc != 0:
-        return {
-            "invalidated": None,
-            "safe_metadata_only": False,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": f"git diff failed between {pinned_commit} and {current_ref}: {diff}",
-        }
-    changed = [line.strip() for line in diff.splitlines() if line.strip()]
-    classified = classify_release_paths(changed)
-    invalidated = pin_fp["full_sha256"] != cur_fp["full_sha256"] or bool(
-        classified["performance_inputs"]
-    )
+def release_input_fingerprint(ref="origin/master"):
+    """Fingerprint the same tree inputs used for release evidence transfer."""
+    import os
+
+    rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+    rc_t, tree = git_bytes("ls-tree", "-rz", "--full-tree", commit) if rc_c == 0 else (1, b"")
+    records = {os.fsdecode(row.split(b"\t", 1)[1]): row for row in tree.split(b"\0") if row}
+    classified = classify_release_paths(records)
+    error = classified.get("error")
+    if rc_t != 0:
+        error = f"cannot read tree for {ref}"
+    digest = None
+    if not error:
+        relevant = set(classified["performance_inputs"])
+        digest = hashlib.sha256(
+            b"\0".join(sorted(row for path, row in records.items() if path in relevant))
+        ).hexdigest()
     return {
-        "invalidated": invalidated,
-        "safe_metadata_only": not invalidated,
-        "changed_perf_paths": classified["performance_inputs"],
+        "fingerprint": digest[:16] if digest else None,
+        "full_sha256": digest,
+        "ref": ref,
+        "commit": commit if rc_c == 0 else None,
+        "error": error,
+    }
+
+
+def candidate_invalidation_check(pinned_commit, current_ref="origin/master"):
+    """Test evidence transfer to a replacement candidate, never the validity of the pin."""
+    pin_fp = release_input_fingerprint(pinned_commit)
+    cur_fp = release_input_fingerprint(current_ref)
+    error = pin_fp["error"] or cur_fp["error"]
+    classified = {"performance_inputs": [], "non_performance": []}
+    if not error:
+        rc, diff = git_bytes(
+            "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
+            pin_fp["commit"], cur_fp["commit"], "--",
+        )
+        if rc:
+            error = f"cannot diff {pinned_commit}..{current_ref}"
+        else:
+            classified = classify_release_paths(_decode_git_paths(diff))
+            error = classified.get("error")
+    changed = classified["performance_inputs"]
+    return {
+        "invalidated": None if error else bool(changed),
+        "safe_metadata_only": not error and not changed,
+        "changed_perf_paths": changed,
         "changed_non_perf_paths": classified["non_performance"],
         "pinned_fp": pin_fp["fingerprint"],
         "current_fp": cur_fp["fingerprint"],
-        "error": None,
+        "error": error,
     }
 
 
@@ -4801,14 +4776,6 @@ def _release_dependency_ids(rel, claims_by_id):
         if _is_release_gate_claim(claims_by_id[dep_id]):
             found.append(dep_id)
     return list(dict.fromkeys(found)), []
-
-
-def _claim_touches_performance_inputs(c):
-    """Whether a claim's `owned_paths` intersect candidate performance inputs."""
-    paths = c.get("owned_paths") or []
-    if not paths:
-        return False
-    return bool(classify_release_paths(paths)["performance_inputs"])
 
 
 def release_completion_state(
@@ -4932,7 +4899,7 @@ def release_completion_state(
         return result
 
     tag = info["tag"]
-    fp_info = performance_input_fingerprint("origin/master")
+    fp_info = release_input_fingerprint("origin/master")
     fp_note = f"perf-fp {fp_info['fingerprint']}" if fp_info["fingerprint"] else "perf-fp unknown"
     entries = queue_state.get("entries") or []
     queued_recipes = {r for r, _, _ in entries}
@@ -5187,9 +5154,14 @@ def release_completion_state(
         ready_pin = ready_tags.get(preflight_recipe)
         stale_ready_pin = bool(explicit_pin and ready_pin and ready_pin != explicit_pin)
         active_pin = explicit_pin or ready_pin or ""
+        # Drift reports whether the evidence would transfer to master. The
+        # release still targets the immutable pin.
         pin_invalidation = (
             candidate_invalidation_check(active_pin, "origin/master") if active_pin else None
         )
+        pin_reachable = not active_pin or git(
+            "merge-base", "--is-ancestor", active_pin, "origin/master",
+        )[0] == 0
 
         # Fail-closed when queue or PR discovery is unavailable: retain visible release pressure!
         if queue_unavailable or pr_unavailable:
@@ -5243,7 +5215,7 @@ def release_completion_state(
                 f"stale ready/{preflight_recipe} tag ({ready_pin[:8]} != candidate_pin {explicit_pin[:8]})"
             )
 
-        # Record candidate_validation lock info when a valid candidate is pinned
+        # Report evidence transfer separately from the pinned release's next step.
         if active_pin and pin_invalidation and pin_invalidation["error"] is None:
             result["candidate_validation"] = {
                 "release_id": rel_id,
@@ -5251,9 +5223,8 @@ def release_completion_state(
                 "pin_sha": active_pin,
                 "fingerprint": pin_invalidation["pinned_fp"],
                 "current_fingerprint": pin_invalidation["current_fp"],
-                "invalidated": bool(pin_invalidation["invalidated"]),
+                "replacement_requires_validation": bool(pin_invalidation["invalidated"]),
                 "changed_perf_paths": pin_invalidation["changed_perf_paths"],
-                "scope": list(PERFORMANCE_INPUT_PATHS),
             }
 
         if missing_dep_ids:
@@ -5267,22 +5238,11 @@ def release_completion_state(
             action_parts.append(
                 f"release-in-progress: {own_tag} not yet tagged; preflight evidence invalid/unreadable ({ev_info['error']}); fix/verify before advancing"
             )
-        elif pin_invalidation is not None and pin_invalidation["error"]:
+        elif not pin_reachable:
             stage_key = "unknown"
-            blockers.append(pin_invalidation["error"])
+            blockers.append("candidate pin is not reachable from origin/master")
             action_parts.append(
-                f"release-in-progress: {own_tag} not yet tagged; candidate pin {active_pin[:8]} unverifiable ({pin_invalidation['error']})"
-            )
-        elif pin_invalidation is not None and pin_invalidation["invalidated"]:
-            stage_key = "gate-failed"
-            changed_s = ", ".join(pin_invalidation["changed_perf_paths"][:4]) or "performance inputs"
-            blockers.append(
-                f"candidate pin {active_pin[:8]} invalidated by {changed_s} "
-                f"(fp {pin_invalidation['pinned_fp']} -> {pin_invalidation['current_fp']})"
-            )
-            action_parts.append(
-                f"release-in-progress: {own_tag} candidate pin {active_pin[:8]} invalidated by {changed_s}; "
-                f"re-pin {preflight_recipe} at current master ({fp_note})"
+                f"release-in-progress: {own_tag} candidate {active_pin[:8]} is not on origin/master"
             )
         elif rel_pr_failed:
             stage_key = "gate-failed"
@@ -5348,7 +5308,7 @@ def release_completion_state(
             hold_note = f"; hold/{preflight_recipe} set" if preflight_recipe in hold_tags else ""
             action_parts.append(
                 f"release-in-progress: {own_tag} exact candidate {active_pin[:8]} ({fp_note}) queued via "
-                f"{preflight_recipe} awaiting i9 bundle{sup_note}{hold_note}; defer unrelated performance-input merges (branch/metadata work OK)"
+                f"{preflight_recipe} awaiting i9 bundle{sup_note}{hold_note}"
             )
         else:
             # Preparing or blocked on named gate(s)
@@ -5435,18 +5395,14 @@ def format_release_completion_lines(rel_state):
     lines = list(rel_state.get("summary_lines") or ["- nothing"])
     cv = rel_state.get("candidate_validation")
     if cv:
-        if cv.get("invalidated"):
+        lines.append(
+            f"- Candidate validation active for {cv['tag']} at {cv['pin_sha'][:8]} "
+            f"(input fingerprint {cv['fingerprint']})."
+        )
+        if cv["replacement_requires_validation"]:
             lines.append(
-                f"- Candidate validation INVALIDATED: pin {cv['pin_sha'][:8]} "
-                f"(perf-fp {cv['fingerprint']} -> {cv['current_fingerprint']}); "
-                f"changed: {', '.join(cv['changed_perf_paths'][:5])}"
-            )
-        else:
-            lines.append(
-                f"- Candidate validation active for {cv['tag']} at {cv['pin_sha'][:8]} "
-                f"(perf-fp {cv['fingerprint']}, scope: {', '.join(cv['scope'])}): "
-                "defer unrelated performance-input merges until published; "
-                "independent branch work, required fixes, and metadata-only merges continue"
+                "- Substituting current master would change qualification inputs: "
+                + ", ".join(cv["changed_perf_paths"][:5])
             )
     return lines
 
@@ -5964,8 +5920,6 @@ def render(full=False):
     out += ["", "## Awaiting review or merge", ""] + ordered_reviews
     out += ["", "## Workstation replenishment pressure", ""] + format_pressure_lines(pressure)
     out += ["", "## Result-to-release", ""] + format_result_to_release_lines(r2r)
-    cv = rel_state.get("candidate_validation")
-    cv_active = bool(cv and not cv.get("invalidated"))
     c_over, c_cands = consolidation_state(
         claims, all_holds, r2r.get("effective_priority"), pending=pending
     )
@@ -5994,18 +5948,7 @@ def render(full=False):
         rows = []
         for c in sel:
             ep = eff_p.get(c["id"]) if state == "open" else None
-            line = row(c, ep)
-            if (
-                cv_active
-                and state == "open"
-                and c["id"] not in rel_state["release_critical_ids"]
-                and _claim_touches_performance_inputs(c)
-            ):
-                line += (
-                    f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
-                    f"{cv['fingerprint']}; branch work OK]"
-                )
-            rows.append(line)
+            rows.append(row(c, ep))
         out += ["", f"## {title}", ""] + (rows or ["- none"])
     cols = [[c["id"] for c in cards if c.get("stage") == s] for s in STAGES]
     out += ["", "## The blog board", ""]
@@ -6738,16 +6681,7 @@ def brief(can, rules=False, full=False):
     print("\n## Result-to-release\n" + "\n".join(format_result_to_release_lines(r2r)))
     eff_p = {**pressure["effective_priority"], **r2r["effective_priority"]}
     tiers = pressure["tiers"]
-    cv = rel_state.get("candidate_validation")
-    cv_active = bool(cv and not cv.get("invalidated"))
     rel_crit = rel_state["release_critical_ids"]
-
-    def _is_deferred_perf(c):
-        return (
-            cv_active
-            and c["id"] not in rel_crit
-            and _claim_touches_performance_inputs(c)
-        )
 
     take = [
         c
@@ -6773,7 +6707,6 @@ def brief(can, rules=False, full=False):
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
             0 if c["id"] in rel_crit else 1,
-            1 if _is_deferred_perf(c) else 0,
             0 if c["priority"] == 1 else 1,
             tiers.get(c["id"], 9),
             c["priority"],
@@ -6797,11 +6730,6 @@ def brief(can, rules=False, full=False):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
         suffix = f", stage {c['stage']}" if "stage" in c else ""
-        if _is_deferred_perf(c):
-            suffix += (
-                f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
-                f"{cv['fingerprint']}; branch work OK]"
-            )
         print(row(c, eff_p.get(c["id"])) + suffix)
     if path_blocked:
         print(

@@ -559,7 +559,9 @@ impl StreamDecoder {
     ///   eager one (`UNPINNED_LAZY_FROM`: at 6 from 0.5.7, at 4 from 0.5.8, at 5 and 7 from
     ///   §76).
     ///
-    /// A forced plan is never replaced by them either.
+    /// With four through seven requested workers, an untrimmed default uses
+    /// `OpenCells` at the same worker count and window. Explicit and forced
+    /// plans keep their own choice of kernel.
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
@@ -588,6 +590,8 @@ impl StreamDecoder {
             };
             if let Some((n, lazy)) = cell {
                 Self::workers(n, window(Plan::Workers(n), threads, slots, true), k, lazy)
+            } else if plan.open_at_full_count(threads, forced) {
+                Self::workers(threads, slots, k, true)
             } else {
                 Self::defaulted(plan, window(plan, threads, slots, false), k)
             }
@@ -722,7 +726,7 @@ impl StreamDecoder {
         match plan {
             // (the service core and the pipelined teams are never a plan of workers, so
             // `new` would take `planned` here: `workers(n, slots, k, true)`)
-            Plan::Workers(n) if plan.lazy() => {
+            Plan::Workers(n) if plan.lazy() || plan.open_at_full_count(threads, forced) => {
                 let w = window(plan, threads, slots, false);
                 let mut dec = Self::workers_with::<I>(n, w, k);
                 dec.threads = plan.threads();
@@ -734,7 +738,7 @@ impl StreamDecoder {
     }
 
     /// Whether this decoder's workers take the lazy kernels' route (`workers`, a plan of
-    /// `LAZY_FROM_THREADS` workers or more, or `new`'s trimmed workers on the measured i9):
+    /// `LAZY_FROM_THREADS` workers or more, or `new`'s full-count 4–7 or trimmed workers):
     /// `OpenCells`, or `LazyCells` itself (a bench arm's), read from the kernel its workers were
     /// launched with
     #[doc(hidden)]
@@ -3096,6 +3100,12 @@ impl Plan {
     pub fn lazy(&self) -> bool {
         matches!(*self, Plan::Workers(n) if n >= LAZY_FROM_THREADS)
     }
+
+    /// Only the default with one worker per requested thread, after the
+    /// measured trims. Keep `lazy()` as the contract for explicit plans.
+    fn open_at_full_count(self, threads: usize, forced: bool) -> bool {
+        !forced && (4..=7).contains(&threads) && self == Plan::Workers(threads)
+    }
 }
 
 /// The service core's counts (`StreamDecoder::service_counts`)
@@ -4005,6 +4015,28 @@ mod service_tests {
         let mut z = Z.to_vec();
         z[at[s] + 4 + 6] ^= 0x10;
         (z, (at[s] as u64 + 4) * 8)
+    }
+
+    #[test]
+    fn middle_defaults_preserve_bytes_and_first_error() {
+        let mut cases = vec![
+            Z.to_vec(),
+            Z[..Z.len() / 2].to_vec(),
+            Z[..Z.len() - 3].to_vec(),
+        ];
+        cases.extend((0..4).map(|i| flipped(i).0));
+        for k in [Kernels::scalar(), Kernels::detect()] {
+            for (case, z) in cases.iter().enumerate() {
+                for t in 4..=7 {
+                    let eager = StreamDecoder::workers(t, 4 * t, k, false);
+                    let want = run(&eager, z);
+                    let candidate =
+                        with_machine(Machine::default(), || StreamDecoder::new(t, 4 * t, k));
+                    assert!(candidate.is_lazy());
+                    assert_eq!(run(&candidate, z), want, "case {case}, {t} workers, {k:?}");
+                }
+            }
+        }
     }
 
     /// A hub as `service_with_fault` makes it, with no threads: `lookahead` blocks of
@@ -5139,9 +5171,9 @@ mod plan_tests {
         (d.kernel, d.threads, d.window(), d.pipelined, d.is_service())
     }
 
-    /// Master's default decoder before the seven lazy workers (at 945a806a, #481's trim):
-    /// the service core at its target; else the plan, past the cores on the measured i9 one
-    /// worker fewer with the window scaled to them; built as `defaulted` builds the plan
+    /// Expected default outside the measured trims. The historical reference
+    /// predates the seven-worker trim (945a806a); change only its kernel at full
+    /// worker counts 4 through 7. Derive that expectation apart from dispatch.
     fn masters(t: usize, slots: usize, k: Kernels, m: &Machine) -> StreamDecoder {
         with_machine(m.clone(), || {
             let plan = Plan::for_threads(t);
@@ -5158,8 +5190,100 @@ mod plan_tests {
                 Plan::Workers(n) if trimmed => Plan::Workers(n - 1),
                 plan => plan,
             };
+            if matches!(plan, Plan::Workers(4..=7)) && plan.threads() == t {
+                return StreamDecoder::workers(t, slots, k, true);
+            }
             StreamDecoder::defaulted(plan, window(plan, t, slots, trimmed), k)
         })
+    }
+
+    /// `decode_parallel` itself takes the direct route at the cell (a valid stream builds no
+    /// decoder and returns production's bytes), and a damaged one is refused whole and
+    /// returns production's exact error from the one decoder it builds; off the cell it
+    /// builds its decoder as before.
+    #[test]
+    fn decode_parallel_takes_the_direct_route_at_the_cell_only() {
+        let i9 = Machine::service_target();
+        let mut x = 0x2545f4914f6cdd1du64;
+        let raw: Vec<u8> = (0..3_000_000)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x % 7) as u8 + b'a'
+            })
+            .collect();
+        let enc = crate::placed::tests::bzip2(&raw, "-1");
+        let (out, b) = observe_builds(|| {
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap())
+        });
+        assert_eq!(out, raw);
+        assert!(b.is_empty(), "the direct route builds no decoder: {b:?}");
+        let mut bad = enc.clone();
+        let at = bad.len() / 2;
+        bad[at] ^= 0x10;
+        let want =
+            crate::decode_parallel_shaped(&bad, 10, crate::whole::Shape::for_input(bad.len()));
+        let (got, b) =
+            observe_builds(|| with_machine(i9.clone(), || crate::decode_parallel(&bad, 10)));
+        assert!(want.is_err());
+        assert_eq!(
+            got.map_err(|e| e.to_string()),
+            want.map_err(|e| e.to_string())
+        );
+        assert_eq!(
+            b.len(),
+            1,
+            "a refusal leaves production's one decoder: {b:?}"
+        );
+        // off the cell: the old route, one decoder
+        let (out, b) = observe_builds(|| {
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 4).unwrap())
+        });
+        assert_eq!(out, raw);
+        assert_eq!(b.len(), 1, "{b:?}");
+    }
+
+    /// The direct contiguous placement (#3486) asks for the threads requested, as the
+    /// measured adapter did (the weight rule then caps it at ten, or eight on dense
+    /// streams), not the nine workers the old pool takes on the service topology (#3529):
+    /// admission is only the eligibility test.
+    #[test]
+    fn direct_placement_keeps_the_measured_width() {
+        let i9 = Machine::service_target();
+        let mut x = 0x9e3779b97f4a7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        // six words at random: about 19x, so the compressed bits are below the row weight,
+        // which is the Wikidata projection (ten); five letters at random: about 3x (eight)
+        let words: Vec<Vec<u8>> = (0..6)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let mut dense = Vec::new();
+        while dense.len() < 6_000_000 {
+            dense.extend_from_slice(&words[(next() % 6) as usize]);
+        }
+        let sparse: Vec<u8> = (0..4_000_000).map(|_| (next() % 5) as u8 + b'a').collect();
+        for (raw, want) in [(&dense, 10), (&sparse, 8)] {
+            let enc = crate::placed::tests::bzip2(raw, "-1");
+            for t in [10, 12, 16, 20] {
+                let (out, used) =
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t))
+                        .unwrap_or_else(|| panic!("direct placement refused at {t}"));
+                assert_eq!(&out, raw, "{t}");
+                assert_eq!(used, want, "{t}: workers the attempt used, never nine");
+            }
+            // off the cell the old route is untouched and nothing is attempted
+            for t in [1, 4, 8, 9] {
+                assert!(
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t)).is_none()
+                );
+            }
+        }
     }
 
     /// The unpinned cells from 10 threads (#145, the Researcher's REVIEW 6943617731, then
@@ -5240,7 +5364,12 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
+            // (the pool's direct contiguous placement, #3486, builds no stream decoder where
+            // it is admitted; where it refuses, the stream decoder is the one built)
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (8, 32),
+                "{t}: {b:?}"
+            );
         }
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
         // is `new`'s decoder, and with another it differs in the kernel alone
@@ -5292,7 +5421,7 @@ mod plan_tests {
             clmul: true,
         };
         let i9 = Machine::service_target();
-        let counts = [1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
+        let counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
         let same = |what: &str, m: &Machine, t: usize, k: Kernels| {
             for slots in [4 * t, 40] {
                 let got = with_machine(m.clone(), || StreamDecoder::new(t, slots, k));
@@ -5664,9 +5793,8 @@ mod plan_tests {
     ///   0.8531 [0.8024, 0.9071] of eager 6/24's).
     ///
     /// Through `StreamDecoder::new`, `BzReader::parallel` and `decode_parallel`, the output
-    /// the same. Every other cell at 6 is as before: another mask, a quota, other kernels or
-    /// another machine keep the plan's six eager workers (`Cells`); and the plan itself, and
-    /// `LAZY_FROM_THREADS`, are unchanged
+    /// the same. Outside those trims the six default workers also use
+    /// `OpenCells`; the explicit plan and `LAZY_FROM_THREADS` are unchanged.
     #[test]
     fn the_six_thread_cells_from_0_5_7() {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -5677,7 +5805,6 @@ mod plan_tests {
             clmul: true,
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
-        let cells = std::any::type_name::<crate::bwt::Cells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
         assert!(!Plan::Workers(6).lazy() && !Plan::Workers(5).lazy());
         assert_eq!((TRIMMED_AT_SIX, UNPINNED_AT_SIX), (5, 6));
@@ -5726,7 +5853,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
-        // everywhere else at 6: the plan's six eager workers, as before
+        // At 6 elsewhere the plan keeps all six workers, now on OpenCells.
         let mut quota = Machine::service_target();
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
@@ -5743,7 +5870,7 @@ mod plan_tests {
             let dec = with_machine(m.clone(), || StreamDecoder::new(6, 24, k));
             assert_eq!(
                 (dec.kernel, dec.threads(), dec.window()),
-                (cells, 6, 24),
+                (open, 6, 24),
                 "{what}"
             );
             dec.close();
@@ -5760,9 +5887,8 @@ mod plan_tests {
     ///   (`mibz2-occ-3-12`) from 0.5.26 (`bench-recalibrate-0525-osf`).
     ///
     /// Through `StreamDecoder::new`, `BzReader::parallel` and `decode_parallel`, the output
-    /// the same. Every other cell at 4 is as before: another mask, a quota, other kernels or
-    /// another machine keep the plan's four eager workers (`Cells`); and the plan itself, and
-    /// `LAZY_FROM_THREADS`, are unchanged
+    /// the same. Outside those trims the four default workers also use
+    /// `OpenCells`; the explicit plan and `LAZY_FROM_THREADS` are unchanged.
     #[test]
     fn the_four_thread_cells_from_0_5_8() {
         if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
@@ -5773,7 +5899,6 @@ mod plan_tests {
             clmul: true,
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
-        let cells = std::any::type_name::<crate::bwt::Cells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
         assert!(!Plan::Workers(4).lazy() && !Plan::Workers(3).lazy());
         assert_eq!((TRIMMED_AT_FOUR, UNPINNED_AT_FOUR), (3, 4));
@@ -5834,7 +5959,7 @@ mod plan_tests {
             assert_eq!(out, service_tests::want(), "{what}");
             assert_eq!((b[0].threads, b[0].window), (n, 4 * n as u64), "{what}");
         }
-        // everywhere else at 4: the plan's four eager workers, as before
+        // At 4 elsewhere the plan keeps all four workers, now on OpenCells.
         let mut quota = Machine::service_target();
         quota.quota = Quota::Cpus(20.0);
         for (what, m, k) in [
@@ -5851,7 +5976,7 @@ mod plan_tests {
             let dec = with_machine(m.clone(), || StreamDecoder::new(4, 16, k));
             assert_eq!(
                 (dec.kernel, dec.threads(), dec.window()),
-                (cells, 4, 16),
+                (open, 4, 16),
                 "{what}"
             );
             dec.close();
@@ -5957,7 +6082,11 @@ mod plan_tests {
                     })
                 });
                 assert_eq!(out, service_tests::want(), "{what} decode_parallel at {t}");
-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
+                // (a stream decoder is built unless the pool's direct placement is admitted)
+                assert!(
+                    b.is_empty() || (b[0].threads, b[0].window) == (wn, ww as u64),
+                    "{what} {t}: {b:?}"
+                );
                 let w12 = with_machine(m.clone(), || {
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both)
                 });
@@ -6069,6 +6198,43 @@ mod plan_tests {
         assert!(!whole_machine(&Machine::default()));
         assert!(!unpinned_trims(6) && !unpinned_trims(8) && !unpinned_trims(9));
         assert!(unpinned_trims(10) && unpinned_trims(64));
+    }
+
+    #[test]
+    fn open_middle_workers_keep_explicit_plans_and_windows() {
+        let k = Kernels::detect();
+        let open = std::any::type_name::<crate::bwt::OpenCells>();
+        let eager = std::any::type_name::<crate::bwt::Cells>();
+        let alternate = std::any::type_name::<crate::bwt::W12LazyCells>();
+        for t in 4..=7 {
+            let p = Plan::Workers(t);
+            assert!(!p.lazy());
+            assert!(!p.open_at_full_count(t + 1, false));
+            assert!(!PIPELINED_PLAN.open_at_full_count(t, false));
+            let machine = Machine::default();
+            for slots in [t, 2 * t + 1, 4 * t] {
+                with_machine(machine.clone(), || {
+                    let dec = StreamDecoder::new(t, slots, k);
+                    assert_eq!(shape(&dec), (open, t, slots as u64, false, false));
+                    dec.close();
+                    let mirror =
+                        StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, slots, k);
+                    assert_eq!(shape(&mirror), (alternate, t, slots as u64, false, false));
+                    mirror.close();
+                    let explicit = StreamDecoder::planned(p, slots, k);
+                    assert_eq!(shape(&explicit), (eager, t, slots as u64, false, false));
+                    explicit.close();
+                    with_plan(p, || {
+                        let forced = StreamDecoder::new(t, slots, k);
+                        assert_eq!(shape(&forced), (eager, t, slots as u64, false, false));
+                        forced.close();
+                    });
+                });
+            }
+        }
+        let five = with_machine(Machine::pinned_i9(5), || StreamDecoder::new(5, 20, k));
+        assert_eq!(shape(&five), (open, 5, 20, false, false));
+        five.close();
     }
 
     /// Workers invert with lazy letters exactly from `LAZY_FROM_THREADS` of them: by the

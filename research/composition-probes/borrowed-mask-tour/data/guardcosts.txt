@@ -1,0 +1,42 @@
+guard-onebyte prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 78.6986 96.1515 82056.0
+plain wall ms,process ms,rss KiB 75.0534 96.0135 82074.0
+stream wall ms,process ms,rss KiB 77.1403 85.375 82034.0
+prefix plain 1.0392 0.90298 1.13182 3 1.00618 0.99946
+prefix stream 1.01755 0.93232 1.1687 3 1.04159 0.99995
+guard-pattern prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 104.7032 252.964 67062.0
+plain wall ms,process ms,rss KiB 95.2801 244.5655 64394.0
+stream wall ms,process ms,rss KiB 110.3526 269.4065 65610.0
+prefix plain 1.0511 0.73513 1.27792 4 1.03901 1.01117
+prefix stream 0.97084 0.68666 1.20727 4 0.93841 1.00929
+guard-random prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 162.6886 443.2375 69938.0
+plain wall ms,process ms,rss KiB 202.0274 544.074 72956.0
+stream wall ms,process ms,rss KiB 194.7647 522.4855 69612.0
+prefix plain 0.80699 0.68862 1.00053 6 0.80164 0.94898
+prefix stream 0.83543 0.64055 1.05569 6 0.86617 1.00898
+guard-records prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 224.0481 616.7215 81146.0
+plain wall ms,process ms,rss KiB 264.9149 662.241 80622.0
+stream wall ms,process ms,rss KiB 219.6954 574.6715 81298.0
+prefix plain 0.84483 0.72387 1.00313 6 0.90894 0.99995
+prefix stream 1.05119 0.87765 1.20286 3 1.08349 0.98632
+guard-runs prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 52.009 60.1585 42440.0
+plain wall ms,process ms,rss KiB 47.0105 57.794 42404.0
+stream wall ms,process ms,rss KiB 50.1514 66.759 42676.0
+prefix plain 1.14303 1.01473 1.47309 1 1.08798 0.99906
+prefix stream 1.09401 0.73332 1.38359 3 0.95799 0.99484
+guard-text prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 110.4966 297.9285 72908.0
+plain wall ms,process ms,rss KiB 111.5234 296.0655 72984.0
+stream wall ms,process ms,rss KiB 113.6421 299.283 73394.0
+prefix plain 1.0333 0.91107 1.10731 3 1.04134 1.0056
+prefix stream 0.95918 0.75878 1.19076 4 1.006 1.00087
+guard-textx8 prefix 8 pool 0
+prefix wall ms,process ms,rss KiB 780.2831 2322.9945 343596.0
+plain wall ms,process ms,rss KiB 808.2799 2417.583 344908.0
+stream wall ms,process ms,rss KiB 790.096 2187.3345 344350.0
+prefix plain 0.98334 0.85635 1.0224 6 0.96555 0.99366
+prefix stream 0.96812 0.92171 1.18491 5 0.97627 1.00073
