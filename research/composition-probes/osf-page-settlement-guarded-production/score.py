@@ -65,6 +65,8 @@ def carry(plan: dict, pin: str) -> None:
             "stage.py",
             "child.sh",
             "validate.py",
+            "score.py",
+            "test_score.py",
         )
     ]
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
@@ -125,6 +127,15 @@ def verify(bundle: Path, plan: dict, pin: str) -> dict[tuple[str, int], list[dic
 
     for b, row in enumerate(rows):
         machine = row["machine"]
+        env = machine.get("env") or {}
+        require(
+            env.get("cores") == 10 and len(env.get("cpus_allowed") or []) == 20,
+            "not unrestricted 10-core/20-CPU i9 topology",
+        )
+        require(
+            (env.get("cpu_quota") or {}).get("state") == "unlimited",
+            "CPU quota active; direct placement requires unlimited quota",
+        )
         require(machine["files"] == m["files"], "corpus digest mismatch")
         for path in [m["ab"], *m["builds"]]:
             sha = machine["executables"][path]
@@ -134,19 +145,23 @@ def verify(bundle: Path, plan: dict, pin: str) -> dict[tuple[str, int], list[dic
             )
         require(row["effort_seconds"] <= plan["batch_seconds"], "batch overrun")
         for s in row["samples"]:
-            stem = s["file"]
+            require(s["file"] in m["files"], f"unexpected corpus path {s['file']}")
+            stem = Path(s["file"]).stem
             require(stem in EXPECTED_HASH, f"unexpected corpus stem {stem}")
             require(
                 s["termination"] == "success" and s["hash"] == EXPECTED_HASH[stem],
                 f"wrong hash or error on {stem}",
             )
-            for key in ("api_s", "read_s", "last_byte_s", "wall", "cpu", "rss_kb"):
-                x = s[key]
-                require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
-            end = s["read_s"] + s["api_s"]
-            require(end <= s["wall"] + 0.0001, "impossible timing")
             arm = s["arm"].split("@")[0]
             require(arm in EXPECTED_ARMS, f"unexpected arm {arm}")
+            keys = ("api_s", "read_s", "last_byte_s", "wall", "cpu", "rss_kb")
+            if arm.endswith("-whole"):
+                keys = (*keys, "verify_s")
+            for key in keys:
+                x = s.get(key)
+                require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
+            end = s["read_s"] + s["api_s"] + (s["verify_s"] if arm.endswith("-whole") else 0.0)
+            require(end <= s["wall"] + 0.0001, "impossible timing")
             grid[(stem, s["threads"], b, s["round"])][arm] = s
 
     by_cell: dict[tuple[str, int], list[dict[str, dict]]] = {}
@@ -222,6 +237,7 @@ def decision(by_cell: dict[tuple[str, int], list[dict[str, dict]]]) -> str:
     w10 = by_cell[("wikidata", 10)]
     w10_whole_api = whole_ratios(w10, "api_s")
     w10_whole_wall = whole_ratios(w10, "wall")
+    w10_lent_api = lent_ratios(w10, "api_s")
     w10_lent_wall = lent_ratios(w10, "wall")
 
     def improves(r: tuple[float, float, float], thr: float) -> bool:
@@ -239,6 +255,8 @@ def decision(by_cell: dict[tuple[str, int], list[dict[str, dict]]]) -> str:
         and w10_whole_api["composed/selfdesc"][2] < 1.0
         and w10_whole_api["composed/settle"][2] < 1.0
         and not adverse(w10_whole_wall["composed/stock"])
+        and not adverse(w10_whole_wall["composed/selfdesc"])
+        and not adverse(w10_lent_api["composed/stock"])
         and not adverse(w10_lent_wall["composed/stock"])
     )
     if comp_ok:

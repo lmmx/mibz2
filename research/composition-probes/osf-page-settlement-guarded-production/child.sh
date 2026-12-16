@@ -45,7 +45,13 @@ if [[ ! -e "$cache" ]]; then
       cp "$work/t/release/examples/ab" "$work/$a-child"
     done
     cd "$work"
+    rm -rf "$work/t" "$work/stock" "$work/settle" "$work/selfdesc" "$work/composed"
     sha256sum stock-child settle-child selfdesc-child composed-child >manifest
+    [[ "$(awk '{print $1}' manifest | sort -u | wc -l)" -eq 4 ]] || {
+      echo "osf-settled-guarded: expected 4 distinct child binaries"
+      cat manifest
+      exit 2
+    }
     echo "osf-settled-guarded $pin $(cat manifest)"
   ) >&2
   [[ "$(git -C "$root" rev-parse HEAD)" == "$pin" ]] || exit 2

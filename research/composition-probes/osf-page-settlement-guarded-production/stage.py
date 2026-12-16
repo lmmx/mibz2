@@ -1239,6 +1239,82 @@ pub(crate) mod budget;""",
             crate::ErrorKind::BlockCrc { .. },
         ));
     }
+
+    #[cfg(feature = "osf-page-settle")]
+    #[test]
+    fn settled_buffer_reuse_mixed_blocks_and_high_expansion_retry() {
+        // 1. Mixed concatenated stream reusing ONE Buffer across Open-settled -> non-Open random
+        //    -> Open-settled blocks, proving `buf.settled_crc` resets cleanly on recycled buffers.
+        let mut open_raw = Vec::with_capacity(260_000);
+        let mut x = 0xCAFE_BABEu32;
+        for i in 0..3_800u32 {
+            x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let h = x >> 16;
+            use std::io::Write;
+            let _ = write!(
+                open_raw,
+                "{{id:Q{i:06},type:item,rev:{h:05},tag:0000{},v:11111,lang:en}}\n",
+                (b'a' + (h % 26) as u8) as char
+            );
+        }
+        let mut rand_raw = Vec::with_capacity(120_000);
+        let mut y = 0xDEAD_BEEFu32;
+        for _ in 0..120_000 {
+            y = y.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            rand_raw.push((y >> 24) as u8);
+        }
+        let enc_open = bzip2(&open_raw, "-2");
+        let enc_rand = bzip2(&rand_raw, "-2");
+        let mut mixed_enc = Vec::new();
+        mixed_enc.extend_from_slice(&enc_open);
+        mixed_enc.extend_from_slice(&enc_rand);
+        mixed_enc.extend_from_slice(&enc_open);
+        let mut mixed_want = Vec::new();
+        mixed_want.extend_from_slice(&open_raw);
+        mixed_want.extend_from_slice(&rand_raw);
+        mixed_want.extend_from_slice(&open_raw);
+
+        let k = Kernels::detect();
+        let bits = candidates(&mixed_enc, 2).unwrap();
+        let mut dec = Decoder::default();
+        let mut buf = Buffer::default();
+        let mut flags = Vec::new();
+        let mut got = Vec::new();
+        for &bit in &bits {
+            let plan = dec.plan(&mixed_enc, bit, 2, &mut buf, k).expect("plan");
+            flags.push(buf.settled_crc.is_some());
+            let start = got.len();
+            got.resize(start + plan.len, 0);
+            let crc = buf.finish(&mut got[start..], k).expect("finish");
+            assert_eq!(crc, plan.crc);
+        }
+        assert!(flags.contains(&true), "expected settled Open blocks in mixed stream");
+        assert!(flags.contains(&false), "expected unsettled random block in mixed stream");
+        assert_eq!(got, mixed_want);
+        let (budget_got, _) = budget::attempt_budget(&mixed_enc, 4, MAX_OUTPUT).expect("budget");
+        assert_eq!(budget_got, mixed_want);
+
+        // 2. High-expansion RLE1 (> 2*n post-RLE1 length) must cleanly fall back (Retry -> Raw ->
+        //    rle::plan -> Buffer::finish) with exact bytes and CRC in direct placement and public
+        //    `decode_parallel` (even when `budget`'s 24x compressed-size cap defers to production).
+        let mut exp_raw = Vec::with_capacity(600_000);
+        for i in 0..2_200u32 {
+            let b = b'a' + (i % 26) as u8;
+            exp_raw.extend(std::iter::repeat_n(b, 250));
+        }
+        let exp_enc = bzip2(&exp_raw, "-2");
+        let exp_bits = candidates(&exp_enc, 2).unwrap();
+        let mut exp_got = Vec::new();
+        for &bit in &exp_bits {
+            let plan = dec.plan(&exp_enc, bit, 2, &mut buf, k).expect("exp plan");
+            let start = exp_got.len();
+            exp_got.resize(start + plan.len, 0);
+            let crc = buf.finish(&mut exp_got[start..], k).expect("exp finish");
+            assert_eq!(crc, plan.crc);
+        }
+        assert_eq!(exp_got, exp_raw);
+        assert_eq!(crate::decode_parallel(&exp_enc, 4).unwrap(), exp_raw);
+    }
 }
 
 pub(crate) mod budget;""",
