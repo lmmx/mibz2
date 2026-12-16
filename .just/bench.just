@@ -2633,6 +2633,16 @@ bench-pool-ideal-delivery:
 validate-bench-prefix-budget-placement-i9:
     python3 -B research/composition-probes/prefix-budget-placement/validate.py
 
+# The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
+# commit its queue row pins, built, and planned by the code the recipe runs, the older
+# release's own driver included (bench/release_plan_validate.py). Test CI runs these once
+# for every queue row; the workstation admits only those argument sets.
+validate-bench-release-scaling NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-scaling mibz2 {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
