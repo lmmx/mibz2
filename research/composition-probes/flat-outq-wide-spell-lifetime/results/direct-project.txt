@@ -1,0 +1,15 @@
+project-census binary 533aa12d30b13d2f95db986db92445a5735303e39df2bc8f00337f7583233e78
+project output 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+project plans 1724
+project raw 838826228
+project edits 48116
+project gap 38729904
+project osf 932
+project osf_raw 838790648
+project settled 0
+project late_scan 35580
+project late_crc 35568
+project projected 932
+project projected_raw 838790648
+project placed 838800784
+project width 10

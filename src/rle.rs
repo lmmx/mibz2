@@ -388,7 +388,7 @@ impl<'a> Expand<'a> {
 
 /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
 /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
-fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
     runs.clear();
     #[cfg(target_arch = "x86_64")]
     {

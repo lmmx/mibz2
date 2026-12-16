@@ -1,0 +1,15 @@
+carried-census binary e04b88b4bf8eebbc1b27793c4d3ae59346dcbd36898d7d0ba15e285f1060ad5c
+carried output 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+carried plans 1724
+carried raw 838826228
+carried edits 48116
+carried gap 445486340
+carried osf 932
+carried osf_raw 838790648
+carried settled 0
+carried late_scan 838826228
+carried late_crc 838800784
+carried projected 0
+carried projected_raw 0
+carried placed 838800784
+carried width 10

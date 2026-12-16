@@ -1,0 +1,27 @@
+id = "release-0-5-32"
+title = "Release 0.5.32: the #3491 direct-page spelling and fused settlement, the first shipped whole-output decode_parallel above 5 GB/s on Wikidata x4"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "631ac4bf1da89f204908f27955cd4b8661880d51"
+previous_release = "020a96d397ab50d6d3a02b93d129cb3b36fab5af"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0532"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.32 by docs/RELEASING.md (owner instruction 16 December 2026: no release without a measured Wikidata x4 speedup). The qualified change is the production port of the reviewed #3491 screen (#3577, master 631ac4bf): direct-page spelling, packed-u16 evacuation, bounds-free chase, AVX2 slot8 kernel and 8 KiB local fused RLE1+CRC settlement of the freshly spelled bytes. Evidence: the screen bench-direct-spell-fused-clmul-i9 (fused/stock API 0.9307) and the integrated comparison of 631ac4bf against released 0.5.31 on the shipped whole-output decode_parallel, Wikidata x4, 10 unrestricted threads, both on the direct route: API 0.9363 [0.9246, 0.9481] (170.8 to 160.7 ms, 5.22 GB/s), wall 0.9595, CPU 0.938, RSS 0.998 (bundle 02d156d1, 2026-12-16-direct-spell-port-x4-readback.md).
+
+Gates still to pass, in order of the shortest path: the section 5c worker-count sweep (bench-recalibrate-0532 from bench/recalibrate-0532, the 0.5.31 design re-pinned), the section 3.5 physical preflight against v0.5.31 (bench-release-preflight), the paired CI benchmark and green candidate checks, then Deploy Release, publication checks and the post-release x4 comparison (bench-release-decode-parallel-x4 v0.5.32 v0.5.31). Further qualified Wikidata improvements go to 0.5.33; do not hold this release for them.
+"""
+why = """
+The candidate removes about 6% of the shipped decoder's API time and CPU on Wikidata x4 with unchanged memory; publishing it moves the released API from 4.91 to 5.22 GB/s.
+"""
+stop_test = """
+A section 3.5 VALID FAIL or a section 5c adoption blocks publication: isolate the cause and revert, retune or hold it; never re-run to chase a pass. A VM-only result never qualifies production.
+"""
+done_when = """
+0.5.32 is on crates.io, PyPI and docs.rs with a measured x4 comparison against 0.5.31, the release delta records gates, pins and evidence, and further improvements have durable continuations.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3577", "https://github.com/lmmx/mibz2/pull/3491", "https://github.com/lmmx/mibz2/pull/3586"]

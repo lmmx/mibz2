@@ -2668,6 +2668,15 @@ validate-bench-prefix-budget-placement-i9:
 
 # Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
 validate-bench-direct-spell-fused-clmul-i9:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Spent once the candidate is in src (its production port): the overlay no longer applies, and
+    # the screen's evidence was taken at its ready pin.
+    if ! git apply --check research/composition-probes/direct-spell-fused-clmul-settlement/candidate.patch 2>/dev/null \
+       && grep -q 'fn spell_codes_until_long' src/open/out_tail_tour.rs; then
+      echo "validate-bench-direct-spell-fused-clmul-i9: the candidate is already in src; the screen ran at its ready pin"
+      exit 0
+    fi
     python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
 
 # The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
@@ -2686,6 +2695,10 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
+
+# All four batch plans and all eight compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
+validate-bench-interval-rle1-tilecrc-i9:
+    python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
 
 # Both batch plans and all four compiled arms of the #3481 deferred interval tour follow-up.
 validate-bench-deferred-interval-tour-i9:
