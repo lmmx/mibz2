@@ -1,0 +1,11 @@
+action = "integrate-transfer-pr3485"
+by = "codex"
+claim = "decoder-composition--zero-outq-band-direct-osf"
+critical = false
+declared_at = 1797435393
+dep = "pr:3485@c7ee8396e70cd3858b2f1c478c680d7796c88946"
+independent = false
+key = "decoder-composition--zero-outq-band-direct-osf--integrate-transfer-pr3485"
+next = "Inspect #3485 at c7ee8396e70cd3858b2f1c478c680d7796c88946. Read transfer/README.md and SAFETY.md. Reacquire this investigation if needed and finish its squash under OPERATIONS exact-head and equivalent CI gates. Preserve both VM HOLDs, partial extended testing and zero workstation spend. No experiment rerun or qualification."
+priority = 3
+state = "waiting"
