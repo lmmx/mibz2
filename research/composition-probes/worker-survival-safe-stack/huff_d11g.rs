@@ -1,10 +1,12 @@
-#![deny(unsafe_op_in_unsafe_fn)]
+#![forbid(unsafe_code)]
 //! Clean self-contained `#3475 D11g` direct-window 1-lane Huffman engine:
 //! - Fixed-size `&mut [u8; WIN_LEN]` (`4096 + 16`) direct window into `SymBuf.bytes`
 //!   (eliminates `chunk` staging and `Patches::flush` double-write; zero unsafe ops in body).
 //! - Kraft-gated speculative 4-step quad leaves (`Fixed7x4` / `Fixed8x4`) when `mass >= 900/1024`.
 //! - 5-step single-symbol direct-window leaf for non-quad `!multi` groups.
-//! - Runtime BMI2 detection on x86_64 with safe fallback on non-BMI2 / other architectures.
+//! - The original benchmark at 0afb91df used BMI2 target-feature leaves. These
+//!   ordinary Rust versions retain the runtime selection but use the build target's
+//!   instruction set. No historical H timing is claimed for this version.
 
 use crate::bits::{Bits, Reg};
 use crate::block::{SymBuf, MAX_GROUPS};
@@ -55,9 +57,8 @@ fn decode_slow_1lane(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_multi_bmi2(
+fn leaf_1lane_multi(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -128,9 +129,8 @@ unsafe fn leaf_1lane_multi_bmi2(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_single5_bmi2(
+fn leaf_1lane_single5(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -170,9 +170,8 @@ unsafe fn leaf_1lane_single5_bmi2(
 }
 
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "bmi2")]
 #[inline(never)]
-unsafe fn leaf_1lane_quad_bmi2<const D: u32>(
+fn leaf_1lane_quad<const D: u32>(
     lut: &[u32; 1024],
     data: &[u8],
     out: &mut [u8; WIN_LEN],
@@ -271,10 +270,7 @@ pub(crate) fn decode_runs_direct_1lane(
                         let win: &mut [u8; WIN_LEN] =
                             (&mut out_buf[out..out + WIN_LEN]).try_into().unwrap();
                         let mut wrote = 0usize;
-                        // SAFETY: caller verified `is_x86_feature_detected!("bmi2")`.
-                        let slow = unsafe {
-                            leaf_1lane_multi_bmi2(lut, data, win, &mut r, stop, &mut wrote)
-                        };
+                        let slow = leaf_1lane_multi(lut, data, win, &mut r, stop, &mut wrote);
                         out += wrote;
                         rem -= wrote;
                         if let Some(e) = slow {
@@ -300,13 +296,10 @@ pub(crate) fn decode_runs_direct_1lane(
                         let win: &mut [u8; WIN_LEN] =
                             (&mut out_buf[out..out + WIN_LEN]).try_into().unwrap();
                         let mut wrote = 0usize;
-                        // SAFETY: caller verified `is_x86_feature_detected!("bmi2")`.
-                        let slow = unsafe {
-                            if qm == QuadMode::Fixed7x4 {
-                                leaf_1lane_quad_bmi2::<7>(lut, data, win, &mut bp, stop, &mut wrote)
-                            } else {
-                                leaf_1lane_quad_bmi2::<8>(lut, data, win, &mut bp, stop, &mut wrote)
-                            }
+                        let slow = if qm == QuadMode::Fixed7x4 {
+                            leaf_1lane_quad::<7>(lut, data, win, &mut bp, stop, &mut wrote)
+                        } else {
+                            leaf_1lane_quad::<8>(lut, data, win, &mut bp, stop, &mut wrote)
                         };
                         out += wrote;
                         rem -= wrote;
@@ -335,10 +328,7 @@ pub(crate) fn decode_runs_direct_1lane(
                         let win: &mut [u8; WIN_LEN] =
                             (&mut out_buf[out..out + WIN_LEN]).try_into().unwrap();
                         let mut wrote = 0usize;
-                        // SAFETY: caller verified `is_x86_feature_detected!("bmi2")`.
-                        let slow = unsafe {
-                            leaf_1lane_single5_bmi2(lut, data, win, &mut r, stop, &mut wrote)
-                        };
+                        let slow = leaf_1lane_single5(lut, data, win, &mut r, stop, &mut wrote);
                         out += wrote;
                         rem -= wrote;
                         if let Some(e) = slow {
