@@ -1,0 +1,12 @@
+bounded-random cpu stock 0.98041 0.84396 1.13893
+bounded-random cpu ramp 0.84935 0.75758 0.95224
+bounded-random wall stock 0.98044 0.84398 1.13897
+bounded-random wall ramp 0.84821 0.75556 0.95223
+bounded-records cpu stock 0.82576 0.66277 1.02884
+bounded-records cpu ramp 0.91579 0.81072 1.03447
+bounded-records wall stock 0.91121 0.61431 1.35159
+bounded-records wall ramp 1.01046 0.72494 1.40842
+bounded-text cpu stock 0.91855 0.79772 1.05768
+bounded-text cpu ramp 0.83155 0.63735 1.08493
+bounded-text wall stock 0.91066 0.79071 1.04880
+bounded-text wall ramp 0.83066 0.63672 1.08368

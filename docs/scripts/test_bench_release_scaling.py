@@ -93,6 +93,20 @@ class Lineage(unittest.TestCase):
             names = [d.name for d in brs.newest_first(list(root.iterdir()))]
             self.assertEqual(names, ["2026-11-21-cpu-0.5.10", "2026-11-21-cpu-0.5.9", "2026-11-19-cpu-0.5.8"])
 
+    def test_a_run_recovered_late_does_not_displace_the_newest_release(self):
+        # 0.5.29's runs were recorded on 16 December, after 0.5.30's on the 15th: the view
+        # opens on the newest release, never on the most recently dated run
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            walls = {v: {1: 1.0} for v in ("0.5.27", "0.5.28", "0.5.29", "0.5.30")} | {ANCHOR: {1: 2.0}}
+            write_run(root, "2026-12-15-cpu-0.5.30", "0.5.30", "0.5.29", walls, date="2026-12-15")
+            write_run(root, "2026-12-16-cpu-0.5.29", "0.5.29", "0.5.28", walls, date="2026-12-16")
+            write_run(root, "2026-12-15-cpu-0.5.28", "0.5.28", "0.5.27", walls, date="2026-12-15")
+            names = [d.name for d in brs.newest_first(list(root.iterdir()))]
+            self.assertEqual(
+                names, ["2026-12-15-cpu-0.5.30", "2026-12-16-cpu-0.5.29", "2026-12-15-cpu-0.5.28"]
+            )
+
     def test_recorded_runs(self):
         """The recorded i9 runs reproduce the coordinator's figures for 0.2.1 over 0.3.0.
 
@@ -256,8 +270,13 @@ class DecodeParallel(unittest.TestCase):
         ms = screen["milestone"]
         self.assertAlmostEqual(x4["mbps"][ms["arm"]][str(ms["threads"])] / 1000, 6.30, places=2)
         self.assertLess(x4["change"]["lent"]["10"][2], 0)  # faster beyond noise
-        self.assertFalse([r for r in asset["runs"] if r["id"] in {x["id"] for x in im}])
-        self.assertFalse([r for r in asset["decode_parallel"]["runs"] if r["id"] in {x["id"] for x in im}])
+        # IDs are directory names within a view. All three jobs can finish on
+        # the same host and date at the same release, giving the same name.
+        self.assertEqual(im, [brs.im_data(p) for p in brs.im_records()])
+        for r in asset["runs"] + asset["decode_parallel"]["runs"]:
+            self.assertNotIn("release", r)  # only in-memory records name one release
+            for corpus in r["corpora"].values():
+                self.assertTrue(set(brs.IM_ARMS).isdisjoint(corpus["mbps"]))
         self.assertIn("838,800,784 bytes of output", brs.IM_OUT.read_text())
 
 
