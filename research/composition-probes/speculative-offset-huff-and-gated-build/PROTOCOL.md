@@ -216,3 +216,33 @@ active minutes if the whole earlier 71m31s lease interval is reserved.
 The custody limit is earlier than 15:55 UTC. No queue, workstation,
 production, root default or release edits. Evidence remains local VM
 research only.
+
+### 8.1 Conditional rescue before any paid timings
+
+The generated join loop contains 95 straight-line instructions for
+three steps, against 80 for four steps in stock. The two hot paths each
+have three stack references. A second variable-position store, a
+variable shift and more frequent refills would erase the development
+depth saving if instruction throughput dominated. If the new scan
+loses, test one representation that eliminates that second store **and**
+the variable shift selecting the suffix action.
+
+The proposed join adds a prepacked correction to the stock command.
+A correction supplies at most 3−c further ordinary bytes, an increment
+to the count and the difference in length, where c is the left command's
+count. Those fields fit in the free symbol slots, count and low nibble.
+Use one 10-bit right key, bits [0,2) and [7,15). The overlap partitions
+the 1,024 roots into 32 classes. For each class choose the pair (c,d)
+with the greatest number of left slots among c in 1..2 and d in 7..10,
+breaking ties by smaller c then smaller d. This admits a single common
+correction per right key and completely determines membership at build
+time from the left table. Every other left slot costs a step too.
+
+Run the oracle first on development only with membership and output
+correction supplied, a three-step batch of at most nine symbols and the
+same gating and tail rules. Count a second, less constrained diagnostic
+where each left root may use its own exact correction for free. Require
+at least the original 15% depth saving on the realizable class rule
+before writing a constructor. Otherwise stop here. An earned build
+retains the same exactness and price tests as section 8. No other rescue,
+new mechanism or extension to the compute budget.

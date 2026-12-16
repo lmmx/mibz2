@@ -62,3 +62,41 @@ Prediction before held data or timing: narrow will remove 18–24% of
 serial roots on blocks [215,431). The extra root bandwidth and variable
 shift will make the paid scan slower unless the branch and refill savings
 cover them. No projected x4 API speedup is booked.
+
+## Replay and representation
+
+The [historical replay](overlap/results/replay.txt) passed all four
+suites at the recovered source. The R4 status line still names three
+arms, though its two single-lane passes (D7 and D11g) and two two-lane
+passes account for the 1,960 block-arm checks. The separate full-output
+R4 checks cover D7 and D10. These are semantic checks only.
+
+The [new replay](overlap/README.md) builds a copy of the actual scanner,
+then compiles 256 right-hand words from the ordinary roots and recodes
+their fast left neighbours. Given root length d, let the right byte be x
+at offset 7. For d in 7 through 10, field d−7 uses the low 15−d bits of
+x. Pad on the right, look up the first ordinary symbol, and accept it
+only if its length fits **before** padding and its rank is below 16.
+All completions then have that first symbol. The field holds the new
+absolute advance, an extra count bit and its rank. Otherwise it holds d.
+Four 11-bit fields occupy bits 0–43.
+
+The remaining twenty bits pack identities for every earlier boundary.
+Place 4 at bit 44, 6 at 52 and 5 at 60. Shifting by 44, 45 or 46
+extracts 4, 2 or 1. Shifting by 52 or 53 extracts 6 or 3. Shifting by
+60 extracts 5 with zero fill. All six have an unset extra count bit.
+The discarded rank field can contain anything. Low six bits of the
+fast left word encode the shift selector. Those selectors are disjoint
+from ordinary depths 1–10 so a single table reverses them in the tail.
+Special roots never change. A fresh refill admits 56 live bits, enough
+for three 15-bit joint steps, with at most twelve symbols consumed.
+An ordinary slow case uses at most ten bits or replenishes the reader.
+No symbol can cross a selector run and EOB always takes the stock path.
+
+The [debug audit](overlap/results/audit.csv) verified all 2,521 active
+table instances including 1,024 deliberately irregular books. For each
+of the 256 suffix words it checked six identities and 4 + 8 + 16 + 32
+possible root completions, 42,594,816 checks in all. The independent
+reference was bitwise canonical decoding. It also verified that the
+recoding round-trips and that disabling the gate after a build does not
+leave it active.

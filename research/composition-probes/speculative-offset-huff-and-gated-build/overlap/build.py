@@ -36,6 +36,40 @@ def build(arm: str) -> None:
         append(src / "block.rs", (HERE / "oracle.rs").read_text())
         append(src / "lib.rs", "fn main() { block::census(); }")
         flags = ["-Copt-level=2", "-Cdebug-assertions=yes"]
+    elif arm == "audit":
+        from graft import graft
+
+        graft(huff)
+        replace(
+            huff, "        self.prepare_suffix(build_triples);",
+            """        let before = self.lut;
+        self.prepare_suffix(build_triples);
+        self.prove_suffix(before);""",
+        )
+        append(huff, (HERE / "audit.rs").read_text())
+        append(src / "lib.rs", "fn main() { huff::audit(); }")
+        flags = ["-Copt-level=2", "-Cdebug-assertions=yes"]
+    elif arm in ("stock", "join"):
+        if arm == "join":
+            from graft import graft
+
+            graft(huff)
+        target = src / "placed/contiguous/budget.rs"
+        done = "    Some((dst, shape.workers))"
+        replace(
+            target, done,
+            """    use std::sync::atomic::Ordering::Relaxed;
+    crate::comparison::CAPACITY.store(shape.capacity, Relaxed);
+    crate::comparison::WORKERS.store(shape.workers, Relaxed);
+""" + done,
+        )
+        append(src / "lib.rs", (HERE / "driver.rs").read_text())
+        deps = Path("target/replay/release-fat/deps").resolve()
+        (clock,) = deps.glob("librustix-*.rlib")
+        flags = [
+            "-Copt-level=3", "-Ccodegen-units=1", "-Clto=fat",
+            "-L", f"dependency={deps}", "--extern", f"rustix={clock}",
+        ]
     else:
         raise ValueError(arm)
     command = [
