@@ -190,6 +190,7 @@ class FrontierSandbox:
         (fr / "flags" / "2026-11-26-initial.md").write_text(SAMPLE_FLAG)
         (self.seed / "CLAUDE.md").write_text("# Safety rules\nNever relax C2.\n")
         (self.seed / "bench").mkdir(exist_ok=True)
+        shutil.copy2(REPO_ROOT / "bench" / "release_inputs.py", self.seed / "bench")
         (self.seed / "bench" / "workstation-queue.txt").write_text("# repo: lmmx/mibz2\n")
         (self.seed / "bench" / "gate.frozen").write_text("threshold = 0.05\n")
         (self.seed / "docs").mkdir(exist_ok=True)
@@ -2723,6 +2724,99 @@ class TestFrontierStress(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm:
                 mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]])
             self.assertIn("consolidation hold decides", str(cm.exception))
+
+    def test_take_review_recovers_admission_pr_with_finished_consolidation_lease(self) -> None:
+        """An admission-shaped PR whose consolidator released before integrating is recoverable.
+
+        admission-pr-consolidation-lease-ancestry (incident 2026-12-03T002100Z-a6a2405, #2405):
+        the bare decision lease's base is master at the consolidation decision, which an older
+        admission PR cannot descend from. Only a released or expired, pathless, mechanism-free,
+        phase-less, non-terminal consolidation lease is dropped; everything else refuses as before.
+        """
+        author = self.sb.clone("admission-author")
+        _git(author, "switch", "-c", "admit-idea-one")
+        card = author / "frontier" / "claims" / "idea-one.toml"
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# admit', 1))
+        _git(author, "add", str(card))
+        _git(author, "commit", "-m", "admit idea-one")
+        _git(author, "push", "origin", "HEAD:refs/pull/71/head")
+        head = _git(author, "rev-parse", "HEAD")
+        # An implementation-shaped PR of the same idea claim (case 6).
+        _git(author, "switch", "-c", "implement-idea-one", "origin/master")
+        impl = author / "src" / "idea_one.rs"
+        impl.parent.mkdir(parents=True, exist_ok=True)
+        impl.write_text("// implementation\n")
+        _git(author, "add", str(impl))
+        _git(author, "commit", "-m", "implement idea-one")
+        _git(author, "push", "origin", "HEAD:refs/pull/72/head")
+        impl_head = _git(author, "rev-parse", "HEAD")
+
+        def pr(number, sha):
+            return {"number": number, "body": "Claim: idea-one", "head": {"sha": sha},
+                    "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+
+        mod = _load_frontier_module(self.sb.clone("admission-integrator"))
+        base_lease = {"id": "idea-one", "holder": "consolidator", "instance": "consolidator-inst",
+                      "session": "c0ffee000000", "claimed_at": "2026-12-03T00:00:00+00:00",
+                      "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [],
+                      "mechanisms": [], "base": "f" * 40, "released": True,
+                      "purpose": "consolidation"}
+
+        def reset(**changes):
+            sha = mod.holds().get("idea-one", (None, None))[0]
+            lease = {k: v for k, v in {**base_lease, **changes}.items() if v is not None}
+            self.assertTrue(mod.write_lease("idea-one", lease, sha, sha)[0])
+
+        def refused(number, sha, message):
+            before = mod.holds()["idea-one"]
+            with mock.patch.object(mod, "read_pr", return_value=pr(number, sha)):
+                with self.assertRaises(SystemExit) as cm:
+                    mod.take_review("idea-one", number, sha, "integrator", 1)
+            self.assertIn(message, str(cm.exception))
+            self.assertEqual(mod.holds()["idea-one"], before)
+
+        merge_base = _git(self.sb.clone("admission-mb"), "merge-base", "origin/master", head)
+        # (1) released and (2) expired bare decision leases: unattested recovery.
+        for state in ({"released": True},
+                      {"released": False, "expires": "2000-01-01T00:00:00+00:00"}):
+            reset(**state)
+            with mock.patch.object(mod, "read_pr", return_value=pr(71, head)):
+                mod.take_review("idea-one", 71, head, "integrator", 1)
+            got = mod.holds()["idea-one"][1]
+            self.assertEqual((got["phase"], got["pr"], got["pr_head"], got["holder"]),
+                             ("integration", 71, head, "integrator"))
+            self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
+            self.assertEqual(got["purpose"], "consolidation")
+            self.assertEqual((got["owned_paths"], got["mechanisms"]), ([], []))
+            self.assertEqual(got["base"], merge_base)
+            self.assertNotIn("producer_instance", got)
+
+        # The consolidator itself stays ineligible: by instance, or by name with no instance.
+        reset(instance=mod.checkout_instance())
+        refused(71, head, "different from the consolidator")
+        reset(instance=None, holder="integrator")
+        refused(71, head, "different from the consolidator")
+        # (3) A live decision lease still refuses with the existing message.
+        reset(released=False)
+        refused(71, head, "consolidation is still held by consolidator")
+        # (4) A finished consolidation lease owning paths or mechanisms keeps its ancestry check.
+        reset(owned_paths=["frontier/tools/frontier.py"])
+        refused(71, head, "does not descend from the reserved work base")
+        reset(mechanisms=["queue"])
+        refused(71, head, "does not descend from the reserved work base")
+        # (5) An ordinary finished producer lease (no consolidation purpose) likewise.
+        reset(purpose=None)
+        refused(71, head, "does not descend from the reserved work base")
+        # A finished earlier integration of a different PR keeps its phase/terminal refusals.
+        reset(phase="parked", pr=70, pr_head="a" * 40)
+        refused(71, head, "reserved for a different PR")
+        reset(terminal="a" * 40, pr=70)
+        refused(71, head, "closed for a different PR")
+        # (6) An implementation-shaped PR of the idea claim still refuses as unadmitted.
+        reset()
+        refused(72, impl_head, "implements an unadmitted claim")
+        # (7) Exact head is still enforced.
+        refused(71, impl_head, "")
 
     def test_take_review_acquires_closing_disposition_pr(self) -> None:
         """A pending PR whose head card closes an open claim is acquirable by take-review.
@@ -5613,6 +5707,20 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn(".claude/settings.json", res["non_performance"])
         self.assertIn("docs/x.md", res["non_performance"])
 
+    def test_release_input_classification_fails_closed_without_shared_classifier(self) -> None:
+        mod = _load_frontier_module(REPO_ROOT)
+        paths = [".github/ci_scope.py", ".github/workflows/CI.yml", ".github/workflows/deploy.yml",
+                 ".just/ship.just", "examples/ab.rs", "pyproject.toml", "src/open.rs"]
+        result = mod.classify_release_paths(paths)
+        self.assertEqual(result["separate_validation"], [".github/ci_scope.py"])
+        self.assertEqual(result["measurement"], ["examples/ab.rs"])
+        self.assertIn("pyproject.toml", result["release_build"])
+        self.assertNotIn("pyproject.toml", result["worker_cost"])
+        with mock.patch.object(mod, "_load_preflight_classifier", return_value=None):
+            fallback = mod.classify_release_paths(paths)
+        self.assertEqual(fallback["performance_inputs"], sorted(paths))
+        self.assertIn("unavailable", fallback["error"])
+
     def test_ship_01_blocked_and_held_release_keep_persistent_p1(self) -> None:
         """Blocked or held untagged release retains persistent P1 in brief and status."""
         self._ev({})
@@ -5916,7 +6024,7 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn("acquired release-0-5-18", res_claim.stdout)
 
     # Fixture (6): pinned candidate + branch work, metadata-only merge, perf deferral, invalidation
-    def test_ship_06_candidate_fingerprint_metadata_safe_deferral_and_invalidation(self) -> None:
+    def test_ship_06_candidate_survives_master_drift(self) -> None:
         """Pinned candidate tolerates metadata merges, defers perf merges, and invalidates on perf edits."""
         self._ev({})
         self._reset({}, ledger_rows=[])
@@ -5976,17 +6084,15 @@ class TestShipCompletionPressure(unittest.TestCase):
         rel_1 = self._section(brief_1, "## Release due (P1)")
         self.assertIn("Candidate validation active", rel_1)
         self.assertIn(inv1["pinned_fp"], rel_1)
-        # Unrelated performance-input claim is visibly deferred (branch work OK); docs claim is NOT
+        # Active qualification does not defer other integrations.
         take_1 = self._section(brief_1, "## What you can take")
         perf_line = [ln for ln in take_1.splitlines() if "unrelated-perf" in ln][0]
         docs_line = [ln for ln in take_1.splitlines() if "docs-update" in ln][0]
-        self.assertIn("defer merge until v0.5.18 publishes", perf_line)
-        self.assertIn("branch work OK", perf_line)
+        self.assertNotIn("defer merge", perf_line)
         self.assertNotIn("defer merge", docs_line)
-        self.assertLess(take_1.index("docs-update"), take_1.index("unrelated-perf"))
-        self.assertIn("defer merge until v0.5.18 publishes", status_1)
+        self.assertNotIn("defer merge until v0.5.18 publishes", status_1)
 
-        # (b) Required correction touching src/open.rs invalidates the pinned candidate!
+        # A new product change requires validation only if selected as a replacement.
         self._commit_default_change("src/open.rs", 1299, body="// corrected kernel\n")
         r2 = self.sb.clone("ship-06-inv")
         brief_2, _, mod2 = self._run(r2, can={"shell", "rust", "repo-write"})
@@ -5995,8 +6101,8 @@ class TestShipCompletionPressure(unittest.TestCase):
         self.assertIn("src/open.rs", inv2["changed_perf_paths"])
         self.assertNotEqual(inv2["pinned_fp"], inv2["current_fp"])
         rel_2 = self._section(brief_2, "## Release due (P1)")
-        self.assertIn("gate-failed", rel_2)
-        self.assertIn("INVALIDATED", rel_2)
+        self.assertNotIn("gate-failed", rel_2)
+        self.assertIn("Substituting current master would change qualification inputs", rel_2)
         self.assertIn("src/open.rs", rel_2)
 
     # Fixture (7): passed candidate -> published-awaiting-reporting -> decays ONLY after done
@@ -7582,6 +7688,197 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.assertEqual(held, {"c1"} | winners)
         self.assertTrue(winners, f"{r3.stdout}{r3.stderr}\n{r4.stdout}{r4.stderr}")
 
+
+
+class TestPostReconciliationScanFixture(unittest.TestCase):
+    """Claim admission-read-window, slice 2: the second post-reconciliation `holds()` scan.
+
+    Frozen before the edit. `reconcile_integrations` re-read the whole hold inventory whenever
+    any live integration or parked hold existed, even when nothing was written. The freshness
+    argument: every acquisition path (claim, investigation, take-review, renew, editorial
+    acquire) pushes atomically against the admission epoch read before the first inventory
+    read, so the re-read adds no exclusion; writes that skip the epoch only release or park a
+    lease, so a pre-write view can only over-count live holds (refuse), never admit a conflict.
+    A re-read is still owed after this process's own release writes, or on uncertainty.
+    """
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-rescan-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _integration(self, *, park=False):
+        """A live integration (or parked) hold on c1 for an open PR #42; budget room left."""
+        author = self.sb.clone("producer")
+        result = self.sb.run_frontier(author, "claim", "c1", "--by", "producer")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        _git(author, "switch", "-c", "submitted")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        _git(author, "commit", "-am", "submit result for integration")
+        _git(author, "push", "origin", "HEAD:refs/pull/42/head")
+        head = _git(author, "rev-parse", "HEAD")
+        pr = {"number": 42, "body": "Claim: c1", "head": {"sha": head},
+              "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        out = io.StringIO()
+        with mock.patch.object(reviewer, "read_pr", return_value=pr), \
+                contextlib.redirect_stdout(out):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        if park:
+            reviewer.yield_review("c1", _extract_session(out.getvalue()))
+        return head, pr
+
+    def _counting_holds(self, mod):
+        calls = []
+        real = mod.holds
+
+        def counting(*args, **kwargs):
+            calls.append(args or kwargs)
+            return real(*args, **kwargs)
+
+        return calls, counting
+
+    def test_open_integration_and_parked_holds_are_not_rescanned(self) -> None:
+        for park in (False, True):
+            with self.subTest(park=park):
+                self.tearDown()
+                self.setUp()
+                _, pr = self._integration(park=park)
+                mod = _load_frontier_module(self.sb.clone("fresh"))
+                before = mod.holds()
+                self.assertEqual(before["c1"][1]["phase"], "parked" if park else "integration")
+                calls, counting = self._counting_holds(mod)
+                with mock.patch.object(mod, "read_pr", return_value=pr), \
+                        mock.patch.object(mod, "holds", counting):
+                    after = mod.reconcile_integrations(before, fetch_master=False)
+                self.assertEqual(after, before)
+                self.assertEqual(calls, [], "an unchanged inventory was re-read")
+
+    def test_unreadable_pr_retains_reservation_without_rescan(self) -> None:
+        self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        calls, counting = self._counting_holds(mod)
+        err = io.StringIO()
+        with mock.patch.object(mod, "read_pr", side_effect=SystemExit("api down")), \
+                mock.patch.object(mod, "holds", counting), contextlib.redirect_stderr(err):
+            after = mod.reconcile_integrations(before, fetch_master=False)
+        self.assertEqual(after, before)
+        self.assertEqual(calls, [])
+        self.assertIn("reservation retained", err.getvalue())
+        self.assertTrue(mod.live(mod.holds()["c1"][1]))
+
+    def test_own_release_write_is_rescanned(self) -> None:
+        """A closed PR releases its reservation here, so the returned view must show it."""
+        _, pr = self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        self.assertTrue(mod.live(before["c1"][1]))
+        closed = {**pr, "state": "closed", "merged": False}
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                contextlib.redirect_stdout(io.StringIO()):
+            after = mod.reconcile_integrations(before, fetch_master=False)
+        self.assertTrue(after["c1"][1]["released"])
+        self.assertFalse(mod.live(after["c1"][1]))
+        self.assertEqual(after, mod.holds())
+
+    def test_failed_release_write_is_still_rescanned(self) -> None:
+        """A release attempt that ends uncertainly re-reads rather than trust the old view."""
+        _, pr = self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        closed = {**pr, "state": "closed", "merged": False}
+        calls, counting = self._counting_holds(mod)
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                mock.patch.object(mod, "finish_review", side_effect=SystemExit("push failed")), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stderr(io.StringIO()):
+            mod.reconcile_integrations(before, fetch_master=False)
+        self.assertEqual(len(calls), 1)
+
+    def test_claim_beside_open_integration_reads_inventory_once(self) -> None:
+        _, pr = self._integration()
+        repo = self.sb.clone("fresh")
+        mod = _load_frontier_module(repo)
+        calls, counting = self._counting_holds(mod)
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stdout(io.StringIO()):
+            mod.claim("c4", "fresh", 1)
+        self.assertEqual(len(calls), 1, calls)
+        got = mod.holds()
+        self.assertTrue(mod.live(got["c4"][1]))
+        self.assertEqual(got["c1"][1]["phase"], "integration")
+
+    def test_acquisition_after_inventory_read_is_refused_by_epoch(self) -> None:
+        """A conflicting acquisition landing after this inventory read still wins exclusively."""
+        _, pr = self._integration()
+        rival = self.sb.clone("rival")
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        real = mod.holds
+        raced = []
+
+        def racing(*args, **kwargs):
+            got = real(*args, **kwargs)
+            if not raced:
+                raced.append(self.sb.run_frontier(rival, "claim", "run-a", "--by", "rival"))
+            return got
+
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.claim("run-b", "fresh", 1)
+        self.assertEqual(raced[0].returncode, 0, raced[0].stdout + raced[0].stderr)
+        # The epoch push refuses it (or, with a re-read, the conflict check): never both live.
+        self.assertRegex(str(cm.exception), r"not acquired|would share")
+        got = real()
+        self.assertTrue(mod.live(got["run-a"][1]))
+        self.assertNotIn("run-b", got)
+
+    def test_release_after_inventory_read_only_refuses(self) -> None:
+        """A non-epoch release after the read leaves a stale live view: refusal, never conflict."""
+        _, pr = self._integration()
+        author = self.sb.clone("holder")
+        held = self.sb.run_frontier(author, "claim", "run-a", "--by", "holder")
+        self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
+        session = _extract_session(held.stdout)
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        real = mod.holds
+        released = []
+
+        def racing(*args, **kwargs):
+            got = real(*args, **kwargs)
+            if not released:
+                released.append(self.sb.run_frontier(author, "release", "run-a",
+                                                     "--session", session))
+            return got
+
+        refusal = None
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                mod.claim("run-b", "fresh", 1)
+            except SystemExit as exc:
+                refusal = str(exc)
+        self.assertEqual(released[0].returncode, 0, released[0].stdout + released[0].stderr)
+        self.assertFalse(mod.live(real()["run-a"][1]))
+        if refusal is not None:
+            # A view read before the release may only refuse; a fresh attempt then acquires.
+            self.assertIn("would share", refusal)
+            self.assertNotIn("run-b", real())
+            with mock.patch.object(mod, "read_pr", return_value=pr), \
+                    mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                mod.claim("run-b", "fresh", 1)
+        self.assertTrue(mod.live(real()["run-b"][1]))
 
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""

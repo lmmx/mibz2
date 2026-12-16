@@ -39,6 +39,7 @@ import tempfile
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_inputs  # noqa: E402
 import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared with the other scorers)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -72,89 +73,14 @@ SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
 # the same inventory rule as bench/release_scaling.py's `select_releases`.
 SEMVER_TAG_RE = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
 
-# Strict allowlist of demonstrably non-performance-affecting paths (RELEASING §3.5): paths that
-# are not inputs to the published crate's library or the Python wheels' build. The harness
-# (bench/, examples/, benches/; the gate's own code included, which runs from HEAD anyway),
-# tests, research scratch and site config are measured with, never compiled into, the shipped
-# decoder; without them here every queue entry (the
-# preflight's own included) would stale the receipt it serves. Everything outside this
-# allowlist — src/, python/, Cargo.toml, Cargo.lock, pyproject.toml, uv.lock, build.rs,
-# rust-toolchain*, .cargo/, .github/ (CI.yml builds the wheels) other than the check-only
-# workflows below, .just/ and Justfile (Deploy Release runs `just release`, which edits
-# Cargo.toml and Cargo.lock), and unknown paths — is treated as performance-relevant (fail
-# closed).
-#
-# Workflows that build or ship nothing of the crate or the wheels (attribution and frontier
-# checks, routing, ready/hold signals, the docs site): RELEASING §3.5's "verified
-# non-performance metadata". See NON_PERFORMANCE_EXACT.
-CHECK_ONLY_WORKFLOWS = (
-    "no-ai-attribution.yml",
-    "frontier.yml",
-    "channel-routing.yml",
-    "run-signal.yml",
-    "site.yml",
+# A §5c retune can change the recorded worker counts and kernel selection,
+# but the rest of parallel.rs is worker implementation.
+WORKER_TRIM_FILE = "src/parallel.rs"
+WORKER_TRIM_CONSTANTS = (
+    "TRIMMED_WORKERS", "TRIMMED_AT_EIGHT", "TRIMMED_AT_SIX", "TRIMMED_AT_FOUR",
+    "UNPINNED_FROM_TEN", "UNPINNED_AT_SIX", "UNPINNED_AT_FOUR", "UNPINNED_LAZY_FROM",
 )
-NON_PERFORMANCE_PREFIXES = (
-    "docs/",
-    "frontier/",
-    "bench/",
-    "benches/",
-    "examples/",
-    "tests/",
-    "research/",
-    ".claude/",
-)
-NON_PERFORMANCE_EXACT = frozenset(
-    {
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE",
-        "LICENSE-MIT",
-        "LICENSE-APACHE",
-        "CONTRIBUTING.md",
-        "CLAUDE.md",
-        "AGENTS.md",
-        "GEMINI.md",
-        "CHATGPT.md",
-        "zensical.toml",
-        "taplo.toml",
-        ".gitignore",
-        ".editorconfig",
-        "SECURITY.md",
-        "CITATION.cff",
-        # Check-only GitHub workflows: none builds, packages or publishes the crate or the
-        # wheels, so none can change the shipped decoder. Exact files only; the rest
-        # of .github/ (CI.yml builds the wheels, deploy.yml publishes) stays fail-closed, and a
-        # workflow added here must be re-audited whenever it gains a build or publish step.
-        *(f".github/workflows/{name}" for name in CHECK_ONLY_WORKFLOWS),
-    }
-)
-
-# Paths that can change what a worker costs (RELEASING §3.4 / §5c).
-WORKER_COST_PREFIXES = (
-    "src/open/",
-    "src/runs/",
-    "src/cells_",
-)
-WORKER_COST_EXACT = frozenset(
-    {
-        "src/open.rs",
-        "src/cells.rs",
-        "src/coop.rs",
-        "src/parallel.rs",
-        "src/bwt.rs",
-        "src/mtf.rs",
-        "src/rle.rs",
-        "src/block.rs",
-        "src/huff.rs",
-        "src/runs.rs",
-        "src/crc.rs",
-        "src/read.rs",
-        "src/run_fed.rs",
-        "src/bits.rs",
-    }
-)
-TRIM_ONLY_PATHS = frozenset({"src/parallel.rs"})
+MEASUREMENT_CONTRACT = "paired-i9-v1"
 
 DISALLOWED_ENV_PREFIXES = ("CARGO_", "RUST")
 ALLOWED_CARGO_RUST_ENV = re.compile(
@@ -243,46 +169,19 @@ def _git(repo: Path, *args: str, binary: bool = False) -> tuple[int, str | bytes
     return proc.returncode, out
 
 
-def _normalize_path(path: str) -> str:
-    return str(PurePosixPath(path.strip().lstrip("/")))
+# Existing callers use this entry point for their scope reports.
+classify_paths = release_inputs.classify_paths
+CHECK_ONLY_WORKFLOWS = release_inputs.CHECK_ONLY_WORKFLOWS
 
 
-def is_non_performance_path(path: str) -> bool:
-    norm = _normalize_path(path)
-    if norm in NON_PERFORMANCE_EXACT:
-        return True
-    return any(norm.startswith(prefix) for prefix in NON_PERFORMANCE_PREFIXES)
-
-
-def is_worker_cost_path(path: str) -> bool:
-    norm = _normalize_path(path)
-    if norm in WORKER_COST_EXACT:
-        return True
-    return any(norm.startswith(prefix) for prefix in WORKER_COST_PREFIXES)
-
-
-def classify_paths(paths: list[str]) -> dict:
-    """Classify changed repository paths into performance-relevant, worker-cost, and metadata."""
-    perf: list[str] = []
-    worker_cost: list[str] = []
-    non_perf: list[str] = []
-    for raw in paths:
-        if not raw.strip():
-            continue
-        p = _normalize_path(raw)
-        if is_non_performance_path(p):
-            non_perf.append(p)
-        else:
-            perf.append(p)
-            if is_worker_cost_path(p):
-                worker_cost.append(p)
-    return {
-        "performance_relevant": sorted(set(perf)),
-        "worker_cost": sorted(set(worker_cost)),
-        "non_performance": sorted(set(non_perf)),
-        "requires_i9_gate": bool(perf),
-        "requires_recalibration": bool(worker_cost),
-    }
+def _changed_paths(repo: Path, before: str, after: str) -> list[str]:
+    rc, raw = _git(
+        repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
+        before, after, "--", binary=True,
+    )
+    if rc or not isinstance(raw, bytes):
+        raise PreflightError(f"cannot diff {before[:12]}..{after[:12]}")
+    return [os.fsdecode(path) for path in raw.split(b"\0") if path]
 
 
 def _parse_lscpu(text: str) -> dict:
@@ -744,9 +643,10 @@ def _read_bundle_members(bundle_path: Path) -> tuple[dict[str, bytes], str, list
     problems: list[str] = []
     if not bundle_path.exists():
         return {}, "", [f"bundle does not exist: {bundle_path}"]
+    names = {"commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl", "outcome.txt"}
     if bundle_path.is_dir():
         members: dict[str, bytes] = {}
-        for name in ("commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl"):
+        for name in names:
             p = bundle_path / name
             if p.is_file():
                 members[name] = p.read_bytes()
@@ -762,7 +662,10 @@ def _read_bundle_members(bundle_path: Path) -> tuple[dict[str, bytes], str, list
                     continue
                 parts = PurePosixPath(ti.name).parts
                 rel = "/".join(parts[1:]) if len(parts) >= 2 else parts[0]
-                if rel in ("commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl"):
+                if rel in names:
+                    if rel in members:
+                        problems.append(f"duplicate bundle member {rel!r}")
+                        continue
                     fh = tf.extractfile(ti)
                     if fh is not None:
                         members[rel] = fh.read()
@@ -853,6 +756,15 @@ def judge_bundle(
                 f"bundle recovery_base SHA {rec_sha!r} != expected last known good {expected_recovery_base}"
             )
 
+    build_inputs = _parse_kv_lines(members["inputs.txt"].decode("utf-8", errors="replace"))
+    contract = build_inputs.get("measurement_contract")  # absent on legacy bundles
+    if contract and contract != MEASUREMENT_CONTRACT:
+        problems.append(f"unknown measurement contract {contract!r}")
+    runner_commit = build_inputs.get("runner_commit", "")
+    if contract and not SHA40_RE.fullmatch(runner_commit):
+        problems.append("measurement contract is missing the full runner commit")
+    recorded_outcome = members.get("outcome.txt", b"").decode("utf-8", errors="replace").strip()
+
     # Parse runs.jsonl
     rows: list[dict] = []
     unreadable: list[int] = []
@@ -882,6 +794,9 @@ def judge_bundle(
         "candidate": cand_sha,
         "base": base_sha,
         "recovery_base": rec_sha or None,
+        "measurement_contract": contract,
+        "runner_commit": runner_commit,
+        "recorded_outcome": recorded_outcome,
         "problems": all_problems,
         "regressions": run_verdict["regressions"],
         "recovery_failures": run_verdict["recovery_failures"],
@@ -1113,11 +1028,12 @@ def find_owner_exception(
         if waiver_cand == head_sha:
             return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
         if repo is not None:
-            rc_d, diff_out = _git(repo, "diff", "--name-only", waiver_cand, head_sha)
-            if rc_d == 0 and isinstance(diff_out, str):
-                changed = [p for p in diff_out.splitlines() if p.strip()]
-                if changed and all(is_non_performance_path(p) for p in changed):
-                    return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
+            try:
+                changed = _changed_paths(repo, waiver_cand, head_sha)
+            except PreflightError:
+                continue
+            if not classify_paths(changed)["performance_relevant"]:
+                return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
     return None
 
 
@@ -1134,16 +1050,21 @@ def _parse_receipt_fields(text: str) -> dict[str, str]:
 
 def find_preflight_receipts(repo: Path, head_ref: str = "HEAD") -> list[dict]:
     """Read committed preflight receipts from `frontier/deltas/*.md` at `head_ref`."""
-    rc, listing = _git(repo, "ls-tree", "-r", "--name-only", head_ref, "--", "frontier/deltas")
-    if rc != 0 or not isinstance(listing, str) or not listing:
+    rc, listing = _git(
+        repo, "grep", "-l", "-F", "preflight_candidate", head_ref, "--", "frontier/deltas",
+    )
+    if rc == 1:
         return []
+    if rc != 0 or not isinstance(listing, str):
+        raise PreflightError("cannot read committed preflight receipts")
     receipts: list[dict] = []
-    for rel in sorted(listing.splitlines(), reverse=True):
+    for entry in sorted(listing.splitlines(), reverse=True):
+        rel = entry.removeprefix(head_ref + ":")
         if not rel.endswith(".md") or rel.endswith("/README.md"):
             continue
         rc_s, body = _git(repo, "show", f"{head_ref}:{rel}")
         if rc_s != 0 or not isinstance(body, str):
-            continue
+            raise PreflightError(f"cannot read committed preflight receipt {rel}")
         fields = _parse_receipt_fields(body)
         if fields:
             fields["_path"] = rel
@@ -1173,6 +1094,63 @@ def _live_release_needs_louis(repo: Path, head_ref: str = "HEAD") -> list[str]:
         ):
             blocked.append(f"{data.get('id', name)}: needs_louis={data['needs_louis']!r}")
     return blocked
+
+
+def _pinned_release_claim(repo: Path, records_ref: str, candidate: str, tag: str, bump: str) -> list[str]:
+    """Bind publication to the current release claim and any recorded supersession."""
+    match = SEMVER_TAG_RE.fullmatch(tag)
+    assert match is not None
+    version = list(map(int, match.groups()))
+    index = {"major": 0, "minor": 1, "patch": 2}[bump]
+    version[index] += 1
+    version[index + 1:] = [0] * (2 - index)
+    previous_version = ".".join(match.groups())
+    for manifest, field in (("Cargo.toml", "package"), ("pyproject.toml", "project")):
+        rc, source = _git(repo, "show", f"{candidate}:{manifest}")
+        if rc or not isinstance(source, str):
+            return [f"cannot read {manifest} at {candidate}"]
+        try:
+            recorded_version = tomllib.loads(source)[field]["version"]
+        except (KeyError, tomllib.TOMLDecodeError) as exc:
+            return [f"cannot read version from {manifest} at {candidate}: {exc}"]
+        if recorded_version != previous_version:
+            return [f"{manifest} at {candidate} must carry the base version {previous_version}"]
+    expected = "release-" + "-".join(map(str, version))
+    rc, paths = _git(
+        repo, "ls-tree", "-r", "--name-only", records_ref, "--",
+        "frontier/claims",
+    )
+    if rc or not isinstance(paths, str):
+        return [f"cannot read {expected} claims from master"]
+
+    live_claims = []
+    for path in paths.splitlines():
+        claim = PurePosixPath(path).stem
+        if not path.endswith(".toml") or not (claim == expected or claim.startswith(expected + "-")):
+            continue
+        rc, body = _git(repo, "show", f"{records_ref}:{path}")
+        if rc or not isinstance(body, str):
+            return [f"cannot read {claim} claim from master"]
+        try:
+            data = tomllib.loads(body)
+        except tomllib.TOMLDecodeError as exc:
+            return [f"cannot parse {claim} claim: {exc}"]
+        if data.get("id") != claim:
+            return [f"{path} has an unexpected claim id"]
+        if data.get("kind", "ops") == "ops" and data.get("status") not in ("done", "dropped"):
+            live_claims.append(data)
+    if len(live_claims) != 1:
+        return [f"expected one active publication claim for {expected}; found {len(live_claims)}"]
+    data = live_claims[0]
+    claim = data["id"]
+    if data.get("status") != "open":
+        return [f"{claim} must be open to publish"]
+    if data.get("needs_louis"):
+        return [f"{claim} has unresolved needs_louis: {data['needs_louis']!r}"]
+    active_pin = data.get("candidate_pin")
+    if active_pin and active_pin != candidate:
+        return [f"{claim} pins {active_pin}, not the dispatched candidate {candidate}"]
+    return []
 
 
 def _parse_recovery_cells(spec: str) -> list[tuple[str, int]]:
@@ -1206,6 +1184,26 @@ def _ensure_commit_present(repo: Path, remote: str, sha: str, *, fetch: bool) ->
     _git(repo, "fetch", "-q", "--no-tags", remote, sha)
     rc3, _ = _git(repo, "cat-file", "-e", f"{sha}^{{commit}}")
     return rc3 == 0
+
+
+def _only_trim_parameters_changed(repo: Path, before: str, after: str) -> bool:
+    """Allow the measured trim parameters to change, keeping worker code exact."""
+    constant = re.compile(
+        rf"(?m)^(pub const (?:{'|'.join(WORKER_TRIM_CONSTANTS)}): usize = )\d+(;)$"
+    )
+    arms = re.compile(r"(?ms)^fn (?:trim_cell|unpinned_cell)\(.*?^}")
+    selection = re.compile(r"(some\(\(\s*(?:[0-9]+|[A-Z_]+|t), )(?:true|false)(\)\))", re.I)
+
+    def without_trims(source: str) -> str:
+        source = constant.sub(r"\g<1>COUNT\2", source)
+        return arms.sub(lambda match: selection.sub(r"\g<1>LAZY\2", match[0]), source)
+
+    rc_old, old = _git(repo, "show", f"{before}:{WORKER_TRIM_FILE}")
+    rc_new, new = _git(repo, "show", f"{after}:{WORKER_TRIM_FILE}")
+    return (
+        rc_old == rc_new == 0 and isinstance(old, str) and isinstance(new, str)
+        and without_trims(old) == without_trims(new)
+    )
 
 
 def _check_recalibration_5c(
@@ -1260,21 +1258,21 @@ def _check_recalibration_5c(
         return problems
 
     # Verify no non-trim worker-cost files changed AFTER recalibration
-    rc_d, diff_out = _git(repo, "diff", "--name-only", recal_commit, candidate_sha)
-    if rc_d != 0 or not isinstance(diff_out, str):
+    try:
+        changed = _changed_paths(repo, recal_commit, candidate_sha)
+    except PreflightError:
         problems.append(
             f"cannot verify §5c recalibration freshness between {recal_commit[:8]} and {candidate_sha[:8]}"
         )
         return problems
-    post_recal_changed = [p for p in diff_out.splitlines() if p.strip()]
-    stale_worker_changes = [
-        p
-        for p in post_recal_changed
-        if not is_non_performance_path(p) and _normalize_path(p) not in TRIM_ONLY_PATHS
-    ]
+    stale_worker_changes = classify_paths(changed)["worker_cost"]
+    if WORKER_TRIM_FILE in stale_worker_changes and _only_trim_parameters_changed(
+        repo, recal_commit, candidate_sha
+    ):
+        stale_worker_changes.remove(WORKER_TRIM_FILE)
     if stale_worker_changes:
         problems.append(
-            f"§5c recalibration at {recal_commit[:8]} is stale: performance/worker-cost files changed "
+            f"§5c recalibration at {recal_commit[:8]} is stale: worker-cost inputs changed "
             f"after recalibration ({', '.join(stale_worker_changes[:5])})"
         )
     return problems
@@ -1335,6 +1333,8 @@ def verify_release(
     remote: str = "origin",
     head_ref: str = "HEAD",
     expected_head: str | None = None,
+    candidate: str | None = None,
+    bump: str = "patch",
     base_tag: str | None = None,
     fetch: bool = True,
 ) -> dict:
@@ -1359,7 +1359,8 @@ def verify_release(
     if rc_st != 0 or (isinstance(status_out, str) and status_out.strip()):
         problems.append("working tree is not clean (uncommitted changes or untracked files)")
 
-    # 2. Fetch origin/master & v* tags shallow-safely and guard against master advancing (race)
+    # 2. The workflow checkout identifies the control code. The candidate
+    # identifies the tree to ship. Read evidence/holds from one master snapshot.
     if fetch:
         rc_fm, fm_out = _git(
             repo,
@@ -1378,34 +1379,49 @@ def verify_release(
     rc_m, master_sha = _git(
         repo, "rev-parse", "--verify", f"refs/remotes/{remote}/master^{{commit}}"
     )
+    if expected_head is not None and expected_head != head_sha:
+        problems.append(f"dispatch checkout mismatch: expected {expected_head!r}, got {head_sha}")
+    records_ref = head_sha
     if rc_m != 0 or not isinstance(master_sha, str) or not SHA40_RE.fullmatch(master_sha):
         problems.append(f"cannot resolve {remote}/master")
-    else:
+    elif candidate is None:
+        # Compatibility for the legacy, branch-mutating release recipes.
         if head_sha != master_sha:
             problems.append(
-                f"master race detected: HEAD ({head_sha[:8]}) != {remote}/master ({master_sha[:8]}); "
-                "master advanced before/during dispatch"
+                f"master race: HEAD ({head_sha[:8]}) != {remote}/master ({master_sha[:8]})"
             )
-        if expected_head:
-            if not SHA40_RE.fullmatch(expected_head):
-                problems.append(f"invalid --expected-head SHA: {expected_head!r}")
-            elif expected_head != head_sha or expected_head != master_sha:
-                problems.append(
-                    f"dispatch race: expected head {expected_head[:8]} != HEAD {head_sha[:8]} / "
-                    f"{remote}/master {master_sha[:8]}"
-                )
+    else:
+        records_ref = master_sha
+        if _git(repo, "merge-base", "--is-ancestor", head_sha, master_sha)[0] != 0:
+            problems.append(f"dispatch checkout {head_sha} is not on {remote}/master")
+        if not SHA40_RE.fullmatch(candidate):
+            problems.append("release candidate must be a full 40-hex commit SHA")
+        elif _git(repo, "merge-base", "--is-ancestor", candidate, master_sha)[0] != 0:
+            problems.append(f"candidate {candidate} is not on {remote}/master")
+        else:
+            head_sha = candidate
 
-    # 3. Resolve exact previous published vX.Y.Z tag
-    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(
-        repo, head_sha, base_tag=base_tag
-    )
+    # 3. Publish against the current stable release only. A newer release is
+    # an eligibility change even when the older physical result is still valid.
+    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(repo, head_sha, base_tag=base_tag)
     if tag_err or not resolved_tag or not base_sha:
         problems.append(tag_err or "cannot resolve previous release tag")
+    elif candidate is not None:
+        tags, conflicts = _release_inventory(repo)
+        if not tags or base_sha != tags[0][2] or tags[0][0] in conflicts:
+            problems.append("candidate is not based on the latest unambiguous stable release")
+        elif _git(repo, "merge-base", "--is-ancestor", base_sha, head_sha)[0] != 0:
+            problems.append("candidate must include the previous release's version commit")
 
-    # 4. Block if any live release-* claim carries unresolved needs_louis
-    needs_louis_blockers = _live_release_needs_louis(repo, head_ref=head_ref)
-    for b in needs_louis_blockers:
-        problems.append(f"live release claim has unresolved needs_louis: {b}")
+    # 4. Read the release's live eligibility from the same committed snapshot
+    # as its receipts. Retain the legacy owner-check for branch-mutating recipes.
+    if candidate is None:
+        for blocker in _live_release_needs_louis(repo, head_ref=records_ref):
+            problems.append(f"live release claim has unresolved needs_louis: {blocker}")
+    elif bump not in ("patch", "minor", "major"):
+        problems.append(f"unsupported release bump: {bump!r}")
+    elif resolved_tag and not problems:
+        problems.extend(_pinned_release_claim(repo, records_ref, head_sha, resolved_tag, bump))
 
     if problems or not resolved_tag or not base_sha:
         return {
@@ -1430,19 +1446,18 @@ def verify_release(
             "base_tag": resolved_tag,
             "base_sha": base_sha,
         }
-    rc_diff, diff_out = _git(repo, "diff", "--name-only", base_sha, head_sha)
-    if rc_diff != 0 or not isinstance(diff_out, str):
-        msg = f"cannot compute diff {resolved_tag}..HEAD: {diff_out}"
+    try:
+        changed = _changed_paths(repo, base_sha, head_sha)
+    except PreflightError as exc:
         return {
             "allowed": False,
             "mode": "rejected",
-            "reason": msg,
-            "problems": [msg],
+            "reason": str(exc),
+            "problems": [str(exc)],
             "head": head_sha,
             "base_tag": resolved_tag,
             "base_sha": base_sha,
         }
-    changed = [p for p in diff_out.splitlines() if p.strip()]
     if not changed:
         msg = f"no changes between {resolved_tag} ({base_sha[:8]}) and HEAD ({head_sha[:8]})"
         return {
@@ -1471,7 +1486,7 @@ def verify_release(
         }
 
     # 7. Explicit owner-authorised exception committed in docs/journal/decisions.md (RULES D / E2)
-    rc_dec, dec_text = _git(repo, "show", f"{head_ref}:docs/journal/decisions.md")
+    rc_dec, dec_text = _git(repo, "show", f"{records_ref}:docs/journal/decisions.md")
     if rc_dec == 0 and isinstance(dec_text, str):
         waiver = find_owner_exception(dec_text, head_sha=head_sha, base_sha=base_sha, repo=repo)
         if waiver is not None:
@@ -1488,7 +1503,7 @@ def verify_release(
             }
 
     # 8. Discover read-and-disposed preflight receipt in committed frontier/deltas/*.md
-    all_receipts = find_preflight_receipts(repo, head_ref=head_ref)
+    all_receipts = find_preflight_receipts(repo, head_ref=records_ref)
     matching_receipts: list[dict] = []
     stale_reasons: list[str] = []
     wrong_base_reasons: list[str] = []
@@ -1510,12 +1525,12 @@ def verify_release(
         if not _ensure_commit_present(repo, remote, r_cand, fetch=fetch):
             stale_reasons.append(f"{r['_path']}: candidate commit {r_cand[:8]} unavailable")
             continue
-        rc_rd, rd_out = _git(repo, "diff", "--name-only", r_cand, head_sha)
-        if rc_rd != 0 or not isinstance(rd_out, str):
-            stale_reasons.append(f"{r['_path']}: cannot diff {r_cand[:8]}..HEAD")
+        try:
+            delta_files = _changed_paths(repo, r_cand, head_sha)
+        except PreflightError as exc:
+            stale_reasons.append(f"{r['_path']}: {exc}")
             continue
-        delta_files = [p for p in rd_out.splitlines() if p.strip()]
-        perf_since = [p for p in delta_files if not is_non_performance_path(p)]
+        perf_since = classify_paths(delta_files)["performance_relevant"]
         if not perf_since:
             matching_receipts.append(r)
         else:
@@ -1552,13 +1567,13 @@ def verify_release(
         repo,
         receipt,
         worker_cost_paths=classified["worker_cost"],
-        candidate_sha=cand_sha,
+        candidate_sha=head_sha,
         remote=remote,
         fetch=fetch,
     )
 
     # 10. Auto-detect known regression on base_tag + explicit recovery fields
-    known_reg = detect_known_regression(repo, resolved_tag, base_sha, head_ref=head_ref)
+    known_reg = detect_known_regression(repo, resolved_tag, base_sha, head_ref=records_ref)
     expected_recovery_base: str | None = None
     recovery_cells: list[tuple[str, int]] = []
     if known_reg is not None:
@@ -1585,6 +1600,8 @@ def verify_release(
     ev_commit = receipt.get("preflight_evidence_commit", "")
     bundle_rel = receipt.get("preflight_bundle", "")
     expected_sha = receipt.get("preflight_sha256", "")
+    if not SHA64_RE.fullmatch(expected_sha):
+        recal_problems.append("preflight receipt is missing a valid SHA-256 digest")
 
     with tempfile.TemporaryDirectory(prefix="mibz2-preflight-verify-") as td:
         tar_path, sidecar_sha, ev_problems = _extract_evidence_tarball(
@@ -1620,6 +1637,9 @@ def verify_release(
             require_i9=True,
         )
 
+    recorded_outcome = verdict.get("recorded_outcome")
+    if (verdict.get("measurement_contract") or recorded_outcome) and recorded_outcome != "VALID PASS":
+        recal_problems.append(f"archived measurement outcome is {recorded_outcome or 'missing'}")
     all_probs = (
         recal_problems
         + verdict["problems"]
@@ -1847,7 +1867,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
         raise PreflightError("checkout has uncommitted changes or untracked files")
 
     _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
-    cand_ref = args.candidate or "HEAD"
+    rc_runner, runner_commit = _git(repo, "rev-parse", "--verify", "HEAD^{commit}")
+    if rc_runner or not isinstance(runner_commit, str) or not SHA40_RE.fullmatch(runner_commit):
+        raise PreflightError("cannot resolve the measurement runner checkout")
+    cand_ref = args.candidate or runner_commit
     rc_c, cand_sha = _git(repo, "rev-parse", "--verify", f"{cand_ref}^{{commit}}")
     if rc_c != 0 or not isinstance(cand_sha, str) or not SHA40_RE.fullmatch(cand_sha):
         raise PreflightError(f"cannot resolve candidate {cand_ref!r}")
@@ -1922,7 +1945,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         corpora_dir.mkdir()
         text_source = generate_corpora(built["candidate"], corpora_dir, out)
 
-        wiki_spec = json.loads((repo / "bench/wikidata.json").read_text(encoding="utf-8"))
+        wiki_spec = json.loads((dirs["candidate"] / "bench/wikidata.json").read_text(encoding="utf-8"))
         win_dir = repo / wiki_spec["windows_dir"]
         if not list(win_dir.glob("*.bin")):
             _git(
@@ -1972,6 +1995,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
         # Record inputs.txt, env.json, lscpu.txt
         inputs_lines = [
+            f"measurement_contract={MEASUREMENT_CONTRACT}",
+            f"runner_commit={runner_commit}",
             "profile=release",
             "features=default",
             "rustflags=",
@@ -2092,6 +2117,8 @@ def _cmd_status(args: argparse.Namespace) -> int:
         remote=args.remote,
         head_ref=args.head,
         expected_head=args.expected_head,
+        candidate=args.candidate,
+        bump=args.bump,
         base_tag=args.base_tag,
         fetch=not args.no_fetch,
     )
@@ -2109,12 +2136,63 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_version_bump(repo: Path, before: str, version: str) -> None:
+    """Allow only the expected version edits and changelog in a release commit."""
+    manifests = {"Cargo.toml": "package", "pyproject.toml": "project"}
+    locks = {
+        "Cargo.lock",
+        "uv.lock",
+        "bench/alternatives/Cargo.lock",
+        "bench/moonshot/Cargo.lock",
+        "bench/composition-transfer/driver/Cargo.lock",
+    }
+    rc, raw = _git(repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", before, "--", binary=True)
+    if rc or not isinstance(raw, bytes):
+        raise PreflightError(f"cannot inspect the version bump against {before}")
+    changed = {os.fsdecode(path) for path in raw.split(b"\0") if path}
+    unexpected = changed - manifests.keys() - locks - {"CHANGELOG.md"}
+    if unexpected:
+        raise PreflightError(f"version bump changed other inputs: {', '.join(sorted(unexpected))}")
+
+    for path in sorted(manifests.keys() | (locks & changed)):
+        rc_old, old_text = _git(repo, "show", f"{before}:{path}")
+        if rc_old or not isinstance(old_text, str):
+            raise PreflightError(f"cannot read {path} before version bump")
+        old = tomllib.loads(old_text)
+        new = tomllib.loads((repo / path).read_text(encoding="utf-8"))
+        if path in manifests:
+            field = manifests[path]
+            if new[field].get("version") != version:
+                raise PreflightError(f"{path} does not have release version {version}")
+            new[field]["version"] = old[field]["version"]
+        else:
+            previous_versions = [
+                pkg["version"] for pkg in old["package"]
+                if pkg["name"] == "mibz2" and "source" not in pkg
+            ]
+            for pkg in new["package"]:
+                local = pkg.get("source") in (None, {"editable": "."}, {"virtual": "."})
+                if pkg["name"] == "mibz2" and local:
+                    if path == "uv.lock":
+                        previous_versions = [
+                            item["version"] for item in old["package"]
+                            if item["name"] == "mibz2" and item.get("source") == pkg.get("source")
+                        ]
+                    if len(previous_versions) != 1 or pkg.get("version") != version:
+                        raise PreflightError(f"{path} has an unexpected local mibz2 version")
+                    pkg["version"] = previous_versions[0]
+        if new != old:
+            raise PreflightError(f"{path} changed inputs beyond the package version")
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     res = verify_release(
         Path(args.repo),
         remote=args.remote,
         head_ref=args.head,
         expected_head=args.expected_head,
+        candidate=args.candidate,
+        bump=args.bump,
         base_tag=args.base_tag,
         fetch=not args.no_fetch,
     )
@@ -2175,6 +2253,8 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument("--remote", default="origin")
     p_verify.add_argument("--head", default="HEAD")
     p_verify.add_argument("--expected-head", default=None)
+    p_verify.add_argument("--candidate", help="Exact release candidate already accepted on master")
+    p_verify.add_argument("--bump", choices=("patch", "minor", "major"), default="patch")
     p_verify.add_argument("--base-tag", default=None)
     p_verify.add_argument("--no-fetch", action="store_true")
     p_verify.add_argument("--json", action="store_true")
@@ -2184,6 +2264,8 @@ def main(argv: list[str] | None = None) -> int:
     p_status.add_argument("--remote", default="origin")
     p_status.add_argument("--head", default="HEAD")
     p_status.add_argument("--expected-head", default=None)
+    p_status.add_argument("--candidate", help="Exact release candidate already accepted on master")
+    p_status.add_argument("--bump", choices=("patch", "minor", "major"), default="patch")
     p_status.add_argument("--base-tag", default=None)
     p_status.add_argument("--no-fetch", action="store_true")
     p_status.add_argument("--json", action="store_true")
@@ -2214,9 +2296,25 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--threads", default="")
     p_run.add_argument("--no-secondary", action="store_true")
 
+    p_version = sub.add_parser("check-version-bump", help="Check version-only release changes")
+    p_version.add_argument("version")
+    p_version.add_argument("--repo", type=Path, default=Path.cwd())
+    p_version.add_argument("--before", default="HEAD")
+
     args = ap.parse_args(argv)
+    if args.cmd == "check-version-bump":
+        try:
+            check_version_bump(args.repo, args.before, args.version)
+        except (PreflightError, OSError, KeyError, ValueError) as exc:
+            print(f"release version check rejected: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.cmd == "verify":
-        return _cmd_verify(args)
+        try:
+            return _cmd_verify(args)
+        except PreflightError as exc:
+            print(f"release-preflight REJECTED: {exc}", file=sys.stderr)
+            return 1
     if args.cmd == "status":
         return _cmd_status(args)
     if args.cmd == "judge":
