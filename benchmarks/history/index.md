@@ -64,6 +64,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
 
+### 2026-12-16: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.31** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-16-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.31>)
+
+**`wikidata`**
+
+| threads | 0.5.31 wall (median) | lbzip2 2.5 wall (median) | 0.5.30 wall (median) | lbzip2 2.5 against 0.5.31 | 0.5.30 against 0.5.31 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.261 s | 2.513 s | 0.260 s | \+857.1% (+842.5, +872.0) **slower** | −0.8% (−2.0, +0.4) |
+| 2 | 0.213 s | 1.341 s | 0.209 s | \+530.1% (+516.5, +544.1) **slower** | \+5.8% (−10.2, +24.7) |
+| 4 | 0.087 s | 0.714 s | 0.086 s | \+722.4% (+709.8, +735.1) **slower** | −1.0% (−3.0, +1.0) |
+| 8 | 0.047 s | 0.514 s | 0.047 s | \+1009.0% (+996.1, +1022.0) **slower** | \+2.3% (−0.6, +5.3) |
+| 10 | 0.044 s | 0.515 s | 0.044 s | \+1071.0% (+1061.9, +1080.2) **slower** | −0.1% (−0.9, +0.7) |
+| 12 | 0.048 s | 0.509 s | 0.048 s | \+942.1% (+895.1, +991.4) **slower** | −0.6% (−5.6, +4.7) |
+| 16 | 0.048 s | 0.501 s | 0.049 s | \+932.4% (+908.3, +957.0) **slower** | \+1.5% (−3.4, +6.7) |
+| 20 | 0.049 s | 0.491 s | 0.048 s | \+882.7% (+845.0, +921.9) **slower** | −2.2% (−6.7, +2.5) |
+
+Every arm's output was the same bytes as the reference's.
+
 ### 2026-12-15: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.30** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-15-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.30>)
@@ -871,6 +890,23 @@ From 0.5.27, each release's record comes from `just bench-release-decode-paralle
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20 threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly: 2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it is up to about 3% slower at some thread counts, about half a millisecond per call. That loss failed the release gate and was admitted by the owner for the Wikidata gain ([decision](<https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md>)).
 
 This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
+
+### 0.5.31 against 0.5.30: whole-output `decode_parallel`, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.31's and 0.5.30's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.30 MB/s | 0.5.31 MB/s | 0.5.31 wall over 0.5.30 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 485 | 464 | \+2.2% (−0.4, +4.8) | \+0.4 MiB |
+| 2 | 792 | 788 | −0.6% (−2.3, +1.2) | \+0.1 MiB |
+| 4 | 1,586 | 1,628 | −2.5% (−3.7, −1.2) **faster** | \+0.0 MiB |
+| 8 | 2,351 | 2,311 | \+1.4% (−0.8, +3.8) | \+0.9 MiB |
+| 10 | 2,330 | 2,321 | \+0.4% (−2.2, +3.0) | −2.3 MiB |
+| 12 | 2,368 | 2,420 | \+0.7% (−5.4, +7.1) | \+17.2 MiB |
+| 16 | 2,413 | 2,423 | −0.7% (−1.6, +0.1) | \+21.7 MiB |
+| 20 | 2,424 | 2,430 | −0.3% (−2.0, +1.4) | \+18.0 MiB |
 
 ### 0.5.30 against 0.5.29: whole-output `decode_parallel`, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
