@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can transferring #3473/#3489 earned 8 KiB OSF page settlement (100% safe, grant-free worker-local cursor) into a guarded production-quality candidate on post-0.5.31 direct-placement master, independently and composed in a 2x2 factorial with 100%-safe SelfDesc16 direct-page spelling (#3492), deliver incremental physical-transferable gains over both 0.5.31 stock and SelfDesc16 spelling alone across Wikidata x4 (complete contiguous decode_parallel returning 838,800,784 B at 10T unpinned and BzReader::parallel_in_memory lent delivery) while preserving zero regression on pinned guard corpora (text, runs, random) and full byte/malformed/rebuild parity, and prepare a conflict-free CI-green cooperative i9 physical comparison for fresh independent exact-head review?"
 checkpoint = "research/osf-page-settlement-guarded-production"
 base = "a264d6e965dd982982eafc67d75472ea60091b70"
-released = false
+released = true
