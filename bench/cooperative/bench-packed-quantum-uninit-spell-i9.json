@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--packed-quantum-uninit-spell",
   "investigation_budget_seconds": 2000,
   "roles": {
-    "candidate": "f8f735cce69eae79e02c908805cc5404b2c3e7ea",
+    "candidate": "6f9d7321663d6dc89b12e95f66ad70ac06292ec9",
     "baseline": "aef9da47f400679f83a2e221342494921e258cba"
   },
   "note": "Unpinned i9-10900K 10T public complete contiguous decode_parallel returning one Vec<u8> on top of post-#3577 origin/master (direct placement + direct-page spelling + 8 KiB fused CLMUL/RLE1 settlement). Compares unmodified post-#3577 stock against zero-dispatch fat-LTO standalone builds of u_only (UninitOut MaybeUninit<u8> over #3577), u_o (UninitOut + ord_regw_pre over #3577), and p_u_s_o (PackedQuantumV4 + UninitOut + SelfDesc16/InlineLong + ord_regw_pre driving #3577 8 KiB PageSettlementUninit<true>). Primary focal cell: wikidata-x4.concat (47,419,732 B -> 838,800,784 B, SHA-256 02949df2...); guards: wikidata, text-x8, text, random. Untimed check-pq-x4 runs across all four compiled binaries once per cache before any timed sample. See research/composition-probes/packed-quantum-uninit-spell/README.md and B5.md. Verify score.py --carry PIN before dispatch and score only the verified final receipt. Comparative development only; no production or adoption claim.",
