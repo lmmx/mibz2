@@ -40,6 +40,16 @@ thread counts. Output is byte-identical; no public API changes.
     its interval, and peak memory is lower on text at every thread count and on Wikidata at all
     but two threads.
 - mibz2.decompress() on large outputs fills its result with up to four threads: on Wikidata (200 MiB decoded) wall time falls about 20% at four threads and 7% at two, with the same peak memory
+- **Release scaling** (i9-10900K, after publication). Against 0.5.28 on Wikidata, the streaming
+  reader is faster at four of the eight thread counts (0.5.28's wall over 0.5.29's, each with its
+  95% interval): 1.009 [1.003, 1.014] at 1 thread, 1.017 [1.003, 1.032] at 4, 1.023 [1.004, 1.042]
+  at 8 and 1.035 [1.024, 1.046] at 10, about 3% less time at 10 threads. At 2, 12, 16 and 20
+  threads it is within noise. Whole-output `decode_parallel` is within noise at six counts and
+  2.2% and 2.5% faster at 16 and 20 threads (1.022 [1.002, 1.043] and 1.025 [1.009, 1.041]).
+  Both runs (`bench/release-scaling/2026-12-16-...-0.5.29/` and
+  `bench/release-decode-parallel/2026-12-16-...-0.5.29/`) compare 0.5.29 with 0.5.28 in the older
+  release's own harness, which the first attempts could not do.
+
 ## [0.5.28](https://github.com/lmmx/mibz2/compare/v0.5.27...v0.5.28) - 2026-12-15
 
 ### Summary
