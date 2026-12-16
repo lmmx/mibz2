@@ -151,6 +151,12 @@ class SignalAncestry(unittest.TestCase):
             self.assertIn(self.merge[:12], why)  # the branch head to signal instead
             self.assertIsNone(ab_recipe_ci.ancestry_refusal(self.repo, self.merge, recipe, queue_at="origin/master"))
 
+    def test_an_untagged_candidate_is_resolved_by_its_own_commit_only_on_master(self):
+        # a release candidate named by its full commit (0.5.32 candidate against 0.5.31)
+        self.assertEqual(rpv.resolve(self.repo, self.merge), self.merge)
+        with self.assertRaisesRegex(rpv.Refused, "is not on master"):
+            rpv.resolve(self.repo, self.pr_head)
+
     def test_the_signal_command_refuses_the_head_before_the_tag_moves(self):
         env = {**os.environ, "GH": "false"}
         done = subprocess.run(

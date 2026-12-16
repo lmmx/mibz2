@@ -78,6 +78,17 @@ def pinned_row(queue: Path, recipe: str, new: str, old: str) -> dict:
 
 
 def resolve(repo: Path, tag: str) -> str:
+    if len(tag) == 40 and all(c in "0123456789abcdef" for c in tag):
+        # an untagged release candidate, named by its own full commit: it must be on master
+        subprocess.run(
+            ["git", "fetch", "-q", "--no-tags", "origin", "master"], cwd=repo, capture_output=True
+        )
+        done = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", tag, "origin/master"], cwd=repo, capture_output=True
+        )
+        if done.returncode:
+            raise Refused(f"candidate {tag[:12]} is not on master")
+        return tag
     done = subprocess.run(
         ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"],
         cwd=repo,
