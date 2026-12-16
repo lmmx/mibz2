@@ -5,11 +5,11 @@
   "custodian": "ffebef3593437f8e",
   "custody_deadline": "2026-12-16T22:42:05Z",
   "mode": "swarm",
-  "reason": "Peer 4 retired after independent depart audit (exit 0), process check, origin hold release (decoder-composition--review-3503-flat-outq-wide-spell released=true), review 6380361424 on PR #3503 (0442a36ba25a), and merged delta PR #3581 (1bc42b28c2fc). Peers 1, 2, 3, 5, 6 remain active; bounded join active; no refill. native archives=0; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Peers 4 and 5 retired after independent depart audits (exit 0), process checks, origin hold releases, and origin deliverable checks. Peer 4: PR #3503 review 6380361424 (FIT TO MERGE research record) + delta PR #3581 merged (1bc42b28c2fc). Peer 5: PR #3498 review 6380772631 (NOT FIT TO QUEUE, post-#3577 stage.py CI incompatibility) + delta PR #3585 merged (645f24b2b5bb). Peers 1, 2, 3, 6 remain active; bounded join active; no refill. native archives=0; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T20:42:05Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T21:09:04Z"
+  "updated_at": "2026-12-16T21:37:24Z"
 }
