@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3498-osf-settled-bbb035ef"
+holder = "antigravity"
+instance = "b0a31cb61ba3d092"
+session = "2a44f95eebad"
+claimed_at = "2026-12-16T20:51:24+00:00"
+expires = "2026-12-17T04:51:24+00:00"
+owned_paths = ["research/composition-probes/review-3498-osf-settled-bbb035ef/"]
+mechanisms = ["review-3498-osf-settled-guarded-i9-bbb035ef"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head adversarial review, B5/safety audit, direct-placement bypass audit, compiled scorer/recipe end-to-end validation, and eligible integration/handoff for PR #3498 (decoder-composition--osf-page-settlement-guarded-production, bench-osf-settled-guarded-i9) at bbb035ef60b25e98ae8cc2b052231e40e276457a."
+draws_on = ["decoder-composition--osf-page-settlement-guarded-production@bbb035ef60b25e98ae8cc2b052231e40e276457a"]
+base = "9b9e18b4ab8e4b98a769e4557c16fbfd446e6781"
+released = false
