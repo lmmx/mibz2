@@ -5,11 +5,11 @@
   "custodian": "7e980a1f8f3ff689",
   "custody_deadline": "2026-12-16T15:55:41Z",
   "mode": "swarm",
-  "reason": "Preference for executable Wikidata decoder inventions. #3475 merged. #3481 21f42778, #3485 c7ee8396, #3499 9efc879b and #3503 5da98e37 handed off. Five independent departures and releases verified. One active in bounded join. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Preference for executable Wikidata decoder inventions. Six requested and started, zero refusals, no refill. #3475 merged at c6819793. Five preserved research handoffs at #3481 21f42778, #3482 389ea3b6, #3485 c7ee8396, #3499 9efc879b and #3503 5da98e37. Six terminal turns, origin releases, exact dispositions and independent depart checks verified. One recovered CLI log incident 2026-12-16T141029Z-3e0e6d7a. Bounded join complete. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T13:55:41Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-16T15:42:59Z"
+  "updated_at": "2026-12-16T15:47:33Z"
 }
