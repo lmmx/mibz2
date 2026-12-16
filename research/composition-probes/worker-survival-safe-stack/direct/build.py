@@ -31,6 +31,15 @@ def build(arm, mode, audit=False, tests=False):
     dst = TMP / label
     stage(dst)
     features = ["out-scratch-flat"]
+    if arm == "B":
+        # Import only I. No entropy, reader or allocator overlays.
+        work = TMP / (label + "-induction")
+        stage(work)
+        previous.apply_overlay(work)
+        osf = Path("src/open/endpoint/out_scratch_flat.rs")
+        (dst / osf).write_bytes((work / osf).read_bytes())
+        replace(dst / "Cargo.toml", "[features]\n", "[features]\narm-ind = []\n")
+        features.append("arm-ind")
     if arm == "W":
         wide(dst)
     elif arm != "S":
@@ -47,7 +56,7 @@ def build(arm, mode, audit=False, tests=False):
     if tests:
         env = {**os.environ, "RUSTFLAGS": " ".join(flags)}
         sp.run(["cargo", "test", "--offline", "--locked", "--lib",
-                "--target-dir", TMP / "test-target", "--", "--test-threads=2"], cwd=dst,
+                "--target-dir", TMP / "test-target", "--features", ",".join(features), "--", "--test-threads=2"], cwd=dst,
                env=env, check=True)
         return
     common = ["rustc", "--edition=2021", "-Copt-level=1" if audit else "-Copt-level=3", "-Ccodegen-units=1",

@@ -1,0 +1,18 @@
+A-base-audit	direct	train	73800039	cc7de48d8e2a385b042b0d5c3342dbac3aba24729b22ecc5c64fd23d3a28a19c
+A-base-audit	direct	train	direct	1	10	73800039
+A-base-audit	direct	train	open	82	73799270	8775312
+A-base-audit	direct	train	address	81	72899270	8710200	4871568	293395
+A-base-audit	direct	train	scalar	0
+A-base-audit	direct	train	evac	81	72899270	53295950	19484672
+A-base-audit	direct	periodic	869000	a78deccb47f100d7ae5f52407fcbce1a0d98644232d8492e155cd3619abf56f3
+A-base-audit	direct	periodic	direct	0
+A-base-audit	direct	periodic	open	0
+A-base-audit	direct	periodic	address	0
+A-base-audit	direct	periodic	scalar	0
+A-base-audit	direct	periodic	evac	0
+A-base-audit	direct	primitive	869001	080f662ebf5fa620682ac80cb49a30601b5df35bb7b9945c0caa9e380164753b
+A-base-audit	direct	primitive	direct	0
+A-base-audit	direct	primitive	open	0
+A-base-audit	direct	primitive	address	0
+A-base-audit	direct	primitive	scalar	0
+A-base-audit	direct	primitive	evac	0

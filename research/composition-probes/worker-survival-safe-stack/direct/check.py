@@ -19,12 +19,12 @@ def digest(label):
     return h.hexdigest()
 
 
-def legacy():
+def legacy(arms):
     for label in [*damaged(), *LEGACY, "half", "one_mid"]:
         valid = label not in damaged()
         args = list(map(str, ref(label))) if valid else []
         common = None
-        for arm in ["stock", "wspell"]:
+        for arm in arms:
             exe = OLD / f"gate-{arm}"
             lines = sp.check_output([exe, path(label), *args], text=True).splitlines()
             assert len(lines) == 4 + valid, lines
@@ -87,7 +87,7 @@ if __name__ == "__main__":
     p.add_argument("--data", nargs="+", default=["train", *GUARDS, *EXTRA])
     args = p.parse_args()
     if args.mode == "legacy":
-        legacy()
+        legacy(args.arms or ["stock", "wspell"])
     elif args.mode == "cases":
         cases(args.arms)
     else:

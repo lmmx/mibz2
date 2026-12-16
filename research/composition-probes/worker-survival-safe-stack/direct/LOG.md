@@ -43,3 +43,28 @@
   child CPU geometric ratio to S over matching rounds. Also show API
   and full wall, memory and faults. Use the frozen transfer gate even
   on a noisy or negative development result.
+* A and W matched the 13 development fixtures and the stock transcript of
+  98 cases including exact Error diagnostics across the three decode routes
+  and a reader-prefix transcript. The [separate audit](raw/audit-a.tsv)
+  shows 81/82 training Open blocks on the address worker. The 65,112-row
+  block is below its deliberate 65,536-row policy, although its addresses
+  would fit. A evicts 19,484,672 tape bytes. To reach the cold cycle path,
+  compress doubled training prefixes in one block. The [cycle audit](raw/cycles-a.tsv)
+  shows the addressed fallback executed on all three cases. With the service
+  override these small streams attempt direct, return no accepted placement
+  and repeat the same work on the public fallback.
+* Second executable B. Integrate the ordered formation and register-cached
+  reduction of #3499. Keep a compact ordinal per band with a one-word
+  descriptor (16-bit offset in two-byte units plus 16-bit extra length)
+  and a 64-byte speculative write only where both bounds allow it. This is
+  a joint alternative, not an isolated attribution to the ordinal alone.
+  The 4,096 descriptors and body share the same 128 KiB worker limit.
+* Third and final variant C, before development timing. With 3,140 nonliteral
+  records at most in the 82 training rows, even 256 + 3,140 is below 4,096.
+  Derive a 12-bit projected tape over B. A group already carries 16 output
+  bytes and one 64-bit plane with one four-bit digit per visit. The same
+  plane supplies both the positions requiring expansion and the missing
+  high digit of the ordinal, with no second decoding of literals. Preserve
+  the bounded page rollback but copy only still unread pages. Charge the
+  extra work at production. Above 3,840 nonliteral records use the exact
+  stock dictionary. All timing/selection rules remain frozen.
