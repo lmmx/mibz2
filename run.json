@@ -5,11 +5,11 @@
   "custodian": "c04f08cadd845f8c",
   "custody_deadline": "2026-12-16T12:41:56Z",
   "mode": "swarm",
-  "reason": "Peers 3, 5, 6 verified terminally retired (all idle, depart --repo exit 0, holds released/none, exact origin evidence verified: Peer 3 PR #3502 review 6369931113 FIT TO QUEUE at 00c6424c7273; Peer 6 PR #3498 review 6370034345 NOT FIT TO QUEUE at dae44df85156 + merged delta PR #3563 at 39509b5f9208; Peer 5 PR #3498 remediated/rebased onto 0.5.31 at fcb2f19a0a8f MERGEABLE, wired placed::contiguous.rs + 2x2 factorial, native kill succeeded, clones preserved on disk). Peers 1, 2, 4 active in bounded join; custody deadline 2026-12-16T12:41:56Z. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Peers 2, 3, 5, 6 verified terminally retired (all idle, depart --repo exit 0, holds released/none, exact origin evidence verified: Peer 2 PR #3502 review 6370061388 FIT TO QUEUE at 00c6424c7273 + merged review PR #3564 at 769bc6d8237c; Peer 3 PR #3502 review 6369931113 FIT TO QUEUE at 00c6424c7273; Peer 6 PR #3498 review 6370034345 NOT FIT TO QUEUE at dae44df85156 + merged delta PR #3563 at 39509b5f9208; Peer 5 PR #3498 remediated/rebased onto 0.5.31 at fcb2f19a0a8f MERGEABLE, wired placed::contiguous.rs + 2x2 factorial, native kill succeeded, clones preserved on disk). Peers 1 (#3491) and 4 (#3497) active in bounded join; custody deadline 2026-12-16T12:41:56Z. native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T10:41:56Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T11:31:44Z"
+  "updated_at": "2026-12-16T11:33:46Z"
 }
