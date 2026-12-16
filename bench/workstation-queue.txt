@@ -93,3 +93,4 @@ bench-pool-ideal-delivery    research/pool-ideal-delivery    expect=30m    pin=6
 bench-osf-page-settlement-i9    research/osf-page-settlement    expect=20m    pin=d896303846e3cad3d8af8f03af878770754d31c9    decoder-composition--osf-page-settlement (#3446, review 6350881423)
 bench-prefix-budget-placement-i9    research/prefix-budget-placement    expect=40m    pin=efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96    decoder-composition--prefix-budget-placement (#3486, review 6360241562)
 bench-cross-stage-spell-direct-i9    research/cross-stage-whole-output-survival    expect=34m    pin=00c6424c7273da38a392b0f978c2fa28a205ba0c    decoder-composition--cross-stage-whole-output-survival (#3502, review 6369931113)
+bench-direct-spell-fused-clmul-i9    research/direct-spell-fused-clmul-settlement    expect=34m    pin=1f18fc89adcf3d89f707ed898dc933c28f30ecd0    decoder-composition--direct-spell-fused-clmul-settlement (#3491, review 6376940869)
