@@ -5,11 +5,11 @@
   "custodian": "7e980a1f8f3ff689",
   "custody_deadline": "2026-12-16T15:55:41Z",
   "mode": "swarm",
-  "reason": "Preference for executable Wikidata decoder inventions. One of six started for own-clone preflight, Rust 1.99.1 warmed, finite bounded join. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Preference for executable Wikidata decoder inventions. Six requested, six started, none refused. First independent full clone verified with a separate live atomic hold. Bounded join, no refill. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-16T13:55:41Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-16T13:56:20Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-16T14:02:17Z"
 }
