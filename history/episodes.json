@@ -1027,6 +1027,8 @@
    "causes": [
     "recurring"
    ],
+   "duration_hours": 56.3,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "incidents:recurring:tool-unavailable",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1035,6 +1037,7 @@
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
+   "relief": "verified: absent from a complete observation",
    "state": "regulating",
    "summary": "`tool-unavailable` recurring: 26 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
    "worst": "regulating"
@@ -1086,9 +1089,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:capability:decoder-composition",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1103,9 +1106,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:capability:permutation-constructor-golf",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1120,9 +1123,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:moving:pulse-local-custody-barrier",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1137,9 +1140,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:moving:take-review-post-merge-owner-step",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1154,9 +1157,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:attempt:bench-release-scaling:ad7679f13328",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1171,9 +1174,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "workstation:attempt:bench-pooled-division-i9:b42499532d50",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1188,14 +1191,14 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "convergence:release-swarm-scope",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "convergence",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
-   "state": "obstructed",
-   "summary": "release-swarm-scope [actionable]: next read, verify SHA-256 and judge bench-crossover (286200ec), bench-release-scaling (f754af7a), bench-release-scaling (1e5e37db). passed over by 12 acquisitions in ",
+   "state": "regulating",
+   "summary": "release-swarm-scope [actionable]: next release-in-progress: vswarm.scope preflight bundle returned unread (origin/evidence 22cb584c (20261215T194207Z)); read, verify SHA-256, and record explicit verdi",
    "worst": "obstructed"
   },
   {
@@ -1205,9 +1208,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "convergence:three-arm-experiment",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "convergence",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1222,9 +1225,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "convergence:stabilise-read-block",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "convergence",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1239,9 +1242,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "convergence:codex-env-github-api",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "convergence",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1276,9 +1279,9 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "flow:ceiling-interventions",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "flow",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
@@ -1293,14 +1296,14 @@
    ],
    "first_observed": "2026-12-13T17:56:44Z",
    "key": "flow:regulatory-demand",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "flow",
-   "observations": 6,
+   "observations": 7,
    "records_at_start": 2843,
    "records_since": "2026-12-13T17:56:44Z",
    "recurrence": 0,
    "state": "regulating",
-   "summary": "19 regulatory obligation(s); 14 eligible action(s): admit:flux-equivalent-peer-custody, admit:pulse-durable-terminal-receipts, claim:merged-review-card-closure, claim:performance-tradeoff-pressure, cl",
+   "summary": "19 regulatory obligation(s); 11 eligible action(s): claim:performance-tradeoff-pressure, claim:release-swarm-scope, claim:sensed-remedy-single-acquisition, claim:stopped-run-disposition-supersession, ",
    "worst": "regulating"
   },
   {
@@ -1350,14 +1353,14 @@
    ],
    "first_observed": "2026-12-13T18:53:17Z",
    "key": "incidents:stale-hold",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "incidents",
-   "observations": 4,
+   "observations": 5,
    "records_at_start": 2851,
    "records_since": "2026-12-13T18:53:17Z",
    "recurrence": 0,
    "state": "obstructed",
-   "summary": "1 unreviewed `stale-hold` report(s), oldest 34.8 h (review loop not closing past 24 h); 3 `stale-hold` report(s) in 7 days",
+   "summary": "1 unreviewed `stale-hold` report(s), oldest 55.4 h (review loop not closing past 24 h); 2 `stale-hold` report(s) in 7 days",
    "worst": "obstructed"
   },
   {
@@ -1367,14 +1370,14 @@
    ],
    "first_observed": "2026-12-13T23:05:56Z",
    "key": "incidents:merge-refused",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "incidents",
-   "observations": 3,
+   "observations": 4,
    "records_at_start": 2891,
    "records_since": "2026-12-13T23:05:56Z",
    "recurrence": 0,
    "state": "obstructed",
-   "summary": "1 unreviewed `merge-refused` report(s), oldest 30.7 h (review loop not closing past 24 h); 2 `merge-refused` report(s) in 7 days",
+   "summary": "1 unreviewed `merge-refused` report(s), oldest 51.3 h (review loop not closing past 24 h); 2 `merge-refused` report(s) in 7 days",
    "worst": "obstructed"
   },
   {
@@ -1404,9 +1407,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "code-red:pr:3217",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
@@ -1421,9 +1424,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "code-red:pr:3219",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
@@ -1438,9 +1441,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "code-red:pr:3277",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
@@ -1535,9 +1538,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "recovery:claim:release-swarm-scope",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 1,
@@ -1572,9 +1575,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "recovery:claim:significant-release-initiation",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
@@ -1589,14 +1592,14 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "incidents:protocol-ambiguity",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "incidents",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
    "state": "obstructed",
-   "summary": "1 unreviewed `protocol-ambiguity` report(s), oldest 29.3 h (review loop not closing past 24 h); 13 `protocol-ambiguity` report(s) in 7 days",
+   "summary": "1 unreviewed `protocol-ambiguity` report(s), oldest 49.9 h (review loop not closing past 24 h); 8 `protocol-ambiguity` report(s) in 7 days",
    "worst": "obstructed"
   },
   {
@@ -1606,14 +1609,14 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "incidents:push-refused",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "incidents",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
    "state": "obstructed",
-   "summary": "1 unreviewed `push-refused` report(s), oldest 111.4 h (review loop not closing past 24 h); 11 `push-refused` report(s) in 7 days",
+   "summary": "1 unreviewed `push-refused` report(s), oldest 132.0 h (review loop not closing past 24 h); 10 `push-refused` report(s) in 7 days",
    "worst": "obstructed"
   },
   {
@@ -1623,14 +1626,14 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "incidents:tool-failure",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "incidents",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
    "state": "obstructed",
-   "summary": "1 unreviewed `tool-failure` report(s), oldest 106.9 h (review loop not closing past 24 h); 8 `tool-failure` report(s) in 7 days",
+   "summary": "3 unreviewed `tool-failure` report(s), oldest 127.5 h (review loop not closing past 24 h); 10 `tool-failure` report(s) in 7 days",
    "worst": "obstructed"
   },
   {
@@ -1640,9 +1643,9 @@
    ],
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "workstation:review:anticipatory-research-flow",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 2,
+   "observations": 3,
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
@@ -1675,6 +1678,8 @@
    "causes": [
     "admission-route"
    ],
+   "duration_hours": 42.0,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-14T08:16:48Z",
    "key": "flow:admission-pending",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1683,6 +1688,7 @@
    "records_at_start": 2973,
    "records_since": "2026-12-14T08:16:48Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "regulating",
    "summary": "1 implementation(s) wait on admission, which has room (24/25)",
    "worst": "regulating"
@@ -1694,9 +1700,9 @@
    ],
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "code-red:pr:3402",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "code-red",
-   "observations": 1,
+   "observations": 2,
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
@@ -1709,6 +1715,8 @@
    "causes": [
     "recovery-remedy"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "recovery:claim:pool-lent-bzreader-i9-queue",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1717,6 +1725,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "regulating",
    "summary": "Eligible recovery remedy claim:pool-lent-bzreader-i9-queue for workstation-supply",
    "worst": "regulating"
@@ -1726,6 +1735,8 @@
    "causes": [
     "recovery-remedy"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "recovery:claim:whole-output-placement-i9-queue",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1734,6 +1745,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "regulating",
    "summary": "Eligible recovery remedy claim:whole-output-placement-i9-queue for workstation-supply",
    "worst": "regulating"
@@ -1745,9 +1757,9 @@
    ],
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "workstation:review:aarch64-neon-pmull-kernels",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 1,
+   "observations": 2,
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
@@ -1760,6 +1772,8 @@
    "causes": [
     "starved-review-ready"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "workstation:review:python-decompress-shrink-behind",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1768,6 +1782,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "obstructed",
    "summary": "Starved queue while python-decompress-shrink-behind waits only on review/merge of #3405",
    "worst": "obstructed"
@@ -1777,6 +1792,8 @@
    "causes": [
     "starved-actionable"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "workstation:path:pool-lent-bzreader-i9-queue",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1785,6 +1802,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "obstructed",
    "summary": "Starved queue with an unheld shortest path: pool-lent-bzreader-i9-queue",
    "worst": "obstructed"
@@ -1794,6 +1812,8 @@
    "causes": [
     "starved-actionable"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "workstation:path:whole-output-placement-i9-queue",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1802,6 +1822,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "obstructed",
    "summary": "Starved queue with an unheld shortest path: whole-output-placement-i9-queue",
    "worst": "obstructed"
@@ -1813,9 +1834,9 @@
    ],
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "workstation:moving:whole-output-parallel-placement-production",
-   "last_observed": "2026-12-15T05:40:22Z",
+   "last_observed": "2026-12-16T02:15:25Z",
    "mechanism": "workstation",
-   "observations": 1,
+   "observations": 2,
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
@@ -1828,6 +1849,8 @@
    "causes": [
     "actionable"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "convergence:release-0-5-28",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1836,6 +1859,7 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "obstructed",
    "summary": "release-0-5-28 [actionable]: next read, verify SHA-256 and judge bench-crossover (286200ec), bench-release-scaling (f754af7a), bench-release-scaling (1e5e37db). passed over by 11 acquisitions in 6.0 h",
    "worst": "obstructed"
@@ -1845,6 +1869,8 @@
    "causes": [
     "held"
    ],
+   "duration_hours": 20.6,
+   "ended_at": "2026-12-16T02:15:25Z",
    "first_observed": "2026-12-15T05:40:22Z",
    "key": "convergence:decoder-composition--u8-handover-production",
    "last_observed": "2026-12-15T05:40:22Z",
@@ -1853,14 +1879,627 @@
    "records_at_start": 3057,
    "records_since": "2026-12-15T05:40:22Z",
    "recurrence": 0,
+   "relief": "unverified: ended at a change of the code that classifies this mechanism",
    "state": "regulating",
    "summary": "decoder-composition--u8-handover-production [held]: next read, verify SHA-256, and record verdict for bench-u8h-adopt-i9-text (origin/evidence e915a874 (20261215T053627Z-cad805c2070c-batch-0002); regi",
+   "worst": "regulating"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3430",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3430 (research(placement): validate direct expansion into whole-output slices on the i9): `frontier.py claim decoder-composition --investigation pool-contiguous-output --mechanism compact-pool-dis",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3449",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3449 (research(open): share the two orders through one moving gap): `frontier.py claim decoder-composition --investigation paired-gap-endpoint --mechanism open-paired-gap-single-predecessor --ques",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3475",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3475 (research(decoder-composition): speculative offset-parallel Huffman, direct-window SymBuf, and per-group gating): `frontier.py claim decoder-composition --investigation speculative-offset-huf",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3478",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3478 (research(whole): controlled physical i9 comparison of allocator hugetlb provisioning, mremap analysis, and economical gr): `frontier.py claim decoder-composition --investigation whole-output",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3481",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3481 (research: interval-certified pre-tour RLE1, L2-hot tile-CRC, and wide-bitmask spelling): `frontier.py claim decoder-composition --investigation bwt-interval-rle1-tilecrc-spell --mechanism bw",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3482",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3482 (PackedQuantumV4 OSF probe: single-stream inline-packed quantum pages & causal ablation): `frontier.py claim decoder-composition --investigation regword-elim-split-literal-osf --mechanism u64",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3485",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3485 (research: zero-outq-band-direct-osf composition probe and findings): `frontier.py claim decoder-composition --investigation zero-outq-band-direct-osf --mechanism zero-outq-interval-band-wire",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3491",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3491 (research(direct-spell): direct-page hoisted spelling, bounds-free chase, AVX2 slot8, and early-break fused CLMUL+RLE1 se): `frontier.py claim decoder-composition --investigation direct-spell",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3497",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3497 (research(open): guarded zero-TLS interval-RLE1, tile-CRC, wide-bitmask spelling transfer and i9 plan): `frontier.py claim decoder-composition --investigation interval-rle1-tilecrc-production",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3498",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3498 (research(osf-settled): guarded 8 KiB OSF page settlement, SelfDesc16 composition, and i9 screen): `frontier.py claim decoder-composition --investigation osf-page-settlement-guarded-productio",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3499",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3499 (research(decoder-composition): safe worker survival across pooled and whole-output contracts): `frontier.py claim decoder-composition --investigation worker-survival-safe-stack --mechanism s",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3501",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3501 (research(osf): PackedQuantumV4 + SelfDesc16 + UninitOut + ord_regw_pre composition and i9 recipe): `frontier.py claim decoder-composition --investigation packed-quantum-uninit-spell --mechan",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3502",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3502 (research(composition): cross-stage safe worker survival across pooled and contiguous whole-output routes): `frontier.py claim decoder-composition --investigation cross-stage-whole-output-sur",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3503",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3503 (research(composition): compose flat OutQ, regword FlatSlice, wide-bitmask spelling, page settlement, and buffer-class li): `frontier.py claim decoder-composition --investigation flat-outq-wi",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3505",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3505 (research(mtf): issue dense ranks from cumulative bucket ends and delete one row): `frontier.py claim decoder-composition --investigation recency-buckets --mechanism dense-mtf-cumulative-end-",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3509",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3509 (research(bwt): read LF segment exits from the final address of each batch): `frontier.py claim decoder-composition --investigation lf-stop-distance --mechanism quantized-lf-absorber-distance",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3510",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3510 (Measure chronological MTF selection with two LF readers and retain the Wikidata stop): `frontier.py claim decoder-composition --investigation dated-mtf --mechanism chronological-mtf-occupanc",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "other",
+   "causes": [
+    "other"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "code-red:pr:3527",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3527 (Emit two-byte LF links straight from move-to-front selection): `frontier.py claim decoder-composition --investigation deferred-lf-origin --mechanism dated-select-emit-unbased-lf-pages --ques",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "recovery-remedy",
+   "causes": [
+    "recovery-remedy"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "recovery:claim:release-0-5-29-history",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Eligible recovery remedy claim:release-0-5-29-history for release:release-0-5-29-history, workstation-supply",
+   "worst": "regulating"
+  },
+  {
+   "cause": "unreviewed",
+   "causes": [
+    "unreviewed"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "incidents:archive-failed",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "1 unreviewed `archive-failed` report(s), oldest 15.9 h (reported, awaiting review); 2 `archive-failed` report(s) in 7 days",
+   "worst": "regulating"
+  },
+  {
+   "cause": "unreviewed",
+   "causes": [
+    "unreviewed"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "incidents:corrupted-write",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "1 unreviewed `corrupted-write` report(s), oldest 15.1 h (reported, awaiting review); 3 `corrupted-write` report(s) in 7 days",
+   "worst": "regulating"
+  },
+  {
+   "cause": "unreviewed",
+   "causes": [
+    "unreviewed"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "incidents:permission-denied",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "2 unreviewed `permission-denied` report(s), oldest 15.7 h (reported, awaiting review); 2 `permission-denied` report(s) in 7 days",
+   "worst": "regulating"
+  },
+  {
+   "cause": "unreviewed",
+   "causes": [
+    "unreviewed"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "incidents:tool-unavailable",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "2 unreviewed `tool-unavailable` report(s), oldest 15.0 h (reported, awaiting review); 11 `tool-unavailable` report(s) in 7 days",
+   "worst": "regulating"
+  },
+  {
+   "cause": "starved-actionable",
+   "causes": [
+    "starved-actionable"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "workstation:path:release-0-5-29-history",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "Starved queue with an unheld shortest path: release-0-5-29-history",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "in-progress",
+   "causes": [
+    "in-progress"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "workstation:moving:pool-lent-bzreader-i9-queue",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "pool-lent-bzreader-i9-queue: blocked by live hold release-0-5-31 (claude) on bench/workstation-queue.txt",
+   "worst": "regulating"
+  },
+  {
+   "cause": "in-progress",
+   "causes": [
+    "in-progress"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "workstation:moving:whole-output-placement-i9-queue",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "whole-output-placement-i9-queue: blocked by live hold release-0-5-31 (claude) on bench/workstation-queue.txt",
+   "worst": "regulating"
+  },
+  {
+   "cause": "attempt-unresolved",
+   "causes": [
+    "attempt-unresolved"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "workstation:attempt:bench-release-decode-parallel:13b237d20a70",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "bench-release-decode-parallel at 13b237d20a70 attempt bench-release-decode-parallel/20261215T151952Z-13b237d20a70: failed",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "capability-blocked",
+   "causes": [
+    "capability-blocked"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:decoder-composition--python-lent-reader",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "decoder-composition--python-lent-reader [capability-blocked]: next read, verify SHA-256, and record verdict for bench-python-lent-i9 (origin/evidence 6dcd187b (20261215T135101Z-b526d66b75b4-batch-0001",
+   "worst": "regulating"
+  },
+  {
+   "cause": "capability-blocked",
+   "causes": [
+    "capability-blocked"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:decoder-composition--middle-workers-open",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "decoder-composition--middle-workers-open [capability-blocked]: next read, verify SHA-256, and record verdict for bench-middle-workers-open-i9 (origin/evidence d5fd561f (20261215T134720Z-45b48404ee0f-b",
+   "worst": "regulating"
+  },
+  {
+   "cause": "capability-blocked",
+   "causes": [
+    "capability-blocked"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:decoder-composition--osf-page-settlement",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "decoder-composition--osf-page-settlement [capability-blocked]: next mechanism result returns to investigation decoder-composition--osf-page-settlement: update understanding within the investigation (n",
+   "worst": "regulating"
+  },
+  {
+   "cause": "actionable",
+   "causes": [
+    "actionable"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:release-0-5-30",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "release-0-5-30 [actionable]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-release-scaling (7774b5bc), bench-release-scaling (d6ac58d5). pin history unrecorded (ready tags keep",
+   "worst": "regulating"
+  },
+  {
+   "cause": "held",
+   "causes": [
+    "held"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:release-0-5-31",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "release-0-5-31 [held]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-recalibrate-0531 (b3891c1f), bench-release-preflight (22cb584c), bench-release-scaling (7774b5bc), bench-re",
+   "worst": "regulating"
+  },
+  {
+   "cause": "actionable",
+   "causes": [
+    "actionable"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:release-0-5-29-history",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "release-0-5-29-history [actionable]: next release-in-progress: v0.5.29.history preflight bundle returned unread (origin/evidence 22cb584c (20261215T194207Z)); read, verify SHA-256, and record explicit",
+   "worst": "regulating"
+  },
+  {
+   "cause": "actionable",
+   "causes": [
+    "actionable"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "convergence:release-0-5-30-history",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "release-0-5-30-history [actionable]: next release-in-progress: v0.5.30.history preflight bundle returned unread (origin/evidence 22cb584c (20261215T194207Z)); read, verify SHA-256, and record explicit",
+   "worst": "regulating"
+  },
+  {
+   "cause": "admission-saturation",
+   "causes": [
+    "admission-saturation"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "flow:admission-obstructs-completion",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "flow",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "Admission saturated (25/25) while 1 finished or in-flight obligation(s) wait on admission: saturation is suppressing completion, not only new work",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "congestion",
+   "causes": [
+    "congestion"
+   ],
+   "first_observed": "2026-12-16T02:15:25Z",
+   "key": "flow:integration-congestion",
+   "last_observed": "2026-12-16T02:15:25Z",
+   "mechanism": "flow",
+   "observations": 1,
+   "records_at_start": 3163,
+   "records_since": "2026-12-16T02:15:25Z",
+   "recurrence": 1,
+   "state": "regulating",
+   "summary": "Integration congestion: 31 PR(s) awaiting review or merge against 29 merged in 6 h (flux pauses recruitment on this)",
    "worst": "regulating"
   }
  ],
  "revisions": {
   "frontier/tools/convergence.py": "9d7b25e03c83",
-  "frontier/tools/frontier.py": "92e6777a9172",
+  "frontier/tools/frontier.py": "fe56b9ee0542",
   "frontier/tools/health.py": "3616e282d0ae",
   "frontier/tools/pressure_relief.py": "7c66109814c0",
   "frontier/tools/swarm.py": "ca56609e5feb"
