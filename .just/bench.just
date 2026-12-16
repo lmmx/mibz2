@@ -2696,6 +2696,10 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
 
+# All four batch plans and all eight compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
+validate-bench-interval-rle1-tilecrc-i9:
+    python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
+
 # Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
 validate-bench-project-rle1-crc-direct-i9:
     python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py

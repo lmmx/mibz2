@@ -1,0 +1,31 @@
+stage	corpus	route	arm	rounds	med_cpu_ms	cpu_ratio	cpu_ci_lo	cpu_ci_hi	cpu_wins	user_ratio	wall_ratio	rss_ratio	verdict	notes
+verify	6_corpora	5_routes	S,W,E,EW	1	0.0	1.0000	1.0000	1.0000	30/30	1.0000	1.0000	1.0000	PASS	30/30 corpus x route exact bytes+fold; 6/6 malformed ErrorKind parity; 100% open/pooled/read/parallel/rle/runs/trace unit tests pass
+stage2	wikidata_x4	pool_lent_2w	S	8	2560.8	1.0000	1.0000	1.0000	-	1.0000	1.0000	1.0000	CONTROL	shipped origin/master 9a8eecd7d (91.6 MiB RSS)
+stage2	wikidata_x4	pool_lent_2w	W	8	2528.5	0.9876	0.9740	1.0013	7/8	-	0.9890	1.0000	WIN	wide-bitmask + packed-u16 evac alone
+stage2	wikidata_x4	pool_lent_2w	E	8	2639.1	1.0255	1.0136	1.0376	0/8	-	1.0392	1.0009	NEGATIVE	interval-RLE1 + tile-CRC over scalar stock spelling loses (+2.55% CPU)
+stage2	wikidata_x4	pool_lent_2w	EW	8	2502.6	0.9778	0.9661	0.9896	7/8	-	1.0011	1.0011	WIN	super-additive composition beats S, W, and E (CI wholly < 0.99, 1.0011x RSS)
+stage2	wikidata_x4	pool_lent_4w	S	6	2609.0	1.0000	1.0000	1.0000	-	1.0000	1.0000	1.0000	CONTROL	4W pool_lent post-#3468 OpenCells (91.6 MiB RSS)
+stage2	wikidata_x4	pool_lent_4w	W	6	2581.2	0.9868	0.9750	0.9987	5/6	0.9906	0.9611	1.0001	WIN	wide-bitmask + packed-u16 evac alone
+stage2	wikidata_x4	pool_lent_4w	E	6	2658.8	1.0205	1.0133	1.0278	0/6	1.0256	1.0158	1.0010	NEGATIVE	scalar E alone loses (+2.05% CPU, 0/6)
+stage2	wikidata_x4	pool_lent_4w	EW	6	2548.5	0.9713	0.9549	0.9879	6/6	0.9692	0.9442	1.0007	WIN	6/6 CPU wins (-2.87% CPU, -3.08% user CPU, -5.58% wall, 1.0007x RSS)
+stage2	wikidata_x4	whole_4w	S	6	3432.5	1.0000	1.0000	1.0000	-	1.0000	1.0000	1.0000	CONTROL	decode_parallel 4W post-#3468 OpenCells (878.4 MiB RSS, 241.6k minflt)
+stage2	wikidata_x4	whole_4w	W	6	3453.5	0.9925	0.9589	1.0273	3/6	0.9864	0.9875	1.0000	NEUTRAL	masked by sys page-fault variance at 4W
+stage2	wikidata_x4	whole_4w	E	6	3500.8	1.0043	0.9693	1.0404	1/6	1.0048	0.9773	1.0018	NEGATIVE	scalar E alone does not pay
+stage2	wikidata_x4	whole_4w	EW	6	3324.7	0.9673	0.9059	1.0327	5/6	0.9542	0.9235	1.0009	WIN	survives complete contiguous decode_parallel: 6/6 user-CPU wins (0.9542 [0.9151, 0.9950]), -7.65% wall, 1.0009x RSS
+stage2	wikidata_x4	seq_1w	S	6	2594.5	1.0000	1.0000	1.0000	-	1.0000	1.0000	1.0000	CONTROL	BzReader::new 1W (91.5 MiB RSS)
+stage2	wikidata_x4	seq_1w	W	6	2520.8	0.9759	0.9638	0.9880	6/6	0.9793	0.8658	1.0009	WIN	6/6 CPU wins
+stage2	wikidata_x4	seq_1w	E	6	2607.2	1.0012	0.9818	1.0209	2/6	1.0031	0.8304	1.0009	NEUTRAL	direct-out fix rescues E from regression to parity
+stage2	wikidata_x4	seq_1w	EW	6	2451.8	0.9493	0.9330	0.9658	6/6	0.9501	0.7416	1.0011	WIN	direct-out zero-copy fix eliminates #3481 seq s.ll copy: 6/6 wins (-5.07% CPU, beating W by -2.7%)
+guard	text_x4	pool_lent_2w	EW	3	305.6	1.0022	0.9153	1.0972	1/3	0.9905	0.9765	0.9971	PASS	no regression
+guard	text_x4	whole_4w	EW	3	369.6	1.0012	0.9490	1.0563	2/3	1.0174	0.8758	0.9901	PASS	no regression (-12.4% wall)
+guard	text_x8	pool_lent_2w	EW	3	509.1	1.0109	0.9653	1.0586	1/3	1.0012	0.9354	0.9992	PASS	no regression
+guard	text_x8	whole_4w	EW	3	623.5	1.0170	0.9486	1.0903	1/3	1.0855	0.9023	0.9836	PASS	no regression (CI spans 1.0)
+guard	runs_x32	pool_lent_2w	EW	3	74.5	0.9422	0.8136	1.0912	3/3	1.3650	0.5886	1.0000	PASS	3/3 CPU and wall wins
+guard	runs_x32	whole_4w	EW	3	196.7	0.9849	0.9451	1.0264	2/3	0.6893	0.7547	1.0580	PASS	3/3 user-CPU and wall wins
+guard	pattern_x16	pool_lent_2w	W	3	419.5	1.0529	1.0070	1.1009	0/3	1.0911	1.2963	1.0000	CAUTION	W alone slows pattern (+5.3% CPU, 0/3); EW reduces to 1.0158
+guard	pattern_x16	pool_lent_2w	EW	3	402.8	1.0158	0.9928	1.0394	0/3	1.0881	1.2228	1.0000	PASS	CI includes 1.0; dominates W alone on pattern
+guard	pattern_x16	whole_4w	EW	3	558.2	0.9202	0.7004	1.2090	2/3	0.9200	0.8491	0.9765	PASS	no regression
+guard	records_x4	pool_lent_2w	EW	3	280.7	1.0006	0.9747	1.0272	2/3	0.9303	1.0049	1.0000	PASS	3/3 user-CPU wins
+guard	records_x4	whole_4w	EW	3	283.3	0.9811	0.8562	1.1241	2/3	1.0190	1.1371	0.9531	PASS	no regression
+guard	random_x4	pool_lent_2w	EW	3	236.1	0.9828	0.9117	1.0595	2/3	1.0517	0.9612	1.0000	PASS	no regression (3/3 wall wins)
+guard	random_x4	whole_4w	EW	3	241.8	1.0050	0.9188	1.0992	2/3	1.1132	1.0755	0.8961	PASS	no regression
