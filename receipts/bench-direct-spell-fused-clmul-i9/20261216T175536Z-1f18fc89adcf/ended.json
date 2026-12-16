@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-direct-spell-fused-clmul-i9/20261216T175536Z-1f18fc89adcf",
+ "ended_at": "2026-12-16T18:12:53Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-direct-spell-fused-clmul-i9-20261216T180502Z.log",
+ "outcome": "passed",
+ "pin": "1f18fc89adcf3d89f707ed898dc933c28f30ecd0",
+ "recipe": "bench-direct-spell-fused-clmul-i9",
+ "schema": 1,
+ "started_at": "2026-12-16T17:55:36Z"
+}
