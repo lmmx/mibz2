@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-interval-rle1-tilecrc-i9/20261216T233751Z-f7ade6543baf",
+ "batch_seconds": 1000,
+ "batches": 4,
+ "branch": "research/interval-rle1-tilecrc-production",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2026-12-17T00:17:51Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--interval-rle1-tilecrc-production",
+ "investigation_budget_seconds": 2400,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-interval-rle1-tilecrc-i9-20261216T233741Z.log",
+ "overdue_at": "2026-12-17T00:57:51Z",
+ "overrun_factor": 2,
+ "pin": "f7ade6543baff2a1d865cdfb5b79994a136ae425",
+ "purpose": "comparative-development",
+ "recipe": "bench-interval-rle1-tilecrc-i9",
+ "registration": "5850d61ccae5d640dd4a344d01f60015cef7fc18feec2ef40dd2d1e656368bca",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a264d6e965dd982982eafc67d75472ea60091b70",
+  "candidate": "17fe780cb5b6ff08caccc1001a95e301b123efe5"
+ },
+ "schema": 1,
+ "started_at": "2026-12-16T23:37:51Z"
+}
