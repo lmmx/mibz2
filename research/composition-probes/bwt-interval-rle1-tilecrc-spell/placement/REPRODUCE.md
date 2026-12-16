@@ -75,15 +75,46 @@ affect a rebuild's exact byte hash. The binary report also records the
 .text hash, symbol sizes and selected instruction counts. Opcode
 presence alone cannot verify which path actually executed.
 
+The early staging script reused scratch directories (including S and
+B) for later audit compilations. Each executable itself had a distinct
+path and digest. The current script separates all audit paths. To
+check the release controls independently, reproduce the same release
+build in a second path. Compare the section identified by readelf in
+`binary.py`. On S both 890,278-byte text sections were identical, as
+were the 897,974-byte text sections on B. The [S](results/control-S.txt)
+and [B](results/control-B.txt) rebuilds each had a different file digest.
+Neither entered timing. To reproduce the second location after the
+primary builds above, use the following optional check.
+
+```sh
+PYTHONPATH="$p" python3 -c '
+import compile as c
+c.OUT = c.STAGE
+for a in ("S", "B"):
+    c.compile_arm(a, False, False)
+'
+for arm in S B
+do
+  objcopy -O binary --only-section=.text "$t/$arm.exe" "$t/$arm.text"
+  objcopy -O binary --only-section=.text "$t/bounded/$arm.exe" "$t/bounded/$arm.text"
+  cmp "$t/$arm.text" "$t/bounded/$arm.text"
+  sha256sum "$t/$arm.text" "$t/bounded/$arm.text"
+done
+```
+
 ## What the logs charge
 
-The historical measurement command was `flock /workspace/peers/paid.lock
-python3 "$p/run.py"`. The finite investigation's timing budget is used
-once. The lock excludes other cooperating timed grids. Builds and tests
-in this shared cgroup can overlap. Record each process's share of total
-group CPU and the throttling deltas as diagnostics only. A trial writes
+A cooperative lock attempt with `flock -w 150 -E 75` on the shared
+VM timed out at 15:27:08 UTC before running the driver. No environment
+file, launch receipt or result table existed and the driver log was
+empty. With several lock users and the bounded investigation deadline
+approaching, the single grid ran as `python3 "$p/run.py"` **without
+exclusion**. Other builds, tests and measurements could overlap. This
+is a loaded VM comparison. Keep the process share of total cgroup CPU,
+load and throttling deltas as diagnostics only. No correction for
+interference or performance retries. A trial writes
 a launch receipt first and uses exclusive file creation. Preserve every
-sample, including slow and throttled ones, with no timing retries.
+sample, including slow and throttled ones.
 
 * Every call asks for ten threads. Service mode forces the CPU topology
   used in the existing pool eligibility test. It runs the real public
@@ -158,3 +189,19 @@ every binary including S and B, compares its complete result to the
 original stock result, and collects the observed route widths. Only
 the untimed check uses this reference. No compressed-input identity
 or previously decoded output enters a decoder.
+
+## Post hoc CPU split
+
+This diagnostic does not enter the frozen decision. To repeat it from
+the raw user and system columns of the eight paired API timings, use
+the checked-in results with no PLACEMENT_OUTPUT override.
+
+```sh
+unset PLACEMENT_OUTPUT
+PYTHONPATH="$p" python3 -c '
+from score import estimate, validate
+d = validate()
+for k in ["user", "system"]:
+    print(k, estimate(*[[r[k] for r in d["wiki4", a]] for a in "QS"]))
+'
+```

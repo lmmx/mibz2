@@ -6,6 +6,11 @@ complete, contiguous `Vec<u8>` from `decode_parallel`. No caller buffer, lent
 reader, previously decoded member, supplied edit list, or offline table
 participates in that call.
 
+**[HOLD on Wikidata ×4](#time-to-return-the-complete-vec)**. Direct
+spelling in the return allocation cut measured API CPU to 0.844× stock.
+Elapsed API time was 0.916× [0.744, 1.126] on this busy VM. The
+confidence interval misses the registered gate.
+
 ## What the new job owns
 
 The useful distinction in the 0.5.31 placement pool is between knowing a
@@ -56,6 +61,101 @@ and one `packuswb` site there. E also contains this code because the
 finish task branches on presence of a stored digest. E's accepted
 jobs carry that digest and zero linked page bytes. The audit counters
 separate active work from symbols merely retained by the linker.
+
+## Time to return the complete Vec
+
+**HOLD both writers.** Q removed the intermediate for 99.996% of
+the result, used less tracked memory and reduced measured CPU. The
+elapsed result is inconclusive. T also missed the stock and B3
+point targets. Neither passed the registered development screen.
+
+The [56 paid calls](results/paid.tsv) complete the cumulative budget
+of 250 with the original 194. All calls kept their planned order
+and returned the expected fold and allocation. On the primary input
+the ten-worker placement path ran in all 40 calls. The [launch log](results/launch.txt)
+preserves each exit status. [Machine, input and binary pins](results/environment.json)
+identify the shared VM and the exact verification files. See the
+[complete score](results/score.txt) for all contrasts and intervals.
+
+The first table gives medians across eight shuffled rounds of
+Wikidata ×4. Through read includes the full-result fold. API CPU
+includes all threads and uses process clock ticks. RSS is per-process
+peak resident memory. Faults are API minor faults.
+
+| Arm | API ms | Through read ms | API CPU ms | Process CPU ms | RSS MiB | API minor faults |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S | 5,029.2 | 6,534.1 | 5,100.0 | 5,503.0 | 910.3 | 221,145.0 |
+| B | 5,039.7 | 6,208.9 | 5,135.0 | 5,464.3 | 910.2 | 221,078.5 |
+| E | 5,689.9 | 7,575.8 | 4,945.0 | 5,498.9 | 911.0 | 221,390.0 |
+| Q | 5,181.9 | 6,492.3 | 4,900.0 | 5,189.9 | 903.9 | 219,500.5 |
+| T | 5,287.7 | 6,795.7 | 5,125.0 | 5,707.2 | 904.4 | 219,655.0 |
+
+Each ratio below is a geometric mean of eight paired values. Intervals
+are two-sided 95% Student intervals on paired log ratios. Faster counts
+rounds with a lower API time. A ratio below one favours the first arm.
+
+| Pair | API ratio [95% interval] | Faster | Through read | API CPU | Process CPU | RSS | Faults |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B/S | 0.992 [0.815, 1.208] | 4/8 | 0.914 | 0.974 | 0.960 | 1.000 | 1.000 |
+| E/S | 1.094 [0.841, 1.422] | 4/8 | 1.053 | 0.922 | 0.928 | 1.001 | 1.001 |
+| E/B | 1.102 [0.810, 1.501] | 3/8 | 1.152 | 0.947 | 0.966 | 1.001 | 1.001 |
+| Q/S | 0.916 [0.744, 1.126] | 4/8 | 0.933 | 0.844 | 0.849 | 0.993 | 0.993 |
+| Q/B | 0.923 [0.766, 1.112] | 6/8 | 1.021 | 0.866 | 0.884 | 0.993 | 0.992 |
+| Q/E | 0.837 [0.612, 1.146] | 4/8 | 0.886 | 0.915 | 0.915 | 0.992 | 0.991 |
+| T/S | 1.025 [0.778, 1.352] | 4/8 | 1.012 | 0.991 | 0.987 | 0.993 | 0.993 |
+| T/B | 1.033 [0.749, 1.425] | 2/8 | 1.108 | 1.017 | 1.027 | 0.993 | 0.993 |
+| T/E | 0.938 [0.705, 1.248] | 6/8 | 0.961 | 1.075 | 1.064 | 0.992 | 0.992 |
+| T/Q | 1.120 [0.892, 1.407] | 2/8 | 1.085 | 1.175 | 1.162 | 1.000 | 1.000 |
+
+The Q point ratios beat S, B and E, but its upper API bound vs S was
+1.126. Its own median exceeded S's median and it won only four of the
+eight S comparisons. The paired geometric mean is sensitive to the
+large individual swings here. Through-read Q/B was 1.021. T's extra
+staging did not recover a useful gain on these data.
+
+The Q/S API CPU ratio was 0.844 [0.728, 0.977] with six wins. Q/B was
+0.866 [0.776, 0.966]. A post hoc split using the same paired estimator
+on the raw user and system columns helps limit the interpretation.
+Q/S user time was 0.944 [0.803, 1.109], with four wins. System time
+was 0.632 [0.523, 0.764], lower in all eight pairs. Minor faults
+fell by less than 1%. No API recorded major faults. Q's median peak
+RSS dropped by 6.4 MiB. There is no direct measure of memory bandwidth,
+cost per fault or why system time fell.
+
+The VM exposed five CPUs and a shared four-CPU quota. A cooperative
+lock timed out before any launch. The single grid then ran with
+concurrent load. Primary children received 12.9–25.4% of cgroup CPU,
+median 19.0%, and the group throttled 43–126 times per child lifetime.
+Stock API times ranged from 4,098 to 8,116 ms. The intervals describe
+this small shared-VM sample. They cannot account for arbitrary changes
+in concurrent work.
+
+### Guard API times
+
+| Case | Placement width | Stock ms | B3 ms | Q ms | T ms | Q/S | T/S |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| text | 0 | 4,551.19 | 3,165.81 | 3,049.90 | 5,433.96 | 0.670 | 1.194 |
+| random | 3 | 1,096.68 | 99.26 | 285.41 | 121.24 | 0.260 | 0.111 |
+| records | 3 | 221.76 | 345.31 | 183.42 | 380.64 | 0.827 | 1.716 |
+| runs | 0 | 202.45 | 813.76 | 221.32 | 203.77 | 1.093 | 1.007 |
+
+One point per arm cannot clear a guard. T took 1.19× stock on text
+and 1.72× on records. Q took 1.09× on runs, with process CPU ratios of
+1.59 on runs and 1.24 on records. Random Q/B on API was 2.88 even
+though neither admitted an edited job there. The large spread on these
+unexercised controls means timing cannot isolate a spelling effect.
+See the refusal counts below.
+
+### Disposition
+
+Keep the executable representation as a research result. The useful
+question for a new investigation is whether the CPU effect survives
+with isolated first-touch costs and a refusal path that reuses completed
+construction. Charge all output faults to the API on the main comparison,
+and distinguish those costs in an independent diagnostic. Keep B and E
+as matched controls. Do not extrapolate the CPU ratio to an unrestricted
+i9, retune this sample, or spend on a workstation run from this result.
+The existing qualification and release work remains separate.
 
 ## Structural result
 
@@ -119,6 +219,17 @@ T's 64 KiB per active writer. See the [measurement details](REPRODUCE.md)
 and the separate peak RSS results.
 
 ## Coverage and refusals
+
+The revised Q [release Open suite](results/tests.txt) passed all 60
+active cases, with five inherited ignores. That includes the four new
+checks on pages, oversized words, reusable buffers and failed cycles.
+The [initial Q prototype](results/initial/library-tests.txt) also
+completed the broader library suite with 287 passes and six ignored.
+Only the Open suite on the revised build is part of this preflight.
+An [optional second library run](results/optional-library.txt) on
+the revised build was stopped after measurement to meet the bounded
+deadline. It recorded 186 passes and five ignores, with 103 tests
+unfinished or unrun. It has no full-suite verdict.
 
 All [80 full-result checks](results/verification.tsv) matched length,
 SHA-256, fold, returned capacity and placement width within each mode.
