@@ -69,4 +69,7 @@ def score(file):
 
 if __name__ == "__main__":
     for file in sys.argv[1:]:
-        score(file)
+        if file.endswith("legacy-jcc.tsv"):
+            legacy_score(file)
+        else:
+            score(file)

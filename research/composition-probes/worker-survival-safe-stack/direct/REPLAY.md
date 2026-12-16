@@ -41,6 +41,7 @@ taskset -c 0,1 bash "$D/legacy.sh" gate
 taskset -c 0,1 python3 "$D/check.py" legacy >"$R/legacy-check.tsv"
 cmp "$R/legacy-check.tsv" "$D/raw/legacy-check.tsv"
 flock "$LOCK" taskset -c 0,1 bash "$D/legacy.sh" run "$R/legacy-jcc.tsv"
+python3 "$D/score.py" "$R/legacy-jcc.tsv"
 ```
 
 The original 0afb91df harness supplies the complete H+I+S library tests,
@@ -105,6 +106,7 @@ python3 "$D/check.py" audit "$a-base-audit" --routes direct native \
 python3 "$D/alloc.py" S-base W-base "$a-base" >"$R/allocator.tsv"
 python3 "$D/campaign.py" transfer "$R" --lock "$LOCK"
 python3 "$D/score.py" "$R"/{dev,direct,held,jcc,native,pool,guards}.tsv
+python3 "$D/validate.py" "$R"
 ```
 
 The noninstrumented executable uses a fresh process per observation with

@@ -102,3 +102,17 @@
   library test builds from the same locked dependencies. The first
   manual C compile lacked CARGO_MANIFEST_DIR and failed to compile.
   The checked-in launcher sets it for both workers.
+* Historical alignment confirmation closed at six pairs, CPU 1.0660
+  [0.6880, 1.6517] for W/stock. Keep the contradictory per-round values.
+  On current S/W/A/B/C, [eight training rounds](raw/dev.tsv) ranked A by
+  CPU, with ratio 0.8323 [0.6155, 1.1255]. No code or selection changes
+  against held-out observations. All paid cells keep their own clocks.
+* A's full-output [dispatch](raw/dispatch.tsv) is direct with ten workers
+  under the service override and conventional on this VM. Both reach 928
+  addressed blocks out of 932. [Byte checks](raw/transfer-check.tsv) cover
+  direct, native, lending, held-out windows and aligned direct release.
+  B and C passed their isolated library suites. One initial W-only
+  instrumentation build referenced the wrong local variable. The logged
+  W counter now uses the length of the actual edge buffer. That change
+  only affects audit builds. S writes 10,108,948 bytes, W 5,054,560 and
+  C 3,153,024 to dead links over 81 matched training blocks.

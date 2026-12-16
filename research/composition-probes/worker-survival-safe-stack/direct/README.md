@@ -6,6 +6,63 @@ under `decoder-composition--worker-survival-safe-stack`, PR #3499.
 The library is 0.5.31 at `36f630fede3cc69cb7c5995becd1f69a59a372b8`.
 The historical alignment cell uses the old library and harness separately.
 
+## Development choice
+
+The VM has five visible logical CPUs sharing a four-CPU cgroup quota
+with other work. The [environment](raw/host.txt) is independent of the
+test topology. A fresh process per arm and a common timing lock do not
+eliminate contention. Intervals are pointwise two-sided Student intervals
+on round-paired log ratios. Lower is better. The denominator is S unless
+specified. The primary wall clock stops at the return of the complete
+Vec. Through-sum adds consumption and CPU includes the whole child.
+
+[Eight rounds](raw/dev.tsv) on the first four windows selected **A**
+by the smallest whole-child CPU geometric ratio. These are selection
+observations only. The intervals overlap one on both primary clocks.
+
+| Arm | API | Through sum | CPU | Peak RSS ratio |
+| --- | ---: | ---: | ---: | ---: |
+| W | 1.224 [0.882, 1.699] | 1.202 | 1.167 [0.828, 1.645] | 0.997 |
+| A | 0.781 [0.589, 1.035] | 0.834 | 0.832 [0.616, 1.126] | 1.000 |
+| B | 0.803 [0.562, 1.147] | 0.975 | 0.904 [0.584, 1.399] | 1.004 |
+| C | 0.875 [0.601, 1.273] | 0.920 | 0.935 [0.676, 1.293] | 1.007 |
+
+The first control W tests the earlier #3499 wide-mask worker. For separate
+physical context, #3502 used fixed self-describing 16-byte slots and a
+windowed expander. The previous [i9 readback](../../../../frontier/deltas/2026-12-16-cross-stage-spell-direct-readback.md)
+held that worker at a 1.18% API time reduction despite a much larger VM estimate.
+There is no cross-machine ranking here.
+
+## Transfer validation
+
+[All success routes](raw/transfer-check.tsv) for S, W and A returned
+the exact 838,800,784-byte result. The comparison checked complete bytes
+against libbzip2 plus SHA-256. A separate [dispatch audit](raw/dispatch.tsv)
+saw one accepted direct allocation with ten workers on the overridden
+topology, and no accepted direct placement in ordinary VM dispatch.
+Both reached Open on 932 blocks. The addressed path took 928, covering
+106,009,876 of 106,270,324 retained visits. Four blocks fell back at
+the size cutoff. A moved 235,675,648 tape bytes into dead links.
+The selected and control workers also matched the held-out 135,900,157
+bytes and the JCC-aligned x4 reference. No refitting followed selection.
+
+A separate [glibc allocator diagnostic](raw/alloc-x4.tsv) reports peaks
+of 1,133,609,941 B (S), 1,132,346,131 B (W) and 1,134,310,515 B (A).
+A requested about 0.7 MB more than S with 361 malloc and 881 realloc
+calls versus 375 and 903 for S. Each made 61 calloc calls. These are
+single instrumented executions. Worker reuse and scheduling vary and
+a requested heap byte need not become a resident page. See also the
+[training diagnostic](raw/alloc-train.tsv).
+
+The 98 [differential cases](raw/cases.tsv) compare each worker with
+stock using the [complete stock transcript](raw/transcript.txt) of
+Debug errors, decoded length and hash for successful vector routes, and
+prefix length, fold and wrapped error or EOF for the lending reader.
+They include exact header, selector, code length, origin, truncation,
+block CRC, trailing-data, periodic and mixed-stream cases. B and C
+passed respectively 93 and 95 focused library tests with five ignored
+each, including both packing tests on C.
+
 ## What changes
 
 A retained-rank edge has to transport a word through the permutation,
@@ -88,8 +145,12 @@ The address guard admitted 81 of 82 training blocks. One 65,112-row
 block is below the deliberately conservative page cutoff. The 81 blocks
 used 19,484,672 bytes of tape extent with ordinary pages and 14,613,504
 with projected pages. C moved 8,211 still-live pages, 3,153,024 bytes,
-on crossing. Extent includes page slack. The saving against A/B's full
-evacuation is not the saving against W. W already copies a packed suffix.
+on crossing. Extent includes page slack. Measured bytes written into the evacuated suffix on the
+same 81 blocks were 10,108,948 for [S](raw/audit-s.tsv) and 5,054,560
+for [W](raw/audit-w.tsv). [C](raw/audit-c.tsv) therefore cut this specific
+write volume 68.81% versus S and 37.62% versus W. A and B moved the
+full tape, 1.93 times S and 3.85 times W. This is one transfer, excluding
+the cost of constructing each page and spelling its contents.
 
 ## Historical controls and caveats
 
@@ -107,5 +168,11 @@ The original H source contained unsafe target-feature calls. The archived
 pin documents what ran then. In this branch H now forbids unsafe code
 and the updated combined overlay was separately compiled through Rust
 metadata emission. This carries no timing claim for the revised H.
-The previous combined worker already missed its independent guard rule.
-The JCC cell for standalone W cannot reverse that decision.
+The earlier combined worker's default reader CPU ratio was
+0.9830 [0.8941, 1.0806] against a 0.96 target. Its text_x8 guard was
+1.0470. The [deferred JCC-32B cell](raw/legacy-jcc.tsv) compares only
+standalone W with historical stock through the two-worker lending reader.
+W/stock was 1.1735 [0.7339, 1.8763] through EOF, 1.0660
+[0.6880, 1.6517] for CPU and 0.9996 [0.9991, 1.0002] for RSS,
+six shuffled pairs. This is unresolved. The old registration threshold
+remains unmet.
