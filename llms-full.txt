@@ -1046,6 +1046,36 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
 
+### 0.5.31: the public in-memory reader, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.31), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 614 | 551 | 592 | 596 | \+3.5% (−1.4, +8.7) | −1.2% (−6.3, +4.2) |
+| 2 | 1,066 | 1,043 | 1,063 | 1,046 | −0.6% (−2.5, +1.3) | \+0.3% (−1.4, +2.1) |
+| 4 | 2,524 | 2,523 | 2,510 | 2,504 | −0.3% (−1.8, +1.2) | −1.7% (−4.8, +1.6) |
+| 8 | 4,636 | 4,610 | 4,663 | 4,604 | −0.2% (−1.0, +0.7) | −1.8% (−7.6, +4.3) |
+| 10 | 4,929 | 4,903 | 5,026 | 4,994 | \+1.8% (+0.6, +3.0) **slower** | \+4.8% (−1.7, +11.8) |
+| 12 | 5,326 | 5,230 | 4,797 | 4,912 | −7.1% (−9.7, −4.3) **faster** | −10.7% (−13.8, −7.4) **faster** |
+| 16 | 5,258 | 5,003 | 4,897 | 4,955 | −3.7% (−7.8, +0.6) | −11.2% (−17.8, −4.1) **faster** |
+| 20 | 5,327 | 5,038 | 4,834 | 4,945 | −4.6% (−9.0, −0.1) **faster** | −8.6% (−10.3, −6.8) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 629 | 614 | 636 | 623 | \+0.6% (−0.5, +1.7) | \+1.4% (−0.5, +3.2) |
+| 2 | 1,087 | 1,080 | 1,078 | 1,080 | \+0.6% (−0.8, +2.0) | −0.7% (−2.6, +1.2) |
+| 4 | 2,670 | 2,649 | 2,665 | 2,638 | −0.1% (−1.3, +1.1) | −0.6% (−1.5, +0.3) |
+| 8 | 5,124 | 5,060 | 5,103 | 5,080 | \+0.6% (−0.2, +1.3) | −0.5% (−1.4, +0.4) |
+| 10 | 5,552 | 5,505 | 5,569 | 5,525 | \+0.4% (+0.0, +0.7) **slower** | \+0.4% (+0.2, +0.5) **slower** |
+| 12 | 6,273 | 5,936 | 5,514 | 5,494 | −11.7% (−15.5, −7.8) **faster** | −13.3% (−16.3, −10.1) **faster** |
+| 16 | 6,156 | 6,143 | 5,540 | 5,448 | −12.3% (−15.8, −8.7) **faster** | −11.9% (−15.1, −8.6) **faster** |
+| 20 | 6,143 | 6,135 | 5,481 | 5,488 | −11.1% (−15.0, −6.9) **faster** | −11.4% (−13.7, −9.0) **faster** |
+
 ### 0.5.30: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
 One release build (0.5.30), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.

@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=6c4528956526">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1968b6b7eeb7">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=6c4528956526">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -1314,6 +1314,17 @@
   
     <nav class="md-nav" aria-label="The in-memory reader">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0531-the-public-in-memory-reader-2026-12-16-intelr-coretm-i9-10900k-cpu-370ghz-release-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.5.31: the public in-memory reader, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#0530-the-public-in-memory-reader-2026-12-15-intelr-coretm-i9-10900k-cpu-370ghz-release-run" class="md-nav__link">
@@ -6214,6 +6225,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#0531-the-public-in-memory-reader-2026-12-16-intelr-coretm-i9-10900k-cpu-370ghz-release-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.5.31: the public in-memory reader, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#0530-the-public-in-memory-reader-2026-12-15-intelr-coretm-i9-10900k-cpu-370ghz-release-run" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -11056,6 +11078,184 @@ shipped; each release from 0.5.27 on adds a release run (<code>just bench-releas
 RELEASING §5). These figures are never combined with the streaming reader's or
 <code>decode_parallel</code>'s. The records are in
 <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory"><code>bench/release-in-memory/</code></a>.</p>
+<h3 id="0531-the-public-in-memory-reader-2026-12-16-intelr-coretm-i9-10900k-cpu-370ghz-release-run">0.5.31: the public in-memory reader, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)<a class="headerlink" href="#0531-the-public-in-memory-reader-2026-12-16-intelr-coretm-i9-10900k-cpu-370ghz-release-run" title="Permanent link">&para;</a></h3>
+<p>One release build (0.5.31), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered.</p>
+<p><strong>wikidata</strong> (209,700,196 bytes of output)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">parallel_in_memory, lent MB/s</th>
+<th style="text-align: right;">parallel_in_memory, Read MB/s</th>
+<th style="text-align: right;">BzReader::parallel, lent MB/s</th>
+<th style="text-align: right;">BzReader::parallel, Read MB/s</th>
+<th style="text-align: right;">in-memory over reference, Read (95%)</th>
+<th style="text-align: right;">in-memory over reference, lent (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">614</td>
+<td style="text-align: right;">551</td>
+<td style="text-align: right;">592</td>
+<td style="text-align: right;">596</td>
+<td style="text-align: right;">+3.5% (−1.4, +8.7)</td>
+<td style="text-align: right;">−1.2% (−6.3, +4.2)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,066</td>
+<td style="text-align: right;">1,043</td>
+<td style="text-align: right;">1,063</td>
+<td style="text-align: right;">1,046</td>
+<td style="text-align: right;">−0.6% (−2.5, +1.3)</td>
+<td style="text-align: right;">+0.3% (−1.4, +2.1)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2,524</td>
+<td style="text-align: right;">2,523</td>
+<td style="text-align: right;">2,510</td>
+<td style="text-align: right;">2,504</td>
+<td style="text-align: right;">−0.3% (−1.8, +1.2)</td>
+<td style="text-align: right;">−1.7% (−4.8, +1.6)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4,636</td>
+<td style="text-align: right;">4,610</td>
+<td style="text-align: right;">4,663</td>
+<td style="text-align: right;">4,604</td>
+<td style="text-align: right;">−0.2% (−1.0, +0.7)</td>
+<td style="text-align: right;">−1.8% (−7.6, +4.3)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">4,929</td>
+<td style="text-align: right;">4,903</td>
+<td style="text-align: right;">5,026</td>
+<td style="text-align: right;">4,994</td>
+<td style="text-align: right;">+1.8% (+0.6, +3.0) <strong>slower</strong></td>
+<td style="text-align: right;">+4.8% (−1.7, +11.8)</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5,326</td>
+<td style="text-align: right;">5,230</td>
+<td style="text-align: right;">4,797</td>
+<td style="text-align: right;">4,912</td>
+<td style="text-align: right;">−7.1% (−9.7, −4.3) <strong>faster</strong></td>
+<td style="text-align: right;">−10.7% (−13.8, −7.4) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">5,258</td>
+<td style="text-align: right;">5,003</td>
+<td style="text-align: right;">4,897</td>
+<td style="text-align: right;">4,955</td>
+<td style="text-align: right;">−3.7% (−7.8, +0.6)</td>
+<td style="text-align: right;">−11.2% (−17.8, −4.1) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5,327</td>
+<td style="text-align: right;">5,038</td>
+<td style="text-align: right;">4,834</td>
+<td style="text-align: right;">4,945</td>
+<td style="text-align: right;">−4.6% (−9.0, −0.1) <strong>faster</strong></td>
+<td style="text-align: right;">−8.6% (−10.3, −6.8) <strong>faster</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>wikidata-x4</strong> (838,800,784 bytes of output)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">parallel_in_memory, lent MB/s</th>
+<th style="text-align: right;">parallel_in_memory, Read MB/s</th>
+<th style="text-align: right;">BzReader::parallel, lent MB/s</th>
+<th style="text-align: right;">BzReader::parallel, Read MB/s</th>
+<th style="text-align: right;">in-memory over reference, Read (95%)</th>
+<th style="text-align: right;">in-memory over reference, lent (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">629</td>
+<td style="text-align: right;">614</td>
+<td style="text-align: right;">636</td>
+<td style="text-align: right;">623</td>
+<td style="text-align: right;">+0.6% (−0.5, +1.7)</td>
+<td style="text-align: right;">+1.4% (−0.5, +3.2)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1,087</td>
+<td style="text-align: right;">1,080</td>
+<td style="text-align: right;">1,078</td>
+<td style="text-align: right;">1,080</td>
+<td style="text-align: right;">+0.6% (−0.8, +2.0)</td>
+<td style="text-align: right;">−0.7% (−2.6, +1.2)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2,670</td>
+<td style="text-align: right;">2,649</td>
+<td style="text-align: right;">2,665</td>
+<td style="text-align: right;">2,638</td>
+<td style="text-align: right;">−0.1% (−1.3, +1.1)</td>
+<td style="text-align: right;">−0.6% (−1.5, +0.3)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5,124</td>
+<td style="text-align: right;">5,060</td>
+<td style="text-align: right;">5,103</td>
+<td style="text-align: right;">5,080</td>
+<td style="text-align: right;">+0.6% (−0.2, +1.3)</td>
+<td style="text-align: right;">−0.5% (−1.4, +0.4)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5,552</td>
+<td style="text-align: right;">5,505</td>
+<td style="text-align: right;">5,569</td>
+<td style="text-align: right;">5,525</td>
+<td style="text-align: right;">+0.4% (+0.0, +0.7) <strong>slower</strong></td>
+<td style="text-align: right;">+0.4% (+0.2, +0.5) <strong>slower</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6,273</td>
+<td style="text-align: right;">5,936</td>
+<td style="text-align: right;">5,514</td>
+<td style="text-align: right;">5,494</td>
+<td style="text-align: right;">−11.7% (−15.5, −7.8) <strong>faster</strong></td>
+<td style="text-align: right;">−13.3% (−16.3, −10.1) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">6,156</td>
+<td style="text-align: right;">6,143</td>
+<td style="text-align: right;">5,540</td>
+<td style="text-align: right;">5,448</td>
+<td style="text-align: right;">−12.3% (−15.8, −8.7) <strong>faster</strong></td>
+<td style="text-align: right;">−11.9% (−15.1, −8.6) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">6,143</td>
+<td style="text-align: right;">6,135</td>
+<td style="text-align: right;">5,481</td>
+<td style="text-align: right;">5,488</td>
+<td style="text-align: right;">−11.1% (−15.0, −6.9) <strong>faster</strong></td>
+<td style="text-align: right;">−11.4% (−13.7, −9.0) <strong>faster</strong></td>
+</tr>
+</tbody>
+</table>
 <h3 id="0530-the-public-in-memory-reader-2026-12-15-intelr-coretm-i9-10900k-cpu-370ghz-release-run">0.5.30: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)<a class="headerlink" href="#0530-the-public-in-memory-reader-2026-12-15-intelr-coretm-i9-10900k-cpu-370ghz-release-run" title="Permanent link">&para;</a></h3>
 <p>One release build (0.5.30), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered.</p>
 <p><strong>wikidata</strong> (209,700,196 bytes of output)</p>
@@ -12484,23 +12684,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/bench.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/couriers.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/blog.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/announce.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/frontier.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/observatory.js?v=6c4528956526"></script>
       
-        <script src="../../assets/javascripts/health.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/health.js?v=6c4528956526"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=1968b6b7eeb7"></script>
+        <script src="../../assets/javascripts/katex.js?v=6c4528956526"></script>
       
     
   </body>
