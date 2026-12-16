@@ -81,3 +81,52 @@ reinitialization, not measured stores. All three projection conditions
 and the lifetime threshold pass. Proceed with the two changes and their
 separate ablation. The existing library still makes the first and last
 CRC decisions. No supplied answers enter the adapter.
+
+## Direct cursor proof and cost accounting
+
+Consider the RLE1 parser that consumes a literal byte unless four equal
+bytes start here. It then consumes those four plus a count and emits
+four plus count copies. Let a be the first unconsumed **raw** byte and
+d the one-past-last available raw byte. At each page start the edit
+list describes exactly [0,a), the length is that prefix's logical size,
+and the register is its uncomplemented stream CRC. Start with no edits,
+length zero and register all ones.
+
+Find all complete edits in [a,d) with the production scanner. At each
+edit, fold the preceding literal span and the repeated byte directly
+into the register, recording its absolute raw index. Every start strictly
+below d−4 has all five bytes available. Let s be the first byte after
+the last accepted edit, or a if none. The literal suffix extends safely
+to max(s,d−4), with saturating subtraction. In particular a carry cannot
+restart inside an edit whose count looks like the beginning of another
+quartet. An unfinished quartet can begin exactly at d−4. Only the final
+page accepts a complete remainder, and only after a successful parse.
+This maintains the invariant for any sequence of cuts. On a terminal
+failure or short orbit there has been no raw mutation. The ordinary
+repeat, complete plan or whole recovery decide the bytes or error.
+The existing spelling overrun signal can still request replay from the
+retained run records with projection disabled.
+
+The cursor feeds the exact same literal slices and run values in the
+same order as the disjoint placement worker. Register complement happens
+once. The worker checks all slice lengths and compares the projected
+checksum with the stored block CRC. The count of a run fits u8, so a
+259-byte local array suffices. Raw indices fit u32. At most 180,000 edits
+per 900,000-byte block give at most 46,620,000 bytes of logical output,
+well inside usize even on 32-bit targets. Logical growth never grows
+the raw vector. The absolute list replaces the ordinary plan list.
+One temporary list of local edits lives for a single spell, with
+capacity reused between its pages. It can have no more entries than
+the block list bound. The second buffer class holds one extra vector
+per pooled buffer. It selects n <= 4096, without a claim about allocator
+rounding. A column-path swap cannot donate a large column allocation
+to the small class. The old budget, destination allocation, raw pages,
+prefix split, worker limit and recovery remain in effect.
+
+The logical removals are a *late* full RLE1 search and a *late* read
+for CRC. Each hot page still incurs both operations plus at most four
+revisited input bytes at a seam. Neither the raw representation nor
+the final placement copy disappears. The direction differs from #3490
+because no final destination fault moves into inversion. The edit list
+is evaluated by the release placement worker. No duplicate decoded
+member or externally supplied length is available to that worker.

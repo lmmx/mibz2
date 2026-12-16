@@ -37,7 +37,7 @@ def main():
     for name in score.ARMS:
         reply = subprocess.check_output([child, "validate", "--arms", name], cwd=score.ROOT)
         score.require(reply == b"ab validate/1 parallel\n", f"invalid reply for {name}")
-    for script in ("test_score.py", "admission.py"):
+    for script in ("test_score.py", "test_admission.py", "admission.py"):
         subprocess.run([sys.executable, "-B", score.HERE / script], check=True)
     print("Compiled validation passed. Historical admission remains HOLD.")
 

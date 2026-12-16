@@ -40,6 +40,7 @@ if [[ ! -d "$cache" ]]; then
         done
         cd "$work"
         sha256sum stock-child e_wide-child ber_wide-child full_wide-child >manifest
+        [[ "$(cut -d ' ' -f 1 manifest | sort -u | wc -l)" == 4 ]]
         echo "flat-outq-wide-spell $pin $(cat manifest)"
     ) >&2
     [[ "$(git -C "$root" rev-parse HEAD)" == "$pin" ]] || exit 2

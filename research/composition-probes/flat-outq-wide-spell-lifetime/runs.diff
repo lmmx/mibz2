@@ -11,7 +11,7 @@ index 8450126f3..cd841b14f 100644
 +    /// `w <= 16` record is a maximal thin run and `thin_est[a]` is exact up to `+1` for `orig_ptr`.
 +    pub(crate) thin_valid: bool,
  }
- 
+
 @@ -178,4 +183,6 @@ impl Default for Runs {
              trusted: false,
              len: 0,
