@@ -122,3 +122,15 @@ path="../../$d/audit.rs"
 EOF
 RUSTFLAGS="-Ctarget-feature=+avx2" MIRIFLAGS="-Zmiri-strict-provenance" cargo +nightly miri run --manifest-path target/audit-crate/Cargo.toml --offline
 ```
+
+### Verdict on the inherited research code
+
+Strict-provenance Miri completed on x86-64 with AVX2 enabled, Miri
+0.1.0 / nightly 2c3183f9cef74f42992e26affac98c07c2e24ac2. Its smaller
+one-case run took all four AVX2 paths, including both V3 sizes and
+V4's pointer writer, and matched the independent cycle output. The
+three safe controls run only in the full native test. Together with
+the review and fault checks above, I found no unresolved unsafe
+access in these exact internal instantiations. A production transfer
+would need its own proof of callers and instrumentation removal. Pin
+the V3 sizes or enforce their bounds explicitly before any reuse.
