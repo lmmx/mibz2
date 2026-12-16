@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cooperative i9 child launcher for bench-osf-settled-guarded-i9.
-# Builds all three staged fat-LTO `ab` binaries once (during `validate` or warmup 0)
-# and SHA-256 verifies the manifest before every exec.
+# Builds all four staged fat-LTO `ab` binaries once (sharing one Cargo target dir during
+# `validate` or warmup 0) and SHA-256 verifies the manifest before every exec.
 set -euo pipefail
 case ${1:-} in
   validate)
@@ -21,6 +21,7 @@ esac
 case $arm in
   stock-lent|stock-whole) bin=stock-child ;;
   settle-lent|settle-whole) bin=settle-child ;;
+  selfdesc-lent|selfdesc-whole) bin=selfdesc-child ;;
   composed-lent|composed-whole) bin=composed-child ;;
   *) exit 2 ;;
 esac
@@ -35,7 +36,7 @@ if [[ ! -e "$cache" ]]; then
   work="$(mktemp -d "$root/target/osf-settled-guarded.XXXXXXXX")"
   (
     unset CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
-    for a in stock settle composed; do
+    for a in stock settle selfdesc composed; do
       python3 -B "$here/stage.py" "$work/$a" "$a" --i9-driver
       (
         cd "$work/$a"
@@ -44,7 +45,7 @@ if [[ ! -e "$cache" ]]; then
       cp "$work/t/release/examples/ab" "$work/$a-child"
     done
     cd "$work"
-    sha256sum stock-child settle-child composed-child >manifest
+    sha256sum stock-child settle-child selfdesc-child composed-child >manifest
     echo "osf-settled-guarded $pin $(cat manifest)"
   ) >&2
   [[ "$(git -C "$root" rev-parse HEAD)" == "$pin" ]] || exit 2

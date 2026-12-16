@@ -1069,6 +1069,183 @@ pub struct Kernel {""",
 
     open_p.write_text(open_src, encoding="utf-8")
 
+    # 9. src/placed/contiguous.rs: wire guarded OSF page settlement into 0.5.31 direct placement.
+    # Eliminates both the full-block `rle::plan` rescan in `Decoder::plan` and the branchy RLE1
+    # expansion + cold-destination CRC32 pass in `Buffer::finish`, reducing settled Open blocks to
+    # a single `dst.copy_from_slice(&self.pre)`. Any CRC mismatch or retry cleanly falls back to
+    # exact stock `rle::plan` / `decode_parallel_shaped` error reporting.
+    if use_settle:
+        cont_p = dest / "src/placed/contiguous.rs"
+        cont = cont_p.read_text(encoding="utf-8")
+        cont = replace_once(
+            cont,
+            """#[derive(Default)]
+struct Buffer {
+    pre: Vec<u8>,
+    runs: Vec<Run>,
+}""",
+            """#[derive(Default)]
+struct Buffer {
+    pre: Vec<u8>,
+    runs: Vec<Run>,
+    #[cfg(feature = "osf-page-settle")]
+    settled_crc: Option<u32>,
+}""",
+            "src/placed/contiguous.rs Buffer.settled_crc",
+        )
+        cont = replace_once(
+            cont,
+            """        let s = &mut self.scratch;
+        let ptr = b.orig_ptr;
+        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            if ptr as usize >= n {
+                return None;
+            }
+            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
+                return None;
+            }
+        } else {""",
+            """        #[cfg(feature = "osf-page-settle")]
+        {
+            buf.settled_crc = None;
+        }
+        let s = &mut self.scratch;
+        let ptr = b.orig_ptr;
+        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            if ptr as usize >= n {
+                return None;
+            }
+            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+            #[cfg(feature = "osf-page-settle")]
+            {
+                match s.inverse.invert_runs_settled(
+                    &s.runs,
+                    n,
+                    ptr,
+                    &mut buf.pre,
+                    &mut buf.runs,
+                    k,
+                ) {
+                    crate::bwt::InvertOutcome::Failed => return None,
+                    crate::bwt::InvertOutcome::Raw => {
+                        if buf.pre.len() != n {
+                            return None;
+                        }
+                    }
+                    crate::bwt::InvertOutcome::Settled(sum) => {
+                        if sum != b.crc {
+                            return None;
+                        }
+                        buf.settled_crc = Some(sum);
+                        self.syms = b.syms;
+                        return Some(Plan {
+                            end: br.bit_pos(),
+                            level,
+                            len: buf.pre.len(),
+                            crc: b.crc,
+                        });
+                    }
+                }
+            }
+            #[cfg(not(feature = "osf-page-settle"))]
+            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
+                return None;
+            }
+        } else {""",
+            "src/placed/contiguous.rs Decoder::plan invert_runs_settled",
+        )
+        cont = replace_once(
+            cont,
+            """impl Buffer {
+    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        // A literal block is already contiguous. Read the CRC from hot""",
+            """impl Buffer {
+    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        #[cfg(feature = "osf-page-settle")]
+        if let Some(sum) = self.settled_crc {
+            if self.pre.len() != dst.len() {
+                return None;
+            }
+            dst.copy_from_slice(&self.pre);
+            return Some(sum);
+        }
+        // A literal block is already contiguous. Read the CRC from hot""",
+            "src/placed/contiguous.rs Buffer::finish settled_crc",
+        )
+        cont = replace_once(
+            cont,
+            """            assert!(buf.finish(&mut actual[..total - 1], k).is_none());
+            assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
+    }
+}
+
+pub(crate) mod budget;""",
+            r"""            assert!(buf.finish(&mut actual[..total - 1], k).is_none());
+            assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
+    }
+
+    #[cfg(feature = "osf-page-settle")]
+    #[test]
+    fn settled_plan_and_finish_hits_open_blocks_and_matches_exact() {
+        // Construct a realistic multi-block JSON stream with unique IDs so OpenCells admits
+        // (1/64 <= r/n < 0.21), exercising both Decoder::plan's InvertOutcome::Settled fast path
+        // and Buffer::finish's settled copy-only path, plus CRC-corruption refusal.
+        let mut raw = Vec::with_capacity(600_000);
+        let mut x = 0x1234_5678u32;
+        for i in 0..8_500u32 {
+            x = x.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let h = x >> 16;
+            use std::io::Write;
+            let _ = write!(
+                raw,
+                "{{id:Q{i:06},type:item,rev:{h:05},tag:0000{},v:11111,lang:en}}\n",
+                (b'a' + (h % 26) as u8) as char
+            );
+        }
+        let enc = bzip2(&raw, "-2");
+        let k = Kernels::detect();
+        let bits = candidates(&enc, 2).unwrap();
+        assert!(bits.len() >= 2);
+        let mut dec = Decoder::default();
+        let mut buf = Buffer::default();
+        let mut settled_blocks = 0usize;
+        let mut out_check = Vec::new();
+        for &bit in &bits {
+            let plan = dec.plan(&enc, bit, 2, &mut buf, k).expect("plan");
+            if buf.settled_crc.is_some() {
+                settled_blocks += 1;
+            }
+            let start = out_check.len();
+            out_check.resize(start + plan.len, 0);
+            let got_crc = buf.finish(&mut out_check[start..], k).expect("finish");
+            assert_eq!(got_crc, plan.crc);
+        }
+        assert!(settled_blocks >= 1, "expected at least one Open block to settle directly");
+        assert_eq!(out_check, raw);
+        let (got, workers) = budget::attempt_budget(&enc, 4, MAX_OUTPUT).expect("budget");
+        assert!(workers >= 1);
+        assert_eq!(got, raw);
+        // Corrupt a block CRC byte (bytes 10..14 after 4B stream header + 6B block magic).
+        let mut bad = enc.clone();
+        bad[11] ^= 0x80;
+        assert!(budget::attempt_budget(&bad, 4, MAX_OUTPUT).is_none());
+        assert!(matches!(
+            crate::decode_parallel(&bad, 4).unwrap_err().kind,
+            crate::ErrorKind::BlockCrc { .. },
+        ));
+    }
+}
+
+pub(crate) mod budget;""",
+            "src/placed/contiguous.rs settled_plan_and_finish test",
+        )
+        cont_p.write_text(cont, encoding="utf-8")
+
 
 def inject_i9_driver(dest: Path, probe: Path, arm: str) -> None:
     driver_src = (probe / "driver.rs").read_text(encoding="utf-8")
