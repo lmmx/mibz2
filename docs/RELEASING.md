@@ -253,12 +253,21 @@ three-team policy came from it). Every release gets one.
      release and its tag commit, in a queue-only PR (merged without waiting for CI, after
      `python3 bench/test_workstation_queue.py`). Pin every release reference its `args=` names as
      `refs=<tag>@<tag commit>` (for example `refs=v0.5.28@<40 hex>,py-0.5.27@<40 hex>`);
-   - dispatch `run-signal.yml` with `ready`, the recipe and the tag commit's full SHA. It
-     refuses, and issues no tag, until every `refs=` tag is on origin at its pinned commit
-     (`bench/run_requests.py check-refs`; the reconciler applies the same gate), so dispatch
-     once Deploy Release has created the tag; it then moves the tag left from the last release;
+   - dispatch `run-signal.yml` with `ready`, the recipe and the full SHA of **the queue-only
+     PR's merge commit**, not the tag commit (0.5.31: the tag commit `020a96d3` predates its
+     rows, so it still carried the previous release's arguments, the workstation refused it as
+     "queue arguments that no validated queue row carries" and nothing ran for hours). The
+     rows exist only at commits from the merge onward, the workstation admits a pin only for
+     the rows its own commit carries (`bench/ab_recipe_ci.py`), and the
+     `ab-recipe-validation` check must have succeeded at that commit, so wait for it on the
+     merge commit before signalling. The workflow now refuses a pin that does not carry the
+     default branch's rows (`ab_recipe_ci.py signal`) and refuses until every `refs=` tag is on
+     origin at its pinned commit (`bench/run_requests.py check-refs`; the reconciler applies
+     the same gate), so dispatch once Deploy Release has created the tag and the queue PR has
+     merged; it then moves the tag left from the last release. The release itself stays pinned
+     by `refs=`: the ready commit is only the queue's;
    - check the tag on origin: `git ls-remote --tags origin ready/bench-release-scaling`
-     must show the tag commit. Then the run is queued, not before;
+     must show that merge commit. Then the run is queued, not before;
    - the run's `started.json` receipt on the `evidence` branch
      (`receipts/bench-release-scaling/<UTC start stamp>-<pin first 12 hex>/`, shown by
      `python3 frontier/tools/frontier.py workstation` under "Workstation receipts" with its
@@ -285,7 +294,7 @@ three-team policy came from it). Every release gets one.
      not done (10 November 2026: the hero stayed on 0.2.4 against 0.2.1 after 0.2.9's run).
    - **Whole-output `decode_parallel` too** (owner direction, 14 December 2026, #3350). Release
      scaling times the streaming reader only, so queue `bench-release-decode-parallel` beside it,
-     the same way (its queue line and ready tag at the tag commit). It runs each release's own
+     the same way (its queue line and ready tag at the queue PR's merge commit, as above). It runs each release's own
      `decode_parallel` (`mibz2-whole`, in each release's own `ab`; 0.5.26 and later) at the same
      thread counts and rounds. When its evidence lands, verify it the same way and copy its
      `recorded/` directory to `bench/release-decode-parallel/<date>-<machine>-<release>/`. The
@@ -326,7 +335,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
 
    Not for docs, bench or packaging releases. When unsure, run it: it takes about 15 minutes.
 2. **The run:** queue `bench-crossover` (`bench/workstation-queue.txt`, its ready tag at the
-   release's tag commit, set and checked as in §5.1) beside the release scaling. It runs the
+   queue PR's merge commit, set and checked as in §5.1) beside the release scaling. It runs the
    shipped decoder against one block a thread (`mibz2-workers-w`) and teams of 2 and 3
    (`mibz2-team2`, `mibz2-team3`) at 4 to 10, 12, 16 and 20 threads, every arm with the default window.
    The same recipe also revisits the dense-anchor architecture contrast at 1–8, 10 and
