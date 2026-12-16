@@ -7,4 +7,4 @@ expires = "2026-12-16T18:20:25+00:00"
 owned_paths = [".github/ci_scope.py", "tests/test_release_scope.py"]
 mechanisms = ["release-swarm-scope", "swarm-admission"]
 base = "5b6734374d6e039fd4d65566e78e3259bc3e140c"
-released = false
+released = true
