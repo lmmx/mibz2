@@ -2695,3 +2695,7 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
+
+# Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
+validate-bench-project-rle1-crc-direct-i9:
+    python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py
