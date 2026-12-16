@@ -192,3 +192,29 @@ original, keep the original in the final screen.
   Timing order is primary, held out, ordinary admission. An incomplete
   cell is inconclusive. The finite cap in the first registration applies
   across the entire investigation.
+
+### Final arms locked at the stage ranking, before full inputs
+
+All 1,184 clocked block replays were byte-identical to their production
+counterparts and all eight full development results matched libbzip2.
+The shadow binary SHA-256 was
+`8c69f2d61a1204683cc0faab4fd80a65a89e790b84ba361df5efef4ffaeb0319`.
+The stage assay used the per-thread CPU clock under shared VM load.
+After waiting behind two other batches, the optional advisory lock was
+withdrawn before any child ran. The eight calls took 36.924 s elapsed
+and 7.096 CPU s including the diagnostic wrapper.
+
+| arm vs stock | page bytes | constructor | spelling | combined CPU | combined 95% interval | wins |
+|---|---:|---:|---:|---:|---:|---:|
+| nib | 0.7500 | 0.6671 | 0.9420 | 0.8243 | 0.6900 – 0.9846 | 7/8 |
+| pairs | 0.7500 | 0.8199 | 1.0363 | 0.9456 | 0.7766 – 1.1515 | 6/8 |
+| pq | 0.9038 | 0.9581 | 0.8609 | 0.9262 | 0.7014 – 1.2230 | 6/8 |
+
+On this sample the unexpectedly stronger change was in acquisition,
+despite the extra packing operations. The arithmetic rescue exchanged
+one dependency for interleaving cost, event construction, parity
+selection and second fixed transfers on runs over 16. Select **nib**
+by the [registered rule](#first-distinct-rescue-before-observation).
+Use input order stock, nib, pq, b3 for the primary, stock and nib for
+the two guards. No further variants. Preserve [raw stage observations](data/shadow.tsv).
+The stage ratio is diagnostic. The paired API score remains decisive.

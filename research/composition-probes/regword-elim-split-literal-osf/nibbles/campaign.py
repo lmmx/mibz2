@@ -1,6 +1,7 @@
 """Run one fixed final cell, with separate exact checks and fresh paired children."""
 import argparse
 import csv
+from pathlib import Path
 import subprocess
 import sys
 
@@ -19,7 +20,7 @@ def run(args):
     tables = []
     budget = args.budget
     for n, name, options in jobs:
-        path = P / f"data/{name}.tsv"
+        path = args.destination / f"{name}.tsv"
         cmd = [sys.executable, str(P / "screen.py"), spec, *arms, "--rounds", str(n),
                "--seed", str(CELLS[spec]), "--budget", str(int(budget)), "--out", str(path), *options]
         if args.lock:
@@ -43,6 +44,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", choices=list(CELLS))
     ap.add_argument("winner", choices=["nib", "pairs"])
+    ap.add_argument("--destination", type=Path, required=True)
     ap.add_argument("--lock")
     ap.add_argument("--budget", type=int, required=True)
     ap.add_argument("--until")
