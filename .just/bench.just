@@ -366,17 +366,30 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
+    # RELEASE_DP_X4=1 measures the shipped call as a user's process runs it: unrestricted, every
+    # online CPU (`--unpinned`, as the cooperative i9 plans do), not pinned to cores 0-9 with a
+    # spinner held beside it. 0.5.31's direct contiguous placement is chosen only on that
+    # unrestricted i9 cell (`pool_workers_here`), so the pinned release run never exercises it.
+    placement=(--spread "${hold[@]}")
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      grep -qa -- '--unpinned' "$DRIVER" \
+        || { echo "bench-release-decode-parallel: $DRIVER has no --unpinned (before 0.5.30)"; exit 1; }
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+    fi
     "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" "${extra[@]}"
+      --threads "$threads" --rounds {{ROUNDS}} "${placement[@]}" "$W/wikidata.bz2" "${extra[@]}"
     [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    # which route each cell took, from the threads the harness observed: the pool names its
+    # workers mibz2-N beside mibz2-scan; direct placement's workers are unnamed (inferred, not asserted)
+    python3 bench/release_scaling.py route "$O/runs.jsonl" | tee "$O/dispatch.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
     for f in "${extra[@]}"; do files+=(--file "$(basename "$f" .bz2)=$f"); done
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
       --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
       --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
-      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+      --note "${RELEASE_DP_X4:+Unrestricted (every online CPU, no held spinner). }Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
 
@@ -384,11 +397,13 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
 # arm (`mibz2-whole`, the complete public call returning one contiguous Vec<u8>; ab records
 # `api_s`, `wall`, `cpu` and `rss_kb` per paired round) and the same hold, with the corpus four
 # times over (838,800,784 output bytes) added beside x1; the record keeps `wikidata` and
-# `wikidata-x4` apart. Ten threads are the primary cell; 4 and 20 bracket it. Its queue row is
+# `wikidata-x4` apart. It runs unrestricted (`--unpinned`: every online CPU, nothing held), the
+# condition under which the shipped call chooses direct placement at all; the plain release
+# recipe pins to cores 0-9 and never does. Ten threads are the primary cell; 20 brackets it. Its queue row is
 # args=NEW,OLD with refs= exactly like bench-release-decode-parallel's, and its validator
 # checks the same plan.
 #   just bench-release-decode-parallel-x4 v0.5.31 v0.5.30
-bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="4,10,20":
+bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
     RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
