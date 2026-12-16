@@ -141,6 +141,21 @@ def refusal(cwd, pin, recipe, args, read_checks):
     return None
 
 
+def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
+    """Refuse a ready signal whose pin does not carry the queue rows the workstation will run.
+
+    The runner takes a recipe's arguments from the default branch's queue but admits the pin only
+    for the rows its own commit carries, so a release's rows merged after the tag commit exist
+    only at later commits. Check every row of the default branch's queue (`queue_at`) at the pin.
+    """
+    rows = queue_args(cwd, queue_at, recipe) or [[]]
+    for args in rows:
+        problem = refusal(cwd, pin, recipe, args, read_checks)
+        if problem:
+            return f"{problem}; signal a commit that carries the queue rows (the queue-row merge, not the tag commit)"
+    return None
+
+
 def _checks(repo, pin):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("workstation queue does not name a GitHub repository")
@@ -169,6 +184,18 @@ def admit(pin, recipe, repo, args):
         raise SystemExit(problem)
 
 
+def signal(pin, recipe, repo):
+    """Run at signal time, before the ready tag moves, against the default branch's queue."""
+    if not re.fullmatch(r"[0-9a-f]{40}", pin):
+        raise SystemExit("a ready signal needs the exact commit")
+    try:
+        problem = signal_refusal(Path.cwd(), pin, recipe, lambda: _checks(repo, pin))
+    except (ValueError, OSError, subprocess.SubprocessError) as e:
+        raise SystemExit(f"cannot verify benchmark validation: {e}") from None
+    if problem:
+        raise SystemExit(problem)
+
+
 def run_validators(root):
     """Run each declared dry run with the recipe checkout and its own build."""
     taken = parameterised(root, "HEAD")
@@ -188,5 +215,9 @@ if __name__ == "__main__":
             run_validators(Path(__file__).resolve().parents[1])
         case ["admit", pin, recipe, repo, *args]:
             admit(pin, recipe, repo, args)
+        case ["signal", pin, recipe, repo]:
+            signal(pin, recipe, repo)
         case _:
-            raise SystemExit("usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...]]")
+            raise SystemExit(
+                "usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...] | signal PIN RECIPE REPO]"
+            )
