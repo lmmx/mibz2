@@ -1,13 +1,13 @@
-id = "decoder-composition--zero-outq-band-direct-osf"
+id = "decoder-composition--regword-elim-split-literal-osf"
 holder = "codex"
-instance = "530dacdc66aec124"
-session = "a221f943d32a"
-claimed_at = "2026-12-16T14:06:32+00:00"
-expires = "2026-12-16T15:51:32+00:00"
-owned_paths = ["research/composition-probes/zero-outq-band-direct-osf/"]
-mechanisms = ["zero-outq-interval-band-wire-multilane-spell"]
+instance = "89547b4319c2fa3a"
+session = "40bfd2daa280"
+claimed_at = "2026-12-16T14:07:12+00:00"
+expires = "2026-12-16T15:52:12+00:00"
+owned_paths = ["research/composition-probes/regword-elim-split-literal-osf/"]
+mechanisms = ["u64-regword-flat-elim-split-literal-osf-tape"]
 programmes = ["decoder-composition"]
-question = "Can eliminating OutQ16 rank expansion and redundant out zero-fill via a strip-only first pass plus direct interval-cursor band wiring into edges, combined with Phase-1 exact segment-offset discovery for multi-lane parallel OSF spelling and compact L1d-deduped dictionary sealing, substantially reduce Open first-pass, wiring, memory-touch and spelling cost over shipped OSF on Wikidata (borrowed pool and fresh whole-output contracts)? Measure each mechanism independently and composed with exactness and malformed-input parity."
-checkpoint = "research/zero-outq-band-direct-osf"
+question = "Can packing short words (<=7 B) directly inside a 64-bit register word algebra during Open endpoint reduction (eliminating FlatSlice out-buffer read/write traffic and combining with eager tail-width reduction + direct compact sealing) paired with a Phase-1 dual-stream literal-byte / sparse-word OSF tape (writing 1-byte raw literals directly during the latency-bound chase, emitting pure-literal runs as vector copies without inline16[0..256] lookups, and evacuating compact bytes instead of widened u32s) substantially reduce induced dictionary construction, OSF tape traffic, evacuation, and final spelling cost over shipped OSF on Wikidata x4 (borrowed pool and sequential/whole-output contracts)? Establish the structural opportunity census, measure each mechanism independently and composed against the strongest current OSF baseline with byte-exactness and malformed-input parity."
+checkpoint = "research/regword-elim-split-literal-osf"
 base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
 released = false
