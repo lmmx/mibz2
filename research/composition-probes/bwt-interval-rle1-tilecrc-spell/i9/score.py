@@ -20,6 +20,7 @@ import coop_measure as cm  # noqa: E402
 
 RECIPE = "bench-deferred-interval-tour-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
+BASELINE_SRC_TREE = "e5899f22d6c01ed581c0dabf81cb70fa24aa944d"
 ARMS = ("stock", "fused", "qbase", "qearly")
 EXPECTED_HASHES = {
     "wikidata-x4": "0bb184f44d120804",
@@ -40,7 +41,9 @@ def require(ok, message):
 
 def carry(plan, pin):
     require(re.fullmatch("[0-9a-f]{40}", pin), "expected a full SHA")
-    src = ["src", "Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml", "examples"]
+    # stage.py archives INPUTS (including src/) from pinned roles.baseline (v0.5.31),
+    # never from post-#3577 HEAD:src. Verify the baseline src tree and non-src/harness carry.
+    non_src = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "examples"]
     harness = [
         "bench/" + n + ".py"
         for n in ("cooperative", "coop_measure", "coop_decoder", "primary_tradeoff")
@@ -71,9 +74,16 @@ def carry(plan, pin):
         ds_probe / "tests.rs",
     ]
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
+    base_src_tree = subprocess.check_output(
+        ["git", "rev-parse", f"{base}:src"], cwd=ROOT, text=True
+    ).strip()
+    require(
+        base_src_tree == BASELINE_SRC_TREE,
+        f"unexpected baseline src tree {base_src_tree} != {BASELINE_SRC_TREE}",
+    )
     for a, b, paths in [
-        (base, candidate, src + harness),
-        (candidate, pin, src + harness + frozen),
+        (base, candidate, non_src + harness),
+        (candidate, pin, non_src + harness + frozen),
     ]:
         subprocess.run(
             ["git", "diff", "--exit-code", "--quiet", a, b, "--", *paths],
