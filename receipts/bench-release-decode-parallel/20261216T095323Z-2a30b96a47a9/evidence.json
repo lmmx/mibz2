@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-decode-parallel/20261216T095323Z-2a30b96a47a9",
+ "bundle": "release-scaling/decode-parallel-20261216T095329Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "84af2157d02d18d81c24222f452563e099ef80bd",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-scaling/decode-parallel-20261216T095329Z",
+ "schema": 1,
+ "sha256": "148f9c1b2bac0214a3736087c6a83e6f3264dd060f5f4055541881dbbf3310ba",
+ "size": 27224
+}
