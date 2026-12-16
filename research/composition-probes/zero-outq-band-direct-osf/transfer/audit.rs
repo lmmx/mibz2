@@ -203,7 +203,11 @@ fn random_columns() {
 }
 
 pub(crate) fn run() {
-    crate::probe_cfg::set_mode(crate::probe_cfg::parse_arm("u3_full"));
+    #[cfg(miri)]
+    let arm = "u3_full";
+    #[cfg(not(miri))]
+    let arm = std::env::var("MIBZ2_AUDIT_ARM").unwrap_or_else(|_| "u3_full".into());
+    crate::probe_cfg::set_mode(crate::probe_cfg::parse_arm(&arm));
     flat();
     println!("flat ok");
     queue();

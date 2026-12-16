@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -43,7 +44,9 @@ def stage(arm, witness=False, tests=False):
         saved = TARGET / "saved"
         archive(saved, STOCK, *SRC, "tests")
         archive(saved, PR3485, LEGACY)
-        load(saved / LEGACY / "stage.py").stage(dst, False, True)
+        private = saved / "target" / name
+        load(saved / LEGACY / "stage.py").stage(private, False, True)
+        shutil.copytree(private, dst, dirs_exist_ok=True)
     else:
         archive(dst, STOCK, *SRC)
     if tests:
@@ -60,6 +63,7 @@ def stage(arm, witness=False, tests=False):
         return dst
 
     if arm in ("ew", "ceiling", "early", "late"):
+        orig = {p: p.read_bytes() for p in [src / "lib.rs", src / "placed/contiguous.rs"]}
         archive(dst, PR3497, EW)
         probe = dst / EW
         load(probe / "build_probe.py").apply_overlay(dst, arm_mode="ew", probe_dir=probe)
@@ -70,6 +74,8 @@ def stage(arm, witness=False, tests=False):
         o.lens.len() * 17 + o.spelling.len(), o.rle_meta.hits.len());
 """ + old)
     if arm in ("early", "late"):
+        for path, data in orig.items():
+            path.write_bytes(data)
         load(HERE / "handoff.py").apply(src, arm, change, witness)
     if not tests and arm != "vm":
         # Identical direct admission on a machine outside the i9 cell.
@@ -91,6 +97,8 @@ def build(arm, witness=False, tests=False, stage_only=False):
                         "--lib", "--", "--test-threads=1"], cwd=dest, check=True)
         return
     flags = ["rustc", "--edition=2021", "-Copt-level=3", "-Ccodegen-units=1", "-Clto=fat"]
+    if witness:
+        flags = ["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1"]
     lib = ['--cfg', 'feature="out-scratch-flat"', "src/lib.rs"]
     if arm == "audit":
         subprocess.run(flags + lib + ["-o", "audit"], cwd=dest, check=True)
