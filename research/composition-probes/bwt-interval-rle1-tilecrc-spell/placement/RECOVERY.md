@@ -67,6 +67,8 @@ ran ab-recipe-validation successfully. Both macOS jobs passed, as
 did Linux, Windows, sdist, fuzz-smoke and the complete Python matrix.
 The next research checkpoint superseded a running Rust job. At
 185bfc0a6541ee8a06e490ce146cda1a00f6adcc the validator passed again
-in job 153496137883. The cause of the original validation failure is
+in job 153496137883. Test workflow 49819002929 at this second head
+also passed Rust (153498862354), typing, submit, fuzz and the complete
+Python matrix. The cause of the original validation failure is
 resolved. These observations concern the jobs named here. Integration
 uses a separate check of the final head.

@@ -56,15 +56,17 @@ python3 "$p/differential.py"
 RUSTFLAGS='--cfg arm_ew_full --cap-lints=allow' taskset -c 0-3 cargo test \
   --manifest-path "$t/bounded/Q/Cargo.toml" --target-dir "$t/unit-target" \
   --offline --locked -j1 --release --lib --features pooled-division \
-  -- --test-threads=2 > "$t/unit.log" 2>&1
+  -- --test-threads=2 open:: > "$t/unit.log" 2>&1
 python3 "$p/testrecord.py" "$t/unit.log"
 ```
 
 The test affinity above uses four CPUs from the five visible in this
 VM. Only tests use it. The measured processes inherit the full mask.
-The original validation used an identically staged Q at bounded/unit
-to avoid colliding with concurrent release builds. The standalone
-verification can equivalently be split by `verify.py --prepare ARM ...`
+The recorded tests used an identically staged Q at bounded/unit to
+avoid colliding with concurrent release builds. The same release test
+binary also supports running the full library suite by omitting the
+`open::` filter. The frozen preflight requires the active Open tests.
+The standalone verification can equivalently be split by `verify.py --prepare ARM ...`
 and collected with `verify.py --collect`. Each intermediate check is
 addressed by SHA-256 of the executable and input, and dispatch mode.
 The initial 185bfc0a6 release controls were kept fixed while rebuilding
@@ -87,7 +89,9 @@ sample, including slow and throttled ones, with no timing retries.
   used in the existing pool eligibility test. It runs the real public
   `decode_parallel` path on the VM. Selecting that mode and a one-time
   kernel/eligibility assertion precede timing. Native mode runs the
-  unmodified dispatch. A successful budget return records its chosen
+  unmodified dispatch. The service topology assertion checks
+  the separate lending pool width of nine. Actual placement width is
+  read back independently. A successful budget return records its chosen
   width and allocation in two atomic stores outside all block loops.
   Width zero means the public call used the ordinary shaped decoder.
 * Compressed input is resident when the clock starts. API nanoseconds
