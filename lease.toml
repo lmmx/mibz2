@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Preserve #3503's withdrawn lent plan and invalidated 5da98e37 direct screen, verify the 5da98e37 B5/projection/invalidation record, and test a fresh justified construction on 0.5.31 direct-placement decode_parallel that eliminates pre-output raw materialization rather than relocating RLE1/CRC work, measuring complete paid API/wall/CPU/RSS/system-time costs under quota-aligned affinity and exclusive heavy-lock windows against stock 0.5.31 and #3567 B3_movups with exact byte/CRC/malformed/fallback witnesses."
 checkpoint = "research/flat-outq-wide-spell-lifetime"
 base = "a264d6e965dd982982eafc67d75472ea60091b70"
-released = false
+released = true
