@@ -2717,7 +2717,7 @@ bench-recalibrate-0532 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     # well as the full candidate comparison below on the workstation.
     inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
     digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
-    [ "$digest" = 865b07db6c92f6d7a6e4883e96114b53cb08be2a5b343adbdc04be63dd20efb4 ] \
+    [ "$digest" = e777dd2c6b4027c6c077ae9aaae7685deb4ded4cc13ab079a6bbc3c615a34946 ] \
       && git diff --quiet HEAD -- "${inputs[@]}" \
       || { echo "bench-recalibrate-0532: candidate input mismatch at $PIN" >&2; exit 1; }
     arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
