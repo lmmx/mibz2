@@ -7596,6 +7596,197 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.assertTrue(winners, f"{r3.stdout}{r3.stderr}\n{r4.stdout}{r4.stderr}")
 
 
+
+class TestPostReconciliationScanFixture(unittest.TestCase):
+    """Claim admission-read-window, slice 2: the second post-reconciliation `holds()` scan.
+
+    Frozen before the edit. `reconcile_integrations` re-read the whole hold inventory whenever
+    any live integration or parked hold existed, even when nothing was written. The freshness
+    argument: every acquisition path (claim, investigation, take-review, renew, editorial
+    acquire) pushes atomically against the admission epoch read before the first inventory
+    read, so the re-read adds no exclusion; writes that skip the epoch only release or park a
+    lease, so a pre-write view can only over-count live holds (refuse), never admit a conflict.
+    A re-read is still owed after this process's own release writes, or on uncertainty.
+    """
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-rescan-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _integration(self, *, park=False):
+        """A live integration (or parked) hold on c1 for an open PR #42; budget room left."""
+        author = self.sb.clone("producer")
+        result = self.sb.run_frontier(author, "claim", "c1", "--by", "producer")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        _git(author, "switch", "-c", "submitted")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        _git(author, "commit", "-am", "submit result for integration")
+        _git(author, "push", "origin", "HEAD:refs/pull/42/head")
+        head = _git(author, "rev-parse", "HEAD")
+        pr = {"number": 42, "body": "Claim: c1", "head": {"sha": head},
+              "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        out = io.StringIO()
+        with mock.patch.object(reviewer, "read_pr", return_value=pr), \
+                contextlib.redirect_stdout(out):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        if park:
+            reviewer.yield_review("c1", _extract_session(out.getvalue()))
+        return head, pr
+
+    def _counting_holds(self, mod):
+        calls = []
+        real = mod.holds
+
+        def counting(*args, **kwargs):
+            calls.append(args or kwargs)
+            return real(*args, **kwargs)
+
+        return calls, counting
+
+    def test_open_integration_and_parked_holds_are_not_rescanned(self) -> None:
+        for park in (False, True):
+            with self.subTest(park=park):
+                self.tearDown()
+                self.setUp()
+                _, pr = self._integration(park=park)
+                mod = _load_frontier_module(self.sb.clone("fresh"))
+                before = mod.holds()
+                self.assertEqual(before["c1"][1]["phase"], "parked" if park else "integration")
+                calls, counting = self._counting_holds(mod)
+                with mock.patch.object(mod, "read_pr", return_value=pr), \
+                        mock.patch.object(mod, "holds", counting):
+                    after = mod.reconcile_integrations(before, fetch_master=False)
+                self.assertEqual(after, before)
+                self.assertEqual(calls, [], "an unchanged inventory was re-read")
+
+    def test_unreadable_pr_retains_reservation_without_rescan(self) -> None:
+        self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        calls, counting = self._counting_holds(mod)
+        err = io.StringIO()
+        with mock.patch.object(mod, "read_pr", side_effect=SystemExit("api down")), \
+                mock.patch.object(mod, "holds", counting), contextlib.redirect_stderr(err):
+            after = mod.reconcile_integrations(before, fetch_master=False)
+        self.assertEqual(after, before)
+        self.assertEqual(calls, [])
+        self.assertIn("reservation retained", err.getvalue())
+        self.assertTrue(mod.live(mod.holds()["c1"][1]))
+
+    def test_own_release_write_is_rescanned(self) -> None:
+        """A closed PR releases its reservation here, so the returned view must show it."""
+        _, pr = self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        self.assertTrue(mod.live(before["c1"][1]))
+        closed = {**pr, "state": "closed", "merged": False}
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                contextlib.redirect_stdout(io.StringIO()):
+            after = mod.reconcile_integrations(before, fetch_master=False)
+        self.assertTrue(after["c1"][1]["released"])
+        self.assertFalse(mod.live(after["c1"][1]))
+        self.assertEqual(after, mod.holds())
+
+    def test_failed_release_write_is_still_rescanned(self) -> None:
+        """A release attempt that ends uncertainly re-reads rather than trust the old view."""
+        _, pr = self._integration()
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        before = mod.holds()
+        closed = {**pr, "state": "closed", "merged": False}
+        calls, counting = self._counting_holds(mod)
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                mock.patch.object(mod, "finish_review", side_effect=SystemExit("push failed")), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stderr(io.StringIO()):
+            mod.reconcile_integrations(before, fetch_master=False)
+        self.assertEqual(len(calls), 1)
+
+    def test_claim_beside_open_integration_reads_inventory_once(self) -> None:
+        _, pr = self._integration()
+        repo = self.sb.clone("fresh")
+        mod = _load_frontier_module(repo)
+        calls, counting = self._counting_holds(mod)
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stdout(io.StringIO()):
+            mod.claim("c4", "fresh", 1)
+        self.assertEqual(len(calls), 1, calls)
+        got = mod.holds()
+        self.assertTrue(mod.live(got["c4"][1]))
+        self.assertEqual(got["c1"][1]["phase"], "integration")
+
+    def test_acquisition_after_inventory_read_is_refused_by_epoch(self) -> None:
+        """A conflicting acquisition landing after this inventory read still wins exclusively."""
+        _, pr = self._integration()
+        rival = self.sb.clone("rival")
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        real = mod.holds
+        raced = []
+
+        def racing(*args, **kwargs):
+            got = real(*args, **kwargs)
+            if not raced:
+                raced.append(self.sb.run_frontier(rival, "claim", "run-a", "--by", "rival"))
+            return got
+
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.claim("run-b", "fresh", 1)
+        self.assertEqual(raced[0].returncode, 0, raced[0].stdout + raced[0].stderr)
+        # The epoch push refuses it (or, with a re-read, the conflict check): never both live.
+        self.assertRegex(str(cm.exception), r"not acquired|would share")
+        got = real()
+        self.assertTrue(mod.live(got["run-a"][1]))
+        self.assertNotIn("run-b", got)
+
+    def test_release_after_inventory_read_only_refuses(self) -> None:
+        """A non-epoch release after the read leaves a stale live view: refusal, never conflict."""
+        _, pr = self._integration()
+        author = self.sb.clone("holder")
+        held = self.sb.run_frontier(author, "claim", "run-a", "--by", "holder")
+        self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
+        session = _extract_session(held.stdout)
+        mod = _load_frontier_module(self.sb.clone("fresh"))
+        real = mod.holds
+        released = []
+
+        def racing(*args, **kwargs):
+            got = real(*args, **kwargs)
+            if not released:
+                released.append(self.sb.run_frontier(author, "release", "run-a",
+                                                     "--session", session))
+            return got
+
+        refusal = None
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                mod.claim("run-b", "fresh", 1)
+            except SystemExit as exc:
+                refusal = str(exc)
+        self.assertEqual(released[0].returncode, 0, released[0].stdout + released[0].stderr)
+        self.assertFalse(mod.live(real()["run-a"][1]))
+        if refusal is not None:
+            # A view read before the release may only refuse; a fresh attempt then acquires.
+            self.assertIn("would share", refusal)
+            self.assertNotIn("run-b", real())
+            with mock.patch.object(mod, "read_pr", return_value=pr), \
+                    mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                mod.claim("run-b", "fresh", 1)
+        self.assertTrue(mod.live(real()["run-b"][1]))
+
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""
 

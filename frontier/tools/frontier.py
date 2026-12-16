@@ -2831,7 +2831,16 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
-    """Recover terminal reservations before admitting new work; never release on uncertainty."""
+    """Recover terminal reservations before admitting new work; never release on uncertainty.
+
+    The inventory is re-read only after this call attempted a release write or met
+    uncertainty, never merely because an integration or parked hold exists (claim
+    admission-read-window, slice 2). Freshness: every acquisition (claim, investigation,
+    take-review, renew, editorial acquire) pushes atomically against the admission epoch the
+    caller read before `all_holds`, so a later rival acquisition fails the caller's push; the
+    writes that skip the epoch only release or park a lease, so an unrefreshed view can only
+    over-count live holds and refuse, never admit a conflict.
+    """
     refresh = False
     master_ok = True
     has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
@@ -2842,7 +2851,6 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
-            refresh = True
             try:
                 pr = read_pr(lease["pr"])
                 if pr.get("state") == "closed" and isinstance(pr.get("merged"), bool):
@@ -2853,6 +2861,8 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
                             head = pr_head
                     elif _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
                         head = pr["head"]["sha"]
+                    # A release write is attempted: re-read even if it ends uncertainly.
+                    refresh = True
                     finish_review(cid, lease["pr"], head, cancelled=not pr["merged"])
             except (SystemExit, KeyError, TypeError, ValueError):
                 print(
