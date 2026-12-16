@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ffebef3593437f8e",
   "custody_deadline": "2026-12-16T22:42:05Z",
   "mode": "swarm",
-  "reason": "Peers 1, 3, 4, 5, 6 retired after independent depart audits (exit 0), process checks, origin hold releases, and origin deliverable checks. Peer 1: PR #3481 review 6380461997 (NOT FIT TO QUEUE at 9fccbaef0b38: live last_byte_s scorer crash + missing #3491 fused arm) + remediated 4-arm head 86c71c9ef386 handed off for fresh independent review. Peer 3: PR #3497 review 6381006552 + remediated head f7ade6543baf. Peer 4: PR #3503 review 6380361424 + delta PR #3581 merged (1bc42b28c2fc). Peer 5: PR #3498 review 6380772631 + delta PR #3585 merged (645f24b2b5bb). Peer 6: PR #3501 review 6380484240 + delta PR #3584 merged (aef9da47f400) + remediated head 35d7f2638e17. Peer 2 remains active; bounded join active; no refill. native archives=0; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Finite 6-peer preference swarm completed and all 6 peers verified terminally retired (all 6 independent swarm.py depart --repo audits exited 0; zero peer processes; shared lock /tmp/mibz2-antigravity-1001-heavy.lock free; all origin holds released=true; all clones left intact on disk). PR #3503 reviewed (6380361424 FIT TO MERGE research record, delta PR #3581 merged 1bc42b28c2fc) and squash-merged (1e0d7a8f503b); separate physical qualification PR #3588 (bench-project-rle1-crc-direct-i9) opened at e1857241901b for independent review. PR #3481 reviewed (6380461997 NOT FIT TO QUEUE: live last_byte_s crash + missing #3491 fused arm) and remediated 4-arm head 86c71c9ef386 handed off. PR #3497 reviewed (6381006552 NOT FIT TO QUEUE: post-#3577 stage.py breakage) and remediated head f7ade6543baf handed off. PR #3498 reviewed (6380772631 NOT FIT TO QUEUE: post-#3577 stage.py breakage, delta PR #3585 merged 645f24b2b5bb). PR #3501 reviewed (6380484240 NOT FIT TO QUEUE, delta PR #3584 merged aef9da47f400) and remediated post-#3577 whole-output head 35d7f2638e17 handed off. No refill, successor, or further wakeup. native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T20:42:05Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-16T22:03:50Z"
+  "updated_at": "2026-12-16T22:08:22Z"
 }
