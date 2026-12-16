@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head adversarial, safety (B5/forbid(unsafe_code)), exactness, frozen-scorer, route-activation, and workstation-queueing review of PR #3481 (decoder-composition--bwt-interval-rle1-tilecrc-spell, bench-deferred-interval-tour-i9) at exact head 86c71c9ef3866febe38ead1ff1dafe266ee64a2a."
 draws_on = ["decoder-composition--bwt-interval-rle1-tilecrc-spell@86c71c9ef3866febe38ead1ff1dafe266ee64a2a"]
 base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
-released = false
+released = true
