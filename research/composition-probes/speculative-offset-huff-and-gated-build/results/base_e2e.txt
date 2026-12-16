@@ -1,0 +1,5 @@
+E2E wikidata.bz2   (209700196 decoded B, n=7): S0=591.39 ms | D7_1L=593.82 ms (1.0045x, 2/7) | D10_2L_paid=598.31 ms (1.0162x, 1/7)
+E2E text.bz2       (15875364 decoded B, n=7): S0=106.93 ms | D7_1L=110.91 ms (1.0266x, 2/7) | D10_2L_paid=108.78 ms (1.0133x, 3/7)
+E2E records.bz2    (9600000 decoded B, n=7): S0=213.65 ms | D7_1L=212.41 ms (0.9844x, 5/7) | D10_2L_paid=211.84 ms (0.9994x, 4/7)
+E2E random.bz2     (8000000 decoded B, n=7): S0=190.06 ms | D7_1L=179.99 ms (0.9516x, 7/7) | D10_2L_paid=185.85 ms (0.9627x, 6/7)
+  VmHWM: 224724 KiB

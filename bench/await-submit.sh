@@ -198,9 +198,23 @@ notice() {
   return 0
 }
 
+# A signalled job this runner saw and would not start, before anything ran or was marked: say why
+# on the evidence branch (bench/receipt.sh refuse), once per recipe, pin, stage and reason, so an
+# agent with repository access alone can repair it. Best effort; it consumes nothing.
+stage=startup refusal_detail=""
+refuse_receipt() {  # <REFUSED: message>
+  [[ $receipts == evidence && -n ${receipt_sh:-} && -z ${attempt:-} && ${ready:-} =~ ^[0-9a-f]{40}$ ]] || return 0
+  local head why=${1#REFUSED: }
+  head=$(git rev-parse -q --verify "$def_branch^{commit}" 2>/dev/null || true)
+  [[ -z $refusal_detail ]] || why="$why: $refusal_detail"
+  REFUSAL_BRANCH=$branch REFUSAL_BRANCH_HEAD=$head timeout 120 bash "$receipt_sh" refuse \
+    "$recipe" "$ready" "$stage" "$why" "${args[@]}" 2>&1 | sed 's/^/  /'
+  [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the refusal receipt was not published (the refusal stands; see this log)"
+}
 finish() {
   stop_watcher
   say "outcome: $1"
+  [[ $1 != REFUSED:* ]] || refuse_receipt "$1"
   if ((suspend)); then
     say "suspending in 30 s (Ctrl-C to cancel)"
     sleep 30
@@ -243,25 +257,32 @@ while :; do
   sleep "$poll"
 done
 [[ -z "$ready" ]] && finish "TIMEOUT: no ready/$recipe after ${hours} h; nothing was run" 4
+stage=signal-pin
 [[ -z ${WORKSTATION_EXPECTED_PIN:-} || $ready == "$WORKSTATION_EXPECTED_PIN" ]] \
   || finish "REFUSED: selected ready pin moved" 5
 say "ready/$recipe -> $ready"
 
+stage=checkout-clean
 if [[ -n "$(git status --porcelain)" ]]; then
   git status --short
   finish "REFUSED: the checkout has uncommitted changes; nothing was run" 5
 fi
+stage=fetch
 git fetch origin "$branch" || finish "REFUSED: could not fetch $branch" 5
+stage=pin-not-on-branch
 git merge-base --is-ancestor "$ready" "origin/$branch" 2>/dev/null \
-  || finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5
+  || { refusal_detail="signal a commit on $branch that carries the queue row (its head is $(git rev-parse -q --verify "origin/$branch" | cut -c1-12))"
+       finish "REFUSED: the ready commit $ready is not on $branch; nothing was run" 5; }
 # Check CI using the trusted default branch's reader. The ready commit is only
 # inspected as Git data, and a refusal leaves the attempt marker unconsumed.
 if git cat-file -e "$def_branch:bench/ab_recipe_ci.py" 2>/dev/null; then
   ab_validation_py=$(mktemp /tmp/ab-validation.XXXXXX.py) \
     || finish "REFUSED: could not stage the benchmark validation reader" 5
+  stage=admission
   git show "$def_branch:bench/ab_recipe_ci.py" > "$ab_validation_py" \
-    && timeout 45 python3 -I "$ab_validation_py" admit "$ready" "$recipe" "$repo" "${args[@]}" \
-    || finish "REFUSED: benchmark validation check failed; nothing was run" 5
+    && admit_out=$(timeout 45 python3 -I "$ab_validation_py" admit "$ready" "$recipe" "$repo" "${args[@]}" 2>&1) \
+    || { printf '%s\n' "${admit_out:-}"; refusal_detail=${admit_out:-}
+         finish "REFUSED: benchmark validation check failed; nothing was run" 5; }
 fi
 # Housed, the pin is never checked out here: the host checkout stays as it is (no host tool can
 # then read the pin's configuration), and the housing makes its own exact-pin clone.
@@ -272,17 +293,20 @@ if [[ $housing == native ]]; then
 fi
 
 # HOLD once more, just before the run.
+stage=dispatch-recheck
 refs=$(query) || finish "REFUSED: unknown origin state before dispatch" 5
 [[ $(ready_commit "$refs") == "$ready" ]] || finish "REFUSED: ready pin moved before dispatch" 5
 if grep -q "refs/tags/hold/$recipe\$" <<<"$refs"; then
   finish "HOLD: hold/$recipe was set before the run started; nothing was run" 3
 fi
 if [[ -n ${WORKSTATION_EXPECTED_PIN:-} ]]; then
+  stage=queue-row
   timeout 60 git fetch -q origin "${def_branch#origin/}" || finish "REFUSED: queue refresh failed" 5
   git show "$def_branch:bench/workstation-queue.txt" | awk -v r="$recipe" -v b="$branch" -v expected="${WORKSTATION_QUEUE_ARGS:--}" \
     '$1==r && $2==b {a="-"; for(k=3;k<=4 && k<=NF;k++) if($k ~ /^args=./) a=substr($k,6); if(a==expected) found=1} END {exit !found}'  \
     || finish "REFUSED: selected queue row removed" 5
 fi
+stage=machine-lock
 # One run at a time on the machine: keep the lock a queue runner passed down (flock on the same
 # open file succeeds), else take it, held on fd 9 until this waiter exits.
 if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK_FD" 2>/dev/null; }; then
@@ -299,6 +323,35 @@ fi
 if [[ -n $housing_py ]] && command -v "${WORKSTATION_PODMAN:-podman}" > /dev/null 2>&1; then
   python3 -I "$housing_py" orphans || true
 fi
+# An abrupt end (power loss, SIGKILL) leaves a started receipt and a marker on this machine but no
+# end. We hold the machine lock, so nothing here is running: give each such attempt, once, a
+# terminal ended receipt with outcome=interrupted (never a guess at its result; a bundle that was
+# archived is still read from its evidence receipt). Best effort; the marker stays, so the pin
+# is not rerun by this runner.
+reconcile_interrupted() {
+  [[ $receipts == evidence && -n ${receipt_sh:-} ]] || return 0
+  timeout 60 git fetch -q origin "+refs/heads/evidence:refs/remotes/origin/evidence" 2>/dev/null || return 0
+  local m a st name pin r ev=refs/remotes/origin/evidence
+  for m in "$state"/ran/*/; do
+    m=${m%/}; name=${m##*/}
+    [[ -f $m/receipt && ! -f $m/resumable && ! -f $m/reconciled ]] || continue
+    read -r a st < "$m/receipt" || continue
+    git cat-file -e "$ev:receipts/$a/started.json" 2>/dev/null || continue
+    if git cat-file -e "$ev:receipts/$a/ended.json" 2>/dev/null \
+       || git cat-file -e "$ev:receipts/$a/evidence.json" 2>/dev/null; then
+      touch "$m/reconciled"; continue
+    fi
+    pin=${name: -40}; r=${a%%/*}
+    [[ $pin =~ ^[0-9a-f]{40}$ ]] || continue
+    if timeout 120 bash "$receipt_sh" interrupted "$a" "$r" "$pin" "$st" "" \
+         "no end receipt; the runner found it unended at a later dispatch (killed or power loss)" 2>&1 | sed 's/^/  /' \
+       && [[ ${PIPESTATUS[0]} == 0 ]]; then
+      touch "$m/reconciled"; say "receipt: $a recorded as interrupted"
+    fi
+  done
+}
+reconcile_interrupted
+
 # At most once per recipe and commit on this machine (mkdir is atomic).
 mark=$state/ran/$recipe-$ready
 cooperative=0
@@ -324,6 +377,7 @@ housed() {
 # refusal here consumes nothing (and is retried at a later dispatch, like an unready entry).
 staging=""
 if [[ $housing == podman ]]; then
+  stage=housing
   [[ -e $mark && ! -f $mark/resumable ]] \
     && finish "REFUSED: $recipe at $ready already ran on this machine ($mark); nothing was run" 5
   staging=$state/housing/$recipe-$ready
@@ -331,6 +385,7 @@ if [[ $housing == podman ]]; then
       --pin "$ready" --runner "$runner_dir" --runner-commit "$runner_commit" --staging "$staging" \
     || finish "REFUSED: the podman housing could not be established (above); nothing was run" 5
 fi
+stage=already-ran
 resuming=0
 if ! mkdir "$mark" 2>/dev/null; then
   if ((cooperative)) && [[ -f $mark/resumable ]]; then
@@ -425,7 +480,10 @@ end_receipt() {  # <exit status>
   printf '%s %s\n' "${started:-}" "$1" > "$mark/observer-stage"
   [[ -n $attempt ]] || return 0
   link_legacy_evidence
-  timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
+  # a child ended by a signal (128+n) that this waiter forwarded or observed is interrupted, not failed
+  local outcome=""
+  (( $1 > 128 && $1 <= 159 )) && outcome=interrupted
+  RECEIPT_OUTCOME=$outcome timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
     | sed 's/^/  /'
   [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the ended receipt was not published"
 }
@@ -580,7 +638,7 @@ fi
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=${started:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
-if just submit "$recipe" "${args[@]}"; then
+if housed just submit "$recipe" "${args[@]}"; then
   end_receipt 0
   finish "RUN DONE: just submit $recipe exited 0" 0
 else
