@@ -5,11 +5,11 @@
   "custodian": "ffebef3593437f8e",
   "custody_deadline": "2026-12-16T22:42:05Z",
   "mode": "swarm",
-  "reason": "Peers 3, 4, 5 retired after independent depart audits (exit 0), process checks, origin hold releases, and origin deliverable checks. Peer 3: PR #3497 review 6381006552 (NOT FIT TO QUEUE at dca6f3e5bd15, post-#3577 stage.py CI breakage) + remediated head f7ade6543baf handed off for fresh independent review. Peer 4: PR #3503 review 6380361424 + delta PR #3581 merged (1bc42b28c2fc). Peer 5: PR #3498 review 6380772631 + delta PR #3585 merged (645f24b2b5bb). Peers 1, 2, 6 remain active; bounded join active; no refill. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Peers 3, 4, 5, 6 retired after independent depart audits (exit 0), process checks, origin hold releases, and origin deliverable checks. Peer 3: PR #3497 review 6381006552 + remediated head f7ade6543baf. Peer 4: PR #3503 review 6380361424 + delta PR #3581 merged (1bc42b28c2fc). Peer 5: PR #3498 review 6380772631 + delta PR #3585 merged (645f24b2b5bb). Peer 6: PR #3501 review 6380484240 + delta PR #3584 merged (aef9da47f400) + remediated head 35d7f2638e17. Peers 1 and 2 remain active; bounded join active; no refill. native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T20:42:05Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T21:53:24Z"
+  "updated_at": "2026-12-16T21:59:15Z"
 }
