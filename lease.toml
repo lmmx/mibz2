@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can composing economical inline-packed quantum OSF pages (PackedQuantumV4, #3482) with register-packed collective / compact inline-LONG spelling (#3481/#3485) and safe MaybeUninit output-buffer lifetime management (#3485 M2b, eliminating redundant out.resize zero-fill on both fresh and recycled buffers) deliver additive physical decoder gains over current production OSF on master (#3468) across public-reader (BzReader::parallel_in_memory lent/read) and complete contiguous whole-output (decode_parallel) contracts on Wikidata x4 and guard corpora? Measure constituents independently and composed (default + JCC-32B, Callgrind, Miri/B5 safety, exactness + malformed parity), preserve negative findings, and if a candidate clears its frozen threshold, prepare a frozen physical i9 cooperative comparison for independent review."
 checkpoint = "research/packed-quantum-uninit-spell"
 base = "a264d6e965dd982982eafc67d75472ea60091b70"
-released = false
+released = true
