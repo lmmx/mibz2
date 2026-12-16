@@ -9,7 +9,7 @@ candidate_pin = "6c86a9648a027c5ef7c033a6648f069cf6577511"
 previous_release = "93b115bb4d762c13f052dc874b8626c327c4bd72"
 owned_paths = ["bench/workstation-queue.txt", "src/lib.rs", "src/rle.rs", "src/placed.rs", "src/placed/contiguous.rs", "src/placed/contiguous/budget.rs", "src/demand_zero.rs"]
 mechanisms = ["release-0531"]
-needs_louis = "The i9 queue runner has been idle since 05:30Z on 16 December: after bench-release-in-memory at 020a96d397ab ended, bench-release-scaling and bench-release-decode-parallel (ready tags at 020a96d397ab since about 05:09Z) have no start receipt. Please confirm the runner is polling and that it will take them; the workstation report counts scaling as returned from the in-memory bundle, which sits under release-scaling/ in the evidence branch. The decode-parallel run holds the direct Wikidata x4 comparison against 0.5.30."
+needs_louis = ""
 question = """
 Release mibz2 0.5.31 by docs/RELEASING.md (owner instruction 15 December 2026): carry the first successful, independently reviewed experiment through production transfer, recalibration where required, the §3.5 physical preflight, publication and verification, using the pinned-candidate release infrastructure (#3462). Measure complete decode_parallel output on Wikidata x4 including allocation and copying, with the public reader controls, and compare explicitly with 0.5.30.
 

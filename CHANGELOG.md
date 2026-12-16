@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Performance
 
 - Wikidata at ten unpinned workers on the i9 decodes in 0.956x API time (95% interval 0.941-0.971) at 1x and 0.936x (0.924-0.948) at 4x, 4.557 to 4.868 GB/s for 838,800,784 output bytes, against the pre-placement route; other thread counts take the unchanged route.
+
+  The standard release scaling run, which times the streaming reader, found no clear change at its
+  eight counts (ten threads 1.001, interval 0.993-1.009). The whole-output `decode_parallel`
+  run on the single Wikidata corpus found none at ten threads either (0.996, 0.971-1.023);
+  the gain is measured on the larger 4x output.
 ## [0.5.30](https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30) - 2026-12-15
 
 ### Performance
