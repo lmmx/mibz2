@@ -9,5 +9,5 @@ mechanisms = ["python-lent-memory-reader"]
 programmes = ["decoder-composition"]
 question = "Read back, verify SHA-256 and score returned physical i9 evidence for bench-python-lent-i9 (origin/evidence 6dcd187b, attempt 20261215T135101Z-b526d66b75b4), record the frozen verdict and delta in decoder-composition--python-lent-reader, clean up the completed queue row, and record the resulting disposition (including scoped dead-end or next-step recommendation)."
 base = "a264d6e965dd982982eafc67d75472ea60091b70"
-released = false
+released = true
 checkpoint = "research/python-lent-reader-i9-readback"
