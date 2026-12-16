@@ -1,8 +1,6 @@
 """Known-valid streams and named malformed bitfields for both generations."""
 import bz2
 import hashlib
-
-
 import struct
 
 from geometry import ROOT, TMP, split

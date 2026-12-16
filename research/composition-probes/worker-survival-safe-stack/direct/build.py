@@ -26,7 +26,8 @@ def wide(dst):
             '#[cfg(feature = "arm-wspell")]\n', ''))
 
 
-def build(arm, mode, audit=False, tests=False):
+def build(arm, mode, audit=False, tests=False, stage_tests=False):
+    tests = tests or stage_tests
     label = arm + "-" + mode + ("-audit" if audit else "-tests" if tests else "")
     dst = TMP / label
     stage(dst)
@@ -46,6 +47,19 @@ def build(arm, mode, audit=False, tests=False):
         from address import edit
         edit(dst, arm, audit)
     if audit:
+        if arm in ("S", "W"):
+            tour = dst / "src/open/out_tail_tour.rs"
+            replace(tour, "        let back_top = n - tape_bytes;",
+                    """        let back_top = n - tape_bytes;
+        eprintln!("tape {n} {m} {tape_bytes}");""")
+            if arm == "W":
+                replace(tour, "        w.finish()", """        let codes = w.finish();
+        eprintln!("copy {n} {} {}", edges_buf.len(), 4 * codes.div_ceil(2));
+        codes""")
+            else:
+                replace(tour, "        pos\n    }", """        eprintln!("copy {n} {} {}", edges_buf.len(), 4 * pos);
+        pos
+    }""")
         replace(dst / "src/placed/contiguous/budget.rs", "    Some((dst, shape.workers))",
                 '    eprintln!("direct {} {}", shape.workers, len);\n    Some((dst, shape.workers))')
         replace(dst / "src/open.rs",
@@ -57,6 +71,8 @@ def build(arm, mode, audit=False, tests=False):
         if arm == "C":
             with (dst / "src/open/out_tail_tour.rs").open("a") as source:
                 source.write((HERE / "project_tests.rs").read_text())
+        if stage_tests:
+            return
         env = {**os.environ, "RUSTFLAGS": " ".join(flags)}
         sp.run(["cargo", "test", "--offline", "--locked", "--lib",
                 "--target-dir", TMP / "test-target", "--features", ",".join(features), "--", "--test-threads=2"], cwd=dst,
@@ -80,6 +96,7 @@ if __name__ == "__main__":
     p.add_argument("--mode", choices=["base", "jcc32"], default="base")
     p.add_argument("--audit", action="store_true")
     p.add_argument("--tests", action="store_true")
+    p.add_argument("--stage-tests", action="store_true")
     args = p.parse_args()
     for a in args.arms:
-        build(a, args.mode, args.audit, args.tests)
+        build(a, args.mode, args.audit, args.tests, args.stage_tests)

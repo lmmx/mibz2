@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import subprocess as sp
+import tempfile
 
 from geometry import ROOT, TMP
 from fixtures import DATA, GUARDS, EXTRA, LEGACY, path, ref, damaged
@@ -40,24 +41,28 @@ def exact(exe, route, name, audit=False):
     file, times = ref(name)
     h = hashlib.sha256()
     error = TMP / f"log-{exe.parent.name}-{route}-{name}"
-    with error.open("wb") as log:
-        with sp.Popen([exe, route, path(name), "dump"], stdout=sp.PIPE, stderr=log) as child:
-            n = 0
-            for _ in range(times):
-                with file.open("rb") as f:
-                    for chunk in iter(lambda: f.read(1 << 20), b""):
-                        data = child.stdout.read(len(chunk))
-                        if chunk != data:
-                            raise ValueError(f"{exe} {route} {name} mismatch after {n} bytes, see {error}")
-                        h.update(data)
-                        n += len(data)
-            assert not child.stdout.read(1)
-            assert child.wait() == 0, error
+    # Large verification dumps can otherwise require over 100,000
+    # context switches through a small pipe on a CPU-limited VM.
+    with error.open("wb") as log, tempfile.TemporaryFile(dir=TMP) as actual:
+        sp.run([exe, route, path(name), "dump"], stdout=actual, stderr=log, check=True)
+        actual.seek(0)
+        n = 0
+        for _ in range(times):
+            with file.open("rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    data = actual.read(len(chunk))
+                    if chunk != data:
+                        raise ValueError(f"{exe} {route} {name} mismatch after {n} bytes, see {error}")
+                    h.update(data)
+                    n += len(data)
+        assert not actual.read(1)
     print(exe.parent.name, route, name, n, h.hexdigest(), sep="\t", flush=True)
     if audit:
         lines = [line.split() for line in error.read_text().splitlines()]
-        for kind in ["direct", "open", "address", "scalar", "evac", "move"]:
+        for kind in ["direct", "open", "address", "scalar", "evac", "move", "tape", "copy"]:
             selected = [row for row in lines if row[0] == kind]
+            if kind in ("tape", "copy"):
+                selected = [row for row in selected if int(row[2]) >= 65536]
             summary = [sum(map(int, column)) for column in list(zip(*selected))[1:]]
             print(exe.parent.name, route, name, kind, len(selected), *summary,
                   sep="\t", flush=True)

@@ -83,3 +83,22 @@
   the original release library suite completed with 272 passes, no failures,
   six ignored. CPU-intensive crafted permutations included. Keep this
   historical result distinct from the current safe scanner file.
+* C matching all 13 development fixture hashes and 98 differential cases
+  completes the functional screen. The [C audit](raw/audit-c.tsv) shows
+  14,613,504 nominal tape bytes and 3,153,024 bytes copied into dead links
+  over the same 81 training blocks. Per-armed byte hashes and differential
+  transcript hashes are in [dev-check](raw/dev-check.tsv) and
+  [cases](raw/cases.tsv). The phase-one projection is itself paid work.
+  No wall estimate follows from a change in the page extent.
+* The original standalone W and stock JCC verifiers agree bit for bit on
+  the [22-case ledger](raw/legacy-check.tsv), including the typed errors.
+  The independent comparison includes the entire 838,800,784-byte x4
+  allocation on every success route. The safe-current H overlay also
+  compiled through metadata generation in isolation.
+* Large verifier outputs initially used a checked stdout pipe, then a
+  temporary file to avoid excessive wakeups under contention. No paid
+  executable changed. B and C Cargo invocations still queued behind
+  the A build lock were replaced before compilation with independent
+  library test builds from the same locked dependencies. The first
+  manual C compile lacked CARGO_MANIFEST_DIR and failed to compile.
+  The checked-in launcher sets it for both workers.

@@ -31,6 +31,19 @@ def read(file):
     return cells
 
 
+def legacy_score(file):
+    cells = {}
+    with open(file) as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            cells.setdefault(row["arm"], {})[int(row["round"])] = row
+    a, b = cells["stock"], cells["wspell"]
+    assert sorted(a) == sorted(b) == list(range(1, 7))
+    for name in ("full_ms", "cpu_ms", "rss_kib", "minflt"):
+        ratios = [float(b[i][name]) / float(a[i][name]) for i in sorted(a)]
+        print(name, *(f"{r:.4f}" for r in estimate(ratios)), "wins", sum(r < 1 for r in ratios))
+    print("cpu_s", sum(float(r["cpu_ms"]) for group in cells.values() for r in group.values()) / 1000)
+
+
 def score(file):
     cells = read(file)
     for key, arms in cells.items():

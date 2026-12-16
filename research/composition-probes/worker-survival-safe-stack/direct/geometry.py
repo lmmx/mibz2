@@ -30,7 +30,7 @@ def split(src):
     (TMP / "held.bz2").write_bytes(stream[cut:])
 
 
-def run(src):
+def run(src, out_path):
     dest = TMP / "geometry"
     stage(dest)
     split(src)
@@ -60,14 +60,14 @@ fn main() {
     rows = [list(map(int, s.split()[1:])) for s in r.stderr.decode().splitlines()
             if s.startswith("geo\t")]
     assert rows
-    with (HERE / "raw/geometry.tsv").open("x") as out:
+    with out_path.open("x") as out:
         w = csv.writer(out, delimiter="\t", lineterminator="\n")
         w.writerow(FIELDS)
         w.writerows(sorted(rows))
 
 
-def score():
-    with (HERE / "raw/geometry.tsv").open() as f:
+def score(in_path):
+    with in_path.open() as f:
         rows = [dict(zip(FIELDS, map(int, row))) for row in list(csv.reader(f, delimiter="\t"))[1:]]
     total = {k: sum(r[k] for r in rows) for k in FIELDS}
     print(len(rows), total)
@@ -82,6 +82,8 @@ def score():
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2:
-        run(Path(sys.argv[1]))
-    score()
+    target = HERE / "raw/geometry.tsv"
+    if len(sys.argv) >= 2:
+        target = Path(sys.argv[2]) if len(sys.argv) == 3 else TMP / "geometry.tsv"
+        run(Path(sys.argv[1]), target)
+    score(target)

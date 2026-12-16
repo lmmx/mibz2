@@ -28,9 +28,11 @@ case "$1" in
     done
     ;;
   run)
+    out="${2:-$P/direct/raw/legacy-jcc.tsv}"
+    test ! -e "$out"
     python3 "target/legacy/$P/bench.py" run --variant jcc32 --arms stock wspell \
       --placed --workers 2 --route bz_pool --rounds 6 --seed 3499 \
-      --corpus "$T/wikidata_x4.bz2" --out "$P/direct/raw/legacy-jcc.tsv"
+      --corpus "$T/wikidata_x4.bz2" --out "$out"
     ;;
   *) exit 2 ;;
 esac

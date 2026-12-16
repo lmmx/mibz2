@@ -3,11 +3,20 @@
 **Investigation:** `decoder-composition--worker-survival-safe-stack`
 **Mechanism:** `safe-huff-regword-widespell-delivery-survival`
 **Baseline:** `origin/master` @ `9a8eecd7db23414e8abb05f2669be5d58621fcd5` (post-`#3468` OpenCells 4–7 workers)
-**Safety:** Zero edits to root `src/`, `Cargo.toml`, `Cargo.lock`, or `bench/workstation-queue.txt`. Zero new `unsafe` operations (`#![forbid(unsafe_code)]` on `wspell_v4.rs`, `ord_regw_pre`, and `driver.rs`; `#![deny(unsafe_op_in_unsafe_fn)]` BMI2 target-feature leaves in `huff_d11g.rs` matching `src/block.rs:255`).
+**16 December continuation.** See [the 0.5.31 addressed-word experiments](direct/README.md)
+for the completed historical JCC cell, corrections, new implementations,
+and full-output transfer screen. The following results are historical at
+`0afb91df225e825b255f84c2504c98478089ca02`. For exact historical
+reproduction use that pin's harness at its stated library base. The original
+H source had three unsafe BMI2 wrappers despite the old safety description.
+The H source now in this tree forbids unsafe code. No historical H timings
+are attributed to that edit. The new experiments leave the entropy engine
+at stock. Production, public API, workstation queue and dependencies are
+unchanged.
 
 ## 1. Executive Summary
 
-Evaluated which 100%-safe-core independent worker improvements across three completely disjoint pipeline stages — **`H`** (`#3475 D11g` per-group selector-gated Huffman + direct-window 1-lane engine), **`I`** (`#3487 ord_regw_pre` uniform branchless `FlatSlice` induction), and **`S`** (`#3481 W_SPELL_V4` zero-copy 16-code register-packed wide-bitmask collective spelling + packed-`u16` dead-`edges` evacuation) — survive and compose across all four public/delivery contracts on pinned **Wikidata ×4 (`838,800,784 B`)** and **Wikidata ×1 (`209,700,196 B`)**:
+Evaluated which independent worker improvements across three completely disjoint pipeline stages — **`H`** (`#3475 D11g` per-group selector-gated Huffman + direct-window 1-lane engine), **`I`** (`#3487 ord_regw_pre` uniform branchless `FlatSlice` induction), and **`S`** (`#3481 W_SPELL_V4` zero-copy 16-code register-packed wide-bitmask collective spelling + packed-`u16` dead-`edges` evacuation) — survive and compose across all four public/delivery contracts on pinned **Wikidata ×4 (`838,800,784 B`)** and **Wikidata ×1 (`209,700,196 B`)**:
 
 1. **`bz_pool`** (`BzReader::parallel_in_memory_as`, borrowed pool, full LE64 consumption)
 2. **`decode_parallel`** (shipped post-`#3468` OpenCells complete contiguous `Vec<u8>`, tested at both `2W` and `4W`)
@@ -29,7 +38,7 @@ Evaluated which 100%-safe-core independent worker improvements across three comp
 4. **Scoped VM Caveat — `GLIBC_TUNABLES=glibc.malloc.hugetlb=1` on `decode_parallel(4W)`:**
    - Cut minor faults 18× (`218,839 -> 12,217`) but spiked kernel `sys` CPU 4.5× (`594 ms -> 2648 ms`) and doubled wall time (`2813 -> 6790 ms`) under VM THP compaction/zeroing pressure, confirming `#3478`'s warning that hugepage provisioning must be evaluated on physical i9 hardware.
 
-## 2. Rule 0 Verification (Exactness, Malformed Parity & Library Tests)
+## 2. Historical verification coverage
 
 - **`cargo test --lib`** on staged `full_safe` (`--features arm-huff,arm-ind,arm-wspell,with-placed`, filtering `block:: huff:: open:: whole:: pooled:: read::in_memory_tests:: placed::`): **`95 passed; 0 failed; 5 ignored`** (white-box stock-only hooks matching `origin/master`).
 - **Exact byte-for-byte & malformed-input `ErrorKind` parity (`bench.py verify`, 6 corruption modes × 4 routes):** PASS on `stock` and `full_safe` across all 6 canonical corpora:
@@ -81,10 +90,10 @@ Evaluated which 100%-safe-core independent worker improvements across three comp
 | `pattern` (4.9 MB) | 35.09 | `1.0316` (2/4) | `0.9734` (3/4) | **`0.9616`** (4/4) |
 | `random` (2.0 MB) | 69.67 | `1.0332` (1/4) | **`0.9804`** (3/4) | **`0.9759`** (2/4) |
 
-## 4. Scope, Caveats & Next Eligible Action
+## 4. Historical scope and proposed follow-up
 
 - **VM-only diagnostic evidence:** `JCC-32B` confirmation was deferred due to the finite 2-hour swarm custody deadline, so no cooperative i9 recipe (`bench/cooperative/*.json`) was prematurely registered under Rule 1.
-- **Exact next action:** Run `JCC-32B` confirmation on standalone **`wspell` (`#3481 W_SPELL_V4`, `#![forbid(unsafe_code)]`, single-file `src/open/out_tail_tour.rs`)** via `stage.py --variant jcc32 --arms stock wspell`, then register a schema-2 cooperative i9-10900K comparison (`mibz2-inmem-lent` + `mibz2-whole` at 4T and 10T on Wikidata ×4 + guard corpora) for independent review.
+- **Superseded recommendation.** Run `JCC-32B` confirmation on standalone **`wspell` (`#3481 W_SPELL_V4`, `#![forbid(unsafe_code)]`, single-file `src/open/out_tail_tour.rs`)** via `stage.py --variant jcc32 --arms stock wspell`, then register a schema-2 cooperative i9-10900K comparison (`mibz2-inmem-lent` + `mibz2-whole` at 4T and 10T on Wikidata ×4 + guard corpora) for independent review.
 
 ## 5. Reproduction
 
