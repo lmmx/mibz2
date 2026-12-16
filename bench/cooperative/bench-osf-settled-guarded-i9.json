@@ -4,10 +4,10 @@
   "investigation": "decoder-composition--osf-page-settlement-guarded-production",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "baseline": "e2c59f3fe9e3de6a2dfe09fe9e93d36554ad8149",
-    "candidate": "bf684aecf87300597d05a216bed20b0beb0204d0"
+    "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85",
+    "candidate": "41a986bd0583699aacfad2c66dd9d2363edcfb43"
   },
-  "note": "Guarded zero-TLS zero-grant earned 8 KiB OSF page settlement (settle) and its composition with safe SelfDesc16 direct-page movups spelling (composed) vs post-#3468 production master (stock) at 10T unpinned on Wikidata x4 (838.8 MB) and pinned text/runs/random guards, measuring both public BzReader::parallel_in_memory lent delivery and complete contiguous decode_parallel. See research/composition-probes/osf-page-settlement-guarded-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
+  "note": "Exact 2x2 factorial on post-0.5.31 direct-placement decode_parallel (stock-whole, settle-whole, selfdesc-whole, composed-whole) plus streaming lent controls (stock-lent, composed-lent) at 10T unpinned on Wikidata x4 (838,800,784 B) and pinned text/runs/random guards. Guarded 8 KiB OSF page settlement is wired into both src/placed/contiguous.rs (skipping rle::plan and cold-dst CRC32) and src/lib.rs decode_owned. Directly establishes incremental settlement contribution over SelfDesc16 spelling alone (composed-whole / selfdesc-whole). Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence.",
   "batches": 2,
   "rounds_per_batch": 8,
   "warmups": 1,
@@ -24,12 +24,12 @@
       "--locked"
     ],
     "arms": [
-      "stock-lent@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
-      "settle-lent@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
-      "composed-lent@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
       "stock-whole@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
       "settle-whole@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
-      "composed-whole@research/composition-probes/osf-page-settlement-guarded-production/child.sh"
+      "selfdesc-whole@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
+      "composed-whole@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
+      "stock-lent@research/composition-probes/osf-page-settlement-guarded-production/child.sh",
+      "composed-lent@research/composition-probes/osf-page-settlement-guarded-production/child.sh"
     ],
     "threads": [
       10
@@ -67,7 +67,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/osf-page-settlement-guarded-production/child.sh": "7e595226a9d8fd23554dda8fc1b56de31fa64011ec36c66b6b0afb62d4f7e98e"
+      "research/composition-probes/osf-page-settlement-guarded-production/child.sh": "47d4dc6595aeb58784dbc83bc46d02af96f0913014a65333e16e9598551912b7"
     }
   }
 }
