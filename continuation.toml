@@ -1,0 +1,11 @@
+action = "integrate-placement-3481"
+by = "codex"
+claim = "decoder-composition--bwt-interval-rle1-tilecrc-spell"
+critical = false
+declared_at = 1797435679
+dep = "pr:3481@21f42778ef5eeef6fceda4d684e145e2fdfe0939"
+independent = false
+key = "decoder-composition--bwt-interval-rle1-tilecrc-spell--integrate-placement-3481"
+next = "Reacquire decoder-composition--bwt-interval-rle1-tilecrc-spell for integration only and verify. Confirm PR 3481 head 21f42778ef5eeef6fceda4d684e145e2fdfe0939, disposition any pending or failed checks under frontier/OPERATIONS.md, squash with the exact head, check merged head, release and finish this continuation. The frozen 250-child budget is exhausted. HOLD both deferred writers. No qualification or queue action."
+priority = 3
+state = "waiting"
