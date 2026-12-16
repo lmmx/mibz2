@@ -71,7 +71,7 @@ def main():
                 check=True,
             )
             sample = json.loads(proc.stdout.strip().splitlines()[-1])
-            if sample.get("termination") != "success":
+            if sample.get("err") or sample.get("err_kind") is not None or sample.get("out") != len(payload) * 4:
                 raise ValueError(f"{arm} smoke failed: {sample}")
             score.validate_sample_timing(sample)
             if "last_byte_s" in sample:
