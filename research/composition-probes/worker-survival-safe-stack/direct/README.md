@@ -6,6 +6,56 @@ under `decoder-composition--worker-survival-safe-stack`, PR #3499.
 The library is 0.5.31 at `36f630fede3cc69cb7c5995becd1f69a59a372b8`.
 The historical alignment cell uses the old library and harness separately.
 
+## Whole output decision
+
+**Stop this transfer.** On the [eight shuffled rounds](raw/direct.tsv)
+of 0.5.31 Wikidata ×4, A took 1.0543 times stock API time, winning
+three rounds. The pointwise interval [0.8772, 1.2673] covers both
+useful wins and substantial losses. The [frozen screen](PROTOCOL.md)
+required at most 0.95 with an upper bound below one. A also lost on
+CPU against W. The measurements give no reason to spend workstation
+time on these workers. They do not settle the merit of addresses
+independently of page production, evacuation or code layout.
+
+| Paired ratio | API through Vec | Wall through consumption | Whole-child CPU |
+| --- | ---: | ---: | ---: |
+| A / S | 1.0543 [0.8772, 1.2673] | 1.0974 [0.8779, 1.3718] | 1.0471 [0.9430, 1.1627] |
+| W / S | 1.0728 [0.8502, 1.3537] | 1.0604 [0.8685, 1.2948] | 0.9896 [0.8533, 1.1477] |
+| A / W | 0.9828 [0.7601, 1.2707] | 1.0348 [0.8491, 1.2613] | 1.0581 [0.8890, 1.2594] |
+
+Arithmetic means in ms, maximum resident KiB across processes and mean
+number of minor faults. There were no major faults on these 24 calls.
+
+| Worker | API | Through consumption | CPU | Peak RSS | Minor faults |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S | 5422.02 | 6765.31 | 6406.34 | 933488 | 244588 |
+| W | 5686.10 | 7003.04 | 6308.10 | 932744 | 244515 |
+| A | 5685.93 | 7341.01 | 6768.92 | 932840 | 244576 |
+
+The 1-minute host load ranged from 19.43 to 31.99 on the five visible
+CPUs. The shared cgroup throttled during every process. Other work,
+including local library tests, continued outside the timing lock.
+The absolute times cannot be compared with a physical i9 result.
+No round is excluded, corrected for host load or substituted.
+
+A separate [control audit](raw/control-dispatch.tsv) on the 928 matched
+large blocks found the same 235,675,648-byte page extent as A. S copied
+130,120,896 bytes to dead links and W copied 65,061,360. A evacuated
+everything. That adds 105,554,752 destination bytes versus S and
+170,614,288 versus W. These are logical transfer counts. There is no
+measurement of cache-line traffic or attribution of elapsed time to those
+copies alone. The smaller projected C moved fewer bytes in development
+but lost the CPU selection. The frozen comparison stops at three forms.
+
+The [JCC-32B build](raw/jcc.tsv) gave A / S of 0.7265 [0.4348, 1.2139]
+for the API, 0.8765 [0.4684, 1.6403] through consumption and 0.8520
+[0.7479, 0.9706] for CPU over four rounds. W / S also improved in
+this build, giving A / W CPU of 0.9770 [0.7791, 1.2252]. The stock
+process averaged 5864 ms user and 2801 ms system in this cell, compared
+with 4272 and 2134 ms in the primary cell. Between-cell differences
+mix machine conditions and layout. This exploratory comparison neither
+isolates alignment nor overturns the primary decision.
+
 ## Development choice
 
 The VM has five visible logical CPUs sharing a four-CPU cgroup quota
@@ -139,7 +189,11 @@ m ≥ 65,536 there are at most `floor(m/256) + 98` pages, at most 128
 u32 slots apiece, so the tape always fits after this commitment.
 If the tour certificate fails, the links have been restored and a bounded
 marked walk with the stock period repeat handles shorter cycles.
-Periodic doubled training prefixes exercise that branch.
+Periodic doubled training prefixes exercise that branch. Three isolated
+post-selection [seal](seal_tests.rs) and [tour](spell_tests.rs) unit tests
+passed. They check both live-node widths, the last permissible book byte,
+maximum prefix length and sentinel collision, an immediate page rollback
+and link restoration before a two-orbit fallback.
 
 The address guard admitted 81 of 82 training blocks. One 65,112-row
 block is below the deliberately conservative page cutoff. The 81 blocks

@@ -62,6 +62,7 @@ python3 "$D/build.py" S W A B C
 python3 "$D/build.py" S W A B C --mode jcc32
 python3 "$D/build.py" S W A B C --audit
 CARGO_PROFILE_TEST_DEBUG=0 taskset -c 0,1,2,3 python3 "$D/build.py" A --tests
+bash "$D/boundary.sh"
 python3 "$D/build.py" B C --stage-tests
 for a in B C; do
   taskset -c 0,1,2,3 bash "$D/worker_tests.sh" "$a"
@@ -73,7 +74,9 @@ python3 "$D/check.py" audit S-base-audit W-base-audit A-base-audit B-base-audit 
 python3 "$D/campaign.py" dev "$R" --lock "$LOCK"
 ```
 
-A compiles the full library tests with Cargo. To avoid a shared Cargo
+A compiles the full library tests with Cargo. The separate [boundary
+check](boundary.sh) appends three opt-0 unit tests to a fresh instance
+of the same addressed source using A's locked development dependencies. To avoid a shared Cargo
 build lock, B and C use those exact development dependencies and separate
 Rust library test binaries. Their focused suites cover open, placement,
 whole output, pooled and in-memory readers. C adds two packing tests.
@@ -103,6 +106,8 @@ python3 "$D/check.py" exact S-base W-base "$a-base" --data held >"$R/held-check.
 python3 "$D/check.py" exact S-jcc32 W-jcc32 "$a-jcc32" --data wikidata_x4 >"$R/jcc-check.tsv"
 python3 "$D/check.py" audit "$a-base-audit" --routes direct native \
   --data wikidata_x4 >"$R/dispatch.tsv"
+python3 "$D/check.py" audit S-base-audit W-base-audit --routes direct \
+  --data wikidata_x4 >"$R/control-dispatch.tsv"
 python3 "$D/alloc.py" S-base W-base "$a-base" >"$R/allocator.tsv"
 python3 "$D/campaign.py" transfer "$R" --lock "$LOCK"
 python3 "$D/score.py" "$R"/{dev,direct,held,jcc,native,pool,guards}.tsv

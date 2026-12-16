@@ -116,3 +116,17 @@
   W counter now uses the length of the actual edge buffer. That change
   only affects audit builds. S writes 10,108,948 bytes, W 5,054,560 and
   C 3,153,024 to dead links over 81 matched training blocks.
+* [Eight direct rounds](raw/direct.tsv) missed the primary transfer
+  screen, A / S API 1.0543 [0.8772, 1.2673] and A / W CPU 1.0581
+  [0.8890, 1.2594]. [Four alignment rounds](raw/jcc.tsv) favored
+  A / S CPU at 0.8520 [0.7479, 0.9706] with unresolved API and A / W.
+  These cells remain separate. Shared throttling and load are in each row.
+  A post-selection [control audit](raw/control-dispatch.tsv) counted
+  130,120,896 and 65,061,360 destination bytes in S and W respectively
+  for the same page extent as A's 235,675,648. Exact full bytes again.
+* Additional untimed boundary tests passed on a fresh instance of A's
+  source. The seal test checks exact acceptance and rejection on either
+  side of the weighted length, book, record and sentinel bounds. Two
+  orbit tests use 65,536 ranks, maximum-size records, a forced page
+  rollback and an explicit restored-link comparison on tour failure.
+  The measured workers, admission rules and observations are unchanged.
