@@ -18,7 +18,7 @@ import coop_decoder as cd  # noqa: E402
 import coop_measure as cm  # noqa: E402
 
 RECIPE = "bench-flat-outq-wide-spell-lifetime-i9"
-REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
+REG = HERE / "withdrawn.json"  # archival only, never a ready registration
 EXPECTED = "0bb184f44d120804"
 ARMS = ("stock", "e_wide", "ber_wide", "full_wide")
 

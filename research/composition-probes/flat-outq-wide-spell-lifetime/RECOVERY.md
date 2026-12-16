@@ -69,3 +69,15 @@ the same scratch pool.
   on December 16, including the oracle and screen. Preserve raw records
   even on early stop. Further time in this lease is for documentation,
   validators and integration. The December 15 study stays closed.
+
+## 14:27 UTC, structural gate
+
+The [untimed carried witness](results/direct-carried.txt) at the 0.5.31
+pin grants width ten, covers 838,790,648 of 838,826,228 raw bytes with OSF
+(932 successful spells), sees 48,116 edits and zero calls arming the old
+settlement path. The positive raw length gap on runs-route buffer reuse
+is 445,486,340 bytes. This is a scheduling-dependent upper proxy for
+reinitialization, not measured stores. All three projection conditions
+and the lifetime threshold pass. Proceed with the two changes and their
+separate ablation. The existing library still makes the first and last
+CRC decisions. No supplied answers enter the adapter.

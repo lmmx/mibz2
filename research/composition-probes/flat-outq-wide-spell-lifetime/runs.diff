@@ -1,0 +1,125 @@
+diff --git a/src/runs.rs b/src/runs.rs
+index 8450126f3..cd841b14f 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -163,4 +163,9 @@ pub struct Runs {
+     /// The block row count validated when `trusted` is true.
+     len: usize,
++    /// Per-byte count of rows in thin (`w <= 16`) runs when `thin_valid` holds.
++    pub(crate) thin_est: [u32; 256],
++    /// True when `front_avx2_u8` produced `runs` from injective `seq_to_unseq`, proving every
++    /// `w <= 16` record is a maximal thin run and `thin_est[a]` is exact up to `+1` for `orig_ptr`.
++    pub(crate) thin_valid: bool,
+ }
+ 
+@@ -178,4 +183,6 @@ impl Default for Runs {
+             trusted: false,
+             len: 0,
++            thin_est: [0; 256],
++            thin_valid: false,
+         }
+     }
+@@ -372,4 +379,5 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
+     r.trusted = false;
+     r.len = 0;
++    r.thin_valid = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+@@ -719,4 +727,6 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     let mut slack = b.max_len / CAP as usize + 1;
+     f.runs.clear();
++    f.thin_valid = false;
++    f.thin_est = [0; 256];
+     f.runs.reserve(m + slack + 2);
+     let out0 = f.runs.as_mut_ptr();
+@@ -740,4 +750,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+             slack -= more;
+             cnt[c as usize] += total as u32;
++            if total > 16 {
++                f.thin_est[c as usize] += total as u32;
++            }
+             let mut left = total;
+             while left > 0 {
+@@ -769,4 +782,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+                 out = out.add(1);
+                 cnt[c as usize] += total as u32;
++                if total > 16 {
++                    f.thin_est[c as usize] += total as u32;
++                }
+             }
+         }};
+@@ -872,4 +888,22 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     f.runs.set_len(out.offset_from(out0) as usize);
+     f.counts = cnt;
++    let in_use = (b.eob as usize).saturating_sub(1).min(256);
++    let mut seen = [0u64; 4];
++    let mut inj = true;
++    for &u in &b.seq_to_unseq[..in_use] {
++        let w = (u >> 6) as usize;
++        let bit = 1u64 << (u & 63);
++        if (seen[w] & bit) != 0 {
++            inj = false;
++            break;
++        }
++        seen[w] |= bit;
++    }
++    if inj {
++        for a in 0..256 {
++            f.thin_est[a] = cnt[a].wrapping_sub(f.thin_est[a]);
++        }
++    }
++    f.thin_valid = inj;
+     #[cfg(any(test, feature = "ideal-mtf"))]
+     {
+@@ -954,4 +988,5 @@ pub(crate) fn front_scalar_compact_with_syms(
+     r.trusted = false;
+     r.len = 0;
++    r.thin_valid = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+@@ -1133,4 +1168,6 @@ unsafe fn front_avx2_u8(
+     let mut slack = b.max_len / CAP as usize + 1;
+     f.runs.clear();
++    f.thin_valid = false;
++    f.thin_est = [0; 256];
+     // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+     // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+@@ -1153,4 +1190,7 @@ unsafe fn front_avx2_u8(
+             slack -= more;
+             cnt[c as usize] += total as u32;
++            if total > 16 {
++                f.thin_est[c as usize] += total as u32;
++            }
+             let mut left = total;
+             while left > 0 {
+@@ -1180,4 +1220,7 @@ unsafe fn front_avx2_u8(
+                 out = out.add(1);
+                 cnt[c as usize] += total as u32;
++                if total > 16 {
++                    f.thin_est[c as usize] += total as u32;
++                }
+             }
+         }};
+@@ -1275,4 +1318,22 @@ unsafe fn front_avx2_u8(
+     f.runs.set_len(out.offset_from(out0) as usize);
+     f.counts = cnt;
++    let in_use = (b.eob as usize).saturating_sub(1).min(256);
++    let mut seen = [0u64; 4];
++    let mut inj = true;
++    for &u in &b.seq_to_unseq[..in_use] {
++        let w = (u >> 6) as usize;
++        let bit = 1u64 << (u & 63);
++        if (seen[w] & bit) != 0 {
++            inj = false;
++            break;
++        }
++        seen[w] |= bit;
++    }
++    if inj {
++        for a in 0..256 {
++            f.thin_est[a] = cnt[a].wrapping_sub(f.thin_est[a]);
++        }
++    }
++    f.thin_valid = inj;
+     #[cfg(any(test, feature = "ideal-mtf"))]
+     {
