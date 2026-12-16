@@ -137,3 +137,33 @@ for the low projection and a longer deinterleave, shift and repack
 sequence for the nibble plane. The sparse loop feeds each trailing-zero
 scan through the previous variable shift, tag extraction and shift back.
 Identify the stage before spending the two distinct rescue opportunities.
+
+### First distinct rescue, before observation
+
+One transformation of the serial tag path is warranted by the compiled
+code. In the ELF at 1795292e… the nonfinal loop at 0x6fffd uses a
+trailing-zero scan, variable right shift, mask and variable left shift
+before it can clear a digit and find the next address. This repeats
+784,120 times. A *pair of position planes* can remove that dependence
+and also cut the number of cell boundaries in half. Put the high
+nibbles of the even positions in one u64 and the odd ones in another.
+In a nibble x, the high bit of x OR ((x AND 7) + 7) marks x nonzero
+without carry into the next nibble. Shift even markers down two and OR
+with odd markers. Now every event i occupies bit 2i+1 of a single 64-bit
+word. Extract one set bit, clear with m AND (m-1), and issue subsequent
+addresses independently. The literal projection is now 32 bytes with
+one suffix. Charge the changed acquisition and the longer runs.
+
+The initial VM batch was too noisy to identify the expensive stage.
+For the stage assay use eight fresh one-worker development calls,
+shadowing the same live pre-walk links inside a real decoder. Measure
+the complete constructor and writer by Linux thread CPU time through
+rustix's safe clock interface. Alternate the arm order in reversed
+pairs. Require full matching bytes for every shadow. All timings start
+after a matched private copy of live links, and use the real dictionary
+and newly allocated page metadata. Include tape, evacuation and repeat.
+These are diagnostics. Only separate uninstrumented decode_parallel
+executables count in a whole-output comparison. Rank by the geometric
+mean combined-stage ratio for all eight, no trimming. Also retain
+independent route-only checks. If the position planes lose to the
+original, keep the original in the final screen.
