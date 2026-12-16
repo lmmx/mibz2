@@ -5,11 +5,11 @@
   "custodian": "ffebef3593437f8e",
   "custody_deadline": "2026-12-16T22:42:05Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6 (Wikidata qualification wave: #3481, #3503, #3497, #3498, #3501; prioritising #3481 and #3503; brief ae409507). Shared Rust 1.99.1 prewarmed and /tmp/mibz2-antigravity-1001-heavy.lock verified. Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 6 reached (Wikidata qualification wave: #3481, #3503, #3497, #3498, #3501; prioritising #3481 and #3503; brief ae409507). Peer 1 own-clone preflight verified (independent non-shallow single-worktree clone at origin/master 9b9e18b4, live GitHub access, prewarmed Rust 1.99.1, shared lock /tmp/mibz2-antigravity-1001-heavy.lock). Peers 2-6 admitted concurrently with identical preference brief and shared lock constraint; bounded join active; no refill. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-16T20:42:05Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-16T20:42:31Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-16T20:43:59Z"
 }
