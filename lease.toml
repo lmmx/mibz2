@@ -1,14 +1,13 @@
 id = "decoder-composition--regword-elim-split-literal-osf"
-holder = "antigravity-peer2"
-instance = "76cf1184bc4f8e28"
-session = "9f4225b918bd"
-claimed_at = "2026-12-15T13:54:34+00:00"
-expires = "2026-12-15T21:54:34+00:00"
+holder = "codex"
+instance = "89547b4319c2fa3a"
+session = "40bfd2daa280"
+claimed_at = "2026-12-16T14:07:12+00:00"
+expires = "2026-12-16T15:52:12+00:00"
 owned_paths = ["research/composition-probes/regword-elim-split-literal-osf/"]
 mechanisms = ["u64-regword-flat-elim-split-literal-osf-tape"]
 programmes = ["decoder-composition"]
 question = "Can packing short words (<=7 B) directly inside a 64-bit register word algebra during Open endpoint reduction (eliminating FlatSlice out-buffer read/write traffic and combining with eager tail-width reduction + direct compact sealing) paired with a Phase-1 dual-stream literal-byte / sparse-word OSF tape (writing 1-byte raw literals directly during the latency-bound chase, emitting pure-literal runs as vector copies without inline16[0..256] lookups, and evacuating compact bytes instead of widened u32s) substantially reduce induced dictionary construction, OSF tape traffic, evacuation, and final spelling cost over shipped OSF on Wikidata x4 (borrowed pool and sequential/whole-output contracts)? Establish the structural opportunity census, measure each mechanism independently and composed against the strongest current OSF baseline with byte-exactness and malformed-input parity."
-draws_on = ["f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/248-eager.md", "f6c71f8d17e2b7fbe02fc374eeb78326b32c07b6:research/foundations/checkpoint-20261215/record/249-budget.md", "c4c9d7e69441f0af8e40f92f492a43cf1074b561:research/inverse-floor/dec15/README.md", "src/open/endpoint/out_scratch_flat.rs@b3770017298f3418def43242cd04c4d6223c5206", "src/open/out_tail_tour.rs@b3770017298f3418def43242cd04c4d6223c5206"]
 checkpoint = "research/regword-elim-split-literal-osf"
-base = "b3770017298f3418def43242cd04c4d6223c5206"
-released = true
+base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
+released = false
