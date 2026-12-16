@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent adversarial, safety (B5/forbid(unsafe_code)), exactness, scientific-contract, and workstation-queueing review of PR #3497 (decoder-composition--interval-rle1-tilecrc-production, bench-interval-rle1-tilecrc-i9) at exact head dca6f3e5bd15706388f580d7cedd8c3558dab1df."
 draws_on = ["decoder-composition--interval-rle1-tilecrc-production@dca6f3e5bd15706388f580d7cedd8c3558dab1df"]
 base = "9b9e18b4ab8e4b98a769e4557c16fbfd446e6781"
-released = false
+released = true
