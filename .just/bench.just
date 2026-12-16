@@ -2642,3 +2642,7 @@ validate-bench-release-scaling NEW OLD:
 
 validate-bench-release-decode-parallel NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
+# Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
+validate-bench-cross-stage-spell-direct-i9:
+    python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
