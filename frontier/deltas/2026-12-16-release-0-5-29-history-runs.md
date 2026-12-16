@@ -9,5 +9,7 @@ evidence: receipts/bench-release-scaling/20261215T235953Z-9b915eb78cf8 (evidence
 
 **Results (0.5.28's wall over 0.5.29's).** Streaming, Wikidata: 1.009 [1.003, 1.014] at 1 thread, 1.017 [1.003, 1.032] at 4, 1.023 [1.004, 1.042] at 8, 1.035 [1.024, 1.046] at 10; 2, 12, 16 and 20 within noise. Whole-output: within noise except 16 threads 1.022 [1.002, 1.043] and 20 threads 1.025 [1.009, 1.041]. Recorded under bench/release-scaling/ and bench/release-decode-parallel/ (2026-12-16-...-0.5.29); CHANGELOG [0.5.29] has the sentence.
 
+**In-memory.** The successful in-memory evidence (release-scaling/in-memory-20261215T144324Z, sha256 e21cf4d0..., commit 13b237d2) is recorded unchanged under bench/release-in-memory/2026-12-15-...-0.5.29.
+
 **What's next.** After this merges, check the three History views for 0.5.29 on the live site (fresh and returning profiles), and the 0.5.30 views, and take the 0.5.29 downstream `wikidata-pq` bump.
 **Incidents:** none filed.
