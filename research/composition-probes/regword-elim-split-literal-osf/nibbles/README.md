@@ -94,3 +94,46 @@ per-block storage beyond stock plus bounded local scratch.
   15:55:41 custody deadline. No queue action. Keep the original frozen
   results unchanged. Tool, build and untimed check failures are recorded
   separately. If a binding gate remains, preserve the exact continuation.
+
+## First execution
+
+The independent [oracle](oracle.rs) replayed the 37 real tours in
+[data/oracle.tsv](data/oracle.tsv), 4,318,947 steps. Every code and every
+byte agreed. All 18,715 pages cost 7,186,560 bytes instead of 9,582,080
+with the new fixed size. Counting runs after cell cuts, the 784,120
+substitutions and 595,878 nonempty literal runs total 1,379,998 logical
+copies (31.95%). These counts are the representation test, **not** a
+physical store count. The actual writer may issue empty-run speculative
+stores and replay part of one page.
+
+[stage.py](stage.py) now inserts [the paid implementation](nibbles.rs)
+into the pinned safe traversal. The phase-one anchor replacement and
+restoration, total coverage, single root cycle and follower validation
+are stock. Admission additionally bounds all codes to 12 bits and all
+whole pages to the dead link storage. In the shipped compact dictionary,
+entries 0 through 255 are literal singletons. No spill is eligible.
+A partial quantum has zero-filled controls. The two 16-byte projections
+are read only from the initialized 48-byte quantum, including at most
+16 speculative bytes past each projection. Each page is read through
+a slice disjoint from the output prefix. On a failed checked transfer
+the cursor returns to the start of the same page. The current page,
+remaining segment pages and later segments evacuate as 96 little-endian
+u32s per page at their original page IDs. A second pass can then use
+the full n+16 bytes. Every fixed write begins below n, a LONG uses the
+remaining bound, and a short cycle repeats. No refusal can use overwritten
+links. The final pass has one 384-byte stack page.
+
+On the generated [edge cases](edges.rs) the address plane produced 176
+exact tours and 528 link-preserving refusals across reused arenas. The
+26 decoder cases in the guard tables agree on length, full bytes on
+success, and exact error including context on failure. This includes
+the AVX2 control, B3 and the new implementation.
+
+The initial eight balanced direct single-worker pairs on the first two
+windows have substantial cgroup contention. Relative API time for
+nib/stock is 1.0080 [0.6303, 1.6122], CPU 1.0067 [0.6582, 1.5399].
+This cannot determine direction. The object contains two vector packs
+for the low projection and a longer deinterleave, shift and repack
+sequence for the nibble plane. The sparse loop feeds each trailing-zero
+scan through the previous variable shift, tag extraction and shift back.
+Identify the stage before spending the two distinct rescue opportunities.
