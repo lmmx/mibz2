@@ -36,3 +36,29 @@ for op in verify verify-r2 verify-r3 verify-r4; do
     "target/replay/release-fat/${r##*/}" "$op" target/fixtures
 done
 ```
+
+## Decision before implementing attempt 5
+
+The [development census](overlap/dev.csv) at the section 8 pin covers the
+first 215 blocks only. It checks the single-symbol walk against the
+compact production scanner down to every symbol, patch and final bit.
+That walk supplied the next ordinary symbol and length for free. A real
+constructor must recover them.
+
+| Walk | Serial roots | Change from stock |
+|---|---:|---:|
+| Stock | 5,935,109 | — |
+| Add one short ordinary successor | 4,693,676 | −20.92% |
+| Greedily add all that fit through bit 15 | 4,265,685 | −28.13% |
+
+The narrow walk earns implementation. It extends 2,638,996 of 4,291,540
+joint steps. It also **increases** total root and suffix reads from
+5,935,109 to 8,985,216, before 696 table constructions. The trade is
+dependent depth for parallel work. Counts include EOB. The last row is a
+greedy capacity diagnostic subject to selector budget and the same batch
+entry rule, with unlimited symbol delivery. It is not a proved optimum.
+
+Prediction before held data or timing: narrow will remove 18–24% of
+serial roots on blocks [215,431). The extra root bandwidth and variable
+shift will make the paid scan slower unless the branch and refill savings
+cover them. No projected x4 API speedup is booked.
