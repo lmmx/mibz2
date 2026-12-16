@@ -78,6 +78,14 @@ mod tests {
             );
             assert!(records.starts_with(&cursor.found));
         }
+        // No block with n == 0 can have orig_ptr < n. Test the parser's
+        // empty identity without invoking the non-empty orbit repeater.
+        if raw.is_empty() {
+            assert!(cursor.project(raw, 0, k, true));
+            assert_eq!((cursor.logical, !cursor.reg), (0, 0));
+            assert!(cursor.found.is_empty() && want.is_empty());
+            return;
+        }
         assert!(cursor.finish(raw.len(), raw.len(), &mut got));
         assert_eq!(got, raw);
         match (oracle, expected, cursor.status) {
