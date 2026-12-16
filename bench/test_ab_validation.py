@@ -215,6 +215,45 @@ class Admission(unittest.TestCase):
             self.assertIn("must succeed", problem(check, dict(check, id=2, conclusion="failure")))
             self.assertIn("outside the validated", problem(check, args=("other-plan",)))
 
+    def test_signal_checks_the_queue_rows_the_runner_will_take_at_the_signalled_pin(self):
+        """A release's rows merge after its tag commit: the tag commit cannot be the ready pin."""
+        with tempfile.TemporaryDirectory() as tmp:
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=tmp, text=True).strip()
+
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            Path(tmp, "Justfile").write_text("validate-bench-example OLD NEW:\n    echo dry\n")
+            queue = Path(tmp, "bench", "workstation-queue.txt")
+            queue.parent.mkdir()
+            queue.write_text("bench-example    master    args=v1,v0    expect=1m\n")
+            git("add", "-A")
+            git("commit", "-qm", "tag commit, previous release rows")
+            tag_commit = git("rev-parse", "HEAD")
+            queue.write_text("bench-example    master    args=v2,v1    expect=1m\n")
+            git("commit", "-qam", "queue: the next release rows")
+            rows_commit = git("rev-parse", "HEAD")
+
+            def check(pin):
+                return {
+                    "id": 1,
+                    "name": ab_recipe_ci.CHECK,
+                    "head_sha": pin,
+                    "app": {"slug": "github-actions"},
+                    "status": "completed",
+                    "conclusion": "success",
+                }
+
+            def problem(pin):
+                return ab_recipe_ci.signal_refusal(
+                    tmp, pin, "bench-example", lambda: {"check_runs": [check(pin)]}
+                )
+
+            self.assertIn("queue-row merge", problem(tag_commit))
+            self.assertIsNone(problem(rows_commit))
+
 
 if __name__ == "__main__":
     unittest.main()

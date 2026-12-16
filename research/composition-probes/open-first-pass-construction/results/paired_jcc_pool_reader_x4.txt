@@ -1,0 +1,42 @@
+=== BUILDING c0 (uninstrumented, jcc=True, fast=False, reuse=True) ===
+  c0: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+=== BUILDING a4_zerofill (uninstrumented, jcc=True, fast=False, reuse=True) ===
+  a4_zerofill: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+=== BUILDING a6_composed (uninstrumented, jcc=True, fast=False, reuse=True) ===
+  a6_composed: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+RAW	0	a6_composed	6156.554	244	2249	93700
+RAW	0	a4_zerofill	5742.545	234	2252	93716
+RAW	0	c0	5615.858	232	2915	93660
+RAW	1	a6_composed	5434.863	223	2251	93704
+RAW	1	c0	5610.147	228	2913	93712
+RAW	1	a4_zerofill	5644.984	232	2246	93704
+RAW	2	c0	5542.033	233	2906	93680
+RAW	2	a6_composed	5323.424	229	2457	93708
+RAW	2	a4_zerofill	5760.886	236	2238	93700
+RAW	3	a4_zerofill	6757.998	269	2256	93664
+RAW	3	a6_composed	5830.150	241	2461	93680
+RAW	3	c0	5884.222	243	2893	93672
+RAW	4	a6_composed	5872.398	229	2455	93724
+RAW	4	c0	6080.205	238	2885	93656
+RAW	4	a4_zerofill	6619.485	236	2254	93672
+RAW	5	a6_composed	6000.099	236	2471	93680
+RAW	5	a4_zerofill	6807.644	248	2229	93712
+RAW	5	c0	6965.316	245	2914	93688
+RAW	6	c0	6089.882	254	2890	93692
+RAW	6	a6_composed	6000.743	237	2236	93676
+RAW	6	a4_zerofill	5927.546	234	2446	93672
+RAW	7	c0	6072.778	244	2902	93668
+RAW	7	a4_zerofill	5939.547	236	2253	93668
+RAW	7	a6_composed	5807.975	233	2456	93676
+RAW	8	a4_zerofill	6041.215	235	2454	93716
+RAW	8	c0	6550.865	239	2900	93688
+RAW	8	a6_composed	5959.228	236	2469	93664
+RAW	9	a4_zerofill	6602.944	236	2450	93664
+RAW	9	c0	6614.417	239	2915	93672
+RAW	9	a6_composed	5951.826	233	2699	93712
+
+=== PAIRED RESULT (pool_reader 2W, wikidata_x4.bz2, rounds=10, warmup=0, jcc=True, fast=False) ===
+Verified bytes=838800784 fold=2207528678264994632
+c0               | med_wall=6076.49 ms | med_cpu_ticks=239.0 | med_mf=   2904 | med_hwm=  93676 KiB | BASE
+a4_zerofill      | med_wall=5990.38 ms | wall=1.0137 [0.9695, 1.0598] (5/10) | cpu=0.9999 [0.9673, 1.0337] | mf=   2254 | hwm=  93686 KiB (1.0001x)
+a6_composed      | med_wall=5912.11 ms | wall=0.9576 [0.9140, 1.0033] (9/10) | cpu=0.9776 [0.9559, 0.9998] | mf=   2456 | hwm=  93690 KiB (1.0001x)

@@ -1,0 +1,4 @@
+budget 1 15 15 7813780973470837588
+guarded 0 15 15 7813780973470837588
+budget error Error { kind: BlockTooLarge, block: Some(0), bit: Some(32) }
+guarded error Error { kind: BlockTooLarge, block: Some(0), bit: Some(32) }

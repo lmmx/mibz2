@@ -1,0 +1,38 @@
+{
+  "counts": {
+    "1T/BadBlockMagic": 96,
+    "1T/BadCodeLength": 54,
+    "1T/BadGroups": 16,
+    "1T/BadHuffmanCode": 12,
+    "1T/BadOrigPtr": 14,
+    "1T/BadSelector": 1,
+    "1T/BlockCrc": 898,
+    "1T/Empty": 1,
+    "1T/NotBz2": 32,
+    "1T/Randomised": 1,
+    "1T/StreamCrc": 32,
+    "1T/Truncated": 492,
+    "1T/ok": 82,
+    "4T/BadBlockMagic": 96,
+    "4T/BadCodeLength": 54,
+    "4T/BadGroups": 16,
+    "4T/BadHuffmanCode": 12,
+    "4T/BadOrigPtr": 14,
+    "4T/BadSelector": 1,
+    "4T/BlockCrc": 898,
+    "4T/Empty": 1,
+    "4T/NotBz2": 32,
+    "4T/Randomised": 1,
+    "4T/StreamCrc": 32,
+    "4T/Truncated": 492,
+    "4T/ok": 82
+  },
+  "cases": 3462,
+  "arms": [
+    "stock",
+    "mask",
+    "fused",
+    "both"
+  ],
+  "sha256": "3f43212f3dad8c2eceba3e36470d981784e755e17c2e63ce1a2dca5794ad4cad"
+}
