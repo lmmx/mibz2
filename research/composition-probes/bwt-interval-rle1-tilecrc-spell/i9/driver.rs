@@ -1,7 +1,8 @@
-// Included in the isolated staged `ab` child binaries (`stock-child`, `qbase-child`, `qearly-child`).
+// Included in the isolated staged `ab` child binaries (`stock-child`, `fused-child`,
+// `qbase-child`, `qearly-child`).
 // Every arm calls the exact public Rust `mibz2::decode_parallel(&data, threads)` returning one
-// complete contiguous `Vec<u8>` (838,800,784 B on `wikidata-x4.concat`), with standard `ab` phase
-// marks (`read_s`, `api_s`, `verify_s`, `last_byte_s`) and hash consumption.
+// complete contiguous `Vec<u8>` (838,800,784 B on `wikidata-x4.concat`), with standard `ab`
+// whole-output phase marks (`read_s`, `api_s`, `verify_s`) and hash consumption.
 const DIT_REPEAT_FILE: &str = "wikidata-x4.concat";
 const DIT_X4_OUT: usize = 838_800_784;
 
@@ -36,6 +37,7 @@ fn deferred_tour_run(
 ) -> Result<(), String> {
     assert_eq!(arm, DIT_EXPECTED_ARM);
     assert_eq!(threads, 10);
+    // CONFIG_ARM
     let data = dit_compressed_input(path)?;
     marks().read = Some(Instant::now());
     let out = mibz2::decode_parallel(&data, threads).map_err(|e| e.to_string())?;
@@ -64,6 +66,7 @@ fn check_deferred_tour_x4() {
         sha(&data),
         "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e"
     );
+    // CONFIG_ARM
     // RESET_WITNESS
     let out = mibz2::decode_parallel(&data, 10).unwrap();
     assert_eq!(out.len(), DIT_X4_OUT);

@@ -20,7 +20,7 @@ import coop_measure as cm  # noqa: E402
 
 RECIPE = "bench-deferred-interval-tour-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
-ARMS = ("stock", "qbase", "qearly")
+ARMS = ("stock", "fused", "qbase", "qearly")
 EXPECTED_HASHES = {
     "wikidata-x4": "0bb184f44d120804",
     "wikidata": "a8830caee5c511a6",
@@ -46,6 +46,7 @@ def carry(plan, pin):
         for n in ("cooperative", "coop_measure", "coop_decoder", "primary_tradeoff")
     ]
     probe = PROBE_ROOT.relative_to(ROOT)
+    ds_probe = Path("research/composition-probes/direct-spell-fused-clmul-settlement")
     frozen = [
         probe / f
         for f in (
@@ -65,6 +66,9 @@ def carry(plan, pin):
             "i9/score.py",
             "i9/test_score.py",
         )
+    ] + [
+        ds_probe / "candidate.patch",
+        ds_probe / "tests.rs",
     ]
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
     for a, b, paths in [
@@ -124,13 +128,14 @@ def verify(bundle, plan, pin):
                 s["termination"] == "success" and s["hash"] == EXPECTED_HASHES[stem],
                 f"wrong hash or error on {stem}",
             )
-            for key in ("api_s", "read_s", "verify_s", "last_byte_s", "wall", "cpu", "rss_kb"):
+            # Whole-output arms mark read_s, api_s, and verify_s (never streaming-only last_byte_s).
+            for key in ("api_s", "read_s", "verify_s", "wall", "cpu", "rss_kb"):
+                require(key in s, f"missing {key}")
                 x = s[key]
                 require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
             total = s["read_s"] + s["api_s"] + s["verify_s"]
             require(
-                s["read_s"] < s["last_byte_s"] <= s["wall"] + 0.000052
-                and total <= s["wall"] + 0.000052,
+                total <= s["wall"] + 0.000052,
                 "impossible timing",
             )
             arm = s["arm"].split("@")[0]
@@ -153,9 +158,12 @@ def ratios(pairs, metric):
     return {
         f"{a}/{b}": cd.geo_ci(relative(a, b))
         for a, b in (
+            ("fused", "stock"),
             ("qbase", "stock"),
             ("qearly", "stock"),
             ("qearly", "qbase"),
+            ("qearly", "fused"),
+            ("qbase", "fused"),
         )
     }
 
@@ -165,8 +173,8 @@ def _check_arm_gates(by_file, arm):
     p_wall = ratios(by_file[PRIMARY_FILE], "wall")[f"{arm}/stock"]
     p_cpu = ratios(by_file[PRIMARY_FILE], "cpu")[f"{arm}/stock"]
     p_rss = ratios(by_file[PRIMARY_FILE], "rss_kb")[f"{arm}/stock"]
-    # Primary Wikidata x4: >= 2% API gain with 95% CI upper < 1.0, wall not regressed,
-    # CPU <= 1.05, RSS <= 1.05.
+    # Primary Wikidata x4 vs frozen 0.5.31 stock: >= 2% API gain with 95% CI upper < 1.0,
+    # wall not regressed, CPU <= 1.05, RSS <= 1.05.
     if p_api[0] > 0.98 or p_api[2] >= 1.0:
         return False
     if p_wall[1] > 1.0:
@@ -185,9 +193,12 @@ def _check_arm_gates(by_file, arm):
 def decision(by_file):
     qearly_ok = _check_arm_gates(by_file, "qearly")
     qbase_ok = _check_arm_gates(by_file, "qbase")
-    inc = ratios(by_file[PRIMARY_FILE], "api_s")["qearly/qbase"]
-    if qearly_ok and (not qbase_ok or inc[0] <= 1.0):
-        return "ADVANCE-QEARLY"
+    inc_qbase = ratios(by_file[PRIMARY_FILE], "api_s")["qearly/qbase"]
+    vs_fused = ratios(by_file[PRIMARY_FILE], "api_s")["qearly/fused"]
+    if qearly_ok and (not qbase_ok or inc_qbase[0] <= 1.0):
+        if vs_fused[2] < 1.0:
+            return "ADVANCE-QEARLY-BEATS-FUSED"
+        return "ADVANCE-QEARLY-VS-STOCK"
     if qbase_ok:
         return "ADVANCE-QBASE"
     return "HOLD"
@@ -204,7 +215,9 @@ def report(by_file):
             cpu = median(p[arm]["cpu"] * 1000.0 for p in pairs)
             rss = median(p[arm]["rss_kb"] / 1024.0 for p in pairs)
             extra = f" ({BYTES[stem] / (api * 1e6):.3f} GB/s)" if stem in BYTES else ""
-            lines.append(f"  {arm:6s}: api={api:7.2f}ms{extra}  wall={wall:7.2f}ms  cpu={cpu:7.2f}ms  rss={rss:6.1f}MiB")
+            lines.append(
+                f"  {arm:6s}: api={api:7.2f}ms{extra}  wall={wall:7.2f}ms  cpu={cpu:7.2f}ms  rss={rss:6.1f}MiB"
+            )
         for metric in ("api_s", "wall", "cpu", "rss_kb"):
             rs = ratios(pairs, metric)
             parts = [f"{k}={v[0]:.4f}[{v[1]:.4f},{v[2]:.4f}]" for k, v in rs.items()]

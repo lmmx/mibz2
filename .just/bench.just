@@ -2687,6 +2687,6 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
 
-# Both batch plans and all three compiled arms of the #3481 deferred interval tour follow-up.
+# Both batch plans and all four compiled arms of the #3481 deferred interval tour follow-up.
 validate-bench-deferred-interval-tour-i9:
     python3 -B research/composition-probes/bwt-interval-rle1-tilecrc-spell/i9/validate.py

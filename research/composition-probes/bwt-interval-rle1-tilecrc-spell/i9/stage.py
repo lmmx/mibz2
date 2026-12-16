@@ -1,6 +1,8 @@
-"""Stage ONLY committed files under target/ for the isolated i9 ab children (`stock`, `qbase`, `qearly`)."""
+"""Stage ONLY committed files under target/ for the isolated i9 ab children (`stock`, `fused`, `qbase`, `qearly`)."""
 import importlib.util
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -8,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 PROBE_ROOT = HERE.parent
 ROOT = PROBE_ROOT.parents[2]
 PROBE_REL = PROBE_ROOT.relative_to(ROOT)
+DS_PROBE_REL = Path("research/composition-probes/direct-spell-fused-clmul-settlement")
 INPUTS = (
     "Cargo.toml",
     "Cargo.lock",
@@ -44,19 +47,36 @@ def suffix(path, content):
 
 
 def stage(dest, arm):
-    assert arm in ("stock", "qbase", "qearly"), arm
+    assert arm in ("stock", "fused", "qbase", "qearly"), arm
     dest = dest.resolve()
     if ROOT / "target" not in dest.parents:
         raise ValueError("stage inside target/")
     dest.mkdir(parents=True)
-    archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, PROBE_REL], cwd=ROOT)
+    extra = (DS_PROBE_REL,) if arm == "fused" else ()
+    archive = subprocess.check_output(
+        ["git", "archive", "HEAD", *INPUTS, PROBE_REL, *extra], cwd=ROOT
+    )
     subprocess.run(["tar", "-x", "-C", dest], check=True, input=archive)
     probe = dest / PROBE_REL
     src = dest / "src"
 
+    config_arm = ""
     reset_witness = ""
     check_witness = ""
-    if arm in ("qbase", "qearly"):
+    if arm == "fused":
+        ds_probe = dest / DS_PROBE_REL
+        subprocess.run(
+            ["git", "apply", str(ds_probe / "candidate.patch")],
+            cwd=dest,
+            check=True,
+            env={
+                "PATH": os.environ["PATH"],
+                "GIT_CEILING_DIRECTORIES": str(dest.parent),
+            },
+        )
+        shutil.copyfile(ds_probe / "tests.rs", src / "open/direct_spell_tests.rs")
+        config_arm = 'mibz2::configure_direct_spell_arm("fused");'
+    elif arm in ("qbase", "qearly"):
         prior = load_mod(probe / "build.py")
         prior.PROBE_DIR = probe
         prior.REPO_ROOT = dest
@@ -132,6 +152,7 @@ pub fn dit_placement_active() -> bool {
         f'const DIT_EXPECTED_ARM: &str = "{arm}";\n'
         + (probe / "i9/driver.rs")
         .read_text()
+        .replace("// CONFIG_ARM", config_arm)
         .replace("// RESET_WITNESS", reset_witness)
         .replace("// CHECK_WITNESS", check_witness)
     )
