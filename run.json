@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "becc67cc2a60c457",
   "custody_deadline": "2026-12-17T00:56:52Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm (owner bound 6) under Section A (independent exact-head review and physical i9 delivery of #3481, #3588, #3501, #3497, #3498; shared lock /tmp/mibz2-antigravity-1001-heavy.lock verified; Rust 1.99.1 prewarmed). Peer 1 launched for own-clone preflight. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-16T22:56:52Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-16T22:56:52Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-16T22:57:32Z"
 }
