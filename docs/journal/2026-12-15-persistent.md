@@ -27,3 +27,7 @@ At the two-hour checkpoint distinguish measured results, confirmed dispatches, b
 ## Starting a session
 
 Choose one prompt above. Ask the researcher to read and execute that file in full. Each includes its own sources, method, research scope, first checkpoint and stopping condition. The numbering follows the earlier research records.
+
+## Results and handoffs
+
+- [V · Physical invention](2026-12-15-persistent-v-physical-invention.md) covers the 0.5.30 release, i9 output placement, dense MTF and LF construction, Huffman scanning, negative results and remaining checks.

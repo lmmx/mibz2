@@ -9,7 +9,9 @@ import sys
 
 
 CHECK = "ab-recipe-validation"
-VALIDATOR = r"^validate-(bench-[a-z0-9-]+):"
+VALIDATOR = r"^validate-(bench-[a-z0-9-]+)((?: [A-Za-z_][A-Za-z0-9_-]*)*):"
+GIT_VALIDATOR = r"^validate-bench-[a-z0-9-]+( [A-Za-z_][A-Za-z0-9_-]*)*:"
+QUEUE = "bench/workstation-queue.txt"
 JUSTFILES = ("Justfile", ".just")
 # Existing recipe definitions, including the release drivers which accept historical
 # harnesses. Carry these exact definitions forward until their plans change.
@@ -74,12 +76,37 @@ def _requires_declaration(cwd, pin, recipe):
 
 def recipes(cwd, pin):
     """Only inspect the pin's Justfiles. The admission readers never execute them."""
-    result = _git(cwd, "grep", "-h", "-E", VALIDATOR, pin, "--", *JUSTFILES)
+    result = _git(cwd, "grep", "-h", "-E", GIT_VALIDATOR, pin, "--", *JUSTFILES)
     if result.returncode not in (0, 1):
         raise ValueError(
             f"cannot read benchmark dry-run definitions at {pin}: {result.stderr.strip()}"
         )
-    return sorted({name for name in re.findall(VALIDATOR, result.stdout, re.MULTILINE)})
+    return sorted({name for name, _ in re.findall(VALIDATOR, result.stdout, re.MULTILINE)})
+
+
+def parameterised(cwd, pin):
+    """Validators that take the queue's arguments: {recipe: number of parameters}."""
+    result = _git(cwd, "grep", "-h", "-E", GIT_VALIDATOR, pin, "--", *JUSTFILES)
+    if result.returncode not in (0, 1):
+        raise ValueError(f"cannot read benchmark dry-run definitions at {pin}: {result.stderr.strip()}")
+    found = re.findall(VALIDATOR, result.stdout, re.MULTILINE)
+    return {name: len(params.split()) for name, params in found if params.strip()}
+
+
+def queue_args(cwd, pin, recipe):
+    """The `args=` of every queue row of the recipe at the pin, each as a list."""
+    queue = _git(cwd, "show", f"{pin}:{QUEUE}")
+    if queue.returncode:
+        raise ValueError(f"cannot read {QUEUE} at {pin}: {queue.stderr.strip()}")
+    rows = []
+    for line in queue.stdout.splitlines():
+        fields = line.split()
+        if len(fields) < 2 or fields[0] != recipe or line.lstrip().startswith("#"):
+            continue
+        given = [f[5:] for f in fields[2:5] if f.startswith("args=")]
+        if given and given[0]:
+            rows.append(given[0].split(","))
+    return rows
 
 
 def refusal(cwd, pin, recipe, args, read_checks):
@@ -90,8 +117,13 @@ def refusal(cwd, pin, recipe, args, read_checks):
         if _requires_declaration(cwd, pin, recipe):
             return f"{recipe} at {pin[:12]} needs validate-{recipe} for its compiled A/B plan"
         return None
-    if args:
-        return f"{recipe} at {pin[:12]} has queue arguments outside the validated default plan"
+    taken = parameterised(cwd, pin).get(recipe)
+    if taken is None:
+        if args:
+            return f"{recipe} at {pin[:12]} has queue arguments outside the validated default plan"
+    elif list(args) not in queue_args(cwd, pin, recipe) or len(args) != taken:
+        # a parameterised validator covers exactly the queue rows the commit carries
+        return f"{recipe} at {pin[:12]} has queue arguments {','.join(args) or '(none)'} that no validated queue row carries"
     runs = read_checks()
     checks = runs.get("check_runs", [])
     if runs.get("total_count", 0) > len(checks):
@@ -106,6 +138,21 @@ def refusal(cwd, pin, recipe, args, read_checks):
     latest = max(matching, key=lambda check: check["id"], default={})
     if (latest.get("status"), latest.get("conclusion")) != ("completed", "success"):
         return f"{CHECK} must succeed for {recipe} at {pin[:12]}"
+    return None
+
+
+def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
+    """Refuse a ready signal whose pin does not carry the queue rows the workstation will run.
+
+    The runner takes a recipe's arguments from the default branch's queue but admits the pin only
+    for the rows its own commit carries, so a release's rows merged after the tag commit exist
+    only at later commits. Check every row of the default branch's queue (`queue_at`) at the pin.
+    """
+    rows = queue_args(cwd, queue_at, recipe) or [[]]
+    for args in rows:
+        problem = refusal(cwd, pin, recipe, args, read_checks)
+        if problem:
+            return f"{problem}; signal a commit that carries the queue rows (the queue-row merge, not the tag commit)"
     return None
 
 
@@ -137,10 +184,29 @@ def admit(pin, recipe, repo, args):
         raise SystemExit(problem)
 
 
+def signal(pin, recipe, repo):
+    """Run at signal time, before the ready tag moves, against the default branch's queue."""
+    if not re.fullmatch(r"[0-9a-f]{40}", pin):
+        raise SystemExit("a ready signal needs the exact commit")
+    try:
+        problem = signal_refusal(Path.cwd(), pin, recipe, lambda: _checks(repo, pin))
+    except (ValueError, OSError, subprocess.SubprocessError) as e:
+        raise SystemExit(f"cannot verify benchmark validation: {e}") from None
+    if problem:
+        raise SystemExit(problem)
+
+
 def run_validators(root):
     """Run each declared dry run with the recipe checkout and its own build."""
+    taken = parameterised(root, "HEAD")
     for recipe in recipes(root, "HEAD"):
-        subprocess.run(["just", f"validate-{recipe}"], cwd=root, check=True)
+        if recipe not in taken:
+            subprocess.run(["just", f"validate-{recipe}"], cwd=root, check=True)
+            continue
+        for args in queue_args(root, "HEAD", recipe):
+            if len(args) != taken[recipe]:
+                raise SystemExit(f"{recipe}: queue args {args} do not fit its validator")
+            subprocess.run(["just", f"validate-{recipe}", *args], cwd=root, check=True)
 
 
 if __name__ == "__main__":
@@ -149,5 +215,9 @@ if __name__ == "__main__":
             run_validators(Path(__file__).resolve().parents[1])
         case ["admit", pin, recipe, repo, *args]:
             admit(pin, recipe, repo, args)
+        case ["signal", pin, recipe, repo]:
+            signal(pin, recipe, repo)
         case _:
-            raise SystemExit("usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...]]")
+            raise SystemExit(
+                "usage: ab_recipe_ci.py [admit PIN RECIPE REPO [ARGS...] | signal PIN RECIPE REPO]"
+            )

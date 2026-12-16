@@ -4,7 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "review"
+pr = 3224
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["admission-read-latency"]
 regulates = ["admission", "ownership"]
@@ -24,6 +25,8 @@ Admission, 6 December 2026 (master `be83dcec`; regulatory swarm run `20261206T15
 Slice 1 integrated, 7 December 2026 (delta `2026-12-07-admission-read-window-batched-leases.md`): `holds()` now reads every non-nested `<sha>:lease.toml` through one `git cat-file --batch` (`_lease_blobs`) and classifies the bytes with the unchanged `_read_lease`; a missing, ambiguous or non-blob entry, and the whole inventory on any failed or inexact batch reply, take the old per-ref read. Frozen fixture (`TestAdmissionReadWindowFixture`, committed before the edit): 274 refs, equal decisions, 273 subprocesses before and at most 5 after. Equivalent I/O only: epoch ordering, the post-reconciliation inventory refresh and editorial source reads are unchanged. Remaining slices, each still in this claim and each needing its own fixture: (2) replace the second post-reconciliation `holds()` scan only with a stated freshness argument and independent scrutiny; (3) prepare editorial `read_snapshot` pin-derived blob reads before the epoch. Status stays `open` for them.
 
 Slice 3 implemented, 8 December 2026 (delta `2026-12-08-admission-read-window-editorial-snapshot.md`): `editorial_pressure.prepare_snapshot()` reads all immutable `pin`-derived trunk blobs (claims, deltas, blog cards, published posts, receipts, scoped shared files) in one fail-closed `git cat-file --batch` (`_pin_blobs`, falling back to per-file `git show` on any batch/header/OID/size/EOF fault) and pre-computes static discovery and historical receipt migrations before `admission_snapshot()`. Inside the CAS window, `read_snapshot(..., prepared)` verifies `origin/master == pin` at entry and exit, evaluates fresh `pending`/`held` idea claims against the live `prs`/`holds`, and runs zero `git show`/`ls-tree`/`grep`/`log`/`cat-file` reads for immutable snapshot content. `acquire_batch` prepares once and stops cleanly if `origin/master` moves. Frozen fixture (`TestEditorialReadWindowFixture`, commit `0fc9102497`, 35/35 `test_editorial_pressure` pass). Remaining slice in this open claim: (2) replace the second post-reconciliation `holds()` scan only with a stated freshness argument and independent scrutiny. Status stays `open` for slice (2).
+
+Slice 2 implemented, 13 December 2026 (delta `2026-12-13-admission-read-window-post-reconciliation-scan.md`): `reconcile_integrations` re-reads the hold inventory only after attempting a release write or meeting uncertainty, not merely because a live integration or parked hold exists. Freshness argument: every acquisition path pushes atomically against the admission epoch read before the inventory, and every non-epoch write only releases or parks a lease, so an unrefreshed view can only refuse. Frozen fixture `TestPostReconciliationScanFixture`. Changes freshness enforcement, so independent scrutiny is required before integration.
 
 """
 why = """
