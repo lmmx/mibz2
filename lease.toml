@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Remediate PR #3481 review 6382142761 blocker at 86c71c9ef386: pin baseline src tree (a264d6e9 / e5899f22) in i9/stage.py with shallow-fetch fallback so validate-bench-deferred-interval-tour-i9 stays green after merging onto post-#3577 origin/master, refresh roles.candidate in bench-deferred-interval-tour-i9.json, verify validate.py on both PR head and local merge with origin/master, and hand off for fresh independent exact-head review."
 checkpoint = "research/bwt-interval-rle1-tilecrc-spell"
 base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
-released = false
+released = true
