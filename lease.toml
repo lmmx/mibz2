@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can transferring #3481 safe interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + 16-code register-packed wide-bitmask collective spelling (EW_V4, forbid(unsafe_code)) into a guarded production OpenCells candidate on post-#3468 master eliminate the random/seq overhead, survive pooled scheduling (BzReader::parallel_in_memory lent/read) and complete contiguous whole-output decode_parallel on Wikidata x4 (charging allocation, verification, and final consumption), preserve additive gains over each constituent (wide-spell alone vs interval-RLE1+tile-CRC alone vs composed), and clear an exact physical i9 cooperative comparison registration?"
 checkpoint = "research/interval-rle1-tilecrc-production"
 base = "682f189a82e3dad5a4899b9e09965ac04320da85"
-released = false
+released = true
