@@ -2695,7 +2695,3 @@ validate-bench-release-decode-parallel-x4 NEW OLD:
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
     python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
-
-# Batch plans, compiled arms, and scorer unit tests for bench-osf-settled-guarded-i9.
-validate-bench-osf-settled-guarded-i9:
-    python3 -B research/composition-probes/osf-page-settlement-guarded-production/validate.py
