@@ -218,3 +218,34 @@ by the [registered rule](#first-distinct-rescue-before-observation).
 Use input order stock, nib, pq, b3 for the primary, stock and nib for
 the two guards. No further variants. Preserve [raw stage observations](data/shadow.tsv).
 The stage ratio is diagnostic. The paired API score remains decisive.
+
+## Whole-output result on the shared Xeon VM
+
+**No timing pass.** The [four fresh-process exact checks](data/exact-x4-10-direct.tsv)
+each returned 838,800,784 bytes identical to four copies of the libbzip2
+reference. The subsequent [32 uninstrumented calls](data/x4-10-direct.tsv)
+had matching full folds and output sizes. All eight measured rounds are
+included. A single advisory lock covered the four-arm batch. Independent
+builds still shared the four-CPU cgroup.
+
+| direct 10-thread x4 arm / stock | API ratio [95%] | CPU ratio [95%] | API wins |
+|---|---:|---:|---:|
+| nib | 1.19892 [0.94198, 1.52595] | 1.15365 [0.96415, 1.38039] | 2/8 |
+| B3 | 1.01040 [0.73527, 1.38849] | 1.05056 [0.85779, 1.28665] | 5/8 |
+| PackedQuantumV4 | 1.18536 [0.96363, 1.45811] | 1.06050 [0.86824, 1.29535] | 2/8 |
+
+Against B3, the faster nonstock comparator here, nib/B3 API was 1.18658
+[0.81118, 1.73570]. The page mechanism missed the 0.95 point threshold
+by about 0.249 ratio units, missed the confidence condition and did not
+beat the strongest comparator. The stock API median was 6,396 ms and
+nib 7,174 ms. These medians differ from the paired estimand. Absolute
+times in this shared VM are unsuitable as hardware projections.
+
+The nib/stock consumed-time ratio was 1.32364 [0.93253, 1.87877],
+child-process wall 1.31509 [0.92958, 1.86047], and peak RSS 1.00048
+[0.99957, 1.00140], with median peaks 932,074 and 932,102 KiB. Minor
+fault ratio was 1.00044 [0.99951, 1.00136]. Both returned exact-sized
+vectors. Both user and system CPU point ratios were adverse (1.11336
+and 1.26447). The user/system split is descriptive. The public API
+result gives no basis to claim that the saved stage CPU transferred, nor
+to assign the entire loss to contention. No i9 queue or adoption request.
