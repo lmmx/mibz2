@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-cross-stage-spell-direct-i9/20261216T114105Z-00c6424c7273",
+ "ended_at": "2026-12-16T11:57:59Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cross-stage-spell-direct-i9-20261216T115027Z.log",
+ "outcome": "passed",
+ "pin": "00c6424c7273da38a392b0f978c2fa28a205ba0c",
+ "recipe": "bench-cross-stage-spell-direct-i9",
+ "schema": 1,
+ "started_at": "2026-12-16T11:41:05Z"
+}
