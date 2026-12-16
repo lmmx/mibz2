@@ -11,6 +11,11 @@ PROBE_ROOT = HERE.parent
 ROOT = PROBE_ROOT.parents[2]
 PROBE_REL = PROBE_ROOT.relative_to(ROOT)
 DS_PROBE_REL = Path("research/composition-probes/direct-spell-fused-clmul-settlement")
+# Pinned released 0.5.31 direct-placement baseline (roles.baseline; src/ tree e5899f22...):
+# staging INPUTS from BASELINE keeps stock/fused/qbase/qearly bit-exact and keeps
+# validate-bench-deferred-interval-tour-i9 green on post-#3577 master.
+BASELINE = "a264d6e965dd982982eafc67d75472ea60091b70"
+SRC_TREE = "e5899f22d6c01ed581c0dabf81cb70fa24aa944d"
 INPUTS = (
     "Cargo.toml",
     "Cargo.lock",
@@ -22,6 +27,23 @@ INPUTS = (
     "benches",
     "research/composition-probes/cycle-tape-emitter-i9/src",
 )
+
+
+def _ensure_baseline():
+    if (
+        subprocess.run(["git", "cat-file", "-e", f"{BASELINE}^{{commit}}"], cwd=ROOT).returncode
+        != 0
+    ):
+        subprocess.run(
+            ["git", "fetch", "--no-tags", "--depth=1", "origin", BASELINE],
+            cwd=ROOT,
+            check=True,
+        )
+    tree = subprocess.check_output(
+        ["git", "rev-parse", f"{BASELINE}:src"], cwd=ROOT, text=True
+    ).strip()
+    if tree != SRC_TREE:
+        raise ValueError(f"baseline {BASELINE[:12]} src tree {tree} != {SRC_TREE}")
 
 
 def load_mod(path):
@@ -52,11 +74,14 @@ def stage(dest, arm):
     if ROOT / "target" not in dest.parents:
         raise ValueError("stage inside target/")
     dest.mkdir(parents=True)
+    _ensure_baseline()
+    base_archive = subprocess.check_output(["git", "archive", BASELINE, *INPUTS], cwd=ROOT)
+    subprocess.run(["tar", "-x", "-C", dest], check=True, input=base_archive)
     extra = (DS_PROBE_REL,) if arm == "fused" else ()
-    archive = subprocess.check_output(
-        ["git", "archive", "HEAD", *INPUTS, PROBE_REL, *extra], cwd=ROOT
+    probe_archive = subprocess.check_output(
+        ["git", "archive", "HEAD", PROBE_REL, *extra], cwd=ROOT
     )
-    subprocess.run(["tar", "-x", "-C", dest], check=True, input=archive)
+    subprocess.run(["tar", "-x", "-C", dest], check=True, input=probe_archive)
     probe = dest / PROBE_REL
     src = dest / "src"
 
