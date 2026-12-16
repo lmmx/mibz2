@@ -1,42 +1,73 @@
 #!/usr/bin/env bash
-# Cold-builds four zero-dispatch isolated `examples/ab` children once in the
-# discarded warmup (`stock`, `w`, `e`, `ew`), checks their SHA-256 manifest on
-# every measured invocation, and executes the requested arm.
+# Cooperative i9-10900K external child for `bench-interval-rle1-tilecrc-i9`.
+#
+# Builds four zero-dispatch isolated `examples/ab` binaries (`stock`, `w`, `e`, `ew`)
+# sharing one Cargo `--target-dir` (compiling dependencies once), cached per exact
+# `(HEAD, rustc -vV, RUSTFLAGS, CARGO_ENCODED_RUSTFLAGS)` with SHA-256 manifest verification.
+# Both `validate --arms <arm>` and `child <arm> 10 <file>` execute the compiled binary itself.
 set -euo pipefail
-[[ $# -ge 4 && $1 == child && $3 == 10 ]] || exit 2
-case $2 in
+
+mode="${1:-}"
+case "$mode" in
+  validate)
+    [[ $# == 3 && $2 == --arms ]] || exit 2
+    arm=$3
+    ;;
+  child)
+    [[ $# -ge 4 && $3 == 10 ]] || exit 2
+    arm=$2
+    ;;
+  *)
+    exit 2
+    ;;
+esac
+
+case "$arm" in
   stock_lent|stock_whole) bin=stock-child ;;
   w_lent)                 bin=w-child ;;
   e_lent)                 bin=e-child ;;
   ew_lent|ew_whole)       bin=ew-child ;;
-  *) exit 2 ;;
+  *) echo "unknown arm: $arm" >&2; exit 2 ;;
 esac
+
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(git -C "$here" rev-parse --show-toplevel)"
 pin="$(git -C "$root" rev-parse HEAD)"
-stamp="$(printf '%s\n' "$pin" "$(cd "$root" && rustc --version)" | sha256sum)"
+stamp="$(printf '%s\n' "$pin" "$(cd "$root" && rustc -vV)" "${RUSTFLAGS:-}" \
+  "${CARGO_ENCODED_RUSTFLAGS:-}" | sha256sum)"
 cache="$root/target/interval-rle1-tilecrc-i9-${stamp%% *}"
-if [[ ! -e "$cache" ]]; then
+
+if [[ ! -d "$cache" ]]; then
   mkdir -p "$root/target"
   work="$(mktemp -d "$root/target/interval-rle1-tilecrc-i9.XXXXXXXX")"
+  trap 'rm -rf "$work"' EXIT
   (
     unset CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
-    python3 "$here/stage.py" "$work/stock" stock
-    python3 "$here/stage.py" "$work/overlay" overlay
-    (cd "$work/stock"   && RUSTFLAGS="--cap-lints=allow"                   cargo build --quiet --release --locked --example ab --target-dir "$work/t_s")
-    (cd "$work/overlay" && RUSTFLAGS="--cap-lints=allow --cfg arm_w_only"  cargo build --quiet --release --locked --example ab --target-dir "$work/t_w")
-    (cd "$work/overlay" && RUSTFLAGS="--cap-lints=allow --cfg arm_e_only"  cargo build --quiet --release --locked --example ab --target-dir "$work/t_e")
-    (cd "$work/overlay" && RUSTFLAGS="--cap-lints=allow --cfg arm_ew_prod" cargo build --quiet --release --locked --example ab --target-dir "$work/t_ew")
+    shared_target="$work/t_shared"
+    for variant in stock w e ew; do
+      python3 -B "$here/stage.py" "$work/src-$variant" "$variant"
+      (
+        cd "$work/src-$variant"
+        cargo build --quiet --release --locked --example ab --target-dir "$shared_target"
+      )
+      cp "$shared_target/release/examples/ab" "$work/${variant}-child"
+    done
+    rm -rf "$shared_target" "$work/src-stock" "$work/src-w" "$work/src-e" "$work/src-ew"
     cd "$work"
-    cp t_s/release/examples/ab  stock-child
-    cp t_w/release/examples/ab  w-child
-    cp t_e/release/examples/ab  e-child
-    cp t_ew/release/examples/ab ew-child
     sha256sum stock-child w-child e-child ew-child >manifest
-    echo "interval-rle1-tilecrc $pin $(cat manifest)"
+    unique="$(awk '{print $1}' manifest | sort -u | wc -l)"
+    [[ "$unique" == 4 ]] || { echo "expected 4 distinct arm binaries, got $unique" >&2; exit 2; }
+    echo "interval-rle1-tilecrc $pin $(tr '\n' ' ' <manifest)"
   ) >&2
   [[ "$(git -C "$root" rev-parse HEAD)" == "$pin" ]] || exit 2
   mv -T "$work" "$cache"
+  trap - EXIT
 fi
+
 (cd "$cache" && sha256sum --check --quiet manifest)
+
+if [[ "$mode" == validate ]]; then
+  exec "$cache/$bin" validate --arms "$arm"
+fi
+
 exec "$cache/$bin" "$@"

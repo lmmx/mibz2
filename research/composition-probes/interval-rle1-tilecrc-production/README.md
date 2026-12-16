@@ -70,15 +70,23 @@ No guard corpus shows a statistically significant regression for `EW`. Notably, 
 
 ## 4. Physical i9-10900K Cooperative Comparison Registration
 
-[`bench/cooperative/bench-interval-rle1-tilecrc-i9.json`](../../../bench/cooperative/bench-interval-rle1-tilecrc-i9.json) registers one bounded `comparative-development` experiment (`2` batches × `8` rounds = `16` pairs, `10T` unpinned i9, `budget_seconds = 1800`) comparing:
+[`bench/cooperative/bench-interval-rle1-tilecrc-i9.json`](../../../bench/cooperative/bench-interval-rle1-tilecrc-i9.json) registers one bounded `comparative-development` experiment on v0.5.31 `master` (`4` batches × `4` measured rounds + `1` warmup = `16` paired rounds/cell, `180` invocations/batch, `10T` unpinned i9, `batch_seconds = 900`, `budget_seconds = 2400`, `investigation_budget_seconds = 2400`) comparing:
 - Resident public lent pool (`BzReader::parallel_in_memory`, `drain_lent`): `stock_lent`, `w_lent`, `e_lent`, `ew_lent`
-- Complete contiguous whole-output (`decode_parallel` returning fresh `Vec<u8>`): `stock_whole`, `ew_whole`
+- Complete contiguous whole-output (`decode_parallel` returning fresh `838,800,784`-byte `Vec<u8>` via v0.5.31 `src/placed/contiguous.rs` direct placement at 10T unpinned): `stock_whole` vs `ew_whole` (wiring `invert_runs_post_rle` into `contiguous.rs` so `Decoder::plan` skips `rle::plan` and `Buffer::finish` copies post-RLE1 bytes directly without `rle::Expand` or a second CRC pass; any decline or CRC mismatch falls back identically)
 - Across `wikidata.bz2` (×4, `838,800,784 B`) plus all five pinned guard corpora (`text`, `runs`, `pattern`, `records`, `random`).
+
+### Remediation & Protocol Disclosure (Post-Review `83a3776cd5579ae4`)
+
+- **Validator & compiled-child handshake:** Added `validate.py` and `.just/bench.just` target `validate-bench-interval-rle1-tilecrc-i9`; updated `child.sh` to support both `validate --arms <arm>` (executing the compiled binary) and `child <arm> 10 <file>`, with one shared Cargo `--target-dir` across all four zero-dispatch variants (`stock`, `w`, `e`, `ew`), full toolchain stamp, cleanup trap, and distinct-binary SHA-256 verification.
+- **Batch-0 headroom:** Split `2 × 8` (`324` invocations/batch, near `900 s`) into `4 × 4` (`180` invocations/batch, projected `~540 s` Batch 0 with shared-target cold builds and `~430 s` cached Batches 1–3 under `batch_seconds = 900`, `budget_seconds = 2400`).
+- **Scorer fixes (`score.py` / `test_score.py`):** Fixed `verify()` sample corpus extraction to read `Path(s["file"]).stem` (matching `coop_measure.py`), added symmetric `guard_fail_w` enforcement before returning `DEVELOP-W-ONLY`, added phase-span timing consistency checks (`read_s + api_s [+ verify_s] <= wall + 0.000052`), and added synthetic full-bundle `verify()` tests.
+- **`PROTOCOL.md` VM disclosure:** `PROTOCOL.md` §4 specified a VM `pool_lent_2w` 95% CPU CI upper bound `< 0.97`, 5 rounds/guard, and a `JCC-32B` dual-build check; the VM diagnostic achieved `pool_lent_2w` CPU `0.9778 [0.9661, 0.9896]` (and `pool_lent_4w` `0.9713 [0.9549, 0.9879]`, `whole 4W` user CPU `0.9542 [0.9151, 0.9950]`, `seq 1W` `0.9493 [0.9330, 0.9658]`), ran 3 rounds/guard, and deferred `JCC-32B` confirmation to physical i9 / follow-up.
 
 ### Reproduction & Verification
 ```sh
-python3 research/composition-probes/interval-rle1-tilecrc-production/score.py --carry <READY_PIN>
+just validate-bench-interval-rle1-tilecrc-i9
+python3 -B research/composition-probes/interval-rle1-tilecrc-production/score.py --carry <READY_PIN>
 PYTHONPATH=research/composition-probes/interval-rle1-tilecrc-production python3 -m unittest research/composition-probes/interval-rle1-tilecrc-production/test_score.py
 python3 -m unittest bench/test_cooperative.py
 ```
-Independent review is requested on the exact head prior to queuing under normal workstation authority (behind releases).
+Fresh independent exact-head review is requested prior to queueing under normal workstation authority (behind releases).

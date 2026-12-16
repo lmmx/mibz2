@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -22,6 +23,7 @@ RECIPE = "bench-interval-rle1-tilecrc-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
 WIKIDATA_EXPECTED_HASH = "0bb184f44d120804"
 ARMS = ("stock_lent", "w_lent", "e_lent", "ew_lent", "stock_whole", "ew_whole")
+WHOLE_ARMS = ("stock_whole", "ew_whole")
 GUARDS = ("text", "runs", "pattern", "records", "random")
 
 
@@ -32,7 +34,7 @@ def require(ok: bool, message: str) -> None:
 
 def carry(plan: dict, pin: str) -> None:
     require(bool(re.fullmatch("[0-9a-f]{40}", pin)), "expected a full 40-hex SHA")
-    src = ["src", "Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml", "examples"]
+    src = ["src", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "examples"]
     harness = [
         "bench/" + n + ".py"
         for n in ("cooperative", "coop_measure", "coop_decoder", "primary_tradeoff")
@@ -48,8 +50,14 @@ def carry(plan: dict, pin: str) -> None:
             "ab_driver.rs",
             "stage.py",
             "child.sh",
+            "score.py",
+            "test_score.py",
+            "validate.py",
         )
     ]
+    for rel, digest in plan["measure"]["builds"].items():
+        actual = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        require(actual == digest, f"stale build digest for {rel}: {actual} != {digest}")
     base, candidate = (plan["roles"][x] for x in ("baseline", "candidate"))
     for a, b, paths in [
         (base, candidate, src + harness),
@@ -110,7 +118,7 @@ def verify(bundle: Path, plan: dict, pin: str) -> dict[str, list[dict[str, dict]
         require(row["effort_seconds"] <= plan["batch_seconds"], "batch overrun")
         for s in row["samples"]:
             require(s["termination"] == "success", "sample failed")
-            corpus = s["corpus"]
+            corpus = Path(s["file"]).stem
             require(corpus in expected_corpora, f"unexpected corpus {corpus}")
             if corpus == "wikidata":
                 require(s["hash"] == WIKIDATA_EXPECTED_HASH, "wrong wikidata hash")
@@ -118,11 +126,18 @@ def verify(bundle: Path, plan: dict, pin: str) -> dict[str, list[dict[str, dict]
                 corpus_hashes[corpus] = s["hash"]
             else:
                 require(s["hash"] == corpus_hashes[corpus], f"hash mismatch on {corpus}")
-            for key in ("api_s", "read_s", "wall", "cpu", "rss_kb"):
-                x = s[key]
-                require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
             arm = s["arm"].split("@")[0]
             require(arm in ARMS, f"unexpected arm {arm}")
+            keys = (
+                ("api_s", "read_s", "verify_s", "wall", "cpu", "rss_kb")
+                if arm in WHOLE_ARMS
+                else ("api_s", "read_s", "wall", "cpu", "rss_kb")
+            )
+            for key in keys:
+                x = s[key]
+                require(type(x) in (float, int) and math.isfinite(x) and x > 0, f"invalid {key}")
+            span_sum = s["read_s"] + s["api_s"] + (s["verify_s"] if arm in WHOLE_ARMS else 0.0)
+            require(span_sum <= s["wall"] + 0.000052, f"impossible timing on {corpus}/{arm}")
             by_corpus[corpus][b, s["round"]][arm] = s
 
     out: dict[str, list[dict[str, dict]]] = {}
@@ -173,12 +188,15 @@ def decision(by_corpus: dict[str, list[dict[str, dict]]]) -> str:
         return r_wall[key][1] > 1.0
 
     guard_fail_ew = False
+    guard_fail_w = False
     for g in GUARDS:
         if g not in by_corpus:
             continue
         gr = ratios_for(by_corpus[g], "api_s")
         if gr["ew_lent/stock_lent"][1] > 1.05 or gr["ew_whole/stock_whole"][1] > 1.05:
             guard_fail_ew = True
+        if gr["w_lent/stock_lent"][1] > 1.05:
+            guard_fail_w = True
 
     ew_rss_ratio = median(p["ew_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
     w_rss_ratio = median(p["w_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
@@ -192,6 +210,8 @@ def decision(by_corpus: dict[str, list[dict[str, dict]]]) -> str:
             return "MEMORY-CONFLICT"
         return "DEVELOP-EW"
     if improves("w_lent/stock_lent") and not adverse_wall("w_lent/stock_lent") and w_rss_ratio <= 1.05:
+        if guard_fail_w:
+            return "GUARD-CONFLICT"
         return "DEVELOP-W-ONLY"
     if r_api["ew_lent/stock_lent"][1] > 0.98 and r_api["w_lent/stock_lent"][1] > 0.98:
         return "RETIRE"

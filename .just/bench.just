@@ -2642,3 +2642,7 @@ validate-bench-release-scaling NEW OLD:
 
 validate-bench-release-decode-parallel NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
+# All four batch plans and all six compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
+validate-bench-interval-rle1-tilecrc-i9:
+    python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py

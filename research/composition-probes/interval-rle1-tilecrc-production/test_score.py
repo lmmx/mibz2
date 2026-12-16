@@ -1,7 +1,12 @@
-"""Synthetic unit tests for `score.py` decision rules and failure modes."""
+"""Synthetic unit tests for `score.py` decision rules, bundle verification, and failure modes."""
 from __future__ import annotations
 
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 import unittest
+
 import score as sc
 
 
@@ -14,6 +19,7 @@ def make_pairs(
     ew_whole: float = 0.96,
     ew_rss: float = 1.00,
     guard_ew: float = 1.00,
+    guard_w: float = 1.00,
 ) -> dict[str, list[dict[str, dict]]]:
     def sample(api: float, wall_extra: float = 0.01, rss: float = 100_000.0) -> dict:
         return {
@@ -44,7 +50,7 @@ def make_pairs(
             rows.append(
                 {
                     "stock_lent": sample(0.020 * j, 0.002, 20_000.0),
-                    "w_lent": sample(0.020 * j, 0.002, 20_000.0),
+                    "w_lent": sample(0.020 * j * guard_w, 0.002, 20_000.0),
                     "e_lent": sample(0.020 * j, 0.002, 20_000.0),
                     "ew_lent": sample(0.020 * j * guard_ew, 0.002, 20_000.0),
                     "stock_whole": sample(0.022 * j, 0.002, 22_000.0),
@@ -71,8 +77,124 @@ class ScoreDecisionTests(unittest.TestCase):
     def test_develop_w_only_fallback(self) -> None:
         self.assertEqual(sc.decision(make_pairs(ew_lent=0.99, w_lent=0.95)), "DEVELOP-W-ONLY")
 
+    def test_develop_w_only_guard_conflict(self) -> None:
+        self.assertEqual(
+            sc.decision(make_pairs(ew_lent=0.99, w_lent=0.95, guard_w=1.08)),
+            "GUARD-CONFLICT",
+        )
+
     def test_retire_when_both_null(self) -> None:
         self.assertEqual(sc.decision(make_pairs(ew_lent=1.005, w_lent=1.005)), "RETIRE")
+
+
+class VerifyBundleTests(unittest.TestCase):
+    def _write_bundle(
+        self,
+        root: Path,
+        *,
+        bad_wiki_hash: bool = False,
+        bad_timing: bool = False,
+        effort: float = 450.0,
+    ) -> tuple[dict, str]:
+        plan = json.loads(sc.REG.read_text(encoding="utf-8"))
+        pin = "a" * 40
+        reg_digest = sc.coop.registration_digest(plan)
+        identity = {"registration": reg_digest, "pin": pin}
+        final = sc.coop.completeness(
+            sc.RECIPE + "/fixture", reg_digest, plan["batches"] - 1, plan["batches"]
+        )
+        m = plan["measure"]
+        for name, rec in (
+            ("identity", identity),
+            ("plan", plan),
+            ("roles", plan["roles"]),
+            ("completeness", final),
+        ):
+            (root / f"{name}.json").write_text(json.dumps(rec), encoding="utf-8")
+
+        efforts = effort if isinstance(effort, (list, tuple)) else [effort] * plan["batches"]
+        for b in range(plan["batches"]):
+            machine = {
+                "files": dict(m["files"]),
+                "executables": {m["ab"]: "b" * 64, **m["builds"]},
+                "host": "fixture",
+                "kernel": "test",
+                "machine": "x86_64",
+            }
+            samples = []
+            for r, f, t, arm, pos in sc.cm.expected_cells(plan, sc.cm.batch_rounds(plan, b)):
+                stem = Path(f).stem
+                short = arm.split("@")[0]
+                api = 0.140 if stem == "wikidata" else 0.020
+                if short == "ew_lent" and stem == "wikidata":
+                    api *= 0.93
+                elif short == "w_lent" and stem == "wikidata":
+                    api *= 0.96
+                elif short == "ew_whole" and stem == "wikidata":
+                    api *= 0.96
+                h = (
+                    "deadbeef00000000"
+                    if bad_wiki_hash and stem == "wikidata"
+                    else (sc.WIKIDATA_EXPECTED_HASH if stem == "wikidata" else f"{stem:0>16}"[:16])
+                )
+                read_s = 0.004
+                verify_s = 0.008
+                wall = (api - 0.001) if bad_timing and stem == "wikidata" else (read_s + api + verify_s + 0.002)
+                rec = {
+                    "round": r,
+                    "position": pos,
+                    "arm": arm,
+                    "threads": t,
+                    "file": f,
+                    "wall": wall,
+                    "cpu": api * 8.0,
+                    "rss_kb": 100_000,
+                    "hash": h,
+                    "termination": "success",
+                    "read_s": read_s,
+                    "api_s": api,
+                }
+                if short in sc.WHOLE_ARMS:
+                    rec["verify_s"] = verify_s
+                samples.append(rec)
+            row = {
+                "index": b,
+                "identity": identity,
+                "effort_seconds": efforts[b],
+                "machine": machine,
+                "samples": samples,
+            }
+            raw = json.dumps(row).encode("utf-8")
+            p = root / f"batch-{b:04d}.json"
+            p.write_bytes(raw)
+            p.with_suffix(".sha256").write_text(hashlib.sha256(raw).hexdigest(), encoding="utf-8")
+        return plan, pin
+
+    def test_verify_and_decide_synthetic_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plan, pin = self._write_bundle(Path(tmp))
+            by_corpus = sc.verify(Path(tmp), plan, pin)
+            self.assertEqual(sc.decision(by_corpus), "DEVELOP-EW")
+
+    def test_verify_rejects_bad_wikidata_hash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plan, pin = self._write_bundle(Path(tmp), bad_wiki_hash=True)
+            with self.assertRaisesRegex(ValueError, "wrong wikidata hash"):
+                sc.verify(Path(tmp), plan, pin)
+
+    def test_verify_rejects_impossible_timing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plan, pin = self._write_bundle(Path(tmp), bad_timing=True)
+            with self.assertRaisesRegex(ValueError, "impossible timing"):
+                sc.verify(Path(tmp), plan, pin)
+
+    def test_verify_rejects_batch_overrun(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_raw = json.loads(sc.REG.read_text(encoding="utf-8"))
+            efforts = [plan_raw["batch_seconds"] + 10.0] + [10.0] * (plan_raw["batches"] - 1)
+            plan, pin = self._write_bundle(Path(tmp), effort=efforts)
+            with self.assertRaisesRegex(ValueError, "batch overrun"):
+                sc.verify(Path(tmp), plan, pin)
 
 
 if __name__ == "__main__":

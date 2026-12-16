@@ -77,14 +77,35 @@ def copy_base_crate(dst: Path, keep_tests: bool = False) -> None:
     shutil.copy2(PROBE_DIR / "driver.rs", bin_dir / "driver.rs")
 
 
-def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
+def apply_overlay(
+    dst: Path,
+    include_unit_tests: bool = False,
+    *,
+    arm_mode: str | None = None,
+    probe_dir: Path = PROBE_DIR,
+) -> None:
+    if arm_mode not in (None, "w", "e", "ew"):
+        raise ValueError(f"unknown arm_mode: {arm_mode!r}")
+    if arm_mode is None:
+        arm_consts = (
+            "const ARM_HAS_E: bool = cfg!(any(arm_e_only, arm_ew_prod));\n"
+            "const ARM_HAS_W: bool = cfg!(any(arm_w_only, arm_ew_prod));\n"
+        )
+    else:
+        has_e = "true" if arm_mode in ("e", "ew") else "false"
+        has_w = "true" if arm_mode in ("w", "ew") else "false"
+        arm_consts = (
+            f"const ARM_HAS_E: bool = {has_e};\n"
+            f"const ARM_HAS_W: bool = {has_w};\n"
+        )
+
     # 1. Copy interval_rle.rs into src/open/
-    shutil.copy2(PROBE_DIR / "interval_rle.rs", dst / "src" / "open" / "interval_rle.rs")
+    shutil.copy2(probe_dir / "interval_rle.rs", dst / "src" / "open" / "interval_rle.rs")
 
     # 2. Append tour_ext.rs into src/open/out_tail_tour.rs
     tour_path = dst / "src" / "open" / "out_tail_tour.rs"
     tour_text = tour_path.read_text(encoding="utf-8")
-    ext_text = (PROBE_DIR / "tour_ext.rs").read_text(encoding="utf-8")
+    ext_text = (probe_dir / "tour_ext.rs").read_text(encoding="utf-8")
     tour_path.write_text(tour_text + "\n" + ext_text, encoding="utf-8")
 
     # 3. Patch src/bwt.rs (add default trait method invert_runs_post_rle)
@@ -140,7 +161,8 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
     t = replace_once(
         t,
         "mod endpoint;\nmod lanes;",
-        "mod endpoint;\n#[cfg(feature = \"out-scratch-flat\")]\nmod interval_rle;\nmod lanes;",
+        "mod endpoint;\n#[cfg(feature = \"out-scratch-flat\")]\nmod interval_rle;\nmod lanes;\n"
+        + arm_consts,
         "open.rs mod interval_rle",
     )
 
@@ -397,17 +419,11 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
         k: Kernels,
     ) -> Option<(Counts, Option<u32>)> {
         assert!(n > 0 && n <= 900_000 && (p as usize) < n);
-        #[cfg(any(arm_e_only, arm_ew_prod))]
-        const COLLECT: bool = true;
-        #[cfg(not(any(arm_e_only, arm_ew_prod)))]
-        const COLLECT: bool = false;
-        let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE, COLLECT>(
+        let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE, ARM_HAS_E>(
             records, injective, n as u32, p, limit, cap, out,
         )?;
-        #[cfg(any(arm_e_only, arm_ew_prod))]
-        {
-            const WIDE_SPELL: bool = cfg!(arm_ew_prod);
-            if let Some(crc) = interval_rle::try_pre_tour_rle1::<WIDE_SPELL>(
+        if ARM_HAS_E {
+            if let Some(crc) = interval_rle::try_pre_tour_rle1::<ARM_HAS_W>(
                 self,
                 n,
                 stats.retained,
@@ -419,7 +435,6 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
                 return Some((stats, Some(crc)));
             }
         }
-        #[cfg(not(any(arm_e_only, arm_ew_prod)))]
         let _ = k;
         self.walk(n, stats.retained, mark, bits, out);
         Some((stats, None))
@@ -486,22 +501,22 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
         }""",
         """    /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
-        #[cfg(all(feature = "out-scratch-flat", any(arm_w_only, arm_ew_prod)))]
-        if self.tour.try_walk_wide(
-            &mut self.edges[..m],
-            self.predecessor.is_none() && self.extra.is_empty(),
-            mark,
-            bits,
-            &self.inline16,
-            &self.lens,
-            &self.spelling,
-            n,
-            out,
-        ) {
-            return;
-        }
-        #[cfg(all(feature = "out-scratch-flat", not(any(arm_w_only, arm_ew_prod))))]
-        if self.tour.try_walk(
+        #[cfg(feature = "out-scratch-flat")]
+        if ARM_HAS_W {
+            if self.tour.try_walk_wide(
+                &mut self.edges[..m],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                out,
+            ) {
+                return;
+            }
+        } else if self.tour.try_walk(
             &mut self.edges[..m],
             self.predecessor.is_none() && self.extra.is_empty(),
             mark,
@@ -627,11 +642,11 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
         let recs = r.records();
         if let Some(cap) = Self::cap(recs.len(), n, p) {""",
         """    fn supports_post_rle(&self) -> bool {
-        cfg!(all(
-            feature = "out-scratch-flat",
-            any(arm_e_only, arm_ew_prod),
-            not(any(feature = "ideal-rle1", feature = "ideal-construction"))
-        ))
+        ARM_HAS_E
+            && cfg!(all(
+                feature = "out-scratch-flat",
+                not(any(feature = "ideal-rle1", feature = "ideal-construction"))
+            ))
     }
 
     fn invert_runs_post_rle(
@@ -754,7 +769,7 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
     )
 
     if include_unit_tests:
-        unit_src = (PROBE_DIR / "tests.rs").read_text(encoding="utf-8")
+        unit_src = (probe_dir / "tests.rs").read_text(encoding="utf-8")
         t = t + "\n#[cfg(test)]\n" + unit_src
 
     open_path.write_text(t, encoding="utf-8")
@@ -1225,6 +1240,107 @@ def apply_overlay(dst: Path, include_unit_tests: bool = False) -> None:
         "lib.rs decode_owned skip unrle",
     )
     lib_path.write_text(l, encoding="utf-8")
+
+    # 7. Patch src/placed/contiguous.rs (0.5.31 direct placement):
+    #    When `invert_runs_post_rle` returns `Some(crc)` with post-RLE1 bytes in `buf.pre`,
+    #    verify `crc == b.crc`, skip `rle::plan`, and copy directly in `Buffer::finish` without
+    #    `rle::Expand` or a second CRC pass. Any decline/mismatch falls back identically.
+    contig_path = dst / "src" / "placed" / "contiguous.rs"
+    if contig_path.exists():
+        c = contig_path.read_text(encoding="utf-8")
+        c = replace_once(
+            c,
+            """#[derive(Default)]
+struct Buffer {
+    pre: Vec<u8>,
+    runs: Vec<Run>,
+}""",
+            """#[derive(Default)]
+struct Buffer {
+    pre: Vec<u8>,
+    runs: Vec<Run>,
+    post_rle_crc: Option<u32>,
+}""",
+            "contiguous.rs Buffer.post_rle_crc",
+        )
+        c = replace_once(
+            c,
+            """        let s = &mut self.scratch;
+        let ptr = b.orig_ptr;
+        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            if ptr as usize >= n {
+                return None;
+            }
+            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
+                return None;
+            }
+        } else {""",
+            """        let s = &mut self.scratch;
+        let ptr = b.orig_ptr;
+        buf.post_rle_crc = None;
+        if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            if ptr as usize >= n {
+                return None;
+            }
+            if s.inverse.supports_post_rle() {
+                buf.pre.clear();
+                buf.pre.reserve(n);
+                let (done, post_crc) =
+                    s.inverse.invert_runs_post_rle(&s.runs, n, ptr, &mut buf.pre, k);
+                if !done {
+                    return None;
+                }
+                if let Some(crc) = post_crc {
+                    if crc != b.crc {
+                        return None;
+                    }
+                    buf.runs.clear();
+                    buf.post_rle_crc = Some(crc);
+                    self.syms = b.syms;
+                    return Some(Plan {
+                        end: br.bit_pos(),
+                        level,
+                        len: buf.pre.len(),
+                        crc: b.crc,
+                    });
+                }
+                if buf.pre.len() != n {
+                    return None;
+                }
+            } else {
+                buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+                if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
+                    return None;
+                }
+            }
+        } else {""",
+            "contiguous.rs Decoder::plan post_rle",
+        )
+        c = replace_once(
+            c,
+            """impl Buffer {
+    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        // A literal block is already contiguous. Read the CRC from hot
+        // scratch instead of rereading the newly faulted destination.
+        if self.runs.is_empty() {""",
+            """impl Buffer {
+    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        if let Some(sum) = self.post_rle_crc {
+            if self.pre.len() != dst.len() {
+                return None;
+            }
+            dst.copy_from_slice(&self.pre);
+            return Some(sum);
+        }
+        // A literal block is already contiguous. Read the CRC from hot
+        // scratch instead of rereading the newly faulted destination.
+        if self.runs.is_empty() {""",
+            "contiguous.rs Buffer::finish post_rle",
+        )
+        contig_path.write_text(c, encoding="utf-8")
 
 
 def build_arm(out_dir: Path, arm: str) -> Path:

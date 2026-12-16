@@ -149,4 +149,63 @@ mod interval_rle_prod_tests {
         assert!(matches!(err2, ErrorKind::BlockCrc { .. }), "got {err2:?}");
         assert_eq!(out2, b"keep-me", "bad CRC must preserve existing out prefix");
     }
+
+    #[test]
+    fn interval_rle_direct_placement_exact_and_refuses_corrupt_crc() {
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let mut raw = Vec::with_capacity(1_200_000);
+        while raw.len() < 1_200_000 {
+            let v = next();
+            raw.extend_from_slice(b"{\"id\":\"Q");
+            for shift in (0..24).step_by(4) {
+                raw.push(b'0' + ((v >> shift) & 7) as u8);
+            }
+            if (v & 7) == 0 {
+                raw.extend_from_slice(b"\",\"r\":\"aaaa\",\"s\":\"bbbbbb\"}\n");
+            } else {
+                raw.extend_from_slice(b"\",\"v\":\"");
+                for _ in 0..16 {
+                    raw.push(b'a' + (next() % 20) as u8);
+                }
+                raw.extend_from_slice(b"\"}\n");
+            }
+        }
+        let bz = bz2_compress(&raw, 1);
+        let (out, workers) = crate::placed::contiguous::budget::attempt_budget(
+            &bz,
+            4,
+            crate::placed::contiguous::MAX_OUTPUT,
+        )
+        .expect("direct placement should accept multi-block stream");
+        assert!(workers >= 1, "expected at least one worker");
+        assert_eq!(out, raw, "direct placement output must be byte-exact");
+
+        // Corrupt a payload byte: direct placement must refuse whole (None) and
+        // decode_parallel must return the exact production error.
+        let mut bad = bz.clone();
+        let at = bad.len() / 2;
+        bad[at] ^= 0x10;
+        assert!(
+            crate::placed::contiguous::budget::attempt_budget(
+                &bad,
+                4,
+                crate::placed::contiguous::MAX_OUTPUT,
+            )
+            .is_none(),
+            "corrupt stream must be refused by direct placement"
+        );
+        let want = crate::decode_parallel_shaped(&bad, 4, crate::whole::Shape::for_input(bad.len()));
+        let got = crate::decode_parallel(&bad, 4);
+        assert!(want.is_err());
+        assert_eq!(
+            got.map_err(|e| e.to_string()),
+            want.map_err(|e| e.to_string())
+        );
+    }
 }

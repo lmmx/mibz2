@@ -33,7 +33,7 @@ def replace_once(text: str, old: str, new: str, label: str) -> str:
 
 
 def stage(dest: Path, kind: str) -> None:
-    if kind not in ("stock", "overlay"):
+    if kind not in ("stock", "w", "e", "ew"):
         raise ValueError(f"unknown stage kind: {kind}")
     dest = dest.resolve()
     if ROOT / "target" not in dest.parents:
@@ -44,8 +44,8 @@ def stage(dest: Path, kind: str) -> None:
     archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, str(PROBE)], cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
     probe = dest / PROBE
-    if kind == "overlay":
-        bp.apply_overlay(dest, include_unit_tests=False)
+    if kind != "stock":
+        bp.apply_overlay(dest, include_unit_tests=False, arm_mode=kind, probe_dir=probe)
     driver = (probe / "ab_driver.rs").read_text(encoding="utf-8")
     ab = dest / "examples" / "ab.rs"
     source = ab.read_text(encoding="utf-8")
@@ -57,13 +57,18 @@ def stage(dest: Path, kind: str) -> None:
         "enum Decoder {\n    Mibz2,\n    IntervalRleLent,\n    IntervalRleWhole,",
         "ab.rs Decoder enum",
     )
-    parse_arms = (
-        '            "stock_lent" => Decoder::IntervalRleLent,\n'
-        '            "stock_whole" => Decoder::IntervalRleWhole,\n'
-        if kind == "stock"
-        else '            "w_lent" | "e_lent" | "ew_lent" => Decoder::IntervalRleLent,\n'
-        '            "ew_whole" => Decoder::IntervalRleWhole,\n'
-    )
+    parse_arms = {
+        "stock": (
+            '            "stock_lent" => Decoder::IntervalRleLent,\n'
+            '            "stock_whole" => Decoder::IntervalRleWhole,\n'
+        ),
+        "w": '            "w_lent" => Decoder::IntervalRleLent,\n',
+        "e": '            "e_lent" => Decoder::IntervalRleLent,\n',
+        "ew": (
+            '            "ew_lent" => Decoder::IntervalRleLent,\n'
+            '            "ew_whole" => Decoder::IntervalRleWhole,\n'
+        ),
+    }[kind]
     source = replace_once(
         source,
         '            "mibz2" => Decoder::Mibz2,',
