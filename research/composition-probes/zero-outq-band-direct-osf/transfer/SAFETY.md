@@ -115,3 +115,41 @@ In particular I would keep the unsafe queue consumer and raw dictionary
 readers private to their producers or use checked slice interfaces in
 any implementation intended to ship. The new transfer uses neither
 these readers nor uninitialized storage.
+
+## Adversarial witnesses
+
+[The independent harness](audit.rs) exercises the tape with both empty
+operands, self-concatenation, an 8192-byte escaped length, a padded
+16-byte read and an over-limit append. It checks unchanged stop on
+failure. A second witness writes four interleaved letters into real
+queues, crosses rank 65536, deliberately splits the bands at unrelated
+positions and compares every link with an independent expansion. Its
+66,000-odd ranks need more chunks than fit in the allocation, so an
+overflow path is unavoidable. The last tails have spare bytes.
+
+A third witness puts all nonanchors behind a single anchor to force
+both full pages and short pages. It spells 1, 15, 16, 17, 31, 32, 33,
+63, 64, 65 and 159-byte words in both slot formats. It tests the
+nominal length, a clamped final word, a repeated prefix and refusal on
+an incomplete orbit with restoration of the original edges. The
+independent words are constructed before computing the slots. The
+lengths and every output byte must agree.
+
+A seeded generator constructs arbitrary columns, including 127-byte
+record splits, multiple run-width boundaries and arbitrary marked rows.
+For each it asks the uncompressed plain inverse for the full answer.
+The reuse test poisons the old output before each call. On native Rust
+[all six named unsafe modes](logs/named-variants.txt) independently
+matched 7,200 inversions each over the same 71,272,422 rows per mode.
+The columns are deliberately *not* restricted to compressor output.
+The separate public-API check flips bits in compressed data, truncates
+items and concatenates levels and bad members. It compares bytes or
+the full Debug error, including block and bit fields. The original
+trusted plain reference does not use the research storage module.
+
+[The sensitivity script](mutate.py) changes one initialized value at a
+time in a separate generated copy. A corrupted literal must stop the
+first witness, a shifted rank the second, and a wrong last byte of a
+LONG copy the third. The unperturbed binary must pass all three. These
+are value faults, so detecting them does not first require executing
+undefined behaviour.

@@ -56,11 +56,11 @@ def full(names=None, arms=ARMS):
             print("verified", name, arm, *expected, flush=True)
 
 
-def witness():
-    for name, answer in metadata().items():
+def witness(names=None, arms=ARMS):
+    for name, answer in metadata(names).items():
         packed, _ = inputs(name)
         for width in ((10, 4) if name == "x4" else (10,)):
-            for arm in ARMS:
+            for arm in arms:
                 proc = subprocess.run([exe(arm + "-witness"), str(width), packed],
                                       text=True, capture_output=True, check=True)
                 assert tuple(map(int, proc.stdout.split()[:2])) == answer
@@ -89,14 +89,14 @@ def witness():
                           flush=True)
 
 
-def allocations():
+def allocations(arms=ARMS):
     # Separate unscored process, resident input read plus decoder plus exit.
     # One file per thread avoids interleaved unfinished system calls.
     name = "x4"
     packed, _ = inputs(name)
     want = metadata([name])[name]
     events = "brk,mmap,mremap,mprotect,munmap,madvise"
-    for arm in ARMS:
+    for arm in arms:
         with tempfile.TemporaryDirectory(dir=TARGET) as folder:
             dst = Path(folder) / "alloc"
             output = subprocess.check_output(["strace", "-ffqq", "-e", "trace=" + events,
@@ -142,16 +142,15 @@ if __name__ == "__main__":
     parser.add_argument("--names", nargs="+", choices=["x4", "x1", *GUARDS])
     opts = parser.parse_args()
     job = opts.check
-    assert job in ("cases", "full") or not opts.arms
     assert job == "cases" or opts.packet == OUT
-    assert job == "full" or not opts.names
+    assert job in ("full", "witness") or not opts.names
     suffix = "".join("-" + a for a in (opts.arms or []) + (opts.names or []))
     with (LOGS / (job + suffix + ".txt")).open("w") as log:
         with contextlib.redirect_stdout(log):
             if job == "cases":
                 cases(opts.arms or ARMS, opts.packet)
-            elif job == "full":
-                full(opts.names, opts.arms or ARMS)
+            elif job in ("full", "witness"):
+                jobs[job](opts.names, opts.arms or ARMS)
             else:
-                jobs[job]()
+                allocations(opts.arms or ARMS)
     print(job, "ok")

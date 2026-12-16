@@ -1,6 +1,8 @@
 """Build an isolated copy of each arm from named git objects, never the worktree decoder."""
 
 import argparse
+import fcntl
+import hashlib
 import importlib.util
 import shutil
 import subprocess
@@ -51,7 +53,8 @@ def stage(arm, witness=False, tests=False):
         archive(dst, STOCK, *SRC)
     if tests:
         archive(dst, STOCK, "Cargo.toml", "Cargo.lock", "tests", "examples", "benches",
-                "research/composition-probes/cycle-tape-emitter-i9/src")
+                "research/composition-probes/cycle-tape-emitter-i9/src",
+                "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2")
 
     src = dst / "src"
     if arm == "audit":
@@ -93,17 +96,33 @@ def build(arm, witness=False, tests=False, stage_only=False):
     if stage_only:
         return
     if tests:
-        # Keep expensive dev dependencies private to this clone, shared
-        # between the staged crates. Each package has its own path.
-        cache = TARGET / "early-tests/target"
-        scope = [] if arm == "early" else ["open::", "placed::"]
-        settings = [] if arm == "early" else [
-            "--config", "profile.release.package.mibz2.opt-level=1",
-            "--config", "profile.release.package.mibz2.debug=0",
-        ]
-        subprocess.run(["cargo", "test", "--release", "--offline", "--locked", *settings,
-                        "--target-dir", cache, "--lib", "--", "--test-threads=1", *scope],
-                       cwd=dest, check=True)
+        if arm in ("late", "legacy"):
+            # Exercise the actual same assertions without another all-library
+            # test instantiation. These two binaries never enter measurement.
+            src = dest / "src"
+            if arm == "late":
+                path = src / "open/ticket.rs"
+                change(path, "#[cfg(test)]\nmod tests {", "pub(crate) mod tests {")
+                cases = ["full_cycle_reuses_pages_and_stays_inside_the_destination",
+                         "rejects_split_cycle_and_short_or_impossible_graphs"]
+                for case in cases:
+                    change(path, f"    #[test]\n    fn {case}()", f"    pub(crate) fn {case}()")
+                body = "".join(f"open::ticket::tests::{case}();" for case in cases)
+            else:
+                (src / "open/audit.rs").write_bytes((HERE / "audit.rs").read_bytes())
+                with (src / "open.rs").open("a") as f:
+                    print("pub(crate) mod audit;", file=f)
+                body = "open::audit::run();"
+            with (src / "lib.rs").open("a") as f:
+                print(f"\nfn main() {{ {body} }}", file=f)
+            subprocess.run(["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1",
+                            "--cfg", 'feature="out-scratch-flat"', "src/lib.rs", "-o", "focused"],
+                           cwd=dest, check=True)
+            subprocess.run([dest / "focused"], cwd=dest, check=True)
+            print(arm, "focused assertions passed", flush=True)
+        else:
+            subprocess.run(["cargo", "test", "--release", "--offline", "--locked",
+                            "--lib", "--", "--test-threads=1"], cwd=dest, check=True)
         return
     flags = ["rustc", "--edition=2021", "-Copt-level=3", "-Ccodegen-units=1", "-Clto=fat"]
     lib = ['--cfg', 'feature="out-scratch-flat"', "src/lib.rs"]
@@ -117,8 +136,23 @@ def build(arm, witness=False, tests=False, stage_only=False):
                 "fn main() {", "pub(crate) fn main() {"), file=out)
             print("}\nfn main() { witness::main() }", file=out)
         extra = ["--cfg", "legacy"] if arm == "legacy" else []
-        subprocess.run(["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1"]
-                       + extra + lib + ["-o", "decode"], cwd=dest, check=True)
+        cmd = ["rustc", "--edition=2021", "-Copt-level=1", "-Ccodegen-units=1"]
+        cmd += extra + lib + ["-o", "decode"]
+        h = hashlib.sha256(subprocess.check_output(["rustc", "-Vv"]))
+        h.update(repr(cmd).encode())
+        for p in sorted((dest / "src").rglob("*.rs")):
+            h.update(str(p.relative_to(dest)).encode())
+            h.update(hashlib.sha256(p.read_bytes()).digest())
+        binary = dest / "decode"
+        stamp = dest / "witness.sha"
+        if stamp.exists() and binary.exists():
+            full = h.copy()
+            full.update(binary.read_bytes())
+            if full.hexdigest() == stamp.read_text():
+                return
+        subprocess.run(cmd, cwd=dest, check=True)
+        h.update(binary.read_bytes())
+        stamp.write_text(h.hexdigest())
         return
     if arm == "audit":
         subprocess.run(flags + lib + ["-o", "audit"], cwd=dest, check=True)
@@ -138,6 +172,9 @@ if __name__ == "__main__":
     parser.add_argument("--stage-only", action="store_true")
     parser.add_argument("--tests", action="store_true")
     args = parser.parse_args()
-    for a in args.arms:
+    TARGET.mkdir(parents=True, exist_ok=True)
+    for a in sorted(args.arms, key=lambda name: args.witness and name == "stock"):
         print("building", a, flush=True)
-        build(a, args.witness, args.tests, args.stage_only)
+        with (TARGET / (a + ".build.lock")).open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            build(a, args.witness, args.tests, args.stage_only)

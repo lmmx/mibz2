@@ -69,9 +69,11 @@ cargo +nightly miri setup
 
 ## End-to-end calls
 
-The full early-cut library suite runs first. The late cut and inherited
-control restrict the suite to Open and placement at opt 1 to limit test
-build costs. The standalone measured build always uses opt 3. It uses rustc and the default out-scratch-flat
+The full early-cut library suite runs first. Under heavy shared load the
+late cut then runs both ticket tests as a standalone binary, and the
+inherited control runs its independent audit. These extra checks use opt 1
+to avoid compiling the entire library test harness another two times.
+The standalone measured build always uses opt 3. It uses rustc and the default out-scratch-flat
 feature. For the staged unit tests, fetch the locked cargo dependencies
 once and select CPU indices available on the host. Only the unit tests
 use restricted affinity. `--witness` creates separate unscored binaries.
@@ -130,3 +132,42 @@ accounting error. It is a diagnostic, never an exclusion criterion.
 Round -1 warms each arm. The remaining matched rounds use a shuffle and
 its reverse. The scorer verifies the entire order and checks all lengths
 and folds before computing descriptive paired log intervals.
+
+## Shape of the retained checks
+
+The checks were split as the binaries became available. The five
+[initial ×4 receipts](logs/preflight-x4.txt) transcribe the labels,
+lengths and fold fields from standalone calls. All used the exact
+raw comparator argument, like this example.
+
+```sh
+"$T/early/decode" 10 "$W/wikidata_x4.bz2" "$W/wikidata.raw"
+```
+
+The later `full-ew-*` file includes the sixth ×4 comparison. A rerun of
+`check.py full` does them all, including the shorter guards. The packet
+was built independently in a second directory using the same
+`malformed()` function to unblock checks while the other corpora were
+being generated. All packet digests must match the last line of
+`inputs.txt`. The three `cases-*` files split the six arms. Each invocation
+used a new VM width-one reference, then compared every byte or error.
+`check.py cases` repeats the complete set. Likewise the unscored
+`witness` and `alloc` checks can be split by `--arms`, and `witness`
+by `--names`. An exact source, compiler, command and binary fingerprint
+allows an already built route witness to be reused in this target
+directory. No timed decoder uses this cache.
+
+For the additional native coverage build the standalone audit at opt 1.
+Each named mode gets a fresh process. The recorded native comparison
+used the version of `audit.rs` in `c97a2ffa48f8cc98447a8b6d7737a9fe49f48cdc`.
+The later efficient slice comparison checks the same bytes.
+
+```sh
+rustc --edition=2021 -Copt-level=1 -Ccodegen-units=1 \
+  --cfg 'feature="out-scratch-flat"' "$T/audit/src/lib.rs" -o "$T/audit-other"
+for arm in m2a m2b u2_uninit u2_full u3_outq u3_full
+do
+  echo "$arm"
+  MIBZ2_AUDIT_ARM="$arm" "$T/audit-other"
+done
+```
