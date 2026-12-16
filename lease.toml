@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head adversarial review, B5/safety audit, direct-placement bypass audit, compiled scorer/recipe end-to-end validation, and eligible integration/handoff for PR #3498 (decoder-composition--osf-page-settlement-guarded-production, bench-osf-settled-guarded-i9) at bbb035ef60b25e98ae8cc2b052231e40e276457a."
 draws_on = ["decoder-composition--osf-page-settlement-guarded-production@bbb035ef60b25e98ae8cc2b052231e40e276457a"]
 base = "9b9e18b4ab8e4b98a769e4557c16fbfd446e6781"
-released = false
+released = true
