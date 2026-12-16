@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-16T18:12:34Z",
+ "active_started_at": "2026-12-16T18:05:15Z",
+ "attempt": "bench-direct-spell-fused-clmul-i9/20261216T175536Z-1f18fc89adcf",
+ "batch_seconds": 1000,
+ "bundle": "bench-direct-spell-fused-clmul-i9/20261216T175536Z-1f18fc89adcf-batch-0001.tar.gz",
+ "completeness": "final",
+ "effort_seconds": 438.95794599084184,
+ "event": "batch-0001",
+ "evidence_commit": "1804ed8c4b886b36bb4b981cf7ad9bfa7d98d9ec",
+ "head": "1f18fc89adcf3d89f707ed898dc933c28f30ecd0",
+ "index": 1,
+ "occupancy_seconds": 5.355,
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-16T18:12:40Z",
+ "registration": "dbff0c29a729d80a356776df601f2cab2ad3aa4fbbc800ac6a5e639f8fc35346",
+ "repo": "lmmx/mibz2",
+ "run": "bench-direct-spell-fused-clmul-i9/20261216T175536Z-1f18fc89adcf-batch-0001",
+ "schema": 1,
+ "sha256": "e6e658915faa6d5f90b4bb1d93c0da28dee5d0ff3286e1f00b23c0a36a15ef00",
+ "size": 14269
+}
