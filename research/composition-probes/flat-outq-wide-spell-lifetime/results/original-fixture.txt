@@ -1,0 +1,42 @@
+Stale fixture at 133627972a18e62983df09a16045c5378b9bb580.
+Started before correction. Diagnostic only. The staged project source
+was compiled at opt-level 3, fat LTO and one codegen unit.
+cargo test --locked --release --lib --manifest-path target/repair/projection-suite/Cargo.toml -- --test-threads 2
+Compiler warnings include the optional census_direct cfg and unused probe logger.
+Executable SHA-256 bbdc6e9d765ed383393b2d755567109129f79db462515bb11b0d5656194652d6
+
+184 passed, 2 failed, 5 ignored, 101 unfinished
+running 292 tests
+test open::commit::project::tests::binary_seams ... FAILED
+test open::commit::project::tests::page_front_seam_full_range_and_repeat ... ok
+test open::commit::tests::all_binary_seams_both_paths ... ok
+test open::commit::tests::front_limit_postpones_cleanly ... ok
+test parallel::plan_tests::the_policy_here ... FAILED
+
+This superseded build was stopped after both predicted failures were reproduced.
+
+The same original executable with --test-threads 1 --exact open::commit::project::tests::binary_seams parallel::plan_tests::the_policy_here
+
+running 2 tests
+test open::commit::project::tests::binary_seams ... FAILED
+test parallel::plan_tests::the_policy_here ... FAILED
+
+failures:
+
+---- open::commit::project::tests::binary_seams stdout ----
+
+thread 'open::commit::project::tests::binary_seams' (1333635) panicked at src/open.rs:2500:5:
+assertion failed: !out.is_empty() && out.len() <= n
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- parallel::plan_tests::the_policy_here stdout ----
+
+thread 'parallel::plan_tests::the_policy_here' (1333637) panicked at src/parallel.rs:7218:13:
+5 cores of 4 CPUs
+
+
+failures:
+    open::commit::project::tests::binary_seams
+    parallel::plan_tests::the_policy_here
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 290 filtered out; finished in 0.00s

@@ -1,0 +1,6 @@
+
+running 2 tests
+test open::commit::project::tests::binary_seams ... ok
+test open::commit::project::tests::page_front_seam_full_range_and_repeat ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 2.75s
