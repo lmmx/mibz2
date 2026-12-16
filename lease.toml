@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Resolve .just/bench.just merge conflict on PR #3501 against origin/master (52b5a481a after #3497 merge) while preserving B5 aliasing repair 38b3746cd and carry pin, then hand off MERGEABLE head for fresh independent exact-head review."
 checkpoint = "research/packed-quantum-uninit-spell"
 base = "52b5a481a7c6cf0a737034e9429d9c873a4680a3"
-released = false
+released = true
