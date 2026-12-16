@@ -62,8 +62,14 @@ def stage(dest: Path, kind: str) -> None:
             '            "stock_lent" => Decoder::IntervalRleLent,\n'
             '            "stock_whole" => Decoder::IntervalRleWhole,\n'
         ),
-        "w": '            "w_lent" => Decoder::IntervalRleLent,\n',
-        "e": '            "e_lent" => Decoder::IntervalRleLent,\n',
+        "w": (
+            '            "w_lent" => Decoder::IntervalRleLent,\n'
+            '            "w_whole" => Decoder::IntervalRleWhole,\n'
+        ),
+        "e": (
+            '            "e_lent" => Decoder::IntervalRleLent,\n'
+            '            "e_whole" => Decoder::IntervalRleWhole,\n'
+        ),
         "ew": (
             '            "ew_lent" => Decoder::IntervalRleLent,\n'
             '            "ew_whole" => Decoder::IntervalRleWhole,\n'

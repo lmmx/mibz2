@@ -11,15 +11,20 @@ import score as sc
 
 
 def make_pairs(
-    n: int = 16,
+    n: int = 12,
     *,
     ew_lent: float = 0.93,
     w_lent: float = 0.96,
     e_lent: float = 0.98,
-    ew_whole: float = 0.96,
-    ew_rss: float = 1.00,
-    guard_ew: float = 1.00,
-    guard_w: float = 1.00,
+    ew_whole: float = 0.94,
+    w_whole: float = 0.97,
+    e_whole: float = 0.99,
+    ew_lent_rss: float = 1.00,
+    ew_whole_rss: float = 1.00,
+    guard_ew_lent: float = 1.00,
+    guard_ew_whole: float = 1.00,
+    guard_w_lent: float = 1.00,
+    guard_w_whole: float = 1.00,
 ) -> dict[str, list[dict[str, dict]]]:
     def sample(api: float, wall_extra: float = 0.01, rss: float = 100_000.0) -> dict:
         return {
@@ -37,9 +42,11 @@ def make_pairs(
                 "stock_lent": sample(0.140 * j, 0.008, 100_000.0),
                 "w_lent": sample(0.140 * j * w_lent, 0.008, 100_000.0),
                 "e_lent": sample(0.140 * j * e_lent, 0.008, 100_000.0),
-                "ew_lent": sample(0.140 * j * ew_lent, 0.008, 100_000.0 * ew_rss),
-                "stock_whole": sample(0.175 * j, 0.012, 950_000.0),
-                "ew_whole": sample(0.175 * j * ew_whole, 0.012, 950_000.0),
+                "ew_lent": sample(0.140 * j * ew_lent, 0.008, 100_000.0 * ew_lent_rss),
+                "stock_whole": sample(0.171 * j, 0.012, 950_000.0),
+                "w_whole": sample(0.171 * j * w_whole, 0.012, 950_000.0),
+                "e_whole": sample(0.171 * j * e_whole, 0.012, 950_000.0),
+                "ew_whole": sample(0.171 * j * ew_whole, 0.012, 950_000.0 * ew_whole_rss),
             }
         )
     out = {"wikidata": wiki}
@@ -50,11 +57,13 @@ def make_pairs(
             rows.append(
                 {
                     "stock_lent": sample(0.020 * j, 0.002, 20_000.0),
-                    "w_lent": sample(0.020 * j * guard_w, 0.002, 20_000.0),
+                    "w_lent": sample(0.020 * j * guard_w_lent, 0.002, 20_000.0),
                     "e_lent": sample(0.020 * j, 0.002, 20_000.0),
-                    "ew_lent": sample(0.020 * j * guard_ew, 0.002, 20_000.0),
+                    "ew_lent": sample(0.020 * j * guard_ew_lent, 0.002, 20_000.0),
                     "stock_whole": sample(0.022 * j, 0.002, 22_000.0),
-                    "ew_whole": sample(0.022 * j * guard_ew, 0.002, 22_000.0),
+                    "w_whole": sample(0.022 * j * guard_w_whole, 0.002, 22_000.0),
+                    "e_whole": sample(0.022 * j, 0.002, 22_000.0),
+                    "ew_whole": sample(0.022 * j * guard_ew_whole, 0.002, 22_000.0),
                 }
             )
         out[g] = rows
@@ -65,26 +74,55 @@ class ScoreDecisionTests(unittest.TestCase):
     def test_develop_ew_clear_win(self) -> None:
         self.assertEqual(sc.decision(make_pairs()), "DEVELOP-EW")
 
-    def test_guard_conflict(self) -> None:
-        self.assertEqual(sc.decision(make_pairs(guard_ew=1.08)), "GUARD-CONFLICT")
+    def test_develop_ew_whole_only_win(self) -> None:
+        self.assertEqual(
+            sc.decision(make_pairs(ew_lent=0.99, w_lent=0.99, ew_whole=0.95, w_whole=0.985)),
+            "DEVELOP-EW",
+        )
 
-    def test_memory_conflict(self) -> None:
-        self.assertEqual(sc.decision(make_pairs(ew_rss=1.08)), "MEMORY-CONFLICT")
+    def test_w_only_attribution_blocks_false_develop_ew(self) -> None:
+        # When EW merely matches W on both lent and whole (E adds 0%), must return DEVELOP-W-ONLY.
+        self.assertEqual(
+            sc.decision(make_pairs(ew_lent=0.96, w_lent=0.96, ew_whole=0.96, w_whole=0.96)),
+            "DEVELOP-W-ONLY",
+        )
+
+    def test_guard_conflict_ew_lent_and_whole(self) -> None:
+        self.assertEqual(sc.decision(make_pairs(guard_ew_lent=1.08)), "GUARD-CONFLICT")
+        self.assertEqual(sc.decision(make_pairs(guard_ew_whole=1.08)), "GUARD-CONFLICT")
+
+    def test_memory_conflict_lent_and_whole(self) -> None:
+        self.assertEqual(sc.decision(make_pairs(ew_lent_rss=1.08)), "MEMORY-CONFLICT")
+        self.assertEqual(sc.decision(make_pairs(ew_whole_rss=1.08)), "MEMORY-CONFLICT")
 
     def test_whole_conflict(self) -> None:
-        self.assertEqual(sc.decision(make_pairs(ew_whole=1.05)), "WALL-OR-WHOLE-CONFLICT")
+        self.assertEqual(sc.decision(make_pairs(ew_whole=1.02, w_whole=1.02)), "WALL-OR-WHOLE-CONFLICT")
 
     def test_develop_w_only_fallback(self) -> None:
-        self.assertEqual(sc.decision(make_pairs(ew_lent=0.99, w_lent=0.95)), "DEVELOP-W-ONLY")
-
-    def test_develop_w_only_guard_conflict(self) -> None:
         self.assertEqual(
-            sc.decision(make_pairs(ew_lent=0.99, w_lent=0.95, guard_w=1.08)),
+            sc.decision(make_pairs(ew_lent=0.99, w_lent=0.95, ew_whole=0.99, w_whole=0.96)),
+            "DEVELOP-W-ONLY",
+        )
+
+    def test_develop_w_only_guard_conflict_lent_and_whole(self) -> None:
+        self.assertEqual(
+            sc.decision(
+                make_pairs(ew_lent=0.99, w_lent=0.95, ew_whole=0.99, w_whole=0.96, guard_w_lent=1.08)
+            ),
+            "GUARD-CONFLICT",
+        )
+        self.assertEqual(
+            sc.decision(
+                make_pairs(ew_lent=0.99, w_lent=0.95, ew_whole=0.99, w_whole=0.96, guard_w_whole=1.08)
+            ),
             "GUARD-CONFLICT",
         )
 
-    def test_retire_when_both_null(self) -> None:
-        self.assertEqual(sc.decision(make_pairs(ew_lent=1.005, w_lent=1.005)), "RETIRE")
+    def test_retire_when_all_null(self) -> None:
+        self.assertEqual(
+            sc.decision(make_pairs(ew_lent=1.005, w_lent=1.005, ew_whole=1.005, w_whole=1.005)),
+            "RETIRE",
+        )
 
 
 class VerifyBundleTests(unittest.TestCase):
@@ -126,12 +164,15 @@ class VerifyBundleTests(unittest.TestCase):
                 stem = Path(f).stem
                 short = arm.split("@")[0]
                 api = 0.140 if stem == "wikidata" else 0.020
-                if short == "ew_lent" and stem == "wikidata":
-                    api *= 0.93
-                elif short == "w_lent" and stem == "wikidata":
-                    api *= 0.96
-                elif short == "ew_whole" and stem == "wikidata":
-                    api *= 0.96
+                if stem == "wikidata":
+                    if short == "ew_lent":
+                        api *= 0.93
+                    elif short == "w_lent":
+                        api *= 0.96
+                    elif short == "ew_whole":
+                        api *= 0.94
+                    elif short == "w_whole":
+                        api *= 0.97
                 h = (
                     "deadbeef00000000"
                     if bad_wiki_hash and stem == "wikidata"
@@ -139,7 +180,11 @@ class VerifyBundleTests(unittest.TestCase):
                 )
                 read_s = 0.004
                 verify_s = 0.008
-                wall = (api - 0.001) if bad_timing and stem == "wikidata" else (read_s + api + verify_s + 0.002)
+                wall = (
+                    (api - 0.001)
+                    if bad_timing and stem == "wikidata"
+                    else (read_s + api + verify_s + 0.002)
+                )
                 rec = {
                     "round": r,
                     "position": pos,

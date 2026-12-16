@@ -208,4 +208,103 @@ mod interval_rle_prod_tests {
             want.map_err(|e| e.to_string())
         );
     }
+
+    #[test]
+    fn interval_rle_post_rle_active_and_recycled_buffer_exact() {
+        use crate::bwt::InverseBwt;
+
+        // Build a 16+ block stream of Wikidata-like structured JSON alternating
+        // run-expanding and run-shrinking blocks so both `budget.rs` (<24x ratio)
+        // and `OpenCells` + `try_pre_tour_rle1` (r/n < 0.15) actively execute across
+        // recycled `Buffer::pre` instances without `clear()`.
+        let mut raw = Vec::with_capacity(2_000_000);
+        let mut x = 0x1234_5678_9abc_def0u64;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        const LABELS: [&[u8]; 8] = [
+            b"human",
+            b"Wikimedia",
+            b"municipality",
+            b"scientific article",
+            b"taxon",
+            b"mountain",
+            b"association football",
+            b"astronomy",
+        ];
+        for blk in 0..20usize {
+            let start = raw.len();
+            while raw.len() - start < 95_000 {
+                let v = next();
+                let id = 100_000 + (v % 899_999);
+                let lab = LABELS[(v >> 20) as usize & 7];
+                raw.extend_from_slice(b"{\"type\":\"item\",\"id\":\"Q");
+                raw.extend_from_slice(id.to_string().as_bytes());
+                raw.extend_from_slice(b"\",\"labels\":{\"en\":{\"language\":\"en\",\"value\":\"");
+                raw.extend_from_slice(lab);
+                raw.push(b' ');
+                raw.extend_from_slice(((v >> 24) & 0xFFFF).to_string().as_bytes());
+                if (v & 7) == 0 {
+                    if blk % 2 == 0 {
+                        raw.extend_from_slice(b"\"}},\"r\":\"aaaaaaaa\",\"s\":\"bbbbbb\"}\n");
+                    } else {
+                        raw.extend_from_slice(b"\"}},\"q\":\"ccccdddd00001111\"}\n");
+                    }
+                } else {
+                    raw.extend_from_slice(b"\"}},\"claims\":{\"P31\":\"Q5\"}}\n");
+                }
+            }
+        }
+        let bz = bz2_compress(&raw, 1);
+
+        // Verify direct placement accepts and matches exact bytes across recycled buffers.
+        let (out, workers) = crate::placed::contiguous::budget::attempt_budget(
+            &bz,
+            4,
+            crate::placed::contiguous::MAX_OUTPUT,
+        )
+        .expect("direct placement must accept recycled multi-block stream");
+        assert!(workers >= 1);
+        assert_eq!(out, raw);
+
+        // Directly inspect block 0 through OpenCells::invert_runs_post_rle to prove
+        // OpenCells admits the block and the post-RLE1 + tile-CRC path actively executes
+        // when ARM_HAS_E is enabled (and returns None on W-only builds).
+        let mut br = crate::bits::Bits::at(&bz, 32);
+        let crate::block::Item::Block(blk) =
+            crate::block::read_item(&mut br, 1, Vec::new()).unwrap()
+        else {
+            panic!("expected block");
+        };
+        let k = Kernels::detect();
+        let mut s = Scratch::<crate::bwt::OpenCells>::default();
+        assert!(crate::runs::takes_runs(&blk));
+        let n = crate::runs::front(&blk, &mut s.runs, k).unwrap();
+        // Pre-populate out with dirty bytes larger than n to verify no clear() is required.
+        let mut buf = vec![0xA5u8; n + 4096];
+        let (done, post_crc) =
+            s.inverse
+                .invert_runs_post_rle(&s.runs, n, blk.orig_ptr, &mut buf, k);
+        assert!(done);
+        assert!(
+            s.inverse.took_cells(),
+            "expected OpenCells to admit structured JSON block"
+        );
+        if super::ARM_HAS_E {
+            assert_eq!(
+                post_crc,
+                Some(blk.crc),
+                "expected active post-RLE1 tile-CRC path on eligible run-rich block"
+            );
+        } else {
+            assert_eq!(
+                post_crc, None,
+                "W-only arm must not return post-RLE1 CRC"
+            );
+            assert_eq!(buf.len(), n);
+        }
+    }
 }

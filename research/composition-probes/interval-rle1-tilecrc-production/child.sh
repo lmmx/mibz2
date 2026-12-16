@@ -24,8 +24,8 @@ esac
 
 case "$arm" in
   stock_lent|stock_whole) bin=stock-child ;;
-  w_lent)                 bin=w-child ;;
-  e_lent)                 bin=e-child ;;
+  w_lent|w_whole)         bin=w-child ;;
+  e_lent|e_whole)         bin=e-child ;;
   ew_lent|ew_whole)       bin=ew-child ;;
   *) echo "unknown arm: $arm" >&2; exit 2 ;;
 esac
@@ -51,6 +51,10 @@ if [[ ! -d "$cache" ]]; then
         cargo build --quiet --release --locked --example ab --target-dir "$shared_target"
       )
       cp "$shared_target/release/examples/ab" "$work/${variant}-child"
+      (
+        cd "$work/src-$variant"
+        cargo clean --quiet --release -p mibz2 --target-dir "$shared_target"
+      )
     done
     rm -rf "$shared_target" "$work/src-stock" "$work/src-w" "$work/src-e" "$work/src-ew"
     cd "$work"

@@ -22,8 +22,17 @@ import coop_measure as cm  # noqa: E402
 RECIPE = "bench-interval-rle1-tilecrc-i9"
 REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
 WIKIDATA_EXPECTED_HASH = "0bb184f44d120804"
-ARMS = ("stock_lent", "w_lent", "e_lent", "ew_lent", "stock_whole", "ew_whole")
-WHOLE_ARMS = ("stock_whole", "ew_whole")
+ARMS = (
+    "stock_lent",
+    "w_lent",
+    "e_lent",
+    "ew_lent",
+    "stock_whole",
+    "w_whole",
+    "e_whole",
+    "ew_whole",
+)
+WHOLE_ARMS = ("stock_whole", "w_whole", "e_whole", "ew_whole")
 GUARDS = ("text", "runs", "pattern", "records", "random")
 
 
@@ -163,12 +172,23 @@ def ratios_for(pairs: list[dict[str, dict]], metric: str) -> dict[str, tuple[flo
             ("ew_lent", "w_lent"),
             ("ew_lent", "e_lent"),
             ("ew_whole", "stock_whole"),
+            ("w_whole", "stock_whole"),
+            ("e_whole", "stock_whole"),
+            ("ew_whole", "w_whole"),
+            ("ew_whole", "e_whole"),
         )
     }
-    res["interaction_ew"] = cd.geo_ci(
+    res["interaction_ew_lent"] = cd.geo_ci(
         [
             (p["ew_lent"][metric] / p["w_lent"][metric])
             / (p["e_lent"][metric] / p["stock_lent"][metric])
+            for p in pairs
+        ]
+    )
+    res["interaction_ew_whole"] = cd.geo_ci(
+        [
+            (p["ew_whole"][metric] / p["w_whole"][metric])
+            / (p["e_whole"][metric] / p["stock_whole"][metric])
             for p in pairs
         ]
     )
@@ -184,6 +204,12 @@ def decision(by_corpus: dict[str, list[dict[str, dict]]]) -> str:
         point, _, hi = r_api[key]
         return point <= 0.98 and hi < 1.0
 
+    def beats(key: str) -> bool:
+        return r_api[key][2] < 1.0
+
+    def adverse_api(key: str) -> bool:
+        return r_api[key][1] > 1.0
+
     def adverse_wall(key: str) -> bool:
         return r_wall[key][1] > 1.0
 
@@ -195,25 +221,53 @@ def decision(by_corpus: dict[str, list[dict[str, dict]]]) -> str:
         gr = ratios_for(by_corpus[g], "api_s")
         if gr["ew_lent/stock_lent"][1] > 1.05 or gr["ew_whole/stock_whole"][1] > 1.05:
             guard_fail_ew = True
-        if gr["w_lent/stock_lent"][1] > 1.05:
+        if gr["w_lent/stock_lent"][1] > 1.05 or gr["w_whole/stock_whole"][1] > 1.05:
             guard_fail_w = True
 
-    ew_rss_ratio = median(p["ew_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
-    w_rss_ratio = median(p["w_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
+    ew_lent_rss = median(p["ew_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
+    ew_whole_rss = median(p["ew_whole"]["rss_kb"] / p["stock_whole"]["rss_kb"] for p in wiki)
+    w_lent_rss = median(p["w_lent"]["rss_kb"] / p["stock_lent"]["rss_kb"] for p in wiki)
+    w_whole_rss = median(p["w_whole"]["rss_kb"] / p["stock_whole"]["rss_kb"] for p in wiki)
 
-    if improves("ew_lent/stock_lent") and r_api["ew_lent/w_lent"][2] <= 1.01:
-        if adverse_wall("ew_lent/stock_lent") or r_api["ew_whole/stock_whole"][1] > 1.02:
+    ew_improves = improves("ew_whole/stock_whole") or improves("ew_lent/stock_lent")
+    ew_adds_over_w = (beats("ew_whole/w_whole") or beats("ew_lent/w_lent")) and not (
+        adverse_api("ew_whole/w_whole") or adverse_api("ew_lent/w_lent")
+    )
+    if ew_improves and ew_adds_over_w:
+        if (
+            adverse_api("ew_whole/stock_whole")
+            or adverse_wall("ew_whole/stock_whole")
+            or adverse_api("ew_lent/stock_lent")
+            or adverse_wall("ew_lent/stock_lent")
+        ):
             return "WALL-OR-WHOLE-CONFLICT"
         if guard_fail_ew:
             return "GUARD-CONFLICT"
-        if ew_rss_ratio > 1.05:
+        if ew_lent_rss > 1.05 or ew_whole_rss > 1.05:
             return "MEMORY-CONFLICT"
         return "DEVELOP-EW"
-    if improves("w_lent/stock_lent") and not adverse_wall("w_lent/stock_lent") and w_rss_ratio <= 1.05:
+
+    w_improves = improves("w_whole/stock_whole") or improves("w_lent/stock_lent")
+    if w_improves:
+        if (
+            adverse_api("w_whole/stock_whole")
+            or adverse_wall("w_whole/stock_whole")
+            or adverse_api("w_lent/stock_lent")
+            or adverse_wall("w_lent/stock_lent")
+        ):
+            return "WALL-OR-WHOLE-CONFLICT"
         if guard_fail_w:
             return "GUARD-CONFLICT"
+        if w_lent_rss > 1.05 or w_whole_rss > 1.05:
+            return "MEMORY-CONFLICT"
         return "DEVELOP-W-ONLY"
-    if r_api["ew_lent/stock_lent"][1] > 0.98 and r_api["w_lent/stock_lent"][1] > 0.98:
+
+    if (
+        r_api["ew_whole/stock_whole"][1] > 0.98
+        and r_api["ew_lent/stock_lent"][1] > 0.98
+        and r_api["w_whole/stock_whole"][1] > 0.98
+        and r_api["w_lent/stock_lent"][1] > 0.98
+    ):
         return "RETIRE"
     return "UNRESOLVED"
 
@@ -231,11 +285,16 @@ def report(by_corpus: dict[str, list[dict[str, dict]]]) -> None:
         )
     for metric in ("api_s", "wall", "cpu", "rss_kb"):
         for name, (pt, lo, hi) in ratios_for(wiki, metric).items():
-            print(f"wikidata {metric:6s} {name:16s} {pt:.5f} [{lo:.5f}, {hi:.5f}]")
+            print(f"wikidata {metric:6s} {name:20s} {pt:.5f} [{lo:.5f}, {hi:.5f}]")
     for g in GUARDS:
         if g in by_corpus:
             gr = ratios_for(by_corpus[g], "api_s")
-            for k in ("ew_lent/stock_lent", "w_lent/stock_lent", "ew_whole/stock_whole"):
+            for k in (
+                "ew_lent/stock_lent",
+                "w_lent/stock_lent",
+                "ew_whole/stock_whole",
+                "w_whole/stock_whole",
+            ):
                 pt, lo, hi = gr[k]
                 print(f"guard {g:8s} api_s {k:20s} {pt:.5f} [{lo:.5f}, {hi:.5f}]")
     print("VERDICT", decision(by_corpus))

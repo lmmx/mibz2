@@ -1286,8 +1286,7 @@ struct Buffer {
                 return None;
             }
             if s.inverse.supports_post_rle() {
-                buf.pre.clear();
-                buf.pre.reserve(n);
+                buf.pre.reserve(n.saturating_sub(buf.pre.len()));
                 let (done, post_crc) =
                     s.inverse.invert_runs_post_rle(&s.runs, n, ptr, &mut buf.pre, k);
                 if !done {

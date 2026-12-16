@@ -4,14 +4,14 @@
   "investigation": "decoder-composition--interval-rle1-tilecrc-production",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "350afcf316ae182524b31350907759e48eabca6d",
-    "baseline": "682f189a82e3dad5a4899b9e09965ac04320da85"
+    "candidate": "01b37ec0f39e1a7d9bbbd887a00d5978b10d1b0c",
+    "baseline": "a264d6e965dd982982eafc67d75472ea60091b70"
   },
-  "note": "Unpinned i9-10900K 10T factored comparison on v0.5.31 master of safe zero-TLS interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + zero-copy 16-code register-packed wide-bitmask collective spelling with packed-u16 evacuation (EW, forbid(unsafe_code)) vs constituents (W, E) and unmodified stock on Wikidata x4 (838,800,784 B, resident BzReader::parallel_in_memory lent and complete contiguous v0.5.31 direct-placement decode_parallel) plus five guard corpora (text, runs, pattern, records, random). 4 batches x 4 measured rounds + 1 warmup (16 pairs/cell, 180 invocations/batch, shared-target cold build in Batch 0, batch_seconds=900, budget_seconds=2400). See research/composition-probes/interval-rle1-tilecrc-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence.",
+  "note": "Unpinned i9-10900K 10T symmetric 2x2 factorial comparison on v0.5.31 master of safe zero-TLS interval-certified pre-tour RLE1 + L2-hot 32 KiB tile-CRC + zero-copy 16-code register-packed wide-bitmask collective spelling with packed-u16 evacuation (EW, forbid(unsafe_code)) vs constituents (W, E) and unmodified stock across BOTH resident BzReader::parallel_in_memory lent (stock_lent, w_lent, e_lent, ew_lent) AND complete contiguous v0.5.31 direct-placement decode_parallel (stock_whole, w_whole, e_whole, ew_whole) on Wikidata x4 (838,800,784 B) plus five guard corpora (text, runs, pattern, records, random). 4 batches x 3 measured rounds + 1 warmup (12 paired rounds/cell, 192 invocations/batch, 4 shared-target cold builds in Batch 0, batch_seconds=1000, budget_seconds=2400). See research/composition-probes/interval-rle1-tilecrc-production/README.md for the frozen decision rule. Use score.py --carry PIN before dispatch and score.py BUNDLE PIN after final evidence.",
   "batches": 4,
-  "rounds_per_batch": 4,
+  "rounds_per_batch": 3,
   "warmups": 1,
-  "batch_seconds": 900,
+  "batch_seconds": 1000,
   "budget_seconds": 2400,
   "measure": {
     "ab": "target/release/examples/ab",
@@ -29,6 +29,8 @@
       "e_lent@research/composition-probes/interval-rle1-tilecrc-production/child.sh",
       "ew_lent@research/composition-probes/interval-rle1-tilecrc-production/child.sh",
       "stock_whole@research/composition-probes/interval-rle1-tilecrc-production/child.sh",
+      "w_whole@research/composition-probes/interval-rle1-tilecrc-production/child.sh",
+      "e_whole@research/composition-probes/interval-rle1-tilecrc-production/child.sh",
       "ew_whole@research/composition-probes/interval-rle1-tilecrc-production/child.sh"
     ],
     "threads": [
@@ -69,7 +71,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/interval-rle1-tilecrc-production/child.sh": "447e2cbf7a7f9c4b179089a5bdec9c7b2bf649ada310dc6cd1d7bf3c9d71edb7"
+      "research/composition-probes/interval-rle1-tilecrc-production/child.sh": "946a4bfc272e9241176fc49e63a7048e9066b522cba8ad59e665280e4cc8f1d3"
     }
   }
 }

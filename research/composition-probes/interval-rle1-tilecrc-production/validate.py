@@ -1,4 +1,4 @@
-"""Validate all six compiled external arms and four batches of `bench-interval-rle1-tilecrc-i9`."""
+"""Validate all eight compiled external arms and four batches of `bench-interval-rle1-tilecrc-i9`."""
 from __future__ import annotations
 
 import hashlib
