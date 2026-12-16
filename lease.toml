@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can #3481's earned BWT rank intervals and guarded count substitution turn OSF Phase 1 into an exact-length unfinished block whose retained u16 pages and dictionary move into the ordinary contiguous placement queue, so the first spelling and tile CRC discharge directly in the final output slice with no evacuation, materialized pre-output, or second copy? Keep #3481's evidence, cumulative 250 timed-child budget (194 already used), exact errors and stock recovery. Compare the 0.5.31 actual and forced direct routes, isolating acquired edits from delayed spelling. No qualification, release port, or queue action."
 checkpoint = "research/bwt-interval-rle1-tilecrc-spell"
 base = "36f630fede3cc69cb7c5995becd1f69a59a372b8"
-released = false
+released = true
