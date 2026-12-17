@@ -1,0 +1,17 @@
+text.bz2                     comp=   1191795 dec=   7937675 cands=   8 heavy=   7 req_w= 9 eff_w= 4 gate_calls=  0 gate_peak= 0 fb=false OK
+text-x8.bz2                  comp=   9534360 dec=  63501400 cands=  64 heavy=  56 req_w= 9 eff_w= 6 gate_calls=  0 gate_peak= 0 fb=false OK
+wikidata.bz2                 comp=  11854933 dec= 209700196 cands= 431 heavy=   0 req_w= 9 eff_w= 9 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_docs_md.bz2          comp=   4056249 dec=  15000000 cands=  17 heavy=  17 req_w= 9 eff_w= 6 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_json_struct.bz2      comp=    326813 dec=  20687350 cands=  23 heavy=   0 req_w= 9 eff_w= 9 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_json_struct_x4.bz2   comp=   1307252 dec=  82749400 cands=  92 heavy=   0 req_w= 9 eff_w= 9 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_level1_rs.bz2        comp=   1570411 dec=   8247482 cands=  69 heavy=   0 req_w= 9 eff_w= 9 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_mixed.bz2            comp=  12861798 dec=  51134832 cands=  57 heavy=  33 req_w= 9 eff_w= 9 gate_calls= 33 gate_peak= 6 fb=false OK
+heldout_onebyte.bz2          comp=        49 dec=   5000000 cands=   1 heavy=   0 req_w= 9 eff_w= 1 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_py_toml.bz2          comp=   1112102 dec=   5097351 cands=   6 heavy=   5 req_w= 9 eff_w= 6 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_random.bz2           comp=   7231387 dec=   7200000 cands=   9 heavy=   8 req_w= 9 eff_w= 5 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_runs.bz2             comp=      8126 dec=   5380000 cands=   1 heavy=   0 req_w= 9 eff_w= 1 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_small_1blk.bz2       comp=    111793 dec=    850000 cands=   1 heavy=   0 req_w= 9 eff_w= 1 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_small_2blk.bz2       comp=    224146 dec=   1750000 cands=   2 heavy=   1 req_w= 9 eff_w= 2 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_small_4blk.bz2       comp=    467504 dec=   3550000 cands=   4 heavy=   3 req_w= 9 eff_w= 4 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_src_rs.bz2           comp=   1247349 dec=   8247482 cands=   8 heavy=   8 req_w= 9 eff_w= 4 gate_calls=  0 gate_peak= 0 fb=false OK
+heldout_src_rs_x4.bz2        comp=   4989396 dec=  32989928 cands=  32 heavy=  32 req_w= 9 eff_w= 6 gate_calls=  0 gate_peak= 0 fb=false OK
