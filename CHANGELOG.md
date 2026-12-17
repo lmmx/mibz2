@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
+
+### Performance
+
+- Wikidata at ten unpinned workers on the i9 decodes in 0.910x API time (95% interval 0.895-0.925) at 4x and 0.907x (0.883-0.931) at 1x, 160.4 to 145.6 ms and 5.22 to 5.76 GB/s for 838,800,784 output bytes, against 0.5.32 (twenty threads 0.912x); text x8 is 1.017x (0.991-1.045), not a confirmed change, and text and random are unchanged.
 ## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
 
 ### Performance
