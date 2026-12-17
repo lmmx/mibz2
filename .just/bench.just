@@ -2700,6 +2700,10 @@ validate-bench-cross-stage-spell-direct-i9:
 validate-bench-interval-rle1-tilecrc-i9:
     python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
 
-# Both batch plans and all four compiled arms of the #3481 deferred interval tour follow-up.
+# Both batch plans and all four compiled arms of the PackedQuantumV4 + UninitOut + SelfDesc16 + ord_regw_pre comparison.
+validate-bench-packed-quantum-uninit-spell-i9:
+    python3 -B research/composition-probes/packed-quantum-uninit-spell/validate.py
+
+# Both batch plans and all four compiled arms of the Q3 deferred interval tour comparison.
 validate-bench-deferred-interval-tour-i9:
     python3 -B research/composition-probes/bwt-interval-rle1-tilecrc-spell/i9/validate.py
