@@ -5,11 +5,11 @@
   "custodian": "5d7778bdb7df86ff",
   "custody_deadline": "2026-12-17T16:30:19Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; shared preference: architectural leads for the release after 0.5.33 (wall-clock limit after the deferred tour; scan/placement, link avoidance, early length/CRC). All 3 started, no refusal. Custody deadline 16:30:19Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3. 14:40Z overlap check: all three peers acquired distinctly named but substantially overlapping holds on the post-deferred-tour wall question (qbase-wall-budget, x4-core-ms-ledger, direct-route-wall-ledger); identical factual notice sent to each, no assignment (claim CAS refuses exact names only; same pattern as run 20261206T182045Z-20dde1). All running. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-17T14:30:19Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-17T14:30:55Z"
+  "updated_at": "2026-12-17T14:39:47Z"
 }
