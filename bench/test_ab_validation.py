@@ -25,29 +25,53 @@ class Validation(unittest.TestCase):
     def ab(self, *args):
         return subprocess.run([AB, *args], cwd=self.work, capture_output=True, text=True, timeout=5)
 
-    def test_recalibration_rejects_missing_oce_and_dp_before_any_row(self):
-        # The failed 0.5.29 recipe used these names with a build that lacked
-        # the eager occupancy and dispatch routes. A valid arm comes first.
-        for name in ("mibz2-oce-6-24", "mibz2-dp-pool-from-10", "mibz2-dp-stream"):
-            with self.subTest(name=name):
-                arms = f"mibz2-occ-6-24,{name}"
-                call = (
-                    "run",
-                    str(self.rows),
-                    "--arms",
-                    arms,
-                    "--threads",
-                    "6",
-                    "--rounds",
-                    "1",
-                    "wikidata.bz2",
-                )
-                for args in (call, ("validate", *call), ("child", name, "6", "wikidata.bz2")):
+    def test_recalibration_supports_eager_and_reader_routes(self):
+        arms = "mibz2-occ-6-24,mibz2-oce-6-24,mibz2-inmem,mibz2-mem"
+        listed = self.ab("validate", "--arms", arms)
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertEqual(listed.stdout.splitlines(), ["ab validate/1 parallel"] * 4)
+        checked = self.ab(
+            "validate", "run", self.rows, "--arms", arms, "--threads", "6,10", "absent.bz2"
+        )
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        self.assertFalse(self.rows.exists())
+
+    def test_recalibration_rejects_bad_arms_before_any_row(self):
+        # Put a supported arm first. Invalid plans must fail before the first
+        # child or output open, independently of every other subtest.
+        for index, name in enumerate(
+            (
+                "mibz2-oce-0-24",
+                "mibz2-oce-6-0",
+                "mibz2-oce-6",
+                "mibz2-oce-6-24-1",
+                "mibz2-dp-pool-from-10",
+                "mibz2-dp-stream",
+            )
+        ):
+            for mode in ("run", "validate", "child"):
+                with self.subTest(name=name, mode=mode):
+                    rows = self.work / f"rejected-{index}-{mode}.jsonl"
+                    args = (
+                        "run",
+                        rows,
+                        "--arms",
+                        f"mibz2-occ-6-24,{name}",
+                        "--threads",
+                        "6",
+                        "--rounds",
+                        "1",
+                        "wikidata.bz2",
+                    )
+                    if mode == "validate":
+                        args = ("validate", *args)
+                    elif mode == "child":
+                        args = ("child", name, "6", "wikidata.bz2")
                     result = self.ab(*args)
                     self.assertEqual(result.returncode, 2, result.stderr)
                     self.assertIn(name, result.stderr)
                     self.assertEqual(result.stdout, "")
-                    self.assertFalse(self.rows.exists())
+                    self.assertFalse(rows.exists())
 
     def test_validate_accepts_a_plan_without_a_corpus_or_output(self):
         run = self.ab(
