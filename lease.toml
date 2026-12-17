@@ -1,0 +1,10 @@
+id = "performance-model"
+holder = "claude-code"
+instance = "a8ae90a02b3f5d3b"
+session = "a95f77567811"
+claimed_at = "2026-12-17T22:38:20+00:00"
+expires = "2026-12-18T10:38:20+00:00"
+owned_paths = ["research/performance-model/", "docs/journal/2026-12-17-performance-model/"]
+mechanisms = ["release-reconstructed-performance-model"]
+base = "60f0d155f4be5e835ef781bcd5e726fd3d93ee87"
+released = false
