@@ -18142,7 +18142,7 @@ mibz2's development is recorded in dated entries in [docs/journal/](<https://git
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-203 works cited and 528 screened, from 58 journal entries.
+211 works cited and 528 screened, from 60 journal entries.
 
 ## What the research used
 
@@ -18334,6 +18334,8 @@ Works the journal reads, discusses or relies on, newest first.
   The move structure: LF in constant time per step from O(r) space, by balancing run intervals. Adopted as the run-length ψ question ([\#42](<https://github.com/lmmx/mibz2/pull/42>)). A branchless balanced move representation at about 0.701× packed-edge routing bytes beat the run-coded consumer but not packed edges warm (situation report, 6 December).
 - **Subpath queries on compressed graphs: A survey**. N. Prezza (2021).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- *Title not recorded.* (2021). arXiv preprint. [arXiv:2107.04663](<https://arxiv.org/abs/2107.04663>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Cartesian and Lyndon trees**. Maxime Crochemore, Luís M.S. Russo (2020). Theoretical Computer Science. [doi:10.1016/j.tcs.2018.08.011](<https://doi.org/10.1016/j.tcs.2018.08.011>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Compressed Orthogonal Search on Suffix Arrays with Applications to Range LCP**. Kotaro Matsuda, Kunihiko Sadakane, Tatiana Starikovskaya, Masakazu Tateshita (2020). LIPIcs 161, CPM 2020, 23:1–23:13. [doi:10.4230/lipics.cpm.2020.23](<https://doi.org/10.4230/lipics.cpm.2020.23>)  
@@ -18542,12 +18544,20 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **On Unicursal Paths in a Network of Degree 4**. W. T. Tutte, C. A. B. Smith (1941). The American Mathematical Monthly. [doi:10.1080/00029890.1941.11991103](<https://doi.org/10.1080/00029890.1941.11991103>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- **A Cost-Aware Logical Framework**. (year unknown). [doi:10.1145/3498670](<https://doi.org/10.1145/3498670>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **a study of \*Myxococcus xanthus**. (year unknown). [www.nature.com](<https://www.nature.com/articles/srep26005>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Adams et al., "Learning to Optimize Halide with Tree Search and Random Programs"**. (year unknown). [doi:10.1145/3306346.3322967](<https://doi.org/10.1145/3306346.3322967>)  
+  Cited in [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
 - **AMAC paper**. (year unknown). [www.vldb.org](<https://www.vldb.org/pvldb/vol9/p252-kocberber.pdf>)  
   Cited in [2026-10-27-mlp-scheduling-and-run-structures](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md>), [2026-10-29-expert-review](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-expert-review.md>), [2026-10-29-literature-study](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-literature-study.md>).
+- **Analyzing System Performance with Probabilistic Performance Annotations**. (year unknown). [doi:10.1145/3342195.3387554](<https://doi.org/10.1145/3342195.3387554>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Assemblage — J. Macgregor Wise**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/abs/gilles-deleuze/assemblage/59105F070FCF36FC9061B54909317404>)  
   Cited in [2026-12-02-adaptive-computational-assemblage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-adaptive-computational-assemblage.md>).
+- **Asserting Performance Expectations**. (year unknown). [doi:10.1109/sc.2002.10046](<https://doi.org/10.1109/sc.2002.10046>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Austin’s account of uptake**. (year unknown). [academic.oup.com](<https://academic.oup.com/book/5162/chapter-abstract/147782891>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Block-Sorting Compression**. M. Burrows (year unknown).  
@@ -18556,14 +18566,20 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>).
 - **Cambridge Core**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/journals/ergodic-theory-and-dynamical-systems/article/abs/deviation-for-interval-exchange-transformations/771C6A6170821CE64112CA01F3528005>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Capturing Performance Assumptions using Stochastic Performance Logic**. (year unknown). [doi:10.1145/2188286.2188345](<https://doi.org/10.1145/2188286.2188345>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Clustering words and interval exchanges, J. Integer Seq. 16 (2013) 13.2.1**. (year unknown). [cs.uwaterloo.ca](<https://cs.uwaterloo.ca/journals/JIS/VOL16/Zamboni/zamboni2.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>), [2026-12-08-routing-and-spelling](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-routing-and-spelling>).
+- **Decalf: A Directed, Effectful Cost-Aware Logical Framework**. (year unknown). [doi:10.1145/3632852](<https://doi.org/10.1145/3632852>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Grothendieck’s relative viewpoint**. (year unknown). [www.numdam.org](<https://www.numdam.org/item/PMIHES_1961__8__5_0>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Ho et al. (2013)**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC4230489>)  
   Cited in [2026-12-11-gliding-research-relay](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-11-gliding-research-relay.md>).
 - **P. Berk et al**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/services/aop-cambridge-core/content/view/37C2F96CAB5E86B4120EBC847BAFA745/S014338572610282Xa.pdf/on_the_ergodicity_of_antisymmetric_skew_products_with_singularities_and_its_applications.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>), [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
 - **prefix-free parsing**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6534911>)  
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
