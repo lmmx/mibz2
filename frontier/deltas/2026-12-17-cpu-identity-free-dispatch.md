@@ -1,7 +1,7 @@
 claim: cpu-identity-free-dispatch
 by: claude-code
-outcome: review
-evidence: tests/cpu_identity.rs, src/parallel.rs (`trimmed`, `whole_output_workers`, `with_general_from`)
+outcome: partial
+evidence: tests/cpu_identity.rs, research/composition-probes/general-dispatch-i9/README.md, bench/cooperative/bench-general-dispatch-i9.json
 verdict: pending
 
 **The dispatch no longer reads CPU identity.** Inventory of what identity gated, and what replaces it:
@@ -16,7 +16,7 @@ The guard is `tests/cpu_identity.rs`. It scans non-test code in `src/` for ident
 
 On the i9 the rules reproduce the old cells exactly, deterministically in tests. Measurement is pending:
 - `ab` gains `ARM+general` and `ARM+older` (`with_general_from(1)` and `usize::MAX`) and `--cores T=N` (every CPU of the first N cores).
-- An i9 recipe: whole machine, and 4, 6 and 8 whole cores, general against older, branch against master.
+- An i9 recipe, registered before data (`bench-general-dispatch-i9`, candidate 5004c300; `research/composition-probes/general-dispatch-i9/`): the whole machine and 4, 6 and 8 whole cores, general against older, and the shipped route against master's own build (c85b6d2c). It needs an independent review of its registration, then a ready signal and a queue row behind the 0.5.33 release rows.
 - A CI comparison on the free runners (2 cores × 2 SMT: only the whole-output route differs, at 4 threads).
 
 The thresholds stay at ten cores until that evidence says otherwise. `SHARED_FROM_CORES` and `DIRECT_FROM_CORES` stay where they are unless the i9's restricted runs support fewer cores.

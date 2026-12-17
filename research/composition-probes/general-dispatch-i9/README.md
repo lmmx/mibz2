@@ -26,7 +26,7 @@ Two questions:
 
 | | |
 |---|---|
-| pin | the PR head that carries this directory; `git diff --quiet <registered pin> <dispatched pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/general-dispatch-i9` must hold |
+| pin | `5004c300` (the code) or a later pin of this PR where `git diff --quiet 5004c300821d1a9c8e9669aa0821a709b1da9089 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/general-dispatch-i9/child.sh research/composition-probes/general-dispatch-i9/score.py research/composition-probes/general-dispatch-i9/wikidata-x4.concat` must hold (this README may change) |
 | arms | `child.sh`: `general-stream` / `older-stream` (the pin's `mibz2+general` / `mibz2+older`), `general-whole` / `older-whole` (`mibz2-whole+general` / `+older`), `master-stream` / `master-whole` (c85b6d2c's own `ab`, `mibz2` / `mibz2-whole`, built once by `child.sh` into a cache keyed by both commits and the compiler) |
 | placement | each run on every CPU of the first N cores (`ab cores-list N`, set by `child.sh` with `taskset`): 4 and 8 threads on 4 cores, 6 and 12 on 6, 16 on 8, 10 and 20 on all 10 (the whole machine) |
 | files | `corpora/wikidata.bz2` (82f65ace…), `wikidata-x4.concat` (its four copies, c98e9a39…; the base reads a materialised copy of the same bytes), text (ef63d469…), random (69a37c69…) |

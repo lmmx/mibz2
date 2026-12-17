@@ -1,6 +1,6 @@
 id = "cpu-identity-free-dispatch"
 title = "Remove CPU identity from the library's dispatch: general properties only"
-kind = "engineering"
+kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
