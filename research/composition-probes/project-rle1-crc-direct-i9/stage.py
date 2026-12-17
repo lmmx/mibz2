@@ -11,6 +11,10 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PROBE = HERE.relative_to(ROOT)
+# The source inputs come from released v0.5.32, the tree `baseline-0531.patch` was written
+# against, not from HEAD: the patch reverses that tree to 0.5.31, so a later change to src/
+# (the 0.5.33 Qbase port) must not move the probe's baseline. The probe's own files stay at HEAD.
+V0532 = "5d90372e61ac18445aeae3bed08ead16aebf898e"
 V0531_SRC_SHA256 = "7a2b91f991caaf19610b70bb273dd9744534b927af9f37263430afc43c2c11a3"
 PROJECT_SRC_SHA256 = "40965062f967c836727a9edf015dff7d2113cf36e52fdcc212f818dc6b4c5510"
 
@@ -82,7 +86,11 @@ def stage(dest: Path, kind: str) -> None:
     if ROOT / "target" not in dest.parents:
         raise ValueError("stage inside target/")
     dest.mkdir(parents=True)
-    archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, str(PROBE)], cwd=ROOT)
+    if subprocess.run(["git", "cat-file", "-e", f"{V0532}^{{commit}}"], cwd=ROOT).returncode:
+        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", V0532], cwd=ROOT, check=True)
+    archive = subprocess.check_output(["git", "archive", V0532, *INPUTS], cwd=ROOT)
+    subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
+    archive = subprocess.check_output(["git", "archive", "HEAD", str(PROBE)], cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
     probe = dest / PROBE
 
