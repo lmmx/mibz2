@@ -11,4 +11,4 @@ question = "Compare caller-supplied output buffer reuse (try_decode_into / Vec r
 draws_on = ["parallel-decoder-pool-and-sysfs-cache@f49c30fab1ecfbb9b30e69b96be99b070da2b29d"]
 checkpoint = "research/reuse-memory-between-decodes"
 base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
-released = false
+released = true
