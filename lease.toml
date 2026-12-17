@@ -11,4 +11,4 @@ question = "Bring the deferred interval tour (#3612) to BzReader::parallel_in_me
 draws_on = ["src/read.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/pooled.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/out_tail_tour.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/out_tail_tour/program.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/interval_rle.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/placed/contiguous.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d"]
 checkpoint = "research/deferred-tour-parallel-in-memory"
 base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
-released = false
+released = true
