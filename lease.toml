@@ -11,4 +11,4 @@ question = "Can pre-construction strip-to-strip chain and endpoint-aligned peel 
 draws_on = ["research/composition-probes/qbase-wall-budget@457d32c0b932e34f2824e72a2a30acda38edf4fe", "src/open/endpoint/out_scratch_flat.rs@457d32c0b932e34f2824e72a2a30acda38edf4fe", "src/open.rs@457d32c0b932e34f2824e72a2a30acda38edf4fe", "c813435830862f0e54c1d60e603efb6d2aff0bab:research/composition-probes/paired-gap-endpoint"]
 checkpoint = "research/open-strip-chain-precollapse"
 base = "457d32c0b932e34f2824e72a2a30acda38edf4fe"
-released = false
+released = true
