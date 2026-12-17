@@ -76,7 +76,7 @@ destination before the epoch, outside the workers, so the fault share can be rea
 | front (MTF/RLE2 runs) | 0.18 | 9% | +13% | instruction-bound |
 | Open first pass (strips, out-queues) | 0.20 | 10% | +15% | construction |
 | strip image order | 0.01 | 0.4% | | — |
-| induction (endpoint dictionary) | 0.34 | 17% | +10% | construction |
+| induction (endpoint dictionary) | 0.34 | 17% | +10% | construction, split below |
 | wiring of links | 0.10 | 5% | +9% | link avoidance |
 | exact edited length (`interval_rle`) | 0.02 | 1.2% | | already cheap |
 | deferred tour (chase to page tape) | 0.16 | 8% | +24% | memory-latency bound |
@@ -85,6 +85,13 @@ destination before the epoch, outside the workers, so the fault share can be rea
 | first-touch page faults (4 KiB) | 0.33 | 16% | grows | relocation is not removal |
 | candidate scan (parallel /W) | 0.05 | 2.5% | | — |
 | **total** | **≈2.0** | | | |
+
+**Inside induction** (`induced_out_scratch_flat_with`, `raw/h1.jsonl.gz`, prefaulted, 3 reps,
+all 932 programs marked): node build for both orders 0.06, **elimination 0.20** (10% of the
+call), bottom assignment 0.007, and band sealing/inline dictionary 0.07 ns/B. The link family
+comprises node build, elimination, wiring and the tour chase. Together they are about 0.51 ns/B,
+or 26%. That is the most construction avoidance could remove if it skipped every link and kept
+the output order some other way. Paired-gap's ceiling is elimination alone, about 10%.
 
 Store floors on the same VM (`floor.c`): memcpy into prefaulted memory 0.12–0.14 ns/B,
 non-temporal stores 0.06–0.07, fault-only touch 0.39–0.44 ns/B. Spelling therefore costs
@@ -116,9 +123,10 @@ representation that removes induction outright.
 
 ## Next decisive tests (for the release after 0.5.33)
 
-1. **Induction census inside `induced_shipped`.** It is the largest term at 17%. Split it per
-   band and per word class before any paired-gap or contraction port. Price #3449's paired
-   gap against this term, not against the strip: a 7% strip gain is at most 1.2% of the call.
+1. **Elimination is the target inside induction** (0.20 ns/B, 10%; done above). A paired-gap or
+   contraction port must be priced against the whole link family (26%), not against its own
+   kernel. #3449's exploratory 7% on supplied strips is worth at most about 0.7–1.8% of the call.
+   It needs a mechanism that also removes node build, wiring or the chase.
 2. **Write path at the direct destination.** Pair (a) 2 MiB destination pages, the #3478
    mechanism re-pinned to the qbase direct route, against (b) unchanged 4 KiB pages, with
    W=10 system time and minor faults recorded. Separately, test spelling with non-temporal
@@ -145,7 +153,7 @@ checks once per process that the attempt is accepted and byte-identical to `mibz
 on all four copies.
 
 Raw records (`raw/*.jsonl.gz`, read directly by `analyse.py`): `w1`/`w4` are the coarse census; `f*` add the build/length/chase/CRC
-marks; `g*` add the first-pass/strip/induction split; `-pre` is the prefaulted destination;
+marks; `g*` add the first-pass/strip/induction split; `h1` splits induction (nodes, elimination, bottoms, sealing); `-pre` is the prefaulted destination;
 `-thp` is glibc `hugetlb=1`. The machine is a 4-vCPU Intel Xeon VM at 2.10 GHz with AVX2,
 BMI2 and CLMUL, THP set to `madvise`, and glibc 2.39. Each heavy step held the host-local
 lock `/tmp/mibz2-heavy.lock`.

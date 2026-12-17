@@ -168,7 +168,7 @@ def do_replay(path, ws):
 def fine(path):
     """Deferred-tour blocks only, ns per output byte: build, edited length, chase, spell, CRC."""
     for r in load(path):
-        acc = dict(huff=0.0, front=0.0, pass1=0.0, strips=0.0, induce=0.0, wire=0.0, length=0.0, chase=0.0, fin=0.0, crc=0.0)
+        acc = dict(huff=0.0, front=0.0, pass1=0.0, strips=0.0, nodes=0.0, elim=0.0, bottom=0.0, seal=0.0, induce=0.0, wire=0.0, length=0.0, chase=0.0, fin=0.0, crc=0.0)
         out = 0
         for th in r["threads"]:
             fins = [e for e in th["evs"] if e[0] == 2]
@@ -178,8 +178,17 @@ def fine(path):
                     h, f, i, b, ln = m[:5]
                     acc["huff"] += h - t0
                     acc["front"] += f - h
-                    if len(m) > 5 and None not in m[5:]:
-                        p1, sp, ind = m[5:]
+                    if len(m) > 8 and None not in m[5:]:
+                        p1, sp, ind, nd, el, bt = m[5:]
+                        acc["pass1"] += p1 - f
+                        acc["strips"] += sp - p1
+                        acc["nodes"] += nd - sp
+                        acc["elim"] += el - nd
+                        acc["bottom"] += bt - el
+                        acc["seal"] += ind - bt
+                        acc["wire"] += b - ind
+                    elif len(m) > 5 and None not in m[5:8]:
+                        p1, sp, ind = m[5:8]
                         acc["pass1"] += p1 - f
                         acc["strips"] += sp - p1
                         acc["induce"] += ind - sp

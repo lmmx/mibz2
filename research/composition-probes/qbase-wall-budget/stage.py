@@ -48,8 +48,9 @@ pub mod qwb {
         pub t1: Instant,
         /// plan only: after the Huffman read, after the front, after inversion/program,
         /// after Open's capped construction, after the exact edited length,
-        /// after Open's first pass, after the strip image order, after induction
-        pub m: [Option<Instant>; 8],
+        /// after Open's first pass, after the strip image order, after induction,
+        /// inside induction: after the two orders' nodes, after elimination, after bottoms
+        pub m: [Option<Instant>; 11],
         /// finish only: ns inside the CRC folds
         pub crc: u64,
     }
@@ -64,7 +65,7 @@ pub mod qwb {
 
     thread_local! {
         pub static LOCAL: RefCell<Vec<Ev>> = const { RefCell::new(Vec::new()) };
-        pub static MARKS: RefCell<([Option<Instant>; 8], u8)> = const { RefCell::new(([None; 8], 0)) };
+        pub static MARKS: RefCell<([Option<Instant>; 11], u8)> = const { RefCell::new(([None; 11], 0)) };
     }
     thread_local! {
         pub static CRC_NS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
@@ -88,8 +89,8 @@ pub mod qwb {
     pub fn route(r: u8) {
         MARKS.with(|m| m.borrow_mut().1 = r);
     }
-    pub fn take_marks() -> ([Option<Instant>; 8], u8) {
-        MARKS.with(|m| std::mem::replace(&mut *m.borrow_mut(), ([None; 8], 0)))
+    pub fn take_marks() -> ([Option<Instant>; 11], u8) {
+        MARKS.with(|m| std::mem::replace(&mut *m.borrow_mut(), ([None; 11], 0)))
     }
     pub fn push(ev: Ev) {
         LOCAL.with(|l| l.borrow_mut().push(ev));
@@ -160,7 +161,7 @@ def stage_contiguous(t: str) -> str:
             let w0 = std::time::Instant::now();
             let job = self.take();
             let w1 = std::time::Instant::now();
-            qwb::push(qwb::Ev { kind: 0, route: 0, block: u32::MAX, len: 0, t0: w0, t1: w1, m: [None; 8], crc: 0 });
+            qwb::push(qwb::Ev { kind: 0, route: 0, block: u32::MAX, len: 0, t0: w0, t1: w1, m: [None; 11], crc: 0 });
             let Some(job) = job else { break };
             match job {
                 Work::Plan(i, mut buf) => {
@@ -182,7 +183,7 @@ def stage_contiguous(t: str) -> str:
                         return None;
                     }
                     let f1 = std::time::Instant::now();
-                    qwb::push(qwb::Ev { kind: 2, route: 0, block: u32::MAX, len: n, t0: f0, t1: f1, m: [None; 8], crc: qwb::crc_take() });""", "worker loop finish")
+                    qwb::push(qwb::Ev { kind: 2, route: 0, block: u32::MAX, len: n, t0: f0, t1: f1, m: [None; 11], crc: qwb::crc_take() });""", "worker loop finish")
     # Per-worker flush around the run closure.
     t = sub(t, """        let run = |decoder: &mut Decoder| {""", """        let run = |decoder: &mut Decoder, worker: usize| {
             let sched0 = qwb::sched();""", "run closure head")
@@ -309,6 +310,26 @@ def main() -> None:
         stats.bands = self.bands.len();
         // the image order and the arena are dead from here""", "induced mark")
     o.write_text(ot)
+    x = dest / "src/open/endpoint/out_scratch_flat.rs"
+    whole = x.read_text()
+    cut = whole.index("    fn induced_out_scratch_flat_with<L: Links>(")
+    head, xt = whole[:cut], whole[cut:]
+    xt = sub(xt, """        let (mut remaining, mut steps) = (n, 0);
+        let spirals = widest > CERTIFIED_WIDTH;""", """        crate::placed::contiguous::qwb::mark(8);
+        let (mut remaining, mut steps) = (n, 0);
+        let spirals = widest > CERTIFIED_WIDTH;""", "nodes mark")
+    xt = sub(xt, """        stats.steps = steps;
+        if e.tape.failed {
+            return None;
+        }
+        e.assign_bottom(stats.retained as u32);""", """        stats.steps = steps;
+        crate::placed::contiguous::qwb::mark(9);
+        if e.tape.failed {
+            return None;
+        }
+        e.assign_bottom(stats.retained as u32);
+        crate::placed::contiguous::qwb::mark(10);""", "eliminate marks")
+    x.write_text(head + xt)
     g = dest / "src/open/out_tail_tour/program.rs"
     gt = g.read_text()
     gt = sub(gt, """        if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
