@@ -1067,6 +1067,18 @@ def main() -> None:
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
     osf = dest / "src/open/endpoint/out_scratch_flat.rs"
     osf.write_text(patch_osf(osf.read_text(), arm))
+    # Expose the exact Qbase direct contiguous decode_parallel attempt on VM (as in #3622 qbase-wall-budget)
+    # because `pool_workers_here` gates on physical i9-10900K topology.
+    cont = dest / "src/placed/contiguous.rs"
+    cont.write_text(sub(cont.read_text(), "pub(crate) mod budget;", "pub mod budget;", "budget visibility"))
+    bud = dest / "src/placed/contiguous/budget.rs"
+    bud.write_text(
+        bud.read_text()
+        + "\n/// Research entry (staged copies only): direct Qbase contiguous decode_parallel attempt.\n"
+        + "pub fn oscp_attempt(data: &[u8], workers: usize) -> Option<(Vec<u8>, usize)> {\n"
+        + "    attempt_budget(data, workers, MAX_OUTPUT)\n"
+        + "}\n"
+    )
     if arm in ("M1_L12", "M1_L8"):
         new_lim = 12 if arm == "M1_L12" else 8
         op = dest / "src/open.rs"

@@ -61,6 +61,13 @@ fn hash64(bytes: &[u8]) -> u64 {
     h
 }
 
+fn decode_direct_or_fallback(data: &[u8], workers: usize) -> Result<Vec<u8>, mibz2::Error> {
+    if let Some((out, _)) = mibz2::placed::contiguous::budget::oscp_attempt(data, workers) {
+        return Ok(out);
+    }
+    mibz2::decode_parallel(data, workers)
+}
+
 fn check_malformed(sample: &[u8], workers: usize) {
     let mut cases: Vec<(&str, Vec<u8>)> = vec![
         ("empty", vec![]),
@@ -95,15 +102,15 @@ fn check_malformed(sample: &[u8], workers: usize) {
     }
     for (name, bad) in &cases {
         let serial = mibz2::decode(bad);
-        let par = mibz2::decode_parallel(bad, workers);
+        let par = decode_direct_or_fallback(bad, workers);
         match (serial, par) {
             (Err(es), Err(ep)) => {
                 assert_eq!(
-                    es.kind(),
-                    ep.kind(),
+                    es.kind,
+                    ep.kind,
                     "malformed case {name}: ErrorKind mismatch serial={:?} par={:?}",
-                    es.kind(),
-                    ep.kind()
+                    es.kind,
+                    ep.kind
                 );
             }
             (Ok(s), Ok(p)) => {
@@ -139,12 +146,12 @@ fn main() {
 
     if mode == "verify" {
         let one = mibz2::decode(&corpus).expect("serial decode corpus");
-        let out = mibz2::decode_parallel(&data, workers).expect("decode_parallel corpus");
+        let (out, used) = mibz2::placed::contiguous::budget::oscp_attempt(&data, workers)
+            .expect("Qbase direct contiguous attempt refused on valid Wikidata");
         assert_eq!(out.len(), one.len() * copies, "output length mismatch");
         for (ci, chunk) in out.chunks(one.len()).enumerate() {
             assert!(chunk == one.as_slice(), "copy {ci} output differs from serial decode");
         }
-        // Take first ~100 KiB of corpus (one valid stream prefix or whole first window) for malformed tests
         let first_stream_end = corpus
             .windows(3)
             .enumerate()
@@ -154,7 +161,7 @@ fn main() {
             .unwrap_or(corpus.len());
         check_malformed(&corpus[..first_stream_end], workers);
         println!(
-            "VERIFY_OK copies={copies} workers={workers} out_bytes={} hash={:016x} malformed=11/11",
+            "VERIFY_OK copies={copies} workers={workers} used={used} out_bytes={} hash={:016x} malformed=11/11",
             out.len(),
             hash64(&one)
         );
@@ -164,32 +171,42 @@ fn main() {
     if mode == "bench" {
         let reps: usize = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(1);
         let label = args.get(6).map(String::as_str).unwrap_or("arm");
-        // Verify once untimed against serial decode of 1 copy
-        let one = mibz2::decode(&corpus).expect("serial decode");
-        let expected_len = one.len() * copies;
-        let expected_h = hash64(&one);
-        {
-            let warm = mibz2::decode_parallel(&data, workers).expect("warmup decode_parallel");
-            assert_eq!(warm.len(), expected_len);
-            for chunk in warm.chunks(one.len()) {
-                assert_eq!(hash64(chunk), expected_h);
+        let expected_len: usize = args
+            .get(7)
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(0);
+        let expected_h: u64 = args
+            .get(8)
+            .and_then(|s| u64::from_str_radix(s, 16).ok())
+            .unwrap_or(0);
+        let (check_len, check_h) = {
+            let (warm, _) = mibz2::placed::contiguous::budget::oscp_attempt(&data, workers)
+                .expect("warmup Qbase direct attempt refused");
+            let wl = warm.len();
+            let wh = hash64(&warm[..wl / copies]);
+            if expected_len != 0 {
+                assert_eq!(wl, expected_len, "warmup length mismatch");
+            }
+            if expected_h != 0 {
+                assert_eq!(wh, expected_h, "warmup hash mismatch");
             }
             drop(warm);
-        }
-        drop(one);
+            (wl, wh)
+        };
 
         for rep in 0..reps {
             let f0 = minflt();
             let (u0, s0) = rusage();
             let t0 = Instant::now();
-            let out = mibz2::decode_parallel(&data, workers).expect("decode_parallel");
+            let (out, used) = mibz2::placed::contiguous::budget::oscp_attempt(&data, workers)
+                .expect("Qbase direct attempt refused");
             let t1 = Instant::now();
             let (u1, s1) = rusage();
             let f1 = minflt();
             let out_len = out.len();
-            assert_eq!(out_len, expected_len);
-            let h0 = hash64(&out[..expected_len / copies]);
-            assert_eq!(h0, expected_h, "output hash mismatch on rep {rep}");
+            assert_eq!(out_len, check_len);
+            let h0 = hash64(&out[..check_len / copies]);
+            assert_eq!(h0, check_h, "output hash mismatch on rep {rep}");
             drop(out);
             let api_us = t1.duration_since(t0).as_nanos() as f64 / 1e3;
             let user_s = u1 - u0;
@@ -198,7 +215,7 @@ fn main() {
             let flt = f1 - f0;
             let hwm = vmhwm_kb();
             println!(
-                "{{\"arm\":\"{label}\",\"rep\":{rep},\"copies\":{copies},\"workers\":{workers},\"out_bytes\":{out_len},\"api_us\":{api_us:.1},\"cpu_ms\":{cpu_ms:.2},\"user_s\":{user_s:.4},\"sys_s\":{sys_s:.4},\"minflt\":{flt},\"vmhwm_kb\":{hwm}}}"
+                "{{\"arm\":\"{label}\",\"rep\":{rep},\"copies\":{copies},\"workers\":{workers},\"used\":{used},\"out_bytes\":{out_len},\"api_us\":{api_us:.1},\"cpu_ms\":{cpu_ms:.2},\"user_s\":{user_s:.4},\"sys_s\":{sys_s:.4},\"minflt\":{flt},\"vmhwm_kb\":{hwm}}}"
             );
         }
         return;

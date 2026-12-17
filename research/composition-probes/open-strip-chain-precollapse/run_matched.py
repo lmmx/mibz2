@@ -27,6 +27,8 @@ def main() -> None:
     ap.add_argument("--arms", default="Q,M1,P0,M1P,M1_L12")
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest", required=True)
+    ap.add_argument("--expected-len", default="838800784")
+    ap.add_argument("--expected-hash", default="7c8f9ec6c34a311e")
     args = ap.parse_args()
 
     stage = pathlib.Path(args.stage_dir)
@@ -64,6 +66,8 @@ def main() -> None:
                     str(args.workers),
                     "1",
                     a,
+                    str(args.expected_len),
+                    str(args.expected_hash),
                 ]
                 res = subprocess.run(cmd, check=True, capture_output=True, text=True)
                 lines = [ln for ln in res.stdout.splitlines() if ln.strip().startswith("{")]

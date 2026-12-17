@@ -67,15 +67,15 @@ fn main() {
     let mut data = Vec::with_capacity(corpus.len() * copies);
     for _ in 0..copies { data.extend_from_slice(&corpus); }
     // Warmup
-    let w = mibz2::decode_parallel(&data, 1).unwrap();
+    let (w, _) = mibz2::placed::contiguous::budget::oscp_attempt(&data, 1).expect("Qbase refused");
     drop(w);
     // 3 reps
     for rep in 0..3 {
         mibz2::oscp_diag::reset();
         let t0 = Instant::now();
-        let out = mibz2::decode_parallel(&data, 1).unwrap();
+        let (out, used) = mibz2::placed::contiguous::budget::oscp_attempt(&data, 1).expect("Qbase refused");
         let api_ms = t0.elapsed().as_secs_f64() * 1e3;
-        println!("DIAG_API arm={label} rep={rep} api_ms={api_ms:.2} out_bytes={}", out.len());
+        println!("DIAG_API arm={label} rep={rep} used={used} api_ms={api_ms:.2} out_bytes={}", out.len());
         mibz2::oscp_diag::report(label, out.len());
         drop(out);
     }
