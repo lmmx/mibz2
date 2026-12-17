@@ -167,3 +167,21 @@ Reading:
   best-known alternative (per-row LF, Segmented: ~4.7 ns per row, ~3.9 s for 838.8 M rows) is
   ~7× slower, and #3627/#3629's attempts to shrink m before building lost on discovery cost.
   This lens can price the gap; it has no mechanism for it.
+
+## Round 3c — W = 1 (per-byte work without four-way contention)
+
+Raw `results/r3-w1.jsonl`, score `results/r3-w1.score.txt` (n = 7 paired rounds, 1 timed
+call per process after a warm-up call).
+
+| arm | default core-ms | default ratio gm [min,max] | JCC-32B core-ms | JCC-32B ratio gm [min,max] | wins |
+|---|---:|---|---:|---|---|
+| L | 1798.8 (user 1422, sys 374) | — | 1805.2 | — | — |
+| P\* | 1459.8 | 0.818 [0.798, 0.851] | 1472.4 | 0.818 [0.764, 0.892] | 7/7, 7/7 |
+| F\* | 1393.6 | 0.771 [0.731, 0.821] | 1358.7 | 0.764 [0.702, 0.820] | 7/7, 7/7 |
+| P\*+S\* | 1283.1 | 0.708 [0.617, 0.801] | 1276.5 | 0.723 [0.665, 0.832] | 7/7, 7/7 |
+
+Single-worker in-API work is ~1,800 core-ms against ~1,950–2,035 at W = 4: four-way
+contention adds 8–11%, almost all of it in the cache-sensitive stages (front +23%,
+pass 1 +19%, finish +14%, capture +28%, program writer +10%; Huffman +0%). On the i9
+(256 KiB L2 per core, 20 MiB L3 shared by ten workers) that contention term may be larger
+than on this VM (2 MiB L2, 260 MiB L3); it is not measurable here.
