@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-packed-quantum-uninit-spell-i9/20261217T003320Z-dcdbfb27896b",
+ "batches": 2,
+ "bundle": "bench-packed-quantum-uninit-spell-i9/20261217T003320Z-dcdbfb27896b-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "a76c65fcaacf4f7a8d77a70388e484c09392a19d",
+ "head": "dcdbfb27896b277f2c67e338952e629eeebe9cf8",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-17T01:09:21Z",
+ "registration": "26ad1263e3928e5c5edb54450ca57781c55e05ce9b52060cf3a44dd1a88d016a",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "aef9da47f400679f83a2e221342494921e258cba",
+  "candidate": "38b3746cdbcbe254d95fdf00c8f78bcf66b9d532"
+ },
+ "run": "bench-packed-quantum-uninit-spell-i9/20261217T003320Z-dcdbfb27896b-batch-0001",
+ "schema": 1,
+ "sha256": "4be7cf6f81dbb2dc2220dcd861817add70202dee7433cd0c398f686cbd1d1835",
+ "size": 14203
+}
