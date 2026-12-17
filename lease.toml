@@ -1,0 +1,13 @@
+id = "decoder-composition--open-cons-coord-elim"
+holder = "antigravity-peer3"
+instance = "9d8ac78165bfbe41"
+session = "f27c9467bde1"
+claimed_at = "2026-12-17T22:57:09+00:00"
+expires = "2026-12-18T06:57:09+00:00"
+owned_paths = ["research/composition-probes/open-cons-coord-elim/"]
+mechanisms = ["coordinate-only-strip-elim-lazy-word-build", "implicit-gap-uniform-cons-cell-elim"]
+programmes = ["decoder-composition"]
+question = "Owner-directed preference swarm 6 (rank 2, Neon 5 vs Carbon 5): Can Open interval elimination without dummy placeholder gap nodes and/or without intermediate word copying (Neon 5 coordinate-only elimination + lazy word build + short-word dedup vs Carbon 5 uniform untagged cons-cell elimination + implicit-gap skipping) beat origin/master OSF (4436c6747) by >=15% on induction+sealing AND >=3.0% on paid end-to-end Wikidata decode (both default and JCC-32B builds) without >2% non-Wikidata regression or >5% RSS growth? Also evaluate composability with Session 4 (pre-construction unsplit-run merge) and Session 5 (backward LF construction)."
+checkpoint = "research/open-cons-coord-elim"
+base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
+released = false
