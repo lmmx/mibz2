@@ -192,3 +192,22 @@ exceeds half the current total) or word-level work over runs and retained rows, 
 structure Open's interval elimination and deferred tour already are. The clean-sheet lever
 that survived is on the other half of "what bytes must be produced": putting 838.8 MB into a
 fresh vector, where 4 KiB first touches and concurrent huge-page first touches were the cost.
+
+## Reproduce
+
+```sh
+bash bench/corpus.sh                                   # corpora/wikidata.bz2, SHA-256 82f65ace…
+S=/tmp/x4dig; H=research/x4-dig/clean-sheet
+J="-Cllvm-args=-x86-align-branch-boundary=32 -Cllvm-args=-x86-align-branch=fused+jcc+jmp"
+$H/harness/stage.sh v0.5.33 $S/arm-base                # control (hook + driver only)
+$H/harness/stage.sh v0.5.33 $S/arm-t && python3 $H/k16/arm_t.py $S/arm-t T   # K16 (P, H: other modes)
+$H/harness/stage.sh v0.5.33 $S/arm-u && python3 $H/k7/arm_u.py $S/arm-u      # K7
+$H/harness/stage.sh v0.5.33 $S/arm-z && python3 $H/harness/arm_z.py $S/arm-z # oracle Z
+for a in base t; do (cd $S/arm-$a && cargo build --release --example dig --target-dir $S/t-$a-def \
+  && RUSTFLAGS="$J" cargo build --release --example dig --target-dir $S/t-$a-jcc); done
+$H/harness/pair.sh OUT 10 4 3 base-def=$S/t-base-def/release/examples/dig t-def=$S/t-t-def/release/examples/dig \
+  base-jcc=$S/t-base-jcc/release/examples/dig t-jcc=$S/t-t-jcc/release/examples/dig
+python3 $H/harness/score.py OUT base-def; python3 $H/harness/score.py OUT base-jcc
+# inversion-kernel rates and the free-order floor: copy kernels/rates.rs into the staged
+# examples/ and run `rates corpora/wikidata.bz2 5`; provisioning microbench: prov/prov.c.
+```
