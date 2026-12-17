@@ -1,0 +1,25 @@
+arm executable_sha256 text_sha256 text_bytes
+  symbol symbol_bytes pmovmskb packuswb movups movdqu call callq
+S 9559d79eac84a184feaad7cb243be770c2bb3cfcc91a3389da69ee5e827487ab 3560973f82a478a7e816cd0e33dc18bd849b3b02ba72c6901bd58a85bab4b3d0 890278
+  spell_out_u16_v2 2087 0 0 2 0 28 0
+  run_out_u16_v2 2772 0 0 58 0 9 0
+B 5fda07cd04b027e6af0fce71e3fb248cfad4bd7d665c7fce94313eee154a7fd7 7858ee371af156b1e596847be5c7921aef8b5f3c959ac033b41c2a22e67a8782 897974
+  spell_out_u16_v2 2087 0 0 2 0 28 0
+  run_out_u16_v2 2772 0 0 58 0 9 0
+  spell_evac_movups 2313 0 0 38 0 29 0
+E e43bb19bd5897b4e3bd70ecae1cabb380eb2bfb8b295f08c3e8c3980d8a3e9b5 8c72f2dfc8047a3a589574c90eff7ca45bc0a848951eb55b4dc56f0ebcbdbf35 921590
+  spell_out_u16_v2 2087 0 0 2 0 28 0
+  7Program4emit 966 0 0 0 0 11 0
+  spell_out_wide_u16 2624 1 1 9 2 27 0
+  run_out_u16_v2 2772 0 0 58 0 9 0
+  7Program5spell 1290 1 1 0 8 15 0
+Q 92d7eebe8be2479c6ca42d8fe0396546085f3eb1cafb37ccddffaf60a1955bfe 64614327b008f973553c28b2a828ec0949bcc1489249e76ed648c5fe07444f34 913702
+  spell_out_u16_v2 2087 0 0 2 0 28 0
+  7Program4emit 966 0 0 0 0 11 0
+  run_out_u16_v2 2752 0 0 58 0 9 0
+  7Program5spell 1290 1 1 0 8 15 0
+T 32ef00cfec1feabce35f9b51f14874d53a41dbf14a5c6d7b3d5f3d717d0670f8 2e427db6b72f6308d6912ff640afff6928694a4a82477ae1410a2a44da2c34c2 913846
+  spell_out_u16_v2 2087 0 0 2 0 28 0
+  7Program4emit 1107 0 0 0 0 18 0
+  run_out_u16_v2 2752 0 0 58 0 9 0
+  7Program5spell 1290 1 1 0 8 15 0
