@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-interval-rle1-tilecrc-i9/20261216T233751Z-f7ade6543baf",
+ "ended_at": "2026-12-17T00:51:27Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-interval-rle1-tilecrc-i9-20261217T004330Z.log",
+ "outcome": "passed",
+ "pin": "f7ade6543baff2a1d865cdfb5b79994a136ae425",
+ "recipe": "bench-interval-rle1-tilecrc-i9",
+ "schema": 1,
+ "started_at": "2026-12-16T23:37:51Z"
+}
