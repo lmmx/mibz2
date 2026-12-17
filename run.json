@@ -5,11 +5,11 @@
   "custodian": "982173a9425079f0",
   "custody_deadline": "2026-12-17T17:12:21Z",
   "mode": "swarm",
-  "reason": "Preference swarm (owner bound 3, requested 3, started 3, refused 0; no refill): Remove work after Qbase (leave 0.5.33 release alone; no i9 spend or production edits). Peer 1 preflight passed (isolated non-shallow clone 86d3a526, single worktree, live GitHub push/instance identity, warmed Rust 1.99.1 toolchain); Peers 2 and 3 admitted concurrently with identical preference brief apart from clone path. Shared host-local heavy lock /tmp/mibz2-antigravity-1001-heavy.lock. Bounded join active; custody deadline 2026-12-17T17:12:21Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "Custody checkpoint (~17:15Z, deadline 17:12:21Z): 2 of 3 own-clone peers verified terminally retired via native kill (clones intact, zero clone procs, depart --repo exit 0, origin holds released): Peer 3 PR #3627 (f6339a8571b1, open-prebuild-node-skip, decisive stop), Peer 2 PR #3629 (01b389f0369b, open-strip-chain-precollapse, M1/M1_L12 decisive stop + P0 VM prototype). Shared heavy lock free. Peer 1 (decoder-composition--deferred-tour-writer-cost) finished benchmarks and is finalizing writeup/PR. native archives=0; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-17T15:12:21Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 3,
-  "updated_at": "2026-12-17T15:17:12Z"
+  "updated_at": "2026-12-17T17:15:03Z"
 }
