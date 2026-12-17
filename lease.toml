@@ -11,4 +11,4 @@ question = "Complete #3588 at d4439e38547c with reviewed queue, dispatch and fro
 draws_on = ["1e0d7a8f503b58df0be5d0e789d7b331503ef150:research/composition-probes/flat-outq-wide-spell-lifetime/README.md"]
 checkpoint = "research/project-rle1-crc-direct-i9"
 base = "d91f66ebe94a36bcd3974538ce1161faa9e8ee3a"
-released = false
+released = true
