@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "0e50d29a108c4200",
   "custody_deadline": "2026-12-17T20:00:49Z",
   "mode": "swarm",
-  "reason": "18:50Z: peer idle, status completed, unpushed_work false, hold released on origin, depart 'work preserved', incidents none. Peer withheld READY TO ARCHIVE until admission PR #3636 (green at 11205d52, Claim: in-memory-reader-one-block-at-a-time) is integrated by another participant; draft #3639 at 50021ef0 stacked on it. Left unarchived pending that; independently takeable as review. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Closed 18:58Z, before 20:00:49Z deadline. pref swarm, owner bound 1, started 1, no refusal. Peer natively archived after its stated condition held: admission PR #3636 merged (by run 20261217T185042Z-2c2828's participant); unpushed_work false; hold in-memory-reader-one-block-at-a-time released on origin; depart 'work preserved'; incidents none. Card a draft PR #3639 at 50021ef0 open at stage review, unmerged and unpublished, awaiting independent review. No refill, successor or further wakeup. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-17T18:00:49Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-17T18:51:40Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-17T18:57:53Z"
 }
