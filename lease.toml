@@ -11,4 +11,4 @@ question = "Can pre-construction merging of runs that never split (Neon #4 fanou
 draws_on = ["docs/journal/2026-12-17-moonshots/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
 checkpoint = "research/fanout1-unsplit-run-merge"
 base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
-released = false
+released = true
