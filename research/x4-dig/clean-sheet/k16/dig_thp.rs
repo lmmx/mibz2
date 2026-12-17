@@ -20,6 +20,8 @@ static DONE: AtomicUsize = AtomicUsize::new(0);
 pub(crate) static POPULATED: AtomicUsize = AtomicUsize::new(0);
 pub(crate) static WAITS: AtomicUsize = AtomicUsize::new(0);
 
+thread_local! { static NOWAIT: bool = std::env::var_os("DIG_THP_NOWAIT").is_some(); }
+
 pub(crate) fn lookahead() -> usize {
     std::env::var("DIG_THP_AHEAD").ok().and_then(|v| v.parse().ok()).unwrap_or(2) * HUGE
 }
@@ -75,6 +77,11 @@ pub(crate) fn ensure(lo: usize, hi: usize) {
         let c = CLAIMED.load(Ordering::Acquire);
         if c < want && c + HUGE <= e {
             populate_from(c, e);
+        } else if NOWAIT.with(|w| *w) {
+            // another thread is populating a page we need: store anyway (the kernel
+            // serialises the fault on that page) rather than spin
+            WAITS.fetch_add(1, Ordering::Relaxed);
+            return;
         } else {
             WAITS.fetch_add(1, Ordering::Relaxed);
             std::thread::yield_now();

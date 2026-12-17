@@ -1,0 +1,8 @@
+trunc-1 attempt None decode err Error { kind: Truncated, block: Some(1724), bit: Some(379357776) }
+trunc-1000 attempt None decode err Error { kind: Truncated, block: Some(1722), bit: Some(378936128) }
+trunc-15806577 attempt None decode err Error { kind: Truncated, block: Some(1144), bit: Some(252630936) }
+trunc-23709873 attempt None decode err Error { kind: Truncated, block: Some(862), bit: Some(189678848) }
+flip-9483946 attempt None decode err Error { kind: BlockCrc { stored: 975389484, computed: 2301388922 }, block: Some(353), bit: Some(75559880) }
+flip-23709866 attempt None decode err Error { kind: TrailingData, block: None, bit: Some(189678928) }
+flip-35564799 attempt None decode err Error { kind: TrailingData, block: None, bit: Some(284518392) }
+flip-47419729 attempt None decode err Error { kind: StreamCrc { stored: 116143311, computed: 115619023 }, block: Some(1724), bit: Some(379357776) }
