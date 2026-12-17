@@ -1,0 +1,14 @@
+id = "decoder-composition--deferred-tour-parallel-in-memory"
+holder = "antigravity"
+instance = "c2ddbb0a71ddc7aa"
+session = "c6c422630b9e"
+claimed_at = "2026-12-17T16:59:57+00:00"
+expires = "2026-12-18T00:59:57+00:00"
+owned_paths = ["research/composition-probes/deferred-tour-parallel-in-memory/"]
+mechanisms = ["lent-reader-deferred-interval-tour"]
+programmes = ["decoder-composition"]
+question = "Bring the deferred interval tour (#3612) to BzReader::parallel_in_memory (which currently runs only in decode_parallel). Decompose which components (interval-searched RLE1 dictionary editing, 16-code SIMD wide-bitmask spelling, 32 KiB tile-fused CRC, and disjoint page-tape/deferred execution) still help when blocks are lent and buffers recycled, compared against v0.5.32 BzReader::parallel_in_memory which already runs fused RLE1/CRC (try_walk_settle)."
+draws_on = ["src/read.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/pooled.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/out_tail_tour.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/out_tail_tour/program.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/open/interval_rle.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "src/placed/contiguous.rs@f49c30fab1ecfbb9b30e69b96be99b070da2b29d"]
+checkpoint = "research/deferred-tour-parallel-in-memory"
+base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
+released = false
