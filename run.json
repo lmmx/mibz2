@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "fb2bf8e0227c0915",
   "custody_deadline": "2026-12-17T20:53:14Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: independent exact-head review of #3628 and i9 handoff (no merge/signal before v0.5.33 tag); else #3397 hold recovery route and #3635 review needs. Started 1, no refusal. Custody deadline 20:53:14Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1, started 1, no refusal. Peer completed 19:28Z: independent exact-head review of #3628 at 5da77bbb (review 6398222482): no defect; FIT TO RUN, FIT TO MERGE only after PASS readback incl. api_s/rss_kb. i9 not signalled: queue row belongs to the live contiguous-large-output lease (to 2026-12-18T18:13Z); #3628 rust CI was in progress; v0.5.33 tagged ~19:27Z. #3397 recovery route = take-review from non-producer then rebase/B5/aarch64 CI; #3635 needs claim, bench-general-dispatch-i9 review and policy-gate scrutiny. Delta #3640 merged 1c8aa9ff. No holds, unpushed_work false, incidents none. Native archive 1. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-17T18:53:14Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-17T18:53:30Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-17T19:30:10Z"
 }
