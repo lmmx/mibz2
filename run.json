@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 7,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1d22b1e6833fbccf",
   "custody_deadline": "2026-12-17T22:48:56Z",
   "mode": "swarm",
-  "reason": "Lens clean-sheet completed (branch 003e5022, unpushed_work false) and archived; 5 lenses working. native archives=3; verified terminal retirements=3; outstanding custody=5",
+  "reason": "Lenses empty-gap-links, other-fields, output-program, joint-reading completed (unpushed_work false, heads on origin) and archived; audit-alignment still working. native archives=7; verified terminal retirements=7; outstanding custody=1",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-17T20:48:56Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-17T21:46:24Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-17T21:52:35Z"
 }
