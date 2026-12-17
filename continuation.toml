@@ -1,0 +1,11 @@
+action = "readback"
+by = "codex"
+claim = "decoder-composition--interval-rle1-tilecrc-production"
+critical = false
+declared_at = 1797469416
+dep = "evidence:bench-interval-rle1-tilecrc-i9@f7ade6543baff2a1d865cdfb5b79994a136ae425"
+independent = false
+key = "decoder-composition--interval-rle1-tilecrc-production--readback"
+next = "Verify all receipt and archive digests, replay pinned scorer for #3497, integrate verdict and reconcile terminal row without rerunning."
+priority = 3
+state = "waiting"
