@@ -44,7 +44,14 @@ fn main() {
     let data: Vec<u8> = (0..repeat).flat_map(|_| one.iter().copied()).collect();
     let reference = mibz2::decode_parallel(&data, workers).unwrap();
     let mode: u32 = std::env::var("LIMITS_MODE").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+    let mode0: u32 = std::env::var("LIMITS_MODE").ok().and_then(|s| s.parse().ok()).unwrap_or(0);
+    if mode0 & mibz2::limits::FRONTCACHE != 0 {
+        mibz2::limits::MODE.store(mibz2::limits::FRONTREC, std::sync::atomic::Ordering::Relaxed);
+    }
     let (out, w) = mibz2::ledger::attempt(&data, workers).expect("attempt accepted");
+    mibz2::limits::MODE.store(0, std::sync::atomic::Ordering::Relaxed);
+    let (fb, fr, fs) = mibz2::limits_front::stats();
+    if fb > 0 { eprintln!("front cache: {fb} blocks, {fr} records, {fs} huffman symbols"); }
     assert!(out == reference, "attempt differs from the public decoder");
     eprintln!(
         "exact: {} bytes, workers used {w}, compressed {}",

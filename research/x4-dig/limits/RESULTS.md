@@ -67,3 +67,47 @@ Reading:
   and gains ≤6% / ≤2%. Ideas 4, 5, 6, 7 (spelling/CRC family) are killed by ceiling.
 - The writing side outside provisioning therefore holds less than ~10%; the 10% must come
   from construction (construct+capture ~40% of worker CPU) or the reading front (~20%).
+
+## Round 2 — the reading front against its floor
+
+Surprise carried from round 1: once provisioning is set aside, the writing side is near its
+floor, so the remaining room must be in reading or construction. Round 2 counts the
+reading front's work and supplies it free.
+
+Work counts (Wikidata ×4, from the cache recorder): **932 program blocks, 99,883,084 Huffman
+symbols, 65,283,736 run records (u16 `byte<<8|len`, cut at 255)**; the census of #3630 gives
+106.27 M tape codes (m) and 838.8 M output bytes.
+
+Arm **F\*** (oracle): a warm-up call records each program block's front output (records,
+counts, flags, n, orig_ptr, CRC, end bit) keyed by its *bit offset* (so the four copies are
+never shared); in the timed call each program block copies its records in (charged: a
+`Vec<u16>` copy of ~130 MB in total) and skips Huffman and MTF/RLE2. **PF\*** = F\* + P\*.
+
+Raw: `results/r2-front-w4.jsonl`, score `results/r2-front-w4.score.txt` (n = 7 paired rounds).
+
+| arm | default core-ms | default ratio gm [min,max] | JCC-32B core-ms | JCC-32B ratio gm [min,max] | wins |
+|---|---:|---|---:|---|---|
+| L | 2035.9 | — | 1941.6 | — | — |
+| F\* | 1605.8 | **0.778** [0.706, 0.844] | 1597.2 | **0.841** [0.751, 0.890] | 7/7, 7/7 |
+| PF\* | 1280.3 | 0.614 [0.565, 0.651] | 1329.6 | 0.660 [0.549, 0.723] | 7/7, 7/7 |
+
+Stage thread-CPU medians of L (default / JCC-32B): huff 221 / 211, front 185 / 165,
+construct 618 / 577 (pass 1 188 / 168, finish 418 / 397), capture 196 / 183,
+finish_prog 746 / 722, candidates 49 / 45.
+
+Where each reading stage sits against its floor:
+- Huffman: 211–221 ms / 99.9 M symbols = 2.1–2.2 ns = **4.4–4.6 cycles/symbol** at 2.1 GHz.
+  The shipped decoder already takes up to three symbols per lookup with the refill off the
+  shift chain. A single bit stream is latency-bound at one lookup (load + shift, ~6 cycles)
+  per 1.5–2 symbols, so the single-stream floor is ~3 cycles/symbol: gap ~70 ms (≈3.5%).
+  Breaking the chain needs a second independent stream per core (two blocks interleaved,
+  dead-end #96 STOP).
+- MTF/RLE2 front: 165–185 ms = 1.7–1.85 ns/symbol, **2.5–2.8 ns per record**. The
+  irreducible serial work is one move-to-front per record (65.3 M); at ~2 cycles/record the
+  floor is ~60 ms: gap ~110 ms (≈5.5%). Its AVX2 kernel already has a long dead-end record
+  (#57, #61).
+- Together the gap to floor is ~180 ms ≈ **9% of in-API core-ms**, split across two stages
+  that each have extensive STOP records. The ceiling of the *whole* stage pair (16–22%) is
+  only reachable by not doing the work at all, and the run records it produces are exactly
+  what construction needs. No mechanism found here removes the front; this lens records the
+  ~9% floor gap, not a candidate.

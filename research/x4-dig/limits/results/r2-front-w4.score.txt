@@ -1,0 +1,20 @@
+== build default
+arm         n   api_ms  core_ms    user    sys | core ratio [min,max] gm  | api ratio gm | wins(core)
+Fstar       7    407.5   1605.8  1223.4  412.2 | 0.7777 [0.7056,0.8438] | 0.7785 [0.7047,0.8561] | 7/7
+L           7    520.7   2035.9  1647.5  388.4
+PFstar      7    331.5   1280.3  1270.4   14.2 | 0.6144 [0.5654,0.6505] | 0.6195 [0.5689,0.6513] | 7/7
+  stage medians (thread-CPU ms, summed over workers):
+  arm         candidates        huff  front_runs     c_pass1    c_finish   construct     capture try_program finish_prog worker_tota
+  Fstar             49.3         3.5         0.9       179.9       399.4       591.3       182.7         0.0       734.0      1552.4
+  L                 48.5       221.2       184.7       187.5       418.4       618.1       195.6       818.5       745.5      1984.2
+  PFstar            51.3         3.4         0.9       184.4       414.0       613.7       186.4         0.0       385.8      1226.4
+== build jcc32
+arm         n   api_ms  core_ms    user    sys | core ratio [min,max] gm  | api ratio gm | wins(core)
+Fstar       7    409.7   1597.2  1237.1  397.2 | 0.8413 [0.7507,0.8902] | 0.8438 [0.7632,0.8905] | 7/7
+L           7    495.5   1941.6  1554.2  380.2
+PFstar      7    341.8   1329.6  1306.5   20.6 | 0.6599 [0.5486,0.7231] | 0.6689 [0.5574,0.7500] | 7/7
+  stage medians (thread-CPU ms, summed over workers):
+  arm         candidates        huff  front_runs     c_pass1    c_finish   construct     capture try_program finish_prog worker_tota
+  Fstar             44.2         3.7         0.9       179.5       400.1       588.4       188.7         0.0       739.4      1550.6
+  L                 44.5       210.6       164.5       168.2       396.6       577.1       182.5       768.9       721.9      1893.1
+  PFstar            45.5         3.4         1.0       184.0       413.6       610.1       192.4         0.0       407.8      1267.6

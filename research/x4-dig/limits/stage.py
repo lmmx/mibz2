@@ -51,6 +51,8 @@ pub mod limits {
     pub const SPELLCOPY: u32 = 4; // oracle: program finish = memcpy of the reference bytes + tile CRC
     pub const NOCRC: u32 = 8;     // oracle: program finish skips CRC (check skipped)
     pub const POPALL: u32 = 16;   // mechanism: one MADV_POPULATE_WRITE of the whole destination at allocation
+    pub const FRONTREC: u32 = 32;  // record each program block's front output (warm-up only)
+    pub const FRONTCACHE: u32 = 64; // oracle F*: program blocks skip Huffman + MTF/RLE2 (records copied in)
     pub static MODE: AtomicU32 = AtomicU32::new(0);
     pub static BASE: AtomicUsize = AtomicUsize::new(0);
     pub static CAP: AtomicUsize = AtomicUsize::new(0);
@@ -99,6 +101,47 @@ ORACLES = [
      "        if !crate::limits::on(crate::limits::NOCRC) { sum = crc::update_with(sum, &dst[at..d], k); }\n        (d == self.len)"),
 ]
 PATCHES += ORACLES
+
+FRONT_MOD = r"""
+/// Research only (x4-dig limits): per-block cache of the Huffman + MTF/RLE2 front's output
+#[doc(hidden)]
+pub mod limits_front {
+    use std::collections::HashMap;
+    use std::sync::{Arc, RwLock};
+    pub struct Entry {
+        pub(crate) recs: Vec<u16>, pub(crate) counts: [u32; 256], pub(crate) trusted: bool,
+        pub(crate) len: usize, pub(crate) injective: bool,
+        pub(crate) n: usize, pub(crate) ptr: u32, pub(crate) crc: u32, pub(crate) end: u64,
+        pub(crate) syms: usize,
+    }
+    pub static FRONT: RwLock<Option<HashMap<u64, Arc<Entry>>>> = RwLock::new(None);
+    pub fn get(bit: u64) -> Option<Arc<Entry>> {
+        FRONT.read().unwrap().as_ref()?.get(&bit).cloned()
+    }
+    pub fn put(bit: u64, e: Entry) {
+        FRONT.write().unwrap().get_or_insert_with(HashMap::new).insert(bit, Arc::new(e));
+    }
+    pub fn stats() -> (usize, usize, usize) {
+        let g = FRONT.read().unwrap();
+        let Some(m) = g.as_ref() else { return (0, 0, 0) };
+        (m.len(), m.values().map(|e| e.recs.len()).sum(), m.values().map(|e| e.syms).sum())
+    }
+}
+"""
+
+FRONT = [
+    ("src/lib.rs", "pub mod placed;\n", "pub mod placed;\n" + FRONT_MOD),
+    ("src/runs.rs", "impl Runs {\n    /// Whether the records are guaranteed injective",
+     "impl Runs {\n    pub(crate) fn limits_save(&self) -> (Vec<u16>, [u32; 256], bool, usize, bool) {\n        (self.runs.clone(), self.counts, self.trusted, self.len, self.injective)\n    }\n    pub(crate) fn limits_restore(&mut self, recs: &[u16], counts: &[u32; 256], trusted: bool, len: usize, injective: bool) {\n        self.runs.clear();\n        self.runs.extend_from_slice(recs);\n        self.counts = *counts;\n        self.trusted = trusted;\n        self.len = len;\n        self.injective = injective;\n    }\n}\n\nimpl Runs {\n    /// Whether the records are guaranteed injective"),
+    ("src/placed/contiguous.rs",
+     "    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);",
+     "    ) -> Option<Plan> {\n        #[cfg(feature = \"out-scratch-flat\")]\n        if crate::limits::on(crate::limits::FRONTCACHE) {\n            if let Some(e) = crate::limits_front::get(bit) {\n                let s = &mut self.scratch;\n                if let Some(prog) = buf.program.as_mut() { prog.reset(); }\n                buf.settled_crc = None;\n                s.runs.limits_restore(&e.recs, &e.counts, e.trusted, e.len, e.injective);\n                let program = buf.program.get_or_insert_with(Box::default);\n                let len = s.inverse.try_program(&s.runs, e.n, e.ptr, &mut s.rle, &mut buf.pre, program, k)?;\n                return Some(Plan { end: e.end, level, len, crc: e.crc });\n            }\n        }\n        let mut br = Bits::at(item_window(data, bit), bit);"),
+    ("src/placed/contiguous.rs",
+     "                    self.syms = b.syms;\n                    return Some(Plan {",
+     "                    if crate::limits::on(crate::limits::FRONTREC) {\n                        let (recs, counts, trusted, rl, injective) = s.runs.limits_save();\n                        crate::limits_front::put(bit, crate::limits_front::Entry { recs, counts, trusted, len: rl, injective, n, ptr, crc: b.crc, end: br.bit_pos(), syms: b.syms.bytes.len() });\n                    }\n                    self.syms = b.syms;\n                    return Some(Plan {"),
+]
+PATCHES += FRONT
+
 
 def main():
     src, dest = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
