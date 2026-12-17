@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "7cc01ecc33d7ac7b",
   "custody_deadline": "2026-12-17T20:50:42Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: open in-memory reader card (#3636 take-review/merge) then independent exact-head review of draft #3639; no merge/publish/benchmarks/release. Started 1, no refusal. Custody deadline 20:50:42Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1, complete. #3636 merged at 11205d52 as 39ff8167; card in-memory-reader-one-block-at-a-time open on master. #3639 exact head 50021ef0: changes requested (COMMENT review 6398172884; same-account request-changes refused by GitHub): four prose fixes (release peaks kept as absolutes, unsupported screen contrast, pool runs on x1 too, 1-thread pinned to CPU 1); table supported by raw archives. Hold parked by yield-review at 50021ef0 for an independent taker. Peer idle/completed, unpushed_work false, archived 19:06Z. No refill or successor. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-17T18:50:42Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-17T18:51:00Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-17T19:05:47Z"
 }
