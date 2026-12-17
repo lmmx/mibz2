@@ -1,0 +1,13 @@
+
+=== Angle 1 v2 + Challenger 4B Results (wikidata x4, W=4, rounds=5, 100% BYTE-EXACT) ===
+ARM                      api_ms   cpu_ms  user_ms   sys_ms   minflt     dCPU%     ratio
+BASE                      711.9   2794.5   2319.7    494.2   204816    +0.00%   1.0000x
+V2_M1_STREAM_FRONT        705.3   2799.4   2367.8    450.9   204804    +0.18%   1.0018x
+V2_M2_INREG_ELIM          709.3   2768.4   2299.3    474.1   204819    -0.93%   0.9907x
+V2_M3_STREAM_INREG        738.1   2905.2   2356.7    546.4   204807    +3.96%   1.0396x
+V2_M4_FULL_STACK          682.9   2705.0   2225.9    498.4   204806    -3.20%   0.9680x
+PF_BASE                   546.9   2155.9   2147.9      8.0       24    +0.00%   1.0000x
+PF_M1_STREAM_FRONT        556.9   2202.7   2200.1      6.8       12    +2.17%   1.0217x
+PF_M2_INREG_ELIM          548.1   2171.9   2170.7      3.5       99    +0.74%   1.0074x
+PF_M3_STREAM_INREG        547.5   2154.3   2151.7      3.5       12    -0.07%   0.9993x
+PF_M4_FULL_STACK          539.4   2125.9   2123.4      2.6       12    -1.39%   0.9861x

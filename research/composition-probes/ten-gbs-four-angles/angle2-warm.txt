@@ -1,0 +1,10 @@
+Whole-decoder x4 W=1 BASE cpu_ms: fresh=2751.7 ms, prefaulted=2086.5 ms
+
+=== Angle 2 L2-Warm Per-Block Consumer Ceiling (233 Open blocks, scaled x4 = 932 blocks) ===
+Avg dict codes/block: BASE=1706 (26.7 KiB), Q1=5945 (92.9 KiB), Q2=29555 (461.8 KiB)
+ARM                    chase_x4    emit_x4     tot_x4   d_vs_ship   d_vs_fast %whole_fresh
+BASE_shipped_spell      207.9ms    423.0ms    630.9ms      +0.0ms     +52.3ms      +1.90%
+BASE_fast_spell         198.8ms    379.9ms    578.7ms     -52.3ms      +0.0ms      +0.00%
+Q1_fast_spell           124.5ms    308.8ms    433.3ms    -197.6ms    -145.4ms      -5.28%
+Q2_fast_spell           101.7ms    322.7ms    424.4ms    -206.5ms    -154.3ms      -5.61%
+(Marginal pair-doubling consumer ceiling vs matched fast speller on prefaulted whole-decoder: Q1=-6.97%, Q2=-7.39%)

@@ -1,0 +1,24 @@
+angle	arm	kind	workers	dest_mode	exact	api_ms	cpu_ms	dcpu_pct	verdict	killing_cost_or_note
+phase1	BASE	baseline	4	fresh	yes	729.4	2775.4	0.00	baseline	0.5.33 Qbase attempt_budget (minflt=204806)
+phase1	O1_FREE_ALL_OPEN	oracle	4	fresh	yes	431.4	1710.9	-38.36	pass-gate	skips Pass1+induce+wire+irle+chase
+phase1	O1B_FREE_CONSTRUCT_ONLY	oracle	4	fresh	yes	531.6	2109.7	-23.99	pass-gate	skips Pass1+induce+wire+irle (~-30% L2-warm)
+phase1	O2A_FREE_CHASE_ONLY	oracle	4	fresh	yes	686.5	2659.4	-4.18	fail-gate	chase_pages alone <15% (-6.31% W=1)
+phase1	O3A_WRITE_FLOOR_ORD	floor	4	fresh	floor	593.8	2357.1	-15.07	borderline	zero spell+CRC ord memcpy floor (-14.30% W=1)
+phase1	O3B_WRITE_FLOOR_NT	floor	4	fresh	floor	617.4	2448.1	-11.79	fail-gate	NT store +91.0ms slower than ord on fresh zeroed pages
+phase1	O3C_PREFAULT_BASE	baseline	4	prefault	yes	544.3	2160.9	-22.14	floor-ref	fresh kernel zeroing+faults = 614.5ms (22.1% VM)
+phase1	O3D_PREFAULT_ORD	floor	4	prefault	floor	457.6	1811.6	-16.17	diagnostic	pf ord floor vs O3C
+phase1	O3E_PREFAULT_NT	floor	4	prefault	floor	455.6	1803.0	-16.56	diagnostic	pf NT floor vs O3C (-8.6ms vs ord)
+angle1-v1	A1_M1_ZERO_OUTQ_LF	proto	4	fresh	yes	893.1	3518.1	21.06	stop	bwd-LF loses F-order (+535ms tape_rle +144ms per-run wire)
+angle1-v1	A1_M2_FUSED_MTF	proto	4	fresh	yes	918.3	3609.2	24.19	stop	inline MTF fusion spills regs (555ms) + bwd-LF costs
+angle1-v1	A1_M3_ZERO_ELIM	proto	4	fresh	yes	976.3	3855.3	32.66	stop	direct Tile8 trace 48.3M steps=769ms vs elim 10.7M=463ms
+angle1-v2	V2_M1_STREAM_FRONT	proto	4	fresh	yes	705.3	2799.4	0.18	stop	1KiB chunk streaming thrashes 32KiB L1d (+2.17% PF W=4, +3.62% PF W=1)
+angle1-v2	V2_M2_INREG_ELIM	proto	4	fresh	yes	709.3	2768.4	-0.93	stop	u128 elim cuts induce -52.5ms (-1.9%) but L2 pointer-chase dominates (+0.74% PF W=4)
+angle1-v2	V2_M3_STREAM_INREG	proto	4	fresh	yes	738.1	2905.2	3.96	stop	combined M1+M2 (-0.07% PF W=4, +4.43% PF W=1)
+angle1-v2	V2_M4_FULL_STACK	proto	4	fresh	yes	682.9	2705.0	-3.20	stop	M1+M2+hoisted speller (-1.39% PF W=4, +1.19% PF W=1); well below -10%
+angle2	Q1_L2_WARM_ORACLE	oracle	1	prefault	yes	0.0	433.3	-5.28	fail-gate	zero-cost Q1 dict 92.9KiB spills L1d (-6.97% PF vs fast spell)
+angle2	Q2_L2_WARM_ORACLE	oracle	1	prefault	yes	0.0	424.4	-5.61	fail-gate	zero-cost Q2 dict 461.8KiB spills L2, emit regresses (-7.39% PF)
+angle3	A3_1_NT_REGCRC	proto	4	fresh	yes	775.5	2963.8	1.65	stop	clear_page_erms cache-hot NT penalty (+114.5ms) + L1d staging (+39-51ms)
+angle3	A3_2_ORD_REGCRC	proto	4	fresh	yes	718.5	2849.3	-2.28	stop	ord store removes NT penalty; L1d staging still exceeds CRC saving (+3.20% PF)
+angle3	A3_3_DIRECT_FAST	proto	4	fresh	yes	718.6	2810.7	-3.60	small-note	zero-staging hoisted 2x speller (-1.38% W=1, +0.81% PF W=4); notes only
+angle4	C4A_LIMIT0_FULL_SLP	kill-test	1	prefault	yes	0.0	5280.2	189.00	killed	LIMIT=0 explodes strips 16.4x (52990/blk) & elim 4168ms (4.7x slower)
+angle4	C4A_LIMIT32_SPECTRUM	sweep	1	prefault	yes	0.0	1190.4	-2.30	stop	LIMIT 8..64 conservation law: ind -184ms traded vs chase+emit +122ms

@@ -1,0 +1,16 @@
+
+=== Whole-Decoder Oracle Ceilings (wikidata x4, W=4, rounds=5) ===
+ARM                         api_ms   cpu_ms  user_ms   sys_ms   minflt     dCPU%     ratio
+BASE                         729.4   2775.4   2314.6    468.8   204806    +0.00%   1.0000x
+O1_FREE_ALL_OPEN             431.4   1710.9   1279.6    500.3   204791   -38.36%   0.6164x
+O1B_FREE_CONSTRUCT_ONLY      531.6   2109.7   1610.6    475.2   204796   -23.99%   0.7601x
+O2A_FREE_CHASE_ONLY          686.5   2659.4   2133.3    475.9   204808    -4.18%   0.9582x
+O2B_PAIR_Q1                  791.8   3041.1   2550.4    495.5   204809    +9.57%   1.0957x
+O2C_PAIR_Q2                  810.2   3168.7   2619.1    532.2   204815   +14.17%   1.1417x
+O3A_WRITE_FLOOR_ORD          593.8   2357.1   1873.4    497.1   204812   -15.07%   0.8493x
+O3B_WRITE_FLOOR_NT           617.4   2448.1   1927.1    531.5   204813   -11.79%   0.8821x
+O3C_PREFAULT_BASE            544.3   2160.9   2160.8      6.0       29    +0.00%   1.0000x
+O3D_PREFAULT_ORD             457.6   1811.6   1804.1      3.6       15   -16.17%   0.8383x
+O3E_PREFAULT_NT              455.6   1803.0   1801.7      1.3       17   -16.56%   0.8344x
+
+BASE api_ms=729.4 cpu_ms=2775.4  |  PREFAULT_BASE cpu_ms=2160.9

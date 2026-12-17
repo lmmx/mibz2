@@ -1,0 +1,11 @@
+
+=== Angle 1 Direct Construction Results (wikidata x4, W=4, rounds=5, 100% BYTE-EXACT) ===
+ARM                      api_ms   cpu_ms  user_ms   sys_ms   minflt     dCPU%     ratio
+BASE                      735.4   2906.2   2401.6    511.4   204867    +0.00%   1.0000x
+A1_M1_ZERO_OUTQ_LF        893.1   3518.1   3042.0    503.9   204799   +21.06%   1.2106x
+A1_M2_FUSED_MTF           918.3   3609.2   3109.3    517.9   204818   +24.19%   1.2419x
+A1_M3_ZERO_ELIM           976.3   3855.3   3353.7    513.7   204797   +32.66%   1.3266x
+PF_BASE                   569.2   2221.0   2211.8      9.3      149    +0.00%   1.0000x
+PF_M1_ZERO_OUTQ_LF        760.5   3007.8   3005.7      3.2        6   +35.42%   1.3542x
+PF_M2_FUSED_MTF           751.3   2952.4   2948.3      3.3        6   +32.93%   1.3293x
+PF_M3_ZERO_ELIM           829.1   3281.7   3279.0      7.9        6   +47.76%   1.4776x

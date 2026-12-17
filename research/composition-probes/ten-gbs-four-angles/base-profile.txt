@@ -1,0 +1,60 @@
+
+=== FRESH W=4 (W=4, wall=808.1 ms, sum_stages=2825.7 ms) ===
+blocks: open=932 other=792 | recs=65307816 syms=99915472 m=106270324 ns=3020084 bands=3311432 steps=10675880 words=1543860
+  candidates        45.6 ms  (  1.6%)
+  huff             288.2 ms  ( 10.2%)
+  front_mtf        291.6 ms  ( 10.3%)
+  pass1_outq       254.7 ms  (  9.0%)
+  ind_nodes         97.8 ms  (  3.5%)
+  ind_elim         277.5 ms  (  9.8%)
+  ind_seal         107.1 ms  (  3.8%)
+  wire_fwd         118.8 ms  (  4.2%)
+  chase            235.3 ms  (  8.3%)
+  interval_rle      28.1 ms  (  1.0%)
+  emit_crc        1080.9 ms  ( 38.3%)
+  other_rle          0.0 ms  (  0.0%)
+
+=== PREFAULT W=4 (W=4, wall=719.7 ms, sum_stages=2749.8 ms) ===
+blocks: open=932 other=792 | recs=65307816 syms=99915472 m=106270324 ns=3020084 bands=3311432 steps=10675880 words=1543860
+  candidates        45.4 ms  (  1.6%)
+  huff             282.1 ms  ( 10.3%)
+  front_mtf        288.7 ms  ( 10.5%)
+  pass1_outq       243.8 ms  (  8.9%)
+  ind_nodes         96.9 ms  (  3.5%)
+  ind_elim         271.6 ms  (  9.9%)
+  ind_seal         105.8 ms  (  3.8%)
+  wire_fwd         114.9 ms  (  4.2%)
+  chase            229.4 ms  (  8.3%)
+  interval_rle      26.8 ms  (  1.0%)
+  emit_crc        1044.3 ms  ( 38.0%)
+  other_rle          0.0 ms  (  0.0%)
+
+=== FRESH W=1 (W=1, wall=5438.5 ms, sum_stages=5302.0 ms) ===
+blocks: open=932 other=792 | recs=65307816 syms=99915472 m=106270324 ns=3020084 bands=3311432 steps=10675880 words=1543860
+  candidates        44.5 ms  (  0.8%)
+  huff             282.9 ms  (  5.3%)
+  front_mtf        288.2 ms  (  5.4%)
+  pass1_outq       275.4 ms  (  5.2%)
+  ind_nodes         97.4 ms  (  1.8%)
+  ind_elim         271.7 ms  (  5.1%)
+  ind_seal         103.3 ms  (  1.9%)
+  wire_fwd         119.2 ms  (  2.2%)
+  chase            220.0 ms  (  4.1%)
+  interval_rle      26.5 ms  (  0.5%)
+  emit_crc        3572.9 ms  ( 67.4%)
+  other_rle          0.0 ms  (  0.0%)
+
+=== PREFAULT W=1 (W=1, wall=2171.4 ms, sum_stages=2113.6 ms) ===
+blocks: open=932 other=792 | recs=65307816 syms=99915472 m=106270324 ns=3020084 bands=3311432 steps=10675880 words=1543860
+  candidates        45.0 ms  (  2.1%)
+  huff             279.5 ms  ( 13.2%)
+  front_mtf        287.4 ms  ( 13.6%)
+  pass1_outq       235.5 ms  ( 11.1%)
+  ind_nodes         94.1 ms  (  4.5%)
+  ind_elim         268.3 ms  ( 12.7%)
+  ind_seal         100.3 ms  (  4.7%)
+  wire_fwd         111.4 ms  (  5.3%)
+  chase            204.0 ms  (  9.7%)
+  interval_rle      25.4 ms  (  1.2%)
+  emit_crc         462.6 ms  ( 21.9%)
+  other_rle          0.0 ms  (  0.0%)
