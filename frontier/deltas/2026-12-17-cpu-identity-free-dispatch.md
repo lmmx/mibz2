@@ -19,7 +19,7 @@ On the i9 the rules reproduce the old cells exactly, deterministically in tests.
 - An i9 recipe, registered before data (`bench-general-dispatch-i9`, candidate 5004c300; `research/composition-probes/general-dispatch-i9/`): the whole machine and 4, 6 and 8 whole cores, general against older, and the shipped route against master's own build (c85b6d2c). It needs an independent review of its registration, then a ready signal and a queue row behind the 0.5.33 release rows.
 - A CI comparison on the free runners (2 cores × 2 SMT: only the whole-output route differs, at 4 threads).
 
-The thresholds stay at ten cores until that evidence says otherwise. `SHARED_FROM_CORES` and `DIRECT_FROM_CORES` stay where they are unless the i9's restricted runs support fewer cores.
+CI result (run 50122605765, `research/composition-probes/general-dispatch-ci/`): on the free runners (AMD EPYC 7763, 2 cores × 2 SMT), general over older for whole outputs at 4 threads is 1.14–1.95 (`decode_parallel`) and 1.61–2.33 (in-memory pool), on every corpus. The streaming null pairs read 0.993–1.018, the method's ~2% floor. `DIRECT_FROM_CORES` stays at 10 by core count. The thresholds stay at ten cores until the i9 evidence says otherwise. `SHARED_FROM_CORES` and `DIRECT_FROM_CORES` stay where they are unless the i9's restricted runs support fewer cores.
 
 The claim is refused: its paths overlap `aarch64-neon-pmull-kernels`' integration hold (codex, PR #3397, conflicted and idle since 15 December). The work is on the PR branch, and the claim is to be retried before integration. No `src/` merge before v0.5.33.
 
