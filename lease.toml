@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read and score the four complete physical batches for #3497 at f7ade6543baf under the frozen factorial rule."
 checkpoint = "readback/interval-rle1-tilecrc-production"
 base = "fccd6e899bd4fc43e30b3f9ff6c1709e507b7165"
-released = false
+released = true
