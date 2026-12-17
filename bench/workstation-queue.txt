@@ -96,3 +96,4 @@ bench-direct-spell-fused-clmul-i9    research/direct-spell-fused-clmul-settlemen
 bench-interval-rle1-tilecrc-i9    research/interval-rle1-tilecrc-production    expect=40m    pin=f7ade6543baff2a1d865cdfb5b79994a136ae425    decoder-composition--interval-rle1-tilecrc-production (#3497, review 6382294333)
 bench-packed-quantum-uninit-spell-i9    research/packed-quantum-uninit-spell    expect=34m    pin=dcdbfb27896b277f2c67e338952e629eeebe9cf8    decoder-composition--packed-quantum-uninit-spell (#3501, review 6382568698)
 bench-deferred-interval-tour-i9    research/bwt-interval-rle1-tilecrc-spell    expect=34m    pin=b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5    decoder-composition--bwt-interval-rle1-tilecrc-spell (#3481, review 6382730567)
+bench-project-rle1-crc-direct-i9    research/project-rle1-crc-direct-i9    expect=40m    pin=d4439e38547c6e633327ebbdd3ff7661093b0335    decoder-composition--project-rle1-crc-direct-i9 (#3588, review 6383118133)
