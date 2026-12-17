@@ -1,0 +1,15 @@
+id = "history-wikidata-x4"
+title = "Released Wikidata ×4 evidence and compact benchmark History"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write", "web"]
+priority = 2
+status = "done"
+owned_paths = ["docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/scripts/record_release_x4.py", "docs/scripts/test_record_release_x4.py", "docs/scripts/check_history.py", "bench/release-decode-parallel-x4/", "docs/site/assets/javascripts/bench.js", "docs/site/assets/stylesheets/bench.css", "docs/site/benchmarks/history.md", "docs/RELEASING.md", ".github/workflows/site.yml"]
+mechanisms = ["release-history"]
+needs_louis = ""
+question = "How can History show measured released Wikidata ×4 API throughput and make the workstation views easier to compare and navigate?"
+why = "The current single-corpus process-wall plot does not show the shipped whole-output result above 5 GB/s."
+stop_test = "Validate and retain the tagged evidence and keep distinct measurement contracts separate. Exercise the complete generated site and its controls with the current release inventory. Use existing evidence only, with no release-pin or workstation changes."
+done_when = "Released ×4 evidence flows through the release recording procedure, History supports five independent views with scaling and compact navigation, and the deployed charts are checked."
+premises = ["docs/RELEASING.md", "docs/site/benchmarks/history.md"]
