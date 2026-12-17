@@ -205,3 +205,25 @@ Composition note for the ranking: the front and Huffman removals are super-addit
 (HF 20.4% vs H + F 18.3%), because each single-stage oracle leaves the other stage reading a
 cold replayed buffer. A cross-lens composition that removes reading work *and* shortens the
 stage that consumes its output should be priced against HF, not H + F.
+
+## Pins and reproduction
+
+- Baseline: tag v0.5.33 = 3271d52f; harness: `stage.py` (oracles, timers), `stage_nx.py`
+  (spell host), `stage_nx2.py` (chase host), `stage_nx3.py` (wiring host), `stage_nx4.py`
+  (elimination host), `stage_hd.py` (Huffman decomposition), `driver.rs`, `run.sh`,
+  `score.py`, `delta.py`, `hidden.py`. Binary SHA-256 prefixes are in each results header.
+- rustc 1.99.1 (58cf8f9c3 2026-10-13), cargo 1.99.1 (5f94df478 2026-08-27); VM: 4 vCPU Intel Xeon @ 2.10GHz, 1 thread/core,
+  48 KiB L1d, 2 MiB L2, 15 GiB RAM.
+- Corpus: corpora/wikidata.bz2, SHA-256 82f65ace0731962d… (bench/corpus.sh), x4 in memory.
+
+```sh
+git archive v0.5.33 | tar -x -C BASE
+python3 -B research/x4-dig/joint-reading/stage.py BASE ORACLE
+(cd ORACLE && cargo build --release --example jr --target-dir ../t-def)
+(cd ORACLE && RUSTFLAGS="-Cllvm-args=-x86-align-branch-boundary=32 -Cllvm-args=-x86-align-branch=fused+jcc+jmp" \
+   cargo build --release --example jr --target-dir ../t-jcc)
+BUILDS="def=t-def/release/examples/jr jcc=t-jcc/release/examples/jr" \
+   research/x4-dig/joint-reading/run.sh OUT 7 4 none H F HF HFC
+python3 -B research/x4-dig/joint-reading/score.py OUT
+# hosts: python3 -B stage_nxN.py ORACLE NXN; arms none S I|J; hidden.py OUT J host_ms
+```
