@@ -5,11 +5,11 @@
   "custodian": "89b71a535b763e9e",
   "custody_deadline": "2026-12-18T00:49:14Z",
   "mode": "swarm",
-  "reason": "Owner-directed preference swarm 6 launched (6 own-clone self subagents on 2026-12-17 moonshots ranks 1-6 + Huffman disagreement); native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 6 verified (depart exit 0, holds released, retired); peers 1-5 active; native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-17T22:49:14Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-17T22:50:16Z"
+  "updated_at": "2026-12-17T23:27:09Z"
 }
