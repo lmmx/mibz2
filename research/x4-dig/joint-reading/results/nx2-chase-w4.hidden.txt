@@ -1,0 +1,4 @@
+def none host_ms 168.9; S delta 168.6 [154.2, 195.6]; J delta 87.0 [57.2, 150.0]; hidden 0.52 [0.11, 0.64] n=9
+jcc none host_ms 164.4; S delta 159.9 [132.0, 182.2]; J delta 101.7 [46.7, 132.8]; hidden 0.38 [0.19, 0.65] n=9
+def none host_ms 168.9; S delta 168.6 [154.2, 195.6]; I delta 154.2 [126.1, 194.6]; hidden 0.12 [-0.07, 0.24] n=9
+jcc none host_ms 164.4; S delta 159.9 [132.0, 182.2]; I delta 151.0 [128.4, 178.1]; hidden 0.03 [-0.11, 0.12] n=9

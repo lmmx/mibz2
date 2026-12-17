@@ -133,3 +133,27 @@ costs**. Only the latency-bound chase is a good host, and it is short. (Endpoint
 untested as a host; it would need ~200 ms of free capacity at the chase's 40-50% efficiency,
 i.e. a 400 ms latency-bound loop, which the ledger's whole construct finish (~333 ms, wiring
 included) does not have.)
+
+## Round 3: the last candidate host, endpoint elimination
+
+The NX3 note above priced induction by length alone. Measured instead: `stage_nx4.py` paces
+the same chain through `FlatSliceElim::eliminate` (the flat route's endpoint elimination: one
+dependent linked-list chain, ~209 ms of thread-CPU on 932 blocks), by rows eliminated.
+results/nx4-elim-w4.txt, 5 paired cycles x 3 timed rounds:
+
+| build | S delta | J delta | hidden (per-cycle median [min, max]) |
+|---|---:|---:|---|
+| default | +157.7 ms | +175.3 ms | **-0.09 [-0.12, -0.03]** |
+| JCC-32B | +159.7 ms | +176.3 ms | **-0.13 [-0.14, -0.06]** |
+
+Interleaving costs *more* than running the chain separately: elimination is latency-bound
+but its list-surgery branches (`aw <= bw`, `aw == bw`, spiral tests) are data-dependent, so
+each mispredict squashes the younger interleaved Huffman work too, and the extra live state
+crowds the loop.
+
+**NX closed.** Host-timer hidden fractions of a paced Huffman-shaped chain on the worker's
+four big loops: spell 0.24 / 0.27, capture chase 0.52 / 0.38, wiring 0.06 / 0.08,
+elimination -0.09 / -0.13 (default / JCC-32B). Absorbable capacity in all four together is
+~40 + ~75 + ~8 + 0 = **~125 ms, ~7% of in-API core-ms**, against a ~225-260 ms read, before the
+resumable reader's own costs. Only a long, latency-bound, **predictable** loop hosts well
+(the 8-lane chase), and the worker has one, of ~165 ms.
