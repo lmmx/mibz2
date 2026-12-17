@@ -538,6 +538,13 @@
     "section": " · Research blog",
     "title": "Decoding a compressed file held in memory one block at a time"
   },
+  "assets/social/blog-2026-12-17-performance-described-by-a-program.png": {
+    "description": "Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow.",
+    "foot": "lmmx.github.io/mibz2 · 17 December 2026",
+    "kind": "synthesis",
+    "section": " · Research blog",
+    "title": "A program's performance, described by a smaller program"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
