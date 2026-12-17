@@ -27,10 +27,10 @@ extern "C" {
     fn syscall(n: i64, ...) -> i64;
     fn ioctl(fd: i32, req: u64, ...) -> i32;
     fn close(fd: i32) -> i32;
-    fn read(fd: i32, buf: *mut u8, n: usize) -> isize;
+    fn read(fd: i32, buf: *mut std::ffi::c_void, n: usize) -> isize;
     fn poll(fds: *mut PollFd, n: u64, timeout: i32) -> i32;
     fn eventfd(init: u32, flags: i32) -> i32;
-    fn write(fd: i32, buf: *const u8, n: usize) -> isize;
+    fn write(fd: i32, buf: *const std::ffi::c_void, n: usize) -> isize;
     fn __errno_location() -> *mut i32;
 }
 #[repr(C)]
@@ -119,7 +119,7 @@ fn serve(fd: i32, ev: i32) {
             return;
         }
         // SAFETY: 32-byte uffd_msg into a 32-byte buffer
-        while unsafe { read(fd, msg.as_mut_ptr(), 32) } == 32 {
+        while unsafe { read(fd, msg.as_mut_ptr().cast(), 32) } == 32 {
             if msg[0] != 0x12 {
                 continue; // UFFD_EVENT_PAGEFAULT only
             }
@@ -150,7 +150,7 @@ impl Drop for Guard {
             let mut r = Range { start: self.start as u64, len: self.len as u64 };
             ioctl(self.fd, UFFDIO_UNREGISTER, &mut r);
             let one = 1u64.to_ne_bytes();
-            write(self.ev, one.as_ptr(), 8);
+            write(self.ev, one.as_ptr().cast(), 8);
         }
         if let Some(h) = self.server.take() {
             let _ = h.join();

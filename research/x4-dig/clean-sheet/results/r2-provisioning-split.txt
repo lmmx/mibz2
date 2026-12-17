@@ -1,0 +1,8 @@
+# VM provisioning split (one thread, 838,800,784 B anonymous, fresh mmap per pass, back to back)
+# retouch.c: 4 KiB pages, one store per page
+pass 0 1.69 us/page; pass 1 1.48; pass 2 1.43; pass 3 1.38   (3 s gaps: 1.54 1.48 1.71 1.49)
+# retouch_thp.c: same with MADV_HUGEPAGE on a 2 MiB-aligned range (cost per 4 KiB equivalent)
+pass 0 1.02; pass 1 0.55; pass 2 0.56; pass 3 0.57
+# => on this guest, ~0.55 us per 4 KiB is zero-fill data movement and ~0.85 us is per-4K-page
+#    overhead (trap, allocation, memcg charge, PTE). Free-page reporting is not the cause:
+#    back-to-back passes cost the same as passes 3 s apart.

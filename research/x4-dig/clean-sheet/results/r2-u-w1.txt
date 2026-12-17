@@ -1,0 +1,16 @@
+proc 1 arm base-def w 1 round 0 api_ms 1557.62 user_ms 1236.3 sys_ms 320.0 cpu_ms 1556.3 minflt 205597 out 838800784
+proc 1 arm base-def w 1 round 1 api_ms 1671.01 user_ms 1310.4 sys_ms 359.8 cpu_ms 1670.2 minflt 205898 out 838800784
+proc 1 arm u-def w 1 round 0 api_ms 1599.80 user_ms 1346.6 sys_ms 233.5 cpu_ms 1580.1 minflt 1768 out 838800784
+proc 1 arm u-def w 1 round 1 api_ms 1731.21 user_ms 1381.8 sys_ms 318.6 cpu_ms 1700.4 minflt 2053 out 838800784
+proc 2 arm base-def w 1 round 0 api_ms 1675.73 user_ms 1318.8 sys_ms 323.1 cpu_ms 1641.9 minflt 205597 out 838800784
+proc 2 arm base-def w 1 round 1 api_ms 1711.51 user_ms 1319.7 sys_ms 372.3 cpu_ms 1691.9 minflt 205898 out 838800784
+proc 2 arm u-def w 1 round 0 api_ms 1604.97 user_ms 1369.3 sys_ms 222.9 cpu_ms 1592.2 minflt 1768 out 838800784
+proc 2 arm u-def w 1 round 1 api_ms 1707.39 user_ms 1413.3 sys_ms 273.8 cpu_ms 1687.1 minflt 2053 out 838800784
+proc 3 arm base-def w 1 round 0 api_ms 1668.25 user_ms 1364.0 sys_ms 285.9 cpu_ms 1649.9 minflt 205598 out 838800784
+proc 3 arm base-def w 1 round 1 api_ms 1697.78 user_ms 1373.8 sys_ms 305.6 cpu_ms 1679.4 minflt 205898 out 838800784
+proc 3 arm u-def w 1 round 0 api_ms 1575.92 user_ms 1304.1 sys_ms 242.5 cpu_ms 1546.6 minflt 1768 out 838800784
+proc 3 arm u-def w 1 round 1 api_ms 1614.19 user_ms 1293.1 sys_ms 287.5 cpu_ms 1580.7 minflt 2053 out 838800784
+proc 4 arm base-def w 1 round 0 api_ms 1646.94 user_ms 1338.0 sys_ms 294.3 cpu_ms 1632.3 minflt 205597 out 838800784
+proc 4 arm base-def w 1 round 1 api_ms 1669.08 user_ms 1291.6 sys_ms 364.6 cpu_ms 1656.2 minflt 205898 out 838800784
+proc 4 arm u-def w 1 round 0 api_ms 1521.45 user_ms 1269.5 sys_ms 231.5 cpu_ms 1501.0 minflt 1768 out 838800784
+proc 4 arm u-def w 1 round 1 api_ms 1659.69 user_ms 1351.7 sys_ms 264.8 cpu_ms 1616.5 minflt 2053 out 838800784
