@@ -1,0 +1,6 @@
+# 2026-12-17T21:34:39Z 4 cpus; model name	: Intel(R) Xeon(R) Processor @ 2.10GHz; corpus 82f65ace0731962d
+# build def 0e2e074e6782b768
+# build jcc a4aa7af2926c9ffe
+cycle 1 build def arm none round 0 api_ms 1771.95 user_ms 1469.2 sys_ms 288.8 core_ms 1758.0 exact true candidates_ms 34.30 candidates_n 1 huff_ms 217.21 huff_n 1724 front_ms 164.95 front_n 1532
+cycle 1 build def arm none round 1 api_ms 1779.43 user_ms 1487.1 sys_ms 279.9 core_ms 1767.0 exact true candidates_ms 34.51 candidates_n 1 huff_ms 218.72 huff_n 1724 front_ms 166.19 front_n 1532
+cycle 1 build def arm none round 2 api_ms 1774.86 user_ms 1445.1 sys_ms 322.9 core_ms 1768.0 exact true candidates_ms 34.54 candidates_n 1 huff_ms 217.70 huff_n 1724 front_ms 166.06 front_n 1532

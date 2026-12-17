@@ -115,3 +115,21 @@ compact read and counts slow-path entries. Two processes (default build, W=4): H
 1.4% of the ~48 M lookups). So ~80% of the read is the batched fast path plus per-selector-run
 set-up and tails. No Huffman sub-cost is anywhere near 10%: table-build ideas (BH) and
 long-code ideas are capped at ~2% and <1%.
+
+### NX3: construction wiring as host (stage_nx3.py; results/nx3-wire-w4.txt, 5 paired cycles)
+
+Paced (J) through `wire_fwd_edges`/`wire_xor_edges` bands (the OutQ-to-edges scatter of the
+construct finish, ~94-104 ms of thread-CPU on the 932 blocks that wire):
+
+| build | S delta | J delta | hidden (per-cycle median [min, max]) |
+|---|---:|---:|---|
+| default | +162.0 ms | +142.5 ms | **0.06 [0.02, 0.13]** |
+| JCC-32B | +164.2 ms | +147.7 ms | **0.08 [-0.05, 0.18]** |
+
+The wiring is a streaming SIMD copy: issue/store-bound, no room. With the spell loop (~40 ms
+absorbable) and the chase (~60-90 ms), the measured host capacity for a cross-stage reader is
+**~110-140 ms, 6-8% of in-API core-ms, as an upper bound before the resumable reader's own
+costs**. Only the latency-bound chase is a good host, and it is short. (Endpoint induction is
+untested as a host; it would need ~200 ms of free capacity at the chase's 40-50% efficiency,
+i.e. a 400 ms latency-bound loop, which the ledger's whole construct finish (~333 ms, wiring
+included) does not have.)
