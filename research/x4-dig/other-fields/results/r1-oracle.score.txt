@@ -1,0 +1,27 @@
+r1-oracle-w4.log ctl_def 14 api=392 core=1540 user=1186 sys=342 t0=166 t1=126 t2=448 t3=143 t4=599
+r1-oracle-w4.log copy_def@ORACLE_WRITER=copy 14 api=396 core=1555 user=1101 sys=430 t0=166 t1=126 t2=459 t3=158 t4=568
+r1-oracle-w4.log tour_def@ORACLE_WRITER=tour 14 api=358 core=1401 user=952 sys=451 t0=167 t1=126 t2=451 t3=17 t4=576
+r1-oracle-w4.log ctl_jcc 14 api=390 core=1537 user=1186 sys=326 t0=167 t1=124 t2=446 t3=142 t4=591
+r1-oracle-w4.log copy_jcc@ORACLE_WRITER=copy 14 api=397 core=1565 user=1099 sys=441 t0=171 t1=126 t2=465 t3=159 t4=568
+r1-oracle-w4.log tour_jcc@ORACLE_WRITER=tour 14 api=369 core=1458 user=993 sys=463 t0=172 t1=130 t2=460 t3=17 t4=575
+r1-oracle-w1.log ctl_def 8 api=1417 core=1409 user=1157 sys=259 t0=165 t1=123 t2=433 t3=122 t4=513
+r1-oracle-w1.log copy_def@ORACLE_WRITER=copy 8 api=1517 core=1514 user=1074 sys=431 t0=168 t1=124 t2=452 t3=133 t4=576
+r1-oracle-w1.log tour_def@ORACLE_WRITER=tour 8 api=1317 core=1308 user=933 sys=385 t0=167 t1=127 t2=442 t3=16 t4=506
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    7   1546.8 [ 1467.2, 1813.3]   393.8  1190.7  342.4 | 1.0000 [1.0000,1.0000] 0/7 | 1.0000
+copy_def@ORACLE_WRITER=copy   7   1565.6 [ 1454.3, 1633.9]   398.1  1118.5  441.9 | 0.9840 [0.9695,1.0250] 5/7 | 0.9863
+tour_def@ORACLE_WRITER=tour   7   1395.6 [ 1324.8, 1440.8]   358.8   944.0  439.0 | 0.9022 [0.8589,0.9441] 7/7 | 0.8963
+ctl_jcc                    7   1536.0 [ 1455.2, 1678.2]   388.6  1185.5  321.2 | 0.9842 [0.9255,1.0114] 4/7 | 0.9887
+copy_jcc@ORACLE_WRITER=copy   7   1567.2 [ 1430.2, 1684.5]   396.8  1102.6  464.6 | 0.9700 [0.9451,1.0377] 4/7 | 0.9676
+tour_jcc@ORACLE_WRITER=tour   7   1460.8 [ 1340.0, 1530.7]   371.5   974.8  458.1 | 0.9147 [0.8268,0.9653] 6/7 | 0.9103
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    7   1546.8 [ 1467.2, 1813.3]   393.8  1190.7  342.4 | 1.0161 [0.9887,1.0805] 3/7 | 1.0114
+copy_def@ORACLE_WRITER=copy   7   1565.6 [ 1454.3, 1633.9]   398.1  1118.5  441.9 | 1.0141 [0.9546,1.0528] 3/7 | 1.0283
+tour_def@ORACLE_WRITER=tour   7   1395.6 [ 1324.8, 1440.8]   358.8   944.0  439.0 | 0.9134 [0.8926,0.9334] 7/7 | 0.9237
+ctl_jcc                    7   1536.0 [ 1455.2, 1678.2]   388.6  1185.5  321.2 | 1.0000 [1.0000,1.0000] 0/7 | 1.0000
+copy_jcc@ORACLE_WRITER=copy   7   1567.2 [ 1430.2, 1684.5]   396.8  1102.6  464.6 | 1.0172 [0.9828,1.0486] 2/7 | 1.0140
+tour_jcc@ORACLE_WRITER=tour   7   1460.8 [ 1340.0, 1530.7]   371.5   974.8  458.1 | 0.9050 [0.8985,1.0039] 5/7 | 0.9034
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    4   1413.6 [ 1376.8, 1449.0]  1419.3  1146.6  261.9 | 1.0000 [1.0000,1.0000] 0/4 | 1.0000
+copy_def@ORACLE_WRITER=copy   4   1510.2 [ 1471.4, 1539.0]  1512.6  1074.1  415.9 | 1.0582 [1.0543,1.1062] 0/4 | 1.0530
+tour_def@ORACLE_WRITER=tour   4   1312.8 [ 1278.0, 1361.9]  1319.6   945.7  378.2 | 0.9386 [0.9092,0.9691] 4/4 | 0.9384

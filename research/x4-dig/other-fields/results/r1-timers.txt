@@ -1,0 +1,4 @@
+r1-timers-w1.log timers_def 8 api=1511 core=1501 user=1209 sys=285 t0=173 t1=136 t2=462 t3=132 t4=546
+r1-timers-w1.log timers_jcc 8 api=1507 core=1501 user=1220 sys=293 t0=177 t1=141 t2=468 t3=132 t4=545
+r1-timers-w4.log timers_def 8 api=397 core=1565 user=1230 sys=336 t0=170 t1=131 t2=461 t3=143 t4=584
+r1-timers-w4.log timers_jcc 8 api=397 core=1564 user=1211 sys=349 t0=171 t1=130 t2=459 t3=145 t4=599

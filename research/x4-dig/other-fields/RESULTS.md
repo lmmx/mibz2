@@ -79,4 +79,81 @@ removes. PGO also cannot ship to crates.io users (they compile the source), only
 
 ### Idea 3, huge pages for all heap (glibc `glibc.malloc.hugetlb=1`, THP madvise)
 
-(in progress)
+Same binaries, environment toggle (W=4, n=7, [results/r1-thp-w4.score.txt](results/r1-thp-w4.score.txt)).
+Minor faults fall 209k -> 4.4-5.8k.
+
+| | core-ms | user | sys | core/own ctl | API/own ctl |
+|---|---:|---:|---:|---:|---:|
+| def | 1672.4 | 1293.5 | 369.3 | 1 | 1 |
+| THP def | 1614.1 | 1310.0 | 302.6 | 0.9651 [0.929, 0.982] 6/7 | 0.9642 |
+| jcc | 1651.7 | 1276.0 | 361.8 | 1 | 1 |
+| THP jcc | 1623.0 | 1310.1 | 309.2 | 0.9858 [0.952, 1.051] 5/7 | 0.9838 |
+
+**Ceiling about 1.5-3.5%, all of it sys (destination provisioning); user is unchanged or up.**
+So translation of the worker scratch (edges, OutQ, links, tape, dictionary) costs nothing
+measurable: the construction is not TLB-bound even on a guest with 2-D page walks. KILLED for the
+10% bar. The destination half is #3478's registered i9 question and is not pursued here.
+
+### Stage timers at v0.5.33 (for the oracles)
+
+[`patch_timers.py`](patch_timers.py): thread CPU around the Huffman read (t0), MTF/RLE2 front (t1),
+Open construction (t2), program capture (t3, `edited_length` + the page chase writing the code
+tape) and program finish (t4, spelling + tile CRC + the page faults it takes). Medians, n=8 calls
+([results/r1-timers.txt](results/r1-timers.txt)):
+
+| | core | user | sys | huff t0 | front t1 | construct t2 | capture t3 | finish t4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| W=1 def | 1501 | 1209 | 285 | 173 | 136 | 462 | 132 | 546 |
+| W=1 jcc | 1501 | 1220 | 293 | 177 | 141 | 468 | 132 | 545 |
+| W=4 def | 1565 | 1230 | 336 | 170 | 131 | 461 | 143 | 584 |
+| W=4 jcc | 1564 | 1211 | 349 | 171 | 130 | 459 | 145 | 599 |
+
+The W=1 -> W=4 inflation (+4%) sits in finish and capture (the writing side and its faults), not
+in construction or reading.
+
+## Round 2: writer oracles (ideas 4, 5, 6 and the writer half of 8)
+
+Round 1's surprise: nothing that changes *how* code runs (layout, profile, translation) moves the
+decoder. The remaining levers in my lens change *what* is written: look-back direct spelling (4),
+wild copy (5), CRC through the grammar (6), zstd-style literal/sequence split of the tape. Their
+common ceiling is "the writer is free". [`patch_oracle_writer.py`](patch_oracle_writer.py) supplies
+it: the driver publishes the exact output (from `mibz2::decode`, before the timed calls) and
+
+- `copy`: `Program::finish` copies the block's bytes from that answer into its slice and keeps the
+  32 KiB tile CRC (spelling free, but paid as a DRAM-to-destination copy);
+- `tour`: as `copy`, and `Program::capture` also skips the page chase that writes the code tape
+  (the deferred tour free; `edited_length` still runs, t3 falls 122-143 -> 16-17 ms).
+
+Byte-exactness: the decoder still checks every block CRC against the stream, and the oracle
+answer is checked against `mibz2::decode` first.
+
+| W=4 n=7 | core-ms | user | sys | core/ctl | API/ctl |
+|---|---:|---:|---:|---:|---:|
+| ctl def | 1546.8 | 1190.7 | 342.4 | 1 | 1 |
+| copy def | 1565.6 | 1118.5 | 441.9 | 0.9840 [0.970, 1.025] 5/7 | 0.9863 |
+| tour def | 1395.6 | 944.0 | 439.0 | 0.9022 [0.859, 0.944] 7/7 | 0.8963 |
+| ctl jcc | 1536.0 | 1185.5 | 321.2 | 1 | 1 |
+| copy jcc | 1567.2 | 1102.6 | 464.6 | 0.9855 (vs ctl jcc) | 0.979 |
+| tour jcc | 1460.8 | 974.8 | 458.1 | 0.951 (vs ctl jcc) | 0.956 |
+
+| W=1 n=4 | core-ms | user | sys | core/ctl | API/ctl |
+|---|---:|---:|---:|---:|---:|
+| ctl def | 1413.6 | 1146.6 | 261.9 | 1 | 1 |
+| copy def | 1510.2 | 1074.1 | 415.9 | 1.0582 | 1.0530 |
+| tour def | 1312.8 | 945.7 | 378.2 | 0.9386 4/4 | 0.9384 |
+
+Reading. Both oracles raise sys by 100-150 ms even at W=1 (no concurrency), with the same fault
+count; the only common change is 839 MB more resident memory (the held answer) and its DRAM reads.
+Arm `hold` (round 3) checks whether holding the answer alone does it. The user deltas are clean:
+
+- **spelling free (copy): user -72 to -84 ms = 4.7-5.2% of total core-ms**, and that is against a
+  DRAM copy, not zero cost; the true writer floor is a store stream of 839 MB, so spelling's full
+  removable cost is about 5-8%.
+- **tour free: user -210 to -245 ms = 14-16%**, of which the page chase (capture t3, 106-126 ms,
+  ~7.5%) is the inverse-BWT walk itself, which no writer mechanism can delete.
+
+**Verdict for ideas 4, 5, 6 (and the literal/sequence split):** each removes a part of the
+spelling or the tape (look-back: tape writes and reads; wild copy: LONG dispatch; CRC combine: the
+tile CRC, 69 ms at W=1 in #3630), so each is bounded by ~5-8% of core-ms *together*, below the 10%
+bar. KILLED by ceiling without prototypes. Only deleting the chase as well (the walk) reaches
+10%, and that is the construction's job, not a writer's.
