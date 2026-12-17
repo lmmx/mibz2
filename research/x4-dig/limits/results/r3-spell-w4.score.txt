@@ -1,0 +1,24 @@
+== build default
+arm         n   api_ms  core_ms    user    sys | core ratio [min,max] gm  | api ratio gm | wins(core)
+PCstar      7    408.6   1562.0  1538.0   20.1 | 0.9700 [0.7984,1.1218] | 0.9731 [0.8014,1.1215] | 4/7
+PSCstar     7    359.2   1384.6  1374.0   19.0 | 0.8693 [0.7426,1.0551] | 0.8723 [0.7485,1.0592] | 6/7
+PSstar      7    356.2   1384.0  1369.9   16.6 | 0.8620 [0.7557,0.9438] | 0.8649 [0.7570,0.9414] | 7/7
+Pstar       7    423.3   1651.5  1634.2   17.2
+  stage medians (thread-CPU ms, summed over workers):
+  arm         candidates        huff  front_runs     c_pass1    c_finish   construct     capture try_program finish_prog worker_tota
+  PCstar            51.9       211.9       171.9       173.1       399.0       583.1       178.4       767.9       329.5      1494.0
+  PSCstar           47.8       211.9       168.2       172.4       397.8       581.3       202.2       789.7       149.1      1332.1
+  PSstar            48.4       205.2       159.5       163.2       382.6       558.5       192.6       757.6       184.0      1329.5
+  Pstar             49.1       219.2       180.4       179.9       409.7       602.1       185.9       794.7       389.2      1599.3
+== build jcc32
+arm         n   api_ms  core_ms    user    sys | core ratio [min,max] gm  | api ratio gm | wins(core)
+PCstar      7    379.2   1469.8  1450.3   14.1 | 0.9606 [0.8732,1.0354] | 0.9607 [0.8847,1.0362] | 5/7
+PSCstar     7    359.1   1373.0  1350.0   10.7 | 0.8661 [0.7800,0.9372] | 0.8705 [0.7913,0.9339] | 7/7
+PSstar      7    375.2   1451.0  1430.6   18.6 | 0.8903 [0.8247,0.9493] | 0.8915 [0.8348,0.9477] | 7/7
+Pstar       7    399.2   1541.1  1525.2   15.5
+  stage medians (thread-CPU ms, summed over workers):
+  arm         candidates        huff  front_runs     c_pass1    c_finish   construct     capture try_program finish_prog worker_tota
+  PCstar            44.8       203.6       158.1       157.7       376.9       545.4       164.9       715.9       326.3      1416.5
+  PSCstar           45.0       206.3       157.6       163.3       383.1       557.0       193.1       749.3       155.7      1318.0
+  PSstar            43.2       214.9       180.6       173.7       405.2       590.8       206.0       803.0       187.6      1400.0
+  Pstar             44.5       204.6       159.3       162.3       378.3       551.5       173.9       731.0       363.0      1483.4

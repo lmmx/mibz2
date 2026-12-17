@@ -111,3 +111,30 @@ Where each reading stage sits against its floor:
   only reachable by not doing the work at all, and the run records it produces are exactly
   what construction needs. No mechanism found here removes the front; this lens records the
   ~9% floor gap, not a candidate.
+
+## Round 3a — spelling and CRC with provisioning removed
+
+Round 1's S\* raised sys by ~120 ms (the DRAM-sourced copy competes with the kernel's
+zero-fill), muddying the spelling ceiling. Round 3a repeats S\* and C\* on top of P\*, so no
+fault happens inside the call. Control = P\*. Raw `results/r3-spell-w4.jsonl`, score
+`results/r3-spell-w4.score.txt` (n = 7).
+
+| arm (all on P\*) | default core ratio vs P\* gm [min,max] | JCC-32B | wins | finish_prog thread-CPU (def / JCC) |
+|---|---|---|---|---:|
+| P\* (control) | — | — | — | 389 / 363 |
+| P\*+C\* (no CRC) | 0.970 [0.798, 1.122] | 0.961 [0.873, 1.035] | 4/7, 5/7 | 330 / 326 |
+| P\*+S\* (spell → memcpy of reference from DRAM) | **0.862** [0.756, 0.944] | **0.890** [0.825, 0.949] | 7/7, 7/7 | 184 / 188 |
+| P\*+S\*+C\* | 0.869 [0.743, 1.055] | 0.866 [0.780, 0.937] | 6/7, 7/7 | 149 / 156 |
+
+Reading:
+- With faults gone, the program writer costs 363–389 ms thread-CPU: CRC ~35–60 ms
+  (0.04–0.07 ns/B), spelling ~330 ms (**0.39 ns/B, 3.1 ns ≈ 6.5 cycles per tape code**).
+- A copy of the same bytes from DRAM costs ~150 ms (0.18 ns/B), the store floor
+  ~100–130 ms (0.12–0.15 ns/B). **Spelling's gap to the copy floor is ~180 ms thread-CPU,
+  9–11% of the full call's in-API core-ms** (11–14% of the provisioning-free call). It is the
+  largest user-mode gap with a well-defined floor on the writing side.
+- But 6.5 cycles per code is already ~0.8 cycles per output byte, the class of the best LZ77
+  decoders (which also expand short dictionary references); no known dictionary expander
+  runs at memcpy speed with 81.6% one-byte codes. #3630's five writer rewrites (A, B, C, D, R)
+  all lost to JCC-aligned Q. The 9–11% is a ceiling with no known mechanism, not a lead.
+- CRC is 3–4% of the provisioning-free call (both builds within noise): killed by ceiling.
