@@ -1,0 +1,14 @@
+id = "decoder-composition--write-output-once"
+holder = "antigravity"
+instance = "8c6e4c87ce06af8c"
+session = "226edfcc1204"
+claimed_at = "2026-12-17T22:57:34+00:00"
+expires = "2026-12-18T02:57:34+00:00"
+owned_paths = ["research/composition-probes/write-output-once/"]
+mechanisms = ["hugepage-nt-regcrc-direct-output", "idle-thread-hugepage-prep-direct-output"]
+programmes = ["decoder-composition"]
+question = "Can combining 2 MiB huge pages prepared ahead (including async prep on idle hardware threads), cache-bypassing non-temporal streaming stores without an 8 KiB staging tile, and in-register PCLMULQDQ CRC folding in the direct whole-output route (attempt_budget) reduce inside-API wall and CPU time on Wikidata x4 and non-Wikidata corpora across default and JCC-32B builds, while quantifying munmap/release separately and fragmented-memory behaviour?"
+draws_on = ["research/composition-probes/deferred-tour-writer-cost/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833", "frontier/deltas/2026-12-17-x4-core-ms-ledger.md@21a7b15bc0856cf9a6d7481130f632b470e3d833", "docs/journal/2026-12-17-moonshots/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
+checkpoint = "research/write-output-once"
+base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
+released = false
