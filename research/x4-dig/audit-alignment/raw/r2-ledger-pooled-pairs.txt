@@ -1,0 +1,16 @@
+THP/plain default        core     median 0.9609 (95% 0.927, 0.981) wins 18/24
+THP/plain default        api_ms   median 0.9600 (95% 0.928, 0.974) wins 19/24
+THP/plain default        sys_ms   median 0.7047 (95% 0.651, 0.819) wins 23/24
+THP/plain default        user_ms  median 1.0026 (95% 0.973, 1.042) wins 12/24
+THP/plain JCC-32B        core     median 0.9472 (95% 0.935, 0.992) wins 20/24
+THP/plain JCC-32B        api_ms   median 0.9442 (95% 0.929, 0.989) wins 18/24
+THP/plain JCC-32B        sys_ms   median 0.7893 (95% 0.747, 0.826) wins 22/24
+THP/plain JCC-32B        user_ms  median 0.9909 (95% 0.974, 1.035) wins 12/24
+JCC-32B/default plain    core     median 0.9947 (95% 0.974, 1.020) wins 14/24
+JCC-32B/default plain    api_ms   median 0.9927 (95% 0.971, 1.015) wins 13/24
+JCC-32B/default plain    sys_ms   median 0.9750 (95% 0.922, 1.010) wins 13/24
+JCC-32B/default plain    user_ms  median 0.9910 (95% 0.973, 1.013) wins 14/24
+JCC-32B/default THP      core     median 0.9995 (95% 0.974, 1.028) wins 12/24
+JCC-32B/default THP      api_ms   median 0.9977 (95% 0.975, 1.020) wins 12/24
+JCC-32B/default THP      sys_ms   median 1.0817 (95% 0.941, 1.146) wins 8/24
+JCC-32B/default THP      user_ms  median 0.9914 (95% 0.970, 1.022) wins 14/24

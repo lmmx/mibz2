@@ -99,3 +99,60 @@ differ only by layout noise on Emerald Rapids.
   builds.
 - Worth toward 10%: about 2% of in-API core-ms, at best. Paired-gap is a real but small
   construction lever, not a 5% one.
+
+## Round 2: the 17 December stage ledger and its huge-page verdict, under both builds
+
+Surprise from round 1: on this host the default and JCC-32B builds of Qbase cost the same.
+So the question moved from "is a gain an alignment artefact?" to "which default-build
+*verdicts* of 17 December change when the host or the build changes?". Two came from the
+x4-core-ms-ledger (`research/composition-probes/x4-core-ms-ledger`, pin `34f82d25`, the
+#3604 qbase role staged by its own `stage.py`): its stage shares, which every lens ranks
+by, and its arm H verdict "whole-destination `MADV_HUGEPAGE`: NO GAIN on the VM"
+(in-API core-ms 1759.4 vs 1757.7), which disagrees with direct-route-wall-ledger's
+Qbase huge/plain call ratio 0.969 [0.954, 0.986] ("missed the frozen bar").
+
+Same instrumented binaries built default (`build-def`) and JCC-32B (`build-jcc`), with
+the environment toggle `LEDGER_THP` (same binary, so no layout difference between plain and
+huge-page arms). `tools/run_ledger.sh`, 24 cycles alternating D/J/E/K
+(default plain, JCC plain, default THP, JCC THP), W=4, three calls per process (rounds
+1-2 scored). Raw `raw/r2-ledger-w4.txt` (8 cycles) and `raw/r2-ledger-w4b.txt`
+(16 cycles); pooled `raw/r2-ledger-pooled.txt`; shares `raw/r2-ledger-pooled-shares.txt`;
+paired ratios `raw/r2-ledger-pooled-pairs.txt`. THP mode on this kernel (6.18.44):
+`enabled=[madvise]`, `defrag=[madvise]`.
+
+### Shares are robust to alignment here
+
+| stage (W=4, n=48 processes) | default | JCC-32B |
+|---|---:|---:|
+| in-API core-ms (median) | 1735.7 | 1733.0 |
+| huff | 11.4% | 11.3% |
+| front_runs | 8.5% | 8.5% |
+| construct (first pass 9.4 / finish 20.6) | 30.6% | 30.9% |
+| capture | 9.1% | 8.9% |
+| finish_prog (spelling, CRC, first-touch) | 36.8% | 37.1% |
+
+JCC/default paired core-ms 0.9947 (0.974, 1.020). The 17 December ranking (construction
+~40% with capture, reading ~22%, writing ~38%) stands on a host without the erratum. It was
+measured on the Skylake-family VM where #3630 later found an 8.7% `spell` penalty, so its
+writing share there was probably inflated by a few points; here it is not.
+
+### Whole-destination huge pages: verdict reversed on this host
+
+| paired per cycle, n=24 | default | JCC-32B |
+|---|---|---|
+| in-API core-ms THP/plain | **0.9609 (0.927, 0.981)** 18/24 | **0.9472 (0.935, 0.992)** 20/24 |
+| API wall THP/plain | 0.9600 (0.928, 0.974) 19/24 | 0.9442 (0.929, 0.989) 18/24 |
+| sys THP/plain | 0.7047 (0.651, 0.819) | 0.7893 (0.747, 0.826) |
+| minor faults | 205,566 -> 2,200 | 205,509 -> 2,116 |
+
+Stage medians (default): `finish_prog` 639.2 -> 461.3 ms (-178), `finish_lit`
+3.4 -> 98.6 ms (+95: the first block to touch each 2 MiB page zero-fills all of it), sys
+354 -> 251 ms, net in-API -87 core-ms (-5.0% on medians, -3.9% paired). The advice is
+inside the timed call (`demand_zero.rs`, immediately after `alloc_zeroed`). The 37 ms
+`munmap` after the call also falls to 2 ms, but that is outside the API.
+
+The 17 December "NO GAIN" (1759.4 vs 1757.7, 12 rounds) does not hold here under
+either build: the interval is below 1 in both. Zero-filling is moved, as that record
+said, but trap and page-table work is removed: ~203k fewer faults at ~0.4-0.5 µs each.
+The x4 ledger's own reading, that provisioning is mostly zero-fill, is right in
+proportion. The remainder is still ~4-5% of in-API core-ms on this guest.
