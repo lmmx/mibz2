@@ -78,3 +78,29 @@ chain: 0.25 x 12% = ~3% of in-API core-ms at best, before paying a resumable Huf
 buffer. **Killing cost:** the host loop is itself issue- and branch-bound (the per-group
 `while mask != 0` loop mispredicts and squashes younger interleaved work; stores compete), so
 it has about a quarter of a Huffman chain's cycles free.
+
+### Changed mechanism NX2: host the chain in the capture's 8-lane pointer chase
+
+Killing cost above: the spell loop has no idle issue capacity. Changed mechanism: thread the
+same chain through a latency/MLP-bound loop, the capture's `run_out_u16_v2_fast` (8 lanes x 32
+steps of dependent loads over a multi-MiB `links` table), `stage_nx2.py`. Arms: S (after the
+chase), I (one burst per 256-load chase round), J (one 4-lookup batch every ~k chase steps,
+fixed-point paced). Results/nx2-chase-w4.txt, 9 paired cycles x 3 timed rounds; `host` =
+thread-CPU around `chase_pages` (none: ~169 ms default):
+
+| build | S delta | I delta | J delta | hidden, I | hidden, J (per-cycle median [min, max]) |
+|---|---:|---:|---:|---:|---|
+| default | +168.6 ms | +154.2 ms | +87.0 ms | 0.12 | **0.52 [0.11, 0.64]** |
+| JCC-32B | +159.9 ms | +151.0 ms | +101.7 ms | 0.03 | **0.38 [0.19, 0.65]** |
+
+The burst form hides nothing (a 256-load chase round is longer than the reorder window; the
+burst overlaps only at round edges). Fine pacing hides 38-52%. Whole-process core-ms deltas are
+too noisy on this host to read (results/nx2-chase-w4.delta.txt).
+
+**Verdict NX (both hosts): dead as a 10% lever.** Hidden work is bounded by the host's own
+length: the chase is ~165 ms of thread-CPU and absorbs ~60-90 ms; the spell loop absorbs
+~40 ms. Both together hide ~100-130 ms of a ~225 ms Huffman read (5.5-7% of in-API core-ms)
+**before** paying for a resumable Huffman decoder (its registers spilled at every tick), a
+schedule that decodes block i+1 while block i is captured/spelled, and a second live symbol
+buffer. **Killing cost:** host capacity, not latency: no stage on the worker is both long
+enough and idle enough to swallow ~12% of core-ms of L1-latency work.
