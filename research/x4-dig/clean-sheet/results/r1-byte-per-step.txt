@@ -1,0 +1,10 @@
+# Round 1, K1/K2/K3/K5 (byte-per-step inversion family), VM 4 vCPU Xeon 2.1 GHz, L2 2 MiB/core
+# rates.rs on v0.5.33 (3271d52f) staged copy, default build, one thread, thread CPU time,
+# median of 5 passes over all 431 Wikidata x1 blocks (x4 = 4 identical copies).
+blocks 431 rows 209706557 runs 15148086 rows/run 13.84 output 209700196 median block rows 899938
+floor oracle (order free, gather only): exact true median 213.5 ms = 1.018 ns/row
+plain T-vector walk (K1): rows 209706557 median 3814.2 ms best 3715.0 ms = 18.188 ns/row (median)
+segmented 32-lane walk (K1+K3): rows 209706557 median 623.3 ms best 608.7 ms = 2.972 ns/row (median)
+open (current structure, invert API, not the direct route): median 591.2 ms = 2.819 ns/row
+# whole current decoder, direct route, x4, dig.rs, W=1: cpu_ms 1617.0 1622.5 1706.5 (1.93 ns/B)
+# whole current decoder, direct route, x4, dig.rs, W=4: cpu_ms 1677.6 1588.8 1620.7 (default), 1631.7 1644.3 1618.4 (JCC-32B)
