@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=3e530cb6ff3b">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=c2d2e70235bb">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=3e530cb6ff3b">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -7084,6 +7084,14 @@
 Loading the chart…
 </div>
 
+<p><strong>Whole-output ×4</strong> follows released Rust versions on 838,800,784 bytes of Wikidata output.
+It measures the full <code>decode_parallel</code> API call (<code>api_s</code>), including allocation and return of
+the complete contiguous vector. Input reading and verification of the returned bytes are part of
+process wall time. Each dot marks a requested thread count measured on the workstation.
+<strong>All releases</strong> shows compatible runs together, with a placement control for the earlier
+pinned sweep. Individual comparisons retain the paired intervals and links to the raw archives.</p>
+<p>The ×4 archive starts at 0.5.30. Earlier whole-output release archives in History cover the
+single-copy corpus, and the in-memory reader has its own timing and delivery contract.</p>
 <p>How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The
 figures are measured on GitHub's runners (<a href="../">methodology</a>).</p>
 <ul>
@@ -13304,23 +13312,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/bench.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/couriers.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/blog.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/announce.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/frontier.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/observatory.js?v=3e530cb6ff3b"></script>
       
-        <script src="../../assets/javascripts/health.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/health.js?v=3e530cb6ff3b"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=c2d2e70235bb"></script>
+        <script src="../../assets/javascripts/katex.js?v=3e530cb6ff3b"></script>
       
     
   </body>
