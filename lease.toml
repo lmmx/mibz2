@@ -1,12 +1,14 @@
-id = "decoder-composition--x4-core-ms-ledger"
-holder = "claude-code"
-instance = "e4b195f9dcaa1d23"
-session = "86d50d492e48"
-claimed_at = "2026-12-17T14:35:00+00:00"
-expires = "2026-12-17T22:35:00+00:00"
-owned_paths = ["research/composition-probes/x4-core-ms-ledger/"]
-mechanisms = ["qbase-whole-output-core-ms-attribution"]
+id = "decoder-composition--qbase-wall-budget"
+holder = "claude"
+instance = "e4d1af30750a806b"
+session = "c39a8fa9d390"
+claimed_at = "2026-12-17T14:36:53+00:00"
+expires = "2026-12-17T17:36:53+00:00"
+owned_paths = ["research/composition-probes/qbase-wall-budget/"]
+mechanisms = ["contiguous-pool-schedule-replay"]
 programmes = ["decoder-composition"]
-question = "After the deferred interval tour (qbase, #3481/#3604: 146.76 ms API on i9 Wikidata x4 10T), is the whole-output API set by total in-API work over ~10 busy cores or by a critical path? From #3604 raw samples, in-API CPU ~1513 core-ms at ~10.3 effective cores and every arm converts CPU to API at ~1/10, so 84 ms needs ~865 core-ms. Attribute the qbase in-API core-ms (user vs kernel page provisioning, per stage, sync/idle) on the VM at the candidate pin, name which intermediate outputs are eliminable rather than movable, and turn the largest eliminable term into one executable paired VM test against qbase as the strongest control. Falsified if utilisation is below ~9 cores on x4 or the conversion slope departs from ~1/10. No i9 spend, production or release change; does not touch the 0.5.33 campaign, its queue or wikidata-pq."
+question = "After the deferred interval tour (#3604 qbase, 146.76 ms on i9 Wikidata x4 at ten unrestricted workers), what sets the wall: idle on the scan/placement critical path, or total worker CPU? Measure per-block plan/finish service times and serial phases on the #3612 port, replay the exact pool discipline at W=10, and decompose CPU by stage including first-touch faults, so that each next-release lead is priced against the 84 ms target. Falsified if replay or the frozen i9 rusage shows >=10% in-window idle. VM only; no i9, release or queue change."
+draws_on = ["514ac11d6567bcfd052d1c0216389a8c47371017:src/placed/contiguous.rs"]
+checkpoint = "research/qbase-wall-budget"
 base = "75a271587f69650d0edb22b3506b7e887f7a42dd"
 released = false
