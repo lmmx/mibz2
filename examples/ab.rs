@@ -31,7 +31,23 @@
 //!     --max-busy C     before each run, wait until the other processes keep at most C
 //!                      cores busy (default 1.5; sampled over 2 s while nothing of ours runs)
 //!     --settle S       that sample's length in seconds (default 2; CI's runners, which
-//!                      run nothing else, take a shorter one)
+//!                      run nothing else, take a shorter one). `--settle 0` (bench 3.10.0)
+//!                      sleeps before no run: the gate reads the other processes from the
+//!                      runs themselves, over up to the latest 2 s of this invocation's runs
+//!                      since its last sample (each run's busy jiffies less the child's CPU and
+//!                      the held spinner's; a CPU's own share where the run left it free or
+//!                      had that one CPU, and what no CPU accounts for, such as anything on
+//!                      an unpinned run's CPUs, counted as one CPU's), and the instantaneous
+//!                      runnable count. Only
+//!                      before the first run, or when that window or count shows the others
+//!                      busy, does it take the 2 s sample above (and wait as above). Never a
+//!                      gap shorter than 2 s: 0.2 s lands in the clock's ramp-down
+//!                      (docs/notebook/2026-11-28-i9-clock-modes-verdict.md). Each record
+//!                      carries `gate`: {kind window|sample, settle_s, span_s, runs,
+//!                      procs_running, why}
+//!     --settle-at T=S,..
+//!                      a different settle S at T threads (bench 3.10.0): pause only in the
+//!                      cells that need it, e.g. `--settle 0 --settle-at 20=2`
 //!     --machine-state  also record, beside each run, its cycles and instructions and the
 //!                      clock and package temperature before and after (`machine`: off by
 //!                      default, recorded and never judged)
@@ -2532,6 +2548,159 @@ fn others_busy(secs: f64, held: Option<&Held>) -> (f64, f64, Option<(f64, f64)>)
     (busy, one, Some(raw))
 }
 
+/// The busy gate's sample, in seconds, wherever `--settle 0` takes one (before an
+/// invocation's first run, or when its window shows the others busy): never shorter, so the
+/// gate never leaves an idle gap in the clock's ramp-down (0.2 s: the i9 clock-modes verdict)
+const GATE_SAMPLE_S: f64 = 2.0;
+
+/// `--settle-at T=S,..`: a settle of S seconds at T threads (bench 3.10.0)
+fn parse_settle_at(spec: &str) -> Result<BTreeMap<usize, f64>, String> {
+    let mut out = BTreeMap::new();
+    for part in spec.split(',').filter(|p| !p.is_empty()) {
+        let (t, v) = part
+            .split_once('=')
+            .ok_or_else(|| format!("--settle-at expects THREADS=SECONDS, not {part:?}"))?;
+        let t: usize = t
+            .trim()
+            .parse()
+            .map_err(|_| format!("--settle-at: bad thread count in {part:?}"))?;
+        let v: f64 = v
+            .trim()
+            .parse()
+            .map_err(|_| format!("--settle-at: bad seconds in {part:?}"))?;
+        if t == 0 || !(v.is_finite() && v >= 0.0) {
+            return Err(format!(
+                "--settle-at: {part:?} needs threads >= 1 and seconds >= 0"
+            ));
+        }
+        if out.insert(t, v).is_some() {
+            return Err(format!("--settle-at names {t} threads twice"));
+        }
+    }
+    Ok(out)
+}
+
+/// The runnable tasks at this instant (/proc/stat's procs_running, this reader among them)
+fn procs_running() -> Option<u64> {
+    let s = std::fs::read_to_string("/proc/stat").ok()?;
+    s.lines()
+        .find_map(|l| l.strip_prefix("procs_running "))
+        .and_then(|v| v.trim().parse().ok())
+}
+
+/// One run as the `--settle 0` gate sees the other processes: its span, the CPU seconds the
+/// others took over it (all busy jiffies less the child's CPU and the held spinner's), each
+/// CPU's own others-seconds where they are attributable (a CPU the run left free, less the
+/// held spinner's seconds on its own CPU, or the run's one CPU less the child's CPU), and the
+/// others-seconds no CPU accounts for: those on the run's own CPUs, which is all of them when
+/// the run is unpinned or as wide as the machine. The gate treats that remainder as if it sat
+/// on one CPU, so a competitor sharing the run's CPUs is caught as the 2 s sample would
+#[derive(Debug, Clone, PartialEq)]
+struct BusyObs {
+    span: f64,
+    others_s: f64,
+    per_cpu: Vec<(usize, f64)>,
+    unseen_s: f64,
+}
+
+impl BusyObs {
+    fn of(
+        span: f64,
+        others_s: f64,
+        before: &[(usize, u64)],
+        after: &[(usize, u64)],
+        mask: &[usize],
+        child_cpu: f64,
+        held: Option<(usize, f64)>,
+    ) -> BusyObs {
+        let mut per_cpu = Vec::new();
+        for (c, x) in before {
+            let Some((_, y)) = after.iter().find(|(d, _)| d == c) else {
+                continue;
+            };
+            let secs = y.saturating_sub(*x) as f64 / HZ;
+            if !mask.contains(c) {
+                let spun = held.filter(|h| h.0 == *c).map_or(0.0, |h| h.1);
+                per_cpu.push((*c, (secs - spun).max(0.0)));
+            } else if mask.len() == 1 {
+                per_cpu.push((*c, (secs - child_cpu).max(0.0)));
+            }
+        }
+        let seen: f64 = per_cpu.iter().map(|(_, x)| x).sum();
+        BusyObs {
+            span,
+            others_s,
+            per_cpu,
+            unseen_s: (others_s - seen).max(0.0),
+        }
+    }
+}
+
+/// `--settle 0`'s window: the latest runs of this invocation since its last sample, the
+/// oldest dropped while the rest still cover `GATE_SAMPLE_S`
+#[derive(Debug, Default)]
+struct BusyWindow {
+    runs: std::collections::VecDeque<BusyObs>,
+}
+
+impl BusyWindow {
+    fn push(&mut self, o: BusyObs) {
+        if !(o.span.is_finite() && o.span > 0.0) {
+            return;
+        }
+        self.runs.push_back(o);
+        while self.runs.len() > 1 && self.span() - self.runs[0].span >= GATE_SAMPLE_S {
+            self.runs.pop_front();
+        }
+    }
+    fn clear(&mut self) {
+        self.runs.clear();
+    }
+    fn span(&self) -> f64 {
+        self.runs.iter().map(|o| o.span).sum()
+    }
+    fn len(&self) -> usize {
+        self.runs.len()
+    }
+    /// Ok((cores the others kept busy, the busiest CPU's share)) when the window has runs,
+    /// they show the others within `max_busy` and no CPU over half (the others no CPU
+    /// accounts for counted as one CPU), and the instantaneous runnable count (this reader
+    /// less) is at most twice `max_busy`; else why the gate must sample
+    fn judge(&self, max_busy: f64, procs: Option<u64>) -> Result<(f64, f64), String> {
+        let span = self.span();
+        if self.runs.is_empty() || span <= 0.0 {
+            return Err("first run".into());
+        }
+        let busy = self.runs.iter().map(|o| o.others_s).sum::<f64>() / span;
+        let mut each: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
+        for o in &self.runs {
+            for &(c, x) in &o.per_cpu {
+                let e = each.entry(c).or_default();
+                e.0 += x;
+                e.1 += o.span;
+            }
+        }
+        let unseen = self.runs.iter().map(|o| o.unseen_s).sum::<f64>() / span;
+        let one = each
+            .values()
+            .filter(|(_, s)| *s > 0.0)
+            .map(|(x, s)| x / s)
+            .fold(unseen, f64::max);
+        if busy > max_busy || one > 0.5 {
+            return Err(format!(
+                "the window's others keep {busy:.2} cores busy, one CPU {one:.2}"
+            ));
+        }
+        if let Some(p) = procs {
+            let others = p.saturating_sub(1) as f64;
+            if others > 2.0 * max_busy {
+                return Err(format!("{others:.0} other tasks runnable now"));
+            }
+        }
+        Ok((busy, one))
+    }
+}
+
 /// A CPU list ("0-3,6"), as sysfs and /proc write them
 fn cpu_list(s: &str) -> Vec<usize> {
     let mut out = Vec::new();
@@ -3389,7 +3558,8 @@ fn run(args: &[String], validate_only: bool) {
     let mut rounds = 5;
     let mut round_start = 0usize;
     let mut max_busy = 1.5;
-    let mut settle = 2.0;
+    let mut settle: f64 = 2.0;
+    let mut settle_at: BTreeMap<usize, f64> = BTreeMap::new();
     let mut pin = "1".to_string();
     let mut spread = false;
     let mut unpinned = false;
@@ -3449,6 +3619,11 @@ fn run(args: &[String], validate_only: bool) {
                 settle = args[i + 1].parse().unwrap();
                 i += 1;
             }
+            "--settle-at" => {
+                settle_at = parse_settle_at(&args[i + 1])
+                    .unwrap_or_else(|e| configuration_error(command, e));
+                i += 1;
+            }
             "--cap" => {
                 for c in args[i + 1].split(',') {
                     let (arm, n) = c.split_once('=').expect("--cap ARM=ROUNDS,..");
@@ -3468,6 +3643,12 @@ fn run(args: &[String], validate_only: bool) {
     }
     if threads.contains(&0) {
         configuration_error(command, "--threads must be positive".into());
+    }
+    if !(settle.is_finite() && settle >= 0.0) {
+        configuration_error(
+            command,
+            format!("--settle must be 0 or more seconds, not {settle}"),
+        );
     }
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
         configuration_error(command, e.into());
@@ -3497,6 +3678,8 @@ fn run(args: &[String], validate_only: bool) {
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
     let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
+    // (--settle 0: the others measured over this invocation's own latest runs)
+    let mut window = BusyWindow::default();
     for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
@@ -3541,12 +3724,50 @@ fn run(args: &[String], validate_only: bool) {
                     // (and no CPU more than half busy: a 1-thread run is pinned to one, and
                     // a pinned job of someone else's would share it. The held spinner's own
                     // CPU is taken off, its raw readings kept)
-                    let (mut busy, mut one, mut raw) = others_busy(settle, held.as_ref());
-                    while busy > max_busy || one > 0.5 {
-                        eprintln!("  waiting: others keep {busy:.2} cores busy, one CPU {one:.2} (load {:.2})", load1());
-                        std::thread::sleep(Duration::from_secs(20));
-                        (busy, one, raw) = others_busy(settle, held.as_ref());
-                    }
+                    // (--settle 0, or 0 at this count by --settle-at: no sample while the
+                    // window of this invocation's latest runs, and the runnable count, show
+                    // the others quiet; else the 2 s sample, never a shorter gap)
+                    let st = settle_at.get(&t).copied().unwrap_or(settle);
+                    let procs = procs_running();
+                    let judged = (st == 0.0).then(|| window.judge(max_busy, procs));
+                    let (busy, one, raw, sampled_s, gate_why) = match judged {
+                        Some(Ok((busy, one))) => (busy, one, None, 0.0, None),
+                        judged => {
+                            let len = if st == 0.0 { GATE_SAMPLE_S } else { st };
+                            let why = judged.and_then(Result::err);
+                            if let Some(w) = &why {
+                                eprintln!("  gate: {w}; sampling {len} s");
+                            }
+                            window.clear();
+                            let (mut busy, mut one, mut raw) = others_busy(len, held.as_ref());
+                            while busy > max_busy || one > 0.5 {
+                                eprintln!("  waiting: others keep {busy:.2} cores busy, one CPU {one:.2} (load {:.2})", load1());
+                                std::thread::sleep(Duration::from_secs(20));
+                                (busy, one, raw) = others_busy(len, held.as_ref());
+                            }
+                            (
+                                busy,
+                                one,
+                                raw,
+                                len,
+                                Some(why.unwrap_or_else(|| {
+                                    if st == 0.0 {
+                                        "first run".into()
+                                    } else {
+                                        "settle".into()
+                                    }
+                                })),
+                            )
+                        }
+                    };
+                    let gate_json = format!(
+                        "\"gate\":{{\"kind\":\"{}\",\"settle_s\":{st},\"span_s\":{:.3},\"runs\":{},\"procs_running\":{},\"why\":{}}},",
+                        if gate_why.is_some() { "sample" } else { "window" },
+                        if gate_why.is_some() { sampled_s } else { window.span() },
+                        if gate_why.is_some() { 0 } else { window.len() },
+                        procs.map_or("null".into(), |p| p.to_string()),
+                        gate_why.map_or("null".into(), |w| format!("\"{w}\""))
+                    );
                     let exe = executable.map_or(me.as_os_str(), std::ffi::OsStr::new);
                     let mut cmd = match &cpus {
                         Some(list) => {
@@ -3569,7 +3790,7 @@ fn run(args: &[String], validate_only: bool) {
                         cmd.env_remove(machine::ENV);
                     }
                     let state_pre = sysfs.as_ref().map(|s| s.state(&mask).json());
-                    let waited_s = waited.elapsed().as_secs_f64() - settle;
+                    let waited_s = waited.elapsed().as_secs_f64() - sampled_s;
                     // (--prespin-ms: every CPU this process may use spun until a shared
                     // deadline, the held spinner's CPU left out, then the child spawned at
                     // once; never passed to the child, so an ARM@EXE build runs as before)
@@ -3589,6 +3810,7 @@ fn run(args: &[String], validate_only: bool) {
                     let t_spawn = machine::unix_ns();
                     let load = load1();
                     let spun0 = held.as_ref().map(Held::ticks);
+                    let mask_cpus = per_cpu();
                     let (b0, s0, tot0) = stat();
                     let (th0, psi0) = (throttled(), psi_cpu());
                     let w0 = Instant::now();
@@ -3635,6 +3857,15 @@ fn run(args: &[String], validate_only: bool) {
                     let cpu = json_f(line, "cpu");
                     let others_raw = ((b1 - b0) as f64 / HZ - cpu).max(0.0) / span;
                     let others = ((b1 - b0) as f64 / HZ - cpu - spun).max(0.0) / span;
+                    window.push(BusyObs::of(
+                        span,
+                        ((b1 - b0) as f64 / HZ - cpu - spun).max(0.0),
+                        &mask_cpus,
+                        &per_cpu(),
+                        &mask,
+                        cpu,
+                        held.as_ref().map(|h| (h.cpu, spun)),
+                    ));
                     let held_json = held.map_or(String::new(), |h| {
                         let facts = h.facts();
                         let (raw_busy, raw_one) = raw.unwrap_or((busy, one));
@@ -3650,7 +3881,7 @@ fn run(args: &[String], validate_only: bool) {
                         .to_string_lossy()
                         .to_string();
                     let rec = format!(
-                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{label}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
+                        "{{\"round\":{round},\"corpus\":\"{base}\",\"threads\":{t},\"arm\":\"{label}\",\"parallel\":{},\"cpus\":\"{}\",\"load1\":{load:.2},\"others_busy\":{others:.2},\"pre_busy\":{busy:.2},\"steal_pct\":{steal:.1},\"throttled_n\":{},\"throttled_ms\":{},\"psi_cpu_ms\":{},\"waited_s\":{:.0},{gate_json}\"observed_threads\":\"{observed}\",{held_json}{}{state}{}",
                         parallel,
                         cpus.as_deref().unwrap_or("all"),
                         opt(throttle.map(|x| x.0 as f64)),
@@ -6671,6 +6902,182 @@ mod tests {
     /// scripts (ARM@EXE) that write a valid-looking record and then succeed, exit 17, or are
     /// killed by a signal, and one that writes nothing (the controls). Output before a
     /// failure is recorded with that failure, never as a success
+    #[test]
+    fn settle_at_parses_and_refuses() {
+        let m = parse_settle_at("20=2,10=0.5").unwrap();
+        assert_eq!(m.get(&20), Some(&2.0));
+        assert_eq!(m.get(&10), Some(&0.5));
+        assert!(parse_settle_at("").unwrap().is_empty());
+        for bad in ["20", "x=2", "20=y", "0=2", "4=-1", "4=nan", "4=1,4=2"] {
+            assert!(parse_settle_at(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_busy_observation_attributes_only_what_it_can() {
+        let before = [(0, 100), (1, 100), (2, 100), (3, 100)];
+        let after = [(0, 120), (1, 101), (2, 150), (3, 130)];
+        // a 2-CPU run on 0 and 1: CPUs 2 and 3 are free, 3 holds the spinner (0.3 s)
+        let o = BusyObs::of(0.5, 0.1, &before, &after, &[0, 1], 0.2, Some((3, 0.3)));
+        assert_eq!(o.per_cpu, vec![(2, 0.5), (3, 0.0)]);
+        // a 1-CPU run on CPU 0 that took 0.15 s of its 0.2 s: 0.05 s someone else's
+        let o = BusyObs::of(0.2, 0.0, &before, &after, &[0], 0.15, None);
+        assert!(
+            (o.per_cpu[0].1 - 0.05).abs() < 1e-9 && o.per_cpu[0].0 == 0,
+            "{o:?}"
+        );
+        assert_eq!(o.per_cpu.len(), 4);
+    }
+
+    #[test]
+    fn the_busy_window_judges_and_keeps_two_seconds() {
+        let obs = |span: f64, others: f64, cpu: Vec<(usize, f64)>| BusyObs {
+            span,
+            others_s: others,
+            unseen_s: (others - cpu.iter().map(|c| c.1).sum::<f64>()).max(0.0),
+            per_cpu: cpu,
+        };
+        let mut w = BusyWindow::default();
+        assert_eq!(w.judge(1.5, Some(1)), Err("first run".into()));
+        w.push(obs(0.5, 0.05, vec![(5, 0.0)]));
+        // the 0.05 s no CPU accounts for counts as one CPU's: 0.1 of it
+        assert_eq!(w.judge(1.5, Some(1)), Ok((0.1, 0.1)));
+        // a busy other process: 1 core over a 0.5 s run, window 1 s
+        w.push(obs(0.5, 0.5, vec![(5, 0.5)]));
+        let r = w.judge(1.5, Some(2));
+        assert_eq!(r.map(|x| (x.0 * 100.0).round()), Ok(55.0));
+        // that CPU busy half the window or more: sample
+        w.push(obs(0.25, 0.25, vec![(5, 0.25)]));
+        assert!(w.judge(1.5, Some(1)).is_err());
+        // many runnable now: sample, however quiet the window
+        let mut q = BusyWindow::default();
+        q.push(obs(1.0, 0.0, vec![]));
+        assert!(q.judge(1.5, Some(4)).is_ok(), "three others is twice 1.5");
+        assert!(q.judge(1.5, Some(5)).unwrap_err().contains("runnable"));
+        assert!(q.judge(1.5, None).is_ok());
+        // the window drops its oldest runs while the rest still cover 2 s
+        let mut k = BusyWindow::default();
+        for _ in 0..10 {
+            k.push(obs(0.5, 0.0, vec![]));
+        }
+        assert_eq!(k.len(), 4);
+        assert!((k.span() - 2.0).abs() < 1e-9);
+        k.push(obs(0.0, 0.0, vec![]));
+        assert_eq!(k.len(), 4, "a run without a span is not an observation");
+        k.clear();
+        assert!(k.judge(1.5, None).is_err());
+        // an unpinned or full-width run attributes no CPU: one core of others over the
+        // window (a competitor sharing the run's CPUs) must sample, as the 2 s sample would
+        // (review of #3631, B1: it passed as 1.0 <= 1.5 cores)
+        let mut u = BusyWindow::default();
+        u.push(obs(1.0, 1.0, vec![]));
+        u.push(obs(1.0, 1.0, vec![]));
+        assert!(u.judge(1.5, Some(1)).unwrap_err().contains("one CPU 1.00"));
+        // a quiet unpinned window still passes
+        let mut v = BusyWindow::default();
+        v.push(obs(2.0, 0.1, vec![]));
+        assert!(v.judge(1.5, Some(1)).is_ok());
+    }
+
+    #[test]
+    fn a_competitor_on_the_runs_own_cpus_is_seen() {
+        // a 4-CPU pinned run on 0-3 of 8; a busy loop on CPU 2 takes 0.5 s of its 0.5 s span.
+        // The free CPUs are quiet, so only the remainder no CPU accounts for shows it
+        let before: Vec<(usize, u64)> = (0..8).map(|c| (c, 100)).collect();
+        let after: Vec<(usize, u64)> = (0..8).map(|c| (c, if c < 4 { 150 } else { 100 })).collect();
+        let o = BusyObs::of(0.5, 0.5, &before, &after, &[0, 1, 2, 3], 1.5, None);
+        assert_eq!(o.per_cpu.len(), 4);
+        assert!((o.unseen_s - 0.5).abs() < 1e-9, "{o:?}");
+        let mut w = BusyWindow::default();
+        for _ in 0..4 {
+            w.push(o.clone());
+        }
+        assert!(w.judge(1.5, Some(1)).is_err());
+        // unpinned (mask = every CPU): nothing attributable, all of it unseen
+        let o = BusyObs::of(
+            0.5,
+            0.5,
+            &before,
+            &after,
+            &(0..8).collect::<Vec<_>>(),
+            1.5,
+            None,
+        );
+        assert!(o.per_cpu.is_empty() && (o.unseen_s - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn settle_zero_samples_only_before_the_first_run() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ab-settle0-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("quick");
+        std::fs::write(
+            &p,
+            format!("#!/bin/sh\nif [ \"$1\" = validate ]; then echo '{VALIDATE_PARALLEL}'; exit 0; fi\nsleep 0.3\necho '{{\"wall\":0.3,\"cpu\":0.0,\"rss_kb\":1,\"out\":3,\"hash\":\"0123456789abcdef\"}}'\n"),
+        )
+        .unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let corpus = dir.join("c.bz2");
+        std::fs::write(&corpus, b"BZh9").unwrap();
+        let out = dir.join("runs.jsonl");
+        let arm = format!("quick@{}", p.display());
+        let args: Vec<String> = [
+            out.to_str().unwrap(),
+            "--arms",
+            &arm,
+            "--threads",
+            "2,3",
+            "--rounds",
+            "4",
+            "--max-busy",
+            "64",
+            "--settle",
+            "0",
+            "--settle-at",
+            "3=0.1",
+            corpus.to_str().unwrap(),
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let t = Instant::now();
+        run(&args, false);
+        let took = t.elapsed().as_secs_f64();
+        let text = std::fs::read_to_string(&out).unwrap();
+        let kinds: Vec<(String, String)> = text
+            .lines()
+            .map(|l| {
+                (
+                    l.split("\"threads\":")
+                        .nth(1)
+                        .unwrap()
+                        .split(',')
+                        .next()
+                        .unwrap()
+                        .to_string(),
+                    l.split("\"gate\":{\"kind\":\"")
+                        .nth(1)
+                        .unwrap()
+                        .split('"')
+                        .next()
+                        .unwrap()
+                        .to_string(),
+                )
+            })
+            .collect();
+        // two seconds' sample before the first run, then none at 2 threads; 3 threads'
+        // settle of 0.1 s samples (as any settle above 0 does) before each of its runs
+        assert_eq!(kinds[0], ("2".into(), "sample".into()), "{text}");
+        for (t, k) in &kinds[1..] {
+            assert_eq!(k, if t == "3" { "sample" } else { "window" }, "{text}");
+        }
+        assert!(text.contains("\"settle_s\":0.1"), "{text}");
+        assert!(took < 2.0 + 8.0 * 0.3 + 4.0 * 0.1 + 1.5, "{took} s");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn the_run_records_each_childs_termination() {
         use std::os::unix::fs::PermissionsExt;

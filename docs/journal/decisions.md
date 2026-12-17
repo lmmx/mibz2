@@ -713,3 +713,18 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the `bench-qbase-production-screen` ready signal for the #3612 candidate may be set by the manual dispatch of `run-signal.yml` without a review at the final head and without waiting for every CI job (the signal's own admission, a green `ab-recipe-validation` on the exact pin, remains). The independent reviews that exist (6391574302 at `3f13de9e4d`, 6392627996 at `7abfc71ec9`, 6391369481 and 6392614011 on the registration) stand; the remaining delta (a Miri test reaching the tour through the direct attempt, its CI selection check, a lint exclusion) is test and CI only, and its CI must pass before merge. The frozen registration and its scoring rule are unchanged: a screen that is not a PASS blocks the merge and the release. The §5c and §3.5 gates, exact-head CI before merge, and every correctness and B5 requirement are unchanged.
 - **Applies:** the 0.5.33 Qbase candidate only; RULES D. It waives the review gate of the ready signal and of the merge for the test-and-CI-only delta above, and nothing else.
+
+## 2026-12-17: releases drop the settle before every run if the i9 finds it clean, and chain sweep to preflight to Deploy Release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026 (`release-settle-and-chain`).
+- **Observed:** 2026-12-17, about 17:15 UTC.
+- **Owner's words:**
+
+> Do not touch the 0.5.33 release, its recipes or its i9 runs. Queue any i9 work after them, and merge nothing until v0.5.33 is tagged. Remove the cause of slow releases: the 2-second settle before every measurement. It is about 57 of the sweep's 63 minutes and 25 of the preflight's 28. The i9 clock-modes verdict (28 November) found settle 0 as clean as settle 2.
+>
+> Test --settle 0 against --settle 2 on identical builds at 1, 4, 8, 10 and 20 threads, pinned and unpinned, on Wikidata and text. Check for false differences, spread, clock speed and heat. Keep the check for other busy processes, but don't make it sleep before every run. If it is clean, switch the preflight, screen, sweep and History recipes. If only some cells need a pause, pause only there.
+>
+> Then start the preflight automatically when its prerequisites pass, and the release when the preflight passes.
+
+- **Decision:** the settle the release recipes use is `bench/settle_policy.json`, which changes only to the proposal of the frozen comparison `docs/journal/2026-12-17-settle-zero-registration.md` (until then, 2 s). The release chain (`bench/release_chain.py`, RELEASING §3.6) sets the preflight's ready signal once an armed release's gates pass and its §5c sweep reads as no adoption, and dispatches Deploy Release once the preflight's receipt makes Deploy Release's own verifier allow it. No measurement threshold, §5c or §3.5 rule, review requirement or verdict is relaxed; an adoption, VOID, VALID FAIL or unreadable input stops the chain for an agent.
+- **Applies:** every release after 0.5.33; RULES D and E2. Nothing merges before v0.5.33 is tagged, and the 0.5.33 release's recipes and runs are unchanged (the policy reaches only an `ab` with bench 3.10.0's gate).
