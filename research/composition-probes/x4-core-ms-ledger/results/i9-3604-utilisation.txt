@@ -1,0 +1,26 @@
+random.bz2             fused   n=16 api   15.78 ms  in-API cpu   144.8 core-ms  busy cores  9.17
+random.bz2             qbase   n=16 api   15.83 ms  in-API cpu   145.1 core-ms  busy cores  9.16
+random.bz2             qearly  n=16 api   15.89 ms  in-API cpu   146.0 core-ms  busy cores  9.12
+random.bz2             stock   n=16 api   15.78 ms  in-API cpu   144.8 core-ms  busy cores  9.23
+text-x8.bz2            fused   n=16 api   67.04 ms  in-API cpu   591.2 core-ms  busy cores  8.82
+text-x8.bz2            qbase   n=16 api   68.52 ms  in-API cpu   599.6 core-ms  busy cores  8.73
+text-x8.bz2            qearly  n=16 api   67.19 ms  in-API cpu   590.7 core-ms  busy cores  8.75
+text-x8.bz2            stock   n=16 api   68.81 ms  in-API cpu   603.6 core-ms  busy cores  8.73
+text.bz2               fused   n=16 api   16.23 ms  in-API cpu   186.7 core-ms  busy cores 11.45
+text.bz2               qbase   n=16 api   16.32 ms  in-API cpu   190.8 core-ms  busy cores 11.72
+text.bz2               qearly  n=16 api   16.34 ms  in-API cpu   186.4 core-ms  busy cores 11.43
+text.bz2               stock   n=16 api   16.38 ms  in-API cpu   188.3 core-ms  busy cores 11.47
+wikidata-x4.concat     fused   n=16 api  160.49 ms  in-API cpu  1647.6 core-ms  busy cores 10.27
+wikidata-x4.concat     qbase   n=16 api  146.76 ms  in-API cpu  1513.0 core-ms  busy cores 10.33
+wikidata-x4.concat     qearly  n=16 api  148.08 ms  in-API cpu  1527.5 core-ms  busy cores 10.32
+wikidata-x4.concat     stock   n=16 api  170.85 ms  in-API cpu  1750.2 core-ms  busy cores 10.26
+wikidata.bz2           fused   n=16 api   46.26 ms  in-API cpu   514.5 core-ms  busy cores 11.13
+wikidata.bz2           qbase   n=16 api   42.70 ms  in-API cpu   480.1 core-ms  busy cores 11.24
+wikidata.bz2           qearly  n=16 api   43.09 ms  in-API cpu   484.3 core-ms  busy cores 11.23
+wikidata.bz2           stock   n=16 api   48.96 ms  in-API cpu   538.1 core-ms  busy cores 10.99
+conversion dAPI/dCPU (medians), Wikidata x4:
+  fused->qbase: dAPI  -13.73 ms  dCPU  -134.6 core-ms  slope 1/9.80
+  fused->qearly: dAPI  -12.41 ms  dCPU  -120.0 core-ms  slope 1/9.67
+  fused->stock: dAPI  +10.36 ms  dCPU  +102.7 core-ms  slope 1/9.91
+  qbase->stock: dAPI  +24.08 ms  dCPU  +237.2 core-ms  slope 1/9.85
+  qearly->stock: dAPI  +22.77 ms  dCPU  +222.7 core-ms  slope 1/9.78
