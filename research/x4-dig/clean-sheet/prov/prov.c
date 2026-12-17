@@ -49,8 +49,19 @@ static void *worker(void *arg) {
   uint8_t *stage = aligned_alloc(4096, tile + PG);
   for (;;) {
     size_t b = atomic_fetch_add(&next_block, 1);
-    if (b >= nblocks) break;
-    size_t lo = b * BLOCK, hi = lo + BLOCK; if (hi > TOTAL) hi = TOTAL;
+    size_t lo, hi;
+    if (arm == 'O') {
+      // unit = one 2 MiB-aligned span of the destination
+      uintptr_t a0 = (uintptr_t)dst & ~((2UL << 20) - 1);
+      size_t units = ((uintptr_t)dst + TOTAL - a0 + (2UL << 20) - 1) >> 21;
+      if (b >= units) break;
+      uintptr_t ua = a0 + (b << 21), ue = ua + (2UL << 20);
+      lo = ua < (uintptr_t)dst ? 0 : ua - (uintptr_t)dst;
+      hi = ue - (uintptr_t)dst > TOTAL ? TOTAL : ue - (uintptr_t)dst;
+    } else {
+      if (b >= nblocks) break;
+      lo = b * BLOCK; hi = lo + BLOCK; if (hi > TOTAL) hi = TOTAL;
+    }
     if (arm == 'P') {
       uintptr_t a = ((uintptr_t)(dst + lo)) & ~(PG - 1), e = ((uintptr_t)(dst + hi) + PG - 1) & ~(PG - 1);
       if (madvise((void *)a, e - a, MADV_POPULATE_WRITE)) { perror("populate"); exit(1); }
@@ -96,6 +107,10 @@ int main(int argc, char **argv) {
   struct rusage r0, r1; struct timespec t0, t1;
   getrusage(RUSAGE_SELF, &r0); clock_gettime(CLOCK_MONOTONIC, &t0);
   dst = calloc(TOTAL, 1);
+  if (arm == 'H' || arm == 'O') {
+    uintptr_t a = ((uintptr_t)dst + (2UL << 20) - 1) & ~((2UL << 20) - 1), e = ((uintptr_t)dst + TOTAL) & ~((2UL << 20) - 1);
+    if (madvise((void *)a, e - a, MADV_HUGEPAGE)) { perror("hugepage"); return 2; }
+  }
   if (arm == 'U') {
     uffd = syscall(SYS_userfaultfd, O_CLOEXEC | UFFD_USER_MODE_ONLY);
     if (uffd < 0) { perror("userfaultfd"); return 2; }

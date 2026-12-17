@@ -1,0 +1,15 @@
+round 1 arm F w 1 tile_kb 32 wall_ms 695.1 user_ms 274.4 sys_ms 403.9 minflt 204811
+round 1 arm H w 1 tile_kb 32 wall_ms 467.9 user_ms 337.6 sys_ms 120.3 minflt 1433
+round 1 arm O w 1 tile_kb 32 wall_ms 450.9 user_ms 320.8 sys_ms 125.8 minflt 1433
+round 2 arm F w 1 tile_kb 32 wall_ms 637.1 user_ms 301.0 sys_ms 329.0 minflt 204811
+round 2 arm H w 1 tile_kb 32 wall_ms 476.9 user_ms 333.9 sys_ms 134.6 minflt 1433
+round 2 arm O w 1 tile_kb 32 wall_ms 453.3 user_ms 332.6 sys_ms 113.7 minflt 1433
+round 3 arm F w 1 tile_kb 32 wall_ms 614.9 user_ms 306.2 sys_ms 307.8 minflt 204811
+round 3 arm H w 1 tile_kb 32 wall_ms 451.7 user_ms 274.5 sys_ms 175.8 minflt 1433
+round 3 arm O w 1 tile_kb 32 wall_ms 408.0 user_ms 307.8 sys_ms 99.3 minflt 1433
+round 4 arm F w 1 tile_kb 32 wall_ms 572.3 user_ms 273.8 sys_ms 294.2 minflt 204811
+round 4 arm H w 1 tile_kb 32 wall_ms 409.0 user_ms 294.3 sys_ms 111.9 minflt 1433
+round 4 arm O w 1 tile_kb 32 wall_ms 487.2 user_ms 308.3 sys_ms 166.5 minflt 1433
+round 5 arm F w 1 tile_kb 32 wall_ms 573.2 user_ms 266.4 sys_ms 300.2 minflt 204811
+round 5 arm H w 1 tile_kb 32 wall_ms 426.4 user_ms 304.3 sys_ms 113.6 minflt 1433
+round 5 arm O w 1 tile_kb 32 wall_ms 456.3 user_ms 332.2 sys_ms 118.1 minflt 1433
