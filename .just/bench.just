@@ -406,6 +406,19 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
 bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
     RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
+# The same unrestricted whole-output comparison as bench-release-decode-parallel-x4 (Wikidata x4
+# and x1 at 10 and 20 threads), with the guard corpora of the Qbase screen beside them: text x8
+# (the one cell where the staged qbase/fused ratio was 1.0277 [0.9969, 1.0595]), text and random,
+# all checked in. One paired run per cell; the record keeps each corpus apart. args=NEW,OLD with
+# refs= exactly as the x4 row's, and its validator checks the same plan (the files are not part
+# of the plan: both arms read the same bytes).
+#   just bench-release-decode-parallel-guards <candidate-commit> v0.5.32
+bench-release-decode-parallel-guards NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}" \
+      research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 \
+      research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 \
+      research/pooled-division/corpora/random.bz2
+
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
 # over the same bytes in memory, each read through `Read` and lent through `fill_buf` (ab's
@@ -2691,6 +2704,9 @@ validate-bench-release-decode-parallel NEW OLD:
 
 validate-bench-release-decode-parallel-x4 NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-guards NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-guards mibz2-whole {{NEW}} {{OLD}}
 
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
