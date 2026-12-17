@@ -11,4 +11,4 @@ question = "Can reducing deferred-tour instruction translation in Program::spell
 draws_on = ["research/composition-probes/qbase-wall-budget@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/open/out_tail_tour/program.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/open/out_tail_tour.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/crc.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"]
 checkpoint = "research/deferred-tour-writer-cost"
 base = "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
-released = false
+released = true
