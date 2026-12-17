@@ -109,3 +109,72 @@ concatenate words on the tape, which the lens does not touch. What could still b
 VM's per-round spread (+-5-9%) is wider than a 1% effect, so the JCC W=4 ratio is "no clear
 gain", not "no gain"; the i9's branch alignment differs (#3630), so an i9 screen of P0 under
 both builds would settle it at roughly the 1-3% level, which cannot reach this run's 10% goal.
+
+## Round 2: does the link side clear 10% once pass1 is included?
+
+Surprise from round 1: wire + chase free saves only 6.5-8%, so the link stages run close to
+the cost of copying their answers. The open question was pass1, which queues every thin row.
+`oracle.py` mode `pass1` copies the first pass's outputs (queue chunks in `out`, strip records
+in `edges`, `First`, `Heads`, `Spill`) from cache; mode `links` makes pass1, wire and chase all
+free together. Same protocol, n=9, W=4, paired against the same-binary control `O0`. Raw:
+`raw/o3-*.jsonl`.
+
+| oracle | JCC-32B core ratio [min,max] wins | default core ratio [min,max] wins |
+|---|---|---|
+| OP: pass1 free | 0.9057 [0.869, 1.063] 8/9 | 0.9371 [0.892, 0.994] 9/9 |
+| OL: pass1 + wire + chase free | **0.8577 [0.813, 0.930] 9/9** | **0.8513 [0.799, 0.934] 9/9** |
+| OI: IET free (repeat of O2) | 0.8622 [0.822, 0.996] 9/9 | 0.8916 [0.756, 1.020] 8/9 |
+
+Reading:
+- Every per-link stage free together is worth ~14.5% (both builds). The empty-word share is
+  81.6% of links, so the lens's gross ceiling is ~12% **only if E0 rows disappeared from
+  pass1 as well**. They cannot: pass1's cost is per run record (76% of thin runs are
+  singletons), and every record is read whatever its class. The part an E0 mechanism could
+  remove is the wire + chase share, ~5-6.5%.
+- And no mechanism removes even that without replacing it. An E0 link carries the one fact
+  that cannot be derived more cheaply: which retained row follows (the LF rank restricted to
+  retained rows). The cheapest conceivable replacement is the classical one (a scatter to
+  build the map, a random read to follow it), which is what wire + chase already are, at
+  close to copy cost (O1). The other replacement, not retaining the row, moves it into the
+  IET at ~26 ns (a node plus at least one step) per removed link against ~3.6 ns per link.
+- The IET-free ceiling repeats at 11-14%. Its empty-word part is cheap (round 1), so the
+  remaining IET cost sits in the strip-strip steps, outside this lens.
+
+**Round 2 verdict: the lens is closed at ceiling.** There is no round 3. No surprise points
+to a new in-lens mechanism. The one candidate change, making the IET cheap enough to absorb
+E0 rows, needs a 5-7x cheaper elimination step (17 ns to <3.6 ns per step), and that belongs
+to the strip-strip / contraction lenses, not to empty-word links.
+
+## Summary for ranking
+
+Baseline v0.5.33, Wikidata x4, direct route, VM W=4, in-API core-ms ~1800-2000 (noisy VM:
+per-round spread +-5-15%; every ratio is paired per round against a same-binary control).
+
+| idea (one line) | measured ceiling, % of in-API core-ms (default / JCC-32B) | paid result | cost that killed it | what could still be wrong | i9 test it would deserve |
+|---|---|---|---|---|---|
+| All per-link work free (pass1 + wire + chase), the gross pool for "never materialise links" | 14.9 / 14.2 (OL, 9/9 both) | not prototyped: no mechanism | E0 links carry the LF rank; pass1 is per record, not per link | the cache copy is charged, so true stage cost is a little higher (thread-CPU: 384 ms, ~21%) | none: a ceiling, not a mechanism |
+| Empty-word links never wired or chased (E0 share of wire + chase) | ~5-6.5 (0.816 x O1-B: 6.5 / 7.9) | not prototyped | below gate; replacement must recompute the rank at about the same cost | E0 links might be cheaper than average links (no tape lookup in spell), lowering the share | none |
+| Never retain E0 rows (give them to the IET as strips) | gross 12 (0.816 x OL); net negative | not run here (recorded STOP: dead-end 139, LIMIT 1->0, +59% C+E) | ~26 ns per row in the IET vs ~3.6 ns per link | a radically cheaper elimination step would change the exchange rate | none |
+| Pre-build E0 excision / gap-gap steps free (#3627 R1, ideas 3, 4, 6) | <= ~2 (gap-gap = 16.8% of steps of an IET worth 11-14%; #3627 measured 26-45 ms) | #3627: +2.2% core-ms (discovery +44 ms) | gap-gap steps are cheap (`put(0,0)` returns early) | nothing material | none |
+| Implicit gap nodes (#3449 paired-gap, #3629 P0) | <= ~4 (gap share of IET 11-14%) | **default 0.9654 (8/9); JCC-32B 0.9914 [0.909, 1.056] (5/9)**; W=1 0.979 / 0.956 | removes cheap work: gap nodes and gap-involved steps move no bytes; the IET's cost is strip-strip steps | VM spread wider than the 1% effect; i9 alignment differs | i9 paired screen, default and JCC-32B builds, W=10 x4, n >= 9, to settle a 1-3% effect for the construction lenses (cannot reach 10%) |
+| Whole IET free (O2/OI, context for other lenses) | 12.0 / 10.5 (O2); 10.8 / 13.8 (OI) | n/a | n/a | n/a | n/a |
+| Wire free / chase free alone | 2.4 / 5.5 (wire), 5.6 / 3.4 (chase) | n/a | stages already near copy cost | n/a | n/a |
+| pass1 free alone | 6.3 / 9.4 | n/a | per record, class-blind | n/a | n/a |
+
+Untested ideas, ranked by best case (all below the gate): chase skip pointers for E0->E0
+chains (<= 5.6%, needs a pointer-jumping pass costing more than the chase), wire+chase fusion
+without a links array (<= 4.3%, the target->band lookup is the cost), wire skips E0 bands or
+wires in pass1 (<= 3.5%, target rank unknown until the IET), coalesced literal bands at seal
+(<= 2%), literal-byte code tape (<= 2%), edited-length skips literals (<= 1%), dual retained
+set (0, symmetric), merge E0 rows into same-byte strips (0, already maximal runs). Details in
+`IDEAS.md`.
+
+Byte exactness: every timed arm passed VERIFY (two direct calls equal to `mibz2::decode`,
+`decode_parallel` equal, 7 malformed inputs with the same `Result` from serial and
+parallel) under both builds before timing. No new unsafe code: the oracles are measurement
+scaffolding only, and P0 is #3629's safe-Rust helper unchanged.
+
+Reproduce: `stage.sh v0.5.33 DIR`, then `oracle.py DIR` (or `instrument.py` +
+`instrument_iet.py` for stage timers), `build.sh DIR`, `run.py OUT ROUNDS W CALLS ARM=BIN[:ENV=V]...`,
+`score.py OUT CONTROL`. P0: `stage_3629.py v0.5.33 {Q,P0} DIR`, then copy `driver.rs` to
+`DIR/examples/x4dig.rs` and append `dig_direct` to `DIR/src/lib.rs` (as `stage.sh` does).
