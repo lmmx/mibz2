@@ -1,0 +1,13 @@
+id = "decoder-composition--direct-route-wall-ledger"
+holder = "claude-code"
+instance = "b1a38d95b2ee51e6"
+session = "f5464957dfe5"
+claimed_at = "2026-12-17T14:38:03+00:00"
+expires = "2026-12-17T22:38:03+00:00"
+owned_paths = ["research/composition-probes/direct-route-wall-ledger/"]
+mechanisms = ["direct-route-busy-sys-stall-ledger"]
+programmes = ["decoder-composition"]
+question = "After the deferred tour, what sets the wall of the direct contiguous decode_parallel route on Wikidata x4: aggregate user work, kernel provisioning of fresh pages (demand-zero destination and worker scratch), or ordering stalls (front, window, tail, candidate scan)? Ledger per-worker busy/stall time, per-stage CPU, user/sys and minor faults for shipped 0.5.32 and the #3612 qbase head on the VM; then run one executable removal arm for the largest removable item (first: huge-page or pre-provisioned destination on the direct route), charging setup, fallback and delivery. Distinct from #3478 (old assembly path, glibc tunable). No i9 spend, release or queue change."
+checkpoint = "research/direct-route-wall-ledger"
+base = "75a271587f69650d0edb22b3506b7e887f7a42dd"
+released = false
