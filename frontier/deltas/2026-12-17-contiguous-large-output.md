@@ -1,6 +1,6 @@
 claim: contiguous-large-output
 by: claude-code
-outcome: review
+outcome: partial
 evidence: research/composition-probes/contiguous-large-output/README.md, research/composition-probes/contiguous-large-output/vm/wikidata-x8-t4.jsonl
 verdict: positive
 

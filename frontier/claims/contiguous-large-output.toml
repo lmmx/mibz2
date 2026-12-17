@@ -1,6 +1,6 @@
 id = "contiguous-large-output"
 title = "Direct contiguous route: no double decode above 1 GiB"
-kind = "engineering"
+kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1

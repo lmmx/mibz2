@@ -39,3 +39,27 @@ Medians. At x8 the attempt now takes 0.49 of the former route's time and beats t
 route; at x4 (under 1 GiB) the three direct arms are the same code path. The growth fallback
 pays a single-threaded zero fill of the extension, which is why it is the fallback, not the
 route. Raw rows: `vm/`.
+
+## i9 registration (frozen before data, 17 December 2026)
+
+The owner direction asks for a benchmark of an output above 1 GiB. The VM figures above are
+indicative only (RULES C5); this is the i9 run.
+
+| | |
+|---|---|
+| arms | `child.sh`: `fixed-whole` (the pin's `ab`, `mibz2-whole`: `decode_parallel` through the fixed direct route) and `master-whole` (the frozen 0.5.33 candidate `c85b6d2c`'s own `ab`, `mibz2-whole`, built once into a cache by `child.sh`) |
+| files | `wikidata-x8.concat` (eight copies of `corpora/wikidata.bz2`: 1,677,601,568 bytes out, past 1 GiB) and `wikidata-x4.concat` (four: 838,800,784 bytes, the control below 1 GiB), each materialised once into the cache for both arms; `corpora/wikidata.bz2` (82f65ace…, their member) is a corpus of the grid too, measured and reported, not judged |
+| threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
+| harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
+| batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
+| pin | `git diff --quiet <registered candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+
+**Rule (frozen, `score.py`).** fixed over master at each (corpus, threads): the geometric
+mean of the paired rounds' wall ratios with a 95% t interval on the logarithms. PASS when
+both hold:
+- on Wikidata x8, the upper bound is below 1.00 at both 10 and 20 threads (the second decode
+  is gone);
+- on Wikidata x4, no lower bound is above 1.02 (no confirmed loss below 1 GiB).
+
+Any run's error, or any pair's hashes disagreeing, is INVALID. A FAIL is reported with its
+estimates and blocks the merge until it is understood.
