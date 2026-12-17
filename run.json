@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "4b34658172e34fe3",
   "custody_deadline": "2026-12-17T21:39:31Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1 reached, no refusal: one fresh peer reviewing #3631 at f73b33de (benchmark and release-chain verdicts; no merge/deploy/queue). Custody deadline 21:39:31Z. No refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1, no refusal, no refill. Peer reviewed #3631 at f73b33de: two COMMENTED reviews pinned to that head (6398945049 benchmark: sound for the experiment, 2 s pause kept, B1 all-CPU-mask attribution fix needed before any settle-0 policy; 6398951409 release chain: fails safe but not ready, C1 test after unittest.main, C2 marker not create-only, C3 silent exit-0 stops). Smallest split: A = benchmark + B1; B = chain + C1-C3. Next: author splits/fixes, merge A, then queue bench-settle-zero. No merge/deploy/pause change/queue. Peer took no hold; archived idle, completed, unpushed_work false. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-17T19:39:31Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-17T19:39:50Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-17T19:54:38Z"
 }
