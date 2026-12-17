@@ -11,4 +11,4 @@ question = "Can pre-construction pruning of Open's temporary map — excising A-
 draws_on = ["c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b:research/composition-probes/qbase-wall-budget", "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b:src/open/endpoint/out_scratch_flat.rs", "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b:src/open.rs", "c813435830862f0e54c1d60e603efb6d2aff0bab:research/composition-probes/paired-gap-endpoint"]
 checkpoint = "research/open-prebuild-node-skip"
 base = "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
-released = false
+released = true
