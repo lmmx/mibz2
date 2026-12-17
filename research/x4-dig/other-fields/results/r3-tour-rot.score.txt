@@ -1,0 +1,20 @@
+r3-tour-rot.log ctl_def 16 api=378 core=1492 user=1174 sys=326 t0=166 t1=124 t2=442 t3=139 t4=567
+r3-tour-rot.log tour_def@ORACLE_WRITER=tour 16 api=357 core=1401 user=950 sys=451 t0=167 t1=126 t2=450 t3=17 t4=578
+r3-tour-rot.log copy_def@ORACLE_WRITER=copy 16 api=390 core=1528 user=1100 sys=434 t0=167 t1=124 t2=452 t3=157 t4=570
+r3-tour-rot.log ctl_jcc 16 api=393 core=1547 user=1205 sys=323 t0=167 t1=126 t2=447 t3=143 t4=594
+r3-tour-rot.log tour_jcc@ORACLE_WRITER=tour 16 api=339 core=1342 user=943 sys=417 t0=166 t1=124 t2=437 t3=16 t4=544
+r3-tour-rot.log copy_jcc@ORACLE_WRITER=copy 16 api=401 core=1560 user=1109 sys=455 t0=168 t1=127 t2=452 t3=160 t4=589
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    8   1497.1 [ 1467.8, 1662.0]   379.9  1168.4  338.7 | 1.0000 [1.0000,1.0000] 0/8 | 1.0000
+tour_def@ORACLE_WRITER=tour   8   1390.8 [ 1357.9, 1530.9]   356.5   954.8  442.6 | 0.9195 [0.9163,0.9522] 8/8 | 0.9273
+copy_def@ORACLE_WRITER=copy   8   1526.0 [ 1466.8, 1675.6]   388.3  1086.9  425.6 | 1.0220 [1.0077,1.0819] 1/8 | 1.0266
+ctl_jcc                    8   1537.5 [ 1445.2, 1601.2]   391.9  1210.9  325.6 | 1.0133 [0.9960,1.0603] 4/8 | 1.0171
+tour_jcc@ORACLE_WRITER=tour   8   1343.5 [ 1304.1, 1407.9]   339.1   943.1  400.4 | 0.8979 [0.8843,0.9065] 8/8 | 0.9005
+copy_jcc@ORACLE_WRITER=copy   8   1566.8 [ 1443.9, 1636.9]   404.3  1108.9  459.2 | 1.0299 [1.0144,1.0668] 2/8 | 1.0369
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    8   1497.1 [ 1467.8, 1662.0]   379.9  1168.4  338.7 | 0.9871 [0.9576,1.0450] 4/8 | 0.9833
+tour_def@ORACLE_WRITER=tour   8   1390.8 [ 1357.9, 1530.9]   356.5   954.8  442.6 | 0.9183 [0.9119,0.9573] 8/8 | 0.9168
+copy_def@ORACLE_WRITER=copy   8   1526.0 [ 1466.8, 1675.6]   388.3  1086.9  425.6 | 1.0104 [0.9650,1.0694] 3/8 | 0.9900
+ctl_jcc                    8   1537.5 [ 1445.2, 1601.2]   391.9  1210.9  325.6 | 1.0000 [1.0000,1.0000] 0/8 | 1.0000
+tour_jcc@ORACLE_WRITER=tour   8   1343.5 [ 1304.1, 1407.9]   339.1   943.1  400.4 | 0.8887 [0.8654,0.9129] 8/8 | 0.8856
+copy_jcc@ORACLE_WRITER=copy   8   1566.8 [ 1443.9, 1636.9]   404.3  1108.9  459.2 | 1.0180 [1.0004,1.0541] 2/8 | 1.0225

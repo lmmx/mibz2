@@ -192,3 +192,80 @@ iteration). Consequence for rounds 1-2, which ran unrotated with the control fir
 can carry a position bias of a few %, enough to matter only near the bar. The two results near a
 verdict boundary (THP -3.5%, tour oracle -10%) were re-run rotated (below); [`run.sh`](run.sh) now
 rotates by default.
+
+### Rotated re-runs of the two results nearest a boundary
+
+**Writer oracles** (W=4, n=8, rotated, [results/r3-tour-rot.score.txt](results/r3-tour-rot.score.txt)):
+
+| | core-ms | user | sys | capture t3 | core/own ctl | API/own ctl |
+|---|---:|---:|---:|---:|---:|---:|
+| ctl def | 1497.1 | 1168.4 | 338.7 | 139 | 1 | 1 |
+| tour def | 1390.8 | 954.8 | 442.6 | 17 | **0.9195** [0.916, 0.952] 8/8 | 0.9273 |
+| copy def | 1526.0 | 1086.9 | 425.6 | 157 | 1.0220 [1.008, 1.082] 1/8 | 1.0266 |
+| ctl jcc | 1537.5 | 1210.9 | 325.6 | 143 | 1 | 1 |
+| tour jcc | 1343.5 | 943.1 | 400.4 | 16 | **0.8887** [0.865, 0.913] 8/8 | 0.8856 |
+| copy jcc | 1566.8 | 1108.9 | 459.2 | 160 | 1.0180 [1.000, 1.054] 2/8 | 1.0225 |
+
+Rotation confirms the reading: making spelling free (as a DRAM copy) saves 81-102 ms user and
+gives it back as sys; making the whole deferred tour free saves 8-11% of in-API core-ms and API.
+Of the tour's user saving (214-268 ms), the page chase is 122-127 ms (t3), the rest spelling.
+
+**THP heap** (W=4, n=8, rotated, [results/r3-thp-rot.score.txt](results/r3-thp-rot.score.txt)):
+def 0.9633 [0.958, 0.981] 8/8 (API 0.9633), jcc 0.9566 [0.936, 0.989] 7/8 (API 0.9518); user flat
+(1197 -> 1215, 1184 -> 1185), sys -39 to -57 ms. A real ~4% on the guest, all in destination
+provisioning, none in the scratch: below the bar, and #3478's question on the i9.
+
+## What the lens says overall
+
+Every mechanism that other fields offer for *this* decoder's costs lands in one of three places,
+and none clears 10% of in-API core-ms on Wikidata x4:
+
+1. **How the code runs** (PGO, BOLT, ISA baseline, huge-page translation for scratch): 0-3.5%,
+   noise-level. The hot kernels are already hand-laid, branch-shaped and ISA-dispatched; there is
+   no hidden front-end or TLB term. This is the most decisive negative of the run: compilers and
+   OS memory tricks are exhausted here.
+2. **What is written** (look-back placement, wild copy, CRC through the grammar, literal/sequence
+   tape split): bounded together by the spelling-free oracle at ~5-7% of core-ms in user time,
+   partly returned as sys on the guest. Only deleting the walk too (the tour oracle, 8-11%)
+   reaches the bar, and the walk is the inverse BWT itself.
+3. **What is computed** (construction 29-30%, Huffman 11%, front 8%): the lens's transplants
+   for these (multi-symbol tables, two-stream interleave, LF doubling / v-tuples, move structures,
+   tunnels = strip-chain precollapse #3629, prefetch/interleaved chains, fold of MTF into
+   construction) are all already recorded STOPs; none was re-run unchanged.
+
+So the 10% must come from the construction itself (or from fusing the walk into it so the chase
+disappears), not from anything layered around it. The tour oracle prices that fusion's maximum
+at 8-11% of total core-ms on this guest.
+
+## Summary for ranking
+
+Tested ideas (VM, W=4, n=7-8 paired; "ceiling" = arm that gets the cost for free):
+
+| idea (one line) | measured ceiling, default | measured ceiling, JCC-32B | paid result | cost that killed it | what could still be wrong | i9 test it would deserve |
+|---|---:|---:|---|---|---|---|
+| PGO, LLVM IR profile (in-sample Wikidata and out-of-sample text) | +0.6% / -3.2% core (W=4), -1.0% (W=1); none consistent | -1.9% / -6.7% oos (contradicted by def +3.2%) | not prototyped (the arm is the paid build) | no layout/inlining term exists; the hot loops are already explicit | i9 carries the JCC erratum this host lacks; JCC-32B already covers that | none; at most a JCC-32B release-build check (#1076 line) |
+| BOLT post-link, instrumented in-sample | -2.3%..+3.5% (W=4/W=1) | -1.2%..+2.7% | not prototyped | no i-cache/iTLB/branch-layout term | same as PGO | none |
+| x86-64-v3 ISA baseline (multiversioning oracle) | -1.8% | +3.4% (worse) | not prototyped | runtime `Kernels::detect` dispatch already covers the hot kernels | an i9-only ISA effect is implausible (i9 = v3) | none |
+| THP for all heap (glibc hugetlb tunable) | -3.7% (8/8), API -3.7% | -4.3% (7/8), API -4.8% | not prototyped | user flat: scratch translation costs nothing; the gain is destination provisioning only | the i9 split of provisioning (trap vs zero-fill) differs from the guest | #3478's registered run already owns it |
+| Spelling free (oracle for wild copy, CRC-through-grammar, literal/sequence split) | user -81..-102 ms (5-7%); core +2.2% net (sys rebound) | user -102 ms; core +1.8% net | not prototyped | under 10% even if spelling cost nothing; real mechanisms take a fraction | the guest's sys rebound may not exist on the i9 (then ~5-7% net) | none alone; only as part of a walk fusion |
+| Tour free (oracle for decoupled look-back direct spelling: chase + tape + spelling) | **-8.0%** core (8/8), API -7.3% | **-11.1%** core (8/8), API -11.4% | not prototyped | the admissible part (tape + spelling, not the chase = inverse-BWT walk, 122-127 ms) is only ~5-7% | a construction that emits text order directly would delete the chase; that is a construction redesign, not this lens | none for look-back; the tour oracle is a ceiling for a walk-into-construction fusion |
+| Content-addressed block dedup | not run | not run | rejected | exploits that x4 repeats one file; no value on real inputs | n/a | none (benchmark gaming) |
+
+Untested ideas, ranked by best case (all below the 10% bar by the measured ceilings above, or
+dead):
+
+1. Decode straight to the run domain (Huffman table emitting run increments): best case 3-5%;
+   adjacent to dead multi-symbol tables and mtf-fold.
+2. Induced bucket pointers / radix write-combining for the first pass (SA-IS; Polychroniou & Ross
+   2014): best case ~3% (the first pass is ~10% and already chunk-queued).
+3. Two-block interleaved Huffman in a worker (zstd 4X streams): best case ~4-5% (Huffman 11%,
+   ILP recovers at most half); the scanner version is a recorded STOP.
+4. Cycle-leader list ranking for capture (Helman-JaJa): best case ~2%; the chase already runs 96
+   lanes and is ~8% in all.
+5. Batched page population (`MADV_POPULATE_WRITE`): ~0% (arm H of #3604's ledger removed 99% of
+   faults with no core-ms change).
+6. Dead, not re-run: LF doubling / v-tuples (#25, #131), balanced move structures (#113), chain
+   prefetch / interleaving (#15, #65, #71), multi-symbol Huffman (#17, #68, #96).
+
+Pins: base v0.5.33 `3271d52f`; corpus SHA-256 `82f65ace…29915`; rustc 1.99.1; llvm-profdata from
+rustup `llvm-tools` 1.99.1; llvm-bolt 18; host 4 vCPU KVM Xeon @ 2.30 GHz (SPR class).
