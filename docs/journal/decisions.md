@@ -691,3 +691,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the exception covers RELEASING §3.5 for 0.5.29 only, bound to candidate `b3770017298f3418def43242cd04c4d6223c5206` (the #3458 merge) and base `233673b9a921fdf589c1304f24b2674f936a2fc5` (v0.5.28): `release-preflight-waiver: b3770017298f3418def43242cd04c4d6223c5206 233673b9a921fdf589c1304f24b2674f936a2fc5`. It excuses only the staleness of the retained preflight and recalibration evidence caused by those three audited paths. It is not a standing exemption: any further performance-relevant change after `b3770017` needs fresh assessment (the verifier admits later commits only if every changed path is non-performance). The existing dispatch (`BzReader::parallel_in_memory`, the pool from ten unpinned threads) ships unchanged; the text-corpus trade-off above is the recorded cost, and workload-sensitive dispatch is a separate research opportunity, not a 0.5.29 change.
 - **Applies:** 0.5.29 only; RULES D and E2. No measurement, verdict or frozen record changes; no change to `bench/release_preflight.py`.
+
+## 2026-12-17: the Qbase production screen accepts the discussed Wikidata-for-text-x8 trade on both clocks
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 13:00 UTC, in answer to independent registration review 6391369481 of #3615.
+- **Owner's words:**
+
+> My existing Qbase-specific decision stands: I accept the approximately 8% Wikidata API improvement in exchange for approximately 2.5–2.8% text ×8 regression. Fixed benchmark input-reading and output-verification overhead must not invalidate that decision. Preserve correctness and confirmed Wikidata regression protections. Record the decision under the normal repository procedure.
+
+- **Decision:** for the 0.5.33 Qbase production screen only (`docs/journal/2026-12-17-qbase-production-screen-registration.md`, clause 3), when a clock's ordinary PERFORMANCE-POLICY §2 rule 2 envelope falls short, the trade is accepted if the 10-thread Wikidata x4 API point is at most 0.92 with its upper bound below 1, no Wikidata cell has a confirmed loss on either clock (API or process wall), the only confirmed text loss on either clock is text x8, and no text point exceeds 1.0277. The harness's fixed single-threaded input read and final hash, which dilute the process wall of the large Wikidata cells, do not by themselves invalidate it.
+- **Applies:** that screen of that candidate only; RULES D. It changes no repository-wide policy, and waives no Wikidata loss, correctness, memory-safety, B5, review, §5c, §3.5 or later release gate.
