@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1d22b1e6833fbccf",
   "custody_deadline": "2026-12-17T22:48:56Z",
   "mode": "swarm",
-  "reason": "Lens construct-from-entropy completed (2 rounds, branch e40abefd, unpushed_work false) and archived; 7 lenses working. native archives=1; verified terminal retirements=1; outstanding custody=7",
+  "reason": "Lens limits completed (branch 1ce546ca, unpushed_work false) and archived; 6 lenses working. native archives=2; verified terminal retirements=2; outstanding custody=6",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-17T20:48:56Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-17T21:28:39Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-17T21:40:43Z"
 }
