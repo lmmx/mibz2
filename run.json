@@ -5,11 +5,11 @@
   "custodian": "982173a9425079f0",
   "custody_deadline": "2026-12-17T17:12:21Z",
   "mode": "swarm",
-  "reason": "Custody checkpoint (~17:15Z, deadline 17:12:21Z): 2 of 3 own-clone peers verified terminally retired via native kill (clones intact, zero clone procs, depart --repo exit 0, origin holds released): Peer 3 PR #3627 (f6339a8571b1, open-prebuild-node-skip, decisive stop), Peer 2 PR #3629 (01b389f0369b, open-strip-chain-precollapse, M1/M1_L12 decisive stop + P0 VM prototype). Shared heavy lock free. Peer 1 (decoder-composition--deferred-tour-writer-cost) finished benchmarks and is finalizing writeup/PR. native archives=0; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Final custody close (preference swarm, owner bound 3, Remove work after Qbase; requested 3, started 3, refused 0; no refill, successor, or further wakeup; 0.5.33 release untouched; zero i9 spend or production edits): all 3 independent own-clone peers completed cleanly, passed independent custodian depart --repo audits (exit 0, single worktree, zero untracked/changed, zero stashes), verified origin merges/handoffs and all holds released=true, zero clone processes, shared heavy lock /tmp/mibz2-antigravity-1001-heavy.lock free, and retired via native kill (clones left intact on disk). Outcomes: Peer 1 decoder-composition--deferred-tour-writer-cost PR #3630 merged at 4d81adaa02ff (exact head 0905f8cdc557, hold released 49ac371a; DECISIVE-STOP on 5 Qbase writer rewrites + exposed JCC-32B alignment trap in Q::spell); Peer 2 decoder-composition--open-strip-chain-precollapse PR #3629 open handoff at 01b389f0369b (hold released 82573303; M1/M1_L12 DECISIVE-STOP on discovery cost, P0 hoisted paired-gap VM prototype caveated); Peer 3 decoder-composition--open-prebuild-node-skip PR #3627 open handoff at f6339a8571b1 (hold released 4b2758fa; DECISIVE-STOP on pre-construction gap-overlap and pure-strip excision). Departure-feedback checkpoint skipped on shallow primary checkout (cursor unchanged). native archives=0; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-17T15:12:21Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-17T17:15:03Z"
+  "updated_at": "2026-12-17T17:24:49Z"
 }
