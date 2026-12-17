@@ -9,4 +9,4 @@ mechanisms = ["qbase-whole-output-core-ms-attribution"]
 programmes = ["decoder-composition"]
 question = "After the deferred interval tour (qbase, #3481/#3604: 146.76 ms API on i9 Wikidata x4 10T), is the whole-output API set by total in-API work over ~10 busy cores or by a critical path? From #3604 raw samples, in-API CPU ~1513 core-ms at ~10.3 effective cores and every arm converts CPU to API at ~1/10, so 84 ms needs ~865 core-ms. Attribute the qbase in-API core-ms (user vs kernel page provisioning, per stage, sync/idle) on the VM at the candidate pin, name which intermediate outputs are eliminable rather than movable, and turn the largest eliminable term into one executable paired VM test against qbase as the strongest control. Falsified if utilisation is below ~9 cores on x4 or the conversion slope departs from ~1/10. No i9 spend, production or release change; does not touch the 0.5.33 campaign, its queue or wikidata-pq."
 base = "75a271587f69650d0edb22b3506b7e887f7a42dd"
-released = false
+released = true
