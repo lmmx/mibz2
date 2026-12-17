@@ -1,0 +1,48 @@
+id = "output-tail-as-scratch"
+title = "Using a block's unwritten output as its own scratch space"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 3
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+rank = 3
+news_kind = "advance"
+news = "mibz2 now spells each run-heavy block's intermediate words into the part of the block's own output buffer that has not been written yet, then walks that output in pages, so this step needs no separate scratch and Wikidata decodes 6 to 12% faster at eight to twelve threads on the measured ten-core workstation."
+changes = [3253]
+evidence = [
+  "research/composition-probes/osf-production-port/README.md",
+  "research/composition-probes/osf-production-port/adopt/ADOPTION.md",
+  "frontier/deltas/2026-12-13-osf-adopt-readback.md",
+  "frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md",
+  "src/open/endpoint/out_scratch_flat.rs",
+  "src/open/out_tail_tour.rs",
+]
+premises = ["frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md"]
+links = ["docs/site/blog/2026-11-19-open-returns.md", "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md"]
+reader = """
+A systems programmer who knows caches and scratch buffers. The general idea (an output buffer that will be overwritten anyway is free working memory until then) transfers beyond bzip2; the post needs only enough of the Open kernel to show what is built there.
+"""
+question = """
+One finding: the space a block's output will eventually occupy is idle while the block is being decoded, and the Open kernel's spelled words and its paged tour can live there instead of in separate scratch that every worker keeps warm. Both fall back exactly to the previous construction inside the block when they do not fit.
+
+Checked figures (i9-10900K, default build, any machine):
+- 0.5.25 release check against 0.5.24 (12 rounds): Wikidata wall 0.878 [0.868, 0.887] at 8 threads, 0.910 [0.891, 0.930] at 10, 0.943 [0.918, 0.969] at 12; neutral at 1, 2, 4, 16 and 20; text neutral at every count; peak memory 3 to 5% lower at 10 to 20 threads. The post-release scaling run confirmed 12.0%, 8.2% and 4.6% less wall at 8, 10 and 12 threads, with 11 to 14% less CPU.
+- Adoption panels: Wikidata 4 threads 0.854 [0.844, 0.863], 8 to 12 threads 0.963 to 0.969, CPU 0.88 to 0.90, peak memory about 4% lower; text 1 thread 0.981; guards neutral in wall with 1 to 3% more CPU.
+- Inside the research whole-block pool, the same mechanism ran Wikidata x4 at 10 threads in 0.856 of stock wall with 9.7% less memory-controller traffic (context, not the default).
+It is also the base the later direct whole-output steps build on: their page tour is this tour.
+"""
+unproven = """
+The two harnesses disagree at four threads (adoption panel 0.854 against 0.985 [0.962, 1.009] in the release check), and the cause (inputs, placement, worker trims) is not isolated. The cache-contention explanation is inferred from CPU and memory-traffic figures, not measured as cache misses on the default build. Nothing is measured off the i9 beyond CI's paired bench.
+"""
+why = """
+A transferable systems idea with a released, measured default-path gain, and the foundation of the later whole-output work.
+"""
+stop_test = """
+Figures checked against the adoption readback and the release check; the four-thread disagreement disclosed; strict build, render check and reader gate; one card in progress.
+"""
+done_when = """
+Published on master under ordinary publishing authority, linked from the Open Returns post and the whole-output post.
+"""
