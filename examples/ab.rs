@@ -1326,13 +1326,65 @@ impl Marks {
 
 /// A whole-output arm's run, marked: the file read whole, the decode call, then the
 /// serial hash of its output
+/// A `.concat` input: a descriptor whose lines each name a file (relative to the working
+/// directory), the input their bytes in order, so a multi-member corpus (Wikidata x4: four
+/// copies of `corpora/wikidata.bz2`) is pinned by its descriptor and its member's digest
+/// without a copy on disk. Any other path is the file itself.
+fn concat_members(path: &str) -> std::io::Result<Option<Vec<String>>> {
+    if !path.ends_with(".concat") {
+        return Ok(None);
+    }
+    let text = std::fs::read_to_string(path)?;
+    let members: Vec<String> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect();
+    if members.is_empty() || members.iter().any(|m| m.ends_with(".concat")) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("{path}: a .concat names one or more files, none of them a .concat"),
+        ));
+    }
+    Ok(Some(members))
+}
+
+/// The input at `path`, whole (`concat_members`)
+fn read_input(path: &str) -> std::io::Result<Vec<u8>> {
+    match concat_members(path)? {
+        None => std::fs::read(path),
+        Some(members) => {
+            let mut out = Vec::new();
+            for m in members {
+                out.extend_from_slice(&std::fs::read(m)?);
+            }
+            Ok(out)
+        }
+    }
+}
+
+/// The input at `path`, streamed (`concat_members`)
+fn open_input(path: &str) -> std::io::Result<Box<dyn Read + Send>> {
+    match concat_members(path)? {
+        None => Ok(Box::new(std::fs::File::open(path)?)),
+        Some(members) => {
+            let mut r: Box<dyn Read + Send> = Box::new(std::io::empty());
+            for m in members {
+                r = Box::new(r.chain(std::fs::File::open(m)?));
+            }
+            Ok(r)
+        }
+    }
+}
+
 fn whole(
     path: &str,
     h: &mut Hash,
     last: &dyn Fn(),
     call: impl FnOnce(&[u8]) -> Result<Vec<u8>, String>,
 ) -> Result<(), String> {
-    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let data = read_input(path).map_err(|e| e.to_string())?;
     marks().read = Some(Instant::now());
     let out = call(&data)?;
     marks().api = Some(Instant::now());
@@ -1355,7 +1407,7 @@ fn in_memory(
     last: &dyn Fn(),
 ) -> Result<(), String> {
     use std::io::Cursor;
-    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let data = read_input(path).map_err(|e| e.to_string())?;
     marks().read = Some(Instant::now());
     match arm {
         InMemory::Inmem => drain(mibz2::BzReader::parallel_in_memory(data, threads), h, last),
@@ -2010,7 +2062,7 @@ fn decode_routed(
     h: &mut Hash,
     last: &dyn Fn(),
 ) -> Result<(), String> {
-    let open = || std::fs::File::open(path).map_err(|e| e.to_string());
+    let open = || open_input(path).map_err(|e| e.to_string());
     match arm {
         Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
         Decoder::Mibz2 => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
@@ -2118,7 +2170,7 @@ fn decode_routed(
         // the chain; the bytes copied through a 4 MiB buffer into `h`, as `drain` does
         #[cfg(feature = "pooled-division")]
         Decoder::Pooled | Decoder::PooledW => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let data = read_input(path).map_err(|e| e.to_string())?;
             let workers = if arm == Decoder::Pooled {
                 threads.saturating_sub(1).max(1)
             } else {
@@ -2152,7 +2204,7 @@ fn decode_routed(
         // falls back to production's decoder is refused, so the timed path is the placement
         #[cfg(feature = "pooled-division")]
         Decoder::PlacedW | Decoder::PlacedWBulk => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let data = read_input(path).map_err(|e| e.to_string())?;
             let ring = if arm == Decoder::PlacedW {
                 32 << 20
             } else {
@@ -2259,7 +2311,7 @@ fn decode_routed(
         // (the file read whole, then decoded into one growing Vec: no reader between)
         #[cfg(mibz2_alternatives)]
         Decoder::Bz2ngrsOneshot => {
-            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let data = read_input(path).map_err(|e| e.to_string())?;
             let out = bz2ngrs::Decoder::new()
                 .decompress_all_to_vec(&data, usize::MAX)
                 .map_err(|e| e.to_string())?;
@@ -4027,6 +4079,18 @@ fn main() {
         Some("validate") => validate(&args[1..]),
         Some("summary") => summary(&args[1..]),
         Some("gen") => gen(&args[1..]),
+        // `ab cores-list N`: every CPU of the affinity's first N cores, as `--cores` takes
+        // them (a recipe's ARM@child.sh restricts its child with it); exit 2 if fewer
+        Some("cores-list") => {
+            let n: usize = args.get(1).and_then(|a| a.parse().ok()).unwrap_or(0);
+            match cores_list(&cores(), n) {
+                Some(list) => println!("{list}"),
+                None => {
+                    eprintln!("ab cores-list: the affinity has {} cores, not {n}", cores().len());
+                    std::process::exit(2)
+                }
+            }
+        }
         Some("env") => match args.get(1).map(String::as_str) {
             None => println!("{}", env_line()),
             Some("--facts") if args.len() == 2 => println!("{}", facts::live()),
@@ -6905,6 +6969,32 @@ mod tests {
         for bad in ["", "4", "4=", "x=4", "0=4", "4=0"] {
             assert!(parse_cores(bad).is_err(), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn a_concat_input_is_its_members_in_order() {
+        let dir = std::env::temp_dir().join(format!("ab-concat-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.bin"), dir.join("b.bin"));
+        std::fs::write(&a, b"one").unwrap();
+        std::fs::write(&b, b"two").unwrap();
+        let d = dir.join("x.concat");
+        let lines = format!("{}\n\n{}\n{}\n", a.display(), b.display(), a.display());
+        std::fs::write(&d, lines).unwrap();
+        let d = d.to_str().unwrap();
+        assert_eq!(read_input(d).unwrap(), b"onetwoone");
+        let mut streamed = Vec::new();
+        open_input(d).unwrap().read_to_end(&mut streamed).unwrap();
+        assert_eq!(streamed, b"onetwoone");
+        // a plain file is itself, a .concat of nothing or of a .concat refused
+        assert_eq!(read_input(a.to_str().unwrap()).unwrap(), b"one");
+        let empty = dir.join("e.concat");
+        std::fs::write(&empty, "\n").unwrap();
+        assert!(read_input(empty.to_str().unwrap()).is_err());
+        let nested = dir.join("n.concat");
+        std::fs::write(&nested, format!("{d}\n")).unwrap();
+        assert!(read_input(nested.to_str().unwrap()).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
