@@ -96,7 +96,7 @@ Second pass (n=9, `raw/oracle-r1b.jsonl`, [table](raw/oracle-r1b.md)), CPU ratio
 Control medians: def 1618 core-ms / 411.7 ms API; JCC 1861 core-ms / 470.4 ms API (host drift
 between the two passes is large; only paired ratios are read).
 
-Reading so far: every spelling-format idea (M1, M2, M3, M5, M7, M8, M9) is bounded by OD1,
+Reading so far (**superseded** by the correction below: these OD/OJ passes carried a `rep movsb` kernel-time artifact): every spelling-format idea (M1, M2, M3, M5, M7, M8, M9) is bounded by OD1,
 6-9%; the CRC alone is worth 0-2%, so M4/M13 die on the ceiling as well as on arithmetic
 (6.83 M dependent x^(8 len) combines cost about the 56 ms of LONG CRC they would replace).
 The capture (M10's whole prize) is worth 5-6%, and the direct-spelling-at-capture variant
