@@ -104,3 +104,14 @@ length: the chase is ~165 ms of thread-CPU and absorbs ~60-90 ms; the spell loop
 schedule that decodes block i+1 while block i is captured/spelled, and a second live symbol
 buffer. **Killing cost:** host capacity, not latency: no stage on the worker is both long
 enough and idle enough to swallow ~12% of core-ms of L1-latency work.
+
+## Round 2: where the Huffman read's cost sits, and a third NX host
+
+Surprise from round 1: the synthetic fast-path chain costs ~0.7x the real read. `stage_hd.py`
+times the block header (bit map, selectors, delta code lengths, both LUT builds) inside the
+compact read and counts slow-path entries. Two processes (default build, W=4): Huffman
+254-268 ms, of which header + table builds **39.4-41.6 ms (15.5%, ~2% of in-API core-ms)**;
+**682,116 slow-path entries** per x4 decode (sub-LUT codes over 10 bits, EOB, symbol 256: about
+1.4% of the ~48 M lookups). So ~80% of the read is the batched fast path plus per-selector-run
+set-up and tails. No Huffman sub-cost is anywhere near 10%: table-build ideas (BH) and
+long-code ideas are capped at ~2% and <1%.
