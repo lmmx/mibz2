@@ -60,3 +60,48 @@ All spell-side emission ideas (M1, M2, M3, M5, M7, M8, M9, M13) share one ceilin
 whose spelling is free. So the first oracle is **OD: spelling free** (the finish copies the
 block's exact stashed bytes instead of spelling), with the CRC kept (OD1) or also stashed
 (OD2). M10's ceiling is **OB: capture free** (the chase's page tape stashed and supplied).
+
+## Round 1: oracle ceilings (measured)
+
+One binary per build serves every oracle arm and the control (XDIG_ARM at run time; identical
+code layout across arms). Every process, control included, first runs one untimed stashing
+decode; the timed call follows. Byte-exact against `mibz2::decode` for every arm
+(`xdig verify`, x4, W=4, 0 oracle misses) and malformed-input parity in production mode.
+VM, W=4, fresh process per sample, arm order rotated per round. In-API core-ms = process
+user+sys delta around the one call.
+
+Oracles:
+- **OD1 spelling free**: the finish copies the block's stashed exact bytes into its interval
+  32 KiB at a time and folds the tile CRC while hot (as `emit` does). The copy reads the stash
+  from DRAM, which real spelling (dictionary in L1/L2) does not, so OD1 slightly understates
+  the ceiling.
+- **OD2 spelling and CRC free**: one copy, stashed CRC.
+- **OC CRC free**: normal spelling, stashed CRC.
+- **OB capture free**: the chase is replaced by copying the stashed linear u16 tape into the
+  scratch pages (the tape copy is still paid).
+
+First pass (n=7, `raw/oracle-r1.jsonl`; OD1 there folded the CRC after the whole copy, cold, so
+it was replaced): OD2 0.877 def / 0.880 JCC, OB 0.981 / 0.924.
+
+Second pass (n=9, `raw/oracle-r1b.jsonl`, [table](raw/oracle-r1b.md)), CPU ratio vs Q
+(geometric mean of per-round ratios, [min, max]), wins:
+
+| oracle | default | JCC-32B |
+|---|---|---|
+| OD1 spelling free | 0.9104 [0.875, 0.967] 9/9 | 0.9366 [0.904, 1.017] 8/9 |
+| OD2 spelling + CRC free | 0.8991 [0.819, 0.976] 9/9 | 0.8839 [0.712, 1.058] 8/9 |
+| OC CRC free | 0.9814 [0.904, 1.137] 6/9 | 0.9954 [0.846, 1.153] 5/9 |
+| OB capture free | 0.9536 [0.847, 1.102] 7/9 | 0.9375 [0.757, 1.020] 7/9 |
+
+Control medians: def 1618 core-ms / 411.7 ms API; JCC 1861 core-ms / 470.4 ms API (host drift
+between the two passes is large; only paired ratios are read).
+
+Reading so far: every spelling-format idea (M1, M2, M3, M5, M7, M8, M9) is bounded by OD1,
+6-9%; the CRC alone is worth 0-2%, so M4/M13 die on the ceiling as well as on arithmetic
+(6.83 M dependent x^(8 len) combines cost about the 56 ms of LONG CRC they would replace).
+The capture (M10's whole prize) is worth 5-6%, and the direct-spelling-at-capture variant
+already exists as #3604's `qearly` (qearly/qbase CPU 1.0042 on the i9: no gain). Line-level
+Ir puts induction's band/dictionary emission (`out_scratch_flat.rs` 544-690 plus
+`scan_long_word_flags`) at about 3% of all Ir; elimination dominates induction.
+A larger third pass (n=11, joint oracle OJ: no chase, no tape, no spelling, stashed CRC) is
+running to bound the whole program path.
