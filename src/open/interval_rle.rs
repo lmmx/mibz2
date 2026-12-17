@@ -646,7 +646,7 @@ pub(super) fn edited_length(
 
     let mut i = 0usize;
     let nhits = o.rle_meta.hits.len();
-    while i < nhits {
+    'edits: while i < nhits {
         if o.lens.len() >= stop {
             decline_reason = 4;
             break;
@@ -665,7 +665,9 @@ pub(super) fn edited_length(
             let extra = usize::from(w[p]);
             let new_len = o.rle_meta.edit_buf.len() + extra;
             if new_len > 2 * n {
-                return None;
+                // roll back the rows already edited, as every other refusal does
+                decline_reason = 6;
+                break 'edits;
             }
             o.rle_meta.edit_buf.resize(new_len, h.letter);
             prev = p + 1;

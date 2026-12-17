@@ -997,6 +997,9 @@ impl Kernel {
         if !INDUCE {
             self.offsets.push(0);
         }
+        // every block starts from clean metadata, whichever induction route (including the
+        // redesign, which collects none) runs: a stale `valid` must never reach `edited_length`
+        self.rle_meta.reset();
         if self.rle_meta.enabled {
             self.rle_meta.first = first;
         }

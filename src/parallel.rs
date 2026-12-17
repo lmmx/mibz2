@@ -5248,7 +5248,7 @@ mod plan_tests {
     /// cell, and a forced bypass (every capture refused) both removes it and leaves the bytes
     /// and the route unchanged. Off the cell nothing is captured.
     #[test]
-    #[cfg(feature = "out-scratch-flat")]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
     fn decode_parallel_reaches_the_deferred_interval_tour() {
         use std::sync::atomic::Ordering::Relaxed;
         let _lock = crate::open::witness::LOCK
@@ -5308,6 +5308,39 @@ mod plan_tests {
             let before = crate::open::witness::ACCEPTED.load(Relaxed);
             let out = with_machine(i9.clone(), || crate::decode_parallel(&enc, 4).unwrap());
             assert_eq!(&out, raw);
+            assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+        }
+    }
+
+    /// (Miri-sized) the deferred interval tour end to end on a checked-in 400 KB stream (19 KB compressed) of word
+    /// text with runs of many lengths: capture, edited dictionary, tape recording through
+    /// `chase_pages`, spelling with tile CRCs, a reused `Program`, and the forced bypass, all at
+    /// the service cell. The stream carries its own CRCs, so a wrong byte is an error; the
+    /// bypass must return the same bytes. (No external encoder: the fixture is a file.)
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn miri_deferred_tour_on_a_checked_in_stream() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let enc = include_bytes!("open/out_tail_tour/program/fixtures/runs-400k.bz2");
+        let i9 = Machine::service_target();
+        // the same stream twice in one call: the second block reuses the program and its tape
+        let twice = [&enc[..], &enc[..]].concat();
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let out = with_machine(i9.clone(), || crate::decode_parallel(&twice, 10).unwrap());
+        let took = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+        assert_eq!(out.len(), 2 * 400_017);
+        assert_eq!(out[..400_017], out[400_017..]);
+        // Miri's detected kernels may take another route, and a second decode is slow there
+        if !cfg!(miri) {
+            assert!(took > 0, "no program accepted");
+            crate::open::witness::BYPASS.store(true, Relaxed);
+            let before = crate::open::witness::ACCEPTED.load(Relaxed);
+            let plain = with_machine(i9, || crate::decode_parallel(&twice, 10).unwrap());
+            crate::open::witness::BYPASS.store(false, Relaxed);
+            assert_eq!(plain, out);
             assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
         }
     }

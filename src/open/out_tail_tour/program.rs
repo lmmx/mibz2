@@ -64,7 +64,12 @@ impl Program {
         {
             return None;
         }
-        let end = interval_rle::edited_length(o, n, m, root, bits)?;
+        let (codes, spelled) = (o.lens.len(), o.spelling.len());
+        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+            // a refusal leaves the dictionary as it found it (the documented postcondition)
+            debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+            return None;
+        };
         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
             return None;
         }
