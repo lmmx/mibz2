@@ -172,3 +172,72 @@ worse and was not run paired. One changed mechanism was tried within the round (
 moved back after the fold, `F2`); the remaining cost that kills the fold is not removable by
 any front fact, because nothing is left to remove: the shipped two-pass form already costs
 what the fused form costs.
+
+## Round 3: not run (why)
+
+Round 3 had to start from round-2 surprises. They were: (1) a construction fact is free
+only if an existing loop already produces it; a separate pass over the symbols costs 4
+ns/symbol, more than the MTF front; (2) fusing the front and the first pass removes nothing,
+because the shipped two-pass form costs what the fused form costs; (3) a thick strip costs
+~105 ns in induction against ~5 ns for a retained row across first pass, wiring, capture and
+spelling, so LIMIT=16 sits near the break-even width (~20 rows). None of these leaves a
+lens mechanism whose best case reaches 10%. The in-loop version of chain discovery (an
+image-keyed probe at strip emission, with C[] counted inside the front's loop) is bounded by
+O2's 3.4–3.7%. Front-side retention by width is bounded by the strip/row break-even. The
+admission facts help only the guards, not Wikidata. Running a below-bar prototype would
+break the round rule, so I stopped after two rounds.
+
+## Summary for ranking
+
+Core-ms are in-API user+sys. Percentages are of total in-API core-ms on the VM, Wikidata
+x4, v0.5.33 direct route. The VM noise floor is ±3–5% at n=7.
+
+| idea (one line) | measured ceiling, default / JCC-32B | paid result | cost that killed it | what could still be wrong | i9 test it would deserve |
+|---|---|---|---|---|---|
+| Front-fused first pass (`mtf-fold` on the direct route; records never written) | first pass made free in situ (O1, ×2 oracle): W=4 +105 / +174 core-ms = 2.3% (ratio 1.023) / 8.1% (1.105); W=1 4.9% / 11.5% by median difference (paired ratios 1.059 / 1.081) | `F2` neutral: core 0.992 / 1.024 (W=4), 1.000 / 1.015 (W=1); diagnostics: fold 357 ms vs shipped 337 ms | the shipped AVX2 `slot8` first pass is already as cheap as the fused form; the record round trip (65M u16, L2-resident) was never the cost | the JCC upper end of O1 comes from noisy rounds (spread ±15%); the fold's sink could be rewritten around the slot8 store, but its ceiling is the record traffic, ≈0 | none; record "NO GAIN on the direct route" |
+| Huffman-time admission (records and n from the symbols, no MTF) | ≤0.7% (the admission and injective passes it replaces cost 12.6 ms) | `F`: the symbol pass costs **404 ms** (4.0 ns/symbol) | a separate branchy pass over 99.9M symbols | produced inside the Huffman decoder's own loop it might be near-free, but it is worth nothing on Wikidata (useful only for the fold's text guard) | none |
+| Free strip chains (#3629 M1 with discovery charged at zero; in-pass discovery) | JCC W=1 (stage timers): 62–69 ms = 3.4–3.7%; paid M1 break-even (+65.5 discovery vs −69 downstream) | not prototyped (below bar) | bounded by induction+wiring share; chains remove 20% of steps | an in-loop probe at strip emission needs C[] from the front's loop and two hash probes per strip (~20–40 ms), so ~1–2% net at best | none alone; possibly as one term in a combined induction stack |
+| E0 (R∩B) classification / paired gaps / bucket-ordered runs (#3627, #3449 structure from the first pass) | ≤ ~1–2% each (#3627 R1 −26..−33 ms, P0 −29 ms on their scale); combined with chains ≤ ~6% if free and additive | not prototyped | same downstream as chains (node build, elimination, seal) | additivity is unmeasured | none |
+| Facts computed twice (`records_injective` pass, admission scan) | 7.3 + 5.3 ms = 0.7% (JCC W=1 timers) | not prototyped | too small | — | none (production cleanup: pass `Runs::is_injective()` in `try_program`) |
+| Literal (E0→E0) bulk wiring / tour bypass | bounded by stage: wiring 4.7%, capture 8.7% (×0.72–0.82 for the literal share) | not prototyped | a stage bound under 10%; text order comes only from the tour | — | none |
+
+**Best idea and its ceiling:** the front-fused first pass, ceiling 2–5% default / 8–11% JCC
+in situ, but its paid form is neutral. In practice the lens's best realisable mechanism is
+in-loop chain discovery at ~1–2%.
+
+### Untested ideas, ranked by best case
+
+1. Literal-chain tour bypass (E0 rows spelled by direct LF steps): ≤ ~7% (0.82 × capture).
+   It needs text order without the tour, and nothing supplies that.
+2. Combined induction pre-reduction (chains + E0 + paired gaps, all in-loop): ≤ ~6%.
+3. Literal (E0→E0) bulk wiring: ≤ ~3.4%.
+4. Run-aware Huffman table (RUNA/RUNB sequences to a width in one lookup): ≤ ~2.6%.
+   Zero-run symbols are a minority on Wikidata.
+5. Front-delivered bucket-ordered runs for a linear node build: ≤ ~2%.
+6. In-pass strip-chain probe: ~1–2% net (ceiling 3.5%).
+7. C[] (per-byte row totals) counted inside the front's loop: ~0.4% (prefix fix-up 7 ms).
+8. Per-block LIMIT from the front's width histogram: ~0 (break-even ~20 rows; #3629 L12
+   regressed).
+
+Outside this lens, the numbers point elsewhere. Emit (spelling + tile CRC + first touch of
+the destination) is the largest single term at 36%. Literal codes take 2 bytes of u16 tape
+per output byte, and are 82% of codes. Induction's ~30 ns a step is mostly word
+concatenation into the tape (131 MB of tape bytes for x4). These are for the capture-format
+and emit lenses, not this one.
+
+## Reproduce
+
+```sh
+bash bench/corpus.sh     # corpora/wikidata.bz2 (needs lbzip2)
+S=/tmp/stage             # build.sh below hard-codes the session scratch path; edit S there
+python3 research/x4-dig/construct-from-entropy/stage.py v0.5.33 ARM $S/ARM   # ARM in Q T T2 D1 DF F F2 FT
+(cd $S/ARM && cargo build --release --example dig [--features mtf-fold] --target-dir $S/tgt-ARM-def)
+(cd $S/ARM && RUSTFLAGS="-Cllvm-args=-x86-align-branch-boundary=32 -Cllvm-args=-x86-align-branch=fused+jcc+jmp" \
+   cargo build --release --example dig [--features mtf-fold] --target-dir $S/tgt-ARM-jcc)
+$S/tgt-ARM-def/release/examples/dig verify corpora/wikidata.bz2 4 4
+python3 research/x4-dig/construct-from-entropy/run.py OUT.jsonl W 7 Q,ARM    # runner's S/C paths are session-local
+python3 research/x4-dig/construct-from-entropy/score.py OUT.jsonl Q
+```
+O2 uses #3629's `stage_diag.py` from `research/open-strip-chain-precollapse` @ 01b389f0
+(placed under `target/oscp/` so that its `git archive` resolves `v0.5.33`), arms Q and M1,
+built with JCC-32B, run as `oscp_diag CORPUS 4 ARM`.
