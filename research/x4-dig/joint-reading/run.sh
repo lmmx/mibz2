@@ -15,7 +15,7 @@ corpus=corpora/wikidata.bz2
     (( c % 2 == 0 )) && list=$(echo $list | tr ' ' '\n' | tac | tr '\n' ' ')
     for item in $list; do
       b=${item%%:*}; a=${item##*:}
-      "${b#*=}" $corpus 4 "$workers" 3 "$a" 2>/dev/null | sed "s/^/cycle $c build ${b%%=*} /"
+      "${b#*=}" $corpus 4 "$workers" "${ROUNDS:-3}" "$a" 2>/dev/null | sed "s/^/cycle $c build ${b%%=*} /"
     done
   done
 } > "$out"
