@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-qbase-production-screen/20261217T143920Z-514ac11d6567",
+ "ended_at": "2026-12-17T14:49:10Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-qbase-production-screen-20261217T143909Z.log",
+ "outcome": "passed",
+ "pin": "514ac11d6567bcfd052d1c0216389a8c47371017",
+ "recipe": "bench-qbase-production-screen",
+ "schema": 1,
+ "started_at": "2026-12-17T14:39:20Z"
+}
