@@ -1,0 +1,6 @@
+def I     n=7 delta core_ms median   129.5  [-4.1 .. 652.1]  (+6.74%)
+def S     n=7 delta core_ms median   191.1  [97.9 .. 396.0]  (+9.95%)
+def S-I core-ms median 92.6 [-256.1 .. 227.2]; hidden fraction per cycle median 0.32 (n=7)
+jcc I     n=7 delta core_ms median    25.6  [-111.5 .. 435.2]  (+1.30%)
+jcc S     n=7 delta core_ms median   100.8  [-102.9 .. 204.8]  (+5.11%)
+jcc S-I core-ms median 8.6 [-334.3 .. 111.8]; hidden fraction per cycle median 0.31 (n=6)

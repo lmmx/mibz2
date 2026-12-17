@@ -45,3 +45,36 @@ Readings:
   cold replayed SymBuf, +10 ms front; in F alone construction reads cold records). A joint
   mechanism must remove about half of both stages' work to reach 10%.
 - Candidate search: HFC - HF = 0.1% / 1.5%, within noise; no lever.
+
+## Round 1: NX mechanism probe (can Huffman hide under the spelling stage?)
+
+NX is the only listed mechanism whose stage ceiling clears 10% (Huffman-free 11.6/12.0%), but
+only if nearly all of the Huffman read hides under another stage. `stage_nx.py` measures how
+much *can* hide in the shipped spell loop (`Program::emit`/`spell`, ~21% of core-ms): a
+synthetic chain with the shipped fast path's shape (10-bit peek into a 4 KiB u32 LUT, K<=3
+packed 4-byte store, shift, an unconditional MSB-first refill every 4 lookups; 64 KiB private
+stream and ring) is run for each program block's real lookup count (symbols / 2.08), either
+after the block's spelling (S) or threaded through the spell loop's 16-code groups (I: a fixed
+number of 4-step batches a group, remainder after). Output untouched and checked exact.
+
+Run 2 (results/nx-overlap-w4-r2.txt, 9 paired cycles x 4 timed rounds; deltas vs none, median
+[min, max]; `finish` = thread-CPU around the program finish, where S/I add their work):
+
+| build | arm | finish delta ms | in-API core delta ms | hidden (S-I)/(S-none), finish timer |
+|---|---|---:|---:|---|
+| default | S (standalone) | +159.5 [154.0, 176.0] | +163.2 | |
+| default | I (interleaved) | +123.1 [93.3, 135.9] | +133.0 | **0.24** (per-cycle median; S-I 37.7 ms [25.3, 66.1]) |
+| JCC-32B | S | +162.0 [142.9, 191.2] | +169.4 | |
+| JCC-32B | I | +118.9 [107.6, 143.3] | +112.9 | **0.27** (S-I 41.7 ms [14.7, 83.6]) |
+
+Calibration: the synthetic chain costs ~160 ms where the real Huffman read costs ~225 ms
+(0.7x), so the per-group load is below the real one; the hidden fraction is if anything an
+upper bound. Run 1 (3-round processes, results/nx-overlap-w4.txt) agreed in sign but was too
+noisy on whole-process core-ms to read (host contention; paired deltas -100..+650 ms).
+
+**Verdict NX (spell-loop host): dead.** The spell loop hides only ~25% of a Huffman-shaped
+chain: 0.25 x 12% = ~3% of in-API core-ms at best, before paying a resumable Huffman decoder
+(state spilled across ticks), a next-block-before-finish schedule and a second live symbol
+buffer. **Killing cost:** the host loop is itself issue- and branch-bound (the per-group
+`while mask != 0` loop mispredicts and squashes younger interleaved work; stores compete), so
+it has about a quarter of a Huffman chain's cycles free.
