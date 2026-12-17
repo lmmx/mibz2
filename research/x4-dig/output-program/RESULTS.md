@@ -105,3 +105,37 @@ Ir puts induction's band/dictionary emission (`out_scratch_flat.rs` 544-690 plus
 `scan_long_word_flags`) at about 3% of all Ir; elimination dominates induction.
 A larger third pass (n=11, joint oracle OJ: no chase, no tape, no spelling, stashed CRC) is
 running to bound the whole program path.
+
+### Correction: the oracle copy itself inflated kernel time (glibc `rep movsb`)
+
+Every OD/OJ pass showed user time falling and **sys rising by about 90-120 core-ms**, at W=4
+and also at W=1 ([raw/oracle-w1.md](raw/oracle-w1.md): Q sys 267, OD1 351, OJ 368), so it is
+not fault concurrency. The oracle copies with `copy_from_slice` -> glibc memcpy -> `rep movsb`
+(ERMS) for these sizes, writing freshly demand-zero pages. Rerunning with
+`GLIBC_TUNABLES=glibc.cpu.x86_rep_movsb_threshold=4294967295:glibc.cpu.x86_non_temporal_threshold=4294967295`
+(applied to every arm, control included; production Q unchanged: its copies are small)
+removes the rise (W=1: Q sys 270, OD1 249; OD1 0.8665 [0.812, 0.906] 4/4,
+[raw/oracle-w1-norep.jsonl](raw/oracle-w1-norep.jsonl)).
+
+Corrected ceilings, W=4, n=9 each build, no `rep movsb`
+([raw/oracle-r1d-norep.md](raw/oracle-r1d-norep.md)):
+
+| oracle | default | JCC-32B |
+|---|---|---|
+| OD1 spelling free (tile CRC kept) | **0.8563** [0.772, 1.013] 8/9 | **0.8407** [0.774, 0.882] 9/9 |
+| OD2 spelling + CRC free | 0.8540 [0.769, 1.019] 7/9 | 0.8200 [0.744, 0.914] 9/9 |
+| OB capture (chase) free | 0.9166 [0.824, 1.075] 7/9 | 0.8930 [0.727, 0.997] 9/9 |
+| OJ whole program path free (no chase, no tape, no spelling, stashed CRC; one copy) | **0.7334** [0.659, 0.860] 9/9 | **0.7225** [0.597, 0.884] 9/9 |
+
+Controls: def 1716 core-ms / 431.9 ms API, JCC 1633 / 420.7. So the spelling-side prize is
+14-16% (not 6-9%), the capture 8-11%, the CRC 0-4% (noisy), and the whole program path
+27-28%: about 450 core-ms of the 1,630-1,720. The superadditivity (OJ > OB + OD2 by 2-5%) is
+the u16 tape's own traffic (212 MB written by capture, read back cold by the finish).
+
+Side observation for the provisioning lens: a destination written by `rep movsb` costs about
++0.4 us per demand-zero fault in kernel time on this guest. Production writes destinations
+with 16-byte vector stores and does not pay it.
+
+Census note: 35-47% of the 1,724 x4 finishes run on a different worker from the one that
+planned the block; mean plan-to-finish delay 0.43-0.65 ms (about one block's plan time),
+so the tape is not L2-hot at the finish whichever worker takes it (`affinity-census` patch).

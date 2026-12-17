@@ -61,6 +61,9 @@ fn main() {
     let (warm, used) = dtwc_decode(&data, workers).expect("warm decode failed");
     assert!(used > 0, "direct route refused (warm)");
     drop(warm);
+    for c in &mibz2::xdig::C {
+        c.store(0, Relaxed);
+    }
     mibz2::xdig::MODE.store(timed_mode(&arm), Relaxed);
     match mode {
         "verify" => {
@@ -108,8 +111,9 @@ fn main() {
             let guard = out[0] ^ out[len / 2] ^ out[len - 1];
             drop(out);
             let misses = mibz2::xdig::MISSES.load(Relaxed);
+            let c: Vec<u64> = mibz2::xdig::C.iter().map(|x| x.load(Relaxed)).collect();
             println!(
-                "{{\"arm\":\"{arm}\",\"workers\":{workers},\"used\":{used},\"bytes\":{len},\"api_ms\":{api_ms:.4},\"user_s\":{:.6},\"sys_s\":{:.6},\"cpu_s\":{:.6},\"minflt\":{},\"misses\":{misses},\"guard\":{guard}}}",
+                "{{\"census\":{c:?},\"arm\":\"{arm}\",\"workers\":{workers},\"used\":{used},\"bytes\":{len},\"api_ms\":{api_ms:.4},\"user_s\":{:.6},\"sys_s\":{:.6},\"cpu_s\":{:.6},\"minflt\":{},\"misses\":{misses},\"guard\":{guard}}}",
                 u1 - u0,
                 s1 - s0,
                 (u1 - u0) + (s1 - s0),

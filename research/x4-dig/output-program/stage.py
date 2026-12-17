@@ -54,6 +54,8 @@ pub mod xdig {
     use std::sync::{Arc, Mutex, OnceLock};
     pub static MODE: AtomicU8 = AtomicU8::new(0);
     pub static MISSES: AtomicU64 = AtomicU64::new(0);
+    /// census counters (patch `affinity-census`): 0 same-worker finishes, 1 cross-worker, 2 delay ns sum, 3 finishes
+    pub static C: [AtomicU64; 8] = [const { AtomicU64::new(0) }; 8];
     pub(crate) type Out = Arc<(Vec<u8>, Option<u32>)>;
     pub(crate) fn outs() -> &'static Mutex<HashMap<u64, Out>> {
         static S: OnceLock<Mutex<HashMap<u64, Out>>> = OnceLock::new();
@@ -193,7 +195,31 @@ SPELL_ONLY = r'''    fn spell_only(&self, scratch: &[u8], dst: &mut [u8]) -> Opt
 
     // Each vector store can overshoot the *committed* prefix only within'''
 
-PATCHES = {}
+def p_affinity_census(dest):
+    f = dest / "src/placed/contiguous.rs"
+    t = f.read_text()
+    t = sub(t, "    settled_crc: Option<u32>,\n}\n", "    settled_crc: Option<u32>,\n    planner: usize,\n    at: Option<std::time::Instant>,\n}\n", "buffer fields")
+    t = sub(t, """                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+""", """                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+                    buf.planner = decoder as *const Decoder as usize;
+                    buf.at = Some(std::time::Instant::now());
+""", "plan stamp")
+    t = sub(t, """                Work::Finish(buf, dst, stored) => {
+""", """                Work::Finish(buf, dst, stored) => {
+                    {
+                        use std::sync::atomic::Ordering::Relaxed;
+                        let me = decoder as *const Decoder as usize;
+                        crate::xdig::C[if me == buf.planner { 0 } else { 1 }].fetch_add(1, Relaxed);
+                        if let Some(at) = buf.at {
+                            crate::xdig::C[2].fetch_add(at.elapsed().as_nanos() as u64, Relaxed);
+                        }
+                        crate::xdig::C[3].fetch_add(1, Relaxed);
+                    }
+""", "finish census")
+    f.write_text(t)
+
+
+PATCHES = {"affinity-census": p_affinity_census}
 
 
 def main() -> None:
