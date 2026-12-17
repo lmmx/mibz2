@@ -157,3 +157,51 @@ elimination -0.09 / -0.13 (default / JCC-32B). Absorbable capacity in all four t
 ~40 + ~75 + ~8 + 0 = **~125 ms, ~7% of in-API core-ms**, against a ~225-260 ms read, before the
 resumable reader's own costs. Only a long, latency-bound, **predictable** loop hosts well
 (the 8-lane chase), and the worker has one, of ~165 ms.
+
+### W=1 cross-check of the round-1 ceilings (results/ceilings-w1.txt, 7 paired cycles)
+
+One worker, same binaries and arms (`ceilings-w1.score.txt`); far less host noise:
+
+| build | H (Huffman free) | F (front free) | HF (both) |
+|---|---:|---:|---:|
+| default | 12.4% [0.865, 0.900] | 8.3% [0.892, 0.931] | 20.7% [0.763, 0.803] |
+| JCC-32B | 11.6% [0.864, 0.907] | 7.9% [0.886, 0.942] | 21.1% [0.771, 0.809] |
+
+(core saved; paired core ratio [min, max].) The W=4 shares hold at W=1: the reading share is
+per-block work, not contention.
+
+## Summary for ranking
+
+Lens: joint reading (Huffman + MTF/RLE2 front + candidates), v0.5.33, Wikidata x4, VM W=4 and W=1
+(W=1 cross-check above). In-API core-ms, paired; every timed round byte-exact. Percentages are
+of total in-API core-ms. No i9 or queue spend; no src/ change.
+
+**Bottom line: the reading lens holds ~20-21% of in-API core-ms, but no mechanism found or on
+record removes half of it. Single-stage ceilings are 6.7-8.1% (front) and 11.6-12.0% (Huffman);
+the one mechanism whose stage ceiling cleared 10% (hiding the Huffman read inside other worker
+loops) is capped by measured host capacity at ~7%. Nothing here deserves an i9 mechanism run.**
+
+| idea (one line) | measured ceiling, default / JCC-32B | paid result | killing cost | what could still be wrong | i9 test it would deserve |
+|---|---|---|---|---|---|
+| Lens ceiling: Huffman + front free (HF oracle) | 20.4% / 20.9% at W=4; 20.7% / 21.1% at W=1 (HFC with candidates 20.5% / 22.4%) | (oracle) | -- | VM shares; the transfer ledger prices front-like ALU levers at ~0.45x on the i9, scanner-like Huffman at ~1.0x, so the i9 reading share is likely smaller | stage.py arms none/H/F/HF on the i9 cell, to price the reading share there (cheap, oracle only) |
+| SP: software-pipelined Huffman(k+1) / front(k) in one loop | <= F: 6.7% / 8.1% (the overlap can hide at most the shorter stage) | not prototyped (killed by ceiling) | ceiling: the front-free oracle is below 10%; both stages are issue-bound (~25 instructions a lookup, ~26 a record), so even F is optimistic | the F oracle replays cold records (front timer is 9.2%); still < 10% | none |
+| NX: thread the Huffman read of block i+1 through block i's worker loops (cross-stage software SMT) | stage ceiling H: 11.6% / 12.0%; **mechanism ceiling ~7%** (measured host capacity) | synthetic Huffman-shaped chain hidden fractions (host thread-CPU, paced): spell 0.24 / 0.27, capture chase 0.52 / 0.38, wiring 0.06 / 0.08, elimination -0.09 / -0.13 | host capacity: only the 8-lane chase (~165 ms) is long, latency-bound and predictable; spell and wiring are issue/store-bound, elimination's branches squash interleaved work | synthetic chain = 0.7x the real read's cost and has no slow paths; a real resumable reader adds spills, a block-ahead schedule and a second symbol buffer (all would lower it further); hidden fractions noisy per cycle (min..max 0.1-0.65 on the chase) | none (a chase-only host, ~4%, would first need a real resumable reader on the VM) |
+| FF: fold the front into the construction's OutQ fill (mtf-fold revival) | <= F + record traffic: < 10% | not prototyped (killed by ceiling) | ceiling; also the shipped fold is wired only into the old `decode_owned` path, not the qbase route | its earlier -7.6% worker CPU (older pipeline) came mostly from A5+A6a, now a smaller share | none |
+| Huffman header/table-build reduction (BH) | <= header share: 15.5% of the read, ~2% of total (stage_hd.py) | not prototyped (killed by ceiling) | ceiling | -- | none |
+| Candidate-search removal (CE) | HFC - HF: 0.1% / 1.5% (noise) | not prototyped | ceiling | -- | none |
+
+Untested ideas, ranked by best case (all below the 10% bar by their measured bounding oracle):
+1. FF, fold front into OutQ fill: 3-5% best case (bounded by F 6.7-8.1% plus record traffic).
+2. CF, chunk-fused front (front on each L1-hot 1 KiB Huffman chunk, no SymBuf round trip): ~1.5-2.5%.
+3. DC, deferred byte counts (drop the per-record store-forwarded `cnt[c] +=` from the front): ~2%.
+4. BH, lazy/partial table builds: <= ~2% (header share measured).
+5. CE, candidate search removal: <= ~1.5% (measured, noisy).
+6. LB, LUT-carried literal/RUNB bitmaps replacing front Pass 1: ~0.5-1%.
+Discarded with reasons (IDEAS.md): RUN-digit LUT absorption (does not escape #30), recency/dated
+MTF on Wikidata (does not escape #3505/#3510), producer/consumer thread split (adds CPU), wider
+records, rank-keyed construction (invalid).
+
+Composition note for the ranking: the front and Huffman removals are super-additive by ~2 points
+(HF 20.4% vs H + F 18.3%), because each single-stage oracle leaves the other stage reading a
+cold replayed buffer. A cross-lens composition that removes reading work *and* shortens the
+stage that consumes its output should be priced against HF, not H + F.
