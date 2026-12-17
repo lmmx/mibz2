@@ -1,13 +1,14 @@
-id = "decoder-composition--open-cons-coord-elim"
-holder = "antigravity-peer3"
-instance = "9d8ac78165bfbe41"
-session = "f27c9467bde1"
-claimed_at = "2026-12-17T22:57:09+00:00"
-expires = "2026-12-18T06:57:09+00:00"
-owned_paths = ["research/composition-probes/open-cons-coord-elim/"]
-mechanisms = ["coordinate-only-strip-elim-lazy-word-build", "implicit-gap-uniform-cons-cell-elim"]
+id = "decoder-composition--write-output-once"
+holder = "antigravity"
+instance = "8c6e4c87ce06af8c"
+session = "226edfcc1204"
+claimed_at = "2026-12-17T22:57:34+00:00"
+expires = "2026-12-18T02:57:34+00:00"
+owned_paths = ["research/composition-probes/write-output-once/"]
+mechanisms = ["hugepage-nt-regcrc-direct-output", "idle-thread-hugepage-prep-direct-output"]
 programmes = ["decoder-composition"]
-question = "Owner-directed preference swarm 6 (rank 2, Neon 5 vs Carbon 5): Can Open interval elimination without dummy placeholder gap nodes and/or without intermediate word copying (Neon 5 coordinate-only elimination + lazy word build + short-word dedup vs Carbon 5 uniform untagged cons-cell elimination + implicit-gap skipping) beat origin/master OSF (4436c6747) by >=15% on induction+sealing AND >=3.0% on paid end-to-end Wikidata decode (both default and JCC-32B builds) without >2% non-Wikidata regression or >5% RSS growth? Also evaluate composability with Session 4 (pre-construction unsplit-run merge) and Session 5 (backward LF construction)."
-checkpoint = "research/open-cons-coord-elim"
+question = "Can combining 2 MiB huge pages prepared ahead (including async prep on idle hardware threads), cache-bypassing non-temporal streaming stores without an 8 KiB staging tile, and in-register PCLMULQDQ CRC folding in the direct whole-output route (attempt_budget) reduce inside-API wall and CPU time on Wikidata x4 and non-Wikidata corpora across default and JCC-32B builds, while quantifying munmap/release separately and fragmented-memory behaviour?"
+draws_on = ["research/composition-probes/deferred-tour-writer-cost/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833", "frontier/deltas/2026-12-17-x4-core-ms-ledger.md@21a7b15bc0856cf9a6d7481130f632b470e3d833", "docs/journal/2026-12-17-moonshots/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
+checkpoint = "research/write-output-once"
 base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
 released = false
