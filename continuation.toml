@@ -1,0 +1,11 @@
+action = "readback"
+by = "codex"
+claim = "decoder-composition--project-rle1-crc-direct-i9"
+critical = false
+declared_at = 1797469421
+dep = "evidence:bench-project-rle1-crc-direct-i9@d4439e38547c6e633327ebbdd3ff7661093b0335"
+independent = false
+key = "decoder-composition--project-rle1-crc-direct-i9--readback"
+next = "Verify all receipt and archive digests, replay pinned scorer for #3588, integrate verdict and reconcile terminal row without rerunning."
+priority = 3
+state = "waiting"
