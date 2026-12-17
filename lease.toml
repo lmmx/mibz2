@@ -11,4 +11,4 @@ question = "Why is text slower and ~1.24-1.4x higher CPU in the whole-block pool
 draws_on = ["frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md@f49c30fab1ecfbb9b30e69b96be99b070da2b29d", "frontier/deltas/2026-12-16-python-lent-reader-i9-readback.md@f49c30fab1ecfbb9b30e69b96be99b070da2b29d"]
 checkpoint = "research/pool-text-cpu-dispatch"
 base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
-released = false
+released = true
