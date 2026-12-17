@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-17T01:01:39Z",
+ "active_started_at": "2026-12-17T00:51:58Z",
+ "attempt": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a",
+ "batch_seconds": 1000,
+ "bundle": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 581.1196381310001,
+ "event": "batch-0000",
+ "evidence_commit": "422c48b28a785423a8367a5906724dc26ff9f13d",
+ "head": "b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5",
+ "index": 0,
+ "occupancy_seconds": 4.917,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-17T01:01:44Z",
+ "registration": "81f3fe3a7eb15d2dc12c746d7b66d2b68c859dcafc4c744600568837b49c4727",
+ "repo": "lmmx/mibz2",
+ "run": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a-batch-0000",
+ "schema": 1,
+ "sha256": "39872073849f508a452dc2fcf36313cefb0355fbd1d79e09f96e84370f767e7e",
+ "size": 7388
+}
