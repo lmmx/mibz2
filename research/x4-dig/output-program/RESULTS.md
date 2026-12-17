@@ -1,0 +1,62 @@
+# x4 dig, lens 4: the output program
+
+Owner-directed dig (run 20261217T204856Z-ac351a), lens `output-program`: change what Open
+construction *emits* (the program a block hands to the deferred-tour finish), not the writer.
+Goal: ideas that cut total in-API core-ms on Wikidata x4 (838,800,784 B, full-buffer Rust
+`decode_parallel` direct route) by 10% or more. Baseline v0.5.33 (`3271d52f`; its `src/` is
+identical to the #3630 pin `c85b6d2c`, so the #3630 driver and arm-Q staging are reused).
+
+Research only: staged copies under the session scratchpad, no `src/` edit, no i9 or queue spend.
+
+## Pins and host
+
+- Base: tag `v0.5.33` = `3271d52f660922c0d5d08856b407fa67e069f665`.
+- Corpus: `corpora/wikidata.bz2` SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`, x4 = 838,800,784 B.
+- Host: 4-vCPU Intel Xeon VM (same class as #3630/#3636), rustc 1.99.1.
+- Builds: default `cargo build --release` and JCC-32B
+  (`-Cllvm-args=-x86-align-branch-boundary=32 -Cllvm-args=-x86-align-branch=fused+jcc+jmp`).
+
+## What the program is (read before the ideas)
+
+Per Open block, construction emits: `edges[0..m]` (each retained row: `code << bits | next`),
+a dictionary (`inline16` 16-byte slots, `lens`, `spelling` for LONG words), and bands. Capture
+(`Program::record`) chases the links in 96 lanes into a u16 page tape (2 B per retained row).
+The finish (`Program::emit`) spells the tape into the block's destination interval and folds the
+tile CRC. In induction, every band gets its own dictionary code unless its word is empty
+(literal) or a LONG word hits the 1024-entry hash (`out_scratch_flat.rs:556-680`).
+
+Instruction attribution (callgrind, JCC-32B, x1, W=1, 2.95 G Ir;
+[callgrind-q-x1-w1-jcc.txt](callgrind-q-x1-w1-jcc.txt)): construct 40.9% (induction/endpoint
+22.9%, first pass 13.8%, wiring 3.6%), capture 9.5% (chase 7.8%), finish 18.7% (spell 15.0%,
+CRC 3.5%), front (MTF/RLE2) 14.3%, Huffman 11.5%, candidates 2.7%. Page provisioning is kernel
+time and absent from Ir (17% of VM core-ms in the #3636 ledger).
+
+## Round 1: mechanisms (written before any timing)
+
+Best case = core-ms removed if the mechanism's own cost were zero, as a share of in-API
+core-ms (VM, W=4, about 1,800 core-ms; 10% = about 180). Shares from the #3636 ledger and
+the Ir split above.
+
+| # | mechanism (what construction emits instead) | cost removed | best case |
+|---|---|---|---:|
+| M1 | Capture emits a *pre-spelled* tape for everything except LONG words (literal bytes and short words written as bytes while chasing; LONG as a side list of (offset, code)); finish = span memcpy interleaved with LONG copies | spell's per-code unpack/mask/lookup loop over 99.4 M non-LONG codes; 2 B/code tape for literals | 8-10% (spell+CRC is ~21%; the memcpy floor stays) |
+| M2 | M1 restricted to literals: byte tape for literal runs, u16 only for words | spell's literal groups and 87 MB of tape traffic | 5-7% |
+| M3 | Capture packs two consecutive 7-bit literals into one u16 code in a reserved range | half the literal tape entries and spell iterations | 3-4% |
+| M4 | Construction precomputes each dictionary word's CRC; the finish combines LONG word CRCs (x^(8 len) shift) instead of reading back 81% of output for CRC | CRC read-back of 682 MB | 0-1% (6.83 M combines cost about what they save) |
+| M5 | Induction dedups *short* words (today every band gets a fresh inline16 slot), shrinking the dictionary the speller indexes | dictionary footprint / spell cache misses; inline16 pushes | 1-4% (depends on dictionary size: census needed) |
+| M6 | Literal bands (empty node word) skip `bands.push` and are wired straight from the node | band records for literal bands | 1-2% |
+| M7 | Renumber dictionary codes by frequency (hot codes dense) | spell lookup locality | <=2% |
+| M8 | INLINE = 32 slots (LONG threshold 33 B) | 1.87 M memcpy calls (LONG 17..32 B) | ~2% |
+| M9 | LONG occurrences carry (offset, len) in the tape (u32 entry) instead of a code | two dependent dictionary loads per LONG | ~1% |
+| M10 | No capture: the program keeps the links and the finish chases and spells in one pass (fused 4-lane forward walk at finish) | tape write+read (212 MB x2), the page bookkeeping; capture is ~9% | 5-9% minus the walk's own spelling inefficiency |
+| M11 | Literal-pair pointer jumping during wiring (digram codes) | half the literal chase steps | ~0 net: each fused pair costs one random read, the same as the chase step it removes; recorded STOP family (bwt-digram-return-map, Open^2) |
+| M12 | Zero-length edited codes and RLE1 edits emitted differently | 0.015% of codes | ~0 |
+| M13 | Fold the whole CRC into construction + capture (literal/short bytes CRC'd while pre-spelled in M1, LONG by M4 combination) so the finish never reads dst | CRC (~4%) | 2-4% on top of M1 |
+| M14 | Merge programs per worker (one finish per worker run of blocks) | per-program setup (932 programs) | <0.5% |
+
+Ranking by best case: M1 (+M13), M10, M2, M5, M3, M8, M7, M6, M9, M4, M11, M12, M14.
+
+All spell-side emission ideas (M1, M2, M3, M5, M7, M8, M9, M13) share one ceiling: a finish
+whose spelling is free. So the first oracle is **OD: spelling free** (the finish copies the
+block's exact stashed bytes instead of spelling), with the CRC kept (OD1) or also stashed
+(OD2). M10's ceiling is **OB: capture free** (the chase's page tape stashed and supplied).

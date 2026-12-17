@@ -1,0 +1,60 @@
+2,952,599,457 (100.0%)  PROGRAM TOTALS
+2,952,599,457 (100.0%)  ???:0x000000000001f530
+2,952,265,733 (99.99%)  ???:(below main)
+2,952,265,721 (99.99%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34
+2,952,265,538 (99.99%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main)
+2,952,262,726 (99.99%)  ???:main
+2,952,158,106 (99.99%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/sys/backtrace.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+2,952,158,103 (99.99%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ops/function.rs:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+2,952,158,102 (99.99%)  arms/Q/examples/dtwc.rs:dtwc::main
+2,950,822,501 (99.94%)  placed/contiguous/budget.rs:mibz2::placed::contiguous::budget::dtwc_decode
+2,950,745,489 (99.94%)  placed/contiguous.rs:mibz2::placed::contiguous::budget::dtwc_decode
+2,869,346,997 (97.18%)  placed/contiguous.rs:<mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+1,246,449,540 (42.22%)  open.rs:<mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+1,206,951,666 (40.88%)  open.rs:<mibz2::open::Kernel>::construct_capped::<true, true>
+  832,132,097 (28.18%)  open/out_tail_tour/program.rs:<mibz2::placed::contiguous::Decode>::epoch::{closure#0}
+  677,289,480 (22.94%)  open/endpoint/out_scratch_flat.rs:<mibz2::open::Kernel>::construct_capped::<true, true>
+  677,233,560 (22.94%)  open/endpoint/out_scratch_flat.rs:<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+  550,818,038 (18.66%)  open/out_tail_tour/program.rs:<mibz2::open::out_tail_tour::program::Program>::emit
+  442,561,462 (14.99%)  open/out_tail_tour/program.rs:<mibz2::open::out_tail_tour::program::Program>::spell
+  423,472,579 (14.34%)  runs.rs:mibz2::runs::front_compact
+  423,140,278 (14.33%)  runs.rs:mibz2::runs::front_avx2_u8
+  405,999,741 (13.75%)  open.rs:<mibz2::open::Kernel>::construct_first_slot8
+  365,840,001 (12.39%)  open.rs:mibz2::open::process_chunk_slot8_avx2::<true, true>
+  344,129,207 (11.66%)  block.rs:mibz2::block::read_item_compact_with_scratch
+  291,803,548 ( 9.88%)  block.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+  281,296,617 ( 9.53%)  open/out_tail_tour/program.rs:<mibz2::open::out_tail_tour::program::Program>::record
+  229,985,407 ( 7.79%)  open/out_tail_tour.rs:<mibz2::open::out_tail_tour::Arena>::chase_pages
+  229,168,975 ( 7.76%)  open/out_tail_tour.rs:<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast
+  169,690,546 ( 5.75%)  open/endpoint.rs:<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+  138,553,909 ( 4.69%)  huff.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+  105,072,973 ( 3.56%)  open.rs:mibz2::open::wire_fwd_edges::<1008, 1024>
+  103,523,170 ( 3.51%)  crc.rs:<mibz2::open::out_tail_tour::program::Program>::emit
+  103,270,592 ( 3.50%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ptr/mod.rs:mibz2::crc::clmul_update
+   92,705,511 ( 3.14%)  bits.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+   81,008,789 ( 2.74%)  pooled.rs:mibz2::pooled::find_blocks
+   69,697,792 ( 2.36%)  open.rs:mibz2::open::take_thick
+   66,851,467 ( 2.26%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/num/uint_macros.rs:<mibz2::open::out_tail_tour::program::Program>::spell
+   66,504,843 ( 2.25%)  open/outq.rs:mibz2::open::wire_fwd_edges::<1008, 1024>
+   60,019,045 ( 2.03%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ptr/mod.rs:<mibz2::open::out_tail_tour::program::Program>::spell
+   59,669,692 ( 2.02%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2_u8
+   57,343,084 ( 1.94%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms
+   54,163,807 ( 1.83%)  pooled.rs:mibz2::pooled::confirm
+   54,088,556 ( 1.83%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms
+   50,897,766 ( 1.72%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ptr/mod.rs:<mibz2::open::out_tail_tour::program::Program>::record
+   39,205,092 ( 1.33%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+   33,994,284 ( 1.15%)  huff.rs:<mibz2::huff::Huff>::build_into
+   33,624,725 ( 1.14%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/num/uint_macros.rs:mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+   32,304,137 ( 1.09%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/slice/index.rs:<mibz2::open::out_tail_tour::program::Program>::spell
+   30,065,044 ( 1.02%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::runs::front_avx2_u8
+   27,027,331 ( 0.92%)  /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ptr/mod.rs:<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+  1,328 ( 0.00%)          if k.clmul && data.len() >= 128 {
+ 25,466 ( 0.00%)              return unsafe { clmul_update(s, data) };
+  5,101 ( 0.00%)  => /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/ptr/mod.rs:mibz2::crc::clmul_update (13x)
+    940 ( 0.00%)      update(s, data)
+ 22,751 ( 0.00%)  => crc.rs:mibz2::crc::update (185x)
+ 25,980 ( 0.00%)  pub fn update(mut s: u32, data: &[u8]) -> u32 {
+ 63,456 ( 0.00%)          let hi = s ^ u32::from_be_bytes([c[0], c[1], c[2], c[3]]);
+285,344 ( 0.01%)          let a = (t[15][(hi >> 24) as usize] ^ t[14][((hi >> 16) & 0xff) as usize])
+104,640 ( 0.00%)              ^ (t[13][((hi >> 8) & 0xff) as usize] ^ t[12][(hi & 0xff) as usize]);
+139,520 ( 0.00%)          let b = (t[11][c[4] as usize] ^ t[10][c[5] as usize])
