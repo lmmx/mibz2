@@ -1,0 +1,23 @@
+id = "cpu-identity-free-dispatch"
+title = "Remove CPU identity from the library's dispatch: general properties only"
+kind = "engineering"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/parallel.rs", "src/read.rs", "src/lib.rs", "tests/service_default.rs", "tests/recalibrate_arms.rs", "tests/cpu_identity.rs", "examples/svc_target.rs", "docs/team/PERFORMANCE-POLICY.md"]
+mechanisms = ["cpu-identity-free-dispatch"]
+needs_louis = ""
+question = """
+Owner direction, 17 December 2026 (docs/journal/decisions.md). No production decision in src/ may depend on CPU vendor, family, model or name. Inventory every use of SERVICE_NAME, SERVICE_CPU, service_target, i9_profile and measured_i9 and everything they gate (the service core at ten threads, the trimmed worker cells pinned and unpinned, the whole-block pool and the direct contiguous route from ten unpinned threads), and replace them with general properties: instruction sets, physical cores, cache size, affinity, quota and observed input properties. The i9 must not be disguised as an exact cores-plus-cache match. A test fails if CPU identity returns. Where the evidence does not support the general route (for example at low core counts) the older route is chosen by a general property such as core count, never by identity.
+"""
+why = """
+A rule keyed on one SKU gives every other CPU the unmeasured fallback and makes the measured gains non-transferable by construction. General properties make the dispatch predictable for users and testable on CI.
+"""
+stop_test = """
+Measure on the i9 (whole machine and runs restricted to 4, 6 and 8 physical cores) and on the free CI runners at the thread counts their CPUs allow, general rule against the current route. Report any i9 loss to the owner before merging; never restore the identity check to avoid it. No src/ merge until v0.5.33 is tagged (its candidate is frozen at c85b6d2c). No rented or provisioned machines.
+"""
+done_when = """
+The identity-free dispatch is merged after v0.5.33 with the i9 and CI evidence read back, decisions.md records the direction, PERFORMANCE-POLICY's hardware-gating paragraph is amended, the changelog states that other CPUs with ten or more cores are unmeasured and how to select a different plan; or a documented handoff with the exact pin and next action.
+"""
+links = []

@@ -1809,8 +1809,8 @@ mod imp {
             Plan::for_threads(8),
             Plan::for_threads(12)
         );
-        println!("i9-10900K (phys=10, L3=20MiB) via Machine::service_target():");
-        let i9 = mibz2::parallel::Machine::service_target();
+        println!("i9-10900K (phys=10, L3=20MiB) via Machine::of(10, 2, 20 << 20):");
+        let i9 = mibz2::parallel::Machine::of(10, 2, 20 << 20);
         mibz2::parallel::with_machine(i9, || {
             for t in [1, 4, 8, 10, 12, 16, 20] {
                 let p = Plan::for_threads(t);

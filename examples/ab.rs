@@ -40,6 +40,12 @@
 //!                      is spawned and after it exits, with their timestamps. The child is
 //!                      untouched: no counters, no CPU-set sampling, `AB_MACHINE_STATE`
 //!                      cleared (bench 3.5.0; recorded and never judged)
+//!     --cores T=N,..   pin a run of T threads to every CPU (every SMT sibling) of the
+//!                      first N cores (`cores_list`): `--cores 8=4,10=10` runs 8 threads on
+//!                      4 whole cores of the i9, 10 on all ten, so the affinity is whole
+//!                      cores, as an unpinned process's is; refused where the affinity has
+//!                      fewer than N cores, and beside --unpinned; other thread counts are
+//!                      placed as without it (--spread's, say)
 //!     --unpinned       run every run, whatever its threads (1 included), on every online
 //!                      CPU (`taskset -c` with the explicit list, recorded as the record's
 //!                      `cpus`), so an unpinned record names its CPUs rather than `all`
@@ -1600,10 +1606,41 @@ enum CycleDefault {
     CycletapePacked16,
 }
 
+/// `ARM+general` and `ARM+older`: an in-process arm decoded under
+/// `mibz2::parallel::with_general_from`, 1 (the general dispatch rule at every core count)
+/// or `usize::MAX` (the older route everywhere: the plan's decoder and the stream route),
+/// so one build measures the rule against the route it replaces at core counts below its
+/// thresholds. The arm without a suffix is the shipped dispatch.
+fn route_of(name: &str) -> (&str, Option<usize>) {
+    if let Some(base) = name.strip_suffix("+general") {
+        (base, Some(1))
+    } else if let Some(base) = name.strip_suffix("+older") {
+        (base, Some(usize::MAX))
+    } else {
+        (name, None)
+    }
+}
+
+/// This child's route (`route_of`), set once from its arm's name
+static ROUTE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+
 impl std::str::FromStr for Arm {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let (base, route) = route_of(name);
+        let arm = Self::parse_base(base)?;
+        match (arm, route) {
+            (Self::Program(_), Some(_)) => Err(format!(
+                "{name:?}: a route suffix applies to in-process arms only"
+            )),
+            _ => Ok(arm),
+        }
+    }
+}
+
+impl Arm {
+    fn parse_base(name: &str) -> Result<Self, String> {
         let decoder = match name {
             "mibz2" => Decoder::Mibz2,
             "mibz2-scalar" => Decoder::Scalar,
@@ -1951,6 +1988,22 @@ fn whole_append(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
 /// An in-process arm's decode of the file at `path`, every byte through `h`, `last` run
 /// after its last byte (`drain`)
 fn decode(
+    arm: Decoder,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    match ROUTE.get() {
+        Some(&from) => {
+            mibz2::parallel::with_general_from(from, || decode_routed(arm, threads, path, h, last))
+        }
+        None => decode_routed(arm, threads, path, h, last),
+    }
+}
+
+/// `decode`, under whatever route this child runs (`ROUTE`)
+fn decode_routed(
     arm: Decoder,
     threads: usize,
     path: &str,
@@ -2640,6 +2693,38 @@ fn unpinned_refusal(
 
 /// `--spread`'s CPUs for `t` threads: the first CPU of each of the first `t` cores, where
 /// there are at least `t` (and `t` > 1); None runs unpinned
+/// `--cores`'s CPUs for a run on `n` cores: every CPU of the first `n` cores, None where
+/// there are fewer
+fn cores_list(cores: &[Vec<usize>], n: usize) -> Option<String> {
+    (n > 0 && n <= cores.len()).then(|| {
+        cores[..n]
+            .iter()
+            .flatten()
+            .map(|c| c.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    })
+}
+
+/// `--cores T=N,..`: each thread count's cores
+fn parse_cores(spec: &str) -> Result<std::collections::BTreeMap<usize, usize>, String> {
+    spec.split(',')
+        .map(|pair| {
+            let (t, n) = pair
+                .split_once('=')
+                .ok_or_else(|| format!("--cores {pair:?}: THREADS=CORES"))?;
+            let t: usize = t
+                .parse()
+                .map_err(|_| format!("--cores {pair:?}: THREADS"))?;
+            let n: usize = n.parse().map_err(|_| format!("--cores {pair:?}: CORES"))?;
+            if t == 0 || n == 0 {
+                return Err(format!("--cores {pair:?}: positive counts"));
+            }
+            Ok((t, n))
+        })
+        .collect()
+}
+
 fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
     (t > 1 && t <= cores.len()).then(|| {
         cores[..t]
@@ -3392,6 +3477,7 @@ fn run(args: &[String], validate_only: bool) {
     let mut settle = 2.0;
     let mut pin = "1".to_string();
     let mut spread = false;
+    let mut whole_cores = std::collections::BTreeMap::new();
     let mut unpinned = false;
     let mut pinned_to = false;
     let mut machine_state = false;
@@ -3426,6 +3512,11 @@ fn run(args: &[String], validate_only: bool) {
                 i += 1;
             }
             "--spread" => spread = true,
+            "--cores" => {
+                whole_cores = parse_cores(args.get(i + 1).map_or("", String::as_str))
+                    .unwrap_or_else(|e| configuration_error(command, e));
+                i += 1;
+            }
             "--unpinned" => unpinned = true,
             "--machine-state" => machine_state = true,
             "--sysfs-state" => sysfs_state = true,
@@ -3472,6 +3563,23 @@ fn run(args: &[String], validate_only: bool) {
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
         configuration_error(command, e.into());
     }
+    if !whole_cores.is_empty() && unpinned {
+        configuration_error(
+            command,
+            "--cores beside --unpinned: a run has one placement".into(),
+        );
+    }
+    {
+        let have = cores().len();
+        for (t, n) in &whole_cores {
+            if *n > have {
+                configuration_error(
+                    command,
+                    format!("--cores {t}={n}: the affinity has {have} cores"),
+                );
+            }
+        }
+    }
     if validate_only {
         println!(
             "ab validate: {} arm(s) for {threads:?}: {arm_spec}",
@@ -3496,7 +3604,10 @@ fn run(args: &[String], validate_only: bool) {
     // (--spread: a run of t threads, where there are t cores, on each core's first CPU)
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
-    let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
+    let spread_cpus = |t: usize| match whole_cores.get(&t) {
+        Some(&n) => cores_list(&cores, n),
+        None => spread.then(|| spread_list(&cores, t)).flatten(),
+    };
     for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
@@ -3907,6 +4018,9 @@ fn main() {
                 None => None,
             };
             let arm = args[1].parse().unwrap_or_else(|e| configuration_error("child", e));
+            if let (_, Some(from)) = route_of(&args[1]) {
+                ROUTE.set(from).unwrap();
+            }
             child(arm, args[2].parse().unwrap(), &args[3], hold)
         }
         Some("run") => run(&args[1..], false),
@@ -6768,6 +6882,46 @@ mod tests {
         assert_eq!(cores, vec![vec![0], vec![2]]);
         // siblings unreadable: each CPU a core of its own
         assert_eq!(group(&[0, 1], |_| None), vec![vec![0], vec![1]]);
+    }
+
+    #[test]
+    fn cores_takes_every_cpu_of_the_first_cores() {
+        // the i9: 10 cores, siblings c and c + 10
+        let cores = group(&(0..20).collect::<Vec<_>>(), |c| {
+            Some(vec![c % 10, c % 10 + 10])
+        });
+        assert_eq!(
+            cores_list(&cores, 4).as_deref(),
+            Some("0,10,1,11,2,12,3,13")
+        );
+        assert_eq!(cpu_list(&cores_list(&cores, 10).unwrap()).len(), 20);
+        assert_eq!(cores_list(&cores, 11), None);
+        assert_eq!(cores_list(&cores, 0), None);
+        let map = parse_cores("4=4,8=4,10=10").unwrap();
+        assert_eq!(
+            map.into_iter().collect::<Vec<_>>(),
+            [(4, 4), (8, 4), (10, 10)]
+        );
+        for bad in ["", "4", "4=", "x=4", "0=4", "4=0"] {
+            assert!(parse_cores(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_route_suffix_names_the_dispatch() {
+        assert_eq!(route_of("mibz2+general"), ("mibz2", Some(1)));
+        assert_eq!(
+            route_of("mibz2-whole+older"),
+            ("mibz2-whole", Some(usize::MAX))
+        );
+        assert_eq!(route_of("mibz2-whole"), ("mibz2-whole", None));
+        for name in ["mibz2+general", "mibz2-whole+older", "mibz2-inmem+general"] {
+            let arm: Arm = name.parse().unwrap();
+            let base: Arm = route_of(name).0.parse().unwrap();
+            assert_eq!(arm, base, "{name}");
+        }
+        assert!("lbzip2+general".parse::<Arm>().is_err());
+        assert!("mibz2+fast".parse::<Arm>().is_err());
     }
 
     #[test]

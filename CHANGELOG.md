@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+
+- **No CPU identity in the dispatch.** The library no longer reads `/proc/cpuinfo` or recognises the Intel i9-10900K by its vendor, family, model or name. The routes tuned on that machine are now chosen from general properties the library observes: the AVX2 and carry-less-multiply instruction sets, the physical cores and SMT siblings in the process's CPU affinity, and the CPU quota (none under any `cpu.max` limit, or where it cannot be read).
+  - **One CPU a core on exactly the threads asked, from four cores** (`taskset -c 0-3` on four cores at four threads, or a machine without SMT at as many threads as cores): the trimmed lazy workers, 3 at four threads, 5 at six, 6 at seven and eight, 7 at nine and ten.
+  - **Every SMT sibling of at least ten physical cores, with at least as many threads asked as cores** (the whole machine unpinned, say): where the plan runs a worker a core (ten cores; from eleven the plan's teams are unchanged), two lazy workers fewer than the cores; and whole outputs (`decode_parallel`, `BzReader::parallel_in_memory`) on the whole-block routes, one worker a core.
+  - **Fewer cores, other affinities, other instruction sets, or a CPU quota:** the plan's decoder and the stream route, as before.
+
+  On the i9 these rules take the routes 0.5.33 took. Other CPUs with ten or more cores, and other machines one CPU a core (machines without SMT among them), now take them too, and are unmeasured. A user who finds another plan faster can select it: `BzReader::parallel_planned(reader, Plan::Workers(n), slots, Kernels::detect())` (or `Plan::Teams { teams, k }`) for the streaming reader, `StreamDecoder::planned` or `StreamDecoder::workers` for the decoder itself; reading such a reader to the end gives a whole output without the whole-block routes.
 ## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
 
 ### Performance
