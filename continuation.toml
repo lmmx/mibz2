@@ -1,0 +1,11 @@
+action = "readback"
+by = "codex"
+claim = "decoder-composition--packed-quantum-uninit-spell"
+critical = false
+declared_at = 1797469418
+dep = "evidence:bench-packed-quantum-uninit-spell-i9@dcdbfb27896b277f2c67e338952e629eeebe9cf8"
+independent = false
+key = "decoder-composition--packed-quantum-uninit-spell--readback"
+next = "Verify all receipt and archive digests, replay pinned scorer for #3501, integrate verdict and reconcile terminal row without rerunning."
+priority = 3
+state = "waiting"
