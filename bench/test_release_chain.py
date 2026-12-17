@@ -1,7 +1,9 @@
 """bench/release_chain.py: the declaration, the sweep's mechanical verdict, the CI gate, the
 receipt it writes and the plan's order of decisions (fail closed at each)."""
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -100,13 +102,20 @@ class PlanOrder(unittest.TestCase):
     """The plan's decisions with the repository reads stubbed: each gate stops the chain."""
 
     def run_plan(self, *, tagged=False, claim=(), ci=(), sweep=({"commit": "a" * 40, "evidence_commit": "b" * 40,
-                 "bundle": "s.tar.gz", "sha256": "9" * 64}, []), row=True, started=(), markers=()):
+                 "bundle": "s.tar.gz", "sha256": "9" * 64}, [], False), row=True, started=(), markers=(),
+                 ready=None, deploy_runs=()):
         def tag(repo, name):
             if name == "v0.5.33":
                 return "1" * 40
             if name in ("v0.5.34", "py-0.5.34"):
                 return "2" * 40 if tagged else None
+            if name == "ready/bench-release-preflight":
+                return ready
             return "3" * 40 if name in markers else None
+
+        def api(path):
+            assert "deploy.yml/runs" in path, path
+            return {"workflow_runs": list(deploy_runs)}
 
         def git(repo, *args, **kw):
             r = mock.Mock(returncode=0, stdout="4" * 40 + "\n")
@@ -121,19 +130,26 @@ class PlanOrder(unittest.TestCase):
              mock.patch.object(rc, "sweep_evidence", lambda repo, d: sweep), \
              mock.patch.object(rc, "queue_row", lambda repo, ref, d: row), \
              mock.patch.object(rc, "preflight_attempts", lambda repo, d: list(started)):
-            return rc.plan(Path("."), "o/r")
+            return rc.plan(Path("."), "o/r", api=api)
 
     def test_each_gate_in_turn(self):
         self.assertEqual(self.run_plan(tagged=True).action, "none")
         self.assertEqual(self.run_plan(claim=["has needs_louis"]).action, "blocked")
         self.assertEqual(self.run_plan(ci=["check 'Test' is queued"]).action, "wait")
-        self.assertEqual(self.run_plan(sweep=(None, ["no evidence yet"])).action, "wait")
+        self.assertEqual(self.run_plan(sweep=(None, ["no evidence yet"], False)).action, "wait")
+        # an adopting, VOID, stale or unreadable sweep stops the chain loudly (C3)
+        self.assertEqual(self.run_plan(sweep=(None, ["THE CHOICE at 10 threads: 8"], True)).action, "blocked")
         with mock.patch.object(rc, "parse_declaration", lambda t: rc.Declaration("0.5.34", "release-0-5-34", CAND, "v0.5.33", "patch", "", 7)), \
              mock.patch.object(rp, "_changed_paths", lambda *a: ["src/cells.rs"]):
             self.assertEqual(self.run_plan().action, "blocked")
         self.assertEqual(self.run_plan(row=False).action, "blocked")
         self.assertEqual(self.run_plan().action, "ready-preflight")
-        self.assertEqual(self.run_plan(markers=("chain/0.5.34/preflight",)).action, "wait")
+        # signalled: the ready tag is at the marker's commit
+        self.assertEqual(self.run_plan(markers=("chain/0.5.34/preflight",), ready="3" * 40).action, "wait")
+        # the marker went up but the signal did not land: stop, never wait in silence (C3)
+        stuck = self.run_plan(markers=("chain/0.5.34/preflight",), ready="9" * 40)
+        self.assertEqual(stuck.action, "blocked")
+        self.assertIn("the signal failed", stuck.reasons[0])
         running = rc.Attempt("receipts/bench-release-preflight/x", {"args": f"{CAND} v0.5.33"}, None, None)
         self.assertEqual(self.run_plan(started=[running]).action, "wait")
         done = rc.Attempt("receipts/bench-release-preflight/x", {"args": f"{CAND} v0.5.33", "started_at": "2026-12-18T01:00:00Z"},
@@ -141,11 +157,16 @@ class PlanOrder(unittest.TestCase):
         p = self.run_plan(started=[done])
         self.assertEqual(p.action, "release")
         self.assertEqual(p.receipt_path, "frontier/deltas/2026-12-18-release-0-5-34-chain-receipt.md")
-        self.assertEqual(self.run_plan(started=[done], markers=("chain/0.5.34/deploy",)).action, "wait")
+        deploy = ("chain/0.5.34/deploy",)
+        running = [{"id": 5, "status": "in_progress", "conclusion": None}]
+        self.assertEqual(self.run_plan(started=[done], markers=deploy, deploy_runs=running).action, "wait")
+        for runs in ([{"id": 5, "status": "completed", "conclusion": "failure"}], []):
+            p = self.run_plan(started=[done], markers=deploy, deploy_runs=runs)
+            self.assertEqual(p.action, "blocked", runs)
+            self.assertIn("not tagged", p.reasons[0])
+        undated = rc.Attempt(done.path, {"args": f"{CAND} v0.5.33"}, done.evidence, {})
+        self.assertEqual(self.run_plan(started=[undated]).action, "blocked")
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class VerifyWithReceipt(unittest.TestCase):
@@ -189,3 +210,32 @@ class VerifyWithReceipt(unittest.TestCase):
             self.assertFalse(rc.verify_with_receipt(repo.work, p)["allowed"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class CreateOnlyMarker(unittest.TestCase):
+    """A plain push of a tag already at the same commit succeeds; the marker must not (C2)."""
+
+    def test_the_marker_is_created_once_and_never_again(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            subprocess.run(["git", "init", "-q", "--bare", str(root / "o.git")], check=True)
+            subprocess.run(["git", "init", "-q", str(root / "c")], check=True)
+            c = root / "c"
+            for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+                subprocess.run(["git", "config", k, v], cwd=c, check=True)
+            subprocess.run(["git", "remote", "add", "origin", str(root / "o.git")], cwd=c, check=True)
+            for n in ("one", "two"):
+                subprocess.run(["git", "commit", "-q", "--allow-empty", "-m", n], cwd=c, check=True)
+            one = subprocess.check_output(["git", "rev-parse", "HEAD~1"], cwd=c, text=True).strip()
+            two = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=c, text=True).strip()
+            rc.create_marker(c, "chain/0.5.34/deploy", one)
+            with self.assertRaisesRegex(rc.ChainError, "was not created"):
+                rc.create_marker(c, "chain/0.5.34/deploy", one)  # same commit: up to date, refused
+            with self.assertRaisesRegex(rc.ChainError, "was not created"):
+                rc.create_marker(c, "chain/0.5.34/deploy", two)  # another commit: rejected
+            got = subprocess.check_output(["git", "ls-remote", "origin", "refs/tags/chain/0.5.34/deploy"], cwd=c, text=True)
+            self.assertTrue(got.startswith(one))
+
+
+if __name__ == "__main__":
+    unittest.main()

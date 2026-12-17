@@ -240,7 +240,10 @@ Apply §2b: satisfy these gates before publication; start independent validation
      Release's own verifier against that snapshot, and only if it allows the release pushes the
      receipt (leased on that master) and dispatches Deploy Release with the declared bump.
    Each action happens at most once per release (create-only `chain/<version>/preflight` and
-   `chain/<version>/deploy` tags). `python3 bench/release_chain.py plan` says what the next pass
+   `chain/<version>/deploy` tags: a pass acts only if its own push created the tag). A marker
+   whose action did not follow (no ready tag at it; no Deploy Release run in flight and no
+   release tag) fails the job every pass until an agent finishes by hand, as does a stale,
+   adopting or unreadable sweep. `python3 bench/release_chain.py plan` says what the next pass
    would do and why. The agent still reads the bundles back in the release delta, verifies the
    publication (§4.2) and queues the History runs (§5). A VALID FAIL stops the chain; never
    re-arm it to chase a pass.

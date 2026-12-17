@@ -190,6 +190,18 @@ def _pairs(rows: list[dict]) -> list[float]:
     return [math.log(v["ab"] / v["twin"]) for v in by.values() if "ab" in v and "twin" in v and v["ab"] > 0 and v["twin"] > 0]
 
 
+def _position_terms(rows: list[dict]) -> list[float]:
+    """log(first run's wall / second run's) in each round of a cell, rows in run order.
+
+    The arms are identical builds, so this is the position and carryover term alone: under
+    settle 0 the first arm of a cell follows the previous cell's last run with no gap. Reported,
+    never judged (review of #3631, B2): a 3-arm, 10-round production run does not balance it."""
+    by: dict[int, list[float]] = {}
+    for r in rows:
+        by.setdefault(int(r["round"]), []).append(float(r["wall"]))
+    return [math.log(w[0] / w[1]) for w in by.values() if len(w) >= 2 and w[0] > 0 and w[1] > 0]
+
+
 def _interval(d: list[float]) -> tuple[float, float, float, float]:
     n = len(d)
     m = statistics.fmean(d)
@@ -254,6 +266,12 @@ def judge_cell(s0: list[dict], s2: list[dict], blocks0: list[dict]) -> dict:
             res["fails"].append(f"R4 clock {statistics.median(c0):.3f} against {med2:.3f}")
         if slow0 > slow2 + CLOCK_SHARE:
             res["fails"].append(f"R4 slow-clock share {slow0:.2f} against {slow2:.2f}")
+    p0, p2 = _position_terms(s0), _position_terms(s2)
+    if len(p0) > 1 and len(p2) > 1:
+        pm0, _, plo0, phi0 = _interval(p0)
+        pm2, _, plo2, phi2 = _interval(p2)
+        res.update(position0=[math.exp(pm0), math.exp(plo0), math.exp(phi0)],
+                   position2=[math.exp(pm2), math.exp(plo2), math.exp(phi2)])
     w0 = statistics.median(float(r["wall"]) for r in s0)
     w2 = statistics.median(float(r["wall"]) for r in s2)
     first, last = _block_thirds(s0, blocks0)
@@ -343,6 +361,11 @@ def score(out: Path) -> dict:
         ci = f"{c['ratio0']:.4f} [{c['ci0'][0]:.4f}, {c['ci0'][1]:.4f}]" if "ci0" in c else "-"
         lines.append(f"| {k} | {c['verdict']} | {ci} | {f('ratio2')} | {f('sd0')}/{f('sd2')} | {f('rcv0')}/{f('rcv2')} | "
                      f"{f('cpr0', '{:.3f}')}/{f('cpr2', '{:.3f}')} | {f('level')} | {f('drift')} | {f('temp_max0', '{:.0f}')} | {'; '.join(c['fails'])} |")
+    lines += ["", "Position term, first run of a round against the second (identical builds; reported, not judged):", "",
+              "| cell | settle 0 [95%] | settle 2 [95%] |", "|---|---|---|"]
+    for k, c in cells.items():
+        g = lambda key: f"{c[key][0]:.4f} [{c[key][1]:.4f}, {c[key][2]:.4f}]" if key in c else "-"  # noqa: E731
+        lines.append(f"| {k} | {g('position0')} | {g('position2')} |")
     lines += ["", "Gate at settle 0: " + ", ".join(f"{k}: {v}" for k, v in sorted(gates.items()))]
     (out / "verdict.md").write_text("\n".join(lines) + "\n")
     return verdict

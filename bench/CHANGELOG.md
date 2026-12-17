@@ -43,10 +43,11 @@ pull requests. Until then, these versions were kept by hand, with no check in CI
   (`examples/ab.rs`). Until now `--settle S` was the length of the idle sample of other
   processes' CPU use taken before every run, so `--settle 0` measured over no time at all
   (no check, or a spurious 20 s wait on one stray jiffy). Now `--settle 0` reads the other
-  processes from the runs themselves: over the invocation's latest runs covering at least
-  2 s, each run's busy jiffies less the child's CPU and the held spinner's, each CPU's own
-  share where it is attributable (a CPU the run left free, or a 1-CPU run's own CPU less the
-  child), and `/proc/stat`'s instantaneous runnable count. It takes the ordinary 2 s sample,
+  processes from the runs themselves: over up to the latest 2 s of the invocation's runs
+  since its last sample, each run's busy jiffies less the child's CPU and the held spinner's,
+  each CPU's own share where it is attributable (a CPU the run left free, or a 1-CPU run's own
+  CPU less the child), the others no CPU accounts for (on the run's own CPUs: all of them
+  unpinned or at full width) counted as one CPU's, and `/proc/stat`'s instantaneous runnable count. It takes the ordinary 2 s sample,
   and waits as before, only before an invocation's first run or when that window or count
   shows the others busy. It never leaves an idle gap shorter than 2 s, since a 0.2 s gap lands
   in the clock's ramp-down (docs/notebook/2026-11-28-i9-clock-modes-verdict.md).

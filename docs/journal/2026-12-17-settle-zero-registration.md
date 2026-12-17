@@ -13,11 +13,21 @@ as clean as a 2 s gap at 1 and 6 threads, pinned and unpinned (0 of 48 slow-cloc
 threads either way), and only a 0.2 s gap harmful: it lands in the clock's ramp-down.
 
 The settle did two jobs. Bench 3.10.0 separates them (`examples/ab.rs`): `--settle 0` now keeps
-the check for other busy processes, reading them from the runs themselves (the latest runs of
-the invocation covering at least 2 s, each run's busy jiffies less the child's and the held
-spinner's CPU, per-CPU shares where attributable, and the instantaneous runnable count). It
+the check for other busy processes, reading them from the runs themselves (up to the latest
+2 s of the invocation's runs since its last sample, each run's busy jiffies less the child's
+and the held spinner's CPU, per-CPU shares where attributable, the remainder no CPU accounts
+for counted as one CPU's, and the instantaneous runnable count). It
 takes the ordinary 2 s sample only before an invocation's first run or when the others are
 busy, and never leaves a shorter gap. `--settle-at T=S` pauses only at chosen thread counts.
+
+**Pre-data amendment, 17 December 2026 (independent review of #3631, review 6398945049),
+before any run:** (B1) as first written, a run with no attributable CPU (unpinned, or pinned
+at full width) let a sustained one-core competitor through the window, which the 2 s sample
+waits out; the window now counts the others no CPU accounts for as one CPU's, so it samples
+there too, and the measured `ab` is the one the policy would adopt. (B2) the scorer also
+reports, per cell and settle, the first run of each round against the second (the position
+and carryover term; identical builds), reported and never judged. (B3) the window is up to
+the latest 2 s, not at least 2 s. The decision rule below is unchanged.
 
 ## Question
 

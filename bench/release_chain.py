@@ -18,8 +18,10 @@ default branch, on run-signal.yml's 15-minute schedule, from one committed decla
 
 Each pass decides from what it reads, never from what it did before, and acts at most once
 per release through create-only marker tags (`chain/<version>/preflight`,
-`chain/<version>/deploy`). A marker is never moved or deleted by the chain: a failed action
-after its marker stops the chain loudly for an agent to finish by hand.
+`chain/<version>/deploy`): a pass acts only if its own push created the marker. A marker is
+never moved or deleted by the chain: a marker whose action did not follow (no ready tag at it;
+no Deploy Release run in flight and no release tag) blocks every later pass, which fails the
+job, until an agent finishes by hand; so does a stale, adopting or unreadable sweep.
 
 1. **Common gates.** The declaration parses; `v<version>` is not yet tagged; the candidate is
    on master and contains `base_tag`, the latest stable release; the claim is open, pins the
@@ -217,8 +219,11 @@ def sweep_verdict(files: dict[str, bytes]) -> list[str]:
     return problems
 
 
-def sweep_evidence(repo: Path, decl: Declaration) -> tuple[dict | None, list[str]]:
-    """The newest evidenced sweep attempt fresh for the candidate, or why there is none."""
+def sweep_evidence(repo: Path, decl: Declaration) -> tuple[dict | None, list[str], bool]:
+    """The newest evidenced sweep attempt, if it is fresh for the candidate and a plain
+    no-adoption: (its evidence, [], False). Otherwise (None, why, stop): stop is False only
+    while no attempt has evidence yet (waiting for the workstation); an unreadable, stale or
+    adopting sweep stops the chain for an agent (review of #3631, C3)."""
     why: list[str] = []
     for a in reversed(attempts(repo, decl.sweep)):
         if not a.evidence:
@@ -227,25 +232,22 @@ def sweep_evidence(repo: Path, decl: Declaration) -> tuple[dict | None, list[str
         try:
             files = members(bundle_bytes(repo, a.evidence))
         except (ChainError, tarfile.TarError) as e:
-            why.append(f"{a.path}: {e}")
-            continue
+            return None, [f"{a.path}: unreadable: {e}"], True
         commit = files.get("commit.txt", b"").decode().strip()
         if not rp.SHA40_RE.fullmatch(commit):
-            why.append(f"{a.path}: no measured commit (commit.txt)")
-            continue
+            return None, [f"{a.path}: no measured commit (commit.txt)"], True
         try:
             stale = rp.classify_paths(rp._changed_paths(repo, commit, decl.candidate))["worker_cost"]
         except rp.PreflightError as e:
-            why.append(f"{a.path}: {e}")
-            continue
+            return None, [f"{a.path}: {e}"], True
         if stale:
-            why.append(f"{a.path}: measured {commit[:8]}; worker-cost inputs changed since ({', '.join(stale[:3])})")
-            continue
+            return None, [f"{a.path}: measured {commit[:8]}; worker-cost inputs changed since "
+                          f"({', '.join(stale[:3])}): a new §5c sweep is needed"], True
         problems = sweep_verdict(files)
         if problems:
-            return None, [f"{a.path}: " + p for p in problems] + ["the sweep's verdict is not a plain no-adoption; an agent reads it"]
-        return {"commit": commit, **a.evidence}, []
-    return None, why or [f"no {decl.sweep} attempt yet"]
+            return None, [f"{a.path}: " + p for p in problems] + ["the sweep's verdict is not a plain no-adoption; an agent reads it"], True
+        return {"commit": commit, **a.evidence}, [], False
+    return None, why or [f"no {decl.sweep} attempt yet"], False
 
 
 # --- GitHub reads (injectable for tests) ----------------------------------------------------
@@ -298,6 +300,7 @@ class Plan:
 
 
 def remote_tag(repo: Path, name: str) -> str | None:
+    """The commit of a tag as last fetched (run-signal.yml fetches v*, py-*, chain/* and ready/*)."""
     r = git(repo, "rev-parse", "--verify", "-q", f"refs/tags/{name}^{{commit}}", check=False)
     return r.stdout.strip() or None
 
@@ -401,17 +404,26 @@ def plan(repo: Path, repo_slug: str, master_ref: str = "refs/remotes/origin/mast
                                               f"({', '.join(cost[:3])}): §5c requires one"]
             return p
     if decl.sweep:
-        sweep, why = sweep_evidence(repo, decl)
+        sweep, why, stop = sweep_evidence(repo, decl)
         if sweep is None:
             p.reasons = why
+            if stop:
+                p.action = "blocked"
             return p
 
     started = preflight_attempts(repo, decl)
     if not started:
         if not queue_row(repo, master, decl):
             p.action, p.reasons = "blocked", [f"no {PREFLIGHT} row with args={decl.candidate},{decl.base_tag} in the queue"]
-        elif remote_tag(repo, f"chain/{decl.version}/preflight"):
-            p.reasons = ["the preflight is signalled; waiting for the workstation to start it"]
+        elif (marked := remote_tag(repo, f"chain/{decl.version}/preflight")):
+            if remote_tag(repo, f"ready/{PREFLIGHT}") == marked:
+                p.reasons = ["the preflight is signalled; waiting for the workstation to start it"]
+            else:
+                # the marker went up but the signal did not land at it (check-refs or signal
+                # refused, or the push failed): nothing will start it (review of #3631, C3)
+                p.action, p.reasons = "blocked", [
+                    f"chain/{decl.version}/preflight is at {marked[:12]} but ready/{PREFLIGHT} is not: "
+                    f"the signal failed; an agent signals the preflight by hand"]
         else:
             p.action, p.reasons = "ready-preflight", ["prerequisites pass"]
         return p
@@ -422,10 +434,27 @@ def plan(repo: Path, repo_slug: str, master_ref: str = "refs/remotes/origin/mast
         return p
     a = evidenced[-1]
     if remote_tag(repo, f"chain/{decl.version}/deploy"):
-        p.reasons = ["Deploy Release is dispatched; waiting for its tag (if it failed, an agent finishes by hand)"]
+        try:
+            runs = api(f"repos/{repo_slug}/actions/workflows/deploy.yml/runs?event=workflow_dispatch&per_page=1")
+        except ChainError as e:
+            p.action, p.reasons = "blocked", [f"Deploy Release is dispatched, but its runs are unreadable: {e}"]
+            return p
+        run = (runs.get("workflow_runs") or [None])[0]
+        if run and run.get("status") != "completed":
+            p.reasons = [f"Deploy Release run {run.get('id')} is {run.get('status')}; waiting for its tag"]
+        else:
+            # dispatched, no release tag, and no Deploy run in flight: the dispatch or the
+            # release failed, and every later pass would otherwise wait in silence (C3)
+            seen = f"its latest run {run.get('id')} concluded {run.get('conclusion')}" if run else "no Deploy Release run"
+            p.action, p.reasons = "blocked", [f"chain/{decl.version}/deploy is set but {decl.version} is not tagged and "
+                                              f"{seen}: an agent finishes the release by hand"]
+        return p
+    started_at = str(a.started.get("started_at", ""))
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T.*", started_at):
+        p.action, p.reasons = "blocked", [f"{a.path}: started.json has no started_at to date the receipt"]
         return p
     p.receipt = receipt_text(decl, base_sha, a.evidence, sweep, a.path)
-    p.receipt_path = f"frontier/deltas/{a.started.get('started_at', '')[:10]}-{decl.claim}-chain-receipt.md"
+    p.receipt_path = f"frontier/deltas/{started_at[:10]}-{decl.claim}-chain-receipt.md"
     p.action, p.reasons = "release", [f"preflight {a.path}: {a.evidence.get('outcome', '')}; verify decides"]
     return p
 
@@ -452,8 +481,15 @@ def verify_with_receipt(repo: Path, p: Plan) -> dict:
 
 
 def create_marker(repo: Path, name: str, sha: str) -> None:
-    """Create-only: fails if the marker exists on origin (one action per release)."""
-    git(repo, "push", "origin", f"{sha}:refs/tags/{name}")
+    """Create-only: fails unless this push created the marker on origin (one action per release).
+
+    A plain push of a tag that already names the same commit succeeds ("Everything
+    up-to-date"), so the marker would not stop a second action (review of #3631, C2). Porcelain
+    output flags a newly created ref `*`; anything else (`=` up to date, `!` rejected) refuses."""
+    r = git(repo, "push", "--porcelain", "origin", f"{sha}:refs/tags/{name}", check=False)
+    flags = [ln.split("\t", 1)[0] for ln in r.stdout.splitlines() if f":refs/tags/{name}\t" in ln]
+    if r.returncode != 0 or flags != ["*"]:
+        raise ChainError(f"{name} was not created on origin (it exists, or the push failed): {r.stdout.strip()} {r.stderr.strip()}")
 
 
 def apply(repo: Path, repo_slug: str) -> int:

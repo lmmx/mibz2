@@ -33,10 +33,12 @@
 //!     --settle S       that sample's length in seconds (default 2; CI's runners, which
 //!                      run nothing else, take a shorter one). `--settle 0` (bench 3.10.0)
 //!                      sleeps before no run: the gate reads the other processes from the
-//!                      runs themselves, over the latest runs of this invocation covering at
-//!                      least 2 s (each run's busy jiffies less the child's CPU and the held
-//!                      spinner's; a CPU's own share only where the run left it free or the
-//!                      run had that one CPU), and the instantaneous runnable count. Only
+//!                      runs themselves, over up to the latest 2 s of this invocation's runs
+//!                      since its last sample (each run's busy jiffies less the child's CPU and
+//!                      the held spinner's; a CPU's own share where the run left it free or
+//!                      had that one CPU, and what no CPU accounts for, such as anything on
+//!                      an unpinned run's CPUs, counted as one CPU's), and the instantaneous
+//!                      runnable count. Only
 //!                      before the first run, or when that window or count shows the others
 //!                      busy, does it take the 2 s sample above (and wait as above). Never a
 //!                      gap shorter than 2 s: 0.2 s lands in the clock's ramp-down
@@ -2587,14 +2589,18 @@ fn procs_running() -> Option<u64> {
 }
 
 /// One run as the `--settle 0` gate sees the other processes: its span, the CPU seconds the
-/// others took over it (all busy jiffies less the child's CPU and the held spinner's), and
-/// each CPU's own others-seconds where they are attributable: a CPU the run left free (less
-/// the held spinner's seconds on its own CPU), or the run's one CPU less the child's CPU
+/// others took over it (all busy jiffies less the child's CPU and the held spinner's), each
+/// CPU's own others-seconds where they are attributable (a CPU the run left free, less the
+/// held spinner's seconds on its own CPU, or the run's one CPU less the child's CPU), and the
+/// others-seconds no CPU accounts for: those on the run's own CPUs, which is all of them when
+/// the run is unpinned or as wide as the machine. The gate treats that remainder as if it sat
+/// on one CPU, so a competitor sharing the run's CPUs is caught as the 2 s sample would
 #[derive(Debug, Clone, PartialEq)]
 struct BusyObs {
     span: f64,
     others_s: f64,
     per_cpu: Vec<(usize, f64)>,
+    unseen_s: f64,
 }
 
 impl BusyObs {
@@ -2620,10 +2626,12 @@ impl BusyObs {
                 per_cpu.push((*c, (secs - child_cpu).max(0.0)));
             }
         }
+        let seen: f64 = per_cpu.iter().map(|(_, x)| x).sum();
         BusyObs {
             span,
             others_s,
             per_cpu,
+            unseen_s: (others_s - seen).max(0.0),
         }
     }
 }
@@ -2654,10 +2662,10 @@ impl BusyWindow {
     fn len(&self) -> usize {
         self.runs.len()
     }
-    /// Ok((cores the others kept busy, the busiest attributable CPU's share)) when the
-    /// window has runs, they show the others within `max_busy` and no CPU over half, and the
-    /// instantaneous runnable count (this reader less) is at most twice `max_busy`; else why
-    /// the gate must sample
+    /// Ok((cores the others kept busy, the busiest CPU's share)) when the window has runs,
+    /// they show the others within `max_busy` and no CPU over half (the others no CPU
+    /// accounts for counted as one CPU), and the instantaneous runnable count (this reader
+    /// less) is at most twice `max_busy`; else why the gate must sample
     fn judge(&self, max_busy: f64, procs: Option<u64>) -> Result<(f64, f64), String> {
         let span = self.span();
         if self.runs.is_empty() || span <= 0.0 {
@@ -2672,11 +2680,12 @@ impl BusyWindow {
                 e.1 += o.span;
             }
         }
+        let unseen = self.runs.iter().map(|o| o.unseen_s).sum::<f64>() / span;
         let one = each
             .values()
             .filter(|(_, s)| *s > 0.0)
             .map(|(x, s)| x / s)
-            .fold(0.0, f64::max);
+            .fold(unseen, f64::max);
         if busy > max_busy || one > 0.5 {
             return Err(format!(
                 "the window's others keep {busy:.2} cores busy, one CPU {one:.2}"
@@ -6925,12 +6934,14 @@ mod tests {
         let obs = |span: f64, others: f64, cpu: Vec<(usize, f64)>| BusyObs {
             span,
             others_s: others,
+            unseen_s: (others - cpu.iter().map(|c| c.1).sum::<f64>()).max(0.0),
             per_cpu: cpu,
         };
         let mut w = BusyWindow::default();
         assert_eq!(w.judge(1.5, Some(1)), Err("first run".into()));
         w.push(obs(0.5, 0.05, vec![(5, 0.0)]));
-        assert_eq!(w.judge(1.5, Some(1)), Ok((0.1, 0.0)));
+        // the 0.05 s no CPU accounts for counts as one CPU's: 0.1 of it
+        assert_eq!(w.judge(1.5, Some(1)), Ok((0.1, 0.1)));
         // a busy other process: 1 core over a 0.5 s run, window 1 s
         w.push(obs(0.5, 0.5, vec![(5, 0.5)]));
         let r = w.judge(1.5, Some(2));
@@ -6955,6 +6966,44 @@ mod tests {
         assert_eq!(k.len(), 4, "a run without a span is not an observation");
         k.clear();
         assert!(k.judge(1.5, None).is_err());
+        // an unpinned or full-width run attributes no CPU: one core of others over the
+        // window (a competitor sharing the run's CPUs) must sample, as the 2 s sample would
+        // (review of #3631, B1: it passed as 1.0 <= 1.5 cores)
+        let mut u = BusyWindow::default();
+        u.push(obs(1.0, 1.0, vec![]));
+        u.push(obs(1.0, 1.0, vec![]));
+        assert!(u.judge(1.5, Some(1)).unwrap_err().contains("one CPU 1.00"));
+        // a quiet unpinned window still passes
+        let mut v = BusyWindow::default();
+        v.push(obs(2.0, 0.1, vec![]));
+        assert!(v.judge(1.5, Some(1)).is_ok());
+    }
+
+    #[test]
+    fn a_competitor_on_the_runs_own_cpus_is_seen() {
+        // a 4-CPU pinned run on 0-3 of 8; a busy loop on CPU 2 takes 0.5 s of its 0.5 s span.
+        // The free CPUs are quiet, so only the remainder no CPU accounts for shows it
+        let before: Vec<(usize, u64)> = (0..8).map(|c| (c, 100)).collect();
+        let after: Vec<(usize, u64)> = (0..8).map(|c| (c, if c < 4 { 150 } else { 100 })).collect();
+        let o = BusyObs::of(0.5, 0.5, &before, &after, &[0, 1, 2, 3], 1.5, None);
+        assert_eq!(o.per_cpu.len(), 4);
+        assert!((o.unseen_s - 0.5).abs() < 1e-9, "{o:?}");
+        let mut w = BusyWindow::default();
+        for _ in 0..4 {
+            w.push(o.clone());
+        }
+        assert!(w.judge(1.5, Some(1)).is_err());
+        // unpinned (mask = every CPU): nothing attributable, all of it unseen
+        let o = BusyObs::of(
+            0.5,
+            0.5,
+            &before,
+            &after,
+            &(0..8).collect::<Vec<_>>(),
+            1.5,
+            None,
+        );
+        assert!(o.per_cpu.is_empty() && (o.unseen_s - 0.5).abs() < 1e-9);
     }
 
     #[test]

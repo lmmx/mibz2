@@ -53,6 +53,22 @@ class SettleZeroRule(unittest.TestCase):
         self.assertEqual(v["outcome"], "VALID CLEAN: settle 0 in every cell", json.dumps(v["cells"], indent=1)[:3000])
         settle_policy.validate({"families": v["proposed_policy"]["families"]})
 
+    def test_the_position_term_is_reported_not_judged(self):
+        # the first run of each round 3% slower, whichever arm ran first (they alternate)
+        rows = []
+        for rnd in range(8):
+            for pos, arm in enumerate(("mibz2", "mibz2@/x/t") if rnd % 2 == 0 else ("mibz2@/x/t", "mibz2")):
+                rows.append({"round": rnd, "arm": arm, "wall": 1.03 if pos == 0 else 1.0})
+        terms = sz._position_terms(rows)
+        self.assertEqual(len(terms), 8)
+        self.assertAlmostEqual(sum(terms) / 8, __import__("math").log(1.03))
+        self.assertAlmostEqual(sum(sz._pairs(rows)), 0.0)  # balanced: no false difference
+        bundle(self.d)
+        v = sz.score(self.d)
+        self.assertEqual(v["outcome"], "VALID CLEAN: settle 0 in every cell")
+        self.assertIn("position0", v["cells"]["pinned/wikidata/1"])
+        self.assertIn("Position term", (self.d / "verdict.md").read_text())
+
     def test_heat_drift_in_one_cell_pauses_only_that_thread_count(self):
         def hot(fam, s, t, corpus, k, row):
             if fam == "pinned" and s == 0 and t == 20 and corpus == "text":
