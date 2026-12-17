@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a",
+ "ended_at": "2026-12-17T01:28:44Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-deferred-interval-tour-i9-20261217T012108Z.log",
+ "outcome": "passed",
+ "pin": "b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5",
+ "recipe": "bench-deferred-interval-tour-i9",
+ "schema": 1,
+ "started_at": "2026-12-17T00:51:49Z"
+}
