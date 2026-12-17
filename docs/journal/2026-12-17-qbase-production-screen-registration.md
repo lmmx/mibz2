@@ -23,9 +23,10 @@ in the integrated build (#3586, #3608). The transfer to the integrated 0.5.32 tr
 
 | role | pin |
 |---|---|
-| candidate | `CANDIDATE_PIN` (reviewed head of #3612; the squash is not measured) |
+| candidate | `05b9b0ef08e6d6263c94ddfec42de5319110cc44` (head of #3612 after review 6391574302's three fixes and the #3618 merge; the squash is not measured; if the head moves before freeze this pin moves with it) |
 | baseline | v0.5.32 = `5d90372e61ac18445aeae3bed08ead16aebf898e` |
-| recipe | `bench-release-decode-parallel-guards` (#3614), paired harness and guard grid, pinned inputs as above |
+| recipe | `bench-qbase-production-screen` (#3618), which runs `bench-release-decode-parallel-guards` (#3614) on the checkout's own commit against v0.5.32; queue row `bench-qbase-production-screen  claude/lucid-pascal-la50xe  expect=90m  <note>`, no `args=` |
+| guard corpora | `text-x8.bz2` `7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5`; `text.bz2` `ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed`; `random.bz2` `69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198` |
 | harness | each side's own `ab` (`mibz2-whole`), built by the recipe from its exact commit |
 
 Untimed correctness precedes timing: the 932-program diagnostic (`wikidata_x4_programs_accepted`,
@@ -81,14 +82,17 @@ with a loss on another. Retain the policy's secondary, memory and safety checks.
    loss is FAIL, even when the primary result is inconclusive.
 2. A text interval crossing 1 does not establish a regression. For proven losses
    apply the shared envelope first. Report any accepted trade in full.
-3. **Owner decision, 17 December 2026, Qbase only.** Louis accepts the discussed
-   trade of about 8% less Wikidata ×4 call time for roughly 2.5% more on text ×8.
-   For this screen only, if the ordinary API envelope falls short, accept that
-   trade when the 10T ×4 API point is at most 0.92 with upper bound below 1,
-   only text ×8 shows a confirmed API loss, and no text API point exceeds
-   1.0277 (the discussed estimate). Record the unmodified policy result and
-   the owner disposition separately. This does not waive a process-wall
-   objection, a Wikidata loss, safety checks, review, or any later release gate.
+3. **Owner decision, 17 December 2026, Qbase only** (recorded verbatim in
+   `docs/journal/decisions.md`, 2026-12-17). Louis accepts the discussed trade of about 8% less
+   Wikidata x4 call time for roughly 2.5-2.8% more on text x8, and directs that the harness's
+   fixed input-reading and output-hash time, which dilutes the process wall of the
+   large Wikidata cells and of nothing else, must not invalidate it. For this screen only, if a
+   clock's ordinary envelope (`primary_tradeoff.assess`) falls short, accept the trade when:
+   the 10T x4 API point is at most 0.92 with its upper bound below 1; on **both** clocks no
+   Wikidata cell has a lower bound above 1 and the only confirmed loss is text x8; and on both
+   clocks no text point exceeds 1.0277. Record the unmodified result of each clock and the
+   owner disposition separately. This waives neither a Wikidata loss on either clock, nor
+   safety, correctness, review, nor any later release gate.
 4. Apply the secondary guard checks separately, reporting random losses and RSS
    ratios above 1.02 with their absolute costs. Then the 10T Wikidata ×4 API interval must be wholly below 1 for
    Transfer PASS. An interval touching or crossing 1 is INCONCLUSIVE.
@@ -148,19 +152,23 @@ api, wall = panel("api_s"), panel("wall")
 panel("cpu")
 panel("rss_kb")
 primary = next(c for c in api if c["source"] == "wikidata-x4" and c["threads"] == 10)
+statuses = {}
 for group in (api, wall):
     status, _ = primary_tradeoff.assess(group)
+    statuses[group[0]["metric"]] = status
     print(group[0]["metric"], "envelope", status)
     if any(c["corpus"] == "wikidata" and c["lo"] > 1 for c in group):
-        raise SystemExit("FAIL: Wikidata regression")
-    if status == "owner":
-        losses = [c for c in group if c["corpus"] == "text" and c["lo"] > 1]
-        if (group is api and primary["hi"] < 1 and primary["point"] <= 0.92
-                and {c["source"] for c in losses} == {"text-x8"}
-                and max(c["point"] for c in group if c["corpus"] == "text") <= 1.0277):
-            print("Qbase only: owner-accepted API trade-off")
-        else:
-            raise SystemExit("FAIL: outside accepted envelope")
+        raise SystemExit("FAIL: Wikidata regression on " + group[0]["metric"])
+if "owner" in statuses.values():
+    # the Qbase-only owner disposition (clause 3), judged on both clocks together
+    for group in (api, wall):
+        losses = {c["source"] for c in group if c["corpus"] == "text" and c["lo"] > 1}
+        worst = max(c["point"] for c in group if c["corpus"] == "text")
+        if losses - {"text-x8"} or worst > 1.0277:
+            raise SystemExit("FAIL: outside accepted envelope on " + group[0]["metric"])
+    if not (primary["hi"] < 1 and primary["point"] <= 0.92):
+        raise SystemExit("FAIL: owner trade needs the 10T x4 API point <= 0.92 and hi < 1")
+    print("Qbase only: owner-accepted trade-off")
 if primary["hi"] >= 1:
     raise SystemExit("INCONCLUSIVE: primary API gain unproven")
 print("Primary screen clear, subject to validity and secondary checks")
