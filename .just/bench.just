@@ -2707,3 +2707,7 @@ validate-bench-packed-quantum-uninit-spell-i9:
 # Both batch plans and all four compiled arms of the Q3 deferred interval tour comparison.
 validate-bench-deferred-interval-tour-i9:
     python3 -B research/composition-probes/bwt-interval-rle1-tilecrc-spell/i9/validate.py
+
+# Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
+validate-bench-project-rle1-crc-direct-i9:
+    python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py
