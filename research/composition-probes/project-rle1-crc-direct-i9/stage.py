@@ -124,7 +124,13 @@ def stage(dest: Path, kind: str) -> None:
     )
     ab = dest / "examples/ab.rs"
     enum_needle = "enum Decoder {\n    Mibz2,"
-    parse_needle = "            _ => match occ_arm(name) {"
+    ab_text = ab.read_text()
+    # the eager occupancy arms (0.5.33 recalibration recipe) widen the parse fallthrough
+    parse_needle = next(
+        (n for n in ("            _ => match (occ_arm(name), oce_arm(name)) {",
+                     "            _ => match occ_arm(name) {") if ab_text.count(n) == 1),
+        "            _ => match occ_arm(name) {",
+    )
     decode_needle = "        Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),"
     cmd_needle = '        Some("child") => {\n'
     source = ab.read_text()
