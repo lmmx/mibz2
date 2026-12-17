@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-qbase-production-screen/20261217T143920Z-514ac11d6567",
+ "branch": "claude/lucid-pascal-la50xe",
+ "eta": "2026-12-17T16:09:20Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-qbase-production-screen-20261217T143909Z.log",
+ "overdue_at": "2026-12-17T17:39:20Z",
+ "overrun_factor": 2,
+ "pin": "514ac11d6567bcfd052d1c0216389a8c47371017",
+ "recipe": "bench-qbase-production-screen",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-17T14:39:20Z"
+}
