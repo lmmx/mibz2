@@ -41,7 +41,13 @@ fn main() {
             if let Some(o) = mibz2::dig_direct(&d, workers) { assert_eq!(s, Ok(o.len())); }
             cases += 1;
         }
-        eprintln!("VERIFY_OK {} bytes, {cases} malformed cases agree", out.len());
+        let again = mibz2::dig_direct(&data, workers).expect("direct attempt accepted (second call)");
+        assert!(again == reference, "second direct call differs from mibz2::decode");
+        eprintln!("VERIFY_OK {} bytes (two direct calls), {cases} malformed cases agree", out.len());
+    }
+    if std::env::var("WARM").is_ok() {
+        let w = mibz2::dig_direct(&data, workers).expect("warm call");
+        drop(w);
     }
     for round in 0..rounds {
         let r0 = ru();
