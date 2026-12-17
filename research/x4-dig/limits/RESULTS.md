@@ -185,3 +185,62 @@ contention adds 8–11%, almost all of it in the cache-sensitive stages (front +
 pass 1 +19%, finish +14%, capture +28%, program writer +10%; Huffman +0%). On the i9
 (256 KiB L2 per core, 20 MiB L3 shared by ten workers) that contention term may be larger
 than on this VM (2 MiB L2, 260 MiB L3); it is not measurable here.
+
+## Stage floor table (VM, W = 4, default build; thread-CPU or core-ms of a ~1,950–2,035 core-ms call)
+
+| stage | measured | floor used | gap | % of call | mechanism in hand |
+|---|---:|---|---:|---:|---|
+| page provisioning | 375–415 (sys) | zero-fill at user-memset speed ~100 | ~300 | 15–20 | none legal under the fresh-`Vec` contract (THP 3%, POPULATE ≤3%) |
+| construct: link build (pass 1 + finish) | ~545 | counting pass + ~2 cycles/link ≈ 150–200 | ~350–400 | 17–20 | none (best-known alternative is 7× slower) |
+| spelling | ~330 (prefaulted) | DRAM-sourced copy 150 / store 100–130 | ~180–230 | 9–11 | none beyond #3630's STOP arms |
+| Huffman | 211–221 | ~3 cycles/symbol single stream | ~70 | 3.5 | dead-ends #17, #96 |
+| MTF/RLE2 front | 165–185 | ~2 cycles/record | ~110 | 5.5 | dead-ends #57, #61 |
+| capture (tour + edited length) | ~170 | 8-lane walk 91 + 20 | ~60 | 3 | — |
+| CRC | 35–60 | 3-way PCLMUL ~20–25 | ~30 | 1.5–3 | killed by ceiling |
+| candidates | 45–50 | 47 MB scan ~5 | ~40 | 2 | killed by ceiling |
+| W = 4 contention (vs W = 1) | +150–230 | W = 1 | 150–230 | 8–11 | untested; i9 cache sizes differ |
+
+## Summary for ranking
+
+Ceilings are in-API core-ms removed as a share of the control's, geometric mean of n = 7
+paired rounds, VM W = 4 unless stated; "default / JCC-32B".
+
+| idea (one line) | measured ceiling | paid result | cost that killed it | what could still be wrong | i9 test it deserves |
+|---|---|---|---|---|---|
+| Destination provisioned before the call (oracle P\*) | **21.2% / 19.6%** (W = 1: 18.2% / 18.2%), 7/7 | — (oracle) | — | VM zero-fill (~2.7 GB/s per core) is probably inflated by host-side page backing; the i9 share may be ~8% | a P\* oracle arm beside stock in a paired x4 run that records user/sys/minflt (the #3478 registration), to price provisioning on bare metal |
+| Whole-destination THP (`MADV_HUGEPAGE`, library-level arm H) | inside P\* | **0.968 / 0.966** (3%) | kernel zero-fill rate: faults −99%, sys only 395 → 314 ms | on bare metal the trap share may be larger, so THP could gain more there | #3478's run (already registered) answers it |
+| Per-block `MADV_POPULATE_WRITE` before finish | inside P\* | 0.945 / **1.014** | same zero-fill; batching traps saves ≤60 ms sys and does not hold under JCC-32B | — | none |
+| Huffman + MTF/RLE2 front supplied free (oracle F\*) | **22.2% / 15.9%** (W = 1: 22.9% / 23.6%), 7/7 | not prototyped | the reachable part is the floor gap, ~9% (Huffman 4.4 cycles/symbol vs ~3; front 5.5 cycles/record vs ~2), below 10% and split over two stages with STOP records | floors are estimates (no PMU on this VM) | none |
+| Spelling at copy speed (oracle S\*, on P\*) | **13.8% / 11.0%** of the provisioning-free call (W = 1: 13.4% / 11.6%); ≈9–11% of the full call | not prototyped | no mechanism: spelling already runs at ~0.8 cycles/byte (LZ77-decoder class); #3630's five rewrites lost to JCC-aligned Q | a DRAM-sourced copy is a loose floor (true store floor ~30% lower) | none until a mechanism exists |
+| CRC skipped (oracle C\*, on P\*) | 3.0% / 3.9% (noise-level) | — | ceiling below 10% | — | none |
+| Capture tour at walk speed | ~3% (151 ms vs 91 ms 8-lane walk) | — | ceiling below 10% | — | none |
+| Construction link build at a counting/walk floor | ~17–20% theoretical (545 ms vs ~150–200) | not prototyped | no known mechanism; Open is already the fastest known inverter for these blocks | the floor ignores that the links are an LF-stable partition, not a sort | none until a mechanism exists |
+
+Untested ideas, ranked by best case:
+1. Construction link build towards a ~2-cycle-per-link floor (17–20% theoretical; needs a new
+   algorithm).
+2. Per-worker working-set reduction for the i9's 256 KiB L2 / 20 MiB shared L3 (W = 4
+   contention here is 8–11% of core-ms, concentrated in front, construction and capture;
+   ten workers' ~2–3 MiB block working sets would fill the i9 L3). i9 test: x4 in-API core-ms
+   at 1, 5 and 10 threads on 0.5.33, to see whether per-worker work grows with occupancy.
+3. Capture straight into the destination when the block's offset is already known (3–6%;
+   #3604's qearly saw none).
+4. Literal runs as byte strings in the page tape (3–5%).
+5. MTF/RLE2 front at run granularity (2–4%).
+6. Huffman fused into the front, no symbol array (2–3%).
+7. SIMD block-magic candidate scan (≤2.5%: measured candidates 45–50 ms).
+8. LONG words by inline 32 B copies instead of `memcpy` calls (#3630's suggested next step;
+   1–3%).
+9. `mremap` of provisioned scratch pages into the destination; `MAP_UNINITIALIZED`: 0 by
+   reasoning (zero-sum, unavailable).
+
+Not admissible, recorded as a trap: the x4 corpus is four identical copies, so any
+per-block cache or dedup keyed by content would share work across copies. The F\* oracle here
+is keyed by bit offset and never shares.
+
+**Lens verdict.** Measured against floors, only two terms exceed 10% of in-API core-ms:
+page provisioning (15–21% on this VM, contract-bound; the legal mechanisms recover ≤3%) and
+the construction link build (~17–20%, theoretical, no mechanism). Spelling sits at the 10%
+line with no mechanism. Every other stage is within ~2× of its floor and individually below
+5%. On this evidence no single limits-lens mechanism reaches 10% on the VM; the bare-metal
+provisioning price (the P\* arm on the i9) is the one measurement that could change that.
