@@ -1,0 +1,89 @@
+=== JCC-32B ALIGNED BUILD (AVX2 find_runs + CLOCK_THREAD_CPUTIME_ID) ===
+
+=== wikidata.bz2 (431 blocks: 233 Open / 198 Seg, 209.70 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :  409.28 ms  (512.37 MB/s)  [Ctrl MTF=70.98 ms]
+  [CPU ] A1_lf_safe     :  488.77 ms  ratio=1.1945 [1.1845, 1.2208] (0/15)  scratch=1134.8 KiB
+  [CPU ] A2_lf_avx2     :  462.55 ms  ratio=1.1317 [1.1205, 1.1507] (0/15)  scratch=1134.8 KiB
+  [CPU ] A3_fused_mtf   :  441.52 ms  ratio=1.0783 [1.0690, 1.0948] (1/15)  scratch=1979.0 KiB
+  [WALL] Ctrl=617.62ms | A1=1.2407 [1.0099,1.5307] (2/15) | A2=1.2710 [1.0925,1.5285] (3/15) | A3=1.1972 [1.0829,1.3619] (2/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1=115.56  Ind=248.98  Wire=274.77  Chase= 93.35  Spell+RLE1+CRC=231.55  Fallback=  0.92
+    A2_lf_avx2   : Pass1=139.70  Ind=200.88  Wire=191.69  Chase= 86.37  Spell+RLE1+CRC=273.58  Fallback=  0.21
+    A3_fused_mtf : MTF+P1=164.68 Ind=312.90  Wire=203.17  Chase= 99.27  Spell+RLE1+CRC=233.55  Fallback=  0.25
+
+=== wikidata.bz2 (431 blocks: 233 Open / 198 Seg, 209.70 MB raw, n=15, FRESH_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :  419.88 ms  (499.43 MB/s)  [Ctrl MTF=65.49 ms]
+  [CPU ] A1_lf_safe     :  492.09 ms  ratio=1.1856 [1.1212, 1.2006] (2/15)  scratch=1134.8 KiB
+  [CPU ] A2_lf_avx2     :  467.10 ms  ratio=1.1255 [1.1074, 1.1321] (1/15)  scratch=1134.8 KiB
+  [CPU ] A3_fused_mtf   :  448.63 ms  ratio=1.0681 [1.0465, 1.1170] (1/15)  scratch=1979.0 KiB
+  [WALL] Ctrl=758.52ms | A1=1.2913 [1.0183,1.6060] (3/15) | A2=1.1490 [1.0206,1.5080] (2/15) | A3=1.0792 [0.9036,1.3539] (6/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1= 91.80  Ind=147.84  Wire=162.77  Chase= 95.31  Spell+RLE1+CRC=151.87  Fallback=  4.80
+    A2_lf_avx2   : Pass1= 97.31  Ind=140.78  Wire=132.42  Chase= 72.16  Spell+RLE1+CRC=192.73  Fallback=  0.20
+    A3_fused_mtf : MTF+P1=174.61 Ind=154.51  Wire=131.85  Chase= 69.97  Spell+RLE1+CRC=162.26  Fallback=  0.24
+
+=== open_dense_rn.bz2 (13 blocks: 12 Open / 1 Seg, 10.80 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :   28.20 ms  (383.10 MB/s)  [Ctrl MTF=6.24 ms]
+  [CPU ] A1_lf_safe     :   30.28 ms  ratio=1.0818 [1.0640, 1.0885] (0/15)  scratch=744.5 KiB
+  [CPU ] A2_lf_avx2     :   28.77 ms  ratio=1.0284 [1.0061, 1.0402] (3/15)  scratch=744.5 KiB
+  [CPU ] A3_fused_mtf   :   26.36 ms  ratio=0.9349 [0.9263, 0.9494] (15/15)  scratch=1493.1 KiB
+  [WALL] Ctrl=37.92ms | A1=1.0114 [0.8514,1.2354] (7/15) | A2=0.9927 [0.9145,1.0475] (9/15) | A3=0.9379 [0.8412,1.0632] (10/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1=  5.06  Ind=  2.40  Wire=  6.19  Chase=  8.47  Spell+RLE1+CRC= 25.06  Fallback=  0.01
+    A2_lf_avx2   : Pass1=  5.97  Ind=  3.23  Wire=  7.43  Chase=  6.39  Spell+RLE1+CRC=  7.56  Fallback=  0.01
+    A3_fused_mtf : MTF+P1= 13.60 Ind=  2.19  Wire=  8.81  Chase= 11.80  Spell+RLE1+CRC=  6.82  Fallback=  0.01
+
+=== open_dense_rn.bz2 (13 blocks: 12 Open / 1 Seg, 10.80 MB raw, n=15, FRESH_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :   28.07 ms  (384.76 MB/s)  [Ctrl MTF=6.12 ms]
+  [CPU ] A1_lf_safe     :   30.49 ms  ratio=1.0850 [1.0662, 1.1066] (0/15)  scratch=744.5 KiB
+  [CPU ] A2_lf_avx2     :   28.88 ms  ratio=1.0234 [1.0095, 1.0422] (3/15)  scratch=744.5 KiB
+  [CPU ] A3_fused_mtf   :   25.77 ms  ratio=0.9343 [0.9227, 0.9458] (14/15)  scratch=1493.1 KiB
+  [WALL] Ctrl=41.92ms | A1=1.1124 [1.0423,1.6607] (3/15) | A2=1.0118 [0.6530,1.3043] (6/15) | A3=0.9256 [0.6033,0.9473] (12/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1=  5.00  Ind=  2.02  Wire=  6.21  Chase= 11.94  Spell+RLE1+CRC=  9.25  Fallback=  0.01
+    A2_lf_avx2   : Pass1=  4.93  Ind=  2.03  Wire=  8.68  Chase=  3.79  Spell+RLE1+CRC= 10.77  Fallback=  0.01
+    A3_fused_mtf : MTF+P1= 13.23 Ind=  6.10  Wire=  4.68  Chase=  3.39  Spell+RLE1+CRC=  6.65  Fallback=  0.01
+
+=== open_mid_rn.bz2 (17 blocks: 16 Open / 1 Seg, 14.40 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :   30.34 ms  (474.70 MB/s)  [Ctrl MTF=7.65 ms]
+  [CPU ] A1_lf_safe     :   41.43 ms  ratio=1.3721 [1.3467, 1.3975] (0/15)  scratch=700.8 KiB
+  [CPU ] A2_lf_avx2     :   38.87 ms  ratio=1.3012 [1.2793, 1.3085] (0/15)  scratch=700.8 KiB
+  [CPU ] A3_fused_mtf   :   32.29 ms  ratio=1.0766 [1.0478, 1.1004] (0/15)  scratch=1401.4 KiB
+  [WALL] Ctrl=46.87ms | A1=1.3757 [0.8783,1.5352] (4/15) | A2=1.3030 [1.2069,1.3542] (3/15) | A3=1.0765 [0.8224,1.0995] (5/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1= 10.41  Ind= 15.25  Wire= 20.11  Chase=  5.00  Spell+RLE1+CRC= 18.99  Fallback=  0.01
+    A2_lf_avx2   : Pass1=  5.92  Ind= 11.15  Wire= 19.07  Chase=  4.19  Spell+RLE1+CRC= 24.05  Fallback=  0.01
+    A3_fused_mtf : MTF+P1= 27.14 Ind=  3.10  Wire=  5.84  Chase= 20.55  Spell+RLE1+CRC= 16.57  Fallback=  0.01
+
+=== open_low_rn.bz2 (15 blocks: 15 Open / 0 Seg, 14.40 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :   18.49 ms  (778.65 MB/s)  [Ctrl MTF=3.27 ms]
+  [CPU ] A1_lf_safe     :   22.95 ms  ratio=1.2469 [1.2153, 1.2640] (1/15)  scratch=393.5 KiB
+  [CPU ] A2_lf_avx2     :   21.79 ms  ratio=1.1854 [1.1507, 1.2151] (1/15)  scratch=393.5 KiB
+  [CPU ] A3_fused_mtf   :   20.72 ms  ratio=1.1158 [1.0889, 1.1394] (3/15)  scratch=749.9 KiB
+  [WALL] Ctrl=37.61ms | A1=1.2417 [1.0546,1.2978] (2/15) | A2=1.0903 [0.9365,1.2117] (6/15) | A3=1.0425 [0.9169,1.1090] (6/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1= 15.26  Ind=  7.12  Wire=  4.32  Chase=  1.69  Spell+RLE1+CRC= 16.71  Fallback=  0.00
+    A2_lf_avx2   : Pass1= 10.66  Ind=  2.96  Wire=  2.87  Chase=  1.66  Spell+RLE1+CRC= 25.59  Fallback=  0.00
+    A3_fused_mtf : MTF+P1= 18.08 Ind=  7.08  Wire=  6.96  Chase=  1.71  Spell+RLE1+CRC= 15.66  Fallback=  0.00
+
+=== rust_src.bz2 (34 blocks: 0 Open / 34 Seg, 36.32 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :  167.31 ms  (217.05 MB/s)  [Ctrl MTF=27.02 ms]
+  [CPU ] A1_lf_safe     :  175.25 ms  ratio=1.0539 [0.9828, 1.1189] (6/15)  scratch=128.0 KiB
+  [CPU ] A2_lf_avx2     :  166.64 ms  ratio=0.9866 [0.9562, 1.0647] (9/15)  scratch=128.0 KiB
+  [CPU ] A3_fused_mtf   :  205.32 ms  ratio=1.2410 [1.1413, 1.3099] (0/15)  scratch=1475.8 KiB
+  [WALL] Ctrl=235.38ms | A1=1.0307 [0.8574,1.6230] (6/15) | A2=0.7399 [0.6551,1.3978] (8/15) | A3=1.1525 [0.9094,1.6492] (4/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1=  0.00  Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=324.45
+    A2_lf_avx2   : Pass1=  0.00  Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=257.35
+    A3_fused_mtf : MTF+P1= 78.19 Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=327.70
+
+=== docs_md.bz2 (36 blocks: 0 Open / 36 Seg, 31.69 MB raw, n=15, REUSE_OUT) ===
+  [CPU ] Ctrl (v0.5.33) :  187.39 ms  (169.09 MB/s)  [Ctrl MTF=50.86 ms]
+  [CPU ] A1_lf_safe     :  186.82 ms  ratio=1.0099 [0.9920, 1.0155] (5/15)  scratch=128.0 KiB
+  [CPU ] A2_lf_avx2     :  192.29 ms  ratio=1.0356 [1.0079, 1.0784] (3/15)  scratch=128.0 KiB
+  [CPU ] A3_fused_mtf   :  268.17 ms  ratio=1.4273 [1.3861, 1.4569] (0/15)  scratch=2560.7 KiB
+  [WALL] Ctrl=192.32ms | A1=1.0925 [0.7665,1.3452] (6/15) | A2=1.3459 [1.1339,1.6214] (3/15) | A3=1.4418 [1.3243,1.8092] (3/15)
+  Stage breakdown (single pass, ms):
+    A1_lf_safe   : Pass1=  0.00  Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=350.46
+    A2_lf_avx2   : Pass1=  0.00  Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=290.27
+    A3_fused_mtf : MTF+P1=157.89 Ind=  0.00  Wire=  0.00  Chase=  0.00  Spell+RLE1+CRC=  0.00  Fallback=383.57

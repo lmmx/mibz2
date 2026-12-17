@@ -1,0 +1,30 @@
+=== DEFAULT AUDIT ===
+
+=== AUDIT wikidata.bz2 (n=11, CLOCK_THREAD_CPUTIME_ID) ===
+  A3_fused_opt vs Ctrl: Ctrl=475.52 ms | A3_opt=500.39 ms | ratio=1.0484 [1.0273, 1.0629] (0/11)
+  Census (233 Open blocks): thin_runs=14386587, thick_strips=755021, m=26567581
+    band_crossings=782155 (5.44% of thin runs), w>8=530916 (3.69% of thin runs)
+  A4 Chase head-to-head (3-rep avg CPU ms): chase_fwd=47.81 ms | chase_rev=43.90 ms | rev/fwd=0.9182x
+  A3_opt MTF+P1 CPU=124.85 ms (wall Ind=110.99 ms, Wire=79.38 ms)
+
+=== AUDIT open_dense_rn.bz2 (n=11, CLOCK_THREAD_CPUTIME_ID) ===
+  A3_fused_opt vs Ctrl: Ctrl=31.95 ms | A3_opt=29.72 ms | ratio=0.9159 [0.9016, 0.9427] (11/11)
+  Census (12 Open blocks): thin_runs=1653816, thick_strips=14224, m=1968445
+    band_crossings=10453 (0.63% of thin runs), w>8=5589 (0.34% of thin runs)
+  A4 Chase head-to-head (3-rep avg CPU ms): chase_fwd=4.91 ms | chase_rev=3.95 ms | rev/fwd=0.8042x
+  A3_opt MTF+P1 CPU=11.41 ms (wall Ind=2.62 ms, Wire=4.96 ms)
+=== JCC-32B AUDIT ===
+
+=== AUDIT wikidata.bz2 (n=11, CLOCK_THREAD_CPUTIME_ID) ===
+  A3_fused_opt vs Ctrl: Ctrl=427.85 ms | A3_opt=441.68 ms | ratio=1.0293 [0.9985, 1.0647] (3/11)
+  Census (233 Open blocks): thin_runs=14386587, thick_strips=755021, m=26567581
+    band_crossings=782155 (5.44% of thin runs), w>8=530916 (3.69% of thin runs)
+  A4 Chase head-to-head (3-rep avg CPU ms): chase_fwd=50.26 ms | chase_rev=46.18 ms | rev/fwd=0.9188x
+  A3_opt MTF+P1 CPU=104.98 ms (wall Ind=107.48 ms, Wire=87.32 ms)
+
+=== AUDIT open_dense_rn.bz2 (n=11, CLOCK_THREAD_CPUTIME_ID) ===
+  A3_fused_opt vs Ctrl: Ctrl=29.15 ms | A3_opt=27.33 ms | ratio=0.9433 [0.9048, 0.9590] (11/11)
+  Census (12 Open blocks): thin_runs=1653816, thick_strips=14224, m=1968445
+    band_crossings=10453 (0.63% of thin runs), w>8=5589 (0.34% of thin runs)
+  A4 Chase head-to-head (3-rep avg CPU ms): chase_fwd=3.91 ms | chase_rev=3.74 ms | rev/fwd=0.9557x
+  A3_opt MTF+P1 CPU=9.02 ms (wall Ind=2.46 ms, Wire=5.33 ms)

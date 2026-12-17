@@ -11,25 +11,63 @@ use mibz2::{crc, ErrorKind, Kernels};
 
 pub type Run = (u32, u8, u8);
 
-/// Scan `rle` for 4-byte runs `bbbb` followed by a count byte, returning `Err(RunUnfinished)`
-/// if a quartet sits at the very end without its count byte.
-fn find_runs(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKind> {
+fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
     runs.clear();
+    #[cfg(target_arch = "x86_64")]
+    if k.avx2() && std::is_x86_feature_detected!("bmi1") {
+        // SAFETY: AVX2+BMI1 verified; every 32B load is strictly below `i + 35 <= n`.
+        return unsafe { find_runs_avx2(rle, runs) };
+    }
+    let _ = k;
+    find_runs_scalar(rle, runs, 0)
+}
+
+fn find_runs_scalar(rle: &[u8], runs: &mut Vec<Run>, mut i: usize) -> Result<(), ErrorKind> {
     let n = rle.len();
-    let mut i = 0usize;
     while i + 3 < n {
         let b = rle[i];
         if rle[i + 1] == b && rle[i + 2] == b && rle[i + 3] == b {
-            if i + 4 >= n {
+            let Some(&extra) = rle.get(i + 4) else {
                 return Err(ErrorKind::RunUnfinished);
-            }
-            runs.push((i as u32, b, rle[i + 4]));
+            };
+            runs.push((i as u32, b, extra));
             i += 5;
         } else {
             i += 1;
         }
     }
     Ok(())
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,bmi1")]
+unsafe fn find_runs_avx2(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKind> {
+    use std::arch::x86_64::*;
+    let n = rle.len();
+    let p = rle.as_ptr();
+    let mut i = 0;
+    while i + 35 <= n {
+        let v0 = _mm256_loadu_si256(p.add(i) as *const __m256i);
+        let v1 = _mm256_loadu_si256(p.add(i + 1) as *const __m256i);
+        let v2 = _mm256_loadu_si256(p.add(i + 2) as *const __m256i);
+        let v3 = _mm256_loadu_si256(p.add(i + 3) as *const __m256i);
+        let eq = _mm256_and_si256(
+            _mm256_cmpeq_epi8(v0, v1),
+            _mm256_and_si256(_mm256_cmpeq_epi8(v0, v2), _mm256_cmpeq_epi8(v0, v3)),
+        );
+        let m = _mm256_movemask_epi8(eq) as u32;
+        if m == 0 {
+            i += 32;
+            continue;
+        }
+        let j = i + m.trailing_zeros() as usize;
+        let Some(&extra) = rle.get(j + 4) else {
+            return Err(ErrorKind::RunUnfinished);
+        };
+        runs.push((j as u32, rle[j], extra));
+        i = j + 5;
+    }
+    find_runs_scalar(rle, runs, i)
 }
 
 pub const N: usize = 96;
@@ -196,7 +234,7 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         }
 
         let runs = &mut *self.runs;
-        if find_runs(data, runs).is_err() && last {
+        if find_runs(data, runs, self.k).is_err() && last {
             return false;
         }
         self.raw = raw;
@@ -395,6 +433,132 @@ impl ArenaRev {
         // and the segment ending at `root` comes FIRST!
         path.reverse();
         Some((path, num_pages, seg_head, seg_head_len))
+    }
+
+    /// Exact v0.5.33 forward `chase_pages` (for A4 head-to-head `chase_fwd` vs `chase_rev` audit).
+    #[allow(clippy::too_many_arguments)]
+    pub fn chase_pages_fwd(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+    ) -> Option<usize> {
+        let m = links.len();
+        self.next_page.clear();
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            let a = at[i];
+            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
+        });
+        let mut seg_head = [NONE_PAGE; N];
+        let mut seg_tail = [NONE_PAGE; N];
+        let mut seg_tail_len = [0u16; N];
+        let phase1 = unsafe {
+            let mask = (1u32 << bits) - 1;
+            let links_ptr = links.as_ptr();
+            let mut follower = [N; N];
+            let mut owner: [usize; LANES] = std::array::from_fn(|k| k);
+            let mut state: [u32; LANES] = std::array::from_fn(|k| initial[k]);
+            let mut batch = [[0u16; QUANTUM]; LANES];
+            let mut next = LANES;
+            let mut complete = 0;
+            let mut taken = 0;
+            let mut num_pages = 0usize;
+            let mut ok = true;
+            while complete < N {
+                for step in 0..QUANTUM {
+                    for lane in 0..LANES {
+                        let x = state[lane];
+                        batch[lane][step] = (x >> bits) as u16;
+                        let idx = (x & mask) as usize;
+                        state[lane] = *links_ptr.add(idx);
+                    }
+                }
+                for lane in 0..LANES {
+                    let part = owner[lane];
+                    if part == N {
+                        continue;
+                    }
+                    let done = (state[lane] >> bits) == stop;
+                    let len = if done {
+                        batch[lane]
+                            .iter()
+                            .position(|&x| x == stop as u16)
+                            .unwrap_or(QUANTUM)
+                    } else {
+                        QUANTUM
+                    };
+                    taken += len;
+                    if taken > m || len == 0 {
+                        ok = false;
+                        break;
+                    }
+                    let mut tpage = seg_tail[part];
+                    let mut tlen = usize::from(seg_tail_len[part]);
+                    if tpage == NONE_PAGE || tlen == PAGE_CODES {
+                        if num_pages >= max_pages {
+                            ok = false;
+                            break;
+                        }
+                        let p = num_pages as u16;
+                        num_pages += 1;
+                        self.next_page.push(NONE_PAGE);
+                        if tpage == NONE_PAGE {
+                            seg_head[part] = p;
+                        } else {
+                            self.next_page[usize::from(tpage)] = p;
+                        }
+                        seg_tail[part] = p;
+                        tpage = p;
+                        tlen = 0;
+                    }
+                    let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                    if len == QUANTUM {
+                        write_u16_quantum32_fast(
+                            (&mut out[base..base + 64]).try_into().unwrap(),
+                            &batch[lane],
+                        );
+                    } else {
+                        write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    }
+                    seg_tail_len[part] = (tlen + len) as u16;
+                    if done {
+                        let x = (state[lane] & mask) as usize;
+                        let offset = (x + m - root as usize) % m;
+                        let id = (offset * N).div_ceil(m);
+                        if id >= N || id * m / N != offset {
+                            ok = false;
+                            break;
+                        }
+                        follower[part] = id;
+                        complete += 1;
+                        if next < N {
+                            owner[lane] = next;
+                            state[lane] = initial[next];
+                            next += 1;
+                        } else {
+                            owner[lane] = N;
+                        }
+                    }
+                }
+                if !ok {
+                    break;
+                }
+            }
+            if ok && taken == m && trace_cycle(&follower).is_some() {
+                Some(num_pages)
+            } else {
+                None
+            }
+        };
+        for (a, e) in at.into_iter().zip(initial) {
+            links[a] = e;
+        }
+        phase1
     }
 
     #[inline(never)]

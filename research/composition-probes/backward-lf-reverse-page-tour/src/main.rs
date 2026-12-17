@@ -12,6 +12,30 @@ use std::hint::black_box;
 use std::path::Path;
 use std::time::Instant;
 
+#[repr(C)]
+struct Timespec {
+    tv_sec: i64,
+    tv_nsec: i64,
+}
+
+extern "C" {
+    fn clock_gettime(clk_id: i32, tp: *mut Timespec) -> i32;
+}
+
+#[inline(always)]
+fn thread_cpu_ns() -> u64 {
+    const CLOCK_THREAD_CPUTIME_ID: i32 = 3;
+    let mut ts = Timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: `ts` is a valid writable `Timespec` for `clock_gettime`.
+    unsafe {
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &mut ts);
+    }
+    (ts.tv_sec as u64) * 1_000_000_000 + (ts.tv_nsec as u64)
+}
+
 struct Lcg(u64);
 impl Lcg {
     fn next(&mut self) -> u64 {
@@ -557,21 +581,30 @@ fn run_bench(path: &Path, rounds: usize, fresh: bool) {
     let lf_scratch_kib = lf.scratch_bytes() as f64 / 1024.0;
     let fused_scratch_kib = (lf.scratch_bytes() + fused_scratch.scratch_bytes()) as f64 / 1024.0;
 
-    let mut ctrl_ms = Vec::with_capacity(rounds);
-    let mut a1_ms = Vec::with_capacity(rounds);
-    let mut a2_ms = Vec::with_capacity(rounds);
-    let mut a3_ms = Vec::with_capacity(rounds);
+    let mut ctrl_cpu = Vec::with_capacity(rounds);
+    let mut a1_cpu = Vec::with_capacity(rounds);
+    let mut a2_cpu = Vec::with_capacity(rounds);
+    let mut a3_cpu = Vec::with_capacity(rounds);
+
+    let mut ctrl_wall = Vec::with_capacity(rounds);
+    let mut a1_wall = Vec::with_capacity(rounds);
+    let mut a2_wall = Vec::with_capacity(rounds);
+    let mut a3_wall = Vec::with_capacity(rounds);
+
+    // Also measure Ctrl `runs::front` CPU time alone for stage accounting
+    let tc_mtf0 = thread_cpu_ns();
+    for b in &blocks {
+        let _ = runs::front(b, &mut runs, k).unwrap();
+    }
+    let ctrl_mtf_ms = (thread_cpu_ns() - tc_mtf0) as f64 / 1e6;
 
     for r in 0..rounds {
-        let order = [
-            (r) % 4,
-            (r + 1) % 4,
-            (r + 2) % 4,
-            (r + 3) % 4,
-        ];
-        let mut res = [0.0f64; 4];
+        let order = [(r) % 4, (r + 1) % 4, (r + 2) % 4, (r + 3) % 4];
+        let mut res_cpu = [0.0f64; 4];
+        let mut res_wall = [0.0f64; 4];
         for &arm in &order {
-            let t0 = Instant::now();
+            let w0 = Instant::now();
+            let c0 = thread_cpu_ns();
             let mut acc_crc = 0u32;
             match arm {
                 0 => {
@@ -623,26 +656,31 @@ fn run_bench(path: &Path, rounds: usize, fresh: bool) {
                 _ => unreachable!(),
             }
             black_box(acc_crc);
-            res[arm] = t0.elapsed().as_secs_f64() * 1000.0;
+            res_cpu[arm] = (thread_cpu_ns() - c0) as f64 / 1e6;
+            res_wall[arm] = w0.elapsed().as_secs_f64() * 1000.0;
         }
-        ctrl_ms.push(res[0]);
-        a1_ms.push(res[1]);
-        a2_ms.push(res[2]);
-        a3_ms.push(res[3]);
+        ctrl_cpu.push(res_cpu[0]);
+        a1_cpu.push(res_cpu[1]);
+        a2_cpu.push(res_cpu[2]);
+        a3_cpu.push(res_cpu[3]);
+        ctrl_wall.push(res_wall[0]);
+        a1_wall.push(res_wall[1]);
+        a2_wall.push(res_wall[2]);
+        a3_wall.push(res_wall[3]);
     }
 
-    let mut c_sorted = ctrl_ms.clone();
-    let mut a1_sorted = a1_ms.clone();
-    let mut a2_sorted = a2_ms.clone();
-    let mut a3_sorted = a3_ms.clone();
-    let c_med = median_f64(&mut c_sorted);
-    let a1_med = median_f64(&mut a1_sorted);
-    let a2_med = median_f64(&mut a2_sorted);
-    let a3_med = median_f64(&mut a3_sorted);
+    let c_med = median_f64(&mut ctrl_cpu.clone());
+    let a1_med = median_f64(&mut a1_cpu.clone());
+    let a2_med = median_f64(&mut a2_cpu.clone());
+    let a3_med = median_f64(&mut a3_cpu.clone());
+    let (r1, lo1, hi1, w1) = bootstrap_ratio_ci(&ctrl_cpu, &a1_cpu);
+    let (r2, lo2, hi2, w2) = bootstrap_ratio_ci(&ctrl_cpu, &a2_cpu);
+    let (r3, lo3, hi3, w3) = bootstrap_ratio_ci(&ctrl_cpu, &a3_cpu);
 
-    let (r1, lo1, hi1, w1) = bootstrap_ratio_ci(&ctrl_ms, &a1_ms);
-    let (r2, lo2, hi2, w2) = bootstrap_ratio_ci(&ctrl_ms, &a2_ms);
-    let (r3, lo3, hi3, w3) = bootstrap_ratio_ci(&ctrl_ms, &a3_ms);
+    let cw_med = median_f64(&mut ctrl_wall.clone());
+    let (rw1, low1, hiw1, ww1) = bootstrap_ratio_ci(&ctrl_wall, &a1_wall);
+    let (rw2, low2, hiw2, ww2) = bootstrap_ratio_ci(&ctrl_wall, &a2_wall);
+    let (rw3, low3, hiw3, ww3) = bootstrap_ratio_ci(&ctrl_wall, &a3_wall);
 
     let mode = if fresh { "FRESH_OUT" } else { "REUSE_OUT" };
     println!(
@@ -655,18 +693,27 @@ fn run_bench(path: &Path, rounds: usize, fresh: bool) {
         rounds,
         mode
     );
-    println!("  Ctrl (v0.5.33) : {:8.2} ms  ({:.2} MB/s)", c_med, (total_raw_bytes as f64 / 1e6) / (c_med / 1e3));
     println!(
-        "  A1_lf_safe     : {:8.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
+        "  [CPU ] Ctrl (v0.5.33) : {:7.2} ms  ({:.2} MB/s)  [Ctrl MTF={:.2} ms]",
+        c_med,
+        (total_raw_bytes as f64 / 1e6) / (c_med / 1e3),
+        ctrl_mtf_ms
+    );
+    println!(
+        "  [CPU ] A1_lf_safe     : {:7.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
         a1_med, r1, lo1, hi1, w1, rounds, lf_scratch_kib
     );
     println!(
-        "  A2_lf_avx2     : {:8.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
+        "  [CPU ] A2_lf_avx2     : {:7.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
         a2_med, r2, lo2, hi2, w2, rounds, lf_scratch_kib
     );
     println!(
-        "  A3_fused_mtf   : {:8.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
+        "  [CPU ] A3_fused_mtf   : {:7.2} ms  ratio={:.4} [{:.4}, {:.4}] ({}/{})  scratch={:.1} KiB",
         a3_med, r3, lo3, hi3, w3, rounds, fused_scratch_kib
+    );
+    println!(
+        "  [WALL] Ctrl={:.2}ms | A1={:.4} [{:.4},{:.4}] ({}/{}) | A2={:.4} [{:.4},{:.4}] ({}/{}) | A3={:.4} [{:.4},{:.4}] ({}/{})",
+        cw_med, rw1, low1, hiw1, ww1, rounds, rw2, low2, hiw2, ww2, rounds, rw3, low3, hiw3, ww3, rounds
     );
 
     let ms = |ns: u64| ns as f64 / 1e6;
@@ -685,10 +732,246 @@ fn run_bench(path: &Path, rounds: usize, fresh: bool) {
     );
 }
 
+fn run_audit(path: &Path) {
+    let k = Kernels::detect();
+    let blocks = scan_bz2(path);
+
+    let mut ctrl_scratch = Scratch::<OpenCells>::default();
+    let mut runs = Runs::default();
+    let mut lf = OpenLfKernel::default();
+    let mut fused_scratch = FusedMtfScratch::default();
+    let mut seg = Segmented::default();
+    let mut rle_runs = Vec::new();
+    let mut out = Vec::new();
+
+    // 1. Test A3_fused_mtf with WireKind::Avx2Opt vs Ctrl (n=11, CPU time)
+    let rounds = 11usize;
+    let mut ctrl_cpu = Vec::with_capacity(rounds);
+    let mut opt_cpu = Vec::with_capacity(rounds);
+    for r in 0..rounds {
+        for &arm in &[(r % 2), ((r + 1) % 2)] {
+            let c0 = thread_cpu_ns();
+            let mut acc = 0u32;
+            for b in &blocks {
+                out.clear();
+                if arm == 0 {
+                    acc ^= decode_block(b, k, &mut ctrl_scratch, &mut out).unwrap();
+                } else {
+                    acc ^= decode_worker_fused(
+                        b,
+                        &mut runs,
+                        &mut lf,
+                        &mut fused_scratch,
+                        &mut seg,
+                        &mut rle_runs,
+                        &mut out,
+                        WireKind::Avx2Opt,
+                        k,
+                        None,
+                    )
+                    .unwrap();
+                }
+            }
+            black_box(acc);
+            let ms = (thread_cpu_ns() - c0) as f64 / 1e6;
+            if arm == 0 {
+                ctrl_cpu.push(ms);
+            } else {
+                opt_cpu.push(ms);
+            }
+        }
+    }
+    let c_med = median_f64(&mut ctrl_cpu.clone());
+    let o_med = median_f64(&mut opt_cpu.clone());
+    let (rat, lo, hi, wins) = bootstrap_ratio_ci(&ctrl_cpu, &opt_cpu);
+    println!(
+        "\n=== AUDIT {} (n={rounds}, CLOCK_THREAD_CPUTIME_ID) ===",
+        path.file_name().unwrap().to_string_lossy()
+    );
+    println!(
+        "  A3_fused_opt vs Ctrl: Ctrl={c_med:.2} ms | A3_opt={o_med:.2} ms | ratio={rat:.4} [{lo:.4}, {hi:.4}] ({wins}/{rounds})"
+    );
+
+    // 2. Exact CPU stage breakdown of A3_opt (averaged over 5 runs) + band-crossing census + chase_fwd vs chase_rev
+    let mut mtf_p1_ns = 0u64;
+    let mut ind_ns = 0u64;
+    let mut wire_ns = 0u64;
+    let mut chase_rev_ns = 0u64;
+    let mut chase_fwd_ns = 0u64;
+    let mut total_thin_runs = 0u64;
+    let mut total_w_gt8 = 0u64;
+    let mut total_cross = 0u64;
+    let mut total_thick_runs = 0u64;
+    let mut total_m = 0u64;
+    let mut open_cnt = 0usize;
+
+    let mut out_chase = vec![0u8; 900_016];
+    for b in &blocks {
+        let t0 = thread_cpu_ns();
+        let maybe = front_fused_open_lf(b, &mut lf.edges, &mut fused_scratch, k).unwrap();
+        mtf_p1_ns += thread_cpu_ns() - t0;
+        let Some((n, fp)) = maybe else {
+            continue;
+        };
+        open_cnt += 1;
+        total_m += u64::from(fp.m);
+        total_thick_runs += fp.ns as u64;
+
+        let mut st = StageTimings::default();
+        let (m, mark, bits, wide) = lf.induce_and_wire(
+            &fp,
+            &fused_scratch.runs,
+            n as u32,
+            b.orig_ptr,
+            LIMIT,
+            WireKind::Avx2Opt,
+            &mut out,
+            Some(&mut st),
+        );
+        ind_ns += st.induce_ns;
+        wire_ns += st.wire_ns;
+
+        // Band-crossing census on this block's records
+        let mut cur_rem = [0u32; 256];
+        let mut cur_bi = [0usize; 256];
+        let mut bi = 0usize;
+        for a in 0..256 {
+            if fp.thin[a] == 0 {
+                continue;
+            }
+            // find first band for byte a by scanning cum thin
+            cur_bi[a] = bi;
+            let bstart = if bi == 0 { 0 } else { lf.bands[bi - 1].end() };
+            cur_rem[a] = lf.bands[bi].end() - bstart;
+            let mut rem_a = fp.thin[a];
+            while rem_a > 0 {
+                let bs = if bi == 0 { 0 } else { lf.bands[bi - 1].end() };
+                rem_a -= lf.bands[bi].end() - bs;
+                bi += 1;
+            }
+        }
+        let recs = &fused_scratch.runs;
+        let mut i = 0;
+        while i < recs.len() {
+            let rec = recs[i];
+            let a = usize::from(rec >> 8);
+            let w = u32::from(rec & 0xFF);
+            if w <= LIMIT {
+                i += 1;
+                total_thin_runs += 1;
+                if w > 8 {
+                    total_w_gt8 += 1;
+                }
+                if cur_rem[a] >= w {
+                    cur_rem[a] -= w;
+                } else {
+                    total_cross += 1;
+                    let mut rw = w;
+                    while rw > 0 {
+                        if cur_rem[a] == 0 {
+                            cur_bi[a] += 1;
+                            let bs = lf.bands[cur_bi[a] - 1].end();
+                            cur_rem[a] = lf.bands[cur_bi[a]].end() - bs;
+                        }
+                        let take = rw.min(cur_rem[a]);
+                        cur_rem[a] -= take;
+                        rw -= take;
+                    }
+                }
+            } else {
+                let c = rec >> 8;
+                i += 1;
+                if w == 127 {
+                    while i < recs.len() && (recs[i] >> 8) == c {
+                        i += 1;
+                    }
+                }
+            }
+        }
+
+        // Head-to-head chase_pages_fwd vs chase_pages_rev on the exact same `edges[..m]`
+        if !wide && m >= 96 {
+            let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+            let max_pages = m / 256 + 98;
+            if lf.lens.len() <= stop as usize && max_pages * 512 <= n {
+                for rep in 0..3 {
+                    if rep % 2 == 0 {
+                        let tc0 = thread_cpu_ns();
+                        black_box(lf.tour.chase_pages_fwd(
+                            &mut lf.edges[..m],
+                            mark,
+                            bits,
+                            stop,
+                            n,
+                            max_pages,
+                            &mut out_chase,
+                        ));
+                        chase_fwd_ns += thread_cpu_ns() - tc0;
+                        let tc1 = thread_cpu_ns();
+                        black_box(lf.tour.chase_pages_rev(
+                            &mut lf.edges[..m],
+                            mark,
+                            bits,
+                            stop,
+                            n,
+                            max_pages,
+                            &mut out_chase,
+                        ));
+                        chase_rev_ns += thread_cpu_ns() - tc1;
+                    } else {
+                        let tc1 = thread_cpu_ns();
+                        black_box(lf.tour.chase_pages_rev(
+                            &mut lf.edges[..m],
+                            mark,
+                            bits,
+                            stop,
+                            n,
+                            max_pages,
+                            &mut out_chase,
+                        ));
+                        chase_rev_ns += thread_cpu_ns() - tc1;
+                        let tc0 = thread_cpu_ns();
+                        black_box(lf.tour.chase_pages_fwd(
+                            &mut lf.edges[..m],
+                            mark,
+                            bits,
+                            stop,
+                            n,
+                            max_pages,
+                            &mut out_chase,
+                        ));
+                        chase_fwd_ns += thread_cpu_ns() - tc0;
+                    }
+                }
+            }
+        }
+    }
+    println!(
+        "  Census ({open_cnt} Open blocks): thin_runs={total_thin_runs}, thick_strips={total_thick_runs}, m={total_m}"
+    );
+    println!(
+        "    band_crossings={total_cross} ({:.2}% of thin runs), w>8={total_w_gt8} ({:.2}% of thin runs)",
+        100.0 * total_cross as f64 / total_thin_runs.max(1) as f64,
+        100.0 * total_w_gt8 as f64 / total_thin_runs.max(1) as f64,
+    );
+    let fwd_ms = chase_fwd_ns as f64 / 3e6;
+    let rev_ms = chase_rev_ns as f64 / 3e6;
+    println!(
+        "  A4 Chase head-to-head (3-rep avg CPU ms): chase_fwd={fwd_ms:.2} ms | chase_rev={rev_ms:.2} ms | rev/fwd={:.4}x",
+        rev_ms / fwd_ms.max(1e-9)
+    );
+    println!(
+        "  A3_opt MTF+P1 CPU={:.2} ms (wall Ind={:.2} ms, Wire={:.2} ms)",
+        mtf_p1_ns as f64 / 1e6,
+        ind_ns as f64 / 1e6,
+        wire_ns as f64 / 1e6
+    );
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage:\n  verify <corpora_dir>\n  bench <corpus.bz2> [rounds=15] [reuse|fresh]");
+        eprintln!("Usage:\n  verify <corpora_dir>\n  bench <corpus.bz2> [rounds=15] [reuse|fresh]\n  audit <corpus.bz2>");
         std::process::exit(1);
     }
     match args[1].as_str() {
@@ -698,6 +981,7 @@ fn main() {
             let fresh = args.get(4).map(|s| s == "fresh").unwrap_or(false);
             run_bench(Path::new(&args[2]), rounds, fresh);
         }
+        "audit" => run_audit(Path::new(&args[2])),
         other => {
             eprintln!("Unknown subcommand: {other}");
             std::process::exit(1);

@@ -23,6 +23,7 @@ pub const LIMIT: u32 = 16;
 pub enum WireKind {
     SafeSeq,
     Avx2Ramp,
+    Avx2Opt,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -449,9 +450,50 @@ impl OpenLfKernel {
                 WireKind::Avx2Ramp => {
                     #[cfg(target_arch = "x86_64")]
                     if std::is_x86_feature_detected!("avx2") && limit <= 16 {
-                        // SAFETY: AVX2 detected, `limit <= 16`, `edges.len() == m + 16`.
                         unsafe {
-                            wire_lf_fast_narrow_avx2(
+                            wire_lf_fast_narrow_avx2::<false>(
+                                records,
+                                limit,
+                                mark_thick_rec,
+                                &self.bands,
+                                &cursors,
+                                &thin,
+                                bits,
+                                m as usize,
+                                &mut self.edges[..m as usize + 16],
+                            );
+                        }
+                    } else {
+                        wire_lf_fast_narrow_safe(
+                            records,
+                            limit,
+                            mark_thick_rec,
+                            &self.bands,
+                            &cursors,
+                            &thin,
+                            bits,
+                            m as usize,
+                            &mut self.edges[..m as usize + 16],
+                        );
+                    }
+                    #[cfg(not(target_arch = "x86_64"))]
+                    wire_lf_fast_narrow_safe(
+                        records,
+                        limit,
+                        mark_thick_rec,
+                        &self.bands,
+                        &cursors,
+                        &thin,
+                        bits,
+                        m as usize,
+                        &mut self.edges[..m as usize + 16],
+                    );
+                }
+                WireKind::Avx2Opt => {
+                    #[cfg(target_arch = "x86_64")]
+                    if std::is_x86_feature_detected!("avx2") && limit <= 16 {
+                        unsafe {
+                            wire_lf_fast_narrow_avx2::<true>(
                                 records,
                                 limit,
                                 mark_thick_rec,
@@ -796,7 +838,7 @@ fn wire_lf_fast_narrow_safe(
 #[target_feature(enable = "avx2")]
 #[inline(never)]
 #[allow(clippy::too_many_arguments)]
-unsafe fn wire_lf_fast_narrow_avx2(
+unsafe fn wire_lf_fast_narrow_avx2<const OPT: bool>(
     records: &[u16],
     limit: u32,
     mark_thick_rec: usize,
@@ -837,7 +879,14 @@ unsafe fn wire_lf_fast_narrow_avx2(
                     edges_ptr.add(j) as *mut __m256i,
                     _mm256_add_epi32(base, ramp0),
                 );
-                if w > 8 {
+                if OPT {
+                    // Unconditional 2nd 32B store (eliminates `w > 8` branch; safe since `j + 16 <= m + 16`).
+                    debug_assert!(j + 16 <= edges.len());
+                    _mm256_storeu_si256(
+                        edges_ptr.add(j + 8) as *mut __m256i,
+                        _mm256_add_epi32(base, ramp1),
+                    );
+                } else if w > 8 {
                     debug_assert!(j + 16 <= edges.len());
                     _mm256_storeu_si256(
                         edges_ptr.add(j + 8) as *mut __m256i,
@@ -846,6 +895,39 @@ unsafe fn wire_lf_fast_narrow_avx2(
                 }
                 *cur_rv.get_unchecked_mut(a) = rv - w_hi + u64::from(w);
                 j += w as usize;
+            } else if OPT {
+                // Inlined band advance (no #[cold] call overhead)
+                let mut rem = (rv >> 32) as u32;
+                let mut val = rv as u32;
+                let mut ci = *cur_band.get_unchecked(a) as usize;
+                let mut rem_w = w;
+                while rem_w > 0 {
+                    if rem == 0 {
+                        ci += 1;
+                        let b = *bands.get_unchecked(ci);
+                        let bstart = bands.get_unchecked(ci - 1).end();
+                        rem = b.end() - bstart;
+                        val = (b.code() << bits) | b.dst();
+                    }
+                    let take = rem_w.min(rem);
+                    let base = _mm256_set1_epi32(val as i32);
+                    _mm256_storeu_si256(
+                        edges_ptr.add(j) as *mut __m256i,
+                        _mm256_add_epi32(base, ramp0),
+                    );
+                    if take > 8 {
+                        _mm256_storeu_si256(
+                            edges_ptr.add(j + 8) as *mut __m256i,
+                            _mm256_add_epi32(base, ramp1),
+                        );
+                    }
+                    j += take as usize;
+                    val = val.wrapping_add(take);
+                    rem -= take;
+                    rem_w -= take;
+                }
+                *cur_band.get_unchecked_mut(a) = ci as u32;
+                *cur_rv.get_unchecked_mut(a) = (u64::from(rem) << 32) | u64::from(val);
             } else {
                 j = wire_cross_rv(a, w, j, bands, bits, &mut cur_band, &mut cur_rv, edges);
             }
