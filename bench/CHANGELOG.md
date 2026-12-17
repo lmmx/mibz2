@@ -35,6 +35,32 @@ benchmark follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). En
 to 2.1.0 were written after the fact, from the descriptions in `bench/report.py` and their
 pull requests. Until then, these versions were kept by hand, with no check in CI.
 
+## [3.10.0] - 2026-12-17
+
+### Added
+
+- **`ab run --settle 0` keeps the busy check without sleeping before each run**
+  (`examples/ab.rs`). Until now `--settle S` was the length of the idle sample of other
+  processes' CPU use taken before every run, so `--settle 0` measured over no time at all
+  (no check, or a spurious 20 s wait on one stray jiffy). Now `--settle 0` reads the other
+  processes from the runs themselves: over the invocation's latest runs covering at least
+  2 s, each run's busy jiffies less the child's CPU and the held spinner's, each CPU's own
+  share where it is attributable (a CPU the run left free, or a 1-CPU run's own CPU less the
+  child), and `/proc/stat`'s instantaneous runnable count. It takes the ordinary 2 s sample,
+  and waits as before, only before an invocation's first run or when that window or count
+  shows the others busy. It never leaves an idle gap shorter than 2 s, since a 0.2 s gap lands
+  in the clock's ramp-down (docs/notebook/2026-11-28-i9-clock-modes-verdict.md).
+- **`ab run --settle-at T=S,..`:** a different settle at T threads, so a recipe can pause only
+  in the cells that need it (`--settle 0 --settle-at 20=2`).
+- **`gate` in each record:** {kind window|sample, settle_s, span_s, runs, procs_running, why}.
+- **Why:** the 2 s sample before every run was about 57 of the 0.5.33 worker-count sweep's
+  63 minutes and 25 of its preflight's 28. Whether settle 0 measures as cleanly as settle 2 on
+  the i9 is the frozen comparison in docs/journal/2026-12-17-settle-zero-registration.md;
+  recipes switch through `bench/settle_policy.json` only after it.
+- **No figure changes meaning:** a settle above 0 behaves exactly as before, and the default
+  is still 2 s. `--settle 0` callers (bench/scaling.py, the ideal screen) gain a busy check
+  they never had, and one 2 s sample before their first run. This is a minor version.
+
 ## [3.9.0] - 2026-11-25
 
 ### Added

@@ -224,6 +224,27 @@ Apply §2b: satisfy these gates before publication; start independent validation
      yet pinned 8/10-thread i9 elapsed time rose 2.6%/1.5%. A route census that retained every
      Wikidata block missed added work within those routes. This rule would have blocked it.
 
+6. **Arm the release chain** (owner direction, 17 December 2026: start the preflight when its
+   prerequisites pass, and the release when the preflight passes). Once every other §3 gate has
+   passed (candidate checks, the paired CI benchmark, the feature review, any §2c screen) and the
+   queue rows for the §5c sweep and the §3.5 preflight are on master, the release holder fills
+   `bench/release-chain.toml` (version, claim, candidate, base tag, bump, sweep recipe or `""`,
+   the paired Benchmark run's id) in a PR of its own. Queue the preflight row as usual but
+   leave its ready signal to the chain. `bench/release_chain.py`, on run-signal.yml's 15-minute
+   schedule from the default branch, then:
+   - sets `ready/bench-release-preflight` when the candidate's checks are green, the claim is
+     open on the candidate, and the sweep's evidence (digest checked, fresh for the candidate's
+     worker-cost inputs) shows no adoption and no VOID in any family; an adoption, a VOID or
+     anything unreadable stops it for an agent (a retune is a C6 adoption with its own review);
+   - when the preflight's evidence returns, commits its receipt locally on master, runs Deploy
+     Release's own verifier against that snapshot, and only if it allows the release pushes the
+     receipt (leased on that master) and dispatches Deploy Release with the declared bump.
+   Each action happens at most once per release (create-only `chain/<version>/preflight` and
+   `chain/<version>/deploy` tags). `python3 bench/release_chain.py plan` says what the next pass
+   would do and why. The agent still reads the bundles back in the release delta, verifies the
+   publication (§4.2) and queues the History runs (§5). A VALID FAIL stops the chain; never
+   re-arm it to chase a pass.
+
 ## 4. The release
 
 1. **Dispatch Deploy Release on master after all applicable §3 gates pass.** Supply
@@ -338,6 +359,17 @@ three-team policy came from it). Every release gets one.
    as 0.5.15's 1-thread row does. Any comparison that idles between runs uses `--settle 2.0`, never
    0.2: a 0.2 s gap lands in the clock's ramp-up hysteresis (13 of 13 slow 6-thread runs). This
    recipe's back-to-back `--settle 0` showed no slow-clock runs.
+5. **The settle comes from `bench/settle_policy.json`** (owner direction, 17 December 2026). The
+   2 s idle sample before every run was most of a release's i9 time (57 of the 0.5.33 sweep's 63
+   minutes, 25 of its preflight's 28). Bench 3.10.0's `ab run --settle 0` keeps the check for
+   other busy processes from the runs themselves and sleeps before none; `--settle-at T=2`
+   pauses only where a cell needs it. The preflight, the whole-output screen and History runs,
+   release scaling and the in-memory run take their settle from
+   `python3 bench/settle_policy.py args --driver <ab> --family pinned|unpinned`, which passes
+   it only to an `ab` with the windowed gate (a release whose own harness predates it runs as
+   before). The policy changes only on the frozen settle-zero comparison's readback
+   (`docs/journal/2026-12-17-settle-zero-registration.md`, `just bench-settle-zero`). Never a
+   gap between 0 and 2 s: the policy refuses one.
 
 ## 5a. The team threshold: when it may have moved
 
@@ -428,7 +460,10 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
    contains a guarded architecture choice, include its forced alternatives in this same sweep
    and record architecture, effective workers, window and placement together; revisit the
    choice when either decoder's cost changes. Do not maintain a separate thread threshold
-   or calibration lifecycle. A change of trim
+   or calibration lifecycle. Each placement family's `ab run` takes its settle from
+   `bench/settle_policy.py args --driver "$AB" --family pinned|unpinned --threads <t>` (§5.5),
+   not a fixed `--settle`; `bench/test_settle_policy.py` refuses a sweep recipe after 0.5.33
+   that does not. Arm the release chain (§3.6) so the preflight starts when the sweep returns. A change of trim
    is an adoption registration (C6), with one independent review by a different agent (RULES O2).
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the

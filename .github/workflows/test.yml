@@ -218,6 +218,15 @@ jobs:
       # the arms' outputs differ or a row lacks its span
       - name: The in-memory reader's record (synthetic runs)
         run: python3 bench/test_in_memory.py
+      # the release recipes' settle (`bench/settle_policy.py`): passed only to an ab with the
+      # windowed busy gate; every recipe reads it; the frozen settle-zero rule on synthetic
+      # bundles (`bench/settle_zero.py`); and the release chain's gates, receipt and verifier
+      # round trip (`bench/release_chain.py`)
+      - name: The settle policy, the settle-zero rule and the release chain
+        run: |
+          python3 bench/test_settle_policy.py
+          python3 bench/test_settle_zero.py
+          python3 bench/test_release_chain.py
       # the memory-lever experiment's staged Cells kernel (#145 QUEUED 6901989466; its lazy
       # kernel is production's now, tested above): against the original induction state by
       # state, the store fence's model, the public route, the harness's two arms built, the

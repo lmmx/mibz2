@@ -284,9 +284,13 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     else
       echo "bench-release-scaling: the driving ab has no --hold-cpu (before bench 3.8.0): no held spinner"
     fi
+    # the settle before each run (bench/settle_policy.json, pinned family), only where the
+    # driving ab has bench 3.10.0's windowed busy gate; an older driver keeps its own 2 s
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family pinned --threads "$threads")
+    python3 bench/settle_policy.py describe --driver "$DRIVER" --family pinned --threads "$threads"
     # one paired run, lbzip2 an arm of the same rounds as in a current comparison
     "$DRIVER" run "$W/runs.jsonl" --arms "$ARMS,lbzip2" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "${settle[@]}" "$W/wikidata.bz2" {{FILES}}
     [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$W/runs.jsonl" "$RELABEL" mibz2
     "$NEWAB" summary "$W/runs.jsonl" --ref mibz2 | tee "$W/summary.txt"
     lb=$(lbzip2 --version 2>&1 | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)
@@ -370,12 +374,28 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     # online CPU (`--unpinned`, as the cooperative i9 plans do), not pinned to cores 0-9 with a
     # spinner held beside it. 0.5.31's direct contiguous placement is chosen only on that
     # unrestricted i9 cell (`pool_workers_here`), so the pinned release run never exercises it.
-    placement=(--spread "${hold[@]}")
+    # The settle before each run comes from bench/settle_policy.json (pinned or unpinned
+    # family), only where the driving ab has bench 3.10.0's windowed busy gate; an older driver
+    # (0.5.33's own and before) runs exactly as it always did.
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family pinned --threads "$threads")
+    placement=(--spread "${hold[@]}" "${settle[@]}")
+    family=pinned
     if [ -n "${RELEASE_DP_X4:-}" ]; then
       grep -qa -- '--unpinned' "$DRIVER" \
         || { echo "bench-release-decode-parallel: $DRIVER has no --unpinned (before 0.5.30)"; exit 1; }
+      family=unpinned
       placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+      mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family unpinned --threads "$threads")
+      if [ "${#settle[@]}" -gt 0 ]; then
+        # the 100 ms warm-up spin answered an idle gap; with none before any run it goes too
+        if [ "$(python3 bench/settle_policy.py settle-free --driver "$DRIVER" --family unpinned --threads "$threads")" = yes ]; then
+          placement=(--unpinned --sysfs-state "${settle[@]}")
+        else
+          placement=(--unpinned --prespin-ms 100 --sysfs-state "${settle[@]}")
+        fi
+      fi
     fi
+    python3 bench/settle_policy.py describe --driver "$DRIVER" --family "$family" --threads "$threads"
     "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
       --threads "$threads" --rounds {{ROUNDS}} "${placement[@]}" "$W/wikidata.bz2" "${extra[@]}"
     [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
@@ -485,8 +505,10 @@ bench-release-in-memory RELEASE="" ROUNDS="10" THREADS="" HARNESS="":
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 10, 12, 16, n // 2, n} if t <= n))))")
     "$AB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$AB" --family pinned --threads "$threads")
+    python3 bench/settle_policy.py describe --driver "$AB" --family pinned --threads "$threads"
     "$AB" run "$O/runs.jsonl" --arms "mibz2-inmem,mibz2-inmem-lent,mibz2-mem,mibz2-mem-lent" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${settle[@]}" "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
     "$AB" summary "$O/runs.jsonl" --ref mibz2-mem | tee "$O/summary.txt"
     python3 bench/in_memory.py record "$O/recorded-tmp" --runs "$O/runs.jsonl" --env "$O/env.json" \
       --lscpu "$O/lscpu.txt" --release "$NEW_LABEL" \
