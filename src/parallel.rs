@@ -5312,6 +5312,39 @@ mod plan_tests {
         }
     }
 
+    /// Untimed diagnostic (never a gate): decode the Wikidata x4 corpus named by
+    /// `MIBZ2_X4_CORPUS` (`bench/wikidata.py build`, four copies end to end) through the public
+    /// route at the cell, report how many blocks the deferred tour accepted, and compare the
+    /// bytes with the bypass. `MIBZ2_X4_EXPECT_PROGRAMS`, when set, must equal the count.
+    /// `cargo test --release --lib wikidata_x4_programs -- --ignored --nocapture`
+    #[test]
+    #[ignore = "needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)"]
+    #[cfg(feature = "out-scratch-flat")]
+    fn wikidata_x4_programs_accepted() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let path = std::env::var("MIBZ2_X4_CORPUS").expect("MIBZ2_X4_CORPUS");
+        let enc = std::fs::read(path).unwrap();
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let i9 = Machine::service_target();
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let on = with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap());
+        let programs = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+        crate::open::witness::BYPASS.store(true, Relaxed);
+        let off = with_machine(i9, || crate::decode_parallel(&enc, 10).unwrap());
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        eprintln!(
+            "wikidata x4: {} output bytes, {programs} programs accepted",
+            on.len()
+        );
+        assert!(on == off, "deferred tour and bypass disagree");
+        if let Ok(want) = std::env::var("MIBZ2_X4_EXPECT_PROGRAMS") {
+            assert_eq!(programs, want.parse::<usize>().unwrap());
+        }
+    }
+
     /// With the deferred tour on and with every capture refused, the public route returns the same
     /// bytes or the same error: concatenated streams, truncations, a flipped bit in each part of
     /// the stream (block CRC, combined CRC, symbols, header) and a short tail.
