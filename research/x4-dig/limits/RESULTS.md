@@ -138,3 +138,32 @@ Reading:
   runs at memcpy speed with 81.6% one-byte codes. #3630's five writer rewrites (A, B, C, D, R)
   all lost to JCC-aligned Q. The 9–11% is a ceiling with no known mechanism, not a lead.
 - CRC is 3–4% of the provisioning-free call (both builds within noise): killed by ceiling.
+
+## Round 3b — construction and the tour against a walk floor
+
+Construction cannot be supplied free cheaply (the program would have to be cached per
+block), and its share (~40%) is already known. The limits question is its floor. Measured
+(arm `Pchase` = P\* + an extra 8-lane pure walk over each block's real `links` array inside
+capture, timed separately and excluded below; 3 paired rounds × 2 builds, raw
+`results/r3-chase-w4.jsonl`):
+
+| piece | default / JCC-32B thread-CPU ms | per unit |
+|---|---:|---|
+| tape codes m (= links) | 106,270,324 | — |
+| construct pass 1 (OutQ fill) | 163 / 166 | 2.5 ns per run record (65.3 M) |
+| construct finish (endpoints, wiring, induction) | 380 / 382 | 3.6 ns per link |
+| capture: `edited_length` | 20 / 20 | 0.19 ns per link |
+| capture: record (tour + page tape), = capture − walk − edited_length | ~151 / ~151 | 1.42 ns per link |
+| **floor proxy: 8-lane pure walk over the same links** | **91 / 92** | **0.85 ns ≈ 1.8 cycles per link** |
+
+Reading:
+- The capture tour is within 1.6× of a pure latency-hidden walk on its own data: gap
+  ~60 ms ≈ 3%. Killed by ceiling.
+- Building the links (pass 1 + finish, ~545 ms, ~27% of the call) is the largest user-mode
+  term and the one furthest from any simple floor: at ~2 cycles per produced link plus a
+  counting-sort pass over the records, a builder would cost ~150–200 ms, leaving a
+  **~350–400 ms (17–20%) theoretical gap**. But the work is not a sort: the links are the
+  coarsest LF-stable partition of the runs, which Open computes by endpoint induction. The
+  best-known alternative (per-row LF, Segmented: ~4.7 ns per row, ~3.9 s for 838.8 M rows) is
+  ~7× slower, and #3627/#3629's attempts to shrink m before building lost on discovery cost.
+  This lens can price the gap; it has no mechanism for it.

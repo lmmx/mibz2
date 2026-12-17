@@ -17,7 +17,7 @@ st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
 
 LEDGER = st.LEDGER.replace("[&str; 17]", "[&str; 20]").replace("; 17]", "; 20]").replace(
     '"alloc_zeroed", "valid_tail", "c_resize", "c_pass1", "c_finish",',
-    '"alloc_zeroed", "valid_tail", "c_resize", "c_pass1", "c_finish", "try_program", "prog_spell", "prog_crc",')
+    '"alloc_zeroed", "valid_tail", "c_resize", "c_pass1", "c_finish", "try_program", "chase_floor", "cap_edlen",')
 
 KEEP = {1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14}  # indices into st.PATCHES that still apply
 PATCHES = [("src/lib.rs", "pub mod placed;\n", "pub mod placed;\n" + LEDGER)]
@@ -53,6 +53,7 @@ pub mod limits {
     pub const POPALL: u32 = 16;   // mechanism: one MADV_POPULATE_WRITE of the whole destination at allocation
     pub const FRONTREC: u32 = 32;  // record each program block's front output (warm-up only)
     pub const FRONTCACHE: u32 = 64; // oracle F*: program blocks skip Huffman + MTF/RLE2 (records copied in)
+    pub const CHASEFLOOR: u32 = 128; // measurement: time an 8-lane pure walk over the real links in capture (extra work)
     pub static MODE: AtomicU32 = AtomicU32::new(0);
     pub static BASE: AtomicUsize = AtomicUsize::new(0);
     pub static CAP: AtomicUsize = AtomicUsize::new(0);
@@ -141,6 +142,13 @@ FRONT = [
      "                    if crate::limits::on(crate::limits::FRONTREC) {\n                        let (recs, counts, trusted, rl, injective) = s.runs.limits_save();\n                        crate::limits_front::put(bit, crate::limits_front::Entry { recs, counts, trusted, len: rl, injective, n, ptr, crc: b.crc, end: br.bit_pos(), syms: b.syms.bytes.len() });\n                    }\n                    self.syms = b.syms;\n                    return Some(Plan {"),
 ]
 PATCHES += FRONT
+
+CHASE = [
+    ("src/open/out_tail_tour/program.rs",
+     "        let (codes, spelled) = (o.lens.len(), o.spelling.len());\n        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {",
+     "        let (codes, spelled) = (o.lens.len(), o.spelling.len());\n        if crate::limits::on(crate::limits::CHASEFLOOR) {\n            // floor proxy: N independent lanes walk the real link array, m steps in total\n            let sp = crate::ledger::start(18);\n            let links = &o.edges[..m];\n            let mask = (1u32 << bits) - 1;\n            const L: usize = 8;\n            let mut x: [u32; L] = std::array::from_fn(|i| ((root as usize + i * m / L) % m) as u32);\n            let mut acc = 0u32;\n            for _ in 0..m / L {\n                for l in 0..L {\n                    let e = links[x[l] as usize];\n                    acc = acc.wrapping_add(e >> bits);\n                    x[l] = e & mask;\n                }\n            }\n            std::hint::black_box(acc);\n            sp.stop(m);\n        }\n        let sp_ed = crate::ledger::start(19);\n        let edl = interval_rle::edited_length(o, n, m, root, bits);\n        sp_ed.stop(m);\n        let Some(end) = edl else {"),
+]
+PATCHES += CHASE
 
 
 def main():
