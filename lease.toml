@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Verify and score the frozen physical #3481 comparison at b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5, record exact disposition."
 checkpoint = "readback/bwt-interval-rle1-tilecrc-spell"
 base = "87a1af3da5d181bd27b5d4e77b2c2b4333191e0c"
-released = false
+released = true
