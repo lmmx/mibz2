@@ -118,6 +118,8 @@ jobs:
           grep -q '^parallel::service_tests::miri_every_retirement_returns_its_buffers' miri-list.txt
           grep -q '^parallel::service_tests::miri_a_parked_service_worker_wakes_on_the_pop' miri-list.txt
           grep -q '^coop::tests::miri_team_run_and_its_panic' miri-list.txt
+          grep -q '^parallel::plan_tests::miri_deferred_tour_on_a_checked_in_stream' miri-list.txt
+          grep -q '^open::out_tail_tour::program::checks::miri_reject_a_disconnected_primary_cycle' miri-list.txt
           grep -q '^parallel::service_unwind_tests::miri_outer_parked' miri-list.txt
           grep -q '^open::b5::miri_open_kernel_small_columns:' miri-list.txt
           grep -q '^rle::tests::miri_edge_runs:' miri-list.txt

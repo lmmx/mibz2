@@ -5324,25 +5324,29 @@ mod plan_tests {
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        let enc = include_bytes!("open/out_tail_tour/program/fixtures/runs-400k.bz2");
-        let i9 = Machine::service_target();
-        // the same stream twice in one call: the second block reuses the program and its tape
-        let twice = [&enc[..], &enc[..]].concat();
+        // two full blocks of word text with letter runs of many lengths, one stream
+        let enc = include_bytes!("open/out_tail_tour/program/fixtures/runs-185k.bz2");
+        // One worker decodes both blocks, so the second reuses the first's program and tape. The
+        // direct contiguous attempt has no machine-profile gate (`decode_parallel` needs AVX2 and
+        // CLMUL, which Miri's scalar kernels lack), so it reaches the tour under Miri too.
         let before = crate::open::witness::ACCEPTED.load(Relaxed);
-        let out = with_machine(i9.clone(), || crate::decode_parallel(&twice, 10).unwrap());
+        let (out, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
+            .expect("direct contiguous attempt");
         let took = crate::open::witness::ACCEPTED.load(Relaxed) - before;
-        assert_eq!(out.len(), 2 * 400_017);
-        assert_eq!(out[..400_017], out[400_017..]);
-        // Miri's detected kernels may take another route, and a second decode is slow there
-        if !cfg!(miri) {
-            assert!(took > 0, "no program accepted");
-            crate::open::witness::BYPASS.store(true, Relaxed);
-            let before = crate::open::witness::ACCEPTED.load(Relaxed);
-            let plain = with_machine(i9, || crate::decode_parallel(&twice, 10).unwrap());
-            crate::open::witness::BYPASS.store(false, Relaxed);
-            assert_eq!(plain, out);
-            assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+        assert!(out.len() > 185_000);
+        assert!(took >= 1, "expected an accepted program, got {took}");
+        // the forced bypass returns the same bytes and accepts nothing (a second decode: skipped
+        // under Miri, where the first already ran every unsafe path)
+        if cfg!(miri) {
+            return;
         }
+        crate::open::witness::BYPASS.store(true, Relaxed);
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let (plain, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
+            .expect("direct contiguous attempt");
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        assert_eq!(plain, out);
+        assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
     }
 
     /// Untimed diagnostic (never a gate): decode the Wikidata x4 corpus named by

@@ -113,7 +113,7 @@ fn disjoint_page_order_and_overflow_tile() {
 }
 
 #[test]
-fn reject_a_disconnected_primary_cycle() {
+fn miri_reject_a_disconnected_primary_cycle() {
     let mut p = Program::default();
     let mut links: Vec<_> = (0..4096u32).collect();
     let mut scratch = vec![0xa5; 65536];
