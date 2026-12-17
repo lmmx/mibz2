@@ -1,0 +1,10 @@
+id = "wikidata-four-readback-retirement"
+holder = "codex"
+instance = "1d3bbb1f0c43a06e"
+session = "8cb6982c3982"
+claimed_at = "2026-12-17T01:42:41+00:00"
+expires = "2026-12-17T02:42:41+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "af2967b3ba8f50c65ce0932f5dfffedcd0b9d461"
+released = false
