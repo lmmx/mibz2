@@ -1,15 +1,15 @@
 {
-  "archived": 7,
+  "archived": 8,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1d22b1e6833fbccf",
   "custody_deadline": "2026-12-17T22:48:56Z",
   "mode": "swarm",
-  "reason": "Lenses empty-gap-links, other-fields, output-program, joint-reading completed (unpushed_work false, heads on origin) and archived; audit-alignment still working. native archives=7; verified terminal retirements=7; outstanding custody=1",
+  "reason": "All 8 lens sessions completed (unpushed_work false, heads on origin) and archived. Ranked page PR #3647 (Claim: none); owner amendment: stop after dig, recommend 4, wait for Louis. No refusal, no refill. native archives=8; verified terminal retirements=8; outstanding custody=0",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-17T20:48:56Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-17T21:52:35Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-17T22:02:08Z"
 }
