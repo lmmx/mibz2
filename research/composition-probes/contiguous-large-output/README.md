@@ -52,7 +52,7 @@ indicative only (RULES C5); this is the i9 run.
 | threads | 10 and 20, `--unpinned` (every CPU of the i9: the direct route's admitted cell on both builds) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed |
 | batches | 1 batch of 12 rounds after 1 warmup, ≤ 1500 s |
-| pin | `git diff --quiet <registered candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
+| pin | `git diff --quiet b8e379529e75520c0c90763eb8dc92f6641a0527 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/contiguous-large-output/child.sh research/composition-probes/contiguous-large-output/score.py research/composition-probes/contiguous-large-output/wikidata-x4.concat research/composition-probes/contiguous-large-output/wikidata-x8.concat` |
 
 **Rule (frozen, `score.py`).** fixed over master at each (corpus, threads): the geometric
 mean of the paired rounds' wall ratios with a 95% t interval on the logarithms. PASS when
