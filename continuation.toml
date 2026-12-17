@@ -1,0 +1,11 @@
+action = "readback"
+by = "codex"
+claim = "decoder-composition--bwt-interval-rle1-tilecrc-spell"
+critical = false
+declared_at = 1797469419
+dep = "evidence:bench-deferred-interval-tour-i9@b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5"
+independent = false
+key = "decoder-composition--bwt-interval-rle1-tilecrc-spell--readback"
+next = "Verify all receipt and archive digests, replay pinned scorer for #3481, integrate verdict and reconcile terminal row without rerunning."
+priority = 3
+state = "waiting"
