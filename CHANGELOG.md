@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
-- Whole-output `decode_parallel` on Wikidata at ten unpinned workers on the i9 decodes in 0.936x of 0.5.31's API time (95% interval 0.925-0.948) at 4x, 170.8 to 160.7 ms, 4.912 to 5.22 GB/s for 838,800,784 output bytes. The workers spell each page directly into the output and settle its run-length and CRC passes together over a small local buffer. The same code runs wherever the direct contiguous route of 0.5.31 is admitted; other thread counts take the unchanged route, with the previous settlement as the fallback.
+- Whole-output `decode_parallel` on Wikidata at ten unpinned workers on the i9 decodes in 0.949x of 0.5.31's API time (95% interval 0.935-0.962) at 4x, 170.8 to 160.6 ms, 4.912 to 5.222 GB/s for 838,800,784 output bytes, measured on the released tags. The workers spell each page directly into the output and settle its run-length and CRC passes together over a small local buffer. The same code runs wherever the direct contiguous route of 0.5.31 is admitted; other thread counts take the unchanged route, with the previous settlement as the fallback.
 
   The standard release scaling run (the streaming reader, regular Wikidata corpus) found 0.5.32 faster than 0.5.31 at four to twelve threads (ten threads 0.980 of the wall time, interval 0.961-0.999).
 ## [0.5.31](https://github.com/lmmx/mibz2/compare/v0.5.30...v0.5.31) - 2026-12-16
