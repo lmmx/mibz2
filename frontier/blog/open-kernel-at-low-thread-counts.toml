@@ -1,0 +1,50 @@
+id = "open-kernel-at-low-thread-counts"
+title = "The Open kernel reaches one thread and four to seven workers"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 4
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+rank = 4
+form = "update"
+post = "docs/site/blog/2026-11-19-open-returns.md"
+news_kind = "advance"
+news = "The Open kernel, which decodes a run-heavy block from about a tenth of its rows, now also serves one-thread decoding block by block and four to seven workers, where on Wikidata it cuts wall time by 12 to 35% and peak memory by 40 to 60% on the measured ten-core workstation."
+changes = [3047, 3468, 3312, 3334, 3337]
+evidence = [
+  "research/u10-one-thread-port-production/ADOPTION.md",
+  "frontier/deltas/2026-12-15-u10-one-thread-port-production-integrate.md",
+  "frontier/deltas/2026-12-15-release-0-5-30-pin.md",
+  "frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md",
+  "frontier/deltas/2026-12-14-release-0-5-26-owner-admission.md",
+  "src/open.rs",
+  "src/parallel.rs",
+]
+premises = ["docs/site/blog/2026-11-19-open-returns.md"]
+links = ["docs/site/blog/2026-11-19-open-returns.md", "frontier/blog/returning-the-whole-output.toml"]
+reader = """
+A reader of the earlier post on the Open kernel (or one arriving from a search) who wants to know where that kernel now runs and what it buys at the thread counts most laptops and CI machines use.
+"""
+question = """
+Disposition: candidate (c) split. Its Python changes (the uninitialised result handover and its parallel fill) share the finding of the whole-output card and moved there. What remains is one finding about one kernel, and the earlier post already explains why Open holds less (6.3 MB of extra heap on its example block against 10.4 and 15.4 MB for the other kernels), so this is a dated update to that post, not a new one: a short section saying where Open now runs, with the measured effects, linked back from the release notes.
+
+Checked figures:
+- One thread (0.5.28), any machine: each block is routed by its record and symbol shares, so run-heavy blocks take Open. Wikidata wall 0.8825 [0.8732, 0.8919] in the i9 adoption screen and 0.738-0.740 against 0.5.27 in two i9 release checks, peak memory 0.591 (16 against 27 MB); CI's AMD EPYC 17% faster with 40% less peak memory; text at four threads 5% slower in CI's paired bench (about 1.5 ms).
+- Four to seven requested workers (0.5.30), any machine when the plan keeps one worker per thread: Open at full count. Measured only on the i9 at five pinned threads: 72 against 111 ms, wall 0.649 [0.638, 0.660], CPU 0.611, peak memory 0.407.
+- Exactly four threads pinned to four cores of the measured i9 (0.5.26): three lazy workers instead of three eager ones. Wikidata x4 wall 0.670, peak memory 0.49 to 0.54; text 3.2% slower (1.0316 [1.0105, 1.0532]), admitted by the owner. This four-thread retune was merged, reverted and restored in one day; only its final state is news, and only as part of this update, never a post by itself.
+"""
+unproven = """
+That the memory saving at four to seven workers holds off the i9 (only one cell, five pinned threads, was measured). The mechanism attribution (smaller per-block state) is the earlier post's single-block measurement, not a measurement at these thread counts. Whether the one-thread text cost seen in CI appears on other machines.
+"""
+why = """
+Peak memory halving at the thread counts most users run is a practical result; the earlier post is where a reader learns what Open is, so the news belongs there.
+"""
+stop_test = """
+Figures checked against the adoption and release records; the i9-only four-thread cell and the measured-only-at-five-threads scope stated; text costs disclosed; strict build, render check and reader gate on the updated post.
+"""
+done_when = """
+A dated update merged into the Open Returns post, with this card marked done.
+"""
