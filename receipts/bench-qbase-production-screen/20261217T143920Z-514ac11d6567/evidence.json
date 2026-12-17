@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-qbase-production-screen/20261217T143920Z-514ac11d6567",
+ "bundle": "release-scaling/decode-parallel-20261217T143928Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "82995cd451e0f2fb96cbc20461bc57c2bd39780c",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-scaling/decode-parallel-20261217T143928Z",
+ "schema": 1,
+ "sha256": "d86ba26a61d6ea19d30d320cc78733cc8bc540a8e18dbd9b0ee47c58cfac0c6a",
+ "size": 126263
+}
