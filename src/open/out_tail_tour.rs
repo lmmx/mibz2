@@ -410,6 +410,26 @@ impl Arena {
         if out.len() < n + INLINE {
             out.resize(n + INLINE, 0);
         }
+        self.chase_pages(links, root, bits, stop, n, max_pages, out)
+    }
+
+    /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
+    /// `out`, indexed backwards from `n`. `links` is restored before returning.
+    ///
+    /// Shared by the shipped walk (`phase1_setup`) and a deferred `Program`
+    /// (`program::Program::record`), which supplies its own page tape.
+    #[allow(clippy::too_many_arguments)]
+    fn chase_pages(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+    ) -> Option<Phase1Setup> {
+        let m = links.len();
         self.next_page.clear();
         let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
         let initial: [u32; N] = std::array::from_fn(|i| {
@@ -421,7 +441,10 @@ impl Arena {
         let mut seg_tail_len = [0u16; N];
         // SAFETY: `Kernel::finish` wired all `m` entries of `links` with target ranks in
         // `0..m` from `OutQ16`, and the `N` anchor sentinels placed above have target `a < m`.
-        // Thus every `(e & mask) < m` in `links` and `initial`.
+        // Thus every `(e & mask) < m` in `links` and `initial`. A deferred program's dictionary
+        // edits (`interval_rle::edited_length`) change only the code half `e >> bits` of a link,
+        // never `e & mask`, so the same holds there; every caller has checked `1 <= bits <= 20`
+        // and `m <= 1 << bits`.
         let phase1 = unsafe {
             self.run_out_u16_v2_fast(
                 links,
@@ -1147,3 +1170,5 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
     }
     (part == 0).then_some(path)
 }
+
+pub(crate) mod program;

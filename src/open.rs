@@ -119,6 +119,7 @@ pub struct Kernel {
     /// the out-tail tour's page list (`out_tail_tour`)
     #[cfg(feature = "out-scratch-flat")]
     tour: out_tail_tour::Arena,
+    rle_meta: interval_rle::RleMeta,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -577,6 +578,7 @@ impl Kernel {
         &mut self,
         ns: usize,
         n: u32,
+        first: &[u32; 256],
         thin: &[u32; 256],
         stats: &mut Counts,
         #[cfg(feature = "out-scratch-flat")] tail: &mut [u8],
@@ -584,7 +586,7 @@ impl Kernel {
         // `out-scratch-flat` spells on the dead tail of the block's output and falls back
         // inside itself (`induced_inline_short`), so it never returns to the cases below
         #[cfg(feature = "out-scratch-flat")]
-        return self.induced_out_scratch_flat(ns, n, thin, stats, tail);
+        return self.induced_out_scratch_flat(ns, n, first, thin, stats, tail);
         #[cfg(all(feature = "compact-flat", not(feature = "out-scratch-flat")))]
         if let Some(cursors) = self.induced_flat(ns, n, thin, stats) {
             return cursors;
@@ -1004,6 +1006,7 @@ impl Kernel {
                 self.induced_shipped(
                     ns,
                     n,
+                    &first,
                     &thin,
                     &mut stats,
                     #[cfg(feature = "out-scratch-flat")]
@@ -1014,6 +1017,7 @@ impl Kernel {
             self.induced_shipped(
                 ns,
                 n,
+                &first,
                 &thin,
                 &mut stats,
                 #[cfg(feature = "out-scratch-flat")]
@@ -1088,6 +1092,7 @@ impl Kernel {
                 wide,
                 &mut self.edges,
                 &mut self.extra,
+                &mut self.rle_meta,
             );
         } else {
             let mut stream = starts(thin);
@@ -1458,15 +1463,23 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     wide: bool,
     edges: &mut [u32],
     extra: &mut [u32],
+    rle_meta: &mut interval_rle::RleMeta,
 ) {
+    let collect_aa = rle_meta.enabled && rle_meta.valid && !wide;
+    let mask = (1u32 << bits) - 1;
     let mut k = 0;
     for a in 0..256 {
+        if collect_aa {
+            rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
+        }
         let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
         let bslice = &bands[cursors[a]..end];
         if bslice.is_empty() {
             continue;
         }
         let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let lo1 = rle_meta.ret_start[a];
+        let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -1477,8 +1490,23 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
                 extra[dst..dst + span].fill(bcode);
             }
             queue.wire(&mut edges[dst..dst + span], pack);
+            if collect_aa && lo1 < hi1 {
+                let y_first = edges[dst] & mask;
+                let y_last = edges[dst + span - 1] & mask;
+                if y_last >= lo1 && y_first < hi1 {
+                    rle_meta.aa_bands.push(interval_rle::AaBand {
+                        dst: dst as u32,
+                        span: span as u32,
+                        y_first,
+                        y_last,
+                    });
+                }
+            }
             k = bend;
         }
+    }
+    if collect_aa {
+        rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
     }
 }
 
@@ -2522,6 +2550,7 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 }
 
 mod endpoint;
+pub(crate) mod interval_rle;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
@@ -2819,3 +2848,45 @@ mod allocation_tests {
 
 #[cfg(all(test, feature = "out-scratch-flat"))]
 mod direct_spell_tests;
+
+#[cfg(test)]
+pub(crate) use out_tail_tour::program::witness;
+pub(crate) use out_tail_tour::program::Program;
+
+impl OpenCellsOf<false> {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program(
+        &mut self,
+        runs: &Runs,
+        n: usize,
+        p: u32,
+        work: &mut Vec<u8>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+    ) -> Option<usize> {
+        let recs = runs.records();
+        let cap = Self::cap(recs.len(), n, p)?;
+        if cap.m != u32::MAX
+            && !crate::cells::lazy_counts_admit(recs.len(), n)
+            && !within_cap(recs, p, LIMIT, cap)
+        {
+            return None;
+        }
+        // The page tape goes to `scratch`; construction uses `work`.
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_capped::<true, true>(
+            recs,
+            records_injective(recs),
+            n as u32,
+            p,
+            LIMIT,
+            cap,
+            work,
+            k.avx2,
+        );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+    }
+}

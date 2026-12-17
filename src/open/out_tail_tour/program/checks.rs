@@ -1,0 +1,162 @@
+//! Focused edge cases for the deferred program.
+#![forbid(unsafe_code)]
+use super::*;
+
+fn fixture() -> Program {
+    let mut p = Program::default();
+    for byte in 0..=255 {
+        let mut a = [0; INLINE];
+        a[0] = byte;
+        p.slots.push(a);
+        p.widths.push(1);
+    }
+    for len in 0..=INLINE {
+        p.slots.push([len as u8 + 21; INLINE]);
+        p.widths.push(len as u8);
+    }
+    for n in [17, 63, 491, 70_000] {
+        let from = p.long.len();
+        p.long.resize(from + n, 79);
+        p.slots
+            .push(crate::open::long_slot(from as u32, p.long.len() as u32));
+        p.widths.push(LONG);
+    }
+    p
+}
+
+fn reference(p: &Program, codes: &[u16]) -> Vec<u8> {
+    let mut out = Vec::new();
+    for &w in codes {
+        let w = usize::from(w);
+        match p.widths[w] {
+            LONG => out.extend_from_slice(long_word(&p.slots[w], &p.long)),
+            n => out.extend_from_slice(&p.slots[w][..usize::from(n)]),
+        }
+    }
+    out
+}
+
+fn packed(words: &[u16]) -> Vec<u8> {
+    words.iter().flat_map(|c| c.to_le_bytes()).collect()
+}
+
+#[test]
+fn direct_page_and_exact_tail() {
+    let p = fixture();
+    let mut seed: u64 = 0xd113_5ee3;
+    for n in 1..=PAGE_CODES {
+        for variant in 0..12 {
+            let mut codes: Vec<_> = (0..n)
+                .map(|_| {
+                    seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+                    let x = (seed >> 32) as u16;
+                    match variant {
+                        0 => 256,
+                        1 => 272,
+                        2 => x & 255,
+                        3 => 273,
+                        _ if x & 7 == 0 => 256 + x % 20,
+                        _ => x & 255,
+                    }
+                })
+                .collect();
+            if variant == 10 {
+                codes[n / 2] = 276;
+            } else if variant == 11 {
+                codes[n - 1] = 275;
+            }
+            let want = reference(&p, &codes);
+            let bytes = packed(&codes);
+            let mut out = vec![0x81; want.len() + 18];
+            assert_eq!(
+                p.spell(&bytes, &mut out[1..1 + want.len()]),
+                Some(want.len())
+            );
+            assert_eq!(&out[1..1 + want.len()], &want);
+            assert_eq!(out[0], 0x81);
+            assert!(out[1 + want.len()..].iter().all(|&x| x == 0x81));
+            if !want.is_empty() {
+                assert_eq!(p.spell(&bytes, &mut out[1..want.len()]), None);
+            }
+        }
+    }
+}
+
+#[test]
+fn disjoint_page_order_and_overflow_tile() {
+    let mut p = fixture();
+    // Ordered visits 2->0, then 1. The first word on the second segment
+    // exceeds the entire tile even if it is empty.
+    let mut head = vec![259; PAGE_CODES];
+    head[0] = 256;
+    let mut tail = vec![274; 217];
+    tail[3] = 256;
+    let mut last = vec![14; 253];
+    last[0] = 276;
+    p.segments = vec![(2, 0, tail.len() as u16), (1, 1, last.len() as u16)];
+    p.arena.next_page = vec![NONE_PAGE, NONE_PAGE, 0];
+    let mut scratch = vec![0xa5; U16_PAGE_BYTES * 3];
+    for (page, codes) in [&tail, &last, &head].into_iter().enumerate() {
+        let start = page_start(scratch.len(), page as u16, U16_PAGE_BYTES);
+        let raw = packed(codes);
+        scratch[start..start + raw.len()].copy_from_slice(&raw);
+    }
+    let expected = reference(&p, &[head, tail, last].concat());
+    p.len = expected.len();
+    for k in [Kernels::scalar(), Kernels::detect()] {
+        let mut out = vec![0; expected.len()];
+        let crc = Some(crc::crc32(&expected, k));
+        assert_eq!(p.emit(&scratch, &mut out, k), crc);
+        assert_eq!(out, expected);
+        assert_eq!(p.finish(&scratch, &mut out[1..], k), None);
+    }
+}
+
+#[test]
+fn reject_a_disconnected_primary_cycle() {
+    let mut p = Program::default();
+    let mut links: Vec<_> = (0..4096u32).collect();
+    let mut scratch = vec![0xa5; 65536];
+    assert_eq!(
+        p.record(&mut links, 0, 12, 65535, 65536, 114, &mut scratch),
+        None
+    );
+    assert!(p.segments.is_empty());
+}
+
+#[test]
+fn size_the_tape_independently_of_the_construction_area() {
+    let mut p = fixture();
+    let mut scratch = Vec::new();
+    let m = 8192;
+    let pages = m / PAGE_CODES + N + 2;
+    let k = Kernels::detect();
+    for (root, reserve) in [(13, 0), (8099, 100_019), (0, 0)] {
+        if reserve != 0 {
+            scratch.resize(reserve, 0xa5);
+        }
+        let mut links: Vec<u32> = (0..m)
+            .map(|i| (((i & 255) << 13) | ((i + 1) % m)) as u32)
+            .collect();
+        assert_eq!(
+            p.record(&mut links, root, 13, 65535, 70000, pages, &mut scratch),
+            Some(())
+        );
+        assert_eq!(
+            scratch.len(),
+            if root == 13 {
+                pages * U16_PAGE_BYTES
+            } else {
+                100_019
+            }
+        );
+        let expected: Vec<u8> = (0..m).map(|i| (i + root as usize) as u8).collect();
+        p.len = m;
+        let mut out = vec![0; m];
+        assert_eq!(
+            p.finish(&scratch, &mut out, k),
+            Some(crc::crc32(&expected, k))
+        );
+        assert_eq!(out, expected);
+    }
+}

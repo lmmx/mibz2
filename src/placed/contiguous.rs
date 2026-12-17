@@ -75,6 +75,7 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
 
 #[derive(Default)]
 struct Buffer {
+    program: Option<Box<crate::open::Program>>,
     pre: Vec<u8>,
     runs: Vec<Run>,
     settled_crc: Option<u32>,
@@ -130,12 +131,30 @@ impl Decoder {
             return None;
         }
         let s = &mut self.scratch;
+        if let Some(prog) = buf.program.as_mut() {
+            prog.reset();
+        }
         let ptr = b.orig_ptr;
         buf.settled_crc = None;
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
             if ptr as usize >= n {
                 return None;
+            }
+            if n >= 65_536 {
+                let program = buf.program.get_or_insert_with(Box::default);
+                if let Some(len) =
+                    s.inverse
+                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+                {
+                    self.syms = b.syms;
+                    return Some(Plan {
+                        end: br.bit_pos(),
+                        level,
+                        len,
+                        crc: b.crc,
+                    });
+                }
             }
             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
             match s
@@ -198,6 +217,11 @@ impl Buffer {
             }
             dst.copy_from_slice(&self.pre);
             return Some(sum);
+        }
+        if let Some(prog) = &self.program {
+            if prog.len != 0 {
+                return prog.finish(&self.pre, dst, k);
+            }
         }
         // A literal block is already contiguous. Read the CRC from hot
         // scratch instead of rereading the newly faulted destination.
