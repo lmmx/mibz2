@@ -92,3 +92,83 @@ even free and additive. The construction facts are cheap to *use* but not where 
 sits: per-retained-row work across huff → front → first pass → wiring → tour → spelling
 dominates (82% of the tour's codes are one-byte literals), and no front fact removes a
 retained row.
+
+## Round 2 (from round 1's surprises)
+
+Surprises carried forward: (a) the front's in-situ cost equals the first pass's (both ~8–9%
+JCC), so the read side huff → front → first pass is ~31% of core-ms; (b) "no front fact
+removes a retained row". Round 2 asks what each construction unit costs, which facts are
+computed twice, and whether the lens's top mechanism (the fold) pays at all on the current
+composition.
+
+### Unit price list (arm `T2`, JCC, W=1, x4; counters + thread-CPU timers)
+
+| unit | count (x4) | stage | core-ms | price |
+|---|---:|---|---:|---:|
+| Huffman symbols | 99.9M | huff | ~225 | 2.3 ns/symbol |
+| Huffman symbols | 99.9M | front (MTF + RLE2) | ~170 | 1.7 ns/symbol |
+| run records | 65.3M | first pass | ~168 | 2.6 ns/record |
+| retained rows | 106.3M | wiring / capture | ~85 / ~155 | 0.8 / 1.5 ns/row |
+| thick strips | 3.02M | induction | ~315 | **~105 ns/strip** (7.2M nodes, 10.7M steps: ~30 ns/step) |
+| output bytes | 838.8M | emit | ~640 | 0.76 ns/B |
+
+A thick strip costs ~40 records' worth of first pass. Facts that reduce strips (chains:
+−36% strips, −20% steps) have leverage per unit, but there are only 3M of them: the 22%
+induction+wiring share is the whole of that leverage (round 1, O2).
+
+### Facts computed twice (arm `T2`): 0.7%
+
+`try_program` re-derives two facts the front already has: `records_injective` (a full pass
+over the records; the front computes `Runs::injective` from `seq_to_unseq` and the try path
+ignores it) costs **7.3 ms**, and admission (`cap` + `lazy_counts_admit`/`within_cap`) **5.3
+ms**. Together 0.7% of core-ms. **Killed at the ceiling** (a one-line production cleanup, not
+a lever).
+
+### Paid prototype: the fold on the direct route (arms `F`, `FT`, `F2`)
+
+The `mtf-fold` research code (front folded into the first pass; records never written) is
+wired onto the direct contiguous route, feeding the unchanged `finish_with` (fold layout
+1008/1024) and the deferred-tour `capture`; any refusal falls back to the shipped path from
+the untouched symbols. `F` adds the changed mechanism against the recorded fold STOP:
+admission decided from the Huffman symbols before anything folds (records = literal symbols
++ 127-cap splits of the decoded zero-run widths; n = sum of widths, no MTF). All arms
+byte-exact with error parity (`dig verify`, both builds); `FT` confirms **932/932 programs
+folded**.
+
+Diagnostic split, JCC W=1 (`FT` vs `T2`, one process each, same session):
+
+| part | shipped (`T2`) | fold (`FT`) |
+|---|---:|---:|
+| symbol-level admission pass (new) | — | **404 ms** |
+| front + first pass (+ injective + admission) | 163 + 162 + 7 + 5 = 337 ms | fold 357 ms |
+| induction / wiring / edited length / chase | 303 / 83 / 19 / 130 | 307 / 84 / 19 / 131 |
+
+**What killed it, with numbers.** (1) The admission facts "from the symbols" cost **4.0 ns
+a symbol** as a separate pass (99.9M symbols, branchy RUNA/RUNB digit accumulation): more
+than the whole MTF front (1.7 ns/symbol). The same trap as #3627/#3629: a fact is free only
+if an existing loop produces it. (2) With admission moved back after the fold (`F2`), the
+fold itself is **no cheaper than the separate shipped passes (357 vs ~337 ms)**: the record
+round trip (65M u16 records, ~140 KB a block, L2-resident) was never the cost, and the
+fold's batched `QueuesOf<1008,1024>` sink is slower than the shipped AVX2 `slot8` first pass
+(32-byte iota store per thin run, batch-hoisted mark/epoch checks), which landed after the
+fold was measured. The historic −13..−28% of A5+A6a does not survive the newer first pass.
+
+Diagnostic raw: `raw/ft-vs-t2-jcc-w1.txt` (slot order: huff, front|fold-path total, first,
+induction, wiring, capture, edited length, chase, emit, prefix, injective|admission pass,
+admission|fold front+first, symbols|folded-count, records, retained, strips).
+
+Paid, uninstrumented, paired (`raw/f2-w4.jsonl`, `raw/f2-w1.jsonl`, n=7, F2 vs Q):
+
+| build | W | Q core-ms med | F2 core-ms med | F2/Q core paired med [min,max] | wins | F2/Q API |
+|---|---:|---:|---:|---|---:|---:|
+| default | 4 | 1870.6 | 1874.3 | 0.992 [0.843, 1.080] | 4/7 | 0.985 |
+| JCC-32B | 4 | 1920.3 | 1900.3 | 1.024 [0.903, 1.040] | 2/7 | 1.032 |
+| default | 1 | 1761.4 | 1762.7 | 1.000 [0.909, 1.054] | 4/7 | 0.999 |
+| JCC-32B | 1 | 1771.8 | 1773.3 | 1.015 [0.970, 1.033] | 2/7 | 1.002 |
+
+**Verdict: NO GAIN.** The fold is neutral on the complete decoder in both builds (the timer
+split agrees: +20 ms, +1%, within noise). `F` (fold + symbol-level admission) is ~+400 ms
+worse and was not run paired. One changed mechanism was tried within the round (admission
+moved back after the fold, `F2`); the remaining cost that kills the fold is not removable by
+any front fact, because nothing is left to remove: the shipped two-pass form already costs
+what the fused form costs.
