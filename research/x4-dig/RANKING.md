@@ -74,12 +74,12 @@ Reading (row 5) is not recommended: its floor gap is ~9% and its best mechanism 
 |---|---|---|
 | 1 audit-alignment | `research/x4-dig-audit-alignment` @ `0537cf46` | 3 |
 | 2 construct-from-entropy | `research/x4-dig-construct-from-entropy` @ `e40abefd` | 2 |
-| 3 empty-gap-links | `research/x4-dig-empty-gap-links` @ `282e1d3f` | 1 (closed at ceiling) |
+| 3 empty-gap-links | `research/x4-dig-empty-gap-links` @ `282e1d3f` | 2 (closed at ceiling) |
 | 4 output-program | `research/x4-dig-output-program` @ `9cb7387e` | 3 |
-| 5 joint-reading | `research/x4-dig-joint-reading` @ `c22ee0ef` | 1 |
-| 6 other-fields | `research/x4-dig-other-fields` @ `ad1fa751` | 1 |
-| 7 clean-sheet | `research/x4-dig-clean-sheet` @ `003e5022` | 1 |
-| 8 limits | `research/x4-dig-limits` @ `1ce546ca` | 1 |
+| 5 joint-reading | `research/x4-dig-joint-reading` @ `c22ee0ef` | 3 |
+| 6 other-fields | `research/x4-dig-other-fields` @ `ad1fa751` | 3 |
+| 7 clean-sheet | `research/x4-dig-clean-sheet` @ `003e5022` | 3 |
+| 8 limits | `research/x4-dig-limits` @ `1ce546ca` | 3 |
 
 Each branch holds `research/x4-dig/<lens>/RESULTS.md` (with a "Summary for ranking"), the idea
 lists, raw paired results and reproduction scripts.
