@@ -11,4 +11,4 @@ question = "Carry PR #3588 (bench-project-rle1-crc-direct-i9 at e1857241901b2e05
 draws_on = ["1e0d7a8f503b58df0be5d0e789d7b331503ef150:research/composition-probes/flat-outq-wide-spell-lifetime/README.md"]
 checkpoint = "research/project-rle1-crc-direct-i9"
 base = "05cf41cc25af80405ebd8a8c776d232c3d16f494"
-released = false
+released = true
