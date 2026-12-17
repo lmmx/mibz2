@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "5d7778bdb7df86ff",
   "custody_deadline": "2026-12-17T16:30:19Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3. Peer 2 archived: #3623 merged 529d3471, hold direct-route-wall-ledger released, unpushed_work false. Peer 3 #3622 merged 0d348ba8, hold released, reports READY TO ARCHIVE; session still finishing its turn. Peer 1 #3621 awaiting CI. native archives=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "pref swarm, owner bound 3. Peers 2, 3 archived (#3623 529d3471, #3622 0d348ba8 merged; holds released; unpushed_work false). Peer 1 #3621 awaiting CI. native archives=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-17T14:30:19Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-17T15:04:49Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-17T15:05:20Z"
 }
