@@ -157,3 +157,38 @@ spelling or the tape (look-back: tape writes and reads; wild copy: LONG dispatch
 tile CRC, 69 ms at W=1 in #3630), so each is bounded by ~5-8% of core-ms *together*, below the 10%
 bar. KILLED by ceiling without prototypes. Only deleting the chase as well (the walk) reaches
 10%, and that is the construction's job, not a writer's.
+
+## Round 3: from the surprises
+
+Two surprises from rounds 1-2 drive round 3. (a) Nothing that changes how the same code runs
+moves the decoder, which suggests the hot kernels are already ISA-dispatched and hand-laid; if
+so, the compiler field's last lever, raising the ISA baseline (or multiversioning every function,
+GCC `target_clones` style), should also be flat. (b) Holding the oracle's answer resident made the
+decoder 3.5% faster with no oracle at all (arm `hold`, unrotated order: ctl always ran first),
+which would be a memory-placement effect on the guest if real.
+
+### Idea 14 as an oracle: x86-64-v3 baseline (the i9-10900K's ISA level)
+
+[`buildv3.sh`](buildv3.sh), timers tree, W=4 n=8, arm order rotated per iteration
+([results/r3-v3-w4.score.txt](results/r3-v3-w4.score.txt)).
+
+| | core-ms | API | core/def | core/jcc |
+|---|---:|---:|---:|---:|
+| def | 1537.4 | 391.4 | 1 | 1.0237 |
+| v3 def | 1520.3 | 385.3 | 0.9819 [0.949, 1.042] 5/8 | 1.0051 |
+| jcc | 1504.7 | 380.8 | 0.9769 | 1 |
+| v3 jcc | 1553.6 | 395.1 | 1.0037 | 1.0336 [1.027, 1.059] 1/8 |
+
+**Ceiling 0-2%; KILLED.** Whole-program AVX2/BMI2/LZCNT codegen adds nothing to the runtime
+`Kernels::detect` dispatch already in place: function multiversioning has no room on x4.
+(Stage timers move by under 10 ms each.)
+
+### The `hold` effect is an order artefact
+
+Re-run with the arm order rotated each iteration (W=4, n=8,
+[results/r3-hold-rot.score.txt](results/r3-hold-rot.score.txt)): hold/ctl = **0.9996**
+[0.960, 1.014] 4/8, API 0.9919. The earlier 0.9646 came from position (the second process of each
+iteration). Consequence for rounds 1-2, which ran unrotated with the control first: their ratios
+can carry a position bias of a few %, enough to matter only near the bar. The two results near a
+verdict boundary (THP -3.5%, tour oracle -10%) were re-run rotated (below); [`run.sh`](run.sh) now
+rotates by default.

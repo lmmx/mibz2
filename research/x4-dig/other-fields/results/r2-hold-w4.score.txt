@@ -1,0 +1,9 @@
+r2-hold-w4.log ctl_def 12 api=392 core=1545 user=1217 sys=329 t0=167 t1=124 t2=448 t3=145 t4=596
+r2-hold-w4.log hold_def@ORACLE_WRITER=hold 12 api=372 core=1465 user=1172 sys=315 t0=164 t1=122 t2=436 t3=138 t4=552
+r2-hold-w4.log tour_def@ORACLE_WRITER=tour 12 api=348 core=1368 user=937 sys=428 t0=166 t1=125 t2=444 t3=16 t4=558
+r2-hold-w4.log copy_def@ORACLE_WRITER=copy 12 api=388 core=1528 user=1064 sys=456 t0=166 t1=125 t2=449 t3=154 t4=572
+arm                        n  core_ms         [min,max]  api_ms    user    sys | core/ctl [q25,q75] wins | api/ctl
+ctl_def                    6   1539.7 [ 1476.0, 1587.5]   391.6  1204.6  338.5 | 1.0000 [1.0000,1.0000] 0/6 | 1.0000
+hold_def@ORACLE_WRITER=hold   6   1475.3 [ 1425.6, 1533.2]   374.3  1168.7  317.1 | 0.9646 [0.9518,0.9695] 6/6 | 0.9587
+tour_def@ORACLE_WRITER=tour   6   1364.9 [ 1347.9, 1404.7]   348.0   944.5  432.0 | 0.8874 [0.8842,0.9132] 6/6 | 0.8850
+copy_def@ORACLE_WRITER=copy   6   1518.5 [ 1464.2, 1581.6]   384.5  1068.2  460.8 | 0.9855 [0.9697,1.0030] 4/6 | 0.9924
