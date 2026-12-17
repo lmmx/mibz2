@@ -2700,6 +2700,10 @@ validate-bench-cross-stage-spell-direct-i9:
 validate-bench-interval-rle1-tilecrc-i9:
     python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
 
+# Both batch plans and all four compiled arms of the PackedQuantumV4 + UninitOut + SelfDesc16 + ord_regw_pre comparison.
+validate-bench-packed-quantum-uninit-spell-i9:
+    python3 -B research/composition-probes/packed-quantum-uninit-spell/validate.py
+
 # Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
 validate-bench-project-rle1-crc-direct-i9:
     python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py
