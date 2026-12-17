@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "89b71a535b763e9e",
   "custody_deadline": "2026-12-18T00:49:14Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-directed preference swarm 6 launched (6 own-clone self subagents on 2026-12-17 moonshots ranks 1-6 + Huffman disagreement); native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 49,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-17T22:49:14Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-17T22:49:14Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-17T22:50:16Z"
 }
