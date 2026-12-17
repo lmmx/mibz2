@@ -1,14 +1,13 @@
-id = "decoder-composition--qbase-wall-budget"
-holder = "claude"
-instance = "e4d1af30750a806b"
-session = "c39a8fa9d390"
-claimed_at = "2026-12-17T14:36:53+00:00"
-expires = "2026-12-17T17:36:53+00:00"
-owned_paths = ["research/composition-probes/qbase-wall-budget/"]
-mechanisms = ["contiguous-pool-schedule-replay"]
+id = "decoder-composition--direct-route-wall-ledger"
+holder = "claude-code"
+instance = "b1a38d95b2ee51e6"
+session = "f5464957dfe5"
+claimed_at = "2026-12-17T14:38:03+00:00"
+expires = "2026-12-17T22:38:03+00:00"
+owned_paths = ["research/composition-probes/direct-route-wall-ledger/"]
+mechanisms = ["direct-route-busy-sys-stall-ledger"]
 programmes = ["decoder-composition"]
-question = "After the deferred interval tour (#3604 qbase, 146.76 ms on i9 Wikidata x4 at ten unrestricted workers), what sets the wall: idle on the scan/placement critical path, or total worker CPU? Measure per-block plan/finish service times and serial phases on the #3612 port, replay the exact pool discipline at W=10, and decompose CPU by stage including first-touch faults, so that each next-release lead is priced against the 84 ms target. Falsified if replay or the frozen i9 rusage shows >=10% in-window idle. VM only; no i9, release or queue change."
-draws_on = ["514ac11d6567bcfd052d1c0216389a8c47371017:src/placed/contiguous.rs"]
-checkpoint = "research/qbase-wall-budget"
+question = "After the deferred tour, what sets the wall of the direct contiguous decode_parallel route on Wikidata x4: aggregate user work, kernel provisioning of fresh pages (demand-zero destination and worker scratch), or ordering stalls (front, window, tail, candidate scan)? Ledger per-worker busy/stall time, per-stage CPU, user/sys and minor faults for shipped 0.5.32 and the #3612 qbase head on the VM; then run one executable removal arm for the largest removable item (first: huge-page or pre-provisioned destination on the direct route), charging setup, fallback and delivery. Distinct from #3478 (old assembly path, glibc tunable). No i9 spend, release or queue change."
+checkpoint = "research/direct-route-wall-ledger"
 base = "75a271587f69650d0edb22b3506b7e887f7a42dd"
 released = false
