@@ -17,6 +17,47 @@ slower, or show no clear change. Each call comes with the reason.
 | [`model.py`](model.py) | Relations, machine parameters and prices as code; writes `predictions.tsv` |
 | [`predictions.tsv`](predictions.tsv) | The 30 calls (six releases × five thread counts), committed before any comparison |
 | [`REVISIONS.md`](REVISIONS.md) | Every revision of the model and what prompted it |
+| [`compare.py`](compare.py), [`comparison.tsv`](comparison.tsv), [`comparison-summary.txt`](comparison-summary.txt) | The comparison with `releases.tsv`, written and run after the predictions were pushed (`9a2ff28f`) |
+| [`forward_idea4.py`](forward_idea4.py), [`forward-idea4.tsv`](forward-idea4.tsv) | The forward prediction for idea 4 of the 17 December list, committed before it is built |
+
+## Result: v1 fails the proposal's stop condition
+
+**It says where, but not how much or why.** v1 uses one set of relations and has no term for any
+single release. Its call matches the measured step in 28 of the 30 cells. Of the ten cells that
+got faster, it puts nine at the right thread counts. The tenth is 0.5.10 at one thread, which is
+probably a clock mode. But the stop condition asks whether the model *accounts for* the six. On
+that it fails, for three reasons:
+
+1. **Its cache term names the wrong counter.** The proposal (§3) says a model is wrong when the
+   counter it names does not move, even if the program gets faster. R4, the spill term, says
+   0.5.10's diet cut the workers' CPU by 38–48% at 8–20 threads; it fell by 5–9%. For 0.5.1 R4
+   says CPU stays flat; it rose by 10% at ten threads and 29% at twenty. Those are the two
+   releases that test workers sharing the L3. R4 has capacity and bandwidth but no loads in
+   flight, which is the failure §4 warned of.
+2. **It cannot size the gains.** None of the ten measured gains falls inside its 95% interval.
+   Predicted over measured gain ranges from 0.71 (0.5.28) to 5.5 (0.5.10 at eight threads).
+3. **It cannot rank them.** Across the ten gains, the rank correlation of predicted with
+   measured is 0.20. §7's bar is ranking and refusal. On a replay, a model that ranks the known
+   gains this poorly would turn every footprint idea into a false "faster", so §7 was not run.
+
+**What carries the calls is the plan and the routing, not the physics.** R6 and R7 are counted
+from each tag's code. Together they say which kernel runs on how many workers at each thread
+count, and so where a change can act at all. That explains every "nothing clear elsewhere" in
+§6. Where a price is borrowed from the same kernel measured on the same machine, the size comes
+out close: 0.5.26 is 1.09× and 0.5.28 is 0.71×. R1 and R2 (the bound and κ) explain why 0.5.22's
+small, real cut does not reach the wall. R5 (chains) gets the direction of 0.5.23 and is 1.5×
+too high.
+
+**What it cannot explain:**
+- 0.5.10 at one thread, where Open does not run;
+- 0.5.23 at twenty threads, where 0.860 was predicted and the measured interval is
+  [0.919, 1.038]. The scanner's unpinned SMT placement is the candidate, but v1 has no placement
+  term;
+- 0.5.1's CPU rise;
+- the size of 0.5.10's gain.
+
+Each of these is listed below with the measurement that would settle it. Nothing in v1 was changed
+after the comparison (REVISIONS.md).
 
 ## The relations
 
@@ -140,4 +181,52 @@ VM. Counts do not depend on the machine, and nothing here is timed.
 | i9 DRAM bytes per output byte for Open at 6–7 workers, before and after 0.5.10 | Calibrates R4's spill directly |
 | An i9 RLE1 stage price before and after 0.5.22 | Removes the VM/EPYC mix |
 | The 0.5.10 one-thread cell read within one clock mode | Whether its 0.956 is the decoder or the clock (INVENTORY.md) |
-| Scanner time under unpinned 20T placement, per release | Whether 20T can turn scanner-bound when the workers get faster |
+| Scanner time under unpinned 20T placement, per release | Whether 20T can turn scanner-bound when the workers get faster; the 0.5.23 twenty-thread miss |
+| Per-thread CPU split (worker busy, wait, scanner, reader) for 0.5.0's 8 and 0.5.1's 10 lazy workers at 10 pinned threads | Where 0.5.1's extra 10% of CPU went: spin or wait with 12 threads on 10 cores, or cache contention beyond R4 |
+| LLC misses per output byte and the L3 hit latency for Open at 6 and 7 workers, before and after 0.5.10 (one paired i9 counter run) | Whether R4 fails on its capacity (`phi`) or its price (spilled bytes at bandwidth rather than at latency over loads in flight) |
+
+## Forward test: idea 4, committed before it is built
+
+[Idea 4](../../docs/journal/2026-12-17-neon-moonshots.md) of the 17 December list is the
+fanout-1 zero-split pullback with 16-bit edges. Its own census says it cuts 38.7% of Wikidata's
+retained rows and 23.8% of bands, with no new strips. [`forward_idea4.py`](forward_idea4.py)
+predicts it for the streaming reader on the i9, against v0.5.33 on the pinned file. Both
+versions are frozen by this commit:
+- **v1** is the failed model, unchanged.
+- **v2** changes only R5's price, to the measured saving per removed row (REVISIONS.md).
+
+Each version is given twice: with no cost for the idea's filter, and with the filter at its own
+kill threshold, 0.08 ns/B.
+
+| Threads | v1, free filter | v1, filter at kill | v2, free filter | v2, filter at kill |
+|--:|--:|--:|--:|--:|
+| 1 | 0.720 faster | 0.786 faster | 0.925 faster | 0.991 none |
+| 4 | 0.706 faster | 0.776 faster | 0.921 faster | 0.991 none |
+| 8 | 0.771 faster | 0.799 faster | 0.930 faster | 0.992 none |
+| 10 | 0.765 faster | 0.820 faster | 0.937 faster | 0.993 none |
+| 20 | 0.817 faster | 0.860 faster | 0.951 faster | 0.994 none |
+
+**Counters, which are the real test (§3):**
+
+| Counter | v1 | v2 |
+|---|--:|--:|
+| Walk time saved, a block | 304 µs | 81 µs |
+| Worker CPU saved, before the filter's cost | 70.9 ms | 19.0 ms |
+
+Worker CPU is for the pinned file, over its 233 Open blocks.
+
+**What each outcome would mean:**
+- **Ten-thread wall below 0.90, with the walk saving 250 µs a block or more.** v1's
+  latency-over-lanes price was right and v2's revision was wrong.
+- **Walk saving 60–100 µs a block.** v2's price holds.
+  - With the wall at 0.93–1.0, the 16-bit table adds nothing beyond the rows.
+  - With the wall gain larger than v2's, the extra comes from the 23.8% fewer bands, a term
+    neither version has. That is the term to price next.
+- **The wall ratio alone settles nothing.** Two of the three outcomes above share a ten-thread
+  wall of 0.93–1.0, and the filter's cost can hide a real walk saving. The walk-saving counter
+  is what tells them apart.
+
+**A counted caution for whoever builds it.** On the pinned file the mean is 114,024 retained
+rows per Open block, and the median is 101,980. The idea's "61.8k after the cut" matches the
+median block, not the mean. Under a uniform 38.7% cut, only 143 of the 233 Open blocks fall
+under 65,536 kept rows. The other 90 still need 32-bit edges, or a second edge width.
