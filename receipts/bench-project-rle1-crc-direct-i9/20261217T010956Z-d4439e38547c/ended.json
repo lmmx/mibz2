@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-project-rle1-crc-direct-i9/20261217T010956Z-d4439e38547c",
+ "ended_at": "2026-12-17T01:38:13Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-project-rle1-crc-direct-i9-20261217T012856Z.log",
+ "outcome": "passed",
+ "pin": "d4439e38547c6e633327ebbdd3ff7661093b0335",
+ "recipe": "bench-project-rle1-crc-direct-i9",
+ "schema": 1,
+ "started_at": "2026-12-17T01:09:56Z"
+}
