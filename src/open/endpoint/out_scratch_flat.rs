@@ -381,7 +381,6 @@ impl Kernel {
         &mut self,
         ns: usize,
         n: u32,
-        first: &[u32; 256],
         thin: &[u32; 256],
         stats: &mut Counts,
         scratch_out: &mut [u8],
@@ -389,17 +388,9 @@ impl Kernel {
         self.rle_meta.reset();
         let most = Self::nodes_most(ns);
         let res = if self.wide(ns) {
-            self.induced_out_scratch_flat_with::<Wide>(ns, n, first, thin, stats, most, scratch_out)
+            self.induced_out_scratch_flat_with::<Wide>(ns, n, thin, stats, most, scratch_out)
         } else {
-            self.induced_out_scratch_flat_with::<Narrow>(
-                ns,
-                n,
-                first,
-                thin,
-                stats,
-                most,
-                scratch_out,
-            )
+            self.induced_out_scratch_flat_with::<Narrow>(ns, n, thin, stats, most, scratch_out)
         };
         match res {
             Some(cursors) => cursors,
@@ -416,7 +407,6 @@ impl Kernel {
         &mut self,
         ns: usize,
         n: u32,
-        first: &[u32; 256],
         thin: &[u32; 256],
         stats: &mut Counts,
         most: usize,
@@ -458,12 +448,12 @@ impl Kernel {
             let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
             if x < s.from {
                 if collect_meta {
-                    while fb < 256 && first[fb] <= x {
+                    while fb < 256 && rle_meta.first[fb] <= x {
                         rle_meta.ret_start[fb] = cum_ret;
                         fb += 1;
                     }
-                    while fb < 256 && first[fb] < s.from {
-                        rle_meta.ret_start[fb] = cum_ret + (first[fb] - x);
+                    while fb < 256 && rle_meta.first[fb] < s.from {
+                        rle_meta.ret_start[fb] = cum_ret + (rle_meta.first[fb] - x);
                         fb += 1;
                     }
                     cum_ret += s.from - x;
@@ -478,12 +468,12 @@ impl Kernel {
         }
         if x < n {
             if collect_meta {
-                while fb < 256 && first[fb] <= x {
+                while fb < 256 && rle_meta.first[fb] <= x {
                     rle_meta.ret_start[fb] = cum_ret;
                     fb += 1;
                 }
-                while fb < 256 && first[fb] < n {
-                    rle_meta.ret_start[fb] = cum_ret + (first[fb] - x);
+                while fb < 256 && rle_meta.first[fb] < n {
+                    rle_meta.ret_start[fb] = cum_ret + (rle_meta.first[fb] - x);
                     fb += 1;
                 }
                 cum_ret += n - x;

@@ -578,7 +578,6 @@ impl Kernel {
         &mut self,
         ns: usize,
         n: u32,
-        #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_variables))] first: &[u32; 256],
         thin: &[u32; 256],
         stats: &mut Counts,
         #[cfg(feature = "out-scratch-flat")] tail: &mut [u8],
@@ -586,7 +585,7 @@ impl Kernel {
         // `out-scratch-flat` spells on the dead tail of the block's output and falls back
         // inside itself (`induced_inline_short`), so it never returns to the cases below
         #[cfg(feature = "out-scratch-flat")]
-        return self.induced_out_scratch_flat(ns, n, first, thin, stats, tail);
+        return self.induced_out_scratch_flat(ns, n, thin, stats, tail);
         #[cfg(all(feature = "compact-flat", not(feature = "out-scratch-flat")))]
         if let Some(cursors) = self.induced_flat(ns, n, thin, stats) {
             return cursors;
@@ -998,6 +997,9 @@ impl Kernel {
         if !INDUCE {
             self.offsets.push(0);
         }
+        if self.rle_meta.enabled {
+            self.rle_meta.first = first;
+        }
         let mut cursors = if INDUCE {
             #[cfg(feature = "a6b-endpoint-redesign")]
             if use_redesign {
@@ -1006,7 +1008,6 @@ impl Kernel {
                 self.induced_shipped(
                     ns,
                     n,
-                    &first,
                     &thin,
                     &mut stats,
                     #[cfg(feature = "out-scratch-flat")]
@@ -1017,7 +1018,6 @@ impl Kernel {
             self.induced_shipped(
                 ns,
                 n,
-                &first,
                 &thin,
                 &mut stats,
                 #[cfg(feature = "out-scratch-flat")]

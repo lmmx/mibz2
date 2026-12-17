@@ -47,6 +47,8 @@ pub(crate) struct InteriorBand {
 pub(crate) struct RleMeta {
     /// Set by the caller that will consume the metadata; construction pays for it only then.
     pub(crate) enabled: bool,
+    /// The block's first-letter row starts (`first`), copied while collecting.
+    pub(crate) first: [u32; 256],
     pub(crate) valid: bool,
     pub(crate) raw_mass: usize,
     pub(crate) ret_start: [u32; 257],
@@ -63,6 +65,7 @@ impl Default for RleMeta {
     fn default() -> Self {
         Self {
             enabled: false,
+            first: [0; 256],
             valid: false,
             raw_mass: 0,
             ret_start: [0; 257],
