@@ -1,0 +1,14 @@
+id = "decoder-composition--backward-lf-reverse-page-tour"
+holder = "antigravity"
+instance = "02a872982131387d"
+session = "8130f0e30d72"
+claimed_at = "2026-12-17T22:56:39+00:00"
+expires = "2026-12-18T06:56:39+00:00"
+owned_paths = ["research/composition-probes/backward-lf-reverse-page-tour/"]
+mechanisms = ["backward-lf-seq-ramp-reverse-page-tour"]
+programmes = ["decoder-composition"]
+question = "Can backward-LF Open construction (deleting OutQ16 rank queues and out-buffer zero-fill via sequential L-order band-cursor wiring with vector ramps and AVX2 MTF fusion) paired with v0.5.33 deferred reverse-indexed 2-byte code pages (keeping spelling forward) cut paid construction+tour+spelling wall time on Wikidata and non-Wikidata corpora across default and JCC-32B aligned builds, and how does it compose with placeholder-free/copy-free induction and pre-construction unsplit-run merging?"
+draws_on = ["frontier/deltas/2026-12-02-open-lf-seq-wire.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
+checkpoint = "research/backward-lf-reverse-page-tour"
+base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
+released = false
