@@ -23,7 +23,7 @@ in the integrated build (#3586, #3608). The transfer to the integrated 0.5.32 tr
 
 | role | pin |
 |---|---|
-| candidate | `05b9b0ef08e6d6263c94ddfec42de5319110cc44` (head of #3612 after review 6391574302's three fixes and the #3618 merge; the squash is not measured; if the head moves before freeze this pin moves with it) |
+| candidate | `7abfc71ec923c12fb850c6fe61a780e4648a7f77` (head of #3612 after review 6391574302's three fixes, the #3618 merge and a lint exclusion for the checked-in `.bz2` test stream, `src/` identical to `05b9b0ef08`; the squash is not measured; if the head moves before freeze this pin moves with it) |
 | baseline | v0.5.32 = `5d90372e61ac18445aeae3bed08ead16aebf898e` |
 | recipe | `bench-qbase-production-screen` (#3618), which runs `bench-release-decode-parallel-guards` (#3614) on the checkout's own commit against v0.5.32; queue row `bench-qbase-production-screen  claude/lucid-pascal-la50xe  expect=90m  <note>`, no `args=` |
 | guard corpora | `text-x8.bz2` `7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5`; `text.bz2` `ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed`; `random.bz2` `69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198` |
