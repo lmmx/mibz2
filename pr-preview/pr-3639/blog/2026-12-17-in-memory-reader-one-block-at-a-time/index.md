@@ -52,7 +52,7 @@ This is how the two readers compare in the 0.5.32 release, with each block lent:
 
 | Requested threads | Affinity | Ordinary reader (GB/s) | In-memory reader (GB/s) |
 | ---: | --- | ---: | ---: |
-| 1 | inherited | 0.629 | 0.632 |
+| 1 | one CPU (CPU 1) | 0.629 | 0.632 |
 | 2 | one CPU per core | 1.079 | 1.075 |
 | 4 | one CPU per core | 2.877 | 2.867 |
 | 8 | one CPU per core | 5.407 | 5.411 |
@@ -63,7 +63,7 @@ This is how the two readers compare in the 0.5.32 release, with each block lent:
 
 Lent throughput by requested threads, Wikidata ×4, release 0.5.32
 
-Measured: median of ten rounds per point, one release build, both readers given the same input from memory, each block lent. Up to ten requested threads the harness pins one CPU per physical core (one thread inherits the shell's affinity), and from twelve it allows every CPU. The jump at twelve is a change of decoder, not more parallelism: section 4 explains why.
+Measured: median of ten rounds per point, one release build, both readers given the same input from memory, each block lent. Up to ten requested threads the harness pins the run: one thread to a single CPU, and two to ten threads to one CPU per physical core. From twelve it allows every CPU. The jump at twelve is a change of decoder, not more parallelism: section 4 explains why.
 
 From one to ten threads the two curves lie on top of each other, because there the in-memory reader *is* the ordinary reader (section 4). From twelve threads they separate. At twelve, the lent in-memory reader's 6.609 GB/s against the ordinary reader's 5.601 GB/s is 18.0% more throughput, computed from those two reported medians; at sixteen and twenty the figures are 6.571 against 5.603 and 6.577 against 5.587, again about 18% more. Throughput and time are reciprocal, so 18% more throughput corresponds to about 15% less time for the same output. The release record also keeps a paired, round-by-round time ratio, 0.82 (0.79 to 0.85) at twelve threads, which agrees on the direction; it averages the rounds differently from the medians, so the two summaries are not interchangeable, and we quote the throughput read from the medians.
 
@@ -100,7 +100,9 @@ Two different comparisons answer two different questions here, and they should n
 | Wikidata ×1 | 10 (pinned) | 1.00 to 1.01 |
 | Wikidata ×1 | 12 to 20 (unpinned) | 1.41 to 1.52 |
 
-On the larger corpus, where the pool runs, the in-memory reader peaked 3% to 5% lower. On the single copy at twelve threads and above it peaked 41% to 52% higher in every release. We do not yet know why. The research screen, measured unpinned at ten and twenty threads, found no such gap on the single copy (ratios of 1.007 and 1.003), and on Wikidata ×4 it found the in-memory reader peaking up to 4.5% *higher* than the ordinary reader, not lower. The two kinds of record disagree in both directions. The release records keep only ratios, not absolute peaks, so this needs a direct measurement before anyone relies on either figure.
+The ratios come from each release's summary, but the raw per-round records archived with it keep the absolute peaks: every reader and round runs in a fresh process, and its peak resident memory is recorded. On Wikidata ×4 at twelve threads and above, the in-memory reader peaked 3% to 5% lower: about 96 to 98 MiB against about 99 to 103 MiB for the ordinary reader, a few MiB less. On the single copy at twelve threads and above it peaked 41% to 52% higher in every release: about 59 to 62 MiB against about 40 to 44 MiB. That is 17 to 21 MiB more on a base of about 41 MiB. The pool runs on both corpora at these thread counts. We do not yet know why the single copy costs more.
+
+The research screen that qualified the reader cannot settle it. In that screen every reader's median peak on the single copy, and on the small text file, sat at about 96 MiB, above both readers' peaks on the single copy in the release runs, so its ratios close to one there cannot resolve a difference of about 20 MiB. On Wikidata ×4 the screen measured the in-memory reader up to 4.5% higher than the ordinary reader, but in a different harness whose peaks sit about 30 MiB higher (about 126 to 132 MiB), so that figure is not directly comparable with the release records.
 
 **Against returning the whole output, a different job.** The whole-output call, [`decode_parallel`](<https://docs.rs/mibz2/0.5.32/mibz2/fn.decode_parallel.html>), must return one owned, contiguous vector holding all 838.8 MB, so its peak memory includes the output. A development run on the code released as 0.5.31 (Wikidata ×4, ten unpinned threads, the same workstation, twelve rounds) recorded both in one harness:
 
@@ -118,7 +120,7 @@ The in-memory reader is in every release from 0.5.27 and is Rust only; the Pytho
 - **Whether the pool finds more parallelism or only uses the ten cores better.** It runs nine workers whatever is requested above ten, and no unrestricted sweep from one to twenty threads, or run with a forced pool width, has been measured. Our reading of the design favours the second.
 - **Whether nine workers is still the right width.** It was fixed on 14 December evidence, before later releases made the decoding stages faster.
 - **How much survives a real consumer.** The benchmark hashes every byte, which is real but cheap. A parser building columns competes with the decoder for cores and memory bandwidth, and its time to the first record has not been measured.
-- **Memory on the single copy,** described in section 5, and the absolute peaks behind the release ratios.
+- **Why the single copy costs more memory.** With the pool running, the in-memory reader's peak on Wikidata ×1 is about 20 MiB above the ordinary reader's in every release (section 5), and no measurement yet explains it.
 - **Anything off the measured machine,** where the reader is, by design, the ordinary one.
 
 The general point is a familiar one in parallel systems: a pipeline built to accept data as it arrives pays for that generality with a serial stage at its head, and when the whole input is already present, the work can be divided by a different rule.
@@ -129,7 +131,7 @@ The general point is a familiar one in parallel systems: a pipeline built to acc
 
 - The reader's source at release 0.5.32: [`src/read.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/read.rs>) (the public API and its fall-through), [`src/pooled.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/pooled.rs>) (finder, workers, chain, lending and the free list), [`src/parallel.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/parallel.rs#L3530-L3567>) (when the pool runs, and with how many workers).
 - The change that added it: [\#3364](<https://github.com/lmmx/mibz2/pull/3364>), released in 0.5.27.
-- Release records, one directory per release, with `cells.json` holding every figure above: [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>) ([0.5.32](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-17-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.32/cells.json>), [0.5.27 screen](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27-screen/cells.json>)), and how they are computed, [`bench/in_memory.py`](<https://github.com/lmmx/mibz2/blob/master/bench/in_memory.py>).
+- Release records, one directory per release, with `cells.json` holding every figure above: [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>) ([0.5.32](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-17-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.32/cells.json>), [0.5.27 screen](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27-screen/cells.json>)), and how they are computed, [`bench/in_memory.py`](<https://github.com/lmmx/mibz2/blob/master/bench/in_memory.py>). The raw per-round records behind them, including each run's peak resident memory, are archived one per release: [`release-scaling/`](<https://github.com/lmmx/mibz2/tree/e982b605eebea4260374e94f253b318c39756700/release-scaling>) (the `in-memory-*` archives, each with its SHA-256).
 - The benchmark harness's placement rule (one CPU per core up to the core count): [`examples/ab.rs` at 0.5.32](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/examples/ab.rs#L2606-L2616>).
 - The research behind the reader: [`research/composition-probes/pool-lent-bzreader/`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/pool-lent-bzreader/README.md>), and its [readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-pool-lent-bzreader-readback-adopted.md>).
 - The memory comparison with the whole-output call: [the development run's readback](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-interval-rle1-tilecrc-production-readback.md>).
