@@ -1,0 +1,27 @@
+=== Stage Micro-Attribution (1T warm recycled buffers, run 1) ===
+blocks: total=431, open=233, interval_rle_accepted=233, rle1_hits=12026
+bytes: raw=209697662, final=209691304
+construct_capped (no RleMeta, in out)   :  200.00 ms
+construct_capped (RleMeta, in out)      :  209.08 ms  (delta +9.08 ms)
+construct_capped (RleMeta, in work)     :  233.02 ms  (delta +33.02 ms)
+interval_rle::edited_length             :    7.57 ms
+C0  walk+settle (Hoisted2x + Fused8K)   :  170.58 ms  | total (con+walk):  370.58 ms
+D   walk+settle (WideSpell + Fused8K)   :  176.12 ms  | total (con+walk):  376.12 ms  (vs C0: +5.54 ms)
+C2  walk+crc32K (Hoisted2x, in-place)   :  157.25 ms  | total (con+ed+w):  373.90 ms  (vs C0: +3.32 ms)
+C   walk+crc32K (WideSpell, in-place)   :  166.42 ms  | total (con+ed+w):  383.07 ms  (vs C0: +12.49 ms)
+B2  walk+crc32K (Hoisted2x, disjoint)   :  155.79 ms  | total (con+ed+w):  396.38 ms  (vs C0: +25.80 ms)
+B   walk+crc32K (WideSpell, disjoint)   :  178.94 ms  | total (con+ed+w):  419.53 ms  (vs C0: +48.95 ms)
+
+=== Stage Micro-Attribution (1T warm recycled buffers, run 2) ===
+blocks: total=431, open=233, interval_rle_accepted=233, rle1_hits=12026
+bytes: raw=209697662, final=209691304
+construct_capped (no RleMeta, in out)   :  201.95 ms
+construct_capped (RleMeta, in out)      :  210.91 ms  (delta +8.96 ms)
+construct_capped (RleMeta, in work)     :  230.06 ms  (delta +28.10 ms)
+interval_rle::edited_length             :    8.14 ms
+C0  walk+settle (Hoisted2x + Fused8K)   :  173.31 ms  | total (con+walk):  375.27 ms
+D   walk+settle (WideSpell + Fused8K)   :  183.11 ms  | total (con+walk):  385.06 ms  (vs C0: +9.80 ms)
+C2  walk+crc32K (Hoisted2x, in-place)   :  157.05 ms  | total (con+ed+w):  376.10 ms  (vs C0: +0.83 ms)
+C   walk+crc32K (WideSpell, in-place)   :  165.83 ms  | total (con+ed+w):  384.88 ms  (vs C0: +9.61 ms)
+B2  walk+crc32K (Hoisted2x, disjoint)   :  153.86 ms  | total (con+ed+w):  392.05 ms  (vs C0: +16.78 ms)
+B   walk+crc32K (WideSpell, disjoint)   :  178.01 ms  | total (con+ed+w):  416.20 ms  (vs C0: +40.93 ms)

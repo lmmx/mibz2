@@ -1172,3 +1172,682 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
 }
 
 pub(crate) mod program;
+
+const TILE_CRC: usize = 32 << 10;
+
+impl Arena {
+    /// Arm B (`WorkerProgramWide`): chase into disjoint worker-private `tape` (zero evacuation)
+    /// and spell post-RLE1 bytes directly into exact-sized `out` using safe 16-code SIMD wide
+    /// bitmask spelling + 32 KiB Tile-CRC.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_disjoint_wide(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        final_n: usize,
+        tape: &mut Vec<u8>,
+        out: &mut Vec<u8>,
+        k: Kernels,
+    ) -> Option<u32> {
+        let m = links.len();
+        if !(N..=900_000).contains(&m)
+            || root as usize >= m
+            || !(1..=20).contains(&bits)
+            || slots.len() != widths.len()
+        {
+            return None;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return None;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        let tape_bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+        if max_pages >= usize::from(NONE_PAGE) || tape_bytes > n {
+            return None;
+        }
+        if tape.len() < tape_bytes {
+            tape.reserve_exact(tape_bytes - tape.len());
+            tape.resize(tape_bytes, 0);
+        }
+        let tape_end = tape.len();
+        let (path, _num_pages, seg_head, seg_tail, seg_tail_len) =
+            self.chase_pages(links, root, bits, stop, tape_end, max_pages, tape)?;
+        out.resize(final_n, 0);
+        let dst = &mut out[..final_n];
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+        for &seg in &path {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let words = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let start = page_start(tape_end, p, U16_PAGE_BYTES);
+                let raw = tape.get(start..start + words * 2)?;
+                d += program::spell_wide_slice(raw, slots, widths, long, dst.get_mut(d..)?)?;
+                if d - at >= TILE_CRC {
+                    sum = crc::update_with(sum, &dst[at..d], k);
+                    at = d;
+                }
+                p = self.next_page[usize::from(p)];
+            }
+        }
+        sum = crc::update_with(sum, &dst[at..d], k);
+        (d == final_n).then_some(!sum)
+    }
+
+    /// Arm B2 (`WorkerProgramHoisted`): identical to `try_walk_disjoint_wide` (disjoint `tape`,
+    /// interval-edited post-RLE1 dictionary, 32 KiB Tile-CRC), but spelling with v0.5.32's
+    /// 2x-unrolled hoisted `spell_codes_until_long` to isolate speller kernel effects.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_disjoint_hoisted(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        final_n: usize,
+        tape: &mut Vec<u8>,
+        out: &mut Vec<u8>,
+        k: Kernels,
+    ) -> Option<u32> {
+        let m = links.len();
+        if !(N..=900_000).contains(&m)
+            || root as usize >= m
+            || !(1..=20).contains(&bits)
+            || slots.len() != widths.len()
+        {
+            return None;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return None;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        let tape_bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+        if max_pages >= usize::from(NONE_PAGE) || tape_bytes > n {
+            return None;
+        }
+        if tape.len() < tape_bytes {
+            tape.reserve_exact(tape_bytes - tape.len());
+            tape.resize(tape_bytes, 0);
+        }
+        let tape_end = tape.len();
+        let (path, _num_pages, seg_head, seg_tail, seg_tail_len) =
+            self.chase_pages(links, root, bits, stop, tape_end, max_pages, tape)?;
+        out.resize(final_n + INLINE, 0);
+        let out_len = out.len();
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+        for &seg in &path {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let start = page_start(tape_end, p, U16_PAGE_BYTES);
+                let raw = tape.get(start..start + cnt * 2)?;
+                let mut wi = 0usize;
+                while wi < cnt {
+                    if d + (cnt - wi) * INLINE <= out_len {
+                        // SAFETY: `d + (cnt - wi) * INLINE <= out.len()`, `raw` lives in `tape`
+                        // (disjoint from `out`), `slots.len() == widths.len()`, every code `< widths.len()`,
+                        // and every non-LONG width is `<= INLINE` (so `(len & 0x80) == 0`).
+                        let hit = unsafe {
+                            spell_codes_until_long(raw, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                        };
+                        match hit {
+                            ChunkHit::Done(new_d) => {
+                                if new_d > final_n {
+                                    return None;
+                                }
+                                d = new_d;
+                                break;
+                            }
+                            ChunkHit::Long { wi: lwi, w, d: ld } => {
+                                let value = long_word(&slots[w], long);
+                                let end = ld + value.len();
+                                if end > final_n {
+                                    return None;
+                                }
+                                copy_long_slice(&mut out[ld..end], value);
+                                d = end;
+                                wi = lwi + 1;
+                            }
+                        }
+                    } else {
+                        for pair in raw[wi * 2..].chunks_exact(2) {
+                            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                            let len = widths[w];
+                            let bytes = if len == LONG {
+                                long_word(&slots[w], long)
+                            } else {
+                                &slots[w][..usize::from(len)]
+                            };
+                            let end = d + bytes.len();
+                            if end > final_n {
+                                return None;
+                            }
+                            out[d..end].copy_from_slice(bytes);
+                            d = end;
+                        }
+                        break;
+                    }
+                }
+                if d - at >= TILE_CRC {
+                    sum = crc::update_with(sum, &out[at..d], k);
+                    at = d;
+                }
+                p = self.next_page[usize::from(p)];
+            }
+        }
+        if d != final_n {
+            return None;
+        }
+        sum = crc::update_with(sum, &out[at..d], k);
+        out.truncate(final_n);
+        Some(!sum)
+    }
+
+    /// Arm C (`InplaceIntervalWide`): zero extra RSS — chases pages into tail of `out`,
+    /// spells post-RLE1 bytes forward with safe 16-code SIMD wide bitmask + packed-`u16`
+    /// evacuation + 32 KiB Tile-CRC.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_interval_wide_inplace(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        final_n: usize,
+        out: &mut Vec<u8>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        let m = links.len();
+        if !(N..=900_000).contains(&m)
+            || root as usize >= m
+            || !(1..=20).contains(&bits)
+            || slots.len() != widths.len()
+        {
+            return SettleOutcome::RetryFromRuns;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return SettleOutcome::RetryFromRuns;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        let buf_end = n.max(final_n);
+        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > buf_end {
+            return SettleOutcome::RetryFromRuns;
+        }
+        if out.len() < buf_end + INLINE {
+            out.resize(buf_end + INLINE, 0);
+        }
+        let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+            self.chase_pages(links, root, bits, stop, buf_end, max_pages, out)
+        else {
+            return SettleOutcome::RetryFromRuns;
+        };
+        let safe_top = buf_end - num_pages * U16_PAGE_BYTES;
+        let head_limit = safe_top.min(final_n);
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(buf_end, p, U16_PAGE_BYTES);
+                let (written, consumed) = {
+                    let (head, tail) = out.split_at_mut(safe_top);
+                    let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                    program::spell_wide_prefix(
+                        page_bytes,
+                        slots,
+                        widths,
+                        long,
+                        &mut head[d..head_limit],
+                    )
+                };
+                d += written;
+                if consumed < cnt * 2 {
+                    if head_limit == final_n {
+                        // Overflowed final_n even before reaching safe_top
+                        return SettleOutcome::RetryFromRuns;
+                    }
+                    let evac_codes = self.evacuate_to_edges_u16(
+                        &out[base + consumed..base + cnt * 2],
+                        &path,
+                        idx,
+                        next_p,
+                        &seg_head,
+                        &seg_tail,
+                        &seg_tail_len,
+                        buf_end,
+                        out,
+                        links,
+                    );
+                    let evac_bytes = &edges_as_bytes_mut(links)[..evac_codes * 2];
+                    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+                        let Some(w) = program::spell_wide_slice(
+                            chunk,
+                            slots,
+                            widths,
+                            long,
+                            &mut out[d..final_n],
+                        ) else {
+                            return SettleOutcome::RetryFromRuns;
+                        };
+                        d += w;
+                        if d - at >= TILE_CRC {
+                            sum = crc::update_with(sum, &out[at..d], k);
+                            at = d;
+                        }
+                    }
+                    if d != final_n {
+                        return SettleOutcome::RetryFromRuns;
+                    }
+                    sum = crc::update_with(sum, &out[at..d], k);
+                    out.truncate(final_n);
+                    return SettleOutcome::Finished(!sum);
+                }
+                if d - at >= TILE_CRC {
+                    sum = crc::update_with(sum, &out[at..d], k);
+                    at = d;
+                }
+                p = next_p;
+            }
+        }
+        if d != final_n {
+            return SettleOutcome::RetryFromRuns;
+        }
+        sum = crc::update_with(sum, &out[at..d], k);
+        out.truncate(final_n);
+        SettleOutcome::Finished(!sum)
+    }
+
+    /// Arm D (`InplaceFusedWide`): identical to v0.5.32's `try_walk_settle` (in-place `out` tail,
+    /// packed-`u16` evac, 8 KiB `PageSettlement<true>` fused RLE1/CRC), replacing ONLY
+    /// `spell_codes_until_long` with safe 16-code SIMD wide-bitmask spelling.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_settle_wide(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        if !eligible {
+            return SettleOutcome::NotApplied;
+        }
+        let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+            self.phase1_setup(links, root, bits, slots, widths, n, out)
+        else {
+            return SettleOutcome::NotApplied;
+        };
+        let safe_top = n - num_pages * U16_PAGE_BYTES;
+        let mut st = PageSettlement::<true>::new(k, rle_runs);
+        let mut d = 0usize;
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(n, p, U16_PAGE_BYTES);
+                let ceiling = st.ceiling(n);
+                let limit = safe_top.min(ceiling);
+                let (written, consumed) = {
+                    let (head, tail) = out.split_at_mut(safe_top);
+                    let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                    program::spell_wide_prefix(
+                        page_bytes,
+                        slots,
+                        widths,
+                        long,
+                        &mut head[d..limit],
+                    )
+                };
+                d += written;
+                if consumed < cnt * 2 {
+                    if ceiling <= safe_top {
+                        return SettleOutcome::RetryFromRuns;
+                    }
+                    let evac_codes = self.evacuate_to_edges_u16(
+                        &out[base + consumed..base + cnt * 2],
+                        &path,
+                        idx,
+                        next_p,
+                        &seg_head,
+                        &seg_tail,
+                        &seg_tail_len,
+                        n,
+                        out,
+                        links,
+                    );
+                    let evac_bytes = &edges_as_bytes_mut(links)[..evac_codes * 2];
+                    if !st.page(out, &mut d, None, n) {
+                        return SettleOutcome::RetryFromRuns;
+                    }
+                    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+                        let ceiling = st.ceiling(n);
+                        if out.len() < ceiling + INLINE {
+                            let need = ceiling + INLINE - out.len();
+                            out.reserve_exact(need);
+                            out.resize(ceiling + INLINE, 0);
+                        }
+                        let Some(w) = program::spell_wide_slice(
+                            chunk,
+                            slots,
+                            widths,
+                            long,
+                            &mut out[d..ceiling],
+                        ) else {
+                            return SettleOutcome::RetryFromRuns;
+                        };
+                        d += w;
+                        if !st.page(out, &mut d, None, n) {
+                            return SettleOutcome::RetryFromRuns;
+                        }
+                    }
+                    return match st.complete(out, d, n) {
+                        Some(crc) => SettleOutcome::Finished(crc),
+                        None => SettleOutcome::RetryFromRuns,
+                    };
+                }
+                if !st.page(out, &mut d, Some(safe_top), n) {
+                    return SettleOutcome::RetryFromRuns;
+                }
+                p = next_p;
+            }
+        }
+        match st.complete(out, d, n) {
+            Some(crc) => SettleOutcome::Finished(crc),
+            None => SettleOutcome::RetryFromRuns,
+        }
+    }
+
+    /// Arm C2 (`InplaceIntervalHoisted`): zero extra RSS — chases pages into tail of `out`,
+    /// spells post-RLE1 bytes forward with v0.5.32's 2x-unrolled hoisted `spell_codes_until_long`
+    /// + `copy_long_slice`, packed-`u16` evacuation, and pure 32 KiB Tile-CRC.
+    /// Purest isolation of `interval_rle::edited_length` + 32 KiB Tile-CRC vs v0.5.32's 8 KiB
+    /// `PageSettlement<true>` (identical speller, identical in-place buffer, identical evacuation).
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn try_walk_interval_hoisted_inplace(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        final_n: usize,
+        out: &mut Vec<u8>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        let m = links.len();
+        if !(N..=900_000).contains(&m)
+            || root as usize >= m
+            || !(1..=20).contains(&bits)
+            || slots.len() != widths.len()
+        {
+            return SettleOutcome::RetryFromRuns;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return SettleOutcome::RetryFromRuns;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        let buf_end = n.max(final_n);
+        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > buf_end {
+            return SettleOutcome::RetryFromRuns;
+        }
+        if out.len() < buf_end + INLINE {
+            out.resize(buf_end + INLINE, 0);
+        }
+        let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+            self.chase_pages(links, root, bits, stop, buf_end, max_pages, out)
+        else {
+            return SettleOutcome::RetryFromRuns;
+        };
+        let safe_top = buf_end - num_pages * U16_PAGE_BYTES;
+        let mut d = 0usize;
+        let mut at = 0usize;
+        let mut sum = !0u32;
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(buf_end, p, U16_PAGE_BYTES);
+                if d + cnt * INLINE > safe_top {
+                    let evac_codes = self.evacuate_to_edges_u16(
+                        &out[base..base + cnt * 2],
+                        &path,
+                        idx,
+                        next_p,
+                        &seg_head,
+                        &seg_tail,
+                        &seg_tail_len,
+                        buf_end,
+                        out,
+                        links,
+                    );
+                    return spell_evac_u16_interval_hoisted(
+                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                        d,
+                        at,
+                        sum,
+                        slots,
+                        widths,
+                        long,
+                        final_n,
+                        out,
+                        k,
+                    );
+                }
+                let mut wi = 0usize;
+                while wi < cnt {
+                    let hit = {
+                        let (head, tail) = out.split_at_mut(safe_top);
+                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                        // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                        unsafe {
+                            spell_codes_until_long(
+                                page_bytes,
+                                wi,
+                                cnt,
+                                head.as_mut_ptr(),
+                                d,
+                                slots,
+                                widths,
+                            )
+                        }
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            if new_d > final_n {
+                                return SettleOutcome::RetryFromRuns;
+                            }
+                            d = new_d;
+                            break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let end = ld + value.len();
+                            if end > final_n {
+                                return SettleOutcome::RetryFromRuns;
+                            }
+                            if end + (cnt - lwi - 1) * INLINE > safe_top {
+                                let evac_codes = self.evacuate_to_edges_u16(
+                                    &out[base + (lwi + 1) * 2..base + cnt * 2],
+                                    &path,
+                                    idx,
+                                    next_p,
+                                    &seg_head,
+                                    &seg_tail,
+                                    &seg_tail_len,
+                                    buf_end,
+                                    out,
+                                    links,
+                                );
+                                copy_long_slice(&mut out[ld..end], value);
+                                return spell_evac_u16_interval_hoisted(
+                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                    end,
+                                    at,
+                                    sum,
+                                    slots,
+                                    widths,
+                                    long,
+                                    final_n,
+                                    out,
+                                    k,
+                                );
+                            }
+                            copy_long_slice(&mut out[ld..end], value);
+                            d = end;
+                            wi = lwi + 1;
+                        }
+                    }
+                }
+                if d - at >= TILE_CRC {
+                    sum = crc::update_with(sum, &out[at..d], k);
+                    at = d;
+                }
+                p = next_p;
+            }
+        }
+        if d != final_n {
+            return SettleOutcome::RetryFromRuns;
+        }
+        sum = crc::update_with(sum, &out[at..d], k);
+        out.truncate(final_n);
+        SettleOutcome::Finished(!sum)
+    }
+}
+
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_u16_interval_hoisted(
+    evac_bytes: &[u8],
+    mut d: usize,
+    mut at: usize,
+    mut sum: u32,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    final_n: usize,
+    out: &mut Vec<u8>,
+    k: Kernels,
+) -> SettleOutcome {
+    if out.len() < final_n + INLINE {
+        out.resize(final_n + INLINE, 0);
+    }
+    let out_len = out.len();
+    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+        let cnt = chunk.len() / 2;
+        let mut wi = 0usize;
+        while wi < cnt {
+            if d + (cnt - wi) * INLINE <= out_len {
+                // SAFETY: `d + (cnt - wi) * INLINE <= out.len()`, `chunk` lives in `edges`
+                // (disjoint from `out`), and every code is `< widths.len()`.
+                let hit = unsafe {
+                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                };
+                match hit {
+                    ChunkHit::Done(new_d) => {
+                        if new_d > final_n {
+                            return SettleOutcome::RetryFromRuns;
+                        }
+                        d = new_d;
+                        break;
+                    }
+                    ChunkHit::Long { wi: lwi, w, d: ld } => {
+                        let value = long_word(&slots[w], long);
+                        let end = ld + value.len();
+                        if end > final_n {
+                            return SettleOutcome::RetryFromRuns;
+                        }
+                        copy_long_slice(&mut out[ld..end], value);
+                        d = end;
+                        wi = lwi + 1;
+                    }
+                }
+            } else {
+                for pair in chunk[wi * 2..].chunks_exact(2) {
+                    let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                    let len = widths[w];
+                    let bytes = if len == LONG {
+                        long_word(&slots[w], long)
+                    } else {
+                        &slots[w][..usize::from(len)]
+                    };
+                    let end = d + bytes.len();
+                    if end > final_n {
+                        return SettleOutcome::RetryFromRuns;
+                    }
+                    out[d..end].copy_from_slice(bytes);
+                    d = end;
+                }
+                break;
+            }
+        }
+        if d - at >= TILE_CRC {
+            sum = crc::update_with(sum, &out[at..d], k);
+            at = d;
+        }
+    }
+    if d != final_n {
+        return SettleOutcome::RetryFromRuns;
+    }
+    sum = crc::update_with(sum, &out[at..d], k);
+    out.truncate(final_n);
+    SettleOutcome::Finished(!sum)
+}
+
+

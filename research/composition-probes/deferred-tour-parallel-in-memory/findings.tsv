@@ -1,0 +1,12 @@
+finding	scope	metric	value	evidence
+verdict	wikidata-x4 lent/read w=1,3,4 vs v0.5.32	transfer_verdict	CLEAR_NO_STOP	results/stage2_confirm_x4_lent.tsv; results/stage2_confirm_x4_read.tsv
+arm_A_deferred_consumer_w1	wikidata-x4 lent w=1 (7r) vs v0.5.32	wall_cpu_rss_ratio	0.8483_wall_1.0849_cpu_1.0092_rss	results/stage2_confirm_x4_lent.tsv (borrows 2nd core; +8.5% CPU)
+arm_A_deferred_consumer_w3	wikidata-x4 lent/read w=3 vs v0.5.32	wall_ratio	1.0971_lent_1.1077_read	results/stage2_confirm_x4_lent.tsv; results/stage2_confirm_x4_read.tsv (0/7, 0/5 wins)
+arm_A_deferred_consumer_w4	wikidata-x4 lent w=4 (7r) vs v0.5.32	wall_ci_cpu	1.2201_[1.1886,1.2524]_1.0692_cpu	results/stage2_confirm_x4_lent.tsv (0/7 wins; serial consumer bottleneck)
+arm_B_worker_program_wide	wikidata-x4 lent w=3,4 vs v0.5.32	wall_cpu_rss_ratio	1.0832_w3_1.0652_w4_1.070_cpu_1.050_1.062_rss	results/stage2_confirm_x4_lent.tsv
+arm_C2_inplace_interval_hoisted	wikidata-x4 lent w=3,4 vs C0 / v0.5.32	wall_ratio	0.9932_1.0156_vs_C0_1.0580_1.0180_vs_v0.5.32	results/stage2_confirm_x4_lent.tsv
+stage_interval_rle_balance	233 Open blocks wikidata-x1 1T	ms_delta_vs_C0	+9.02_meta_+7.86_edit_-14.80_walk=+2.08ms	results/stage0_stage_attrib.txt
+stage_disjoint_tape_balance	233 Open blocks wikidata-x1 1T	ms_delta_B2_vs_C2	+21.54_construct_-2.32_evac=+19.22ms	results/stage0_stage_attrib.txt
+stage_widespell_vs_hoisted	233 Open blocks wikidata-x1 1T	ms_delta_wide_vs_hoisted	+7.67_D_vs_C0_+8.98_C_vs_C2_+23.65_B_vs_B2	results/stage0_stage_attrib.txt (LONG memcpy PLT calls in Program::spell)
+guards_C2_pattern_onebyte	pattern-x32 / onebyte-x32 w=3 lent	wall_ratio_vs_C0	0.9590_[0.9388,0.9795]_pattern_0.9429_onebyte	results/stage2_guards.tsv (wins only on 100%-RLE1 synthetic guards)
+bonus_C0_vs_v0.5.32_overhead	wikidata-x4 lent w=1,3 vs v0.5.32	wall_cpu_ratio	1.0464_w1_1.0652_w3_wall_1.0458_1.0537_cpu	results/stage2_confirm_x4_lent.tsv (runtime rle_meta checks/layout on non-deferred path)
