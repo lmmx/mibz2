@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "4b34658172e34fe3",
   "custody_deadline": "2026-12-17T21:39:31Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1: independent review of #3631 at exact head f73b33de (benchmark busy-check/settle and release chain, separate verdicts; no merge/deploy/pause change/queue). No refill. native archives=0; verified terminal retirements=0; outstanding custody=0",
+  "reason": "pref swarm, owner bound 1 reached, no refusal: one fresh peer reviewing #3631 at f73b33de (benchmark and release-chain verdicts; no merge/deploy/queue). Custody deadline 21:39:31Z. No refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-17T19:39:31Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-17T19:39:36Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-17T19:39:50Z"
 }
