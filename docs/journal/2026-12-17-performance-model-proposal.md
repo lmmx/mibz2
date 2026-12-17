@@ -219,6 +219,9 @@ explaining them, and a schedule describes the design, not the reason for it.
 
 ## 10. Related work
 
+[A companion entry](2026-12-17-performance-described-by-a-program.md) reads seven later papers in detail
+and draws out what this proposal should take from them.
+
 - [Perl and Weihl, "Performance Assertion Checking"](https://doi.org/10.1145/168619.168630) (SOSP
   1993): expectations about performance, written down and checked against monitoring data.
 - [Adams et al., "Learning to Optimize Halide with Tree Search and Random Programs"](https://doi.org/10.1145/3306346.3322967)
