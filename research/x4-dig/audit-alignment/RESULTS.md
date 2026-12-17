@@ -156,3 +156,81 @@ either build: the interval is below 1 in both. Zero-filling is moved, as that re
 said, but trap and page-table work is removed: ~203k fewer faults at ~0.4-0.5 µs each.
 The x4 ledger's own reading, that provisioning is mostly zero-fill, is right in
 proportion. The remainder is still ~4-5% of in-API core-ms on this guest.
+
+## Round 3: paid prototype on the real baseline (v0.5.33), composed with paired-gap
+
+Round 2 measured huge pages on the #3604 candidate role (0.5.31-based). Round 3 puts the
+same advice into v0.5.33's own destination allocation (`src/demand_zero.rs::try_zeroed`,
+called once per decode from `placed/contiguous/budget.rs:57` for the fixed-capacity whole
+destination; smaller allocations have no 2 MiB-aligned interior and get no advice). It is
+toggled by `LEDGER_THP` in the same binary, so plain and huge-page arms share code layout.
+Staged trees `QT` (Q + toggle) and `HT` (round-1 H + toggle), default and JCC-32B, all eight
+configurations `VERIFY_OK` (838,800,784 B exact, 11/11 malformed parity). Everything is
+charged: the `madvise` runs inside the timed call, and kernel zeroing and faults land in
+in-API sys.
+
+W=4, n = 24 rounds, reps 3 (`raw/r3-w4.jsonl`, `raw/r3-w4-score.txt`):
+
+| arm vs Q (same build) | default CPU (95%) | default API | JCC-32B CPU (95%) | JCC-32B API |
+|---|---|---|---|---|
+| Q + THP | **0.9728 (0.952, 0.991)** 18/24 | 0.9719 (0.954, 0.988) | **0.9725 (0.942, 1.002)** 15/24 | 0.9664 (0.911, 0.990) |
+| H | 1.0258 (0.984, 1.048) | 1.0185 | 1.0020 (0.974, 1.030) | 1.0033 |
+| H + THP | 0.9915 (0.953, 1.006) | 0.9845 | 0.9483 (0.915, 0.979) | 0.9429 |
+
+Q medians: 1804.9 / 1862.3 in-API core-ms, 462.3 / 474.2 ms API (default / JCC-32B).
+Q+THP sys 0.356 -> 0.275 s, user 1.443 -> 1.455 s (default).
+
+W=1, n = 12 rounds (`raw/r3-w1.jsonl`, `raw/r3-w1-score.txt`):
+
+| arm vs Q | default CPU (95%) | JCC-32B CPU (95%) |
+|---|---|---|
+| Q + THP | **0.8867 (0.874, 0.934)** 12/12 | **0.9116 (0.883, 0.942)** 11/12 |
+| H | 0.9726 (0.934, 1.073) | 0.9992 (0.938, 1.039) |
+| H + THP | 0.8969 (0.869, 0.954) | 0.8874 (0.865, 0.948) |
+
+At W=1 sys halves (0.305 -> 0.156 s) and user does not rise: huge pages remove ~10% of
+single-worker in-API work. At W=4 the same advice removes only ~2.7%: sys falls less
+(-81 ms summed over four threads) and user rises slightly. The concurrent cost is not
+priced here. Candidates are huge-page allocation and zeroing contention in the kernel
+(zone lock, compaction under `defrag=madvise`) and the first-toucher stall. The x4 ledger's
+`finish_lit` rise (+95 ms) shows the zeroing is serialised on whichever worker touches a
+2 MiB page first. Paired-gap H composes with THP only under JCC-32B at W=4; the two
+levers do not clearly add.
+
+**Verdict.** Whole-destination `MADV_HUGEPAGE` in the library is a measured, paid
+-2.7% in-API core-ms at W=4 (default interval below 1; JCC-32B upper bound 1.002) and
+-9 to -11% at W=1 on v0.5.33 on this VM. That reverses the 17 December "NO GAIN" verdict
+here, and supports direct-route-wall-ledger's 0.969. It falls short of 10% at the
+contended occupancy that matters for the i9 wall.
+
+## Summary for ranking
+
+| idea (one line) | measured ceiling, % of in-API core-ms (default / JCC-32B) | paid result | cost that killed it | what could still be wrong | i9 test it deserves |
+|---|---|---|---|---|---|
+| Re-open #3629 P0 (hoisted #3449 paired-gap, claimed -5% W=4) | layout-free work: -2.18% Ir (x1, W=1); W=1 timed -2.0% / -1.7% | W=4 n=45: 0.997 (0.979, 1.029) / 1.002 (0.970, 1.017): the -5% is **not reproduced** | no new cost: the gain was never 5% of work; elimination savings (-160 M Ir) are repaid by +67 M in the helper | different VM from #3629's (Emerald Rapids, no erratum); W=4 noise ±3% cannot resolve a 2% effect | only bundled: P0/H with THP in one i9 screen; alone it is ≤2% and not worth an i9 slot |
+| Re-open #3627 H (unhoisted #3449, STOP 1.0052) | -2.94% Ir; W=1 -1.8% / -5.0% | W=4: 1.009 / 0.977 (round 1, n=45); 1.026 / 1.002 (round 3, n=24): no W=4 gain | W=4 nothing measurable; work cut too small against contention noise | H vs P0 differ only in one load's placement; differences between them are layout/noise | as above |
+| Re-open #3629 M1 (strip-chain precollapse, STOP neutral) | -1.69% Ir; W=1 0.964 (n=9) / 0.979 | W=4 n=21: 1.013 / 0.992, straddles 1 | random-access discovery (Ir-invisible) cancels the elimination saving, as #3629 found | small n | none |
+| Re-open x4-core-ms-ledger arm H "whole-destination MADV_HUGEPAGE: NO GAIN" | #3604 qbase role, W=4 n=24 paired: 0.961 (0.927, 0.981) / 0.947 (0.935, 0.992) | **v0.5.33 paid, W=4 n=24: 0.973 (0.952, 0.991) / 0.973 (0.942, 1.002); W=1: 0.887 / 0.912. Verdict reversed on this host** | at W=4, concurrent huge-page zeroing/allocation (first-toucher stall, `finish_lit` +95 ms, user +12 ms) eats most of the W=1 gain | THP availability and split on the i9 kernel (`enabled`/`defrag` modes); whether 10 workers contend more than 4; zeroing vs trap split on bare metal (owned by #3478's registration) | registered paired i9 x4 10T screen of v0.5.33 vs v0.5.33 + library `MADV_HUGEPAGE` on the fixed-capacity destination, recording sys_s, minflt, AnonHugePages and the THP mode; add W=1 and W=4 cells to see whether contention grows with workers |
+| Re-check 17 Dec stage shares under JCC-32B | shares move <0.5 pp; JCC/default core-ms 0.995 (0.974, 1.020) | n/a (attribution) | n/a | the Skylake-family VM did carry an 8.7% `spell` penalty (#3630), so shares taken there overstate writing by a few points; this host does not | none needed: the i9 carries the silicon fix (#1119) |
+
+Cross-cutting result: **this VM (Emerald Rapids, model 207) shows no JCC-32B penalty for Qbase**
+(Q jcc/default 0.986 to 1.010 across every pass). #3630's 8.7% trap is a property of the
+Skylake-family VM, not of the code. On this host default builds are already i9-like with
+respect to the erratum. Future default-only VM claims should record the CPU model. A
+default-build gain on a Skylake-family VM is suspect up to ~9%. On an erratum-free VM,
+layout noise is the only residual difference between the two builds.
+
+### Untested verdicts, ranked by best case (see IDEAS.md for reasoning)
+
+1. #3630's untested next step: LONG-only inline copy keeping `Q::spell`'s branchless literal
+   loop. `__memcpy_avx_unaligned_erms` is 11.3% of Qbase Ir (398 M of 3.54 G, x1 W=1,
+   `raw/cachegrind/Q.log`). That is the ceiling for every memcpy caller, not only LONG words,
+   and Ir overstates a vectorised copy's time. Best case ≤2.5%.
+2. #3627 R1G gap-only pre-construction rescue (CPU 1.0215): -26 ms downstream against +44 ms
+   discovery; best case ~0.9%.
+3. dead-end 101 default-a5a6a-fast-build (JCC 0.94 at 4W, STOP on a margin bar): its guard
+   zone (`OVF_BIT`, `EPOCH`) is in `src/open/outq.rs` now, so it has probably landed in
+   another form; first pass ~9% of core-ms; best case ~0.5%.
+4. dead-ends 136 (wide lanes), 81 (two-lane Huffman), 108 (two-cursor scan), 166
+   (CompactFlat pool), 123 (RLE1 piece summary): each ≤0.5% of x4 core-ms on the Qbase
+   direct route, or superseded.
