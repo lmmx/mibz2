@@ -11,4 +11,4 @@ question = "After the deferred interval tour (#3604 qbase, 146.76 ms on i9 Wikid
 draws_on = ["514ac11d6567bcfd052d1c0216389a8c47371017:src/placed/contiguous.rs"]
 checkpoint = "research/qbase-wall-budget"
 base = "75a271587f69650d0edb22b3506b7e887f7a42dd"
-released = false
+released = true
