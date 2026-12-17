@@ -301,8 +301,28 @@ three-team policy came from it). Every release gets one.
      History hero's **Whole-output decode_parallel** view must then open on the new release
      against the last, in a fresh and a returning browser profile, and switching between it and
      Release scaling must keep each view's own run. The two records are never combined.
+   - **Whole-output Wikidata ×4.** Reuse the release's `bench-release-decode-parallel-x4`
+     comparison between the two published Rust tags. If it has yet to run, queue it as above
+     with the two Rust tags pinned in `refs=` and the standard unrestricted 10- and 20-thread
+     grid. After the successful attempt is archived, fetch master, the evidence branch and the
+     Rust release tags, then run the recorder during the ordinary History readback:
+
+     ```sh
+     git fetch origin master evidence:refs/remotes/origin/evidence 'refs/tags/v*:refs/tags/v*'
+     python3 docs/scripts/record_release_x4.py --require "$RELEASE_TAG"
+     ```
+
+     Set `RELEASE_TAG` to the newly published Rust tag. The recorder discovers all attempts
+     under the recipe's receipts, validates the tag pins, archive SHA-256, affinity, complete
+     paired samples and output hash, then saves the original archives and their provenance under
+     `bench/release-decode-parallel-x4/`. Include any new directories in the release's History
+     recording PR. The site plots `api_s` for the complete allocation and return of the vector.
+     The explicit `--require` check and verification of the new tag in the live **Whole-output
+     ×4** view complete this part of post-release reporting. If either check is missing, keep
+     reporting open and record the gap under step 3. This check applies after publication.
+
    - **The public in-memory reader too** (owner direction, 14 December 2026, #3378). Queue
-     `bench-release-in-memory` beside them, the same way (its queue line and ready tag at the tag
+     `bench-release-in-memory` beside them, the same way (its queue line and ready tag at the queue PR’s merge
      commit). It times the release's `BzReader::parallel_in_memory`, read and lent, against
      `BzReader::parallel` over the same bytes in memory, on Wikidata ×1 and ×4 at the release's
      thread grid. When its evidence lands, verify it the same way and copy its `recorded/`
