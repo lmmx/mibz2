@@ -1,0 +1,1974 @@
+{
+  "tables": {
+    "wikidata": {
+      "default": {
+        "B0_baseline_par": {
+          "call0_total_ms": [
+            562.6,
+            528.6,
+            582.5
+          ],
+          "call0_decode_ms": [
+            537.6,
+            496.9,
+            543.0
+          ],
+          "repeat_total_ms": [
+            516.1,
+            504.2,
+            516.8
+          ],
+          "repeat_decode_ms": [
+            479.4,
+            470.7,
+            489.1
+          ],
+          "repeat_drop_ms": [
+            29.2,
+            26.0,
+            32.6
+          ],
+          "paired_repeat_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_B1": [
+            0.6825,
+            0.6025,
+            0.6854
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B1": [
+            0.688,
+            0.5461,
+            0.7552
+          ],
+          "paired_repeat_vs_O4k": [
+            1.2979,
+            1.2176,
+            1.3713
+          ],
+          "call0_minflt": 60648,
+          "repeat_minflt": 59285,
+          "call0_utime_ms": 980.8,
+          "call0_stime_ms": 172.0,
+          "repeat_utime_ms": 958.3,
+          "repeat_stime_ms": 185.9,
+          "peak_rss_mb": 283.2,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "B1_fresh_direct": {
+          "call0_total_ms": [
+            817.8,
+            783.7,
+            961.0
+          ],
+          "call0_decode_ms": [
+            785.0,
+            768.8,
+            941.5
+          ],
+          "repeat_total_ms": [
+            785.8,
+            757.2,
+            836.9
+          ],
+          "repeat_decode_ms": [
+            768.6,
+            733.1,
+            807.9
+          ],
+          "repeat_drop_ms": [
+            28.9,
+            25.1,
+            31.2
+          ],
+          "paired_repeat_vs_B0": [
+            1.4652,
+            1.4589,
+            1.6598
+          ],
+          "paired_repeat_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.5293,
+            1.5152,
+            1.7164
+          ],
+          "paired_call0_vs_B0": [
+            1.4535,
+            1.3241,
+            1.8311
+          ],
+          "paired_call0_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_O4k": [
+            2.021,
+            2.0093,
+            2.1755
+          ],
+          "call0_minflt": 62526,
+          "repeat_minflt": 63181,
+          "call0_utime_ms": 961.5,
+          "call0_stime_ms": 197.0,
+          "repeat_utime_ms": 969.2,
+          "repeat_stime_ms": 185.0,
+          "peak_rss_mb": 266.8,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_4k": {
+          "call0_total_ms": [
+            511.2,
+            488.5,
+            558.7
+          ],
+          "call0_decode_ms": [
+            511.2,
+            488.5,
+            558.7
+          ],
+          "repeat_total_ms": [
+            397.6,
+            376.8,
+            414.1
+          ],
+          "repeat_decode_ms": [
+            397.6,
+            376.8,
+            414.1
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.7705,
+            0.7292,
+            0.8213
+          ],
+          "paired_repeat_vs_B1": [
+            0.4948,
+            0.4597,
+            0.4977
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8129,
+            0.7861,
+            0.8798
+          ],
+          "paired_call0_vs_B0": [
+            0.8773,
+            0.8546,
+            0.9087
+          ],
+          "paired_call0_vs_B1": [
+            0.6252,
+            0.4791,
+            0.6333
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "call0_minflt": 56656,
+          "repeat_minflt": 5329,
+          "call0_utime_ms": 1001.0,
+          "call0_stime_ms": 112.0,
+          "repeat_utime_ms": 901.0,
+          "repeat_stime_ms": 21.5,
+          "peak_rss_mb": 244.1,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_thp": {
+          "call0_total_ms": [
+            1286.6,
+            1277.7,
+            1345.4
+          ],
+          "call0_decode_ms": [
+            1286.6,
+            1277.7,
+            1345.4
+          ],
+          "repeat_total_ms": [
+            398.9,
+            372.0,
+            424.8
+          ],
+          "repeat_decode_ms": [
+            398.9,
+            372.0,
+            424.8
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.791,
+            0.7208,
+            0.8219
+          ],
+          "paired_repeat_vs_B1": [
+            0.4766,
+            0.4622,
+            0.5272
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8474,
+            0.7605,
+            0.886
+          ],
+          "paired_call0_vs_B0": [
+            2.2868,
+            1.9544,
+            2.3095
+          ],
+          "paired_call0_vs_B1": [
+            1.5733,
+            1.1954,
+            1.6304
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9632,
+            0.9578,
+            1.0055
+          ],
+          "call0_minflt": 5693,
+          "repeat_minflt": 6377,
+          "call0_utime_ms": 944.5,
+          "call0_stime_ms": 1515.4,
+          "repeat_utime_ms": 883.5,
+          "repeat_stime_ms": 29.5,
+          "peak_rss_mb": 243.5,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "P_slab_4k_madv_free": {
+          "call0_total_ms": [
+            633.6,
+            506.7,
+            699.4
+          ],
+          "call0_decode_ms": [
+            604.4,
+            492.1,
+            669.7
+          ],
+          "repeat_total_ms": [
+            406.5,
+            383.7,
+            460.2
+          ],
+          "repeat_decode_ms": [
+            400.3,
+            377.1,
+            457.6
+          ],
+          "repeat_drop_ms": [
+            4.5,
+            2.8,
+            6.6
+          ],
+          "paired_repeat_vs_B0": [
+            0.7878,
+            0.7425,
+            0.9127
+          ],
+          "paired_repeat_vs_B1": [
+            0.5499,
+            0.5067,
+            0.5762
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8184,
+            0.7865,
+            0.9685
+          ],
+          "paired_call0_vs_B0": [
+            1.1261,
+            0.9162,
+            1.2566
+          ],
+          "paired_call0_vs_B1": [
+            0.7277,
+            0.6465,
+            0.7748
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0224,
+            1.0182,
+            1.1113
+          ],
+          "call0_minflt": 56664,
+          "repeat_minflt": 5963,
+          "call0_utime_ms": 995.7,
+          "call0_stime_ms": 139.8,
+          "repeat_utime_ms": 916.5,
+          "repeat_stime_ms": 33.0,
+          "peak_rss_mb": 243.1,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 200.0,
+          "fallbacks": 0
+        },
+        "P_slab_thp_madv_free": {
+          "call0_total_ms": [
+            1077.0,
+            505.3,
+            1121.5
+          ],
+          "call0_decode_ms": [
+            1076.5,
+            504.8,
+            1121.0
+          ],
+          "repeat_total_ms": [
+            371.3,
+            315.2,
+            375.2
+          ],
+          "repeat_decode_ms": [
+            371.2,
+            315.1,
+            375.0
+          ],
+          "repeat_drop_ms": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "paired_repeat_vs_B0": [
+            0.7083,
+            0.6251,
+            0.7196
+          ],
+          "paired_repeat_vs_B1": [
+            0.4855,
+            0.3766,
+            0.4955
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7518,
+            0.6695,
+            0.7589
+          ],
+          "paired_call0_vs_B0": [
+            1.9252,
+            0.8982,
+            2.0514
+          ],
+          "paired_call0_vs_B1": [
+            1.1206,
+            0.6179,
+            1.4539
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9339,
+            0.7612,
+            0.9955
+          ],
+          "call0_minflt": 5518,
+          "repeat_minflt": 6182,
+          "call0_utime_ms": 928.2,
+          "call0_stime_ms": 1012.1,
+          "repeat_utime_ms": 889.4,
+          "repeat_stime_ms": 20.9,
+          "peak_rss_mb": 244.2,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 200.0,
+          "fallbacks": 0
+        },
+        "P_slab_thp_warm": {
+          "call0_total_ms": [
+            465.5,
+            385.7,
+            489.4
+          ],
+          "call0_decode_ms": [
+            465.5,
+            385.7,
+            489.4
+          ],
+          "repeat_total_ms": [
+            359.2,
+            296.1,
+            363.1
+          ],
+          "repeat_decode_ms": [
+            359.2,
+            296.1,
+            363.1
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.6961,
+            0.6119,
+            0.7026
+          ],
+          "paired_repeat_vs_B1": [
+            0.4796,
+            0.3367,
+            0.4922
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7345,
+            0.6426,
+            0.7574
+          ],
+          "paired_call0_vs_B0": [
+            0.7487,
+            0.7348,
+            0.8275
+          ],
+          "paired_call0_vs_B1": [
+            0.4717,
+            0.4013,
+            0.5693
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9035,
+            0.6804,
+            0.9636
+          ],
+          "call0_minflt": 5652,
+          "repeat_minflt": 6346,
+          "call0_utime_ms": 936.1,
+          "call0_stime_ms": 66.3,
+          "repeat_utime_ms": 893.3,
+          "repeat_stime_ms": 22.7,
+          "peak_rss_mb": 243.9,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        }
+      },
+      "jcc32b": {
+        "B0_baseline_par": {
+          "call0_total_ms": [
+            505.7,
+            480.1,
+            531.3
+          ],
+          "call0_decode_ms": [
+            458.1,
+            439.6,
+            486.1
+          ],
+          "repeat_total_ms": [
+            471.6,
+            452.5,
+            517.5
+          ],
+          "repeat_decode_ms": [
+            444.5,
+            411.1,
+            483.4
+          ],
+          "repeat_drop_ms": [
+            33.5,
+            31.9,
+            35.9
+          ],
+          "paired_repeat_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_B1": [
+            0.5853,
+            0.5676,
+            0.6971
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B1": [
+            0.6411,
+            0.5423,
+            0.6727
+          ],
+          "paired_repeat_vs_O4k": [
+            1.3816,
+            1.3581,
+            1.5427
+          ],
+          "call0_minflt": 60807,
+          "repeat_minflt": 59836,
+          "call0_utime_ms": 900.0,
+          "call0_stime_ms": 226.2,
+          "repeat_utime_ms": 937.8,
+          "repeat_stime_ms": 199.5,
+          "peak_rss_mb": 282.4,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "B1_fresh_direct": {
+          "call0_total_ms": [
+            778.3,
+            751.7,
+            885.3
+          ],
+          "call0_decode_ms": [
+            751.2,
+            706.7,
+            841.7
+          ],
+          "repeat_total_ms": [
+            729.4,
+            712.0,
+            797.3
+          ],
+          "repeat_decode_ms": [
+            700.6,
+            694.6,
+            764.2
+          ],
+          "repeat_drop_ms": [
+            26.9,
+            17.7,
+            30.1
+          ],
+          "paired_repeat_vs_B0": [
+            1.7084,
+            1.4346,
+            1.7617
+          ],
+          "paired_repeat_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.7993,
+            1.4607,
+            1.8589
+          ],
+          "paired_call0_vs_B0": [
+            1.5598,
+            1.4866,
+            1.8441
+          ],
+          "paired_call0_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_O4k": [
+            2.3201,
+            2.2131,
+            2.4602
+          ],
+          "call0_minflt": 62544,
+          "repeat_minflt": 63268,
+          "call0_utime_ms": 911.8,
+          "call0_stime_ms": 191.7,
+          "repeat_utime_ms": 917.1,
+          "repeat_stime_ms": 192.7,
+          "peak_rss_mb": 266.2,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_4k": {
+          "call0_total_ms": [
+            453.3,
+            442.9,
+            458.7
+          ],
+          "call0_decode_ms": [
+            453.3,
+            442.9,
+            458.7
+          ],
+          "repeat_total_ms": [
+            306.9,
+            305.7,
+            369.9
+          ],
+          "repeat_decode_ms": [
+            306.9,
+            305.7,
+            369.9
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.7238,
+            0.6482,
+            0.7363
+          ],
+          "paired_repeat_vs_B1": [
+            0.431,
+            0.4065,
+            0.4519
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7749,
+            0.6877,
+            0.7949
+          ],
+          "paired_call0_vs_B0": [
+            0.8531,
+            0.8214,
+            0.9775
+          ],
+          "paired_call0_vs_B1": [
+            0.5893,
+            0.5525,
+            0.6267
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "call0_minflt": 56719,
+          "repeat_minflt": 5399,
+          "call0_utime_ms": 974.7,
+          "call0_stime_ms": 80.9,
+          "repeat_utime_ms": 855.3,
+          "repeat_stime_ms": 23.3,
+          "peak_rss_mb": 244.6,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_thp": {
+          "call0_total_ms": [
+            1118.7,
+            997.2,
+            1200.7
+          ],
+          "call0_decode_ms": [
+            1118.7,
+            997.2,
+            1200.7
+          ],
+          "repeat_total_ms": [
+            384.6,
+            327.0,
+            397.8
+          ],
+          "repeat_decode_ms": [
+            384.6,
+            327.0,
+            397.8
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.6935,
+            0.6916,
+            0.7763
+          ],
+          "paired_repeat_vs_B1": [
+            0.4834,
+            0.4286,
+            0.4989
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7466,
+            0.7358,
+            0.8311
+          ],
+          "paired_call0_vs_B0": [
+            2.469,
+            1.9249,
+            2.501
+          ],
+          "paired_call0_vs_B1": [
+            1.3562,
+            1.2948,
+            1.5828
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0725,
+            1.0699,
+            1.0753
+          ],
+          "call0_minflt": 5403,
+          "repeat_minflt": 6594,
+          "call0_utime_ms": 894.2,
+          "call0_stime_ms": 1339.6,
+          "repeat_utime_ms": 849.5,
+          "repeat_stime_ms": 21.1,
+          "peak_rss_mb": 244.3,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "P_slab_4k_madv_free": {
+          "call0_total_ms": [
+            499.3,
+            485.7,
+            587.3
+          ],
+          "call0_decode_ms": [
+            467.0,
+            461.8,
+            574.2
+          ],
+          "repeat_total_ms": [
+            365.2,
+            352.3,
+            387.4
+          ],
+          "repeat_decode_ms": [
+            363.0,
+            350.0,
+            385.5
+          ],
+          "repeat_drop_ms": [
+            2.3,
+            2.2,
+            2.6
+          ],
+          "paired_repeat_vs_B0": [
+            0.7745,
+            0.7663,
+            0.8404
+          ],
+          "paired_repeat_vs_B1": [
+            0.483,
+            0.464,
+            0.4859
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8205,
+            0.8167,
+            0.8938
+          ],
+          "paired_call0_vs_B0": [
+            1.0992,
+            1.0118,
+            1.1019
+          ],
+          "paired_call0_vs_B1": [
+            0.5564,
+            0.5487,
+            0.7064
+          ],
+          "paired_repeat_vs_O4k": [
+            1.1611,
+            1.0472,
+            1.1884
+          ],
+          "call0_minflt": 56637,
+          "repeat_minflt": 5998,
+          "call0_utime_ms": 965.5,
+          "call0_stime_ms": 102.9,
+          "repeat_utime_ms": 879.9,
+          "repeat_stime_ms": 28.8,
+          "peak_rss_mb": 244.1,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 200.0,
+          "fallbacks": 0
+        },
+        "P_slab_thp_madv_free": {
+          "call0_total_ms": [
+            898.1,
+            839.3,
+            1013.9
+          ],
+          "call0_decode_ms": [
+            897.4,
+            838.9,
+            1013.5
+          ],
+          "repeat_total_ms": [
+            338.0,
+            294.7,
+            457.4
+          ],
+          "repeat_decode_ms": [
+            337.9,
+            294.5,
+            457.4
+          ],
+          "repeat_drop_ms": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "paired_repeat_vs_B0": [
+            0.7071,
+            0.6532,
+            1.0047
+          ],
+          "paired_repeat_vs_B1": [
+            0.4139,
+            0.3925,
+            0.5738
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7628,
+            0.6991,
+            1.0656
+          ],
+          "paired_call0_vs_B0": [
+            1.8707,
+            1.6599,
+            1.9082
+          ],
+          "paired_call0_vs_B1": [
+            1.0144,
+            0.9359,
+            1.1165
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9657,
+            0.9602,
+            1.2366
+          ],
+          "call0_minflt": 5556,
+          "repeat_minflt": 6169,
+          "call0_utime_ms": 900.6,
+          "call0_stime_ms": 783.6,
+          "repeat_utime_ms": 850.7,
+          "repeat_stime_ms": 25.9,
+          "peak_rss_mb": 244.0,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 200.0,
+          "fallbacks": 0
+        },
+        "P_slab_thp_warm": {
+          "call0_total_ms": [
+            752.0,
+            434.9,
+            1089.4
+          ],
+          "call0_decode_ms": [
+            752.0,
+            434.9,
+            1089.4
+          ],
+          "repeat_total_ms": [
+            298.5,
+            294.4,
+            420.2
+          ],
+          "repeat_decode_ms": [
+            298.5,
+            294.4,
+            420.2
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.7065,
+            0.5385,
+            0.9284
+          ],
+          "paired_repeat_vs_B1": [
+            0.4135,
+            0.4093,
+            0.527
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.7627,
+            0.5765,
+            0.9885
+          ],
+          "paired_call0_vs_B0": [
+            1.6598,
+            0.7718,
+            2.0503
+          ],
+          "paired_call0_vs_B1": [
+            1.0056,
+            0.5587,
+            1.0641
+          ],
+          "paired_repeat_vs_O4k": [
+            1.007,
+            0.9594,
+            1.1358
+          ],
+          "call0_minflt": 5638,
+          "repeat_minflt": 5892,
+          "call0_utime_ms": 894.5,
+          "call0_stime_ms": 227.7,
+          "repeat_utime_ms": 858.4,
+          "repeat_stime_ms": 22.2,
+          "peak_rss_mb": 244.8,
+          "anon_huge_mb": 200.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        }
+      }
+    },
+    "text_x4": {
+      "default": {
+        "B0_baseline_par": {
+          "call0_total_ms": [
+            641.7,
+            633.6,
+            648.6
+          ],
+          "call0_decode_ms": [
+            625.0,
+            624.3,
+            626.9
+          ],
+          "repeat_total_ms": [
+            643.8,
+            592.7,
+            785.2
+          ],
+          "repeat_decode_ms": [
+            633.1,
+            577.1,
+            746.9
+          ],
+          "repeat_drop_ms": [
+            16.3,
+            12.8,
+            18.5
+          ],
+          "paired_repeat_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_B1": [
+            0.407,
+            0.364,
+            0.4199
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B1": [
+            0.4406,
+            0.3509,
+            0.4668
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9839,
+            0.8762,
+            1.0602
+          ],
+          "call0_minflt": 51762,
+          "repeat_minflt": 42733,
+          "call0_utime_ms": 1210.4,
+          "call0_stime_ms": 172.5,
+          "repeat_utime_ms": 1216.8,
+          "repeat_stime_ms": 123.6,
+          "peak_rss_mb": 281.2,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "B1_fresh_direct": {
+          "call0_total_ms": [
+            1574.4,
+            1456.5,
+            1805.6
+          ],
+          "call0_decode_ms": [
+            1551.7,
+            1445.3,
+            1782.2
+          ],
+          "repeat_total_ms": [
+            1534.4,
+            1411.5,
+            1768.5
+          ],
+          "repeat_decode_ms": [
+            1510.1,
+            1393.5,
+            1751.4
+          ],
+          "repeat_drop_ms": [
+            17.1,
+            16.8,
+            18.9
+          ],
+          "paired_repeat_vs_B0": [
+            2.4572,
+            2.3815,
+            2.747
+          ],
+          "paired_repeat_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_decode_vs_B0": [
+            2.498,
+            2.4148,
+            2.7665
+          ],
+          "paired_call0_vs_B0": [
+            2.2697,
+            2.1424,
+            2.8497
+          ],
+          "paired_call0_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_O4k": [
+            2.4069,
+            2.3432,
+            2.6198
+          ],
+          "call0_minflt": 94204,
+          "repeat_minflt": 72295,
+          "call0_utime_ms": 2229.8,
+          "call0_stime_ms": 276.2,
+          "repeat_utime_ms": 2214.4,
+          "repeat_stime_ms": 234.8,
+          "peak_rss_mb": 311.0,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 25
+        },
+        "O_slice_4k": {
+          "call0_total_ms": [
+            742.9,
+            603.6,
+            791.9
+          ],
+          "call0_decode_ms": [
+            742.9,
+            603.6,
+            791.9
+          ],
+          "repeat_total_ms": [
+            602.4,
+            585.7,
+            734.8
+          ],
+          "repeat_decode_ms": [
+            602.4,
+            585.7,
+            734.8
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            1.0164,
+            0.9433,
+            1.1413
+          ],
+          "paired_repeat_vs_B1": [
+            0.4155,
+            0.3817,
+            0.4268
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.0438,
+            0.9916,
+            1.1606
+          ],
+          "paired_call0_vs_B0": [
+            1.2317,
+            1.1577,
+            1.2498
+          ],
+          "paired_call0_vs_B1": [
+            0.5101,
+            0.4386,
+            0.5749
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "call0_minflt": 42941,
+          "repeat_minflt": 9645,
+          "call0_utime_ms": 1185.7,
+          "call0_stime_ms": 129.2,
+          "repeat_utime_ms": 1161.1,
+          "repeat_stime_ms": 38.5,
+          "peak_rss_mb": 201.0,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_thp": {
+          "call0_total_ms": [
+            1202.2,
+            1034.6,
+            1218.3
+          ],
+          "call0_decode_ms": [
+            1202.2,
+            1034.6,
+            1218.3
+          ],
+          "repeat_total_ms": [
+            614.9,
+            533.7,
+            618.2
+          ],
+          "repeat_decode_ms": [
+            614.9,
+            533.7,
+            618.2
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.9551,
+            0.7873,
+            1.1344
+          ],
+          "paired_repeat_vs_B1": [
+            0.3477,
+            0.3443,
+            0.4763
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.9713,
+            0.8277,
+            1.165
+          ],
+          "paired_call0_vs_B0": [
+            1.8784,
+            1.8735,
+            1.937
+          ],
+          "paired_call0_vs_B1": [
+            0.6797,
+            0.6544,
+            0.8254
+          ],
+          "paired_repeat_vs_O4k": [
+            0.902,
+            0.8369,
+            1.0442
+          ],
+          "call0_minflt": 11899,
+          "repeat_minflt": 9914,
+          "call0_utime_ms": 1146.7,
+          "call0_stime_ms": 1007.0,
+          "repeat_utime_ms": 1163.6,
+          "repeat_stime_ms": 38.2,
+          "peak_rss_mb": 201.4,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "P_slab_4k_madv_free": {
+          "call0_total_ms": [
+            615.1,
+            614.3,
+            644.4
+          ],
+          "call0_decode_ms": [
+            606.8,
+            605.8,
+            628.3
+          ],
+          "repeat_total_ms": [
+            528.0,
+            524.4,
+            568.8
+          ],
+          "repeat_decode_ms": [
+            524.3,
+            522.8,
+            567.1
+          ],
+          "repeat_drop_ms": [
+            1.6,
+            1.5,
+            1.7
+          ],
+          "paired_repeat_vs_B0": [
+            0.8201,
+            0.7244,
+            1.097
+          ],
+          "paired_repeat_vs_B1": [
+            0.3417,
+            0.2985,
+            0.4606
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8281,
+            0.7592,
+            1.124
+          ],
+          "paired_call0_vs_B0": [
+            1.0041,
+            0.9484,
+            1.0813
+          ],
+          "paired_call0_vs_B1": [
+            0.3902,
+            0.3795,
+            0.4424
+          ],
+          "paired_repeat_vs_O4k": [
+            0.8953,
+            0.768,
+            1.0227
+          ],
+          "call0_minflt": 42840,
+          "repeat_minflt": 9987,
+          "call0_utime_ms": 1214.7,
+          "call0_stime_ms": 127.3,
+          "repeat_utime_ms": 1182.4,
+          "repeat_stime_ms": 42.7,
+          "peak_rss_mb": 199.8,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 121.1,
+          "fallbacks": 0
+        },
+        "P_slab_thp_madv_free": {
+          "call0_total_ms": [
+            1062.1,
+            689.8,
+            1102.4
+          ],
+          "call0_decode_ms": [
+            1061.5,
+            689.3,
+            1101.8
+          ],
+          "repeat_total_ms": [
+            554.0,
+            515.2,
+            584.6
+          ],
+          "repeat_decode_ms": [
+            553.9,
+            515.1,
+            584.5
+          ],
+          "repeat_drop_ms": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "paired_repeat_vs_B0": [
+            0.791,
+            0.7863,
+            0.9863
+          ],
+          "paired_repeat_vs_B1": [
+            0.3611,
+            0.2879,
+            0.4142
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8265,
+            0.8043,
+            1.0128
+          ],
+          "paired_call0_vs_B0": [
+            1.3503,
+            1.0749,
+            1.6997
+          ],
+          "paired_call0_vs_B1": [
+            0.5548,
+            0.4736,
+            0.7415
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9459,
+            0.8336,
+            0.9704
+          ],
+          "call0_minflt": 11615,
+          "repeat_minflt": 7511,
+          "call0_utime_ms": 1140.0,
+          "call0_stime_ms": 846.0,
+          "repeat_utime_ms": 1145.0,
+          "repeat_stime_ms": 34.5,
+          "peak_rss_mb": 200.7,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 121.1,
+          "fallbacks": 0
+        },
+        "P_slab_thp_warm": {
+          "call0_total_ms": [
+            675.7,
+            639.8,
+            816.1
+          ],
+          "call0_decode_ms": [
+            675.7,
+            639.8,
+            816.1
+          ],
+          "repeat_total_ms": [
+            600.6,
+            520.6,
+            602.1
+          ],
+          "repeat_decode_ms": [
+            600.6,
+            520.6,
+            602.1
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.8317,
+            0.7908,
+            1.0134
+          ],
+          "paired_repeat_vs_B1": [
+            0.3924,
+            0.2973,
+            0.4255
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8744,
+            0.8042,
+            1.0408
+          ],
+          "paired_call0_vs_B0": [
+            1.2038,
+            0.997,
+            1.2584
+          ],
+          "paired_call0_vs_B1": [
+            0.4393,
+            0.4292,
+            0.5233
+          ],
+          "paired_repeat_vs_O4k": [
+            0.9971,
+            0.8817,
+            1.0186
+          ],
+          "call0_minflt": 11646,
+          "repeat_minflt": 9586,
+          "call0_utime_ms": 1174.1,
+          "call0_stime_ms": 136.3,
+          "repeat_utime_ms": 1181.5,
+          "repeat_stime_ms": 32.6,
+          "peak_rss_mb": 201.2,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        }
+      },
+      "jcc32b": {
+        "B0_baseline_par": {
+          "call0_total_ms": [
+            697.7,
+            546.8,
+            737.7
+          ],
+          "call0_decode_ms": [
+            672.7,
+            538.4,
+            713.4
+          ],
+          "repeat_total_ms": [
+            549.8,
+            464.5,
+            721.8
+          ],
+          "repeat_decode_ms": [
+            536.1,
+            453.4,
+            699.8
+          ],
+          "repeat_drop_ms": [
+            10.8,
+            10.4,
+            20.2
+          ],
+          "paired_repeat_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_B1": [
+            0.4539,
+            0.4507,
+            0.4756
+          ],
+          "paired_repeat_decode_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B0": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_call0_vs_B1": [
+            0.4695,
+            0.4657,
+            0.5373
+          ],
+          "paired_repeat_vs_O4k": [
+            1.1354,
+            1.1323,
+            1.5148
+          ],
+          "call0_minflt": 51496,
+          "repeat_minflt": 46196,
+          "call0_utime_ms": 1161.6,
+          "call0_stime_ms": 173.7,
+          "repeat_utime_ms": 1159.5,
+          "repeat_stime_ms": 124.3,
+          "peak_rss_mb": 279.5,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "B1_fresh_direct": {
+          "call0_total_ms": [
+            1298.5,
+            1170.2,
+            1332.2
+          ],
+          "call0_decode_ms": [
+            1280.6,
+            1159.8,
+            1313.8
+          ],
+          "repeat_total_ms": [
+            1211.4,
+            1003.9,
+            1480.8
+          ],
+          "repeat_decode_ms": [
+            1201.5,
+            994.8,
+            1470.4
+          ],
+          "repeat_drop_ms": [
+            10.6,
+            10.4,
+            11.7
+          ],
+          "paired_repeat_vs_B0": [
+            2.2033,
+            2.1027,
+            2.2187
+          ],
+          "paired_repeat_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_decode_vs_B0": [
+            2.2414,
+            2.131,
+            2.2502
+          ],
+          "paired_call0_vs_B0": [
+            2.13,
+            1.8611,
+            2.1474
+          ],
+          "paired_call0_vs_B1": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "paired_repeat_vs_O4k": [
+            2.5016,
+            2.3808,
+            2.874
+          ],
+          "call0_minflt": 94439,
+          "repeat_minflt": 72419,
+          "call0_utime_ms": 2127.4,
+          "call0_stime_ms": 305.1,
+          "repeat_utime_ms": 2151.4,
+          "repeat_stime_ms": 202.0,
+          "peak_rss_mb": 315.5,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 25
+        },
+        "O_slice_4k": {
+          "call0_total_ms": [
+            570.1,
+            553.6,
+            578.8
+          ],
+          "call0_decode_ms": [
+            570.1,
+            553.6,
+            578.8
+          ],
+          "repeat_total_ms": [
+            484.3,
+            476.5,
+            502.7
+          ],
+          "repeat_decode_ms": [
+            484.3,
+            476.5,
+            502.7
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.8808,
+            0.6601,
+            0.8832
+          ],
+          "paired_repeat_vs_B1": [
+            0.3997,
+            0.348,
+            0.42
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.9033,
+            0.6809,
+            0.9047
+          ],
+          "paired_call0_vs_B0": [
+            0.817,
+            0.7847,
+            0.9289
+          ],
+          "paired_call0_vs_B1": [
+            0.4361,
+            0.4345,
+            0.439
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "call0_minflt": 42748,
+          "repeat_minflt": 8627,
+          "call0_utime_ms": 1134.8,
+          "call0_stime_ms": 111.8,
+          "repeat_utime_ms": 1096.6,
+          "repeat_stime_ms": 36.3,
+          "peak_rss_mb": 199.5,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "O_slice_thp": {
+          "call0_total_ms": [
+            996.2,
+            989.8,
+            1049.7
+          ],
+          "call0_decode_ms": [
+            996.2,
+            989.8,
+            1049.7
+          ],
+          "repeat_total_ms": [
+            522.3,
+            515.1,
+            531.0
+          ],
+          "repeat_decode_ms": [
+            522.3,
+            515.1,
+            531.0
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.9365,
+            0.7136,
+            0.95
+          ],
+          "paired_repeat_vs_B1": [
+            0.4312,
+            0.3586,
+            0.4454
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.9594,
+            0.736,
+            0.9743
+          ],
+          "paired_call0_vs_B0": [
+            1.4186,
+            1.3505,
+            1.6358
+          ],
+          "paired_call0_vs_B1": [
+            0.7622,
+            0.7478,
+            0.768
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0786,
+            1.0604,
+            1.081
+          ],
+          "call0_minflt": 12100,
+          "repeat_minflt": 10009,
+          "call0_utime_ms": 1105.5,
+          "call0_stime_ms": 939.0,
+          "repeat_utime_ms": 1115.6,
+          "repeat_stime_ms": 32.9,
+          "peak_rss_mb": 200.6,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        },
+        "P_slab_4k_madv_free": {
+          "call0_total_ms": [
+            621.2,
+            600.5,
+            637.1
+          ],
+          "call0_decode_ms": [
+            613.2,
+            581.3,
+            620.9
+          ],
+          "repeat_total_ms": [
+            540.8,
+            510.2,
+            567.3
+          ],
+          "repeat_decode_ms": [
+            539.1,
+            508.6,
+            563.5
+          ],
+          "repeat_drop_ms": [
+            1.6,
+            1.6,
+            1.7
+          ],
+          "paired_repeat_vs_B0": [
+            0.9279,
+            0.7492,
+            0.955
+          ],
+          "paired_repeat_vs_B1": [
+            0.4211,
+            0.3831,
+            0.4542
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.9487,
+            0.7704,
+            0.9747
+          ],
+          "paired_call0_vs_B0": [
+            0.9132,
+            0.8421,
+            0.9744
+          ],
+          "paired_call0_vs_B1": [
+            0.4663,
+            0.4575,
+            0.4907
+          ],
+          "paired_repeat_vs_O4k": [
+            1.1011,
+            1.0814,
+            1.1349
+          ],
+          "call0_minflt": 42930,
+          "repeat_minflt": 9629,
+          "call0_utime_ms": 1132.3,
+          "call0_stime_ms": 151.5,
+          "repeat_utime_ms": 1133.5,
+          "repeat_stime_ms": 40.4,
+          "peak_rss_mb": 200.8,
+          "anon_huge_mb": 0.0,
+          "lazy_free_mb": 121.1,
+          "fallbacks": 0
+        },
+        "P_slab_thp_madv_free": {
+          "call0_total_ms": [
+            968.3,
+            555.6,
+            999.5
+          ],
+          "call0_decode_ms": [
+            967.6,
+            555.1,
+            998.9
+          ],
+          "repeat_total_ms": [
+            475.9,
+            445.6,
+            486.5
+          ],
+          "repeat_decode_ms": [
+            475.8,
+            445.5,
+            486.5
+          ],
+          "repeat_drop_ms": [
+            0.1,
+            0.1,
+            0.1
+          ],
+          "paired_repeat_vs_B0": [
+            0.8656,
+            0.6741,
+            0.9081
+          ],
+          "paired_repeat_vs_B1": [
+            0.3929,
+            0.3009,
+            0.4319
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.8877,
+            0.6951,
+            0.9301
+          ],
+          "paired_call0_vs_B0": [
+            1.2201,
+            1.0161,
+            1.4628
+          ],
+          "paired_call0_vs_B1": [
+            0.5682,
+            0.477,
+            0.786
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0211,
+            0.9828,
+            1.0282
+          ],
+          "call0_minflt": 12141,
+          "repeat_minflt": 9315,
+          "call0_utime_ms": 1145.0,
+          "call0_stime_ms": 791.2,
+          "repeat_utime_ms": 1106.1,
+          "repeat_stime_ms": 29.9,
+          "peak_rss_mb": 201.2,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 121.1,
+          "fallbacks": 0
+        },
+        "P_slab_thp_warm": {
+          "call0_total_ms": [
+            541.0,
+            513.8,
+            602.9
+          ],
+          "call0_decode_ms": [
+            541.0,
+            513.8,
+            602.9
+          ],
+          "repeat_total_ms": [
+            478.3,
+            464.3,
+            498.7
+          ],
+          "repeat_decode_ms": [
+            478.3,
+            464.3,
+            498.7
+          ],
+          "repeat_drop_ms": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "paired_repeat_vs_B0": [
+            0.907,
+            0.6627,
+            0.9997
+          ],
+          "paired_repeat_vs_B1": [
+            0.4117,
+            0.2931,
+            0.4754
+          ],
+          "paired_repeat_decode_vs_B0": [
+            0.9303,
+            0.6835,
+            1.0241
+          ],
+          "paired_call0_vs_B0": [
+            0.8173,
+            0.7363,
+            0.9895
+          ],
+          "paired_call0_vs_B1": [
+            0.4526,
+            0.3956,
+            0.4646
+          ],
+          "paired_repeat_vs_O4k": [
+            1.0298,
+            1.0039,
+            1.0328
+          ],
+          "call0_minflt": 11752,
+          "repeat_minflt": 9155,
+          "call0_utime_ms": 1126.1,
+          "call0_stime_ms": 104.3,
+          "repeat_utime_ms": 1098.6,
+          "repeat_stime_ms": 36.1,
+          "peak_rss_mb": 201.3,
+          "anon_huge_mb": 122.0,
+          "lazy_free_mb": 0.0,
+          "fallbacks": 0
+        }
+      }
+    }
+  },
+  "refs": {
+    "wikidata": {
+      "bytes": 209700196,
+      "fnv64": "7e03818a3b10adaa"
+    },
+    "text_x4": {
+      "bytes": 127002968,
+      "fnv64": "d88021416de14e45"
+    }
+  },
+  "k4_10repeat": {
+    "default": {
+      "arm": "P_slab_thp_madv_free",
+      "threads": 4,
+      "calls": 11,
+      "bytes": 209700196,
+      "fnv64": "7e03818a3b10adaa",
+      "call0_decode_ms": 1227.286,
+      "call0_drop_ms": 0.513,
+      "call0_total_ms": 1227.799,
+      "call0_minflt": 5562,
+      "call0_utime_ms": 913.61,
+      "call0_stime_ms": 1400.081,
+      "repeat_decode_ms": 309.23,
+      "repeat_drop_ms": 0.134,
+      "repeat_total_ms": 309.347,
+      "repeat_minflt": 5095,
+      "repeat_utime_ms": 879.068,
+      "repeat_stime_ms": 26.59,
+      "repeat_all_minflt": [
+        6482,
+        5158,
+        5662,
+        6001,
+        5017,
+        4459,
+        5095,
+        4721,
+        4011,
+        4463
+      ],
+      "peak_rss_kb": 249032,
+      "anon_huge_kb": 204800,
+      "lazy_free_kb": 204788,
+      "fallbacks": 0
+    },
+    "jcc32b": {
+      "arm": "P_slab_thp_madv_free",
+      "threads": 4,
+      "calls": 11,
+      "bytes": 209700196,
+      "fnv64": "7e03818a3b10adaa",
+      "call0_decode_ms": 497.97,
+      "call0_drop_ms": 4.568,
+      "call0_total_ms": 502.538,
+      "call0_minflt": 5689,
+      "call0_utime_ms": 868.488,
+      "call0_stime_ms": 382.767,
+      "repeat_decode_ms": 295.334,
+      "repeat_drop_ms": 0.137,
+      "repeat_total_ms": 295.473,
+      "repeat_minflt": 5662,
+      "repeat_utime_ms": 837.669,
+      "repeat_stime_ms": 20.145,
+      "repeat_all_minflt": [
+        6225,
+        5333,
+        5481,
+        5838,
+        5137,
+        5884,
+        6199,
+        4961,
+        5612,
+        5662
+      ],
+      "peak_rss_kb": 251316,
+      "anon_huge_kb": 204800,
+      "lazy_free_kb": 204788,
+      "fallbacks": 0
+    }
+  }
+}
