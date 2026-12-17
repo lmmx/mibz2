@@ -1,0 +1,12 @@
+# v0.5.33 (3271d52f) staged + instrument.py + instrument_iet.py, JCC-32B build, direct contiguous
+# attempt (dig_direct), Wikidata x4 (838,800,784 B), W=4 unless noted, thread-CPU ms per stage
+# summed over workers (CLOCK_THREAD_CPUTIME_ID), in-API core-ms from getrusage. 4-vCPU VM
+# (Intel Xeon @ 2.10GHz). Instrumented-timer overhead is included in these numbers.
+W=1 r0: item=195.7 front=151.2 pass1=149.6 fixup=5.2 induce=279.2 wire=74.2 edited=19.1 chase=125.5 emit=617.1 try_program=668.7 | api 1692.2 core 1680.4
+W=4 r0: item=205.8 front=160.5 pass1=159.5 fixup=5.3 induce=302.9 wire=79.2 edited=22.0 chase=145.0 emit=690.8 try_program=734.5 | api 475.7 core 1851.7
+W=4 r2: item=207.3 front=160.8 pass1=164.9 fixup=5.7 induce=296.4 wire=79.9 edited=20.6 chase=149.4 emit=699.3 try_program=740.6 | api 475.9 core 1867.8
+# induce split (W=4, noisier run): build=62.9 elim=178.0 (seal/bands = rest ~75)
+W=4 r1: item=214.8 front=181.1 pass1=179.9 fixup=6.7 induce=316.2 wire=84.6 edited=21.7 chase=158.4 emit=715.2 try_program=793.8 build=62.9 elim=178.0 | api 502.8 core 1972.1
+# counts (cfg dig_count, W=1, x4)
+CNT gg=1789544 gs=1118824 sg=1176528 ss=6590984 gapnodes=4191812 stripnodes=3020084 bands=3311432 litbands=1835964
+# gg = elimination steps where both words are empty (the E0 steps), gs/sg one side empty, ss both strips
