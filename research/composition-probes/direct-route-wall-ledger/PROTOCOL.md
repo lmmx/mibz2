@@ -53,3 +53,15 @@ time over workers; `take` = Σ take-event time; `u = busy / (W × span)`,
 
 A verdict here can at most justify a registered i9 recipe or a production candidate under
 the ordinary gates; it never adopts anything.
+
+## Addendum A — plan split (frozen after the first run's results, before its own timing)
+
+The first run (results/run1-*.jsonl) put both trees WORK-BOUND, so only work removal can
+move the wall. Addendum A splits each `plan` event with `overlay_plan.py` into the Huffman
+item read (event kind 3), the run-route MTF/RLE2 front (kind 4) or the column-route MTF
+(kind 5), and the remainder (inversion, RLE1 plan or Qbase program = plan − 3 − 4/5).
+Cells: both trees, workers ∈ {1, 4}, arm `plain` only, 6 rounds, one warm-up each; same
+input, exactness check, lock and machine. Budget ≤ 2 × 2 × 7 = 28 attempts. Purely
+descriptive: medians of each term's share of call CPU (user + sys) at W = 4, no verdict
+beyond the ledger. The extra timestamps (≈ 3 per block) are an instrument perturbation;
+compare its W = 4 call median with run 1's plain cell and report the difference.
