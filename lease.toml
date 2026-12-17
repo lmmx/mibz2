@@ -1,13 +1,11 @@
-id = "decoder-composition--ten-gbs-four-angles"
-holder = "antigravity"
-instance = "3d55ad5268a08ae9"
-session = "8bc6f116ca36"
-claimed_at = "2026-12-17T17:01:40+00:00"
-expires = "2026-12-17T21:01:40+00:00"
-owned_paths = ["research/composition-probes/ten-gbs-four-angles/"]
-mechanisms = ["whole-decoder-ceiling-oracles", "nt-register-crc-fresh-emit", "direct-mtf-to-tour-bypass", "construction-byproduct-consumers", "challenger-decoder-architecture"]
-programmes = ["decoder-composition"]
-question = "Which of the four post-Qbase angles (intermediate-free construction, by-product fast consumers, NT-store register-CRC fresh output, or a reorganised challenger) clears a >=15% whole-decoder CPU ceiling on Wikidata x4 and yields >=10% measured byte-exact whole-decoder CPU reduction on VM?"
-checkpoint = "research/ten-gbs-four-angles"
-base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
+id = "in-memory-reader-one-block-at-a-time"
+holder = "claude-code"
+instance = "2aed5a31e8e3a798"
+session = "ee22e0f68a50"
+claimed_at = "2026-12-17T18:05:46+00:00"
+expires = "2026-12-17T20:05:46+00:00"
+owned_paths = []
+mechanisms = []
+base = "4d81adaa02ff81e970c7254260a9e911c21d81f0"
 released = false
+purpose = "consolidation"
