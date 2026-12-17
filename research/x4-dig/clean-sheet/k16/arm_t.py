@@ -1,7 +1,9 @@
 """Arms H and T (K16): v0.5.33 with the destination interior advised MADV_HUGEPAGE.
 H: advice only (the x4-core-ms-ledger arm, as a control on this VM).
 T: advice plus the frontier: each huge page populated once, in order, ahead of the spellers
-   (dig_thp.rs); the deferred-tour finish calls ensure() before spelling its interval."""
+   (dig_thp.rs); the deferred-tour finish calls ensure() before spelling its interval.
+P: the frontier without the advice (2 MiB spans of 4 KiB pages populated ahead): decomposes
+   T into "populate ahead, once, in order" and "huge pages"."""
 import sys, pathlib, shutil
 d = pathlib.Path(sys.argv[1]); mode = sys.argv[2]; here = pathlib.Path(__file__).parent
 shutil.copy(here / "dig_thp.rs", d / "src/dig_thp.rs")
@@ -26,7 +28,7 @@ old = """    let mut dst = crate::demand_zero::try_zeroed(shape.capacity)?;
     drop(state);
 """
 new = f"""    let mut dst = crate::demand_zero::try_zeroed(shape.capacity)?;
-    let guard = crate::dig_thp::arm(&mut dst, {'true' if mode == 'T' else 'false'});
+    let guard = crate::dig_thp::arm(&mut dst, {'true' if mode in 'TP' else 'false'}, {'false' if mode == 'P' else 'true'});
     decode.decoders.resize_with(shape.workers, Decoder::default);
     let state = decode.epoch(State::fresh(bits.len()).rebind(&mut dst))?;
     if state.need != 0 {{

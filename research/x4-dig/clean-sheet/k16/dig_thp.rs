@@ -33,7 +33,7 @@ impl Drop for Guard {
 }
 
 /// Advise the interior and arm the frontier (one destination at a time; None otherwise).
-pub(crate) fn arm(dst: &mut [u8], frontier: bool) -> Option<Guard> {
+pub(crate) fn arm(dst: &mut [u8], frontier: bool, advise: bool) -> Option<Guard> {
     if std::env::var_os("DIG_THP_OFF").is_some() {
         return None;
     }
@@ -43,7 +43,7 @@ pub(crate) fn arm(dst: &mut [u8], frontier: bool) -> Option<Guard> {
         return None;
     }
     // SAFETY: advice on whole pages of our own fresh allocation; no contents change
-    if unsafe { madvise(a as *mut _, e - a, MADV_HUGEPAGE) } != 0 {
+    if advise && unsafe { madvise(a as *mut _, e - a, MADV_HUGEPAGE) } != 0 {
         return None;
     }
     if frontier {
