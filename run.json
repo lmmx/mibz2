@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1d22b1e6833fbccf",
   "custody_deadline": "2026-12-17T22:48:56Z",
   "mode": "swarm",
-  "reason": "Lens limits completed (branch 1ce546ca, unpushed_work false) and archived; 6 lenses working. native archives=2; verified terminal retirements=2; outstanding custody=6",
+  "reason": "Lens clean-sheet completed (branch 003e5022, unpushed_work false) and archived; 5 lenses working. native archives=3; verified terminal retirements=3; outstanding custody=5",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-17T20:48:56Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-17T21:40:43Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-17T21:46:24Z"
 }
