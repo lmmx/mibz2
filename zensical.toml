@@ -65,6 +65,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Performance, described by a program" = "blog/2026-12-17-performance-described-by-a-program.md" },
     { "One block at a time, from memory" = "blog/2026-12-17-in-memory-reader-one-block-at-a-time.md" },
     { "A physical research glider" = "blog/2026-12-12-a-physical-research-glider.md" },
     { "Gliding past barriers in a research relay" = "blog/2026-12-11-sequencing-research-turns.md" },
@@ -333,6 +334,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-17-performance-described-by-a-program.md" = "Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow." },
   { "blog/2026-12-17-in-memory-reader-one-block-at-a-time.md" = "With the compressed file already in memory, nine workers decode its blocks in any order while the application streams them at over 6 GB/s on ten cores." },
   { "blog/2026-12-12-a-physical-research-glider.md" = "Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine." },
   { "blog/2026-12-11-sequencing-research-turns.md" = "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum." },

@@ -2,6 +2,7 @@
 
 *17 December 2026. A reading of seven papers, 2002 to 2024, for the
 [performance model proposal](2026-12-17-performance-model-proposal.md).*
+*Published as a post: [A program's performance, described by a smaller program](../site/blog/2026-12-17-performance-described-by-a-program.md).*
 
 Programmers have long been able to write down what a function returns and have a machine check it.
 Writing down what it costs has been harder. The seven papers here, published over 22 years, each
