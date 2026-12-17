@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3612-qbase"
+holder = "codex"
+instance = "123bae68d7273753"
+session = "c05dfccdf964"
+claimed_at = "2026-12-17T11:02:59+00:00"
+expires = "2026-12-17T19:02:59+00:00"
+owned_paths = ["research/composition-probes/review-3612-qbase/"]
+mechanisms = ["review-3612-qbase"]
+programmes = ["decoder-composition"]
+question = "Does the exact head of PR 3612 preserve decoder safety and exactness and implement the measured deferred Qbase construction?"
+checkpoint = "review/3612-qbase"
+base = "9a7af793116aab60c9f96fe836cb29612fb89df6"
+released = false
