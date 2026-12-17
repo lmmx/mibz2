@@ -16,10 +16,16 @@ def summarise(s):
     span = m[4] - m[3]
     w = len(s["events"])
     busy = {k: 0 for k in range(6)}
+    fsys = fusr = fflt = 0
     ends, n_plan = [], 0
     for ev in s["events"]:
         last = 0
         for k, _i, a, b in ev:
+            if k == 6:
+                fflt += _i
+                fsys += a
+                fusr += b
+                continue
             busy[k] += b - a
             if k in (0, 1):
                 last = max(last, b)
@@ -54,6 +60,9 @@ def summarise(s):
         "madvise_rc": s["madvise_rc"],
         "plans": n_plan,
         "huff_ms": busy[3] / 1e6,
+        "finish_sys_ms": fsys / 1e3,
+        "finish_user_ms": fusr / 1e3,
+        "finish_flt": fflt,
         "front_ms": (busy[4] + busy[5]) / 1e6,
         "rest_ms": (busy[0] - busy[3] - busy[4] - busy[5]) / 1e6,
     }
@@ -86,7 +95,7 @@ def main():
         print(f"=== {name}: {len(rows)} samples, all outputs exact")
         keys = ["api_ms", "u", "stall", "plan_ms", "finish_ms", "take_ms", "cand_ms",
                 "alloc_ms", "suffix_ms", "tail_ms", "user_ms", "sys_ms", "sys_share",
-                "minflt", "worker_sys_ms", "free_ms", "free_sys_ms", "plans", "huff_ms", "front_ms", "rest_ms"]
+                "minflt", "worker_sys_ms", "free_ms", "free_sys_ms", "plans", "huff_ms", "front_ms", "rest_ms", "finish_sys_ms", "finish_user_ms", "finish_flt"]
         for (w, arm), ss in sorted(cells.items()):
             med = {k: median(x[k] for x in ss) for k in keys}
             print(f"  W={w} {arm:5s} " + " ".join(

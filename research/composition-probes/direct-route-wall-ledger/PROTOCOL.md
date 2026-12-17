@@ -65,3 +65,11 @@ input, exactness check, lock and machine. Budget ≤ 2 × 2 × 7 = 28 attempts. 
 descriptive: medians of each term's share of call CPU (user + sys) at W = 4, no verdict
 beyond the ledger. The extra timestamps (≈ 3 per block) are an instrument perturbation;
 compare its W = 4 call median with run 1's plain cell and report the difference.
+
+## Addendum B — finish-side rusage (frozen after addendum A's results, before its timing)
+
+Addendum A cannot split worker sys time between plan and finish. Addendum B
+(`overlay_finish.py`) records `RUSAGE_THREAD` around each finish job. Cells: both trees,
+W = 4, `plain`, 4 rounds plus one warm-up; ≤ 2 × 5 = 10 attempts. Descriptive only: finish
+user, finish sys and finish minor faults as shares of call CPU; plan sys = worker sys −
+finish sys.
