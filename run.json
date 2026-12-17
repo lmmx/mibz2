@@ -5,11 +5,11 @@
   "custodian": "5d7778bdb7df86ff",
   "custody_deadline": "2026-12-17T16:30:19Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3. 14:40Z overlap check: all three peers acquired distinctly named but substantially overlapping holds on the post-deferred-tour wall question (qbase-wall-budget, x4-core-ms-ledger, direct-route-wall-ledger); identical factual notice sent to each, no assignment (claim CAS refuses exact names only; same pattern as run 20261206T182045Z-20dde1). All running. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3. 14:40Z overlap: three distinctly named, overlapping holds on the post-deferred-tour wall question. Owner asked for a divergence nudge; custody relayed it per peer, each anchored to its own hold's declared distinct part (x4-core-ms-ledger: attribution ledger, push raw early; qbase-wall-budget: critical-path replay; direct-route-wall-ledger: direct-route removal arm), consume rather than re-measure the shared ledger, and noted unowned preference leads (paired-gap/contraction link avoidance, early length/CRC). Holds unchanged. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-17T14:30:19Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-17T14:39:47Z"
+  "updated_at": "2026-12-17T14:43:41Z"
 }
