@@ -168,6 +168,10 @@ pub use coop::wait_stats;
 #[cfg(feature = "walk-stats")]
 #[doc(hidden)]
 pub use coop::walk_stats;
+#[cfg(feature = "out-scratch-flat")]
+#[doc(hidden)]
+pub use open::diagnose_stage_breakdown;
+pub use open::TourMode;
 pub use parallel::StreamDecoder;
 pub use read::{scan, BlockSpan, BzReader, Scan};
 
@@ -935,6 +939,201 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     out.clear();
     column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
     Ok(out)
+}
+
+/// Outcome of `decode_owned_mode` for `BzReader::parallel_in_memory` decomposition study.
+pub(crate) enum OwnedOutcome {
+    Ready(Vec<u8>),
+    #[cfg(feature = "out-scratch-flat")]
+    Deferred(Box<open::Program>, Vec<u8>),
+}
+
+/// `decode_owned` specialized for `OpenCells` with a selectable `TourMode` (`Stock` delegates
+/// directly to `decode_owned` with zero overhead).
+pub(crate) fn decode_owned_mode(
+    b: &mut block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<bwt::OpenCells>,
+    mode: TourMode,
+    take_buf: impl FnMut(usize, block::SymBuf) -> Vec<u8>,
+    #[cfg(feature = "out-scratch-flat")] prog_slot: &mut Option<(Box<open::Program>, Vec<u8>)>,
+) -> Result<OwnedOutcome, ErrorKind> {
+    if mode == TourMode::Stock {
+        return decode_owned(b, k, s, take_buf).map(OwnedOutcome::Ready);
+    }
+    #[cfg(not(feature = "out-scratch-flat"))]
+    {
+        return decode_owned(b, k, s, take_buf).map(OwnedOutcome::Ready);
+    }
+    #[cfg(feature = "out-scratch-flat")]
+    {
+        let mut take_buf = take_buf;
+        use crate::bwt::InverseBwt;
+        let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+        if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
+            let n = runs::front_compact(b, &mut s.runs, k)?;
+            if orig_ptr as usize >= n {
+                return Err(ErrorKind::BadOrigPtr);
+            }
+            match mode {
+                TourMode::DeferredConsumer => {
+                    if n >= 65_536 {
+                        let (mut prog, mut tape) = prog_slot
+                            .take()
+                            .unwrap_or_else(|| (Box::default(), Vec::new()));
+                        prog.reset();
+                        if s.inverse
+                            .try_program(&s.runs, n, orig_ptr, &mut s.rle, &mut tape, &mut prog, k)
+                            .is_some()
+                        {
+                            return Ok(OwnedOutcome::Deferred(prog, tape));
+                        }
+                        *prog_slot = Some((prog, tape));
+                    }
+                    let mut out = take_buf(n, std::mem::take(&mut b.syms));
+                    let settled_crc = match s.inverse.invert_and_unrle_runs(
+                        &s.runs,
+                        n,
+                        orig_ptr,
+                        &mut out,
+                        &mut s.rle_runs,
+                        k,
+                    ) {
+                        bwt::RunsInvertResult::FinishedCrc(computed) => Some(computed),
+                        bwt::RunsInvertResult::Inverted => None,
+                        bwt::RunsInvertResult::NotHandled => {
+                            if !s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k) {
+                                return Err(ErrorKind::Internal(
+                                    "the run records don't tile the block".into(),
+                                ));
+                            }
+                            None
+                        }
+                    };
+                    let computed = match settled_crc {
+                        Some(c) => c,
+                        None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?,
+                    };
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(OwnedOutcome::Ready(out));
+                }
+                TourMode::WorkerProgramWide | TourMode::WorkerProgramHoisted => {
+                    let wide = mode == TourMode::WorkerProgramWide;
+                    let mut out = take_buf(n, std::mem::take(&mut b.syms));
+                    if let Some(computed) = s.inverse.try_invert_disjoint(
+                        &s.runs,
+                        n,
+                        orig_ptr,
+                        &mut s.rle,
+                        &mut out,
+                        wide,
+                        k,
+                    ) {
+                        if computed != crc {
+                            return Err(ErrorKind::BlockCrc {
+                                stored: crc,
+                                computed,
+                            });
+                        }
+                        return Ok(OwnedOutcome::Ready(out));
+                    }
+                    let settled_crc = match s.inverse.invert_and_unrle_runs(
+                        &s.runs,
+                        n,
+                        orig_ptr,
+                        &mut out,
+                        &mut s.rle_runs,
+                        k,
+                    ) {
+                        bwt::RunsInvertResult::FinishedCrc(computed) => Some(computed),
+                        bwt::RunsInvertResult::Inverted => None,
+                        bwt::RunsInvertResult::NotHandled => {
+                            if !s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k) {
+                                return Err(ErrorKind::Internal(
+                                    "the run records don't tile the block".into(),
+                                ));
+                            }
+                            None
+                        }
+                    };
+                    let computed = match settled_crc {
+                        Some(c) => c,
+                        None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?,
+                    };
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(OwnedOutcome::Ready(out));
+                }
+                TourMode::InplaceIntervalWide
+                | TourMode::InplaceIntervalHoisted
+                | TourMode::InplaceFusedWide => {
+                    let mut out = take_buf(n, std::mem::take(&mut b.syms));
+                    let res = match mode {
+                        TourMode::InplaceIntervalWide => s.inverse.invert_inplace_interval(
+                            &s.runs,
+                            n,
+                            orig_ptr,
+                            &mut out,
+                            &mut s.rle_runs,
+                            true,
+                            k,
+                        ),
+                        TourMode::InplaceIntervalHoisted => s.inverse.invert_inplace_interval(
+                            &s.runs,
+                            n,
+                            orig_ptr,
+                            &mut out,
+                            &mut s.rle_runs,
+                            false,
+                            k,
+                        ),
+                        _ => s.inverse.invert_inplace_fused_wide(
+                            &s.runs,
+                            n,
+                            orig_ptr,
+                            &mut out,
+                            &mut s.rle_runs,
+                            k,
+                        ),
+                    };
+                    let settled_crc = match res {
+                        bwt::RunsInvertResult::FinishedCrc(computed) => Some(computed),
+                        bwt::RunsInvertResult::Inverted => None,
+                        bwt::RunsInvertResult::NotHandled => {
+                            if !s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k) {
+                                return Err(ErrorKind::Internal(
+                                    "the run records don't tile the block".into(),
+                                ));
+                            }
+                            None
+                        }
+                    };
+                    let computed = match settled_crc {
+                        Some(c) => c,
+                        None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?,
+                    };
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(OwnedOutcome::Ready(out));
+                }
+                TourMode::Stock => unreachable!(),
+            }
+        }
+        decode_owned(b, k, s, take_buf).map(OwnedOutcome::Ready)
+    }
 }
 
 /// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)

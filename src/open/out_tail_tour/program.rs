@@ -159,67 +159,158 @@ impl Program {
     // its own output slice. LONG releases its true length, then the check
     // on the next vector store applies afresh. The final partial group
     // uses exact copies, including a count-only code of length zero.
-    #[inline(never)]
+    #[inline(always)]
     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
-        let mut low = [0u8; 32];
-        let mut d = 0usize;
-        let mut pos = 0usize;
-        'groups: while pos + 32 <= page.len() && d + 16 * INLINE <= dst.len() {
-            let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
-            let mut codes = [0u16; 16];
-            for q in 0..4 {
-                let v = u64::from_le_bytes(raw[q * 8..q * 8 + 8].try_into().unwrap());
-                codes[q * 4] = v as u16;
-                codes[q * 4 + 1] = (v >> 16) as u16;
-                codes[q * 4 + 2] = (v >> 32) as u16;
-                codes[q * 4 + 3] = (v >> 48) as u16;
-            }
-            let mut mask = 0u32;
-            for i in 0..16 {
-                low[i] = codes[i] as u8;
-                mask |= u32::from(codes[i] >= 256) << i;
-            }
-            let mut prev = 0;
-            while mask != 0 {
-                let i = mask.trailing_zeros() as usize;
-                dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
-                d += i - prev;
-                let w = usize::from(codes[i]);
-                let len = self.widths[w];
-                if len == LONG {
-                    let bytes = long_word(&self.slots[w], &self.long);
-                    dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
-                    d += bytes.len();
-                    if d + (15 - i) * INLINE > dst.len() {
-                        pos += 2 * (i + 1);
-                        break 'groups;
-                    }
-                } else {
-                    dst[d..d + INLINE].copy_from_slice(&self.slots[w]);
-                    d += usize::from(len);
-                }
-                prev = i + 1;
-                mask &= mask - 1;
-            }
-            if prev < 16 {
-                dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
-                d += 16 - prev;
-            }
-            pos += 32;
-        }
-        for pair in page[pos..].chunks_exact(2) {
-            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
-            let len = self.widths[w];
-            let bytes = if len == LONG {
-                long_word(&self.slots[w], &self.long)
-            } else {
-                &self.slots[w][..usize::from(len)]
-            };
-            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
-            d += bytes.len();
-        }
-        Some(d)
+        spell_wide_slice(page, &self.slots, &self.widths, &self.long, dst)
     }
+}
+
+/// Safe 16-code register-packed wide-bitmask speller over `page` (little-endian `u16` codes)
+/// into exact-bounded `dst`. Returns `Some(written)` if all codes fit in `dst`, `None` otherwise.
+#[inline(never)]
+pub(super) fn spell_wide_slice(
+    page: &[u8],
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    dst: &mut [u8],
+) -> Option<usize> {
+    let mut low = [0u8; 32];
+    let mut d = 0usize;
+    let mut pos = 0usize;
+    'groups: while pos + 32 <= page.len() && d + 16 * INLINE <= dst.len() {
+        let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
+        let mut codes = [0u16; 16];
+        for q in 0..4 {
+            let v = u64::from_le_bytes(raw[q * 8..q * 8 + 8].try_into().unwrap());
+            codes[q * 4] = v as u16;
+            codes[q * 4 + 1] = (v >> 16) as u16;
+            codes[q * 4 + 2] = (v >> 32) as u16;
+            codes[q * 4 + 3] = (v >> 48) as u16;
+        }
+        let mut mask = 0u32;
+        for i in 0..16 {
+            low[i] = codes[i] as u8;
+            mask |= u32::from(codes[i] >= 256) << i;
+        }
+        let mut prev = 0;
+        while mask != 0 {
+            let i = mask.trailing_zeros() as usize;
+            dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+            d += i - prev;
+            let w = usize::from(codes[i]);
+            let len = widths[w];
+            if len == LONG {
+                let bytes = long_word(&slots[w], long);
+                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                d += bytes.len();
+                if d + (15 - i) * INLINE > dst.len() {
+                    pos += 2 * (i + 1);
+                    break 'groups;
+                }
+            } else {
+                dst[d..d + INLINE].copy_from_slice(&slots[w]);
+                d += usize::from(len);
+            }
+            prev = i + 1;
+            mask &= mask - 1;
+        }
+        if prev < 16 {
+            dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+            d += 16 - prev;
+        }
+        pos += 32;
+    }
+    for pair in page[pos..].chunks_exact(2) {
+        let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+        let len = widths[w];
+        let bytes = if len == LONG {
+            long_word(&slots[w], long)
+        } else {
+            &slots[w][..usize::from(len)]
+        };
+        dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+        d += bytes.len();
+    }
+    Some(d)
+}
+
+/// Safe 16-code register-packed wide-bitmask speller that writes as many codes from `page`
+/// as fit into `dst`, returning `(written_bytes, consumed_page_bytes)`.
+/// Stops cleanly before any code whose expansion would exceed `dst.len()`.
+#[inline(never)]
+pub(super) fn spell_wide_prefix(
+    page: &[u8],
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    dst: &mut [u8],
+) -> (usize, usize) {
+    let mut low = [0u8; 32];
+    let mut d = 0usize;
+    let mut pos = 0usize;
+    'groups: while pos + 32 <= page.len() && d + 16 * INLINE <= dst.len() {
+        let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
+        let mut codes = [0u16; 16];
+        for q in 0..4 {
+            let v = u64::from_le_bytes(raw[q * 8..q * 8 + 8].try_into().unwrap());
+            codes[q * 4] = v as u16;
+            codes[q * 4 + 1] = (v >> 16) as u16;
+            codes[q * 4 + 2] = (v >> 32) as u16;
+            codes[q * 4 + 3] = (v >> 48) as u16;
+        }
+        let mut mask = 0u32;
+        for i in 0..16 {
+            low[i] = codes[i] as u8;
+            mask |= u32::from(codes[i] >= 256) << i;
+        }
+        let mut prev = 0;
+        while mask != 0 {
+            let i = mask.trailing_zeros() as usize;
+            dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+            d += i - prev;
+            let w = usize::from(codes[i]);
+            let len = widths[w];
+            if len == LONG {
+                let bytes = long_word(&slots[w], long);
+                if d + bytes.len() > dst.len() {
+                    return (d, pos + 2 * i);
+                }
+                dst[d..d + bytes.len()].copy_from_slice(bytes);
+                d += bytes.len();
+                if d + (15 - i) * INLINE > dst.len() {
+                    pos += 2 * (i + 1);
+                    break 'groups;
+                }
+            } else {
+                dst[d..d + INLINE].copy_from_slice(&slots[w]);
+                d += usize::from(len);
+            }
+            prev = i + 1;
+            mask &= mask - 1;
+        }
+        if prev < 16 {
+            dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+            d += 16 - prev;
+        }
+        pos += 32;
+    }
+    while pos + 2 <= page.len() {
+        let w = usize::from(u16::from_le_bytes([page[pos], page[pos + 1]]));
+        let len = widths[w];
+        let bytes = if len == LONG {
+            long_word(&slots[w], long)
+        } else {
+            &slots[w][..usize::from(len)]
+        };
+        if d + bytes.len() > dst.len() {
+            return (d, pos);
+        }
+        dst[d..d + bytes.len()].copy_from_slice(bytes);
+        d += bytes.len();
+        pos += 2;
+    }
+    (d, pos)
 }
 
 #[cfg(test)]

@@ -2857,6 +2857,27 @@ pub(crate) use out_tail_tour::program::witness;
 #[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
 
+/// Controlled tour mode for `BzReader::parallel_in_memory` decomposition study.
+#[doc(hidden)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TourMode {
+    /// C0: v0.5.32 shipped `try_walk_settle` (in-place out-tail, hoisted 2x, 8 KiB fused RLE1/CRC).
+    #[default]
+    Stock,
+    /// A: Literal deferred `#3612` tour (worker runs `try_program`, consumer runs `Program::finish`).
+    DeferredConsumer,
+    /// B: Worker-side `#3612` tour into disjoint `s.rle` work+tape + safe 16-code wide speller + 32 KiB Tile-CRC.
+    WorkerProgramWide,
+    /// B2: Worker-side `#3612` tour into disjoint `s.rle` work+tape + 2x-unrolled hoisted speller + 32 KiB Tile-CRC.
+    WorkerProgramHoisted,
+    /// C: Zero-extra-RSS in-place `out` tail + interval-RLE1 + safe 16-code wide speller + 32 KiB Tile-CRC.
+    InplaceIntervalWide,
+    /// C2: Zero-extra-RSS in-place `out` tail + interval-RLE1 + 2x-unrolled hoisted speller + 32 KiB Tile-CRC.
+    InplaceIntervalHoisted,
+    /// D: Zero-extra-RSS in-place `out` tail + v0.5.32 8 KiB fused RLE1/CRC + safe 16-code wide speller.
+    InplaceFusedWide,
+}
+
 #[cfg(feature = "out-scratch-flat")]
 impl OpenCellsOf<false> {
     #[allow(clippy::too_many_arguments)]
@@ -2879,10 +2900,11 @@ impl OpenCellsOf<false> {
             return None;
         }
         // The page tape goes to `scratch`; construction uses `work`.
+        let inj = runs.is_injective() || records_injective(recs);
         self.open.rle_meta.enabled = true;
         let built = self.open.construct_capped::<true, true>(
             recs,
-            records_injective(recs),
+            inj,
             n as u32,
             p,
             LIMIT,
@@ -2894,4 +2916,492 @@ impl OpenCellsOf<false> {
         let (stats, root, bits) = built?;
         plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
     }
+
+    /// Arms B / B2: worker-side interval-RLE1 tour using disjoint worker-private `work` (`s.rle`)
+    /// for construction AND the u16 page tape (zero evacuation, `out` written once at exact `final_n`).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_invert_disjoint(
+        &mut self,
+        runs: &Runs,
+        n: usize,
+        p: u32,
+        work: &mut Vec<u8>,
+        out: &mut Vec<u8>,
+        wide: bool,
+        k: Kernels,
+    ) -> Option<u32> {
+        if n < 65_536 {
+            return None;
+        }
+        let recs = runs.records();
+        let cap = Self::cap(recs.len(), n, p)?;
+        if cap.m != u32::MAX
+            && !crate::cells::lazy_counts_admit(recs.len(), n)
+            && !within_cap(recs, p, LIMIT, cap)
+        {
+            return None;
+        }
+        let inj = runs.is_injective() || records_injective(recs);
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_capped::<true, true>(
+            recs,
+            inj,
+            n as u32,
+            p,
+            LIMIT,
+            cap,
+            work,
+            k.avx2,
+        );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        let m = stats.retained;
+        let final_n = interval_rle::edited_length(&mut self.open, n, m, root, bits)?;
+        if final_n == 0 || final_n > 2 * n {
+            return None;
+        }
+        if wide {
+            self.open.tour.try_walk_disjoint_wide(
+                &mut self.open.edges[..m],
+                root,
+                bits,
+                &self.open.inline16,
+                &self.open.lens,
+                &self.open.spelling,
+                n,
+                final_n,
+                work,
+                out,
+                k,
+            )
+        } else {
+            self.open.tour.try_walk_disjoint_hoisted(
+                &mut self.open.edges[..m],
+                root,
+                bits,
+                &self.open.inline16,
+                &self.open.lens,
+                &self.open.spelling,
+                n,
+                final_n,
+                work,
+                out,
+                k,
+            )
+        }
+    }
+
+    /// Arms C / C2: zero-extra-RSS in-place `out` tail + interval-RLE1 + (wide or hoisted) speller
+    /// + 32 KiB Tile-CRC.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn invert_inplace_interval(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        wide: bool,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        let recs = r.records();
+        if let Some(cap) = Self::cap(recs.len(), n, p) {
+            if cap.m != u32::MAX
+                && !crate::cells::lazy_counts_admit(recs.len(), n)
+                && !within_cap(recs, p, LIMIT, cap)
+            {
+                return if self.fallback.invert_runs(r, n, p, out, k) {
+                    crate::bwt::RunsInvertResult::Inverted
+                } else {
+                    crate::bwt::RunsInvertResult::NotHandled
+                };
+            }
+            let inj = r.is_injective() || records_injective(recs);
+            let want_meta = n >= 65_536;
+            self.open.rle_meta.enabled = want_meta;
+            let built = self.open.construct_capped::<true, true>(
+                recs,
+                inj,
+                n as u32,
+                p,
+                LIMIT,
+                cap,
+                out,
+                k.avx2,
+            );
+            self.open.rle_meta.enabled = false;
+            if let Some((stats, mark, bits)) = built {
+                let m = stats.retained;
+                if want_meta && self.open.predecessor.is_none() && self.open.extra.is_empty() {
+                    if let Some(final_n) =
+                        interval_rle::edited_length(&mut self.open, n, m, mark, bits)
+                    {
+                        if final_n > 0 && final_n <= 2 * n {
+                            let outcome = if wide {
+                                self.open.tour.try_walk_interval_wide_inplace(
+                                    &mut self.open.edges[..m],
+                                    mark,
+                                    bits,
+                                    &self.open.inline16,
+                                    &self.open.lens,
+                                    &self.open.spelling,
+                                    n,
+                                    final_n,
+                                    out,
+                                    k,
+                                )
+                            } else {
+                                self.open.tour.try_walk_interval_hoisted_inplace(
+                                    &mut self.open.edges[..m],
+                                    mark,
+                                    bits,
+                                    &self.open.inline16,
+                                    &self.open.lens,
+                                    &self.open.spelling,
+                                    n,
+                                    final_n,
+                                    out,
+                                    k,
+                                )
+                            };
+                            return match outcome {
+                                out_tail_tour::SettleOutcome::Finished(crc) => {
+                                    crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                                }
+                                _ => crate::bwt::RunsInvertResult::NotHandled,
+                            };
+                        }
+                        // Length exceeded 2*n after edit: rebuild cleanly from retained Runs.
+                        return crate::bwt::RunsInvertResult::NotHandled;
+                    }
+                }
+                // `edited_length` declined (leaving dictionary/edges untouched) or n < 65_536:
+                // settle directly via v0.5.32's path without re-constructing.
+                return match self.open.tour.try_walk_settle(
+                    &mut self.open.edges[..m],
+                    self.open.predecessor.is_none() && self.open.extra.is_empty(),
+                    mark,
+                    bits,
+                    &self.open.inline16,
+                    &self.open.lens,
+                    &self.open.spelling,
+                    n,
+                    out,
+                    rle_runs,
+                    k,
+                ) {
+                    out_tail_tour::SettleOutcome::Finished(crc) => {
+                        crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                    }
+                    out_tail_tour::SettleOutcome::RetryFromRuns => {
+                        crate::bwt::RunsInvertResult::NotHandled
+                    }
+                    out_tail_tour::SettleOutcome::NotApplied => {
+                        self.open.walk(n, m, mark, bits, out);
+                        crate::bwt::RunsInvertResult::Inverted
+                    }
+                };
+            }
+        }
+        if self.fallback.invert_runs(r, n, p, out, k) {
+            crate::bwt::RunsInvertResult::Inverted
+        } else {
+            crate::bwt::RunsInvertResult::NotHandled
+        }
+    }
+
+    /// Arm D: identical to v0.5.32's `invert_and_unrle_runs`, replacing ONLY
+    /// `spell_codes_until_long` with safe 16-code SIMD wide-bitmask spelling.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn invert_inplace_fused_wide(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        let recs = r.records();
+        if let Some(cap) = Self::cap(recs.len(), n, p) {
+            if cap.m != u32::MAX
+                && !crate::cells::lazy_counts_admit(recs.len(), n)
+                && !within_cap(recs, p, LIMIT, cap)
+            {
+                return if self.fallback.invert_runs(r, n, p, out, k) {
+                    crate::bwt::RunsInvertResult::Inverted
+                } else {
+                    crate::bwt::RunsInvertResult::NotHandled
+                };
+            }
+            let inj = r.is_injective() || records_injective(recs);
+            if let Some((stats, mark, bits)) = self.open.construct_capped::<true, true>(
+                recs,
+                inj,
+                n as u32,
+                p,
+                LIMIT,
+                cap,
+                out,
+                k.avx2,
+            ) {
+                let m = stats.retained;
+                return match self.open.tour.try_walk_settle_wide(
+                    &mut self.open.edges[..m],
+                    self.open.predecessor.is_none() && self.open.extra.is_empty(),
+                    mark,
+                    bits,
+                    &self.open.inline16,
+                    &self.open.lens,
+                    &self.open.spelling,
+                    n,
+                    out,
+                    rle_runs,
+                    k,
+                ) {
+                    out_tail_tour::SettleOutcome::Finished(crc) => {
+                        crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                    }
+                    out_tail_tour::SettleOutcome::RetryFromRuns => {
+                        crate::bwt::RunsInvertResult::NotHandled
+                    }
+                    out_tail_tour::SettleOutcome::NotApplied => {
+                        self.open.walk(n, m, mark, bits, out);
+                        crate::bwt::RunsInvertResult::Inverted
+                    }
+                };
+            }
+        }
+        if self.fallback.invert_runs(r, n, p, out, k) {
+            crate::bwt::RunsInvertResult::Inverted
+        } else {
+            crate::bwt::RunsInvertResult::NotHandled
+        }
+    }
 }
+
+/// Untimed stage-attribution diagnostic for Investigation B (never called on timed runs).
+#[doc(hidden)]
+#[cfg(feature = "out-scratch-flat")]
+pub fn diagnose_stage_breakdown(data: &[u8]) {
+    use crate::bits::Bits;
+    use crate::block::{read_item_compact_with_scratch, CompactItem, ScanScratch, SymBuf};
+    use crate::runs;
+    use std::time::Instant;
+
+    let k = Kernels::detect();
+    let mut bit = 0u64;
+    let mut scan = ScanScratch::default();
+    let mut syms = SymBuf::default();
+    let mut rbuf = runs::Runs::default();
+    let mut open_c0 = OpenCells::default();
+    let mut open_c2 = OpenCells::default();
+    let mut open_b = OpenCells::default();
+    let mut open_b2 = OpenCells::default();
+    let mut open_c = OpenCells::default();
+    let mut open_d = OpenCells::default();
+    let mut out = Vec::new();
+    let mut work = Vec::new();
+    let mut rle_runs = Vec::new();
+
+    let (mut total_blocks, mut open_blocks, mut edited_accepted) = (0usize, 0usize, 0usize);
+    let (mut total_hits, mut total_raw_bytes, mut total_final_bytes) = (0usize, 0usize, 0usize);
+    let (mut c0_construct_ns, mut c0_walk_ns) = (0u128, 0u128);
+    let (mut meta_construct_ns, mut edit_ns) = (0u128, 0u128);
+    let (mut c2_walk_ns, mut c_walk_ns, mut d_walk_ns) = (0u128, 0u128, 0u128);
+    let (mut b_construct_ns, mut b_walk_ns, mut b2_walk_ns) = (0u128, 0u128, 0u128);
+
+    while (bit / 8) as usize + 4 <= data.len() {
+        let at = (bit / 8) as usize;
+        let level = match data.get(at..at + 4) {
+            Some([b'B', b'Z', b'h', l @ b'1'..=b'9']) => (l - b'0') as u32,
+            _ => break,
+        };
+        bit += 32;
+        loop {
+            let mut br = Bits::at(data, bit);
+            let Ok((item, _)) =
+                read_item_compact_with_scratch(&mut br, level, std::mem::take(&mut syms), &mut scan)
+            else {
+                break;
+            };
+            bit = br.bit_pos();
+            match item {
+                CompactItem::End(_) => {
+                    bit = bit.div_ceil(8) * 8;
+                    break;
+                }
+                CompactItem::Block(b) => {
+                    total_blocks += 1;
+                    let orig_ptr = b.orig_ptr;
+                    let crc = b.crc;
+                    if runs::takes_runs_compact(&b) {
+                        if let Ok(n) = runs::front_compact(&b, &mut rbuf, k) {
+                            let recs = rbuf.records();
+                            if let Some(cap) = OpenCellsOf::<false>::cap(recs.len(), n, orig_ptr) {
+                                if cap.m == u32::MAX
+                                    || crate::cells::lazy_counts_admit(recs.len(), n)
+                                    || within_cap(recs, orig_ptr, LIMIT, cap)
+                                {
+                                    let inj = rbuf.is_injective() || records_injective(recs);
+                                    // C0: construct without RleMeta + try_walk_settle
+                                    let t0 = Instant::now();
+                                    open_c0.open.rle_meta.enabled = false;
+                                    let b0 = open_c0.open.construct_capped::<true, true>(
+                                        recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut out, k.avx2,
+                                    );
+                                    let dt_c0_con = t0.elapsed().as_nanos();
+                                    if let Some((st0, m0, bits0)) = b0 {
+                                        open_blocks += 1;
+                                        total_raw_bytes += n;
+                                        c0_construct_ns += dt_c0_con;
+                                        let t1 = Instant::now();
+                                        let res0 = open_c0.open.tour.try_walk_settle(
+                                            &mut open_c0.open.edges[..st0.retained],
+                                            open_c0.open.predecessor.is_none()
+                                                && open_c0.open.extra.is_empty(),
+                                            m0,
+                                            bits0,
+                                            &open_c0.open.inline16,
+                                            &open_c0.open.lens,
+                                            &open_c0.open.spelling,
+                                            n,
+                                            &mut out,
+                                            &mut rle_runs,
+                                            k,
+                                        );
+                                        c0_walk_ns += t1.elapsed().as_nanos();
+                                        assert!(matches!(res0, out_tail_tour::SettleOutcome::Finished(c) if c == crc));
+                                        total_final_bytes += out.len();
+
+                                        // D: construct without RleMeta + try_walk_settle_wide
+                                        let bd = open_d.open.construct_capped::<true, true>(
+                                            recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut out, k.avx2,
+                                        ).unwrap();
+                                        let td = Instant::now();
+                                        let resd = open_d.open.tour.try_walk_settle_wide(
+                                            &mut open_d.open.edges[..bd.0.retained],
+                                            open_d.open.predecessor.is_none() && open_d.open.extra.is_empty(),
+                                            bd.1, bd.2,
+                                            &open_d.open.inline16, &open_d.open.lens, &open_d.open.spelling,
+                                            n, &mut out, &mut rle_runs, k,
+                                        );
+                                        d_walk_ns += td.elapsed().as_nanos();
+                                        assert!(matches!(resd, out_tail_tour::SettleOutcome::Finished(c) if c == crc));
+
+                                        if n >= 65_536 {
+                                            // C2: construct WITH RleMeta + edited_length + try_walk_interval_hoisted_inplace
+                                            let tc2 = Instant::now();
+                                            open_c2.open.rle_meta.enabled = true;
+                                            let bc2 = open_c2.open.construct_capped::<true, true>(
+                                                recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut out, k.avx2,
+                                            ).unwrap();
+                                            open_c2.open.rle_meta.enabled = false;
+                                            meta_construct_ns += tc2.elapsed().as_nanos();
+
+                                            let te = Instant::now();
+                                            let fn_opt = interval_rle::edited_length(
+                                                &mut open_c2.open, n, bc2.0.retained, bc2.1, bc2.2,
+                                            );
+                                            edit_ns += te.elapsed().as_nanos();
+                                            if let Some(final_n) = fn_opt {
+                                                edited_accepted += 1;
+                                                total_hits += open_c2.open.rle_meta.hits.len();
+                                                let tw = Instant::now();
+                                                let resc2 = open_c2.open.tour.try_walk_interval_hoisted_inplace(
+                                                    &mut open_c2.open.edges[..bc2.0.retained],
+                                                    bc2.1, bc2.2,
+                                                    &open_c2.open.inline16, &open_c2.open.lens, &open_c2.open.spelling,
+                                                    n, final_n, &mut out, k,
+                                                );
+                                                c2_walk_ns += tw.elapsed().as_nanos();
+                                                assert!(matches!(resc2, out_tail_tour::SettleOutcome::Finished(c) if c == crc));
+
+                                                // C: in-place interval wide
+                                                open_c.open.rle_meta.enabled = true;
+                                                let bc = open_c.open.construct_capped::<true, true>(
+                                                    recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut out, k.avx2,
+                                                ).unwrap();
+                                                open_c.open.rle_meta.enabled = false;
+                                                let fn_c = interval_rle::edited_length(
+                                                    &mut open_c.open, n, bc.0.retained, bc.1, bc.2,
+                                                ).unwrap();
+                                                let twc = Instant::now();
+                                                let resc = open_c.open.tour.try_walk_interval_wide_inplace(
+                                                    &mut open_c.open.edges[..bc.0.retained],
+                                                    bc.1, bc.2,
+                                                    &open_c.open.inline16, &open_c.open.lens, &open_c.open.spelling,
+                                                    n, fn_c, &mut out, k,
+                                                );
+                                                c_walk_ns += twc.elapsed().as_nanos();
+                                                assert!(matches!(resc, out_tail_tour::SettleOutcome::Finished(c) if c == crc));
+
+                                                // B: disjoint work + wide
+                                                let tb = Instant::now();
+                                                open_b.open.rle_meta.enabled = true;
+                                                let bb = open_b.open.construct_capped::<true, true>(
+                                                    recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut work, k.avx2,
+                                                ).unwrap();
+                                                open_b.open.rle_meta.enabled = false;
+                                                b_construct_ns += tb.elapsed().as_nanos();
+                                                let fn_b = interval_rle::edited_length(
+                                                    &mut open_b.open, n, bb.0.retained, bb.1, bb.2,
+                                                ).unwrap();
+                                                let twb = Instant::now();
+                                                let resb = open_b.open.tour.try_walk_disjoint_wide(
+                                                    &mut open_b.open.edges[..bb.0.retained],
+                                                    bb.1, bb.2,
+                                                    &open_b.open.inline16, &open_b.open.lens, &open_b.open.spelling,
+                                                    n, fn_b, &mut work, &mut out, k,
+                                                );
+                                                b_walk_ns += twb.elapsed().as_nanos();
+                                                assert_eq!(resb, Some(crc));
+
+                                                // B2: disjoint work + hoisted
+                                                open_b2.open.rle_meta.enabled = true;
+                                                let bb2 = open_b2.open.construct_capped::<true, true>(
+                                                    recs, inj, n as u32, orig_ptr, LIMIT, cap, &mut work, k.avx2,
+                                                ).unwrap();
+                                                open_b2.open.rle_meta.enabled = false;
+                                                let fn_b2 = interval_rle::edited_length(
+                                                    &mut open_b2.open, n, bb2.0.retained, bb2.1, bb2.2,
+                                                ).unwrap();
+                                                let twb2 = Instant::now();
+                                                let resb2 = open_b2.open.tour.try_walk_disjoint_hoisted(
+                                                    &mut open_b2.open.edges[..bb2.0.retained],
+                                                    bb2.1, bb2.2,
+                                                    &open_b2.open.inline16, &open_b2.open.lens, &open_b2.open.spelling,
+                                                    n, fn_b2, &mut work, &mut out, k,
+                                                );
+                                                b2_walk_ns += twb2.elapsed().as_nanos();
+                                                assert_eq!(resb2, Some(crc));
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    syms = b.syms;
+                }
+            }
+        }
+    }
+
+    let ms = |ns: u128| (ns as f64) / 1e6;
+    println!("=== Stage Micro-Attribution (1T warm recycled buffers) ===");
+    println!("blocks: total={total_blocks}, open={open_blocks}, interval_rle_accepted={edited_accepted}, rle1_hits={total_hits}");
+    println!("bytes: raw={total_raw_bytes}, final={total_final_bytes}");
+    println!("construct_capped (no RleMeta, in out)   : {:7.2} ms", ms(c0_construct_ns));
+    println!("construct_capped (RleMeta, in out)      : {:7.2} ms  (delta {:+.2} ms)", ms(meta_construct_ns), ms(meta_construct_ns) - ms(c0_construct_ns));
+    println!("construct_capped (RleMeta, in work)     : {:7.2} ms  (delta {:+.2} ms)", ms(b_construct_ns), ms(b_construct_ns) - ms(c0_construct_ns));
+    println!("interval_rle::edited_length             : {:7.2} ms", ms(edit_ns));
+    println!("C0  walk+settle (Hoisted2x + Fused8K)   : {:7.2} ms  | total (con+walk): {:7.2} ms", ms(c0_walk_ns), ms(c0_construct_ns + c0_walk_ns));
+    println!("D   walk+settle (WideSpell + Fused8K)   : {:7.2} ms  | total (con+walk): {:7.2} ms  (vs C0: {:+.2} ms)", ms(d_walk_ns), ms(c0_construct_ns + d_walk_ns), ms(d_walk_ns) - ms(c0_walk_ns));
+    println!("C2  walk+crc32K (Hoisted2x, in-place)   : {:7.2} ms  | total (con+ed+w): {:7.2} ms  (vs C0: {:+.2} ms)", ms(c2_walk_ns), ms(meta_construct_ns + edit_ns + c2_walk_ns), ms(meta_construct_ns + edit_ns + c2_walk_ns) - ms(c0_construct_ns + c0_walk_ns));
+    println!("C   walk+crc32K (WideSpell, in-place)   : {:7.2} ms  | total (con+ed+w): {:7.2} ms  (vs C0: {:+.2} ms)", ms(c_walk_ns), ms(meta_construct_ns + edit_ns + c_walk_ns), ms(meta_construct_ns + edit_ns + c_walk_ns) - ms(c0_construct_ns + c0_walk_ns));
+    println!("B2  walk+crc32K (Hoisted2x, disjoint)   : {:7.2} ms  | total (con+ed+w): {:7.2} ms  (vs C0: {:+.2} ms)", ms(b2_walk_ns), ms(b_construct_ns + edit_ns + b2_walk_ns), ms(b_construct_ns + edit_ns + b2_walk_ns) - ms(c0_construct_ns + c0_walk_ns));
+    println!("B   walk+crc32K (WideSpell, disjoint)   : {:7.2} ms  | total (con+ed+w): {:7.2} ms  (vs C0: {:+.2} ms)", ms(b_walk_ns), ms(b_construct_ns + edit_ns + b_walk_ns), ms(b_construct_ns + edit_ns + b_walk_ns) - ms(c0_construct_ns + c0_walk_ns));
+}
+
+

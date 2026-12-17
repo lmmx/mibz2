@@ -26,7 +26,9 @@ use std::sync::{Condvar, Mutex};
 
 use crate::bits::Bits;
 use crate::block::{self, CompactItem, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
-use crate::{bwt, decode_owned, Error, Kernels, Scratch};
+#[cfg(feature = "pooled-division")]
+use crate::decode_owned;
+use crate::{bwt, Error, Kernels, Scratch};
 
 /// Blocks a worker may run ahead of the block being delivered, per worker (as production's
 /// `SLOTS_PER_THREAD`)
@@ -202,11 +204,11 @@ pub(crate) fn header_level(data: &[u8], bit: u64) -> Option<u32> {
     }
 }
 
-/// A decoded candidate: the bit after it, the level it was read at, its bytes, its CRC
+/// A decoded candidate: the bit after it, the level it was read at, its payload, its CRC
 struct Done {
     end: u64,
     level: u32,
-    bytes: Vec<u8>,
+    payload: crate::OwnedOutcome,
     crc: u32,
     worker: usize,
 }
@@ -227,6 +229,9 @@ struct State {
     base: usize,
     /// delivered blocks' buffers, for the workers to reuse
     free: Vec<(usize, Vec<u8>)>,
+    /// recycled deferred programs and page tapes (Arm A: DeferredConsumer)
+    #[cfg(feature = "out-scratch-flat")]
+    free_prog: Vec<(usize, Box<crate::open::Program>, Vec<u8>)>,
     reuse: ReuseStats,
 }
 
@@ -240,6 +245,7 @@ struct Pool<D> {
     stop: AtomicBool,
     window: usize,
     affinity: bool,
+    mode: crate::TourMode,
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
@@ -248,7 +254,7 @@ struct Pool<D> {
 impl<D: AsRef<[u8]>> Pool<D> {
     /// The pool over `data`: every block magic's candidate, its level as the stream headers
     /// before it say, and a window of `WINDOW_PER_WORKER` blocks a worker
-    fn new(data: D, workers: usize, affinity: bool, extra: &[u64]) -> Self {
+    fn new(data: D, workers: usize, affinity: bool, mode: crate::TourMode, extra: &[u64]) -> Self {
         let bytes = data.as_ref();
         let mut cands = block_magics(bytes, workers);
         if !extra.is_empty() {
@@ -275,10 +281,13 @@ impl<D: AsRef<[u8]>> Pool<D> {
             stop: AtomicBool::new(false),
             window: WINDOW_PER_WORKER * workers,
             affinity,
+            mode,
             state: Mutex::new(State {
                 results: (0..n).map(|_| None).collect(),
                 base: 0,
                 free: Vec::new(),
+                #[cfg(feature = "out-scratch-flat")]
+                free_prog: Vec::new(),
                 reuse: ReuseStats::default(),
             }),
             moved: Condvar::new(),
@@ -289,11 +298,32 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
         let mut syms = block::SymBuf::default();
+        #[cfg(feature = "out-scratch-flat")]
+        let deferred_mode = self.mode == crate::TourMode::DeferredConsumer;
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
             if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
                 return;
             }
+            #[cfg(feature = "out-scratch-flat")]
+            let (mut out, mut prog_slot) = {
+                let mut st = self.state.lock().unwrap();
+                while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+                    st = self.moved.wait(st).unwrap();
+                }
+                if self.stop.load(Ordering::Acquire) {
+                    return;
+                }
+                if i < st.base {
+                    continue; // (the chain has passed it: a magic inside a block's payload)
+                }
+                if deferred_mode {
+                    (None, Self::take_prog(&mut st))
+                } else {
+                    (Self::take_buffer(&mut st, self.affinity, worker), None)
+                }
+            };
+            #[cfg(not(feature = "out-scratch-flat"))]
             let mut out = {
                 let mut st = self.state.lock().unwrap();
                 while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
@@ -339,20 +369,49 @@ impl<D: AsRef<[u8]>> Pool<D> {
                     }
                 };
                 let crc = b.crc;
-                let given = out.take();
-                let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
-                    syms = s;
-                    let mut v = given.unwrap_or_default();
-                    v.reserve(n.saturating_sub(v.len()));
-                    v
-                });
+                let mut given = out.take();
+                #[cfg(feature = "out-scratch-flat")]
+                let outcome = crate::decode_owned_mode(
+                    &mut b,
+                    k,
+                    &mut scratch,
+                    self.mode,
+                    |n, s| {
+                        syms = s;
+                        let mut v = given.take().unwrap_or_else(|| {
+                            if deferred_mode {
+                                let mut st = self.state.lock().unwrap();
+                                Self::take_buffer(&mut st, self.affinity, worker)
+                                    .unwrap_or_default()
+                            } else {
+                                Vec::new()
+                            }
+                        });
+                        v.reserve(n.saturating_sub(v.len()));
+                        v
+                    },
+                    &mut prog_slot,
+                );
+                #[cfg(not(feature = "out-scratch-flat"))]
+                let outcome = crate::decode_owned_mode(
+                    &mut b,
+                    k,
+                    &mut scratch,
+                    self.mode,
+                    |n, s| {
+                        syms = s;
+                        let mut v = given.take().unwrap_or_default();
+                        v.reserve(n.saturating_sub(v.len()));
+                        v
+                    },
+                );
                 if syms.bytes.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
                 }
-                bytes.ok().map(|bytes| Done {
+                outcome.ok().map(|payload| Done {
                     end,
                     level,
-                    bytes,
+                    payload,
                     crc,
                     worker,
                 })
@@ -363,11 +422,18 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 None
             });
             let mut st = self.state.lock().unwrap();
+            #[cfg(feature = "out-scratch-flat")]
+            if let Some((prog, tape)) = prog_slot {
+                Self::recycle_prog(&mut st, self.window, worker, prog, tape);
+            }
+            if let Some(v) = out {
+                Self::recycle(&mut st, self.window, worker, v);
+            }
             if i >= st.base {
                 st.results[i] = Some(res);
             } else if let Some(d) = res {
                 // (passed while it decoded: its buffer back, never kept)
-                Self::recycle(&mut st, self.window, d.worker, d.bytes);
+                Self::recycle_done(&mut st, self.window, d);
             }
             drop(st);
             self.moved.notify_all();
@@ -382,7 +448,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             // dropped, so skipped work never holds memory past the window
             for j in st.base..i {
                 if let Some(Some(d)) = st.results[j].take() {
-                    Self::recycle(&mut st, self.window, d.worker, d.bytes);
+                    Self::recycle_done(&mut st, self.window, d);
                 }
             }
             st.base = i;
@@ -401,11 +467,45 @@ impl<D: AsRef<[u8]>> Pool<D> {
         Self::recycle(&mut st, self.window, worker, v);
     }
 
+    #[cfg(feature = "out-scratch-flat")]
+    fn give_back_prog(&self, worker: usize, prog: Box<crate::open::Program>, tape: Vec<u8>) {
+        let mut st = self.state.lock().unwrap();
+        Self::recycle_prog(&mut st, self.window, worker, prog, tape);
+    }
+
     /// A buffer kept for reuse, up to one a window slot; dropped beyond that
     fn recycle(st: &mut State, window: usize, worker: usize, v: Vec<u8>) {
         if st.free.len() < window {
             st.free.push((worker, v));
         }
+    }
+
+    #[cfg(feature = "out-scratch-flat")]
+    fn recycle_prog(
+        st: &mut State,
+        window: usize,
+        worker: usize,
+        prog: Box<crate::open::Program>,
+        tape: Vec<u8>,
+    ) {
+        if st.free_prog.len() < window {
+            st.free_prog.push((worker, prog, tape));
+        }
+    }
+
+    fn recycle_done(st: &mut State, window: usize, d: Done) {
+        match d.payload {
+            crate::OwnedOutcome::Ready(bytes) => Self::recycle(st, window, d.worker, bytes),
+            #[cfg(feature = "out-scratch-flat")]
+            crate::OwnedOutcome::Deferred(prog, tape) => {
+                Self::recycle_prog(st, window, d.worker, prog, tape)
+            }
+        }
+    }
+
+    #[cfg(feature = "out-scratch-flat")]
+    fn take_prog(st: &mut State) -> Option<(Box<crate::open::Program>, Vec<u8>)> {
+        st.free_prog.pop().map(|(_, p, t)| (p, t))
     }
 
     // Prefer the newest buffer owned by this worker. On a miss use the shared
@@ -518,8 +618,17 @@ impl Walk {
 fn chain<D: AsRef<[u8]>>(pool: &Pool<D>, mut sink: impl FnMut(&[u8])) -> Result<(), Fallback> {
     let mut walk = Walk::default();
     while let Some(done) = walk.next(pool)? {
-        sink(&done.bytes);
-        pool.give_back(done.worker, done.bytes);
+        match done.payload {
+            crate::OwnedOutcome::Ready(bytes) => {
+                sink(&bytes);
+                pool.give_back(done.worker, bytes);
+            }
+            #[cfg(feature = "out-scratch-flat")]
+            crate::OwnedOutcome::Deferred(prog, tape) => {
+                pool.give_back_prog(done.worker, prog, tape);
+                return Err(Fallback);
+            }
+        }
     }
     Ok(())
 }
@@ -572,7 +681,7 @@ fn pooled(
     mut sink: impl FnMut(&[u8]),
 ) -> Result<ReuseStats, Error> {
     let workers = workers.max(1);
-    let pool = Pool::new(data, workers, affinity, extra);
+    let pool = Pool::new(data, workers, affinity, crate::TourMode::Stock, extra);
     let k = Kernels::detect();
     let mut delivered = 0usize;
     let pool_ref = &pool;
@@ -605,6 +714,13 @@ fn pooled(
     }
 }
 
+enum LentCur {
+    Empty,
+    Ready(usize, Vec<u8>),
+    #[cfg(feature = "out-scratch-flat")]
+    ConsumerBuf,
+}
+
 /// The pool over owned input, driven by its consumer a block at a time (`BzReader::
 /// parallel_slice`): `workers` threads decode whole blocks ahead of the chain, as `pooled`'s
 /// do, and the caller's thread follows the chain, in `next`, as it reads. A block is lent
@@ -614,8 +730,13 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     pool: std::sync::Arc<Pool<D>>,
     workers: Vec<std::thread::JoinHandle<()>>,
     walk: Walk,
+    #[cfg(feature = "out-scratch-flat")]
+    k: Kernels,
     /// the block lent now
-    cur: Option<Done>,
+    cur: LentCur,
+    /// single consumer-owned recycled output buffer (Arm A: DeferredConsumer)
+    #[cfg(feature = "out-scratch-flat")]
+    cur_buf: Vec<u8>,
     /// bytes of the input's output handed out so far, the block lent now included
     delivered: u64,
     /// the chain did not accept the input: production decodes it, from `delivered` on
@@ -624,9 +745,9 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
 
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     /// The pool on `workers` workers (at least one) over `data`, started
-    pub(crate) fn new(data: D, workers: usize) -> Self {
+    pub(crate) fn new_with_mode(data: D, workers: usize, mode: crate::TourMode) -> Self {
         let workers = workers.max(1);
-        let pool = std::sync::Arc::new(Pool::new(data, workers, false, &[]));
+        let pool = std::sync::Arc::new(Pool::new(data, workers, false, mode, &[]));
         let k = Kernels::detect();
         let handles = (0..workers)
             .map(|w| {
@@ -638,7 +759,11 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
             pool,
             workers: handles,
             walk: Walk::default(),
-            cur: None,
+            #[cfg(feature = "out-scratch-flat")]
+            k,
+            cur: LentCur::Empty,
+            #[cfg(feature = "out-scratch-flat")]
+            cur_buf: Vec::new(),
             delivered: 0,
             fell_back: false,
         }
@@ -651,7 +776,12 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
 
     /// The block lent now (empty before the first and after the last)
     pub(crate) fn cur(&self) -> &[u8] {
-        self.cur.as_ref().map_or(&[], |d| &d.bytes)
+        match &self.cur {
+            LentCur::Empty => &[],
+            LentCur::Ready(_, bytes) => bytes,
+            #[cfg(feature = "out-scratch-flat")]
+            LentCur::ConsumerBuf => &self.cur_buf,
+        }
     }
 
     /// The chain's next block, the one before it given back: `Some(bytes)` (never empty: a
@@ -659,17 +789,34 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     /// where the chain does not accept the input, `delivered` being the output's bytes handed
     /// out before (the workers then stopped); production must decode the rest
     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
-        if let Some(d) = self.cur.take() {
-            self.pool.give_back(d.worker, d.bytes);
+        if let LentCur::Ready(worker, bytes) = std::mem::replace(&mut self.cur, LentCur::Empty) {
+            self.pool.give_back(worker, bytes);
         }
         if self.fell_back {
             return Err(self.delivered);
         }
         match self.walk.next(&self.pool) {
-            Ok(Some(d)) => {
-                self.delivered += d.bytes.len() as u64;
-                Ok(Some(&self.cur.insert(d).bytes))
-            }
+            Ok(Some(d)) => match d.payload {
+                crate::OwnedOutcome::Ready(bytes) => {
+                    self.delivered += bytes.len() as u64;
+                    self.cur = LentCur::Ready(d.worker, bytes);
+                    Ok(Some(self.cur()))
+                }
+                #[cfg(feature = "out-scratch-flat")]
+                crate::OwnedOutcome::Deferred(prog, tape) => {
+                    self.cur_buf.resize(prog.len, 0);
+                    let computed = prog.finish(&tape, &mut self.cur_buf, self.k);
+                    self.pool.give_back_prog(d.worker, prog, tape);
+                    if computed != Some(d.crc) {
+                        self.fell_back = true;
+                        self.stop();
+                        return Err(self.delivered);
+                    }
+                    self.delivered += self.cur_buf.len() as u64;
+                    self.cur = LentCur::ConsumerBuf;
+                    Ok(Some(&self.cur_buf))
+                }
+            },
             Ok(None) => {
                 self.stop();
                 Ok(None)
@@ -694,6 +841,10 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
         // pool's window must not stay resident meanwhile)
         let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
         st.free = Vec::new();
+        #[cfg(feature = "out-scratch-flat")]
+        {
+            st.free_prog = Vec::new();
+        }
         st.results.iter_mut().for_each(|r| *r = None);
     }
 }

@@ -199,10 +199,21 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
     /// pool on `Some(workers)` workers wherever this runs, or `parallel` on `None`
     #[doc(hidden)]
     pub fn parallel_in_memory_as(data: T, threads: usize, workers: Option<usize>) -> Self {
+        Self::parallel_in_memory_mode(data, threads, workers, crate::TourMode::Stock)
+    }
+
+    /// Testing and decomposition harness: `parallel_in_memory_as` with an explicit `TourMode`
+    #[doc(hidden)]
+    pub fn parallel_in_memory_mode(
+        data: T,
+        threads: usize,
+        workers: Option<usize>,
+        mode: crate::TourMode,
+    ) -> Self {
         match workers {
             Some(workers) => BzReader {
                 inner: Inner::Pool(Box::new(PoolRead {
-                    lent: crate::pooled::Lent::new(Shared(Arc::new(data)), workers),
+                    lent: crate::pooled::Lent::new_with_mode(Shared(Arc::new(data)), workers, mode),
                     threads,
                     at: 0,
                     rest: None,
@@ -1037,4 +1048,105 @@ mod in_memory_tests {
         let r = BzReader::parallel_in_memory_as(enc, 4, None);
         assert!(r.parallel_decoder().is_some());
     }
+
+    /// All six decomposed `TourMode` arms produce exact byte and error parity with `Stock`
+    /// (`BzReader::parallel`) across Open-admitted blocks >64 KiB with heavy RLE1 runs,
+    /// `runs-185k.bz2`, concatenated streams, mid-stream drops, truncations, and bit flips.
+    #[test]
+    fn all_tour_modes_match_stock_on_valid_rle_and_malformed_streams() {
+        use crate::TourMode;
+        let modes = [
+            TourMode::Stock,
+            TourMode::DeferredConsumer,
+            TourMode::WorkerProgramWide,
+            TourMode::WorkerProgramHoisted,
+            TourMode::InplaceIntervalWide,
+            TourMode::InplaceIntervalHoisted,
+            TourMode::InplaceFusedWide,
+        ];
+        // Structured Open-admitted payload (>1.5 MB) with count=0/1/40/255 runs and repeating tokens
+        let mut x = 0x9e3779b97f4a7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let words: Vec<Vec<u8>> = (0..8)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let mut raw = Vec::new();
+        while raw.len() < 1_600_000 {
+            match (next() % 128) as usize {
+                0 => raw.extend_from_slice(&[b'a'; 40]),
+                1 => raw.extend_from_slice(b"xccccddddeeeeeeff "),
+                2 => raw.extend_from_slice(&[b'z'; 260]),
+                _ => raw.extend_from_slice(&words[(next() % 8) as usize]),
+            }
+        }
+        let enc = bzip2(&raw, "-1");
+        let enc9 = bzip2(&raw, "-9");
+        let fixture: Vec<u8> =
+            include_bytes!("open/out_tail_tour/program/fixtures/runs-185k.bz2").to_vec();
+
+        let mut cases: Vec<(String, Vec<u8>)> = vec![
+            ("valid -1".into(), enc.clone()),
+            ("valid -9".into(), enc9.clone()),
+            ("fixture runs-185k".into(), fixture.clone()),
+            ("two streams".into(), [enc.clone(), enc9.clone()].concat()),
+            (
+                "stream + short".into(),
+                [enc.clone(), bzip2(b"tail", "-1")].concat(),
+            ),
+            (
+                "trailing garbage".into(),
+                [enc.clone(), b"junk".to_vec()].concat(),
+            ),
+            ("empty stream".into(), bzip2(b"", "-9")),
+        ];
+        for cut in [enc.len() - 1, enc.len() - 7, enc.len() / 2, 40] {
+            cases.push((format!("cut {cut}"), enc[..cut].to_vec()));
+        }
+        for at in [4usize, 20, enc.len() / 5, enc.len() / 2, enc.len() - 9, enc.len() - 2] {
+            let mut bad = enc.clone();
+            bad[at] ^= 0x40;
+            cases.push((format!("flip {at}"), bad));
+        }
+
+        for (name, data) in &cases {
+            for step in [0usize, 4096] {
+                let want = drain(BzReader::parallel(io::Cursor::new(data.clone()), 4), step);
+                for &mode in &modes {
+                    for workers in [1usize, 3] {
+                        let r = BzReader::parallel_in_memory_mode(
+                            data.clone(),
+                            4,
+                            Some(workers),
+                            mode,
+                        );
+                        let got = drain(r, step);
+                        assert_eq!(
+                            got.1, want.1,
+                            "{name} mode={mode:?} w={workers} step={step}: error mismatch"
+                        );
+                        assert!(
+                            got.0 == want.0,
+                            "{name} mode={mode:?} w={workers} step={step}: bytes {} vs {}",
+                            got.0.len(),
+                            want.0.len()
+                        );
+                    }
+                }
+            }
+        }
+        // Mid-stream drop check for all modes
+        for &mode in &modes {
+            let mut r = BzReader::parallel_in_memory_mode(enc.clone(), 4, Some(3), mode);
+            let mut buf = vec![0u8; 100_000];
+            r.read_exact(&mut buf).unwrap();
+            assert!(buf[..] == raw[..100_000], "mode={mode:?} mid-stream read");
+            drop(r);
+        }
+    }
 }
+
