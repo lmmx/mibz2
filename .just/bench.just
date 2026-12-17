@@ -2740,18 +2740,22 @@ bench-recalibrate-0533 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     #!/usr/bin/env bash
     set -euo pipefail
     PIN=PENDING
-    [ "$PIN" != PENDING ] || { echo "bench-recalibrate-0533: the decoder pin is not set yet"; exit 1; }
     W=$PWD/target/recalibrate-0533
     dry="{{DRY}}"
+    # (validate checks the planned grid only; the pin and the input digest are identity checks of the
+    # real run, which cannot hold on a tree that has not yet merged the candidate)
+    [ "$dry" = validate ] || [ "$PIN" != PENDING ] || { echo "bench-recalibrate-0533: the decoder pin is not set yet"; exit 1; }
     export RUSTUP_TOOLCHAIN=1.99.1
     AB=$PWD/target/release/examples/ab
     # The CI checkout can be shallow. Freeze the tree entries from PIN as
     # well as the full candidate comparison below on the workstation.
     inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
     digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
-    [ "$digest" = PENDING ] \
-      && git diff --quiet HEAD -- "${inputs[@]}" \
-      || { echo "bench-recalibrate-0533: candidate input mismatch at $PIN" >&2; exit 1; }
+    if [ "$dry" != validate ]; then
+      [ "$digest" = b8bd6bcda43e312a338841c9190a8a21602c33c45ea2644e57d3b836f683b431 ] \
+        && git diff --quiet HEAD -- "${inputs[@]}" \
+        || { echo "bench-recalibrate-0533: candidate input mismatch at $PIN" >&2; exit 1; }
+    fi
     arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
     dram_specs=("u:10:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40" \
                   "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
