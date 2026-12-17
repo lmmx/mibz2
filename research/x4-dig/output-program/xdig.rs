@@ -41,6 +41,7 @@ fn timed_mode(arm: &str) -> u8 {
         "OB" => 4,
         "OC" => 5,
         "OJ" => 6,
+        "OL" => 8,
         _ => 0,
     }
 }

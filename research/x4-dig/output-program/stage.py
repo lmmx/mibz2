@@ -14,6 +14,7 @@ Oracle hooks (MODE, set by the driver):
      output bytes + CRC (finish) and the linear u16 tape (capture)
   2  OD1 spelling free: finish copies the stashed bytes; the CRC is still folded over dst
   3  OD2 spelling and CRC free: finish copies the stashed bytes and returns the stashed CRC
+  8  OL M1's finish, capture side free: stashed non-LONG spans + real LONG copies
   6  OJ joint: no chase or tape at capture; finish copies stashed bytes, stashed CRC
   5  OC CRC free: spell normally, return the stashed CRC
   4  OB capture chase free: capture writes the stashed linear tape into the scratch pages
@@ -63,6 +64,11 @@ pub mod xdig {
     }
     pub(crate) fn tapes() -> &'static Mutex<HashMap<u64, Arc<Vec<u8>>>> {
         static S: OnceLock<Mutex<HashMap<u64, Arc<Vec<u8>>>>> = OnceLock::new();
+        S.get_or_init(Default::default)
+    }
+    pub(crate) type Spans = Arc<(Vec<u8>, Vec<(u32, u32)>)>;
+    pub(crate) fn spans() -> &'static Mutex<HashMap<u64, Spans>> {
+        static S: OnceLock<Mutex<HashMap<u64, Spans>>> = OnceLock::new();
         S.get_or_init(Default::default)
     }
     pub(crate) fn key(n: usize, m: usize, root: u32, len: usize) -> u64 {
@@ -163,7 +169,65 @@ FINISH_NEW = r"""        let xmode = crate::xdig::MODE.load(std::sync::atomic::O
             }
             crate::xdig::MISSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         }
+        if xmode == 8 {
+            // OL: M1's finish with its capture side free: pre-spelled non-LONG spans (stashed)
+            // interleaved with real LONG copies from this program's dictionary, tile CRC hot
+            let got = crate::xdig::spans().lock().unwrap().get(&self.key).cloned();
+            if let Some(sp) = got {
+                let (bytes, list) = (&sp.0, &sp.1);
+                let (mut d, mut b, mut at, mut sum) = (0usize, 0usize, 0usize, !0u32);
+                for &(span, code) in list.iter() {
+                    let span = span as usize;
+                    dst.get_mut(d..d + span)?.copy_from_slice(bytes.get(b..b + span)?);
+                    d += span;
+                    b += span;
+                    if code != u32::MAX {
+                        let w = code as usize;
+                        let word = long_word(&self.slots[w], &self.long);
+                        dst.get_mut(d..d + word.len())?.copy_from_slice(word);
+                        d += word.len();
+                    }
+                    if d - at >= TILE {
+                        sum = crc::update_with(sum, &dst[at..d], kernels);
+                        at = d;
+                    }
+                }
+                sum = crc::update_with(sum, &dst[at..d], kernels);
+                return (d == self.len).then_some(!sum);
+            }
+            crate::xdig::MISSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
         let r = self.emit(scratch, dst, kernels);
+        if xmode == 1 {
+            // span form: bytes of every non-LONG code in order, and (span length, LONG code)
+            let mut bytes = Vec::new();
+            let mut list = Vec::new();
+            let mut span = 0u32;
+            for &(first, last, count) in &self.segments {
+                let mut p = first;
+                loop {
+                    let words = if p == last { count as usize } else { PAGE_CODES };
+                    let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+                    for pair in scratch[start..start + words * 2].chunks_exact(2) {
+                        let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                        let len = self.widths[w];
+                        if len == LONG {
+                            list.push((span, w as u32));
+                            span = 0;
+                        } else {
+                            bytes.extend_from_slice(&self.slots[w][..usize::from(len)]);
+                            span += u32::from(len);
+                        }
+                    }
+                    if p == last {
+                        break;
+                    }
+                    p = self.arena.next_page[usize::from(p)];
+                }
+            }
+            list.push((span, u32::MAX));
+            crate::xdig::spans().lock().unwrap().insert(self.key, std::sync::Arc::new((bytes, list)));
+        }
         if xmode == 1 {
             crate::xdig::outs()
                 .lock()
@@ -219,7 +283,161 @@ def p_affinity_census(dest):
     f.write_text(t)
 
 
-PATCHES = {"affinity-census": p_affinity_census}
+M1_FIELDS_OLD = "    long: Vec<u8>,\n    key: u64,\n}\n"
+M1_FIELDS_NEW = """    long: Vec<u8>,
+    key: u64,
+    /// m1post: pre-spelled bytes of every non-LONG code, in output order
+    pre_bytes: Vec<u8>,
+    /// m1post: (non-LONG bytes before this LONG, LONG code); a final (span, u32::MAX)
+    pre_list: Vec<(u32, u32)>,
+    pre_ok: bool,
+}
+"""
+M1_CAPTURE_OLD = "        self.len = end;\n"
+M1_CAPTURE_NEW = """        self.len = end;
+        self.pre_ok = self.prespell(scratch).is_some();
+"""
+M1_FINISH_OLD = "        let r = self.emit(scratch, dst, kernels);\n        if xmode == 1 {\n            // span form"
+M1_FINISH_NEW = """        if xmode == 0 && self.pre_ok {
+            crate::xdig::C[4].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            return self.emit_spans(dst, kernels);
+        }
+        let r = self.emit(scratch, dst, kernels);
+        if xmode == 1 {
+            // span form"""
+M1_METHODS = r"""
+    /// m1post: while the u16 tape is still hot in the planner, spell every non-LONG code into
+    /// `pre_bytes` (the speller's own 16-byte stores) and list the LONG codes with the
+    /// non-LONG byte count before each. `None` keeps the tape path (the tape is untouched).
+    fn prespell(&mut self, scratch: &[u8]) -> Option<()> {
+        let cap = self.len + 64;
+        if self.pre_bytes.len() < cap {
+            self.pre_bytes.resize(cap, 0);
+        }
+        self.pre_list.clear();
+        let mut d = 0usize;
+        let mut span_at = 0usize;
+        let mut low = [0u8; 32];
+        for si in 0..self.segments.len() {
+            let (first, last, count) = self.segments[si];
+            let mut p = first;
+            loop {
+                let words = if p == last { count as usize } else { PAGE_CODES };
+                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+                let page = scratch.get(start..start + words * 2)?;
+                let pre = &mut self.pre_bytes[..];
+                let mut pos = 0usize;
+                while pos + 32 <= page.len() && d + 16 * INLINE <= pre.len() {
+                    let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
+                    let mut codes = [0u16; 16];
+                    for q in 0..4 {
+                        let v = u64::from_le_bytes(raw[q * 8..q * 8 + 8].try_into().unwrap());
+                        codes[q * 4] = v as u16;
+                        codes[q * 4 + 1] = (v >> 16) as u16;
+                        codes[q * 4 + 2] = (v >> 32) as u16;
+                        codes[q * 4 + 3] = (v >> 48) as u16;
+                    }
+                    let mut mask = 0u32;
+                    for i in 0..16 {
+                        low[i] = codes[i] as u8;
+                        mask |= u32::from(codes[i] >= 256) << i;
+                    }
+                    let mut prev = 0;
+                    while mask != 0 {
+                        let i = mask.trailing_zeros() as usize;
+                        pre[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+                        d += i - prev;
+                        let w = usize::from(codes[i]);
+                        let len = *self.widths.get(w)?;
+                        if len == LONG {
+                            self.pre_list.push(((d - span_at) as u32, w as u32));
+                            span_at = d;
+                        } else {
+                            pre[d..d + INLINE].copy_from_slice(self.slots.get(w)?);
+                            d += usize::from(len);
+                        }
+                        prev = i + 1;
+                        mask &= mask - 1;
+                    }
+                    if prev < 16 {
+                        pre[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+                        d += 16 - prev;
+                    }
+                    pos += 32;
+                }
+                for pair in page[pos..].chunks_exact(2) {
+                    let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                    let len = *self.widths.get(w)?;
+                    if len == LONG {
+                        self.pre_list.push(((d - span_at) as u32, w as u32));
+                        span_at = d;
+                    } else {
+                        let l = usize::from(len);
+                        pre.get_mut(d..d + l)?.copy_from_slice(&self.slots.get(w)?[..l]);
+                        d += l;
+                    }
+                }
+                if p == last {
+                    break;
+                }
+                p = *self.arena.next_page.get(usize::from(p))?;
+            }
+        }
+        self.pre_list.push(((d - span_at) as u32, u32::MAX));
+        Some(())
+    }
+
+    /// m1post finish: copy each pre-spelled span, then its LONG word; fold the tile CRC hot.
+    #[inline(never)]
+    fn emit_spans(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        let (mut d, mut b, mut at, mut sum) = (0usize, 0usize, 0usize, !0u32);
+        for &(span, code) in &self.pre_list {
+            let span = span as usize;
+            dst.get_mut(d..d + span)?.copy_from_slice(self.pre_bytes.get(b..b + span)?);
+            d += span;
+            b += span;
+            if code != u32::MAX {
+                let w = code as usize;
+                let word = long_word(self.slots.get(w)?, &self.long);
+                dst.get_mut(d..d + word.len())?.copy_from_slice(word);
+                d += word.len();
+            }
+            if d - at >= TILE {
+                sum = crc::update_with(sum, &dst[at..d], k);
+                at = d;
+            }
+        }
+        sum = crc::update_with(sum, &dst[at..d], k);
+        (d == self.len).then_some(!sum)
+    }
+
+"""
+
+
+def p_m1post(dest):
+    f = dest / "src/open/out_tail_tour/program.rs"
+    t = f.read_text()
+    t = sub(t, M1_FIELDS_OLD, M1_FIELDS_NEW, "m1 fields")
+    t = sub(t, M1_CAPTURE_OLD, M1_CAPTURE_NEW, "m1 capture")
+    t = sub(t, M1_FINISH_OLD, M1_FINISH_NEW, "m1 finish")
+    t = sub(t, SPELL_ANCHOR, M1_METHODS + SPELL_ANCHOR, "m1 methods")
+    f.write_text(t)
+
+
+def p_diag(dest):
+    """Thread-local wall timers (diagnostic builds only): C[5] capture-side prespell ns,
+    C[6] Program::finish ns, C[7] Program::capture ns."""
+    f = dest / "src/open/out_tail_tour/program.rs"
+    t = f.read_text()
+    if "self.pre_ok = self.prespell(scratch).is_some();" in t:
+        t = sub(t, "        self.pre_ok = self.prespell(scratch).is_some();\n",
+                "        let t5 = std::time::Instant::now();\n        self.pre_ok = self.prespell(scratch).is_some();\n        crate::xdig::C[5].fetch_add(t5.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);\n", "diag prespell")
+    t = sub(t, "    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n",
+            "    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n        let t6 = std::time::Instant::now();\n        let r = self.finish_inner(scratch, dst, kernels);\n        crate::xdig::C[6].fetch_add(t6.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);\n        r\n    }\n\n    fn finish_inner(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n", "diag finish")
+    f.write_text(t)
+
+
+PATCHES = {"affinity-census": p_affinity_census, "m1post": p_m1post, "diag": p_diag}
 
 
 def main() -> None:

@@ -139,3 +139,40 @@ with 16-byte vector stores and does not pay it.
 Census note: 35-47% of the 1,724 x4 finishes run on a different worker from the one that
 planned the block; mean plan-to-finish delay 0.43-0.65 ms (about one block's plan time),
 so the tape is not L2-hot at the finish whichever worker takes it (`affinity-census` patch).
+
+## Round 2: M1, the best survivor (pre-spelled non-LONG spans), paid
+
+Ceiling first. **OL** (M1's finish with its capture side free: stashed pre-spelled non-LONG
+spans, real LONG copies from the program's dictionary, tile CRC hot; no `rep movsb`; n=9,
+[raw/oracle-r2-ol.md](raw/oracle-r2-ol.md)): default **0.8750** [0.772, 0.958] 9/9, JCC-32B
+**0.9120** [0.857, 1.035] 8/9 (same-run OD1: 0.8502, 0.8779). So M1 had 9-12.5% to spend on its
+capture side.
+
+Prototype `m1post` (stage.py patch; production path, safe Rust, `#![forbid(unsafe_code)]`
+kept): right after the chase, while the u16 tape is hot in the planner, `Program::prespell`
+spells every non-LONG code into `pre_bytes` with the speller's own 16-byte stores and records
+`(non-LONG bytes before it, code)` for each LONG word; the finish (`emit_spans`) copies each
+span, then the LONG word, folding the tile CRC every 32 KiB. All set-up charged (buffer growth
+to `len + 64` once per recycled Program; the list). Fallback: any bound failure leaves
+`pre_ok = false` and the untouched tape takes the stock `emit`. Exact: `xdig verify` x4 at W=4
+and W=1, both builds, malformed-input parity; `cargo test --release --lib open::out_tail_tour
+placed::` 30/30; 932/932 programs took the span finish.
+
+Paid result, W=4, n=9, no tunables ([raw/m1post-w4.md](raw/m1post-w4.md)):
+
+| build | Q core-ms | M1 core-ms | CPU ratio | wins | API ratio |
+|---|---:|---:|---|---:|---|
+| default | 1670.9 | 1709.7 | **1.0595** [0.935, 1.199] | 1/9 | 1.0695 |
+| JCC-32B | 1646.7 | 1742.9 | **1.0424** [0.969, 1.168] | 3/9 | 1.0409 |
+
+**Killed by**: the per-code spelling work is invariant to where it writes. Thread-wall timers
+(`diag` patch, JCC, W=1, 3 runs): Q's finish 557-607 ms; M1's prespell 220-224 ms plus span
+finish 354-370 ms = 574-594 ms. The finish lost exactly what the planner gained (220 ms,
+about 2.2 ns per non-LONG code, 13% of W=1 CPU), and the extra 157 MB pre-spelled copy and
+the LONG list cost the rest. Writing to an L2-hot buffer instead of the fresh destination does
+not make the 16-code mask loop cheaper: its cost is instructions and mispredictions
+(variable non-literal count per group; LONG versus short is 35/65 and unpredictable), not
+destination stores.
+
+So the spelling prize (OD1 14-16%) is per-code work, and only fewer codes can take it. That
+is the round-3 question: can construction emit fewer codes per output byte, cheaply?
