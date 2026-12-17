@@ -1,0 +1,91 @@
+=== DEFAULT BUILD ===
+   Compiling huffman-register-disagreement v0.1.0 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6/research/composition-probes/huffman-register-disagreement/probe)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.24s
+corpus=target/corpora/wikidata.bz2 bytes=11854933 blocks=431 total_syms=24979299 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=24979299 escapes=475964 (1.905%) refills=420182
+EXACT_OK arm=carbon_16lane_word syms=24979299 escapes=93102 (0.373%) refills=1942332
+EXACT_OK arm=opt_16lane_reg syms=24979299 escapes=475964 (1.905%) refills=273955
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner             72.617     2.907         -         -    1.000x
+canon_header_setup          16.873     0.675         -         -        -
+neon_8lane_reg             320.088    12.814   304.207    12.178    4.408x
+carbon_16lane_word         422.713    16.923   390.786    15.644    5.821x
+opt_16lane_reg             369.354    14.786   337.427    13.508    5.086x
+diag_sametable_vpshufb8          -         -   162.815     4.854  (floor)
+diag_sametable_vpshufb16         -         -   227.102     3.385  (floor)
+corpus=target/corpora/docs_md.bz2 bytes=6305875 blocks=28 total_syms=13691792 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=13691792 escapes=494362 (3.611%) refills=611897
+EXACT_OK arm=carbon_16lane_word syms=13691792 escapes=78958 (0.577%) refills=1031945
+EXACT_OK arm=opt_16lane_reg syms=13691792 escapes=494362 (3.611%) refills=489128
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner             72.326     5.282         -         -    1.000x
+canon_header_setup          15.982     1.167         -         -        -
+neon_8lane_reg             259.583    18.959   244.886    17.886    3.589x
+carbon_16lane_word         332.342    24.273   324.380    23.692    4.595x
+opt_16lane_reg             291.454    21.287   283.343    20.694    4.030x
+diag_sametable_vpshufb8          -         -   532.705     4.863  (floor)
+diag_sametable_vpshufb16         -         -   766.171     3.497  (floor)
+corpus=target/corpora/rust_src.bz2 bytes=4852897 blocks=34 total_syms=11045569 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=11045569 escapes=448566 (4.061%) refills=470430
+EXACT_OK arm=carbon_16lane_word syms=11045569 escapes=55937 (0.506%) refills=790858
+EXACT_OK arm=opt_16lane_reg syms=11045569 escapes=448566 (4.061%) refills=463322
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner             63.965     5.791         -         -    1.000x
+canon_header_setup          15.949     1.444         -         -        -
+neon_8lane_reg             230.220    20.843   211.007    19.103    3.599x
+carbon_16lane_word         263.710    23.875   256.005    23.177    4.123x
+opt_16lane_reg             164.931    14.932   150.811    13.654    2.578x
+diag_sametable_vpshufb8          -         -   402.340     4.553  (floor)
+diag_sametable_vpshufb16         -         -   663.766     3.756  (floor)
+=== JCC-32B ALIGNED BUILD ===
+   Compiling mibz2 v0.5.33 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6)
+   Compiling huffman-register-disagreement v0.1.0 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6/research/composition-probes/huffman-register-disagreement/probe)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 09s
+corpus=target/corpora/wikidata.bz2 bytes=11854933 blocks=431 total_syms=24979299 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=24979299 escapes=475964 (1.905%) refills=420182
+EXACT_OK arm=carbon_16lane_word syms=24979299 escapes=93102 (0.373%) refills=1942332
+EXACT_OK arm=opt_16lane_reg syms=24979299 escapes=475964 (1.905%) refills=273955
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner            111.790     4.475         -         -    1.000x
+canon_header_setup          20.646     0.827         -         -        -
+neon_8lane_reg             254.429    10.186   233.783     9.359    2.276x
+carbon_16lane_word         462.785    18.527   435.580    17.438    4.140x
+opt_16lane_reg             304.748    12.200   274.226    10.978    2.726x
+diag_sametable_vpshufb8          -         -   132.796     3.959  (floor)
+diag_sametable_vpshufb16         -         -   184.440     2.749  (floor)
+corpus=target/corpora/docs_md.bz2 bytes=6305875 blocks=28 total_syms=13691792 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=13691792 escapes=494362 (3.611%) refills=611897
+EXACT_OK arm=carbon_16lane_word syms=13691792 escapes=78958 (0.577%) refills=1031945
+EXACT_OK arm=opt_16lane_reg syms=13691792 escapes=494362 (3.611%) refills=489128
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner             43.107     3.148         -         -    1.000x
+canon_header_setup           8.104     0.592         -         -        -
+neon_8lane_reg             187.548    13.698   179.468    13.108    4.351x
+carbon_16lane_word         332.086    24.254   311.821    22.774    7.704x
+opt_16lane_reg             239.786    17.513   223.637    16.334    5.563x
+diag_sametable_vpshufb8          -         -   565.595     5.164  (floor)
+diag_sametable_vpshufb16         -         -   869.813     3.971  (floor)
+corpus=target/corpora/rust_src.bz2 bytes=4852897 blocks=34 total_syms=11045569 repeats=9
+EXACT_OK arm=neon_8lane_reg syms=11045569 escapes=448566 (4.061%) refills=470430
+EXACT_OK arm=carbon_16lane_word syms=11045569 escapes=55937 (0.506%) refills=790858
+EXACT_OK arm=opt_16lane_reg syms=11045569 escapes=448566 (4.061%) refills=463322
+
+=== MEDIAN RESULTS (9 repeats) ===
+arm                        paid_ms   paid_ns    dec_ms    dec_ns  vs_ship
+shipped_scanner             62.273     5.638         -         -    1.000x
+canon_header_setup          15.906     1.440         -         -        -
+neon_8lane_reg             217.633    19.703   201.401    18.234    3.495x
+carbon_16lane_word         259.824    23.523   239.882    21.718    4.172x
+opt_16lane_reg             248.572    22.504   232.683    21.066    3.992x
+diag_sametable_vpshufb8          -         -   487.916     5.522  (floor)
+diag_sametable_vpshufb16         -         -   733.188     4.149  (floor)

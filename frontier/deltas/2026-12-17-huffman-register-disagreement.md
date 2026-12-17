@@ -1,0 +1,13 @@
+claim: decoder-composition--huffman-register-disagreement
+by: antigravity
+outcome: done
+evidence: research/composition-probes/huffman-register-disagreement/registration.md, research/composition-probes/huffman-register-disagreement/README.md, research/composition-probes/huffman-register-disagreement/results/vm-runs.txt
+verdict: STOP; Neon 8-lane beats Carbon 16-block (1.25-1.82x), but shipped Scanner beats all multi-block canonical SIMD arms (2.28-7.70x)
+
+**The multi-block register-only canonical Huffman disagreement is settled: Neon's 8-lane design beats Carbon's 16-block design, but Carbon's rejection verdict wins decisively against shipped Scanner.** Rebuilt 100% symbol-exact against `mibz2::stream::Scanner` on all 431 Wikidata blocks (24.98M symbols), 28 `docs_md` blocks (13.69M symbols), and 34 `rust_src` blocks (11.05M symbols) in both default and `JCC-32B` aligned builds (charging setup, group switches, EOB rotation, and fresh output memory), every multi-block canonical SIMD arm fails the frozen kill rule (`<= 0.85x` shipped and `<= 0.80 ns/sym`).
+
+On `JCC-32B` aligned builds, paid median `ns/sym` (and ratio vs shipped `Scanner`): Wikidata shipped `4.475` (`1.000x`), `neon_8lane_reg` `10.186` (`2.276x`), `opt_16lane_reg` `12.200` (`2.726x`), `carbon_16lane_word` `18.527` (`4.140x`); `docs_md` shipped `3.148` (`1.000x`), `neon_8lane_reg` `13.698` (`4.351x`), `opt_16lane_reg` `17.513` (`5.563x`), `carbon_16lane_word` `24.254` (`7.704x`); `rust_src` shipped `5.638` (`1.000x`), `neon_8lane_reg` `19.703` (`3.495x`), `opt_16lane_reg` `22.504` (`3.992x`), `carbon_16lane_word` `23.523` (`4.172x`). Default builds show the same ordering (`neon_8lane_reg` `3.59-4.41x` slower than shipped; `carbon_16lane_word` `4.12-5.82x` slower).
+
+Four mechanisms explain both the 1.3 vs 6.7 ns/sym draft gap and the loss to shipped `Scanner`: (1) AVX2 `vpshufb` holds at most 1 table per 128-bit lane, so 8–16 independent blocks cannot index distinct `perm[0..32]` tables in registers; even an impossible same-table 16-lane `vpshufb` floor runs at `2.75-4.15 ns/sym` without setup; (2) single-lane escape rates (`len > 8 || perm_idx >= 32`) of `1.91%` (Wikidata) to `4.06%` (`rust_src`) amplify across 16 lanes to `26.5-48.5%` of vector steps triggering scalar fixups and YMM spills; (3) 16 YMM registers cannot hold 4 bit-buffer YMMs plus 16 `thresh`/`dstep` vectors without spilling; (4) canonical sweeps decode 1 symbol/lane/step while shipped `Scanner` (A3 `K=3` `LUT10`) decodes `2.08` symbols/lookup. No i9 run deserved; rank 11 should not be pursued.
+
+Utility: 3 | Settles the Huffman disagreement with symbol-exact head-to-head evidence on 3 corpora and both builds, preventing wasted rank-11 and i9 spend.
