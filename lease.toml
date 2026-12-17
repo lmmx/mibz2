@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Verify and score the frozen physical #3501 comparison at dcdbfb27896b277f2c67e338952e629eeebe9cf8, record exact disposition."
 checkpoint = "readback/packed-quantum-uninit-spell"
 base = "4a24d3a464cb6138c9d7f3dcabb92d3373faeb6b"
-released = false
+released = true
