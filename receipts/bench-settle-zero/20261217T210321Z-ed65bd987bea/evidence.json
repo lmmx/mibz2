@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-settle-zero/20261217T210321Z-ed65bd987bea",
+ "bundle": "settle-zero/run-20261217T210326Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "dfbf04f3e3f8a04b5f11289f9bb2d0be96e8128f",
+ "head": "",
+ "outcome": "VALID NOT CLEAN: settle 2 stays in both families",
+ "repo": "lmmx/mibz2",
+ "run": "settle-zero/run-20261217T210326Z",
+ "schema": 1,
+ "sha256": "9f727c36a5310ee85e797bda0d7af284c76bbec044d4bc6f71feb8be375adbe2",
+ "size": 21382968
+}
