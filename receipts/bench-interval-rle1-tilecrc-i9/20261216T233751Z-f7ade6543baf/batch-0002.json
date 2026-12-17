@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-17T00:32:50Z",
+ "active_started_at": "2026-12-17T00:25:26Z",
+ "attempt": "bench-interval-rle1-tilecrc-i9/20261216T233751Z-f7ade6543baf",
+ "batch_seconds": 1000,
+ "bundle": "bench-interval-rle1-tilecrc-i9/20261216T233751Z-f7ade6543baf-batch-0002.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 444.90410408889875,
+ "event": "batch-0002",
+ "evidence_commit": "4e593232aa241353d3d9091a819e28804605a83c",
+ "head": "f7ade6543baff2a1d865cdfb5b79994a136ae425",
+ "index": 2,
+ "occupancy_seconds": 5.18,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-17T00:32:56Z",
+ "registration": "5850d61ccae5d640dd4a344d01f60015cef7fc18feec2ef40dd2d1e656368bca",
+ "repo": "lmmx/mibz2",
+ "run": "bench-interval-rle1-tilecrc-i9/20261216T233751Z-f7ade6543baf-batch-0002",
+ "schema": 1,
+ "sha256": "ae81e96fb41194062f0a5dd278d6df1f143974e2c319274627dbe3df88e24c55",
+ "size": 6972
+}
