@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a",
+ "batches": 2,
+ "bundle": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "ac48ce9c7137442146c923e72c452b76142d344d",
+ "head": "b466844fa07a17c0afc2cd0d4bce1ee6c307e1c5",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-17T01:28:31Z",
+ "registration": "81f3fe3a7eb15d2dc12c746d7b66d2b68c859dcafc4c744600568837b49c4727",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "a264d6e965dd982982eafc67d75472ea60091b70",
+  "candidate": "34f82d25ac29caa6ae7a80836998d27161677b6f"
+ },
+ "run": "bench-deferred-interval-tour-i9/20261217T005149Z-b466844fa07a-batch-0001",
+ "schema": 1,
+ "sha256": "4e0abc314bc283a8858cf5e416e206d2bae41e3a19e917667d1ef38a3b68a227",
+ "size": 14604
+}
