@@ -1,0 +1,10 @@
+id = "contiguous-large-output"
+holder = "claude-code"
+instance = "31060eb23b6a2dcc"
+session = "0cc6862cf954"
+claimed_at = "2026-12-17T16:51:30+00:00"
+expires = "2026-12-18T00:51:30+00:00"
+owned_paths = ["src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/", "src/demand_zero.rs"]
+mechanisms = ["contiguous-large-output"]
+base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
+released = false
