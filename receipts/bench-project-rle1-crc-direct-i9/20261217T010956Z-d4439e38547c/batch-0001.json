@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-17T01:37:55Z",
+ "active_started_at": "2026-12-17T01:29:10Z",
+ "attempt": "bench-project-rle1-crc-direct-i9/20261217T010956Z-d4439e38547c",
+ "batch_seconds": 1200,
+ "bundle": "bench-project-rle1-crc-direct-i9/20261217T010956Z-d4439e38547c-batch-0001.tar.gz",
+ "completeness": "final",
+ "effort_seconds": 524.8087504450232,
+ "event": "batch-0001",
+ "evidence_commit": "2cff7298f57a86d4d46b56f894a1eef8a9cd223a",
+ "head": "d4439e38547c6e633327ebbdd3ff7661093b0335",
+ "index": 1,
+ "occupancy_seconds": 4.934,
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-17T01:38:00Z",
+ "registration": "049112c58e6afd0528a83e08ec8c47cd094dc426c558ac71114e7aa3f289f329",
+ "repo": "lmmx/mibz2",
+ "run": "bench-project-rle1-crc-direct-i9/20261217T010956Z-d4439e38547c-batch-0001",
+ "schema": 1,
+ "sha256": "6b708594fdf0f83533e4c358ad38c6c5313027f997b776d2fe22c25859782235",
+ "size": 16366
+}
