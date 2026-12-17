@@ -75,6 +75,7 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
 
 #[derive(Default)]
 struct Buffer {
+    #[cfg(feature = "out-scratch-flat")]
     program: Option<Box<crate::open::Program>>,
     pre: Vec<u8>,
     runs: Vec<Run>,
@@ -131,6 +132,7 @@ impl Decoder {
             return None;
         }
         let s = &mut self.scratch;
+        #[cfg(feature = "out-scratch-flat")]
         if let Some(prog) = buf.program.as_mut() {
             prog.reset();
         }
@@ -141,6 +143,7 @@ impl Decoder {
             if ptr as usize >= n {
                 return None;
             }
+            #[cfg(feature = "out-scratch-flat")]
             if n >= 65_536 {
                 let program = buf.program.get_or_insert_with(Box::default);
                 if let Some(len) =
@@ -218,6 +221,7 @@ impl Buffer {
             dst.copy_from_slice(&self.pre);
             return Some(sum);
         }
+        #[cfg(feature = "out-scratch-flat")]
         if let Some(prog) = &self.program {
             if prog.len != 0 {
                 return prog.finish(&self.pre, dst, k);

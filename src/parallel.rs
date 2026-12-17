@@ -5248,6 +5248,7 @@ mod plan_tests {
     /// cell, and a forced bypass (every capture refused) both removes it and leaves the bytes
     /// and the route unchanged. Off the cell nothing is captured.
     #[test]
+    #[cfg(feature = "out-scratch-flat")]
     fn decode_parallel_reaches_the_deferred_interval_tour() {
         use std::sync::atomic::Ordering::Relaxed;
         let _lock = crate::open::witness::LOCK
@@ -5315,6 +5316,7 @@ mod plan_tests {
     /// bytes or the same error: concatenated streams, truncations, a flipped bit in each part of
     /// the stream (block CRC, combined CRC, symbols, header) and a short tail.
     #[test]
+    #[cfg(feature = "out-scratch-flat")]
     fn deferred_interval_tour_matches_the_bypass_on_damaged_streams() {
         use std::sync::atomic::Ordering::Relaxed;
         let _lock = crate::open::witness::LOCK

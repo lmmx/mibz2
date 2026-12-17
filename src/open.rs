@@ -578,7 +578,7 @@ impl Kernel {
         &mut self,
         ns: usize,
         n: u32,
-        first: &[u32; 256],
+        #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_variables))] first: &[u32; 256],
         thin: &[u32; 256],
         stats: &mut Counts,
         #[cfg(feature = "out-scratch-flat")] tail: &mut [u8],
@@ -2849,10 +2849,12 @@ mod allocation_tests {
 #[cfg(all(test, feature = "out-scratch-flat"))]
 mod direct_spell_tests;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "out-scratch-flat"))]
 pub(crate) use out_tail_tour::program::witness;
+#[cfg(feature = "out-scratch-flat")]
 pub(crate) use out_tail_tour::program::Program;
 
+#[cfg(feature = "out-scratch-flat")]
 impl OpenCellsOf<false> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn try_program(

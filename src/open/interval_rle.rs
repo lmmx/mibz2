@@ -7,6 +7,8 @@
 //!
 //! 100% safe Rust (`#![forbid(unsafe_code)]`).
 #![forbid(unsafe_code)]
+// Without `out-scratch-flat` nothing consumes the metadata, and the kernel never collects it.
+#![cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
 
 use super::{long_slot, long_word, Kernel, INLINE, LONG};
 
