@@ -998,6 +998,28 @@ impl Kernel {
 """
 
 
+HOISTED_V = """            let v = (a[y * 4 + 1] >> 16) as usize;
+            a[h * 4] = y as u32;
+            if x != y {
+                let w = tape.put(a[x * 4 + 3], a[y * 4 + 3]);
+                if tape.failed {
+                    return None;
+                }
+                a[y * 4 + 3] = w;
+            }
+"""
+UNHOISTED_V = """            a[h * 4] = y as u32;
+            if x != y {
+                let w = tape.put(a[x * 4 + 3], a[y * 4 + 3]);
+                if tape.failed {
+                    return None;
+                }
+                a[y * 4 + 3] = w;
+            }
+            let v = (a[y * 4 + 1] >> 16) as usize;
+"""
+
+
 def patch_osf(text: str, arm: str) -> str:
     if arm == "Q":
         return text
@@ -1024,7 +1046,7 @@ def patch_osf(text: str, arm: str) -> str:
         i0 = text.index(old_start, text.index("fn induced_out_scratch_flat_with"))
         i1 = text.index(old_end, i0) + len(old_end)
         text = text[:i0] + M1_BODY + text[i1:]
-    elif arm in ("P0", "M1P"):
+    elif arm in ("P0", "M1P", "H"):
         pre = "true" if arm == "M1P" else "false"
         old_disp = """        let res = if self.wide(ns) {
             self.induced_out_scratch_flat_with::<Wide>(ns, n, thin, stats, most, scratch_out)
@@ -1045,7 +1067,11 @@ def patch_osf(text: str, arm: str) -> str:
             }}
         }};"""
         text = sub(text, old_disp, new_disp, f"dispatch {arm}")
-        text = text + "\n" + PAIRED_GAP_HELPER
+        helper = PAIRED_GAP_HELPER
+        if arm == "H":
+            helper = helper.replace(HOISTED_V, UNHOISTED_V)
+            assert helper != PAIRED_GAP_HELPER
+        text = text + "\n" + helper
     else:
         sys.exit(f"unknown arm: {arm}")
     return text
