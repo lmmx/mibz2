@@ -44,3 +44,9 @@ Round-1 tests (cheapest ceilings for the top three):
 2. K7/K8: provisioning ceiling on this VM: fault+zero+write vs MADV_POPULATE_WRITE vs
    UFFDIO_COPY from a hot staging tile, over 838.8 MB, 4 threads; then an oracle in the real
    decoder.
+
+## Added in round 2 (from the K7 failure and the provisioning split)
+
+| id | mechanism | cost removed | best case | reasoning |
+|---|---|---|---:|---|
+| K16 | THP destination whose huge pages are provisioned exactly once each, in address order, by a shared frontier ahead of the spellers | per-4 KiB fault overhead and duplicate concurrent huge-page zeroing | ~14% (microbench O vs F: 459 vs 705 ms at W=4) | THP alone (H) loses to concurrent first touches of one 2 MiB page; ordered single-owner population removes them. |

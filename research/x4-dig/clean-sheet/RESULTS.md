@@ -100,3 +100,95 @@ a zero does. Split ([results/r2-provisioning-split.txt](results/r2-provisioning-
 4 KiB touch 1.38-1.69 µs/page, THP touch 0.55 µs per 4 KiB: ~0.85 µs of each 4 KiB fault is
 per-page overhead, ~0.55 µs data. Free-page reporting is not the cause (back-to-back passes
 cost the same).
+
+### Round 2, step 4: the changed mechanism (K16), from the round's surprise
+
+Surprise: on this guest a 4 KiB fault is ~0.85 µs of per-page overhead and only ~0.55 µs of
+data, and a THP touch costs 0.55 µs per 4 KiB in isolation, yet the x4-core-ms-ledger's
+whole-destination `MADV_HUGEPAGE` arm (H) found no gain. The microbenchmark reproduces why:
+when workers take ~900 KB blocks in turn, neighbouring workers first-touch the same 2 MiB page
+at once; each faulter allocates and zeroes its own huge page and all but one are discarded.
+Giving each 2 MiB span a single owner removes that
+([prov/w4-thp.txt](prov/w4-thp.txt), [prov/w1-thp.txt](prov/w1-thp.txt)):
+
+| arm (microbench) | W=4 cpu ms | sys | W=1 cpu ms |
+|---|---:|---:|---:|
+| F 4 KiB demand faults | 705.0 | 419.0 | 614.0 |
+| H THP, blocks interleaved across workers | 581.9 | 241.8 | 450.3 |
+| O THP, each 2 MiB span written by one worker | **458.6** | 124.0 | 446.6 |
+
+**K16 (prototype, paid):** `k16/dig_thp.rs`, `k16/arm_t.py`. The destination's 2 MiB-aligned
+interior is advised `MADV_HUGEPAGE`; a shared frontier provisions its huge pages exactly once
+each, in address order: before spelling its interval, the deferred-tour finish calls
+`ensure(lo, hi)`, which claims (one CAS per huge page) and populates
+(`MADV_POPULATE_WRITE`, 2 MiB) the next unclaimed pages up to `hi` plus a lookahead of two huge
+pages, waiting (yield) only if a page it needs is still being populated by another thread.
+Everything is charged inside the call: advice, populate, claims, waits, the lookahead's extra
+pages (released by the existing `shrink_to_fit`). Populate never alters a page already
+written. Any failure (THP off, advice refused, a concurrent call holding the one slot) leaves
+ordinary demand faults. Safe Rust apart from two `madvise` calls on the call's own
+allocation. 402 huge pages populated per call; minor faults 209k to 5.6k.
+
+Confirmation, W=4, n=10 processes ([results/r3b-w4.txt](results/r3b-w4.txt)); first batch n=9
+([results/r3-t-w4.txt](results/r3-t-w4.txt)) agrees:
+
+| arm | cpu ms | cpu / control | wins | API ms | API / control | user | sys | faults |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| base default | 1749.5 | | | 448.2 | | 1389.0 | 359.0 | 209,209 |
+| **T default** | 1520.0 | **0.8735** [0.772, 0.988] | 10/10 | 389.9 | **0.8699** | 1372.4 | 145.5 | 5,594 |
+| P default (frontier, 4 KiB pages, no advice) | 1656.7 | 0.9490 [0.864, 1.033] | 7/10 | 424.7 | 0.9549 | 1404.2 | 249.8 | 210,713 |
+| base JCC-32B | 1702.2 | | | 436.2 | | 1339.7 | 359.2 | 209,323 |
+| **T JCC-32B** | 1513.8 | **0.9010** [0.779, 0.953] | 10/10 | 393.4 | **0.9073** | 1381.1 | 166.6 | 5,561 |
+| P JCC-32B | 1630.6 | 0.9597 [0.864, 1.003] | 9/10 | 418.5 | 0.9566 | 1382.4 | 247.1 | 210,704 |
+| H JCC-32B (advice only, ledger arm as control) | 1645.6 | 0.9537 [0.832, 1.044] | 7/10 | 422.3 | 0.9479 | 1374.5 | 259.2 | 5,941 |
+
+W=1, n=5 ([results/r3b-w1.txt](results/r3b-w1.txt)): T 0.9463 [0.891, 1.037] default (4/5),
+**0.9060** [0.889, 0.946] JCC-32B (5/5); sys 323 to 170 ms.
+
+Neither half pays alone (P ~0.95, H ~0.95); together they cut in-API core-ms by 10-13% on
+this VM, almost all of it kernel time (sys 359 to 146-167 ms), with user time unchanged
+within noise.
+
+## Round 3: robustness of K16
+
+Lookahead and waiting, JCC-32B, W=4, n=7 ([results/r3c-ahead-w4.txt](results/r3c-ahead-w4.txt)):
+
+| arm | cpu / base | wins | API / base |
+|---|---:|---:|---:|
+| T, lookahead 2 huge pages | 0.9056 [0.826, 0.935] | 7/7 | 0.8909 |
+| lookahead 1 | 0.8913 [0.868, 0.974] | 7/7 | 0.8971 |
+| lookahead 4 | 0.8924 [0.820, 1.002] | 6/7 | 0.8844 |
+| no waiting (store anyway if a needed page is mid-populate) | 0.8934 [0.814, 0.924] | 7/7 | 0.9013 |
+
+Not sensitive to the lookahead; waits are rare at four workers (0-5k yields per call), and
+the no-wait form gives the same result, so a ten-worker frontier need not spin.
+
+Malformed input ([results/r3-malformed-parity.txt](results/r3-malformed-parity.txt)):
+4 truncations and 4 bit flips of Wikidata x4, base and T builds print identical outcomes (the
+attempt refuses, `mibz2::decode` reports the same error kind, block and bit). The staged
+crate's `placed::` and `open::out_tail_tour` unit tests pass (30/30) on T. Peak RSS of the
+driver process ([results/r3-rss.txt](results/r3-rss.txt)): 1,732,000 vs 1,734,748 KiB (+0.16%).
+
+## Summary for ranking
+
+| idea | measured ceiling (% of in-API core-ms, default / JCC-32B) | paid result | cost that killed it | what could still be wrong | i9 test it deserves |
+|---|---|---|---|---|---|
+| **K16: THP destination provisioned once per huge page, in order, from a shared frontier (advice + MADV_POPULATE_WRITE ahead of the spellers)** | provisioning oracle Z: 18.1% / 17.8% | **-12.7% / -9.9% core-ms at W=4** (0.8735 / 0.9010, 10/10 each), API 0.870 / 0.907; W=1 0.946 / 0.906; insensitive to lookahead and waiting | survives (at the 10% line under JCC-32B on this VM) | The gain is kernel time on a nested-paging guest whose 4 KiB fault costs ~1.4-1.7 µs; bare-metal faults are cheaper, so the i9 share may be well under 10% (the #3247 helper-thread first-touch reduced i9 wall but not CPU). The i9's THP availability (recorded as `madvise`) and khugepaged/compaction behaviour under ten workers are unmeasured here. At ten workers the frontier is one serial claim stream; the no-wait form exists for that. Only the deferred-tour finish calls `ensure`; other routes still first-touch on their own. | Paired v0.5.33 vs T at 10 threads on Wikidata x4, default and JCC-32B, in-API core-ms + API + sys + minflt + VmHWM, n>=16; text/random guards (small outputs never arm it); also a W=4 cell to see the share without nested paging. |
+| K7: zero-fill-free destination via `UFFDIO_COPY` from a hot staging block | same oracle, 18% | 1.043 / 0.996 at W=4 (0/8, 4/8 wins); 0.987 at W=1 | the in-kernel copy into a fresh 4 KiB page costs what fault + zero did (W=4 sys 374 vs 349 ms with 97% fewer faults); staging adds ~40-50 ms user | uffd costs under ten-way contention unmeasured; needs CONFIG_USERFAULTFD and UFFD_USER_MODE_ONLY | none (superseded by K16) |
+| K1/K2/K3/K5: byte-per-step inversions (T-vector walk, RLBWT move structure, multi-start, psi-forward) | **negative**: with the walk order free, the gather alone is 1.02 ns/row (~854 core-ms on x4, ~53% of the whole current decoder); segmented walk 2.97 ns/row | not prototyped (dead by floor) | Θ(n) data-dependent loads: one per output byte | the floor ran on a 2 MiB-L2 VM where a block's T fits L2; the i9's 256 KiB L2 makes every walk worse, not better | none |
+| K8: MADV_POPULATE_WRITE per block on 4 KiB pages | microbench: trap share only (W=4 685 vs 723 ms) | as arm P in the decoder: 0.949 / 0.960 | per-page allocation and zeroing remain; only the trap goes | n/a | none alone (part of K16) |
+
+Untested ideas, ranked by best case (from [IDEAS.md](IDEAS.md)): K6 identical-block cache
+(75%, EXCLUDED as a benchmark artifact of four identical copies); K10 multi-symbol Huffman
+tables per 50-symbol group (~5%); K12 two-cycle interleaved tour (~4.5%, Open-internal);
+K9 fused Huffman-MTF-run emission (~3-4%); K5 forward walk fused with RLE1/CRC (~3-4%,
+byte-per-step, dead by the floor); K13 CRC by word combination (<=2.5%); K4 bidirectional
+macro-scheme decode and K14 sort-based inversion (<=0 by construction); K15 memfd/vmsplice
+output (EXCLUDED: not an allocator-owned `Vec`).
+
+What the lens concluded about inversion: from the format's guarantees, the work any decoder
+must do per block is either one data-dependent load per output byte (dead: its floor alone
+exceeds half the current total) or word-level work over runs and retained rows, which is the
+structure Open's interval elimination and deferred tour already are. The clean-sheet lever
+that survived is on the other half of "what bytes must be produced": putting 838.8 MB into a
+fresh vector, where 4 KiB first touches and concurrent huge-page first touches were the cost.
