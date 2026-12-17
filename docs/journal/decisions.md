@@ -702,3 +702,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** for the 0.5.33 Qbase production screen only (`docs/journal/2026-12-17-qbase-production-screen-registration.md`, clause 3), when a clock's ordinary PERFORMANCE-POLICY §2 rule 2 envelope falls short, the trade is accepted if the 10-thread Wikidata x4 API point is at most 0.92 with its upper bound below 1, no Wikidata cell has a confirmed loss on either clock (API or process wall), the only confirmed text loss on either clock is text x8, and no text point exceeds 1.0277. The harness's fixed single-threaded input read and final hash, which dilute the process wall of the large Wikidata cells, do not by themselves invalidate it.
 - **Applies:** that screen of that candidate only; RULES D. It changes no repository-wide policy, and waives no Wikidata loss, correctness, memory-safety, B5, review, §5c, §3.5 or later release gate.
+
+## 2026-12-17: the Qbase production screen runs without a further independent review; the i9 verdict still gates the release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 14:30 UTC, after the independent reviewer's quota was exhausted.
+- **Owner's words:**
+
+> this is too slow. my codex quota ran out. there can no longer be a review from it. i need you to expedite this. the rules are for autonomous usage and i am now overriding that as a direct owner command to expedite. give ETA for how fast we can get this shipped. this does not mean i want to ship something which may introduce a performance regression: I still want the i9 run before we cut the release to ensure we do not ship a perf that is worse!
+
+- **Decision:** the `bench-qbase-production-screen` ready signal for the #3612 candidate may be set by the manual dispatch of `run-signal.yml` without a review at the final head and without waiting for every CI job (the signal's own admission, a green `ab-recipe-validation` on the exact pin, remains). The independent reviews that exist (6391574302 at `3f13de9e4d`, 6392627996 at `7abfc71ec9`, 6391369481 and 6392614011 on the registration) stand; the remaining delta (a Miri test reaching the tour through the direct attempt, its CI selection check, a lint exclusion) is test and CI only, and its CI must pass before merge. The frozen registration and its scoring rule are unchanged: a screen that is not a PASS blocks the merge and the release. The §5c and §3.5 gates, exact-head CI before merge, and every correctness and B5 requirement are unchanged.
+- **Applies:** the 0.5.33 Qbase candidate only; RULES D. It waives the review gate of the ready signal and of the merge for the test-and-CI-only delta above, and nothing else.
