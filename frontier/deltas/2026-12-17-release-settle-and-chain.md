@@ -18,3 +18,5 @@ evidence: examples/ab.rs (bench 3.10.0), bench/settle_policy.py, bench/settle_ze
 **What's next:** v0.5.33 is tagged (3271d52f). Merge under the exact-head gates once CI is green on the corrected head, queue `bench-settle-zero` behind 0.5.33's History runs, read it back and set the policy to the scorer's proposal. Arm the chain for 0.5.34.
 **Caveats:** the policy stays at 2 s until the i9 says otherwise. The chain has run only against fixtures and a read-only pass over 0.5.33's real evidence (it found the sweep, judged it no-adoption and fresh, and refused on the claim's pin, as Deploy's verifier would).
 **Incidents:** none
+
+**Merged:** #3631 at 9c4ce00d as 9c7e5273 (exact-head gates before and after; all checks green). The claim reopens for its remaining step: queue `bench-settle-zero` behind 0.5.33's History rows (pinned at 1c8aa9ff, untouched), read it back, and change `bench/settle_policy.json` only to the scorer's proposal in its own PR. The 2 s pause stays until then.
