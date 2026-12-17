@@ -11,4 +11,4 @@ question = "Can backward-LF Open construction (deleting OutQ16 rank queues and o
 draws_on = ["frontier/deltas/2026-12-02-open-lf-seq-wire.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
 checkpoint = "research/backward-lf-reverse-page-tour"
 base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
-released = false
+released = true
