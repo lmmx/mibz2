@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-packed-quantum-uninit-spell-i9/20261217T003320Z-dcdbfb27896b",
+ "ended_at": "2026-12-17T01:09:34Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed-quantum-uninit-spell-i9-20261217T010158Z.log",
+ "outcome": "passed",
+ "pin": "dcdbfb27896b277f2c67e338952e629eeebe9cf8",
+ "recipe": "bench-packed-quantum-uninit-spell-i9",
+ "schema": 1,
+ "started_at": "2026-12-17T00:33:20Z"
+}
