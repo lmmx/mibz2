@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
+
+### Performance
+
+- Whole-output `decode_parallel` on Wikidata at ten unpinned workers on the i9 decodes in 0.936x of 0.5.31's API time (95% interval 0.925-0.948) at 4x, 170.8 to 160.7 ms, 4.912 to 5.22 GB/s for 838,800,784 output bytes. The workers spell each page directly into the output and settle its run-length and CRC passes together over a small local buffer. The same code runs wherever the direct contiguous route of 0.5.31 is admitted; other thread counts take the unchanged route, with the previous settlement as the fallback.
 ## [0.5.31](https://github.com/lmmx/mibz2/compare/v0.5.30...v0.5.31) - 2026-12-16
 
 ### Performance
