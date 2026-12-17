@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-packed-quantum-uninit-spell-i9/20261217T003320Z-dcdbfb27896b",
+ "batch_seconds": 1000,
+ "batches": 2,
+ "branch": "research/packed-quantum-uninit-spell",
+ "budget_seconds": 2000,
+ "cooperative": true,
+ "eta": "2026-12-17T01:07:20Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2040,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--packed-quantum-uninit-spell",
+ "investigation_budget_seconds": 2000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-packed-quantum-uninit-spell-i9-20261217T003310Z.log",
+ "overdue_at": "2026-12-17T01:41:20Z",
+ "overrun_factor": 2,
+ "pin": "dcdbfb27896b277f2c67e338952e629eeebe9cf8",
+ "purpose": "comparative-development",
+ "recipe": "bench-packed-quantum-uninit-spell-i9",
+ "registration": "26ad1263e3928e5c5edb54450ca57781c55e05ce9b52060cf3a44dd1a88d016a",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "aef9da47f400679f83a2e221342494921e258cba",
+  "candidate": "38b3746cdbcbe254d95fdf00c8f78bcf66b9d532"
+ },
+ "schema": 1,
+ "started_at": "2026-12-17T00:33:20Z"
+}
