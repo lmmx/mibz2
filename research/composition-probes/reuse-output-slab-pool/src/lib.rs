@@ -120,7 +120,7 @@ pub fn decode_into_slice(
     }
 }
 
-/// Caller-owned reusable output buffer (either 4 KiB `Vec<u8>` or 2 MiB THP `SlabBacking`),
+/// Caller-owned reusable output buffer (either 4 KiB demand-zeroed or 2 MiB THP `SlabBacking`),
 /// avoiding re-zeroing (`memset`) and page faults on repeat decodes while never exposing
 /// unverified bytes on error.
 pub struct OutputBuf {
@@ -129,30 +129,39 @@ pub struct OutputBuf {
 }
 
 enum OutputBacking {
-    Vec4k(Vec<u8>),
-    SlabThp(Option<SlabBacking>),
+    Slab {
+        slot: Option<SlabBacking>,
+        hugepage: bool,
+    },
+    Vec(Vec<u8>),
 }
 
 impl OutputBuf {
     pub fn new_4k() -> Self {
         Self {
-            backing: OutputBacking::Vec4k(Vec::new()),
+            backing: OutputBacking::Slab {
+                slot: None,
+                hugepage: false,
+            },
             valid_len: 0,
         }
     }
 
     pub fn new_thp() -> Self {
         Self {
-            backing: OutputBacking::SlabThp(None),
+            backing: OutputBacking::Slab {
+                slot: None,
+                hugepage: true,
+            },
             valid_len: 0,
         }
     }
 
     pub fn as_slice(&self) -> &[u8] {
         match &self.backing {
-            OutputBacking::Vec4k(v) => &v[..self.valid_len],
-            OutputBacking::SlabThp(Some(s)) => &s.as_slice()[..self.valid_len],
-            OutputBacking::SlabThp(None) => &[],
+            OutputBacking::Slab { slot: Some(s), .. } => &s.as_slice()[..self.valid_len],
+            OutputBacking::Slab { slot: None, .. } => &[],
+            OutputBacking::Vec(v) => &v[..self.valid_len],
         }
     }
 
@@ -170,18 +179,18 @@ impl OutputBuf {
 
     fn ensure_cap(&mut self, min_cap: usize) -> Option<&mut [u8]> {
         match &mut self.backing {
-            OutputBacking::Vec4k(v) => {
+            OutputBacking::Slab { slot, hugepage } => {
+                let need_new = slot.as_ref().map_or(true, |s| s.capacity() < min_cap);
+                if need_new {
+                    *slot = SlabBacking::alloc(min_cap, *hugepage);
+                }
+                slot.as_mut().map(SlabBacking::as_mut_slice)
+            }
+            OutputBacking::Vec(v) => {
                 if v.len() < min_cap {
                     v.resize(min_cap, 0);
                 }
                 Some(v.as_mut_slice())
-            }
-            OutputBacking::SlabThp(slot) => {
-                let need_new = slot.as_ref().map_or(true, |s| s.capacity() < min_cap);
-                if need_new {
-                    *slot = SlabBacking::alloc(min_cap, true);
-                }
-                slot.as_mut().map(SlabBacking::as_mut_slice)
             }
         }
     }
@@ -189,12 +198,12 @@ impl OutputBuf {
     fn scrub_and_reset(&mut self) {
         self.valid_len = 0;
         match &mut self.backing {
-            OutputBacking::Vec4k(v) => v.fill(0),
-            OutputBacking::SlabThp(slot) => {
+            OutputBacking::Slab { slot, .. } => {
                 // Drop (munmap) on error so unverified bytes never survive and untouched
                 // virtual pages are not faulted.
                 *slot = None;
             }
+            OutputBacking::Vec(v) => v.fill(0),
         }
     }
 }
@@ -224,7 +233,7 @@ pub fn decode_into_buf(
                 out.valid_len = n;
                 Ok((n, true))
             } else {
-                out.backing = OutputBacking::Vec4k(vec);
+                out.backing = OutputBacking::Vec(vec);
                 out.valid_len = n;
                 Ok((n, true))
             }

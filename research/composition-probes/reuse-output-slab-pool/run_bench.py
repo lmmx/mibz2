@@ -4,18 +4,18 @@ decoder-composition--reuse-output-slab-pool.
 
 Runs 7 arms across 5 paired alternating rounds in fresh OS subprocesses on BOTH:
   - Builds: default release, 32-byte branch-aligned release (-x86-branches-within-32B-boundaries)
-  - Corpora: wikidata (209.7 MB decoded, exact pinned SHA-256), text_x8 (127.0 MB decoded, 8x repo text)
+  - Corpora: wikidata (209.7 MB decoded, exact pinned SHA-256), text_x4 (127.0 MB decoded, 4x repo text)
 
-Measures Call 0 (first decode, charging setup + allocation + first faults + drop) and
-Calls 1..4 (repeat decodes, charging decode + drop) separately, plus a 10-repeat
-MADV_FREE stress check (K4).
-
-Run under `flock /tmp/mibz2-heavy.lock` when other peers share the VM.
+Usage:
+  python3 run_bench.py --mode wikidata
+  python3 run_bench.py --mode text_x4
+  python3 run_bench.py --mode k4
+  python3 run_bench.py --mode summarize
 """
 
+import argparse
 import hashlib
 import json
-import os
 import statistics
 import subprocess
 import sys
@@ -44,13 +44,13 @@ CALLS = 5
 THREADS = 4
 
 
-def med_iqr(vals: list[float]) -> tuple[float, float, float]:
+def med_iqr(vals: list[float], digits: int = 3) -> list[float]:
     s = sorted(vals)
     n = len(s)
     med = statistics.median(s)
     q1 = s[n // 4]
     q3 = s[(3 * n) // 4]
-    return (round(med, 3), round(q1, 3), round(q3, 3))
+    return [round(med, digits), round(q1, digits), round(q3, digits)]
 
 
 def run_json(cmd: list[str]) -> dict:
@@ -58,76 +58,36 @@ def run_json(cmd: list[str]) -> dict:
     return json.loads(out.strip().splitlines()[-1])
 
 
-def ensure_corpora() -> dict[str, Path]:
+def ensure_corpus(name: str) -> Path:
     WORK_DIR.mkdir(parents=True, exist_ok=True)
-    wikidata_bz2 = WORK_DIR / "wikidata.bz2"
-    text_x8_bz2 = WORK_DIR / "text_x8.bz2"
-
-    spec = json.loads((ROOT / "bench" / "wikidata.json").read_text())
-    if not wikidata_bz2.exists() or hashlib.sha256(wikidata_bz2.read_bytes()).hexdigest() != spec["corpus_sha256"]:
-        print("Building pinned wikidata.bz2...", flush=True)
-        subprocess.run(
-            ["cargo", "build", "--example", "windows"],
-            cwd=ROOT,
-            check=True,
-        )
-        win_exe = ROOT / "target" / "debug" / "examples" / "windows"
-        subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "bench" / "wikidata.py"),
-                "build",
-                str(ROOT / "bench" / "wikidata.json"),
-                str(WORK_DIR / "windows" / "wikidata-20261019"),
-                str(win_exe),
-                str(wikidata_bz2),
-            ],
-            cwd=ROOT,
-            check=True,
-        )
-    got_sha = hashlib.sha256(wikidata_bz2.read_bytes()).hexdigest()
-    assert got_sha == spec["corpus_sha256"], f"wikidata SHA-256 mismatch: {got_sha}"
-    print(f"Verified wikidata.bz2 ({wikidata_bz2.stat().st_size} B, sha256 {got_sha[:16]}...)", flush=True)
-
-    if not text_x8_bz2.exists():
-        print("Building pinned text_x8.bz2 (8x repo text corpus)...", flush=True)
-        subprocess.run(
-            ["cargo", "build", "--release", "--example", "ab"],
-            cwd=ROOT,
-            check=True,
-        )
-        ab_exe = ROOT / "target" / "release" / "examples" / "ab"
-        gen_dir = WORK_DIR / "ab-corpora"
-        gen_dir.mkdir(parents=True, exist_ok=True)
-        subprocess.run([str(ab_exe), "gen", str(gen_dir)], cwd=ROOT, check=True)
-        text_1x = (gen_dir / "text.bz2").read_bytes()
-        with open(text_x8_bz2, "wb") as f:
-            for _ in range(8):
-                f.write(text_1x)
-    print(f"Ready text_x8.bz2 ({text_x8_bz2.stat().st_size} B)", flush=True)
-
-    return {"wikidata": wikidata_bz2, "text_x8": text_x8_bz2}
+    if name == "wikidata":
+        p = WORK_DIR / "wikidata.bz2"
+        spec = json.loads((ROOT / "bench" / "wikidata.json").read_text())
+        assert p.exists(), f"Missing {p}"
+        got_sha = hashlib.sha256(p.read_bytes()).hexdigest()
+        assert got_sha == spec["corpus_sha256"], f"wikidata SHA-256 mismatch: {got_sha}"
+        return p
+    elif name == "text_x4":
+        p = WORK_DIR / "text_x4.bz2"
+        if not p.exists():
+            t1 = (WORK_DIR / "ab-corpora" / "text.bz2").read_bytes()
+            p.write_bytes(t1 * 4)
+        return p
+    else:
+        raise ValueError(f"unknown corpus {name}")
 
 
-def main() -> None:
+def run_corpus(cname: str) -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    corpora = ensure_corpora()
+    cpath = ensure_corpus(cname)
+    ref = run_json([str(BIN_DEFAULT), "--reference", str(cpath)])
+    print(f"Reference {cname}: {ref}", flush=True)
+    (DATA_DIR / f"ref_{cname}.json").write_text(json.dumps(ref, indent=2) + "\n")
 
-    assert BIN_DEFAULT.exists(), f"Missing {BIN_DEFAULT}"
-    assert BIN_JCC32B.exists(), f"Missing {BIN_JCC32B}"
-
-    # Compute exact reference byte length and FNV-64 via mibz2::decode
-    refs: dict[str, dict] = {}
-    for cname, cpath in corpora.items():
-        refs[cname] = run_json([str(BIN_DEFAULT), "--reference", str(cpath)])
-        print(f"Reference {cname}: {refs[cname]}", flush=True)
-
-    raw_rows: list[dict] = []
-    builds = [("default", BIN_DEFAULT), ("jcc32b", BIN_JCC32B)]
-
-    for cname, cpath in corpora.items():
-        ref = refs[cname]
-        for bname, bpath in builds:
+    rows: list[dict] = []
+    out_path = DATA_DIR / f"{cname}.jsonl"
+    with open(out_path, "w") as f:
+        for bname, bpath in [("default", BIN_DEFAULT), ("jcc32b", BIN_JCC32B)]:
             for r in range(ROUNDS):
                 order = ARMS if (r % 2 == 0) else list(reversed(ARMS))
                 for arm in order:
@@ -143,7 +103,9 @@ def main() -> None:
                     row["corpus"] = cname
                     row["build"] = bname
                     row["round"] = r
-                    raw_rows.append(row)
+                    rows.append(row)
+                    f.write(json.dumps(row) + "\n")
+                    f.flush()
                     print(
                         f"[{cname}/{bname} r{r}] {arm:20s} "
                         f"call0={row['call0_total_ms']:6.1f}ms (flt={row['call0_minflt']:6d}) "
@@ -151,43 +113,70 @@ def main() -> None:
                         f"rss={row['peak_rss_kb']/1024:5.1f}MB thp={row['anon_huge_kb']/1024:5.1f}MB lazy={row['lazy_free_kb']/1024:5.1f}MB",
                         flush=True,
                     )
+    print(f"Saved {len(rows)} rows to {out_path}", flush=True)
 
-    # K4 dedicated 10-repeat MADV_FREE verification on wikidata (default build)
-    print("\nRunning K4 10-repeat MADV_FREE verification on wikidata...", flush=True)
-    k4_run = run_json([
-        str(BIN_DEFAULT),
-        "--corpus", str(corpora["wikidata"]),
-        "--arm", "P_slab_thp_madv_free",
-        "--threads", str(THREADS),
-        "--calls", "11",
-        "--expected-bytes", str(refs["wikidata"]["bytes"]),
-        "--expected-fnv", refs["wikidata"]["fnv64"],
-    ])
-    print(f"K4 10-repeat run: {json.dumps(k4_run)}", flush=True)
 
-    with open(DATA_DIR / "results.jsonl", "w") as f:
-        for row in raw_rows:
-            f.write(json.dumps(row) + "\n")
+def run_k4() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    cpath = ensure_corpus("wikidata")
+    ref = run_json([str(BIN_DEFAULT), "--reference", str(cpath)])
+    res = {}
+    for bname, bpath in [("default", BIN_DEFAULT), ("jcc32b", BIN_JCC32B)]:
+        row = run_json([
+            str(bpath),
+            "--corpus", str(cpath),
+            "--arm", "P_slab_thp_madv_free",
+            "--threads", str(THREADS),
+            "--calls", "11",
+            "--expected-bytes", str(ref["bytes"]),
+            "--expected-fnv", ref["fnv64"],
+        ])
+        res[bname] = row
+        print(f"K4 10-repeat [{bname}]: {json.dumps(row)}", flush=True)
+    (DATA_DIR / "k4_10repeat.json").write_text(json.dumps(res, indent=2) + "\n")
 
-    # Aggregate summary
-    summary: dict = {"refs": refs, "k4_10repeat": k4_run, "tables": {}}
-    for cname in corpora:
+
+def summarize() -> None:
+    summary: dict = {"tables": {}, "refs": {}}
+    k4_path = DATA_DIR / "k4_10repeat.json"
+    if k4_path.exists():
+        summary["k4_10repeat"] = json.loads(k4_path.read_text())
+
+    for cname in ["wikidata", "text_x4"]:
+        jpath = DATA_DIR / f"{cname}.jsonl"
+        if not jpath.exists():
+            continue
+        rpath = DATA_DIR / f"ref_{cname}.json"
+        if rpath.exists():
+            summary["refs"][cname] = json.loads(rpath.read_text())
+        raw_rows = [json.loads(line) for line in jpath.read_text().splitlines() if line.strip()]
         summary["tables"][cname] = {}
-        for bname, _ in builds:
+        for bname in ["default", "jcc32b"]:
             cell: dict = {}
+            brows = [x for x in raw_rows if x["build"] == bname]
+            # Index by (round, arm) for paired ratios
+            by_ra = {(x["round"], x["arm"]): x for x in brows}
+            rounds = sorted({x["round"] for x in brows})
             for arm in ARMS:
-                rows = [x for x in raw_rows if x["corpus"] == cname and x["build"] == bname and x["arm"] == arm]
-                c0_tot = med_iqr([x["call0_total_ms"] for x in rows])
-                c0_dec = med_iqr([x["call0_decode_ms"] for x in rows])
-                rep_tot = med_iqr([x["repeat_total_ms"] for x in rows])
-                rep_dec = med_iqr([x["repeat_decode_ms"] for x in rows])
-                rep_drop = med_iqr([x["repeat_drop_ms"] for x in rows])
+                rows = [by_ra[(r, arm)] for r in rounds]
+                paired_rep_b0 = [by_ra[(r, arm)]["repeat_total_ms"] / by_ra[(r, "B0_baseline_par")]["repeat_total_ms"] for r in rounds]
+                paired_rep_b1 = [by_ra[(r, arm)]["repeat_total_ms"] / by_ra[(r, "B1_fresh_direct")]["repeat_total_ms"] for r in rounds]
+                paired_dec_b0 = [by_ra[(r, arm)]["repeat_decode_ms"] / by_ra[(r, "B0_baseline_par")]["repeat_decode_ms"] for r in rounds]
+                paired_c0_b1 = [by_ra[(r, arm)]["call0_total_ms"] / by_ra[(r, "B1_fresh_direct")]["call0_total_ms"] for r in rounds]
+                paired_c0_b0 = [by_ra[(r, arm)]["call0_total_ms"] / by_ra[(r, "B0_baseline_par")]["call0_total_ms"] for r in rounds]
+                paired_rep_vs_o4k = [by_ra[(r, arm)]["repeat_total_ms"] / by_ra[(r, "O_slice_4k")]["repeat_total_ms"] for r in rounds]
                 cell[arm] = {
-                    "call0_total_ms": c0_tot,
-                    "call0_decode_ms": c0_dec,
-                    "repeat_total_ms": rep_tot,
-                    "repeat_decode_ms": rep_dec,
-                    "repeat_drop_ms": rep_drop,
+                    "call0_total_ms": med_iqr([x["call0_total_ms"] for x in rows], 1),
+                    "call0_decode_ms": med_iqr([x["call0_decode_ms"] for x in rows], 1),
+                    "repeat_total_ms": med_iqr([x["repeat_total_ms"] for x in rows], 1),
+                    "repeat_decode_ms": med_iqr([x["repeat_decode_ms"] for x in rows], 1),
+                    "repeat_drop_ms": med_iqr([x["repeat_drop_ms"] for x in rows], 1),
+                    "paired_repeat_vs_B0": med_iqr(paired_rep_b0, 4),
+                    "paired_repeat_vs_B1": med_iqr(paired_rep_b1, 4),
+                    "paired_repeat_decode_vs_B0": med_iqr(paired_dec_b0, 4),
+                    "paired_call0_vs_B0": med_iqr(paired_c0_b0, 4),
+                    "paired_call0_vs_B1": med_iqr(paired_c0_b1, 4),
+                    "paired_repeat_vs_O4k": med_iqr(paired_rep_vs_o4k, 4),
                     "call0_minflt": int(statistics.median([x["call0_minflt"] for x in rows])),
                     "repeat_minflt": int(statistics.median([x["repeat_minflt"] for x in rows])),
                     "call0_utime_ms": round(statistics.median([x["call0_utime_ms"] for x in rows]), 1),
@@ -199,18 +188,22 @@ def main() -> None:
                     "lazy_free_mb": round(statistics.median([x["lazy_free_kb"] for x in rows]) / 1024.0, 1),
                     "fallbacks": sum(x["fallbacks"] for x in rows),
                 }
-            # Compute paired ratios vs B0 and B1
-            b0_rep = cell["B0_baseline_par"]["repeat_total_ms"][0]
-            b1_rep = cell["B1_fresh_direct"]["repeat_total_ms"][0]
-            b1_c0 = cell["B1_fresh_direct"]["call0_total_ms"][0]
-            for arm in ARMS:
-                cell[arm]["repeat_vs_B0"] = round(cell[arm]["repeat_total_ms"][0] / b0_rep, 4)
-                cell[arm]["repeat_vs_B1"] = round(cell[arm]["repeat_total_ms"][0] / b1_rep, 4)
-                cell[arm]["call0_vs_B1"] = round(cell[arm]["call0_total_ms"][0] / b1_c0, 4)
             summary["tables"][cname][bname] = cell
 
     (DATA_DIR / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"\nWrote {DATA_DIR / 'summary.json'}", flush=True)
+    print(f"Wrote {DATA_DIR / 'summary.json'}", flush=True)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mode", choices=["wikidata", "text_x4", "k4", "summarize"], required=True)
+    args = ap.parse_args()
+    if args.mode in ("wikidata", "text_x4"):
+        run_corpus(args.mode)
+    elif args.mode == "k4":
+        run_k4()
+    elif args.mode == "summarize":
+        summarize()
 
 
 if __name__ == "__main__":
