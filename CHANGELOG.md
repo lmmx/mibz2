@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Fewer cores, other affinities, other instruction sets, or a CPU quota:** the plan's decoder and the stream route, as before. Fewer cores is chosen by evidence. On CI's AMD EPYC 7763 runners (two cores of two SMT CPUs), whole outputs through the whole-block routes would take 1.14 to 1.95 times the stream route's wall for `decode_parallel`, and 1.61 to 2.33 times for the in-memory reader.
 
   On the i9 these rules take the routes 0.5.33 took. Other CPUs with ten or more cores, and other machines one CPU a core (machines without SMT among them), now take them too, and are unmeasured. A user who finds another plan faster can select it: `BzReader::parallel_planned(reader, Plan::Workers(n), slots, Kernels::detect())` (or `Plan::Teams { teams, k }`) for the streaming reader, `StreamDecoder::planned` or `StreamDecoder::workers` for the decoder itself; reading such a reader to the end gives a whole output without the whole-block routes.
+## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
+
+### Performance
+
+- Whole-output `decode_parallel` on Wikidata at ten and twenty unpinned threads on an Intel i9-10900K decodes in 0.910x of 0.5.32's API time (95% interval 0.895-0.925) at ten threads and 0.912x at twenty, on the 4x corpus (838,800,784 output bytes): 160.4 to 145.6 ms, 5.22 to 5.76 GB/s. The same corpus at 1x is 0.907x (0.883-0.931) at ten threads. Where a block's runs can be edited out in a bounded number of places, the decoder now learns the block's exact length early, from the positions of its run-length count bytes, and a worker later spells the block straight into its slice of the output with the checksum folded in per 32 KiB; any refusal falls back to the previous route unchanged. The gain applies to `decode_parallel` on the i9-10900K at ten or more unpinned threads. Outputs above 1 GiB do not get it, and other thread counts take the unchanged route. Text at 8x is 1.017x (0.991-1.045), not a confirmed change; text and random are unchanged. These figures are from the pre-release physical comparison of the exact candidate against 0.5.32.
 ## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
 
 ### Performance
