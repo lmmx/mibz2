@@ -2770,7 +2770,7 @@ validate-bench-recalibrate-0533:
 bench-recalibrate-0533 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTLE_HI="2" REPS="5" DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
-    PIN=PENDING
+    PIN=c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b
     W=$PWD/target/recalibrate-0533
     dry="{{DRY}}"
     # (validate checks the planned grid only; the pin and the input digest are identity checks of the
@@ -2783,7 +2783,7 @@ bench-recalibrate-0533 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
     inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
     digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
     if [ "$dry" != validate ]; then
-      [ "$digest" = b8bd6bcda43e312a338841c9190a8a21602c33c45ea2644e57d3b836f683b431 ] \
+      [ "$digest" = 96a933e27640be281d3e6b9269e06eceefd52445fac9d9c5e553506bf290003b ] \
         && git diff --quiet HEAD -- "${inputs[@]}" \
         || { echo "bench-recalibrate-0533: candidate input mismatch at $PIN" >&2; exit 1; }
     fi
