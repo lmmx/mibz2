@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-settle-zero/20261217T210321Z-ed65bd987bea",
+ "branch": "master",
+ "eta": "2026-12-17T21:38:21Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2100,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-settle-zero-20261217T210311Z.log",
+ "overdue_at": "2026-12-17T22:13:21Z",
+ "overrun_factor": 2,
+ "pin": "ed65bd987beacc3c78cad51d0767f5d007be6eac",
+ "recipe": "bench-settle-zero",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-17T21:03:21Z"
+}
