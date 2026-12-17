@@ -182,6 +182,11 @@ class WikidataX4(unittest.TestCase):
         self.assertEqual(rpv.ARMS[r], rpv.ARMS["bench-release-decode-parallel"])
         self.assertEqual(rpv.WHOLE[r], b"mibz2-whole")
 
+    def test_guards_recipe_plans_like_x4(self):
+        g = "bench-release-decode-parallel-guards"
+        self.assertEqual(rpv.ARMS[g], rpv.ARMS["bench-release-decode-parallel-x4"])
+        self.assertEqual(rpv.WHOLE[g], b"mibz2-whole")
+
     def test_x4_row_is_found_by_its_own_name_only(self):
         row = (f"bench-release-decode-parallel-x4    master    args=v0.5.29,v0.5.28    expect=90m    "
                f"refs=v0.5.29@{NEW_COMMIT},v0.5.28@{OLD_COMMIT}    desc\n")

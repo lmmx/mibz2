@@ -406,6 +406,35 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
 bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
     RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
 
+# The same unrestricted whole-output comparison as bench-release-decode-parallel-x4 (Wikidata x4
+# and x1 at 10 and 20 threads), with the guard corpora of the Qbase screen beside them: text x8
+# (the one cell where the staged qbase/fused ratio was 1.0277 [0.9969, 1.0595]), text and random,
+# all checked in. One paired run per cell; the record keeps each corpus apart. args=NEW,OLD with
+# refs= exactly as the x4 row's, and its validator checks the same plan (the files are not part
+# of the plan: both arms read the same bytes).
+#   just bench-release-decode-parallel-guards <candidate-commit> v0.5.32
+bench-release-decode-parallel-guards NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}" \
+      research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 \
+      research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 \
+      research/pooled-division/corpora/random.bz2
+
+# The pre-merge physical transfer screen of the Qbase production port (PERFORMANCE-POLICY §2c;
+# docs/journal/2026-12-17-qbase-production-screen-registration.md). It is
+# bench-release-decode-parallel-guards with the candidate being this checkout's own commit
+# (the reviewed head of #3612 the ready signal names) against released v0.5.32, so no unmerged
+# commit is passed as a release argument and nothing merges to satisfy the ancestry gate. The
+# tag must still peel to the released commit, and the tree must be clean.
+#   just bench-qbase-production-screen
+bench-qbase-production-screen:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*'
+    [ "$(git rev-parse --verify v0.5.32^{commit})" = 5d90372e61ac18445aeae3bed08ead16aebf898e ] \
+      || { echo "bench-qbase-production-screen: v0.5.32 is not 5d90372e61ac"; exit 1; }
+    git diff --quiet HEAD -- . || { echo "bench-qbase-production-screen: the tree is not clean"; exit 1; }
+    exec just bench-release-decode-parallel-guards "$(git rev-parse HEAD)" v0.5.32 12 "10,20"
+
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
 # over the same bytes in memory, each read through `Read` and lent through `fill_buf` (ab's
@@ -2691,6 +2720,24 @@ validate-bench-release-decode-parallel NEW OLD:
 
 validate-bench-release-decode-parallel-x4 NEW OLD:
     python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-guards NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-guards mibz2-whole {{NEW}} {{OLD}}
+
+# The pre-merge screen runs the guards recipe on this checkout, which no queue row can name as a
+# release argument; what can be checked in CI is the baseline pin and the guard corpora's presence.
+validate-bench-qbase-production-screen:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' 2>/dev/null || true
+    if git rev-parse --verify -q 'v0.5.32^{commit}' >/dev/null; then
+      [ "$(git rev-parse --verify 'v0.5.32^{commit}')" = 5d90372e61ac18445aeae3bed08ead16aebf898e ]
+    fi
+    for f in research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 \
+             research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 \
+             research/pooled-division/corpora/random.bz2; do
+      [ -f "$f" ] || { echo "validate-bench-qbase-production-screen: $f is missing"; exit 1; }
+    done
 
 # Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
 validate-bench-cross-stage-spell-direct-i9:
