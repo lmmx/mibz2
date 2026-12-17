@@ -1,6 +1,6 @@
 {
   "about": "The idle settle before each timed run in the release recipes (preflight, screen, worker-count sweep, History), by placement family. Read by bench/settle_policy.py, which passes it only to an ab that has bench 3.10.0's windowed busy gate; an older ab keeps its own default (2 s). Changed only by the readback of the frozen settle-zero comparison (docs/journal/2026-12-17-settle-zero-registration.md).",
-  "verdict": null,
+  "verdict": "VALID NOT CLEAN: settle 2 stays in both families. bench-settle-zero attempt 20261217T210321Z-ed65bd987bea (evidence branch commit dfbf04f3, settle-zero/run-20261217T210326Z.tar.gz, sha256 9f727c36a5310ee85e797bda0d7af284c76bbec044d4bc6f71feb8be375adbe2); docs/notebook/2026-12-17-settle-zero-verdict.md",
   "families": {
     "pinned": {"settle": 2, "settle_at": {}},
     "unpinned": {"settle": 2, "settle_at": {}}
