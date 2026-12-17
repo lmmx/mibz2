@@ -432,12 +432,33 @@ def p_diag(dest):
     if "self.pre_ok = self.prespell(scratch).is_some();" in t:
         t = sub(t, "        self.pre_ok = self.prespell(scratch).is_some();\n",
                 "        let t5 = std::time::Instant::now();\n        self.pre_ok = self.prespell(scratch).is_some();\n        crate::xdig::C[5].fetch_add(t5.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);\n", "diag prespell")
+    t = sub(t, "        let (codes, spelled) = (o.lens.len(), o.spelling.len());\n",
+            "        let t7 = std::time::Instant::now();\n        let (codes, spelled) = (o.lens.len(), o.spelling.len());\n", "diag capture start")
+    t = sub(t, "        self.len = end;\n", "        self.len = end;\n        crate::xdig::C[7].fetch_add(t7.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);\n", "diag capture end")
     t = sub(t, "    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n",
             "    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n        let t6 = std::time::Instant::now();\n        let r = self.finish_inner(scratch, dst, kernels);\n        crate::xdig::C[6].fetch_add(t6.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);\n        r\n    }\n\n    fn finish_inner(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {\n", "diag finish")
     f.write_text(t)
 
 
-PATCHES = {"affinity-census": p_affinity_census, "m1post": p_m1post, "diag": p_diag}
+def p_m1chase(dest):
+    sys.path.insert(0, str(HERE))
+    import m1chase as mc
+    ott = dest / "src/open/out_tail_tour.rs"
+    t = ott.read_text()
+    t = sub(t, "\n#[inline(always)]\nfn trace_cycle(", mc.CHASE + "\n#[inline(always)]\nfn trace_cycle(", "m1chase chase")
+    ott.write_text(t)
+    f = dest / "src/open/out_tail_tour/program.rs"
+    t = f.read_text()
+    t = sub(t, mc.PROG_FIELDS_OLD, mc.PROG_FIELDS_NEW, "m1chase fields")
+    t = sub(t, mc.CAPTURE_OLD, mc.CAPTURE_NEW, "m1chase capture")
+    t = sub(t, mc.FINISH_OLD, mc.FINISH_NEW, "m1chase finish")
+    t = sub(t, SPELL_ANCHOR, mc.EMIT_PRE + SPELL_ANCHOR, "m1chase emit_pre")
+    t = sub(t, "use super::{page_start, Arena, INLINE, LONG, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};",
+            "use super::{page_start, Arena, INLINE, LONG, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};\n#[allow(unused_imports)]\nuse super::Pre;", "m1chase import")
+    f.write_text(t)
+
+
+PATCHES = {"affinity-census": p_affinity_census, "m1post": p_m1post, "diag": p_diag, "m1chase": p_m1chase}
 
 
 def main() -> None:

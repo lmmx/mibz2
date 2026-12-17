@@ -1,0 +1,9 @@
+OD cpu 1557 capture_ms 126.0 prespell_ms 0.0 finish_ms 600.2 alt 0
+MCD cpu 1560 capture_ms 332.4 prespell_ms 0.0 finish_ms 468.3 alt 932
+M1D cpu 1464 capture_ms 119.4 prespell_ms 223.4 finish_ms 367.2 alt 932
+OD cpu 1805 capture_ms 143.9 prespell_ms 0.0 finish_ms 687.7 alt 0
+MCD cpu 1588 capture_ms 341.4 prespell_ms 0.0 finish_ms 472.1 alt 932
+M1D cpu 1501 capture_ms 123.6 prespell_ms 225.2 finish_ms 385.2 alt 932
+OD cpu 1873 capture_ms 158.5 prespell_ms 0.0 finish_ms 722.1 alt 0
+MCD cpu 1885 capture_ms 395.9 prespell_ms 0.0 finish_ms 525.6 alt 932
+M1D cpu 1476 capture_ms 121.3 prespell_ms 223.8 finish_ms 375.9 alt 932
