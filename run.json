@@ -5,11 +5,11 @@
   "custodian": "0e50d29a108c4200",
   "custody_deadline": "2026-12-17T20:00:49Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1, started 1, no refusal. Custody deadline 20:00:49Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "18:07Z sweep: peer running (card a admission in progress), not archivable. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-17T18:00:49Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-17T18:01:06Z"
+  "updated_at": "2026-12-17T18:07:27Z"
 }
