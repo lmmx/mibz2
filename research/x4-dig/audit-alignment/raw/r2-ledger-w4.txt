@@ -1,0 +1,414 @@
+# 2026-12-17T21:34:50Z 4 cpus; model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+# D 359a52ee7afaf3b8  J ea6727cf5efde26e  corpus 82f65ace0731962d
+== cycle 1 arm D
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 470.01 user_ms 1493.8 sys_ms 362.5 minflt 206583 out 838800784 drop_ms 38.32 drop_sys_ms 44.5 rss_kib 929816 huge_kib 0
+  stage candidates   cpu_ms     43.48 wall_ms     43.63 count      4 bytes 0
+  stage huff         cpu_ms    201.90 wall_ms    203.86 count   1724 bytes 0
+  stage front_runs   cpu_ms    164.38 wall_ms    166.72 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.07 wall_ms      1.08 count    192 bytes 1860
+  stage construct    cpu_ms    574.31 wall_ms    579.44 count    932 bytes 838790648
+  stage capture      cpu_ms    170.86 wall_ms    171.86 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.02 wall_ms      1.04 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.40 wall_ms      0.39 count    792 bytes 35568
+  stage finish_prog  cpu_ms    678.01 wall_ms    684.14 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.61 wall_ms      3.65 count    792 bytes 35568
+  stage take         cpu_ms      2.43 wall_ms      3.01 count   3452 bytes 0
+  stage worker_total cpu_ms   1810.59 wall_ms   1825.51 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.68 wall_ms      1.74 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    183.60 wall_ms    185.52 count    932 bytes 838790648
+  stage c_finish     cpu_ms    379.28 wall_ms    383.44 count    932 bytes 838790648
+round 1 api_ms 480.13 user_ms 1482.9 sys_ms 413.1 minflt 205643 out 838800784 drop_ms 39.09 drop_sys_ms 47.0 rss_kib 933104 huge_kib 0
+  stage candidates   cpu_ms     41.68 wall_ms     41.95 count      4 bytes 0
+  stage huff         cpu_ms    201.33 wall_ms    203.04 count   1724 bytes 0
+  stage front_runs   cpu_ms    179.15 wall_ms    179.87 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      0.91 wall_ms      0.91 count    192 bytes 1860
+  stage construct    cpu_ms    591.14 wall_ms    594.27 count    932 bytes 838790648
+  stage capture      cpu_ms    172.69 wall_ms    173.83 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.04 wall_ms      1.07 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.35 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    687.22 wall_ms    695.01 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.58 wall_ms      3.61 count    792 bytes 35568
+  stage take         cpu_ms      2.35 wall_ms      3.94 count   3452 bytes 0
+  stage worker_total cpu_ms   1852.45 wall_ms   1866.55 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.05 wall_ms      0.04 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.02 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.26 wall_ms      1.36 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    194.67 wall_ms    196.35 count    932 bytes 838790648
+  stage c_finish     cpu_ms    385.17 wall_ms    387.52 count    932 bytes 838790648
+round 2 api_ms 470.79 user_ms 1459.8 sys_ms 402.4 minflt 204934 out 838800784 drop_ms 23.01 drop_sys_ms 28.1 rss_kib 933592 huge_kib 0
+  stage candidates   cpu_ms     42.24 wall_ms     42.70 count      4 bytes 0
+  stage huff         cpu_ms    204.22 wall_ms    205.03 count   1724 bytes 0
+  stage front_runs   cpu_ms    173.73 wall_ms    174.16 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      0.90 wall_ms      0.91 count    192 bytes 1860
+  stage construct    cpu_ms    576.53 wall_ms    580.93 count    932 bytes 838790648
+  stage capture      cpu_ms    166.11 wall_ms    167.39 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.03 wall_ms      1.03 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.39 wall_ms      0.36 count    792 bytes 35568
+  stage finish_prog  cpu_ms    678.25 wall_ms    681.88 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.34 wall_ms      3.85 count    792 bytes 35568
+  stage take         cpu_ms      2.10 wall_ms      4.58 count   3452 bytes 0
+  stage worker_total cpu_ms   1818.27 wall_ms   1829.86 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.05 wall_ms      1.15 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    182.79 wall_ms    185.99 count    932 bytes 838790648
+  stage c_finish     cpu_ms    382.66 wall_ms    384.56 count    932 bytes 838790648
+== cycle 1 arm J
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 565.93 user_ms 1820.0 sys_ms 393.7 minflt 207274 out 838800784 drop_ms 29.33 drop_sys_ms 36.3 rss_kib 930148 huge_kib 0
+  stage candidates   cpu_ms     48.87 wall_ms     51.46 count      4 bytes 0
+  stage huff         cpu_ms    237.11 wall_ms    242.08 count   1724 bytes 0
+  stage front_runs   cpu_ms    220.11 wall_ms    222.47 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.88 wall_ms      1.88 count    192 bytes 1860
+  stage construct    cpu_ms    713.35 wall_ms    725.18 count    932 bytes 838790648
+  stage capture      cpu_ms    201.50 wall_ms    205.10 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.26 wall_ms      1.30 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.47 wall_ms      0.49 count    792 bytes 35568
+  stage finish_prog  cpu_ms    764.19 wall_ms    778.31 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      4.30 wall_ms      4.44 count    792 bytes 35568
+  stage take         cpu_ms      2.92 wall_ms      5.68 count   3452 bytes 0
+  stage worker_total cpu_ms   2162.59 wall_ms   2199.90 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.02 wall_ms      0.02 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.04 wall_ms      0.04 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.97 wall_ms      1.92 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    236.31 wall_ms    241.72 count    932 bytes 838790648
+  stage c_finish     cpu_ms    462.48 wall_ms    469.92 count    932 bytes 838790648
+round 1 api_ms 473.49 user_ms 1501.8 sys_ms 320.1 minflt 205378 out 838800784 drop_ms 35.00 drop_sys_ms 43.7 rss_kib 932420 huge_kib 0
+  stage candidates   cpu_ms     46.53 wall_ms     46.59 count      4 bytes 0
+  stage huff         cpu_ms    196.41 wall_ms    203.05 count   1724 bytes 0
+  stage front_runs   cpu_ms    159.27 wall_ms    161.92 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.43 wall_ms      1.46 count    192 bytes 1860
+  stage construct    cpu_ms    562.44 wall_ms    583.63 count    932 bytes 838790648
+  stage capture      cpu_ms    164.98 wall_ms    167.30 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.06 wall_ms      1.08 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.35 wall_ms      0.36 count    792 bytes 35568
+  stage finish_prog  cpu_ms    667.79 wall_ms    685.11 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.90 wall_ms      4.28 count    792 bytes 35568
+  stage take         cpu_ms      2.69 wall_ms     14.90 count   3452 bytes 0
+  stage worker_total cpu_ms   1772.76 wall_ms   1834.93 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.99 wall_ms      1.00 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    182.27 wall_ms    187.42 count    932 bytes 838790648
+  stage c_finish     cpu_ms    369.28 wall_ms    386.07 count    932 bytes 838790648
+round 2 api_ms 505.02 user_ms 1674.8 sys_ms 292.9 minflt 205568 out 838800784 drop_ms 22.34 drop_sys_ms 28.1 rss_kib 935436 huge_kib 0
+  stage candidates   cpu_ms     47.24 wall_ms     52.72 count      4 bytes 0
+  stage huff         cpu_ms    212.91 wall_ms    215.34 count   1724 bytes 0
+  stage front_runs   cpu_ms    176.68 wall_ms    179.28 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.32 wall_ms      1.33 count    192 bytes 1860
+  stage construct    cpu_ms    616.87 wall_ms    624.24 count    932 bytes 838790648
+  stage capture      cpu_ms    179.63 wall_ms    180.85 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.13 wall_ms      1.23 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.38 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    708.39 wall_ms    719.96 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      5.16 wall_ms      5.22 count    792 bytes 35568
+  stage take         cpu_ms      2.62 wall_ms      6.28 count   3452 bytes 0
+  stage worker_total cpu_ms   1918.38 wall_ms   1945.08 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.29 wall_ms      1.27 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    201.74 wall_ms    204.23 count    932 bytes 838790648
+  stage c_finish     cpu_ms    403.49 wall_ms    409.29 count    932 bytes 838790648
+== cycle 1 arm E
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 482.95 user_ms 1603.8 sys_ms 295.9 minflt 3945 out 838800784 drop_ms 1.86 drop_sys_ms 3.1 rss_kib 932896 huge_kib 817152
+  stage candidates   cpu_ms     39.80 wall_ms     39.97 count      4 bytes 0
+  stage huff         cpu_ms    212.91 wall_ms    215.35 count   1724 bytes 0
+  stage front_runs   cpu_ms    179.82 wall_ms    180.84 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      2.18 wall_ms      2.19 count    192 bytes 1860
+  stage construct    cpu_ms    610.12 wall_ms    617.77 count    932 bytes 838790648
+  stage capture      cpu_ms    187.82 wall_ms    190.34 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.15 wall_ms      1.36 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.38 wall_ms      0.39 count    792 bytes 35568
+  stage finish_prog  cpu_ms    530.54 wall_ms    538.84 count    932 bytes 838765216
+  stage finish_lit   cpu_ms    116.20 wall_ms    119.06 count    792 bytes 35568
+  stage take         cpu_ms      2.64 wall_ms      5.84 count   3452 bytes 0
+  stage worker_total cpu_ms   1857.97 wall_ms   1883.13 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.05 wall_ms      0.05 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.15 wall_ms      0.15 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.53 wall_ms      1.60 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    196.31 wall_ms    199.11 count    932 bytes 838790648
+  stage c_finish     cpu_ms    400.70 wall_ms    406.41 count    932 bytes 838790648
+round 1 api_ms 505.54 user_ms 1763.4 sys_ms 238.3 minflt 2498 out 838800784 drop_ms 2.42 drop_sys_ms 4.0 rss_kib 937540 huge_kib 817152
+  stage candidates   cpu_ms     40.04 wall_ms     40.42 count      4 bytes 0
+  stage huff         cpu_ms    228.48 wall_ms    230.33 count   1724 bytes 0
+  stage front_runs   cpu_ms    212.52 wall_ms    213.11 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.44 wall_ms      1.45 count    192 bytes 1860
+  stage construct    cpu_ms    671.17 wall_ms    674.60 count    932 bytes 838790648
+  stage capture      cpu_ms    194.67 wall_ms    196.59 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.12 wall_ms      1.17 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.44 wall_ms      0.42 count    792 bytes 35568
+  stage finish_prog  cpu_ms    534.35 wall_ms    536.94 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     98.78 wall_ms    100.19 count    792 bytes 35568
+  stage take         cpu_ms      2.47 wall_ms      3.73 count   3452 bytes 0
+  stage worker_total cpu_ms   1960.07 wall_ms   1970.58 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.11 wall_ms      0.11 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.39 wall_ms      1.46 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    220.88 wall_ms    223.55 count    932 bytes 838790648
+  stage c_finish     cpu_ms    436.90 wall_ms    438.75 count    932 bytes 838790648
+round 2 api_ms 412.45 user_ms 1388.2 sys_ms 243.3 minflt 2010 out 838800784 drop_ms 1.98 drop_sys_ms 3.4 rss_kib 940052 huge_kib 817152
+  stage candidates   cpu_ms     44.79 wall_ms     44.86 count      4 bytes 0
+  stage huff         cpu_ms    196.24 wall_ms    198.09 count   1724 bytes 0
+  stage front_runs   cpu_ms    150.72 wall_ms    153.08 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.18 wall_ms      1.18 count    192 bytes 1860
+  stage construct    cpu_ms    527.64 wall_ms    530.31 count    932 bytes 838790648
+  stage capture      cpu_ms    152.13 wall_ms    152.84 count    932 bytes 838790648
+  stage invert_other cpu_ms      0.91 wall_ms      0.92 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.37 wall_ms      0.33 count    792 bytes 35568
+  stage finish_prog  cpu_ms    450.35 wall_ms    452.60 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     91.75 wall_ms     92.45 count    792 bytes 35568
+  stage take         cpu_ms      2.06 wall_ms      2.84 count   3452 bytes 0
+  stage worker_total cpu_ms   1584.99 wall_ms   1594.18 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.14 wall_ms      0.14 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.79 wall_ms      0.90 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    163.72 wall_ms    165.04 count    932 bytes 838790648
+  stage c_finish     cpu_ms    354.00 wall_ms    356.10 count    932 bytes 838790648
+== cycle 1 arm K
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 508.70 user_ms 1670.5 sys_ms 309.3 minflt 3450 out 838800784 drop_ms 1.84 drop_sys_ms 3.7 rss_kib 928028 huge_kib 817152
+  stage candidates   cpu_ms     45.22 wall_ms     48.14 count      4 bytes 0
+  stage huff         cpu_ms    220.78 wall_ms    224.81 count   1724 bytes 0
+  stage front_runs   cpu_ms    207.93 wall_ms    209.27 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.57 wall_ms      1.58 count    192 bytes 1860
+  stage construct    cpu_ms    672.49 wall_ms    686.26 count    932 bytes 838790648
+  stage capture      cpu_ms    190.69 wall_ms    194.95 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.19 wall_ms      1.20 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.38 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    521.63 wall_ms    531.00 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     98.61 wall_ms     99.49 count    792 bytes 35568
+  stage take         cpu_ms      2.59 wall_ms     14.02 count   3452 bytes 0
+  stage worker_total cpu_ms   1932.59 wall_ms   1975.22 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.04 wall_ms      0.04 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.12 wall_ms      0.12 count      1 bytes 838800784
+  stage c_resize     cpu_ms      2.69 wall_ms      2.69 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    217.64 wall_ms    219.54 count    932 bytes 838790648
+  stage c_finish     cpu_ms    440.90 wall_ms    453.43 count    932 bytes 838790648
+round 1 api_ms 442.19 user_ms 1444.2 sys_ms 258.5 minflt 1737 out 838800784 drop_ms 1.98 drop_sys_ms 3.3 rss_kib 929540 huge_kib 817152
+  stage candidates   cpu_ms     42.80 wall_ms     50.03 count      4 bytes 0
+  stage huff         cpu_ms    199.66 wall_ms    203.39 count   1724 bytes 0
+  stage front_runs   cpu_ms    156.66 wall_ms    160.51 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.12 wall_ms      1.12 count    192 bytes 1860
+  stage construct    cpu_ms    557.89 wall_ms    572.15 count    932 bytes 838790648
+  stage capture      cpu_ms    159.30 wall_ms    163.66 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.09 wall_ms      1.05 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.36 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    469.32 wall_ms    482.30 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     97.02 wall_ms    101.92 count    792 bytes 35568
+  stage take         cpu_ms      2.47 wall_ms      4.91 count   3452 bytes 0
+  stage worker_total cpu_ms   1657.73 wall_ms   1701.79 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.15 wall_ms      0.15 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.72 wall_ms      0.70 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    175.33 wall_ms    181.12 count    932 bytes 838790648
+  stage c_finish     cpu_ms    372.52 wall_ms    381.77 count    932 bytes 838790648
+round 2 api_ms 477.83 user_ms 1612.2 sys_ms 261.7 minflt 2719 out 838800784 drop_ms 2.28 drop_sys_ms 4.0 rss_kib 935000 huge_kib 817152
+  stage candidates   cpu_ms     46.95 wall_ms     47.06 count      4 bytes 0
+  stage huff         cpu_ms    212.34 wall_ms    214.66 count   1724 bytes 0
+  stage front_runs   cpu_ms    179.66 wall_ms    181.70 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.68 wall_ms      1.69 count    192 bytes 1860
+  stage construct    cpu_ms    621.16 wall_ms    630.77 count    932 bytes 838790648
+  stage capture      cpu_ms    180.86 wall_ms    186.52 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.11 wall_ms      1.12 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.36 wall_ms      0.39 count    792 bytes 35568
+  stage finish_prog  cpu_ms    513.05 wall_ms    519.80 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     98.13 wall_ms     98.88 count    792 bytes 35568
+  stage take         cpu_ms      2.72 wall_ms      5.32 count   3452 bytes 0
+  stage worker_total cpu_ms   1825.16 wall_ms   1853.11 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.12 wall_ms      0.12 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.81 wall_ms      0.77 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    204.48 wall_ms    207.28 count    932 bytes 838790648
+  stage c_finish     cpu_ms    405.39 wall_ms    413.15 count    932 bytes 838790648
+== cycle 2 arm K
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 419.00 user_ms 1359.5 sys_ms 277.0 minflt 3835 out 838800784 drop_ms 1.82 drop_sys_ms 2.9 rss_kib 932108 huge_kib 817152
+  stage candidates   cpu_ms     43.74 wall_ms     44.64 count      4 bytes 0
+  stage huff         cpu_ms    194.57 wall_ms    198.23 count   1724 bytes 0
+  stage front_runs   cpu_ms    148.30 wall_ms    152.16 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.64 wall_ms      1.69 count    192 bytes 1860
+  stage construct    cpu_ms    531.09 wall_ms    538.04 count    932 bytes 838790648
+  stage capture      cpu_ms    152.79 wall_ms    157.23 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.03 wall_ms      1.07 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.31 wall_ms      0.36 count    792 bytes 35568
+  stage finish_prog  cpu_ms    452.24 wall_ms    464.57 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     95.00 wall_ms     96.13 count    792 bytes 35568
+  stage take         cpu_ms      2.16 wall_ms      2.91 count   3452 bytes 0
+  stage worker_total cpu_ms   1590.74 wall_ms   1622.04 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.11 wall_ms      0.11 count      1 bytes 838800784
+  stage c_resize     cpu_ms      2.08 wall_ms      2.09 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    164.24 wall_ms    166.78 count    932 bytes 838790648
+  stage c_finish     cpu_ms    356.14 wall_ms    361.18 count    932 bytes 838790648
+round 1 api_ms 441.48 user_ms 1458.0 sys_ms 275.3 minflt 1940 out 838800784 drop_ms 2.07 drop_sys_ms 4.0 rss_kib 934380 huge_kib 817152
+  stage candidates   cpu_ms     41.16 wall_ms     42.48 count      4 bytes 0
+  stage huff         cpu_ms    203.10 wall_ms    205.06 count   1724 bytes 0
+  stage front_runs   cpu_ms    161.57 wall_ms    163.65 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      0.92 wall_ms      0.92 count    192 bytes 1860
+  stage construct    cpu_ms    574.55 wall_ms    581.23 count    932 bytes 838790648
+  stage capture      cpu_ms    163.47 wall_ms    166.07 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.11 wall_ms      1.05 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.37 wall_ms      0.37 count    792 bytes 35568
+  stage finish_prog  cpu_ms    474.75 wall_ms    481.83 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     95.89 wall_ms     97.57 count    792 bytes 35568
+  stage take         cpu_ms      2.51 wall_ms      5.32 count   3452 bytes 0
+  stage worker_total cpu_ms   1690.46 wall_ms   1713.21 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.11 wall_ms      0.11 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.79 wall_ms      0.77 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    184.84 wall_ms    186.45 count    932 bytes 838790648
+  stage c_finish     cpu_ms    379.69 wall_ms    385.56 count    932 bytes 838790648
+round 2 api_ms 453.67 user_ms 1476.8 sys_ms 304.2 minflt 1532 out 838800784 drop_ms 2.11 drop_sys_ms 0.6 rss_kib 934944 huge_kib 817152
+  stage candidates   cpu_ms     45.89 wall_ms     48.67 count      4 bytes 0
+  stage huff         cpu_ms    206.49 wall_ms    209.25 count   1724 bytes 0
+  stage front_runs   cpu_ms    156.30 wall_ms    158.19 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.02 wall_ms      1.02 count    192 bytes 1860
+  stage construct    cpu_ms    565.88 wall_ms    573.14 count    932 bytes 838790648
+  stage capture      cpu_ms    162.42 wall_ms    164.83 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.14 wall_ms      1.14 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.35 wall_ms      0.35 count    792 bytes 35568
+  stage finish_prog  cpu_ms    507.30 wall_ms    515.01 count    932 bytes 838765216
+  stage finish_lit   cpu_ms    116.75 wall_ms    117.47 count    792 bytes 35568
+  stage take         cpu_ms      2.51 wall_ms      4.60 count   3452 bytes 0
+  stage worker_total cpu_ms   1733.28 wall_ms   1755.83 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.04 wall_ms      0.04 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.13 wall_ms      0.13 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.93 wall_ms      0.88 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    177.69 wall_ms    181.09 count    932 bytes 838790648
+  stage c_finish     cpu_ms    377.04 wall_ms    381.83 count    932 bytes 838790648
+== cycle 2 arm E
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 538.58 user_ms 1767.3 sys_ms 356.6 minflt 3256 out 838800784 drop_ms 2.44 drop_sys_ms 4.0 rss_kib 925628 huge_kib 817152
+  stage candidates   cpu_ms     41.59 wall_ms     42.09 count      4 bytes 0
+  stage huff         cpu_ms    239.63 wall_ms    245.19 count   1724 bytes 0
+  stage front_runs   cpu_ms    227.88 wall_ms    231.00 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      2.03 wall_ms      2.04 count    192 bytes 1860
+  stage construct    cpu_ms    705.99 wall_ms    711.96 count    932 bytes 838790648
+  stage capture      cpu_ms    201.01 wall_ms    201.92 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.36 wall_ms      1.51 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.40 wall_ms      0.40 count    792 bytes 35568
+  stage finish_prog  cpu_ms    563.53 wall_ms    568.73 count    932 bytes 838765216
+  stage finish_lit   cpu_ms    120.19 wall_ms    121.28 count    792 bytes 35568
+  stage take         cpu_ms      2.60 wall_ms      4.18 count   3452 bytes 0
+  stage worker_total cpu_ms   2080.32 wall_ms   2101.43 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.13 wall_ms      0.13 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.41 wall_ms      1.42 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    232.89 wall_ms    234.57 count    932 bytes 838790648
+  stage c_finish     cpu_ms    458.60 wall_ms    463.71 count    932 bytes 838790648
+round 1 api_ms 506.55 user_ms 1694.6 sys_ms 295.0 minflt 2417 out 838800784 drop_ms 1.76 drop_sys_ms 0.5 rss_kib 929836 huge_kib 817152
+  stage candidates   cpu_ms     47.43 wall_ms     48.02 count      4 bytes 0
+  stage huff         cpu_ms    227.56 wall_ms    230.33 count   1724 bytes 0
+  stage front_runs   cpu_ms    203.54 wall_ms    205.42 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      2.07 wall_ms      2.08 count    192 bytes 1860
+  stage construct    cpu_ms    652.14 wall_ms    658.23 count    932 bytes 838790648
+  stage capture      cpu_ms    188.07 wall_ms    189.79 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.10 wall_ms      1.11 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.37 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    534.26 wall_ms    542.82 count    932 bytes 838765216
+  stage finish_lit   cpu_ms    114.46 wall_ms    119.89 count    792 bytes 35568
+  stage take         cpu_ms      2.53 wall_ms      6.05 count   3452 bytes 0
+  stage worker_total cpu_ms   1940.43 wall_ms   1968.80 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.04 wall_ms      0.04 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.09 wall_ms      0.09 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.13 wall_ms      1.15 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    211.00 wall_ms    213.02 count    932 bytes 838790648
+  stage c_finish     cpu_ms    428.61 wall_ms    433.53 count    932 bytes 838790648
+round 2 api_ms 451.31 user_ms 1555.1 sys_ms 208.2 minflt 2247 out 838800784 drop_ms 1.95 drop_sys_ms 3.3 rss_kib 933432 huge_kib 817152
+  stage candidates   cpu_ms     44.53 wall_ms     49.54 count      4 bytes 0
+  stage huff         cpu_ms    203.91 wall_ms    204.63 count   1724 bytes 0
+  stage front_runs   cpu_ms    176.14 wall_ms    179.97 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.23 wall_ms      1.23 count    192 bytes 1860
+  stage construct    cpu_ms    572.57 wall_ms    576.00 count    932 bytes 838790648
+  stage capture      cpu_ms    164.14 wall_ms    165.83 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.02 wall_ms      1.03 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.38 wall_ms      0.38 count    792 bytes 35568
+  stage finish_prog  cpu_ms    487.22 wall_ms    493.65 count    932 bytes 838765216
+  stage finish_lit   cpu_ms     96.55 wall_ms     97.17 count    792 bytes 35568
+  stage take         cpu_ms      2.20 wall_ms      3.95 count   3452 bytes 0
+  stage worker_total cpu_ms   1717.21 wall_ms   1733.32 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.04 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.16 wall_ms      0.16 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.80 wall_ms      0.85 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    181.08 wall_ms    182.29 count    932 bytes 838790648
+  stage c_finish     cpu_ms    380.83 wall_ms    383.19 count    932 bytes 838790648
+== cycle 2 arm J
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 464.60 user_ms 1529.8 sys_ms 271.6 minflt 207387 out 838800784 drop_ms 23.41 drop_sys_ms 28.2 rss_kib 923668 huge_kib 0
+  stage candidates   cpu_ms     41.97 wall_ms     42.71 count      4 bytes 0
+  stage huff         cpu_ms    202.84 wall_ms    208.04 count   1724 bytes 0
+  stage front_runs   cpu_ms    157.78 wall_ms    163.83 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.84 wall_ms      1.86 count    192 bytes 1860
+  stage construct    cpu_ms    561.70 wall_ms    574.17 count    932 bytes 838790648
+  stage capture      cpu_ms    164.31 wall_ms    167.35 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.01 wall_ms      1.02 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.38 wall_ms      0.41 count    792 bytes 35568
+  stage finish_prog  cpu_ms    649.89 wall_ms    668.48 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.38 wall_ms      3.39 count    792 bytes 35568
+  stage take         cpu_ms      2.36 wall_ms      7.67 count   3452 bytes 0
+  stage worker_total cpu_ms   1757.70 wall_ms   1806.61 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.03 wall_ms      0.03 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.97 wall_ms      1.95 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    176.60 wall_ms    180.34 count    932 bytes 838790648
+  stage c_finish     cpu_ms    373.90 wall_ms    383.07 count    932 bytes 838790648
+round 1 api_ms 491.47 user_ms 1550.1 sys_ms 386.7 minflt 205546 out 838800784 drop_ms 28.79 drop_sys_ms 30.8 rss_kib 926600 huge_kib 0
+  stage candidates   cpu_ms     43.64 wall_ms     44.85 count      4 bytes 0
+  stage huff         cpu_ms    211.22 wall_ms    215.56 count   1724 bytes 0
+  stage front_runs   cpu_ms    184.20 wall_ms    186.77 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      0.94 wall_ms      1.37 count    192 bytes 1860
+  stage construct    cpu_ms    612.83 wall_ms    616.28 count    932 bytes 838790648
+  stage capture      cpu_ms    172.95 wall_ms    173.99 count    932 bytes 838790648
+  stage invert_other cpu_ms      1.08 wall_ms      1.09 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.42 wall_ms      0.37 count    792 bytes 35568
+  stage finish_prog  cpu_ms    689.21 wall_ms    698.46 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.62 wall_ms      3.63 count    792 bytes 35568
+  stage take         cpu_ms      2.38 wall_ms      3.77 count   3452 bytes 0
+  stage worker_total cpu_ms   1891.61 wall_ms   1912.27 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.02 wall_ms      0.02 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.02 wall_ms      0.03 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.94 wall_ms      1.02 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    197.12 wall_ms    198.45 count    932 bytes 838790648
+  stage c_finish     cpu_ms    404.57 wall_ms    407.21 count    932 bytes 838790648
+round 2 api_ms 489.86 user_ms 1602.1 sys_ms 319.0 minflt 205517 out 838800784 drop_ms 19.43 drop_sys_ms 24.2 rss_kib 929432 huge_kib 0
+  stage candidates   cpu_ms     46.19 wall_ms     46.82 count      4 bytes 0
+  stage huff         cpu_ms    206.35 wall_ms    210.45 count   1724 bytes 0
+  stage front_runs   cpu_ms    180.59 wall_ms    183.96 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.07 wall_ms      1.18 count    192 bytes 1860
+  stage construct    cpu_ms    602.94 wall_ms    607.91 count    932 bytes 838790648
+  stage capture      cpu_ms    169.67 wall_ms    172.78 count    932 bytes 838790648
+  stage invert_other cpu_ms      0.99 wall_ms      1.00 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.36 wall_ms      0.39 count    792 bytes 35568
+  stage finish_prog  cpu_ms    692.46 wall_ms    704.96 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.53 wall_ms      3.52 count    792 bytes 35568
+  stage take         cpu_ms      2.67 wall_ms      4.64 count   3452 bytes 0
+  stage worker_total cpu_ms   1873.26 wall_ms   1901.42 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.02 wall_ms      0.02 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.03 wall_ms      0.02 count      1 bytes 838800784
+  stage c_resize     cpu_ms      0.95 wall_ms      0.94 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    195.16 wall_ms    197.15 count    932 bytes 838790648
+  stage c_finish     cpu_ms    396.61 wall_ms    399.42 count    932 bytes 838790648
+== cycle 2 arm D
+exact: 838800784 bytes, workers used 4, compressed 47419732
+round 0 api_ms 452.56 user_ms 1500.9 sys_ms 270.4 minflt 207250 out 838800784 drop_ms 22.04 drop_sys_ms 27.8 rss_kib 927968 huge_kib 0
+  stage candidates   cpu_ms     39.09 wall_ms     42.27 count      4 bytes 0
+  stage huff         cpu_ms    199.19 wall_ms    202.38 count   1724 bytes 0
+  stage front_runs   cpu_ms    158.02 wall_ms    160.29 count   1532 bytes 838824368
+  stage front_mtf    cpu_ms      1.57 wall_ms      1.58 count    192 bytes 1860
+  stage construct    cpu_ms    546.25 wall_ms    556.29 count    932 bytes 838790648
+  stage capture      cpu_ms    163.79 wall_ms    166.03 count    932 bytes 838790648
+  stage invert_other cpu_ms      0.89 wall_ms      0.89 count    792 bytes 35580
+  stage rle_plan     cpu_ms      0.40 wall_ms      0.41 count    792 bytes 35568
+  stage finish_prog  cpu_ms    643.53 wall_ms    649.15 count    932 bytes 838765216
+  stage finish_lit   cpu_ms      3.25 wall_ms      3.26 count    792 bytes 35568
+  stage take         cpu_ms      2.09 wall_ms      7.28 count   3452 bytes 0
+  stage worker_total cpu_ms   1730.36 wall_ms   1757.16 count      4 bytes 0
+  stage alloc_zeroed cpu_ms      0.02 wall_ms      0.02 count      1 bytes 962315200
+  stage valid_tail   cpu_ms      0.02 wall_ms      0.02 count      1 bytes 838800784
+  stage c_resize     cpu_ms      1.10 wall_ms      1.15 count    932 bytes 838790648
+  stage c_pass1      cpu_ms    169.68 wall_ms    173.33 count    932 bytes 838790648
+  stage c_finish     cpu_ms    366.35 wall_ms    373.25 count    932 bytes 838790648
