@@ -1,0 +1,32 @@
+Cachegrind Ir by source file (x1 corpus, W=1, one decode + driver hashing; default builds; v0.5.33 + arm)
+file                                                                    Q        P0-Q         H-Q        M1-Q
+src/open.rs                                                   395,717,920 -10,345,038 -10,345,038  -9,105,935
+src/open/endpoint/out_scratch_flat.rs                         331,217,022  66,911,766  41,449,630  -1,649,712
+src/runs.rs                                                   243,193,986           0           0           0
+rustc/library/core/src/num/uint_macros.rs                     225,608,166  -5,008,884  -3,870,367  -5,517,254
+rustc/library/core/src/ptr/mod.rs                             216,035,021  -3,013,095  -4,724,853  -1,737,442
+src/open/out_tail_tour.rs                                     199,316,185           0           0           0
+rustc/library/core/src/../../stdarch/crates/core_arch/src/x8  196,511,199           0           0           0
+src/open/out_tail_tour/program.rs                             170,858,876           0           0           0
+src/open/endpoint.rs                                          160,261,918 -160,261,918 -160,261,918 -47,044,429
+src/huff.rs                                                   140,437,675           0           0           0
+rustc/library/core/src/cmp.rs                                 113,937,062  -3,303,565  -3,303,565  -1,770,873
+src/bits.rs                                                    96,454,001           0           0           0
+src/open/outq.rs                                               69,284,120  -4,068,387  -4,068,387  -8,553,138
+src/pooled.rs                                                  52,597,405           0           0           0
+examples/oscp.rs                                               52,425,120           0           0           0
+rustc/library/core/src/slice/index.rs                          45,447,800   3,178,693   3,386,906  -1,134,221
+rustc/library/core/src/ptr/const_ptr.rs                        41,524,255           0           0           0
+src/open/interval_rle.rs                                       36,311,165    -224,222    -224,222     208,645
+rustc/library/core/src/../../stdarch/crates/core_arch/src/si   26,247,430           0           0           0
+rustc/library/core/src/slice/iter.rs                           26,212,528           0           0           0
+rustc/library/core/src/slice/mod.rs                            26,212,527   4,012,694   4,193,896   3,862,126
+src/block.rs                                                   18,052,031           0           0           0
+rustc/library/core/src/../../stdarch/crates/core_arch/src/ma   16,716,211           0           0           0
+rustc/library/core/src/ptr/mut_ptr.rs                          16,326,954           0           0           0
+rustc/library/core/src/result.rs                               14,342,977   2,848,173   1,501,444  -1,673,457
+rustc/library/core/src/ptr/non_null.rs                         14,073,632           0           0   3,775,105
+rustc/library/alloc/src/vec/mod.rs                             10,475,195     326,676     326,676  -1,873,973
+rustc/library/core/src/iter/range.rs                            8,812,607           0           0   3,778,375
+rustc/library/core/src/slice/iter/macros.rs                     7,099,150           0           0           0
+TOTAL (function-attributed)                                  2,971,710,138 -108,947,107 -135,939,798 -68,436,183
