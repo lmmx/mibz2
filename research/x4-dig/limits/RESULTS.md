@@ -244,3 +244,23 @@ the construction link build (~17–20%, theoretical, no mechanism). Spelling sit
 line with no mechanism. Every other stage is within ~2× of its floor and individually below
 5%. On this evidence no single limits-lens mechanism reaches 10% on the VM; the bare-metal
 provisioning price (the P\* arm on the i9) is the one measurement that could change that.
+
+## Reproduce
+
+```sh
+S=$(mktemp -d); git archive v0.5.33 | tar -x -C $S/v533 --one-top-level   # or mkdir + tar -x -C
+bash bench/corpus.sh                                    # corpora/wikidata.bz2 (needs lbzip2)
+python3 -B research/x4-dig/limits/stage.py $S/v533 $S/L
+(cd $S/L && cargo build --release --example ledger --target-dir $S/tgt-L)
+(cd $S/L && RUSTFLAGS="-Cllvm-args=-x86-align-branch-boundary=32 -Cllvm-args=-x86-align-branch=fused+jcc+jmp" \
+   cargo build --release --example ledger --target-dir $S/tgt-J)
+cd research/x4-dig/limits
+python3 -B run.py results/X.jsonl default=$S/tgt-L/release/examples/ledger,jcc32=$S/tgt-J/release/examples/ledger \
+   7 3 4 "L=" "Pstar=LIMITS_MODE:1" "Fstar=LIMITS_MODE:64" "PSstar=LIMITS_MODE:5" "THP=LEDGER_THP:1"
+python3 -B score.py results/X.jsonl [CONTROL]
+```
+
+`LIMITS_MODE` bits: 1 P\*, 2 POP, 4 S\*, 8 C\*, 16 whole-destination POPULATE at allocation
+(serial; not scored), 64 F\* (records via a warm-up call with bit 32), 128 the 8-lane walk
+floor in capture. `LEDGER_THP=1` is arm H. `mb/prov.c` is the provisioning microbench
+(`gcc -O2 -pthread mb/prov.c -o prov; ./prov MODE THP THREADS`).
