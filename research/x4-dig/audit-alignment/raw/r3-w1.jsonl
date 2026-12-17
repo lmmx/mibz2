@@ -1,0 +1,9 @@
+{"arm": "Q.def", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1571774.6, "cpu_ms": 1569.0, "user_s": 1.2094, "sys_s": 0.3596, "minflt": 205867, "vmhwm_kb": 884852, "round": 0}
+{"arm": "Q+thp.def", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1318771.7, "cpu_ms": 1307.9, "user_s": 1.1568, "sys_s": 0.1511, "minflt": 1617, "vmhwm_kb": 885468, "round": 0}
+{"arm": "H.def", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1431560.7, "cpu_ms": 1416.49, "user_s": 1.1352, "sys_s": 0.2813, "minflt": 205867, "vmhwm_kb": 884896, "round": 0}
+{"arm": "H+thp.def", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1514750.8, "cpu_ms": 1498.26, "user_s": 1.376, "sys_s": 0.1222, "minflt": 1617, "vmhwm_kb": 885468, "round": 0}
+{"arm": "Q.jcc", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1591055.2, "cpu_ms": 1582.27, "user_s": 1.3349, "sys_s": 0.2473, "minflt": 205867, "vmhwm_kb": 885064, "round": 0}
+{"arm": "Q+thp.jcc", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1424126.6, "cpu_ms": 1423.24, "user_s": 1.2793, "sys_s": 0.1439, "minflt": 1617, "vmhwm_kb": 885504, "round": 0}
+{"arm": "H.jcc", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1635407.9, "cpu_ms": 1613.29, "user_s": 1.3215, "sys_s": 0.2918, "minflt": 205867, "vmhwm_kb": 884856, "round": 0}
+{"arm": "H+thp.jcc", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1408059.1, "cpu_ms": 1400.95, "user_s": 1.3133, "sys_s": 0.0877, "minflt": 1617, "vmhwm_kb": 885396, "round": 0}
+{"arm": "H+thp.jcc", "rep": 0, "copies": 4, "workers": 1, "used": 1, "out_bytes": 838800784, "api_us": 1308671.7, "cpu_ms": 1298.59, "user_s": 1.1865, "sys_s": 0.112, "minflt": 1617, "vmhwm_kb": 885628, "round": 1}

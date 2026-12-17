@@ -1,0 +1,17 @@
+{
+ "corpus_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+ "bins": {
+  "Q.def": "776804b37b88a210f8078d3e07a0bc18ce21d5547bbd988645ecde0e9d56cb19",
+  "Q+thp.def": "776804b37b88a210f8078d3e07a0bc18ce21d5547bbd988645ecde0e9d56cb19",
+  "H.def": "41ed5fa269dbfdc30853224fac520fa071726dc1fe5cb84156cffbab37bce084",
+  "H+thp.def": "41ed5fa269dbfdc30853224fac520fa071726dc1fe5cb84156cffbab37bce084",
+  "Q.jcc": "a4acbb31fd44074f0fc71a45d02cb4bcb425b6bd78343ee7084fb1d3563fb453",
+  "Q+thp.jcc": "a4acbb31fd44074f0fc71a45d02cb4bcb425b6bd78343ee7084fb1d3563fb453",
+  "H.jcc": "d0e3bd167cab3b1a917242f4d5d4c2f41b1e17923580e1cc0a4d67767e41c377",
+  "H+thp.jcc": "d0e3bd167cab3b1a917242f4d5d4c2f41b1e17923580e1cc0a4d67767e41c377"
+ },
+ "rounds": 12,
+ "workers": "1",
+ "reps": "1",
+ "start": "2026-12-17T21:51:37Z"
+}
