@@ -22,6 +22,7 @@ with open(out, "a") as f:
                 if r.returncode != 0:
                     print("FAIL", bname, name, r.stderr[-500:], flush=True); continue
                 cur = None
+                rows = []
                 for line in r.stdout.splitlines():
                     if line.startswith("round "):
                         t = line.split()
@@ -31,9 +32,11 @@ with open(out, "a") as f:
                         cur["core_ms"] = cur["user_ms"] + cur["sys_ms"]
                         cur["stages"] = {}
                         if cur["call"] > 0:
-                            f.write(json.dumps(cur) + "\n")
+                            rows.append(cur)
                     elif line.strip().startswith("stage ") and cur is not None:
                         t = line.split()
                         cur["stages"][t[1]] = float(t[3])
+                for row in rows:
+                    f.write(json.dumps(row) + "\n")
                 f.flush()
                 print(o, bname, name, "done", flush=True)
