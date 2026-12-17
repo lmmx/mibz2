@@ -3,6 +3,7 @@
 python3 -I analyze.py NAME=RUN.jsonl [NAME=RUN.jsonl ...]
 """
 
+import gzip
 import json
 import math
 import random
@@ -84,7 +85,8 @@ def main():
     verdict_huge = {}
     for arg in sys.argv[1:]:
         name, path = arg.split("=", 1)
-        rows = [json.loads(line) for line in open(path)]
+        opener = gzip.open if path.endswith('.gz') else open
+        rows = [json.loads(line) for line in opener(path, 'rt')]
         assert all(r["ok"] for r in rows), "output mismatch present"
         cells = defaultdict(list)
         byround = defaultdict(dict)
