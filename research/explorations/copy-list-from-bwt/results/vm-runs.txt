@@ -1,0 +1,213 @@
+=== DEFAULT BUILD ===
+   Compiling copy-list-from-bwt v0.1.0 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6/research/explorations/copy-list-from-bwt/probe)
+warning: variable does not need to be mutable
+   --> src/main.rs:460:9
+    |
+460 |     let mut bkt_of_pos = |p: u32| -> u8 {
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/main.rs:595:14
+    |
+595 |         let (mut fr, mut fo) = if !absorbed[u] {
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/main.rs:635:13
+    |
+635 |         let mut rj = 0usize;
+    |             ----^^
+    |             |
+    |             help: remove this `mut`
+
+warning: fields `n` and `r_gt16` are never read
+   --> src/main.rs:289:5
+    |
+288 | struct BwtCensus {
+    |        --------- fields in this struct
+289 |     n: usize,
+    |     ^
+...
+293 |     r_gt16: usize,
+    |     ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-list-from-bwt` (bin "copy-list-from-bwt") generated 4 warnings (run `cargo fix --bin "copy-list-from-bwt" -p copy-list-from-bwt` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.58s
+=== CENSUS (target/corpora/wikidata.bz2, 64 blocks, 34200661 pre-RLE1 B, 34199983 out B) ===
+EXACT_AND_CRC_OK: 64/64 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=534385  r=40752  r1_singletons=29482 (72.3% of r)  r_ge2=11270  unsplit_ge2=8344  m_min_rows=204265
+oracle copy list: copies=3912/blk  lits=35897 B/blk  |  r/copy=10.42  r1/copy=7.54  m_min/copy=52.22
+RunCopy(w>=2):    copies=3396/blk  lits=499516 B/blk  retained_m=204265/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      134.981     2109.1     3.947         539.2
+mtf_to_runs                      119.751     1871.1     3.501         478.3
+oracle_exec_warm (no RLE/CRC)     10.274      160.5     0.300          41.0
+oracle_exec_paid (fresh+CRC)      29.042      453.8     0.849         116.0
+floor_run_lf_build               128.010     2000.2     3.743         511.3
+floor_min_cycle_walk_1lane        75.792     1184.3     2.216         302.7
+floor_min_cycle_walk_8lane        30.601      478.1     0.895         122.2
+FLOOR_TOTAL (lf + walk_8lane)    158.611     2478.3     4.638         633.6
+FLOOR_TOTAL (lf + walk_1lane)    203.802     3184.4     5.959         814.1
+runcopy_find_only (from runs)   1170.400    18287.5    34.222        4675.1
+runcopy_exec_paid (fresh+CRC)     17.583      274.7     0.514          70.2
+RUNCOPY_TOTAL (mtf+find+exec)   1307.734    20433.3    38.238        5223.6
+RunCopy vs shipped_decode_block: 9.688x  (RunCopy find ns/emitted_copy = 5385.6)
+=== CENSUS (target/corpora/docs_md.bz2, 28 blocks, 24358519 pre-RLE1 B, 24379378 out B) ===
+EXACT_AND_CRC_OK: 28/28 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=869947  r=328009  r1_singletons=228029 (69.5% of r)  r_ge2=99980  unsplit_ge2=57938  m_min_rows=592117
+oracle copy list: copies=50945/blk  lits=209651 B/blk  |  r/copy=6.44  r1/copy=4.48  m_min/copy=11.62
+RunCopy(w>=2):    copies=564/blk  lits=863780 B/blk  retained_m=592117/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      283.020    10107.8    11.609         198.4
+mtf_to_runs                      416.807    14885.9    17.097         292.2
+oracle_exec_warm (no RLE/CRC)     50.899     1817.8     2.088          35.7
+oracle_exec_paid (fresh+CRC)      63.807     2278.8     2.617          44.7
+floor_run_lf_build               393.400    14050.0    16.137         275.8
+floor_min_cycle_walk_1lane       101.172     3613.3     4.150          70.9
+floor_min_cycle_walk_8lane        38.843     1387.2     1.593          27.2
+FLOOR_TOTAL (lf + walk_8lane)    432.243    15437.2    17.730         303.0
+FLOOR_TOTAL (lf + walk_1lane)    494.571    17663.3    20.286         346.7
+runcopy_find_only (from runs)   3381.680   120774.3   138.711        2370.7
+runcopy_exec_paid (fresh+CRC)     22.900      817.9     0.939          16.1
+RUNCOPY_TOTAL (mtf+find+exec)   3821.387   136478.1   156.747        2679.0
+RunCopy vs shipped_decode_block: 13.502x  (RunCopy find ns/emitted_copy = 214288.1)
+=== CENSUS (target/corpora/rust_src.bz2, 34 blocks, 30266561 pre-RLE1 B, 36315677 out B) ===
+EXACT_AND_CRC_OK: 34/34 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=890193  r=168697  r1_singletons=81784 (48.5% of r)  r_ge2=86913  unsplit_ge2=65026  m_min_rows=499344
+oracle copy list: copies=33229/blk  lits=108409 B/blk  |  r/copy=5.08  r1/copy=2.46  m_min/copy=15.03
+RunCopy(w>=2):    copies=427/blk  lits=886269 B/blk  retained_m=499344/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      370.754    10904.5    10.209         328.2
+mtf_to_runs                      264.299     7773.5     7.278         233.9
+oracle_exec_warm (no RLE/CRC)     27.552      810.3     0.759          24.4
+oracle_exec_paid (fresh+CRC)      82.686     2431.9     2.277          73.2
+floor_run_lf_build               353.067    10384.3     9.722         312.5
+floor_min_cycle_walk_1lane        99.589     2929.1     2.742          88.1
+floor_min_cycle_walk_8lane        46.870     1378.5     1.291          41.5
+FLOOR_TOTAL (lf + walk_8lane)    399.937    11762.8    11.013         354.0
+FLOOR_TOTAL (lf + walk_1lane)    452.655    13313.4    12.464         400.7
+runcopy_find_only (from runs)   2622.610    77135.6    72.217        2321.4
+runcopy_exec_paid (fresh+CRC)     50.882     1496.5     1.401          45.0
+RUNCOPY_TOTAL (mtf+find+exec)   2937.791    86405.6    80.896        2600.3
+RunCopy vs shipped_decode_block: 7.924x  (RunCopy find ns/emitted_copy = 180620.5)
+=== JCC-32B ALIGNED BUILD ===
+   Compiling mibz2 v0.5.33 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6)
+   Compiling copy-list-from-bwt v0.1.0 (/home/antigravity/lmmx/peers/20261217T224914Z-3db384-6/research/explorations/copy-list-from-bwt/probe)
+warning: variable does not need to be mutable
+   --> src/main.rs:460:9
+    |
+460 |     let mut bkt_of_pos = |p: u32| -> u8 {
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/main.rs:595:14
+    |
+595 |         let (mut fr, mut fo) = if !absorbed[u] {
+    |              ----^^
+    |              |
+    |              help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/main.rs:635:13
+    |
+635 |         let mut rj = 0usize;
+    |             ----^^
+    |             |
+    |             help: remove this `mut`
+
+warning: fields `n` and `r_gt16` are never read
+   --> src/main.rs:289:5
+    |
+288 | struct BwtCensus {
+    |        --------- fields in this struct
+289 |     n: usize,
+    |     ^
+...
+293 |     r_gt16: usize,
+    |     ^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `copy-list-from-bwt` (bin "copy-list-from-bwt") generated 4 warnings (run `cargo fix --bin "copy-list-from-bwt" -p copy-list-from-bwt` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 33s
+=== CENSUS (target/corpora/wikidata.bz2, 64 blocks, 34200661 pre-RLE1 B, 34199983 out B) ===
+EXACT_AND_CRC_OK: 64/64 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=534385  r=40752  r1_singletons=29482 (72.3% of r)  r_ge2=11270  unsplit_ge2=8344  m_min_rows=204265
+oracle copy list: copies=3912/blk  lits=35897 B/blk  |  r/copy=10.42  r1/copy=7.54  m_min/copy=52.22
+RunCopy(w>=2):    copies=3396/blk  lits=499516 B/blk  retained_m=204265/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      105.943     1655.4     3.098         423.2
+mtf_to_runs                       55.189      862.3     1.614         220.4
+oracle_exec_warm (no RLE/CRC)      6.431      100.5     0.188          25.7
+oracle_exec_paid (fresh+CRC)      12.639      197.5     0.370          50.5
+floor_run_lf_build                47.414      740.8     1.386         189.4
+floor_min_cycle_walk_1lane        54.951      858.6     1.607         219.5
+floor_min_cycle_walk_8lane        21.726      339.5     0.635          86.8
+FLOOR_TOTAL (lf + walk_8lane)     69.140     1080.3     2.022         276.2
+FLOOR_TOTAL (lf + walk_1lane)    102.365     1599.5     2.993         408.9
+runcopy_find_only (from runs)    729.456    11397.7    21.329        2913.7
+runcopy_exec_paid (fresh+CRC)     21.198      331.2     0.620          84.7
+RUNCOPY_TOTAL (mtf+find+exec)    805.843    12591.3    23.563        3218.9
+RunCopy vs shipped_decode_block: 7.606x  (RunCopy find ns/emitted_copy = 3356.6)
+=== CENSUS (target/corpora/docs_md.bz2, 28 blocks, 24358519 pre-RLE1 B, 24379378 out B) ===
+EXACT_AND_CRC_OK: 28/28 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=869947  r=328009  r1_singletons=228029 (69.5% of r)  r_ge2=99980  unsplit_ge2=57938  m_min_rows=592117
+oracle copy list: copies=50945/blk  lits=209651 B/blk  |  r/copy=6.44  r1/copy=4.48  m_min/copy=11.62
+RunCopy(w>=2):    copies=564/blk  lits=863780 B/blk  retained_m=592117/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      394.248    14080.3    16.171         276.4
+mtf_to_runs                      407.165    14541.6    16.701         285.4
+oracle_exec_warm (no RLE/CRC)     54.059     1930.7     2.217          37.9
+oracle_exec_paid (fresh+CRC)      91.009     3250.3     3.733          63.8
+floor_run_lf_build               530.645    18951.6    21.766         372.0
+floor_min_cycle_walk_1lane        92.115     3289.8     3.778          64.6
+floor_min_cycle_walk_8lane        39.348     1405.3     1.614          27.6
+FLOOR_TOTAL (lf + walk_8lane)    569.993    20356.9    23.380         399.6
+FLOOR_TOTAL (lf + walk_1lane)    622.760    22241.4    25.545         436.6
+runcopy_find_only (from runs)   4137.020   147750.7   169.693        2900.2
+runcopy_exec_paid (fresh+CRC)     22.692      810.4     0.931          15.9
+RUNCOPY_TOTAL (mtf+find+exec)   4566.876   163102.7   187.325        3201.6
+RunCopy vs shipped_decode_block: 11.584x  (RunCopy find ns/emitted_copy = 262151.9)
+=== CENSUS (target/corpora/rust_src.bz2, 34 blocks, 30266561 pre-RLE1 B, 36315677 out B) ===
+EXACT_AND_CRC_OK: 34/34 blocks verified byte-exact + CRC-32 for oracle & RunCopy
+per-block means: n=890193  r=168697  r1_singletons=81784 (48.5% of r)  r_ge2=86913  unsplit_ge2=65026  m_min_rows=499344
+oracle copy list: copies=33229/blk  lits=108409 B/blk  |  r/copy=5.08  r1/copy=2.46  m_min/copy=15.03
+RunCopy(w>=2):    copies=427/blk  lits=886269 B/blk  retained_m=499344/blk
+
+=== MEDIAN TIMINGS (5 repeats) ===
+stage                           total_ms   us/block      ns/B  ns/oracle_cp
+shipped_decode_block (paid)      354.720    10433.0     9.768         314.0
+mtf_to_runs                      302.515     8897.5     8.330         267.8
+oracle_exec_warm (no RLE/CRC)     42.323     1244.8     1.165          37.5
+oracle_exec_paid (fresh+CRC)      84.406     2482.5     2.324          74.7
+floor_run_lf_build               319.687     9402.6     8.803         283.0
+floor_min_cycle_walk_1lane       111.166     3269.6     3.061          98.4
+floor_min_cycle_walk_8lane        46.124     1356.6     1.270          40.8
+FLOOR_TOTAL (lf + walk_8lane)    365.811    10759.2    10.073         323.8
+FLOOR_TOTAL (lf + walk_1lane)    430.853    12672.2    11.864         381.4
+runcopy_find_only (from runs)   2598.269    76419.7    71.547        2299.8
+runcopy_exec_paid (fresh+CRC)     48.029     1412.6     1.323          42.5
+RUNCOPY_TOTAL (mtf+find+exec)   2948.813    86729.8    81.199        2610.1
+RunCopy vs shipped_decode_block: 8.313x  (RunCopy find ns/emitted_copy = 178944.1)
