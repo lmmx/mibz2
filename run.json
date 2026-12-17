@@ -5,11 +5,11 @@
   "custodian": "becc67cc2a60c457",
   "custody_deadline": "2026-12-17T00:56:52Z",
   "mode": "swarm",
-  "reason": "Peers 4, 2, 5 verified terminally retired (all 3 independent swarm.py depart --repo exit 0, zero clone processes, origin holds released, clones left intact). Peer 4: PR #3497 FIT TO QUEUE 6382294333, delta #3591 merged 52b5a481a7c6. Peer 2: PR #3501 NOT FIT TO QUEUE 6382096268 (3 B5 aliasing UB defects), repaired + re-pinned to dcdbfb27896b for fresh review. Peer 5: PR #3588 two-pass review (6382391418 conflict -> 6382491354 FIT TO QUEUE at 220759467ea5), delta #3594 merged a98a0003899a. Peers 1, 3, 6 active. native archives=0; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Peers 4, 2, 5, 1 verified terminally retired (all 4 independent swarm.py depart --repo exit 0, zero clone processes, origin holds released, clones left intact). Peer 4: #3497 FIT TO QUEUE 6382294333, delta #3591 merged 52b5a481a. Peer 2: #3501 NOT FIT TO QUEUE 6382096268 (3 B5 UB defects), repaired to dcdbfb27896b. Peer 5: #3588 FIT TO QUEUE 6382491354 at 220759467ea5, delta #3594 merged a98a00038. Peer 1: #3481 review 6382142761 + stage.py pin fix to 1db9bf1cc920 (subsequently FIT TO QUEUE 6382483164), plus #3501 FIT TO QUEUE 6382568698 at dcdbfb27896b, delta #3595 merged 1f6114724. Peers 3 and 6 active delivering #3481, #3588, #3501 through merge/queue/ready/evidence. native archives=0; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-16T22:56:52Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-16T23:56:00Z"
+  "updated_at": "2026-12-17T00:03:21Z"
 }
