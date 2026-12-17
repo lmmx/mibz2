@@ -9,5 +9,5 @@ mechanisms = ["reclaimable-hugepage-output-slab-pool"]
 programmes = ["decoder-composition"]
 question = "Building on PR #3634 and Neon #9, test output-memory reuse (4 KiB caller slice, 2 MiB MADV_HUGEPAGE caller slice, and process-local reclaimable 2 MiB MADV_HUGEPAGE + MADV_FREE slab pool returning DecodedBuf) separately on first vs repeat decodes, default vs 32B branch-aligned builds, Wikidata and non-Wikidata corpora, with strict error-safety and unified public API proposal for owner review."
 base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
-released = false
+released = true
 checkpoint = "research/reuse-output-slab-pool"
