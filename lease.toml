@@ -1,0 +1,10 @@
+id = "release-settle-and-chain"
+holder = "claude-code"
+instance = "8f85d4d9fb028d6f"
+session = "82d6f89f7290"
+claimed_at = "2026-12-17T20:59:52+00:00"
+expires = "2026-12-18T02:59:52+00:00"
+owned_paths = ["bench/settle_policy.json", "bench/settle_policy.py", "bench/test_settle_policy.py", "bench/settle_zero.py", "bench/test_settle_zero.py", ".just/settle-zero.just", "bench/release_chain.py", "bench/test_release_chain.py", "bench/release-chain.toml"]
+mechanisms = ["release-settle", "release-chain"]
+base = "06149990a7362bfc9bb2b0e7c779bbdd454e1e4f"
+released = false
