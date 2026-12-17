@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1d22b1e6833fbccf",
   "custody_deadline": "2026-12-17T22:48:56Z",
   "mode": "swarm",
-  "reason": "Owner-directed 8-lens dig (Wikidata x4 CPU -10% ideas), not take-one; owner amendment: stop after dig, ranked page, recommend 4, wait. Each session up to 3 rounds, no launches, stops by 2026-12-18T02:00Z; custody until results collected (owner-extended past 2h, cap 02:30Z). No refusal. native archives=0; verified terminal retirements=0; outstanding custody=8",
+  "reason": "Lens construct-from-entropy completed (2 rounds, branch e40abefd, unpushed_work false) and archived; 7 lenses working. native archives=1; verified terminal retirements=1; outstanding custody=7",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-17T20:48:56Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-12-17T20:52:01Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-17T21:28:39Z"
 }
