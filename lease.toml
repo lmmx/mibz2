@@ -1,0 +1,14 @@
+id = "decoder-composition--deferred-tour-writer-cost"
+holder = "antigravity"
+instance = "abc04d194c480647"
+session = "1eb5f71e1a84"
+claimed_at = "2026-12-17T15:18:36+00:00"
+expires = "2026-12-17T19:18:36+00:00"
+owned_paths = ["research/composition-probes/deferred-tour-writer-cost/"]
+mechanisms = ["deferred-tour-hoisted-inline-long-spell", "deferred-tour-tile-fused-crc-stream"]
+programmes = ["decoder-composition"]
+question = "Can reducing deferred-tour instruction translation in Program::spell (replacing the 16-code low/mask loop and GLIBC memcpy LONG copies with hoisted 2x-unrolled spelling + inline 32B/16B LONG copies) and/or avoiding destination read-back for CRC (L1-hot tile spelling + single-pass fused PCLMULQDQ CRC with regular or non-temporal stores) cut full-buffer decode_parallel wall and CPU time on Wikidata x4 vs unchanged Qbase (c85b6d2c)? Staged VM comparison only, exact output and malformed-input parity, no production edits or i9 spend."
+draws_on = ["research/composition-probes/qbase-wall-budget@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/open/out_tail_tour/program.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/open/out_tail_tour.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b", "src/crc.rs@c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"]
+checkpoint = "research/deferred-tour-writer-cost"
+base = "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
+released = false
