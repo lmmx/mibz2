@@ -1,0 +1,54 @@
+     Locking 1 package to highest compatible version
+   Compiling mibz2 v0.5.32 (/home/antigravity/lmmx/peers/20261217T151221Z-f41baa-2)
+   Compiling strip_chain_census v0.1.0 (/tmp/strip_chain_census)
+warning: variable does not need to be mutable
+   --> src/main.rs:469:13
+    |
+469 |         let mut advance_gap = |target: u32, pos: &mut u32, di: &mut usize, pending: &mut u32| {
+    |             ----^^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `strip_chain_census` (bin "strip_chain_census") generated 1 warning (run `cargo fix --bin "strip_chain_census" -p strip_chain_census` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 15.67s
+=== STRIP-TO-STRIP PRE-COLLAPSE CENSUS (233 Wikidata Open blocks, n=209697662, m=26567581) ===
+Raw pass-1 strip overlaps (out of 755021 strips):
+  exact (to_y==from_x, w_y==w_x):        272487 (36.09%)
+  endpoint-aligned (non-exact):          227920 (30.19%)
+  full containment (non-exact):          427866 (56.67%)
+
+--- Comparison (L=16) ---
+STOCK   : strips= 755021 (100.0%) | dom_g= 544612 (100.0%) | img_g= 503341 (100.0%) | nodes= 1802974 (100.0%) | steps= 2668970 (100.0%) | puts= 1647746 (100.0%) | tape_MB= 32.91 (100.0%)
+M1_EXACT: strips= 482534 ( 63.9%) | dom_g= 350079 ( 64.3%) | img_g= 301330 ( 59.9%) | nodes= 1133943 ( 62.9%) | steps= 2123725 ( 79.6%) | puts= 1285185 ( 78.0%) | tape_MB= 31.87 ( 96.8%)
+M2_R1   : strips= 732693 ( 97.0%) | dom_g= 528196 ( 97.0%) | img_g= 482526 ( 95.9%) | nodes= 1743415 ( 96.7%) | steps= 2612627 ( 97.9%) | puts= 1604175 ( 97.4%) | tape_MB= 32.87 ( 99.9%)
+M2_FULL : strips= 455744 ( 60.4%) | dom_g= 329636 ( 60.5%) | img_g= 249020 ( 49.5%) | nodes= 1034400 ( 57.4%) | steps= 1808018 ( 67.7%) | puts=  926775 ( 56.2%) | tape_MB= 32.43 ( 98.6%)
+M2_R1:   exacts=22328, peels=19858
+M2_FULL: exacts=299277, peels=296009
+
+--- M1 exact chain length histogram ---
+  len  1 :  368788 chains ( 368788 strips)
+  len  2 :   59586 chains ( 119172 strips)
+  len  3 :   23586 chains (  70758 strips)
+  len  4 :   12866 chains (  51464 strips)
+  len  5 :    6314 chains (  31570 strips)
+  len  6 :    2878 chains (  17268 strips)
+  len  7 :    2213 chains (  15491 strips)
+  len  8 :    1354 chains (  10832 strips)
+  len  9 :     976 chains (   8784 strips)
+  len 10 :     663 chains (   6630 strips)
+  len 11 :     654 chains (   7194 strips)
+  len 12 :     453 chains (   5436 strips)
+  len 13 :     322 chains (   4186 strips)
+  len 14 :     266 chains (   3724 strips)
+  len 15 :     194 chains (   2910 strips)
+  len 16 :     236 chains (   3776 strips)
+  len 17+:    1185 chains (  20145 strips)
+
+--- LIMIT x M1 interaction (vs L=16 STOCK) ---
+L=16 STOCK: m=26567581 (100.0%) | nodes= 1802974 (100.0%) | steps= 2668970 (100.0%) | tape_MB= 32.91
+L=12 STOCK: m=24023630 ( 90.4%) | nodes= 2180287 (120.9%) | steps= 3255677 (122.0%) | tape_MB= 45.03
+L=12 M1:    m=24023630 ( 90.4%) | nodes= 1345507 ( 74.6%) | steps= 2570140 ( 96.3%) | tape_MB= 43.46
+L=8  STOCK: m=20390399 ( 76.7%) | nodes= 2928840 (162.4%) | steps= 4373604 (163.9%) | tape_MB= 70.43
+L=8  M1:    m=20390399 ( 76.7%) | nodes= 1714362 ( 95.1%) | steps= 3368669 (126.2%) | tape_MB= 67.43
