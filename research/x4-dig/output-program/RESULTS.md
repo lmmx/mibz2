@@ -176,3 +176,77 @@ destination stores.
 
 So the spelling prize (OD1 14-16%) is per-code work, and only fewer codes can take it. That
 is the round-3 question: can construction emit fewer codes per output byte, cheaply?
+
+## Round 3: from the conservation surprise to code count (decided by measured arithmetic)
+
+Round 2's surprise is that the work is *conserved*: 220 ms of non-LONG spelling moved from the
+finish to the planner unchanged. Its fellow surprise, from #3604, is that `qearly` (spelling
+straight from the walk into the destination when it is known) also tied qbase. So spelling
+costs the same per code wherever it happens or whatever buffer it writes. The whole program
+path (OJ: chase, u16 tape, spelling and CRC) is about 450 core-ms over 106.27 M codes, about
+**4.2 ns per code** on this VM (chase about 1.5 ns from OB; spelling about 2.2 ns per non-LONG
+code at W=1 from the `diag` timers).
+
+The only lever left in this lens is **fewer codes for the same bytes**. Three measured
+bounds settle it without another prototype:
+
+1. Coarsening that keeps the bytes in new dictionary words: its extreme is one word per span
+   between LONGs (13.7 M codes instead of 106 M). That is exactly OL's finish (span copy +
+   LONG copy): 9-12.5% with construction free, plus at most 0.87 x OB (7-9%) for fewer chase
+   steps. But those span words are unique text (each occurrence differs), so building them is
+   spelling the output: the 220 ms reappears in construction, as round 2 measured.
+2. Merging literals into short codes makes spelling dearer, not cheaper: literal groups are
+   the speller's bulk path (29% of groups are all-literal, `low[]` 16-byte stores); the per-code
+   cost sits on non-literals (19.6 M iterations, unpredictable LONG/short branch, dependent
+   `widths[w]` load). Digram/Open^2 coarsening is a recorded STOP family on dictionary growth.
+3. Fewer retained rows (fewer codes at construction) is the LIMIT/residual-elimination
+   family: LIMIT 1 -> 0 cost 33 ns of elimination per removed code (dead-ends row 139),
+   eight times the 4.2 ns the code costs downstream.
+
+To reach 10% (about 165 core-ms) at 4.2 ns a code, about 39 M codes (37%) would have to vanish
+at no construction cost; every route to fewer codes measured so far costs more than that per
+code. No round-3 prototype was justified. The remaining lever smaller than 10% that this run
+found: tape traffic (OJ exceeds OB + OD2 by 2-5%: the 212 MB u16 tape is read back cold;
+35-47% of finishes run on another worker, 0.43-0.65 ms after the plan).
+
+## Summary for ranking
+
+Corpus Wikidata x4 (838,800,784 B), baseline v0.5.33 `3271d52f`, 4-vCPU VM, W=4, paired
+fresh-process rounds, CPU = in-API user+sys. Ratios are geometric means of per-round ratios
+vs Q in the same run (< 1 is a saving).
+
+| idea | measured ceiling (default / JCC-32B) | paid result | killed by | what could still be wrong | i9 test it would deserve |
+|---|---|---|---|---|---|
+| Whole program path free (chase + tape + spelling + CRC), OJ oracle | **26.7% / 27.8%** (0.7334 / 0.7225, 9/9 each) | not a mechanism | (bound) | stash copy reads L3 (504 MB L3 here), slightly understating | none: a bound, not a candidate |
+| Spelling free, OD1 (bounds M1, M2, M3, M5, M7, M8, M9) | **14.4% / 15.9%** (0.8563 / 0.8407) | see M1 | — | first two passes were depressed by a `rep movsb` kernel-time artifact (corrected) | — |
+| **M1** capture-side pre-spelled non-LONG spans + LONG list; finish = span and LONG copies | OL (finish side, capture free): **12.5% / 8.8%** (0.8750 / 0.9120) | **+6.0% / +4.2% CPU** (1.0595 [0.935, 1.199] 1/9; 1.0424 [0.969, 1.168] 3/9); API +7.0% / +4.1% | per-code spelling work is conserved: prespell 220 ms = the finish's saving (W=1 JCC timers), plus 157 MB re-copy and list traffic | in-chase pre-spelling (inside `run_out_u16_v2_fast`'s flush) might hide some ALU work under link-load latency; bounded by the same 220 ms, so it cannot reach 10% | none |
+| M10 no capture (chase and spell at finish); also #3604 `qearly` | OB capture free: **8.3% / 10.7%** (0.9166 / 0.8930) | not prototyped (qearly/qbase i9 CPU 1.0042 already) | the chase is the transcription; removing the tape still leaves the walk | — | none |
+| M4/M13 CRC from per-word CRC combination | OC: 0.7% / 4.5% (n=11; noisy); OD2 - OD1 0-4% | not prototyped | 6.83 M dependent x^(8 len) combines cost about the 56 ms of LONG CRC they replace | — | none |
+| Tape traffic (finish on the planner, hot tape) | OJ - (OB + OD2) about 2-5% | not prototyped | below 10% | affinity census only | none |
+
+Untested ideas, ranked by best case (all below the 10% bar on measured ceilings):
+1. In-chase pre-spelling (M1 inside the chase flush): <= the 220 ms W=1 prespell, i.e. at most
+   about 0-5% after its own cost.
+2. Finish on the planning worker while the tape is L2-hot: <= 2-5% (OJ superadditivity).
+3. LONG codes in a separate code range (classification from the code, no `widths` load on the
+   branch): <= 2%.
+4. INLINE = 32 slots (1.87 M fewer LONG memcpy calls): <= 2%.
+5. Record without zero-filling the tape scratch (`scratch.resize` memset in
+   `Program::record`, about 244 KB per program, 1.7% of Ir at x1): <= 1%.
+6. Short-word dedup in induction, frequency-ordered codes, per-worker program merging, RLE1
+   edit encoding: <= 1-2% each.
+
+Lens verdict: **no output-program mechanism reaches 10%**. The program path is worth about
+27% of in-API core-ms, but it is a per-code transcription cost (about 4.2 ns a code, 106 M
+codes) that every representation tested conserves; only fewer codes would cut it, and every
+measured route to fewer codes costs more per code in construction than the code costs later.
+
+Side finding for the provisioning lens: writing a fresh demand-zero destination with glibc
+`rep movsb` costs about +0.4 us per fault in kernel time on this guest (+90-120 core-ms at x4,
+W=1 and W=4 alike); production's 16-byte vector stores do not pay it. Any future copy-based
+arm (lent buffers, caller-owned outputs, oracles) should control for it
+(`GLIBC_TUNABLES=glibc.cpu.x86_rep_movsb_threshold=...`).
+
+Reproduce: `stage.py 3271d52f DEST [m1post] [diag] [affinity-census]`, build
+`--example xdig` default and JCC-32B, `XDIG_ARM=Q|OD1|OD2|OB|OC|OJ|OL|M1 xdig verify|bench
+corpora/wikidata.bz2 4 4`, `run.py` (rotated interleaved rounds), `analyse.py`.
