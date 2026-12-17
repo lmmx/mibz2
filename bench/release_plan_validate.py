@@ -35,11 +35,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import legacy_ab  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-WHOLE = {"bench-release-decode-parallel": b"mibz2-whole", "bench-release-decode-parallel-x4": b"mibz2-whole"}
+WHOLE = {
+    "bench-release-decode-parallel": b"mibz2-whole",
+    "bench-release-decode-parallel-x4": b"mibz2-whole",
+    "bench-release-decode-parallel-guards": b"mibz2-whole",
+}
 ARMS = {
     "bench-release-scaling": "mibz2",
     "bench-release-decode-parallel": "mibz2-whole",
     "bench-release-decode-parallel-x4": "mibz2-whole",
+    "bench-release-decode-parallel-guards": "mibz2-whole",
 }
 
 
