@@ -1,0 +1,10 @@
+{"api_ms": 1969.7455, "core_ms": 1945.5, "user_ms": 1632.8, "sys_ms": 312.70000000000005, "minflt": 205826.5, "arm": "XQ", "round": 0, "workers": 1}
+{"api_ms": 1854.8595, "core_ms": 1845.85, "user_ms": 1479.95, "sys_ms": 365.9, "minflt": 205826.5, "arm": "XP0", "round": 0, "workers": 1}
+{"api_ms": 1820.3295, "core_ms": 1809.55, "user_ms": 1456.35, "sys_ms": 353.20000000000005, "minflt": 205826.5, "arm": "XP0", "round": 1, "workers": 1}
+{"api_ms": 1674.1550000000002, "core_ms": 1667.5, "user_ms": 1368.35, "sys_ms": 299.15, "minflt": 205826.5, "arm": "XQ", "round": 1, "workers": 1}
+{"api_ms": 1868.8425, "core_ms": 1850.05, "user_ms": 1465.75, "sys_ms": 384.3, "minflt": 205826.5, "arm": "XQ", "round": 2, "workers": 1}
+{"api_ms": 1725.4485, "core_ms": 1689.5500000000002, "user_ms": 1382.0500000000002, "sys_ms": 307.5, "minflt": 205826.5, "arm": "XP0", "round": 2, "workers": 1}
+{"api_ms": 1717.5855000000001, "core_ms": 1693.05, "user_ms": 1392.6, "sys_ms": 300.5, "minflt": 205826.5, "arm": "XP0", "round": 3, "workers": 1}
+{"api_ms": 1789.019, "core_ms": 1770.45, "user_ms": 1419.35, "sys_ms": 351.15, "minflt": 205826.5, "arm": "XQ", "round": 3, "workers": 1}
+{"api_ms": 1686.4045, "core_ms": 1680.7, "user_ms": 1411.4, "sys_ms": 269.29999999999995, "minflt": 205826.5, "arm": "XQ", "round": 4, "workers": 1}
+{"api_ms": 1697.027, "core_ms": 1686.3, "user_ms": 1354.45, "sys_ms": 331.85, "minflt": 205826.5, "arm": "XP0", "round": 4, "workers": 1}

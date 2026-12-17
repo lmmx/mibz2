@@ -79,3 +79,33 @@ Reading:
 - The surprise: replacing wire + chase with a memcpy of their answers saves only 6.5-8%.
   The link stages already run near copy cost; nothing that keeps a per-link array can save
   much, and anything that removes links must move their rank computation somewhere.
+
+### Round-1 prototype: implicit gap nodes (#3449 paired-gap as #3629 arm P0), paid, on v0.5.33
+
+Idea 5 is the only node-side mechanism with a ceiling above 2%, and it already exists:
+#3449's paired-gap construction keeps no gap node in the image list (gaps are paired to the
+node that bounds them; `pg_reduce` steps a hole pointer instead of linking gap nodes), and
+#3629's P0 hoists one load. #3629 reported P0 at VM W=4 API 0.9483 [0.934, 0.984] (8/9) on
+457d32c0, default build only, while its W=1 work cut was ~1%. Restaged here unchanged with
+#3629's own `stage.py` (copied as `stage_3629.py`; arms `Q` and `P0` on `v0.5.33`; `XQ`
+differs from plain v0.5.33 only in the research entry point), every cost charged (the
+paired-gap construction and its fallback). Both arms VERIFY_OK (two direct calls byte-exact,
+7 malformed cases agree), default and JCC-32B. Raw: `raw/p0-*.jsonl`.
+
+| build | W | n | XQ core-ms | XP0 core-ms | core ratio [min,max] wins | API ratio |
+|---|---:|---:|---:|---:|---|---|
+| default | 4 | 9 | 2094.0 | 1985.9 | 0.9654 [0.912, 1.006] 8/9 | 0.9629 |
+| JCC-32B | 4 | 9 | 2001.1 | 2033.0 | **0.9914 [0.909, 1.056] 5/9** | 0.9825 |
+| default | 1 | 5 | 1685.7 | 1645.2 | 0.9790 [0.966, 1.009] 4/5 | 0.9786 |
+| JCC-32B | 1 | 5 | 1770.5 | 1693.0 | 0.9563 [0.913, 1.085] 3/5 | 0.9601 |
+
+**Verdict: below the gate.** Under JCC-32B at W=4 the paired-gap construction is worth about
+1% (5/9 wins, spread wider than the effect); the default-build 3.5% at W=4 does not hold.
+That fits the ceiling: everything gap nodes cost is ~4% and empty-word steps were never the
+expensive ones (`put(0, ·)` returns without touching the tape). **What killed it: the
+work it removes is cheap.** Gap nodes are 58% of nodes but a node build is ~9 ns and a
+gap-involved step moves no bytes; the IET's cost is the 6.59M strip-strip steps (61.7%) that
+concatenate words on the tape, which the lens does not touch. What could still be wrong: the
+VM's per-round spread (+-5-9%) is wider than a 1% effect, so the JCC W=4 ratio is "no clear
+gain", not "no gain"; the i9's branch alignment differs (#3630), so an i9 screen of P0 under
+both builds would settle it at roughly the 1-3% level, which cannot reach this run's 10% goal.

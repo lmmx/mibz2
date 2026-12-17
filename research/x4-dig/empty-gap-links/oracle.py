@@ -17,7 +17,7 @@ pub mod oracle {
     pub fn mode() -> u8 {
         static M: OnceLock<u8> = OnceLock::new();
         *M.get_or_init(|| match std::env::var("DIG_ORACLE").as_deref() {
-            Ok("wire") => 1, Ok("chase") => 2, Ok("both") => 3, Ok("iet") => 4, _ => 0 })
+            Ok("wire") => 1, Ok("chase") => 2, Ok("both") => 3, Ok("iet") => 4, Ok("pass1") => 8, Ok("links") => 11, _ => 0 })
     }
     pub struct Wire { pub edges: Vec<u32>, pub extra: Vec<u32>, pub pred: Option<u32>,
         pub(crate) aa_bands: Vec<crate::open::interval_rle::AaBand>, pub aa_starts: [u32; 257] }
@@ -26,6 +26,8 @@ pub mod oracle {
     pub fn chases() -> &'static Mutex<HashMap<u64, std::sync::Arc<Chase>>> { static C: OnceLock<Mutex<HashMap<u64, std::sync::Arc<Chase>>>> = OnceLock::new(); C.get_or_init(Default::default) }
     pub struct Iet { pub arena: Vec<u32>, pub tape: Vec<u8>, pub nodes: u32, pub open_nodes: usize, pub steps: usize, pub spirals: bool, pub ret_start: [u32; 257] }
     pub fn iets() -> &'static Mutex<HashMap<u64, std::sync::Arc<Iet>>> { static C: OnceLock<Mutex<HashMap<u64, std::sync::Arc<Iet>>>> = OnceLock::new(); C.get_or_init(Default::default) }
+    pub struct Pass1 { pub f: crate::open::FirstPub, pub ns: usize, pub heads: crate::open::HeadsPub, pub over: bool, pub out: Vec<u8>, pub edges: Vec<u32>, pub spill: crate::open::SpillPub }
+    pub fn pass1s() -> &'static Mutex<HashMap<u64, std::sync::Arc<Pass1>>> { static C: OnceLock<Mutex<HashMap<u64, std::sync::Arc<Pass1>>>> = OnceLock::new(); C.get_or_init(Default::default) }
     pub fn key(parts: &[u64]) -> u64 { let mut h = 0xcbf29ce484222325u64; for &p in parts { h ^= p; h = h.wrapping_mul(0x100000001b3).rotate_left(17); } h }
 }
 '''
@@ -133,4 +135,29 @@ new = """        stats.steps = steps;
         }
 """
 sub(f, old, new)
+# pass1 oracle (mode 8): the first pass's outputs copied from cache
+sub("src/open/outq.rs", "#[derive(Default)]\npub(super) struct Spill {", "#[derive(Default, Clone)]\npub(crate) struct Spill {")
+sub("src/open/outq.rs", "pub(super) struct Heads {", "#[derive(Clone)]\npub(crate) struct Heads {")
+sub("src/open.rs", "#[derive(Clone, Copy)]\nstruct First {", "#[derive(Clone, Copy)]\npub(crate) struct First {")
+sub("src/open.rs", "pub(crate) mod interval_rle;", "pub(crate) mod interval_rle;\npub(crate) type FirstPub = First;\npub(crate) type HeadsPub = outq::Heads;\npub(crate) type SpillPub = outq::Spill;")
+old = """        let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
+            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)"""
+new = """        let __om8 = QUEUE && injective && limit == LIMIT && crate::oracle::mode() & 8 != 0;
+        let __k8 = if __om8 { crate::oracle::key(&[n as u64, p as u64, records.len() as u64, cap.m as u64, cap.strips as u64, records.iter().step_by(97).fold(0u64, |h, &r| h.wrapping_mul(31).wrapping_add(r as u64))]) } else { 0 };
+        let __h8 = if __om8 { crate::oracle::pass1s().lock().unwrap().get(&__k8).cloned() } else { None };
+        let (f, ns, heads, over) = if let Some(c) = __h8 {
+            out[..c.out.len()].copy_from_slice(&c.out);
+            if self.edges.len() < c.edges.len() { self.edges.resize(c.edges.len(), 0); }
+            self.edges[..c.edges.len()].copy_from_slice(&c.edges);
+            self.spill.clone_from(&c.spill);
+            (c.f, c.ns, c.heads.clone(), c.over)
+        } else if QUEUE && injective && limit == LIMIT {
+            let r = self.construct_first_slot8(records, p, cap, &mut out[..], avx2);
+            if __om8 {
+                let used = r.2.free_offset(outq::STRIDE).min(out.len());
+                let c = crate::oracle::Pass1 { f: r.0, ns: r.1, heads: r.2.clone(), over: r.3, out: out[..used].to_vec(), edges: self.edges[..(3 * r.1).min(self.edges.len())].to_vec(), spill: self.spill.clone() };
+                crate::oracle::pass1s().lock().unwrap().insert(__k8, std::sync::Arc::new(c));
+            }
+            r"""
+sub("src/open.rs", old, new)
 print("oracle", d)
