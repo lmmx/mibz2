@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "982173a9425079f0",
   "custody_deadline": "2026-12-17T17:12:21Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm (owner bound 3): Remove work after Qbase (leave 0.5.33 release alone; no i9 spend or production edits). Shared Rust toolchain 1.99.1 warmed in /opt/rustup. Peer 1 launched for independent own-clone preflight before admitting remaining 2 peers. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-17T15:12:21Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-17T15:12:21Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-17T15:12:52Z"
 }
