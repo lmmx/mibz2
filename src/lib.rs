@@ -138,6 +138,10 @@ pub mod pooled;
 #[doc(hidden)]
 pub mod pooled_inc;
 mod read;
+#[doc(hidden)]
+pub mod reusable;
+#[doc(hidden)]
+pub mod reusable_safe;
 pub mod rle;
 pub mod runs;
 // (research only, `scan-oracle`: the parallel decoder's scanner recorded or replayed zero-copy)
@@ -170,6 +174,7 @@ pub use coop::wait_stats;
 pub use coop::walk_stats;
 pub use parallel::StreamDecoder;
 pub use read::{scan, BlockSpan, BzReader, Scan};
+pub use reusable::{DecodeSliceError, OutputBuf, ParallelDecoder};
 
 use std::fmt;
 

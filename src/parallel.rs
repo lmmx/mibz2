@@ -565,10 +565,11 @@ impl StreamDecoder {
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
         let threads = threads.max(1);
         let forced = FORCED.with(|c| c.get()).is_some();
+        let plan = Plan::for_threads(threads);
         // (the cheap conditions first: the machine is read only at the target's budget)
         let dec = if !forced
             && threads == SERVICE_THREADS
-            && !matches!(Plan::for_threads(threads), Plan::Workers(_))
+            && !matches!(plan, Plan::Workers(_))
             && k.avx2
             && k.clmul
             && service_target_here(threads, k)
@@ -577,7 +578,6 @@ impl StreamDecoder {
             let slots = window(p.as_plan(), threads, slots, false);
             Self::service(p.teams, p.k, p.services, slots, k)
         } else {
-            let plan = Plan::for_threads(threads);
             // on the measured i9 alone, at a measured cell (`trimmed`): fewer workers, the
             // window scaled to them, with the kernel the measured arm held, chosen explicitly
             // (`workers(n, 4n, k, lazy)`): lazy at 8, 7, 6, 5, 4 and 3 workers (3, pinned at 4,
@@ -3076,7 +3076,7 @@ impl Plan {
         // core's one budget alone, so no other budget pays for their discovery)
         let (phys, l3) = MACHINE
             .with(|c| c.borrow().as_ref().map(|m| (m.phys, m.l3)))
-            .unwrap_or_else(|| (physical_cores(), FACTS.l3(&RealFs)));
+            .unwrap_or_else(|| (FACTS.physical_cores(&RealFs), FACTS.l3(&RealFs)));
         plan_with(threads.max(1), phys, l3)
     }
 
@@ -3263,7 +3263,7 @@ impl Machine {
     /// first use), the affinity's and the quota read now
     fn read(fs: &dyn Fs, cache: &MachineCache) -> Machine {
         Machine {
-            phys: physical_cores_of(fs),
+            phys: cache.physical_cores(fs),
             l3: cache.l3(fs),
             target: target_topology(fs),
             machine: cache.machine(fs).clone(),
@@ -3327,6 +3327,8 @@ struct MachineCache {
     i9_cpus: std::sync::OnceLock<usize>,
     /// every CPU present and online (`machine_topology`)
     machine: std::sync::OnceLock<Option<Topology>>,
+    /// immutable per-CPU `(physical_package_id, core_id)` pairs from sysfs
+    cpu_cores: Mutex<BTreeMap<usize, (String, String)>>,
 }
 
 impl MachineCache {
@@ -3335,6 +3337,7 @@ impl MachineCache {
             l3: std::sync::OnceLock::new(),
             i9_cpus: std::sync::OnceLock::new(),
             machine: std::sync::OnceLock::new(),
+            cpu_cores: Mutex::new(BTreeMap::new()),
         }
     }
     fn l3(&self, fs: &dyn Fs) -> Option<u64> {
@@ -3342,6 +3345,45 @@ impl MachineCache {
     }
     fn machine(&self, fs: &dyn Fs) -> &Option<Topology> {
         self.machine.get_or_init(|| machine_topology(fs))
+    }
+    /// Physical cores in this process's live `Cpus_allowed_list`, caching immutable
+    /// per-CPU `(physical_package_id, core_id)` sysfs reads while reading
+    /// `/proc/self/status` on every call so `sched_setaffinity` changes take effect immediately.
+    fn physical_cores(&self, fs: &dyn Fs) -> Option<usize> {
+        #[cfg(target_os = "linux")]
+        {
+            let status = fs.read("/proc/self/status").ok()?;
+            let allowed = status
+                .lines()
+                .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))?
+                .trim();
+            let mut cores = std::collections::BTreeSet::new();
+            let mut cache = self.cpu_cores.lock().unwrap_or_else(|e| e.into_inner());
+            for part in allowed.split(',') {
+                let (a, b) = part.split_once('-').unwrap_or((part, part));
+                let (a, b): (usize, usize) = (a.parse().ok()?, b.parse().ok()?);
+                for c in a..=b {
+                    if let Some(pair) = cache.get(&c) {
+                        cores.insert(pair.clone());
+                        continue;
+                    }
+                    let t = format!("/sys/devices/system/cpu/cpu{c}/topology");
+                    let Ok(core) = fs.read(&format!("{t}/core_id")) else {
+                        continue; // (an allowed CPU that is offline; do not cache)
+                    };
+                    let pkg = fs.read(&format!("{t}/physical_package_id")).ok()?;
+                    let pair = (pkg.trim().to_string(), core.trim().to_string());
+                    cache.insert(c, pair.clone());
+                    cores.insert(pair);
+                }
+            }
+            (!cores.is_empty()).then_some(cores.len())
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = fs;
+            None
+        }
     }
     /// Whether the machine could be the measured i9: at least `SERVICE_LOGICAL` CPUs named
     /// its vendor, family, model and name. Both predicates need it (the affinity's CPUs, and
@@ -3852,11 +3894,13 @@ pub(crate) fn plan_with(threads: usize, phys: Option<usize>, l3: Option<u64>) ->
 /// The physical cores of the CPUs this process may use, where the OS says (Linux: the CPUs
 /// in this process's affinity, `Cpus_allowed_list`, grouped by their sysfs package and
 /// core ids), so a process limited to some CPUs counts only their cores
+#[cfg(test)]
 fn physical_cores() -> Option<usize> {
     physical_cores_of(&RealFs)
 }
 
 /// `physical_cores` as `fs` shows it
+#[cfg(test)]
 fn physical_cores_of(fs: &dyn Fs) -> Option<usize> {
     #[cfg(target_os = "linux")]
     {
@@ -7259,6 +7303,36 @@ mod plan_tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn physical_cores_cache_reacts_to_affinity_without_rereading_sysfs() {
+        if !cfg!(target_os = "linux") {
+            return;
+        }
+        let cache = MachineCache::new();
+        let fs_all = i9_pinned("0-7");
+        let rec1 = Recording {
+            fs: &fs_all,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec1), Some(8));
+        let first_reads = rec1.read.take();
+        assert!(first_reads.iter().any(|p| p.contains("/topology/core_id")));
+
+        // Second call with the same affinity: reads ONLY /proc/self/status, zero sysfs opens.
+        assert_eq!(cache.physical_cores(&rec1), Some(8));
+        assert_eq!(rec1.read.take(), vec!["/proc/self/status".to_string()]);
+
+        // Runtime affinity change (e.g. sched_setaffinity to 0-3): immediately returns 4 cores
+        // with zero additional sysfs opens (already cached from 0-7).
+        let fs_half = i9_pinned("0-3");
+        let rec2 = Recording {
+            fs: &fs_half,
+            read: Default::default(),
+        };
+        assert_eq!(cache.physical_cores(&rec2), Some(4));
+        assert_eq!(rec2.read.take(), vec!["/proc/self/status".to_string()]);
     }
 
     /// `StreamDecoder::new`'s own dispatch on the target machine (`with_machine`): lazy
