@@ -11,4 +11,4 @@ question = "Settle the Huffman disagreement: Neon's 8-lane register-only canonic
 draws_on = ["research/explorations/simd-multiblock-huffman-lanes/README.md@21a7b15bc0856cf9a6d7481130f632b470e3d833"]
 checkpoint = "research/huffman-register-disagreement"
 base = "21a7b15bc0856cf9a6d7481130f632b470e3d833"
-released = false
+released = true
