@@ -1,6 +1,6 @@
 claim: release-0-5-32
 by: claude
-outcome: completed
+outcome: partial
 verdict: positive
 evidence: [bundle](https://github.com/lmmx/mibz2/blob/b683db360b9bc8e5aba853da0bb60c7966f299c9/release-scaling/decode-parallel-20261217T022902Z.tar.gz), [integrated candidate comparison](2026-12-16-direct-spell-port-x4-readback.md), [recalibration and CI bench](2026-12-16-release-0-5-32-recalibration.md), [preflight](2026-12-17-release-0-5-32-preflight-receipt.md)
 
