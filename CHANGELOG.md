@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
+
+### Performance
+
+- Whole-output `decode_parallel` on Wikidata at ten and twenty unpinned threads on an Intel i9-10900K decodes in 0.910x of 0.5.32's API time (95% interval 0.895-0.925) at ten threads and 0.912x at twenty, on the 4x corpus (838,800,784 output bytes): 160.4 to 145.6 ms, 5.22 to 5.76 GB/s. The same corpus at 1x is 0.907x (0.883-0.931) at ten threads. Where a block's runs can be edited out in a bounded number of places, the decoder now learns the block's exact length early, from the positions of its run-length count bytes, and a worker later spells the block straight into its slice of the output with the checksum folded in per 32 KiB; any refusal falls back to the previous route unchanged. The gain applies to `decode_parallel` on the i9-10900K at ten or more unpinned threads. Outputs above 1 GiB do not get it, and other thread counts take the unchanged route. Text at 8x is 1.017x (0.991-1.045), not a confirmed change; text and random are unchanged. These figures are from the pre-release physical comparison of the exact candidate against 0.5.32.
 ## [0.5.32](https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32) - 2026-12-17
 
 ### Performance

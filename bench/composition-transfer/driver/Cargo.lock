@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "mibz2"
-version = "0.5.32"
+version = "0.5.33"
 
 [[package]]
 name = "parallel-bitstream-scan"
