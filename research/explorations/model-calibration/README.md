@@ -2,7 +2,8 @@
 
 *Claim `model-calibration` (owner direction, 18 December 2026, prototype batch 2). Research only:
 no decoder change, no `src/` edit, no prototype branch. Rule frozen in [RULE.md](RULE.md) at
-`6924b78c`, the last calibration (F) at `730f3ed0`, both pushed before any scored cell was
+`6924b78c`, the last calibration (F) at `730f3ed0` (rebased onto master as `f64c1ae2` and
+`5b741d56`, trees unchanged), both pushed before any scored cell was
 projected.*
 
 **Verdict: NOT CALIBRATED.** Under the frozen primary projection the ten-worker walk is
