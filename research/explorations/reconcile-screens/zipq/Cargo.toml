@@ -1,0 +1,16 @@
+[package]
+name = "zipq"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "projected-ideas' xform (copied unchanged at e1f06c29) plus `zipq`: two logs merged into one in turns of Q records each, for reconcile-screens (2). No mibz2 dependency."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+projectors = { path = "../../../projectors" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1
