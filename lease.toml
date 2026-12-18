@@ -1,0 +1,10 @@
+id = "mtf-dense-ranks-wikidata"
+holder = "claude-code"
+instance = "51bd46df8939a0a1"
+session = "abb6524ee700"
+claimed_at = "2026-12-18T21:23:02+00:00"
+expires = "2026-12-19T05:23:02+00:00"
+owned_paths = ["research/explorations/mtf-dense-ranks-wikidata/"]
+mechanisms = ["mtf-dense-ranks-wikidata-screen"]
+base = "f2e6f4da4d3b0847926e49fbe23c4c6d224d1849"
+released = false
