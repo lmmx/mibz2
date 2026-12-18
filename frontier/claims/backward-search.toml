@@ -4,12 +4,14 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "review"
+status = "dropped"
 pr = 3689
 owned_paths = ["research/explorations/backward-search/"]
 mechanisms = ["bwt-backward-search-query"]
 needs_louis = ""
 question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. The prototype stops at its pushed state (origin/prototype/backward-search at 232438365a, draft #3689, not merged). Its VM result, recorded in research/explorations/backward-search/README.md by #3690, stands as an exploratory note only: it qualifies nothing. The i9 recipe bench-backward-search-i9 is not queued and not to be run (it never had a queue row or ready tag); its pending review (#3689 and the recipe) is cancelled. The hold was already released. Re-opening needs a new owner direction.
+
 Owner direction, 18 December 2026 (prototype batch 2, start now; revived by #3674). Answer a substring query over a whole .bz2 from each block's BWT, after the Huffman scan and `runs::front`, without inverting the block: count occurrences, list the matching blocks, and extract the matching lines. Build it in the real decoder behind a cargo feature (name it in DESIGN.md; suggested `bwt-search`), with a public API (count; list matching blocks with their counts; extract matching lines in file order) and an example in the style of bzgrep (`examples/bzgrep.rs`: `-c`, `-l` by block, and line output by default).
 
 The screen it passed (#3674, a3b34930, docs/journal/2026-12-18-reconcile-screens.md section 1; research/explorations/reconcile-screens/, decoder e1f06c29, Wikidata SHA-256 82f65ace, one VM thread): counting one query from run records with a checkpoint table every 64 records costs 0.21-0.31 of `decode_block` with the scan excluded (front 48.8 ms = 0.146, one query's checkpoints 22.5-54.8 ms, the search itself 0.06-0.33 ms, `decode_block` 333.3 ms; by query `"Q5"` 0.272, `enwiki` 0.246, `"P31"` 0.304, newline 0.214, `"Q42"` 0.311), and 0.36-0.44 with the shared scan charged to both sides. #3661 c4's 0.863 priced a route that materialised the MTF column and twelve full-length bit vectors; that kill applies to its implementation, not to backward search.

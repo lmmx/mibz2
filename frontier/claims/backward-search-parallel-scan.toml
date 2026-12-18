@@ -4,12 +4,14 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "done"
+status = "dropped"
 pr = 3690
 owned_paths = []
 mechanisms = ["search-route-parallel-magic-scan"]
 needs_louis = ""
 question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. It had been closed with a pointer to backward-search's parallel scan (#3690); that claim is dropped too, so nothing here is pending.
+
 Owner direction, 18 December 2026 (prototype batch 3, item 3; registered blocked on backward-search's hold, with the instruction: if the backward-search holder already does this as an iteration, mark this claim done with a pointer). For the search route only, find block boundaries in parallel: split the compressed stream at block-magic candidates and run the Huffman scan on workers, verified by the in-order chain of block end bits and the stream CRC, with malformed input giving the same error class and block as today.
 
 Done at registration, with a pointer. backward-search's holder did this as an iteration of its prototype (#3690, research/explorations/backward-search/README.md, "What it does" step 1; branch prototype/backward-search at 23243836, draft #3689):
