@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "17:18Z checkpoint: peer 2 active on backward-search; record PR #3690 and draft prototype PR #3689 open, CI running; prototype branch at 23243836, hold live to 23:29Z. native archives=1; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "Custody deadline 17:23:47Z reached. Peer 1 archived natively (completed, unpushed_work false, hold released). Peer 2 unresolved exception: still running on backward-search (hold live to 23:29Z; prototype/backward-search pushed at 23243836, research/backward-search-record at f386d19f; PRs #3689 draft and #3690 open, CI running; a local review branch not yet on origin, unpushed_work flag not reported while running). Not archived: running sessions are not archivable under custody rules. No refill. native archives=1; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-18T17:18:32Z"
+  "updated_at": "2026-12-18T17:24:52Z"
 }
