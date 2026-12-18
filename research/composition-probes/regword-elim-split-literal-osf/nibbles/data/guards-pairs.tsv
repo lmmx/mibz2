@@ -1,0 +1,27 @@
+case	sha256	result	value	checksum	matched
+empty	d3dda84eb03b9738d118eb2be78e246106900493c0ae07819ad60815134a8058	ok	0	0	pairs-direct-plain
+byte	33df01c87b1e441365e9aaee08167f302f26c1908631ec31489ae630ed12dfab	ok	1	88	pairs-direct-plain
+periodic	2efd397011312e186fb7619467129c5439dee8d0230ca38403849ee72059b3f7	ok	928000	6517707729234550144	pairs-direct-plain
+spiral	29b512a99676b0d97f4da7101873e4e84fb92e2858ffa944c53c79bb7226cbc6	ok	154200	9588591391941945354	pairs-direct-plain
+dense	66c0f01deb3dae573d16a5bc616238f197b88933d346ca2e5291dda4a0204a3d	ok	917100	16172369654798821684	pairs-direct-plain
+binary	a84b293e726c095d8b64ddf9127ba6acbb17a3749102e68129eb6379ce7ca6a6	ok	523811	14337451870186201091	pairs-direct-plain
+rle	1a7556edd00848b840e62b846c9360075babe805c8d54672a1d19fa75e64de47	ok	2900604	3739843990230991780	pairs-direct-plain
+fill	39c7e1fca0d48aeabafe2183b3ab90a7e2e1d1aceadd6c713762a4b7e78a5d42	ok	1111111	13091875810890849226	pairs-direct-plain
+mixed	f5c2f18932ff7d7ceea183c37eda782e7caea66dcab84178dadaf6d40a680f4a	ok	6534827	10220082796042366997	pairs-direct-plain
+train	95b15a8740db4e08769fb16caa9f425c60d419c0a8c898acd999ac461659db2c	ok	33300030	5813670919573612130	pairs-direct-plain
+cut0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	error	Error { kind: Empty, block: None, bit: Some(0) }		pairs-direct-plain
+cut1	df7e70e5021544f4834bbee64a9e3789febc4be81470df629cad6ddb03320a5c	error	Error { kind: NotBz2, block: None, bit: Some(0) }		pairs-direct-plain
+cut2	7328185498b385d3ffaec2376c1fa07f8450f57c80d29f771df3383a6342d429	error	Error { kind: Truncated, block: Some(0), bit: Some(32) }		pairs-direct-plain
+cut3	c58cef74348f839b31402a2840f363a9ec9f6e70929c613c6d0fe6a5f6b4171f	error	Error { kind: Truncated, block: Some(12), bit: Some(2484264) }		pairs-direct-plain
+cut4	fe6c6fc451d8605d26113d54379e9ed2751b6f213b1b0bee95b71e10594b5d0d	error	Error { kind: Truncated, block: Some(37), bit: Some(7744072) }		pairs-direct-plain
+cut5	77da5a36995c84508d492e7d616700c0346feb6a0874df3262ec52598f12c6da	error	Error { kind: Truncated, block: Some(63), bit: Some(15803248) }		pairs-direct-plain
+flip0	d47d2df9b4c9e9996cca4a8804be3f2bac6f1bd8ba6bdec0707773c57156f7f7	error	Error { kind: NotBz2, block: None, bit: Some(0) }		pairs-direct-plain
+flip1	7b2254c010efba9a71f03e95692d5b774d052dd74cb9ee6c652c8aae8a364741	error	Error { kind: NotBz2, block: None, bit: Some(0) }		pairs-direct-plain
+flip2	7e3bf3843bfd633f7147e969739adeb182476ae958edd73ba5af3b563579bc75	error	Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }		pairs-direct-plain
+flip3	cad6c2d3eba2d0f16beb597891000dcb2574d613f74aa8280026f2b5b863bdf1	error	Error { kind: BlockCrc { stored: 4262758596, computed: 4128540868 }, block: Some(0), bit: Some(32) }		pairs-direct-plain
+flip4	59ace84763af82f76ecafe4ef1364fb576e9d1f0266e5bd4cf571458db525828	error	Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }		pairs-direct-plain
+flip5	82eff4e4765d08284cfd99a4168636a2423f7f366341081417ab8b932f64c753	error	Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }		pairs-direct-plain
+flip6	f85395054303020c984cc3b189ef4c6b92461fc3ba8f09670ec6c4afd6bf0726	error	Error { kind: BlockTooLong, block: Some(1), bit: Some(336) }		pairs-direct-plain
+flip7	3571d0126eb2cb10a691b7298a827e929e40e67d380860869de23742ca29595a	error	Error { kind: BlockCrc { stored: 3567409756, computed: 1733342514 }, block: Some(1), bit: Some(336) }		pairs-direct-plain
+flip8	c59a2e7b730641d61e12c0f1a9e52e365be9b17e52be5eec86abb123e3dd51e1	error	Error { kind: StreamCrc { stored: 2843517028, computed: 2843517284 }, block: Some(37), bit: Some(7744072) }		pairs-direct-plain
+flip9	86bbbb281f04d8c67b0a3320c0543dea9f945db3c4a017e3cf2c93296de35a8e	error	Error { kind: BlockCrc { stored: 3063624446, computed: 3063493374 }, block: Some(37), bit: Some(7744184) }		pairs-direct-plain
