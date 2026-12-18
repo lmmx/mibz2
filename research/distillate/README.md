@@ -186,3 +186,32 @@ instructions (Lackey's count for block 85, 4.857 a record, scaled by each block'
 four a cycle. Mean over the 233 Open blocks: `t_mem` 266.5 µs, `t_ins` 272.7 µs, **prediction
 275.7 µs**, no-overlap bound 539.1 µs. The span, the longest dependent chain, is 20–22 µs: on
 this machine the walk's links stay in L2 and the chase is throughput-, not latency-, bound.
+
+**Measured, after the prediction was committed** ([`results/walktime-vm.tsv`](results/walktime-vm.tsv)):
+the patched worktree's `time` mode times `try_walk_settle` itself on every Open block, 25 whole
+decodes through one worker (every output's SHA-256 `3f075e30…`), minimum of the 25.
+
+| | mean a block | per retained row (slope across blocks) |
+|---|--:|--:|
+| prediction, `max(t_mem, t_ins)` | 275.7 µs | 2.37 ns |
+| measured, minimum of 25 | **354.6 µs** | **2.49 ns** |
+| measured, median of 25 | 440.6 µs | |
+
+- **The level is 22% low**: measured over predicted is 1.30 on average (1.08–1.59), every block
+  inside the frozen band between `max` and the no-overlap sum. Almost all of the miss is a fixed
+  cost: across blocks the measured time is 2.49 ns a row plus 71 µs, the prediction 2.37 ns a
+  row plus 6 µs. The fixed part is the work done per output byte (spelling 900,000 bytes,
+  filtering and checksumming them), which `t_ins` at four instructions a cycle prices too low.
+- **The slope is right within 5%.** What a change to the number of rows costs, which is what a
+  change's size depends on, is predicted to within the resolution. Across blocks the prediction
+  correlates 0.955 with the measurement, but block size alone gives 0.947: beyond size, the
+  projector explains a little (residual correlation 0.38).
+- **The VM is noisy**: the median is 24% above the minimum, and the probe's first run saw L2
+  latency of 49 ns where later runs saw 5. Minima are used for comparison.
+
+So on a machine it was calibrated on, the latency projector sizes a per-row change correctly and
+misses a fixed per-byte cost by about 65 µs. On this machine the walk's links fit L2 and the chase
+is not latency-bound (span 21 µs, 7% of the time); on the i9, whose L2 is 256 KiB, it is
+L3-bound, and there the same projector puts the span at 31–63 µs and the estimate at 274–483 µs
+(warm with stream prefetch, cold without), against the 540.7 µs summed worker walk measured for
+the older four-lane walk (research/synthesis/interval-cut-i9-consumer-replication).

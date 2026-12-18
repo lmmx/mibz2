@@ -2,6 +2,9 @@
 //! production's workers take, for the selected blocks of a .bz2 file.
 //!
 //!   distill_dump FILE.bz2 DIR all|ID[,ID...]
+//!   distill_dump FILE.bz2 OUT.bz2 extract ID     (block ID as a one-block stream)
+//!   distill_dump ONE.bz2 - one                    (marker stores only, for Valgrind's Lackey)
+//!   distill_dump FILE.bz2 OUT.tsv time REPS       (every Open walk timed, REPS decodes)
 //!
 //! 1. Block by block with `decode_block` and the workers' kernel (`OpenCells`): each selected
 //!    block's output to DIR/blockID.out, the reference the recorded walk is checked against.
@@ -101,6 +104,43 @@ fn main() {
         eprintln!("marks {:#x} {:#x} {:#x}", mibz2::distill_dump::mark_addr(0), mibz2::distill_dump::mark_addr(1), mibz2::distill_dump::mark_addr(2));
         let w = workers(&data, k);
         eprintln!("one: {} bytes, sha256 {}", w.len(), sha256_hex(&w));
+        return;
+    }
+    if a[3] == "time" {
+        // distill_dump FILE.bz2 OUT.tsv time REPS: every Open walk timed, REPS whole decodes
+        // through one worker; per block (in file order) each repetition's nanoseconds
+        let reps: usize = a[4].parse().unwrap();
+        let k = Kernels::detect();
+        let mut sc = Scanner::new(SliceSource(&data));
+        let mut crcs = Vec::new();
+        let mut syms = Vec::new();
+        while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
+            crcs.push(b.crc);
+            syms = b.syms;
+        }
+        mibz2::distill_dump::TIMING.store(true, std::sync::atomic::Ordering::Relaxed);
+        mibz2::distill_dump::set_targets(crcs.iter().map(|&c| (c, std::path::PathBuf::from("-"))).collect());
+        let mut per: HashMap<u32, Vec<u64>> = HashMap::new();
+        for r in 0..reps {
+            mibz2::distill_dump::TIMES.lock().unwrap().clear();
+            let w = workers(&data, k);
+            let t = std::mem::take(&mut *mibz2::distill_dump::TIMES.lock().unwrap());
+            eprintln!("rep {r}: {} bytes, sha256 {}, {} walks timed", w.len(), sha256_hex(&w), t.len());
+            for (c, ns) in t {
+                per.entry(c).or_default().push(ns);
+            }
+        }
+        let mut s = String::from("block\tcrc\tns...\n");
+        for (id, c) in crcs.iter().enumerate() {
+            if let Some(v) = per.get(c) {
+                s += &format!("{id}\t{c:08x}");
+                for ns in v {
+                    s += &format!("\t{ns}");
+                }
+                s += "\n";
+            }
+        }
+        std::fs::write(&a[2], s).unwrap();
         return;
     }
     let dir = std::path::PathBuf::from(&a[2]);

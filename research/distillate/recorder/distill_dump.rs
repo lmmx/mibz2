@@ -62,7 +62,12 @@ pub fn marker(k: usize) {
 /// When set, the hook marks but writes no dump (for traced runs)
 pub static MARK_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-pub struct Pending(Option<Vec<u8>>);
+/// When set, the hook writes no dump and times each target walk instead (`TIMES`)
+pub static TIMING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// (stored CRC, walk nanoseconds), one entry per timed walk
+pub static TIMES: Mutex<Vec<(u32, u64)>> = Mutex::new(Vec::new());
+
+pub struct Pending(Option<Vec<u8>>, Option<std::time::Instant>);
 
 fn put_slice(b: &mut Vec<u8>, bytes: &[u8]) {
     b.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
@@ -84,11 +89,15 @@ pub(crate) fn before(
     out: &Vec<u8>,
 ) -> Pending {
     if target().is_none() {
-        return Pending(None);
+        return Pending(None, None);
+    }
+    if TIMING.load(std::sync::atomic::Ordering::Relaxed) {
+        // the last thing before the walk
+        return Pending(None, Some(std::time::Instant::now()));
     }
     if MARK_ONLY.load(std::sync::atomic::Ordering::Relaxed) {
         marker(1);
-        return Pending(Some(Vec::new()));
+        return Pending(Some(Vec::new()), None);
     }
     let mut b = Vec::with_capacity(16 * m + out.len() + spelling.len() + 16 * inline16.len());
     b.extend_from_slice(b"MZWALK02");
@@ -116,10 +125,17 @@ pub(crate) fn before(
     put_slice(&mut b, lens);
     put_slice(&mut b, out);
     marker(1);
-    Pending(Some(b))
+    Pending(Some(b), None)
 }
 
 pub(crate) fn after(p: Pending, outcome: u32, crc: u32, out: &Vec<u8>, next_page: (u64, u64)) {
+    if let Some(t) = p.1 {
+        let ns = t.elapsed().as_nanos() as u64;
+        let c = CURRENT.with(|c| c.get()).unwrap_or(0);
+        TIMES.lock().unwrap().push((c, ns));
+        return;
+    }
+    let _ = crc;
     let Some(mut b) = p.0 else { return };
     marker(2);
     if MARK_ONLY.load(std::sync::atomic::Ordering::Relaxed) {
