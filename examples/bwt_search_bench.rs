@@ -78,7 +78,7 @@ fn check(data: &[u8], pats: &[String]) {
     for l in &lens {
         bounds.push(bounds.last().unwrap() + l);
     }
-    println!("pattern\troute\tcount\tref_count\tblocks\tref_blocks\tlines\tref_lines\tline_bytes_equal\tcandidates\thit_blocks\tseam_decodes\tline_decodes\truns\tfell_back\tverdict");
+    println!("pattern\troute\tcount\tref_count\tblocks\tref_blocks\tlines\tref_lines\tline_bytes_equal\tcandidates\thit_blocks\tseam_decodes\tline_decodes\truns\tfell_back\tnblocks\tverdict");
     let mut fails = 0;
     for name in pats {
         let p = pat_of(name);
@@ -106,7 +106,7 @@ fn check(data: &[u8], pats: &[String]) {
                 let ok = c == st.len() as u64 && bl == ref_blocks && ln == rn && lout == rl;
                 fails += usize::from(!ok);
                 println!(
-                    "{name}\t{route}\t{c}\t{}\t{}\t{}\t{ln}\t{rn}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    "{name}\t{route}\t{c}\t{}\t{}\t{}\t{ln}\t{rn}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                     st.len(),
                     bl.len(),
                     ref_blocks.len(),
@@ -117,6 +117,7 @@ fn check(data: &[u8], pats: &[String]) {
                     s1.line_decodes,
                     s1.runts,
                     s1.fell_back,
+                    s1.blocks,
                     if ok { "EXACT" } else { "MISMATCH" }
                 );
             }
@@ -238,15 +239,16 @@ fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
     }
 }
 
-fn error(data: &[u8]) {
+fn error(data: &[u8], pat: &[u8]) {
     let prod = mibz2::decode(data).err();
     let par = mibz2::decode_parallel(data, 4).err();
     println!("decode\t{prod:?}");
     println!("decode_parallel\t{par:?}");
     for w in [1, 4] {
         for (route, o) in routes(w) {
-            let r = search::count(data, b"e", o).err();
-            println!("{route}\t{r:?}");
+            let r = search::count(data, pat, o).err();
+            let l = search::lines(data, pat, o, |_| {}).err();
+            println!("{route}\tcount {r:?}\tlines {l:?}");
         }
     }
 }
@@ -257,7 +259,19 @@ fn main() {
     match a[1].as_str() {
         "check" => check(&data, &a[3..]),
         "time" => time(&data, a[3].parse().unwrap(), a[4].parse().unwrap(), &a[5], &a[6..]),
-        "error" => error(&data),
+        "error" => error(&data, &pat_of(&a[3])),
+        "bits" => {
+            let mut sc = Scanner::new(SliceSource(&data));
+            let mut spent = Vec::new();
+            while let Ok(Event::Block { index, bit, end, symbols: b, .. }) = sc.next(std::mem::take(&mut spent)) {
+                println!("{index}\t{bit}\t{end}\t{}", b.syms.len());
+                spent = b.syms;
+            }
+        }
+        "dump" => {
+            use std::io::Write;
+            std::io::stdout().write_all(&mibz2::decode(&data).unwrap()).unwrap();
+        }
         m => panic!("mode {m}"),
     }
 }

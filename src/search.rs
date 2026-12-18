@@ -670,8 +670,11 @@ impl Merge<'_, '_> {
             if self.mode == Mode::Lines {
                 if blk == c.index {
                     c.extra.push(o);
-                } else {
+                } else if !self.in_match {
+                    // it started before `c` (a runt it spans): the open line holds it, and
+                    // its parked start is given out now, `c` and what follows as they finish
                     self.in_match = true;
+                    self.flush_prefix(c.index)?;
                 }
             }
         }
