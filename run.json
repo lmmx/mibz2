@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "15:36Z checkpoint: peer 1 idle/completed, unpushed_work false, hold ledger-ci-check released, branch frontier/ledger-ci-require-pr-port pushed (af8a2058); merged #3217, opened #3687 for independent review; archived. Peer 2 running. native archives=1; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "15:42Z checkpoint: peer 2 running on prototype/backward-search (local 730d07fc). native archives=1; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-18T15:36:32Z"
+  "updated_at": "2026-12-18T15:42:36Z"
 }
