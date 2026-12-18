@@ -47,6 +47,8 @@ name = "mibz2"
 # feature, built by maturin: see pyproject.toml)
 [dependencies]
 pyo3 = { features = ["abi3-py310"], optional = true, version = "0.29" }
+# Research only, with `bwt-search`: the search's substring scan of the blocks it decodes
+memchr = { optional = true, version = "2.7" }
 
 # Every non-default feature but `python` is research: off by default, and without it the
 # decoder compiles exactly as shipped. Each carries a retention note: what it serves, and when
@@ -67,6 +69,10 @@ compact-flat = []
 # adopted under research/composition-probes/osf-production-port/adopt/ADOPTION.md. Turning it off
 # (--no-default-features) builds the previous stock construction and walk
 out-scratch-flat = []
+# Research: backward search over each block's BWT (src/search.rs, examples/bzgrep.rs), the
+# prototype of claim backward-search on branch prototype/backward-search. Never a default.
+# Remove with that claim's verdict, or promote under a production-qualification claim
+bwt-search = ["dep:memchr"]
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the
@@ -275,3 +281,11 @@ required-features = [
 [[test]]
 name = "mtf_fold"
 required-features = ["mtf-fold"]
+
+[[example]]
+name = "bzgrep"
+required-features = ["bwt-search"]
+
+[[example]]
+name = "bwt_search_bench"
+required-features = ["bwt-search"]

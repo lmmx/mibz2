@@ -148,6 +148,10 @@ pub mod scan_oracle;
 #[cfg(test)]
 mod run_fed;
 pub mod stream;
+// Research only (`bwt-search`, claim backward-search): substring queries answered from each
+// block's BWT, inverting only the blocks that may match (research/explorations/backward-search/)
+#[cfg(feature = "bwt-search")]
+pub mod search;
 mod whole;
 // (the `trace` feature's; compiled for the tests too, which check its footprint ledger)
 #[cfg(any(test, feature = "trace"))]

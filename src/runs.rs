@@ -232,6 +232,12 @@ impl Runs {
         ]
     }
 
+    /// (research only, `bwt-search`) The records and each byte's rows, as `front` left them
+    #[cfg(feature = "bwt-search")]
+    pub(crate) fn records_and_counts(&self) -> (&[u16], &[u32; 256]) {
+        (self.records_slice(), &self.counts)
+    }
+
     /// (research only, `ideal-mtf`) The run-records representation of L produced by `front`
     #[cfg(feature = "ideal-mtf")]
     pub(crate) fn snapshot(&self) -> (&[u16], &[u32; 256], &[u32; 256]) {

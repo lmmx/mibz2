@@ -77,6 +77,26 @@ impl<S: Source> Scanner<S> {
         }
     }
 
+    /// Research only (`bwt-search`): a scanner resuming at `bit`, inside a stream of `level`
+    /// whose blocks so far combine to `combined` (or before a stream header, the input's first
+    /// where `first`), its next block counted `blocks`: the search's parallel scan hands the
+    /// rest of the input to production's scanner from exactly where its chain stopped
+    #[cfg(feature = "bwt-search")]
+    pub(crate) fn resume(src: S, bit: u64, stream: Option<(u32, u32)>, first: bool, blocks: u64) -> Self {
+        Scanner {
+            src,
+            bit,
+            state: match stream {
+                Some((level, combined)) => State::Stream { level, combined },
+                None => State::Header { first },
+            },
+            blocks,
+            streams: 0,
+            lookahead: LOOKAHEAD,
+            scratch: ScanScratch::default(),
+        }
+    }
+
     /// The next block (its symbols read into `syms`, reused), or the input's end
     pub fn next(&mut self, mut syms: Vec<u16>) -> Result<Event, Error> {
         loop {
