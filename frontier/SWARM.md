@@ -120,6 +120,8 @@ Moved verbatim to [Bootstrap recovery](swarm-procedures/bootstrap-recovery.md#bo
 
 Moved verbatim to [Launcher custody, departure feedback and run records](swarm-procedures/custody.md#run-records-telemetry). Mandatory for every launcher (any `swarm`, `re-swarm`, scoped swarm, flux or pulse) from the first creation until departure. A worker told `take one` does not read it.
 
+**A stopped run's snapshot is never rewritten; a later disposition supersedes it in sensing** (owner, 13 December 2026). `swarm.py run dispose TAG --file JSON` appends one to `swarm/disposition/<tag>`, naming the snapshot revision and, per handle, three independent facts: preserved, retired, complete, each with origin evidence; omitted handles stay unknown. `runs`, `dispositions` and health read the newest valid one; an invalid one changes nothing and is reported. It never retires anyone or relieves terminal-pulse or bootstrap custody.
+
 ## What this replaced
 
 Moved verbatim to [What the swarm rules replaced](swarm-procedures/history.md#what-this-replaced). Reference only: why the swarm rules took this shape. Never a mandatory read.
