@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-distillate-i9/20261218T105843Z-1a7072406ed1",
+ "branch": "master",
+ "eta": "2026-12-18T11:18:43Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-distillate-i9-20261218T105834Z.log",
+ "overdue_at": "2026-12-18T11:38:43Z",
+ "overrun_factor": 2,
+ "pin": "1a7072406ed14fab688a126b006f35927ab8941c",
+ "recipe": "bench-distillate-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-18T10:58:43Z"
+}
