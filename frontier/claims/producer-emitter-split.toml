@@ -1,0 +1,37 @@
+id = "producer-emitter-split"
+title = "Producer/emitter split: Program-tape producers on most cores, two or three emitters spelling into the destination (blocked on the i9 L3 latency curve)"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "blocked"
+owned_paths = ["research/explorations/producer-emitter-split/"]
+mechanisms = ["program-producers-direct-emitters"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 3: register now, build after the curve; Neon round 1 B4, top survivor 3). Seven or eight producer workers stop at the Program tape (about 285 KiB, no 879 KiB `out`), and two or three emitter cores spell straight from the L3-resident tape into the final destination, removing the worker-to-destination copy and `out` from the producers' footprint (1,751 -> ~872 KiB). Neon projected the producer walk -48.7% with no DRAM fills and emitters at 133.6 µs a block, and with A6 and #3653 about 1.4-1.8x faster full decode, provisional on the L3 latency curve. Neon's i9 rule: 8P+2E (and 7P+3E) into a warm reused output buffer beats #3653's by 12% or more in wall time, with 30% or less IMC DRAM traffic and peak RSS at most 1.02x. Note the projectors' cores share no lines, so the tape hand-off between cores was not projected (#3661 b3); price it.
+
+Blocked on the i9 L3 latency-against-busy-cores curve: measurement 2 of bench-distillate-i9 (#3660; research/distillate/i9/README.md section 2; ready/bench-distillate-i9 at 1a707240, queued, held under cache-distillate). Do not build before that bundle is read back and the curve is in the projector as a load-dependent L3 latency (`--l3-ns`). Then admit to open through the ordinary route, within max_open_claims, and freeze a projection with the measured curve before building.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+For callers that need a contiguous decoded buffer, this is the only screened design that takes `out` out of every producer's footprint and the copy out of the pipeline at once.
+"""
+stop_test = """
+Kill rule (frozen here, after Neon's): kill if 8P+2E and 7P+3E both fail to beat the reused-output baseline (#3653, or reused-worker-arena if it has landed) by more than the 8.5% floor in wall time on the i9 at 10 cores, or raise peak RSS above 1.02x. Nearest dead ends: cooperative decoder (rows 32 and 75: cores sharing one block lost 2.2-2.7x), pooled-division-equal-cores-i9 (row 140) and #3661 b3 (phase-specialised cores, considered: the walk already reads links from L3, so neither cost nor gain). What is new: producers hand off a compact tape, not a block's bytes or its tables, and emitters write the destination once.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/producer-emitter-split/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "After the curve: a frozen projection including the hand-off, a prototype in research/explorations/producer-emitter-split/, exactness and malformed-input parity, VM sanity in both builds and an i9 recipe read back; or a kill on paper; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/distillate/i9/README.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3660", "https://github.com/lmmx/mibz2/pull/3653", "frontier/claims/wide-lane-chase.toml"]
