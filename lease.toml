@@ -11,4 +11,4 @@ question = "Owner direction 18 Dec 2026: generate >=20 ideas across three lanes 
 draws_on = ["research/distillate/@5365d1cb2c680c4f40e37fb0fcde84e75b080891", "research/projectors/@5365d1cb2c680c4f40e37fb0fcde84e75b080891"]
 checkpoint = "claude/exciting-goodall-ym793c"
 base = "5365d1cb2c680c4f40e37fb0fcde84e75b080891"
-released = false
+released = true
