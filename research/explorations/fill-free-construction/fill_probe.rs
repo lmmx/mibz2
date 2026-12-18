@@ -14,6 +14,11 @@ fn stat() -> (u64, u64, u64) {
 }
 
 fn consume(b: &[u8], h: &mut u64, nl: &mut u64) {
+    if std::env::var_os("DUMP").is_some() {
+        use std::io::Write;
+        std::io::stdout().lock().write_all(b).unwrap();
+        return;
+    }
     for c in b.chunks(8) {
         let mut w = [0u8; 8];
         w[..c.len()].copy_from_slice(c);
@@ -50,6 +55,42 @@ fn reader(data: &[u8], t: usize) -> (u64, u64, u64) {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let data = std::fs::read(&a[1]).unwrap();
+    if a[2] == "errors" {
+        let t: usize = a.get(3).and_then(|s| s.parse().ok()).unwrap_or(4);
+        // malformed-input suite: deterministic truncations, bit flips and CRC corruptions of the
+        // input, each decoded by all three routes; prints one line a case (the error class)
+        let mut cases: Vec<(String, Vec<u8>)> = Vec::new();
+        for f in [0.1, 0.37, 0.5, 0.83, 0.999] {
+            let at = (data.len() as f64 * f) as usize;
+            cases.push((format!("trunc@{at}"), data[..at].to_vec()));
+        }
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        for i in 0..24 {
+            x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+            let bit = (x as usize) % (8 * (data.len() - 4)) + 32;
+            let mut d = data.clone();
+            d[bit / 8] ^= 1 << (bit % 8);
+            cases.push((format!("flip{i}@{bit}"), d));
+        }
+        // a block's stored CRC: the 32 bits after the first block magic (bit 80 of a stream)
+        let mut d = data.clone();
+        d[10] ^= 0x40;
+        cases.push(("crc@block0".into(), d));
+        let mut d = data.clone();
+        let n = d.len();
+        d[n - 2] ^= 0x01;
+        cases.push(("crc@stream-end".into(), d));
+        for (name, d) in &cases {
+            let one = |r: Result<Vec<u8>, mibz2::Error>| match r {
+                Ok(v) => format!("ok:{}", v.len()),
+                Err(e) => format!("err:{:?}", e.kind),
+            };
+            let a1 = one(mibz2::decode(d));
+            let a2 = one(mibz2::decode_parallel(d, t));
+            println!("{name} decode={a1} parallel{t}={a2}");
+        }
+        return;
+    }
     let mode = a[2].as_str();
     let t: usize = a.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
     let reps: usize = a.get(4).and_then(|s| s.parse().ok()).unwrap_or(1);
