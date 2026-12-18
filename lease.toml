@@ -1,0 +1,10 @@
+id = "zero-outq-transfer"
+holder = "antigravity"
+instance = "7d0b15331dec0925"
+session = "556a6465ff52"
+claimed_at = "2026-12-18T21:34:42+00:00"
+expires = "2026-12-19T05:34:42+00:00"
+owned_paths = ["research/explorations/zero-outq-transfer/"]
+mechanisms = ["zero-outq-transfer-i9"]
+base = "19dc3bc561695b0b277dd36375bcac97c47a300a"
+released = false
