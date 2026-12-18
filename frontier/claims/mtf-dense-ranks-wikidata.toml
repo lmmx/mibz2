@@ -5,6 +5,7 @@ zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
 status = "done"
+pr = 3704
 owned_paths = ["research/explorations/mtf-dense-ranks-wikidata/"]
 mechanisms = ["mtf-dense-ranks-wikidata-screen"]
 needs_louis = ""
