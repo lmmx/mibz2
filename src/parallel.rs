@@ -150,6 +150,15 @@ impl Ready {
         Some(res)
     }
 
+    /// whether `place`'s block is in (research, `worker-resident`)
+    #[cfg(feature = "worker-resident")]
+    fn has(&self, place: u64) -> bool {
+        self.ring[self.slot(place)]
+            .as_ref()
+            .is_some_and(|(p, _)| *p == place)
+            || self.over.contains_key(&place)
+    }
+
     #[cfg(test)]
     fn get(&self, place: &u64) -> Option<&Res> {
         match &self.ring[self.slot(*place)] {
@@ -317,6 +326,9 @@ struct State {
     /// unwind, `Hub::fail`): set with `cancelled`, before either is announced, and the
     /// reader's error in place of `Cancelled`
     terminal: Option<Error>,
+    /// (research, `worker-resident`) the workers' own ordered drain and arenas
+    #[cfg(feature = "worker-resident")]
+    res: resident::ResState,
 }
 
 impl State {
@@ -343,6 +355,8 @@ impl State {
             #[cfg(test)]
             free_out_bytes_hwm: 0,
             terminal: None,
+            #[cfg(feature = "worker-resident")]
+            res: resident::ResState::default(),
         }
     }
 
@@ -377,6 +391,9 @@ struct Shared {
     /// testing only: the pipelined team's injected faults, and what they left
     #[cfg(test)]
     faults: Mutex<Faults>,
+    /// (research, `worker-resident`) the consumer and arena policy, in resident mode only
+    #[cfg(feature = "worker-resident")]
+    resident: Option<resident::ResCfg>,
 }
 
 impl Shared {
@@ -394,6 +411,8 @@ impl Shared {
             overlap_errors: AtomicU64::new(0),
             #[cfg(test)]
             faults: Mutex::default(),
+            #[cfg(feature = "worker-resident")]
+            resident: None,
         }
     }
 
@@ -419,6 +438,11 @@ impl Shared {
         self.cv.notify_all();
         self.scan_cv.notify_all();
         self.worker_cv.notify_all();
+        // (research, `worker-resident`) workers waiting for an arena
+        #[cfg(feature = "worker-resident")]
+        if let Some(r) = &self.resident {
+            r.wake_arena_waiters();
+        }
     }
 
     /// `place`'s block in `ready`, unless the decode is cancelled, under the lock held as
@@ -4901,6 +4925,11 @@ mod front_tests {
         }
     }
 }
+
+// Research only (claim worker-resident-decode; never a default): workers drain the window in
+// order into a caller's consumer, each block decoded into its worker's reused arena
+#[cfg(feature = "worker-resident")]
+pub mod resident;
 
 #[cfg(test)]
 mod unwind_tests;

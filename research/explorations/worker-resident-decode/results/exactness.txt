@@ -1,0 +1,12 @@
+== wikidata_x4 t=1
+check: 25 of 25 exact at 1 threads
+to_vec sha 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+== wikidata_x4 t=4
+check: 25 of 25 exact at 4 threads
+to_vec sha 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+== text_x4 t=1
+check: 25 of 25 exact at 1 threads
+to_vec sha ce673bbf5887622a333f185a5978f2c988dcd5870c0ca530e40b740342f76632
+== text_x4 t=4
+check: 25 of 25 exact at 4 threads
+to_vec sha ce673bbf5887622a333f185a5978f2c988dcd5870c0ca530e40b740342f76632
