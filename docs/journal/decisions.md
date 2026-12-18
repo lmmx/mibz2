@@ -728,3 +728,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the settle the release recipes use is `bench/settle_policy.json`, which changes only to the proposal of the frozen comparison `docs/journal/2026-12-17-settle-zero-registration.md` (until then, 2 s). The release chain (`bench/release_chain.py`, RELEASING §3.6) sets the preflight's ready signal once an armed release's gates pass and its §5c sweep reads as no adoption, and dispatches Deploy Release once the preflight's receipt makes Deploy Release's own verifier allow it. No measurement threshold, §5c or §3.5 rule, review requirement or verdict is relaxed; an adoption, VOID, VALID FAIL or unreadable input stops the chain for an agent.
 - **Applies:** every release after 0.5.33; RULES D and E2. Nothing merges before v0.5.33 is tagged, and the 0.5.33 release's recipes and runs are unchanged (the policy reaches only an `ab` with bench 3.10.0's gate).
+
+## 2026-12-18: StreamDecoder lends decoded blocks through a Drop-recycling BlockGuard
+
+- **Source:** Louis, in his own Claude Code session on 18 December 2026, answering the `stabilise-read-block` claim's `needs_louis`.
+- **Observed:** 2026-12-18, about 22:00 UTC.
+- **Owner's words:**
+
+> Owner decision: approve needs_louis item stabilise-read-block as recommended. Expose StreamDecoder::read_block as a Drop-recycling BlockGuard. Record the decision in the claim, clear needs_louis, and take the work through the normal gates.
+
+- **Decision:** the recommended option of the claim's question. `StreamDecoder` gains a public, documented way to borrow each decoded block without copying it, as a guard that returns the block's buffer to the decoder's bounded pool when dropped. Raw `read_block(spent)` is not un-hidden. Naming and the exact signature are delegated design, recorded on the claim.
+- **Applies:** the `stabilise-read-block` claim only; RULES D (public API). Its frozen `stop_test` (zero `unsafe`, exact bytes on the unit, plateau and unwind tests, no regression on `BzReader` and `StreamDecoder::read`, verified recycling bounded by `slots`), CI and review gates are unchanged.
