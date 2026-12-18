@@ -1,0 +1,83 @@
+{
+  "by": "9f103e2f7dfee2bf",
+  "evidence": [
+    "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3"
+  ],
+  "handles": {
+    "abel-estrin-anon-collective-crc": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "335999fd9d5d63d25692f6cdca378310b526204c",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/abel-estrin-anon-collective-crc"
+      },
+      "retired": "not-retired"
+    },
+    "collective-fragment-verification": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "2d1d930d5d4806177febfc9d995c95d4dfb07005",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/collective-fragment-verification"
+      },
+      "retired": "not-retired"
+    },
+    "direct-chunk-collective-crc": {
+      "complete": {
+        "commit": "c5cce4da3796b9650378825bc70b6e196b1a6cec",
+        "how": "merged",
+        "pr": 3188
+      },
+      "preserved": {
+        "commit": "c684615785ec089d6d5ca7e3a112239f263873a5",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/direct-chunk-collective-crc"
+      },
+      "retired": "not-retired"
+    },
+    "striped-monoid-vpshufb-spliced-crc": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "f21725f2aa4e747627d6fd53f4e13edbe242f193",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/striped-monoid-vpshufb-spliced-crc"
+      },
+      "retired": "not-retired"
+    },
+    "symbolic-vertical-collective-crc": {
+      "complete": {
+        "commit": "118bc72cb1c9429e809c62a53e155ff9996ce990",
+        "how": "merged",
+        "pr": 3189
+      },
+      "preserved": {
+        "commit": "6eba187eabff041c2a4ed565609639f10f19a5cf",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/symbolic-vertical-collective-crc"
+      },
+      "retired": "not-retired"
+    },
+    "unreduced-weight-algebraic-crc": {
+      "complete": {
+        "commit": "2f3c7452034009296fd69e4ea6b7437379199ee1",
+        "how": "merged",
+        "pr": 3186
+      },
+      "preserved": {
+        "commit": "418716e2ecaf31741842e840d6116dbb516efccb",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121633Z-7d6e7f@92ede55ed2b79caf3d4bb4c904a76f10d8562be3",
+        "ref": "refs/heads/preserve/20261212T171702Z-b6e122/unreduced-weight-algebraic-crc"
+      },
+      "retired": "not-retired"
+    }
+  },
+  "recorded_at": "2026-12-18T11:34:51Z",
+  "revision": "dba70458cc8a6addad4a60086035e51296c61fc7",
+  "run": "20261212T171702Z-b6e122"
+}
