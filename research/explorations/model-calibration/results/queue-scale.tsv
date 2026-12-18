@@ -1,0 +1,8 @@
+# correction 2's K (RULE.md): perf LLC references a decode (m1, n = 1) over the projector's n3 (same blocks, alone, warm)
+build	tag	llc_ref_per_decode	n3_mean	K
+default	059	444321	164080	2.708
+jcc32	059	444679	164080	2.710
+default	0510	403057	147317	2.736
+jcc32	0510	398925	147317	2.708
+K	default	2.722
+K	jcc32	2.709

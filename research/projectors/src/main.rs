@@ -31,7 +31,11 @@
 //!       --l3-ns K:NS[,K:NS...]  --dram-ns K:NS[,K:NS...]  (latency: load-dependent L3 and DRAM
 //!         latencies, ns against busy cores K, linear between points, read at --busy K, default
 //!         the --cores count, and converted at the machine's clock)   --ghz G (the clock)
+//!       --l3-queue L0:S (latency: L3 latency against requests in flight, closed-queue MVA; with
+//!         --queue-ipc F, --queue-insns-per-rec F and --queue-scale K)   --dram-exposed F
+//!       --computed STAGE=IPB:IPC (latency: the stage priced from bytes and instructions)
 use projectors::cache::{self, Machine, Prefetch};
+use projectors::calibrate::{self, Queue};
 use projectors::compute::{self, ComputeOpts};
 use projectors::{footprint, latency, log::Log};
 use std::path::Path;
@@ -60,6 +64,11 @@ struct Opts {
     l3_ns: Option<Vec<(f64, f64)>>,
     dram_ns: Option<Vec<(f64, f64)>>,
     busy: Option<f64>,
+    l3_queue: Option<Queue>,
+    queue_ipc: f64,
+    queue_scale: f64,
+    queue_insns_per_rec: Option<f64>,
+    computed: Vec<(String, f64, f64)>,
 }
 
 /// `K:NS,K:NS,...`, sorted by K
@@ -122,6 +131,11 @@ fn opts(a: &[String]) -> Opts {
         l3_ns: None,
         dram_ns: None,
         busy: None,
+        l3_queue: None,
+        queue_ipc: 4.0,
+        queue_scale: 1.0,
+        queue_insns_per_rec: None,
+        computed: Vec::new(),
     };
     let mut i = 0;
     while i < a.len() {
@@ -207,6 +221,23 @@ fn opts(a: &[String]) -> Opts {
             "--dram-ns" => { o.dram_ns = Some(curve(&v())); i += 1; }
             "--busy" => { o.busy = Some(v().parse().unwrap()); i += 1; }
             "--ghz" => { o.machine.ghz = v().parse().unwrap(); i += 1; }
+            "--dram-exposed" => { o.machine.dram_exposed = v().parse().unwrap(); i += 1; }
+            "--l3-queue" => {
+                let x = v();
+                let (a, b) = x.split_once(':').unwrap_or_else(|| panic!("--l3-queue L0_NS:S_NS, got {x}"));
+                o.l3_queue = Some(Queue { l0_ns: a.parse().unwrap(), s_ns: b.parse().unwrap() });
+                i += 1;
+            }
+            "--queue-scale" => { o.queue_scale = v().parse().unwrap(); i += 1; }
+            "--queue-ipc" => { o.queue_ipc = v().parse().unwrap(); i += 1; }
+            "--queue-insns-per-rec" => { o.queue_insns_per_rec = Some(v().parse().unwrap()); i += 1; }
+            "--computed" => {
+                let x = v();
+                let (st, f) = x.split_once('=').unwrap_or_else(|| panic!("--computed STAGE=IPB:IPC, got {x}"));
+                let (ipb, ipc) = f.split_once(':').unwrap_or_else(|| panic!("--computed STAGE=IPB:IPC, got {x}"));
+                o.computed.push((st.to_string(), ipb.parse().unwrap(), ipc.parse().unwrap()));
+                i += 1;
+            }
             x => o.logs.push(x.to_string()),
         }
         i += 1;
@@ -220,6 +251,39 @@ fn opts(a: &[String]) -> Opts {
         o.machine.dram_latency = at(c, busy) * o.machine.ghz;
     }
     o
+}
+
+/// instructions of a log for the queue's time: `--queue-insns-per-rec`, else `meta instructions`
+fn insns(l: &Log, o: &Opts) -> f64 {
+    if let Some(f) = o.queue_insns_per_rec {
+        return f * l.recs.len() as f64;
+    }
+    // only stages that still have records (after --only / --drop-stage)
+    let mut live = vec![false; 256];
+    for r in &l.recs {
+        live[usize::from(r.stage)] = true;
+    }
+    let m = compute::parse_meta_insns(l);
+    l.stages.iter().enumerate().filter(|(i, _)| live[*i]).map(|(_, s)| m.get(s).copied().unwrap_or(0)).sum::<u64>() as f64
+}
+
+/// (stage, bytes covered, cycles) for each `--computed STAGE=IPB:IPC` present in the log
+fn computed_stages(l: &Log, o: &Opts) -> Vec<(String, u64, f64)> {
+    let mut out = vec![];
+    for (s, ipb, ipc) in &o.computed {
+        let Some(id) = l.stages.iter().position(|x| x == s) else { continue };
+        // the bytes the stage covers: its distinct 64-byte lines, loads and stores (a pass that
+        // rereads its data, or expands it in place, is still priced once a byte)
+        let mut lines = std::collections::HashSet::new();
+        for r in l.recs.iter().filter(|r| usize::from(r.stage) == id) {
+            for line in (r.addr >> 6)..=((r.addr + u64::from(r.size).max(1) - 1) >> 6) {
+                lines.insert(line);
+            }
+        }
+        let bytes = 64 * lines.len() as u64;
+        out.push((s.clone(), bytes, bytes as f64 * ipb / ipc));
+    }
+    out
 }
 
 fn transform_log(mut l: Log, o: &Opts) -> Log {
@@ -286,17 +350,49 @@ fn main() {
         }
         Some("latency") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
+            let raw: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
+            // computed stages: priced from bytes and instructions, then out of the replay
+            let computed: Vec<Vec<(String, u64, f64)>> = raw.iter().map(|l| computed_stages(l, &o)).collect();
+            let logs: Vec<Log> = raw.into_iter().map(|mut l| { for (s, _, _) in &o.computed { l = l.drop_stage(s); } l }).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
-            println!("# machine {}: L1 {} L2 {} L3 {:.1} cycles, DRAM {:.1} cycles, {} GHz", o.machine.name, o.machine.l1.latency, o.machine.l2.latency, o.machine.l3.latency, o.machine.dram_latency, o.machine.ghz);
             let mut p = latency::Params::of(&o.machine);
             if let Some(f) = o.fill_buffers {
                 p.fill_buffers = f;
             }
+            let mut m = o.machine.clone();
+            let mut inflight = None;
+            if let Some(q) = &o.l3_queue {
+                let cores: Vec<calibrate::Core> = logs
+                    .iter()
+                    .enumerate()
+                    .map(|(i, l)| calibrate::Core {
+                        n3: (o.queue_scale * r.levels[i].iter().filter(|&&v| v >= 3).count() as f64).round() as u64,
+                        insn_cycles: insns(l, &o) / o.queue_ipc,
+                    })
+                    .collect();
+                let base = m.l3.latency;
+                let (l3, n) = calibrate::fixed_point(q, base, &cores, |i, lat| {
+                    let mut mm = m.clone();
+                    mm.l3.latency = lat;
+                    latency::project(&mm, p, &logs[i], &r.levels[i]).cycles + computed[i].iter().map(|x| x.2).sum::<f64>()
+                });
+                m.l3.latency = l3;
+                inflight = Some((n, l3 / base, cores));
+            }
+            println!("# machine {}: L1 {} L2 {} L3 {:.1} cycles, DRAM {:.1} cycles, {} GHz, DRAM exposed {}", m.name, m.l1.latency, m.l2.latency, m.l3.latency, m.dram_latency, m.ghz, m.dram_exposed);
+            if let Some((n, ratio, cores)) = &inflight {
+                println!("# l3-queue: {n:.2} requests in flight at the fixed point, L3 latency x{ratio:.4}; per core n3 {:?}", cores.iter().map(|c| c.n3).collect::<Vec<_>>());
+            }
             for (i, l) in logs.iter().enumerate() {
                 println!("## log {i}: {}", o.logs[i]);
-                print!("{}", latency::report(l, &latency::project(&o.machine, p, l, &r.levels[i])));
+                let mut lat = latency::project(&m, p, l, &r.levels[i]);
+                let extra: f64 = computed[i].iter().map(|x| x.2).sum();
+                for (s, bytes, cyc) in &computed[i] {
+                    println!("computed\t{s}\t{bytes} bytes\t{cyc:.0} cycles ({:.1} us)", cyc / m.ghz / 1000.0);
+                }
+                lat.cycles += extra;
+                print!("{}", latency::report(l, &lat));
             }
         }
         Some("compute") => {

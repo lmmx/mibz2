@@ -61,6 +61,27 @@ the last level's and memory's latency as curves against busy cores, interpolated
 [research/distillate/results/i9-l3-curve.tsv](../distillate/results/i9-l3-curve.tsv). **Resolution: 8.5%.** Estimates that differ by
 less are not ranked: branch alignment alone moved unchanged mibz2 code by that much.
 
+## Calibrations (claim `model-calibration`)
+
+[`src/calibrate.rs`](src/calibrate.rs). Three corrections from the i9 run, each behind an option
+so that every earlier figure stays reproducible
+([research/explorations/model-calibration/](../explorations/model-calibration/RULE.md) has the
+frozen rule, the fits and the scores):
+
+- `--l3-queue L0:S` (`latency`): the last level's latency against the **requests in flight at
+  it**, from all cores, by exact mean-value analysis of a closed network (one delay `L0` ns, one
+  queueing server of `S` ns a request), fitted to the i9 probe's curve (`default`: `10.89:0.309`).
+  Its ratio to one chain alone multiplies the machine's L3 latency. Each core's requests in flight
+  are `K × n3 × L / T` by Little's law (`n3` its records served by L3 or DRAM, `T` the larger of
+  its replayed time and its instructions at `--queue-ipc F`, from `meta instructions` or
+  `--queue-insns-per-rec F`; `K` is `--queue-scale`, the hardware's L3 references per such
+  record), iterated to a fixed point. The header reports the requests in flight and the ratio.
+- `--dram-exposed F`: a DRAM-served access costs `L3 + F × (DRAM − L3)` cycles (default 1, the
+  old price).
+- `--computed STAGE=IPB:IPC` (`latency`): the stage leaves the replay and costs `bytes × IPB / IPC`
+  cycles in sequence, `bytes` the distinct 64-byte lines it touches; reported as a `computed`
+  line and included in `estimate`.
+
 ## Compute
 
 [`src/compute.rs`](src/compute.rs). Adds a generic per-stage instruction-count and issue-rate

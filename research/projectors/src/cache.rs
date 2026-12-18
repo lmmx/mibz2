@@ -45,6 +45,9 @@ pub struct Machine {
     /// loads and stores that can be in flight in the core's window
     pub load_buffer: usize,
     pub store_buffer: usize,
+    /// the share of a DRAM-served access's extra latency over L3 that waits (`--dram-exposed`);
+    /// 1 prices a spilled line as a demand load that waits in full
+    pub dram_exposed: f64,
 }
 
 impl Machine {
@@ -67,6 +70,7 @@ impl Machine {
             fill_buffers: 12,
             load_buffer: 72,
             store_buffer: 56,
+            dram_exposed: 1.0,
         }
     }
     /// The research VM's core: a Golden Cove-class Xeon guest with 48 KiB 12-way L1d and 2 MiB
@@ -90,6 +94,7 @@ impl Machine {
             fill_buffers: 16,
             load_buffer: 192,
             store_buffer: 114,
+            dram_exposed: 1.0,
         }
     }
     /// The same caches as Valgrind's Cachegrind configured `--D1=32768,8,64 --LL=262144,4,64`
@@ -107,6 +112,7 @@ impl Machine {
             fill_buffers: 12,
             load_buffer: 72,
             store_buffer: 56,
+            dram_exposed: 1.0,
         }
     }
     pub fn latency(&self, level: u8) -> f64 {
@@ -114,7 +120,8 @@ impl Machine {
             1 => self.l1.latency,
             2 => self.l2.latency,
             3 => self.l3.latency,
-            _ => self.dram_latency,
+            _ if self.dram_exposed == 1.0 => self.dram_latency,
+            _ => self.l3.latency + self.dram_exposed * (self.dram_latency - self.l3.latency),
         }
     }
 }
