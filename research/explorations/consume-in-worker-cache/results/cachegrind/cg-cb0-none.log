@@ -1,0 +1,8 @@
+==7772== Cachegrind, a high-precision tracing profiler
+==7772== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==7772== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==7772== Command: research/explorations/consume-in-worker-cache/harness/target/default/release/ciwc one corpora/wikidata.bz2 1 cb0 none
+==7772== 
+len 209700196 crc32c 00000000 nl 0 tok [0, 0, 0, 0, 0, 0, 0]
+==7772== 
+==7772== I refs:        4,147,110,721
