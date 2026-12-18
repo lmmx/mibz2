@@ -9,6 +9,7 @@
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
 //!       --fill-buffers F (latency: misses in flight)   --only STAGE (that stage's records alone)
+//!       --l3 lru|dip (the last level's insertion policy; default lru)   --non-inclusive (L3 does not back-invalidate)
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::{footprint, latency, log::Log};
 use std::path::Path;
@@ -31,7 +32,7 @@ struct Opts {
 fn opts(a: &[String]) -> Opts {
     let mut o = Opts {
         machine: Machine::i9_10900k(),
-        copts: cache::Options { cores: 1, prefetch: Prefetch::None, physical: true, seed: 1, passes: 1 },
+        copts: cache::Options { cores: 1, prefetch: Prefetch::None, physical: true, seed: 1, passes: 1, l3_policy: cache::Policy::Lru },
         fill_buffers: None,
         only: None,
         logs: vec![],
@@ -57,6 +58,8 @@ fn opts(a: &[String]) -> Opts {
             "--virtual" => o.copts.physical = false,
             "--passes" => { o.copts.passes = v().parse().unwrap(); i += 1; }
             "--seed" => { o.copts.seed = v().parse().unwrap(); i += 1; }
+            "--non-inclusive" => o.machine.inclusive_l3 = false,
+            "--l3" => { o.copts.l3_policy = if v() == "dip" { cache::Policy::Dip } else { cache::Policy::Lru }; i += 1; }
             "--only" => { o.only = Some(v()); i += 1; }
             "--fill-buffers" => { o.fill_buffers = Some(v().parse().unwrap()); i += 1; }
             x => o.logs.push(x.to_string()),

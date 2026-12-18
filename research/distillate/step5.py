@@ -1,7 +1,7 @@
 """Step 5: the release model of research/performance-model with its spill term (R4) replaced by
 the cache and latency projectors' price, for the two releases R4 got wrong (0.5.1, 0.5.10).
 
-    python3 step5.py KLOGS OUT.tsv
+    python3 step5.py KLOGS OUT.tsv [PROJECTOR OPTIONS...]
 
 KLOGS holds Lackey logs of one worker's whole decode of a block (recorder/kernel_trace.sh), named
 TAG-BLOCK.dstl (TAG 050, 051, 059, 0510), and TAG.err with each trace's instruction counts.
@@ -32,6 +32,8 @@ PROJ = HERE.parent / "projectors/target/release/projectors"
 sys.path.insert(0, str(HERE.parent / "performance-model"))
 import model  # noqa: E402
 
+EXTRA = []  # projector options after OUT.tsv (post-hoc variants; the frozen run had none)
+
 GHZ, WIDTH, B = 4.9, 4, 233
 BLOCKS = [81, 83, 85, 87, 89, 91, 93, 95, 97, 99]
 
@@ -53,7 +55,7 @@ def price(klogs, tag, n, cache={}):
     logs = [str(Path(klogs) / f"{tag}-{b}.dstl") for b in blocks]
     ins = instructions(klogs, tag)
     p = subprocess.run(
-        [PROJ, "latency", "--machine", "i9", "--cores", str(n), "--passes", "2", "--only", "front", *logs],
+        [PROJ, "latency", "--machine", "i9", "--cores", str(n), "--passes", "2", "--only", "front", *EXTRA, *logs],
         capture_output=True, text=True, check=True,
     ).stdout
     est = [float(x) for x in re.findall(r"^estimate\t\d+ cycles \(([\d.]+) us", p, re.M)]
@@ -103,7 +105,8 @@ def main(klogs, out):
 
     base = model.baseline()
     lines = [
-        "# FROZEN before comparison. step5.py: the release model with R4 replaced by the projectors' price.",
+        ("# FROZEN before comparison. step5.py: the release model with R4 replaced by the projectors' price."
+         if not EXTRA else f"# POST-HOC VARIANT, run after the comparison, not a prediction: projector options {' '.join(EXTRA)}"),
         "# Prices, us a full block a worker (mean over the n workers), i9 model, n workers sharing L3, warm:",
         "# tag\tn\tt_max\tt_sum\tt_mem\tt_ins\tdram_lines",
     ]
@@ -133,4 +136,5 @@ def main(klogs, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    EXTRA.extend(sys.argv[3:])
+    main(*sys.argv[1:3])

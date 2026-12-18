@@ -215,3 +215,84 @@ is not latency-bound (span 21 µs, 7% of the time); on the i9, whose L2 is 256 K
 L3-bound, and there the same projector puts the span at 31–63 µs and the estimate at 274–483 µs
 (warm with stream prefetch, cold without), against the 540.7 µs summed worker walk measured for
 the older four-lane walk at 10 threads, unpinned (research/synthesis/interval-cut-consumer-i9).
+
+## Step 5: the two releases the old model got wrong
+
+**What was projected.** Each release is a change of kernel memory behaviour that the release
+model's spill term R4 priced from a scratch-size figure. Here the projectors price it instead,
+from the real code: [`recorder/kernel_trace.sh`](recorder/kernel_trace.sh) builds each tag
+unchanged in a throwaway worktree with a small driver ([`kernel_trace.rs`](recorder/kernel_trace.rs),
+API identical from v0.5.0 to master) that decodes one block twice with one `Scratch`, as a
+worker does, and Valgrind's Lackey records the second decode: the worker's whole kernel, front
+end, construction, walk, RLE1 and CRC. Ten Open blocks (81–99) at v0.5.0 and v0.5.1 (lazy Cells,
+the 8- and 10-worker kernel) and at v0.5.9 and v0.5.10 (Open). The cache projector then runs
+`n` such workers on `n` cores of the i9 model sharing its L3, each on a different block, warm;
+the latency projector prices each worker; [`step5.py`](step5.py) puts that price where R4's was
+and leaves the rest of the release model (plans, routes, anchoring on the predecessor's measured
+i9 cell, bounds, detection bar) untouched. The prediction
+([`results/step5-prediction.tsv`](results/step5-prediction.tsv)) was **committed at `ef1670ce`
+before this comparison**. The measured ratios were known in outline from the background reading;
+no projector parameter was set after seeing the model's output.
+
+**Counted on the way, machine-independent.** The touched footprint of one Open decode falls from
+**3,560 KiB at v0.5.9 to 2,736 KiB at v0.5.10, −23%**, not the −72% of the 4,236 → 1,200 KiB
+scratch figure R4 used. The diet also adds 5% to the decode's instructions (13.7 → 14.5 million
+for block 85). A lazy-Cells decode touches 3,483 KiB (R4 assumed 3.13 MB) and the kernel is
+byte-for-byte the same at v0.5.0 and v0.5.1: identical traces.
+
+**Compared with the i9** ([`results/step5-comparison.tsv`](results/step5-comparison.tsv)):
+
+| Release, threads (workers) | measured CPU ratio | projector | R4 |
+|---|--:|--:|--:|
+| 0.5.10, 8 (6 Open) | 0.951 [0.946, 0.956] | 0.878 | 0.619 |
+| 0.5.10, 10 (7 Open) | 0.906 [0.899, 0.914] | 0.829 | 0.525 |
+| 0.5.10, 20 (7 Open) | 0.939 [0.897, 0.983] | 0.829 | 0.524 |
+| 0.5.1, 10 (10 lazy) | **1.104** [1.088, 1.120] | 0.971 | 1.007 |
+| 0.5.1, 20 (10 lazy) | **1.289** [1.219, 1.362] | 0.937 | 0.971 |
+
+- **0.5.10: right direction and shape, gain 1.8–2.8× too large** (R4: 5–8×). The projector
+  gets what R4 could not: the gain grows from six workers to seven (predicted saving 276 → 423 µs
+  a block; measured, from the CPU ratios, 111 → 232 µs). It is still outside every interval.
+- **0.5.1: wrong sign on CPU, as R4.** The projector does price the lazy kernel's cost of going
+  from 8 to 10 workers, +250 µs a block (+58 ms of worker CPU, against R4's +2 ms), but the
+  measured rise is +169 ms and the release model's anchoring (teams' measured CPU at 10 threads
+  against 8 lazy workers moved to 10) leaves the sum below 1. Twenty threads place ten workers on
+  hyperthreads, which no projector models.
+
+**Why, diagnosed after the comparison (none of it is a prediction).**
+1. **A cliff, and the release sits on it.** Priced at each worker count, Open at v0.5.9 costs
+   515, 510, 518, 615, 814, 1,030 and 1,202 µs of memory time a block for 1 to 7 workers; v0.5.10
+   stays at 490–550 µs up to 5 workers and reaches 779 µs at 7. The difference between the
+   kernels is zero at four workers and 423 µs at seven. The measured savings (111 and 232 µs)
+   sit where five to six workers are decoding Open blocks at once. In the projection all `n`
+   workers decode full Open blocks in lockstep; in the real pool 198 of 431 blocks are not Open,
+   and workers wait. **The size of 0.5.10's gain is mostly a question of how many workers overlap,
+   which is a property of the pool, not of the kernel.** A projection at the measured overlap
+   would need that overlap counted (the pool's per-worker busy intervals).
+2. **True LRU spills too cleanly.** At seven workers, 0.5.9's 25 MB of working sets against the
+   20 MB L3 send 78% of each worker's footprint to DRAM in the model (44,585 line fills a block).
+   Intel's L3 replacement is adaptive and not public. A dynamic-insertion L3 (`--l3 dip`,
+   bimodal insertion with set duelling, added for this check) made it *worse*: the worker's own
+   lines, in use in L1 and L2, are what bimodal insertion evicts. So the policy question is open,
+   and the sim's spill is an upper bound.
+3. **The cost of an L3 access rises with active cores, and neither model has it.** The i9 has
+   measured exactly this ([dead-ends row 88](../../frontier/dead-ends.tsv), `bench-text-walk-l3`):
+   from 8 to 10 pinned cores, task-clock +34% with LLC misses unchanged (0.967) and instructions
+   unchanged; the time is non-L3 memory stall, each L1 miss costing more under ten concurrent
+   threads. That is 0.5.1's shape: lazy Cells is L3-bound (L3 serves 198,000 lines a decode),
+   and going from 8 to 10 workers makes every one of those dearer. The projector's L3 latency is a
+   constant 65 cycles, so it can only find capacity spill, and finds a third of the rise.
+
+**What this says about R4's failure.** R4 failed for two separable reasons, and the projectors
+fix one: the footprint (a scratch size, 3.5× the real change) is now counted from the code.
+The other, how an L3 access is priced as cores are added, is a missing input: a load-dependent L3
+latency, which the next projector should take from a measured curve (latency against active
+cores, as `distillate probe` measures latency against size).
+
+No i9 counter run was registered: steps 1–5 did not need one, since the comparison is with
+measurements already in the evidence. The run that would settle point 2 is the one the
+performance model already lists: LLC misses per output byte for Open at 6 and 7 workers, before
+and after 0.5.10. The projector's numbers to score are frozen here: DRAM line fills per worker
+and block 31,635 / 44,585 at v0.5.9 and 8,128 / 16,308 at v0.5.10 (6 / 7 workers), 0 for one
+worker; a measured ratio far smaller than 4–5× would confirm that the i9's L3 retains more than
+LRU does.

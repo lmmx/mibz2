@@ -135,7 +135,22 @@ pub enum Index {
     Hash,
 }
 
+/// Replacement on insertion. `Lru`: a new line enters at the most recently used position.
+/// `Dip`: dynamic insertion (Qureshi et al., ISCA 2007): 32 leader sets insert by LRU, 32 by
+/// bimodal insertion (at the least recently used position, but at the most recently used one
+/// time in 32), and the others follow whichever leaders miss less, so a working set larger
+/// than the cache keeps part of itself instead of thrashing. Intel has used adaptive insertion
+/// of this kind in its L3 since Ivy Bridge; the exact policy is not public.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Policy {
+    Lru,
+    Dip,
+}
+
 struct Cache {
+    policy: Policy,
+    psel: i32,
+    bip: u64,
     sets: usize,
     ways: usize,
     index: Index,
@@ -155,10 +170,10 @@ fn mix(mut x: u64) -> u64 {
 }
 
 impl Cache {
-    fn new(l: Level, index: Index) -> Cache {
+    fn new(l: Level, index: Index, policy: Policy) -> Cache {
         let lines = (l.bytes / 64) as usize;
         let sets = (lines / l.ways).max(1);
-        Cache { sets, ways: l.ways, index, tags: vec![EMPTY; sets * l.ways], stamp: vec![0; sets * l.ways], dirty: vec![false; sets * l.ways], clock: 0 }
+        Cache { policy, psel: 512, bip: 0, sets, ways: l.ways, index, tags: vec![EMPTY; sets * l.ways], stamp: vec![0; sets * l.ways], dirty: vec![false; sets * l.ways], clock: 0 }
     }
     fn set(&self, line: u64) -> usize {
         let h = match self.index {
@@ -190,6 +205,22 @@ impl Cache {
         self.clock += 1;
         self.tags[i] = line;
         self.stamp[i] = self.clock;
+        if self.policy == Policy::Dip {
+            // this insertion is a miss in set s / ways
+            let leader = (s / self.ways) % 64;
+            match leader {
+                0 => self.psel = (self.psel + 1).min(1023),
+                1 => self.psel = (self.psel - 1).max(0),
+                _ => {}
+            }
+            let bimodal = leader == 1 || (leader != 0 && self.psel > 512);
+            if bimodal {
+                self.bip += 1;
+                if self.bip % 32 != 0 {
+                    self.stamp[i] = 1; // least recently used: the next victim unless reused
+                }
+            }
+        }
         self.dirty[i] = dirty;
         victim
     }
@@ -228,11 +259,11 @@ pub struct Hierarchy {
 }
 
 impl Hierarchy {
-    pub fn new(m: Machine, cores: usize, prefetch: Prefetch, seed: u64) -> Hierarchy {
+    pub fn new(m: Machine, cores: usize, prefetch: Prefetch, seed: u64, l3_policy: Policy) -> Hierarchy {
         let cores = (0..cores)
-            .map(|_| Core { l1: Cache::new(m.l1, Index::Modulo), l2: Cache::new(m.l2, Index::Modulo), recent: vec![] })
+            .map(|_| Core { l1: Cache::new(m.l1, Index::Modulo, Policy::Lru), l2: Cache::new(m.l2, Index::Modulo, Policy::Lru), recent: vec![] })
             .collect();
-        let l3 = (m.l3.bytes > 0).then(|| Cache::new(m.l3, Index::Hash));
+        let l3 = (m.l3.bytes > 0).then(|| Cache::new(m.l3, Index::Hash, l3_policy));
         Hierarchy { m, cores, l3, prefetch, seed, dram_writebacks: 0, dram_fills: 0, prefetches: 0 }
     }
 
@@ -377,12 +408,14 @@ pub struct Options {
     pub seed: u64,
     /// replay each core's logs this many times, keeping only the last pass (warm caches)
     pub passes: usize,
+    /// the last level's insertion policy
+    pub l3_policy: Policy,
 }
 
 /// Replays `logs` on `opts.cores` cores: log `i` on core `i % cores`, cores interleaved one
 /// record at a time, each core's logs one after another
 pub fn run(m: &Machine, logs: &[&Log], opts: &Options) -> Run {
-    let mut h = Hierarchy::new(m.clone(), opts.cores, opts.prefetch, opts.seed);
+    let mut h = Hierarchy::new(m.clone(), opts.cores, opts.prefetch, opts.seed, opts.l3_policy);
     let per_core: Vec<Vec<usize>> = (0..opts.cores).map(|c| (c..logs.len()).step_by(opts.cores).collect()).collect();
     let mut levels: Vec<Vec<u8>> = logs.iter().map(|l| vec![0; l.recs.len()]).collect();
     let mut stages: Vec<Vec<StageCache>> = logs.iter().map(|l| vec![StageCache::default(); l.stages.len()]).collect();
