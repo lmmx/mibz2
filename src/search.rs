@@ -40,6 +40,10 @@ pub struct Options {
     pub parallel_scan: bool,
     /// decode every block (no filter): every block's CRC is checked, as a decode checks it
     pub verify_all: bool,
+    /// (count and block list) take a candidate block's count from its BWT where it is proven
+    /// exact (no RLE1 group of a pattern byte, no occurrence after a group; the occurrences
+    /// across the cyclic origin taken off), decoding only the rest
+    pub certify: bool,
 }
 
 impl Options {
@@ -48,6 +52,7 @@ impl Options {
             threads: threads.max(1),
             parallel_scan: true,
             verify_all: false,
+            certify: true,
         }
     }
 }
@@ -63,6 +68,8 @@ pub struct Stats {
     pub candidates: u64,
     /// candidates that held an occurrence (the rest were the filter's false positives)
     pub hit_blocks: u64,
+    /// candidates counted from their BWT, proven exact, without a decode
+    pub certified: u64,
     /// blocks decoded on the calling thread for a seam
     pub seam_decodes: u64,
     /// blocks decoded on the calling thread to complete a line
@@ -138,6 +145,8 @@ struct Plan {
     p: Vec<u8>,
     /// a block passes if any of these holds: every pattern in a conjunct occurs in `T'`
     any_of: Vec<Vec<Vec<u8>>>,
+    /// its maximal runs (byte, length)
+    runs: Vec<(u8, usize)>,
     /// a block of fewer rows is always decoded (it may decode to fewer than |P| - 1 bytes)
     runt_rows: usize,
     /// (a, b) with a = P[j-1], b = P[j], 1 <= j < |P|: a boundary whose left block may end in
@@ -195,6 +204,7 @@ impl Plan {
         }
         Plan {
             p: p.to_vec(),
+            runs,
             any_of,
             runt_rows: 2 * p.len() + 8,
             pairs,
@@ -268,6 +278,42 @@ impl Index {
             r += len;
         }
         unreachable!("row {i} past the records")
+    }
+
+    /// The rows of `q`'s occurrences in `T'`, cyclically (empty: lo == hi)
+    fn interval(&self, recs: &[u16], q: &[u8], n: u32) -> (u32, u32) {
+        let (mut lo, mut hi) = (0u32, n);
+        for &c in q.iter().rev() {
+            (lo, hi) = self.extend(recs, lo, hi, c);
+            if lo >= hi {
+                return (0, 0);
+            }
+        }
+        (lo, hi)
+    }
+
+    /// The rows of `c` followed by the occurrences in rows lo..hi
+    fn extend(&self, recs: &[u16], lo: u32, hi: u32, c: u8) -> (u32, u32) {
+        let b = self.cc[c as usize];
+        (b + self.rank_any(recs, c, lo), b + self.rank_any(recs, c, hi))
+    }
+
+    /// The distinct bytes of L[lo..hi]
+    fn distinct(&self, recs: &[u16], lo: u32, hi: u32) -> Vec<u8> {
+        let mut seen = [false; 256];
+        let k = self.snap_row.partition_point(|&r| r <= lo) - 1;
+        let mut r = self.snap_row[k];
+        for &x in &recs[k * SNAP..] {
+            if r >= hi {
+                break;
+            }
+            let len = u32::from(x & 0xff);
+            if r + len > lo {
+                seen[(x >> 8) as usize] = true;
+            }
+            r += len;
+        }
+        (0..=255u8).filter(|&c| seen[c as usize]).collect()
     }
 
     /// Occurrences of `q` in `T'`, cyclically: backward search
@@ -460,10 +506,19 @@ impl Worker {
             conj.iter()
                 .all(|q| self.index.count(recs, q, n32) > 0)
         });
+        // a candidate's count from its BWT, where it is proven exact
+        let certified = if candidate && mode == Mode::Count && opts.certify {
+            self.certify(recs, plan, b.orig_ptr, n32)
+        } else {
+            None
+        };
         // a seam's exact bytes, where this block's edge could take part in one
         let m = plan.p.len() - 1;
-        let mut edges = Edges::default();
-        if !candidate && m > 0 {
+        let mut edges = Edges {
+            certified,
+            ..Edges::default()
+        };
+        if (!candidate || certified.is_some()) && m > 0 {
             if plan.later[first as usize] {
                 let mut t = Vec::new();
                 self.index.head(recs, b.orig_ptr, m + m / 4 + 5, &mut t);
@@ -478,12 +533,88 @@ impl Worker {
                 }
             }
         }
-        let dec = if candidate {
+        let dec = if candidate && certified.is_none() {
             Some(self.decode(b, plan, mode)?)
         } else {
             None
         };
         Ok((first, [last, last2], dec, false, candidate, edges))
+    }
+
+    /// The block's occurrences from its BWT, if that count is provably the decoded one (DESIGN.md,
+    /// i4). Every occurrence of `P` in the output is then one in `T'`, and the reverse:
+    /// - no occurrence is hidden. For one run `c^l` (l <= 3): `T'` holds no `cccc` at all. Else
+    ///   every run is at most 3 and no occurrence follows a group of its first byte `c1`: `T'`
+    ///   holds no `c1^4 · n · c1^j · S` (S: `P` after its leading run of l1; j < l1; n any byte);
+    /// - none covers a count byte: none follows `d^4` for any `d` (offset 0), nor `c1^(4-j)` for
+    ///   j in 1..=min(l1, 3) (offset j inside its leading run); inside it, a run of 4 would be
+    ///   needed, which is refused;
+    /// - the occurrences across `T'`'s cyclic origin, from its first and last |P| - 1 bytes, are
+    ///   taken off.
+    fn certify(&self, recs: &[u16], plan: &Plan, orig_ptr: u32, n: u32) -> Option<u64> {
+        let ix = &self.index;
+        let nonempty_after = |lo: u32, hi: u32, first: u8, then: u8, times: usize| {
+            let (mut l, mut h) = ix.extend(recs, lo, hi, first);
+            for _ in 0..times {
+                if l >= h {
+                    break;
+                }
+                (l, h) = ix.extend(recs, l, h, then);
+            }
+            l < h
+        };
+        if let [(c, l)] = plan.runs[..] {
+            if l >= 4 || ix.count(recs, &[c; 4], n) > 0 {
+                return None;
+            }
+        } else {
+            if plan.runs.iter().any(|&(_, l)| l >= 4) {
+                return None;
+            }
+            let (c1, l1) = plan.runs[0];
+            let tail = &plan.p[l1..];
+            for j in 0..l1 {
+                let mut q = vec![c1; j];
+                q.extend_from_slice(tail);
+                let (lo, hi) = ix.interval(recs, &q, n);
+                if lo < hi && ix.distinct(recs, lo, hi).into_iter().any(|d| nonempty_after(lo, hi, d, c1, 4)) {
+                    return None;
+                }
+            }
+            for j in 1..=l1.min(3) {
+                let mut q = vec![c1; 4 - j];
+                q.extend_from_slice(&plan.p);
+                if ix.count(recs, &q, n) > 0 {
+                    return None;
+                }
+            }
+        }
+        let (lo, hi) = ix.interval(recs, &plan.p, n);
+        if lo >= hi {
+            return Some(0);
+        }
+        for d in ix.distinct(recs, lo, hi) {
+            let (mut l, mut h) = (lo, hi);
+            for _ in 0..4 {
+                (l, h) = ix.extend(recs, l, h, d);
+                if l >= h {
+                    break;
+                }
+            }
+            if l < h {
+                return None;
+            }
+        }
+        let m = plan.p.len() - 1;
+        let mut wrap = 0;
+        if m > 0 {
+            let (mut t, mut h) = (Vec::new(), Vec::new());
+            ix.tail(recs, orig_ptr, m, &mut t);
+            ix.head(recs, orig_ptr, m, &mut h);
+            let left: Vec<(u8, u64, u32)> = t.iter().map(|&b| (b, 0, 0)).collect();
+            wrap = crossings(&plan.p, &left, &h).len() as u32;
+        }
+        Some(u64::from(hi - lo - wrap))
     }
 }
 
@@ -494,6 +625,8 @@ struct Edges {
     head: Option<Vec<u8>>,
     /// its last |P| - 1 output bytes
     tail: Option<Vec<u8>>,
+    /// its occurrences, counted from its BWT and proven exact (not decoded)
+    certified: Option<u64>,
 }
 
 /// The first `m` output bytes of a block whose `T'` begins with `t` (RLE1 undone forward: a
@@ -626,7 +759,7 @@ impl Merge<'_, '_> {
                 block: Some(c.index),
                 bit: Some(c.bit),
             })?;
-            debug_assert_eq!(d.within, 0, "the filter passed over an occurrence");
+            debug_assert_eq!(d.within, c.edges.certified.unwrap_or(0), "a filtered or certified count is wrong");
             c.dec = Some(d);
         }
         Ok(())
@@ -716,6 +849,8 @@ impl Merge<'_, '_> {
     fn finish(&mut self, mut c: Cur) -> Result<(), Error> {
         if let Some(d) = &c.dec {
             (self.emit)(Emit::Count(c.index, d.within));
+        } else if let Some(k) = c.edges.certified {
+            (self.emit)(Emit::Count(c.index, k));
         }
         if self.mode == Mode::Count {
             return Ok(());
@@ -829,7 +964,10 @@ impl Order<'_, '_, '_> {
         s.blocks += 1;
         s.runts += u64::from(d.runt);
         s.candidates += u64::from(d.candidate);
-        s.hit_blocks += u64::from(d.dec.as_ref().is_some_and(|x| x.within > 0) && d.candidate);
+        s.hit_blocks += u64::from(
+            d.candidate && (d.dec.as_ref().is_some_and(|x| x.within > 0) || d.edges.certified.is_some_and(|k| k > 0)),
+        );
+        s.certified += u64::from(d.edges.certified.is_some());
         s.crc_unchecked += u64::from(d.dec.is_none());
         let mut n = Cur {
             index: d.index,

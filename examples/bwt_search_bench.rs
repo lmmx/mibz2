@@ -63,10 +63,16 @@ fn reference(data: &[u8]) -> (Vec<u8>, Vec<usize>) {
 
 fn routes(w: usize) -> Vec<(String, Options)> {
     let mut v = Vec::new();
-    for (name, par, all) in [("parallel", true, false), ("serial", false, false), ("verify_all", true, true)] {
+    for (name, par, all, cert) in [
+        ("parallel", true, false, true),
+        ("nocert", true, false, false),
+        ("serial", false, false, true),
+        ("verify_all", true, true, true),
+    ] {
         let mut o = Options::new(w);
         o.parallel_scan = par;
         o.verify_all = all;
+        o.certify = cert;
         v.push((format!("{name}/{w}"), o));
     }
     v
@@ -78,7 +84,7 @@ fn check(data: &[u8], pats: &[String]) {
     for l in &lens {
         bounds.push(bounds.last().unwrap() + l);
     }
-    println!("pattern\troute\tcount\tref_count\tblocks\tref_blocks\tlines\tref_lines\tline_bytes_equal\tcandidates\thit_blocks\tseam_decodes\tline_decodes\truns\tfell_back\tnblocks\tverdict");
+    println!("pattern\troute\tcount\tref_count\tblocks\tref_blocks\tlines\tref_lines\tline_bytes_equal\tcandidates\thit_blocks\tseam_decodes\tline_decodes\truns\tfell_back\tnblocks\tcertified\tverdict");
     let mut fails = 0;
     for name in pats {
         let p = pat_of(name);
@@ -106,7 +112,7 @@ fn check(data: &[u8], pats: &[String]) {
                 let ok = c == st.len() as u64 && bl == ref_blocks && ln == rn && lout == rl;
                 fails += usize::from(!ok);
                 println!(
-                    "{name}\t{route}\t{c}\t{}\t{}\t{}\t{ln}\t{rn}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    "{name}\t{route}\t{c}\t{}\t{}\t{}\t{ln}\t{rn}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
                     st.len(),
                     bl.len(),
                     ref_blocks.len(),
@@ -118,6 +124,7 @@ fn check(data: &[u8], pats: &[String]) {
                     s1.runts,
                     s1.fell_back,
                     s1.blocks,
+                    s1.certified,
                     if ok { "EXACT" } else { "MISMATCH" }
                 );
             }
@@ -207,11 +214,13 @@ fn stream(data: &std::sync::Arc<[u8]>, w: usize, p: &[u8], lines: bool, sink: &m
 fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
     let lines = answer == "lines";
     let shared: std::sync::Arc<[u8]> = data.into();
-    println!("pattern\tw\tanswer\trep\tarm\tms\tresult\tcandidates\tblocks");
+    println!("pattern\tw\tanswer\trep\tarm\tms\tresult\tcandidates\tblocks\tcertified\tdecoded");
     for name in pats {
         let p = pat_of(name);
         for rep in 0..reps {
-            let mut arms: Vec<&str> = vec!["baseline", "stream", "parallel", "serial"];
+            let mut arms: Vec<&str> = std::env::var("ARMS")
+                .map(|a| a.split(',').map(|x| &*Box::leak(x.to_string().into_boxed_str())).collect())
+                .unwrap_or_else(|_| vec!["baseline", "stream", "parallel", "serial"]);
             if rep % 2 == 1 {
                 arms.reverse();
             }
@@ -223,7 +232,8 @@ fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
                     "stream" => (stream(&shared, w, &p, lines, &mut sink), search::Stats::default()),
                     _ => {
                         let mut o = Options::new(w);
-                        o.parallel_scan = arm == "parallel";
+                        o.parallel_scan = arm != "serial";
+                        o.certify = arm != "nocert";
                         if lines {
                             search::lines(data, &p, o, |q| sink.extend_from_slice(q)).unwrap()
                         } else {
@@ -233,7 +243,13 @@ fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
                 };
                 let ms = t.elapsed().as_secs_f64() * 1e3;
                 std::hint::black_box(&sink);
-                println!("{name}\t{w}\t{answer}\t{rep}\t{arm}\t{ms:.2}\t{res}\t{}\t{}", st.candidates, st.blocks);
+                println!(
+                    "{name}\t{w}\t{answer}\t{rep}\t{arm}\t{ms:.2}\t{res}\t{}\t{}\t{}\t{}",
+                    st.candidates,
+                    st.blocks,
+                    st.certified,
+                    st.blocks - st.crc_unchecked
+                );
             }
         }
     }
