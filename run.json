@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "17:06Z checkpoint: peer 2 active on backward-search, iteration 4 committed and pushed at f078e177; README/fmt/clippy. native archives=1; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "17:12Z checkpoint: peer 2 active on backward-search; branch pushed at 23243836; checking CI and the i9 recipe path. native archives=1; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-18T17:06:36Z"
+  "updated_at": "2026-12-18T17:12:41Z"
 }
