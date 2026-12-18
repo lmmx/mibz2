@@ -1,10 +1,13 @@
-id = "fill-free-construction"
+id = "decoder-composition--regword-elim-split-literal-osf"
 holder = "claude-code"
-instance = "4f528cee795dc0b2"
-session = "c1763d15c1c2"
-claimed_at = "2026-12-18T11:24:50+00:00"
-expires = "2026-12-18T19:24:50+00:00"
-owned_paths = ["research/explorations/fill-free-construction/"]
-mechanisms = ["fill-free-construction-validity-epoch"]
+instance = "b365ffd7a2d93914"
+session = "3744173e335f"
+claimed_at = "2026-12-18T11:25:00+00:00"
+expires = "2026-12-18T19:25:00+00:00"
+owned_paths = ["research/composition-probes/regword-elim-split-literal-osf/"]
+mechanisms = ["u64-regword-flat-elim-split-literal-osf-tape"]
+programmes = ["decoder-composition"]
+question = "Can packing short words (<=7 B) directly inside a 64-bit register word algebra during Open endpoint reduction (eliminating FlatSlice out-buffer read/write traffic and combining with eager tail-width reduction + direct compact sealing) paired with a Phase-1 dual-stream literal-byte / sparse-word OSF tape (writing 1-byte raw literals directly during the latency-bound chase, emitting pure-literal runs as vector copies without inline16[0..256] lookups, and evacuating compact bytes instead of widened u32s) substantially reduce induced dictionary construction, OSF tape traffic, evacuation, and final spelling cost over shipped OSF on Wikidata x4 (borrowed pool and sequential/whole-output contracts)? Establish the structural opportunity census, measure each mechanism independently and composed against the strongest current OSF baseline with byte-exactness and malformed-input parity."
+checkpoint = "research/regword-elim-split-literal-osf"
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
 released = false
