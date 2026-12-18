@@ -271,3 +271,31 @@ requested threads on this VM. A separate single local plumbing round
 (zero settle, 1 ms prespin) through ab and the cooperative grid matcher
 found 24 exact samples, two distinct binary digests, four expected
 input digests and the same pin. It has no performance standing.
+
+## Re-pin to the 0.5.33 decoder (18 December 2026)
+
+The independent review of #3505 (GitHub review 6410075009, reviewer
+instance 5bfc186b7f4f0379, at 3949c3e2) passed B5 for `recency.rs` and
+returned NOT FIT TO QUEUE for one reason. The registered baseline
+932299414300 predates three production changes (#3528, #3577, #3612).
+#3577 changed `decode_owned`, which the streaming reader's workers
+call, so the primary guard cells would have measured a superseded
+decoder. This triggers the plan's own precondition.
+
+Only the measured pins changed. The baseline role is now master
+99dec351248253bd6bec1f6de26166b74b4d5dc1, whose `src`, `Cargo.*` and
+`examples` match v0.5.33 and the reviewer's merged base c3e05c85
+byte for byte. The candidate role is 29867a5d4a6b, that master merged
+into this branch plus the pin text in [TRANSFER.md](TRANSFER.md).
+`recency.rs`, `checks.rs`, `transfer.py`, `child.sh`, `inputs.py`,
+the scorer, the decision rules, the three `.ab16` descriptors and
+`data/release/identity.jsonl` are unchanged.
+
+Untimed identity gate at the candidate on this VM (rustc 1.99.1):
+`transfer.py` staged both arms and the needle still matched. The
+locked release `ab` builds were stock `22ddb320d4fb…` and recency
+`cce6ea515e1b…`. `ab gen 16` reproduced the pinned text, random and
+records digests. All 18 child calls (2 arms × 3 inputs × 1, 4 and 10
+threads, `AB_SHA256=1`) matched the reference length, hash and
+SHA-256. Wikidata is absent on this VM. `child.sh` runs the same gate
+over all four inputs on the i9 before the first sample.

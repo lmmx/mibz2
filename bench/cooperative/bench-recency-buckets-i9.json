@@ -4,8 +4,8 @@
   "investigation": "decoder-composition--recency-buckets",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "2388830cd8dde01917b5716322636841020521a6",
-    "baseline": "932299414300129270dc412b9320aa1b31fc213a"
+    "candidate": "29867a5d4a6beb5fc04c263068c01cbc38aa86c0",
+    "baseline": "99dec351248253bd6bec1f6de26166b74b4d5dc1"
   },
   "note": "Prospective i9 transfer for composition only. Two separate default, locked release ab builds from one archived tree. Both run child mibz2. Require real i9, 10 cores and 20 unrestricted logical CPUs. The three .ab16 files pin ab gen 16 compressed streams by SHA-256. The reader rechecks the actual input digest and both builds' cache before every invocation. Verify length, hash and SHA-256 on untimed calls. Score both dense inputs and both primary guards at all three widths. Full wall, CPU, last byte, and peak memory in TRANSFER.md. Independent exact head and B5 reviews before a row or signal. No adoption authority.",
   "batches": 2,
