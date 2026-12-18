@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can pre-construction strip-to-strip chain and endpoint-aligned peel collapse (contracting thick-strip chains S_y -> S_x inside T cap T' in linear two-pointer passes before endpoint node build, merging adjacent domain/image gaps across deleted strips and writing super-strip words once to FlatSlice, on out_scratch_flat and #3449 paired-gap, plus testing whether reduced strip cost unlocks link-avoiding lower LIMIT) skip enough nodes, Rauzy steps, FlatSlice traffic, or retained links to cut full-buffer decode_parallel time on Wikidata x4 vs unchanged Qbase (c85b6d2c)? Staged VM comparison only, exact output and malformed-input parity, no production edits or i9 spend."
 checkpoint = "research/open-strip-chain-precollapse"
 base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
-released = false
+released = true
