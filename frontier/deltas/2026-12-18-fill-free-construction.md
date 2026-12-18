@@ -1,7 +1,7 @@
 claim: fill-free-construction
 by: claude-code
 outcome: done
-evidence: research/explorations/fill-free-construction/README.md (prediction frozen at 60521f70 before any arm was timed), research/explorations/fill-free-construction/results/ (census, exactness, malformed suite, timing raw and summary); source origin/master 2e84279f; dead-ends.tsv row fill-free-construction
+evidence: research/explorations/fill-free-construction/README.md (prediction frozen at 33e8489a, first pushed as 60521f70, before any arm was timed), research/explorations/fill-free-construction/results/ (census, exactness, malformed suite, timing raw and summary); source origin/master 2e84279f; dead-ends.tsv row fill-free-construction
 verdict: kill
 
 **What was asked:** whether removing construction's zero-fills of the output buffer (~879 KiB) and links table (~408 KiB), priced in lines touched and instructions, clears the 8.5% floor alone and on top of per-worker reuse.

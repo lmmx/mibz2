@@ -97,7 +97,7 @@ decoder; any difference voids the arm.
 Budget: two builds × two arms, seven interleaved process runs per cell, at most 45 minutes of VM
 time.
 
-## Step 3: results (after the prediction commit `60521f70`)
+## Step 3: results (after the prediction commit `33e8489a` (first pushed as `60521f70`, rebased unchanged))
 
 **Exactness (R3): passed.** Base and arm U, default and 32-byte-aligned builds, all three routes,
 give libbzip2's output on Wikidata ×4 (SHA-256 `02949df21603…`) and text ×4 (24 of 24 cells,
