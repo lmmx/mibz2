@@ -7,4 +7,4 @@ expires = "2026-12-18T19:26:11+00:00"
 owned_paths = ["docs/site/blog/2026-12-18-performance-interface-and-ideation.md"]
 mechanisms = []
 base = "10ad154a8970007c8805469679ef1410080c724f"
-released = false
+released = true
