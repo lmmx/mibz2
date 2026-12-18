@@ -1,10 +1,10 @@
 id = "anticipatory-research-flow"
-holder = "claude"
-instance = "998bdd8c7b3e87fb"
-session = "cb0d5ac07734"
-claimed_at = "2026-12-18T11:42:18+00:00"
-expires = "2026-12-18T13:42:18+00:00"
+holder = "antigravity"
+instance = "00bfc6e1abcce654"
+session = "3c7d939b715d"
+claimed_at = "2026-12-18T21:37:44+00:00"
+expires = "2026-12-19T05:37:44+00:00"
 owned_paths = ["frontier/tools/research_flow.py", "tests/test_research_flow.py", "frontier/flow", "frontier/tools/frontier.py", ".github/workflows/frontier.yml"]
 mechanisms = ["workstation-replenishment", "research-flow-pressure"]
-base = "44bf9af56d6dc254fd73e2546642e475c4b50838"
-released = true
+base = "19dc3bc561695b0b277dd36375bcac97c47a300a"
+released = false
