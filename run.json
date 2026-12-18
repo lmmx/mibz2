@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "36ad646f263dcbec",
   "custody_deadline": "2026-12-18T12:52:39Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-directed: blog card performance-interface-and-ideation merged (#3662), then swarm 1. Started 1, no refusal. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-18T10:52:39Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-18T10:52:39Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-18T11:11:41Z"
 }
