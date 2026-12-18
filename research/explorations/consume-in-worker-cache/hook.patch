@@ -1,0 +1,37 @@
+diff --git a/src/parallel.rs b/src/parallel.rs
+index 34b5cf160c..d85f7dea95 100644
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -43,6 +43,22 @@ use std::sync::mpsc::{channel, sync_channel, Receiver, SyncSender};
+ use std::sync::{Arc, Condvar, Mutex};
+ use std::thread::JoinHandle;
+ 
++/// Research only (consume-in-worker-cache; never on master): a per-block consumer called on
++/// the worker that decoded the block, with the block's index and its decoded bytes, before the
++/// block is published to the ordered reader. Unset, nothing changes.
++#[doc(hidden)]
++pub mod block_hook {
++    use std::sync::{Arc, RwLock};
++    pub type Hook = Arc<dyn Fn(u64, &[u8]) + Send + Sync>;
++    static HOOK: RwLock<Option<Hook>> = RwLock::new(None);
++    pub fn set(h: Option<Hook>) {
++        *HOOK.write().unwrap_or_else(|e| e.into_inner()) = h;
++    }
++    pub(crate) fn get() -> Option<Hook> {
++        HOOK.read().unwrap_or_else(|e| e.into_inner()).clone()
++    }
++}
++
+ /// Input chunks queued for the scanner (the split writes 8 MB at a time)
+ pub(crate) const INPUT_QUEUE: usize = 2;
+ /// The blocks in flight a thread where the caller gives no window (`BzReader::parallel`,
+@@ -1426,6 +1442,9 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+             block: Some(place),
+             bit: Some(bit),
+         });
++        if let (Ok(out), Some(h)) = (&res, block_hook::get()) {
++            h(place, out);
++        }
+         let mut st = shared.lock();
+         let wake = shared.insert_locked(&mut st, place, res);
+         #[cfg(feature = "trace")]
