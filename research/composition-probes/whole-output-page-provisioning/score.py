@@ -28,7 +28,8 @@ import coop_measure as cm  # noqa: E402
 import primary_tradeoff as pt  # noqa: E402
 
 RECIPE = "bench-whole-output-hugetlb-i9"
-REG = ROOT / "bench/cooperative" / (RECIPE + ".json")
+# Withdrawn before dispatch (18 December 2026); see README Part 5.
+REG = HERE / ("withdrawn-" + RECIPE + ".json")
 
 # Wikidata is expanded 4x in-memory inside every child (838,800,784 B, matching #3437).
 EXPECT_HASH = {

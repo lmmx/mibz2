@@ -1,7 +1,7 @@
 # Whole-output page provisioning, `mremap` failure analysis, and economical growth
 
 Investigation `decoder-composition--whole-output-page-provisioning`.
-Cooperative physical i9 comparison: [`bench/cooperative/bench-whole-output-hugetlb-i9.json`](../../../bench/cooperative/bench-whole-output-hugetlb-i9.json).
+Cooperative physical i9 comparison: [`bench/cooperative/bench-direct-output-hugetlb-i9.json`](../../../bench/cooperative/bench-direct-output-hugetlb-i9.json) ([Part 5](#part-5-re-pinned-to-the-direct-route-bench-direct-output-hugetlb-i9)). The 0.5.29 plan of Part 4 was withdrawn before dispatch and is kept as [`withdrawn-bench-whole-output-hugetlb-i9.json`](withdrawn-bench-whole-output-hugetlb-i9.json).
 
 No production source file, public API, default dispatch, or custom allocator port is changed on this branch. Every measured arm compiles from unmodified `origin/master` (`bda939ab8b042382faa663637ac253c88376947d`, whose `src/`, `Cargo.toml`, and `Cargo.lock` are byte-for-byte identical to `v0.5.29` `13b237d20a709695efcf6a3af989b752d162aa4a`).
 
@@ -87,7 +87,10 @@ Key engineering observations from the VM diagnostic (and why physical i9 data is
 2. **Host-specific THP defrag/reclaim hazard exposed**: On this 7.8 GiB KVM guest (`thp_defrag=[madvise]`), `sys_s` on 839 MiB huge-page allocations swung wildly from `331 ms` (round 5 `pool-hugetlb`, `api = 1,951 ms`) to `5,658 ms` (round 5 `stock-hugetlb`) — even with `copiers=0` (single writer: `5,433 -> 1,641 -> 785 ms` across consecutive runs) — whereas on `wikidata-x1` (210 MiB, fitting free order-9 buddy blocks) `pool-econ-hugetlb` cut `sys_s` by `-40%` (`191.6 -> 114.4 ms`) and wall to `0.7845 [0.6274,0.9810]`. This confirms why elapsed huge-page verdicts cannot be extrapolated from a small-RAM VM and why the physical 128 GB i9 comparison MUST record `sys_s`, `minflt`, `AnonHugePages`, and `thp_defrag` alongside `api_s` and `wall`.
 3. **Direct RLE1 placement and zero-copy input note**: Direct RLE1 placement (`#3430`, batch 1/2 archived on i9) and `checked-epoch-prefix-write` (`decoder-composition--whole-spare-prefix`, active hold) are not duplicated here; allocator huge-page provisioning is orthogonal to both because even zero-copy direct placement still faults 838.8 MB of fresh destination pages.
 
-## Part 4: Frozen physical i9 comparison (`bench-whole-output-hugetlb-i9`)
+## Part 4: Frozen physical i9 comparison (`bench-whole-output-hugetlb-i9`), withdrawn before dispatch
+
+Withdrawn on 18 December 2026, never queued or run; superseded by Part 5. The original registration text follows unchanged.
+
 
 Cooperative schema-2 mechanism plan: `bench/cooperative/bench-whole-output-hugetlb-i9.json`.
 - **Target regime**: unpinned i9-10900K, 10 threads requested, `--settle 2 --unpinned --prespin-ms 100 --sysfs-state`, 60 s initial settle.
@@ -109,6 +112,25 @@ Cooperative schema-2 mechanism plan: `bench/cooperative/bench-whole-output-huget
   - Seven pre-registered paired contrasts (`stock-hugetlb/stock-plain`, `pool-hugetlb/pool-plain`, `pool-plain/stock-plain`, `pool-hugetlb/stock-hugetlb`, `pool-hugetlb/stock-plain`, `pool-econ-hugetlb/pool-hugetlb`, `pool-econ-hugetlb/stock-plain`) each classify as `ESTABLISHED-GAIN` (95% CI upper < 1 on primary API and all §2 guards clear), `GAIN-WITH-GUARDS:<flags>`, `NOT-ESTABLISHED`, or `SLOWER`.
   - Mechanism diagnostic only — no production default change or adoption authority without a separate production comparison and ordinary gates.
 
+## Part 5: Re-pinned to the direct route (`bench-direct-output-hugetlb-i9`)
+
+**Why Part 4 was withdrawn.** Every Part 4 arm staged the 0.5.29 tree. Since then 0.5.31 to 0.5.33 shipped a direct contiguous route for `decode_parallel` on the i9 unpinned from ten threads: the exact output length is learnt early, the destination is reserved once (`src/placed/contiguous.rs`, `try_reserve_exact`) and workers spell straight into it (0.5.33: 145.6 ms, 5.76 GB/s on Wikidata x4 at 10T). The destination never grows, so the `mremap` hazard of Parts 1–2 cannot arise there, and the pooled assembly arms price a route that no longer ships. Running Part 4 would have spent i9 time on two superseded routes.
+
+**What remains open.** The [17 December x4 ledger](../../../frontier/deltas/2026-12-17-x4-core-ms-ledger.md) found first-touch provisioning of the fresh 838 MB destination to be about 17% of in-API core-ms on the VM, and a whole-destination `MADV_HUGEPAGE` arm cut faults 99% with no core-ms gain: zeroing moved to the first toucher of each 2 MiB page. The [direct-route wall ledger](../../../frontier/deltas/2026-12-17-direct-route-wall-ledger.md) measured the same advice at 0.931 [0.902, 0.960] wall on 0.5.32 at W = 4 (missing its frozen bar). Both left the i9 split between trap overhead and zeroing to this investigation. `GLIBC_TUNABLES=glibc.malloc.hugetlb=1` makes glibc advise the whole `mmap` chunk that backs the direct destination. It is the allocator-only form of that advice, needs no source change, and can be measured on the shipped binary.
+
+**Question.** On the shipped direct route (unpinned i9-10900K, Wikidata x4 = 838,800,784 B, 10 threads), does whole-chunk huge-page advice reduce complete API latency, and how much kernel time does it remove per eliminated fault?
+
+**Plan.** [`bench/cooperative/bench-direct-output-hugetlb-i9.json`](../../../bench/cooperative/bench-direct-output-hugetlb-i9.json), schema 2, purpose `mechanism`, the same regime, corpora, rounds and budget as Part 4 (2 batches x 8 paired rounds, 1 warmup per batch, `batch_seconds` 900, `budget_seconds` 1800), two arms:
+
+1. `direct-plain`: production `decode_parallel`, `GLIBC_TUNABLES` unset.
+2. `direct-hugetlb`: the same binary and call, `GLIBC_TUNABLES=glibc.malloc.hugetlb=1`.
+
+[`direct/child.sh`](direct/child.sh) builds one staged release `ab` at the ready pin with [`direct/stage.py`](direct/stage.py), checks its SHA-256 on every call and runs the arm `mibz2-whole-traced` for both. The staged `decode_parallel_traced` is production `decode_parallel` returning which route produced the output. The staging touches only the staged copy: it adds that function and the Part 4 page telemetry (`user_s`, `sys_s`, `minflt`, `majflt`, `vm_hwm_kib`, `vm_peak_kib`, live `anon_huge_kib`, THP policy, tunable), with `used_pool` renamed `used_direct`. Production `src/`, `examples/`, `Cargo.*` at the ready pin are identical to the baseline.
+
+**Frozen rule** ([`direct/score.py`](direct/score.py)). Every run must be byte-exact (hash and length per corpus), carry the right tunable, keep one THP policy and take the same route in both arms of each pair. The primary cell must take the direct route in both arms; a refusal there invalidates the bundle. The single contrast `direct-hugetlb/direct-plain` is classified by Part 4's unchanged `classify_contrast`: `ESTABLISHED-GAIN`, `GAIN-WITH-GUARDS:<flags>`, `NOT-ESTABLISHED` or `SLOWER` on primary `api_s`, with the PERFORMANCE-POLICY §2 guards over `text-x8`, `text` and `random`. The report adds one descriptive line that is not part of the verdict: system time saved per eliminated fault, and the system time that remains. Mechanism diagnostic only; no adoption, default or production change follows from it.
+
+**Local check (4-vCPU VM, not evidence).** The staged binary decoded Wikidata x4 byte-exact under both arms (`0bb184f44d120804`, 838,800,784 B). With `hugetlb=1`, minor faults fell from 229,169 to 13,408 and `sys_s` from 0.513 to 0.404 s, with 116 MiB of live `AnonHugePages`. `used_direct` was `false` here: the direct route is admitted only on the i9 cell, which is why the rule requires it on the primary cell. The direct destination comes from `alloc_zeroed` (`src/demand_zero.rs`), which is glibc `calloc`; a C check on glibc 2.39 confirmed that the tunable advises such a chunk (838,800,784 B `calloc`, every page touched: 0 kB `AnonHugePages` without it, 817,152 kB with it), so the arm exercises the shipped allocation. Synthetic scorer tests: `python3 direct/test_score.py`.
+
 ## Reproduction
 
 ```sh
@@ -125,5 +147,11 @@ python3 "$p/rlimit_probe.py" target/wopp-check/target/release/examples/ab "$p/da
 python3 "$p/test_score.py"
 python3 "$p/score.py" --carry "$(git rev-parse HEAD)"
 # 5. After final i9 receipt and SHA-256 verification
-python3 "$p/score.py" "$BUNDLE_DIR" "$READY_PIN"
+python3 "$p/score.py" "$BUNDLE_DIR" "$READY_PIN"   # Part 4 (withdrawn)
+# 6. Part 5: staged direct-route harness, scorer tests, carry and final score
+python3 "$p/direct/stage.py" target/wodp-check/source
+cargo build --locked --release --manifest-path target/wodp-check/source/Cargo.toml --example ab
+python3 "$p/direct/test_score.py"
+python3 "$p/direct/score.py" --carry "$(git rev-parse HEAD)"
+python3 "$p/direct/score.py" "$BUNDLE_DIR" "$READY_PIN"
 ```
