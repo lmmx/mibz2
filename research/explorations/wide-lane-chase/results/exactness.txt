@@ -1,0 +1,24 @@
+def s8q32 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+def s8q32 text-x4 
+def s8q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+def s8q16 text-x4 
+def s12q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+def s12q16 text-x4 
+def s16q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+def s16q16 text-x4 
+def g16q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+def g16q16 text-x4 
+jcc s8q32 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+jcc s8q32 text-x4 
+jcc s8q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+jcc s8q16 text-x4 
+jcc s12q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+jcc s12q16 text-x4 
+jcc s16q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+jcc s16q16 text-x4 
+jcc g16q16 wikidata-x4 chase_calls=932 out_len=838800784 digest=d89853b7
+jcc g16q16 text-x4 
+text-x4 t=1 emit_ns=0 chase_ns=0 chase_codes=0 chase_calls=0 out_len=222255236 digest=69f2138c
+text-x4 t=4 emit_ns=0 chase_ns=0 chase_codes=0 chase_calls=0 out_len=222255236 digest=69f2138c
+wikidata-x4 t=1 emit_ns=0 chase_ns=0 chase_codes=0 chase_calls=0 out_len=838800784 digest=d89853b7
+wikidata-x4 t=4 emit_ns=614280174 chase_ns=261955107 chase_codes=106270324 chase_calls=932 out_len=838800784 digest=d89853b7
