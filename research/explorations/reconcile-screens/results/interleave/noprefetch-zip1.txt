@@ -1,0 +1,16 @@
+# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz
+## log 0: LOGS/zipq1.dstl
+# latency: 1441776 records; 916504 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%
+work	916504 loads
+span	7265 loads, 323753 cycles (66.1 us)
+estimate	2358726 cycles (481.4 us at 4.9 GHz)
+mean L1 misses in flight while any	6.12
+stage	loads	stores	L1	L2	L3	DRAM	span_loads	span_us	active_us
+anchor	192	468	0	10	182	0	1	0.0	0.3
+chase	252864	252672	61408	65469	125987	0	7265	66.1	227.9
+page	19710	16096	18234	1441	35	0	1	0.0	227.9
+restore	192	192	180	0	12	0	1	0.0	29.7
+spell	514544	191234	489842	13872	10830	0	31	0.1	282.6
+long	75517	61295	51597	17858	6062	0	2	0.0	282.6
+evac	2227	1667	494	93	1640	0	13	0.1	31.2
+settle	51258	1648	37182	13961	115	0	1	0.0	278.0
