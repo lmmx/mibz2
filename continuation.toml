@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "claude-code"
+claim = "worker-resident-decode"
+critical = false
+declared_at = 1797611548
+dep = "evidence:bench-worker-resident-decode-i9@4e8c397727e2372accd09a12a391a700812e7cff"
+independent = false
+key = "worker-resident-decode--read-i9"
+next = "read the bench-worker-resident-decode-i9 bundle, verify its SHA-256, run i9/score.py, record the per-consumer verdict (hash and nl decide; none and tok reported), then a scoped dead-ends row or a production follow-up claim, the journal note, and unblock walk-shape"
+priority = 1
+state = "waiting"
