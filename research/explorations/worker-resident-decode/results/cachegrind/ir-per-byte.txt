@@ -1,0 +1,6 @@
+cg-base-hash 4485238072 21.389 Ir/B
+cg-base-none 4350137250 20.745 Ir/B
+cg-lent-hash 4272023073 20.372 Ir/B
+cg-lent-none 4138624627 19.736 Ir/B
+cg-res-hash 4269375267 20.359 Ir/B
+cg-res-none 4137776016 19.732 Ir/B
