@@ -1,0 +1,10 @@
+id = "dictionary-line-index"
+holder = "claude-code"
+instance = "66660ceaf0db7c37"
+session = "1a9c3aab4dd1"
+claimed_at = "2026-12-18T18:00:15+00:00"
+expires = "2026-12-19T02:00:15+00:00"
+owned_paths = ["research/explorations/dictionary-line-index/"]
+mechanisms = ["program-dictionary-newline-count"]
+base = "ebe048eaf6b24729f1b7d66fc16beda3a0570b97"
+released = false
