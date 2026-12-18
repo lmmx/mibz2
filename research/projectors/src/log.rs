@@ -151,6 +151,145 @@ impl Log {
     pub fn only_stage(&self, name: &str) -> Log {
         // `name` may list several stages, separated by commas
         let keep: Vec<bool> = self.recs.iter().map(|r| name.split(',').any(|n| self.stage_name(r.stage) == n)).collect();
+        self.filter_recs(&keep)
+    }
+
+    /// Drop records belonging to any comma-separated stage in `name`, remapping dependences.
+    pub fn drop_stage(&self, name: &str) -> Log {
+        let keep: Vec<bool> = self.recs.iter().map(|r| !name.split(',').any(|n| self.stage_name(r.stage) == n)).collect();
+        let mut out = self.filter_recs(&keep);
+        out.meta.push(("dropped_stage".into(), name.into()));
+        out
+    }
+
+    /// Drop records whose address lies inside any comma-separated region in `name`, remapping dependences.
+    pub fn drop_region(&self, name: &str) -> Log {
+        let targets: Vec<&Region> = name
+            .split(',')
+            .map(|n| self.regions.iter().find(|g| g.name == n).unwrap_or_else(|| panic!("no region {n}")))
+            .collect();
+        let keep: Vec<bool> = self
+            .recs
+            .iter()
+            .map(|r| !targets.iter().any(|g| r.addr >= g.base && r.addr < g.base + g.bytes))
+            .collect();
+        let mut out = self.filter_recs(&keep);
+        out.meta.push(("dropped_region".into(), name.into()));
+        out
+    }
+
+    /// Fold addresses inside `region_name` modulo `ring_bytes` (streaming ring-buffer transform).
+    /// If `stages` is `Some("s1,s2")`, only records in those stages are folded; otherwise all accesses
+    /// to `region_name` are folded and the region's declared size is clamped to `ring_bytes`.
+    pub fn ring_region(&self, stages: Option<&str>, region_name: &str, ring_bytes: u64) -> Log {
+        assert!(ring_bytes > 0, "ring_bytes must be > 0");
+        let g = self.regions.iter().find(|g| g.name == region_name).unwrap_or_else(|| panic!("no region {region_name}")).clone();
+        let mut out = Log { meta: self.meta.clone(), regions: self.regions.clone(), stages: self.stages.clone(), recs: self.recs.clone() };
+        for r in out.recs.iter_mut() {
+            if let Some(st) = stages {
+                if !st.split(',').any(|n| self.stage_name(r.stage) == n) {
+                    continue;
+                }
+            }
+            if r.addr >= g.base && r.addr < g.base + g.bytes {
+                let off = (r.addr - g.base) % ring_bytes;
+                r.addr = g.base + off;
+                let max_sz = (ring_bytes - off).min(u64::from(r.size)).max(1);
+                r.size = max_sz as u16;
+            }
+        }
+        if stages.is_none() {
+            for h in out.regions.iter_mut() {
+                if h.name == region_name {
+                    h.bytes = h.bytes.min(ring_bytes);
+                }
+            }
+        }
+        out.meta.push(("ring".into(), format!("{}{region_name}={ring_bytes}", stages.map(|s| format!("{s}:")).unwrap_or_default())));
+        out
+    }
+
+    /// Keep `num` of every `den` stores in `stage_name` (or all stages if `"*"`), remapping dependences.
+    pub fn thin_stores(&self, stage_name: &str, num: u64, den: u64) -> Log {
+        assert!(den > 0 && num <= den, "bad ratio {num}/{den}");
+        let mut seen = 0u64;
+        let keep: Vec<bool> = self
+            .recs
+            .iter()
+            .map(|r| {
+                if r.is_load() {
+                    return true;
+                }
+                let match_stage = stage_name == "*" || stage_name.split(',').any(|n| self.stage_name(r.stage) == n);
+                if !match_stage {
+                    return true;
+                }
+                let k = (seen * num) / den < ((seen + 1) * num) / den;
+                seen += 1;
+                k
+            })
+            .collect();
+        let mut out = self.filter_recs(&keep);
+        out.meta.push(("thin_stores".into(), format!("{stage_name}={num}/{den}")));
+        out
+    }
+
+    /// Keep `num` of every `den` records in `stage_name` (models proportional work reduction in a stage).
+    pub fn thin_stage(&self, stage_name: &str, num: u64, den: u64) -> Log {
+        assert!(den > 0 && num <= den, "bad ratio {num}/{den}");
+        let mut seen = 0u64;
+        let keep: Vec<bool> = self
+            .recs
+            .iter()
+            .map(|r| {
+                let match_stage = stage_name == "*" || stage_name.split(',').any(|n| self.stage_name(r.stage) == n);
+                if !match_stage {
+                    return true;
+                }
+                let k = (seen * num) / den < ((seen + 1) * num) / den;
+                seen += 1;
+                k
+            })
+            .collect();
+        let mut out = self.filter_recs(&keep);
+        out.meta.push(("thin_stage".into(), format!("{stage_name}={num}/{den}")));
+        out
+    }
+
+    /// Within each consecutive `window`-record slice of `stage_name`, sort records by 64-byte cache line
+    /// to model cache-tiled / radix-bucketed batching. Dependences pointing inside the reordered window
+    /// are cleared (representing batched parallel issue across independent buckets).
+    pub fn bin_stage(&self, stage_name: &str, window: usize) -> Log {
+        assert!(window > 0, "window must be > 0");
+        let mut out = Log { meta: self.meta.clone(), regions: self.regions.clone(), stages: self.stages.clone(), recs: self.recs.clone() };
+        let mut idxs: Vec<usize> = Vec::new();
+        for (i, r) in out.recs.iter().enumerate() {
+            if stage_name.split(',').any(|n| self.stage_name(r.stage) == n) {
+                idxs.push(i);
+            }
+        }
+        for chunk in idxs.chunks(window) {
+            let mut slice: Vec<Rec> = chunk.iter().map(|&i| out.recs[i]).collect();
+            slice.sort_by_key(|r| r.addr / LINE);
+            for (&dst_i, mut r) in chunk.iter().zip(slice) {
+                if r.dep != NONE && (r.dep as usize) >= chunk[0] {
+                    r.dep = NONE;
+                }
+                out.recs[dst_i] = r;
+            }
+        }
+        // Clear any external dep pointing into a moved record in the binned stage
+        let in_stage: Vec<bool> = self.recs.iter().map(|r| stage_name.split(',').any(|n| self.stage_name(r.stage) == n)).collect();
+        for r in out.recs.iter_mut() {
+            if r.dep != NONE && in_stage[r.dep as usize] {
+                r.dep = NONE;
+            }
+        }
+        out.meta.push(("bin_stage".into(), format!("{stage_name}={window}")));
+        out
+    }
+
+    fn filter_recs(&self, keep: &[bool]) -> Log {
         let mut idx = vec![NONE; self.recs.len()];
         let mut recs = Vec::new();
         for (i, r) in self.recs.iter().enumerate() {

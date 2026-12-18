@@ -59,16 +59,28 @@ less are not ranked: branch alignment alone moved unchanged mibz2 code by that m
 
 ## What-if transforms
 
-`--scale REGION=N/D` (cache and latency, repeatable) asks what happens if a region's elements
-were `N/D` their size: every access inside it moves to `base + offset × N/D` with its size scaled
-the same way. It knows nothing of the code; `--scale links=1/2` is "16-bit instead of 32-bit
-links". `--only STAGE[,STAGE]` keeps those stages' records (dependences renumbered).
+All transforms operate strictly on `dstl 1` records, stages, regions and cache geometry; the crate remains free of mibz2 imports.
+
+- `--scale REGION=N/D` (repeatable): asks what happens if a region's elements were `N/D` their size (`base + offset × N/D`, size scaled the same way). E.g. `--scale links=1/2` is 16-bit instead of 32-bit links.
+- `--only STAGE[,STAGE]` / `--drop-stage STAGE[,STAGE]`: keep or drop listed stages' records, remapping dependences.
+- `--drop-region REGION[,REGION]`: remove accesses falling inside listed region(s), remapping dependences.
+- `--ring [STAGES:]REGION=BYTES` (repeatable): fold addresses in `REGION` modulo `BYTES` (optionally restricted to listed stages), modelling a bounded streaming ring buffer.
+- `--thin-stores STAGE=N/D` / `--thin-stage STAGE=N/D` (repeatable): keep `N` of every `D` stores or records in `STAGE`.
+- `--bin-stage STAGE=WINDOW` (repeatable): sort records in `STAGE` by 64-byte cache line within each `WINDOW`-record chunk, modelling radix-bucketed / cache-tiled batching.
+- `--bypass-cache REGION[,REGION]`: stores into `REGION` bypass L1/L2/L3 (non-temporal write-combining stores).
+- `--stagger`: offset each core's starting record evenly across the log (`c × len / cores`), de-correlating phases across cores.
+- `--shared-region REGION[,REGION]` with `--share-group G`: map `REGION` to shared physical frames across groups of `G` cores (default 2; `0` = all cores).
+- `--rotate-region REGION=W`: rotate `REGION` across `W` distinct physical slots across consecutive blocks/passes on a core (modelling multi-buffer ready windows vs immediate LIFO reuse).
+- `--partition-l3`: partition L3 sets evenly across physical cores.
+- `--smt N`: map `N` logical threads onto each physical core's private L1 and L2.
+- `--interleave Q`: interleave multiple logs assigned to one logical core in chunks of `Q` records.
+- `--l3-latency CYCLES`: override the machine model's L3 load-to-use latency for provisional L3-contention sensitivity sweeps.
 
 ## Known limits
 
 - **The last level's latency is constant.** On the i9, an L3 access costs more as cores are
   added, at unchanged miss counts (research/distillate/README.md, step 5). The projector finds
-  only capacity effects of sharing.
+  only capacity effects of sharing; `--l3-latency` allows bracketing provisional contention bands.
 - **True LRU spills cleanly past capacity**; real last levels' replacement is adaptive and not
   public. Spill under sharing is an upper bound.
 - **Logs from Valgrind's Lackey carry no dependences**, so their span is not measured and their
