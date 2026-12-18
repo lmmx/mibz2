@@ -7,4 +7,4 @@ expires = "2026-12-19T02:02:29+00:00"
 owned_paths = ["research/explorations/instruction-count-ideation/"]
 mechanisms = ["instruction-count-ideation-round3"]
 base = "ebe048eaf6b24729f1b7d66fc16beda3a0570b97"
-released = false
+released = true
