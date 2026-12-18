@@ -1,10 +1,10 @@
 id = "worker-resident-decode"
 holder = "claude-code"
-instance = "c4a7c18371987a76"
-session = "f118563b6b6f"
-claimed_at = "2026-12-18T13:24:32+00:00"
-expires = "2026-12-18T21:24:32+00:00"
+instance = "92e4473426ad168c"
+session = "864d97779ad7"
+claimed_at = "2026-12-18T21:03:03+00:00"
+expires = "2026-12-19T03:03:03+00:00"
 owned_paths = ["research/explorations/worker-resident-decode/"]
 mechanisms = ["worker-resident-decode"]
-base = "c4117877310238f4828c085a7e2f1e881960f911"
-released = true
+base = "3047d71ca06df0a80c443eb9cd523aaa009dfbb7"
+released = false
