@@ -1,0 +1,46 @@
+   Compiling mibz2 v0.5.32 (/home/antigravity/lmmx/peers/20261217T151221Z-f41baa-2)
+   Compiling open_map_census v0.1.0 (/tmp/open_map_census)
+    Finished `release` profile [optimized] target(s) in 12.74s
+=== WIKIDATA OPEN MAP CENSUS (233 blocks, n=209697662, m=26567581 (12.67%)) ===
+Strips ns=755021 (3240.4/blk), dom_gaps nd=544612 (2337.4/blk), img_gaps ni=503341 (2160.3/blk)
+
+--- 4-way partition of [0, n) ---
+A (T ∩ T', thick->thick): rows=178235413 (85.00% of n), ints=914266
+B (T ∩ I,  gap->thick):   rows=4894668 (2.33% of n, 18.42% of m), ints=275894
+C (D ∩ T', thick->gap):   rows=4894668 (2.33% of n, 18.42% of m), ints=193671
+Z (D ∩ I,  0-hop direct): rows=21672913 (10.34% of n, 81.58% of m), ints=447386
+Whole dom gaps ⊆ I: 366804 / 544612 (67.35%)
+Whole img gaps ⊆ D: 269798 / 503341 (53.60%)
+Strips pure src (dom ⊆ I): 62039/755021 (8.22%)
+Strips pure sink (img ⊆ D): 25002/755021 (3.31%)
+Strips 1-hop isolated: 12843/755021 (1.70%)
+Strips image ⊆ single other strip dom: 628078/755021 (83.19%)
+
+--- Elimination census: STOCK vs Z-EXCISED ---
+STOCK:     nodes=1802974 (7738.1/blk), steps=2668970 (11454.8/blk), gap_gap=447386 (16.8%), gap_word=573838 (21.5%), word_word=1647746 (61.7%), ties=986872 (37.0%), self=0, streaks=1024273 (38.4%), final_bands=816102
+Z-EXCISED: nodes=1212633 (67.3% of stock), steps=2221584 (83.2% of stock), gap_gap=0 (0.0%), gap_word=573838 (25.8%), word_word=1647746 (74.2%), ties=843917 (38.0%), self=0, streaks=898507 (40.4%), final_bands=368716 (+Z_ints=447386)
+
+--- Thin-run histogram (w = 1..=16) ---
+w= 1: runs=10851740 rows= 10851740 (40.85% m) | sandwiched: runs=  51147 rows=   51147 ( 0.19% m)
+w= 2: runs= 1601666 rows=  3203332 (12.06% m) | sandwiched: runs=  15795 rows=   31590 ( 0.12% m)
+w= 3: runs=  491356 rows=  1474068 ( 5.55% m) | sandwiched: runs=   8314 rows=   24942 ( 0.09% m)
+w= 4: runs=  382550 rows=  1530200 ( 5.76% m) | sandwiched: runs=   9296 rows=   37184 ( 0.14% m)
+w= 5: runs=  166534 rows=   832670 ( 3.13% m) | sandwiched: runs=   3807 rows=   19035 ( 0.07% m)
+w= 6: runs=  147762 rows=   886572 ( 3.34% m) | sandwiched: runs=   3699 rows=   22194 ( 0.08% m)
+w= 7: runs=  100694 rows=   704858 ( 2.65% m) | sandwiched: runs=   2915 rows=   20405 ( 0.08% m)
+w= 8: runs=  113369 rows=   906952 ( 3.41% m) | sandwiched: runs=   3072 rows=   24576 ( 0.09% m)
+w= 9: runs=  120547 rows=  1084923 ( 4.08% m) | sandwiched: runs=   2609 rows=   23481 ( 0.09% m)
+w=10: runs=   90178 rows=   901780 ( 3.39% m) | sandwiched: runs=   2339 rows=   23390 ( 0.09% m)
+w=11: runs=   74980 rows=   824780 ( 3.10% m) | sandwiched: runs=   2123 rows=   23353 ( 0.09% m)
+w=12: runs=   68479 rows=   821748 ( 3.09% m) | sandwiched: runs=   2349 rows=   28188 ( 0.11% m)
+w=13: runs=   49787 rows=   647231 ( 2.44% m) | sandwiched: runs=   2020 rows=   26260 ( 0.10% m)
+w=14: runs=   46484 rows=   650776 ( 2.45% m) | sandwiched: runs=   1970 rows=   27580 ( 0.10% m)
+w=15: runs=   41432 rows=   621480 ( 2.34% m) | sandwiched: runs=   1937 rows=   29055 ( 0.11% m)
+w=16: runs=   39029 rows=   624464 ( 2.35% m) | sandwiched: runs=   1963 rows=   31408 ( 0.12% m)
+
+--- LIMIT sweep (all 233 blocks) ---
+L= 4: m= 17059348 (0.64x) | ns= 1814297 (2.40x) | nodes= 3963379 (2.20x) | steps=  6204802 (2.32x)
+L= 8: m= 20390399 (0.77x) | ns= 1285937 (1.70x) | nodes= 2928840 (1.62x) | steps=  4373604 (1.64x)
+L=12: m= 24023630 (0.90x) | ns=  931753 (1.23x) | nodes= 2180287 (1.21x) | steps=  3255677 (1.22x)
+L=16: m= 26567581 (1.00x) | ns=  755021 (1.00x) | nodes= 1802974 (1.00x) | steps=  2668970 (1.00x)
+L=24: m= 30778141 (1.16x) | ns=  547472 (0.73x) | nodes= 1353455 (0.75x) | steps=  2001614 (0.75x)
