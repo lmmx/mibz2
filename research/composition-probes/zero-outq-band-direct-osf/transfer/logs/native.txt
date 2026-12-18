@@ -1,0 +1,5 @@
+flat ok
+queue ok
+compact walk ok
+walk ok
+columns: 7200 cases 71272422 rows
