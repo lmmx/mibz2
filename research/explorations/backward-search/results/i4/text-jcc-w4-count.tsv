@@ -1,0 +1,61 @@
+pattern	w	answer	rep	arm	ms	result	candidates	blocks	certified	decoded
+Douglas Adams	4	count	0	baseline	382.39	0	0	0	0	0
+Douglas Adams	4	count	0	stream	298.20	0	0	0	0	0
+Douglas Adams	4	count	0	parallel	81.83	0	0	208	0	0
+Douglas Adams	4	count	0	nocert	111.50	0	0	208	0	0
+Douglas Adams	4	count	1	nocert	107.77	0	0	208	0	0
+Douglas Adams	4	count	1	parallel	111.47	0	0	208	0	0
+Douglas Adams	4	count	1	stream	340.58	0	0	0	0	0
+Douglas Adams	4	count	1	baseline	394.20	0	0	0	0	0
+Douglas Adams	4	count	2	baseline	402.82	0	0	0	0	0
+Douglas Adams	4	count	2	stream	309.78	0	0	0	0	0
+Douglas Adams	4	count	2	parallel	109.58	0	0	208	0	0
+Douglas Adams	4	count	2	nocert	105.04	0	0	208	0	0
+Douglas Adams	4	count	3	nocert	111.60	0	0	208	0	0
+Douglas Adams	4	count	3	parallel	112.14	0	0	208	0	0
+Douglas Adams	4	count	3	stream	341.21	0	0	0	0	0
+Douglas Adams	4	count	3	baseline	404.82	0	0	0	0	0
+Douglas Adams	4	count	4	baseline	377.25	0	0	0	0	0
+Douglas Adams	4	count	4	stream	298.94	0	0	0	0	0
+Douglas Adams	4	count	4	parallel	86.64	0	0	208	0	0
+Douglas Adams	4	count	4	nocert	79.57	0	0	208	0	0
+mathematically	4	count	0	baseline	330.21	28	0	0	0	0
+mathematically	4	count	0	stream	291.39	28	0	0	0	0
+mathematically	4	count	0	parallel	89.71	28	28	208	28	0
+mathematically	4	count	0	nocert	114.84	28	28	208	0	28
+mathematically	4	count	1	nocert	108.73	28	28	208	0	28
+mathematically	4	count	1	parallel	89.40	28	28	208	28	0
+mathematically	4	count	1	stream	273.71	28	0	0	0	0
+mathematically	4	count	1	baseline	378.42	28	0	0	0	0
+mathematically	4	count	2	baseline	415.76	28	0	0	0	0
+mathematically	4	count	2	stream	300.06	28	0	0	0	0
+mathematically	4	count	2	parallel	106.98	28	28	208	28	0
+mathematically	4	count	2	nocert	135.15	28	28	208	0	28
+mathematically	4	count	3	nocert	119.11	28	28	208	0	28
+mathematically	4	count	3	parallel	90.28	28	28	208	28	0
+mathematically	4	count	3	stream	287.37	28	0	0	0	0
+mathematically	4	count	3	baseline	364.27	28	0	0	0	0
+mathematically	4	count	4	baseline	384.35	28	0	0	0	0
+mathematically	4	count	4	stream	308.16	28	0	0	0	0
+mathematically	4	count	4	parallel	92.52	28	28	208	28	0
+mathematically	4	count	4	nocert	132.36	28	28	208	0	28
+let 	4	count	0	baseline	406.74	963956	0	0	0	0
+let 	4	count	0	stream	316.25	963956	0	0	0	0
+let 	4	count	0	parallel	279.19	963956	208	208	48	164
+let 	4	count	0	nocert	316.02	963956	208	208	0	208
+let 	4	count	1	nocert	311.01	963956	208	208	0	208
+let 	4	count	1	parallel	252.79	963956	208	208	48	164
+let 	4	count	1	stream	269.99	963956	0	0	0	0
+let 	4	count	1	baseline	360.86	963956	0	0	0	0
+let 	4	count	2	baseline	362.05	963956	0	0	0	0
+let 	4	count	2	stream	326.61	963956	0	0	0	0
+let 	4	count	2	parallel	285.22	963956	208	208	48	164
+let 	4	count	2	nocert	256.11	963956	208	208	0	208
+let 	4	count	3	nocert	256.80	963956	208	208	0	208
+let 	4	count	3	parallel	228.88	963956	208	208	48	164
+let 	4	count	3	stream	282.41	963956	0	0	0	0
+let 	4	count	3	baseline	389.97	963956	0	0	0	0
+let 	4	count	4	baseline	392.94	963956	0	0	0	0
+let 	4	count	4	stream	286.34	963956	0	0	0	0
+let 	4	count	4	parallel	231.77	963956	208	208	48	164
+let 	4	count	4	nocert	272.38	963956	208	208	0	208

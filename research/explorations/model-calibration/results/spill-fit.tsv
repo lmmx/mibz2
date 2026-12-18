@@ -1,0 +1,13 @@
+# correction 3's F (RULE.md), fitted on m1 only: per-worker cycles a decode, difference in differences
+# [T059(n) - T059(1)] - [T0510(n) - T0510(1)], model t_mem (corrections 1 and 2 on) at F = 0, 0.5, 1, against m1
+kind	build	n	F0_cycles	F05_cycles	F1_cycles	prefetch_F1_cycles	measured_cycles
+dd	default	6	27195	891800	1784580	869423	185000
+# linearity at F = 0.5 (default, n = 6): off the chord by 0.008 of its span
+dd	default	7	46410	995330	1983800	1004640	365000
+# linearity at F = 0.5 (default, n = 7): off the chord by 0.010 of its span
+F	default	0.1307	(unclamped 0.1307)
+dd	jcc32	6	25398	890575	1784172	nan	179000
+# linearity at F = 0.5 (jcc32, n = 6): off the chord by 0.008 of its span
+dd	jcc32	7	41860	992460	1983170	nan	302000
+# linearity at F = 0.5 (jcc32, n = 7): off the chord by 0.010 of its span
+F	jcc32	0.1130	(unclamped 0.1130)

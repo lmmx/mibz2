@@ -1,0 +1,18 @@
+# id	scale arguments for `projectors compute` (--scale-insns STAGE=N/D); the arithmetic behind each is in the journal's table
+I1	elim=644/1000
+I2	elim=669/1000
+I3	elim=940/1000
+I4	elim=10085/10000
+I5	setup=65/100
+I6	setup=90/100
+I7	elim=672/1000
+M1	mtf=84/100
+M2	mtf=93/100 pass1=104/100
+M3	mtf=96/100
+M4	mtf=83/100
+P1	pass1=89/100
+P2	pass1=93/100 rest=1087/1000
+S1	spell=82/100
+S2	spell=97/100
+S3	spell=89/100
+X1	elim=644/1000 setup=585/1000 mtf=83/100 pass1=89/100 spell=82/100

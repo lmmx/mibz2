@@ -64,14 +64,34 @@ def column(dest):
     )
 
 
-def stage(dest, role):
+def present(commit):
+    return sp.run(
+        ["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=ROOT, capture_output=True
+    ).returncode == 0
+
+
+def source_commit(commit):
+    """`commit`, fetched alone if this checkout lacks it (a depth-1 CI checkout)."""
+    if not present(commit):
+        sp.run(
+            ["git", "fetch", "-q", "--no-tags", "--depth=1", "origin", commit],
+            cwd=ROOT,
+            capture_output=True,
+        )
+    if not present(commit):
+        raise ValueError(f"source commit {commit[:12]} is not available")
+    return commit
+
+
+def stage(dest, role, source="HEAD"):
+    """Stage `role` from `source`: the ready checkout for a run; the dry run passes BASE."""
     if not __debug__ or role not in ROLES:
         raise ValueError("need assertions and one registered role")
     dest = dest.resolve()
     if (ROOT / "target").resolve() not in dest.parents:
         raise ValueError("use a fresh directory below target")
     dest.mkdir(parents=True)
-    sp.run(["tar", "-x", "-C", dest], input=git("archive", "HEAD", *FILES), check=True)
+    sp.run(["tar", "-x", "-C", dest], input=git("archive", source, *FILES), check=True)
     if role == "group-lf":
         column(dest)
     if role != "stock":

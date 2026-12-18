@@ -1,0 +1,73 @@
+id = "dictionary-line-index"
+title = "Dictionary line index: exact per-block newline counts from each block's Program dictionary and links, without spelling, as backward search's exact path for blocks it cannot certify; a prototype behind a cargo feature"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "dropped"
+owned_paths = ["research/explorations/dictionary-line-index/"]
+mechanisms = ["program-dictionary-newline-count"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. It had already been killed before code (#3695: the rival, backward search certifying count bytes, costs about 0.66 against the tape's 0.83); that record stands.
+
+Owner direction, 18 December 2026 (prototype batch 3, item 2; start now). Build an exact newline index from each block's Program dictionary and tape, then a line count and line-numbered access, without spelling the output. This is the construction-based route of Neon round 2's R2-C3 (docs/journal/2026-12-18-neon-projected-ideas-round2.md), the one lane-(c) idea that neither 18 December screen killed: the tape holds about 0.127 entries per output byte (block 85: 101,980 links) and the dictionary about 56 KiB (1,575 words).
+
+Registration screen (research/explorations/dictionary-line-index/SCREEN.md; paper, from Cachegrind stage counts for block 85 and backward search's returned checks at 23243836). It was run against a full decode and against backward search, as the owner required, and it passes for one named class only.
+- **The class.** An exact line count (a per-block count of `\\n`) and line-numbered access built on it (decode only the blocks that hold lines lo..hi).
+- **Standalone the tape loses.** It costs about 0.72 of a decode per full block. Backward search's count costs about 0.27 per certified block.
+- **Composed it wins.** Backward search certifies 196 of Wikidata's 233 newline blocks and decodes the other 37. The tape replaces those 37 decodes, reusing the scan and front that backward search has already run. That projects 0.83-0.89 of backward search's whole line count and 0.34-0.37 of a decode, which is 11-17% below backward search: past the 8.5% floor, but narrowly.
+- **What it needs.** The gain needs an uncertified fraction above about 0.06-0.11. Wikidata's is 0.16.
+- **Grep on lines containing a key is dropped at registration.** It needs the chase for order: #3661 c3 and R2-C1 (0.899, with the CRC waived), against backward search's 0.384 selective lines.
+
+Build it on a branch from `prototype/backward-search` at its pinned head (23243836, draft #3689; rebase if the review changes it) behind its own feature (name it in DESIGN.md). Do not push to backward-search's branch or paths: that claim is held until 23:29Z today and owns them.
+- For each block the backward-search filter cannot certify for a single-byte count, run construction from the runs front already produced, then pass once over `links` summing each dictionary word's post-RLE1 count of the byte. R2-C3 used `interval_rle::edited_length`.
+- Add a public line-count API, a line-numbered slice API (`lines(lo..hi)` or equivalent), and a `bzgrep -c '\\n'`-style use in the example.
+
+DESIGN.md has to price the named rival before any code. Backward search could certify the same blocks itself, with an exact count of the RLE1 count bytes equal to the query byte (a tighter alignment parse, which its record lists as a later iteration). If that is exact and cheaper than pass 1 to `links`, this claim is killed in the design note and nothing is built.
+
+Measure on whole files through the parallel path at 1 and 4 VM workers, in both builds.
+- Arms: backward search's i4 route (same answer); the composed route; the tape alone; and `decode_parallel` plus a count. Report Ir per output byte, per compressed byte and per decoded-equivalent byte, each labelled. No GB/s for bytes never produced.
+- Corpora: Wikidata ×4 and text ×4, plus one synthetic corpus that sweeps the uncertified fraction f from 0 to about 0.5, so that the crossover in f is measured, not assumed.
+- Any automatic choice of route switches on a measured property of the query and stream (the uncertified fraction), never on a CPU or corpus name.
+"""
+why = """
+Of the 18 December lane-(c) ideas, this is the only construction route left alive, and the only one whose exactness was already claimed on all 431 Wikidata blocks. The screen puts its value in a narrow place: the blocks where backward search has to fall back to a decode. Testing it there either gives backward search an exact, cheaper fallback, or closes the last construction-based deliverable route with a measured number.
+"""
+stop_test = """
+Kill rule (frozen at registration). Kill if the composed route's exact line-count wall time is more than 0.915 of backward search's i4 route, with the same answer and worker count, on whole Wikidata ×4. The VM decides at its full-worker cell, 4 workers, and may kill early. The i9 decides at 10 workers. Either build failing counts as a failure.
+- Also kill, in DESIGN.md and before any code, if the rival (backward search certifying the count bytes itself) is projected exact and cheaper.
+- A prototype that is not exact is killed, not reported as faster. Report every arm, worker count and the crossover in f, whatever the verdict.
+
+Blind-spot checks (registration test; DESIGN.md states them and the tests check them):
+- **Emission order.** A count is a sum over one BWT cycle, so order does not enter. Line-numbered slices are emitted in file order from decoded blocks, by backward search's existing route. Say how a slice that starts or ends inside a block is cut.
+- **Register pressure.** Report stack loads and stores in the links-scan loop, and in any changed construction code, in both builds.
+- **Exactness of the deliverable.**
+  - E1, RLE1: runs of 4, 5, 14, 255, 256 and 260 newlines; count bytes equal to 0x0A; runs split across dictionary words. Re-check R2-C3's claimed 431 of 431 against libbzip2; do not inherit it.
+  - E2, wrap: none for a count. State why.
+  - E3, seams: lines split across two or three blocks, and across a runt block, for slices.
+  - E4: multiple streams; empty and runt blocks; Fallback (non-Open) blocks with no tape, which take backward search's existing path.
+  - CRC: a tape-answered block is unverified, counted in `Stats::crc_unchecked`. `verify_all` must restore malformed-input behaviour identical to `decode` in kind, block and bit.
+
+Nearest dead ends:
+- #3661 c6 and R2-C6: pre-BWT counts are wrong under RLE1.
+- #3661 c2: the tape as the deliverable, killed on the CRC price.
+- #3661 c3 and R2-C1: grep on the tape, which still pays the chase.
+- backward-search's uncertified blocks: the direct comparator.
+What is new: the tape used only where backward search cannot certify, reusing its scan and front, with no chase and no spelling for a count.
+
+Prototype standard (owner, 18 December 2026, prototype batch 3; copied verbatim):
+- Built in the real decoder on its own branch behind a cargo feature, default off. It goes through the real parallel path, with a usable API, on whole files end to end. Not merged; the branch is the deliverable.
+- Starts with a one-page design note: mechanism, instruction and memory budget, frozen projector prediction.
+- Iterate to the best version. Stop when the gain stops moving or the kill rule fires.
+- Exact against libbzip2 on Wikidata ×4 and text_x4, plus malformed inputs. New unsafe code carries B5.
+- Default and 32-byte-aligned builds; nothing under the 8.5% floor is a win. Report instructions per output byte.
+- If the VM result clears the kill rule, queue one short i9 recipe per OPERATIONS.md with an `expect=` estimate.
+- No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name.
+- Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+
+Placement: branch `prototype/dictionary-line-index` on origin. DESIGN.md goes at research/explorations/dictionary-line-index/DESIGN.md, committed before the code, with the frozen prediction and the rival's price. The record lands on master under research/explorations/dictionary-line-index/ with a delta. The 32-byte-aligned build is RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'. "No stored sidecar or index" means nothing persisted beside the .bz2: a per-call count from the stream is the mechanism.
+"""
+done_when = "origin/prototype/dictionary-line-index holds the feature-gated route (real parallel path, line-count and line-slice API, example) at a pinned SHA, or DESIGN.md records a kill on the rival's price; research/explorations/dictionary-line-index/ holds DESIGN.md (frozen before code), the E1-E4 and malformed results, VM results in both builds at 1 and 4 workers, the crossover in the uncertified fraction, Ir per byte, spills, and the i9 read-back or a kill; a dead-ends row or a follow-up claim; a delta."
+premises = ["research/explorations/dictionary-line-index/SCREEN.md", "research/explorations/backward-search/README.md", "research/explorations/backward-search/results/check-wikidata.tsv", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "docs/journal/2026-12-18-projected-ideas/README.md", "research/explorations/projected-ideas/results/tape-census.tsv", "docs/journal/2026-12-18-performance-interface-and-ideation.md", "frontier/dead-ends.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3690", "https://github.com/lmmx/mibz2/pull/3689", "https://github.com/lmmx/mibz2/pull/3661", "frontier/claims/backward-search.toml"]

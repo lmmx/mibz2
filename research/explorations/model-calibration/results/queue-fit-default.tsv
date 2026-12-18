@@ -1,0 +1,9 @@
+# fit_queue.py run-20261218T105848Z default: L0 = 10.89 ns, S = 0.309 ns (capacity 3.24 requests a ns), rms relative error 0.0571
+# projectors option: --l3-queue 10.89:0.309
+k	clock_GHz	loader_ns	N_in_flight	probe_2MiB_ns	mva_ns	ratio_measured	ratio_mva
+1	5.294	nan	0.97	11.02	11.20	1.000	1.000
+2	5.289	12.82	8.65	11.30	11.28	1.025	1.007
+4	4.992	15.55	24.12	11.91	11.63	1.081	1.039
+6	4.894	15.01	39.49	12.92	13.02	1.172	1.162
+8	4.892	15.44	54.96	15.64	16.99	1.419	1.517
+10	4.881	20.96	71.04	24.55	21.95	2.228	1.960

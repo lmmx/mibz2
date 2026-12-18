@@ -1,0 +1,61 @@
+pattern	w	answer	rep	arm	ms	result	candidates	blocks
+Douglas Adams	4	count	0	baseline	820.70	0	0	0
+Douglas Adams	4	count	0	stream	528.11	0	0	0
+Douglas Adams	4	count	0	parallel	157.25	0	0	1724
+Douglas Adams	4	count	0	serial	237.78	0	0	1724
+Douglas Adams	4	count	1	serial	224.83	0	0	1724
+Douglas Adams	4	count	1	parallel	169.98	0	0	1724
+Douglas Adams	4	count	1	stream	520.61	0	0	0
+Douglas Adams	4	count	1	baseline	888.49	0	0	0
+Douglas Adams	4	count	2	baseline	764.23	0	0	0
+Douglas Adams	4	count	2	stream	501.66	0	0	0
+Douglas Adams	4	count	2	parallel	154.02	0	0	1724
+Douglas Adams	4	count	2	serial	213.38	0	0	1724
+Douglas Adams	4	count	3	serial	249.95	0	0	1724
+Douglas Adams	4	count	3	parallel	164.44	0	0	1724
+Douglas Adams	4	count	3	stream	528.45	0	0	0
+Douglas Adams	4	count	3	baseline	822.54	0	0	0
+Douglas Adams	4	count	4	baseline	919.54	0	0	0
+Douglas Adams	4	count	4	stream	527.64	0	0	0
+Douglas Adams	4	count	4	parallel	163.31	0	0	1724
+Douglas Adams	4	count	4	serial	206.90	0	0	1724
+Berlin	4	count	0	baseline	833.97	136	0	0
+Berlin	4	count	0	stream	560.25	136	0	0
+Berlin	4	count	0	parallel	182.89	136	48	1724
+Berlin	4	count	0	serial	250.49	136	48	1724
+Berlin	4	count	1	serial	218.96	136	48	1724
+Berlin	4	count	1	parallel	195.28	136	48	1724
+Berlin	4	count	1	stream	488.62	136	0	0
+Berlin	4	count	1	baseline	860.21	136	0	0
+Berlin	4	count	2	baseline	844.95	136	0	0
+Berlin	4	count	2	stream	598.03	136	0	0
+Berlin	4	count	2	parallel	255.39	136	48	1724
+Berlin	4	count	2	serial	260.95	136	48	1724
+Berlin	4	count	3	serial	274.31	136	48	1724
+Berlin	4	count	3	parallel	227.32	136	48	1724
+Berlin	4	count	3	stream	521.98	136	0	0
+Berlin	4	count	3	baseline	875.11	136	0	0
+Berlin	4	count	4	baseline	847.96	136	0	0
+Berlin	4	count	4	stream	477.14	136	0	0
+Berlin	4	count	4	parallel	172.89	136	48	1724
+Berlin	4	count	4	serial	267.60	136	48	1724
+"P31"	4	count	0	baseline	825.07	131592	0	0
+"P31"	4	count	0	stream	588.39	131592	0	0
+"P31"	4	count	0	parallel	616.12	131592	932	1724
+"P31"	4	count	0	serial	611.09	131592	932	1724
+"P31"	4	count	1	serial	616.92	131592	932	1724
+"P31"	4	count	1	parallel	555.46	131592	932	1724
+"P31"	4	count	1	stream	493.84	131592	0	0
+"P31"	4	count	1	baseline	821.95	131592	0	0
+"P31"	4	count	2	baseline	820.30	131592	0	0
+"P31"	4	count	2	stream	502.09	131592	0	0
+"P31"	4	count	2	parallel	466.77	131592	932	1724
+"P31"	4	count	2	serial	511.88	131592	932	1724
+"P31"	4	count	3	serial	505.52	131592	932	1724
+"P31"	4	count	3	parallel	511.15	131592	932	1724
+"P31"	4	count	3	stream	477.32	131592	0	0
+"P31"	4	count	3	baseline	804.86	131592	0	0
+"P31"	4	count	4	baseline	843.81	131592	0	0
+"P31"	4	count	4	stream	490.11	131592	0	0
+"P31"	4	count	4	parallel	501.82	131592	932	1724
+"P31"	4	count	4	serial	517.17	131592	932	1724

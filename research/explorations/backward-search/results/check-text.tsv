@@ -1,0 +1,25 @@
+pattern	route	count	ref_count	blocks	ref_blocks	lines	ref_lines	line_bytes_equal	candidates	hit_blocks	seam_decodes	line_decodes	runs	fell_back	nblocks	certified	verdict
+Douglas Adams	parallel/1	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	nocert/1	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	serial/1	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	verify_all/1	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	parallel/4	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	nocert/4	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	serial/4	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+Douglas Adams	verify_all/4	0	0	0	0	0	0	true	0	0	0	0	0	false	52	0	EXACT
+mathematically	parallel/1	7	7	7	7	7	7	true	7	7	0	0	0	false	52	7	EXACT
+mathematically	nocert/1	7	7	7	7	7	7	true	7	7	0	0	0	false	52	0	EXACT
+mathematically	serial/1	7	7	7	7	7	7	true	7	7	0	0	0	false	52	7	EXACT
+mathematically	verify_all/1	7	7	7	7	7	7	true	0	0	0	0	0	false	52	0	EXACT
+mathematically	parallel/4	7	7	7	7	7	7	true	7	7	0	0	0	false	52	7	EXACT
+mathematically	nocert/4	7	7	7	7	7	7	true	7	7	0	0	0	false	52	0	EXACT
+mathematically	serial/4	7	7	7	7	7	7	true	7	7	0	0	0	false	52	7	EXACT
+mathematically	verify_all/4	7	7	7	7	7	7	true	0	0	0	0	0	false	52	0	EXACT
+let 	parallel/1	240989	240989	52	52	240891	240891	true	52	52	1	0	0	false	52	12	EXACT
+let 	nocert/1	240989	240989	52	52	240891	240891	true	52	52	0	0	0	false	52	0	EXACT
+let 	serial/1	240989	240989	52	52	240891	240891	true	52	52	1	0	0	false	52	12	EXACT
+let 	verify_all/1	240989	240989	52	52	240891	240891	true	0	0	0	0	0	false	52	0	EXACT
+let 	parallel/4	240989	240989	52	52	240891	240891	true	52	52	1	0	0	false	52	12	EXACT
+let 	nocert/4	240989	240989	52	52	240891	240891	true	52	52	0	0	0	false	52	0	EXACT
+let 	serial/4	240989	240989	52	52	240891	240891	true	52	52	1	0	0	false	52	12	EXACT
+let 	verify_all/4	240989	240989	52	52	240891	240891	true	0	0	0	0	0	false	52	0	EXACT

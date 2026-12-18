@@ -1,0 +1,133 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index d066da6d9c..74995fdebb 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -104,7 +104,7 @@ mod huff;
+ pub mod itrace;
+ pub mod mtf;
+ // the open kernel, the workers' kernel wherever `LazyCells` ran (`bwt::OpenCells`)
+-mod open;
++pub(crate) mod open;
+ // (research only, `census`: the open kernel's blocks' structure, block by block)
+ #[cfg(feature = "census")]
+ #[doc(hidden)]
+@@ -1313,3 +1313,8 @@ impl Scratch<open::SeqRouted> {
+         self.inverse.open_capped()
+     }
+ }
++
++/// throwaway census (instruction-count-ideation round 3)
++pub fn icr3_census() -> [u64; 64] {
++    std::array::from_fn(|i| crate::open::endpoint::out_scratch_flat::ICR3[i].swap(0, std::sync::atomic::Ordering::Relaxed))
++}
+diff --git a/src/open.rs b/src/open.rs
+index 24e0b11f6e..e559641c7c 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -2552,7 +2552,7 @@ fn records_of(l: &[u8]) -> Vec<u16> {
+     recs
+ }
+ 
+-mod endpoint;
++pub(crate) mod endpoint;
+ pub(crate) mod interval_rle;
+ mod lanes;
+ #[cfg(feature = "out-scratch-flat")]
+diff --git a/src/open/endpoint.rs b/src/open/endpoint.rs
+index c138a31a0d..975298a4fe 100644
+--- a/src/open/endpoint.rs
++++ b/src/open/endpoint.rs
+@@ -867,7 +867,7 @@ impl Kernel {
+ #[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
+ mod compact_flat;
+ #[cfg(feature = "out-scratch-flat")]
+-mod out_scratch_flat;
++pub(crate) mod out_scratch_flat;
+ 
+ #[cfg(feature = "a6b-endpoint-redesign")]
+ mod redesign {
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 93b4d10486..41d3aabdad 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -23,6 +23,9 @@
+ // endpoint's scope keeps every name it used resolving to the same item
+ use super::*;
+ 
++pub(crate) static ICR3: [std::sync::atomic::AtomicU64; 64] = [const { std::sync::atomic::AtomicU64::new(0) }; 64];
++#[inline(always)]
++fn icr3(i: usize, v: u64) { ICR3[i].fetch_add(v, std::sync::atomic::Ordering::Relaxed); }
+ const FLAT_SPACE: usize = 1 << 19; // 512 KiB
+ const FLAT_MASK: u32 = (FLAT_SPACE as u32) - 1;
+ const FLAT_ESC: usize = 8191;
+@@ -89,6 +92,7 @@ impl<'a> FlatSlice<'a> {
+         let (a, m) = self.get(x);
+         let (b, n) = self.get(y);
+         let len = m + n;
++        icr3(30, 1); icr3(31, len as u64); if m <= INLINE && n <= INLINE { icr3(32, 1); } if len <= 16 { icr3(33,1);} if len <= 7 { icr3(34,1);}
+         let prefix = if len >= FLAT_ESC { 4 } else { 0 };
+         let stop = self.stop + len + prefix;
+         if stop > self.limit {
+@@ -240,7 +244,7 @@ impl Kernel {
+             e.append_to(&mut order[1], id, 1);
+             e.append_to(&mut terminals[0], id, 0);
+         }
+-        stats.open_nodes = e.nodes as usize - 1;
++        stats.open_nodes = e.nodes as usize - 1; icr3(40, 1); icr3(41, ns as u64); icr3(42, e.nodes as u64 - 1);
+         for side in 0..2 {
+             e.close(side, terminals[side], order[side]);
+         }
+@@ -513,6 +517,14 @@ impl Kernel {
+             e.close(side, terminals[side], order[side]);
+         }
+         let (mut remaining, mut steps) = (n, 0);
++        if let Ok(path) = std::env::var("ICR3_DUMP") {
++            use std::io::Write;
++            let words = L::STRIDE * e.nodes as usize;
++            let mut f = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++            let hdr = [L::STRIDE as u32, e.nodes, n, e.tape.v.len() as u32, (widest > CERTIFIED_WIDTH) as u32];
++            for h in hdr { f.write_all(&h.to_le_bytes()).unwrap(); }
++            for w in &e.a[..words] { f.write_all(&w.to_le_bytes()).unwrap(); }
++        }
+         let spirals = widest > CERTIFIED_WIDTH;
+         stats.spirals = spirals;
+         if spirals {
+@@ -674,7 +686,7 @@ impl Kernel {
+                     }
+                     code
+                 };
+-                bands.push(Band::new(k + width, dst, code));
++                bands.push(Band::new(k + width, dst, code)); icr3(43, 1); if wlen >= INLINE { icr3(44,1); } else if wlen > 0 { icr3(45,1);} 
+                 in_node += width;
+                 k += width;
+                 if in_node == node_width {
+@@ -823,9 +835,21 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
+ 
+     fn eliminate<const SPIRALS: bool>(&mut self, remaining: &mut u32, steps: &mut usize) {
+         let (mut left, mut taken) = (*remaining, *steps);
++        let mut last_t: u32 = 9; let mut run: u64 = 0;
+         while left != 0 && !self.tape.failed {
+             let (x, y) = (L::prev(self.a, 0, 0), L::prev(self.a, 0, 1));
+             let (aw, bw) = (self.width(x), self.width(y));
++            {
++                let t: u32 = if x == y { 2 } else if aw == bw { 3 } else if aw < bw { 0 } else { 1 };
++                icr3(0, 1); icr3(1 + t as usize, 1);
++                if x != y { if self.word(x) == 0 { icr3(5, 1); } if self.word(y) == 0 { icr3(6, 1); } }
++                if t == last_t && t < 2 { run += 1; } else {
++                    if run > 0 { let b = match run { 1 => 0, 2 => 1, 3 => 2, 4 => 3, 5..=8 => 4, 9..=16 => 5, _ => 6 }; icr3(10 + b, 1); icr3(20 + b, run); }
++                    run = if t < 2 { 1 } else { 0 };
++                }
++                last_t = t;
++                if SPIRALS { icr3(7, 1); }
++            }
+             if SPIRALS && x != y {
+                 if aw > bw && L::prev(self.a, y, 1) == x && (aw - 1) / bw >= 2 {
+                     let q = (aw - 1) / bw;
+@@ -877,6 +901,7 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
+                 self.set_width(x, aw - w);
+             }
+         }
++        if run > 0 { let b = match run { 1 => 0, 2 => 1, 3 => 2, 4 => 3, 5..=8 => 4, 9..=16 => 5, _ => 6 }; icr3(10 + b, 1); icr3(20 + b, run); }
+         (*remaining, *steps) = (left, taken);
+     }
+ }

@@ -1,0 +1,9 @@
+# lazy (v0.5.1) whole decodes, 10 workers sharing L3, F = 0.1307: mean per-worker replay cycles against a fixed L3 latency (--l3-latency)
+l3_cycles	mean_cycles
+65	4866468
+75	5228431
+90	5779315
+110	6541932
+130	7336819
+156	8388256
+180	9367726

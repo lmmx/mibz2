@@ -1,0 +1,9 @@
+# fit_queue.py run-20261218T105848Z jcc32: L0 = 10.87 ns, S = 0.302 ns (capacity 3.31 requests a ns), rms relative error 0.0656
+# projectors option: --l3-queue 10.87:0.302
+k	clock_GHz	loader_ns	N_in_flight	probe_2MiB_ns	mva_ns	ratio_measured	ratio_mva
+1	5.295	nan	0.97	11.02	11.17	1.000	1.000
+2	5.292	12.80	8.65	11.04	11.25	1.002	1.007
+4	4.992	15.49	24.12	11.92	11.58	1.082	1.037
+6	4.894	15.03	39.49	13.15	12.84	1.193	1.150
+8	4.893	15.53	54.97	15.03	16.61	1.364	1.487
+10	4.883	21.24	71.05	24.20	21.46	2.196	1.921
