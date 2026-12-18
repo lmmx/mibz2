@@ -20,6 +20,15 @@ two arenas a worker throttle the decode). At 1 worker resident is near parity an
 the claim's VM rule **`none` and `tok` are killed early** (cells at 1 worker beyond the floor;
 see "Verdicts"), and `hash` and `nl` go to the i9, which decides them at 10 workers.
 
+**i9 read-back (10 workers; [i9/READBACK.md](i9/READBACK.md)).** Frozen verdict **KEEP** for
+the hash (0.582 / 0.576 of decode-then-consume, default / aligned) and the newline index
+(0.636 / 0.644); `none` and `tok` were failed at the VM stage. All 25 deliverables are exact.
+Resident decode is no faster than the shipped lent API: `res:2`/`lent` is 1.014–1.022 for both
+deciding consumers in both builds ([resident-vs-lent](../resident-vs-lent/README.md)). The gain
+is the absent destination. The arena costs 0.6–2%, in-worker consumption adds nothing for hash
+and nl, and fill-free construction is unpriced. Owner direction: no production qualification;
+a post-mortem and attribution follow under `worker-resident-decode-followup`.
+
 ## The prototype (branch `prototype/worker-resident-decode`)
 
 - [`src/parallel/resident.rs`](https://github.com/lmmx/mibz2/blob/prototype/worker-resident-decode/src/parallel/resident.rs),

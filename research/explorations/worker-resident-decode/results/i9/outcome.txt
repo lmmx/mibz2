@@ -1,0 +1,1 @@
+KEEP: resident/decode-then-consume wall at 10 workers (rule <= 0.915 in both builds, per consumer): kept 2 of 4: hash (default 0.5822, jcc32 0.5759); nl (default 0.6357, jcc32 0.6436); none (default 0.7649, jcc32 0.7753) [failed at the VM stage]; tok (default 0.9072, jcc32 0.8948) [failed at the VM stage]
