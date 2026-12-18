@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Bind the returned bench-cross-stage-spell-direct-i9 bundle (origin/evidence 0bf9daf5, attempt 20261216T114105Z-00c6424c7273) to its existing HOLD/negative readback: re-verify the bundle SHA-256 and the frozen score.py verdict, and record a disposition delta citing the exact bundle so it is no longer sensed returned-unread. No new measurement."
 checkpoint = "research/cross-stage-whole-output-survival"
 base = "e1f06c29500b91aaffcb96991ea312517b7a12c8"
-released = false
+released = true
