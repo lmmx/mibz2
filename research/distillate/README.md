@@ -262,8 +262,9 @@ byte-for-byte the same at v0.5.0 and v0.5.1: identical traces.
 **Why, diagnosed after the comparison (none of it is a prediction).**
 1. **A cliff, and the release sits on it.** Priced at each worker count, Open at v0.5.9 costs
    515, 510, 518, 615, 814, 1,030 and 1,202 µs of memory time a block for 1 to 7 workers; v0.5.10
-   stays at 490–550 µs up to 5 workers and reaches 779 µs at 7. The difference between the
-   kernels is zero at four workers and 423 µs at seven. The measured savings (111 and 232 µs)
+   stays at 490–550 µs up to 5 workers and reaches 779 µs at 7. Priced as `max(t_mem, t_ins)`,
+   the kernels' difference is −39 µs at four workers (the diet's extra instructions), 60 at
+   five, 276 at six and 423 at seven. The measured savings (111 and 232 µs)
    sit where five to six workers are decoding Open blocks at once. In the projection all `n`
    workers decode full Open blocks in lockstep; in the real pool 198 of 431 blocks are not Open,
    and workers wait. **The size of 0.5.10's gain is mostly a question of how many workers overlap,
