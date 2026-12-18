@@ -376,13 +376,20 @@ pub fn decode_with<C: Consumer>(
     }
     let cell = Arc::new(Mutex::new(Some(consumer)));
     let threads = threads.max(1);
-    let dec = StreamDecoder::resident_with::<super::super::bwt::OpenCells>(
-        threads,
+    let (slots, k, shell) = (
         SLOTS_PER_THREAD * threads,
         Kernels::detect(),
-        w,
         Box::new(Shell(cell.clone())),
     );
+    // the workers' kernel as `StreamDecoder::new`'s plain workers would have it at this count
+    // (iteration 3): lazy letters (`OpenCells`) where its plan is lazy or open at full count,
+    // `Cells` otherwise (iteration 1 used `OpenCells` at every count, slower on text at 1)
+    let plan = Plan::for_threads(threads);
+    let dec = if plan.lazy() || plan.open_at_full_count(threads, false) || resident_force_open() {
+        StreamDecoder::resident_with::<super::super::bwt::OpenCells>(threads, slots, k, w, shell)
+    } else {
+        StreamDecoder::resident_with::<super::super::bwt::Cells>(threads, slots, k, w, shell)
+    };
     let res = std::thread::scope(|s| {
         s.spawn(|| {
             for c in data.chunks(4 << 20) {
@@ -407,6 +414,11 @@ pub fn decode_with<C: Consumer>(
         .take()
         .expect("the consumer, once");
     Ok((c, stats))
+}
+
+/// (ablation) iteration 1's kernel choice, `OpenCells` at every count
+fn resident_force_open() -> bool {
+    std::env::var_os("MIBZ2_RESIDENT_OPEN_ALWAYS").is_some()
 }
 
 /// [`decode_with`] with two arenas a worker (the design's default)
