@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T19:56:29Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Batch 3 (#3692). Owner bound: unheld, unblocked items = 6 (model-calibration, resident-vs-lent, dictionary-line-index, instruction-count-ideation, worker-resident-decode returned-unread readback, backward-search #3689 review); no CODE RED remedy eligible. All 6 started, no refusal; each told only take one. Custody deadline 19:56:29Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-18T17:56:29Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-18T17:56:29Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-18T17:57:04Z"
 }
