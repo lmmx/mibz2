@@ -5,11 +5,11 @@
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "amendment #3679 merged 33ce8289; peers 1, 6, 25 and 26 verified and archived; native archives=24; verified terminal retirements=20; outstanding custody=6",
+  "reason": "custody deadline 13:16:57Z reached. native archives=24; verified terminal retirements=20; outstanding custody=6. Exceptions, still running with their own live holds and wakes, left unarchived and not killed: peer 2 (consume-in-worker-cache handoff, PR #3683, releases hold after merge), peer 4 (PR awaiting starved CI), peer 9 (PR #3681 review fixes; then takes worker-resident-decode per #3679), peer 10 (reconcile-screens PR, awaiting rust/python CI), peer 12 (walk-phase-admission, merging at 29fd8943), peer 18 (#3505 awaiting re-review; hold to 19:22Z, handoff planned ~17:30Z). Each departs itself through swarm.py.",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-18T13:08:17Z"
+  "updated_at": "2026-12-18T13:14:34Z"
 }
