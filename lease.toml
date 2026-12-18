@@ -1,10 +1,10 @@
-id = "performance-interface-and-ideation"
+id = "synthesise"
 holder = "claude"
 instance = "2262ba280120382f"
-session = "636259d42946"
-claimed_at = "2026-12-18T11:26:11+00:00"
-expires = "2026-12-18T19:26:11+00:00"
-owned_paths = ["docs/site/blog/2026-12-18-performance-interface-and-ideation.md"]
+session = "fddbca9d40d7"
+claimed_at = "2026-12-18T11:26:20+00:00"
+expires = "2026-12-18T19:26:20+00:00"
+owned_paths = []
 mechanisms = []
 base = "10ad154a8970007c8805469679ef1410080c724f"
 released = false
