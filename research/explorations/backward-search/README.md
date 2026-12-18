@@ -6,6 +6,13 @@ branch is the deliverable. [DESIGN.md](DESIGN.md) (`730d07fc`, committed before 
 the mechanism, the exactness argument and the frozen projection. [QUERIES.md](QUERIES.md) names
 `text_x4`'s queries; it was committed before any timing on that corpus.*
 
+> **Status, 18 December 2026 (evening): dropped, out of scope.** The owner refocused the
+> programme on full-decode throughput; grep-style and changed-deliverable work is out of scope.
+> What follows is an exploratory note: the VM result below qualifies nothing. The i9 recipe
+> `bench-backward-search-i9` was never queued and will not be run, and its review is cancelled.
+> The prototype stays as pushed on `prototype/backward-search` at `232438365a` (draft #3689,
+> not merged).
+
 ## What it does
 
 `mibz2::search::{count, blocks, lines}` answer a substring query over a whole .bz2. They return
@@ -171,9 +178,8 @@ driven by [i9.py](i9.py)) is the one short i9 recipe that the prototype standard
 VM clears the rule. It covers both builds, 10 and 4 workers, count and lines, three
 selectivities, both corpora, seven reps, and the frozen verdict at 10 workers. `expect=15m`.
 
-Its queue entry and ready tag wait for the recipe's independent review (OPERATIONS.md: frozen,
-reviewed and green); the next action is recorded in the delta. Until the i9 reads back, the
-verdict is the VM's.
+Not queued: the claim was dropped before the recipe's review (see the status note above). The
+only verdict is the VM's, as an exploratory note.
 
 ## Reproduce
 

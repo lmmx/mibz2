@@ -1,5 +1,5 @@
 id = "worker-resident-decode-followup"
-title = "After worker-resident-decode: production qualification if it clears its kill rule, else a post-mortem on whether first touch explains the 4-to-7-worker cliff"
+title = "After worker-resident-decode: post-mortem and attribution (arena, fill-free construction, in-cache consumer, lent's share) and whether first touch explains the 4-to-7-worker cliff; no production qualification"
 kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
@@ -9,6 +9,8 @@ owned_paths = ["research/explorations/worker-resident-decode-followup/"]
 mechanisms = ["worker-resident-decode-followup"]
 needs_louis = ""
 question = """
+Owner direction, 18 December 2026 (evening, after the i9 run; replaces the choice between Branch A and Branch B below): the readback is recorded as "resident decode passes its frozen rule for hash and newline but is not faster than lent" (#3693: res:2/lent 1.014-1.022 at 10 workers). Branch A, production qualification, is not to be taken. The follow-up is the post-mortem and attribution only, research: split the measured gain over decode-then-consume between the reused arena, fill-free construction (KILL #3678 stands: priced from its record, not rebuilt), the in-cache consumer, and lent's own share (what the shipped lent API already recovers), from the i9 bundle's arms (res:0, res:2, lent, base) and fault and DRAM counts, then answer Branch B's first-touch question for the 4-to-7-worker cliff. Same evening the owner refocused the programme on full-decode throughput: scope the post-mortem to what it says about full decode (the cliff, first touch, lent's share); consumer-delivery design is out of scope. The unblock condition below is unchanged.
+
 Owner direction, 18 December 2026 (prototype batch 2, deferred: registered blocked, not launched).
 
 Unblock condition (exact): frontier/claims/worker-resident-decode.toml on origin/master has status "done" or "dropped", with its delta merged. Its hold (claude-code, lease to 2026-12-18T21:24Z) and its draft PR #3685 belong to its holder until then; do not touch its paths (research/explorations/worker-resident-decode/, branch prototype/worker-resident-decode) or wait on it. A lapsed lease alone is not the unblock condition: the claim's status is. Then admit this claim to open through the ordinary route, within max_open_claims, and take exactly one of the two branches below, chosen by the flagship's recorded verdict.

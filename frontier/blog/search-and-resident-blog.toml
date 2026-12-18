@@ -4,7 +4,7 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 2
-status = "blocked"
+status = "dropped"
 owned_paths = []
 needs_louis = ""
 stage = "idea"
@@ -15,6 +15,8 @@ evidence = [
   "research/explorations/worker-resident-decode/README.md",
 ]
 question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. Not to be written: both of its subjects change the deliverable. Worker-resident decode's i9 readback is still recorded (no faster than lent), but it is not blog news under this direction.
+
 Owner direction, 18 December 2026 (prototype batch 3, item 5). Blocked until both i9 recipes have been read back: `bench-backward-search-i9` (claim backward-search) and `bench-worker-resident-decode-i9` (claim worker-resident-decode). Each readback must be merged on master, with the claim's record carrying the i9 verdict.
 
 Then write one post for outside readers on what changing the deliverable did for mibz2: counting, extracting and consuming without producing the whole output. It needs:

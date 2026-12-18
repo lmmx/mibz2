@@ -4,11 +4,13 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "done"
+status = "dropped"
 owned_paths = ["research/explorations/dictionary-line-index/"]
 mechanisms = ["program-dictionary-newline-count"]
 needs_louis = ""
 question = """
+Owner direction, 18 December 2026 (evening refocus on full-decode throughput; grep-style and changed-deliverable work out of scope): dropped. Reason: out of scope: owner wants full-decode throughput. It had already been killed before code (#3695: the rival, backward search certifying count bytes, costs about 0.66 against the tape's 0.83); that record stands.
+
 Owner direction, 18 December 2026 (prototype batch 3, item 2; start now). Build an exact newline index from each block's Program dictionary and tape, then a line count and line-numbered access, without spelling the output. This is the construction-based route of Neon round 2's R2-C3 (docs/journal/2026-12-18-neon-projected-ideas-round2.md), the one lane-(c) idea that neither 18 December screen killed: the tape holds about 0.127 entries per output byte (block 85: 101,980 links) and the dictionary about 56 KiB (1,575 words).
 
 Registration screen (research/explorations/dictionary-line-index/SCREEN.md; paper, from Cachegrind stage counts for block 85 and backward search's returned checks at 23243836). It was run against a full decode and against backward search, as the owner required, and it passes for one named class only.
