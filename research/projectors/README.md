@@ -131,15 +131,19 @@ All transforms operate strictly on `dstl 1` records, stages, regions and cache g
 
 ## Known limits
 
-- **A spilled line is priced as a demand load that waits.** On the i9 the count is right but the
-  price is not: under sharing, Open's spill to DRAM matched the cache projector's LRU count
-  (0.98–1.25×), but cost nearly no cycles, because the hardware fetched almost all of it ahead of
-  demand (six to thirteen times fewer loads waited on DRAM than in the model). `--prefetch stream` moves the
-  price the right way. Its size is not validated (research/distillate/README.md, the i9 run).
-- **Latency against busy cores comes from a probe whose load is heavier than a decoder's.**
-  `--l3-ns` takes the measured curve, but the probe's busy cores make about 1.8 times a decoding
-  worker's L3 references. Read at the number of workers, the curve over-prices the walk with ten
-  workers by 54%. The curve's axis should be L3 request rate, which no projector counts yet.
+- **A spilled line's price is calibrated, its exposure is not general.** On the i9 the spill count
+  is right (0.98–1.25× the LRU count) and nearly free in cycles, because the prefetchers fetch
+  it ahead of demand. `--dram-exposed 0.131`, fitted on measurement 1, prices it
+  (research/explorations/model-calibration). `--prefetch stream` charges three to five times
+  measurement 1 and is not a calibration. F is fitted on Open kernels at 6 and 7 workers only.
+- **How much of a loaded L3 latency a kernel waits on is not modelled.** `--l3-queue` gives the
+  loaded latency from the requests in flight, but the replay charges it through twelve fill
+  buffers and in-order retirement. That over-prices Open's walk at ten workers by 61% while the
+  lazy kernel needs at least half the charge: no L3 axis holds both
+  (model-calibration's verdict). The demand unit (`--queue-scale`) is also open: the probe
+  loaders' own `llc_ref` was not measured.
+- **Settlement is a computed stage when asked** (`--computed settle=0.8803:3.305`, 48.9 µs a
+  full block at 4.9 GHz). Without it the latency projector misses that fixed cost per block.
 - **True LRU spills cleanly past capacity**; real last levels' replacement is adaptive and not
   public. On the i9 it was close enough for Open's spill counts.
 - **Logs from Valgrind's Lackey carry no dependences**, so their span is not measured and their
