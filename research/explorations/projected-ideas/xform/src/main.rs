@@ -87,11 +87,29 @@ impl Sel {
             if c == "every" || c.is_empty() {
                 continue;
             }
-            let (k, v) = c.split_once('=').unwrap_or_else(|| panic!("bad condition {c}"));
+            let (k, v) = c
+                .split_once('=')
+                .unwrap_or_else(|| panic!("bad condition {c}"));
             match k {
                 "stage" => sel.stages = Some(v.split('|').map(String::from).collect()),
-                "kind" => sel.kind = Some(if v == "load" { 0 } else if v == "store" { 1 } else { panic!("kind {v}") }),
-                "region" => sel.region = Some(l.regions.iter().find(|g| g.name == v).unwrap_or_else(|| panic!("no region {v}")).clone()),
+                "kind" => {
+                    sel.kind = Some(if v == "load" {
+                        0
+                    } else if v == "store" {
+                        1
+                    } else {
+                        panic!("kind {v}")
+                    })
+                }
+                "region" => {
+                    sel.region = Some(
+                        l.regions
+                            .iter()
+                            .find(|g| g.name == v)
+                            .unwrap_or_else(|| panic!("no region {v}"))
+                            .clone(),
+                    )
+                }
                 "range" => {
                     let (a, b) = v.split_once('-').unwrap();
                     sel.range = Some((hex(a), hex(b)));
@@ -103,7 +121,10 @@ impl Sel {
                 _ => panic!("unknown condition {k}"),
             }
         }
-        assert!(sel.off.is_none() || sel.region.is_some(), "off= needs region=");
+        assert!(
+            sel.off.is_none() || sel.region.is_some(),
+            "off= needs region="
+        );
         sel
     }
     fn hit(&self, l: &Log, r: &Rec) -> bool {
@@ -151,7 +172,13 @@ fn retain(l: &mut Log, keep: &[bool]) {
     let mut out = Vec::with_capacity(l.recs.len());
     for (i, r) in l.recs.iter().enumerate() {
         // where this record's address really came from, in the new numbering
-        let dep = if r.dep == NONE { NONE } else if idx[r.dep as usize] != NONE { idx[r.dep as usize] } else { inherited[r.dep as usize] };
+        let dep = if r.dep == NONE {
+            NONE
+        } else if idx[r.dep as usize] != NONE {
+            idx[r.dep as usize]
+        } else {
+            inherited[r.dep as usize]
+        };
         if keep[i] {
             idx[i] = out.len() as u32;
             let mut r = *r;
@@ -166,7 +193,10 @@ fn retain(l: &mut Log, keep: &[bool]) {
 
 fn apply(l: &mut Log, op: &str) {
     let parts: Vec<&str> = op.splitn(3, ':').collect();
-    let (verb, sel) = (parts[0], Sel::parse(l, parts.get(1).copied().unwrap_or("every")));
+    let (verb, sel) = (
+        parts[0],
+        Sel::parse(l, parts.get(1).copied().unwrap_or("every")),
+    );
     match verb {
         "drop" => {
             let keep: Vec<bool> = l.recs.iter().map(|r| !sel.hit(l, r)).collect();
@@ -193,12 +223,21 @@ fn apply(l: &mut Log, op: &str) {
                 }
             }
             // a moved structure leaves the region list: regions are documentation here
-            l.regions = vec![Region { id: 0, name: "address-space".into(), base: 0, bytes: 1 << 62 }];
+            l.regions = vec![Region {
+                id: 0,
+                name: "address-space".into(),
+                base: 0,
+                bytes: 1 << 62,
+            }];
         }
         "lines" => {
             let mut last = u64::MAX;
             let mut keep = vec![true; l.recs.len()];
-            let hits: Vec<bool> = l.recs.iter().map(|r| r.kind == 1 && sel.hit(l, r)).collect();
+            let hits: Vec<bool> = l
+                .recs
+                .iter()
+                .map(|r| r.kind == 1 && sel.hit(l, r))
+                .collect();
             for (i, r) in l.recs.iter_mut().enumerate() {
                 if !hits[i] {
                     continue;
@@ -249,14 +288,17 @@ fn apply(l: &mut Log, op: &str) {
     l.meta.push(("xform".into(), op.to_string()));
 }
 
-
 fn count(l: &Log, sel: &Sel) -> (u64, u64, u64, u64, u64) {
     let (mut n, mut ld, mut st, mut bytes) = (0u64, 0u64, 0u64, 0u64);
     let mut lines = std::collections::HashSet::new();
     for r in &l.recs {
         if sel.hit(l, r) {
             n += 1;
-            if r.is_load() { ld += 1 } else { st += 1 }
+            if r.is_load() {
+                ld += 1
+            } else {
+                st += 1
+            }
             bytes += u64::from(r.size);
             let (a, b) = r.lines();
             for x in a..=b {
@@ -275,7 +317,8 @@ fn clusters(l: &Log, gap: u64) {
     for r in &l.recs {
         let (a, b) = r.lines();
         for x in a..=b {
-            per.entry(x).or_insert_with(|| vec![[0, 0]; ns])[usize::from(r.stage)][usize::from(r.kind)] += 1;
+            per.entry(x).or_insert_with(|| vec![[0, 0]; ns])[usize::from(r.stage)]
+                [usize::from(r.kind)] += 1;
         }
     }
     println!("cluster\tlo\thi\tKiB\tstage\tlines\tloads\tstores");
@@ -300,14 +343,33 @@ fn clusters(l: &Log, gap: u64) {
     for (i, (lo, hi, v)) in groups.iter().enumerate() {
         for (s, (lines, c)) in v.iter().enumerate() {
             if *lines > 0 {
-                println!("{i}\t{:#x}\t{:#x}\t{:.1}\t{}\t{}\t{}\t{}", lo * LINE, (hi + 1) * LINE, ((hi - lo + 1) * LINE) as f64 / 1024.0, l.stages[s], lines, c[0], c[1]);
+                println!(
+                    "{i}\t{:#x}\t{:#x}\t{:.1}\t{}\t{}\t{}\t{}",
+                    lo * LINE,
+                    (hi + 1) * LINE,
+                    ((hi - lo + 1) * LINE) as f64 / 1024.0,
+                    l.stages[s],
+                    lines,
+                    c[0],
+                    c[1]
+                );
             }
         }
     }
 }
 
 fn cat(paths: &[String]) -> Log {
-    let mut out = Log { meta: vec![], regions: vec![Region { id: 0, name: "address-space".into(), base: 0, bytes: 1 << 62 }], stages: vec![], recs: vec![] };
+    let mut out = Log {
+        meta: vec![],
+        regions: vec![Region {
+            id: 0,
+            name: "address-space".into(),
+            base: 0,
+            bytes: 1 << 62,
+        }],
+        stages: vec![],
+        recs: vec![],
+    };
     for p in paths {
         let l = load(p);
         let off = out.recs.len() as u32;
@@ -334,7 +396,20 @@ fn cat(paths: &[String]) -> Log {
 }
 
 fn zip(a: &Log, b: &Log, off: u64) -> Log {
-    let mut out = Log { meta: vec![("zip".into(), "two logs interleaved one record each in turn".into())], regions: vec![Region { id: 0, name: "address-space".into(), base: 0, bytes: 1 << 62 }], stages: a.stages.clone(), recs: vec![] };
+    let mut out = Log {
+        meta: vec![(
+            "zip".into(),
+            "two logs interleaved one record each in turn".into(),
+        )],
+        regions: vec![Region {
+            id: 0,
+            name: "address-space".into(),
+            base: 0,
+            bytes: 1 << 62,
+        }],
+        stages: a.stages.clone(),
+        recs: vec![],
+    };
     let smap: Vec<u8> = b
         .stages
         .iter()
@@ -351,14 +426,22 @@ fn zip(a: &Log, b: &Log, off: u64) -> Log {
     while i < a.recs.len() || j < b.recs.len() {
         if i < a.recs.len() {
             let mut r = a.recs[i];
-            r.dep = if r.dep == NONE { NONE } else { ia[r.dep as usize] };
+            r.dep = if r.dep == NONE {
+                NONE
+            } else {
+                ia[r.dep as usize]
+            };
             ia[i] = out.recs.len() as u32;
             out.recs.push(r);
             i += 1;
         }
         if j < b.recs.len() {
             let mut r = b.recs[j];
-            r.dep = if r.dep == NONE { NONE } else { ib[r.dep as usize] };
+            r.dep = if r.dep == NONE {
+                NONE
+            } else {
+                ib[r.dep as usize]
+            };
             r.addr += off;
             r.stage = smap[usize::from(r.stage)];
             ib[j] = out.recs.len() as u32;
@@ -372,7 +455,10 @@ fn zip(a: &Log, b: &Log, off: u64) -> Log {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     match a.get(1).map(|s| s.as_str()) {
-        Some("clusters") => clusters(&load(&a[2]), a.get(3).map_or(1 << 20, |g| g.parse().unwrap())),
+        Some("clusters") => clusters(
+            &load(&a[2]),
+            a.get(3).map_or(1 << 20, |g| g.parse().unwrap()),
+        ),
         Some("apply") => {
             let mut l = load(&a[2]);
             for op in &a[4..] {
@@ -381,7 +467,14 @@ fn main() {
             write(&l, &a[3]);
         }
         Some("cat") => write(&cat(&a[3..]), &a[2]),
-        Some("zip") => write(&zip(&load(&a[3]), &load(&a[4]), a.get(5).map_or(1 << 44, |o| hex(o))), &a[2]),
+        Some("zip") => write(
+            &zip(
+                &load(&a[3]),
+                &load(&a[4]),
+                a.get(5).map_or(1 << 44, |o| hex(o)),
+            ),
+            &a[2],
+        ),
         Some("count") => {
             let l = load(&a[2]);
             let sel = Sel::parse(&l, a.get(3).map_or("every", |s| s.as_str()));

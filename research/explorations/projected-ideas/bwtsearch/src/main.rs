@@ -28,8 +28,14 @@ unsafe fn masks(l: &[u8], c: u8, bits: &mut [u64]) {
     let chunks = l.len() / 64;
     for w in 0..chunks {
         let p = l.as_ptr().add(64 * w);
-        let a = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_loadu_si256(p as *const __m256i), v)) as u32 as u64;
-        let b = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_loadu_si256(p.add(32) as *const __m256i), v)) as u32 as u64;
+        let a = _mm256_movemask_epi8(_mm256_cmpeq_epi8(
+            _mm256_loadu_si256(p as *const __m256i),
+            v,
+        )) as u32 as u64;
+        let b = _mm256_movemask_epi8(_mm256_cmpeq_epi8(
+            _mm256_loadu_si256(p.add(32) as *const __m256i),
+            v,
+        )) as u32 as u64;
         bits[w] = a | (b << 32);
     }
     let mut last = 0u64;
@@ -60,7 +66,11 @@ impl Rank {
     #[inline]
     fn rank(&self, i: usize) -> u32 {
         let (w, b) = (i / 64, i % 64);
-        let low = if b == 0 { 0 } else { (self.bits[w] << (64 - b)).count_ones() };
+        let low = if b == 0 {
+            0
+        } else {
+            (self.bits[w] << (64 - b)).count_ones()
+        };
         self.before[w] + low
     }
 }
@@ -76,7 +86,10 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let data = std::fs::read(&a[1]).unwrap();
     let reps: usize = a[2].parse().unwrap();
-    let pats: Vec<Vec<u8>> = a[3..].iter().map(|s| s.replace("\\n", "\n").into_bytes()).collect();
+    let pats: Vec<Vec<u8>> = a[3..]
+        .iter()
+        .map(|s| s.replace("\\n", "\n").into_bytes())
+        .collect();
     let mut bytes: Vec<u8> = pats.iter().flatten().copied().collect();
     bytes.sort();
     bytes.dedup();
@@ -96,8 +109,11 @@ fn main() {
         let t = Instant::now();
         let ev = sc.next(std::mem::take(&mut spent)).unwrap();
         let scan_ns = t.elapsed().as_nanos();
-        let Event::Block { symbols: b, .. } = ev else { break };
-        let (mut mtf_ns, mut rank_ns, mut search_ns, mut dec_ns) = (u128::MAX, u128::MAX, u128::MAX, u128::MAX);
+        let Event::Block { symbols: b, .. } = ev else {
+            break;
+        };
+        let (mut mtf_ns, mut rank_ns, mut search_ns, mut dec_ns) =
+            (u128::MAX, u128::MAX, u128::MAX, u128::MAX);
         let mut found = vec![0u64; pats.len()];
         for _ in 0..reps {
             let mut counts = [0u32; 256];
@@ -131,7 +147,10 @@ fn main() {
             decode_block(&b, k, &mut s, &mut out).unwrap();
             dec_ns = dec_ns.min(t.elapsed().as_nanos());
         }
-        print!("{idx}\t{}\t{scan_ns}\t{mtf_ns}\t{rank_ns}\t{search_ns}\t{dec_ns}", out.len());
+        print!(
+            "{idx}\t{}\t{scan_ns}\t{mtf_ns}\t{rank_ns}\t{search_ns}\t{dec_ns}",
+            out.len()
+        );
         for (j, p) in pats.iter().enumerate() {
             print!("\t{}\t{}", found[j], naive(&out, p));
         }
