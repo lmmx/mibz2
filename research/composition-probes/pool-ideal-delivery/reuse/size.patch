@@ -1,0 +1,51 @@
+--- a/src/pooled.rs
++++ b/src/pooled.rs
+@@ -294,6 +294,14 @@
+             if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
+                 return;
+             }
++            // The next candidate may be spurious. This predicts only a
++            // buffer size class and cannot affect decoding or acceptance.
++            let next = self
++                .cands
++                .get(i + 1)
++                .copied()
++                .unwrap_or_else(|| (self.data.as_ref().len() as u64).saturating_mul(8));
++            let small = next.saturating_sub(self.cands[i]) <= 4096 * 8;
+             let mut out = {
+                 let mut st = self.state.lock().unwrap();
+                 while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+@@ -305,7 +313,7 @@
+                 if i < st.base {
+                     continue; // (the chain has passed it: a magic inside a block's payload)
+                 }
+-                Self::take_buffer(&mut st, self.affinity, worker)
++                Self::take_buffer(&mut st, self.affinity, worker, small)
+             };
+             let (bit, level) = (self.cands[i], self.levels[i]);
+             let res = catch_unwind(AssertUnwindSafe(|| {
+@@ -408,16 +416,20 @@
+         }
+     }
+
+-    // Prefer the newest buffer owned by this worker. On a miss use the shared
+-    // LIFO, so affinity never withholds a free buffer or increases the cap.
+-    fn take_buffer(st: &mut State, affinity: bool, worker: usize) -> Option<Vec<u8>> {
++    // Keep at most one mismatched spare on a class miss. This preserves
++    // initialized output length across tiny blocks. Never change the free
++    // list cap or withhold a result. Keep the writer-affinity control intact.
++    fn take_buffer(st: &mut State, affinity: bool, worker: usize, small: bool) -> Option<Vec<u8>> {
+         let candidate = if affinity {
+             st.free.iter().rposition(|&(owner, _)| owner == worker)
+         } else {
+-            None
++            st.free
++                .iter()
++                .rposition(|(_, v)| (v.len() <= 4096) == small)
+         };
+         let item = match candidate {
+             Some(i) => Some(st.free.remove(i)),
++            None if !affinity && st.free.len() == 1 => None,
+             None => st.free.pop(),
+         };
+         match item {

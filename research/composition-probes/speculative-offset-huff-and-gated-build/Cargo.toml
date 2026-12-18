@@ -1,0 +1,20 @@
+[package]
+name = "speculative-offset-huff-and-gated-build"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../.." }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["time"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+
+[profile.release-fat]
+inherits = "release"
+lto = "fat"

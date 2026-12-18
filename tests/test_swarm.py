@@ -3418,5 +3418,210 @@ class InstructionContextTests(unittest.TestCase):
         self.assertIsNone(self.m.regulatory_class({"id": "x", "premises": ["frontier/OTHER.md"]})["source"])
 
 
+class StoppedRunDispositionTests(unittest.TestCase):
+    """A later disposition supersedes a stopped snapshot in sensing (owner, 13 December 2026).
+
+    Fixtures follow the four quota-interrupted runs of 12 December and their recovery runs:
+    the snapshot says work not preserved; the recovery record preserved every clone at exact
+    refs; retirement and scientific completion are separate facts (stop test frozen in
+    frontier/claims/stopped-run-disposition-supersession.toml).
+    """
+
+    REV, MASTER, ME = "a" * 40, "b" * 40, "1" * 16
+    RECOVERY = "swarm/run/20261213T122305Z-21bb5a@" + "c" * 40
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+
+    def checks(self, refs=None, ancestors=(), paths=()):
+        refs = {"refs/heads/master": self.MASTER,
+                "refs/heads/swarm/run/20261213T122305Z-21bb5a": "c" * 40,
+                **{f"refs/heads/preserve/r/{h}": f"{n:x}" * 40 for n, h in enumerate("pqrs", 1)},
+                **(refs or {})}
+        anc = set(ancestors)
+        return {"resolve": refs.get,
+                "contains": lambda commit, tip: commit == tip or (commit, tip) in anc,
+                "has_path": lambda commit, path: (commit, path) in set(paths)}
+
+    def snapshot(self, started=4):
+        return {"mode": "swarm", "state": "stopped", "started": started, "archived": 0,
+                "unarchived": started, "blocked": started,
+                "reason": "all own-clone depart --repo checks exited 1 (work NOT preserved)"}
+
+    def preserved(self, n, h):
+        return {"ref": f"refs/heads/preserve/r/{h}", "commit": f"{n:x}" * 40, "depart": "exit 0",
+                "evidence": self.RECOVERY}
+
+    def disposition(self, retired="not-retired", complete="unfinished", **over):
+        handles = {h: {"preserved": self.preserved(n, h), "retired": retired, "complete": complete}
+                   for n, h in enumerate("pqrs", 1)}
+        return {"run": "T", "revision": self.REV, "recorded_at": "2026-12-18T12:00:00Z",
+                "by": self.ME, "evidence": [self.RECOVERY], "handles": handles, **over}
+
+    def view(self, disposition, record=None, checks=None):
+        return self.m.stopped_run_view("T", self.REV, record or self.snapshot(), disposition,
+                                       "d" * 40, checks or self.checks())
+
+    def test_a_later_preservation_supersedes_the_snapshot_without_touching_it(self):
+        record = self.snapshot()
+        frozen = json.dumps(record, sort_keys=True)
+        v = self.view(self.disposition(), record)
+        self.assertEqual((v["source"], v["problems"]), ("disposition", []))
+        self.assertEqual(v["facts"]["preserved"], 4)
+        self.assertEqual(json.dumps(record, sort_keys=True), frozen)
+        self.assertEqual(v["snapshot"]["blocked"], 4)  # history still readable
+        self.assertIn("supersedes snapshot", self.m.view_words(v))
+
+    def test_b_preserved_unretired_is_custody_and_retired_unpreserved_is_not_preserved(self):
+        f = self.view(self.disposition())["facts"]
+        self.assertEqual((f["retired"], f["not_retired"], f["outstanding_custody"]), (0, 4, 4))
+        d = self.disposition(retired={"how": "physical-kill", "evidence": self.RECOVERY})
+        for h in d["handles"].values():
+            h["preserved"] = "not-preserved"
+        f = self.view(d)["facts"]
+        self.assertEqual((f["retired"], f["preserved"], f["not_preserved"]), (4, 0, 4))
+        self.assertEqual(f["outstanding_custody"], 0)
+
+    def test_c_preserved_is_not_complete_without_a_merge_or_stop_verdict(self):
+        d = self.disposition()
+        merge, verdict = "e" * 40, "9" * 40
+        d["handles"]["p"]["complete"] = {"how": "merged", "pr": 3197, "commit": merge}
+        d["handles"]["q"]["complete"] = {"how": "stop-verdict", "path": "research/q/VERDICT.md",
+                                         "commit": verdict}
+        ok = self.checks(ancestors={(merge, self.MASTER), (verdict, self.MASTER)},
+                         paths={(verdict, "research/q/VERDICT.md")})
+        f = self.view(d, checks=ok)["facts"]
+        self.assertEqual((f["preserved"], f["complete"], f["unfinished"]), (4, 2, 2))
+        # A merge that is not on master proves nothing: the snapshot governs.
+        v = self.view(d, checks=self.checks(paths={(verdict, "research/q/VERDICT.md")}))
+        self.assertEqual(v["source"], "snapshot")
+        self.assertIn("not on master", v["problems"][0])
+
+    def test_d_wrong_revision_absent_ref_or_malformed_changes_nothing(self):
+        cases = {
+            "revision": self.disposition(revision="f" * 40),
+            "run": self.disposition(run="other"),
+            "absent": self.disposition(),
+            "outside": self.disposition(),
+            "malformed": {**self.disposition(), "extra": 1},
+            "too many": self.disposition(),
+            "depart": self.disposition(),
+            "evidence": self.disposition(evidence=["swarm/run/missing@" + "c" * 40]),
+            "how": self.disposition(retired={"how": "declared", "evidence": self.RECOVERY}),
+        }
+        cases["absent"]["handles"]["p"]["preserved"]["ref"] = "refs/heads/preserve/r/gone"
+        cases["outside"]["handles"]["p"]["preserved"]["commit"] = "7" * 40
+        cases["too many"]["handles"]["t"] = dict(cases["too many"]["handles"]["p"])
+        cases["depart"]["handles"]["p"]["preserved"]["depart"] = "exit 1"
+        for name, d in cases.items():
+            with self.subTest(name):
+                v = self.view(d)
+                self.assertEqual(v["source"], "snapshot")
+                self.assertTrue(v["problems"])
+                self.assertNotIn("facts", v)
+                self.assertIn("INVALID, snapshot governs", self.m.view_words(v))
+        self.assertTrue(self.m.disposition_problems(
+            "T", self.REV, {**self.snapshot(), "state": "draining"}, self.disposition(),
+            self.checks()))
+        lines = self.m.disposition_lines([self.view(cases["revision"])])
+        self.assertEqual(len(lines), 1)
+        self.assertIn("invalid, snapshot governs", lines[0])
+
+    def test_d_unknown_stays_unknown_never_zero(self):
+        d = self.disposition()
+        del d["handles"]["s"]
+        d["handles"]["r"]["retired"] = "unknown"
+        d["handles"]["r"]["preserved"] = "unknown"
+        f = self.view(d)["facts"]
+        self.assertEqual((f["handles"], f["preserved"], f["preservation_unknown"]), (4, 2, 2))
+        self.assertEqual((f["retirement_unknown"], f["completion_unknown"]), (2, 1))
+        self.assertEqual(f["outstanding_custody"], 4)
+        lines = self.m.disposition_lines(
+            [{"tag": "T", "problems": ["T: disposition 0123 unreadable"], "source": "snapshot"}])
+        self.assertIn("unreadable", lines[0])
+
+    def test_e_four_runs_reproduce_the_recovery_accounts(self):
+        """50 clones preserved; fef7c5's 16 retired as 21bb5a records; 34 others not retired."""
+        runs = {"fef7c5": (16, {"how": "physical-kill", "evidence": self.RECOVERY}, 4),
+                "e16abd": (16, "not-retired", 6), "b6e122": (6, "not-retired", 3),
+                "fc222c": (12, "not-retired", 6)}
+        views, refs, merged = [], {}, set()
+        for tag, (n, retired, done) in runs.items():
+            handles = {}
+            for i in range(n):
+                ref, commit = f"refs/heads/preserve/{tag}/h{i}", f"{tag}{i:02d}".ljust(40, "0")
+                refs[ref] = commit
+                complete = "unfinished"
+                if i < done:
+                    mc = f"{i:02d}{tag}".ljust(40, "e")
+                    merged.add((mc, self.MASTER))
+                    complete = {"how": "merged", "pr": 3186 + i, "commit": mc}
+                handles[f"h{i}"] = {"preserved": {"ref": ref, "commit": commit, "depart": "exit 0",
+                                                  "evidence": self.RECOVERY},
+                                    "retired": retired, "complete": complete}
+            views.append(({"run": tag, "revision": self.REV, "recorded_at": "2026-12-18T12:00:00Z",
+                           "by": self.ME, "evidence": [self.RECOVERY], "handles": handles},
+                          self.snapshot(n)))
+        ok = self.checks(refs, ancestors=merged)
+        got = [self.m.stopped_run_view(d["run"], self.REV, r, d, "d" * 40, ok) for d, r in views]
+        self.assertEqual([v["problems"] for v in got], [[]] * 4)
+        line = self.m.disposition_lines(got)[0]
+        self.assertIn("of 50 handles preserved 50 (unknown 0), retired 16, outstanding custody 34 "
+                      "(not retired 34, unknown 0), complete 19, unfinished 31", line)
+        self.assertEqual([v["facts"]["retired"] for v in got], [16, 0, 0, 0])
+
+    def test_dispose_appends_on_origin_and_runs_reads_it_over_the_frozen_snapshot(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        sb = Sandbox(pathlib.Path(tmp.name))
+        a = sb.clone("a")
+        m = module(a)
+        tag, recovery = "20261212T163952Z-fef7c5", "20261213T122305Z-21bb5a"
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", self.snapshot(1), "", "stop")[0])
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + recovery, "run.json",
+                                    {**self.snapshot(1), "blocked": 0}, "", "recovered")[0])
+        _git(a, "commit", "--allow-empty", "-m", "preserved prototype")
+        work = _git(a, "rev-parse", "HEAD")
+        _git(a, "push", "origin", f"{work}:refs/heads/preserve/{tag}/slug")
+        run_sha = _git(a, "ls-remote", "origin", m.RUN_PREFIX + tag).split()[0]
+        before = _git(a, "show", f"{run_sha}:run.json")
+        ev = f"swarm/run/{recovery}@" + _git(a, "ls-remote", "origin", m.RUN_PREFIX + recovery).split()[0]
+        d = {"run": tag, "revision": run_sha, "recorded_at": "2026-12-18T12:00:00Z", "by": self.ME,
+             "evidence": [ev], "handles": {"slug": {
+                 "preserved": {"ref": f"refs/heads/preserve/{tag}/slug", "commit": work,
+                               "depart": "exit 0", "evidence": ev},
+                 "retired": {"how": "physical-kill", "evidence": ev}, "complete": "unfinished"}}}
+        path = pathlib.Path(tmp.name) / "d.json"
+        path.write_text(json.dumps(d))
+        r = tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("preserved 1", r.stdout)
+        self.assertEqual(_git(a, "ls-remote", "origin", m.RUN_PREFIX + tag).split()[0], run_sha)
+        self.assertEqual(_git(a, "show", f"{run_sha}:run.json"), before)
+        r = tool(a, "swarm.py", "runs")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("work NOT preserved", r.stdout)  # the snapshot still renders as history
+        self.assertIn("now: disposition", r.stdout)
+        self.assertIn("retired 1", r.stdout)
+        first = _git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0]
+        # A disposition naming another revision is refused and writes nothing.
+        path.write_text(json.dumps({**d, "revision": "f" * 40}))
+        r = tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("nothing written", r.stderr)
+        self.assertEqual(_git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0], first)
+        # A later valid disposition appends to the chain; the earlier one stays as history.
+        d["handles"]["slug"]["complete"] = "unknown"
+        path.write_text(json.dumps(d))
+        self.assertEqual(tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path)).returncode, 0)
+        head = _git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0]
+        _git(a, "fetch", "-q", "origin", head)
+        self.assertEqual(_git(a, "rev-parse", f"{head}^"), first)
+        r = tool(a, "swarm.py", "dispositions")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("complete 0 (unfinished 0, unknown 1)", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,0 +1,40 @@
+2026-12-16T14:46:00Z
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+Python 3.12.14
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+Cpus_allowed_list:	0-4
+400000 100000
+17179869184
+31.01 31.76 24.56 31/1456 506030
+low 0
+high 0
+max 46675
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 10255168121
+user_usec 8985717106
+system_usec 1269451015
+nice_usec 25358685
+nr_periods 31403
+nr_throttled 21967
+throttled_usec 2020827928
+nr_bursts 0
+burst_usec 0
+2026-12-16T14:51:01Z
+39.46 35.22 27.96 34/1483 556485
+low 0
+high 0
+max 59643
+oom 0
+oom_kill 0
+oom_group_kill 0
+usage_usec 11454878644
+user_usec 9983878126
+system_usec 1471000517
+nice_usec 28750796
+nr_periods 34407
+nr_throttled 24924
+throttled_usec 2317458146
+nr_bursts 0
+burst_usec 0

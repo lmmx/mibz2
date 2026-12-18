@@ -1,0 +1,18 @@
+A-base-audit	direct	cycle-400000	800000	e9c880c978db592db960530db9eaad7fca4f5703912637e53d94e1576cc0014b
+A-base-audit	direct	cycle-400000	direct	0
+A-base-audit	direct	cycle-400000	open	2	1599972	146812
+A-base-audit	direct	cycle-400000	address	2	1599972	146812	103488	4924
+A-base-audit	direct	cycle-400000	scalar	2	1599972
+A-base-audit	direct	cycle-400000	evac	0
+A-base-audit	direct	cycle-435000	870000	0b1636440fe4e9770ebf66f129ddc2bec43d07f86f950091f7ec2366071ab181
+A-base-audit	direct	cycle-435000	direct	0
+A-base-audit	direct	cycle-435000	open	2	1739788	164308
+A-base-audit	direct	cycle-435000	address	2	1739788	164308	114672	5436
+A-base-audit	direct	cycle-435000	scalar	2	1739788
+A-base-audit	direct	cycle-435000	evac	0
+A-base-audit	direct	cycle-446000	892000	b70e2e67277b1e99df9334ca77fe5b1ab2fdc9032a49b3dd0b3940a23dc14499
+A-base-audit	direct	cycle-446000	direct	0
+A-base-audit	direct	cycle-446000	open	2	1783692	156304
+A-base-audit	direct	cycle-446000	address	2	1783692	156304	120256	5604
+A-base-audit	direct	cycle-446000	scalar	2	1783692
+A-base-audit	direct	cycle-446000	evac	0

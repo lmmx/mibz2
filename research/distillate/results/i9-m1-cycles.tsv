@@ -1,0 +1,15 @@
+# POST-HOC from bench-distillate-i9 measurement 1: per decode, mean over the n workers, median over reps
+# imc_* = uncore IMC data reads / writes in 64-byte lines a decode, idle rate removed (n > 1 only)
+build	tag	n	us_decode	Mcycles	GHz	Minstructions	ipc	llc_ref_M_per_s	imc_read_lines	imc_write_lines
+default	0510	1	1476.4	7.771	5.264	14.735	1.90	273	nan	nan
+default	0510	6	1546.0	7.563	4.892	14.790	1.96	257	5297	3787
+default	0510	7	1550.0	7.582	4.892	14.731	1.94	253	10722	7378
+default	059	1	1442.6	7.594	5.264	13.940	1.84	308	nan	nan
+default	059	6	1547.6	7.571	4.892	13.989	1.85	285	22976	16051
+default	059	7	1588.2	7.770	4.892	13.938	1.79	274	35437	24618
+jcc32	0510	1	1477.5	7.787	5.270	15.443	1.98	270	nan	nan
+jcc32	0510	6	1554.3	7.603	4.892	15.500	2.04	254	5047	3595
+jcc32	0510	7	1561.5	7.638	4.891	15.443	2.02	253	10655	7532
+jcc32	059	1	1453.2	7.652	5.266	14.683	1.92	306	nan	nan
+jcc32	059	6	1563.0	7.647	4.893	14.735	1.93	280	23053	16159
+jcc32	059	7	1595.6	7.805	4.892	14.681	1.88	272	35187	24442

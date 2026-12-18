@@ -1,0 +1,49 @@
+id = "release-0-5-30"
+title = "Release 0.5.30: the lazy OpenCells kernel at full count for four to seven default workers (Wikidata at five pinned threads: wall 0.649, CPU 0.611, peak RSS 0.407 of the shipped route)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+candidate_pin = "932299414300129270dc412b9320aa1b31fc213a"
+previous_release = "13b237d20a709695efcf6a3af989b752d162aa4a"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0530"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.30 by docs/RELEASING.md: convert the strongest outstanding physical results into the next production release (owner instruction relayed 15 December 2026: prioritise #3431's five-pinned-thread OpenCells dispatch improvement, including whole-output transfer, and #3430's direct contiguous placement once its complete evidence returns; ship a coherent, demonstrated improvement without waiting for every investigation; deliver a faster published decoder).
+
+Contents at the registration base, v0.5.29 (13b237d2):
+- #3468 (open-workers-4-7), the reviewed #3431 candidate carried onto master: an unforced plan of exactly four to seven requested workers takes OpenCells at the same worker count and window after every measured trim. On the i9 the shipped trims already give Open at 4, 6 and 7; the changed cell there is five (eager 5/20), and off the i9 or under a quota every count 4-7. Returned evidence: bench-middle-workers-open-i9 at 45b48404, receipt digest 4bb4c469, scored by the registered score.py (pinned_5_wikidata_gain_vs_both true, primary trade-off none): Wikidata 5T wall 0.649 [0.638, 0.660], CPU 0.611, RSS 0.407 against the shipped public route; Open/eager 0.56-0.67 wall at 4-7T. Whole-output transfer is measured at §3.5 and §5 through decode_parallel.
+- #3430 (pool-contiguous-output) joins only if its complete two-batch i9 evidence returns, reads back ADOPT and merges before the §3.5 preflight is dispatched (RELEASING §2a); otherwise it waits for 0.5.31.
+
+Qualification pin, 15 December 2026 (delta 2026-12-15-release-0-5-30-pin.md).
+The accepted batch is #3468 alone. #3430 scored REDESIGN (#3480).
+The compiled §5c plan is #3483 at 18c723ab8106e3478d1587a441a515800dce45ee.
+The recalibration retained all trims. The final physical preflight passed.
+Published on crates.io and PyPI at 93b115bb4d762c13f052dc874b8626c327c4bd72.
+See 2026-12-15-release-0-5-30-published.md. The only remaining publication check
+is to verify the successful 0.5.30 build on https://docs.rs/crate/mibz2/0.5.30
+from a network with access to docs.rs. This checkout receives HTTP 403 there.
+Record that evidence before closing this card. No repeat deployment or spending.
+Closed 18 December 2026: docs.rs build 5850629 succeeded (rustc 1.102.0-nightly
+2026-12-14), doc_status true; see 2026-12-18-release-0-5-30-docsrs-closed.md.
+The independent History work continues in release-0-5-30-history.
+
+Gate map (RELEASING §2b/§3):
+- §3.4/§5c: required (the kernel at a worker count changes what a worker costs). The #3431 pinned sweep is the §2c screen of this cell; the worker-count recalibration is re-pinned at the final candidate. A retune is a C6 adoption registration with independent review.
+- §3.5: bench-release-preflight, candidate = the pinned master head, base = v0.5.29 (13b237d2, py-0.5.29 0e42f93a).
+- §3.1 master CI at the pin, §3.2 paired Benchmark of master against v0.5.29 (base given as the SHA), read before Deploy Release.
+- Release notes: the CHANGELOG section from the Changelog trailers (the performance trailer is carried by #3468's merge).
+- Version: patch (0.5.30); no public API change.
+"""
+why = """
+Five pinned threads is the one remaining default point where the i9 ran the eager kernel; Open there cuts Wikidata wall by a third and CPU and memory by about three fifths.
+"""
+stop_test = """
+A §3.5 VALID FAIL blocks publication: isolate the regressing change and revert or hold it; never re-run to chase a pass. Publish only with every §3 obligation satisfied by a current or demonstrably equivalent result.
+"""
+done_when = """
+0.5.30 is on crates.io, PyPI (every wheel and sdist) and docs.rs; the release delta records the gates, pins and evidence; §5 scaling is queued for the tag through the release-reference gate (refs= pins).
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3468", "https://github.com/lmmx/mibz2/pull/3431", "https://github.com/lmmx/mibz2/pull/3430"]

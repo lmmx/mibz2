@@ -1,0 +1,65 @@
+# malformed suite (fill_probe errors 4): one line a case, identical across base/U in both builds
+## wikidata
+trunc@1185493 decode=err:Truncated parallel4=err:Truncated
+trunc@4386325 decode=err:Truncated parallel4=err:Truncated
+trunc@5927466 decode=err:Truncated parallel4=err:Truncated
+trunc@9839594 decode=err:Truncated parallel4=err:Truncated
+trunc@11843078 decode=err:Truncated parallel4=err:Truncated
+flip0@58040765 decode=err:BlockCrc { stored: 2380574304, computed: 1449286450 } parallel4=err:BlockCrc { stored: 2380574304, computed: 1449286450 }
+flip1@70923782 decode=err:BlockCrc { stored: 3866937474, computed: 635191990 } parallel4=err:BlockCrc { stored: 3866937474, computed: 635191990 }
+flip2@47472566 decode=err:BlockCrc { stored: 1224143883, computed: 1367630470 } parallel4=err:BlockCrc { stored: 1224143883, computed: 1367630470 }
+flip3@29865452 decode=err:BlockCrc { stored: 2948197165, computed: 258192703 } parallel4=err:BlockCrc { stored: 2948197165, computed: 258192703 }
+flip4@7354180 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip5@15638945 decode=err:BlockCrc { stored: 2253914937, computed: 866639339 } parallel4=err:BlockCrc { stored: 2253914937, computed: 866639339 }
+flip6@46664271 decode=err:BlockCrc { stored: 1315521531, computed: 2914846687 } parallel4=err:BlockCrc { stored: 1315521531, computed: 2914846687 }
+flip7@75071930 decode=err:BlockCrc { stored: 1503851082, computed: 2304207128 } parallel4=err:BlockCrc { stored: 1503851082, computed: 2304207128 }
+flip8@6033579 decode=err:BlockCrc { stored: 604124054, computed: 3944567172 } parallel4=err:BlockCrc { stored: 604124054, computed: 3944567172 }
+flip9@45334494 decode=err:BlockCrc { stored: 2761837526, computed: 3291259568 } parallel4=err:BlockCrc { stored: 2761837526, computed: 3291259568 }
+flip10@45038469 decode=err:BlockCrc { stored: 2274868447, computed: 1325300677 } parallel4=err:BlockCrc { stored: 2274868447, computed: 1325300677 }
+flip11@3077563 decode=err:SelectorOverrun parallel4=err:SelectorOverrun
+flip12@69437493 decode=err:BlockCrc { stored: 1879766109, computed: 2342586695 } parallel4=err:BlockCrc { stored: 1879766109, computed: 2342586695 }
+flip13@35950542 decode=err:BlockCrc { stored: 4058908234, computed: 2692946963 } parallel4=err:BlockCrc { stored: 4058908234, computed: 2692946963 }
+flip14@90320791 decode=err:BlockCrc { stored: 2005225641, computed: 3632156736 } parallel4=err:BlockCrc { stored: 2005225641, computed: 3632156736 }
+flip15@44961735 decode=err:SelectorOverrun parallel4=err:SelectorOverrun
+flip16@77050752 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip17@92107741 decode=err:BlockCrc { stored: 3116286133, computed: 2804443866 } parallel4=err:BlockCrc { stored: 3116286133, computed: 2804443866 }
+flip18@66840567 decode=err:BlockCrc { stored: 4030599577, computed: 3490619854 } parallel4=err:BlockCrc { stored: 4030599577, computed: 3490619854 }
+flip19@11563465 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip20@43857269 decode=err:BlockCrc { stored: 1327010296, computed: 2877568136 } parallel4=err:BlockCrc { stored: 1327010296, computed: 2877568136 }
+flip21@50942391 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip22@73735194 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip23@39907358 decode=err:BlockCrc { stored: 3524099002, computed: 3206775793 } parallel4=err:BlockCrc { stored: 3524099002, computed: 3206775793 }
+crc@block0 decode=err:BlockCrc { stored: 3054799044, computed: 4128540868 } parallel4=err:BlockCrc { stored: 3054799044, computed: 4128540868 }
+crc@stream-end decode=err:StreamCrc { stored: 115619279, computed: 115619023 } parallel4=err:StreamCrc { stored: 115619279, computed: 115619023 }
+## text-x4
+trunc@3337599 decode=err:Truncated parallel4=err:Truncated
+trunc@12349118 decode=err:Truncated parallel4=err:Truncated
+trunc@16687998 decode=ok:111127618 parallel4=ok:111127618
+trunc@27702076 decode=err:Truncated parallel4=err:Truncated
+trunc@33342620 decode=err:Truncated parallel4=err:Truncated
+flip0@135075789 decode=err:SelectorOverrun parallel4=err:SelectorOverrun
+flip1@49269782 decode=err:BlockTooLong parallel4=err:BlockTooLong
+flip2@117707606 decode=err:BlockCrc { stored: 427158904, computed: 2749760813 } parallel4=err:BlockCrc { stored: 427158904, computed: 2749760813 }
+flip3@127191380 decode=err:BlockCrc { stored: 2884205599, computed: 222608073 } parallel4=err:BlockCrc { stored: 2884205599, computed: 222608073 }
+flip4@69979980 decode=err:BlockCrc { stored: 3825427543, computed: 353951648 } parallel4=err:BlockCrc { stored: 3825427543, computed: 353951648 }
+flip5@155895129 decode=err:BlockCrc { stored: 4039364244, computed: 1171486298 } parallel4=err:BlockCrc { stored: 4039364244, computed: 1171486298 }
+flip6@198012655 decode=err:BlockCrc { stored: 352177433, computed: 226838319 } parallel4=err:BlockCrc { stored: 352177433, computed: 226838319 }
+flip7@41091146 decode=err:BlockCrc { stored: 1093160875, computed: 3877013913 } parallel4=err:BlockCrc { stored: 1093160875, computed: 3877013913 }
+flip8@134074027 decode=err:BlockCrc { stored: 451358048, computed: 788495215 } parallel4=err:BlockCrc { stored: 451358048, computed: 788495215 }
+flip9@33868014 decode=err:BlockCrc { stored: 2316081762, computed: 3817486890 } parallel4=err:BlockCrc { stored: 2316081762, computed: 3817486890 }
+flip10@59638901 decode=err:SelectorOverrun parallel4=err:SelectorOverrun
+flip11@107486371 decode=err:BlockCrc { stored: 1093160875, computed: 928779357 } parallel4=err:BlockCrc { stored: 1093160875, computed: 928779357 }
+flip12@116498973 decode=err:SelectorOverrun parallel4=err:SelectorOverrun
+flip13@70429566 decode=err:BlockCrc { stored: 3825427543, computed: 941497566 } parallel4=err:BlockCrc { stored: 3825427543, computed: 941497566 }
+flip14@127298367 decode=err:BlockCrc { stored: 2884205599, computed: 2689141962 } parallel4=err:BlockCrc { stored: 2884205599, computed: 2689141962 }
+flip15@259642591 decode=err:BlockCrc { stored: 1863789488, computed: 3433544633 } parallel4=err:BlockCrc { stored: 1863789488, computed: 3433544633 }
+flip16@180272344 decode=err:BlockCrc { stored: 3116002648, computed: 1002805337 } parallel4=err:BlockCrc { stored: 3116002648, computed: 1002805337 }
+flip17@231621461 decode=err:BlockCrc { stored: 2610185111, computed: 3111550035 } parallel4=err:BlockCrc { stored: 2610185111, computed: 3111550035 }
+flip18@211487023 decode=err:BlockCrc { stored: 2248990615, computed: 1784848189 } parallel4=err:BlockCrc { stored: 2248990615, computed: 1784848189 }
+flip19@74691001 decode=err:BlockCrc { stored: 3458206500, computed: 1108496506 } parallel4=err:BlockCrc { stored: 3458206500, computed: 1108496506 }
+flip20@243929677 decode=err:BlockCrc { stored: 421750638, computed: 432457409 } parallel4=err:BlockCrc { stored: 421750638, computed: 432457409 }
+flip21@175730063 decode=err:BlockCrc { stored: 1897676086, computed: 2745651672 } parallel4=err:BlockCrc { stored: 1897676086, computed: 2745651672 }
+flip22@11065018 decode=err:BlockCrc { stored: 2248990615, computed: 1510062972 } parallel4=err:BlockCrc { stored: 2248990615, computed: 1510062972 }
+flip23@185549310 decode=err:BlockCrc { stored: 4255222965, computed: 2417638823 } parallel4=err:BlockCrc { stored: 4255222965, computed: 2417638823 }
+crc@block0 decode=err:BlockCrc { stored: 1525099872, computed: 451358048 } parallel4=err:BlockCrc { stored: 1525099872, computed: 451358048 }
+crc@stream-end decode=err:StreamCrc { stored: 3533625896, computed: 3533625900 } parallel4=err:StreamCrc { stored: 3533625896, computed: 3533625900 }

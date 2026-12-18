@@ -1,0 +1,3 @@
+==13868== Command: research/explorations/reconcile-screens/bench/target/release/reconcile route corpora/wikidata.bz2 front 431 "Q5"
+route front: 431 blocks, 0 matches, 24979299 symbols
+==13868== I refs:        804,552,514

@@ -1,0 +1,69 @@
+id = "performance-interface-and-ideation"
+title = "What a performance interface has done for idea generation"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 1
+status = "done"
+pr = 3676
+owned_paths = ["docs/site/blog/2026-12-18-performance-interface-and-ideation.md"]
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-18-performance-interface-and-ideation.md"
+drafted_by = "claude"
+reviewed_by = ""
+news_kind = "methodology"
+news = "mibz2 now screens ideas for speed against recorded cache distillates before building them, which has made rejecting ideas far cheaper but has not yet improved the ideas themselves."
+evidence = [
+  "docs/journal/2026-12-18-performance-interface-and-ideation.md",
+  "docs/journal/2026-12-18-neon-projected-ideas.md",
+  "research/distillate",
+  "research/projectors",
+]
+use = [
+  "docs/journal/2026-12-18-neon-projected-ideas.md",
+  "research/projectors/README.md",
+]
+question = """
+Owner-directed publication (Louis, 18 December 2026). Publish
+docs/journal/2026-12-18-performance-interface-and-ideation.md (commit 860ec941) as a blog post
+with as little editing as possible. The text was written for outside readers and is close to
+final; this is a publication task, not a rewrite.
+
+SCOPE OF EDITS
+- Keep the argument, structure, section order, figures and conclusion. Do not add new claims or results.
+- Make only the changes the blog requires: front matter, title and date (2026-12-18), the house
+  register via the `register` skill, and links plus fleuron glosses via the `link-and-gloss` skill.
+- Link at first use:
+  - the earlier CFAR post, docs/site/blog/2026-12-17-performance-described-by-a-program.md;
+  - PR #3659 and research/distillate and research/projectors;
+  - the ideation screen in docs/journal/2026-12-18-neon-projected-ideas.md;
+  - the moonshot assessment in docs/journal/2026-12-17-moonshots/.
+- Check every number in the post against those sources, and correct any that disagree rather
+  than rewording around them. Report what you changed.
+- Name mechanisms, not models: no model or product names for the agent sessions; "agent
+  sessions" is enough.
+
+SHIPPING
+- Follow `write-blog-post` only as far as it is needed to meet the house style and checks, then
+  `publish-page`: strict build, render check, reader gate.
+- Integrate through the usual route with `coord.py head-sha` before and after, and an explicit
+  squash title. Commits must be by Louis Maddox <louismmx@gmail.com>, author and committer, with
+  no AI attribution.
+- If a gate fails, fix the smallest thing that clears it. Do not restructure the post to satisfy
+  a gate unless there is no other way, and say so if you do.
+
+Finish by closing this board item, releasing any claim, and recording the published URL and a
+diff summary against the journal text (in the delta and on this card's PR).
+"""
+why = "The owner decided it is a post: it reports a methodological change, screening ideas against recorded cache behaviour before building them, and is candid about what it has not changed."
+stop_test = "Strict build, render and prose checks pass; every number matches its source (corrections listed); argument, section order, figures and conclusion unchanged from the journal text; no model or product names."
+done_when = "Published through the normal blog PR route with index, navigation and social card; card at stage published (or review), status done, hold released; delta records the URL, number corrections and a diff summary against the journal."
+premises = [
+  "docs/journal/2026-12-18-performance-interface-and-ideation.md",
+  "docs/site/blog/2026-12-17-performance-described-by-a-program.md",
+]
+links = [
+  "docs/journal/2026-12-17-moonshots/README.md",
+  "docs/journal/2026-12-17-moonshots/results.md",
+]

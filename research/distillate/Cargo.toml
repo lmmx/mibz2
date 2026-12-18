@@ -1,0 +1,14 @@
+[package]
+name = "distillate"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Research: recorded distillates of mibz2 kernels (copies, never the decoder's own src/)"
+
+[dependencies]
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

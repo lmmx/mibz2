@@ -1,0 +1,17 @@
+round	variant	arm	route	corpus	workers	hugetlb	width	api_ms	full_ms	user_ms	sys_ms	cpu_ms	minflt	majflt	rss_kib	out_len	fold
+1	default	stock	bz_pool	records.bz2	2	0	2	92.145	92.145	58.562	16.743	75.305	5049	0	21304	2400000	0x79be81993bb2fd3e
+1	default	full_safe	bz_pool	records.bz2	2	0	2	99.709	99.709	51.118	25.534	76.652	4900	0	21332	2400000	0x79be81993bb2fd3e
+1	default	wspell	bz_pool	records.bz2	2	0	2	126.139	126.139	59.292	31.670	90.962	5056	0	21332	2400000	0x79be81993bb2fd3e
+1	default	huff	bz_pool	records.bz2	2	0	2	81.277	81.277	58.376	16.046	74.422	4899	0	20416	2400000	0x79be81993bb2fd3e
+2	default	wspell	bz_pool	records.bz2	2	0	2	116.978	116.978	66.205	11.074	77.279	4887	0	21304	2400000	0x79be81993bb2fd3e
+2	default	full_safe	bz_pool	records.bz2	2	0	2	89.736	89.736	58.113	17.895	76.008	5061	0	21356	2400000	0x79be81993bb2fd3e
+2	default	stock	bz_pool	records.bz2	2	0	2	85.711	85.711	49.960	24.907	74.867	4903	0	21444	2400000	0x79be81993bb2fd3e
+2	default	huff	bz_pool	records.bz2	2	0	2	84.946	84.946	63.076	10.562	73.638	4911	0	21640	2400000	0x79be81993bb2fd3e
+3	default	huff	bz_pool	records.bz2	2	0	2	86.690	86.690	54.729	19.572	74.301	4910	0	21448	2400000	0x79be81993bb2fd3e
+3	default	full_safe	bz_pool	records.bz2	2	0	2	102.532	102.532	54.789	19.573	74.362	4904	0	20408	2400000	0x79be81993bb2fd3e
+3	default	wspell	bz_pool	records.bz2	2	0	2	89.776	89.776	54.991	20.593	75.584	5049	0	21320	2400000	0x79be81993bb2fd3e
+3	default	stock	bz_pool	records.bz2	2	0	2	88.100	88.100	41.774	38.003	79.777	4905	0	21332	2400000	0x79be81993bb2fd3e
+4	default	wspell	bz_pool	records.bz2	2	0	2	78.896	78.896	62.118	12.968	75.086	5038	0	21348	2400000	0x79be81993bb2fd3e
+4	default	stock	bz_pool	records.bz2	2	0	2	82.175	82.175	60.962	13.029	73.991	5052	0	21312	2400000	0x79be81993bb2fd3e
+4	default	full_safe	bz_pool	records.bz2	2	0	2	81.430	81.430	58.729	14.689	73.418	4915	0	21324	2400000	0x79be81993bb2fd3e
+4	default	huff	bz_pool	records.bz2	2	0	2	133.205	133.205	67.190	10.616	77.806	5047	0	21428	2400000	0x79be81993bb2fd3e

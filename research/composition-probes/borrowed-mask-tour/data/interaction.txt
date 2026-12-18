@@ -1,0 +1,29 @@
+(base/base0)/(open/open0) 0.96341 0.805 1.14023 10
+pages arm paired_wall lower upper wins cpu rss minflt
+plain 0.90634 0.87453 0.9612 17 0.91737 1.05178 0.36307
+plain median wall/user/sys ms, faults, MiB 209.59029 406.219 183.742 50070.0 161.59375
+plainH median wall/user/sys ms, faults, MiB 190.4343 390.6535 138.5535 18024.0 170.60938
+stream 0.89514 0.87908 0.96704 15 0.9083 1.06539 0.38152
+stream median wall/user/sys ms, faults, MiB 209.38565 413.469 174.887 49724.0 159.49414
+streamH median wall/user/sys ms, faults, MiB 188.06652 397.537 132.502 18787.5 169.70703
+open 0.92964 0.88069 1.01142 14 0.91818 1.01251 0.23408
+open median wall/user/sys ms, faults, MiB 165.73471 303.006 148.421 34018.5 126.98828
+openH median wall/user/sys ms, faults, MiB 159.06778 318.3715 91.134 7958.5 128.51953
+prefix 0.94064 0.85352 0.97242 16 0.93005 1.01351 0.24477
+prefix median wall/user/sys ms, faults, MiB 151.25633 294.8465 135.7325 33287.5 125.95312
+prefixH median wall/user/sys ms, faults, MiB 141.48149 308.419 92.729 8140.0 127.95117
+(prefixH/openH)/(prefix/open) 1.00791 0.85436 1.07224 9
+slots arm paired_wall lower upper wins cpu rss minflt
+d2c2 0.95998 0.81776 1.03219 12 0.86736 1.01657 0.20853
+d2c2 median wall/user/sys ms, faults, MiB 170.03027 285.8375 134.551 31844.5 121.99414
+d2c2H median wall/user/sys ms, faults, MiB 164.10764 295.376 88.24 6664.5 123.76562
+d3c1 0.67172 0.50214 0.80269 16 0.7977 1.01331 0.2137
+d3c1 median wall/user/sys ms, faults, MiB 199.98416 298.29 165.6365 32608.5 123.03906
+d3c1H median wall/user/sys ms, faults, MiB 141.54096 292.3615 83.2685 6971.5 124.6543
+d3c2 0.84733 0.79982 0.87633 18 0.82914 1.00831 0.23819
+d3c2 median wall/user/sys ms, faults, MiB 168.74377 305.183 156.564 33275.5 126.53125
+d3c2H median wall/user/sys ms, faults, MiB 141.67515 291.5735 99.1235 7921.0 127.50586
+open 0.87463 0.80906 0.92762 19 0.88771 1.01903 0.23503
+open median wall/user/sys ms, faults, MiB 157.84013 281.5565 140.56 34168.0 126.92383
+openH median wall/user/sys ms, faults, MiB 137.9068 288.361 77.8695 8015.5 129.02148
+(d3c1H/d2c2H)/(d3c1/d2c2) 0.75343 0.59309 0.93295 15

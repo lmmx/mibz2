@@ -1,0 +1,120 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -138,6 +138,8 @@
+ pub mod pooled_inc;
+ mod read;
+ pub mod rle;
++#[doc(hidden)]
++pub mod page_cursor;
+ pub mod runs;
+ // (research only, `scan-oracle`: the parallel decoder's scanner recorded or replayed zero-copy)
+ #[cfg(feature = "scan-oracle")]
+@@ -789,7 +791,12 @@
+             n as u64,
+             trace::UNREAD,
+         );
+-        let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
++        page_cursor::start(crc, n, orig_ptr, k);
++        let mut done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
++        let completed = page_cursor::after_walk(&mut || {
++            out.clear();
++            done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
++        });
+         #[cfg(feature = "trace")]
+         trace::mark(trace::Kind::InvertEnd, trace::NONE);
+         if !done {
+@@ -824,7 +831,10 @@
+         ideal::rle1::count_executed();
+         #[cfg(any(test, feature = "trace"))]
+         let ll_before = s.ll.as_ptr();
+-        let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k);
++        let computed = match completed {
++            Some(sum) => Ok(sum),
++            None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
++        };
+         // (the footprint ledger's sample, after the RLE1, so that it sees the buffers the
+         // block leaves: its own, and `ll` if its inverted bytes were staged there)
+         #[cfg(any(test, feature = "trace"))]
+--- a/src/rle.rs
++++ b/src/rle.rs
+@@ -258,7 +258,7 @@
+         unrle(stage, buf, k)?;
+         return Ok(super::crc::crc32(buf, k));
+     }
+-    find_runs(buf, runs, k)?;
++    crate::page_cursor::search(buf, runs, k)?;
+     let Some(&(first, _, _)) = runs.first() else {
+         return Ok(super::crc::crc32(buf, k));
+     };
+@@ -391,7 +391,7 @@
+
+ /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
+ /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
+-fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
++pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+     runs.clear();
+     #[cfg(target_arch = "x86_64")]
+     {
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -33,6 +33,8 @@
+ const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
+ const NONE_PAGE: u16 = u16::MAX;
+
++include!("page_speller.rs");
++
+ /// The tour's only retained state: the page list
+ #[derive(Default)]
+ pub(super) struct Arena {
+@@ -168,6 +170,22 @@
+         };
+         let tape_bytes = num_pages * U16_PAGE_BYTES;
+         let back_top = n - tape_bytes;
++        if let Some(mut st) = crate::page_cursor::begin() {
++            return self.live_out_u16_v2::<FLAT_LONG>(
++                &mut st,
++                &path,
++                &seg_head,
++                &seg_tail,
++                &seg_tail_len,
++                back_top,
++                slots,
++                widths,
++                long,
++                n,
++                out,
++                links,
++            );
++        }
+         let ok = self.spell_out_u16_v2::<FLAT_LONG>(
+             &path,
+             &seg_head,
+--- a/src/open/spirals.rs
++++ b/src/open/spirals.rs
+@@ -281,6 +281,7 @@
+ /// it to `n`; every construction and walk, the out-tail tour's included, must give the same bytes
+ #[test]
+ fn off_cycle_thick_strip_is_exact() {
++    let mut retried = false;
+     let mut g = Lcg(0x6f66_6663);
+     for (vocab, k) in [(20u32, 1000usize), (40, 1000), (12, 64)] {
+         let words: Vec<Vec<u8>> = (0..vocab)
+@@ -312,5 +313,16 @@
+         let mut out = Vec::new();
+         kernel.run::<true, true>(r.records(), col.len(), p, LIMIT, &mut out);
+         assert!(out == want, "vocabulary {vocab}, {k} off-cycle rows");
+-    }
+-}
++        out.clear();
++        crate::page_cursor::arm_once(col.len(), p);
++        kernel.run::<true, true>(r.records(), col.len(), p, LIMIT, &mut out);
++        let result = crate::page_cursor::after_walk(&mut || {
++            retried = true;
++            out.clear();
++            kernel.run::<true, true>(r.records(), col.len(), p, LIMIT, &mut out);
++        });
++        assert_eq!(result, None);
++        assert_eq!(out, want);
++    }
++    assert!(retried);
++}

@@ -1,0 +1,34 @@
+# POST-HOC VARIANT, run after the comparison, not a prediction: projector options --l3-ns 1:13.265,2:13.602,4:14.337,6:15.552,8:18.827,10:29.552 --dram-ns 1:80.000,2:81.016,4:82.236,6:82.195,8:83.568,10:89.269 --prefetch stream
+# Prices, us a full block a worker (mean over the n workers), i9 model, n workers sharing L3, warm:
+# tag	n	t_max	t_sum	t_mem	t_ins	dram_lines
+# 050	1	1097.2	1858.7	761.5	1097.2	0.0
+# 050	8	1471.2	2554.9	1471.2	1083.7	1450.8
+# 051	1	1097.2	1858.7	761.5	1097.2	0.0
+# 051	10	1810.3	2897.1	1810.3	1086.8	3111.0
+# 0510	1	757.8	1223.4	465.6	757.8	0.0
+# 0510	6	753.8	1307.7	553.9	753.8	236.7
+# 0510	7	750.9	1383.6	632.8	750.9	491.0
+# 059	1	718.7	1201.7	483.0	718.7	0.0
+# 059	6	750.0	1464.6	750.0	714.7	601.3
+# 059	7	855.9	1567.9	855.9	712.1	879.3
+release	previous	threads	variant	plan_new	W_old_ms	W_new_ms	wall_ratio	cpu_ratio	call	R4_wall_ratio	R4_cpu_ratio
+0.5.1	0.5.0	1	max	serial/1/cells	336.8	336.8	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	4	max	workers/4/cells	453.2	453.2	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	8	max	workers/8/lazy	684.9	684.9	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	10	max	workers/10/lazy	767.4	763.9	0.8177	0.9958	faster	0.8252	1.0068
+0.5.1	0.5.0	20	max	workers/10/lazy	798.2	763.9	0.7852	0.961	faster	0.7924	0.9714
+0.5.10	0.5.9	1	max	serial/1/cells	330.9	330.9	1.0	1.0	none	1.0	1.0
+0.5.10	0.5.9	4	max	workers/3/cells	441.4	441.4	1.0	1.0	none	1.0	1.0
+0.5.10	0.5.9	8	max	workers/6/open	459.0	459.9	1.0018	1.0017	none	0.6764	0.6185
+0.5.10	0.5.9	10	max	workers/7/open	497.1	472.6	0.9558	0.9576	faster	0.7343	0.5253
+0.5.10	0.5.9	20	max	workers/7/open	495.5	471.0	0.9581	0.9575	faster	0.7511	0.524
+0.5.1	0.5.0	1	sum	serial/1/cells	336.8	336.8	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	4	sum	workers/4/cells	453.2	453.2	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	8	sum	workers/8/lazy	684.9	684.9	1.0	1.0	none	1.0	1.0
+0.5.1	0.5.0	10	sum	workers/10/lazy	767.4	764.6	0.8183	0.9967	faster	0.8252	1.0068
+0.5.1	0.5.0	20	sum	workers/10/lazy	798.2	764.6	0.7858	0.9618	faster	0.7924	0.9714
+0.5.10	0.5.9	1	sum	serial/1/cells	330.9	330.9	1.0	1.0	none	1.0	1.0
+0.5.10	0.5.9	4	sum	workers/3/cells	441.4	441.4	1.0	1.0	none	1.0	1.0
+0.5.10	0.5.9	8	sum	workers/6/open	459.0	422.4	0.9256	0.9309	faster	0.6764	0.6185
+0.5.10	0.5.9	10	sum	workers/7/open	497.1	454.2	0.9224	0.9256	faster	0.7343	0.5253
+0.5.10	0.5.9	20	sum	workers/7/open	495.5	452.6	0.9265	0.9254	faster	0.7511	0.524

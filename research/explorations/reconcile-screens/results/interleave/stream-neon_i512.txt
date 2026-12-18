@@ -1,0 +1,31 @@
+# machine i9-10900K: L1 5 L2 14 L3 65.0 cycles, DRAM 392.0 cycles, 4.9 GHz
+## log 0: LOGS/block85.dstl
+# latency: 697648 records; 447077 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%
+work	447077 loads
+span	5057 loads, 220558 cycles (45.0 us)
+estimate	1478894 cycles (301.8 us at 4.9 GHz)
+mean L1 misses in flight while any	4.40
+stage	loads	stores	L1	L2	L3	DRAM	span_loads	span_us	active_us
+anchor	96	234	0	3	93	0	1	0.0	0.1
+chase	115040	114944	19694	32226	63120	0	5057	45.0	179.0
+page	9783	7982	9648	125	10	0	1	0.0	178.9
+restore	96	96	90	4	2	0	1	0.0	0.1
+spell	255380	94859	243249	8915	3216	0	22	0.1	122.6
+long	37736	30615	25932	9986	1818	0	2	0.0	122.6
+evac	1112	840	244	638	230	0	12	0.0	0.8
+settle	27834	1001	20397	7408	29	0	1	0.0	120.4
+## log 1: LOGS/block87.dstl
+# latency: 744128 records; 469427 loads; fill buffers 12, load buffer 72, store buffer 56, 2 loads + 1 stores a cycle; resolution 8.5%
+work	469427 loads
+span	7265 loads, 324569 cycles (66.2 us)
+estimate	1600153 cycles (326.6 us at 4.9 GHz)
+mean L1 misses in flight while any	4.08
+stage	loads	stores	L1	L2	L3	DRAM	span_loads	span_us	active_us
+anchor	96	234	0	6	90	0	1	0.0	0.1
+chase	137824	137728	41609	32412	63803	0	7265	66.2	203.2
+page	9927	8114	9826	89	12	0	1	0.0	203.2
+restore	96	96	90	5	1	0	1	0.0	0.1
+spell	259164	96375	246519	9436	3209	0	31	0.1	123.2
+long	37781	30680	25576	10154	2051	0	2	0.0	123.1
+evac	1115	827	250	635	230	0	13	0.0	0.8
+settle	23424	647	16658	6759	7	0	1	0.0	121.4

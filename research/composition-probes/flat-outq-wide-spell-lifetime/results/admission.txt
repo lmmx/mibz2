@@ -1,0 +1,44 @@
+e_wide HOLD 13 necessary conditions missing or failed
+  pool_read_2w_x4 pairs 0 < 6
+  whole_2t_x4 pairs 0 < 6
+  guard_pattern_pool2 pairs 3 < 5
+  guard_pattern_whole2 pairs 0 < 5
+  guard_random_pool2 pairs 3 < 5
+  guard_random_whole2 pairs 0 < 5
+  guard_records_pool2 pairs 3 < 5
+  guard_records_whole2 pairs 0 < 5
+  guard_runs_pool2 pairs 3 < 5
+  guard_runs_whole2 pairs 0 < 5
+  guard_text_pool2 pairs 3 < 5
+  guard_text_pool2 rss 1.031161 > 1.02
+  guard_text_whole2 pairs 0 < 5
+ber_wide HOLD 14 necessary conditions missing or failed
+  pool_mem_2w_x4 pairs 0 < 6
+  pool_read_2w_x4 pairs 0 < 6
+  whole_2t_x4 pairs 0 < 6
+  guard_pattern_pool2 pairs 0 < 5
+  guard_pattern_whole2 pairs 0 < 5
+  guard_random_pool2 pairs 0 < 5
+  guard_random_whole2 pairs 0 < 5
+  guard_records_pool2 pairs 0 < 5
+  guard_records_whole2 pairs 0 < 5
+  guard_runs_pool2 pairs 0 < 5
+  guard_runs_whole2 pairs 0 < 5
+  guard_text_pool2 pairs 0 < 5
+  guard_text_whole2 pairs 0 < 5
+  seq_1t_x1 pairs 0 < 1
+full_wide HOLD 14 necessary conditions missing or failed
+  pool_read_2w_x4 pairs 0 < 6
+  whole_2t_x4 pairs 0 < 6
+  guard_pattern_pool2 pairs 3 < 5
+  guard_pattern_whole2 pairs 0 < 5
+  guard_random_pool2 pairs 3 < 5
+  guard_random_pool2 cpu 1.052391 > 1.02
+  guard_random_whole2 pairs 0 < 5
+  guard_records_pool2 pairs 3 < 5
+  guard_records_whole2 pairs 0 < 5
+  guard_runs_pool2 pairs 3 < 5
+  guard_runs_whole2 pairs 0 < 5
+  guard_text_pool2 pairs 3 < 5
+  guard_text_pool2 rss 1.030508 > 1.02
+  guard_text_whole2 pairs 0 < 5

@@ -1,0 +1,40 @@
+id = "reconcile-screens"
+title = "Reconcile three disagreements between the two 18 December ideation screens, with both sessions' scripts side by side"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust"]
+priority = 3
+status = "done"
+pr = 3674
+owned_paths = ["research/explorations/reconcile-screens/"]
+mechanisms = ["reconcile-ideation-screens"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 3: reconcile, do not build). Settle three disagreements between Neon (rounds 1 and 2) and #3661, rerunning both sessions' methods side by side at one pin on the same blocks:
+(1) Backward search on the BWT: Neon round 1 C3 reports scan + runs::front at 185.6 ms against 553.7 ms full decode on one VM thread, "2.98x faster than decode"; #3661 c4 (frozen rule, research/explorations/projected-ideas/bwtsearch, results/bwtsearch.tsv) reports counting at 0.863 of decode time (MTF 0.38, rank vectors 0.49), failing its frozen bar of 0.5. Check what each numerator and denominator includes (the bitstream scan, rank vectors, the search itself, runt blocks) and whether both counts are exact.
+(2) Interleaving two walks on one core: Neon A9 +1.1% (blocks 85+87, `--interleave 64` and `512` in research/projectors) against #3661 a6 -22.6% (0.73-0.86 over 116 pairs, xform `zip`, results/zip-screen.tsv), yet #3661 lists it as killed (about 5-6% of a decode). Check the interleave granularity, pairs, warm state and baseline (two walks in turn) in each.
+(3) Settle plus CRC at 0.075 ns/B: that is about 66 µs a 900,000-byte block against the roughly 65-79 µs fixed per-block residual the latency projector misses (research/distillate/README.md step 4: measured 2.49 ns a row + 71 µs, predicted + 6 µs), yet #3661 a1 called it too small and quotes 36.5 µs a block. results/settleprice.tsv shows about 62 µs settle and 42 µs CRC on full blocks; check whether 36.5 µs is a mean over all 431 blocks including the 198 runts, and what share of the residual settlement is.
+Neon's probe code is not on master (its commits carry the projector transforms and the journal only); reconstruct its arms from the journal's stated flags and blocks, and say where that was not possible.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Later claims take these three figures as premises (consume-in-worker-cache, wide-lane-chase, any compressed-domain query and any settle fusion). Two sessions with different baselines produced opposite verdicts; one of each pair is wrong about its baseline.
+"""
+stop_test = """
+Frozen here: no new mechanism is built. For each of the three, the output is the corrected figure with its numerator and denominator, the script that produces it, and which baseline was wrong (or that both were right about different quantities). Nearest dead ends named for context: derived-column-wavefront-constructor (row 117, spelling all bytes by LF steps) for (1); wider lanes and dual-block walks (rows 35, 136) for (2); single-pass-rle1-crc (row 18), forward-rle1-crc-fusion (row 29) and code-keyed RLE1/CRC summaries (row 120) for (3). Frozen verdicts in the two journals are not edited; the note supersedes figures by citation.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/reconcile-screens/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4; the malformed-input suite too wherever the change touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "A short journal note (docs/journal/, dated) with the correct figure for each disagreement and which baseline was wrong, scripts and raw results in research/explorations/reconcile-screens/, and a delta; no dead-ends row unless a disagreement resolves into a new negative result."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/explorations/projected-ideas/results/bwtsearch.tsv", "research/explorations/projected-ideas/results/zip-screen.tsv", "research/explorations/projected-ideas/results/settleprice.tsv", "research/explorations/projected-ideas/FROZEN.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3661"]

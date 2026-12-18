@@ -1,0 +1,145 @@
+//! Direct, refusal and whole-result parity tests on the staged decoder.
+use super::*;
+use crate::placed::tests::bzip2;
+
+fn noise(n: usize, mut x: u32) -> Vec<u8> {
+    (0..n)
+        .map(|_| {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            x as u8
+        })
+        .collect()
+}
+
+fn parity(z: &[u8], threads: usize, limit: usize) -> Option<usize> {
+    let expected = crate::decode_parallel(z, threads);
+    let measured = probe(z, threads, threads, limit);
+    let width = measured.as_ref().ok().map(|v| v.1);
+    assert!(
+        measured.map(|v| v.0) == expected,
+        "speculation changed output or error"
+    );
+    assert!(
+        guarded(z, threads).map(|v| v.0) == expected,
+        "guard changed output or error"
+    );
+    width
+}
+
+#[test]
+fn geometry_ignores_no_bad_offset_and_charges_local_spans() {
+    let mut data = vec![0; 400_000];
+    data[..4].copy_from_slice(b"BZh9");
+    data[96..100].copy_from_slice(b"BZh1");
+    let z = &data;
+    // First is a singleton member, second a full level-1 block.
+    let pair = budget(z, &[32, 800], &[9, 1], 10).unwrap();
+    assert_eq!(pair.capacity, 4 * 96 + PER_BLOCK.div_ceil(9));
+    assert_eq!(pair.workers, 2);
+    let split = budget(z, &[32, 799, 800], &[9, 9, 1], 0).unwrap();
+    assert_eq!(split.capacity, 24 * (96 + 1) + PER_BLOCK.div_ceil(9));
+    assert_eq!(split.workers, 1);
+    assert!(budget(z, &[], &[], 10).is_none());
+    assert!(budget(z, &[32, 32], &[9, 1], 5).is_none());
+    assert!(budget(z, &[32, 31], &[9, 1], 5).is_none());
+    assert!(budget(z, &[32, u64::MAX], &[9, 1], 5).is_none());
+    assert!(budget(z, &[32], &[], 1).is_none());
+    for l in [0, 10, u32::MAX] {
+        assert!(budget(z, &[32], &[l], 1).is_none());
+    }
+    let many = vec![32; MAX_BLOCKS + 1];
+    assert!(budget(z, &many, &vec![9; many.len()], 1).is_none());
+}
+
+#[test]
+fn dispatched_width_is_bounded_by_useful_work_and_request() {
+    let bits: Vec<_> = (0..10).map(|i| (40_000 * 8 * i) as u64).collect();
+    let sparse = vec![0; 400_000];
+    let dense = vec![0; 2_000_000];
+    for n in [0, 1, 3, 8, 9, 10, 11, 20, usize::MAX] {
+        assert_eq!(
+            budget(&sparse, &bits, &[9; 10], n).unwrap().workers,
+            n.clamp(1, 10)
+        );
+        assert_eq!(
+            budget(&dense, &bits, &[9; 10], n).unwrap().workers,
+            n.clamp(1, 8)
+        );
+    }
+}
+
+#[test]
+fn accepted_level_transitions_and_limit_refusal() {
+    let mut z = Vec::new();
+    let mut raw = Vec::new();
+    for level in 1..=9 {
+        let data = noise(10_000 + 1_777 * level, 581320 + level as u32);
+        z.extend(bzip2(&data, &format!("-{level}")));
+        raw.extend(data);
+        z.extend(bzip2(&[], "-1"));
+    }
+    let (blocks, cap, workers) = projected(&z, 10).unwrap();
+    assert_eq!((blocks, workers), (9, 8));
+    assert!(cap >= raw.len());
+    assert_eq!(parity(&z, 10, cap - 1), Some(0));
+    for w in [1, 4, 10, 20] {
+        let (out, width) = attempt_budget(&z, w, cap).unwrap();
+        assert_eq!(width, w.min(workers));
+        assert!(out == raw);
+        assert_eq!(parity(&z, w, cap), Some(width));
+    }
+}
+
+#[test]
+fn refuse_after_writing_a_prefix_and_on_late_checksum_damage() {
+    let good = bzip2(&noise(75_000, 32405), "-1");
+    let mut z = good.repeat(4);
+    assert!(attempt_budget(&z, 3, MAX_OUTPUT).is_some());
+    // The prefix is larger than any task window at a single worker
+    // once repeated, and the last block will not fit.
+    let mut short = good.repeat(25);
+    short.extend(bzip2(&vec![23; 4 << 20], "-9"));
+    assert_eq!(parity(&short, 1, MAX_OUTPUT), Some(0));
+    let n = z.len();
+    z[n - 2] ^= 0x80;
+    assert!(attempt_budget(&z, 4, MAX_OUTPUT).is_none());
+    assert_eq!(parity(&z, 4, MAX_OUTPUT), None);
+    z[n - 2] ^= 0x80;
+    z[good.len() * 3 + 10] ^= 0x80;
+    assert_eq!(parity(&z, 4, MAX_OUTPUT), None);
+}
+
+#[test]
+fn empty_dense_and_fake_magics() {
+    let empty = bzip2(&[], "-1");
+    assert_eq!(parity(&empty.repeat(5), 4, MAX_OUTPUT), Some(0));
+    for z in [b"".as_slice(), b"BZh", b"1AY&SY", b"BZh91AY&SY", b"BZh0"] {
+        parity(z, 2, MAX_OUTPUT);
+    }
+    let mut z = bzip2(&noise(8192, 43211), "-1");
+    z.extend(b"1AY&SY".repeat(MAX_BLOCKS + 5));
+    assert!(attempt_budget(&z, 4, MAX_OUTPUT).is_none());
+    parity(&z, 4, MAX_OUTPUT);
+    let mut z = bzip2(&noise(32_768, 179), "-1");
+    z[301..311].copy_from_slice(b"BZh91AY&SY");
+    assert!(attempt_budget(&z, 4, MAX_OUTPUT).is_none());
+    parity(&z, 4, MAX_OUTPUT);
+}
+
+#[test]
+fn deterministic_differential_damage() {
+    let z = bzip2(&noise(2500, 50799), "-7").repeat(2);
+    for (i, b) in noise(192, 1307).into_iter().enumerate() {
+        let k = (i * 1373 + b as usize) % z.len();
+        let mut damaged = z.clone();
+        match i % 4 {
+            0 => damaged.truncate(k),
+            1 => damaged[k] ^= 1 << (b % 8),
+            2 => damaged[k] = b,
+            _ => damaged.splice(k..k, [b; 2]).for_each(drop),
+        }
+        parity(&damaged, 1 + i % 3, MAX_OUTPUT);
+    }
+}

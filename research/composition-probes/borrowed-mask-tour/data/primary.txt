@@ -1,0 +1,10 @@
+primary prefix 24 pool 24
+prefix wall ms,process ms,rss KiB 171.9249 489.279 126720.0
+plain wall ms,process ms,rss KiB 247.5562 642.115 159988.0
+stream wall ms,process ms,rss KiB 229.662 626.2295 160840.0
+open wall ms,process ms,rss KiB 193.1317 504.201 127826.0
+rescan wall ms,process ms,rss KiB 202.6429 544.454 126578.0
+prefix plain 0.74651 0.67881 0.78635 21 0.76306 0.79128
+prefix stream 0.77223 0.72862 0.8271 19 0.79811 0.78579
+prefix open 0.97979 0.83805 1.14638 15 1.03842 0.99314
+prefix rescan 0.94027 0.82675 0.9945 18 0.98655 1.00155

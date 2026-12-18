@@ -1,0 +1,37 @@
+id = "fewer-instructions-induction"
+title = "Fewer instructions in endpoint induction: work that can be skipped or batched, reported per retained row"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "dropped"
+owned_paths = ["research/explorations/fewer-instructions-induction/"]
+mechanisms = ["induction-skip-or-batch-work"]
+needs_louis = ""
+question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): WITHDRAWN (dropped). It names a target, not a mechanism. Re-register only when a screen names a concrete mechanism. Anyone holding it: push what you have, record it as an exploratory note (research/explorations/fewer-instructions-induction/README.md and a short delta), and release. The text below is kept as the record of the original item.
+Owner direction, 18 December 2026 (tier 2). Endpoint induction (`induced_out_scratch_flat_with::<Narrow>`) is the largest single instruction cost: about 2.69M Ir a block, 23.2% of a decode, 3,060 instructions of code with 461/171 %rsp loads/stores and 132 calls (Neon round 2 section 1). Look for work that can be skipped or batched rather than made more cache-friendly: elimination steps that cannot change the result, per-step bounds checks and calls that can be hoisted, words built and then discarded. Report instructions per retained row beside time and Ir per output byte.
+Read first and do not duplicate: Neon round 2 R2-A2 (u64 in-register words of 7 bytes or less, 60.0% of FlatSlice::put concatenations, plus direct u16 Narrow links; projected -12% worker at 1-6 workers) and PR #3482 (regword-elim-split-literal-osf, an open research PR whose investigation is released and waits for re-acquisition), which builds the same register-word algebra. If the best lever is #3482's, carry #3482 through its own route instead.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Induction is a quarter of the instructions; any route to fewer than about 13 instructions an output byte passes through it.
+"""
+stop_test = """
+Kill rule (frozen here): kill if the whole-decode gain is under the 8.5% floor in either build (since induction is about 23% of Ir, that needs roughly a third of its instructions gone or an equivalent time cut). Nearest dead ends: rauzy induction order (row 3: best order cuts steps 16.7%, 1.41% ceiling), induction-step prefetch/interleaving/compaction (row 15), packed-link node layouts (row 69), open-strict-phase-loop (row 156: +5.8% instructions) and endpoint-packed-tie (row 157). What is new: removing or batching work, measured per retained row, not reordering or relaying it out.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/fewer-instructions-induction/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/fewer-instructions-induction/ holds the skip/batch census with instructions per retained row, the frozen prediction, the prototype, VM timing in both builds, exactness and Ir per output byte; a dead-ends row or an i9 recipe read back; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3482"]

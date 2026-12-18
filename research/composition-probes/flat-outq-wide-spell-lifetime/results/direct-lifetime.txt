@@ -1,0 +1,36 @@
+service empty-input Error { kind: Empty, block: None, bit: Some(0) }
+service header Error { kind: NotBz2, block: None, bit: Some(0) }
+service truncated Error { kind: Truncated, block: Some(2), bit: Some(1717) }
+service block-crc Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(0), bit: Some(32) }
+service stream-crc Error { kind: StreamCrc { stored: 1299435765, computed: 1298387189 }, block: Some(2), bit: Some(1717) }
+service orig-ptr Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+service junk Error { kind: TrailingData, block: None, bit: Some(1800) }
+service quartet Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+service second Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(2), bit: Some(1832) }
+service text b9b8da6f7bf516b9f4264dd910c7adb89e479a71e5f6d2f72c414287d6f16ef6 [0]
+service records 784dfecda12fd9604645119d1da36c747252a680b79aa5ce9e39dd9114470952 [1]
+service pattern 5a03e8cbbd4c00dbbad594e100f7c0c485ac1c010e231d02591b55d22399d697 [0]
+service random 00defc17263fffcd9fe93db29dde39dd7987087c5627ab6e2396b5ed6cc66594 [1]
+service runs 776e781ee4a0aabae1b03e90b996934628dd712314b67ce7a9c1f2b8ab945bea [0]
+service signed 1ae43c845d8ef4bb4229a97b07e404b14e2de85c420aad4a9a1eb7cf384315dd [0]
+service empty e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 [0]
+service multi af534d14ada64827d3dafc0a1bfbfeeb0b86f7f454aa297ef8802710384eadb3 [0]
+native empty-input Error { kind: Empty, block: None, bit: Some(0) }
+native header Error { kind: NotBz2, block: None, bit: Some(0) }
+native truncated Error { kind: Truncated, block: Some(2), bit: Some(1717) }
+native block-crc Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(0), bit: Some(32) }
+native stream-crc Error { kind: StreamCrc { stored: 1299435765, computed: 1298387189 }, block: Some(2), bit: Some(1717) }
+native orig-ptr Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+native junk Error { kind: TrailingData, block: None, bit: Some(1800) }
+native quartet Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+native second Error { kind: BlockCrc { stored: 3905346471, computed: 1757862823 }, block: Some(2), bit: Some(1832) }
+native text b9b8da6f7bf516b9f4264dd910c7adb89e479a71e5f6d2f72c414287d6f16ef6 [0]
+native records 784dfecda12fd9604645119d1da36c747252a680b79aa5ce9e39dd9114470952 [0]
+native pattern 5a03e8cbbd4c00dbbad594e100f7c0c485ac1c010e231d02591b55d22399d697 [0]
+native random 00defc17263fffcd9fe93db29dde39dd7987087c5627ab6e2396b5ed6cc66594 [0]
+native runs 776e781ee4a0aabae1b03e90b996934628dd712314b67ce7a9c1f2b8ab945bea [0]
+native signed 1ae43c845d8ef4bb4229a97b07e404b14e2de85c420aad4a9a1eb7cf384315dd [0]
+native empty e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 [0]
+native multi af534d14ada64827d3dafc0a1bfbfeeb0b86f7f454aa297ef8802710384eadb3 [0]
+service lifetime dc7ca5456c05cf2f0d355d58667166b8cd0abbfde06047b5b032898fa29895e7 10 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+native lifetime dc7ca5456c05cf2f0d355d58667166b8cd0abbfde06047b5b032898fa29895e7 0 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf

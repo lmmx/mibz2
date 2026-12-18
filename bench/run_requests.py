@@ -73,6 +73,11 @@ BRANCH = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
 CLAIM = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 SESSION = re.compile(r"^[0-9a-f]{8,64}$")
 REQUEST_REF = re.compile(r"^refs/heads/run-request/([a-z0-9][a-z0-9-]{0,63})/([0-9a-f]{12})$")
+# a release reference named in a queue row's args= (v0.5.28, py-0.5.27): such a tag must be pinned
+# by a refs= column, name@<40 hex peeled commit>, and exist on origin at that commit
+RELEASE_REF = re.compile(r"^(?:[a-z]+-)?v?\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.]+)*$")
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
+REF_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]{0,63})@([0-9a-f]{40})$")
 MAX_BYTES = 4096
 MAX_AGE = dt.timedelta(hours=72)
 MAX_SKEW = dt.timedelta(minutes=10)
@@ -249,6 +254,51 @@ class World:
             if parts and not line.startswith("#") and len(parts) >= 2:
                 entries.setdefault(parts[0], parts[1])
         return entries
+
+    def queue_rows(self, recipe):
+        """Every queue row of the recipe on the default branch: (branch, args, refs), where args
+        and refs are the comma lists of their columns (the columns are in the third to sixth
+        fields, beside expect=, ahead of the free description)."""
+        text = self._show("refs/reconcile/default", "bench/workstation-queue.txt") or ""
+        rows = []
+        for line in text.splitlines():
+            parts = line.split()
+            if len(parts) < 2 or line.lstrip().startswith("#") or parts[0] != recipe:
+                continue
+            col = {}
+            for field in parts[2:6]:
+                key, eq, value = field.partition("=")
+                if eq and key in ("args", "refs") and value and key not in col:
+                    col[key] = value.split(",")
+            rows.append((parts[1], col.get("args", []), col.get("refs", [])))
+        return rows
+
+    def resolve_tag(self, name):
+        """The commit an origin tag peels to, '' when it is absent. A failed read is Unavailable,
+        never absent, so the gate cannot pass on an origin it could not read."""
+        full = f"refs/tags/{name}"
+        p = _git(self.cwd, "ls-remote", "--tags", self.remote, full, full + "^{}", check=False)
+        if p.returncode:
+            raise Unavailable(
+                f"could not read tag {name} on {self.remote}: {p.stderr.strip()[:200]}"
+            )
+        plain = peeled = ""
+        for line in p.stdout.splitlines():
+            sha, _, ref = line.partition("\t")
+            if ref == full:
+                plain = sha
+            elif ref == full + "^{}":
+                peeled = sha
+        return peeled or plain
+
+    def on_default(self, sha):
+        """Whether the full commit is on the default branch's history (a candidate release pin)."""
+        p = _git(
+            self.cwd, "merge-base", "--is-ancestor", sha, "refs/reconcile/default", check=False
+        )
+        if p.returncode not in (0, 1):
+            raise Unavailable(f"could not read {sha[:12]} against the default branch")
+        return p.returncode == 0
 
     def claim(self, claim_id):
         text = self._show("refs/reconcile/default", f"frontier/claims/{claim_id}.toml")
@@ -644,6 +694,44 @@ def evaluate_investigation(world, req, programme):
         )
 
 
+def check_release_refs(world, recipe):
+    """Fail closed unless every release reference a queued row of the recipe names exists on origin
+    at the commit the row expects (claim release-ready-ref-gate). A release reference is a tag in
+    the row's args= (RELEASE_REF); it is declared as name@<40 hex peeled commit> in the row's refs=
+    column, so the expectation is mechanical, not prose. An annotated tag is compared by the
+    commit it peels to, not by its tag object; an absent tag, a tag at another commit, an unpinned
+    reference and a malformed pin all refuse. Rows with no release reference pass unchanged."""
+    for branch, args, refs in world.queue_rows(recipe):
+        pins = {}
+        for item in refs:
+            m = REF_PIN.match(item)
+            if not m or m.group(1) in pins:
+                raise Refused(f"{recipe}: refs= entry {item!r} is not a unique name@<40 hex sha>")
+            pins[m.group(1)] = m.group(2)
+        named = [a for a in args if RELEASE_REF.match(a)]
+        for name in named:
+            if name not in pins:
+                raise Refused(f"{recipe}: args= names release reference {name} with no refs= pin")
+        # A release candidate may be named by its own full commit, pinned to itself, in a row that
+        # compares it with a tag: it must be on the default branch's history, the same exact-commit
+        # guarantee as a tag, for a release that is not yet tagged. Other rows are unchanged.
+        for name, expected in pins.items():
+            if FULL_SHA.match(name):
+                if name != expected:
+                    raise Refused(f"{recipe}: candidate pin {name[:12]} names another commit")
+                if not world.on_default(name):
+                    raise Refused(f"{recipe}: candidate {name[:12]} is not on the default branch")
+                continue
+            got = world.resolve_tag(name)
+            if not got:
+                raise Refused(f"{recipe}: release reference {name} is not on origin yet")
+            if got != expected:
+                raise Refused(
+                    f"{recipe}: release reference {name} is at {got[:12]} on origin, "
+                    f"the queue row expects {expected[:12]}"
+                )
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -653,6 +741,7 @@ def evaluate_ready(world, req, now, when):
         raise Refused(f"hold/{recipe} is set")
     if world.queue().get(recipe) != req["branch"]:
         raise Refused(f"the queue does not list {recipe} on {req['branch']}")
+    check_release_refs(world, recipe)
     programme, sep, slug = req["claim"].partition("--")
     investigation = bool(sep)
     claim = world.claim(programme)
@@ -902,6 +991,12 @@ def main(argv=None):
     w = sub.add_parser("withdraw", help="withdraw a published request")
     w.add_argument("ref")
     w.add_argument("--remote", default="origin")
+    c = sub.add_parser(
+        "check-refs", help="refuse (exit 1) unless the recipe's release references are on origin"
+    )
+    c.add_argument("--recipe", required=True)
+    c.add_argument("--remote", default="origin")
+    c.add_argument("--default", default="master")
     a = ap.parse_args(argv)
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     cwd = _git(".", "rev-parse", "--show-toplevel").stdout.strip()
@@ -929,6 +1024,14 @@ def main(argv=None):
             f"See its decision in the Run signal workflow's summary, or: "
             f"git ls-remote --tags origin 'ready/{a.recipe}' 'run-receipt/{a.recipe}/*'"
         )
+        return 0
+    if a.cmd == "check-refs":
+        try:
+            check_release_refs(World(a.remote, "", None, cwd, a.default), a.recipe)
+        except (Refused, Unavailable) as e:
+            print(f"::error::not ready: {e}")
+            return 1
+        print(f"release references of {a.recipe} are on origin at the queued commits")
         return 0
     if a.cmd == "withdraw":
         print(f"withdrawn {a.ref} at {withdraw(a.remote, cwd, a.ref, now)}")

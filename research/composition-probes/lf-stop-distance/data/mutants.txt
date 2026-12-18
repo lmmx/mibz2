@@ -1,0 +1,6 @@
+unchanged passed
+anchor-step 5 test bwt::stop::checks::draining ... FAILED
+late-step 5 test bwt::stop::checks::draining ... FAILED
+slot-rank 5 test bwt::stop::checks::draining ... FAILED
+resume 5 test bwt::stop::checks::draining ... FAILED
+first-byte 5 test bwt::stop::checks::draining ... FAILED

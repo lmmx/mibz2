@@ -1,0 +1,74 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--project-rle1-crc-direct-i9",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "4b2026d3c764aba90b2a4ccf94cc830381047b13",
+    "baseline": "645f24b2b5bb97f5742686d94a3383d01393aff2",
+    "reference": "020a96d397ab50d6d3a02b93d129cb3b36fab5af"
+  },
+  "note": "Unpinned i9 10T public decode_parallel returning one complete contiguous Vec<u8> on Wikidata x4 (838,800,784 B, SHA-256 02949df2...). Five-arm telescoping qualification of #3503's project construction: stock (exact released 0.5.31, 020a96d397ab), prod3491 (shipped #3577 direct-page spelling + fused CLMUL settlement, 631ac4bf1da8), carried (#3503 C1 flat OutQ + C2 ord_regw_pre + E_WIDE W_SPELL_V4 + B_pooled), lifetime (carried + direct Buffer::select raw buffer lifetime), and project (lifetime + read-only 8 KiB OSF page RLE1/CRC projection). Guards: wikidata, text-x8, text, random. Untimed check-project-x4 runs on all three compiled binaries once per cache before any timed sample. Frozen rule in research/composition-probes/project-rle1-crc-direct-i9/README.md. No production adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/project-rle1-crc-direct-i9/child.sh",
+      "prod3491@research/composition-probes/project-rle1-crc-direct-i9/child.sh",
+      "carried@research/composition-probes/project-rle1-crc-direct-i9/child.sh",
+      "lifetime@research/composition-probes/project-rle1-crc-direct-i9/child.sh",
+      "project@research/composition-probes/project-rle1-crc-direct-i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/project-rle1-crc-direct-i9/child.sh": "6887f79c7ee0054325baddd81cfd9c0a9248c2eecc1aa66b19e47e4ede49e101"
+    }
+  }
+}

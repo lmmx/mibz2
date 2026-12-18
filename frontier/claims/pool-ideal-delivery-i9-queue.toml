@@ -1,0 +1,23 @@
+id = "pool-ideal-delivery-i9-queue"
+title = "Validate the compact reader model and paid wakeup comparison on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Which paid costs limit the production in-memory reader, and does separating the reader and worker wakeups merit a production comparison? One atomic bench-pool-ideal-delivery run from research/pool-ideal-delivery for decoder-composition--pool-ideal-delivery at #3437's pin 6874d0bf1d927eeb85b67949dd9ce24fdcefdff0. The 336-process x4 screen compares six single factors and their interactions at 10 threads with independent Read, lending, streaming, whole-output and paid wakeup controls.
+"""
+why = """
+The current compact-symbol pool scans on workers. The older streaming screen has a different handoff and its construction replay takes the previous four-lane walk. The diagnostic measures the actual tour and prices edge copies, emission and delivery. The two paid builds each passed 132 reader and error checks. All 28 mixed-route smoke arms passed.
+"""
+stop_test = """
+Preserve release priority. Require independent exact-head recipe review, applicable green CI, verified queue authority, live verification, prior-attempt and flag checks before any ready signal. One attempt, expect=30m with a 1800-second cap including setup. Apply research/composition-probes/pool-ideal-delivery/README.md and analyse.py at the pin unchanged, including all twelve complete rounds, output and route checks, timing, counter fidelity, clock spread and control drift. Preserve VOID or incomplete results and never rerun a consumed attempt. Only an exact paid wakeup result meeting the frozen wall and memory rule advances to a separate production comparison.
+"""
+done_when = """
+Verify the exact-pin receipt and archive digest. Reproduce the score, record the paid and conditional findings on #3437 and the next implementation or disposition, then retire the completed row normally. This diagnostic authorises no adoption or publication.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3437"]

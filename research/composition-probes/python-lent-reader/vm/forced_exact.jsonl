@@ -1,0 +1,7 @@
+{"module_sha256": "8fea2ccba485ed03b55adc7030bc3c526980b572c792b31e20e430b641ff70f2", "threads": 10, "workers": 9}
+{"case": "clean", "corpus": "wikidata", "error": null, "verified": true}
+{"case": "stream-crc", "corpus": "wikidata", "error": "bz2 data error: stream CRC mismatch (stored 0x06e534cf, computed 0x06e434cf) (block 431, at bit 94839384 = byte 11854923)", "verified": true}
+{"case": "truncated", "corpus": "wikidata", "error": "bz2 data error: unexpected end of input (truncated) (block 431, at bit 94839384 = byte 11854923)", "verified": true}
+{"case": "clean", "corpus": "text", "error": null, "verified": true}
+{"case": "stream-crc", "corpus": "text", "error": "bz2 data error: stream CRC mismatch (stored 0x6d3b6451, computed 0x6d3b2451) (block 8, at bit 9534278 = byte 1191784)", "verified": true}
+{"case": "truncated", "corpus": "text", "error": "bz2 data error: unexpected end of input (truncated) (block 8, at bit 9534278 = byte 1191784)", "verified": true}

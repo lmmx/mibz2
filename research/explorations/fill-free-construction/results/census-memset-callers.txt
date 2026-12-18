@@ -1,0 +1,28 @@
+== cg.decode.1 total I   refs:      4,595,041,443
+   170,957,570     238 <mibz2::open::Kernel>::construct_capped::<true, true>
+       989,551     466 <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+       131,878    1398 <mibz2::open::Kernel>::construct_first_slot8
+        65,601       5 <mibz2::open::StripState>::grow_edges
+        47,670    2796 <mibz2::huff::Huff>::fill_lut
+        44,811       7 <mibz2::block::ScanScratch as core::default::Default>::default
+== cg.parallel.4 total I   refs:      4,652,179,912
+    18,482,067     230 <mibz2::open::Kernel>::construct_capped::<true, true>
+       989,551     466 <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+       262,404      20 <mibz2::open::StripState>::grow_edges
+       179,024   12026 <mibz2::open::out_tail_tour::PageSettlement<true>>::settle
+       131,878    1398 <mibz2::open::Kernel>::construct_first_slot8
+        47,670    2796 <mibz2::huff::Huff>::fill_lut
+== cg.reader.1 total I   refs:      5,817,059,508
+    26,747,253     388 <mibz2::cells::Kernel>::write_owned
+     1,315,536       3 <alloc::vec::Vec<u8>>::resize
+       455,490      74 mibz2::bwt::room_segments::<32, 1, true>
+       179,968   12086 mibz2::rle::unrle_in_place
+        47,670    2796 <mibz2::huff::Huff>::fill_lut
+        44,811       7 <mibz2::block::ScanScratch as core::default::Default>::default
+== cg.reader.4 total I   refs:      4,439,263,354
+    15,863,043     234 <mibz2::open::Kernel>::construct_capped::<true, true>
+       989,551     466 <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+       262,404      20 <mibz2::open::StripState>::grow_edges
+       179,024   12026 <mibz2::open::out_tail_tour::PageSettlement<true>>::settle
+       131,878    1398 <mibz2::open::Kernel>::construct_first_slot8
+        47,670    2796 <mibz2::huff::Huff>::fill_lut

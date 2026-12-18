@@ -1,0 +1,8 @@
+reader-1-random median base/test, max base/test, relative median change 24.516 20.148 24.641 20.152 -0.178
+reader-1-records median base/test, max base/test, relative median change 24.516 19.746 24.516 19.773 -0.195
+reader-1-text median base/test, max base/test, relative median change 23.871 19.125 24.016 19.148 -0.199
+reader-1-wiki median base/test, max base/test, relative median change 14.766 14.773 14.992 14.898 0.001
+reader-4-random median base/test, max base/test, relative median change 66.906 59.719 68.801 70.203 -0.107
+reader-4-records median base/test, max base/test, relative median change 76.273 63.336 79.246 71.84 -0.17
+reader-4-text median base/test, max base/test, relative median change 73.105 65.469 82.836 73.152 -0.104
+reader-4-wiki median base/test, max base/test, relative median change 34.977 34.949 36.082 35.219 -0.001

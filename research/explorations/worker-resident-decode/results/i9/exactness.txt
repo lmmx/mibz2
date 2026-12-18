@@ -1,0 +1,27 @@
+none	base	w=2	exact
+none	lent	w=2	exact
+none	res	w=0	exact
+none	res	w=1	exact
+none	res	w=2	exact
+none	res	w=4	exact
+hash	base	w=2	exact
+hash	lent	w=2	exact
+hash	res	w=0	exact
+hash	res	w=1	exact
+hash	res	w=2	exact
+hash	res	w=4	exact
+nl	base	w=2	exact
+nl	lent	w=2	exact
+nl	res	w=0	exact
+nl	res	w=1	exact
+nl	res	w=2	exact
+nl	res	w=4	exact
+tok	base	w=2	exact
+tok	lent	w=2	exact
+tok	res	w=0	exact
+tok	res	w=1	exact
+tok	res	w=2	exact
+tok	res	w=4	exact
+to_vec	exact
+check: 25 of 25 exact at 10 threads
+libbzip2 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf resident-to-vec 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf

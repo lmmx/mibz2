@@ -1,0 +1,5 @@
+63 246 [0, 1, 2, 3, 4, 5, 6, 7]
+stock:stream 0 246 12e665fe92f3ded94a0e6ac6e9ea1171e4f9cf95761f9a6575a8aaf67d1bef66
+dispatch:prefix 1 246 12e665fe92f3ded94a0e6ac6e9ea1171e4f9cf95761f9a6575a8aaf67d1bef66
+dispatch:rescan 1 246 12e665fe92f3ded94a0e6ac6e9ea1171e4f9cf95761f9a6575a8aaf67d1bef66
+dispatch:open 0 246 12e665fe92f3ded94a0e6ac6e9ea1171e4f9cf95761f9a6575a8aaf67d1bef66

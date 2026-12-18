@@ -1,0 +1,4 @@
+{"corpus": "wikidata", "output_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf", "output_size": 209700196, "threads": 1}
+{"corpus": "wikidata", "output_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf", "output_size": 209700196, "threads": 4}
+{"corpus": "text", "output_sha256": "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3", "output_size": 7937675, "threads": 1}
+{"corpus": "text", "output_sha256": "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3", "output_size": 7937675, "threads": 4}

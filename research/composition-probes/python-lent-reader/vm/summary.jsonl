@@ -1,0 +1,12 @@
+{"arm": "blocks", "control": "file", "corpus": "wikidata", "cpu": [0.9202, 0.5232, 1.6185], "median_mib": [43.4, 39.14], "median_ms": [2330.95, 1920.35], "threads": 1, "wall": [0.9523, 0.4972, 1.824]}
+{"arm": "blocks", "control": "lent", "corpus": "wikidata", "cpu": [0.926, 0.6094, 1.4069], "median_mib": [37.52, 39.14], "median_ms": [2873.02, 1920.35], "threads": 1, "wall": [0.9947, 0.544, 1.8188]}
+{"arm": "exact", "control": "decompress", "corpus": "wikidata", "cpu": [0.8524, 0.5944, 1.2225], "median_mib": [230.44, 237.55], "median_ms": [8094.07, 5129.38], "threads": 1, "wall": [0.7077, 0.4649, 1.0774]}
+{"arm": "blocks", "control": "file", "corpus": "wikidata", "cpu": [1.0572, 0.6872, 1.6263], "median_mib": [119.67, 108.35], "median_ms": [3105.56, 2884.92], "threads": 4, "wall": [0.9913, 0.7191, 1.3665]}
+{"arm": "blocks", "control": "lent", "corpus": "wikidata", "cpu": [1.0407, 0.7072, 1.5314], "median_mib": [103.29, 108.35], "median_ms": [2935.22, 2884.92], "threads": 4, "wall": [1.1199, 0.7749, 1.6186]}
+{"arm": "exact", "control": "decompress", "corpus": "wikidata", "cpu": [0.7776, 0.5518, 1.096], "median_mib": [302.27, 309.43], "median_ms": [3378.11, 5103.27], "threads": 4, "wall": [1.1564, 0.7587, 1.7625]}
+{"arm": "blocks", "control": "file", "corpus": "text", "cpu": [0.4825, 0.2174, 1.0707], "median_mib": [29.17, 29.12], "median_ms": [225.66, 124.89], "threads": 1, "wall": [0.4028, 0.1304, 1.2447]}
+{"arm": "blocks", "control": "lent", "corpus": "text", "cpu": [0.7257, 0.4521, 1.1648], "median_mib": [26.25, 29.12], "median_ms": [169.27, 124.89], "threads": 1, "wall": [0.5632, 0.2789, 1.1371]}
+{"arm": "exact", "control": "decompress", "corpus": "text", "cpu": [0.5405, 0.2682, 1.0892], "median_mib": [31.65, 33.74], "median_ms": [277.41, 158.87], "threads": 1, "wall": [0.4971, 0.1735, 1.4241]}
+{"arm": "blocks", "control": "file", "corpus": "text", "cpu": [1.0517, 0.5351, 2.0672], "median_mib": [55.41, 56.73], "median_ms": [246.33, 400.47], "threads": 4, "wall": [1.0975, 0.3565, 3.3785]}
+{"arm": "blocks", "control": "lent", "corpus": "text", "cpu": [1.0493, 0.5501, 2.0016], "median_mib": [54.5, 56.73], "median_ms": [391.65, 400.47], "threads": 4, "wall": [1.1873, 0.588, 2.3975]}
+{"arm": "exact", "control": "decompress", "corpus": "text", "cpu": [1.1435, 0.6807, 1.9211], "median_mib": [52.21, 60.91], "median_ms": [299.53, 342.55], "threads": 4, "wall": [1.0265, 0.5821, 1.8103]}

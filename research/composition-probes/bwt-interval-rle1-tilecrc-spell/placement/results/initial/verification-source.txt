@@ -1,0 +1,1 @@
+SHA256 of tab-separated ledger before writing empty fields as dashes e14335e3119062eecb9547e54696acc9d593fd433aa6d025ffc4c3fedd4f93d3

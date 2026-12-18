@@ -1,0 +1,16 @@
+[package]
+name = "reused-worker-arena"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Exploratory record (claim reused-worker-arena): each worker decodes every block into one reused, pre-touched output arena, against fresh output memory. Not production code."
+
+[dependencies]
+mibz2 = { path = "../../.." }
+
+[workspace]
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

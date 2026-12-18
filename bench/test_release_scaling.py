@@ -119,5 +119,27 @@ class ReleaseSelection(unittest.TestCase):
         self.assertIn("no stable", result.stderr)
 
 
+class Routes(unittest.TestCase):
+    def test_pool_and_direct_cells_are_told_apart_by_the_observed_threads(self):
+        import json
+        import tempfile
+
+        import release_scaling
+
+        pool = "ab ab mibz2-0 mibz2-1 mibz2-scan sampler"
+        direct = "ab ab ab ab sampler"
+        runs = [
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole", "observed_threads": direct},
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole@/old/ab", "observed_threads": pool},
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole@/old/ab", "observed_threads": pool},
+        ]
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
+            f.write("\n".join(json.dumps(r) for r in runs))
+            f.flush()
+            text = "\n".join(release_scaling.routes(Path(f.name)))
+        self.assertIn("newer release (mibz2-whole): direct, 1 run(s)", text)
+        self.assertIn("older release (mibz2-whole): pool, 2 run(s)", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,55 @@
+=== BUILDING c0 (uninstrumented, jcc=False, fast=False, reuse=True) ===
+  c0: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+=== BUILDING a4_zerofill (uninstrumented, jcc=False, fast=False, reuse=True) ===
+  a4_zerofill: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+=== BUILDING a5_flat_fused (uninstrumented, jcc=False, fast=False, reuse=True) ===
+  a5_flat_fused: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+=== BUILDING a6_composed (uninstrumented, jcc=False, fast=False, reuse=True) ===
+  a6_composed: VERIFY_OK	bytes=209700196	fold=2558653476143091301	malformed=3/3
+RAW	0	a5_flat_fused	11749.703	343	206282	872880
+RAW	0	a6_composed	11472.827	345	206061	871228
+RAW	0	a4_zerofill	11367.483	339	206061	871200
+RAW	0	c0	10307.285	343	206283	872068
+RAW	1	a5_flat_fused	9490.934	338	206283	872076
+RAW	1	c0	9958.689	340	206282	872972
+RAW	1	a4_zerofill	11040.955	338	206061	870912
+RAW	1	a6_composed	13740.212	436	206284	872216
+RAW	2	a4_zerofill	11153.684	341	206061	871200
+RAW	2	a6_composed	14846.127	389	206282	871996
+RAW	2	c0	15270.749	389	206281	872064
+RAW	2	a5_flat_fused	14427.920	354	206282	872036
+RAW	3	c0	13837.899	343	206281	871972
+RAW	3	a4_zerofill	14319.596	350	206063	871296
+RAW	3	a5_flat_fused	14644.267	363	206282	872772
+RAW	3	a6_composed	11719.135	354	206062	871096
+RAW	4	c0	11223.788	342	206280	871980
+RAW	4	a4_zerofill	11440.734	342	206060	871060
+RAW	4	a5_flat_fused	11294.960	336	206281	872076
+RAW	4	a6_composed	12068.727	351	206062	871996
+RAW	5	a6_composed	10842.601	339	206064	871256
+RAW	5	a4_zerofill	8251.085	333	206061	872000
+RAW	5	a5_flat_fused	9108.887	340	206282	872096
+RAW	5	c0	9400.670	341	206283	872092
+RAW	6	a5_flat_fused	9418.990	334	206282	872832
+RAW	6	a4_zerofill	8917.511	334	206061	871248
+RAW	6	c0	9557.437	339	206282	871912
+RAW	6	a6_composed	8657.588	335	206064	871064
+RAW	7	a5_flat_fused	9442.248	335	206282	871376
+RAW	7	a6_composed	8778.645	332	206063	872224
+RAW	7	c0	8642.092	335	206282	871364
+RAW	7	a4_zerofill	9198.709	332	206060	871184
+RAW	8	a5_flat_fused	8377.391	333	206282	872224
+RAW	8	a4_zerofill	6771.681	332	206063	871244
+RAW	8	c0	10421.993	339	206283	873080
+RAW	8	a6_composed	11202.720	336	206062	871216
+RAW	9	a4_zerofill	11334.256	343	206061	872124
+RAW	9	a5_flat_fused	11937.962	341	206282	872108
+RAW	9	a6_composed	13821.056	404	206284	871952
+RAW	9	c0	14079.826	415	206282	872760
+
+=== PAIRED RESULT (pool_vec 2W, wikidata_x4.bz2, rounds=10, warmup=0, jcc=False, fast=False) ===
+Verified bytes=838800784 fold=8821857777123572288
+c0               | med_wall=10364.64 ms | med_cpu_ticks=341.5 | med_mf= 206282 | med_hwm= 872066 KiB | BASE
+a4_zerofill      | med_wall=11097.32 ms | wall=0.9190 [0.8051, 1.0489] (5/10) | cpu=0.9619 [0.9169, 1.0092] | mf= 206061 | hwm= 871222 KiB (0.9990x)
+a5_flat_fused    | med_wall=10392.95 ms | wall=0.9751 [0.9031, 1.0529] (6/10) | cpu=0.9711 [0.9243, 1.0203] | mf= 206282 | hwm= 872102 KiB (1.0000x)
+a6_composed      | med_wall=11595.98 ms | wall=1.0429 [0.9461, 1.1497] (4/10) | cpu=1.0253 [0.9679, 1.0861] | mf= 206064 | hwm= 871604 KiB (0.9995x)
