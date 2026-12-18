@@ -10,7 +10,8 @@ median over reps; ratios are paired within a rep, then the median over reps.
 The frozen rule (README.md beside this file), the claim's: per consumer, KEEP if resident
 (`res:2`) / decode-then-consume (`base`) wall at 10 workers is at most 0.915 in both builds,
 else that consumer FAILS; the claim is KILLED if no consumer is kept. A consumer that failed at
-the VM stage (`nl`, ../README.md "Verdicts") is reported but can never be kept here. VOID if any planned cell
+the VM stage (iteration 4: `none` and `tok`, ../README.md "Verdicts") is reported but can never
+be kept here. VOID if any planned cell
 is missing or failed. Everything else is reported.
 """
 
@@ -29,7 +30,7 @@ BUILDS = ["default", "jcc32"]
 THREADS = [1, 4, 7, 10]
 REPS = 3
 # consumers already failed at the VM stage (early kill): reported, never kept
-VM_FAILED = {"nl"}
+VM_FAILED = {"none", "tok"}
 BYTES = 838_800_784
 UNIT = {"": 1.0, "B": 1.0, "KiB": 1024.0, "MiB": 1024.0**2, "GiB": 1024.0**3, "msec": 1.0}
 MULTIPLEXED = []

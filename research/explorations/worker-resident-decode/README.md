@@ -7,17 +7,17 @@ merged). This directory is the record: [DESIGN.md](DESIGN.md) with its projectio
 
 **Result.** Through the real parallel path (`StreamDecoder`'s scanner and window, the workers
 draining it in file order into a caller's per-block consumer, each block decoded into its
-worker's reused arena), resident decode takes **0.61-0.73 of the wall time of
-`decode_parallel` followed by the same consumer** on Wikidata ×4 at 4 workers on the VM, for
-all four consumers in both builds (none 0.70/0.73, hash 0.62/0.62, newline index 0.61/0.65,
-JSON tokeniser 0.69/0.63, default/aligned). Page faults per call fall from about 214,000 to
-about 7,700, and instructions per output byte from 20.75 to 19.73. The gain is the absent
-destination: the lent control (blocks consumed on the calling thread, no destination) is within
-noise of resident at 4 workers (`res:2`/`lent` 0.87-1.08), and per-worker arenas add nothing
-over the shared pool's buffers on this VM (`res:0` ≈ `res:2`). Under the claim's VM rule one
-consumer, the **newline index, is killed early** (one text ×4 cell at 1 worker, default build,
-1.20; see "Verdicts"); `none`, `hash` and `tok` pass the VM screen, and the i9 decides them at
-10 workers.
+worker's reused arena), resident decode takes **0.57-0.86 of the wall time of
+`decode_parallel` followed by the same consumer** on Wikidata ×4 at 4 workers on the VM
+(iteration 4, the measured version: hash 0.59/0.60, newline index 0.58/0.57, no consumer
+0.82/0.71, JSON tokeniser 0.86/0.68, default/aligned). Page faults per call fall from about
+214,000 to about 7,000-9,000, and instructions per output byte from 20.75 to 19.73. The gain is
+the absent destination: the lent control (blocks consumed on the calling thread, no
+destination) is within noise of resident at 4 workers, and four arenas or the shared pool's
+buffers do as well as two, better with the tokeniser (whose serial in-order consumption makes
+two arenas a worker throttle the decode). At 1 worker resident is near parity and noisy; under
+the claim's VM rule **`none` and `tok` are killed early** (cells at 1 worker beyond the floor;
+see "Verdicts"), and `hash` and `nl` go to the i9, which decides them at 10 workers.
 
 ## The prototype (branch `prototype/worker-resident-decode`)
 
@@ -38,30 +38,33 @@ consumer, the **newline index, is killed early** (one text ×4 cell at 1 worker,
 |---|---|---|---|
 | 1 (`0ea79eac`) | resident drain + per-worker arenas, `OpenCells` workers at every count | 0.55-0.76; at 1 worker 0.52-0.71 on Wikidata but 1.20-1.49 on text ×4 (3 cells) | replaced: early-kill cells on text at 1 worker ([results/vm-summary-it1.md](results/vm-summary-it1.md)) |
 | 2 (`8b3fb768`) | owner-first hand-off: a drainer leaves a ready block for its idle owner | owner share 0.30 → 0.77 (tokeniser), wall worse (tokeniser 0.64 → 0.77, one round) | discarded as default; opt-in `MIBZ2_RESIDENT_OWNER_FIRST`, an i9 arm |
-| 3 (`1832223f`) | workers' kernel as the shipped plan's (`Cells` at 1-3, `OpenCells` at 4-7 or lazy) | 0.61-0.73; text at 1 worker back to parity except one cell | **kept**; the measured version |
+| 3 (`1832223f`) | workers' kernel as the shipped plan's (`Cells` at 1-3, `OpenCells` at 4-7 or lazy) | 0.61-0.73; text at 1 worker back to parity except one cell (newline 1.20) | replaced: measured with the arena bug below ([results/vm-summary-it3.md](results/vm-summary-it3.md)) |
+| 4 (`67a1971f`) | review fixes: a drained arena leaves its owner's out count (before, a worker stopped allocating below `W`: 4-7 arenas at W=2 × 4 workers); the caller never hands off; cancel wakes arena waiters | 0.57-0.86 | **kept**; the measured version |
 
 Iteration 1's text regression at 1 worker was the kernel, not the drain: `StreamDecoder::new`
 builds plain `Cells` workers at 1-3 threads, and `OpenCells` is slower on text there
 ([results/diag-text-t1.txt](results/diag-text-t1.txt), interleaved). Iteration 1's verdict
 stands in its record; iteration 3 is a distinct variant measured under the same rule.
 
-## Measurements (iteration 3; [results/vm-summary.md](results/vm-summary.md))
+## Measurements (iteration 4; [results/vm-summary.md](results/vm-summary.md))
 
 [run_vm.py](run_vm.py): 3 rounds × 2 builds × 2 corpora × 1 and 4 workers × 4 consumers, each
 arm a fresh process of 4 calls (call 0 cold), arms rotated by round; statistic the median over
 rounds of the median repeat call, ratios paired within a round. Raw:
-[results/vm-timing.jsonl](results/vm-timing.jsonl) (iteration 1:
-[results/vm-timing-it1.jsonl](results/vm-timing-it1.jsonl)).
+[results/vm-timing.jsonl](results/vm-timing.jsonl) (iterations 1 and 3:
+`results/vm-timing-it1.jsonl`, `results/vm-timing-it3.jsonl`).
 
-| corpus, workers | consumer | `res:2`/`base` default / jcc32 | `lent`/`base` | `res:0`/`base` | faults `base` / `res:2` |
-|---|---|--:|--:|--:|---|
-| Wikidata ×4, 4 | none | 0.704 / 0.726 | 0.744 / 0.742 | 0.702 / 0.672 | 214,573 / 7,650 |
-| | hash | 0.618 / 0.624 | 0.614 / 0.638 | 0.567 / 0.594 | 214,412 / 7,779 |
-| | newline index | 0.613 / 0.646 | 0.567 / 0.619 | 0.559 / 0.604 | 214,566 / 7,676 |
-| | tokeniser | 0.688 / 0.626 | 0.666 / 0.659 | 0.634 / 0.680 | 213,523 / 7,769 |
-| Wikidata ×4, 1 | none / hash / nl / tok | 0.875 / 0.981 / 0.733 / 1.048 (default); 0.829 / 0.905 / 0.954 / 0.826 (jcc32) | | | |
-| text ×4, 4 | none / hash / nl / tok | 1.056 / 1.037 / 0.974 / 0.769 (default); 1.054 / 0.977 / 0.869 / 0.733 (jcc32) | | | |
-| text ×4, 1 | none / hash / nl / tok | 1.040 / 0.796 / **1.202** / 1.002 (default); 0.867 / 0.908 / 0.852 / 1.044 (jcc32) | | | |
+| corpus, workers | consumer | `res:2`/`base` default / jcc32 | `lent`/`base` | `res:4`/`base` | `res:0`/`base` | faults `base` / `res:2` |
+|---|---|--:|--:|--:|--:|---|
+| Wikidata ×4, 4 | none | 0.818 / 0.711 | 0.893 / 0.807 | 0.727 / 0.687 | 0.744 / 0.705 | 215,416 / 7,166 |
+| | hash | 0.585 / 0.597 | 0.613 / 0.551 | 0.562 / 0.508 | 0.563 / 0.560 | 214,059 / 8,768 |
+| | newline index | 0.580 / 0.565 | 0.633 / 0.585 | 0.608 / 0.559 | 0.648 / 0.550 | 214,495 / 8,954 |
+| | tokeniser | 0.855 / 0.680 | 0.574 / 0.673 | 0.614 / 0.598 | 0.585 / 0.593 | 212,660 / 7,796 |
+| Wikidata ×4, 1 | none / hash / nl / tok | 0.905 / 0.987 / 0.767 / 0.884 (default); **1.249** / 0.884 / 0.832 / 0.833 (jcc32) | | | | |
+| text ×4, 4 | none / hash / nl / tok | 0.903 / 0.799 / 0.839 / 0.645 (default); 0.886 / 0.895 / 0.865 / 0.682 (jcc32) | | | | |
+| text ×4, 1 | none / hash / nl / tok | **1.158** / 0.923 / 1.073 / **1.133** (default); 0.814 / 0.777 / 0.827 / 0.998 (jcc32) | | | | |
+
+Owner share at 4 workers on Wikidata: 0.33-0.38 (tokeniser 0.01).
 
 Instructions (Cachegrind, 1 worker, 1 call, Wikidata ×1;
 [results/cachegrind/ir-per-byte.txt](results/cachegrind/ir-per-byte.txt)): `base` 20.75 Ir
@@ -69,9 +72,11 @@ a byte, `res` 19.73, `lent` 19.74 with no consumer; the hash adds 0.64 in each. 
 the shipped plan's kernel is `Cells`, about 20 a byte here; `OpenCells`, at 4-7 workers, is
 about 13.)
 
-**Noise.** Text ×4 varies by up to ±30% between identical calls on this VM (#3681's
-diagnostic); the text cells move between iterations (iteration 1's newline cell at 1 worker was
-0.92, iteration 3's is 1.20, and the aligned build's is 0.85). The Wikidata cells are steadier.
+**Noise at 1 worker.** The cells beyond the floor move between runs of the same mechanism:
+the newline index on text at 1 worker (default) was 0.92, 1.20 and 1.07 in iterations 1, 3 and
+4; the hash 1.20, 0.80 and 0.92; the no-consumer Wikidata cell (aligned) 0.53, 0.83 and 1.25.
+Text ×4 varies by up to ±30% between identical calls on this VM (#3681). At 1 worker resident
+is at parity within that noise; at 4 workers it is clearly faster.
 
 ## Exactness (R3)
 
@@ -88,12 +93,12 @@ diagnostic); the text cells move between iterations (iteration 1's newline cell 
 
 ## The frozen prediction, scored
 
-| predicted (DESIGN.md) | measured (iteration 3) | |
+| predicted (DESIGN.md) | measured (iteration 4) | |
 |---|---|---|
 | resident `arena` vs fresh kept memory 0.60-0.85 at 1-4 workers | not re-measured here; #3681's 0.58-0.79 | (input) |
-| hash and newline 0.65-0.80, tokeniser 0.70-0.85, at 4 workers | hash 0.62, newline 0.61-0.65, tokeniser 0.63-0.69 | better than predicted |
-| faults under 2,000 a repeat call resident | about 7,700 | **missed**: each call builds a new decoder, so worker scratch and arenas fault every call (a persistent decoder would remove them; #3634) |
-| owner drains its own block for at least half the blocks at 4 workers | 0.30-0.38 (tokeniser 0.02) | **missed**: the drainer that finds block `taken` ready drains what follows it too; owner-first raises the share but costs wall on the VM |
+| hash and newline 0.65-0.80, tokeniser 0.70-0.85, at 4 workers | hash 0.59-0.60, newline 0.57-0.58, tokeniser 0.68-0.86 | hash and newline better than predicted; tokeniser within |
+| faults under 2,000 a repeat call resident | about 7,000-9,000 | **missed**: each call builds a new decoder, so worker scratch and arenas fault every call (a persistent decoder would remove them; #3634) |
+| owner drains its own block for at least half the blocks at 4 workers | 0.33-0.38 (tokeniser 0.01) | **missed**: the drainer that finds block `taken` ready drains what follows it too; owner-first raises the share but costs wall on the VM |
 | on the i9 at 10 workers: resident/base ≤ 0.85 per consumer; DRAM ≤ 0.5 vs ≥ 1.5 B/B | queued | i9 |
 
 What the projectors could not see, checked: the kernel's fault work (faults 214k → 7.7k a
@@ -103,20 +108,23 @@ checked against a sequential reference); exactness (above).
 ## Verdicts
 
 - **VM early-kill rule** (the claim's: a VM regression beyond the 8.5% floor at 1 or 4
-  workers kills early), applied per consumer as the claim's kill rule is: iteration 3's one
-  cell beyond the floor is the newline index on text ×4 at 1 worker, default build (1.202).
-  **The newline index fails at the VM stage** and is recorded as failed. The i9 run still
-  measures it (the claim reports every consumer), but its result cannot revive it under this
-  claim.
-- `none`, `hash` and `tok` pass the VM screen. Rule R6: the i9 recipe
-  `bench-worker-resident-decode-i9` ([i9/README.md](i9/README.md)) is queued, pinned to the
-  prototype branch's SHA, and decides them at 10 workers.
+  workers kills early), applied per consumer as the claim's kill rule is, to the measured
+  version (iteration 4): cells beyond the floor are `none` (text ×4, 1 worker, default, 1.158;
+  Wikidata ×4, 1 worker, aligned, 1.249) and `tok` (text ×4, 1 worker, default, 1.133).
+  **`none` and `tok` fail at the VM stage** and are recorded as failed; `hash` and `nl` pass.
+  Earlier iterations' verdicts stand in their own records (iteration 3, with the arena bug,
+  failed `nl`; iteration 1, with `OpenCells` at every count, failed `none` and `hash`). Every
+  failing cell is at 1 worker and the failing consumer changes from run to run (above): the
+  rule is applied as frozen, and its 1-worker cells are recorded as not resolved by this VM.
+- `hash` and `nl` pass the VM screen. Rule R6: the i9 recipe `bench-worker-resident-decode-i9`
+  ([i9/README.md](i9/README.md)) is queued, pinned to the prototype branch's SHA; it measures
+  all four consumers and decides `hash` and `nl` at 10 workers.
 
 ## Limits
 
 - The VM cannot show the i9's 7-10 worker L3 regime, so residence (consuming in the decoding
   core's cache) is not valued here; on this VM it is worth nothing over the lent control.
 - The resident decoder is built per call; a persistent decoder (worker threads, scratch and
-  arenas kept between calls) would remove the remaining ~7,700 faults a call.
+  arenas kept between calls) would remove the remaining ~7,000-9,000 faults a call.
 - In-order consumption is serial: with the tokeniser (12.4 Ir a byte) the drain is the
   bottleneck at 4 workers whichever thread runs it.
