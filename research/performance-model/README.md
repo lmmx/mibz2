@@ -230,3 +230,13 @@ Worker CPU is for the pinned file, over its 233 Open blocks.
 rows per Open block, and the median is 101,980. The idea's "61.8k after the cut" matches the
 median block, not the mean. Under a uniform 38.7% cut, only 143 of the 233 Open blocks fall
 under 65,536 kept rows. The other 90 still need 32-bit edges, or a second edge width.
+
+### Readback, 18 December
+
+The swarm's build of idea 4 (#3654, VM prototype) did not reach the idea's census, so neither
+prediction was tested. The fanout-1 arms cut retained rows by 15–22%, not 38.7%, and multiplied
+strips by 1.6–3.4×. Only 1–3% of blocks fit 16-bit edges. The build's base count, 114,024 rows a
+block, matches this model's count exactly. The prototype's walk is not the shipped one, so its
+per-row saving cannot score v1 against v2. The idea lost on construction growing with strips, the
+term neither version has. Details are in
+[the readback delta](../../frontier/deltas/2026-12-18-performance-model-idea4-readback.md).
