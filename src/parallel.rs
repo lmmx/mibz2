@@ -5208,6 +5208,10 @@ mod plan_tests {
     /// builds its decoder as before.
     #[test]
     fn decode_parallel_takes_the_direct_route_at_the_cell_only() {
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let i9 = Machine::service_target();
         let mut x = 0x2545f4914f6cdd1du64;
         let raw: Vec<u8> = (0..3_000_000)
@@ -5256,6 +5260,10 @@ mod plan_tests {
     #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
     fn decode_parallel_reaches_the_deferred_interval_tour() {
         use std::sync::atomic::Ordering::Relaxed;
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -5467,6 +5475,10 @@ mod plan_tests {
     /// admission is only the eligibility test.
     #[test]
     fn direct_placement_keeps_the_measured_width() {
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let i9 = Machine::service_target();
         let mut x = 0x9e3779b97f4a7c15u64;
         let mut next = move || {
