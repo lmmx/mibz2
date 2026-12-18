@@ -1013,6 +1013,13 @@ def assess_flow(obs, now):
         "active_runs": len([r for r in obs.get("runs") or [] if r.get("state") != "stopped"]),
         "median_merge_hours_recent": integ.get("median_merge_hours"),
     }
+    stopped = obs.get("stopped_dispositions")
+    if stopped:  # unknown stays absent, never zero
+        metrics.update({
+            "stopped_disposed_runs": stopped.get("disposed_runs"),
+            "stopped_preserved_handles": stopped.get("preserved"),
+            "stopped_outstanding_custody": stopped.get("outstanding_custody"),
+        })
     return _settle(
         "flow",
         conds,
@@ -1662,9 +1669,10 @@ def observe_flow(f, pr, swarm, state):
             }
         except Exception as exc:  # noqa: BLE001
             reg = {"error": f"{type(exc).__name__}: {str(exc)[:160]}"}
-    runs = []
+    runs, history, stopped = [], None, None
     try:
-        for tag, _rev, d in swarm.runs():
+        history = swarm.runs()
+        for tag, _rev, d in history:
             if d.get("state") == "stopped":
                 continue
             runs.append(
@@ -1680,6 +1688,17 @@ def observe_flow(f, pr, swarm, state):
             )
     except (RuntimeError, ValueError) as exc:
         issues.append(f"run records unreadable ({str(exc).splitlines()[0][:120]})")
+    if history is not None:  # a valid later disposition supersedes a stopped snapshot (SWARM.md)
+        try:
+            views = swarm.stopped_run_views(history)
+            valid = [v["facts"] for v in views if v["source"] == "disposition"]
+            stopped = {"disposed_runs": len(valid),
+                       **{k: sum(x[k] for x in valid) for k in
+                          ("handles", "preserved", "retired", "outstanding_custody", "complete")}}
+            issues += [f"stopped-run disposition invalid, snapshot governs: {v['problems'][0][:160]}"
+                       for v in views if v["problems"]]
+        except (RuntimeError, ValueError) as exc:
+            issues.append(f"stopped-run dispositions unreadable ({str(exc).splitlines()[0][:120]})")
     try:
         words = f.rest_state()
         tempo = words[2] if words and words[0] in ("quiet", "drain") else ""
@@ -1704,6 +1723,7 @@ def observe_flow(f, pr, swarm, state):
         "admission": adm,
         "regulation": reg,
         "runs": runs,
+        "stopped_dispositions": stopped,
         "tempo": tempo,
         "integration": integ,
         "issues": issues,
