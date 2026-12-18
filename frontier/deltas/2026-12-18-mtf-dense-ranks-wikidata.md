@@ -1,7 +1,7 @@
 claim: mtf-dense-ranks-wikidata
 by: claude-code
 outcome: done
-evidence: research/explorations/mtf-dense-ranks-wikidata/ (PLAN.md frozen at 9ab1fb57 before measurement; results/census.tsv, results/time-*.tsv, results/score.txt); source pin f2e6f4da4d3b (v0.5.33 src/runs.rs, src/mtf.rs); frontier/dead-ends.tsv row 188
+evidence: research/explorations/mtf-dense-ranks-wikidata/ (PLAN.md frozen at 9ab1fb57 before measurement; results/census.tsv, results/time-*.tsv, results/score.txt); source pin f2e6f4da4d3b (v0.5.33 src/runs.rs, src/mtf.rs); frontier/dead-ends.tsv row mtf-dense-ranks-wikidata
 
 **What was asked:** measure whether #3505's dense-rank MTF recency buckets have any payoff on Wikidata and text before spending i9 time, under a rule frozen before timing.
 

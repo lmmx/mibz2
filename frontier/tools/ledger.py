@@ -5,6 +5,7 @@ Usage::
     python3 frontier/tools/ledger.py             # list merged software PRs since newest ledger row
     python3 frontier/tools/ledger.py --missing   # exit 0 iff no software PR since last tag is missing
     python3 frontier/tools/ledger.py --check     # validate frontier/ledger.tsv schema and prose rules
+    python3 frontier/tools/ledger.py --require-pr N   # a software PR's own merge result carries its row
 
 Standard library only (Python 3.10+).
 """
@@ -261,6 +262,61 @@ def since_newest_prs(
     return [pr for pr in all_prs[last_idx + 1 :] if pr.pr not in recorded]
 
 
+def merge_first_parent(repo: pathlib.Path, target_ref: str) -> str:
+    """Return ``target_ref``'s first parent when it is a merge commit (GitHub's PR merge ref).
+
+    A pull-request checkout is the test merge ``refs/pull/N/merge`` whose subject is
+    ``Merge <head> into <base>``: its first parent is the base tip and its diff against that
+    parent is exactly what the PR would change. Any other commit needs an explicit base.
+    """
+    rc, out = _git(repo, "rev-list", "--parents", "-n", "1", target_ref)
+    if rc != 0 or not out:
+        raise RuntimeError(f"cannot read the parents of {target_ref}: {out}")
+    parents = out.split()[1:]
+    if len(parents) < 2:
+        raise RuntimeError(
+            f"{target_ref} is not a merge commit; pass --base (the PR's base commit) explicitly"
+        )
+    return parents[0]
+
+
+def software_paths_changed(repo: pathlib.Path, base_ref: str, target_ref: str) -> list[str]:
+    """Software paths (``SOFTWARE_PATHSPECS``) that differ between ``base_ref`` and ``target_ref``."""
+    rc, out = _git(repo, "diff", "--name-only", base_ref, target_ref, "--", *SOFTWARE_PATHSPECS)
+    if rc != 0:
+        raise RuntimeError(f"git diff {base_ref} {target_ref} failed: {out}")
+    return [line for line in out.splitlines() if line.strip()]
+
+
+def require_pr_row(
+    repo: pathlib.Path,
+    ledger_path: pathlib.Path,
+    pr: int,
+    base_ref: str,
+    target_ref: str,
+) -> tuple[list[str], list[str]]:
+    """Check that a software PR's own result records it: return ``(software_paths, errors)``.
+
+    The PR's identity comes from the caller (the pull-request event), not from a commit
+    subject, so a GitHub test merge and a squash commit are read the same way. Only this PR's
+    diff decides whether a row is required; earlier omissions elsewhere in the history are
+    ``--missing``'s concern and never fail an unrelated PR. Duplicate rows are
+    ``validate_ledger``'s concern.
+    """
+    paths = software_paths_changed(repo, base_ref, target_ref)
+    if not paths:
+        return paths, []
+    rows, errors = load_ledger(ledger_path)
+    if errors:
+        return paths, errors
+    if any(row.pr == pr for row in rows):
+        return paths, []
+    return paths, [
+        f"PR #{pr} changes software paths ({', '.join(paths[:5])}"
+        f"{', ...' if len(paths) > 5 else ''}) but {ledger_path.name} has no row for it"
+    ]
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Create the command-line argument parser."""
     parser = argparse.ArgumentParser(
@@ -275,6 +331,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--check",
         action="store_true",
         help="Validate ledger schema, states, plain-language effects, and measurements.",
+    )
+    parser.add_argument(
+        "--require-pr",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Exit 0 iff PR N changes no software path between --base and --ref, or the "
+        "ledger records PR N (for CI: N from the pull-request event, --ref the test merge).",
+    )
+    parser.add_argument(
+        "--base",
+        default=None,
+        help="With --require-pr: the PR's base commit (default: --ref's first parent, "
+        "which must then be a merge commit).",
     )
     parser.add_argument(
         "--since",
@@ -335,7 +405,35 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"ok: no missing merged software PRs in {since}..{ref}")
 
-    if not args.check and not args.missing:
+    if args.require_pr is not None:
+        try:
+            if args.require_pr <= 0:
+                raise ValueError(
+                    f"--require-pr must be a positive PR number, got {args.require_pr}"
+                )
+            target = args.ref or "HEAD"
+            base = args.base or merge_first_parent(args.repo, target)
+            paths, errors = require_pr_row(args.repo, args.ledger, args.require_pr, base, target)
+        except (RuntimeError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        if errors:
+            for err in errors:
+                print(f"error: {err}", file=sys.stderr)
+            today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            print(
+                "add this PR's own row to frontier/ledger.tsv (README, The ledger):\n"
+                f"{args.require_pr}\t{today}\t<plain-english effect>\t<state>\t"
+                f"not measured\tPR #{args.require_pr}",
+                file=sys.stderr,
+            )
+            exit_code = 1
+        elif paths:
+            print(f"ok: PR #{args.require_pr} changes software paths and has its ledger row")
+        else:
+            print(f"ok: PR #{args.require_pr} changes no software path; no ledger row required")
+
+    if not args.check and not args.missing and args.require_pr is None:
         try:
             ref = resolve_ref(args.repo, args.ref)
             since = args.since or latest_release_tag(args.repo, ref)
