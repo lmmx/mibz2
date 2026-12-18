@@ -1,0 +1,9 @@
+claim: regulatory-admit-retention
+by: claude-code
+outcome: done
+evidence: PR #3218 implementation head 56179d4d9dc5cf847ec1f1c06fc8dec0e479bb03; independent exact-head review 6322748032 (FIT TO MERGE); admission #3282; merge of master 52f4963e3 (after #3228)
+
+**Review (independent of the producer):** the review found the change fit to merge. It looked at what may suppress an `admit:` root and how the slot bound composes. Integration, verification, needs_louis and held roots are untouched. A release-critical claim is never suppressed. `free open slots` is an extra ceiling that leaves the other bounds byte-identical. A retained idea takes no slot. Non-blocking finding: "latest delta" orders by filename, and filenames order only by day. On current master that disagrees with first-parent commit order for one live idea (`fallback-walk-footprint`, not regulatory). Any suppression it can cause is a retain at the current fingerprint, which consolidation already honours, so the error never hides a root that consolidation would re-attract. If same-day conflicts start to matter, order by first-parent addition.
+**Integration:** admitted by consolidation (#3282). The review reservation was blocked by #3228's parked hold on the same files, so #3228 was reviewed and integrated first. Merging master conflicted in two places, both resolved mechanically. #3228 moved the regulatory-swarm definition verbatim from SWARM.md's Words row to `swarm-procedures/scoped-swarms.md#regulatory-swarm`, so #3218's single inserted clause goes there unchanged, and the row keeps #3228's short form. The card's status went idea -> review on the branch and idea -> open on master, and resolves to done. No other text changed.
+**Incidents:** none
+**Utility:** 3 | `regulate` stops re-recruiting peers for ideas retained at their current fingerprint, and stops counting more admit launches than there are free open-claim slots.

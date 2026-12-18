@@ -1,0 +1,15 @@
+[package]
+name = "pool-lent-bzreader-real"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No research oracle and no research feature: the pin's default build, the decoder's own work
+# throughout. The pool is compiled by default at the pin (BzReader::parallel_in_memory).
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

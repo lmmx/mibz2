@@ -37,7 +37,7 @@ name = "mibz2"
 readme = "README.md"
 repository = "https://github.com/lmmx/mibz2"
 rust-version = "1.80"
-version = "0.5.24"
+version = "0.5.33"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -53,7 +53,7 @@ pyo3 = { features = ["abi3-py310"], optional = true, version = "0.29" }
 # it can go. They are reviewed at each release (docs/RELEASING.md §3); one whose reason has
 # lapsed is removed in its own PR (#145, LOG 6893084445).
 [features]
-default = []
+default = ["out-scratch-flat"]
 # Research: the equal-core whole-block pool (src/pooled.rs), the arm of
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
@@ -62,10 +62,10 @@ pooled-division = []
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
 compact-flat = []
-# Research: out-scratch flat spelling and the out-tail paged tour (src/open/endpoint/out_scratch_flat.rs,
-# src/open/out_tail_tour.rs), the src port of decoder-composition--osf-production-port (#3200's OSF,
-# the only paid win in bench-pshl-flat-tour-i9). Never a default. Remove with that investigation's
-# verdict, or promote under its own adoption claim
+# Shipped (default): out-scratch flat spelling and the out-tail paged tour in Open
+# (src/open/endpoint/out_scratch_flat.rs, src/open/out_tail_tour.rs), #3200's OSF ported by #3237,
+# adopted under research/composition-probes/osf-production-port/adopt/ADOPTION.md. Turning it off
+# (--no-default-features) builds the previous stock construction and walk
 out-scratch-flat = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]

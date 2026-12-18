@@ -30,35 +30,94 @@ The decoder exists mainly for Wikidata dumps and text-like data.
 A performance change is **accepted** on its CI paired bench when all of these hold:
 
 1. **A primary gain:** at least one primary corpus is faster in wall time beyond noise (its 95% interval excludes zero) at one or more thread counts.
-2. **No primary loss:** no primary corpus is slower beyond noise at any thread count.
+2. **Primary losses are weighed by workload, Wikidata first** (owner decision, 14 December 2026,
+   #3336; prospective). Wikidata is the principal workload and has precedence over the generic
+   `text` corpus. A statistically significant loss is not by itself a product-level reason to
+   reject a change; small costs on the less important primary workload must not routinely block a
+   substantially larger gain on the principal one.
+   - **No primary loss beyond noise:** accepted, as before.
+   - **Delegated envelope.** A `text` wall loss beyond noise is accepted by rule, and reported with
+     its thread counts, percentage and absolute milliseconds, when all of these hold:
+     - there is no Wikidata wall loss beyond noise at any thread count;
+     - every `text` cell is at most 5% slower (point estimate) at every thread count;
+     - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
+       where `text` loses);
+     - that cell's conservative gain (1 − its interval's upper end) is at least three times the
+       largest `text` loss (its point estimate − 1).
+   - **Owner-reserved:** any Wikidata loss beyond noise, and any `text` loss outside the envelope,
+     needs Louis's sign-off (the claim's `needs_louis`). The integrating author may defer or abandon
+     such a change without asking, and may still refuse a loss inside the envelope whose absolute
+     cost is excessive for realistic workloads (the envelope is relative; milliseconds are reported
+     and weighed, not bounded), recording the reasoning, as for rule 4.
+   - Effect sizes, confidence, CPU (§2d) and memory (rule 4) are reported and weighed as this
+     section says; correctness, memory safety and bounded resources (§1) and independent review are
+     unchanged. One definition, `bench/primary_tradeoff.py`, is used by the §3.5 release judge, the
+     §5c recalibration scorer (`two_arm.py --primary-rule 2026-12-14`), new adoption scorers and the
+     trade-off sensor (§2a); a scorer frozen for an earlier registration keeps its frozen verdict,
+     and production admission is assessed under this rule.
+   - Calibration (the owner's cases): whole-output first-touch (Wikidata 0.77–0.78 at 8–20T against
+     `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune (Wikidata 0.67 against `text` 4T +3.2%) are
+     inside; the pool dispatch at 10T (Wikidata 0.94 against `text` +15.8%) is outside.
 3. **Bounded secondary losses:**
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
    - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
    - **More than 10%:** needs Louis's sign-off (through the claim's `needs_louis`). The integrating author may defer or abandon such a change without asking.
-4. **Memory:** peak RSS grows by no more than 10% on any corpus, or the growth is traded for speed:
-   - **Accepted by rule:** more than 10% is accepted when all of these hold:
-     - a workstation run on the target machine (C5, paired) shows a primary wall-time gain of at
-       least 5%, beyond noise, on the corpus and at the thread counts where memory grows;
-     - the growth, in percent, is at most twice that gain at each of those thread counts;
-     - the absolute growth stays small for an ordinary laptop: at most 64 MB of peak RSS per
-       process;
-     - no other corpus grows by more than 10%.
-
-     The PR states the trade: the gain, the growth in percent and in MB, and the run that measured
-     both.
-   - **Otherwise:** growth beyond 10% needs the PR's own justification for the target machine, and
-     the integrating author weighs it, records the reasoning in its delta and PR, and owns the
-     outcome (formerly the Coordinator's duty).
+4. **Memory: peak RSS is a resource cost to weigh, not a veto** (owner direction, 14 December
+   2026; prospective). Elapsed time and throughput are the principal performance objectives.
+   *Memory safety* stays in §1 and is never negotiable; *memory economy* is negotiable.
+   - **Up to 10% growth on every corpus and thread count:** accepted; the bench table reports it.
+   - **More than 10% growth** on any corpus or thread count is a trigger for reporting and
+     proportionate assessment, not an obstruction. The PR (and its delta) states, for each such
+     cell, the growth in percent and in MiB and the run that measured it. Such growth is
+     **accepted by rule** when all of these hold:
+     - the change has a **substantial** established primary gain: rules 1–2 hold, and at least
+       one primary corpus is at least 5% faster in wall time beyond noise at some thread count.
+       That gain may be on any primary corpus and thread count; it **need not be in the cell where
+       memory grows**. Substantial primary throughput gains can justify modest memory increases on
+       other corpora and thread counts;
+     - the **allocation** is bounded, not only the measured RSS: every extra allocation,
+       reserved or committed, is at most a fixed amount, a fixed amount per worker, or a fixed
+       small multiple of a buffer the call must hold anyway (its input or its output). Memory
+       that grows faster than that with input size, or without limit with thread count or
+       time, is unbounded. An up-front reservation larger than the data needs, and its behaviour
+       when the allocation fails, is assessed here even when it never shows in RSS (for example,
+       #3294's reservation of a multiple of the expected output and its abort path). The PR
+       shows this from the code and from the measured cells;
+     - the **absolute** growth is modest for realistic hardware: at most 64 MiB of peak RSS per
+       process at every measured cell, not counting output pages the call would hold
+       anyway by the time it returns (for example, output touched earlier).
+   - **Otherwise** (bounded growth with a primary gain under rules 1–2 that is below 5%, or
+     above 64 MiB per process): the integrating author weighs the absolute cost against the
+     throughput gain and realistic target and laptop hardware, records the reasoning in its
+     delta and PR, and owns the outcome. They accept it when the gain clearly outweighs the
+     cost, and refuse or defer growth that is genuinely excessive for that hardware, such as
+     an amount an ordinary laptop could not absorb at the default thread count.
+   - **Still refused:** unbounded growth (a leak, or memory that scales without limit with input
+     size, thread count or time) is a defect to fix, not a trade-off; and any change that is not
+     memory-safe under §1.
+   - **Prefer shipping:** a modest, bounded memory cost is never by itself a reason to require a
+     size or input restriction, another optimisation round or a further experiment before
+     adoption. An author may still offer one as a later follow-on.
+   - **Scorers and sensors implement this, not only this page:** adoption scorers, the trade-off
+     sensor (§2a) and completion checks classify growth that meets the accepted-by-rule clauses as
+     acceptable, report other bounded growth for weighing rather than as a hard memory guard, and
+     treat only unbounded growth as a block. As in §2b and §2d, a scorer frozen for an
+     experimental registration keeps its frozen verdict; production admission is assessed
+     separately under this rule.
 
    (Louis, 18 November 2026: the 10% line is a trigger for weighing, not a ban. The first case was
    WideLazyCells: 16.2% less wall time for 13.9% more peak RSS at 8 threads, and 12.2% for 15.9%
-   at 10, +25 MB on Wikidata only. LOG 6975512468.)
+   at 10, +25 MB on Wikidata only. LOG 6975512468. Louis, 14 December 2026, on whole-output
+   first-touch's 11–14% peak RSS growth on `text` 4T and `random` against an 18.2% wall-time
+   reduction on Wikidata 10T: "throughput takes precedence over modest increases in peak RSS
+   ... The distinction between memory safety and memory economy is essential. The former should
+   remain uncompromising. The latter should be negotiable.")
 
 **A memory gain is a gain** (Louis, 21 November 2026: "a major memory gain and no perf regression is also well worth shipping! Don't hold it"). A change that cuts memory without speeding the decoder up is **accepted** when all of these hold:
 
 1. **A primary memory gain:** peak RSS on a primary corpus falls by at least 10%, beyond noise (its 95% interval lies wholly below 0.90 of the base), at one or more thread counts where the new code runs. The measurement is a paired run that executes that code: CI's bench, a paired native end-to-end run reported in the PR (head against base, interleaved rounds, with an A/A control), or a workstation run (C5).
-2. **No primary loss:** no primary corpus is slower in wall time beyond noise at any thread count, in that run or on CI's paired bench.
+2. **No primary loss outside rule 2's delegated envelope:** a primary wall loss beyond noise, in that run or on CI's paired bench, is accepted only inside §2 rule 2's envelope. The envelope still needs its Wikidata wall gain; a memory gain does not stand in for it.
 3. **Bounded secondary losses**, as in rule 3 above.
 
 Such a change merges and releases like a speed gain (RELEASING §1). It is never held for want of a speed gain, and it needs no workstation run unless its memory gain appears only on the target machine. Where its code runs only at thread counts CI can't reach, as with the Open kernel at 6–20 threads, the paired native run in the PR is the evidence, and CI's bench shows there is no loss elsewhere. A change with no memory gain and no speed gain is not a gain under either rule.
@@ -82,7 +141,7 @@ from the adoption frontier.
 
 The value order is Wikidata first, text next, and other corpora according to their demonstrated
 relevance to real use. The synthetic guards still reveal real costs and mechanisms. Do not silently
-demote the existing primary no-loss gates, invent workload-frequency weights, or treat the count
+demote the primary-loss rule (§2 rule 2, with its delegated envelope), invent workload-frequency weights, or treat the count
 of passing cells as a vote. Until a reviewed prospective change specifies more, the numerical
 limits and corpus classes in §2 remain binding. The owner has not set a new ordering among the
 other corpora or a blanket numerical waiver.
@@ -250,7 +309,7 @@ valid paired evidence on the named machine:
   noise, and no primary cell is slower beyond noise. Neutral cells, whose interval includes
   parity, are acceptable; not every cell needs a gain;
 - the additional aggregate CPU time, with its interval, at the same cells;
-- the peak-RSS change at every cell (§2 rule 4 applies unchanged);
+- the peak-RSS change at every cell (weighed under §2 rule 4);
 - the effect on every other corpus and thread count, including any cell where CPU rises
   without a matching wall-time gain.
 
@@ -362,3 +421,4 @@ demonstrably near-unchanged, the evidence is:
 
 - **29 November 2026 — narrow random exception:** the owner favours Wikidata and text over synthetic incompressible data. The 6% ceiling is an explicit policy choice made with #1567's results known, not a blind experimental threshold. #1567's original STOP (including its tighter secondary and memory criteria) remains immutable. A separate production admission may use the revised standing policy on a fresh current-master candidate under the normal exact-head evidence and safety gates, as with #324; no repeat of the old pinned experiment and no relabelling its verdict. Keep `records` and every other secondary corpus and its original policy limits unchanged. A causal explanation is optional if the new production admission passes.
 - **13 December 2026 — CPU time as a weighed cost (§2d):** the owner set this with #3255's whole-output first-touch result known (Wikidata 10T wall 0.818, CPU 1.0285 against a registered 1.02 bound). It is an explicit policy choice, not a blind threshold, and introduces no numerical CPU limit or exchange rate. The r1 verdict remains immutable; a separate production admission may use §2d.
+- **14 December 2026 — peak RSS as a weighed resource cost (§2 rule 4):** the owner set this with #3255's whole-output first-touch result known (Wikidata 10T wall 0.818; peak RSS +11–14%, about 3–4 MiB, on `text` 4T and `random`). It replaces rule 4's former accepted-by-rule path, which required a ≥5% primary gain in the same cell as the growth and growth at most twice that gain, and keeps the 64 MiB absolute line as the rule's boundary rather than a veto. It is an explicit policy choice, not a blind threshold. Frozen verdicts, including those decided on the former memory rule, stand; a separate production admission may use the amended rule.

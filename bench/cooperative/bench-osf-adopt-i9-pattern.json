@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--osf-production-port",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "a3b9f3e2a0c1d1c9ad08c7eab0dbb99d2b4af525",
+    "baseline": "b29a26864d673576e2fb406e9ed7c48aa4d46307"
+  },
+  "note": "C6 adoption registration (transfer confirmation) of out-scratch-flat (OSF, #3237) as the default decoder's Open construction and walk: the standing PERFORMANCE-POLICY section 2 rule applied on the i9 to the shipped default decoder, frozen and independently reviewed before data in research/composition-probes/osf-production-port/adopt/ADOPTION.md, following the pool replications bench-pshl-flat-tour-i9 (#3213) and bench-osf-pshl-composed (#3246). #2663's adoption harness and rule unchanged: mibz2 (dispatched ab, A/A), cand and base via child.sh. One corpus per panel; panels bench-osf-adopt-i9{,-text,-runs,-pattern}. Dispatch only where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Scored only after verify_grid by adopt.py there.",
+  "batches": 3,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 450,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2",
+      "cand@research/composition-probes/osf-production-port/adopt/child.sh",
+      "base@research/composition-probes/osf-production-port/adopt/child.sh"
+    ],
+    "threads": [
+      1,
+      8,
+      12
+    ],
+    "files": {
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

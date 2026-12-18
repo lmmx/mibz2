@@ -1,0 +1,110 @@
+id = "release-0-5-26"
+title = "Release 0.5.26: whole-output first-touch, the pinned-4 lazy retune and the pool with OSF, measured together"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
+mechanisms = ["release-0526"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.26 by docs/RELEASING.md, with its preparation overlapped with the three candidates' own validation (owner direction, 14 December 2026, #3311 and the ~09:50Z relay: "all three performance improvements validated and shipped together in 0.5.26"; "once all three candidates are accepted, perform one combined recalibration and final release preflight, then publish promptly"; RELEASING §2b).
+
+Candidates (each through its own gates and holder; this claim integrates none of them):
+- whole-output first-touch, PR #3294 (holder decoder-composition--whole-output-first-touch-production);
+- the pinned-4 lazy 3/12 retune, PR #3312 (pinned4-lazy-retune-0526; C6 FIT TO MERGE, review 6328068709);
+- the PSHL whole-block pool with OSF, production dispatch PR #3317 (decoder-composition--pool-osf-production-dispatch).
+
+Path classification: all three change worker cost or dispatch on the default path (src/whole.rs assembly, src/parallel.rs trims, pool dispatch), so both the §5c recalibration and the §3.5 i9 gate are required, on the combined candidate.
+
+Steps:
+1. Now, before the candidates merge: freeze the §5c registration for the combined candidate (the 0.5.25 design unchanged, decoder pin pending) on branch bench/recalibrate-0526, with one independent review, so it is signalled the moment the last candidate merges. §3.5 reuses bench-release-preflight unchanged against py-0.5.25 (f09176f1), the last published release.
+2. When the candidates have merged: pin master's head; carry-forward or run §3.1/§3.2 CI under §2b; signal the recalibration (about 53 min on 0.5.25).
+3. Read it back (with any retune it adopts going through C6), pin the final candidate, signal §3.5 (about 28 min). PASS publishes; a primary regression is isolated to its candidate and that candidate is reverted or held, not the others.
+4. Deploy Release (patch bump), verify crates.io, PyPI and docs.rs, queue §5 scaling and §5a crossover.
+
+A candidate that has not passed its own gates when the others are ready does not hold the release indefinitely (owner: "Do not indefinitely delay a validated improvement for another unfinished candidate"); the holder records which candidates the pin contains.
+
+Gate map and incremental recalibration (owner direction ~10:00Z, journal #3319: "incremental,
+architecture-aware recalibration ... retain established calibration evidence for unaffected paths
+... reuse the production adoption screens ... ensure [the final combined preflight] covers the
+newly changed production paths"). This supersedes steps 1–3's "0.5.25 design unchanged" sweep:
+- What each gate can see. #3312 changes the stream plan at pinned 4 (BzReader::parallel, the
+  `mibz2` arm that §5c's occupancy sweep and release_preflight.py measure). #3294 and #3317 change
+  only `decode_parallel` (Python `decompress`), which neither the sweep nor release_preflight.py
+  runs (it judges `mibz2` against `mibz2@base` only).
+- Stream path: its calibration carries over. #3312 is the 0.5.25 sweep's own ADOPT at a69b94ad,
+  and #3294/#3317 do not touch BzReader::parallel_workers. No stream sweep runs; the §3.5
+  preflight's `mibz2` cells (pinned-4 text 4T, #3312's known risk cell, included) remain the check.
+  bench/recalibrate-0526 @ e3704e6b (a full stream re-sweep) is not signalled.
+- decode_parallel: one combined screen at the final pin, a `bench/cooperative/` recipe in
+  #3294's format, so both sides come from one `ab` (0.5.25's `ab` has no decode_parallel arm):
+  arms `mibz2-whole-append` (0.5.25's shipped decode_parallel body, verbatim), `mibz2-dp-stream`
+  (the stream path with first-touch) and `mibz2-dp-pool-from-10` (the pool); #3294's files,
+  hashes and protocol; threads 2, 4, 8, 10, 12, 16, 20. It answers both questions at once:
+  (a) calibration, the dispatch line: pool against stream-with-first-touch, unpinned 10/12/16/20
+      (the dispatch family of docs/journal/2026-12-14-recalibration-0526-registration.md, lifted
+      in; #3317's screen compared the pool with a stream path that lacked first-touch);
+  (b) release coverage: the composed decode_parallel (pool from 10 where dispatched, else
+      stream-with-first-touch) against 0.5.25's, every thread count, PERFORMANCE-POLICY §2
+      rules 1–4, byte parity. This is the decode_parallel part of the final §3.5: a primary wall
+      regression beyond noise here blocks publication like a §3.5 FAIL (RELEASING §3.5 covers
+      "dispatch" and "Python delivery"), and the incremental reading is this claim's §5c verdict.
+  If (a) shows the stream path winning beyond noise at a dispatched count, the dispatch is
+  narrowed or dropped through #3317's C6 route before publication, never re-run to chase a pass.
+  Frozen and independently reviewed before data, while the candidates' own screens run.
+- Order on the one i9 runner: the candidates' §2c screens (≤40 and ≤30 min), integration and CI,
+  then the combined decode_parallel screen (about 30 min) and the §3.5 `bench-release-preflight`
+  against py-0.5.25 (about 28 min), then publication.
+
+Candidate status, 10:19Z: #3312 merged at e1599add5b441709e884e18c76db3e829166fe42 (C6 review
+6328068709); every 0.5.26 pin must contain it; its §3.5 gate is this release's (#3327).
+
+Final candidate, 11:30Z: master 87364978e979f9cd0d0d3293f3d8747b65dab44e = #3312 (e1599add) +
+#3294 (87364978). Base: py-0.5.25 (f09176f1). #3317's pool dispatch is excluded: its own §2c
+screen (bench-pool-dispatch-i9 at e7810b5b) read back BLOCK (text 10T 1.158, 20T 1.138, primary
+losses beyond noise), per its holder; it stays unmerged with its scope recorded, and does not
+hold the release (owner direction). Gates at this pin:
+- §3.5 `bench-release-preflight` at 87364978 against py-0.5.25 (the stream path, #3312 included).
+- decode_parallel: #3294's §2c screen at d67a3c7b is reused (owner: "reuse the production
+  adoption screens wherever they already answer"). Between its candidate 3bb09293 and the pin,
+  `src` differs only by #3312's src/parallel.rs plan (which the preflight's `mibz2` cells measure)
+  and the version bump, so decode_parallel's own code is the one measured (WEIGH-MEMORY, weighed
+  and accepted under amended rule 4). #3324's combined screen is not signalled: its candidate arm
+  requires the pool, and with no dispatch it would repeat #3294's comparison.
+- §5c, incremental: the stream calibration carries over; the dispatch question is moot.
+Stale-path window: until Deploy Release, a master merge touching src/, Cargo.*, build.rs,
+python/, pyproject.toml, uv.lock, rust-toolchain*, .cargo/, .just/, Justfile or non-check
+workflows stales this pin; coordinate with this card's holder first.
+
+Preflight at 87364978, 12:09Z: VALID FAIL on text 4T 1.0316 [1.0105, 1.0532] (#3312's risk cell;
+delta 2026-12-14-release-0-5-26-preflight-fail.md). #3312 is reverted byte-identically per its
+frozen stop test; the final candidate becomes master after the revert (#3294 alone, plus the
+version), measured afresh by bench-release-preflight against py-0.5.25 and the decode_parallel
+screen re-pinned to it.
+
+Owner admission, 14:10Z: #3336 (merged e01ff0a8) admits both measured text trade-offs and
+carries the RELEASING §3.5 waiver `release-preflight-waiver: 87364978… f09176f1…`
+(find_owner_exception verified). This PR restores the code of 87364978; Deploy Release
+(patch) follows at master's head.
+
+Published, 15:10Z: v0.5.26 and py-0.5.26 at 1aa84807 (Deploy Release run 49314456375 from
+master 29b8a2ba; release_preflight.py verify PASS owner-exception). Released src equals the
+measured pin 87364978 (only version lines differ). crates.io 0.5.26, PyPI 0.5.26 (5 wheels +
+sdist), docs.rs doc_status true. Contents: #3294 + #3312; #3317 excluded. Post-tag §5 scaling and
+§5a crossover queued. Delta 2026-12-14-release-0-5-26-published.md.
+
+Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
+"""
+why = """
+Three owner-directed production candidates with physical evidence of primary wall gains (first-touch Wikidata 10T 0.8177; pinned-4 lazy 0.6707 [0.6604, 0.6812] on Wikidata x4 at pinned 4 (0.5.25 recalibration at a69b94ad); pool with OSF 6.01-6.36 GB/s at 10T) are converging; without a release claim, the combined recalibration and preflight could only start after the last merge, adding their ~80 min serially to the critical path.
+"""
+stop_test = """
+The combined candidate passes §3.5 against py-0.5.25 under the frozen release_preflight.py rule, after the §5c verdict; or a candidate is excluded with its scoped evidence and the rest ship. No gate waived; no measurement of a knowingly provisional pin.
+"""
+done_when = """
+0.5.26 is published and verified on crates.io, PyPI and docs.rs, with the recalibration and preflight verdicts, the candidate set and evidence digests recorded in a delta, and the post-tag §5/§5a runs queued; or a precise handoff with the exact pin and next action.
+"""
+premises = ["docs/RELEASING.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/claims/release-0-5-24-a6a.toml"]
+links = ["docs/journal/decisions.md", "frontier/claims/release-0-5-24-a6a.toml"]

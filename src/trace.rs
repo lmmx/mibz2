@@ -911,12 +911,14 @@ pub fn ledger(s: &Settings) -> Vec<Entry> {
             name: "symbols",
             count: s.slots,
             per: "slots",
-            alloc: 2 * crate::block::MAX_SYMS,
-            alloc_max: Some(2 * crate::block::MAX_SYMS),
-            live: 2 * (rows + 1),
+            alloc: crate::block::MAX_SYMS,
+            // (with the positions of symbol 256 as `u32`s: none unless a block uses all 256
+            // byte values, at most one a symbol, their Vec at most twice what it holds)
+            alloc_max: Some(9 * crate::block::MAX_SYMS),
+            live: rows + 1,
             hot: 0,
             life: "once",
-            note: "a block's Huffman-decoded symbols, reserved at the format's bound whatever the level: live from the scanner's read to the end of MTF, held until the worker publishes its block",
+            note: "a block's Huffman-decoded symbols, one byte each (block::SymBuf), reserved at the format's bound whatever the level, and the positions of any symbol 256: live from the scanner's read to the end of MTF, held until the worker publishes its block",
         },
         Entry {
             owner: "slot",
@@ -1124,8 +1126,18 @@ mod tests {
         assert!(seg.cap >= ns * cap0 && seg.cap >= seg.len, "{seg:?}");
         assert!(seg.cap + (FLAGGED - ns) * cap0 >= entry(&l, "seg.bufs").alloc);
         assert!(seg.len >= rows[1] && seg.len <= rows[1] + FLAGGED);
-        // a block's symbols: the format's bound, whatever the level
-        assert_eq!(syms_cap, entry(&l, "symbols").alloc);
+        // a block's symbols: the format's bound, whatever the level, one byte each in the
+        // compact buffer the slots hand over (the public `u16` symbols hold twice that)
+        let mut sc = Scanner::new(SliceSource(&data));
+        let (mut compact, mut compact_cap) = (crate::block::SymBuf::default(), 0);
+        while let crate::stream::CompactEvent::Block { symbols, .. } =
+            sc.next_compact(compact).unwrap()
+        {
+            compact_cap = symbols.syms.byte_capacity();
+            compact = symbols.syms;
+        }
+        assert_eq!(compact_cap, entry(&l, "symbols").alloc);
+        assert_eq!(syms_cap, 2 * entry(&l, "symbols").alloc);
         // a block's output buffer: rows + 64 reserved (AVX2's RLE1, rows for the scalar
         // one), grown as Vec grows
         assert_eq!(out.capacity(), out_cap);
@@ -1380,7 +1392,7 @@ mod tests {
         });
         assert_eq!(entry(&sep, "rle").alloc, 900_000);
         assert_eq!(entry(&sep, "rle").alloc_max, Some(1_799_999));
-        assert_eq!(entry(&l, "symbols").alloc, 1_800_200);
+        assert_eq!(entry(&l, "symbols").alloc, 900_100);
         assert_eq!(entry(&l, "symbols").count, 8);
         assert_eq!(entry(&l, "out").count, 9);
         assert_eq!(entry(&l, "chunks").count, 4);

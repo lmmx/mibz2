@@ -1,0 +1,4 @@
+12f6caf71ab36538bd70bbffd01eef470a1b3111
+c1de0195dc803043ef593b43f02139bca050beb17a18e5b8bb34d881befea7e7  target/release/grammar-cut-emission
+model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
+4

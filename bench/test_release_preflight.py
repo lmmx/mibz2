@@ -316,7 +316,7 @@ class ScratchRepo:
         self.write("Cargo.toml", '[package]\nname = "mibz2"\nversion = "0.5.16"\n')
         self.write("pyproject.toml", '[project]\nname = "mibz2"\nversion = "0.5.16"\n')
         self.write("src/open/dense.rs", "// v0.5.16 dense\n")
-        self.write("src/parallel.rs", "// v0.5.16 trims\n")
+        self.write("src/parallel.rs", "pub const TRIMMED_WORKERS: usize = 7;\n")
         self.write("docs/journal/decisions.md", "# Decisions\n")
         self.write("frontier/deltas/README.md", "# Deltas\n")
         self.write(
@@ -580,7 +580,11 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         for rel in (
             "bench/workstation-queue.txt",
             "tests/extra.rs",
-            "examples/ab.rs",
+            "examples/unrelated.rs",
+            ".github/ci_scope.py",
+            ".github/workflows/bench.yml",
+            ".github/workflows/test.yml",
+            ".just/bench.just",
         ):
             self.repo.write(rel, "# churn\n")
         self.repo.commit("bench: queue the preflight; harness and test churn")
@@ -598,19 +602,24 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(res["allowed"], res)
         self.assertEqual(res["mode"], "verified-i9-pass")
 
-        # Each path must itself be named as the staling input (the commits accumulate, so a bare
-        # "stale" would hold vacuously after the first).
+        # Each changed input must be named as the cause of refusal.
         for rel in (
             ".cargo/config.toml",
             "uv.lock",
+            "examples/ab.rs",
+            "tests/common/mod.rs",
             ".github/workflows/CI.yml",
             ".just/ship.just",
             "Justfile",
         ):
             with self.subTest(rel=rel):
                 self.repo.write(rel, f"# build input change {rel}\n")
-                head = self.repo.commit(f"build: change {rel}")
-                res = rp.verify_release(self.repo.work, expected_head=head)
+                replacement = self.repo.commit(f"build: change {rel}", push=False)
+                # Evaluate the change on accepted master, then restore the comparison for the next case.
+                git(self.repo.work, "update-ref", "refs/remotes/origin/master", replacement)
+                res = rp.verify_release(self.repo.work, expected_head=replacement, fetch=False)
+                git(self.repo.work, "reset", "--hard", head)
+                git(self.repo.work, "update-ref", "refs/remotes/origin/master", head)
                 self.assertFalse(res["allowed"], res)
                 self.assertTrue(
                     any("stale" in p and rel in p for p in res["problems"]), res["problems"]
@@ -779,46 +788,88 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(bad_large["secondary_failures"], bad_large)
 
     def test_04b_memory_rss_policy_bounds(self) -> None:
-        # RSS > 10% without qualifying speed gain -> REJECT
+        # PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026: peak RSS is weighed, not a veto.
+        # RSS > 10% with no primary gain of >= 5% beyond noise anywhere -> needs weighing (fails closed)
         bad_no_gain = rp.judge_runs(make_paired_rows(rss_ratios={("wikidata", 8): 1.15}))
         self.assertFalse(bad_no_gain["pass"])
-        self.assertTrue(bad_no_gain["memory_failures"], bad_no_gain)
+        self.assertIn("needs the integrating author's weighing", bad_no_gain["memory_failures"][0])
 
-        # Valid WideLazyCells-style trade: -16% wall, +14% RSS (<= 2*16%), +25 MB (<= 64 MB), single corpus
+        # WideLazyCells-style trade in the same cell: -16% wall, +14% RSS, +24.6 MiB -> accepted, reported
         ok_trade = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.84},
                 rss_ratios={("wikidata", 8): 1.14},
-                rss_base_kb_override={("wikidata", 8): 180_000},  # +14% = +24.6 MB <= 64 MB
+                rss_base_kb_override={("wikidata", 8): 180_000},
             )
         )
         self.assertTrue(ok_trade["pass"], ok_trade)
+        self.assertEqual(len(ok_trade["memory_reports"]), 1, ok_trade)
+        self.assertIn("accepted by §2 rule 4", ok_trade["memory_reports"][0])
 
-        # RSS > 10% with >=5% gain and <=2x ratio, BUT absolute delta > 64 MB -> REJECT
+        # Absolute growth above 64 MiB per process -> outside the envelope, needs weighing
         bad_abs_mb = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.80},
                 rss_ratios={("wikidata", 8): 1.20},
-                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MB > 64 MB
+                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MiB > 64 MiB
             )
         )
         self.assertFalse(bad_abs_mb["pass"])
-        self.assertTrue(bad_abs_mb["memory_failures"], bad_abs_mb)
+        self.assertIn("above 64 MiB", bad_abs_mb["memory_failures"][0])
 
-        # RSS > 10% on two corpora simultaneously violates "no other corpus grows > 10%" -> REJECT
-        bad_two_corpora = rp.judge_runs(
+        # Growth on several corpora, including secondary ones and cells without a gain, with a
+        # substantial primary gain elsewhere (#3294's shape: text 4T and random grow, Wikidata
+        # 10T faster) -> accepted by rule and reported per cell
+        ok_elsewhere = rp.judge_runs(
             make_paired_rows(
-                wall_ratios={("wikidata", 8): 0.84, ("text", 8): 0.84},
-                rss_ratios={("wikidata", 8): 1.14, ("text", 8): 1.14},
+                wall_ratios={("wikidata", 10): 0.818},
+                rss_ratios={("text", 4): 1.14, ("random", 4): 1.12, ("wikidata", 8): 1.11},
             )
         )
-        self.assertFalse(bad_two_corpora["pass"])
-        self.assertTrue(bad_two_corpora["memory_failures"], bad_two_corpora)
+        self.assertTrue(ok_elsewhere["pass"], ok_elsewhere)
+        self.assertEqual(len(ok_elsewhere["memory_reports"]), 3, ok_elsewhere)
+        self.assertTrue(
+            all("wikidata @ 10T wall 0.81" in r for r in ok_elsewhere["memory_reports"]), ok_elsewhere
+        )
 
-        # RSS > 10% on a secondary corpus -> REJECT
-        bad_secondary_rss = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.12}))
-        self.assertFalse(bad_secondary_rss["pass"])
-        self.assertTrue(bad_secondary_rss["memory_failures"], bad_secondary_rss)
+        # A gain below 5% does not carry growth by rule
+        bad_small_gain = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.97}, rss_ratios={("random", 8): 1.12})
+        )
+        self.assertFalse(bad_small_gain["pass"])
+        self.assertTrue(bad_small_gain["memory_failures"], bad_small_gain)
+
+        # Growth up to 10% is free and not reported
+        free = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.09}))
+        self.assertTrue(free["pass"], free)
+        self.assertEqual(free["memory_reports"], [])
+
+    def test_04c_primary_loss_is_workload_weighted(self) -> None:
+        """PERFORMANCE-POLICY §2 rule 2 (owner #3336): Wikidata precedence, a delegated envelope."""
+        # pinned-4-shaped: Wikidata 4T -33%, text 4T +3% -> delegated, reported, PASS
+        ok = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 4): 0.67, ("text", 4): 1.03})
+        )
+        self.assertTrue(ok["pass"], ok)
+        self.assertEqual(ok["regressions"], [])
+        self.assertIn("inside the delegated envelope", "\n".join(ok["primary_reports"]))
+        md = rp._format_markdown(ok, {"candidate": "c" * 40, "base": "b" * 40})
+        self.assertIn("accepted by §2 rule 2's delegated envelope", md)
+        # pool-shaped: Wikidata 10T -6%, text 10T +16% -> owner-reserved regression, FAIL
+        pool = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.94, ("text", 10): 1.16})
+        )
+        self.assertFalse(pool["pass"])
+        self.assertIn("outside the delegated envelope", "\n".join(pool["regressions"]))
+        # any Wikidata loss is never delegated
+        wiki = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 2): 1.04, ("wikidata", 8): 0.70})
+        )
+        self.assertFalse(wiki["pass"])
+        self.assertIn("never delegated", "\n".join(wiki["regressions"]))
+        # a text loss with no substantial Wikidata gain stays a regression
+        bare = rp.judge_runs(make_paired_rows(wall_ratios={("text", 8): 1.03}))
+        self.assertFalse(bare["pass"])
 
     # ------------------------------------------------------------------
     # 5. Missing / unread / invalid / digest-mismatched / wrong-machine / self-declared PASS
@@ -1009,6 +1060,145 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
             ),
             res_race,
         )
+
+    def test_pinned_release_uses_live_receipts_and_ignores_concurrent_master_changes(self) -> None:
+        self.repo.write("src/open/dense.rs", "// qualified decoder\n")
+        candidate = self.repo.commit("perf: qualify decoder")
+        control = self.repo.commit("ops: dispatch control")
+        tar_bytes, digest = build_tarball_bytes(
+            rows=make_paired_rows(), candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+        )
+        bundle = "release-preflight/20261128T010910Z.tar.gz"
+        evidence, _ = self.repo.publish_evidence(bundle, tar_bytes)
+        self.repo.write_preflight_delta(
+            "2026-11-28-pin.md", candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            ev_commit=evidence, bundle_path=bundle, sha256=digest,
+            recalibration="completed", recalibration_commit=candidate,
+        )
+        for path in (
+            ".github/ci_scope.py", ".github/workflows/deploy.yml", ".github/workflows/bench.yml",
+            "bench/workstation-queue.txt", "examples/ab.rs", "src/open/dense.rs",
+        ):
+            self.repo.write(path, "# concurrent change\n")
+        latest = self.repo.commit("infra and decoder advance during qualification")
+        git(self.repo.work, "checkout", "--detach", control)
+        result = rp.verify_release(self.repo.work, expected_head=control, candidate=candidate)
+        self.assertTrue(result["allowed"], result)
+        self.assertEqual(result["head"], candidate)
+        self.assertEqual(result["candidate_sha"], candidate)
+        cli = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "bench/release_preflight.py"), "verify",
+             "--repo", str(self.repo.work), "--expected-head", control, "--candidate", candidate,
+             "--json", "--no-fetch"],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(json.loads(cli.stdout)["head"], candidate)
+        replacement = rp.verify_release(self.repo.work, expected_head=control, candidate=latest)
+        self.assertFalse(replacement["allowed"], replacement)
+        self.assertIn("examples/ab.rs", replacement["reason"])
+        self.assertFalse(rp.verify_release(self.repo.work, expected_head=latest, candidate=candidate)["allowed"])
+
+        # A new pin supersedes the old candidate without invalidating its physical bundle.
+        git(self.repo.work, "checkout", "master")
+        claim = "frontier/claims/release-0-5-18.toml"
+        self.repo.write(
+            claim, f'id = "release-0-5-18"\nstatus = "open"\ncandidate_pin = "{latest}"\n',
+        )
+        self.repo.commit("frontier: supersede the earlier release candidate")
+        git(self.repo.work, "checkout", "--detach", control)
+        superseded = rp.verify_release(self.repo.work, expected_head=control, candidate=candidate)
+        self.assertIn(latest, superseded["reason"])
+        self.assertFalse(superseded["allowed"])
+
+        # A new decision on master can block publication without invalidating the physical bundle.
+        git(self.repo.work, "checkout", "master")
+        self.repo.write(
+            "frontier/claims/release-0-5-18.toml",
+            'id = "release-0-5-18"\nstatus = "open"\nneeds_louis = "resolve active hold"\n',
+        )
+        self.repo.commit("frontier: record publication hold")
+        git(self.repo.work, "checkout", "--detach", control)
+        hold = rp.verify_release(self.repo.work, expected_head=control, candidate=candidate)
+        self.assertIn("unresolved needs_louis", hold["reason"])
+
+    def test_physical_verdict_and_publication_eligibility_are_separate(self) -> None:
+        self.repo.write("src/open/dense.rs", "// decoder under test\n")
+        candidate = self.repo.commit("perf: qualify decoder")
+        tar_bytes, digest = build_tarball_bytes(
+            rows=make_paired_rows(), candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            inputs_txt=DEFAULT_INPUTS_TXT + (
+                f"measurement_contract={rp.MEASUREMENT_CONTRACT}\nrunner_commit={candidate}\n"
+            ),
+            extra_files={"outcome.txt": b"VALID FAIL: frozen verdict\n"},
+        )
+        bundle = "release-preflight/20261128T010911Z.tar.gz"
+        evidence, _ = self.repo.publish_evidence(bundle, tar_bytes)
+        head = self.repo.write_preflight_delta(
+            "2026-11-28-frozen-fail.md", candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            ev_commit=evidence, bundle_path=bundle, sha256=digest,
+            recalibration="completed", recalibration_commit=candidate,
+        )
+        result = rp.verify_release(self.repo.work, expected_head=head, candidate=candidate)
+        self.assertTrue(result["verdict"]["valid"])
+        self.assertIn("archived measurement outcome is VALID FAIL", result["reason"])
+        self.assertFalse(result["allowed"])
+
+    def test_release_tag_and_version_sync_keep_concurrent_master_commits(self) -> None:
+        for name in ("release_preflight.py", "release_inputs.py", "primary_tradeoff.py", "sync_release_version.sh"):
+            self.repo.write(f"bench/{name}", (REPO_ROOT / "bench" / name).read_bytes())
+        self.repo.write("src/open/dense.rs", "// qualified decoder\n")
+        candidate = self.repo.commit("perf: qualify decoder")
+        checkout = self.tmp / "release-candidate"
+        git(self.repo.work, "worktree", "add", "--detach", str(checkout), candidate)
+        self.repo.write(".github/workflows/test.yml", "# concurrent validation change\n")
+        self.repo.write("src/open/dense.rs", "// concurrent work for the next release\n")
+        latest = self.repo.commit("infra and decoder work continues")
+        for path in ("Cargo.toml", "pyproject.toml"):
+            manifest = checkout / path
+            manifest.write_text(manifest.read_text().replace("0.5.17", "0.5.18"))
+        extra = checkout / "src/extra.rs"
+        extra.write_text("// unqualified generated code\n")
+        git(checkout, "add", "--all")
+        with self.assertRaisesRegex(rp.PreflightError, "other inputs: src/extra.rs"):
+            rp.check_version_bump(checkout, candidate, "0.5.18")
+        git(checkout, "rm", "--force", "src/extra.rs")
+        rp.check_version_bump(checkout, candidate, "0.5.18")
+        git(checkout, "commit", "-m", "chore(release): version candidate")
+        versioned = git(checkout, "rev-parse", "HEAD")
+        self.repo.tag("py-0.5.18", versioned)
+        self.assertEqual(git(self.repo.origin, "rev-parse", "master"), latest)
+        self.assertEqual(git(self.repo.origin, "rev-parse", "py-0.5.18^"), candidate)
+        self.assertEqual(git(self.repo.origin, "show", "py-0.5.18:src/open/dense.rs"), "// qualified decoder")
+
+        for _ in range(2):
+            subprocess.run(
+                ["bash", "bench/sync_release_version.sh", "py-0.5.18"], cwd=self.repo.work,
+                env={**os.environ, **TEST_GIT_ENV}, check=True, capture_output=True, text=True,
+            )
+        self.assertEqual(git(self.repo.origin, "rev-parse", "master^1"), latest)
+        self.assertEqual(git(self.repo.origin, "rev-parse", "master^2"), versioned)
+        self.assertEqual(git(self.repo.origin, "show", "master:src/open/dense.rs"), "// concurrent work for the next release")
+        self.assertEqual(git(self.repo.origin, "show", "master:.github/workflows/test.yml"), "# concurrent validation change")
+
+    def test_native_recalibration_ignores_python_packaging_and_ci_routing(self) -> None:
+        measured = self.repo.commit("measure native worker cost")
+        receipt = {
+            "preflight_recalibration": "completed",
+            "preflight_recalibration_commit": measured,
+            "preflight_recalibration_evidence": "archived sweep",
+        }
+        self.repo.write("pyproject.toml", "[project]\nname = \"mibz2\"\nversion = \"0.5.17\"\n")
+        self.repo.write(".github/ci_scope.py", "# tag routing invariant\n")
+        candidate = self.repo.commit("packaging and routing")
+        kwargs = dict(worker_cost_paths=["src/open.rs"], remote="origin", fetch=False)
+        self.assertEqual(rp._check_recalibration_5c(
+            self.repo.work, receipt, candidate_sha=candidate, **kwargs
+        ), [])
+        self.repo.write(".cargo/config.toml", "[build]\nrustflags = []\n")
+        changed = self.repo.commit("compiler inputs change")
+        self.assertIn(".cargo/config.toml", rp._check_recalibration_5c(
+            self.repo.work, receipt, candidate_sha=changed, **kwargs
+        )[0])
 
     # ------------------------------------------------------------------
     # 7. Non-performance metadata-only changes (whole release & post-preflight reuse)
@@ -1298,7 +1488,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
 
         # 10d. Valid recalibration at cand2, followed by trim retune in src/parallel.rs (cand3),
         # then final preflight measured on cand3 -> ALLOW!
-        self.repo.write("src/parallel.rs", "// retuned trims from 5c sweep\n")
+        self.repo.write("src/parallel.rs", "pub const TRIMMED_WORKERS: usize = 8;\n")
         cand3 = self.repo.commit("perf(parallel): retune trims after 5c sweep")
         tar3, sha3 = build_tarball_bytes(
             rows=rows, candidate_sha=cand3, base_sha=self.repo.v0517_sha
@@ -1316,6 +1506,16 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         )
         res_valid = rp.verify_release(self.repo.work, expected_head=head3)
         self.assertTrue(res_valid["allowed"], res_valid)
+
+        self.repo.write("src/parallel.rs", "pub const TRIMMED_WORKERS: usize = 8;\nfn changed_worker() {}\n")
+        worker_change = self.repo.commit("perf: change work inside parallel.rs")
+        problems = rp._check_recalibration_5c(
+            self.repo.work, {"preflight_recalibration": "completed",
+                             "preflight_recalibration_commit": cand2,
+                             "preflight_recalibration_evidence": "archived sweep"},
+            worker_cost_paths=["src/parallel.rs"], candidate_sha=worker_change, remote="origin", fetch=False,
+        )
+        self.assertIn("src/parallel.rs", problems[0])
 
     # ------------------------------------------------------------------
     # 11. Corrective candidate beats bad tag (v0.5.17) but fails recovery vs last known good (v0.5.16)
@@ -1473,7 +1673,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
     def test_12_deploy_workflow_and_ship_just_enforce_gate_before_bump_tag_push(self) -> None:
         deploy_text = (REPO_ROOT / ".github/workflows/deploy.yml").read_text(encoding="utf-8")
         gate_idx = deploy_text.find("bench/release_preflight.py verify")
-        release_idx = deploy_text.find("just release")
+        release_idx = deploy_text.find("just --justfile")
         ci_idx = deploy_text.find("gh workflow run CI.yml")
         self.assertGreater(gate_idx, 0, "deploy.yml must invoke bench/release_preflight.py verify")
         self.assertLess(gate_idx, release_idx, "preflight verify must run before just release")
@@ -1497,7 +1697,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
             m_pos = ship_text.index(mutator, r_start)
             g_pos = ship_text.find("bench/release_preflight.py verify", r_start, m_pos)
             self.assertNotEqual(
-                g_pos,
+                g_pos if g_pos != -1 else ship_text.find('bench/release_preflight.py" verify', r_start, m_pos),
                 -1,
                 f".just/ship.just recipe {recipe_name!r} must run release_preflight.py verify before {mutator!r}",
             )
@@ -1512,9 +1712,8 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.repo.write("src/open/dense.rs", "// unverified change\n")
         self.repo.commit("perf(open): unverified")
         (self.repo.work / "bench").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(
-            REPO_ROOT / "bench/release_preflight.py", self.repo.work / "bench/release_preflight.py"
-        )
+        for module in ("release_preflight.py", "release_inputs.py", "primary_tradeoff.py"):
+            shutil.copyfile(REPO_ROOT / "bench" / module, self.repo.work / "bench" / module)
         # Keep bench/release_preflight.py tracked & clean
         self.repo.commit("ops: add preflight verifier")
         before_cargo = (self.repo.work / "Cargo.toml").read_text()
@@ -1540,6 +1739,73 @@ echo "BUMP_CALLED" >> "{call_log}"
         self.assertEqual((self.repo.work / "pyproject.toml").read_text(), before_pyproj)
         self.assertEqual(git(self.repo.work, "tag", "-l"), before_tags)
         self.assertEqual(git(self.repo.work, "rev-parse", "HEAD"), before_head)
+
+
+class PythonOnlyReleaseBase(unittest.TestCase):
+    """A release whose crate publish failed but whose Python package shipped (0.5.24: only
+    `py-0.5.24`) is the previous release; the same inventory rule as release_scaling.py."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="mibz2-preflight-pytag-"))
+        self.repo = self.tmp / "r"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "master")
+        self.shas = []
+        for i in range(4):
+            (self.repo / "f").write_text(str(i))
+            git(self.repo, "add", "f")
+            git(self.repo, "commit", "-q", "-m", f"c{i}")
+            self.shas.append(git(self.repo, "rev-parse", "HEAD"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def tag(self, name: str, sha: str) -> None:
+        git(self.repo, "tag", name, sha)
+
+    def test_python_only_release_is_the_previous_release(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("py-0.5.23", self.shas[0])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(err)
+        self.assertEqual((tag, sha), ("py-0.5.24", self.shas[1]))
+
+    def test_crate_tag_preferred_when_aliases_agree(self) -> None:
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertEqual((tag, sha, err), ("v0.5.24", self.shas[1], None))
+
+    def test_conflicting_aliases_fail_closed(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[2])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("conflicting v/py tag commits", err or "")
+
+    def test_conflicted_newer_release_on_a_side_branch_fails_closed(self) -> None:
+        # Review 7681884689: py- sorts first, so the stored alias is py-0.5.24 on a side branch
+        # while v0.5.24 is an ancestor; the conflict must not fall through to v0.5.23.
+        git(self.repo, "checkout", "-q", "-b", "side", self.shas[0])
+        (self.repo / "g").write_text("side")
+        git(self.repo, "add", "g")
+        git(self.repo, "commit", "-q", "-m", "side")
+        side = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "master")
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", side)
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("0.5.24 has conflicting v/py tag commits", err or "")
+
+    def test_explicit_python_base_tag_accepted(self) -> None:
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="py-0.5.24")
+        self.assertEqual((tag, sha, err), ("py-0.5.24", self.shas[1], None))
+        self.assertIsNotNone(rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="0.5.24")[2])
 
 
 if __name__ == "__main__":

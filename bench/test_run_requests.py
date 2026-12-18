@@ -1102,5 +1102,137 @@ class SecurityHardening(Fixture):
                     rr.parse(text)
 
 
+class ReleaseRefGate(Fixture):
+    """Claim release-ready-ref-gate: a ready tag is issued only once every release reference the
+    recipe's queue row names exists on origin and peels to the commit the row expects."""
+
+    TAG = "v9.9.9"
+
+    def queue_row(self, args=None, refs=None):
+        cols = (f"args={args} " if args else "") + (f"refs={refs} " if refs else "")
+        q = self.work / "bench" / "workstation-queue.txt"
+        lines = [x for x in q.read_text().splitlines() if not x.startswith(RECIPE)]
+        lines.append(f"{RECIPE:<28} {BRANCH:<24} {cols} the demo recipe")
+        q.write_text("\n".join(lines) + "\n")
+        git(self.work, "commit", "-qam", "queue")
+        git(self.work, "push", "-q", "origin", "master")
+
+    def push_tag(self, name, commit, annotated):
+        if annotated:
+            git(self.work, "tag", "-f", "-a", "-m", "release", name, commit)
+        else:
+            git(self.work, "tag", "-f", name, commit)
+        git(self.work, "push", "-qf", "origin", f"refs/tags/{name}")
+
+    def release_row(self, expected=None):
+        expected = expected or self.sha
+        self.queue_row(args=self.TAG, refs=f"{self.TAG}@{expected}")
+
+    def refused(self, needle):
+        self.publish()
+        report = self.reconcile()
+        self.assertEqual([d.outcome for d in report], ["refused"], report)
+        self.assertIn(needle, report[0].reason)
+        self.assertIsNone(self.tag(f"ready/{RECIPE}"))
+
+    def test_reference_absent_when_the_ready_tag_would_be_issued(self):
+        # the observed 0.5.28 race: the tag appears seconds after the signal
+        self.release_row()
+        self.refused("not on origin yet")
+
+    def test_the_same_request_passes_once_the_reference_exists(self):
+        self.release_row()
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["refused"])
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+        self.assertEqual(self.tag(f"ready/{RECIPE}"), self.sha)
+
+    def test_reference_at_another_commit(self):
+        self.release_row()
+        other = git(self.work, "rev-parse", "master")
+        self.push_tag(self.TAG, other, annotated=False)
+        self.refused("expects")
+
+    def test_annotated_tag_is_compared_by_the_commit_it_peels_to(self):
+        self.release_row()
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+
+    def test_lightweight_tag_passes_at_the_expected_commit(self):
+        self.release_row()
+        self.push_tag(self.TAG, self.sha, annotated=False)
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+
+    def test_pin_naming_the_tag_object_not_its_commit_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        obj = git(self.work, "rev-parse", self.TAG)
+        self.assertNotEqual(obj, self.sha)
+        self.release_row(expected=obj)
+        self.refused("expects")
+
+    def test_release_reference_without_a_pin_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        self.queue_row(args=self.TAG)
+        self.refused("no refs= pin")
+
+    def test_malformed_pin_is_refused(self):
+        self.queue_row(args=self.TAG, refs=f"{self.TAG}@abc123")
+        self.refused("name@<40 hex sha>")
+
+    def test_one_bad_reference_among_several_refuses(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        self.queue_row(
+            args=f"{self.TAG},py-9.9.9", refs=f"{self.TAG}@{self.sha},py-9.9.9@{self.sha}"
+        )
+        self.refused("py-9.9.9")
+
+    def test_commit_args_and_rows_without_references_are_unchanged(self):
+        self.queue_row(args=f"{self.sha},{self.sha}")
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+
+    def test_untagged_candidate_pinned_to_itself_must_be_on_the_default_branch(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        head = git(self.work, "rev-parse", "master")
+        self.queue_row(
+            args=f"{head},{self.TAG}", refs=f"{head}@{head},{self.TAG}@{self.sha}"
+        )
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+
+    def test_candidate_not_on_the_default_branch_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        git(self.work, "checkout", "-q", "-b", "side")
+        (self.work / "side.txt").write_text("x")
+        git(self.work, "add", "side.txt")
+        git(self.work, "commit", "-qm", "side")
+        off = git(self.work, "rev-parse", "HEAD")
+        git(self.work, "push", "-q", "origin", "side")
+        git(self.work, "checkout", "-q", "master")
+        self.queue_row(args=f"{off},{self.TAG}", refs=f"{off}@{off},{self.TAG}@{self.sha}")
+        self.refused("not on the default branch")
+
+    def test_candidate_pin_naming_another_commit_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        head = git(self.work, "rev-parse", "master")
+        self.queue_row(args=f"{head},{self.TAG}", refs=f"{head}@{self.sha},{self.TAG}@{self.sha}")
+        self.refused("names another commit")
+
+    def test_manual_signal_path_check_refs_command(self):
+        self.release_row()
+        argv = ["check-refs", "--recipe", RECIPE, "--remote", str(self.origin)]
+        cwd = os.getcwd()
+        os.chdir(self.work)
+        try:
+            self.assertEqual(rr.main(argv), 1)
+            self.push_tag(self.TAG, self.sha, annotated=True)
+            self.assertEqual(rr.main(argv), 0)
+        finally:
+            os.chdir(cwd)
+
+
 if __name__ == "__main__":
     unittest.main()

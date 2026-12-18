@@ -1,0 +1,54 @@
+id = "pinned4-lazy-retune-0526"
+title = "Ship the 0.5.25 recalibration's pinned-4 lazy 3/12 ADOPT in 0.5.26 (C6 review + §3.5 on a retuned candidate)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3312
+successor = "release-0-5-26"
+owned_paths = ["src/parallel.rs", "tests/service_default.rs"]
+mechanisms = ["release", "worker-count-trim"]
+needs_louis = ""
+question = """
+The 0.5.25 §5c recalibration at `a69b94ad` (OSF default-on; bundle recalibrate-0525-osf/run-20261213T235705Z, sha256 1da21c8c4b5d440e62f9ce2cef08170d2edff225e70f09359952bd6a80c32283, evidence commit 6f855e8c; registration `docs/journal/2026-12-13-recalibration-0525-osf-registration.md` on branch `bench/recalibrate-0525-osf` at `4aa3fb9f`) ADOPTS lazy `mibz2-occ-3-12` over the shipped eager `mibz2-oce-3-12` at pinned 4 threads:
+- Wikidata x4 0.6707 [0.6604, 0.6812], Holm p 3.10e-15, peak memory 0.537.
+- Text 1.0117 [0.9930, 1.0308], inconclusive. Random 1.0034, inconclusive.
+
+The unpinned family and every other pinned count keep their references.
+
+By owner decision (14 December 2026: "Ship 0.5.25 at a69b94ad now. Do not hold publication for the 4-thread retune. Carry the successful recalibration forward as a 0.5.26 production candidate, preserving its evidence and completing the required validation"), 0.5.25 shipped the existing trims. This card carries the ADOPT into production.
+
+History the validation must respect: the same retune (#2703) failed the binding §3.5 gate on 7 December (text 4T 1.0373 [1.0133, 1.0619] against v0.5.23) and was reverted (#2709). At `628eb52d` (no OSF) the recalibration found text SLOWER (1.0251). With OSF it is inconclusive. Text decodes on the Segmented fallback route, so a text-preserving route-aware cell remains the alternative if the gate fails again.
+
+Steps:
+1. Implement the retune in `src/parallel.rs`: pinned 4 threads runs lazy 3/12, exactly as #2703 did (its diff is the reference), on current master.
+2. C6 adoption: one independent review by a different agent (RULES O2) of the change against this recalibration's verdict.
+3. CI green, with its paired bench under PERFORMANCE-POLICY §2.
+4. A §3.5 preflight on the retuned candidate against the then-latest release (0.5.25), with text 4T as the known risk cell. A FAIL is reverted byte-identically and recorded, never re-run to chase a pass.
+5. Release in 0.5.26 through the ordinary gated procedure.
+
+Outcome, 14 December 2026 (stop test, second branch): §3.5 on the retuned candidate 87364978
+against py-0.5.25 is a VALID FAIL on text 4T, 1.0316 [1.0105, 1.0532] (bundle
+release-preflight/20261214T114115Z, sha256 a9a59212...f570, evidence 94c61ed4), with Wikidata 4T
+0.6702. The change is reverted byte-identically to e1599add^ (release-0-5-26), recorded in
+frontier/deltas/2026-12-14-release-0-5-26-preflight-fail.md. Route-aware successor (text keeps the
+eager plan): a distinct registration, not on 0.5.26's path.
+
+Owner admission, 14 December 2026 (#3336): the measured text 4T loss is admitted against
+Wikidata -33% wall and -51% RSS at pinned 4; the retune is restored byte-identically to
+87364978 by release-0-5-26. The VALID FAIL verdict stands as recorded.
+"""
+why = """
+A frozen, physically measured C6 adoption (−33% Wikidata wall and −46% peak memory at pinned 4 threads) is accepted production work owed to a release (frontier/README.md, "Close the loop from useful results to releases"; RELEASING §5c). The owner deferred it from 0.5.25 to 0.5.26 rather than dropping it.
+"""
+stop_test = """
+Frozen before implementation. Done when either:
+- the retune merges after an independent C6 review, CI and a §3.5 VALID PASS on the retuned candidate, and ships in a published release; or
+- §3.5 fails on the retuned candidate, the change is reverted (or never merged), and a delta records the scoped FAIL and its route-aware successor, if any.
+"""
+done_when = """
+Retune shipped in a published release with its §3.5 receipt, or a recorded gate FAIL with the revert; completion delta committed.
+"""
+premises = ["docs/RELEASING.md", "docs/team/PERFORMANCE-POLICY.md", "bench/release_preflight.py", "frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md"]
+links = ["frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md", "frontier/deltas/2026-12-07-release-0-5-24-a6a-preflight-fail.md", "frontier/claims/release-0-5-24-a6a.toml"]

@@ -1,0 +1,35 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": {
+    "B": "5fda07cd04b027e6af0fce71e3fb248cfad4bd7d665c7fce94313eee154a7fd7",
+    "E": "e43bb19bd5897b4e3bd70ecae1cabb380eb2bfb8b295f08c3e8c3980d8a3e9b5",
+    "Q": "92d7eebe8be2479c6ca42d8fe0396546085f3eb1cafb37ccddffaf60a1955bfe",
+    "S": "9559d79eac84a184feaad7cb243be770c2bb3cfcc91a3389da69ee5e827487ab",
+    "T": "32ef00cfec1feabce35f9b51f14874d53a41dbf14a5c6d7b3d5f3d717d0670f8"
+  },
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu_quota": "400000 100000",
+  "linux": "6.18.64",
+  "memory_bytes": 17179869184,
+  "page_bytes": 4096,
+  "python": "3.12.14",
+  "revision": "3ba08a8a78b34be2c397fc893e1d357712f11905",
+  "seed": 34810531,
+  "source": "36f630fede3cc69cb7c5995becd1f69a59a372b8",
+  "start": "2026-12-16T15:27:18.272+00:00",
+  "ticks": 100,
+  "validation": {
+    "differential-small.tsv": "597c5c4652f98b3266627d6b0338344712da03881060ec7fc5eba1f5877fca82",
+    "differential.tsv": "3a11e9e105b0b60f52ec03f5a9e88ec2d3b89041e2068ad6299f37de11c7e37d",
+    "inputs.txt": "2ef22f5cff24616a6468891bc8c3ab95fd86318a7fcdb1fc6fcbd0b7747afe04",
+    "tests.txt": "4782c0726ec0619f20fb6e7b05353f7d1f02330378631752d6ef8f95de3e9fa7",
+    "verification.tsv": "b59a6477a97448ff1a8d05c7bb2237d6e9b36151d68a86f20b597516812391f8"
+  }
+}

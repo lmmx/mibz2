@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	A next-slot read may precede unequal-step word construction and slot writes when s differs from ts, bs and fresh.	README.md#operation-and-proof; src/main.rs:can_overlap	Original Cells disjoint slot/arena/rule invariants; equal steps excluded; guard and register cost unpriced.
+counterexample	Column [1,0,0], primary 0 changes the next slot during the current step; unconditional next-slot hoisting is unsound.	data/synthetic.log	Pinned original Cells kernel eff14da0; all output bytes checked against original and Plain.
+observation	Certified unequal-step reads: text 3071947/3072456; runs 140130/140133; pattern 87/2699988; random 15657/15657; records 7626/7627.	data/corpora.tsv; summarise.py	44 checked-in compressed blocks; untimed; no Wikidata or hardware-overlap claim.
+unknown	A guarded early-load kernel may or may not improve complete Cells cost once tests, branches and live registers are charged.	PROTOCOL.md; README.md#what-the-evidence-supports-next	No optimized kernel, timing, queue request or physical result in this investigation.

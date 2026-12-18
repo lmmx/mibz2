@@ -1,0 +1,22 @@
+id = "whole-output-timing-fidelity"
+title = "Benchmark fidelity: split whole-output decode_parallel's timed region into read, API return and output verification"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["examples/ab.rs"]
+mechanisms = ["ab-phase-split"]
+needs_louis = ""
+question = """
+Owner direction, 14 December 2026 (decisions.md, strand 2): "The whole-output harness serially hashes the returned buffer inside its timed region. Establish separately the public API return latency, output verification cost and total elapsed time. Use matched timing boundaries when comparing architectures." In examples/ab.rs the `mibz2-whole`, `mibz2-whole-append` and `mibz2-oneshot` arms time `std::fs::read` + the decode call + a single-threaded `Hash::update` over the whole buffer in one `wall`. Record, per run and in the same JSON line, the file-read, API-return and verification spans (and, for streaming arms, the matching last-byte boundary), leaving `wall` and every existing field byte-for-byte as defined, so frozen scorers, History and every recorded bundle keep their meaning; and size the verification share from recorded i9 evidence plus a local measurement.
+"""
+why = """
+The 0.5.26 decode_parallel release screen (bundle 2027a69e) records Wikidata 209,700,196 output bytes in 86-87 ms at 8-20T (2.4 GB/s) while the streaming reader is quoted at 4.69 GB/s and research at 6.42 GB/s. The harness hash over 209.7 MB measures 30-39 ms (5.4-6.9 GB/s) on a 2.1 GHz cloud Xeon: a serial cost the streaming arms overlap with decoding and the whole-output arms do not. Architecture comparisons in the 6 GB/s campaign need the split, at matched boundaries, without dropping any real production cost.
+"""
+stop_test = """
+Additive JSON fields only (`read_s`, `api_s`, `verify_s`, with `last_byte_s` for streaming arms), measured with the same clock inside the existing region; `wall`, `cpu`, `hash` and the region's extent unchanged (a regression test asserts the whole arms' spans sum within `wall`). No scorer, threshold, frozen verdict or historical bundle reinterpreted; no throughput figure that excludes the read or the verification is reported as a replacement for `wall`. Integrated under ordinary exact-head checks; the split is reported from local runs and the next i9 run that already uses ab, not a new workstation recipe unless a peer's architecture comparison needs one.
+"""
+done_when = "The phase fields are on master in ab and documented in its header, with a notebook entry giving the local split and the derived share for the recorded i9 bundle; the next whole-output i9 run reports them."
+premises = ["examples/ab.rs", "bench/release-decode-parallel/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26/cells.json", "docs/journal/decisions.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3350"]

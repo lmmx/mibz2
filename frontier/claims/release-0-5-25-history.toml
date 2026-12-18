@@ -1,0 +1,25 @@
+id = "release-0-5-25-history"
+title = "Record the returned 0.5.25 release scaling and crossover readback on History"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 3316
+owned_paths = ["bench/release-scaling/", "docs/site/benchmarks/history.md"]
+mechanisms = ["release-0525-history-reporting"]
+needs_louis = ""
+question = """
+Complete RELEASING §5.2 and the §5a readback for 0.5.25, the independent reporting dependency of release-0-5-25 publication (release-0-5-24-a6a, whose holder keeps CHANGELOG.md, the changelog trailers in #3309 and the GitHub Release). Owner direction, 14 December 2026: "complete the readback and immediately integrate the 0.5.25 recorded scaling data into bench/release-scaling/ as required by RELEASING §5. Verify the deployed Benchmark History page opens on 0.5.25 against 0.5.24 and displays the full measured scaling curves. Do not conflate the changelog update with the benchmark history update. I want the actual performance charts updated, including absolute throughput." Returned evidence: release scaling attempt bench-release-scaling/20261214T090255Z-f09176f144e4 (evidence commit f77858454f4f97af2d4c33af7e90cb17b6915617, release-scaling/run-20261214T090301Z.tar.gz, sha256 268eae2ef202b76179a618f4fd6a9c4b661476e3c498deda501c4dba66282197); crossover attempt bench-crossover/20261214T091410Z-f09176f144e4 (evidence commit 091baad6bb84849ede8d5fbf797f92bcae7394cc, crossover/run-20261214T091414Z.tar.gz, sha256 8cfab52c68a66c16c6bcf71cdb62cdae41f0f41f4ffb197f147341285532d5db). No new measurement, release dispatch, gate exception or changelog edit is in scope.
+"""
+why = """
+0.5.25 is published (crates.io and PyPI, tags v0.5.25 and py-0.5.25 at f09176f1) and both post-tag workstation runs have returned, but bench/release-scaling/ still ends at 0.5.24, so the History page's Release scaling view, its All-releases curves and absolute throughput do not show the shipped release. The release holder's lease does not own these paths; this bounded reporting claim does.
+"""
+stop_test = """
+Verify each bundle's exact evidence commit, receipt and .sha256 sidecar, both release identities (meta arms 0.5.25 / 0.5.24, commit f09176f1) and byte parity at every thread count before importing recorded/. Report §5.4 within-mode ratios beside any pooled ratio that moves. Read the crossover under the frozen §5a rule without changing any verdict or threshold. Regenerate the release-scaling assets and run their tests. Integrate under exact-head checks, then verify the deployed History page in a fresh and a returning browser profile.
+"""
+done_when = """
+The verified 0.5.25 post-tag scaling record is in bench/release-scaling/, History prose names it, the §5 and §5a readbacks are recorded in deltas, and the live History view opens on 0.5.25 against 0.5.24 with the full curves and absolute throughput. If deployment is blocked, the exact PR, head, run and resume action are preserved and live completion is not claimed.
+"""
+premises = ["docs/RELEASING.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-24-a6a.toml", "frontier/claims/release-0-5-24-history.toml"]
+links = ["frontier/claims/release-0-5-24-a6a.toml", "frontier/claims/release-0-5-24-history.toml", "docs/journal/decisions.md"]

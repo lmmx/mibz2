@@ -1,0 +1,19 @@
+quantity	value	standing
+verdict (frozen rule)	VALID; TEST B: UNTESTED; AT THE DEFAULT: UNTESTED	frozen physical.py score at pin 3daa2cda (Test run 48048769153 and Miri run 48048838009 passed), rerun from the archived raw rows and identical to the workstation's outcome line; receipt bench-pool-delivery-delay/20261208T131140Z-3daa2cdaf5fc; registration and scorer hashes 5010181a…, 42318a98… match the pin
+ms of the 16 moved	none; a diagnosis, and no arm qualified	frozen rule
+why UNTESTED	every delayed arm held concurrency and realised its delay; none was clean (fresh output 150.8, 154.4, 167.9 MB against a 1% limit of 8.4 MB); 0.25 ms also failed waiting varied (+21.6% against 25%)	frozen rule
+production anchor PCa0nL against zero-delay control PD0Ca0nL	99.24 against 135.33 ms; 0.7626 [0.6864, 0.8472] FASTER; DRAM 2.593 against 4.254 GB, -1.465 [-1.960, -0.970] GB LESS-TRAFFIC	frozen rule, reported as context (the anchor is never the control)
+delayed arms against the control (wall; DRAM)	0.25 ms 149.14 ms, 1.1169 [1.0124, 1.2321] SLOWER, +0.561 GB; 1 ms 149.67 ms, 1.1326 [1.0240, 1.2527] SLOWER, +0.640 GB; 2.5 ms 151.14 ms, 1.1457 [1.0380, 1.2645] SLOWER, +0.662 GB (all SLOWER with the delay subtracted)	frozen rule
+traced control: active decoders; busy workers; MB waiting; decode core-ms	7.44; 8.70; 84.0 (179.4 blocks); 978.1	frozen rule, medians of 12 rounds over the working span
+traced production: active decoders; busy workers; MB waiting; decode core-ms	7.08; 8.57; 1.8 (10.4 blocks); 713.6, paired -233.6 [-310.0, -157.3] against the control	frozen rule, context
+traced delayed arms: MB waiting; decode core-ms against control	0.25 ms 102.2, +62.5 [-1.6, +126.7]; 1 ms 107.0, +87.6 [+24.6, +150.7]; 2.5 ms 115.4, +84.4 [+23.2, +145.6]	frozen rule; none qualifies, so no outcome is scored on them
+predictions 1 and 2 (delay 2.5 ms raises decode and traffic; convex response)	not scored: no arm qualifies	frozen predictions
+prediction 3 (REMOVAL-UNDER-1MS or UNRESOLVED)	not scored: AT THE DEFAULT is UNTESTED	frozen prediction
+prediction 4 (frontier admission and seeding change little: PCa0nL and PD0Ca0nL WALL-UNRESOLVED)	FAILED: production is 36.09 ms faster	frozen prediction, scored
+registration's expectation of about 2 MB waiting at zero delay	wrong: 84.0 MB mean, 184.5 MB peak	expectation in the registration, not a rule
+delivering thread busy, production against control	37.5 against 123.9 ms of a 101.0 and 141.0 ms traced wall; 22.4 against 6.8 MB of output a busy ms	post-hoc reading of the timeline, no standing
+median hold, production against control	0.60 against 15.98 ms	post-hoc reading, no standing
+fresh output allocation, production against control	18.9 against 135.9 MB (235 fresh buffers past the 160 seeded)	post-hoc reading, no standing
+decode cost per MB waiting, production against control	+264.5 core-ms (medians) for +82.2 MB, about 3.2 core-ms per MB, at +5.0% active decoders	post-hoc lead with three confounds (admission mode, fresh allocation, a cold consumer); no standing
+decode cost per MB waiting, delayed arms against control	3.45 [-0.09, 6.99], 3.81 [1.07, 6.56], 2.69 [0.74, 4.65] core-ms per MB	frozen scorer's reported slopes on non-qualifying arms; no standing; all beyond the i9's 20 MB L3, so they say nothing about the default's 1.8 MB
+P2 (direct placement)	not licensed: test B did not separate	frozen gate in lead 0 (P2 waits for a separating result)

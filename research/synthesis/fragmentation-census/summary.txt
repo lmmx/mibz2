@@ -1,0 +1,136 @@
+== policy 1 reducing_then_largest_cell: 233 blocks, recorded S/U/floor mismatches 0
+  S/r 1.2788  floor/r 1.2203  U/r 0.0585  (S-floor-U = 0)
+  atoms r2 18477701  split 407454 (2.2051%)  whole 97.7949%  split rows 14.0561%
+  dstar cells total 372, dstar width hist Counter({1: 162, 2: 22, 3: 14, 4: 7, 6: 5, 5: 5, 12: 3, 7: 3, 15: 2, 38: 1, 9: 1, 13: 1, 106: 1, 21: 1, 138: 1, 10: 1, 35: 1, 56: 1, 51: 1})
+  U/split atoms 2.175   per-block U/r median 0.0570  split/r median 0.0272
+  pieces per atom (k): 1:18070247, 2:278052, 3:64060, 4:24528, 5:12244, 6:7162, 7:4499, 8:3102, 9:2315, 10:1668, 11:1347, 12:1102 ... max 1564
+   atoms with k>=2: 407454 carry 100.0% of U
+   atoms with k>=3: 129402 carry 68.6% of U
+   atoms with k>=5: 40814 carry 45.9% of U
+   atoms with k>=10: 11492 carry 28.7% of U
+   atoms with k>=50: 788 carry 9.0% of U
+  ell at paid moves: mean 8.71; ell of initial connections: mean 13.85 (count 15141369, sum 209697429)
+   paid ell hist: 3:0.331, 4:0.156, 5:0.101, 6:0.076, 7:0.056, 8:0.043, 9:0.036, 10:0.028, 11:0.022, 12:0.017, 13:0.014, 14:0.012 ... max 6458
+   init ell hist: 1:0.780, 2:0.069, 3:0.017, 4:0.007, 5:0.007, 6:0.010, 7:0.003, 8:0.006, 9:0.002, 10:0.002, 11:0.003, 12:0.002 ... max 17545
+  width bucket [2^i,2^(i+1)): atoms, share split, extra pieces/atom, share of U, share of landings
+   2^0  atoms  13887240 rows  6.62% split  0.000% extra/atom   0.000 U-share  0.00% landings  0.00%
+   2^1  atoms   1971804 rows  2.14% split  6.060% extra/atom   0.064 U-share 14.15% landings 14.15%
+   2^2  atoms    950012 rows  2.24% split  9.088% extra/atom   0.121 U-share 12.98% landings 12.98%
+   2^3  atoms    718733 rows  3.68% split  9.453% extra/atom   0.165 U-share 13.37% landings 13.37%
+   2^4  atoms    428462 rows  4.46% split 11.101% extra/atom   0.244 U-share 11.79% landings 11.79%
+   2^5  atoms    215413 rows  4.47% split 15.182% extra/atom   0.429 U-share 10.42% landings 10.42%
+   2^6  atoms    110754 rows  4.67% split 18.456% extra/atom   0.747 U-share  9.34% landings  9.34%
+   2^7  atoms     64869 rows  5.58% split 18.648% extra/atom   1.080 U-share  7.91% landings  7.91%
+   2^8  atoms     46402 rows  7.84% split 17.704% extra/atom   1.369 U-share  7.17% landings  7.17%
+   2^9  atoms     45610 rows 15.96% split 13.416% extra/atom   1.374 U-share  7.07% landings  7.07%
+   2^10 atoms     22162 rows 14.47% split 17.715% extra/atom   1.460 U-share  3.65% landings  3.65%
+   2^11 atoms     13807 rows 19.43% split 16.839% extra/atom   1.275 U-share  1.99% landings  1.99%
+   2^12 atoms      1703 rows  4.54% split 15.443% extra/atom   0.654 U-share  0.13% landings  0.13%
+   2^13 atoms       730 rows  3.90% split  3.288% extra/atom   0.374 U-share  0.03% landings  0.03%
+== policy 0 reducing_then_right: 233 blocks, recorded S/U/floor mismatches 0
+  S/r 1.4555  floor/r 1.2203  U/r 0.2352  (S-floor-U = 0)
+  atoms r2 18477701  split 503492 (2.7249%)  whole 97.2751%  split rows 12.5290%
+  dstar cells total 5736, dstar width hist Counter({1: 116, 2: 20, 3: 10, 9: 8, 6: 5, 4: 5, 10: 3, 5: 3, 20: 3, 12: 3, 14: 3, 19: 2, 7: 2, 245: 1, 108: 1, 280: 1, 59: 1, 67: 1, 43: 1, 45: 1, 34: 1, 23: 1, 217: 1, 727: 1, 294: 1, 514: 1, 263: 1, 16: 1, 18: 1, 27: 1, 134: 1, 222: 1, 197: 1, 2884: 1, 21: 1, 446: 1, 69: 1, 329: 1, 90: 1, 37: 1, 47: 1, 151: 1, 41: 1, 48: 1, 8: 1, 30: 1, 427: 1, 363: 1, 63: 1, 410: 1, 95: 1, 74: 1, 152: 1, 11: 1, 86: 1, 81: 1, 56: 1, 265: 1, 286: 1, 328: 1, 298: 1, 244: 1, 76: 1})
+  U/split atoms 7.073   per-block U/r median 0.2413  split/r median 0.0341
+  pieces per atom (k): 1:17974209, 2:270537, 3:73669, 4:36805, 5:20764, 6:15561, 7:10759, 8:8484, 9:7478, 10:6147, 11:5521, 12:4756 ... max 3058
+   atoms with k>=2: 503492 carry 100.0% of U
+   atoms with k>=3: 232955 carry 92.4% of U
+   atoms with k>=5: 122481 carry 85.2% of U
+   atoms with k>=10: 59435 carry 75.5% of U
+   atoms with k>=50: 9657 carry 51.0% of U
+  ell at paid moves: mean 13.90; ell of initial connections: mean 13.85 (count 15141369, sum 209697429)
+   paid ell hist: 3:0.136, 4:0.122, 5:0.105, 6:0.074, 7:0.064, 8:0.048, 9:0.049, 10:0.036, 11:0.041, 12:0.031, 13:0.027, 14:0.024 ... max 8201
+   init ell hist: 1:0.780, 2:0.069, 3:0.017, 4:0.007, 5:0.007, 6:0.010, 7:0.003, 8:0.006, 9:0.002, 10:0.002, 11:0.003, 12:0.002 ... max 17545
+  width bucket [2^i,2^(i+1)): atoms, share split, extra pieces/atom, share of U, share of landings
+   2^0  atoms  13887240 rows  6.62% split  0.000% extra/atom   0.000 U-share  0.00% landings  0.00%
+   2^1  atoms   1971804 rows  2.14% split 11.399% extra/atom   0.134 U-share  7.39% landings  7.39%
+   2^2  atoms    950012 rows  2.24% split 10.148% extra/atom   0.257 U-share  6.85% landings  6.85%
+   2^3  atoms    718733 rows  3.68% split  9.578% extra/atom   0.461 U-share  9.30% landings  9.30%
+   2^4  atoms    428462 rows  4.46% split 10.940% extra/atom   0.787 U-share  9.47% landings  9.47%
+   2^5  atoms    215413 rows  4.47% split 12.874% extra/atom   1.441 U-share  8.72% landings  8.72%
+   2^6  atoms    110754 rows  4.67% split 13.126% extra/atom   2.310 U-share  7.18% landings  7.18%
+   2^7  atoms     64869 rows  5.58% split 12.450% extra/atom   4.150 U-share  7.56% landings  7.56%
+   2^8  atoms     46402 rows  7.84% split 12.441% extra/atom   5.754 U-share  7.50% landings  7.50%
+   2^9  atoms     45610 rows 15.96% split  9.592% extra/atom   6.132 U-share  7.85% landings  7.85%
+   2^10 atoms     22162 rows 14.47% split 13.893% extra/atom  17.938 U-share 11.16% landings 11.16%
+   2^11 atoms     13807 rows 19.43% split 19.867% extra/atom  40.492 U-share 15.70% landings 15.70%
+   2^12 atoms      1703 rows  4.54% split 13.271% extra/atom   9.169 U-share  0.44% landings  0.44%
+   2^13 atoms       730 rows  3.90% split  7.945% extra/atom  43.004 U-share  0.88% landings  0.88%
+== policy 6 right_end: 233 blocks, recorded S/U/floor mismatches 0
+  S/r 1.8122  floor/r 1.2203  U/r 0.5919  (S-floor-U = 0)
+  atoms r2 18477701  split 1061097 (5.7426%)  whole 94.2574%  split rows 27.1782%
+  dstar cells total 1195, dstar width hist Counter({1: 193, 2: 5, 38: 2, 8: 2, 18: 2, 10: 2, 16: 1, 78: 1, 20: 1, 7: 1, 19: 1, 60: 1, 101: 1, 22: 1, 3: 1, 14: 1, 23: 1, 25: 1, 55: 1, 28: 1, 11: 1, 9: 1, 98: 1, 122: 1, 59: 1, 66: 1, 48: 1, 27: 1, 35: 1, 31: 1, 79: 1, 17: 1, 4: 1})
+  U/split atoms 8.446   per-block U/r median 0.6129  split/r median 0.0735
+  pieces per atom (k): 1:17416604, 2:564233, 3:145075, 4:82931, 5:42666, 6:33231, 7:23196, 8:18114, 9:15272, 10:13946, 11:13061, 12:10711 ... max 5656
+   atoms with k>=2: 1061097 carry 100.0% of U
+   atoms with k>=3: 496864 carry 93.7% of U
+   atoms with k>=5: 268858 carry 87.7% of U
+   atoms with k>=10: 136379 carry 79.6% of U
+   atoms with k>=50: 22585 carry 57.4% of U
+  ell at paid moves: mean 24.27; ell of initial connections: mean 13.85 (count 15141369, sum 209697429)
+   paid ell hist: 3:0.162, 4:0.134, 5:0.080, 6:0.080, 7:0.044, 8:0.046, 9:0.025, 10:0.022, 11:0.034, 12:0.024, 13:0.015, 14:0.014 ... max 14904
+   init ell hist: 1:0.780, 2:0.069, 3:0.017, 4:0.007, 5:0.007, 6:0.010, 7:0.003, 8:0.006, 9:0.002, 10:0.002, 11:0.003, 12:0.002 ... max 17545
+  width bucket [2^i,2^(i+1)): atoms, share split, extra pieces/atom, share of U, share of landings
+   2^0  atoms  13887240 rows  6.62% split  0.000% extra/atom   0.000 U-share  0.00% landings  0.00%
+   2^1  atoms   1971804 rows  2.14% split 25.258% extra/atom   0.291 U-share  6.40% landings  6.40%
+   2^2  atoms    950012 rows  2.24% split 20.022% extra/atom   0.536 U-share  5.68% landings  5.68%
+   2^3  atoms    718733 rows  3.68% split 18.214% extra/atom   0.953 U-share  7.65% landings  7.65%
+   2^4  atoms    428462 rows  4.46% split 22.972% extra/atom   1.831 U-share  8.75% landings  8.75%
+   2^5  atoms    215413 rows  4.47% split 27.625% extra/atom   3.395 U-share  8.16% landings  8.16%
+   2^6  atoms    110754 rows  4.67% split 28.309% extra/atom   5.829 U-share  7.20% landings  7.20%
+   2^7  atoms     64869 rows  5.58% split 26.985% extra/atom  10.288 U-share  7.45% landings  7.45%
+   2^8  atoms     46402 rows  7.84% split 26.464% extra/atom  16.619 U-share  8.60% landings  8.60%
+   2^9  atoms     45610 rows 15.96% split 24.229% extra/atom  17.060 U-share  8.68% landings  8.68%
+   2^10 atoms     22162 rows 14.47% split 29.014% extra/atom  44.373 U-share 10.97% landings 10.97%
+   2^11 atoms     13807 rows 19.43% split 30.550% extra/atom  79.238 U-share 12.21% landings 12.21%
+   2^12 atoms      1703 rows  4.54% split 39.930% extra/atom  34.421 U-share  0.65% landings  0.65%
+   2^13 atoms       730 rows  3.90% split 66.849% extra/atom 931.423 U-share  7.59% landings  7.59%
+
+== paid moves: connection length against landing-atom width; conditional spectra
+-- policy 1 reducing_then_largest_cell  (rows: ell in [2^i,2^(i+1)); share of paid, mean log2 width bucket, share with width<16)
+   ell 2^1  paid 33.14%  mean log2 w  4.01  w<16 53.58%
+   ell 2^2  paid 38.86%  mean log2 w  5.12  w<16 34.19%
+   ell 2^3  paid 18.19%  mean log2 w  5.03  w<16 34.20%
+   ell 2^4  paid  6.57%  mean log2 w  4.98  w<16 34.00%
+   ell 2^5  paid  2.25%  mean log2 w  4.98  w<16 30.92%
+   ell 2^6  paid  0.69%  mean log2 w  5.26  w<16 28.62%
+   ell 2^7  paid  0.20%  mean log2 w  4.74  w<16 37.09%
+   ell 2^8  paid  0.07%  mean log2 w  4.30  w<16 44.91%
+   ell 2^9  paid  0.02%  mean log2 w  4.67  w<16 34.88%
+   ell 2^10 paid  0.01%  mean log2 w  4.42  w<16 37.10%
+   ell 2^11 paid  0.00%  mean log2 w  4.50  w<16 33.33%
+   ell 2^12 paid  0.00%  mean log2 w  1.50  w<16 100.00%
+   bucketed correlation(log2 ell, log2 landing width) = 0.117
+   initial connections with ell>=3: 2297635, mean 85.22, share ell=3 0.113, ell<=4 0.162
+-- policy 0 reducing_then_right  (rows: ell in [2^i,2^(i+1)); share of paid, mean log2 width bucket, share with width<16)
+   ell 2^1  paid 13.59%  mean log2 w  6.35  w<16 26.30%
+   ell 2^2  paid 36.46%  mean log2 w  6.62  w<16 24.29%
+   ell 2^3  paid 27.61%  mean log2 w  6.79  w<16 21.66%
+   ell 2^4  paid 13.77%  mean log2 w  6.66  w<16 21.87%
+   ell 2^5  paid  6.37%  mean log2 w  6.18  w<16 23.21%
+   ell 2^6  paid  1.69%  mean log2 w  5.41  w<16 26.64%
+   ell 2^7  paid  0.38%  mean log2 w  5.24  w<16 32.39%
+   ell 2^8  paid  0.10%  mean log2 w  4.36  w<16 44.71%
+   ell 2^9  paid  0.02%  mean log2 w  3.76  w<16 52.81%
+   ell 2^10 paid  0.01%  mean log2 w  3.86  w<16 55.12%
+   ell 2^11 paid  0.00%  mean log2 w  3.88  w<16 66.02%
+   ell 2^12 paid  0.00%  mean log2 w  7.72  w<16 24.59%
+   ell 2^13 paid  0.00%  mean log2 w  1.00  w<16 100.00%
+   bucketed correlation(log2 ell, log2 landing width) = -0.022
+   initial connections with ell>=3: 2297635, mean 85.22, share ell=3 0.113, ell<=4 0.162
+-- policy 6 right_end  (rows: ell in [2^i,2^(i+1)); share of paid, mean log2 width bucket, share with width<16)
+   ell 2^1  paid 16.24%  mean log2 w  6.09  w<16 30.53%
+   ell 2^2  paid 33.83%  mean log2 w  7.70  w<16 16.54%
+   ell 2^3  paid 19.32%  mean log2 w  7.58  w<16 16.42%
+   ell 2^4  paid 12.89%  mean log2 w  6.95  w<16 19.86%
+   ell 2^5  paid  7.52%  mean log2 w  6.99  w<16 16.93%
+   ell 2^6  paid  7.18%  mean log2 w  6.36  w<16 17.15%
+   ell 2^7  paid  2.33%  mean log2 w  4.95  w<16 33.52%
+   ell 2^8  paid  0.57%  mean log2 w  5.76  w<16 20.11%
+   ell 2^9  paid  0.09%  mean log2 w  5.07  w<16 29.75%
+   ell 2^10 paid  0.03%  mean log2 w  4.31  w<16 40.49%
+   ell 2^11 paid  0.01%  mean log2 w  4.02  w<16 51.14%
+   ell 2^12 paid  0.00%  mean log2 w  7.25  w<16 27.07%
+   ell 2^13 paid  0.00%  mean log2 w  1.38  w<16 100.00%
+   bucketed correlation(log2 ell, log2 landing width) = -0.057
+   initial connections with ell>=3: 2297635, mean 85.22, share ell=3 0.113, ell<=4 0.162

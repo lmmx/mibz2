@@ -1,0 +1,26 @@
+id = "release-0-5-26-housekeeping"
+title = "0.5.26 release housekeeping: its missing changelog, the GitHub Release notes, the stale crossover driver lock and #3318's review"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["CHANGELOG.md", "bench/composition-transfer/driver/Cargo.lock", ".just/ship.just"]
+mechanisms = ["release-0526-housekeeping"]
+needs_louis = ""
+question = """
+Owner direction, 14 December 2026 (decisions.md, the 6 GB/s Wikidata campaign, strand 4): "Correct the missing 0.5.26 changelog and incorrect GitHub Release notes. Resolve #3318's outstanding review and the stale architecture-panel lock file. Keep these tasks off the performance critical path."
+
+Observed at cc340637: CHANGELOG.md has no [0.5.26] section, and the v0.5.26 GitHub Release body repeats 0.5.25's notes. The §5a architecture panel (bench/composition-transfer/screen.py, `cargo build --release --locked` in driver/) failed to build at 0.5.25 and 0.5.26 because driver/Cargo.lock pins mibz2 0.5.23 (frontier/deltas/2026-12-14-release-0-5-26-scaling-readback.md); #3309 repaired the same class for bench/moonshot/Cargo.lock only. #3318 is open awaiting its independent review.
+"""
+why = """
+Readers of crates.io, PyPI and GitHub see 0.5.25's notes for 0.5.26, and the next release's crossover will again lose its architecture panel unless the lock follows the version bump. None of this touches the decoder.
+"""
+stop_test = """
+Write the 0.5.26 changelog from the recorded evidence only (decisions.md 2026-12-14 admissions, the release and scaling readbacks), in the curated register #3309 set, and replace the v0.5.26 Release body with it. Refresh the driver lock to the current version with no other dependency change, and make the release bump keep it current as it does bench/moonshot's. Review #3318 independently at its exact head, or record precisely why it cannot be reviewed now. No measurement, verdict or gate change.
+"""
+done_when = """
+CHANGELOG.md carries [0.5.26]; the v0.5.26 GitHub Release shows it; the driver builds `--locked` at master and the bump keeps it current; #3318 has an independent review at its head or an exact recorded blocker; delta recorded.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/decisions.md", "frontier/deltas/2026-12-14-release-0-5-26-scaling-readback.md", "frontier/claims/release-0-5-26.toml"]
+links = ["frontier/deltas/2026-12-14-changelog-opt-in.md"]

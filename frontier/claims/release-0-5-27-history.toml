@@ -1,0 +1,32 @@
+id = "release-0-5-27-history"
+title = "0.5.27's History follow-up: scaling readbacks and the in-memory reader as its own interactive History view"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/", "docs/site/benchmarks/history.md", "docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py"]
+mechanisms = ["release-0527-history"]
+needs_louis = ""
+question = """
+Owner direction, 14 December 2026 (journal #3378): "The 6.30 GB/s milestone must also be visible graphically in the interactive History chart, not merely in a written milestone section. Add an in-memory reader benchmark mode, with standard Read and lent-block delivery curves, matched reference results, corpus-size selection and measured thread counts. Keep these results distinct from existing streaming and whole-output histories. Make the new public API a permanent part of release benchmarking. Do not delay 0.5.27 publication for this documentation work, but complete it as part of the release's History follow-up and verify it live."
+
+Steps:
+1. Read back 0.5.27's queued runs at v0.5.27 ea0bbacc (bench-release-scaling, bench-release-decode-parallel, bench-crossover; #3383): verify each SHA-256, copy recorded/ into bench/release-scaling/ and bench/release-decode-parallel/, record the §5a verdict, and check the live Release scaling and Whole-output views in a fresh and a returning browser profile (RELEASING §5).
+2. Build the in-memory mode:
+   - examples/ab.rs arms for BzReader::parallel_in_memory through Read (256 KiB, like `mibz2`) and lent through fill_buf, beside matched BzReader::parallel lent and Read arms in the same build;
+   - a `just bench-release-in-memory` recipe recording the release's own reader with corpus-size selection (Wikidata x1 and x4) over the release thread grid;
+   - a History asset section and hero view `In-memory reader`, never combined with Release scaling or Whole-output, showing the Read and lent curves against the matched reference by thread count, with the 6.30 GB/s point (bench-pool-lent-bzreader, bundle sha256 50b85395) marked;
+   - a RELEASING §5 line so that every release records it.
+3. Queue the recipe at v0.5.27, read it back, record it, and verify the deployed view live in a fresh and a returning profile, including switching between views.
+"""
+why = """
+The campaign's principal objective was met (6.30 GB/s through a public API, 0.5.27); the owner wants it visible in the interactive chart and recorded at every release.
+"""
+stop_test = """
+Only recorded, verified release runs are shown. The 6.30 GB/s point is the frozen research run's and is labelled as such, never merged into a release series. Done only when the deployed page shows the view in fresh and returning profiles.
+"""
+done_when = """
+History's hero offers an In-memory reader view with Read and lent curves, the matched reference and corpus-size selection at the measured thread counts; RELEASING §5 records it per release; 0.5.27's runs are read back and shown; verified live.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3364", "https://github.com/lmmx/mibz2/pull/3377", "https://github.com/lmmx/mibz2/pull/3378"]

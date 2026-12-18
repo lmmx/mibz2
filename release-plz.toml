@@ -1,17 +1,31 @@
 [changelog]
+# The changelog records what improved for users of mibz2, not the work that produced it.
+# Inclusion is opt-in: a commit appears only if its message carries a user-facing note as a
+# trailer, one line each, in one of four categories:
+#
+#   Changelog-Performance: <decompression speed or resource use, with the measured effect>
+#   Changelog-Feature: <new functionality or public API change; say so if breaking>
+#   Changelog-Fix: <a user-visible bug fix or correctness improvement>
+#   Changelog-Compatibility: <platform, toolchain, packaging or distribution>
+#
+# The entry is the trailer's text, not the commit subject, so one note on the integrating
+# (squash) commit describes the improvement however many commits built it. Everything else
+# (swarm coordination, frontier tooling, research not yet in production, queue and CI
+# housekeeping, journals) is skipped whatever its conventional prefix. Git history, PRs and
+# frontier/ keep that record. tests/test_changelog_policy.py checks this file.
+body = """
+## [{{ version | trim_start_matches(pat="v") }}]{%- if release_link -%}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}{% for footer in commit.footers %}{% if footer.token is starting_with("Changelog-") %}
+{%- set subject = commit.raw_message | split(pat="\n") | first | trim %}
+- {{ footer.value | trim }}{% if "(#" in subject and subject is ending_with(")") %} ([#{{ subject | split(pat="(#") | last | trim_end_matches(pat=")") }}](https://github.com/lmmx/mibz2/pull/{{ subject | split(pat="(#") | last | trim_end_matches(pat=")") }})){% endif %}{% endif %}{% endfor %}{% endfor %}
+{% endfor %}
+"""
 commit_parsers = [
-  { group = "<!-- 0 -->Breaking", message = "!:" },
-  { group = "<!-- 1 -->Features", message = "^feat" },
-  { group = "<!-- 2 -->Bug Fixes", message = "^fix" },
-  { group = "<!-- 3 -->Performance", message = "^perf" },
-  { group = "<!-- 4 -->Documentation", message = "^doc" },
-  { group = "<!-- 5 -->Refactor", message = "^refactor" },
-  { group = "<!-- 6 -->Testing", message = "^test" },
-  { group = "<!-- 7 -->Build System and CI", message = "^build" },
-  { group = "<!-- 7 -->Build System and CI", message = "^ci" },
-  { group = "<!-- 8 -->Styling", message = "^style" },
-  { message = "^chore\\(release\\)", skip = true },
-  { message = "^revert", skip = true },
-  # Separate to avoid matching all (do not sort)
-  { group = "<!-- 9 -->Other", message = ".*" },
+  { footer = "^Changelog-Compatibility", group = "<!-- 3 -->Compatibility and distribution" },
+  { footer = "^Changelog-Feature", group = "<!-- 1 -->Features and API" },
+  { footer = "^Changelog-Fix", group = "<!-- 2 -->Fixes" },
+  { footer = "^Changelog-Performance", group = "<!-- 0 -->Performance" },
+  { message = ".*", skip = true },
 ]

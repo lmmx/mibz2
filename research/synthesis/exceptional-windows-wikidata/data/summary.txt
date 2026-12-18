@@ -1,0 +1,52 @@
+blocks: 233 (match wikidata_strata.csv in n and r)
+
+## seed 1 (primary)
+neutral run, smallest C with D(mu*, C) (= #pair rounds with mu_t < mu*):
+  mu*=0.05: min 847, median 2769, p90 4370, max 6865; C/R median 0.977; Spearman(C, r) +0.539, Spearman(C, R) +1.000
+  mu*=0.1: min 864, median 2797, p90 4396, max 6896; C/R median 0.987; Spearman(C, r) +0.540, Spearman(C, R) +1.000
+  mu*=0.25: min 879, median 2816, p90 4417, max 6912; C/R median 0.993; Spearman(C, r) +0.540, Spearman(C, R) +1.000
+  neutral mu_t: min over blocks 0.000219; median of block medians 0.003174; fallbacks total 0
+| mu* | R total | R median (min-max) | switched median (max) | max d/d0 (worst block) | sum d/d0 median | productions / (r2-1) | productions / 1.279r | fallbacks |
+|---|---|---|---|---|---|---|---|---|
+| 0.0 | 681660 | 2835 (904-6930) | 0 (0) | 1.000 | 140.60 | 1.4767 | 1.4089 | 0 |
+| 0.05 | 35367 | 145 (96-246) | 4 (6) | 1.000 | 12.73 | 1.4282 | 1.3626 | 0 |
+| 0.1 | 24864 | 105 (83-159) | 5 (6) | 1.000 | 10.77 | 1.4263 | 1.3608 | 0 |
+| 0.25 | 16789 | 71 (62-95) | 6 (8) | 1.000 | 8.90 | 1.4334 | 1.3677 | 0 |
+verdict C (mu*=0.1): C SPREAD (max C 6896)
+verdict switching mu*=0.05: SWITCHING PAYS (rounds -94.8%, productions -3.3%, worst max d/d0 1.000)
+verdict switching mu*=0.1: SWITCHING PAYS (rounds -96.4%, productions -3.4%, worst max d/d0 1.000)
+verdict switching mu*=0.25: SWITCHING PAYS (rounds -97.5%, productions -2.9%, worst max d/d0 1.000)
+
+## seed 2 (sensitivity)
+neutral run, smallest C with D(mu*, C) (= #pair rounds with mu_t < mu*):
+  mu*=0.05: min 955, median 2674, p90 4482, max 7345; C/R median 0.976; Spearman(C, r) +0.586, Spearman(C, R) +1.000
+  mu*=0.1: min 983, median 2702, p90 4520, max 7366; C/R median 0.986; Spearman(C, r) +0.587, Spearman(C, R) +1.000
+  mu*=0.25: min 1003, median 2721, p90 4537, max 7391; C/R median 0.993; Spearman(C, r) +0.588, Spearman(C, R) +1.000
+  neutral mu_t: min over blocks 0.000183; median of block medians 0.003274; fallbacks total 0
+| mu* | R total | R median (min-max) | switched median (max) | max d/d0 (worst block) | sum d/d0 median | productions / (r2-1) | productions / 1.279r | fallbacks |
+|---|---|---|---|---|---|---|---|---|
+| 0.0 | 664400 | 2740 (1024-7407) | 0 (0) | 1.000 | 136.01 | 1.4767 | 1.4089 | 0 |
+| 0.05 | 35453 | 147 (99-230) | 4 (6) | 1.000 | 12.72 | 1.4290 | 1.3634 | 0 |
+| 0.1 | 24841 | 105 (83-155) | 5 (6) | 1.000 | 10.81 | 1.4261 | 1.3607 | 0 |
+| 0.25 | 16725 | 71 (62-88) | 6 (7) | 1.000 | 8.93 | 1.4334 | 1.3676 | 0 |
+verdict C (mu*=0.1): C SPREAD (max C 7366)
+verdict switching mu*=0.05: SWITCHING PAYS (rounds -94.7%, productions -3.2%, worst max d/d0 1.000)
+verdict switching mu*=0.1: SWITCHING PAYS (rounds -96.3%, productions -3.4%, worst max d/d0 1.000)
+verdict switching mu*=0.25: SWITCHING PAYS (rounds -97.5%, productions -2.9%, worst max d/d0 1.000)
+
+## seed 3 (sensitivity)
+neutral run, smallest C with D(mu*, C) (= #pair rounds with mu_t < mu*):
+  mu*=0.05: min 951, median 2701, p90 4596, max 6699; C/R median 0.977; Spearman(C, r) +0.556, Spearman(C, R) +1.000
+  mu*=0.1: min 996, median 2728, p90 4626, max 6728; C/R median 0.986; Spearman(C, r) +0.556, Spearman(C, R) +1.000
+  mu*=0.25: min 1026, median 2745, p90 4645, max 6751; C/R median 0.993; Spearman(C, r) +0.557, Spearman(C, R) +1.000
+  neutral mu_t: min over blocks 0.000207; median of block medians 0.003207; fallbacks total 0
+| mu* | R total | R median (min-max) | switched median (max) | max d/d0 (worst block) | sum d/d0 median | productions / (r2-1) | productions / 1.279r | fallbacks |
+|---|---|---|---|---|---|---|---|---|
+| 0.0 | 673616 | 2764 (1044-6771) | 0 (0) | 1.000 | 136.29 | 1.4778 | 1.4100 | 0 |
+| 0.05 | 34893 | 144 (98-226) | 4 (6) | 1.000 | 12.77 | 1.4277 | 1.3622 | 0 |
+| 0.1 | 24846 | 105 (80-142) | 5 (6) | 1.000 | 10.82 | 1.4250 | 1.3596 | 0 |
+| 0.25 | 16788 | 72 (60-92) | 6 (7) | 1.000 | 8.90 | 1.4320 | 1.3662 | 0 |
+verdict C (mu*=0.1): C SPREAD (max C 6728)
+verdict switching mu*=0.05: SWITCHING PAYS (rounds -94.8%, productions -3.4%, worst max d/d0 1.000)
+verdict switching mu*=0.1: SWITCHING PAYS (rounds -96.3%, productions -3.6%, worst max d/d0 1.000)
+verdict switching mu*=0.25: SWITCHING PAYS (rounds -97.5%, productions -3.1%, worst max d/d0 1.000)

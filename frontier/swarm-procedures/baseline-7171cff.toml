@@ -1,0 +1,91 @@
+# Frozen pre-refactor routing at master 7171cff14cdaf966d34913c36eef057d60dea691, for
+#   swarm.py context --rev 7171cff14cdaf966d34913c36eef057d60dea691 --declaration frontier/swarm-procedures/baseline-7171cff.toml
+# CLAUDE.md told every launcher to read SWARM.md, which held every command's procedure in one
+# file; a `take one` worker was routed by the README loop to the clean-departure section.
+# Evidence only: not the live declaration (that is applicability.toml).
+version = 1
+
+[nodes.claude]
+path = "CLAUDE.md"
+
+[nodes.loop]
+path = "frontier/README.md"
+section = "the-loop-autonomous-work-towards-10-gbs"
+
+[nodes.swarm-words]
+path = "frontier/SWARM.md"
+section = "words"
+
+[nodes.clean-departure]
+path = "frontier/SWARM.md"
+section = "clean-departure-every-worker"
+
+[nodes.going-quiet]
+path = "frontier/SWARM.md"
+section = "going-quiet"
+
+[nodes.consolidation]
+path = "frontier/SWARM.md"
+section = "consolidation-which-obligations-are-still-worth-having"
+
+[nodes.bootstrap-recovery]
+path = "frontier/SWARM.md"
+section = "bootstrap-recovery"
+
+[nodes.swarm-all]
+path = "frontier/SWARM.md"
+when = ["launcher"]
+
+[[scenarios]]
+id = "take-one"
+conditions = []
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet"]
+budget_words = 100000
+
+[[scenarios]]
+id = "take-one-consolidating"
+conditions = ["consolidate"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "consolidation"]
+budget_words = 100000
+
+[[scenarios]]
+id = "recover"
+conditions = ["recover"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "bootstrap-recovery"]
+budget_words = 100000
+
+[[scenarios]]
+id = "swarm"
+conditions = ["launcher"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000
+
+[[scenarios]]
+id = "scoped-swarm"
+conditions = ["launcher", "scoped-swarm"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000
+
+[[scenarios]]
+id = "flux"
+conditions = ["launcher", "flux"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000
+
+[[scenarios]]
+id = "pulse"
+conditions = ["launcher", "pulse"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000
+
+[[scenarios]]
+id = "swarm-independent-peers"
+conditions = ["launcher", "independent-peers"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000
+
+[[scenarios]]
+id = "orderly-halt"
+conditions = ["launcher", "halt"]
+roots = ["claude", "loop", "swarm-all"]
+budget_words = 100000

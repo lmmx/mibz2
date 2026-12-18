@@ -2,9 +2,10 @@
 //! thread or block-parallel; and `scan`, the blocks of a .bz2 in memory without decoding
 //! them past their Huffman symbols (for a caller that splits the work itself).
 
+use crate::block::SymBuf;
 use crate::parallel::{Plan, SLOTS_PER_THREAD};
-use crate::stream::{Event, Scanner, SliceSource, Source};
-use crate::{decode_block, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
+use crate::stream::{CompactEvent, Scanner, SliceSource, Source};
+use crate::{decode_routed_block_compact, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
 use std::io::{self, BufRead, Read};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -16,8 +17,8 @@ const COMPACT: usize = 4 << 20;
 
 /// A .bz2 stream (or several, one after another) read from `R`, decoded.
 ///
-/// - `BzReader::new(r)` decodes on the calling thread, a block at a time, using
-///   Cells inversion with bounded admission and Segmented fallback.
+/// - `BzReader::new(r)` decodes on the calling thread, a block at a time, routing each
+///   block per `R_rec_sym` to OpenCells or Cells (with Segmented fallback).
 /// - `BzReader::parallel(r, threads)` decodes `threads` blocks at once on worker threads
 ///   (plus one reading the stream in order and one reading `r`), in order.
 ///
@@ -41,13 +42,82 @@ pub struct BzReader<R> {
 enum Inner<R> {
     Seq(Box<Seq<R>>),
     Par(Par),
+    Pool(Box<PoolRead>),
+}
+
+/// An in-memory input the pool reads (`parallel_in_memory`), shared with production's reader
+/// should the pool's chain hand the input over
+#[derive(Clone)]
+struct Shared(Arc<dyn AsRef<[u8]> + Send + Sync>);
+
+impl AsRef<[u8]> for Shared {
+    fn as_ref(&self) -> &[u8] {
+        (*self.0).as_ref()
+    }
+}
+
+/// `parallel_in_memory`'s reader at the measured cell: the whole-block pool's blocks, lent
+struct PoolRead {
+    lent: crate::pooled::Lent<Shared>,
+    threads: usize,
+    /// how much of the block lent is read
+    at: usize,
+    /// production's reader for the rest, once the pool's chain does not accept the input
+    rest: Option<Box<BzReader<io::Cursor<Shared>>>>,
+}
+
+impl PoolRead {
+    fn fill_buf(&mut self) -> io::Result<&[u8]> {
+        if self.rest.is_none() && self.at >= self.lent.cur().len() {
+            self.at = 0;
+            if let Err(delivered) = self.lent.next() {
+                self.rest = Some(Box::new(self.hand_over(delivered)?));
+            }
+        }
+        match &mut self.rest {
+            Some(r) => r.fill_buf(),
+            None => Ok(&self.lent.cur()[self.at..]),
+        }
+    }
+
+    /// Production's reader (`BzReader::parallel`) on the whole input, past the `delivered`
+    /// bytes the pool handed out: the pool's blocks were production's, so the rest, and any
+    /// error, are exactly what production would give next
+    fn hand_over(&self, delivered: u64) -> io::Result<BzReader<io::Cursor<Shared>>> {
+        let mut r = BzReader::parallel(io::Cursor::new(self.lent.data().clone()), self.threads);
+        let mut skip = delivered;
+        while skip > 0 {
+            let n = r
+                .fill_buf()?
+                .len()
+                .min(skip.try_into().unwrap_or(usize::MAX));
+            if n == 0 {
+                // (production ended before the bytes the pool delivered: never, as the pool
+                // delivers only blocks production decodes the same)
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "the stream decoder ended before the whole-block pool's output",
+                ));
+            }
+            r.consume(n);
+            skip -= n as u64;
+        }
+        Ok(r)
+    }
+
+    fn consume(&mut self, amt: usize) {
+        match &mut self.rest {
+            Some(r) => r.consume(amt),
+            None => self.at = (self.at + amt).min(self.lent.cur().len()),
+        }
+    }
 }
 
 struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
-    scratch: Scratch<crate::bwt::Cells>,
-    syms: Vec<u16>,
+    scratch: Scratch<crate::open::SeqRouted>,
+    syms: SymBuf,
     out: Vec<u8>,
     at: usize,
     done: bool,
@@ -84,7 +154,7 @@ impl<R: Read> BzReader<R> {
                 scanner: Scanner::new(src),
                 kernels,
                 scratch: Scratch::default(),
-                syms: Vec::new(),
+                syms: SymBuf::default(),
                 out: Vec::new(),
                 at: 0,
                 done: false,
@@ -102,7 +172,43 @@ impl<R> BzReader<R> {
     pub fn parallel_decoder(&self) -> Option<&StreamDecoder> {
         match &self.inner {
             Inner::Par(p) => Some(&p.dec),
-            Inner::Seq(_) => None,
+            Inner::Seq(_) | Inner::Pool(_) => None,
+        }
+    }
+}
+
+impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
+    /// A .bz2 held whole in memory (a `Vec<u8>`, an `Arc<[u8]>`, a `&'static [u8]`, a memory
+    /// map), decoded on `threads` threads: the same bytes, and the same errors at the same
+    /// place, as `BzReader::parallel(io::Cursor::new(data), threads)`.
+    ///
+    /// With the whole input at hand it need not be read in order: where `parallel` would
+    /// build its measured unpinned cell from ten threads (eight lazy workers and a scanner),
+    /// this decodes with the whole-block pool instead, nine workers finding and decoding
+    /// whole blocks anywhere in the input while the reading thread follows their chain
+    /// (`parallel::pool_workers`). Its blocks are lent through `fill_buf`, as `parallel`'s
+    /// are. Anything the pool's chain does not accept as it stands (a malformed or truncated
+    /// stream, trailing bytes) is handed to `parallel`'s decoder from the byte it reached, so
+    /// every byte and error is production's. Everywhere else it is `parallel`.
+    pub fn parallel_in_memory(data: T, threads: usize) -> Self {
+        let workers = crate::parallel::pool_workers_here(threads, Kernels::detect());
+        Self::parallel_in_memory_as(data, threads, workers)
+    }
+
+    /// Testing and the harness: `parallel_in_memory` with its dispatch given, the whole-block
+    /// pool on `Some(workers)` workers wherever this runs, or `parallel` on `None`
+    #[doc(hidden)]
+    pub fn parallel_in_memory_as(data: T, threads: usize, workers: Option<usize>) -> Self {
+        match workers {
+            Some(workers) => BzReader {
+                inner: Inner::Pool(Box::new(PoolRead {
+                    lent: crate::pooled::Lent::new(Shared(Arc::new(data)), workers),
+                    threads,
+                    at: 0,
+                    rest: None,
+                })),
+            },
+            None => BzReader::parallel(io::Cursor::new(data), threads),
         }
     }
 }
@@ -332,6 +438,13 @@ impl<R: Read> Read for BzReader<R> {
                 }
                 p.dec.read(buf).map_err(|e| p.error(e))
             }
+            Inner::Pool(p) => {
+                let b = p.fill_buf()?;
+                let n = buf.len().min(b.len());
+                buf[..n].copy_from_slice(&b[..n]);
+                p.consume(n);
+                Ok(n)
+            }
         }
     }
 
@@ -339,6 +452,18 @@ impl<R: Read> Read for BzReader<R> {
         match &mut self.inner {
             Inner::Seq(s) => s.read_to_end(buf),
             Inner::Par(p) => p.read_to_end(buf),
+            Inner::Pool(p) => {
+                let start = buf.len();
+                loop {
+                    let b = p.fill_buf()?;
+                    if b.is_empty() {
+                        return Ok(buf.len() - start);
+                    }
+                    let n = b.len();
+                    buf.extend_from_slice(b);
+                    p.consume(n);
+                }
+            }
         }
     }
 
@@ -390,6 +515,7 @@ impl<R: Read> BufRead for BzReader<R> {
                 }
                 Ok(&p.cur[p.at..])
             }
+            Inner::Pool(p) => p.fill_buf(),
         }
     }
 
@@ -398,6 +524,7 @@ impl<R: Read> BufRead for BzReader<R> {
         match &mut self.inner {
             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
             Inner::Par(p) => p.at = (p.at + amt).min(p.cur.len()),
+            Inner::Pool(p) => p.consume(amt),
         }
     }
 }
@@ -475,15 +602,16 @@ impl<R: Read> Seq<R> {
             self.at = 0;
         }
         while !self.done {
-            match self.scanner.next(std::mem::take(&mut self.syms)) {
-                Ok(Event::Block {
+            match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+                Ok(CompactEvent::Block {
                     index,
                     bit,
                     symbols,
                     ..
                 }) => {
                     let before = buf.len();
-                    let res = decode_block(&symbols, self.kernels, &mut self.scratch, buf);
+                    let res =
+                        decode_routed_block_compact(&symbols, self.kernels, &mut self.scratch, buf);
                     self.syms = symbols.syms;
                     if let Err(kind) = res {
                         buf.truncate(before);
@@ -496,7 +624,7 @@ impl<R: Read> Seq<R> {
                         return Err(err.into());
                     }
                 }
-                Ok(Event::Done) => self.done = true,
+                Ok(CompactEvent::Done) => self.done = true,
                 Err(e) => {
                     if let ErrorKind::Io(kind, msg) = &e.kind {
                         return Err(io::Error::new(*kind, msg.clone()));
@@ -520,16 +648,19 @@ impl<R: Read> Seq<R> {
             }
             self.out.clear();
             self.at = 0;
-            match self.scanner.next(std::mem::take(&mut self.syms)) {
-                Ok(Event::Block {
+            match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+                Ok(CompactEvent::Block {
                     index,
                     bit,
                     symbols,
                     ..
                 }) => {
-                    if let Err(kind) =
-                        decode_block(&symbols, self.kernels, &mut self.scratch, &mut self.out)
-                    {
+                    if let Err(kind) = decode_routed_block_compact(
+                        &symbols,
+                        self.kernels,
+                        &mut self.scratch,
+                        &mut self.out,
+                    ) {
                         self.failed = Some(Error {
                             kind,
                             block: Some(index),
@@ -538,7 +669,7 @@ impl<R: Read> Seq<R> {
                     }
                     self.syms = symbols.syms;
                 }
-                Ok(Event::Done) => self.done = true,
+                Ok(CompactEvent::Done) => self.done = true,
                 Err(e) => {
                     if let ErrorKind::Io(kind, msg) = &e.kind {
                         return Err(io::Error::new(*kind, msg.clone()));
@@ -631,14 +762,14 @@ pub struct BlockSpan {
 pub fn scan(data: &[u8]) -> Scan<'_> {
     Scan {
         scanner: Scanner::new(SliceSource(data)),
-        syms: Vec::new(),
+        syms: SymBuf::default(),
         done: false,
     }
 }
 
 pub struct Scan<'a> {
     scanner: Scanner<SliceSource<'a>>,
-    syms: Vec<u16>,
+    syms: SymBuf,
     done: bool,
 }
 
@@ -649,8 +780,8 @@ impl Iterator for Scan<'_> {
         if self.done {
             return None;
         }
-        match self.scanner.next(std::mem::take(&mut self.syms)) {
-            Ok(Event::Block {
+        match self.scanner.next_compact(std::mem::take(&mut self.syms)) {
+            Ok(CompactEvent::Block {
                 index,
                 bit,
                 end,
@@ -669,7 +800,7 @@ impl Iterator for Scan<'_> {
                 self.syms = symbols.syms;
                 Some(Ok(span))
             }
-            Ok(Event::Done) => {
+            Ok(CompactEvent::Done) => {
                 self.done = true;
                 None
             }
@@ -687,15 +818,15 @@ mod tests {
 
     #[test]
     fn miri_sequential_default_cells_route() {
-        // libbzip2-generated periodic block: 128 bytes, two-symbol BWT.
-        // Assert actual public reader admission, not just identical output.
-        let encoded: &[u8] = &[
-            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32,
-            0, 48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+        // 1. libbzip2-generated periodic block: 240 bytes, two-symbol BWT (r = 2, n = 240,
+        // r/n = 1/120 < 1/64): R_rec_sym routes straight to Cells without touching OpenCells.
+        let cells_encoded: &[u8] = &[
+            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 253, 139, 191, 147, 0, 0, 59, 129, 0, 48, 0,
+            32, 0, 48, 128, 77, 70, 168, 106, 135, 23, 114, 69, 56, 80, 144, 253, 139, 191, 147,
         ];
-        let expected = b"ab".repeat(64);
-        assert_eq!(crate::decode(encoded).unwrap(), expected);
-        let mut reader = BzReader::with_kernels(encoded, Kernels::scalar());
+        let cells_expected = b"ab".repeat(120);
+        assert_eq!(crate::decode(cells_encoded).unwrap(), cells_expected);
+        let mut reader = BzReader::with_kernels(cells_encoded, Kernels::scalar());
         let mut out = Vec::new();
         let mut buf = [0; 7];
         loop {
@@ -705,12 +836,205 @@ mod tests {
             }
             out.extend_from_slice(&buf[..n]);
         }
-        assert_eq!(out, expected);
+        assert_eq!(out, cells_expected);
         let Inner::Seq(seq) = &reader.inner else {
             panic!("sequential reader")
         };
+        assert_eq!(seq.scratch.open_blocks(), 0);
+        assert_eq!(seq.scratch.open_opened(), 0);
+        assert_eq!(seq.scratch.open_capped(), 0);
+        assert_eq!(seq.scratch.cells_blocks(), 1);
         let counts = seq.scratch.cells_counts();
+        assert_eq!(counts.sparse, 1, "{counts:?}");
+
+        // 2. libbzip2-generated periodic block: 128 bytes, two-symbol BWT (r = 2, n = 128,
+        // r/n = 1/64 in [1/64, 0.21) and syms < 32% of max_len): R_rec_sym routes to OpenCells.
+        let open_encoded: &[u8] = &[
+            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32,
+            0, 48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+        ];
+        let open_expected = b"ab".repeat(64);
+        assert_eq!(crate::decode(open_encoded).unwrap(), open_expected);
+        let mut open_reader = BzReader::with_kernels(open_encoded, Kernels::scalar());
+        out.clear();
+        open_reader.read_to_end(&mut out).unwrap();
+        assert_eq!(out, open_expected);
+        let Inner::Seq(seq) = &open_reader.inner else {
+            panic!("sequential reader")
+        };
+        assert_eq!(seq.scratch.open_blocks(), 1);
+        assert_eq!(seq.scratch.open_opened(), 1);
+        assert_eq!(seq.scratch.cells_blocks(), 0);
+
+        // 3. Same block with sym_open = false (default unrouted SeqRouted): routes to Cells and
+        // exercises Cells' own admission and short-cycle writer under Miri.
+        let mut sc = Scanner::new(SliceSource(open_encoded));
+        let crate::stream::Event::Block { symbols, .. } = sc.next(Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        let mut s = Scratch::<crate::open::SeqRouted>::default();
+        out.clear();
+        crate::decode_block(&symbols, Kernels::scalar(), &mut s, &mut out).unwrap();
+        assert_eq!(out, open_expected);
+        assert_eq!(s.open_blocks(), 0);
+        assert_eq!(s.cells_blocks(), 1);
+        let counts = s.cells_counts();
         assert_eq!(counts.admitted, 1, "{counts:?}");
         assert_eq!(counts.short_cycles, 1, "{counts:?}");
+    }
+}
+
+#[cfg(test)]
+mod in_memory_tests {
+    use super::*;
+
+    fn bzip2(text: &[u8], level: &str) -> Vec<u8> {
+        let mut c = std::process::Command::new("bzip2")
+            .args(["-c", level])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .expect("bzip2 on PATH");
+        let mut stdin = c.stdin.take().unwrap();
+        let input = text.to_vec();
+        // (stdin written from its own thread: bzip2's output must be read meanwhile)
+        let feed = std::thread::spawn(move || {
+            use std::io::Write;
+            stdin.write_all(&input).unwrap();
+        });
+        let out = c.wait_with_output().unwrap().stdout;
+        feed.join().unwrap();
+        out
+    }
+
+    /// Everything a reader gives, `step` bytes a `read` at most (0: through `fill_buf` and
+    /// `consume`, whole blocks), and its error as text, if it ended in one
+    fn drain<R: Read>(mut r: BzReader<R>, step: usize) -> (Vec<u8>, Option<String>) {
+        let mut out = Vec::new();
+        let mut buf = vec![0u8; step.max(1)];
+        loop {
+            let got = if step == 0 {
+                r.fill_buf().map(|b| {
+                    let n = b.len();
+                    out.extend_from_slice(b);
+                    n
+                })
+            } else {
+                r.read(&mut buf)
+                    .inspect(|&n| out.extend_from_slice(&buf[..n]))
+            };
+            match got {
+                Ok(0) => return (out, None),
+                Ok(n) => {
+                    if step == 0 {
+                        r.consume(n)
+                    }
+                }
+                Err(e) => return (out, Some(format!("{:?}: {e}", e.kind()))),
+            }
+        }
+    }
+
+    /// The pool's reader gives production's reader's bytes and errors, at the same place, on
+    /// whole, concatenated, small-block, trailing-garbage, truncated, bit-flipped and empty
+    /// inputs, by `read`, by `fill_buf` and by `read_to_end`; and it runs the pool (no stream
+    /// decoder) on an accepted input
+    #[test]
+    fn pool_reader_is_production_exact() {
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return;
+        }
+        let text: Vec<u8> = (0..300_000u32)
+            .flat_map(|i| format!("{} {}\n", i % 613, i.wrapping_mul(40_503) % 29).into_bytes())
+            .collect();
+        let enc = bzip2(&text, "-1");
+        let enc9 = bzip2(&text[..70_000], "-9");
+        let mut cases: Vec<(&str, Vec<u8>)> = vec![
+            ("whole", enc.clone()),
+            ("two streams", [enc.clone(), enc9.clone()].concat()),
+            (
+                "trailing garbage",
+                [enc.clone(), b"not bzip2".to_vec()].concat(),
+            ),
+            ("trailing header", [enc.clone(), b"BZh9".to_vec()].concat()),
+            ("truncated", enc[..enc.len() - 7].to_vec()),
+            ("cut in a block", enc[..enc.len() / 2].to_vec()),
+            ("empty", Vec::new()),
+            ("header only", b"BZh9".to_vec()),
+            ("empty stream", bzip2(b"", "-9")),
+        ];
+        for at in [40usize, 1_000, enc.len() / 3, enc.len() - 12] {
+            let mut bad = enc.clone();
+            bad[at] ^= 0x10;
+            cases.push(("flipped", bad));
+        }
+        for (what, data) in &cases {
+            for threads in [2, 10] {
+                for step in [0usize, 1, 4096, 1 << 20] {
+                    let want = drain(
+                        BzReader::parallel(io::Cursor::new(data.clone()), threads),
+                        step,
+                    );
+                    for workers in [1, 3, 9] {
+                        let r =
+                            BzReader::parallel_in_memory_as(data.clone(), threads, Some(workers));
+                        assert!(r.parallel_decoder().is_none(), "{what}: the pool");
+                        let got = drain(r, step);
+                        assert_eq!(
+                            got.1, want.1,
+                            "{what} {threads}T {workers}w step {step}: error"
+                        );
+                        assert!(
+                            got.0 == want.0,
+                            "{what} {threads}T {workers}w step {step}: {} bytes against {}",
+                            got.0.len(),
+                            want.0.len()
+                        );
+                    }
+                }
+                let mut a = Vec::new();
+                let ra =
+                    BzReader::parallel(io::Cursor::new(data.clone()), threads).read_to_end(&mut a);
+                let mut b = Vec::new();
+                let rb = BzReader::parallel_in_memory_as(data.clone(), threads, Some(9))
+                    .read_to_end(&mut b);
+                assert_eq!(
+                    ra.map_err(|e| e.to_string()),
+                    rb.map_err(|e| e.to_string()),
+                    "{what}: read_to_end"
+                );
+                assert!(a == b, "{what}: read_to_end bytes");
+            }
+        }
+        // the accepted inputs decode to the text, by the pool
+        let (out, err) = drain(BzReader::parallel_in_memory_as(enc.clone(), 10, Some(9)), 0);
+        assert!(err.is_none() && out == text);
+    }
+
+    /// Dropped part way, with blocks still decoding: the workers stop and are joined
+    #[test]
+    fn pool_reader_drops_mid_stream() {
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return;
+        }
+        let text: Vec<u8> = (0..400_000u32)
+            .flat_map(|i| (i % 251).to_le_bytes())
+            .collect();
+        let enc = bzip2(&text, "-1");
+        for read in [0usize, 1, 100_000, 1_000_000] {
+            let mut r = BzReader::parallel_in_memory_as(enc.clone(), 10, Some(9));
+            let mut buf = vec![0u8; read];
+            r.read_exact(&mut buf).unwrap();
+            assert!(buf[..] == text[..read]);
+            drop(r);
+        }
+    }
+
+    /// Off the measured cell, `parallel_in_memory` is `parallel`
+    #[test]
+    fn off_the_cell_it_is_parallel() {
+        let enc = bzip2(b"hello hello hello", "-9");
+        let r = BzReader::parallel_in_memory_as(enc, 4, None);
+        assert!(r.parallel_decoder().is_some());
     }
 }

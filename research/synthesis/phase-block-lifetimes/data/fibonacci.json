@@ -1,0 +1,1422 @@
+[
+  {
+    "q": 1,
+    "a": 3,
+    "b": 2,
+    "n": 5,
+    "d0": 2,
+    "R": 3,
+    "sum_d": 7,
+    "max_d": 3,
+    "P_split": 1,
+    "block_births": 1,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 1
+    },
+    "productions": 4,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 2,
+    "a": 8,
+    "b": 5,
+    "n": 13,
+    "d0": 2,
+    "R": 5,
+    "sum_d": 12,
+    "max_d": 3,
+    "P_split": 2,
+    "block_births": 2,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 2
+    },
+    "productions": 7,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 3,
+    "a": 21,
+    "b": 13,
+    "n": 34,
+    "d0": 2,
+    "R": 7,
+    "sum_d": 17,
+    "max_d": 3,
+    "P_split": 3,
+    "block_births": 3,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 3
+    },
+    "productions": 10,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 4,
+    "a": 55,
+    "b": 34,
+    "n": 89,
+    "d0": 2,
+    "R": 9,
+    "sum_d": 22,
+    "max_d": 3,
+    "P_split": 4,
+    "block_births": 4,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 4
+    },
+    "productions": 13,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 5,
+    "a": 144,
+    "b": 89,
+    "n": 233,
+    "d0": 2,
+    "R": 11,
+    "sum_d": 27,
+    "max_d": 3,
+    "P_split": 5,
+    "block_births": 5,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 5
+    },
+    "productions": 16,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 6,
+    "a": 377,
+    "b": 233,
+    "n": 610,
+    "d0": 2,
+    "R": 13,
+    "sum_d": 32,
+    "max_d": 3,
+    "P_split": 6,
+    "block_births": 6,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 6
+    },
+    "productions": 19,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 610,
+        "d": 2,
+        "n_after": 466,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 466,
+        "d": 3,
+        "n_after": 233,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 11,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 12,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 7,
+    "a": 987,
+    "b": 610,
+    "n": 1597,
+    "d0": 2,
+    "R": 15,
+    "sum_d": 37,
+    "max_d": 3,
+    "P_split": 7,
+    "block_births": 7,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 7
+    },
+    "productions": 22,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 1597,
+        "d": 2,
+        "n_after": 1220,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 1220,
+        "d": 3,
+        "n_after": 610,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 610,
+        "d": 2,
+        "n_after": 466,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 466,
+        "d": 3,
+        "n_after": 233,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 11,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 12,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 13,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 14,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 8,
+    "a": 2584,
+    "b": 1597,
+    "n": 4181,
+    "d0": 2,
+    "R": 17,
+    "sum_d": 42,
+    "max_d": 3,
+    "P_split": 8,
+    "block_births": 8,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 8
+    },
+    "productions": 25,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 4181,
+        "d": 2,
+        "n_after": 3194,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 3194,
+        "d": 3,
+        "n_after": 1597,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 1597,
+        "d": 2,
+        "n_after": 1220,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 1220,
+        "d": 3,
+        "n_after": 610,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 610,
+        "d": 2,
+        "n_after": 466,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 466,
+        "d": 3,
+        "n_after": 233,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 11,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 12,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 13,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 14,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 15,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 16,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 9,
+    "a": 6765,
+    "b": 4181,
+    "n": 10946,
+    "d0": 2,
+    "R": 19,
+    "sum_d": 47,
+    "max_d": 3,
+    "P_split": 9,
+    "block_births": 9,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 9
+    },
+    "productions": 28,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 10946,
+        "d": 2,
+        "n_after": 8362,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 8362,
+        "d": 3,
+        "n_after": 4181,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 4181,
+        "d": 2,
+        "n_after": 3194,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 3194,
+        "d": 3,
+        "n_after": 1597,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 1597,
+        "d": 2,
+        "n_after": 1220,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 1220,
+        "d": 3,
+        "n_after": 610,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 610,
+        "d": 2,
+        "n_after": 466,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 466,
+        "d": 3,
+        "n_after": 233,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 11,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 12,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 13,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 14,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 15,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 16,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 17,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 18,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  },
+  {
+    "q": 10,
+    "a": 17711,
+    "b": 10946,
+    "n": 28657,
+    "d0": 2,
+    "R": 21,
+    "sum_d": 52,
+    "max_d": 3,
+    "P_split": 10,
+    "block_births": 10,
+    "max_block_lifetime": 1,
+    "max_block_phases": 1,
+    "max_growth_block_phases": 1,
+    "block_phase_hist": {
+      "1": 10
+    },
+    "productions": 31,
+    "fallback": 0,
+    "rounds": [
+      {
+        "t": 0,
+        "kind": "block",
+        "n": 28657,
+        "d": 2,
+        "n_after": 21892,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 1,
+        "kind": "pair",
+        "n": 21892,
+        "d": 3,
+        "n_after": 10946,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 2,
+        "kind": "block",
+        "n": 10946,
+        "d": 2,
+        "n_after": 8362,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 3,
+        "kind": "pair",
+        "n": 8362,
+        "d": 3,
+        "n_after": 4181,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 4,
+        "kind": "block",
+        "n": 4181,
+        "d": 2,
+        "n_after": 3194,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 5,
+        "kind": "pair",
+        "n": 3194,
+        "d": 3,
+        "n_after": 1597,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 6,
+        "kind": "block",
+        "n": 1597,
+        "d": 2,
+        "n_after": 1220,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 7,
+        "kind": "pair",
+        "n": 1220,
+        "d": 3,
+        "n_after": 610,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 8,
+        "kind": "block",
+        "n": 610,
+        "d": 2,
+        "n_after": 466,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 9,
+        "kind": "pair",
+        "n": 466,
+        "d": 3,
+        "n_after": 233,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 10,
+        "kind": "block",
+        "n": 233,
+        "d": 2,
+        "n_after": 178,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 11,
+        "kind": "pair",
+        "n": 178,
+        "d": 3,
+        "n_after": 89,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 12,
+        "kind": "block",
+        "n": 89,
+        "d": 2,
+        "n_after": 68,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 13,
+        "kind": "pair",
+        "n": 68,
+        "d": 3,
+        "n_after": 34,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 14,
+        "kind": "block",
+        "n": 34,
+        "d": 2,
+        "n_after": 26,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 15,
+        "kind": "pair",
+        "n": 26,
+        "d": 3,
+        "n_after": 13,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 16,
+        "kind": "block",
+        "n": 13,
+        "d": 2,
+        "n_after": 10,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 17,
+        "kind": "pair",
+        "n": 10,
+        "d": 3,
+        "n_after": 5,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 18,
+        "kind": "block",
+        "n": 5,
+        "d": 2,
+        "n_after": 4,
+        "d_after": 3,
+        "positive_growth": 1,
+        "births": 1
+      },
+      {
+        "t": 19,
+        "kind": "pair",
+        "n": 4,
+        "d": 3,
+        "n_after": 2,
+        "d_after": 2,
+        "positive_growth": 0,
+        "births": 2
+      },
+      {
+        "t": 20,
+        "kind": "pair",
+        "n": 2,
+        "d": 2,
+        "n_after": 1,
+        "d_after": 1,
+        "positive_growth": 0,
+        "births": 1
+      }
+    ]
+  }
+]

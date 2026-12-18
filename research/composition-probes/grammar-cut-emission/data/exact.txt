@@ -1,0 +1,8 @@
+EXACT_SYNTHETIC splits=916 pending_count_splits=158
+EXACT_WIKIDATA blocks=431 g_taken=236 skipped=195 pending_count_cuts=0
+guard text: ok
+guard runs: ok
+guard records: ok
+guard random: ok
+guard onebyte: ok
+EXACT_GUARDS blocks=12

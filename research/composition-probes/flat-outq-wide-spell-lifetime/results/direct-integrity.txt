@@ -1,0 +1,4 @@
+Rows 55 SHA-256 d2ae280d575875128ec20d5957d19cf073491198e3a1c849a622b6150be08f22
+First start 2026-12-16T15:06:39.081+00:00 final start 2026-12-16T15:17:11.261+00:00
+Order, proofs, widths, lengths, folds, time accounting and cutoff OK.
+INVALID timing grid. No performance comparison.

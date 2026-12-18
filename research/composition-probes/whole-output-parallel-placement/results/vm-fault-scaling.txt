@@ -1,0 +1,11 @@
+# fault_scaling.rs on the session VM (Intel Xeon @ 2.30GHz, 4 vCPU, kernel 6.18.44), 210 MiB
+# fresh Vec spare capacity split into equal parts, one per thread; best of 5. "touch" writes one
+# byte a 4 KiB page; "copy" writes every byte from a hot 1 MiB source.
+touch threads 1: 72.2 ms, 3.05 GB/s
+copy  threads 1: 84.8 ms, 2.60 GB/s
+touch threads 2: 44.2 ms, 4.98 GB/s
+copy  threads 2: 44.2 ms, 4.98 GB/s
+touch threads 3: 30.6 ms, 7.20 GB/s
+copy  threads 3: 33.2 ms, 6.63 GB/s
+touch threads 4: 25.9 ms, 8.49 GB/s
+copy  threads 4: 29.8 ms, 7.40 GB/s

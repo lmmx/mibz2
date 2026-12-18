@@ -1,22 +1,35 @@
 # Release a new version, pass --help for options to `uv version --bump`
+[positional-arguments]
 release bump_level="patch":
     #!/usr/bin/env -S echo-comment --shell-flags="-e" --color bright-green
 
     ## Exit early if help was requested
-    if [[ "{{bump_level}}" == "--help" ]]; then
+    bump_level="$1"
+    if [[ "$bump_level" == "--help" ]]; then
         uv version --help
         exit 0
     fi
 
+    case "$bump_level" in
+      patch|minor|major) ;;
+      *) echo "expected patch, minor or major" >&2; exit 1 ;;
+    esac
+
     # 🛡️ Enforce the fail-closed RELEASING §3.5 i9 regression gate before any bump, tag, or push
     preflight_args=()
+    release_control="${RELEASE_CONTROL_CHECKOUT:-$PWD}"
     if [[ -n "${RELEASE_EXPECTED_HEAD:-}" ]]; then
         preflight_args+=(--expected-head "$RELEASE_EXPECTED_HEAD")
     fi
-    python3 bench/release_preflight.py verify "${preflight_args[@]}"
+    if [[ -n "${RELEASE_CANDIDATE:-}" ]]; then
+        test "$(git rev-parse HEAD)" = "$RELEASE_CANDIDATE"
+        test -z "$(git status --porcelain)"
+        preflight_args+=(--candidate "$RELEASE_CANDIDATE" --bump "$bump_level")
+    fi
+    python3 "$release_control/bench/release_preflight.py" verify --repo "$release_control" "${preflight_args[@]}"
 
     # 📈 Bump the version in pyproject.toml (patch/minor/major: {{bump_level}})
-    uv version --frozen --bump {{bump_level}}
+    uv version --frozen --bump "$bump_level"
 
     # 🦀 Give the crate the same version, and let cargo synchronise Cargo.lock
     new_version=$(uv version --short)
@@ -25,6 +38,12 @@ release bump_level="patch":
     # 🦀 And the benchmark's alternatives build (bench/alternatives), which has its own lock
     # and takes this crate by path: left behind, bench.yml's --locked build fails on master
     cargo update -p mibz2 --manifest-path bench/alternatives/Cargo.toml --quiet
+    # And bench/moonshot (its own lock, the crate by path; CI.yml builds it --locked): left
+    # behind at 0.5.24 by the 0.5.25 bump, it broke the moonshot job on master
+    cargo update -p mibz2 --manifest-path bench/moonshot/Cargo.toml --quiet
+    # And the §5a crossover's architecture-panel driver (bench/composition-transfer/driver, built
+    # --locked by its screen.py): left at 0.5.23, it failed to build at 0.5.25 and 0.5.26
+    cargo update -p mibz2 --manifest-path bench/composition-transfer/driver/Cargo.toml --quiet
 
     # 📝 Writing the crate's changelog with release-plz: CI publishes the crate to crates.io
     # at this version (the crates job in CI.yml)
@@ -37,8 +56,9 @@ release bump_level="patch":
         fi
     done
 
-    # 📦 Stage all changes (including the version bump)
+    # Stage first so that new files are included in the version-only change check.
     git add --all
+    python3 "$release_control/bench/release_preflight.py" check-version-bump "$new_version"
 
     # ✅ Create the release commit
     git commit -m  "chore(release): bump 🐍 -> v$new_version"
@@ -46,12 +66,12 @@ release bump_level="patch":
     # 🏷️ Create the git tag for this release
     git tag -a "py-$new_version" -m "Python Release $new_version"
 
-    branch_name=$(git rev-parse --abbrev-ref HEAD);
-    # 🚀 Push the release commit to $branch_name
-    git push origin $branch_name
-
-    # 🚀 Push the commit tag to the remote
-    git push origin "py-$new_version"
+    if [[ -n "${RELEASE_CANDIDATE:-}" ]]; then
+        # The tag is the release. Master bookkeeping is reconciled after CI dispatch.
+        git push origin "refs/tags/py-$new_version"
+    else
+        git push --atomic origin "HEAD:refs/heads/master" "refs/tags/py-$new_version"
+    fi
 
 # --------------------------------------------------------------------------------------------------
 
@@ -119,6 +139,9 @@ ship-rust-and-python bump="patch" mode="":
     # 🦀 And the benchmark's alternatives build (bench/alternatives), which has its own lock
     # and takes this crate by path: left behind, bench.yml's --locked build fails on master
     cargo update -p mibz2 --manifest-path bench/alternatives/Cargo.toml --quiet
+    # And the other path-dependent locks built --locked (as in `release` above)
+    cargo update -p mibz2 --manifest-path bench/moonshot/Cargo.toml --quiet
+    cargo update -p mibz2 --manifest-path bench/composition-transfer/driver/Cargo.toml --quiet
 
     # 📝 Writing the changelog with release-plz
     release-plz update --allow-dirty

@@ -1,0 +1,30 @@
+id = "release-0-5-26-history"
+title = "0.5.26 on Benchmark History: the release scaling record, and decode_parallel shown apart from the streaming reader"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "docs/site/benchmarks/history.md", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py"]
+mechanisms = ["release-history"]
+needs_louis = ""
+question = """
+Complete RELEASING §5.2 and the §5a readback for 0.5.26, on the 0.5.25 precedent (release-0-5-25-history, #3316), and make History distinguish the streaming reader from whole-output decode_parallel. Owner direction, 14 December 2026 (launcher relay): "Please ensure the 0.5.26 release scaling results are imported into the benchmark History page, deployed and verified live, following the completed 0.5.25 precedent. Do not leave this outstanding when custody ends. Also ensure the History page distinguishes streaming-reader performance from whole-output decode_parallel performance, since first-touch's major gains would otherwise be invisible in the release scaling curves."
+
+Evidence:
+- release scaling attempt bench-release-scaling/20261214T152308Z-1aa8480793b0 (v0.5.26 against py-0.5.25; the `mibz2` arm is BzReader::parallel, the streaming reader);
+- crossover attempt at 1aa84807 (queued after it);
+- the decode_parallel release screen at the 0.5.26 pin 87364978 (research/composition-probes/release-0526-decode-parallel/, final bundle sha256 2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91): `mibz2-whole` (0.5.26's shipped decode_parallel) against `mibz2-whole-append` (0.5.25's body, verbatim), both in one ab built at the pin, unpinned, 2–20T. 0.5.26's released src is byte-identical to that pin. It is shown as an in-binary A/B of the two assembly bodies, not as two release builds.
+No new measurement, gate exception, verdict change or changelog edit is in scope.
+"""
+why = """
+0.5.26 is published (v0.5.26 = py-0.5.26 = 1aa84807). Release scaling times only the streaming reader, so first-touch's decode_parallel gain (Wikidata 0.77–0.78 at 8–20T) would not appear on History. The release holder (release-0-5-26, done) does not own these paths; this bounded reporting claim does.
+"""
+stop_test = """
+Verify each bundle's evidence commit, receipt and .sha256 sidecar, the release identities and byte parity before importing. Report §5.4 within-mode ratios. Read the crossover under the frozen §5a rule without changing any verdict or threshold. Label History's Release scaling view as the streaming reader, and add a separately labelled whole-output decode_parallel view fed only from recorded, checksummed bundles. Regenerate the assets and run their tests. Integrate under exact-head checks, then verify the deployed History page, including the decode_parallel view, in a fresh and a returning browser profile.
+"""
+done_when = """
+The verified 0.5.26 scaling record is in bench/release-scaling/, History names it and shows a separate decode_parallel view for 0.5.26 against 0.5.25, the §5 and §5a readbacks are recorded in deltas, and the live page verifies. If deployment is blocked, the exact PR, head, run and resume action are preserved and live completion is not claimed.
+"""
+premises = ["docs/RELEASING.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-25-history.toml", "frontier/claims/release-0-5-26.toml"]
+links = ["frontier/deltas/2026-12-14-release-0-5-25-history-done.md", "frontier/deltas/2026-12-14-release-0-5-26-published.md"]

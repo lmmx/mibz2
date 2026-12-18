@@ -90,12 +90,20 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
 
 /// `e` at `threads` on machine `m`, under the watchdog: its output and result, and what the
 /// dispatch built
-fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> ((Vec<u8>, Result<(), Error>), Built) {
+/// A default entry's output, and its result
+type Run = (Vec<u8>, Result<(), Error>);
+
+/// (`Whole` at the pool's cell takes the direct contiguous placement, #3486, which builds no
+/// decoder when it accepts: `None`; every other entry builds exactly one)
+fn on(m: Machine, e: Entry, z: &[u8], threads: usize) -> (Run, Option<Built>) {
     let z = z.to_vec();
     watchdog(&format!("{e:?} at {threads}"), move || {
         let (r, b) = observe_builds(|| with_machine(m, || entry(e, &z, threads)));
+        if matches!(e, Entry::Whole) && b.is_empty() {
+            return (r, None);
+        }
         assert_eq!(b.len(), 1, "{e:?}: one decoder built");
-        (r, b[0])
+        (r, Some(b[0]))
     })
 }
 
@@ -133,6 +141,7 @@ fn the_entry_points_reach_the_service_core() {
             let ((got, res), b) = on(Machine::service_target(), e, z, 10);
             res.unwrap_or_else(|err| panic!("{name}: {e:?}: {err}"));
             assert!(got == *data, "{name}: {e:?}: the bytes");
+            let Some(b) = b else { continue };
             // (lazy workers beat the service core at 10 threads, #145 LOG 6905312941, so
             // it is no longer the default: lazy workers of a block each, eight of them
             // unpinned from journal §76; seven before, #515 and REVIEW 6943617731)
@@ -158,6 +167,7 @@ fn custom_windows_scale_to_the_teams() {
             let ((got, res), b) = on(Machine::service_target(), e, &z, 10);
             res.unwrap();
             assert!(got == data, "{e:?}");
+            let b = b.expect("a decoder is built");
             assert!(!b.service, "{e:?}");
             let _ = want;
         }
@@ -234,8 +244,8 @@ fn the_existing_plan_otherwise() {
         (unknown_quota, 20, false, 10, false),
         (small, 10, false, 10, false),
         // pinned one CPU a core on exactly the threads asked, as the sweeps measured: the
-        // machine is the i9's whatever the mask, so the cells trim (eager 3/12 at 4, lazy
-        // 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
+        // machine is the i9's whatever the mask, so the cells trim (lazy 3/12 at 4 from 0.5.26,
+        // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
         (Machine::pinned_i9(4), 4, false, 3, true),
         (Machine::pinned_i9(6), 6, false, 5, true),
         // one CPU a core on more cores than the threads asked: never trimmed
@@ -260,6 +270,7 @@ fn the_existing_plan_otherwise() {
             let ((got, res), b) = on(m.clone(), e, &z, t);
             res.unwrap();
             assert!(got == data, "{m:?} {t} {e:?}");
+            let Some(b) = b else { continue };
             assert!(!b.service && b.counts.is_none(), "{m:?} {t} {e:?}: {b:?}");
             assert_eq!((b.pipelined, b.threads), (pipelined, threads), "{t} {e:?}");
             // the window: as asked, but from the target's cores, scaled to the workers (4 a
@@ -317,6 +328,8 @@ fn errors_through_the_entry_points() {
         assert!(want_res.is_err(), "{what}");
         for e in ENTRIES {
             let ((got, res), b) = on(Machine::service_target(), e, bad, 10);
+            // (a refused direct attempt falls back to the one decoder production builds)
+            let b = b.expect("an error leaves the production decoder built");
             assert!(!b.service, "{what}: {e:?}");
             assert_eq!(res, want_res, "{what}: {e:?}: the error");
             if !matches!(e, Entry::Whole) {

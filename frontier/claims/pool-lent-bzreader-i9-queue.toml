@@ -1,0 +1,23 @@
+id = "pool-lent-bzreader-i9-queue"
+title = "Queue the public in-memory pool reader's i9 comparison"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does BzReader::parallel_in_memory (the whole-block pool's blocks lent through a public reader at the measured unpinned cell from ten threads, nine pool workers; otherwise BzReader::parallel) ADVANCE against the shipped BzReader::parallel under its frozen rule, through Read (IM/SH) and through lent fill_buf (IML/SHL), on Wikidata x4/x1 at 10 and 20 threads with text guards and a 4-thread A/A control? One atomic run, bench-pool-lent-bzreader, from research/pool-lent-bzreader, for decoder-composition--pool-lent-bzreader, at #3364's exact-head-reviewed pin c1e36815d5429760389a7a2f28b4679474e6da32 (review 6339298170 FIT TO QUEUE; every check green there except two macOS jobs cancelled before any runner or step, the OPERATIONS macOS exception).
+"""
+why = """
+Strand 1 of the owner's 14 December campaign (#3350): cross 6 GB/s on Wikidata through a public production API. #3296 measured the pool lent at 6.36 GB/s (x4) and 6.01 (x1) through a research function only; #3340's readback names lent delivery through BzReader as the distinct route. The owner prioritised completing #3364 with #3366 (14 December 2026). This frozen ~20-minute run (3000 s cap) is the smallest physical validation before a production claim.
+"""
+stop_test = """
+Only after the exact-pin review and checks (macOS exception applied as recorded), ordinary queue ownership under this card's hold, verify, history, flags, tag and evidence checks, and behind any release run. One attempt, expect=50m (measurement cap 3000 s). Apply research/composition-probes/pool-lent-bzreader/README.md and physical.py unchanged: per pair NO-ADVANCE / ADVANCE / OWNER-RESERVED, flags RSS-WEIGH / CONTROL-DIFFERS reported, 6 GB/s crossings reported. A VOID or INVALID attempt is reported, never rerun unchanged.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the SHA-256 verified and the frozen score published as a bounded verdict on #3364, or a precise resumption is preserved for an external blockage. A completed queue line is retired normally.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3364"]

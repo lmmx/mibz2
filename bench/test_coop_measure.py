@@ -141,6 +141,18 @@ class Fixture(unittest.TestCase):
         return out
 
 
+class Spans(unittest.TestCase):
+    def test_spans_carried_when_present_and_absent_otherwise(self):
+        cell = (3, "corpora/x.bz2", 4, "mibz2-whole", 1)
+        rec = {"wall": 1.0, "cpu": 2.0, "rss_kb": 10, "hash": "h", "read_s": 0.1, "api_s": 0.7, "verify_s": 0.2}
+        s = cm.sample_of(rec, cell)
+        self.assertEqual((s["read_s"], s["api_s"], s["verify_s"]), (0.1, 0.7, 0.2))
+        self.assertNotIn("last_byte_s", s)
+        plain = cm.sample_of({"wall": 1.0, "cpu": 2.0, "rss_kb": 10, "hash": "h"}, cell)
+        self.assertFalse(any(k in plain for k in cm.SPANS))
+        self.assertEqual((plain["wall"], plain["arm"], plain["round"]), (1.0, "mibz2-whole", 3))
+
+
 class Order(unittest.TestCase):
     def test_arm_order_is_abs(self):
         # the examples/ab.rs test's property: every arm in every position equally over 2n

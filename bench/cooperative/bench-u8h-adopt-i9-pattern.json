@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--u8-handover-production",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "0bcf0b196ddc83678f5d6b85af3fe4761e4cb4f4",
+    "baseline": "89435dc27bfd004a79a9740e9a4b1abf148b7b07"
+  },
+  "note": "C6 adoption registration (transfer confirmation) of the internal u8 + sparse pos256 symbol handover (SymBuf) across the scanner, the job queue, the workers and the in-memory pool, in the shipped default decoder: the standing PERFORMANCE-POLICY section 2 rule applied on the i9, frozen and independently reviewed before data in research/composition-probes/u8-handover-production/adopt/ADOPTION.md. #2663's adoption harness and rule unchanged (imported through research/composition-probes/osf-production-port's adopt.py pattern): mibz2 (dispatched ab, A/A), cand and base via child.sh. One corpus per panel; panels bench-u8h-adopt-i9{,-text,-runs,-pattern}. Dispatch only where adopt.py --carry <pin> holds. Scored only after verify_grid by adopt.py there.",
+  "batches": 3,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 450,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "mibz2",
+      "cand@research/composition-probes/u8-handover-production/adopt/child.sh",
+      "base@research/composition-probes/u8-handover-production/adopt/child.sh"
+    ],
+    "threads": [
+      1,
+      8,
+      12
+    ],
+    "files": {
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

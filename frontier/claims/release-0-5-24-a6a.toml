@@ -4,7 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "done"
+pr = 3309
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "src/parallel.rs", "tests/service_default.rs"]
 mechanisms = ["release"]
 question = """
@@ -43,6 +44,10 @@ Steps:
 - Candidate pin: master `628eb52d564be004a290eeb3f18bcb03bbd6649f`. Base: v0.5.23 `76f3a3ae`.
 - Gates: §5c `bench-recalibrate-0525` (branch `bench/recalibrate-0525`, registration `docs/journal/2026-12-13-recalibration-0525-registration.md`), then §3.5 `bench-release-preflight` at the pin.
 - **Stale-path window:** until Deploy Release has run, a master merge touching `src/`, `Cargo.*`, `build.rs`, `python/`, `pyproject.toml`, `uv.lock`, `rust-toolchain*`, `.cargo/`, `.just/`, `Justfile` or non-check `.github/` workflows stales this evidence (`release_preflight.py` fails closed by path), feature-gated research included. Coordinate with this card's holder first.
+**Combined candidate, 13 December 2026 (owner scope: packaging + OSF on adoption; base 0.5.24).** OSF adopted (#3269) and merged (#3253). #3271 made `py-0.5.24` (`a62c6de6`) the gate's previous release.
+- Candidate pin: master `a69b94ad602b01e528df4391b753a805e272710f`. Base: `py-0.5.24` `a62c6de6`.
+- Gates: §5c `bench-recalibrate-0525-osf` (branch `bench/recalibrate-0525-osf` `4aa3fb9f`, registration `docs/journal/2026-12-13-recalibration-0525-osf-registration.md`), then §3.5 `bench-release-preflight` at the pin against `py-0.5.24`.
+- Superseded, kept as evidence: the `628eb52d` pin, its no-adoption recalibration (#3268) and its VALID PASS against v0.5.23 (#3270). The stale-path window above now applies to `a69b94ad`.
 """
 why = """
 P1 by rule (`docs/RELEASING.md` §1 and §2a). #2663 is a primary wall-time gain accepted under PERFORMANCE-POLICY §2 on target-machine evidence, so it is worth releasing, and accepted unreleased default-path software creates persistent P1 completion pressure. Opened 7 December 2026, when `frontier.py brief` reported release-due-unclaimed (perf-fp c83bce1b61e254dc) with no live release claim.

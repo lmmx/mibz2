@@ -1,0 +1,5 @@
+cells: 431 blocks, 209700196 bytes, sha256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+lazy: 431 blocks, 209700196 bytes, sha256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+prod 1: 209700196 bytes, sha256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf records {"cells:column-in-place": 48, "cells:runs": 383, "segmented:column-in-place": 48, "segmented:runs": 187}
+prod 2: 209700196 bytes, sha256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf records {"cells:column-in-place": 48, "cells:runs": 383, "segmented:column-in-place": 48, "segmented:runs": 187}
+prod 4: 209700196 bytes, sha256 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf records {"cells:column-in-place": 48, "cells:runs": 383, "segmented:column-in-place": 48, "segmented:runs": 187}

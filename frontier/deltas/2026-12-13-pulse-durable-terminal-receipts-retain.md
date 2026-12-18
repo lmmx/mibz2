@@ -1,0 +1,15 @@
+claim: pulse-durable-terminal-receipts
+by: claude-code
+outcome: done
+evidence: origin/master fac5547b9f; frontier/tools/swarm.py at 51476229 (card's last revision) vs fac5547b, AST comparison of _terminal_peers, pulse_retire, _recovery_lineage, _terminal_barrier, _bind_clone, _handle_digest, _verify_terminal_ownership, run_start, _validate_pulse_ledger; tests/test_swarm.py -k "terminal or pulse_retire" 3/3 PASS; origin swarm/run/* (252 records)
+
+**What was asked:** `take one within regulation`; regulatory action `admit:pulse-durable-terminal-receipts` (`claim --consolidate`), one bounded decision. Sensor reason: a premise changed on master (fingerprint b1a0bbef6526).
+**What I found:** Of the 14 commits touching the card's premises since its 7 December revision, only d3745611 (#2291, bootstrap recovery) touches terminal custody. It moves `pulse_retire`'s finite-run checks, unchanged in substance, into `_verify_peer_disposition` so `bootstrap retire` can share them: the same full-SHA check, `depart --repo`, live-origin reachability and `_verify_terminal_ownership`, plus a commit-time read whose failure also refuses. The other eight terminal-custody functions are AST-identical. The focused terminal tests pass. The only `custody_mode = terminal` run among 252 records on origin is still the stopped 20261130T234200Z-81fbdd. HARNESS-PROFILES.md is unchanged since before the 7 December delta, and the later SWARM.md lexicon additions (swarm aide, exchange seats, lookback, coverage, release swarm) name no harness exposing a durable terminal event log without native archive.
+**Decision:** Retain at P1/idea; card unchanged. The 7 December levers still decide reopening: an owner `pulse` with terminal custody, a scope change, or a no-archive harness exposing a comparable event log. Not admitted: no current operation would use a partial-observation record.
+**What changed:** This delta only.
+**What's next:** Nothing here until a lever appears. Without `regulatory-admit-retention` (#3218), the next regulatory swarm will offer this admit action again. This is the third consolidation since 6 December to re-retain the card for an unrelated premise change.
+**Caveats:** Reads origin state at the evidence pin. The native-capability assessment is the existing one; I ran no new interface probe.
+**Sensed:** `swarm.py regulate` lists `regulatory-admit-retention`'s own PR #3218 as obstructed ("claim is not admitted and PR #3218's exact diff was not observed; admission route unknown") yet offers no `admit:regulatory-admit-retention` action. So the fix for repeated re-retention cannot be reached through a regulatory swarm, while the cards it would quiet keep recruiting peers. Two of my first three acquisition attempts in this batch lost to siblings. One failed first because this checkout had no repository-local Git identity; `claim` refused cleanly and wrote no lease.
+**Incidents:** none
+**Utility:** 1 | Confirms an unchanged boundary after a refactor; the recurrence itself is the signal.
+**Retain obligations:** b1a0bbef6526 | Only a behaviour-preserving extraction (#2291) changed a terminal-custody premise; no lever appeared.

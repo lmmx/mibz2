@@ -1,0 +1,15 @@
+{
+ "kind": "release",
+ "release": "0.5.28",
+ "date": "2026-12-15",
+ "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "cores": 10,
+ "cpus": 20,
+ "rounds": 10,
+ "method": "One release build (0.5.28), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last_byte_s - read_s), every byte hashed as it is delivered. Its harness is 0.5.28's own examples/ab.rs at 233673b9a921fdf589c1304f24b2674f936a2fc5. Placement: ab's --spread confines a run of 10 threads or fewer to one CPU per core (CPUs 0-9), off the whole machine, where parallel_in_memory is BzReader::parallel by design; from 12 threads the run is unpinned and the whole-block pool dispatches.",
+ "source": {
+  "bundle": "release-scaling/in-memory-20261215T093304Z.tar.gz",
+  "sha256": "00c83b4cd863cdf92844e36f0509bb5757b817437a9544705161694230b929b5",
+  "evidence_commit": "b6f150b3206ca62e952f39efe27c65cd41cf849e"
+ }
+}

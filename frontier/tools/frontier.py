@@ -122,16 +122,7 @@ DELTA_VERDICTS = {
     "incomplete",
     "not-adopted",
 }
-RECALIBRATION_PATHS = (
-    "src/open.rs",
-    "src/open/",
-    "src/parallel.rs",
-    "src/parallel/",
-    "src/bwt.rs",
-    "src/block.rs",
-    "src/runs.rs",
-    "src/runs/",
-)
+# Historical research baselines depend on this exact scope and digest format.
 PERFORMANCE_INPUT_PATHS = (
     "src",
     "python",
@@ -140,26 +131,6 @@ PERFORMANCE_INPUT_PATHS = (
     "pyproject.toml",
     "build.rs",
     "examples/ab.rs",
-)
-NON_PERFORMANCE_PREFIXES = (
-    "docs/",
-    "frontier/",
-    "tests/",
-    ".github/",
-    ".just/",
-    "bench/",
-)
-NON_PERFORMANCE_EXACT = frozenset(
-    {
-        "CHANGELOG.md",
-        "README.md",
-        "CLAUDE.md",
-        "AGENTS.md",
-        "GEMINI.md",
-        "Justfile",
-        "LICENSE",
-        "SECURITY.md",
-    }
 )
 NON_DEFAULT_LEDGER_STATES = {"experimental", "prototype", "target"}
 
@@ -517,6 +488,10 @@ def git_bytes(*args):
 def overlaps(a, b):
     """Whether two repository paths contain one another, by path segment."""
     pa, pb = pathlib.PurePosixPath(a.lstrip("/")), pathlib.PurePosixPath(b.lstrip("/"))
+    # A flag or maintenance lock on the physical queue still covers every row.
+    if (str(pa) == QUEUE_PATH and queue_key_recipe(str(pb))) or (
+            str(pb) == QUEUE_PATH and queue_key_recipe(str(pa))):
+        return True
     return pa == pb or pa in pb.parents or pb in pa.parents
 
 
@@ -829,17 +804,29 @@ def _lease_defect(data):
     for key in ("queue_pr", "queue_review"):
         if key in data and type(data[key]) is not int:
             return f"{key} must be an integer"
-    if "queue_row" in data or "queue_granted_at" in data:
-        # a completion grant is bounded from its grant time; without one it is unbounded
-        try:
-            granted = dt.datetime.fromisoformat(data.get("queue_granted_at"))
-        except (TypeError, ValueError):
-            return "queue_granted_at must be an ISO-8601 time when a queue row is granted"
-        if granted.tzinfo is None:
-            return "queue_granted_at must carry a timezone"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
+    paths = data.get("owned_paths", [])
+    keys = [p for p in paths if _queue_reservation(p)]
+    if any(k in data for k in QUEUE_ROW_LEASE_KEYS) or any(p != QUEUE_PATH for p in keys):
+        if _parse_aware(data.get("queue_granted_at")) is None:
+            return "queue_granted_at must be an ISO-8601 time with a timezone"
+        # Legacy grants owned the file; a logical grant must own exactly
+        # its canonical key. Neither can lose its investigation or identity.
+        inv = split_investigation(data.get("id"))
+        recipe = data.get("queue_row", "")
+        if (not inv or not data.get("programmes") or data["programmes"][0] != inv[0]
+                or not data.get("mechanisms") or not data.get("holder")
+                or not re.fullmatch(r"[0-9a-f]{16}", data.get("instance", ""))
+                or not re.fullmatch(r"[0-9a-f]{12}", data.get("session", ""))
+                or not any(p.endswith(f"/{inv[1]}/") for p in paths)
+                or not _RECIPE_RE.fullmatch(recipe)
+                or keys not in ([QUEUE_PATH], [queue_key(recipe)])
+                or not _FULL_SHA_RE.fullmatch(data.get("queue_pin", ""))
+                or not all(data.get(k) for k in QUEUE_ROW_LEASE_KEYS)
+                or data["queue_pr"] < 1 or data["queue_review"] < 1):
+            return "inconsistent queue append reservation"
     return None
 
 
@@ -874,6 +861,8 @@ def _read_lease(sha, ref, raw=None):
     except tomllib.TOMLDecodeError as exc:
         return bad(f"invalid TOML ({exc})")
     reason = _lease_defect(data)
+    if not reason and "queue_row" in data and data["id"] != ref.rsplit("/", 1)[-1]:
+        reason = "queue reservation on the wrong investigation ref"
     return bad(reason, data) if reason else data
 
 
@@ -904,7 +893,11 @@ def conflicts(cid, owned_paths, mechanisms, all_holds):
         if v.get("_malformed"):
             held_paths, held_mechs = _damaged_scope(k, v)
         same = sorted(mechs & set(held_mechs))
-        clash = [a for a in paths for b in held_paths if overlaps(a, b)]
+        clash = [a for a in paths for b in held_paths if overlaps(a, b)
+                 and not (not v.get("_malformed") and (
+                     release_and_row(k, b, cid, a)
+                     or (v.get("queue_row") and queue_key_recipe(b) == v["queue_row"]
+                         and release_and_row(cid, a, k, b))))]
         if same or clash:
             found.append((k, v.get("holder"), same + clash))
     return found
@@ -922,6 +915,8 @@ def _damaged_scope(cid, lease):
     paths, mechs = _trunk_scope(cid)
     inv = split_investigation(cid.rsplit("/", 1)[-1])
     if not inv:
+        if any(k in lease for k in QUEUE_ROW_LEASE_KEYS):
+            paths.append(QUEUE_PATH)
         return paths, mechs
     def typed(key):
         v = lease.get(key)
@@ -934,6 +929,8 @@ def _damaged_scope(cid, lease):
         roots, shared = _str_list(p, "investigation_roots"), _str_list(p, "shared_paths")
         paths += roots if whole else [f"{r.rstrip('/')}/{inv[1]}/" for r in roots]
         paths += shared
+    if any(k in lease for k in QUEUE_ROW_LEASE_KEYS) or any(_queue_reservation(p) for p in (owned or [])):
+        paths.append(QUEUE_PATH)
     paths += owned or []
     mechs += held or []
     return list(dict.fromkeys(paths)), list(dict.fromkeys(mechs))
@@ -1111,22 +1108,23 @@ def programme_field_errors(c):
     return errs
 
 
-def investigation_scope(progs, slug, declared, queue_row=False):
+def investigation_scope(progs, slug, declared, queue_row=None):
     """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
 
     Each root contributes the investigation's own `<root>/<slug>/`. A declared path must lie
     strictly inside a root (an earlier investigation's code it extends, a new receipt) or
     within a canonical shared path; a whole root, its ancestors and any production path stay
     outside a programme investigation and need their ordinary acquisition. The one exception
-    is `queue_row`: a verified completion row (queue_row_grant) adds the queue file itself,
-    exclusively, never by declaring it as a path.
+    is `queue_row`: a verified completion grant adds a logical recipe key, never
+    the whole file. Its sole permitted write is reconciliation of that reviewed row.
     """
-    if QUEUE_PATH in [d.strip().lstrip("/") for d in declared]:
+    if any(d.strip().lstrip("/") == QUEUE_PATH or
+           str(pathlib.PurePosixPath(d.strip().lstrip("/"))).startswith(QUEUE_ROW_ROOT) for d in declared):
         return None, (f"{QUEUE_PATH} is not a declarable path; an investigation completing its "
                       "own registered recipe takes it with --queue-row (bench/cooperative/LIFECYCLE.md §3)")
     owned, why = _investigation_scope(progs, slug, declared)
-    if owned is not None and queue_row:
-        owned.append(QUEUE_PATH)
+    if owned is not None and queue_row is not None:
+        owned.append(queue_key(queue_row))
     return owned, why
 
 
@@ -1136,17 +1134,20 @@ def investigation_scope(progs, slug, declared, queue_row=False):
 # the creation of new obligations, not obstruct the completion of existing ones."
 #
 # An investigation lease (original or re-acquired) may take exclusive, time-bounded ownership of
-# bench/workstation-queue.txt for exactly one row: its own registered recipe at an exact reviewed
+# one logical append to bench/workstation-queue.txt: its registered recipe at an exact reviewed
 # pin. Registration is a cooperative plan declaring the investigation, or the run card already
 # registered for it on master (an idea card that would otherwise wait on ordinary admission).
 # The grant is part of the lease (`queue_row`, `queue_pin`, `queue_pr`, `queue_review`) and the
-# queue path joins its owned paths, so any other live queue owner conflicts exactly as before. It
+# row key joins its owned paths. Disjoint appends may coexist with a release (15 Dec 2026). It
 # opens no claim and needs no open-claim capacity. Everything else is unchanged: the ready
 # signal's own checks (run_requests.py or OPERATIONS' standing authorisation), CI, flags,
 # quiet/drain, budgets, receipts, readback and every production-adoption safeguard.
 # ---------------------------------------------------------------------------------------------
 
 QUEUE_PATH = "bench/workstation-queue.txt"
+# A sibling of the file, not a child: a release using an older checkout must
+# also be able to verify its own lease while another client submits a row.
+QUEUE_ROW_ROOT = "bench/workstation-queue.rows/"
 QUEUE_ROW_MAX_HOURS = 6.0
 QUEUE_ROW_CARD_STATUSES = ("idea", "blocked", "open")
 QUEUE_ROW_LEASE_KEYS = ("queue_row", "queue_pin", "queue_pr", "queue_review", "queue_registration",
@@ -1190,6 +1191,35 @@ def is_queue_card(c):
     return (isinstance(c, dict) and c.get("kind") == "run"
             and (QUEUE_PATH in _str_list(c, "owned_paths")
                  or "workstation-queue" in _str_list(c, "mechanisms")))
+
+
+def _queue_reservation(path):
+    """Recognise even damaged spellings of the file and logical reservation namespace."""
+    path = str(pathlib.PurePosixPath(path.strip().lstrip("/")))
+    return path in (QUEUE_PATH, QUEUE_ROW_ROOT.rstrip("/")) or path.startswith(QUEUE_ROW_ROOT)
+
+
+def queue_key(recipe):
+    """Logical lease path only. The runner continues to read one queue on master."""
+    if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
+        sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
+    return QUEUE_ROW_ROOT + recipe
+
+
+def queue_key_recipe(path):
+    if path.startswith(QUEUE_ROW_ROOT):
+        recipe = path[len(QUEUE_ROW_ROOT):]
+        if _RECIPE_RE.fullmatch(recipe):
+            return recipe
+    return None
+
+
+def release_and_row(owner, path, investigation, key):
+    """Only a versioned release and an independent research append may share the file."""
+    recipe = queue_key_recipe(key)
+    return (path == QUEUE_PATH and re.fullmatch(r"release-[0-9]+-[0-9]+-[0-9]+", owner)
+            and split_investigation(investigation) and recipe
+            and not recipe.startswith(("bench-release-", "bench-recalibrate-")))
 
 
 def queue_row_registration(cid, recipe, claims, plan=None):
@@ -1267,6 +1297,11 @@ def queue_row_review_error(repo, pr, reviews, review_id, pin):
     if any(isinstance(r, dict) and r.get("commit_id") == pin
            and r.get("state") == "CHANGES_REQUESTED" for r in reviews):
         return f"a review at {pin[:12]} requests changes"
+    if any(isinstance(r, dict) and r.get("commit_id") == pin and r.get("id") != review_id
+           and r.get("state") in ("COMMENTED", "APPROVED")
+           and any(neg or word.lower() != "fit" for neg, word in _VERDICT_RE.findall(r.get("body") or ""))
+           for r in reviews):
+        return f"a review at {pin[:12]} has an adverse verdict"
     return None
 
 
@@ -1385,16 +1420,16 @@ def queue_row_independence_error(review, producers, review_id):
         return "the investigation was never held: its producer, and so review independence, is unknown"
     body = (review or {}).get("body") or ""
     verdicts = _VERDICT_RE.findall(body)
-    if not verdicts or any(neg or word == "unfit" for neg, word in verdicts):
+    if not verdicts or any(neg or word.lower() != "fit" for neg, word in verdicts):
         return f"review {review_id} has no fit verdict line (`Verdict: FIT TO ...`)"
-    attested = set(_REVIEWER_INSTANCE_RE.findall(body))
+    attested = {x.lower() for x in _REVIEWER_INSTANCE_RE.findall(body)}
     if not attested:
         return (f"review {review_id} names no `Reviewer instance: <16 hex>` line: the producer's "
                 "self-review is ineligible and an unattested review cannot show otherwise")
     if len(attested) > 1:
         return f"review {review_id} attests several reviewer instances"
     who = attested.pop()
-    if who in producers:
+    if who in {x.lower() for x in producers}:
         return f"review {review_id} is by a producer of the investigation (instance {who[:8]})"
     return None
 
@@ -1432,36 +1467,7 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
     Reads origin/master (fetched by the caller): registration, frozen pins, open flags on the
     registering card, the queue, the receipt tombstone at the pin, and the exact-head review.
     """
-    if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
-        sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
-    if not isinstance(pin, str) or not _FULL_SHA_RE.fullmatch(pin):
-        sys.exit("refused: --queue-row needs --pin, the full 40-character reviewed commit")
-    if type(pr_number) is not int or pr_number <= 0 or type(review_id) is not int or review_id <= 0:
-        sys.exit("refused: --queue-row needs --pr and --review: the exact-head review of the pin")
-    rc, body = git("show", f"origin/master:bench/cooperative/{recipe}.json")
-    plan = None
-    if rc == 0:
-        try:
-            plan = json.loads(body)
-        except ValueError:
-            sys.exit(f"refused: bench/cooperative/{recipe}.json on master is not valid JSON")
-    source, pins, why = queue_row_registration(cid, recipe, claims, plan)
-    if why:
-        sys.exit(f"refused: {why}")
-    if plan is not None:  # the plan at the reviewed pin must register this investigation too
-        at_pin, why = plan_at_pin(recipe, pin, pr_number)
-        if why:
-            sys.exit(f"refused: {why}")
-        if at_pin.get("investigation") != cid:
-            sys.exit(f"refused: bench/cooperative/{recipe}.json at {pin[:12]} registers "
-                     f"{at_pin.get('investigation')!r}, not {cid}")
-    if pins and pin not in pins:
-        sys.exit(f"refused: {source} freezes {', '.join(p[:12] for p in pins)}, not {pin[:12]}")
-    if source.startswith("frontier/claims/"):
-        card_id = source.rsplit("/", 1)[1].removesuffix(".toml")
-        card = next(c for c in claims if c.get("id") == card_id)
-        if open_flags(card_id, claim_data=card, fetch=False, strict=True):
-            sys.exit(f"refused: {card_id} has an open flag")
+    source = queue_row_proof(cid, recipe, pin, pr_number, review_id, claims=claims)
     lines = _queue_lines_at("origin/master")
     if lines is None:
         sys.exit(f"refused: cannot read origin/master:{QUEUE_PATH}")
@@ -1479,6 +1485,52 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
         sys.exit("refused: origin's run-receipt tags are unreadable")
     if tomb:
         sys.exit(f"refused: run-receipt/{recipe}/{pin[:12]} exists: that pin was already signalled")
+    return {"queue_row": recipe, "queue_pin": pin, "queue_pr": pr_number,
+            "queue_review": review_id, "queue_registration": source,
+            "queue_granted_at": now().isoformat()}
+
+
+def queue_row_proof(cid, recipe, pin, pr_number, review_id, *, claims):
+    """Recheck registration and independent review, including after the append.
+
+    Returns the registration path, never a grant. Only queue_row_grant may
+    admit an append, after also checking the live queue, history and receipt.
+    """
+    if cid in _dead_end_ids("origin/master"):
+        sys.exit(f"refused: {cid} has a terminal verdict")
+    if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
+        sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
+    if not isinstance(pin, str) or not _FULL_SHA_RE.fullmatch(pin):
+        sys.exit("refused: --queue-row needs --pin, the full 40-character reviewed commit")
+    if type(pr_number) is not int or pr_number <= 0 or type(review_id) is not int or review_id <= 0:
+        sys.exit("refused: --queue-row needs --pr and --review: the exact-head review of the pin")
+    rc, body = git("show", f"origin/master:bench/cooperative/{recipe}.json")
+    plan = None
+    if rc == 0:
+        try:
+            plan = json.loads(body)
+        except ValueError:
+            sys.exit(f"refused: bench/cooperative/{recipe}.json on master is not valid JSON")
+    source, pins, why = queue_row_registration(cid, recipe, claims, plan)
+    if why:
+        sys.exit(f"refused: {why}")
+    if open_flags(recipe, claim_data={"owned_paths": [source, QUEUE_PATH, queue_key(recipe)]},
+                  fetch=False, strict=True):
+        sys.exit(f"refused: {recipe} or its registration has an open flag")
+    if plan is not None:  # the plan at the reviewed pin must register this investigation too
+        at_pin, why = plan_at_pin(recipe, pin, pr_number)
+        if why:
+            sys.exit(f"refused: {why}")
+        if at_pin.get("investigation") != cid:
+            sys.exit(f"refused: bench/cooperative/{recipe}.json at {pin[:12]} registers "
+                     f"{at_pin.get('investigation')!r}, not {cid}")
+    if pins and pin not in pins:
+        sys.exit(f"refused: {source} freezes {', '.join(p[:12] for p in pins)}, not {pin[:12]}")
+    if source.startswith("frontier/claims/"):
+        card_id = source.rsplit("/", 1)[1].removesuffix(".toml")
+        card = next(c for c in claims if c.get("id") == card_id)
+        if open_flags(card_id, claim_data=card, fetch=False, strict=True):
+            sys.exit(f"refused: {card_id} has an open flag")
     repo, pr, reviews, err = fetch_review_evidence(pr_number)
     if err:
         sys.exit(f"refused: {err}")
@@ -1489,9 +1541,7 @@ def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
     why = queue_row_independence_error(named, hold_instances(cid), review_id)
     if why:
         sys.exit(f"refused: {why}")
-    return {"queue_row": recipe, "queue_pin": pin, "queue_pr": pr_number,
-            "queue_review": review_id, "queue_registration": source,
-            "queue_granted_at": now().isoformat()}
+    return source
 
 
 def queue_grant_bound(lease):
@@ -1516,7 +1566,8 @@ def bound_queue_grant(lease, updated):
     bound = queue_grant_bound(lease)
     if landed or now() >= bound:
         kept = {k: v for k, v in updated.items() if k not in QUEUE_ROW_LEASE_KEYS}
-        kept["owned_paths"] = [p for p in updated.get("owned_paths") or [] if p != QUEUE_PATH]
+        kept["owned_paths"] = [p for p in updated.get("owned_paths") or []
+                               if p not in (QUEUE_PATH, queue_key(lease["queue_row"]))]
         print(f"queue row {lease['queue_row']} "
               f"{'is on master' if landed else 'grant has ended'}: {QUEUE_PATH} released from "
               "this lease")
@@ -2486,6 +2537,20 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
         lease = None
+    # The same holds for an admission-shaped PR (checked above) whose consolidator released
+    # before integrating, but only for the bare decision lease (well formed, owning no paths
+    # or mechanisms, never an integration/parked phase, never terminal) and only when the
+    # PR's head does not descend from its base. A descending PR keeps the lease, and with it
+    # the recorded producer. Anything else keeps its ancestry, phase and terminal refusals.
+    # The dropped lease's holder stays ineligible below: recovery is never self-review.
+    finished_decision = None
+    if (lease is not None and admission and lease.get("purpose") == "consolidation"
+            and not lease.get("_malformed") and not live(lease)
+            and lease.get("owned_paths", []) == [] and lease.get("mechanisms", []) == []
+            and lease.get("phase") is None and not lease.get("terminal")
+            and (not lease.get("base")
+                 or git("merge-base", "--is-ancestor", lease["base"], head)[0])):
+        finished_decision, lease = lease, None
     # A released reservation whose terminal records the verified merge of a different PR
     # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
     # is no part of it, so it is recovered like never-reserved work below. The previous
@@ -2548,6 +2613,15 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if by == producer and not producer_instance:
         sys.exit("refused: integration handoff requires a participant different from the producer "
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
+    if finished_decision is not None:
+        decided_by = finished_decision.get("producer", finished_decision.get("holder"))
+        decided_instance = (finished_decision.get("producer_instance")
+                            if "producer" in finished_decision
+                            else finished_decision.get("instance"))
+        if (decided_instance and instance == decided_instance) or (
+                not decided_instance and by == decided_by):
+            sys.exit("refused: integration handoff requires a participant different from the "
+                     "consolidator whose released decision lease this recovery drops")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     diff_paths = []
@@ -2780,7 +2854,16 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
-    """Recover terminal reservations before admitting new work; never release on uncertainty."""
+    """Recover terminal reservations before admitting new work; never release on uncertainty.
+
+    The inventory is re-read only after this call attempted a release write or met
+    uncertainty, never merely because an integration or parked hold exists (claim
+    admission-read-window, slice 2). Freshness: every acquisition (claim, investigation,
+    take-review, renew, editorial acquire) pushes atomically against the admission epoch the
+    caller read before `all_holds`, so a later rival acquisition fails the caller's push; the
+    writes that skip the epoch only release or park a lease, so an unrefreshed view can only
+    over-count live holds and refuse, never admit a conflict.
+    """
     refresh = False
     master_ok = True
     has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
@@ -2791,7 +2874,6 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
-            refresh = True
             try:
                 pr = read_pr(lease["pr"])
                 if pr.get("state") == "closed" and isinstance(pr.get("merged"), bool):
@@ -2802,6 +2884,8 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
                             head = pr_head
                     elif _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
                         head = pr["head"]["sha"]
+                    # A release write is attempted: re-read even if it ends uncertainly.
+                    refresh = True
                     finish_review(cid, lease["pr"], head, cancelled=not pr["merged"])
             except (SystemExit, KeyError, TypeError, ValueError):
                 print(
@@ -3403,7 +3487,7 @@ def queue_completions(claims, all_holds, flags, queued):
                             f"{inv} is live ({holder}): its holder takes the row with `renew {inv} "
                             f"--session S --queue-row {recipe} --pin SHA --pr N --review ID`"))
             continue
-        hit = conflicts(inv, [QUEUE_PATH], [], all_holds)
+        hit = conflicts(inv, [queue_key(recipe)], [], all_holds)
         if hit:
             out.append((c, inv, recipe, "blocked",
                         f"{QUEUE_PATH} is owned by live hold {hit[0][0]} ({hit[0][1]})"))
@@ -3701,10 +3785,11 @@ def cited_runs(run_ids, ref="origin/master"):
     rc, paths = git(*args, ref, "--", "frontier/deltas/*.md")
     if rc not in (0, 1):
         return None
-    if rc == 1:
-        return set()
+    commits = _evidence_commits(run_ids, deltas_ref=ref)
+    if commits is None:
+        return None
     found = set()
-    for path in paths.splitlines():
+    for path in sorted(set(paths.splitlines() if rc == 0 else ()) | commits["paths"]):
         rc, body = git("show", path)
         if rc:
             return None
@@ -3720,7 +3805,47 @@ def cited_runs(run_ids, ref="origin/master"):
             token = stamp if re.search(r"\d{8}T\d{6}Z", stamp) else run
             if re.search(r"(?<![\w.-])" + re.escape(token) + r"(?![\w-])", ev):
                 found.add(run)
+            # ... or the exact origin/evidence commit that published this run's bundle
+            # (at least 8 hex digits), as adoption deltas usually cite it.
+            sha = commits["by_run"].get(run)
+            if sha and any(sha.startswith(h.lower()) for h in
+                           re.findall(r"(?<![0-9A-Za-z])([0-9a-f]{8,40})(?![0-9A-Za-z])", ev)):
+                found.add(run)
     return found
+
+
+def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"):
+    """{"by_run": {run: full sha}, "paths": delta paths citing one of them}, or None.
+
+    A run's evidence commit is the one origin/evidence commit whose subject is exactly
+    `evidence: <run>`; a run with none or several has no commit identity here. Unreadable
+    history fails closed (None), never as "uncited".
+    """
+    wanted = set(run_ids)
+    by_run, seen = {}, {}
+    if not wanted:
+        return {"by_run": {}, "paths": set()}
+    rc, log = git("log", "--format=%H %s", ref)
+    if rc:
+        return {"by_run": {}, "paths": set()} if rc == 128 else None
+    for line in log.splitlines():
+        sha, _, subject = line.partition(" ")
+        if subject.startswith("evidence: "):
+            run = subject[len("evidence: "):].strip()
+            if run in wanted:
+                seen[run] = seen.get(run, 0) + 1
+                by_run[run] = sha.lower()
+    by_run = {r: s for r, s in by_run.items() if seen[r] == 1}
+    paths = set()
+    if by_run:
+        args = ["grep", "-l", "-F"]
+        for sha in sorted(set(by_run.values())):
+            args += ["-e", sha[:8]]
+        rc, out = git(*args, deltas_ref, "--", "frontier/deltas/*.md")
+        if rc not in (0, 1):
+            return None
+        paths = set(out.splitlines()) if rc == 0 else set()
+    return {"by_run": by_run, "paths": paths}
 
 
 def workstation_ledger(queue_state):
@@ -4068,6 +4193,16 @@ def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
     return lines
 
 
+def workstation_refusals(rows, mod, queue_state):
+    """Unresolved refusal receipts (a job the runner saw and would not start), as pairs for
+    frontier/tools/workstation_receipts.py's refusal_lines; [] when none or unreadable."""
+    if mod is None:
+        return []
+    refusals, _ = mod.read_refusals(cwd=str(ROOT.parent))
+    current = {r: sha for r, sha in (queue_state.get("runnable") or [])} if queue_state else {}
+    return mod.unresolved_refusals(refusals, rows, current)
+
+
 def workstation_report():
     """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
     claims = load("claims")
@@ -4080,6 +4215,9 @@ def workstation_report():
         print(f"- unknown: {error}")
     else:
         print("\n".join(mod.lines(rows, error)))
+        refused = mod.refusal_lines(workstation_refusals(rows, mod, queue_state), limit=8)
+        if refused:
+            print("\n".join(refused))
     print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
@@ -4187,11 +4325,17 @@ def _claim_recipe(c, entries):
     explicit = str(c.get("recipe", "")).strip()
     if explicit:
         return explicit, None
+    if is_programme(c):
+        # A programme is an entry point: its investigations own their recipes, joined by
+        # the recipe's registered `investigation` (_investigation_recipes), never by name.
+        return None, None
     cid = c["id"]
     pr = c.get("pr") if isinstance(c.get("pr"), int) and c.get("pr") > 0 else None
     matches = []
     for recipe, _branch, raw in entries:
-        if recipe == f"bench-{cid}" or re.search(rf"\b{re.escape(cid)}\b", raw):
+        # A whole hyphenated token: `decoder-composition` does not name
+        # `decoder-composition--osf-production-port`.
+        if recipe == f"bench-{cid}" or _names_token(raw, cid):
             matches.append(recipe)
         elif pr is not None and re.search(rf"#{pr}\b", raw):
             matches.append(recipe)
@@ -4201,6 +4345,51 @@ def _claim_recipe(c, entries):
     if len(unique) > 1:
         return None, f"ambiguous recipe join ({', '.join(unique)})"
     return None, None
+
+
+def _investigation_recipes(entries):
+    """{investigation: [recipe, ...]} for queued recipes registered to a programme investigation.
+
+    The join is the recipe's frozen `bench/cooperative/<recipe>.json` `investigation` field
+    (LIFECYCLE.md), never text. An unreadable registration joins nothing here; its run keeps
+    the lifecycle's own readback.
+    """
+    out = {}
+    for recipe, _branch, _raw in entries:
+        path = REPO / "bench" / "cooperative" / f"{recipe}.json"
+        try:
+            inv = json.loads(path.read_text(encoding="utf-8")).get("investigation")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(inv, str) and split_investigation(inv):
+            out.setdefault(inv, [])
+            if recipe not in out[inv]:
+                out[inv].append(recipe)
+    return out
+
+
+def _adopted_by_merged_pr(evidence):
+    """Whether adoption-pass evidence says `adopted by #N` (or `adopted in #N`) for a PR
+    squash-merged on origin/master. Only that explicit phrase counts: a merely cited merged PR
+    (a registration, a harness) never discharges an adoption. Unreadable history fails toward
+    keeping the line."""
+    cited = {int(n) for n in re.findall(r"\badopted (?:by|in) #(\d+)\b", evidence or "", re.I)}
+    if not cited:
+        return False
+    merged, err = _merged_prs_on_master()
+    return err is None and bool(cited & merged)
+
+
+def _declared_successors(c):
+    """Successor ids a card declares explicitly (`successor` / `successors`), in order."""
+    found = []
+    for key in ("successor", "successors"):
+        val = c.get(key)
+        if isinstance(val, str) and val.strip():
+            found.append(val.strip())
+        elif isinstance(val, list):
+            found.extend(str(x).strip() for x in val if str(x).strip())
+    return list(dict.fromkeys(found))
 
 
 def _is_ordinary_ci_claim(c, recipe):
@@ -4323,6 +4512,8 @@ def _delta_disposes_bundle(claim_deltas, bundle):
         bundle["ev_commit"][:8].lower(),
         bundle["ev_commit"].lower(),
         bundle["stamp"].lower(),
+        # a cooperative batch bundle's attempt (its receipts directory) cites the whole run
+        re.sub(r"-batch-\d+$", "", bundle["stamp"]).lower(),
         bundle["sha256"][:12].lower(),
     }
     for p, h in claim_deltas:
@@ -4401,13 +4592,10 @@ def _commits_since_tag():
     experimental_only = bool(commits) and not default_commits
     recal = False
     if default_commits:
-        rc_d, changed = git("diff", "--name-only", f"{tag}..origin/master", "--", *RELEASE_PATHS)
-        if rc_d == 0:
-            recal = any(
-                any(overlaps(p, rp) for rp in RECALIBRATION_PATHS)
-                for p in changed.splitlines()
-                if p.strip()
-            )
+        rc_d, changed = git_bytes(
+            "diff", "--name-only", "--no-renames", "-z", tag, "origin/master", "--",
+        )
+        recal = rc_d != 0 or bool(classify_release_paths(_decode_git_paths(changed))["worker_cost"])
     return {
         "tag": tag,
         "commits": commits,
@@ -4420,74 +4608,45 @@ def _commits_since_tag():
 
 
 def _load_preflight_classifier():
-    """Dynamically reuse bench/release_preflight.py's classify_paths when present."""
-    mod_path = REPO / "bench" / "release_preflight.py"
-    if not mod_path.is_file():
-        return None
-    try:
-        import importlib.util
+    """Use the same release inputs as the publication verifier."""
+    import importlib.util
 
-        spec = importlib.util.spec_from_file_location("_mibz2_release_preflight", mod_path)
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "_mibz2_release_inputs", REPO / "bench" / "release_inputs.py",
+        )
         if spec is None or spec.loader is None:
             return None
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        fn = getattr(mod, "classify_paths", None)
-        return fn if callable(fn) else None
+        return mod.classify_paths
     except Exception:
         return None
 
 
+def _decode_git_paths(raw):
+    import os
+
+    return [os.fsdecode(path) for path in raw.split(b"\0") if path]
+
+
 def classify_release_paths(paths):
-    """Classify changed paths into performance inputs, worker-cost (§5c), and safe metadata."""
-    # Strip a leading "./" or "/" only: str.lstrip("./") would also eat the dot of
-    # .gitignore, .claude/ or .github/ and misclassify them.
-    norm = [
-        str(p).strip().removeprefix("./").lstrip("/") for p in paths if str(p).strip()
-    ]
+    """Fail closed if the shared release input classifier cannot be loaded."""
+    norm = sorted(set(str(p) for p in paths if p))
     fn = _load_preflight_classifier()
     if fn is not None:
-        try:
-            res = fn(norm)
-            if isinstance(res, dict):
-                perf = list(
-                    res.get("performance_relevant")
-                    or res.get("performance_paths")
-                    or res.get("performance")
-                    or []
-                )
-                worker = list(res.get("worker_cost_paths") or res.get("worker_cost") or [])
-                non_perf = list(res.get("non_performance_paths") or res.get("non_performance") or [])
-                if perf or worker or non_perf or not norm:
-                    return {
-                        "performance_inputs": perf,
-                        "worker_cost": worker,
-                        "non_performance": non_perf,
-                        "source": "bench/release_preflight.py",
-                    }
-        except Exception:
-            pass
-    perf, worker, non_perf = [], [], []
-    for p in norm:
-        if any(overlaps(p, rp) for rp in PERFORMANCE_INPUT_PATHS):
-            perf.append(p)
-            if any(overlaps(p, wp) for wp in RECALIBRATION_PATHS):
-                worker.append(p)
-        elif p in NON_PERFORMANCE_EXACT or any(p.startswith(pref) for pref in NON_PERFORMANCE_PREFIXES):
-            non_perf.append(p)
-        else:
-            # Fail closed: unknown top-level paths count as performance-relevant.
-            perf.append(p)
+        res = fn(norm)
+        return {**res, "performance_inputs": res["performance_relevant"]}
     return {
-        "performance_inputs": perf,
-        "worker_cost": worker,
-        "non_performance": non_perf,
-        "source": "frontier-builtin",
+        "performance_inputs": norm,
+        "worker_cost": norm,
+        "non_performance": [],
+        "error": "release input classifier unavailable",
     }
 
 
 def performance_input_fingerprint(ref="origin/master"):
-    """Compute a stable SHA-256 fingerprint of performance-input files at `ref`."""
+    """Read the stable fingerprint used by existing research baselines."""
     rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
     if rc_c != 0 or not commit:
         return {
@@ -4520,54 +4679,57 @@ def performance_input_fingerprint(ref="origin/master"):
     }
 
 
-def candidate_invalidation_check(pinned_commit, current_ref="origin/master"):
-    """Check whether `current_ref` invalidates a candidate validated at `pinned_commit`."""
-    pin_fp = performance_input_fingerprint(pinned_commit)
-    cur_fp = performance_input_fingerprint(current_ref)
-    if pin_fp["error"] or cur_fp["error"]:
-        return {
-            "invalidated": None,
-            "safe_metadata_only": False,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": pin_fp["error"] or cur_fp["error"],
-        }
-    if pin_fp["commit"] == cur_fp["commit"]:
-        return {
-            "invalidated": False,
-            "safe_metadata_only": True,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": None,
-        }
-    rc, diff = git("diff", "--name-only", pin_fp["commit"], cur_fp["commit"])
-    if rc != 0:
-        return {
-            "invalidated": None,
-            "safe_metadata_only": False,
-            "changed_perf_paths": [],
-            "changed_non_perf_paths": [],
-            "pinned_fp": pin_fp["fingerprint"],
-            "current_fp": cur_fp["fingerprint"],
-            "error": f"git diff failed between {pinned_commit} and {current_ref}: {diff}",
-        }
-    changed = [line.strip() for line in diff.splitlines() if line.strip()]
-    classified = classify_release_paths(changed)
-    invalidated = pin_fp["full_sha256"] != cur_fp["full_sha256"] or bool(
-        classified["performance_inputs"]
-    )
+def release_input_fingerprint(ref="origin/master"):
+    """Fingerprint the same tree inputs used for release evidence transfer."""
+    import os
+
+    rc_c, commit = git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+    rc_t, tree = git_bytes("ls-tree", "-rz", "--full-tree", commit) if rc_c == 0 else (1, b"")
+    records = {os.fsdecode(row.split(b"\t", 1)[1]): row for row in tree.split(b"\0") if row}
+    classified = classify_release_paths(records)
+    error = classified.get("error")
+    if rc_t != 0:
+        error = f"cannot read tree for {ref}"
+    digest = None
+    if not error:
+        relevant = set(classified["performance_inputs"])
+        digest = hashlib.sha256(
+            b"\0".join(sorted(row for path, row in records.items() if path in relevant))
+        ).hexdigest()
     return {
-        "invalidated": invalidated,
-        "safe_metadata_only": not invalidated,
-        "changed_perf_paths": classified["performance_inputs"],
+        "fingerprint": digest[:16] if digest else None,
+        "full_sha256": digest,
+        "ref": ref,
+        "commit": commit if rc_c == 0 else None,
+        "error": error,
+    }
+
+
+def candidate_invalidation_check(pinned_commit, current_ref="origin/master"):
+    """Test evidence transfer to a replacement candidate, never the validity of the pin."""
+    pin_fp = release_input_fingerprint(pinned_commit)
+    cur_fp = release_input_fingerprint(current_ref)
+    error = pin_fp["error"] or cur_fp["error"]
+    classified = {"performance_inputs": [], "non_performance": []}
+    if not error:
+        rc, diff = git_bytes(
+            "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
+            pin_fp["commit"], cur_fp["commit"], "--",
+        )
+        if rc:
+            error = f"cannot diff {pinned_commit}..{current_ref}"
+        else:
+            classified = classify_release_paths(_decode_git_paths(diff))
+            error = classified.get("error")
+    changed = classified["performance_inputs"]
+    return {
+        "invalidated": None if error else bool(changed),
+        "safe_metadata_only": not error and not changed,
+        "changed_perf_paths": changed,
         "changed_non_perf_paths": classified["non_performance"],
         "pinned_fp": pin_fp["fingerprint"],
         "current_fp": cur_fp["fingerprint"],
-        "error": None,
+        "error": error,
     }
 
 
@@ -4627,14 +4789,6 @@ def _release_dependency_ids(rel, claims_by_id):
         if _is_release_gate_claim(claims_by_id[dep_id]):
             found.append(dep_id)
     return list(dict.fromkeys(found)), []
-
-
-def _claim_touches_performance_inputs(c):
-    """Whether a claim's `owned_paths` intersect candidate performance inputs."""
-    paths = c.get("owned_paths") or []
-    if not paths:
-        return False
-    return bool(classify_release_paths(paths)["performance_inputs"])
 
 
 def release_completion_state(
@@ -4758,7 +4912,7 @@ def release_completion_state(
         return result
 
     tag = info["tag"]
-    fp_info = performance_input_fingerprint("origin/master")
+    fp_info = release_input_fingerprint("origin/master")
     fp_note = f"perf-fp {fp_info['fingerprint']}" if fp_info["fingerprint"] else "perf-fp unknown"
     entries = queue_state.get("entries") or []
     queued_recipes = {r for r, _, _ in entries}
@@ -5013,9 +5167,14 @@ def release_completion_state(
         ready_pin = ready_tags.get(preflight_recipe)
         stale_ready_pin = bool(explicit_pin and ready_pin and ready_pin != explicit_pin)
         active_pin = explicit_pin or ready_pin or ""
+        # Drift reports whether the evidence would transfer to master. The
+        # release still targets the immutable pin.
         pin_invalidation = (
             candidate_invalidation_check(active_pin, "origin/master") if active_pin else None
         )
+        pin_reachable = not active_pin or git(
+            "merge-base", "--is-ancestor", active_pin, "origin/master",
+        )[0] == 0
 
         # Fail-closed when queue or PR discovery is unavailable: retain visible release pressure!
         if queue_unavailable or pr_unavailable:
@@ -5069,7 +5228,7 @@ def release_completion_state(
                 f"stale ready/{preflight_recipe} tag ({ready_pin[:8]} != candidate_pin {explicit_pin[:8]})"
             )
 
-        # Record candidate_validation lock info when a valid candidate is pinned
+        # Report evidence transfer separately from the pinned release's next step.
         if active_pin and pin_invalidation and pin_invalidation["error"] is None:
             result["candidate_validation"] = {
                 "release_id": rel_id,
@@ -5077,9 +5236,8 @@ def release_completion_state(
                 "pin_sha": active_pin,
                 "fingerprint": pin_invalidation["pinned_fp"],
                 "current_fingerprint": pin_invalidation["current_fp"],
-                "invalidated": bool(pin_invalidation["invalidated"]),
+                "replacement_requires_validation": bool(pin_invalidation["invalidated"]),
                 "changed_perf_paths": pin_invalidation["changed_perf_paths"],
-                "scope": list(PERFORMANCE_INPUT_PATHS),
             }
 
         if missing_dep_ids:
@@ -5093,22 +5251,11 @@ def release_completion_state(
             action_parts.append(
                 f"release-in-progress: {own_tag} not yet tagged; preflight evidence invalid/unreadable ({ev_info['error']}); fix/verify before advancing"
             )
-        elif pin_invalidation is not None and pin_invalidation["error"]:
+        elif not pin_reachable:
             stage_key = "unknown"
-            blockers.append(pin_invalidation["error"])
+            blockers.append("candidate pin is not reachable from origin/master")
             action_parts.append(
-                f"release-in-progress: {own_tag} not yet tagged; candidate pin {active_pin[:8]} unverifiable ({pin_invalidation['error']})"
-            )
-        elif pin_invalidation is not None and pin_invalidation["invalidated"]:
-            stage_key = "gate-failed"
-            changed_s = ", ".join(pin_invalidation["changed_perf_paths"][:4]) or "performance inputs"
-            blockers.append(
-                f"candidate pin {active_pin[:8]} invalidated by {changed_s} "
-                f"(fp {pin_invalidation['pinned_fp']} -> {pin_invalidation['current_fp']})"
-            )
-            action_parts.append(
-                f"release-in-progress: {own_tag} candidate pin {active_pin[:8]} invalidated by {changed_s}; "
-                f"re-pin {preflight_recipe} at current master ({fp_note})"
+                f"release-in-progress: {own_tag} candidate {active_pin[:8]} is not on origin/master"
             )
         elif rel_pr_failed:
             stage_key = "gate-failed"
@@ -5174,7 +5321,7 @@ def release_completion_state(
             hold_note = f"; hold/{preflight_recipe} set" if preflight_recipe in hold_tags else ""
             action_parts.append(
                 f"release-in-progress: {own_tag} exact candidate {active_pin[:8]} ({fp_note}) queued via "
-                f"{preflight_recipe} awaiting i9 bundle{sup_note}{hold_note}; defer unrelated performance-input merges (branch/metadata work OK)"
+                f"{preflight_recipe} awaiting i9 bundle{sup_note}{hold_note}"
             )
         else:
             # Preparing or blocked on named gate(s)
@@ -5261,18 +5408,14 @@ def format_release_completion_lines(rel_state):
     lines = list(rel_state.get("summary_lines") or ["- nothing"])
     cv = rel_state.get("candidate_validation")
     if cv:
-        if cv.get("invalidated"):
+        lines.append(
+            f"- Candidate validation active for {cv['tag']} at {cv['pin_sha'][:8]} "
+            f"(input fingerprint {cv['fingerprint']})."
+        )
+        if cv["replacement_requires_validation"]:
             lines.append(
-                f"- Candidate validation INVALIDATED: pin {cv['pin_sha'][:8]} "
-                f"(perf-fp {cv['fingerprint']} -> {cv['current_fingerprint']}); "
-                f"changed: {', '.join(cv['changed_perf_paths'][:5])}"
-            )
-        else:
-            lines.append(
-                f"- Candidate validation active for {cv['tag']} at {cv['pin_sha'][:8]} "
-                f"(perf-fp {cv['fingerprint']}, scope: {', '.join(cv['scope'])}): "
-                "defer unrelated performance-input merges until published; "
-                "independent branch work, required fixes, and metadata-only merges continue"
+                "- Substituting current master would change qualification inputs: "
+                + ", ".join(cv["changed_perf_paths"][:5])
             )
     return lines
 
@@ -5385,6 +5528,202 @@ def result_to_release(
                 blockers.append(f"capability-blocked (needs {', '.join(missing)})")
         return blockers
 
+    def terminal_successor_item(c, sid, evidence):
+        """The production-route line for done claim `c`'s declared successor `sid`, or None
+        once that route is terminal (a done/dropped claim, or a dead-ends verdict)."""
+        base = {"id": c["id"], "derived_p1": False, "evidence": evidence}
+        succ = claims_by_id.get(sid)
+        if succ is not None:
+            s_status = succ.get("status")
+            if s_status in ("done", "dropped") or sid in dead:
+                return None
+            blockers = common_blockers(succ) if s_status == "open" else (
+                [f"{sid} is {s_status}: admit it first"] if s_status in ("idea", "blocked") else [])
+            return {**base, "stage": "production",
+                    "action": f"production route {sid} ({s_status}) carries this result",
+                    "blockers": blockers}
+        split = split_investigation(sid)
+        if split:
+            if sid in dead:
+                return None
+            prog, slug = split
+            if sid in live_holds:
+                return {**base, "stage": "production",
+                        "action": f"production route {sid} in progress",
+                        "blockers": [f"held by {live_holds[sid].get('holder', 'unknown')}"]}
+            return {**base, "stage": "production",
+                    "action": (f"production route {sid} is not held: re-acquire with `frontier.py "
+                               f"claim {prog} --investigation {slug} --mechanism M --question Q "
+                               "--by AGENT`, or record its terminal disposition"),
+                    "blockers": [] if prog in claims_by_id else [f"programme {prog} not found"]}
+        return {**base, "stage": "unknown",
+                "action": f"declared successor {sid} is neither a claim nor an investigation id",
+                "blockers": ["unknown successor"]}
+
+    def recipe_stage(c, recipe, cdeltas):
+        """Append the recipe-backed stage of claim (or investigation) `c` to out."""
+        cid = c["id"]
+        status = c.get("status")
+        in_queue = recipe in queued_recipes
+        pin_sha = ready_tags.get(recipe)
+        on_hold_tag = recipe in hold_tags
+        blockers = common_blockers(c, allow_parked=True)
+        if not in_queue or not pin_sha:
+            missing_parts = []
+            if not in_queue:
+                missing_parts.append("missing queue row")
+            if not pin_sha:
+                missing_parts.append(f"missing ready/{recipe} pin")
+            all_b = blockers + missing_parts
+            eligible = not blockers
+            if eligible and status == "open":
+                out["effective_priority"][cid] = 1
+            out["items"].append(
+                {
+                    "id": cid,
+                    "stage": "prepared",
+                    "derived_p1": eligible,
+                    "action": f"queue {recipe} and confirm ready/{recipe} pin under standing authorisation",
+                    "blockers": all_b,
+                    "evidence": recipe,
+                }
+            )
+            return
+
+        ev = _inspect_recipe_evidence(recipe, pin_sha, queue_state)
+        if ev["error"]:
+            out["items"].append(
+                {
+                    "id": cid,
+                    "stage": "unknown",
+                    "derived_p1": False,
+                    "action": ev["error"],
+                    "blockers": ["unverified evidence"],
+                    "evidence": recipe,
+                }
+            )
+            return
+
+        if ev["matched"]:
+            bundle = ev["matched"][0]
+            disp = _delta_disposes_bundle(cdeltas, bundle)
+            ev_ref = f"origin/evidence {bundle['ev_commit'][:8]} ({bundle['stamp']})"
+            if disp is None and cid not in dead:
+                eligible = not blockers
+                if eligible and status == "open":
+                    out["effective_priority"][cid] = 1
+                purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
+                out["items"].append(
+                    {
+                        "id": cid,
+                        "stage": "returned-unread",
+                        "derived_p1": eligible,
+                        "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
+                        "blockers": blockers,
+                        "evidence": ev_ref,
+                    }
+                )
+                return
+            if disp is not None:
+                _dp, dh = disp
+                v = dh.get("verdict", "")
+                if v == "diagnostic-pass":
+                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                    action = (
+                        "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
+                        if purpose in (None, "transfer-confirmation", "adoption-qualification")
+                        else f"{purpose} result returns to investigation {inv}: "
+                        f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
+                    )
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": "diagnostic-pass",
+                            "derived_p1": False,
+                            "action": action,
+                            "blockers": blockers,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+                if v == "adoption-pass":
+                    c_prs = prs_by_claim.get(cid, [])
+                    if not c_prs and _adopted_by_merged_pr(dh.get("evidence", "")):
+                        return  # adopted and integrated: no production line remains
+                    pr_nums = [p["number"] for p in c_prs] or (
+                        [c["pr"]] if isinstance(c.get("pr"), int) and c["pr"] > 0 else []
+                    )
+                    failed = any(
+                        p.get("checks_failed") is True
+                        or p.get("checks_state") in ("failure", "error")
+                        for p in c_prs
+                    )
+                    b_list = list(blockers)
+                    if failed:
+                        b_list.append("failed checks")
+                    eligible = not b_list and bool(pr_nums)
+                    if eligible and status == "open":
+                        out["effective_priority"][cid] = 1
+                    refs = ", ".join(f"#{n}" for n in pr_nums) if pr_nums else "PR"
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": "adoption-passed",
+                            "derived_p1": eligible,
+                            "action": f"integrate {refs} under exact-head / O2 gates",
+                            "blockers": b_list,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+                if v in ("stop", "kill", "not-adopted"):
+                    if cid not in dead:
+                        out["items"].append(
+                            {
+                                "id": cid,
+                                "stage": f"disposed ({v})",
+                                "derived_p1": False,
+                                "action": "record scoped dead-ends.tsv row or open explicit distinct rescue (never auto-promote or repeat)",
+                                "blockers": blockers,
+                                "evidence": ev_ref,
+                            }
+                        )
+                    return
+                if v in ("void", "incomplete"):
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": f"disposed ({v})",
+                            "derived_p1": False,
+                            "action": "fix harness defect and re-pin (never promote)",
+                            "blockers": blockers,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+            return
+
+        # Queued current pin without matching archived evidence
+        sup_note = (
+            f"; prior evidence superseded by pin {pin_sha[:8]}"
+            if ev["superseded"]
+            else ""
+        )
+        hold_note = f"; hold/{recipe} set" if on_hold_tag else ""
+        out["items"].append(
+            {
+                "id": cid,
+                "stage": "queued",
+                "derived_p1": False,
+                "action": f"{recipe} pinned at {pin_sha[:8]} awaiting i9 bundle{sup_note}{hold_note}",
+                "blockers": [],
+                "evidence": f"ready/{recipe}@{pin_sha[:8]}",
+            }
+        )
+        return
+
+    claim_recipes = set()
     for c in sorted(claims, key=lambda x: (x["priority"], x["id"])):
         cid = c["id"]
         status = c.get("status")
@@ -5449,10 +5788,22 @@ def result_to_release(
                     )
             continue
 
-        if status in ("done", "dropped", "idea"):
+        # 1b. A terminal research claim does not extinguish its production obligation
+        # (owner direction, 14 December 2026): a `done` card that declares a successor keeps
+        # one line until that route reaches a durable disposition.
+        if status == "done":
+            for sid in _declared_successors(c):
+                item = terminal_successor_item(c, sid, latest_verdict_ev)
+                if item is not None:
+                    out["items"].append(item)
+            continue
+        if status in ("dropped", "idea"):
             continue
         if cid.startswith("release-"):
             continue
+
+        if is_programme(c):
+            continue  # an entry point, never an implementation: its investigations project (3b)
 
         # 2. Recipe-backed workstation validation claims (including parked/blocked claims!)
         recipe, recipe_err = _claim_recipe(c, entries)
@@ -5470,161 +5821,8 @@ def result_to_release(
             continue
 
         if recipe is not None:
-            in_queue = recipe in queued_recipes
-            pin_sha = ready_tags.get(recipe)
-            on_hold_tag = recipe in hold_tags
-            blockers = common_blockers(c, allow_parked=True)
-            if not in_queue or not pin_sha:
-                missing_parts = []
-                if not in_queue:
-                    missing_parts.append("missing queue row")
-                if not pin_sha:
-                    missing_parts.append(f"missing ready/{recipe} pin")
-                all_b = blockers + missing_parts
-                eligible = not blockers
-                if eligible and status == "open":
-                    out["effective_priority"][cid] = 1
-                out["items"].append(
-                    {
-                        "id": cid,
-                        "stage": "prepared",
-                        "derived_p1": eligible,
-                        "action": f"queue {recipe} and confirm ready/{recipe} pin under standing authorisation",
-                        "blockers": all_b,
-                        "evidence": recipe,
-                    }
-                )
-                continue
-
-            ev = _inspect_recipe_evidence(recipe, pin_sha, queue_state)
-            if ev["error"]:
-                out["items"].append(
-                    {
-                        "id": cid,
-                        "stage": "unknown",
-                        "derived_p1": False,
-                        "action": ev["error"],
-                        "blockers": ["unverified evidence"],
-                        "evidence": recipe,
-                    }
-                )
-                continue
-
-            if ev["matched"]:
-                bundle = ev["matched"][0]
-                disp = _delta_disposes_bundle(cdeltas, bundle)
-                ev_ref = f"origin/evidence {bundle['ev_commit'][:8]} ({bundle['stamp']})"
-                if disp is None and cid not in dead:
-                    eligible = not blockers
-                    if eligible and status == "open":
-                        out["effective_priority"][cid] = 1
-                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
-                    origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
-                    out["items"].append(
-                        {
-                            "id": cid,
-                            "stage": "returned-unread",
-                            "derived_p1": eligible,
-                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
-                            "blockers": blockers,
-                            "evidence": ev_ref,
-                        }
-                    )
-                    continue
-                if disp is not None:
-                    _dp, dh = disp
-                    v = dh.get("verdict", "")
-                    if v == "diagnostic-pass":
-                        purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
-                        action = (
-                            "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
-                            if purpose in (None, "transfer-confirmation", "adoption-qualification")
-                            else f"{purpose} result returns to investigation {inv}: "
-                            f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
-                        )
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": "diagnostic-pass",
-                                "derived_p1": False,
-                                "action": action,
-                                "blockers": blockers,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                    if v == "adoption-pass":
-                        c_prs = prs_by_claim.get(cid, [])
-                        pr_nums = [p["number"] for p in c_prs] or (
-                            [c["pr"]] if isinstance(c.get("pr"), int) and c["pr"] > 0 else []
-                        )
-                        failed = any(
-                            p.get("checks_failed") is True
-                            or p.get("checks_state") in ("failure", "error")
-                            for p in c_prs
-                        )
-                        b_list = list(blockers)
-                        if failed:
-                            b_list.append("failed checks")
-                        eligible = not b_list and bool(pr_nums)
-                        if eligible and status == "open":
-                            out["effective_priority"][cid] = 1
-                        refs = ", ".join(f"#{n}" for n in pr_nums) if pr_nums else "PR"
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": "adoption-passed",
-                                "derived_p1": eligible,
-                                "action": f"integrate {refs} under exact-head / O2 gates",
-                                "blockers": b_list,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                    if v in ("stop", "kill", "not-adopted"):
-                        if cid not in dead:
-                            out["items"].append(
-                                {
-                                    "id": cid,
-                                    "stage": f"disposed ({v})",
-                                    "derived_p1": False,
-                                    "action": "record scoped dead-ends.tsv row or open explicit distinct rescue (never auto-promote or repeat)",
-                                    "blockers": blockers,
-                                    "evidence": ev_ref,
-                                }
-                            )
-                        continue
-                    if v in ("void", "incomplete"):
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": f"disposed ({v})",
-                                "derived_p1": False,
-                                "action": "fix harness defect and re-pin (never promote)",
-                                "blockers": blockers,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                continue
-
-            # Queued current pin without matching archived evidence
-            sup_note = (
-                f"; prior evidence superseded by pin {pin_sha[:8]}"
-                if ev["superseded"]
-                else ""
-            )
-            hold_note = f"; hold/{recipe} set" if on_hold_tag else ""
-            out["items"].append(
-                {
-                    "id": cid,
-                    "stage": "queued",
-                    "derived_p1": False,
-                    "action": f"{recipe} pinned at {pin_sha[:8]} awaiting i9 bundle{sup_note}{hold_note}",
-                    "blockers": [],
-                    "evidence": f"ready/{recipe}@{pin_sha[:8]}",
-                }
-            )
+            claim_recipes.add(recipe)
+            recipe_stage(c, recipe, cdeltas)
             continue
 
         # 3. Ordinary CI-accepted default builds (requiring no separate i9 adoption run)
@@ -5646,6 +5844,26 @@ def result_to_release(
                     "evidence": f"PR #{c_prs[0]['number']}" if c_prs else "",
                 }
             )
+
+    # 3b. Programme investigations: each queued recipe joins the investigation its frozen
+    # registration names, so a programme never collapses into one ambiguous join. Advisory:
+    # an investigation's lease and the lifecycle, not this line, carry its completion.
+    for inv, recipes in sorted(_investigation_recipes(entries).items()):
+        prog = claims_by_id.get(split_investigation(inv)[0])
+        if prog is None or not is_programme(prog):
+            continue
+        pseudo = {"id": inv, "kind": "run", "status": "investigation",
+                  "priority": prog.get("priority", 2), "needs": prog.get("needs", []),
+                  "owned_paths": [], "mechanisms": []}
+        for recipe in recipes:
+            if recipe in claim_recipes:
+                continue
+            n = len(out["items"])
+            # any delta citing the exact bundle disposes it: investigation readbacks are
+            # often recorded under the claim that ran the lifecycle, not the slug
+            recipe_stage(pseudo, recipe, deltas)
+            for item in out["items"][n:]:
+                item["derived_p1"] = False
 
     # 4. Release pipeline entries (persistent P1 completion state)
     out["items"].extend(rel_state["items"])
@@ -5715,8 +5933,6 @@ def render(full=False):
     out += ["", "## Awaiting review or merge", ""] + ordered_reviews
     out += ["", "## Workstation replenishment pressure", ""] + format_pressure_lines(pressure)
     out += ["", "## Result-to-release", ""] + format_result_to_release_lines(r2r)
-    cv = rel_state.get("candidate_validation")
-    cv_active = bool(cv and not cv.get("invalidated"))
     c_over, c_cands = consolidation_state(
         claims, all_holds, r2r.get("effective_priority"), pending=pending
     )
@@ -5745,18 +5961,7 @@ def render(full=False):
         rows = []
         for c in sel:
             ep = eff_p.get(c["id"]) if state == "open" else None
-            line = row(c, ep)
-            if (
-                cv_active
-                and state == "open"
-                and c["id"] not in rel_state["release_critical_ids"]
-                and _claim_touches_performance_inputs(c)
-            ):
-                line += (
-                    f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
-                    f"{cv['fingerprint']}; branch work OK]"
-                )
-            rows.append(line)
+            rows.append(row(c, ep))
         out += ["", f"## {title}", ""] + (rows or ["- none"])
     cols = [[c["id"] for c in cards if c.get("stage") == s] for s in STAGES]
     out += ["", "## The blog board", ""]
@@ -6453,7 +6658,11 @@ def brief(can, rules=False, full=False):
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
     ws_rows, ws_error, ws_mod = workstation_receipt_rows()
-    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    ws_lines = (
+        ws_mod.brief_lines(ws_rows, ws_error, workstation_refusals(ws_rows, ws_mod, queue_state))
+        if ws_mod
+        else [f"- unknown: {ws_error}"]
+    )
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"
@@ -6489,16 +6698,7 @@ def brief(can, rules=False, full=False):
     print("\n## Result-to-release\n" + "\n".join(format_result_to_release_lines(r2r)))
     eff_p = {**pressure["effective_priority"], **r2r["effective_priority"]}
     tiers = pressure["tiers"]
-    cv = rel_state.get("candidate_validation")
-    cv_active = bool(cv and not cv.get("invalidated"))
     rel_crit = rel_state["release_critical_ids"]
-
-    def _is_deferred_perf(c):
-        return (
-            cv_active
-            and c["id"] not in rel_crit
-            and _claim_touches_performance_inputs(c)
-        )
 
     take = [
         c
@@ -6524,7 +6724,6 @@ def brief(can, rules=False, full=False):
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
             0 if c["id"] in rel_crit else 1,
-            1 if _is_deferred_perf(c) else 0,
             0 if c["priority"] == 1 else 1,
             tiers.get(c["id"], 9),
             c["priority"],
@@ -6548,11 +6747,6 @@ def brief(can, rules=False, full=False):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
         suffix = f", stage {c['stage']}" if "stage" in c else ""
-        if _is_deferred_perf(c):
-            suffix += (
-                f" [defer merge until {cv['tag']} publishes: touches pinned perf-fp "
-                f"{cv['fingerprint']}; branch work OK]"
-            )
         print(row(c, eff_p.get(c["id"])) + suffix)
     if path_blocked:
         print(
@@ -6773,7 +6967,7 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
         if m in claimed:
             sys.exit(f"mechanism {m!r} names a whole claim or programme; name the conflicting "
                      "mechanism itself (a broad reservation is not bypassed by renaming it)")
-    owned, why = investigation_scope(progs, slug, paths, queue_row=queue_row is not None)
+    owned, why = investigation_scope(progs, slug, paths, queue_row=queue_row[0] if queue_row else None)
     if owned is None:
         sys.exit(f"refused: {why}")
     grant = {}
@@ -6905,14 +7099,14 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
 def _queue_row_words(grant):
     return (f"queue row granted: one row for {grant['queue_row']} at {grant['queue_pin'][:12]} "
             f"(PR #{grant['queue_pr']}, review {grant['queue_review']}; registered by "
-            f"{grant['queue_registration']}); you own {QUEUE_PATH} exclusively for at most "
-            f"{QUEUE_ROW_MAX_HOURS:g} h. Add that one row, then request or set the ready signal "
+            f"{grant['queue_registration']}); you own only that append for at most "
+            f"{QUEUE_ROW_MAX_HOURS:g} h. Reconcile behind release work and set the ready signal "
             "through its ordinary checks; no claim is opened and no ordinary admission is needed")
 
 
 def _queue_row_options(parser):
     parser.add_argument("--queue-row", dest="queue_row", default=None, metavar="RECIPE",
-                        help="an investigation's one completion row: own the queue file for its "
+                        help="an investigation's one append behind release work for its "
                              "registered recipe (with --pin, --pr, --review)")
     parser.add_argument("--pin", default=None, help="the reviewed 40-character commit to run")
     parser.add_argument("--pr", dest="pr", type=int, default=None,
@@ -6924,8 +7118,8 @@ def _queue_row_options(parser):
 def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
     """An investigation's live lease takes its one completion row (the uninterrupted case).
 
-    The same grant as `claim --investigation ... --queue-row`; the queue path joins the
-    lease's owned paths only when no other live hold owns it, and the expiry is capped.
+    The same grant as `claim --investigation ... --queue-row`; the recipe key joins
+    the lease only when no conflicting live hold owns it, and the expiry is capped.
     """
     if not split_investigation(cid) or "programmes" not in lease:
         sys.exit("usage: --queue-row widens an investigation's lease only")
@@ -6933,6 +7127,8 @@ def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
         sys.exit("not renewed: a lease in integration takes no queue row")
     if lease.get("queue_row") and lease.get("queue_row") != row[0]:
         sys.exit(f"not renewed: this lease's row is {lease['queue_row']}; one row per grant")
+    if lease.get("queue_row") and tuple(lease.get(k) for k in QUEUE_ROW_LEASE_KEYS[:4]) != row:
+        sys.exit("not renewed: a completion grant cannot change its pin, PR or review")
     _fetch_master(strict=True)
     for pid in lease.get("programmes") or []:
         p = item(pid, fetch=False, required=False)
@@ -6940,16 +7136,18 @@ def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
             sys.exit(f"not renewed: programme {pid} is not an open, unreserved programme")
         if open_flags(pid, claim_data=p, fetch=False, strict=True):
             sys.exit(f"not renewed: programme {pid} has an open flag")
-    if open_flags(cid, claim_data={"owned_paths": lease.get("owned_paths", [])}, fetch=False,
-                  strict=True):
+    if open_flags(cid, claim_data={"owned_paths": [*lease.get("owned_paths", []), QUEUE_PATH, queue_key(row[0])]},
+                  fetch=False, strict=True):
         sys.exit(f"not renewed: {cid} has an open flag")
     if cid in _dead_end_ids("origin/master"):
         sys.exit(f"not renewed: {cid} has a terminal verdict")
     grant = queue_row_grant(cid, *row, claims=load("claims"))
     if lease.get("queue_row") == row[0] and lease.get("queue_granted_at"):
         grant["queue_granted_at"] = lease["queue_granted_at"]  # asking again never restarts it
-    owned = list(dict.fromkeys([*(lease.get("owned_paths") or []), QUEUE_PATH]))
-    hit = conflicts(cid, [QUEUE_PATH], [], all_holds)
+    # Migrate a legacy whole-file grant only after revalidating the same tuple.
+    owned = list(dict.fromkeys([*(lease.get("owned_paths") or []), queue_key(row[0])]))
+    owned = [p for p in owned if p != QUEUE_PATH]
+    hit = conflicts(cid, owned, lease.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
         sys.exit(f"not renewed: {QUEUE_PATH} is owned by live hold {k} (held by {holder})")

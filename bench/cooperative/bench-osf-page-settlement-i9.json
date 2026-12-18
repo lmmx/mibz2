@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "decoder-composition--osf-page-settlement",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "candidate": "a5076863c64228c7716e3cdb619c1512d7751ac8",
+    "baseline": "86e362be6c03e2755550e0acd2a2b4d5ae0e87af"
+  },
+  "note": "Unpinned i9 10T on Wikidata repeated four times in each child. Whole-block pool, borrowed output, full ab hash. Factor run-position access and page settlement under the same algorithm and add unmodified stock. See research/composition-probes/osf-page-settlement/README.md for the decision rule. Use score.py --carry PIN before dispatch, score.py BUNDLE PIN after final evidence. Mechanism diagnostic only.",
+  "batches": 2,
+  "rounds_per_batch": 10,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/osf-page-settlement/child.sh",
+      "base@research/composition-probes/osf-page-settlement/child.sh",
+      "whole@research/composition-probes/osf-page-settlement/child.sh",
+      "local@research/composition-probes/osf-page-settlement/child.sh",
+      "earn@research/composition-probes/osf-page-settlement/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/osf-page-settlement/child.sh": "44232a93442a347db2e6ea96b1e81fb9d35af84910e5ab91991297ec264585d0"
+    }
+  }
+}

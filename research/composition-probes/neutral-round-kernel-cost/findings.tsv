@@ -1,0 +1,4 @@
+config	blocks	ghz	R_median	R_max	sum_d_over_r	max_d_over_r	prods_over_r	block_rounds	fallbacks	cycles_per_band_round	cycles_per_band_big_rounds	K_over_B_measured	K_over_shipped	T15_form_R_x_round_at_d_eq_r_over_B	ten_workers_one_block_ideal_split_over_B	break_even_cycles_per_band_round	init_cycles_per_run
+c1/tries1	233	3.856	1785	4025	150.829	1.0	1.852	52	722	125.7	193.2	617.81	436.08	12487.5	61.78	0.2	59.7
+stretch/tries1	233	3.824	46	51	6.959	1.0	2.064	29	251	182.3	193.8	41.34	29.18	291.1	4.13	4.41	51.1
+stretch/tries16	233	3.833	39	42	6.787	1.0	2.012	29	0	839.8	854.5	185.69	131.07	1103.9	18.57	4.52	52.5

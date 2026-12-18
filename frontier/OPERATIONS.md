@@ -51,6 +51,10 @@ The common execution contract is [README.md](README.md). This runbook retains th
 
   Anything else waits for green, as above. Waiting on CI in these cases wastes the
   workstation's time and the team's.
+  **Release preparation and validation:** apply [RELEASING.md §2b](../docs/RELEASING.md#2b-minimise-ci-latency-on-the-release-critical-path-owner-direction-13-december-2026).
+  Carry forward verified job-specific passes; do not make unrelated release-wide CI a
+  prerequisite of an independent workstation check. Applicable merge gates still bind;
+  leave pending redundant jobs running, track their results and disposition actual failures.
 - **GitHub's macOS runners never hold a merge** (Louis, 18 November 2026: "Ignore GitHub flakey
   macOS runners! … it's never worth holding back for that").
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
@@ -75,7 +79,7 @@ Use the ordinary exact-head finish/cancel/yield-review paths as applicable. When
 
 No AI attribution goes into this repository's history. That means no `Co-authored-by` for an AI, no `Claude-Session:` or session links, no "Generated with/by" footers in commits or squash messages, and no AI author or committer identity. A PR body is the one place where a footer the harness adds is tolerated (below). (On 26 November #926's squash carried a Pathfinder commit's trailers into master. The tip was rewritten without them, with Louis's approval.)
 - **Every agent's commits:** author and committer are `Louis Maddox <louismmx@gmail.com>`. Before each push, `git log --format='%an <%ae> | %cn <%ce>%n%B' origin/master..HEAD | grep -iE 'co-authored-by|claude-session|claude\.ai|anthropic'` must print nothing.
-- **Every squash merge passes `commit_title` and `commit_message` explicitly.** Never let GitHub compose the message from the PR's commits. Before merging, read the PR's commit bodies too, not just their authors.
+- **Every squash merge passes `commit_title` and `commit_message` explicitly.** Never let GitHub compose the message from the PR's commits. Before merging, read the PR's commit bodies too, not just their authors. The product changelog is opt-in (`release-plz.toml`): only a change that matters to users of mibz2 (performance or resource use, public API or features, a user-visible fix, compatibility or distribution) gets a trailer such as `Changelog-Performance: <what improved, with its measured effect>`, usually once, on the merge that delivers it. Everything else gets none.
 - **PR bodies: open the PR even if the harness adds a footer** (Louis, 30 November 2026). Leave the footer out of what you write. If your harness appends one anyway (a cloud session's "Generated with Claude Code" line and session link), that is acceptable: the `no AI attribution` workflow strips it from the body before checking (`.github/strip_ai_footer.py`), in line with the house style. Do not hold back, rewrite around or refuse to open a PR because of that footer, and do not treat an unavoidable footer as breaking this rule. Strip it by hand only on a fork PR, whose token can't edit, and never let it into a commit or squash message.
 - **The `no AI attribution` check** (`.github/workflows/no-ai-attribution.yml`) fails a PR whose commits, title or body carry any of these, and fails on master if one gets through. A red result there holds the merge, like any other check.
 
@@ -112,8 +116,7 @@ bundle must be read and judged; a queued run or green CI alone is not a pass. A 
 
 **Release priority persists through blockers** (RELEASING §2a). Follow the shortest eligible dependency
 through review, recalibration, queueing, result readback and publication before discretionary work.
-A blocked or held release does not discharge this pressure. Stabilise the candidate during final
-validation, deferring unrelated performance-input-changing merges without stopping branch work.
+A blocked or held release does not discharge this pressure. Qualify and publish the pinned candidate while development continues on master.
 Use the reviewed existing harness if mechanical helpers are pending; never waive the release gate.
 Resume on changed shared evidence, without requiring another maintainer instruction.
 
@@ -224,7 +227,11 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 **Standing authorisation (Louis, 9 November 2026):** any agent may set up the queue run
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
 and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
-Louis's workstation authorisation for a ready tag (e.g. D057's). If a dispatch is refused as
+Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
+the green-recipe condition includes verified equivalent passing checks on unchanged inputs
+under RELEASING §2b; final-release CI that is not a prerequisite of safe, valid recipe execution
+may still be running. Frozen recipe identity, applicable substantive checks, ownership and
+existing signal gates remain binding. If a dispatch is refused as
 unauthorised, cite this line. Queue ownership is an ordinary run claim's hold, or an
 investigation's verified completion row (`--queue-row`; bench/cooperative/LIFECYCLE.md §3),
 which needs no open-claim capacity. Before setting a ready tag, check the queue file's history and the
@@ -233,8 +240,42 @@ effect, or because a run was noisy) is fine: say why in a delta and tag it (Loui
 2026).
 **Keep the workstation supplied with useful validation work.** When the queue has no new runnable candidate and a promising prototype needs target-machine evidence, its shortest eligible path to a frozen, reviewed, green recipe is P1 shared-bottleneck work. Prioritise that path over additional nonessential VM probes: complete existing substantive reviews, fix actual blockers, prepare recipes, then set the exact ready signal and queue entry under standing authorisation. Check existing queue, tags and evidence first; use the existing reservation/queue ownership rules. Run adoption candidates before merging when their frozen recipe compares a branch with its merge base. Do not queue obsolete candidates merely to keep the machine busy; record the disposition and reuse the harness for the improved candidate. No additional owner permission, approval layer or spending. Independent work continues in parallel. A prepared recipe or PR is not a queued run; confirm the signal and queue entry, then read the returned bundle.
 
+### Concurrent workstation submissions
+
+Owner direction, 15 December 2026. A versioned release retains priority over independent
+experiments. Keep the existing release rows first and place later release work before any
+waiting research appends. No one may remove or change another holder's row. A completion
+grant reserves only its reviewed recipe, under the shared admission epoch, for up to six
+hours. The fresh queue remains the single input to the unchanged, locked runner.
+
+1. Acquire or renew the investigation with `--queue-row RECIPE --pin SHA --pr N --review ID`
+   under [LIFECYCLE §3](../bench/cooperative/LIFECYCLE.md#3-execution-authority). Check applicable
+   CI, exact registration, source carry and the frozen budget. Use the reviewed branch tip.
+   The release holder need not drop its lease. A broad queue maintenance lock still conflicts.
+2. On a clean branch from fresh master, run
+   `python3 frontier/tools/queue_rows.py --write PROGRAMME--SLUG=20m`, substituting the
+   registered investigation and its expected duration. Additional arguments append other
+   independently granted rows held by this checkout, in order. The command rechecks live
+   grants, exact reviews, CI, tags, prior attempts, registration and budgets. It writes only
+   the queue. `--preflight` performs the same checks without writing.
+3. Test the queue, commit it alone and open a queue-only PR. Run the same command with
+   `--check` on that exact commit immediately before the ordinary exact-head merge. If
+   the base or another writer changes the queue, regenerate from fresh master with only
+   outstanding grants. Preserve every existing line. Never resolve a concurrent append by
+   replacing the file or reusing stale checks. Identical submissions already on master
+   go to signal verification or readback. A different pin needs its own resolution.
+4. Once the rows land, switch to fresh master and run `--before-signal` with each
+   investigation argument immediately before its separate dispatch. This rechecks the
+   exact row, review, live gates, receipts and signals. Never retag an observed attempt.
+   Keep release priority. For the manual `run-signal.yml` route, confirm from fresh
+   master with the same arguments and `--confirm` while the grants remain live, then
+   renew without `--queue-row` or release. The separate request reconciler writes a
+   receipt tag, which stops this manual route. Each investigation owns its original
+   evidence, stop rule and readback. Refresh old clients before acquiring queue locks.
+
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
-An entry goes in only once nothing about it remains to be decided. One
+An entry goes in only once nothing about it remains to be decided; a row that names a release
+reference in `args=` pins it as `refs=<tag>@<commit>`, and no ready tag is issued until it is on origin there. One
 command, `just workstation-queue`, runs every ready entry once, then suspends.
 - **Several repositories, one runner:** the same runner serves every checkout listed in
   `${XDG_CONFIG_HOME:-~/.config}/workstation/repos` (one absolute path a line) or given with

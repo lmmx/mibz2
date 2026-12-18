@@ -1,0 +1,3 @@
+kind	statement	evidence	assumptions
+operation	Every positive weighted list on m>=2 labelled nodes has a rank-free O(m)-word-operation primitive cyclic RLBWT encoding with m<=r<=3m and SA at each node-start run head equal to its weighted rank.	README.md; check.py; results.json	Explicit array of list records; growing ordered alphabet of at most 2m symbols; O(log n)-bit coordinates; well-formed list promised or validation separately charged.
+unknown	A growing-alphabet realization alone does not establish a fixed-byte-alphabet or preprocessing-aware Omega(r) dependent-step lower bound for selected-head placement.	README.md	AT-1 permits O(r) charged preprocessing; input access model, total work and parallel dependency depth must be distinguished.

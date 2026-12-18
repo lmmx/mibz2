@@ -1,0 +1,93 @@
+{
+  "base_commit": "e4430f837a2a74eb1d6205887c847806998c09f5",
+  "files": {
+    "LOG.md": {
+      "bytes": 2491,
+      "sha256": "0beca5f8b654dbe74aa9d410f21b09a54870dea5330b3c20a571aed33999bd1e"
+    },
+    "PROTOCOL.md": {
+      "bytes": 9360,
+      "sha256": "fc7b5a441266cf24c9760aa8f4d77a35924ac7771700ffdc3d1de16b9753b670"
+    },
+    "README.md": {
+      "bytes": 12070,
+      "sha256": "3e146f2df6941f828224bc58b02c58127eb92c05f0e1ed0a9400fb945a685372"
+    },
+    "core.py": {
+      "bytes": 44609,
+      "sha256": "ec773f5413f90b2fed639dd38da897f66b81043953d16cb17b61a85d192303dc"
+    },
+    "exp_t32_lifetimes.py": {
+      "bytes": 8763,
+      "sha256": "0dce2fc1ced0e3b1df3556b3d53db053d66548224d45065873e2033e6a0e872e"
+    },
+    "exp_t40_witnesses.py": {
+      "bytes": 19362,
+      "sha256": "0b843cee125e8e690f557a9ecd2577e112d9328ca1635b4e27af6112d1f78263"
+    },
+    "exp_t45_tier_completion.py": {
+      "bytes": 11015,
+      "sha256": "cc3806a10063b0ea609f1d80e6d018b509dc3a1d2d4c45e42b770cbc74447bb8"
+    },
+    "findings.tsv": {
+      "bytes": 5504,
+      "sha256": "3ee77a801e334761ad532e5e30a9b3615834ae0154089458a0d0eb38a0bac45e"
+    },
+    "t32_lifetimes.csv": {
+      "bytes": 10404,
+      "sha256": "05d003efd2172681f03472af120440e589fd3c4a6125ab5abeb32d5da46f3d05"
+    },
+    "t32_lifetimes_runs.csv": {
+      "bytes": 35560,
+      "sha256": "952e4ae9a12fbaef6bd52ca1edc1c947ab6411e10b471797dad147b58db533f1"
+    },
+    "t40_eight_row_witness.json": {
+      "bytes": 534,
+      "sha256": "f0f301443de9d4cef15b4bd6d89dd1433c35c5686f4bc64688e15f09d522029c"
+    },
+    "t40_fibonacci_splice.csv": {
+      "bytes": 1813,
+      "sha256": "c8a8914faaedc6f7f4e2eb9763d22d17bacc9628bc294c3b2774623ef73591ba"
+    },
+    "t40_five_letter_runs.csv": {
+      "bytes": 2848,
+      "sha256": "391bae3142717d6b29ba403b7f6eed4f9903a757b23ab39a9a5378d0ad171952"
+    },
+    "t40_five_letter_structure.csv": {
+      "bytes": 467,
+      "sha256": "9e920a908ba35135c58b1d9a63dd0b2e2e23c94e0ce5e374f35b5fe350c647ac"
+    },
+    "t40_five_letter_witnesses.json": {
+      "bytes": 33733,
+      "sha256": "82e04b5aa45735a0e47d7f86ba90e27b84ac10068df7c2e44997c02dc09b5a5a"
+    },
+    "t40_oracle_summary.json": {
+      "bytes": 258,
+      "sha256": "8c005c2953211aef92cd03d5418458e7552db1595947a20787248169409e995b"
+    },
+    "t40_si_ti_comparison.csv": {
+      "bytes": 674,
+      "sha256": "f69072a6b80caf10309aedc4b53f293fe36e8c7e896becd81da0b769f94a2819"
+    },
+    "t45_bias_sweep.csv": {
+      "bytes": 2144,
+      "sha256": "ea9756fbe344ba68b9739ed287b55cde75a359d34e956774151cefb7e8a2f916"
+    },
+    "t45_deterministic.csv": {
+      "bytes": 2240,
+      "sha256": "06e24e452914dd24b3aa1e41051280eda22d8d96b9b5ebc64ef9680d7184e8c6"
+    },
+    "t45_distribution.csv": {
+      "bytes": 2083,
+      "sha256": "33b8c90554c339f79b4b75f6d0b15af79026cddb7000b4a256c950de8ba28bb7"
+    },
+    "t45_k32_telemetry.json": {
+      "bytes": 38998,
+      "sha256": "5da8809c45eb5db976fb76a3c1042f58434561f9db24aed96a2beda9ef7f6f19"
+    },
+    "t45_seed_runs.csv": {
+      "bytes": 43967,
+      "sha256": "0b1509ccdf99a26d6c4b7a77373c0e78aad2ef36a1f227f5ea1c705ce127fad8"
+    }
+  }
+}

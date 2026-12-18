@@ -1,0 +1,15 @@
+# calls matching the measured step: 28/30; predicted ratio inside the 95% interval: 16/30
+# MISS 0.5.10@1: called none (1.000), measured faster 0.956 [0.918, 0.996]
+# MISS 0.5.23@20: called faster (0.860), measured none 0.976 [0.919, 1.038]
+# the measured gains, predicted against measured gain (1 - ratio):
+#   0.5.1@10: predicted +0.175, measured +0.073, predicted / measured 2.39
+#   0.5.1@20: predicted +0.208, measured +0.078, predicted / measured 2.67
+#   0.5.10@1: predicted +0.000, measured +0.044, predicted / measured 0.00
+#   0.5.10@8: predicted +0.324, measured +0.059, predicted / measured 5.48
+#   0.5.10@10: predicted +0.266, measured +0.078, predicted / measured 3.40
+#   0.5.10@20: predicted +0.249, measured +0.049, predicted / measured 5.12
+#   0.5.23@8: predicted +0.167, measured +0.112, predicted / measured 1.48
+#   0.5.23@10: predicted +0.159, measured +0.108, predicted / measured 1.47
+#   0.5.26@4: predicted +0.359, measured +0.331, predicted / measured 1.09
+#   0.5.28@1: predicted +0.185, measured +0.260, predicted / measured 0.71
+# rank correlation of predicted with measured gain over these 10 cells: 0.20

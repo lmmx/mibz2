@@ -16,6 +16,7 @@ import ".just/stream-split.just"
 import ".just/text-walk-l3.just"
 import ".just/text-walk-snoop.just"
 import ".just/clock-modes.just"
+import ".just/settle-zero.just"
 import ".just/forward-adopt.just"
 import ".just/scanner-contention.just"
 import ".just/block-size-route.just"
@@ -26,6 +27,7 @@ import ".just/packed-word-transfer.just"
 
 import ".just/segmented-u24-transfer.just"
 import ".just/wavefront-column.just"
+import ".just/distillate-i9.just"
 
 default: clippy
 

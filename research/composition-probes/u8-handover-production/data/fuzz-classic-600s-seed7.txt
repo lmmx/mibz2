@@ -1,0 +1,23 @@
+1603229 cases in 600 s (seed 7, mode classic), 0 failures
+     6286  both decode, same bytes
+   242609  both fail (BadBlockMagic)
+   202960  both fail (BadCodeLength)
+    54414  both fail (BadGroups)
+   140048  both fail (BadHuffmanCode)
+    83778  both fail (BadOrigPtr)
+   135696  both fail (BadSelector)
+     3605  both fail (BadSelectors)
+   178169  both fail (BlockCrc)
+    18161  both fail (BlockTooLong)
+     5369  both fail (Empty)
+     3902  both fail (NoSymbols)
+   221396  both fail (NotBz2)
+    20788  both fail (Randomised)
+     2883  both fail (RunTooLong)
+     5034  both fail (RunUnfinished)
+    37321  both fail (SelectorOverrun)
+    28392  both fail (StreamCrc)
+     1431  both fail (TrailingData)
+   210848  both fail (Truncated)
+      139  libbzip2 decodes, this refuses (Randomised)
+exit 0

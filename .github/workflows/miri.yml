@@ -11,8 +11,12 @@ name: Miri
 # (coop::tests::miri_team_run_and_its_panic), and its outer unwind's guard-and-fail
 # (parallel::service_unwind_tests::miri_outer_*, Guardian D067). And the open kernel's
 # (open::b5::miri_*). And the in-place RLE1's scalar path (rle::tests::miri_edge_runs, #739's
-# B5 review). Only on changes to the walks, the open kernel, the pool, the parallel decoder,
-# its reader, the RLE1, the CRC, or lib.rs (its block decode).
+# B5 review). And decode_parallel's whole-output assembly (whole::b5::miri_*: its set_len
+# and its pieces' hand-over between threads). And the Python whole output's handover into an
+# uninitialised result (handover::b5::miri_*). Only on changes to the walks, the open kernel,
+# the pool, the parallel decoder, its reader, the RLE1, the CRC, the whole-output assembly,
+# the Python handover, the compact symbol handover (mtf.rs, block.rs, huff.rs), or lib.rs
+# (its block decode).
 on:
   pull_request:
     paths:
@@ -35,6 +39,11 @@ on:
       - "src/rle.rs"
       - "src/runs.rs"
       - "src/runs/**"
+      - "src/whole.rs"
+      - "src/handover.rs"
+      - "src/mtf.rs"
+      - "src/block.rs"
+      - "src/huff.rs"
       - ".github/workflows/miri.yml"
   push:
     branches: [main, master]
@@ -58,6 +67,11 @@ on:
       - "src/rle.rs"
       - "src/runs.rs"
       - "src/runs/**"
+      - "src/whole.rs"
+      - "src/handover.rs"
+      - "src/mtf.rs"
+      - "src/block.rs"
+      - "src/huff.rs"
       - ".github/workflows/miri.yml"
   workflow_dispatch:
 
@@ -104,11 +118,35 @@ jobs:
           grep -q '^parallel::service_tests::miri_every_retirement_returns_its_buffers' miri-list.txt
           grep -q '^parallel::service_tests::miri_a_parked_service_worker_wakes_on_the_pop' miri-list.txt
           grep -q '^coop::tests::miri_team_run_and_its_panic' miri-list.txt
+          grep -q '^parallel::plan_tests::miri_deferred_tour_on_a_checked_in_stream' miri-list.txt
+          grep -q '^open::out_tail_tour::program::checks::miri_reject_a_disconnected_primary_cycle' miri-list.txt
           grep -q '^parallel::service_unwind_tests::miri_outer_parked' miri-list.txt
           grep -q '^open::b5::miri_open_kernel_small_columns:' miri-list.txt
           grep -q '^rle::tests::miri_edge_runs:' miri-list.txt
+          grep -q '^whole::b5::miri_whole_output_assembly:' miri-list.txt
+          grep -q '^handover::b5::miri_move_back_first_writes_every_byte:' miri-list.txt
+          grep -q '^block::tests::miri_compact_decode_and_pos256_edges:' miri-list.txt
+          grep -q '^mtf::compact_tests::miri_compact_mtf_pos256_edges:' miri-list.txt
+          grep -q '^runs::tests::miri_compact_runs_front_parity:' miri-list.txt
       - name: Miri
         run: cargo miri test --lib -- miri_
+      # the compact handover's AVX2 kernels (`runs::front_avx2_u8`, `mtf::mtf_avx2_compact`;
+      # #3399's B5): without these target features Miri selects only the scalar paths, so the
+      # step above never reaches them. `miri_runs_avx2_kernels_selected` compiles only with
+      # them and asserts the AVX2 kernels are the ones chosen.
+      - name: The compact AVX2 kernels' tests are selected
+        env:
+          RUSTFLAGS: -C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq
+        run: |
+          cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges --list 2>/dev/null | tee avx2-list.txt
+          grep -q '^runs::tests::miri_runs_avx2_kernels_selected:' avx2-list.txt
+          grep -q '^runs::tests::miri_compact_runs_front_parity:' avx2-list.txt
+          grep -q '^mtf::compact_tests::miri_compact_mtf_pos256_edges:' avx2-list.txt
+          grep -q '^block::tests::miri_compact_decode_and_pos256_edges:' avx2-list.txt
+      - name: Miri, the compact AVX2 kernels
+        env:
+          RUSTFLAGS: -C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq
+        run: cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges
       # the memory-lever experiment's staged Cells kernel (`memory-lever`, research): its
       # unsafe regions against the original induction, and the store fence's model (the
       # lazy kernel's tests ran above, without the feature)

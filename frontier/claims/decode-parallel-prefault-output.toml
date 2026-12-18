@@ -6,6 +6,7 @@ needs = ["shell", "rust", "workstation"]
 priority = 2
 status = "done"
 pr = 3255
+successor = "decoder-composition--whole-output-first-touch-production"
 expected_utility = 3
 owned_paths = ["src/whole.rs", "research/decode-parallel-prefault-output", "bench/cooperative/bench-whole-output-prefault-i9.json"]
 mechanisms = ["decode-parallel-output-assembly"]
@@ -25,4 +26,4 @@ done_when = """
 An i9 evidence bundle and delta with byte+CRC parity and the paired result, plus either a merged src/lib.rs change with its B5 record or a dead-ends row scoped to whole-output first-touch on bare metal.
 """
 premises = ["research/composition-probes/whole-output-prefault/README.md", "research/composition-probes/output-write-allocate/README.md", "frontier/dead-ends.tsv", "docs/team/PERFORMANCE-POLICY.md"]
-links = ["frontier/deltas/2026-12-08-whole-output-prefault.md", "https://github.com/lmmx/mibz2/pull/2752"]
+links = ["frontier/deltas/2026-12-08-whole-output-prefault.md", "https://github.com/lmmx/mibz2/pull/2752", "frontier/deltas/2026-12-14-whole-output-first-touch-production.md", "https://github.com/lmmx/mibz2/pull/3294"]

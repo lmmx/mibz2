@@ -103,7 +103,7 @@ class FixtureIntegrity(unittest.TestCase):
 
     def test_pins_and_digests_verify(self):
         items = loaded()
-        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313"})
+        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313", "#3255 r1"})
         for ev, _ in items.values():
             if ev.source == "#2313":  # digests verify; no structured commit identity exists
                 self.assertIsNone(ev.verified)
@@ -235,11 +235,17 @@ class EscalationNegatives(unittest.TestCase):
 
     def test_parity_safety_memory_failures_decide(self):
         for kw in ({"parity": (62, 63)}, {"errors_ok": False}, {"safety_ok": False},
-                   {"cells": local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)},
+                   {"allocation": "unbounded"},
                    {"failed": (pt.Gate("text", 1, "memory"),)}):
             d = cl(local(**kw))
             self.assertEqual(d.status, "none", kw)
             self.assertIn("hard failure", d.reasons[0])
+
+    def test_bounded_memory_growth_is_weighed_not_a_veto(self):
+        """§2 rule 4 (14 December 2026): growth beyond 10% is reported, never a hard failure."""
+        d = cl(local(cells=local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)))
+        self.assertNotEqual(d.status, "none")
+        self.assertTrue(any("§2 rule 4 report: peak RSS +15.0% at records/2" in r for r in d.risks))
 
     def test_missing_evidence_is_unknown(self):
         for kw in ({"candidate": None}, {"parity": None}, {"verified": None}, {"cells": ()},
@@ -592,7 +598,8 @@ class AuxiliaryClass(unittest.TestCase):
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.01").kind, "other")
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.0").kind, "primary-timing")
         self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.03 > 1.02").kind, "auxiliary")
-        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "memory")
+        # §2 rule 4 (14 December 2026) sets no numeric memory veto: every registered bound is a target
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "auxiliary")
         self.assertEqual(pt._finding_gate("guard exceeded somewhere").kind, "other")
         no_findings = pt.from_findings_summary({"verdict": "STOP", "cells": {}}, [], {}, **{
             k: v for k, v in kw.items() if k != "parity"})
@@ -765,6 +772,299 @@ class LiveContext(unittest.TestCase):
         broken = pt.format_tradeoff(object(), claims, {})
         self.assertEqual(len(broken), 3)
         self.assertIn("UNKNOWN: trade-off reader unavailable", broken[-1])
+
+
+C0A27 = "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1"
+
+
+def first_touch(**kw):
+    """A target STOP shaped like the whole-output first-touch r1 readback (#3255; §2d example)."""
+    base = dict(
+        source="synthetic", instrument="target", verdict="STOP", candidate=C0A27, base="b" * 40,
+        verified=True, parity=(48, 48), errors_ok=True,
+        cells=(cell("wikidata", 10, "wall", 0.818, 0.807, 0.828),
+               cell("wikidata", 10, "cpu", 1.0285, 1.021, 1.036),
+               cell("wikidata", 10, "rss", 1.004, 1.001, 1.007),
+               cell("wikidata", 4, "wall", 1.008, 0.995, 1.021),
+               cell("wikidata", 4, "cpu", 1.008, 0.996, 1.020),
+               cell("text", 4, "wall", 1.016, 0.995, 1.037),
+               cell("text", 4, "cpu", 1.053, 1.031, 1.076),
+               cell("random", 4, "wall", 1.016, 1.007, 1.026),
+               cell("random", 10, "wall", 1.024, 1.011, 1.037)),
+        failed=(pt._finding_gate("rule 5: mibz2/wikidata/10 cpu 1.0285 > 1.02"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+class CpuIsWeighed(unittest.TestCase):
+    """PERFORMANCE-POLICY §2d: a registered CPU bound is auxiliary; primary CPU cost is weighed."""
+
+    def test_cpu_bounds_are_auxiliary_wall_bounds_keep_their_kind(self):
+        self.assertEqual(pt._finding_gate("rule 5: mibz2/wikidata/10 cpu 1.0285 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 5: mibz2/random/4 cpu 1.031 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/wikidata/10 wall 1.03 > 1.02").kind, "other")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/wikidata/10 wall 1.03 > 1.0").kind, "primary-timing")
+
+    def test_first_touch_r1_is_a_signal_with_the_weighing(self):
+        ev = first_touch()
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        d = cl(ev)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertTrue(any("primary wall gain beyond noise: wikidata/10" in r for r in d.reasons))
+        self.assertIn("§2d weighing wikidata/10: conservative wall reduction 17.2% vs CPU increase 3.6%",
+                      d.risks)
+        self.assertTrue(any("no matching wall gain" in r and "text/4 cpu" in r for r in d.risks))
+
+    def test_cpu_not_outweighed_is_unknown_not_signal(self):
+        cells = tuple(cell("wikidata", 10, "cpu", 1.06, 1.04, 1.08) if (c.corpus, c.threads, c.metric)
+                      == ("wikidata", 10, "cpu") else c for c in first_touch().cells)
+        cells = tuple(cell("wikidata", 10, "wall", 0.96, 0.94, 0.98) if (c.corpus, c.threads, c.metric)
+                      == ("wikidata", 10, "wall") else c for c in cells)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("disproportionate" in r for r in d.reasons))
+
+    def test_one_strong_cell_does_not_cover_a_marginal_one(self):
+        # Wikidata 10T stays disproportionate; text 10T gains ~1% wall for +35% CPU.
+        cells = first_touch().cells + (cell("text", 10, "wall", 0.985, 0.980, 0.990),
+                                       cell("text", 10, "cpu", 1.33, 1.30, 1.35))
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("not disproportionate" in r and "text/10" in r for r in d.risks))
+        self.assertTrue(any("§2d weighing wikidata/10" in r and "not" not in r for r in d.risks))
+
+    def test_primary_wall_loss_outside_the_envelope_still_decides(self):
+        # §2 rule 2 (workload-weighted): text more than 5% slower is outside the delegated envelope
+        cells = first_touch().cells + (cell("text", 10, "wall", 1.08, 1.06, 1.10),)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "none")
+        self.assertIn("genuine primary loss", d.reasons[0])
+        self.assertIn("text/10 wall", d.reasons[0])
+        # and any Wikidata loss is never delegated
+        cells = first_touch().cells + (cell("wikidata", 2, "wall", 1.03, 1.01, 1.05),)
+        self.assertEqual(cl(first_touch(cells=cells)).status, "none")
+
+    def test_delegation_never_clears_a_wikidata_gate(self):
+        # #3339 review 6332386322: a Wikidata no-loss gate at bound 1.0 fails while its interval
+        # spans parity; the text loss is delegated, but the Wikidata gate stays decisive.
+        cells = (cell("wikidata", 8, "wall", 0.80, 0.78, 0.82), cell("wikidata", 1, "wall", 1.008, 0.99, 1.026),
+                 cell("text", 4, "wall", 1.03, 1.01, 1.05))
+        failed = (pt.Gate("wikidata", 1, "primary-timing"), pt.Gate("text", 4, "primary-timing"))
+        d = cl(first_touch(cells=cells, failed=failed))
+        self.assertEqual(d.status, "none")
+        self.assertIn("primary timing gate wikidata/1", d.reasons[0])
+        self.assertNotIn("text/4", d.reasons[0])
+
+    def test_text_loss_inside_the_envelope_is_weighed_not_decisive(self):
+        # first-touch's release-screen shape: Wikidata 10T 0.818 [0.807, 0.828] vs text 10T +3%
+        cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertTrue(any(r.startswith("§2 rule 2 delegated") and "text 10T 1.0300" in r
+                            for r in d.risks), d.risks)
+
+
+INV = "decoder-composition--whole-output-first-touch-production"
+LEASE = {"holder": "claude-code", "mechanisms": ["decode-parallel-output-assembly"],
+         "question": "Production validation of 0a276e1a"}
+
+
+class CooperativeIntake(unittest.TestCase):
+    """Seam 3: a returned cooperative bundle enters the sensor from its raw samples."""
+
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#3255 r1"]
+        self.item = next(i for i in json.loads((FIX / "manifest.json").read_text())["items"]
+                         if i["source"] == "#3255 r1")
+
+    def cell(self, corpus, threads, metric):
+        return next(c for c in self.ev.cells if (c.corpus, c.threads, c.metric) == (corpus, threads, metric))
+
+    def test_r1_reproduces_the_frozen_scorer(self):
+        # research/decode-parallel-prefault-output/score.py on the same bundle: RESCUE SPENT,
+        # failing only "CPU geo<=1.02 W10"; the table's geo means and intervals to 4 places.
+        ev = self.ev
+        self.assertEqual((ev.verdict, ev.verified, ev.parity, ev.errors_ok), ("FAIL", True, (3, 3), True))
+        self.assertEqual(ev.failed, (pt.Gate("wikidata", 10, "auxiliary"),))
+        for (corpus, t, metric), want in {("wikidata", 10, "wall"): (0.8177, 0.8074, 0.8281),
+                                          ("wikidata", 10, "cpu"): (1.0285, 1.0209, 1.0361),
+                                          ("wikidata", 4, "wall"): (1.0084, 0.9906, 1.0266),
+                                          ("random", 4, "rss"): (1.1375, 1.1301, 1.1449)}.items():
+            c = self.cell(corpus, t, metric)
+            self.assertEqual(tuple(round(x, 4) for x in (c.point, c.lo, c.hi)), want, (corpus, t, metric))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+
+    def _score(self, rule=None, mutate=None):
+        root = FIX
+        got = pt._bundle_members(root / self.item["files"]["bundle"][0],
+                                 {"plan.json", "identity.json", "roles.json", "completeness.json"})
+        plan = json.loads(got["plan.json"])
+        recs = [json.loads(got[k]) for k in sorted(got) if k.startswith("batch-")]
+        if mutate:
+            mutate(plan, recs)
+        it = self.item
+        return pt.from_cooperative(plan, recs, source="t", candidate=it["candidate"], base=it["base"],
+                                   ref_arm=it["ref_arm"], cand_arm=it["cand_arm"], corpora=it["corpora"],
+                                   rule=rule or it["rule"], verified=True)
+
+    def test_r1_reads_as_accepted_memory_and_a_held_production_route(self):
+        # With the amended rule 4 (#3313): no memory veto; MiB measured, so only allocation remains.
+        self.assertEqual({k[:2]: round(v, 1) for k, v in self.ev.rss_mib if k[0] != "wikidata"},
+                         {("text", 4): 3.9, ("text", 10): 2.5, ("random", 4): 3.1, ("random", 10): 3.0})
+        ctx = pt.live_context(self.ctx, claims={"decoder-composition": {"status": "open", "programme": True}},
+                              all_holds={INV: ("s", {**LEASE, "live": True})}, live=_live)
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual((d.status, d.evidence_class, d.route), ("suppressed", "auxiliary", "production-admission"))
+        self.assertEqual(d.action, f"{INV} held by claude-code; do not duplicate")
+        memory = [r for r in d.risks if "rule 4" in r]
+        self.assertIn("+3.9 MiB", memory[0])
+        self.assertTrue(memory[-1].endswith("once the PR shows bounded allocation"))
+
+    def test_minimum_effect_stop_is_auxiliary_and_stops(self):
+        rule = copy.deepcopy(self.item["rule"])
+        rule["bounds"][0]["max"] = 0.80  # W10 median 0.8177 now above the minimum effect
+        ev = self._score(rule)
+        self.assertEqual(ev.verdict, "STOP")
+        self.assertTrue(all(g.kind == "auxiliary" for g in ev.failed))
+
+    def test_loss_and_primary_guard_keep_their_kinds(self):
+        rule = {"bounds": [
+            {"rule": 1, "corpus": "random", "threads": 10, "metric": "wall", "stat": "point", "max": 1.0,
+             "kind": "loss", "on_fail": "FAIL"},
+            {"rule": 2, "corpus": "text", "threads": 4, "metric": "wall", "stat": "point", "max": 1.0,
+             "kind": "guard", "on_fail": "FAIL"},
+            {"rule": 3, "corpus": "random", "threads": 10, "metric": "wall", "stat": "point", "max": 1.01,
+             "kind": "guard", "on_fail": "FAIL"}]}
+        kinds = [g.kind for g in self._score(rule).failed]
+        self.assertEqual(kinds, ["secondary-timing", "other", "auxiliary"])
+
+    def test_unverifiable_inputs_are_incomplete_never_partly_read(self):
+        def drop(plan, recs):
+            recs[1]["samples"].pop()
+        def foreign_hash(plan, recs):
+            recs[0]["samples"][0]["hash"] = "0" * 16
+        for mutate in (drop, foreign_hash):
+            ev = self._score(mutate=mutate)
+            self.assertEqual(ev.verdict, "INCOMPLETE", mutate.__name__)
+            self.assertEqual(ev.cells, ())
+        bad = {"bounds": [{"rule": 9, "corpus": "pattern", "threads": 10, "metric": "wall", "stat": "point",
+                           "max": 1.0, "kind": "loss", "on_fail": "FAIL"}]}
+        self.assertEqual(self._score(bad).verdict, "INCOMPLETE")
+        mib = {"bounds": [{"rule": 9, "corpus": "text", "threads": 4, "metric": "wall", "stat": "mib_spread",
+                           "max": 1.0, "kind": "memory", "on_fail": "FAIL"}]}
+        self.assertEqual(self._score(mib).verdict, "INCOMPLETE")
+
+    def test_tampered_bundle_is_unverified(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FIX, tmp / "fix")
+            m = json.loads((tmp / "fix" / "manifest.json").read_text())
+            m["items"] = [i for i in m["items"] if i["source"] == "#3255 r1"]
+            m["items"][0]["pin"] = "f" * 40
+            (tmp / "fix" / "manifest.json").write_text(json.dumps(m))
+            (ev, _), = pt.load_manifest(tmp / "fix")
+            self.assertIs(ev.verified, False)
+            bundle = tmp / "fix" / self.item["files"]["bundle"][0]
+            bundle.write_bytes(bundle.read_bytes() + b"\0")
+            (ev, _), = pt.load_manifest(tmp / "fix")
+            self.assertEqual((ev.verdict, ev.verified), ("INCOMPLETE", False))
+        finally:
+            shutil.rmtree(tmp)
+
+
+class InvestigationSuccessor(unittest.TestCase):
+    """A production route carried by a programme investigation, read from its lease."""
+
+    CLAIMS = {"decoder-composition": {"status": "open", "programme": True}}
+
+    def route(self, holds, **snap):
+        ev = aux()
+        ctx = ctx_for(ev, successors=[{"claim": INV, "pr": 3294, **snap}])
+        ctx = pt.live_context(ctx, claims=self.CLAIMS, all_holds=holds, live=_live)
+        return ctx, pt.classify(ev, ctx)
+
+    def test_live_hold_suppresses(self):
+        ctx, d = self.route({INV: ("s", {**LEASE, "live": True})})
+        self.assertEqual(ctx.successors[0]["status"], "open")
+        self.assertEqual((d.status, d.action), ("suppressed", f"{INV} held by claude-code; do not duplicate"))
+
+    def test_released_lease_names_its_exact_reentry(self):
+        _ctx, d = self.route({INV: ("s", {**LEASE, "live": False})})
+        self.assertEqual(d.status, "signal")
+        self.assertIn("`frontier.py claim decoder-composition --investigation whole-output-first-touch-production"
+                      " --mechanism decode-parallel-output-assembly", d.action)
+
+    def test_never_acquired_is_unobserved(self):
+        _ctx, d = self.route({})
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("unknown: successor state unobserved", d.action)
+
+    def test_recorded_disposition_is_terminal(self):
+        _ctx, d = self.route({INV: ("s", {**LEASE, "live": True})}, disposition="#3294 merged at abc")
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("(recorded) #3294 merged at abc", " ".join(d.reasons))
+
+    def test_a_double_dash_card_id_without_programme_is_a_card(self):
+        claims = {"decoder-composition": {"status": "open"}}  # not a programme
+        ev = aux()
+        ctx = pt.live_context(ctx_for(ev, successors=[{"claim": INV}]), claims=claims, all_holds={},
+                              live=_live)
+        self.assertNotIn("investigation", ctx.successors[0])
+class MemoryIsWeighed(unittest.TestCase):
+    """PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026: memory economy is weighed."""
+
+    GAIN = cell("wikidata", 10, "wall", 0.818, 0.80, 0.83)  # #3294's substantial primary gain
+
+    def aux(self, **kw):
+        base = dict(source="s", instrument="target", verdict="STOP", candidate=C1819, base="b" * 40,
+                    verified=True, parity=(1, 1), errors_ok=True,
+                    cells=(self.GAIN, cell("text", 4, "rss", 1.14, 1.12, 1.16),
+                           cell("random", 4, "rss", 1.11, 1.10, 1.12)),
+                    failed=(pt.Gate("text", 4, "auxiliary"), pt.Gate("random", 4, "auxiliary")))
+        base.update(kw)
+        return pt.Evidence(**base)
+
+    def test_growth_elsewhere_with_substantial_gain_is_accepted_by_rule(self):
+        d = cl(self.aux())
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "signal"))
+        self.assertTrue(any("peak RSS +14.0% at text/4" in r for r in d.risks))
+        self.assertTrue(any("peak RSS +11.0% at random/4" in r for r in d.risks))
+        rule = [r for r in d.risks if r.startswith("§2 rule 4: accepted by rule")]
+        self.assertEqual(len(rule), 1)
+        self.assertIn("wikidata/10 wall 0.8180", rule[0])
+        self.assertIn("bounded allocation and at most 64 MiB", rule[0])
+
+    def test_measured_absolute_and_bounded_allocation_complete_the_rule(self):
+        d = cl(self.aux(allocation="bounded", rss_mib=((("text", 4, ""), 9.5), (("random", 4, ""), 3.0))))
+        self.assertTrue(any("+9.5 MiB" in r for r in d.risks))
+        self.assertIn("§2 rule 4: accepted by rule given the substantial primary gain "
+                      "wikidata/10 wall 0.8180 [0.8000, 0.8300]", d.risks)
+
+    def test_above_64_mib_or_small_gain_is_the_authors_weighing(self):
+        big = cl(self.aux(rss_mib=((("text", 4, ""), 80.0),)))
+        self.assertTrue(any("above 64 MiB" in r and "text/4" in r for r in big.risks))
+        small = cl(self.aux(cells=(cell("wikidata", 10, "wall", 0.97, 0.96, 0.98),) + self.aux().cells[1:]))
+        self.assertNotEqual(small.status, "none")
+        self.assertTrue(any("no primary wall gain of at least 5%" in r for r in small.risks))
+
+    def test_unbounded_growth_is_still_refused(self):
+        d = cl(self.aux(allocation="unbounded"))
+        self.assertEqual(d.status, "none")
+        self.assertIn("unbounded memory growth", d.reasons[0])
+
+    def test_registered_rss_bounds_are_targets(self):
+        summary = {"verdict": "STOP", "gates": {"text/4 rss <= 1.100": False},
+                   "cells": {"text/4": {"rss_ratio_ci": [1.14, 1.12, 1.16]},
+                             "wikidata/10": {"wall_ratio_ci": [0.818, 0.80, 0.83]}}}
+        ev = pt.from_gate_summary(summary, source="s", candidate=C1819, base="b" * 40,
+                                  parity=(1, 1), verified=True)
+        self.assertEqual(ev.failed, (pt.Gate("text", 4, "auxiliary"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+
+    def test_identity_unchanged_without_allocation_evidence(self):
+        ev = self.aux()
+        self.assertEqual(ev.identity, dataclasses.replace(ev, rss_mib=((("text", 4, ""), 1.0),)).identity)
+        self.assertNotEqual(ev.identity, dataclasses.replace(ev, allocation="bounded").identity)
 
 
 if __name__ == "__main__":

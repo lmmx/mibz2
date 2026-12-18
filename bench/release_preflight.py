@@ -38,6 +38,10 @@ import tarfile
 import tempfile
 import tomllib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_inputs  # noqa: E402
+import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared with the other scorers)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PRIMARY_CORPORA = ("wikidata", "text")
@@ -51,98 +55,32 @@ REQUIRED_CPUS = 20
 
 SECONDARY_FREE_MAX = 1.05
 SECONDARY_TRADEOFF_MAX = 1.10
+# PERFORMANCE-POLICY §2 rule 4 (amended 14 December 2026): peak RSS is a cost to weigh, not a veto.
+# Growth beyond RSS_FREE_MAX is reported; it is accepted by rule given a primary corpus at least
+# RSS_TRADEOFF_MIN_WALL_GAIN faster beyond noise at ANY cell (not necessarily where memory grows)
+# and at most RSS_TRADEOFF_MAX_MB per process. Outside that envelope the policy asks for the
+# integrating author's weighing, which a mechanical gate cannot do: it fails closed, so named.
 RSS_FREE_MAX = 1.10
 RSS_TRADEOFF_MIN_WALL_GAIN = 0.05
-RSS_TRADEOFF_MAX_RATIO_PER_GAIN = 2.0
 RSS_TRADEOFF_MAX_MB = 64.0
 
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
-SEMVER_TAG_RE = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
+# A published release is a stable `vX.Y.Z` (crate) or `py-X.Y.Z` (Python) tag: a release whose
+# crate publication failed but whose Python package shipped (0.5.24: `py-0.5.24` only) is still the
+# previous release users run, so the gate compares against it. Matching aliases are one release
+# (the crate tag preferred); aliases naming different commits are ambiguous and fail closed. This is
+# the same inventory rule as bench/release_scaling.py's `select_releases`.
+SEMVER_TAG_RE = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
 
-# Strict allowlist of demonstrably non-performance-affecting paths (RELEASING §3.5): paths that
-# are not inputs to the published crate's library or the Python wheels' build. The harness
-# (bench/, examples/, benches/; the gate's own code included, which runs from HEAD anyway),
-# tests, research scratch and site config are measured with, never compiled into, the shipped
-# decoder; without them here every queue entry (the
-# preflight's own included) would stale the receipt it serves. Everything outside this
-# allowlist — src/, python/, Cargo.toml, Cargo.lock, pyproject.toml, uv.lock, build.rs,
-# rust-toolchain*, .cargo/, .github/ (CI.yml builds the wheels) other than the check-only
-# workflows below, .just/ and Justfile (Deploy Release runs `just release`, which edits
-# Cargo.toml and Cargo.lock), and unknown paths — is treated as performance-relevant (fail
-# closed).
-#
-# Workflows that build or ship nothing of the crate or the wheels (attribution and frontier
-# checks, routing, ready/hold signals, the docs site): RELEASING §3.5's "verified
-# non-performance metadata". See NON_PERFORMANCE_EXACT.
-CHECK_ONLY_WORKFLOWS = (
-    "no-ai-attribution.yml",
-    "frontier.yml",
-    "channel-routing.yml",
-    "run-signal.yml",
-    "site.yml",
+# A §5c retune can change the recorded worker counts and kernel selection,
+# but the rest of parallel.rs is worker implementation.
+WORKER_TRIM_FILE = "src/parallel.rs"
+WORKER_TRIM_CONSTANTS = (
+    "TRIMMED_WORKERS", "TRIMMED_AT_EIGHT", "TRIMMED_AT_SIX", "TRIMMED_AT_FOUR",
+    "UNPINNED_FROM_TEN", "UNPINNED_AT_SIX", "UNPINNED_AT_FOUR", "UNPINNED_LAZY_FROM",
 )
-NON_PERFORMANCE_PREFIXES = (
-    "docs/",
-    "frontier/",
-    "bench/",
-    "benches/",
-    "examples/",
-    "tests/",
-    "research/",
-    ".claude/",
-)
-NON_PERFORMANCE_EXACT = frozenset(
-    {
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE",
-        "LICENSE-MIT",
-        "LICENSE-APACHE",
-        "CONTRIBUTING.md",
-        "CLAUDE.md",
-        "AGENTS.md",
-        "GEMINI.md",
-        "CHATGPT.md",
-        "zensical.toml",
-        "taplo.toml",
-        ".gitignore",
-        ".editorconfig",
-        "SECURITY.md",
-        "CITATION.cff",
-        # Check-only GitHub workflows: none builds, packages or publishes the crate or the
-        # wheels, so none can change the shipped decoder. Exact files only; the rest
-        # of .github/ (CI.yml builds the wheels, deploy.yml publishes) stays fail-closed, and a
-        # workflow added here must be re-audited whenever it gains a build or publish step.
-        *(f".github/workflows/{name}" for name in CHECK_ONLY_WORKFLOWS),
-    }
-)
-
-# Paths that can change what a worker costs (RELEASING §3.4 / §5c).
-WORKER_COST_PREFIXES = (
-    "src/open/",
-    "src/runs/",
-    "src/cells_",
-)
-WORKER_COST_EXACT = frozenset(
-    {
-        "src/open.rs",
-        "src/cells.rs",
-        "src/coop.rs",
-        "src/parallel.rs",
-        "src/bwt.rs",
-        "src/mtf.rs",
-        "src/rle.rs",
-        "src/block.rs",
-        "src/huff.rs",
-        "src/runs.rs",
-        "src/crc.rs",
-        "src/read.rs",
-        "src/run_fed.rs",
-        "src/bits.rs",
-    }
-)
-TRIM_ONLY_PATHS = frozenset({"src/parallel.rs"})
+MEASUREMENT_CONTRACT = "paired-i9-v1"
 
 DISALLOWED_ENV_PREFIXES = ("CARGO_", "RUST")
 ALLOWED_CARGO_RUST_ENV = re.compile(
@@ -231,46 +169,19 @@ def _git(repo: Path, *args: str, binary: bool = False) -> tuple[int, str | bytes
     return proc.returncode, out
 
 
-def _normalize_path(path: str) -> str:
-    return str(PurePosixPath(path.strip().lstrip("/")))
+# Existing callers use this entry point for their scope reports.
+classify_paths = release_inputs.classify_paths
+CHECK_ONLY_WORKFLOWS = release_inputs.CHECK_ONLY_WORKFLOWS
 
 
-def is_non_performance_path(path: str) -> bool:
-    norm = _normalize_path(path)
-    if norm in NON_PERFORMANCE_EXACT:
-        return True
-    return any(norm.startswith(prefix) for prefix in NON_PERFORMANCE_PREFIXES)
-
-
-def is_worker_cost_path(path: str) -> bool:
-    norm = _normalize_path(path)
-    if norm in WORKER_COST_EXACT:
-        return True
-    return any(norm.startswith(prefix) for prefix in WORKER_COST_PREFIXES)
-
-
-def classify_paths(paths: list[str]) -> dict:
-    """Classify changed repository paths into performance-relevant, worker-cost, and metadata."""
-    perf: list[str] = []
-    worker_cost: list[str] = []
-    non_perf: list[str] = []
-    for raw in paths:
-        if not raw.strip():
-            continue
-        p = _normalize_path(raw)
-        if is_non_performance_path(p):
-            non_perf.append(p)
-        else:
-            perf.append(p)
-            if is_worker_cost_path(p):
-                worker_cost.append(p)
-    return {
-        "performance_relevant": sorted(set(perf)),
-        "worker_cost": sorted(set(worker_cost)),
-        "non_performance": sorted(set(non_perf)),
-        "requires_i9_gate": bool(perf),
-        "requires_recalibration": bool(worker_cost),
-    }
+def _changed_paths(repo: Path, before: str, after: str) -> list[str]:
+    rc, raw = _git(
+        repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z",
+        before, after, "--", binary=True,
+    )
+    if rc or not isinstance(raw, bytes):
+        raise PreflightError(f"cannot diff {before[:12]}..{after[:12]}")
+    return [os.fsdecode(path) for path in raw.split(b"\0") if path]
 
 
 def _parse_lscpu(text: str) -> dict:
@@ -495,7 +406,8 @@ def judge_runs(
 
     # Compute paired cell metrics for candidate vs base
     primary_cells_by_t: dict[int, list[dict]] = {}
-    corpora_with_rss_over_10: set[str] = set()
+    memory_reports: list[str] = []
+    primary_reports: list[str] = []
 
     for corpus in sorted(corpora_seen):
         for t in sorted(threads_by_corpus.get(corpus, set())):
@@ -542,13 +454,27 @@ def judge_runs(
             cells[f"{corpus}:{t}"] = cell
             if corpus in PRIMARY_CORPORA:
                 primary_cells_by_t.setdefault(t, []).append(cell)
-                if wall_lo95 > 1.0:
-                    regressions.append(
-                        f"primary wall regression on {corpus} @ {t}T: "
-                        f"{wall_ratio:.4f} [{wall_lo95:.4f}, {wall_hi95:.4f}] (lo95 > 1.0)"
-                    )
-            if rss_ratio > RSS_FREE_MAX:
-                corpora_with_rss_over_10.add(corpus)
+
+    # Primary wall losses (PERFORMANCE-POLICY.md §2 rule 2, workload-weighted, 14 December 2026):
+    # a Wikidata loss, or a text loss outside the delegated envelope, is a regression (owner-
+    # reserved); a text loss inside the envelope is accepted by rule and reported.
+    primary_status, primary_lines = primary_tradeoff.assess(
+        [
+            {
+                "corpus": c["corpus"],
+                "threads": c["threads"],
+                "point": c["wall_ratio"],
+                "lo": c["wall_lo95"],
+                "hi": c["wall_hi95"],
+            }
+            for c in cells.values()
+            if c["primary"]
+        ]
+    )
+    if primary_status == "owner":
+        regressions.extend(f"primary wall regression: {line}" for line in primary_lines)
+    elif primary_status == "delegated":
+        primary_reports.extend(primary_lines)
 
     # Secondary wall-time trade-off checks (PERFORMANCE-POLICY.md §2 rule 3)
     for cell in cells.values():
@@ -573,37 +499,37 @@ def judge_runs(
                     f"primary wall gain beyond noise at {t}T"
                 )
 
-    # Peak RSS memory policy checks (PERFORMANCE-POLICY.md §2 rule 4)
-    if len(corpora_with_rss_over_10) > 1:
-        memory_failures.append(
-            f"peak RSS grew > 10% on multiple corpora ({', '.join(sorted(corpora_with_rss_over_10))}); "
-            "PERFORMANCE-POLICY §2 rule 4 requires no other corpus > 10%"
-        )
+    # Peak RSS memory policy (PERFORMANCE-POLICY.md §2 rule 4, amended 14 December 2026)
+    substantial = sorted(
+        (c for c in cells.values()
+         if c["primary"] and c["wall_hi95"] < 1.0 and 1.0 - c["wall_ratio"] >= RSS_TRADEOFF_MIN_WALL_GAIN),
+        key=lambda c: c["wall_ratio"],
+    )
     for cell in cells.values():
         if cell["rss_ratio"] <= RSS_FREE_MAX:
             continue
         corpus = cell["corpus"]
         t = cell["threads"]
-        rss_growth = cell["rss_ratio"] - 1.0
-        delta_mb = cell["rss_delta_mb"]
-        if corpus not in PRIMARY_CORPORA:
-            memory_failures.append(
-                f"peak RSS grew {rss_growth * 100:.1f}% on secondary corpus {corpus} @ {t}T (> 10%)"
+        growth = (
+            f"peak RSS grew {(cell['rss_ratio'] - 1.0) * 100:.1f}% "
+            f"({cell['rss_delta_mb']:+.1f} MiB) on {corpus} @ {t}T"
+        )
+        if substantial and cell["rss_delta_mb"] <= RSS_TRADEOFF_MAX_MB:
+            best = substantial[0]
+            memory_reports.append(
+                f"{growth}: accepted by §2 rule 4 (primary gain {best['corpus']} @ {best['threads']}T "
+                f"wall {best['wall_ratio']:.4f} [{best['wall_lo95']:.4f}, {best['wall_hi95']:.4f}]; "
+                f"<= {RSS_TRADEOFF_MAX_MB:.0f} MiB; bounded allocation rests on the adopted changes' PRs)"
             )
             continue
-        wall_gain = 1.0 - cell["wall_ratio"]
-        wall_beyond_noise = cell["wall_hi95"] < 1.0
-        if not (
-            wall_beyond_noise
-            and wall_gain >= RSS_TRADEOFF_MIN_WALL_GAIN
-            and rss_growth <= RSS_TRADEOFF_MAX_RATIO_PER_GAIN * wall_gain
-            and delta_mb <= RSS_TRADEOFF_MAX_MB
-        ):
-            memory_failures.append(
-                f"peak RSS grew {rss_growth * 100:.1f}% (+{delta_mb:.1f} MB) on {corpus} @ {t}T "
-                f"outside PERFORMANCE-POLICY §2 rule 4 (wall ratio {cell['wall_ratio']:.4f} "
-                f"[{cell['wall_lo95']:.4f}, {cell['wall_hi95']:.4f}])"
-            )
+        why = (
+            f"above {RSS_TRADEOFF_MAX_MB:.0f} MiB per process" if substantial
+            else f"no primary corpus >= {RSS_TRADEOFF_MIN_WALL_GAIN:.0%} faster beyond noise at any cell"
+        )
+        memory_failures.append(
+            f"{growth}, {why}: outside §2 rule 4's accepted-by-rule envelope; needs the integrating "
+            "author's weighing (PERFORMANCE-POLICY §2 rule 4), which this gate cannot make"
+        )
 
     # Corrective recovery check against last known good tag (RELEASING §3.5)
     norm_recovery_cells = [(c, int(t)) for c, t in recovery_cells]
@@ -664,6 +590,8 @@ def judge_runs(
         "recovery_failures": recovery_failures,
         "secondary_failures": secondary_failures,
         "memory_failures": memory_failures,
+        "memory_reports": memory_reports,
+        "primary_reports": primary_reports,
         "cells": cells,
         "recovery": recovery_report,
     }
@@ -715,9 +643,10 @@ def _read_bundle_members(bundle_path: Path) -> tuple[dict[str, bytes], str, list
     problems: list[str] = []
     if not bundle_path.exists():
         return {}, "", [f"bundle does not exist: {bundle_path}"]
+    names = {"commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl", "outcome.txt"}
     if bundle_path.is_dir():
         members: dict[str, bytes] = {}
-        for name in ("commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl"):
+        for name in names:
             p = bundle_path / name
             if p.is_file():
                 members[name] = p.read_bytes()
@@ -733,7 +662,10 @@ def _read_bundle_members(bundle_path: Path) -> tuple[dict[str, bytes], str, list
                     continue
                 parts = PurePosixPath(ti.name).parts
                 rel = "/".join(parts[1:]) if len(parts) >= 2 else parts[0]
-                if rel in ("commits.txt", "lscpu.txt", "env.json", "inputs.txt", "runs.jsonl"):
+                if rel in names:
+                    if rel in members:
+                        problems.append(f"duplicate bundle member {rel!r}")
+                        continue
                     fh = tf.extractfile(ti)
                     if fh is not None:
                         members[rel] = fh.read()
@@ -824,6 +756,15 @@ def judge_bundle(
                 f"bundle recovery_base SHA {rec_sha!r} != expected last known good {expected_recovery_base}"
             )
 
+    build_inputs = _parse_kv_lines(members["inputs.txt"].decode("utf-8", errors="replace"))
+    contract = build_inputs.get("measurement_contract")  # absent on legacy bundles
+    if contract and contract != MEASUREMENT_CONTRACT:
+        problems.append(f"unknown measurement contract {contract!r}")
+    runner_commit = build_inputs.get("runner_commit", "")
+    if contract and not SHA40_RE.fullmatch(runner_commit):
+        problems.append("measurement contract is missing the full runner commit")
+    recorded_outcome = members.get("outcome.txt", b"").decode("utf-8", errors="replace").strip()
+
     # Parse runs.jsonl
     rows: list[dict] = []
     unreadable: list[int] = []
@@ -853,71 +794,104 @@ def judge_bundle(
         "candidate": cand_sha,
         "base": base_sha,
         "recovery_base": rec_sha or None,
+        "measurement_contract": contract,
+        "runner_commit": runner_commit,
+        "recorded_outcome": recorded_outcome,
         "problems": all_problems,
         "regressions": run_verdict["regressions"],
         "recovery_failures": run_verdict["recovery_failures"],
         "secondary_failures": run_verdict["secondary_failures"],
         "memory_failures": run_verdict["memory_failures"],
+        "memory_reports": run_verdict.get("memory_reports", []),
+        "primary_reports": run_verdict.get("primary_reports", []),
         "parity_ok": run_verdict["parity_ok"],
         "cells": run_verdict["cells"],
         "recovery": run_verdict["recovery"],
     }
 
 
-def _sorted_release_tags(repo: Path) -> list[tuple[tuple[int, int, int], str, str]]:
-    rc, out = _git(repo, "tag", "-l", "v*")
+def _release_inventory(
+    repo: Path,
+) -> tuple[list[tuple[tuple[int, int, int], str, str]], set[tuple[int, int, int]]]:
+    """Published releases, newest first, one entry per version, and the conflicting versions."""
+    rc, out = _git(repo, "tag", "-l", "v*", "py-*")
     if rc != 0 or not isinstance(out, str):
-        return []
-    found: list[tuple[tuple[int, int, int], str, str]] = []
-    for tag in out.splitlines():
-        m = SEMVER_TAG_RE.fullmatch(tag.strip())
+        return [], set()
+    releases: dict[tuple[int, int, int], tuple[str, str]] = {}
+    conflicts: set[tuple[int, int, int]] = set()
+    for tag in sorted(t.strip() for t in out.splitlines()):
+        m = SEMVER_TAG_RE.fullmatch(tag)
         if not m:
             continue
         rc2, sha = _git(repo, "rev-parse", "--verify", f"{tag}^{{commit}}")
-        if rc2 == 0 and isinstance(sha, str) and SHA40_RE.fullmatch(sha):
-            found.append(((int(m.group(1)), int(m.group(2)), int(m.group(3))), tag, sha))
+        if rc2 != 0 or not isinstance(sha, str) or not SHA40_RE.fullmatch(sha):
+            continue
+        version = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if version in releases and releases[version][1] != sha:
+            conflicts.add(version)
+            continue
+        # The crate tag is preferred when both aliases name the same commit.
+        if version not in releases or tag.startswith("v"):
+            releases[version] = tag, sha
+    found = [(v, tag, sha) for v, (tag, sha) in releases.items()]
     found.sort(key=lambda x: x[0], reverse=True)
-    return found
+    return found, conflicts
+
+
+def _sorted_release_tags(repo: Path) -> list[tuple[tuple[int, int, int], str, str]]:
+    return _release_inventory(repo)[0]
 
 
 def resolve_previous_release_tag(
     repo: Path, head_sha: str, *, base_tag: str | None = None
 ) -> tuple[str | None, str | None, str | None]:
-    """Resolve the previous published `vX.Y.Z` tag and its 40-hex commit SHA."""
+    """Resolve the previous published release tag (`vX.Y.Z` or `py-X.Y.Z`) and its commit SHA."""
     if base_tag:
         if not SEMVER_TAG_RE.fullmatch(base_tag):
-            return None, None, f"base tag {base_tag!r} is not a published vX.Y.Z semver tag"
+            return None, None, f"base tag {base_tag!r} is not a published vX.Y.Z or py-X.Y.Z tag"
         rc, sha = _git(repo, "rev-parse", "--verify", f"{base_tag}^{{commit}}")
         if rc != 0 or not isinstance(sha, str) or not SHA40_RE.fullmatch(sha):
             return None, None, f"cannot resolve base tag {base_tag!r}"
         return base_tag, sha, None
 
-    tags = _sorted_release_tags(repo)
+    tags, conflicts = _release_inventory(repo)
     if not tags:
-        return None, None, "no published vX.Y.Z release tag found"
+        return None, None, "no published vX.Y.Z or py-X.Y.Z release tag found"
+
+    def chosen(version, tag, sha):
+        if version in conflicts:
+            return None, None, f"release {'.'.join(map(str, version))} has conflicting v/py tag commits"
+        return tag, sha, None
 
     rc_sh, sh_out = _git(repo, "rev-parse", "--is-shallow-repository")
     is_shallow = rc_sh == 0 and sh_out == "true"
 
+    # A conflicted version fails closed as soon as it is reached, newest first: the stored alias
+    # may not be an ancestor while the other is, so skipping it would silently pick an older
+    # release.
     if not is_shallow:
-        for _, tag, sha in tags:
+        for version, tag, sha in tags:
+            if version in conflicts:
+                return chosen(version, tag, sha)
             if sha == head_sha:
                 continue
             rc_anc, _ = _git(repo, "merge-base", "--is-ancestor", sha, head_sha)
             if rc_anc == 0:
-                return tag, sha, None
+                return chosen(version, tag, sha)
 
-    for _, tag, sha in tags:
+    for version, tag, sha in tags:
+        if version in conflicts:
+            return chosen(version, tag, sha)
         if sha != head_sha:
-            return tag, sha, None
-    return None, None, "no published vX.Y.Z release tag earlier than HEAD"
+            return chosen(version, tag, sha)
+    return None, None, "no published vX.Y.Z or py-X.Y.Z release tag earlier than HEAD"
 
 
 def detect_known_regression(
     repo: Path, base_tag: str, base_sha: str, *, head_ref: str = "HEAD"
 ) -> dict | None:
     """Detect if `base_tag` has a recorded primary regression in `bench/release-scaling/`."""
-    target_ver = base_tag.lstrip("v")
+    target_ver = re.sub(r"^(?:v|py-)", "", base_tag)
     rc, listing = _git(
         repo, "ls-tree", "-r", "--name-only", head_ref, "--", "bench/release-scaling"
     )
@@ -1054,11 +1028,12 @@ def find_owner_exception(
         if waiver_cand == head_sha:
             return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
         if repo is not None:
-            rc_d, diff_out = _git(repo, "diff", "--name-only", waiver_cand, head_sha)
-            if rc_d == 0 and isinstance(diff_out, str):
-                changed = [p for p in diff_out.splitlines() if p.strip()]
-                if changed and all(is_non_performance_path(p) for p in changed):
-                    return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
+            try:
+                changed = _changed_paths(repo, waiver_cand, head_sha)
+            except PreflightError:
+                continue
+            if not classify_paths(changed)["performance_relevant"]:
+                return {"heading": heading, "candidate": waiver_cand, "base": waiver_base}
     return None
 
 
@@ -1075,16 +1050,21 @@ def _parse_receipt_fields(text: str) -> dict[str, str]:
 
 def find_preflight_receipts(repo: Path, head_ref: str = "HEAD") -> list[dict]:
     """Read committed preflight receipts from `frontier/deltas/*.md` at `head_ref`."""
-    rc, listing = _git(repo, "ls-tree", "-r", "--name-only", head_ref, "--", "frontier/deltas")
-    if rc != 0 or not isinstance(listing, str) or not listing:
+    rc, listing = _git(
+        repo, "grep", "-l", "-F", "preflight_candidate", head_ref, "--", "frontier/deltas",
+    )
+    if rc == 1:
         return []
+    if rc != 0 or not isinstance(listing, str):
+        raise PreflightError("cannot read committed preflight receipts")
     receipts: list[dict] = []
-    for rel in sorted(listing.splitlines(), reverse=True):
+    for entry in sorted(listing.splitlines(), reverse=True):
+        rel = entry.removeprefix(head_ref + ":")
         if not rel.endswith(".md") or rel.endswith("/README.md"):
             continue
         rc_s, body = _git(repo, "show", f"{head_ref}:{rel}")
         if rc_s != 0 or not isinstance(body, str):
-            continue
+            raise PreflightError(f"cannot read committed preflight receipt {rel}")
         fields = _parse_receipt_fields(body)
         if fields:
             fields["_path"] = rel
@@ -1114,6 +1094,63 @@ def _live_release_needs_louis(repo: Path, head_ref: str = "HEAD") -> list[str]:
         ):
             blocked.append(f"{data.get('id', name)}: needs_louis={data['needs_louis']!r}")
     return blocked
+
+
+def _pinned_release_claim(repo: Path, records_ref: str, candidate: str, tag: str, bump: str) -> list[str]:
+    """Bind publication to the current release claim and any recorded supersession."""
+    match = SEMVER_TAG_RE.fullmatch(tag)
+    assert match is not None
+    version = list(map(int, match.groups()))
+    index = {"major": 0, "minor": 1, "patch": 2}[bump]
+    version[index] += 1
+    version[index + 1:] = [0] * (2 - index)
+    previous_version = ".".join(match.groups())
+    for manifest, field in (("Cargo.toml", "package"), ("pyproject.toml", "project")):
+        rc, source = _git(repo, "show", f"{candidate}:{manifest}")
+        if rc or not isinstance(source, str):
+            return [f"cannot read {manifest} at {candidate}"]
+        try:
+            recorded_version = tomllib.loads(source)[field]["version"]
+        except (KeyError, tomllib.TOMLDecodeError) as exc:
+            return [f"cannot read version from {manifest} at {candidate}: {exc}"]
+        if recorded_version != previous_version:
+            return [f"{manifest} at {candidate} must carry the base version {previous_version}"]
+    expected = "release-" + "-".join(map(str, version))
+    rc, paths = _git(
+        repo, "ls-tree", "-r", "--name-only", records_ref, "--",
+        "frontier/claims",
+    )
+    if rc or not isinstance(paths, str):
+        return [f"cannot read {expected} claims from master"]
+
+    live_claims = []
+    for path in paths.splitlines():
+        claim = PurePosixPath(path).stem
+        if not path.endswith(".toml") or not (claim == expected or claim.startswith(expected + "-")):
+            continue
+        rc, body = _git(repo, "show", f"{records_ref}:{path}")
+        if rc or not isinstance(body, str):
+            return [f"cannot read {claim} claim from master"]
+        try:
+            data = tomllib.loads(body)
+        except tomllib.TOMLDecodeError as exc:
+            return [f"cannot parse {claim} claim: {exc}"]
+        if data.get("id") != claim:
+            return [f"{path} has an unexpected claim id"]
+        if data.get("kind", "ops") == "ops" and data.get("status") not in ("done", "dropped"):
+            live_claims.append(data)
+    if len(live_claims) != 1:
+        return [f"expected one active publication claim for {expected}; found {len(live_claims)}"]
+    data = live_claims[0]
+    claim = data["id"]
+    if data.get("status") != "open":
+        return [f"{claim} must be open to publish"]
+    if data.get("needs_louis"):
+        return [f"{claim} has unresolved needs_louis: {data['needs_louis']!r}"]
+    active_pin = data.get("candidate_pin")
+    if active_pin and active_pin != candidate:
+        return [f"{claim} pins {active_pin}, not the dispatched candidate {candidate}"]
+    return []
 
 
 def _parse_recovery_cells(spec: str) -> list[tuple[str, int]]:
@@ -1147,6 +1184,26 @@ def _ensure_commit_present(repo: Path, remote: str, sha: str, *, fetch: bool) ->
     _git(repo, "fetch", "-q", "--no-tags", remote, sha)
     rc3, _ = _git(repo, "cat-file", "-e", f"{sha}^{{commit}}")
     return rc3 == 0
+
+
+def _only_trim_parameters_changed(repo: Path, before: str, after: str) -> bool:
+    """Allow the measured trim parameters to change, keeping worker code exact."""
+    constant = re.compile(
+        rf"(?m)^(pub const (?:{'|'.join(WORKER_TRIM_CONSTANTS)}): usize = )\d+(;)$"
+    )
+    arms = re.compile(r"(?ms)^fn (?:trim_cell|unpinned_cell)\(.*?^}")
+    selection = re.compile(r"(some\(\(\s*(?:[0-9]+|[A-Z_]+|t), )(?:true|false)(\)\))", re.I)
+
+    def without_trims(source: str) -> str:
+        source = constant.sub(r"\g<1>COUNT\2", source)
+        return arms.sub(lambda match: selection.sub(r"\g<1>LAZY\2", match[0]), source)
+
+    rc_old, old = _git(repo, "show", f"{before}:{WORKER_TRIM_FILE}")
+    rc_new, new = _git(repo, "show", f"{after}:{WORKER_TRIM_FILE}")
+    return (
+        rc_old == rc_new == 0 and isinstance(old, str) and isinstance(new, str)
+        and without_trims(old) == without_trims(new)
+    )
 
 
 def _check_recalibration_5c(
@@ -1201,21 +1258,21 @@ def _check_recalibration_5c(
         return problems
 
     # Verify no non-trim worker-cost files changed AFTER recalibration
-    rc_d, diff_out = _git(repo, "diff", "--name-only", recal_commit, candidate_sha)
-    if rc_d != 0 or not isinstance(diff_out, str):
+    try:
+        changed = _changed_paths(repo, recal_commit, candidate_sha)
+    except PreflightError:
         problems.append(
             f"cannot verify §5c recalibration freshness between {recal_commit[:8]} and {candidate_sha[:8]}"
         )
         return problems
-    post_recal_changed = [p for p in diff_out.splitlines() if p.strip()]
-    stale_worker_changes = [
-        p
-        for p in post_recal_changed
-        if not is_non_performance_path(p) and _normalize_path(p) not in TRIM_ONLY_PATHS
-    ]
+    stale_worker_changes = classify_paths(changed)["worker_cost"]
+    if WORKER_TRIM_FILE in stale_worker_changes and _only_trim_parameters_changed(
+        repo, recal_commit, candidate_sha
+    ):
+        stale_worker_changes.remove(WORKER_TRIM_FILE)
     if stale_worker_changes:
         problems.append(
-            f"§5c recalibration at {recal_commit[:8]} is stale: performance/worker-cost files changed "
+            f"§5c recalibration at {recal_commit[:8]} is stale: worker-cost inputs changed "
             f"after recalibration ({', '.join(stale_worker_changes[:5])})"
         )
     return problems
@@ -1276,6 +1333,8 @@ def verify_release(
     remote: str = "origin",
     head_ref: str = "HEAD",
     expected_head: str | None = None,
+    candidate: str | None = None,
+    bump: str = "patch",
     base_tag: str | None = None,
     fetch: bool = True,
 ) -> dict:
@@ -1300,7 +1359,8 @@ def verify_release(
     if rc_st != 0 or (isinstance(status_out, str) and status_out.strip()):
         problems.append("working tree is not clean (uncommitted changes or untracked files)")
 
-    # 2. Fetch origin/master & v* tags shallow-safely and guard against master advancing (race)
+    # 2. The workflow checkout identifies the control code. The candidate
+    # identifies the tree to ship. Read evidence/holds from one master snapshot.
     if fetch:
         rc_fm, fm_out = _git(
             repo,
@@ -1312,41 +1372,56 @@ def verify_release(
         )
         if rc_fm != 0:
             problems.append(f"cannot fetch {remote}/master: {fm_out}")
-        rc_ft, ft_out = _git(repo, "fetch", "-q", remote, "+refs/tags/v*:refs/tags/v*")
+        rc_ft, ft_out = _git(repo, "fetch", "-q", remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
         if rc_ft != 0:
             problems.append(f"cannot fetch release tags from {remote}: {ft_out}")
 
     rc_m, master_sha = _git(
         repo, "rev-parse", "--verify", f"refs/remotes/{remote}/master^{{commit}}"
     )
+    if expected_head is not None and expected_head != head_sha:
+        problems.append(f"dispatch checkout mismatch: expected {expected_head!r}, got {head_sha}")
+    records_ref = head_sha
     if rc_m != 0 or not isinstance(master_sha, str) or not SHA40_RE.fullmatch(master_sha):
         problems.append(f"cannot resolve {remote}/master")
-    else:
+    elif candidate is None:
+        # Compatibility for the legacy, branch-mutating release recipes.
         if head_sha != master_sha:
             problems.append(
-                f"master race detected: HEAD ({head_sha[:8]}) != {remote}/master ({master_sha[:8]}); "
-                "master advanced before/during dispatch"
+                f"master race: HEAD ({head_sha[:8]}) != {remote}/master ({master_sha[:8]})"
             )
-        if expected_head:
-            if not SHA40_RE.fullmatch(expected_head):
-                problems.append(f"invalid --expected-head SHA: {expected_head!r}")
-            elif expected_head != head_sha or expected_head != master_sha:
-                problems.append(
-                    f"dispatch race: expected head {expected_head[:8]} != HEAD {head_sha[:8]} / "
-                    f"{remote}/master {master_sha[:8]}"
-                )
+    else:
+        records_ref = master_sha
+        if _git(repo, "merge-base", "--is-ancestor", head_sha, master_sha)[0] != 0:
+            problems.append(f"dispatch checkout {head_sha} is not on {remote}/master")
+        if not SHA40_RE.fullmatch(candidate):
+            problems.append("release candidate must be a full 40-hex commit SHA")
+        elif _git(repo, "merge-base", "--is-ancestor", candidate, master_sha)[0] != 0:
+            problems.append(f"candidate {candidate} is not on {remote}/master")
+        else:
+            head_sha = candidate
 
-    # 3. Resolve exact previous published vX.Y.Z tag
-    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(
-        repo, head_sha, base_tag=base_tag
-    )
+    # 3. Publish against the current stable release only. A newer release is
+    # an eligibility change even when the older physical result is still valid.
+    resolved_tag, base_sha, tag_err = resolve_previous_release_tag(repo, head_sha, base_tag=base_tag)
     if tag_err or not resolved_tag or not base_sha:
         problems.append(tag_err or "cannot resolve previous release tag")
+    elif candidate is not None:
+        tags, conflicts = _release_inventory(repo)
+        if not tags or base_sha != tags[0][2] or tags[0][0] in conflicts:
+            problems.append("candidate is not based on the latest unambiguous stable release")
+        elif _git(repo, "merge-base", "--is-ancestor", base_sha, head_sha)[0] != 0:
+            problems.append("candidate must include the previous release's version commit")
 
-    # 4. Block if any live release-* claim carries unresolved needs_louis
-    needs_louis_blockers = _live_release_needs_louis(repo, head_ref=head_ref)
-    for b in needs_louis_blockers:
-        problems.append(f"live release claim has unresolved needs_louis: {b}")
+    # 4. Read the release's live eligibility from the same committed snapshot
+    # as its receipts. Retain the legacy owner-check for branch-mutating recipes.
+    if candidate is None:
+        for blocker in _live_release_needs_louis(repo, head_ref=records_ref):
+            problems.append(f"live release claim has unresolved needs_louis: {blocker}")
+    elif bump not in ("patch", "minor", "major"):
+        problems.append(f"unsupported release bump: {bump!r}")
+    elif resolved_tag and not problems:
+        problems.extend(_pinned_release_claim(repo, records_ref, head_sha, resolved_tag, bump))
 
     if problems or not resolved_tag or not base_sha:
         return {
@@ -1371,19 +1446,18 @@ def verify_release(
             "base_tag": resolved_tag,
             "base_sha": base_sha,
         }
-    rc_diff, diff_out = _git(repo, "diff", "--name-only", base_sha, head_sha)
-    if rc_diff != 0 or not isinstance(diff_out, str):
-        msg = f"cannot compute diff {resolved_tag}..HEAD: {diff_out}"
+    try:
+        changed = _changed_paths(repo, base_sha, head_sha)
+    except PreflightError as exc:
         return {
             "allowed": False,
             "mode": "rejected",
-            "reason": msg,
-            "problems": [msg],
+            "reason": str(exc),
+            "problems": [str(exc)],
             "head": head_sha,
             "base_tag": resolved_tag,
             "base_sha": base_sha,
         }
-    changed = [p for p in diff_out.splitlines() if p.strip()]
     if not changed:
         msg = f"no changes between {resolved_tag} ({base_sha[:8]}) and HEAD ({head_sha[:8]})"
         return {
@@ -1412,7 +1486,7 @@ def verify_release(
         }
 
     # 7. Explicit owner-authorised exception committed in docs/journal/decisions.md (RULES D / E2)
-    rc_dec, dec_text = _git(repo, "show", f"{head_ref}:docs/journal/decisions.md")
+    rc_dec, dec_text = _git(repo, "show", f"{records_ref}:docs/journal/decisions.md")
     if rc_dec == 0 and isinstance(dec_text, str):
         waiver = find_owner_exception(dec_text, head_sha=head_sha, base_sha=base_sha, repo=repo)
         if waiver is not None:
@@ -1429,7 +1503,7 @@ def verify_release(
             }
 
     # 8. Discover read-and-disposed preflight receipt in committed frontier/deltas/*.md
-    all_receipts = find_preflight_receipts(repo, head_ref=head_ref)
+    all_receipts = find_preflight_receipts(repo, head_ref=records_ref)
     matching_receipts: list[dict] = []
     stale_reasons: list[str] = []
     wrong_base_reasons: list[str] = []
@@ -1451,12 +1525,12 @@ def verify_release(
         if not _ensure_commit_present(repo, remote, r_cand, fetch=fetch):
             stale_reasons.append(f"{r['_path']}: candidate commit {r_cand[:8]} unavailable")
             continue
-        rc_rd, rd_out = _git(repo, "diff", "--name-only", r_cand, head_sha)
-        if rc_rd != 0 or not isinstance(rd_out, str):
-            stale_reasons.append(f"{r['_path']}: cannot diff {r_cand[:8]}..HEAD")
+        try:
+            delta_files = _changed_paths(repo, r_cand, head_sha)
+        except PreflightError as exc:
+            stale_reasons.append(f"{r['_path']}: {exc}")
             continue
-        delta_files = [p for p in rd_out.splitlines() if p.strip()]
-        perf_since = [p for p in delta_files if not is_non_performance_path(p)]
+        perf_since = classify_paths(delta_files)["performance_relevant"]
         if not perf_since:
             matching_receipts.append(r)
         else:
@@ -1493,13 +1567,13 @@ def verify_release(
         repo,
         receipt,
         worker_cost_paths=classified["worker_cost"],
-        candidate_sha=cand_sha,
+        candidate_sha=head_sha,
         remote=remote,
         fetch=fetch,
     )
 
     # 10. Auto-detect known regression on base_tag + explicit recovery fields
-    known_reg = detect_known_regression(repo, resolved_tag, base_sha, head_ref=head_ref)
+    known_reg = detect_known_regression(repo, resolved_tag, base_sha, head_ref=records_ref)
     expected_recovery_base: str | None = None
     recovery_cells: list[tuple[str, int]] = []
     if known_reg is not None:
@@ -1526,6 +1600,8 @@ def verify_release(
     ev_commit = receipt.get("preflight_evidence_commit", "")
     bundle_rel = receipt.get("preflight_bundle", "")
     expected_sha = receipt.get("preflight_sha256", "")
+    if not SHA64_RE.fullmatch(expected_sha):
+        recal_problems.append("preflight receipt is missing a valid SHA-256 digest")
 
     with tempfile.TemporaryDirectory(prefix="mibz2-preflight-verify-") as td:
         tar_path, sidecar_sha, ev_problems = _extract_evidence_tarball(
@@ -1561,6 +1637,9 @@ def verify_release(
             require_i9=True,
         )
 
+    recorded_outcome = verdict.get("recorded_outcome")
+    if (verdict.get("measurement_contract") or recorded_outcome) and recorded_outcome != "VALID PASS":
+        recal_problems.append(f"archived measurement outcome is {recorded_outcome or 'missing'}")
     all_probs = (
         recal_problems
         + verdict["problems"]
@@ -1759,6 +1838,12 @@ def _format_markdown(verdict: dict, commits: dict[str, str], text_source: str | 
         + verdict.get("secondary_failures", [])
         + verdict.get("memory_failures", [])
     )
+    if verdict.get("primary_reports"):
+        lines.extend(["", "## Primary wall loss accepted by §2 rule 2's delegated envelope", ""])
+        lines.extend(f"- {item}" for item in verdict["primary_reports"])
+    if verdict.get("memory_reports"):
+        lines.extend(["", "## Peak RSS growth reported (PERFORMANCE-POLICY §2 rule 4)", ""])
+        lines.extend(f"- {item}" for item in verdict["memory_reports"])
     if issues:
         lines.extend(["", "## Failures / problems", ""])
         lines.extend(f"- {item}" for item in issues)
@@ -1781,8 +1866,11 @@ def _cmd_run(args: argparse.Namespace) -> int:
     if rc_st != 0 or (isinstance(st_out, str) and st_out.strip()):
         raise PreflightError("checkout has uncommitted changes or untracked files")
 
-    _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*")
-    cand_ref = args.candidate or "HEAD"
+    _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
+    rc_runner, runner_commit = _git(repo, "rev-parse", "--verify", "HEAD^{commit}")
+    if rc_runner or not isinstance(runner_commit, str) or not SHA40_RE.fullmatch(runner_commit):
+        raise PreflightError("cannot resolve the measurement runner checkout")
+    cand_ref = args.candidate or runner_commit
     rc_c, cand_sha = _git(repo, "rev-parse", "--verify", f"{cand_ref}^{{commit}}")
     if rc_c != 0 or not isinstance(cand_sha, str) or not SHA40_RE.fullmatch(cand_sha):
         raise PreflightError(f"cannot resolve candidate {cand_ref!r}")
@@ -1857,7 +1945,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         corpora_dir.mkdir()
         text_source = generate_corpora(built["candidate"], corpora_dir, out)
 
-        wiki_spec = json.loads((repo / "bench/wikidata.json").read_text(encoding="utf-8"))
+        wiki_spec = json.loads((dirs["candidate"] / "bench/wikidata.json").read_text(encoding="utf-8"))
         win_dir = repo / wiki_spec["windows_dir"]
         if not list(win_dir.glob("*.bin")):
             _git(
@@ -1907,6 +1995,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
         # Record inputs.txt, env.json, lscpu.txt
         inputs_lines = [
+            f"measurement_contract={MEASUREMENT_CONTRACT}",
+            f"runner_commit={runner_commit}",
             "profile=release",
             "features=default",
             "rustflags=",
@@ -1931,6 +2021,22 @@ def _cmd_run(args: argparse.Namespace) -> int:
         (out / "lscpu.txt").write_text(lscpu_txt, encoding="utf-8")
 
         threads = args.threads or ",".join(str(t) for t in _default_thread_grid())
+        # (the settle, from bench/settle_policy.json's pinned family, only where the candidate's
+        # ab has bench 3.10.0's windowed busy gate; an older ab keeps its own 2 s default)
+        import settle_policy  # (run only: the verifier's imports stay as they were)
+
+        policy = settle_policy.load()
+        sec_threads = ",".join(str(t) for t in (1, 8, 10) if t <= (os.cpu_count() or 1)) or "1"
+        settle_primary = settle_policy.ab_args(
+            policy, "pinned", built["candidate"], settle_policy._threads(threads)
+        )
+        settle_secondary = settle_policy.ab_args(
+            policy, "pinned", built["candidate"], settle_policy._threads(sec_threads)
+        )
+        print(settle_policy.describe(policy, "pinned", built["candidate"], None))
+        inputs_lines.append(f"settle_primary={' '.join(settle_primary) or 'ab default'}")
+        inputs_lines.append(f"settle_secondary={' '.join(settle_secondary) or 'ab default'}")
+        (out / "inputs.txt").write_text("\n".join(inputs_lines) + "\n", encoding="utf-8")
         arms = ["mibz2", f"mibz2@{built['base']}"]
         if recovery_base_sha:
             arms.append(f"mibz2@{built['recovery_base']}")
@@ -1955,6 +2061,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 str(args.rounds),
                 "--spread",
                 *hold_args,
+                *settle_primary,
                 *primary_files,
             ],
             check=True,
@@ -1966,7 +2073,6 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 if (corpora_dir / f"{name}.bz2").is_file()
             ]
             if sec_files:
-                sec_threads = ",".join(str(t) for t in (1, 8, 10) if t <= (os.cpu_count() or 1))
                 subprocess.run(
                     [
                         str(built["candidate"]),
@@ -1975,11 +2081,12 @@ def _cmd_run(args: argparse.Namespace) -> int:
                         "--arms",
                         ",".join(arms[:2]),
                         "--threads",
-                        sec_threads or "1",
+                        sec_threads,
                         "--rounds",
                         str(args.rounds),
                         "--spread",
                         *hold_args,
+                        *settle_secondary,
                         *sec_files,
                     ],
                     check=True,
@@ -2027,6 +2134,8 @@ def _cmd_status(args: argparse.Namespace) -> int:
         remote=args.remote,
         head_ref=args.head,
         expected_head=args.expected_head,
+        candidate=args.candidate,
+        bump=args.bump,
         base_tag=args.base_tag,
         fetch=not args.no_fetch,
     )
@@ -2044,12 +2153,63 @@ def _cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_version_bump(repo: Path, before: str, version: str) -> None:
+    """Allow only the expected version edits and changelog in a release commit."""
+    manifests = {"Cargo.toml": "package", "pyproject.toml": "project"}
+    locks = {
+        "Cargo.lock",
+        "uv.lock",
+        "bench/alternatives/Cargo.lock",
+        "bench/moonshot/Cargo.lock",
+        "bench/composition-transfer/driver/Cargo.lock",
+    }
+    rc, raw = _git(repo, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", before, "--", binary=True)
+    if rc or not isinstance(raw, bytes):
+        raise PreflightError(f"cannot inspect the version bump against {before}")
+    changed = {os.fsdecode(path) for path in raw.split(b"\0") if path}
+    unexpected = changed - manifests.keys() - locks - {"CHANGELOG.md"}
+    if unexpected:
+        raise PreflightError(f"version bump changed other inputs: {', '.join(sorted(unexpected))}")
+
+    for path in sorted(manifests.keys() | (locks & changed)):
+        rc_old, old_text = _git(repo, "show", f"{before}:{path}")
+        if rc_old or not isinstance(old_text, str):
+            raise PreflightError(f"cannot read {path} before version bump")
+        old = tomllib.loads(old_text)
+        new = tomllib.loads((repo / path).read_text(encoding="utf-8"))
+        if path in manifests:
+            field = manifests[path]
+            if new[field].get("version") != version:
+                raise PreflightError(f"{path} does not have release version {version}")
+            new[field]["version"] = old[field]["version"]
+        else:
+            previous_versions = [
+                pkg["version"] for pkg in old["package"]
+                if pkg["name"] == "mibz2" and "source" not in pkg
+            ]
+            for pkg in new["package"]:
+                local = pkg.get("source") in (None, {"editable": "."}, {"virtual": "."})
+                if pkg["name"] == "mibz2" and local:
+                    if path == "uv.lock":
+                        previous_versions = [
+                            item["version"] for item in old["package"]
+                            if item["name"] == "mibz2" and item.get("source") == pkg.get("source")
+                        ]
+                    if len(previous_versions) != 1 or pkg.get("version") != version:
+                        raise PreflightError(f"{path} has an unexpected local mibz2 version")
+                    pkg["version"] = previous_versions[0]
+        if new != old:
+            raise PreflightError(f"{path} changed inputs beyond the package version")
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     res = verify_release(
         Path(args.repo),
         remote=args.remote,
         head_ref=args.head,
         expected_head=args.expected_head,
+        candidate=args.candidate,
+        bump=args.bump,
         base_tag=args.base_tag,
         fetch=not args.no_fetch,
     )
@@ -2110,6 +2270,8 @@ def main(argv: list[str] | None = None) -> int:
     p_verify.add_argument("--remote", default="origin")
     p_verify.add_argument("--head", default="HEAD")
     p_verify.add_argument("--expected-head", default=None)
+    p_verify.add_argument("--candidate", help="Exact release candidate already accepted on master")
+    p_verify.add_argument("--bump", choices=("patch", "minor", "major"), default="patch")
     p_verify.add_argument("--base-tag", default=None)
     p_verify.add_argument("--no-fetch", action="store_true")
     p_verify.add_argument("--json", action="store_true")
@@ -2119,6 +2281,8 @@ def main(argv: list[str] | None = None) -> int:
     p_status.add_argument("--remote", default="origin")
     p_status.add_argument("--head", default="HEAD")
     p_status.add_argument("--expected-head", default=None)
+    p_status.add_argument("--candidate", help="Exact release candidate already accepted on master")
+    p_status.add_argument("--bump", choices=("patch", "minor", "major"), default="patch")
     p_status.add_argument("--base-tag", default=None)
     p_status.add_argument("--no-fetch", action="store_true")
     p_status.add_argument("--json", action="store_true")
@@ -2149,9 +2313,25 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--threads", default="")
     p_run.add_argument("--no-secondary", action="store_true")
 
+    p_version = sub.add_parser("check-version-bump", help="Check version-only release changes")
+    p_version.add_argument("version")
+    p_version.add_argument("--repo", type=Path, default=Path.cwd())
+    p_version.add_argument("--before", default="HEAD")
+
     args = ap.parse_args(argv)
+    if args.cmd == "check-version-bump":
+        try:
+            check_version_bump(args.repo, args.before, args.version)
+        except (PreflightError, OSError, KeyError, ValueError) as exc:
+            print(f"release version check rejected: {exc}", file=sys.stderr)
+            return 1
+        return 0
     if args.cmd == "verify":
-        return _cmd_verify(args)
+        try:
+            return _cmd_verify(args)
+        except PreflightError as exc:
+            print(f"release-preflight REJECTED: {exc}", file=sys.stderr)
+            return 1
     if args.cmd == "status":
         return _cmd_status(args)
     if args.cmd == "judge":

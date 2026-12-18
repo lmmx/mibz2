@@ -1,0 +1,24 @@
+   Compiling rauzy-g2-labelled-constructor v0.1.0 (/workspace/peers/20261208T185857Z-245967-1b/research/permutation-constructor-probes/rauzy-g2-labelled-constructor)
+    Finished `release` profile [optimized] target(s) in 4.88s
+     Running unittests src/lib.rs (research/permutation-constructor-probes/rauzy-g2-labelled-constructor/target/release/deps/rauzy_g2_labelled_constructor-df428ed1e60e52b8)
+
+running 3 tests
+test tests::rejected_inputs ... ok
+test tests::deterministic_guards ... ok
+exhaustive checks=79516
+test tests::exhaustive_all_columns_and_marks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running unittests src/main.rs (research/permutation-constructor-probes/rauzy-g2-labelled-constructor/target/release/deps/rauzy_g2_labelled_constructor-e8e0f4d328171777)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rauzy_g2_labelled_constructor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

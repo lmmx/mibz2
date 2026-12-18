@@ -1,0 +1,13 @@
+claim: decoder-composition--open-first-pass-construction
+by: antigravity
+outcome: done
+evidence: [report](../../research/composition-probes/open-first-pass-construction/README.md), [protocol](../../research/composition-probes/open-first-pass-construction/PROTOCOL.md), [findings](../../research/composition-probes/open-first-pass-construction/findings.tsv), [default paired log](../../research/composition-probes/open-first-pass-construction/results/paired_default_pool_reader_x4.txt), [JCC-32B paired log](../../research/composition-probes/open-first-pass-construction/results/paired_jcc_pool_reader_x4.txt)
+verdict: partial
+
+Stage 0 census on all 233 Open blocks of canonical `wikidata.bz2` (209.7 MB) quantified two coupled costs in Open's first pass and output buffer lifetime: chunked `OutQ16` allocates 40,310 2 KiB chunks (29.4 MiB / 126 KiB/block wasted slack) with 40,604 `push_slow` calls and a 16.32M-record `records_injective` pass, while `src/pooled.rs` lets 198 short blocks truncate recycled ~900 KiB buffers so `out.resize(n + 16, 0)` re-zeroes 87–158 MB per decode.
+
+Composing 1-pass guarded flat `OutQ` (`a5_flat_fused`: cold-path `total > 16` thick-row counting inside `runs::front_avx2*` keeping `[u32; 256]` `cnt` register-hoisted, `O(256)` injectivity, +34 B per-byte bucket guards enabling a 3-op branchless `write_iota16` loop with zero chunks/refills/+118 KiB dead tail) with large-vs-small buffer-class preservation in `src/pooled.rs` (`a4_zerofill`, `#![forbid(unsafe_code)]`) cuts `out` zero-fill by 91–98%, Open Pass 1 by 17–20%, Wire by 11%, and minor page faults by 15–22%. On full `lto = "fat"` 2-vCPU VM paired confirmation (`wikidata_x4.bz2`, 838.8 MB, `pool_reader 2W`, 10 rounds each), `a6_composed` vs unmodified shipped OSF yields wall `0.9356 [0.8404, 1.0415]` / CPU `0.9587 [0.9186, 1.0005]` (`9W/1T/0L`) on default and wall `0.9576 [0.9140, 1.0033]` (`9/10`) / CPU `0.9776 [0.9559, 0.9998]` (`9/10`, CI wholly `< 1.0`) on `JCC-32B`, with `1.0001×` RSS. Negative results preserved: 2-pass flat `OutQ`, 16 KiB L1 software staging, `[u64; 256]` SWAR counters (+28.5% `runs_front` from spilling `STEPS`), and `w == 1` singleton branching (+27.4% `pass1`) all lose.
+
+Exactness verified: `edges[0..m]` XOR digest `0x5bb74a854825cf5f` across 233/233 Open blocks, `55/55` `open::`, `19/19` `runs::`, `2/2` `pooled::` unit tests, 5/5 off-Wikidata guard corpora, and malformed stream parity. Zero edits to root `src/` and zero workstation spend. Next: evaluate `a6_composed` (`a5_flat_fused` + `a4_zerofill`, with B5 scrutiny on the two lines in `front_avx2*`) on the physical i9-10900K at 9–10 concurrent workers once release 0.5.29 and queued pool diagnostics clear.
+
+incidents: none

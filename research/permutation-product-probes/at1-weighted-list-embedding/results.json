@@ -1,0 +1,124 @@
+{
+  "enumeration": [
+    {
+      "cases": 18,
+      "max_runs": 6,
+      "nodes": 2
+    },
+    {
+      "cases": 162,
+      "max_runs": 9,
+      "nodes": 3
+    },
+    {
+      "cases": 1944,
+      "max_runs": 12,
+      "nodes": 4
+    },
+    {
+      "cases": 29160,
+      "max_runs": 15,
+      "nodes": 5
+    }
+  ],
+  "large_compressed_only": {
+    "alphabet": 5,
+    "encoder_counts": {
+      "alphabet_count_entries": 3,
+      "alphabet_prefix_entries": 3,
+      "permutation_validation_entries": 3,
+      "predecessor_entries": 3,
+      "run_emit_calls": 8,
+      "text_order_dependent_hops": 0,
+      "total_weight_entries": 3,
+      "weight_validation_entries": 3
+    },
+    "n": 2000000000000000000000000000002,
+    "node_heads": [
+      0,
+      999999999999999999999999999999,
+      1000000000000000000000000000000
+    ],
+    "primary": 1000000000000000000000000000000,
+    "r": 7,
+    "runs": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        999999999999999999999999999998
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        999999999999999999999999999999
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ]
+  },
+  "status": "PASS",
+  "total_cases": 31284,
+  "trace": {
+    "destination_span": "abcabcy",
+    "primary": 0,
+    "runs": [
+      [
+        "y",
+        1
+      ],
+      [
+        "x",
+        1
+      ],
+      [
+        "c",
+        2
+      ],
+      [
+        "a",
+        4
+      ],
+      [
+        "b",
+        4
+      ],
+      [
+        "c",
+        2
+      ]
+    ],
+    "scalar_counts": {
+      "all_chain_dependent_steps": 14,
+      "expanded_rows": 14,
+      "primary_dependent_steps": 14,
+      "psi_build_rows": 14,
+      "selected_tuple_lookups": 1
+    },
+    "source_span": "abcabcx",
+    "text": "abcabcxabcabcy",
+    "true_cyclic_lcp": 6,
+    "tuple": {
+      "ell": 7,
+      "next": 0,
+      "sa": 7,
+      "source_head": 0,
+      "source_offset": 0
+    }
+  }
+}

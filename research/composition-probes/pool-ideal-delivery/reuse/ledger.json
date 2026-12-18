@@ -1,0 +1,661 @@
+{
+  "x4": "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e",
+  "ledger": "683ced45ff891f178463cfc46077303416e90c311cb93786c8fed341307fc608",
+  "small": 792,
+  "mistakes": 0,
+  "lags_passing": {
+    "hint": 36,
+    "oracle": 36
+  },
+  "continue": true,
+  "rows": [
+    {
+      "lag": 1,
+      "stack": {
+        "potential_fill": 619315200,
+        "allocations": 1,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 819200,
+        "allocations": 2,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 819200,
+        "allocations": 2,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 2,
+      "stack": {
+        "potential_fill": 117964800,
+        "allocations": 2,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 23756800,
+        "allocations": 3,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 23756800,
+        "allocations": 3,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 3,
+      "stack": {
+        "potential_fill": 544768000,
+        "allocations": 3,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 27852800,
+        "allocations": 4,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 27852800,
+        "allocations": 4,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 4,
+      "stack": {
+        "potential_fill": 177766400,
+        "allocations": 4,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 37683200,
+        "allocations": 5,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 37683200,
+        "allocations": 5,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 5,
+      "stack": {
+        "potential_fill": 506265600,
+        "allocations": 5,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 31948800,
+        "allocations": 6,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 31948800,
+        "allocations": 6,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 6,
+      "stack": {
+        "potential_fill": 200704000,
+        "allocations": 6,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 38502400,
+        "allocations": 7,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 38502400,
+        "allocations": 7,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 7,
+      "stack": {
+        "potential_fill": 490700800,
+        "allocations": 7,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 39321600,
+        "allocations": 8,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 39321600,
+        "allocations": 8,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 8,
+      "stack": {
+        "potential_fill": 220364800,
+        "allocations": 8,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 42598400,
+        "allocations": 9,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 42598400,
+        "allocations": 9,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 9,
+      "stack": {
+        "potential_fill": 465305600,
+        "allocations": 9,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 40140800,
+        "allocations": 10,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 40140800,
+        "allocations": 10,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 10,
+      "stack": {
+        "potential_fill": 246579200,
+        "allocations": 10,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 53248000,
+        "allocations": 11,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 53248000,
+        "allocations": 11,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 11,
+      "stack": {
+        "potential_fill": 449740800,
+        "allocations": 11,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 47513600,
+        "allocations": 12,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 47513600,
+        "allocations": 12,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 12,
+      "stack": {
+        "potential_fill": 249856000,
+        "allocations": 12,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 57344000,
+        "allocations": 13,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 57344000,
+        "allocations": 13,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 13,
+      "stack": {
+        "potential_fill": 457113600,
+        "allocations": 13,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 58163200,
+        "allocations": 14,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 58163200,
+        "allocations": 14,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 14,
+      "stack": {
+        "potential_fill": 263782400,
+        "allocations": 14,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 54886400,
+        "allocations": 15,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 54886400,
+        "allocations": 15,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 15,
+      "stack": {
+        "potential_fill": 441548800,
+        "allocations": 15,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 65536000,
+        "allocations": 16,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 65536000,
+        "allocations": 16,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 16,
+      "stack": {
+        "potential_fill": 283443200,
+        "allocations": 16,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 55705600,
+        "allocations": 17,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 55705600,
+        "allocations": 17,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 17,
+      "stack": {
+        "potential_fill": 425984000,
+        "allocations": 17,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 63078400,
+        "allocations": 18,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 63078400,
+        "allocations": 18,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 18,
+      "stack": {
+        "potential_fill": 286720000,
+        "allocations": 18,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 59801600,
+        "allocations": 19,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 59801600,
+        "allocations": 19,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 19,
+      "stack": {
+        "potential_fill": 410419200,
+        "allocations": 19,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 60620800,
+        "allocations": 20,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 60620800,
+        "allocations": 20,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 20,
+      "stack": {
+        "potential_fill": 319488000,
+        "allocations": 20,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 67174400,
+        "allocations": 21,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 67174400,
+        "allocations": 21,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 21,
+      "stack": {
+        "potential_fill": 388300800,
+        "allocations": 21,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 58163200,
+        "allocations": 22,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 58163200,
+        "allocations": 22,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 22,
+      "stack": {
+        "potential_fill": 326860800,
+        "allocations": 22,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 64716800,
+        "allocations": 23,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 64716800,
+        "allocations": 23,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 23,
+      "stack": {
+        "potential_fill": 378470400,
+        "allocations": 23,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 55705600,
+        "allocations": 24,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 55705600,
+        "allocations": 24,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 24,
+      "stack": {
+        "potential_fill": 327680000,
+        "allocations": 24,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 62259200,
+        "allocations": 25,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 62259200,
+        "allocations": 25,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 25,
+      "stack": {
+        "potential_fill": 394854400,
+        "allocations": 25,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 56524800,
+        "allocations": 26,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 56524800,
+        "allocations": 26,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 26,
+      "stack": {
+        "potential_fill": 312115200,
+        "allocations": 26,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 63078400,
+        "allocations": 27,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 63078400,
+        "allocations": 27,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 27,
+      "stack": {
+        "potential_fill": 404684800,
+        "allocations": 27,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 60620800,
+        "allocations": 28,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 60620800,
+        "allocations": 28,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 28,
+      "stack": {
+        "potential_fill": 309657600,
+        "allocations": 28,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 63897600,
+        "allocations": 29,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 63897600,
+        "allocations": 29,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 29,
+      "stack": {
+        "potential_fill": 402227200,
+        "allocations": 29,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 61440000,
+        "allocations": 30,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 61440000,
+        "allocations": 30,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 30,
+      "stack": {
+        "potential_fill": 316211200,
+        "allocations": 30,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 71270400,
+        "allocations": 31,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 71270400,
+        "allocations": 31,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 31,
+      "stack": {
+        "potential_fill": 396492800,
+        "allocations": 31,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 62259200,
+        "allocations": 32,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 62259200,
+        "allocations": 32,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 32,
+      "stack": {
+        "potential_fill": 330137600,
+        "allocations": 32,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 72089600,
+        "allocations": 33,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 72089600,
+        "allocations": 33,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 33,
+      "stack": {
+        "potential_fill": 389939200,
+        "allocations": 33,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 66355200,
+        "allocations": 34,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 66355200,
+        "allocations": 34,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 34,
+      "stack": {
+        "potential_fill": 324403200,
+        "allocations": 34,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 69632000,
+        "allocations": 35,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 69632000,
+        "allocations": 35,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 35,
+      "stack": {
+        "potential_fill": 396492800,
+        "allocations": 35,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 70451200,
+        "allocations": 36,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 70451200,
+        "allocations": 36,
+        "max_spares": 1
+      }
+    },
+    {
+      "lag": 36,
+      "stack": {
+        "potential_fill": 331776000,
+        "allocations": 36,
+        "max_spares": 0
+      },
+      "hint": {
+        "potential_fill": 73728000,
+        "allocations": 37,
+        "max_spares": 1
+      },
+      "oracle": {
+        "potential_fill": 73728000,
+        "allocations": 37,
+        "max_spares": 1
+      }
+    }
+  ]
+}

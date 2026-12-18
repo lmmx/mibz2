@@ -1,0 +1,23 @@
+id = "whole-output-placement-i9-queue"
+title = "Queue whole-output parallel placement's §2c screen on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does decode_parallel with whole-output parallel placement pass its frozen PERFORMANCE-POLICY §2c screen against #3294's first-touch assembly on the i9, judged at the public API's return? The candidate places each block at its final offset and writes it from ceil(cpus/5) copiers, 2–4 (candidate 50de27e106d686d05d052223df36d1e2a41694cd). One atomic run, bench-whole-output-placement-i9, from perf/whole-output-parallel-placement, for decoder-composition--whole-output-parallel-placement, at #3366's exact-head-reviewed pin 1a9770b6e231c0d847b8c159b0616e92f2dc6011 (review 6338978239 FIT TO QUEUE; every check green there, Miri included).
+"""
+why = """
+Owner direction, 14 December 2026, strand 1 (serial output delivery, production through a public API). #3340's readback found decode_parallel bound on the i9 by fresh-output production (~91 ms per 210 MB of Wikidata); this candidate parallelises exactly that. The frozen ~30-minute screen is the smallest physical validation the merge needs.
+"""
+stop_test = """
+Run it only after green checks at the exact pin, the ordinary completion row under the investigation lease, and the verify, flag, tag and evidence checks, and behind any release run. One attempt, expect=30m, budget_seconds 2400 within the investigation's 3000. Apply research/composition-probes/whole-output-parallel-placement/README.md and score.py unchanged; the possible verdicts are NOT-ESTABLISHED, OWNER, DEFER, WEIGH-MEMORY and SCREEN-PASS. An INVALID run is never rerun unchanged, and a SCREEN-PASS never merges by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the SHA-256 is verified and the offline score is published as a bounded verdict on #3366. If an external blockage prevents that, a precise resumption is preserved instead. A completed queue line is retired normally.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3366", "frontier/deltas/2026-12-14-whole-output-parallel-placement.md"]

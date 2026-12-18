@@ -11,6 +11,16 @@ hide:
 Loading the chart…
 </div>
 
+**Whole-output ×4** follows released Rust versions on 838,800,784 bytes of Wikidata output.
+It measures the full `decode_parallel` API call (`api_s`), including allocation and return of
+the complete contiguous vector. Input reading and verification of the returned bytes are part of
+process wall time. Each dot marks a requested thread count measured on the workstation.
+**All releases** shows compatible runs together, with a placement control for the earlier
+pinned sweep. Individual comparisons retain the paired intervals and links to the raw archives.
+
+The ×4 archive starts at 0.5.30. Earlier whole-output release archives in History cover the
+single-copy corpus, and the in-memory reader has its own timing and delivery contract.
+
 How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The
 figures are measured on GitHub's runners ([methodology](index.md)).
 
@@ -60,11 +70,59 @@ figures are measured on GitHub's runners ([methodology](index.md)).
   at, tapped or chosen. It quotes the release's CHANGELOG section (the first sentence of each
   summary, and its changes with their pull requests) and links the blog posts that explain it.
   Every release's notes are [at the foot of the page](#what-changed-release-by-release).
+- **Whole-output decode_parallel.** The chart's third view times `decode_parallel`, which
+  returns a whole decompressed file in one buffer (Python's `mibz2.decompress`), apart from
+  the streaming reader. It shows each release against the one before it on the i9-10900K:
+  both releases' MB/s of output by thread count and the new release's paired wall change with
+  its 95% interval. Its **All releases** choice chains consecutive records, in absolute MB/s or
+  relative to the oldest release. Its figures and the Release scaling view's are never combined
+  ([below](#whole-output-decode_parallel)).
+- **The in-memory reader.** The chart's fourth view times `BzReader::parallel_in_memory`, read and
+  lent, against `BzReader::parallel` over the same bytes in memory, on one or four copies of
+  Wikidata, with the 6.30 GB/s milestone ringed ([below](#the-in-memory-reader)).
 - **`text`** is generated from mibz2's own sources, so its content changes from merge to
   merge, and its chain multiplies ratios measured on different files.
 
 These are decoder-level results. End-to-end results, the decoder in wikidata-pq's
 pipeline, are in [wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
+
+## Milestone: 6.30 GB/s through a public API (0.5.27)
+
+mibz2 0.5.27 decodes Wikidata at **6.30 GB/s** through a public, production API. That is
+the 6 GB/s target set for the decoder's public interface, now reached:
+
+- **The API.** [`BzReader::parallel_in_memory(data, 10)`](https://github.com/lmmx/mibz2/pull/3364),
+  new in 0.5.27, reads a `.bz2` held whole in memory on 10 threads. Its blocks are lent through
+  `BufRead::fill_buf`, and the consumer reads every byte where the decoder holds it. Read
+  through `Read::read` into a 256 KiB buffer instead, copying every byte out, it reaches
+  6.23 GB/s.
+- **The corpus.** Wikidata ×4: four copies of the [Wikidata corpus](index.md), 1,724 bzip2
+  blocks decoding to 838,800,784 bytes (4 × 209,700,196). The output is verified against its
+  SHA-256 in every run.
+- **The contract.** The input is in memory before the clock starts. The clock covers
+  constructing the reader (finding every block, and starting and planning its threads),
+  decoding, delivering and folding every output byte, and dropping the reader and joining its
+  threads. Hashing the output is checked in untimed passes and never inside the clock.
+- **The machine and the run.** An Intel i9-10900K (10 cores, 20 logical CPUs), unpinned, with
+  10 threads asked. There were 12 interleaved rounds with a fresh process per run; the median
+  wall time was 133.2 ms.
+- **Against the shipped reader.** `BzReader::parallel` in the same build, under the same
+  contract, reaches 5.45 GB/s lent (153.8 ms) and 5.43 GB/s through `Read`. The new reader
+  takes 0.865 [0.862, 0.868] of its wall time lent and 0.871 [0.866, 0.877] through `Read`.
+  At 20 threads it reaches 6.27 GB/s; on one copy of Wikidata (×1) it reaches 5.68 GB/s at
+  10 threads.
+- **Where it runs.** Where `BzReader::parallel` would build its measured eight-worker cell
+  (ten or more threads asked, unpinned), the new reader runs the whole-block pool. Nine
+  workers find and decode whole blocks anywhere in the input while the reading thread follows
+  their chain. Everywhere else it *is* `BzReader::parallel`. Its bytes and errors are always
+  `BzReader::parallel`'s.
+
+The run is `bench-pool-lent-bzreader` at `c1e36815`: bundle
+`pool-lent-bzreader/run-20261214T210141Z.tar.gz` on the `evidence` branch, SHA-256
+`50b85395…3ec86`. Its registration and decision rule were frozen before the data
+(`research/composition-probes/pool-lent-bzreader/`). The streaming reader `BzReader::parallel`
+peaks at 4.69 GB/s on one copy of Wikidata in the release-scaling runs; those runs use a
+different contract, so the two figures are not directly comparable.
 
 ## Absolute figures, one runner at a time
 
@@ -93,12 +151,32 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
-**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate
-publication remains incomplete after the upload exceeded crates.io's size limit. The 7
-December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not
-imported ([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)).
-The 9 December run verified both release commits explicitly before timing and is recorded
-below.
+**These runs time the streaming reader**, `BzReader::parallel` (the `mibz2` arm), which
+decodes into a stream the caller reads. Whole-output `decode_parallel`, which Python's
+`mibz2.decompress` calls to return one buffer, is a different path. A change to it does not
+show in these curves, so it is recorded on its own, under
+[Whole-output decode_parallel](#whole-output-decode_parallel).
+
+**0.5.26 scaling is recorded against 0.5.25** (14 December 2026, i9-10900K, 10 paired
+rounds, byte-identical output at every thread count). On the streaming reader, 0.5.26's one
+change is the worker plan pinned on exactly four cores: three lazy workers in place of three
+eager ones. At 4 threads Wikidata decodes 2.42 GB/s of output against 1.62 GB/s for 0.5.25,
+a third less wall time and half the peak memory (33 MB against 66 MB). At every other
+thread count the two releases are within noise; 0.5.26 peaks at 4.69 GB/s at 10 threads.
+The release gate, a separate harness, measured the same step at 4 threads, and a 3% text
+slowdown there, which the owner admitted for 0.5.26
+([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-26-scaling-readback.md)).
+0.5.26's other change, whole-output first-touch, is in `decode_parallel` and so not in these
+curves; see [Whole-output decode_parallel](#whole-output-decode_parallel).
+
+**0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired
+rounds, byte-identical output at every thread count). 0.5.25 is the first release with
+OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads,
+against 4.28 GB/s for 0.5.24. Its wall time is lower by 12.0% at 8 threads, 8.2% at 10 and
+4.6% at 12, with 11–14% less CPU time from 8 threads up. From 1 to 4 threads, and at 16
+and 20, the two releases are within noise. The pre-release gate, a separate harness, found
+the same direction at 8, 10 and 12 threads
+([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-25-scaling-readback.md)).
 
 These post-release runs describe what shipped; they do not replace the physical
 pre-release regression gate or any required target-machine validation of a change. Each run
@@ -134,7 +212,65 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 
 --8<-- "docs/generated/release-scaling.md"
 
-To make a run, from a checkout of mibz2 with lbzip2 installed:
+## Whole-output decode_parallel
+
+`decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what
+Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it
+are recorded here, from the same machine's release validation, and never mixed into the
+streaming reader's curves. The chart at the top offers them as its **Whole-output
+decode_parallel** view: each record's MB/s by thread count and its paired change, and, once two
+consecutive releases are recorded, every release chained.
+
+From 0.5.27, each release's record comes from `just bench-release-decode-parallel`. That recipe
+runs the new release's and the last release's own `decode_parallel` from their own harness
+builds, beside the release-scaling run and with the same thread counts and rounds (release
+runbook §5). Each time is the harness's whole call: `decode_parallel` returning its buffer and
+the harness hashing that buffer to check it, in both arms alike.
+
+**0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so
+the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20
+threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly:
+2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it
+is up to about 3% slower at some thread counts, about half a millisecond per call. That
+loss failed the release gate and was admitted by the owner for the Wikidata gain
+([decision](https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md)).
+
+This is an in-binary comparison, not two release builds. Both arms ran in one build of
+0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the
+other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs.
+The records, with their raw samples and evidence checksum, are in
+[`bench/release-decode-parallel/`](https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel).
+
+--8<-- "docs/generated/release-decode-parallel.md"
+
+## The in-memory reader
+
+[`BzReader::parallel_in_memory`](https://github.com/lmmx/mibz2/pull/3364), new in 0.5.27,
+reads a `.bz2` held whole in memory. The chart's **In-memory reader** view draws it against its
+matched reference, `BzReader::parallel` over the same bytes in memory, in one build:
+
+- **Two deliveries.** Each reader is shown read through `Read` (dashed) and with each block lent
+  through `fill_buf` (solid), as MB/s of output by thread count, with the in-memory reader's
+  paired wall change against the reference below.
+- **Two corpus sizes.** **Wikidata ×1** is the 210 MB corpus. **Wikidata ×4** is four copies,
+  838.8 MB, where the 6.30 GB/s milestone was measured; it is ringed on the chart.
+- **What a time covers.** Building the reader over input already in memory, decoding, and
+  delivering every byte: in a release run, ab's `last_byte_s − read_s`, every byte hashed as it
+  is delivered; in the frozen research screen, to the last byte after the reader is dropped,
+  with hashing outside the clock.
+- **Where the gain is.** The in-memory reader runs the whole-block pool where `BzReader::parallel`
+  would run its measured plan from ten threads (unpinned), and is `BzReader::parallel` elsewhere,
+  so below ten threads its curves meet the reference's.
+
+The first record is the frozen research screen that qualified the reader, at the pin 0.5.27
+shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`,
+RELEASING §5). These figures are never combined with the streaming reader's or
+`decode_parallel`'s. The records are in
+[`bench/release-in-memory/`](https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory).
+
+--8<-- "docs/generated/release-in-memory.md"
+
+To make a release-scaling run, from a checkout of mibz2 with lbzip2 installed:
 
 ```sh
 just bench-release-scaling                                    # the current release against the last, every CPU

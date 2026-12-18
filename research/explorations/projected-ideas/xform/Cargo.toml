@@ -1,0 +1,16 @@
+[package]
+name = "xform"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Generic what-if transforms of dstl 1 access logs (log in, log out), for research/projectors. No mibz2 dependency."
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+projectors = { path = "../../../projectors" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

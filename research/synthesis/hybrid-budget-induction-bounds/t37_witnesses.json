@@ -1,0 +1,301 @@
+{
+  "tier_k32_round2": {
+    "k": 32,
+    "n": 2174,
+    "d0": 128,
+    "round0_stretch_removed": 13,
+    "round0_phase_removed": 65,
+    "round1_live_rows": 2161,
+    "round1_phase_removed": 69,
+    "round1_stretch_intervals": [
+      {
+        "lo": 302,
+        "hi": 436,
+        "rows": 134,
+        "kind": "detached",
+        "first_atoms": [
+          [
+            75,
+            9
+          ],
+          [
+            75,
+            10
+          ],
+          [
+            77,
+            10
+          ],
+          [
+            77,
+            11
+          ],
+          [
+            77,
+            12
+          ]
+        ]
+      },
+      {
+        "lo": 1085,
+        "hi": 1086,
+        "rows": 1,
+        "kind": "whole",
+        "first_atoms": [
+          [
+            64,
+            66
+          ]
+        ]
+      }
+    ],
+    "round1_detached_overlap_with_any_end_anchored_phase": 0,
+    "oracle_verified": true
+  },
+  "a3_matching_family": [
+    {
+      "N": 8,
+      "t": 3,
+      "n": 12,
+      "d0": 8,
+      "total_rounds_target_order": 5,
+      "a3_unchanged_phase_rounds": 3,
+      "W_target_order": 27,
+      "W_over_N": 3.375,
+      "D_seq": [
+        8,
+        9,
+        5,
+        3,
+        2
+      ],
+      "phase_rounds_py_R": 5,
+      "phase_rounds_py_W": 27,
+      "oracle_verified": true
+    },
+    {
+      "N": 16,
+      "t": 4,
+      "n": 20,
+      "d0": 16,
+      "total_rounds_target_order": 6,
+      "a3_unchanged_phase_rounds": 4,
+      "W_target_order": 52,
+      "W_over_N": 3.25,
+      "D_seq": [
+        16,
+        17,
+        9,
+        5,
+        3,
+        2
+      ],
+      "phase_rounds_py_R": 6,
+      "phase_rounds_py_W": 52,
+      "oracle_verified": true
+    },
+    {
+      "N": 32,
+      "t": 5,
+      "n": 36,
+      "d0": 32,
+      "total_rounds_target_order": 7,
+      "a3_unchanged_phase_rounds": 5,
+      "W_target_order": 101,
+      "W_over_N": 3.1562,
+      "D_seq": [
+        32,
+        33,
+        17,
+        9,
+        5,
+        3,
+        2
+      ],
+      "phase_rounds_py_R": 7,
+      "phase_rounds_py_W": 101,
+      "oracle_verified": true
+    },
+    {
+      "N": 64,
+      "t": 6,
+      "n": 68,
+      "d0": 64,
+      "total_rounds_target_order": 8,
+      "a3_unchanged_phase_rounds": 6,
+      "W_target_order": 198,
+      "W_over_N": 3.0938,
+      "D_seq": [
+        64,
+        65,
+        33,
+        17,
+        9,
+        5,
+        3,
+        2
+      ],
+      "phase_rounds_py_R": 8,
+      "phase_rounds_py_W": 198,
+      "oracle_verified": true
+    }
+  ],
+  "routing_40sym": {
+    "k5_network": {
+      "label": "K=5_D=32_L=1_unequal_widths",
+      "K": 5,
+      "D": 32,
+      "T_stages": 5,
+      "N_base": 80,
+      "N_total": 400,
+      "alphabet_size": 20,
+      "base_single_cycle": true,
+      "total_single_cycle": true,
+      "relay_strips_maximal_and_exact_ties": 128,
+      "exact_lf_reproduced": true,
+      "tie_contraction_recovers_base": true
+    },
+    "k5_cube_path_full_perm_stages": 470,
+    "k5_note": "At K=5, 2L <= K-2=3 requires L=1 (direct distinct stage clocks); the octal-counter+delimiter clock (L=ell+1>=2) first satisfies 2L <= K-2 at K=7 (L=2, ell=1).",
+    "k7_octal_network": {
+      "label": "K=7_D=128_octal_L=2_unequal_widths",
+      "K": 7,
+      "D": 128,
+      "T_stages": 14,
+      "N_base": 255,
+      "N_total": 3570,
+      "alphabet_size": 32,
+      "base_single_cycle": true,
+      "total_single_cycle": true,
+      "relay_strips_maximal_and_exact_ties": 1664,
+      "exact_lf_reproduced": true,
+      "tie_contraction_recovers_base": true
+    }
+  },
+  "supplemental_s1_s3": {
+    "six_band_phase_potential": [
+      {
+        "M": 9,
+        "n": 32,
+        "d0": 6,
+        "d1": 6,
+        "phase_removed": 10,
+        "phi0": 7.814,
+        "phi1": 6.3279,
+        "delta_phi": 1.4861,
+        "bound_6_log_11": 14.3874,
+        "frac_drop": 0.190179
+      },
+      {
+        "M": 15,
+        "n": 44,
+        "d0": 6,
+        "d1": 6,
+        "phase_removed": 10,
+        "phi0": 8.7601,
+        "phi1": 7.7354,
+        "delta_phi": 1.0247,
+        "bound_6_log_11": 14.3874,
+        "frac_drop": 0.116974
+      },
+      {
+        "M": 51,
+        "n": 116,
+        "d0": 6,
+        "d1": 6,
+        "phase_removed": 10,
+        "phi0": 11.121,
+        "phi1": 10.5146,
+        "delta_phi": 0.6064,
+        "bound_6_log_11": 14.3874,
+        "frac_drop": 0.054531
+      },
+      {
+        "M": 201,
+        "n": 416,
+        "d0": 6,
+        "d1": 6,
+        "phase_removed": 10,
+        "phi0": 13.8354,
+        "phi1": 13.3491,
+        "delta_phi": 0.4863,
+        "bound_6_log_11": 14.3874,
+        "frac_drop": 0.035148
+      }
+    ],
+    "rotation_recurrence": [
+      {
+        "t": 1,
+        "W_param": 5,
+        "S_param": 2,
+        "n": 7,
+        "R": 3,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 7,
+        "pos_block_splits": 1,
+        "prods": 5
+      },
+      {
+        "t": 2,
+        "W_param": 19,
+        "S_param": 7,
+        "n": 26,
+        "R": 5,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 12,
+        "pos_block_splits": 2,
+        "prods": 9
+      },
+      {
+        "t": 3,
+        "W_param": 71,
+        "S_param": 26,
+        "n": 97,
+        "R": 7,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 17,
+        "pos_block_splits": 3,
+        "prods": 13
+      },
+      {
+        "t": 4,
+        "W_param": 265,
+        "S_param": 97,
+        "n": 362,
+        "R": 9,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 22,
+        "pos_block_splits": 4,
+        "prods": 17
+      },
+      {
+        "t": 5,
+        "W_param": 989,
+        "S_param": 362,
+        "n": 1351,
+        "R": 11,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 27,
+        "pos_block_splits": 5,
+        "prods": 21
+      },
+      {
+        "t": 6,
+        "W_param": 3691,
+        "S_param": 1351,
+        "n": 5042,
+        "R": 13,
+        "d0": 2,
+        "max_d": 3,
+        "W_work": 32,
+        "pos_block_splits": 6,
+        "prods": 25
+      }
+    ]
+  }
+}

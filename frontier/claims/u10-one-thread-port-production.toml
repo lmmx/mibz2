@@ -4,15 +4,17 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "done"
+pr = 3047
 owned_paths = [
   "src/open.rs",
   "src/lib.rs",
   "src/read.rs",
   "research/u10-one-thread-port-production/",
+  "bench/cooperative/bench-u10-one-thread-adopt-i9.json",
 ]
 mechanisms = ["u10-one-thread-port-production"]
-needs_louis = "Production only. PERFORMANCE-POLICY §2 requires a decision on #3047 records/2 CI +11.57% [−7.22%, +34.18%]. Recommend deferring through the release gate and considering a scoped exception for 2d5a3fce under unchanged inputs. The one-thread i9 PASS (Wikidata wall −11.75%, median peak RSS −40.52%) cannot clear the two-thread guard. See frontier/deltas/2026-12-12-u10-one-thread-port-production-c6.md. No experimental action needed."
+needs_louis = ""
 question = """
 Does `R_rec_sym`, shipped as a kernel behind `BzReader::new`'s one-thread route, make one-thread decoding faster than master on the i9 without harming text, runs or peak RSS? `R_rec_sym` sends a block to `OpenCells` iff `0 < n <= 900_000`, its run-record share is in `[1/64, 0.21)` and its symbols are under 32% of the bound; otherwise it goes to `Cells`.
 

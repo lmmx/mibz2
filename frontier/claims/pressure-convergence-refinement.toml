@@ -4,9 +4,9 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
-pr = 2287
-owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/tools/frontier.py", "frontier/SWARM.md"]
+status = "review"
+pr = 3318
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -88,6 +88,31 @@ Owner direction, 2 December (morning activity audit, see docs/journal/2026-12-02
 3. Restore executable research supply. #1940's parked reservation blocks four open decoder investigations and occupies a fifth admission slot while awaiting i9. Its current GitHub PR diff modifies only src/lib.rs, BUT the frozen control cc2dfab6... to candidate d7335292... comparison genuinely modifies lib.rs, open.rs, parallel.rs and read.rs. Do not blindly narrow the live hold. Check exact current trunk/candidate/frozen-control trees, evidence pins, semantic/recipe dependencies and revalidation cost. Prefer holder-authorised evidence-preserving narrowing or handoff; prospective phase-aware parking protects exact changed scope plus justified dependencies, with no edit permission until reacquisition and revalidation. If not safe, use existing consolidation/admission to move genuinely unavailable claims to blocked/idea while carrying obligations and admitting independent nonconflicting research. Compare actual acquirable supply, not nominal slots. No raised caps, weakened ancestry/quiet/ownership/production gates, changed pins, cancellation of legitimate waits, live hold revocation or altered verdicts. Expiry alone is not abandonment.
 
 4. Stop administrative self-attraction. Unchanged scoped defects or repeated full-cap admission attempts must not attract more work solely because shared files/receipts changed. Preserve meaningful new evidence and scrutiny; group consolidation by cause and expose real shared dependencies and smallest eligible relief. Report owner-only external dependencies once with exact pins. Coordinate #2215 regulatory projection, #1816/#2207 terminality, #2222 instruction loading and #2042, without implementing their scopes twice. The existing claim remains idea until ordinarily admitted; no new slot or autonomous launch.
+
+Consolidated 14 December 2026 (master bee9c2e0a3; retained open, owned_paths narrowed to the
+first seam taken; delta 2026-12-14-pressure-convergence-refinement-tradeoff-seam.md): the
+merged-policy-without-enforcement fixture named above (#2048, PERFORMANCE-POLICY §2a) is live
+and operationally broken. performance-tradeoff-pressure is done (#3221), but every brief since
+#3221 prints "UNKNOWN: trade-off reader unavailable (AttributeError)": pressure_relief.py loads
+performance_tradeoff.py through importlib without registering it in sys.modules, so its
+dataclasses (string annotations under `from __future__ import annotations`) raise at import.
+The owner's 13 December decision (docs/journal/decisions.md, whole-output first-touch 0a276e1a)
+asks why this mechanism did not bring 0a276e1a forward. Three causes, smallest seam first:
+(1) the import defect; (2) the classifier reads a primary-corpus CPU bound above parity as
+`other`, not as the auxiliary target PERFORMANCE-POLICY §2d (13 December) makes it; (3) the
+evidence is a hand-pinned fixture manifest of four 2 December items with no intake of later
+returned results. This seam owns (1) and (2) and records (3) with its exact next step. The
+earlier seams (editorial fingerprinting; convergence sensing in swarm.py/frontier.py) re-widen
+owned_paths when taken; their scope and the frozen stop_test and done_when are unchanged.
+
+Seam 3, cooperative intake, 14 December 2026 (master 5a951d2d; owner direction #3311 item 4,
+"reliable ingestion of fresh benchmark evidence"; delta 2026-12-14-tradeoff-cooperative-intake.md):
+a `cooperative` manifest adapter reads a returned bench/cooperative bundle from its raw samples
+(verify_grid first; paired geo-mean cells; the registration's frozen bounds transcribed with
+declared kinds), and successors may be programme investigations read from their leases. First
+item: whole-output first-touch r1 (0a276e1a), successor the live production investigation for
+#3294. The amended rule-4 implementation itself is #3313 (performance-tradeoff-pressure), reviewed
+here under O2 rather than duplicated. Frozen stop_test and done_when unchanged.
 
 Freeze paired prospective fixtures: (a) one participant can dispose of a bounded set of routine records without weakening ownership/review or duplicating receipts, and a contention loser does not redo another participant's work; (b) unchanged disposition, irrelevant shared changes and unchanged full-cap blockage do not re-attract, but material change and available admission do; (c) replay #1940 with exact current and frozen-control diffs, preserve legitimate evidence, show a research action becoming acquirable or the precise remaining blocker; (d) separate evidenced admin and research eligibility without inferred headroom, arbitrary quotas or a global pause; (e) report before/after acquirable research actions, admin obligations resolved per contribution, unique versus repeated dispositions and observed latency where available, not inferred tokens. Prior frozen stop_test is unchanged. One cohesive repair, smallest safe seam first.
 

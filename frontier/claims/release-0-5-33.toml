@@ -1,0 +1,29 @@
+id = "release-0-5-33"
+title = "Release 0.5.33: the Qbase deferred interval tour on the direct contiguous whole-output route"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+candidate_pin = "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
+previous_release = "5d90372e61ac18445aeae3bed08ead16aebf898e"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0533"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.33 by docs/RELEASING.md (owner rule: no release without a measured Wikidata x4 speedup). The candidate is the production port of #3481's Qbase deferred interval tour (#3612): the contiguous planner publishes each block's exact post-RLE1 length from interval-searched count bytes, and a worker later spells the recorded page tape into its disjoint slice with the CRC folded per tile. The staged i9 result was qbase/fused 0.9179 [0.9117, 0.9241] on the complete call (146.76 ms, 5.715 GB/s against the matched fused arm's 160.49 ms; released 0.5.32 measured 160.6 ms, 5.222 GB/s); the integrated transfer is unproven until measured against v0.5.32.
+
+Gates, in order of the shortest path: independent exact-head implementation, B5 and scientific reviews of #3612; a bounded physical transfer screen (PERFORMANCE-POLICY section 2c) against v0.5.32 on Wikidata x4 at 10 and 20 unrestricted threads with text x8, text, random and Wikidata x1 as guards, route and byte identity checked per cell; merge; the section 5c worker-count assessment (the worker cost model has changed); the section 3.5 physical preflight; the paired CI benchmark; Deploy Release; publication checks; the released-tag x4, scaling and in-memory History runs and the live History page.
+
+Recipes this claim runs on the workstation: bench-qbase-production-screen (the pre-merge screen, #3618, registration #3615), bench-recalibrate-0533 (section 5c, #3617), bench-release-preflight (section 3.5), bench-release-decode-parallel-x4, bench-release-scaling and bench-release-in-memory (the released-tag History runs).
+"""
+why = """
+Qbase's staged API ratio against the matched fused arm is 0.918. If it transfers, the released whole-output decode_parallel moves from 5.22 toward the 5.7 GB/s measured in the staged arm.
+"""
+stop_test = """
+A clear Wikidata loss, or a text x8 or text loss outside the delegated envelope of PERFORMANCE-POLICY section 2 rule 2, blocks the port: isolate a concrete transfer defect and repair it under a fresh qualified pin, or record the loss and hold. A section 3.5 VALID FAIL or a section 5c adoption blocks publication. Never re-run to chase a pass. A VM-only result never qualifies production. Never publish an unqualified port for the version number.
+"""
+done_when = """
+0.5.33 is on crates.io, PyPI and docs.rs with a measured x4 comparison against 0.5.32, the released-tag scaling, whole-output and in-memory History runs are read back and the live History page shows 0.5.33 beside 0.5.32; or a documented terminal disposition (hold or revert) with the evidence.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3612", "https://github.com/lmmx/mibz2/pull/3481", "https://github.com/lmmx/mibz2/pull/3604"]

@@ -1,0 +1,22 @@
+id = "cache-distillate"
+title = "CFAR-style distillates and projectors: recorded memory accesses of Open's walk, projected for footprint, cache and loads in flight"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "open"
+owned_paths = ["research/distillate/", "research/projectors/", "docs/journal/2026-12-18-cache-distillate/"]
+mechanisms = ["recorded-access-distillate-projectors"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026, after docs/site/blog/2026-12-17-performance-described-by-a-program.md (sections 5 and 9) and research/performance-model/ (whose spill term predicted the wrong CPU change for 0.5.1 and 0.5.10). Following CFAR (Iyer, Argyraki and Candea, OSDI 2024): (1) record a distillate, every access of a copy of Open's walk on a real Wikidata block (read or write, address, size, stage, the earlier load its address depended on), byte-exact against the decoder; (2) a footprint projector (working set, reuse distance per stage); (3) a cache projector replaying through an i9-10900K model, ten workers sharing L3, validated against hardware counters or Cachegrind; (4) a latency projector reporting work, span and an estimated time at a stated number of loads in flight, with a stated resolution; (5) project 0.5.1 and 0.5.10 with predictions frozen in a commit before comparing with the i9 evidence. First use: re-check the cache-fit claims behind moonshot ranks 2, 4 and 5, and test idea 4 against the frozen prediction at 7508b951. Projectors are a separate crate with no mibz2 imports, reading a documented log format.
+Owner direction, 18 December 2026 (second): test the tool on the i9-10900K in one short recipe, bench-distillate-i9 (research/distillate/i9/): (1) LLC misses per output byte for Open at 1, 6 and 7 workers at v0.5.9 and v0.5.10, scored against step 5's frozen fills; (2) L3 load latency against 1-10 busy cores, a new probe mode; (3) the settled walk timed per Open block at 1 and 10 workers. Predictions for (1) and (3) committed before the recipe (05c92d65); default and 32-byte-aligned builds. Afterwards: score, feed the latency curve into the projector as a load-dependent L3 latency and rerun 0.5.1 and 0.5.10; price moonshot idea 1 ("write output once") with the what-if transform while the run waits; journal, integrate, release.
+"""
+why = """
+The release model placed changes but sized them badly (gain-rank correlation 0.20), and several moonshots rest on cache-fit claims never checked before building. Computing cache behaviour and memory-level parallelism from recorded accesses screens ideas before anyone builds them.
+"""
+stop_test = """
+Frozen before recording: stop and write up why if the recorded walk is not byte-exact against the decoder on the chosen blocks, or if the cache projector cannot be validated within the stated tolerance against hardware counters or Cachegrind on this VM. Predictions for 0.5.1, 0.5.10 and the moonshots are committed before any comparison; no projector revision after a miss is called a prediction. Differences smaller than the measured branch-alignment effect are not ranked. No src/ changes, no production gates, no release work; kernel copies and instrumentation live only in research/ or throwaway worktrees. At most one i9 counter run, queued behind existing i9 work.
+"""
+done_when = "research/distillate/ records Open's walk byte-exactly on a real Wikidata block in a documented log format; research/projectors/ holds footprint, cache and latency projectors with their validation; frozen projections of 0.5.1 and 0.5.10 are compared with the i9 evidence; the three moonshots' cache-fit claims are re-checked; and a journal entry reports what each projector predicts and how it compared with measurement."
+premises = ["docs/site/blog/2026-12-17-performance-described-by-a-program.md", "research/performance-model/README.md", "docs/journal/2026-12-17-moonshots/README.md", "research/performance-model/forward-idea4.tsv"]

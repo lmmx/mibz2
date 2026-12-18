@@ -15,10 +15,12 @@
 //! codes fit alongside the links store the XOR of each row's neighbors. The emitter reads
 //! those cycles from both ends. A short marked cycle is repeated to `n` bytes.
 //!
-//! **Safety:** no `unsafe`. Every index is bounds-checked. The `assert!`s are invariants of the
-//! construction for every column, BWT or not: `checks.rs` audits every arrow of every binary
-//! column to length 8 and ternary to 5, at every mark and five limits, and the B5 tests decode
-//! arbitrary columns against the plain inverse. [`OpenCells`] admits only blocks with
+//! **Safety:** all `unsafe` blocks are confined to the B5-verified AVX2 thin-run store
+//! (`process_chunk_slot8_avx2`, bounded by `OutQMeta`'s 32-byte guard zone and `out.len() >= 2048`)
+//! and `out_tail_tour`'s direct-page speller and bounds-verified chase. The `assert!`s are
+//! invariants of the construction for every column, BWT or not: `checks.rs` audits every arrow of
+//! every binary column to length 8 and ternary to 5, at every mark and five limits, and the B5
+//! tests decode arbitrary columns against the plain inverse. [`OpenCells`] admits only blocks with
 //! `0 < n <= 900_000` and `p < n`, the kernel's own entry condition.
 use crate::bwt::{InverseBwt, Segmented};
 use crate::{runs::Runs, Kernels};
@@ -117,6 +119,7 @@ pub struct Kernel {
     /// the out-tail tour's page list (`out_tail_tour`)
     #[cfg(feature = "out-scratch-flat")]
     tour: out_tail_tour::Arena,
+    rle_meta: interval_rle::RleMeta,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -486,6 +489,74 @@ fn process_chunk_slot8<const NO_MARK: bool, const NO_EPOCH: bool>(
     (i, m, pos)
 }
 
+/// AVX2-accelerated hot loop over one batch of injective run records: emits one 256-bit
+/// `vpbroadcastw + vpaddw + vmovdqu` 32B store per thin run with zero per-run bounds checks.
+///
+/// # Safety (B5)
+/// - Caller verified AVX2 (`k.avx2`) and `2 * outq::STRIDE <= out.len() <= (u32::MAX - 64) as usize`.
+/// - `OutQMeta` maintains that for every `a in 0..256`, either `slots[a] == Slot8 { cur: 0, end: 0 }`
+///   (so `cur + 32 == 32 <= 2 * outq::STRIDE <= out.len()`) or `slots[a].cur <= slots[a].end <= out.len() - 32`
+///   because `CHUNK + 16 <= STRIDE` (32-byte guard zone at the end of every in-`out` chunk).
+/// - Because `w <= LIMIT == 16`, `s.cur + (w << 1)` cannot overflow `u32`, and `next_cur <= s.end`
+///   implies `s.cur as usize + 32 <= out.len()`.
+#[cfg(all(
+    feature = "out-scratch-flat",
+    any(target_arch = "x86", target_arch = "x86_64")
+))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn process_chunk_slot8_avx2<const NO_MARK: bool, const NO_EPOCH: bool>(
+    records: &[u16],
+    mut i: usize,
+    end_i: usize,
+    p: u32,
+    out: &mut [u8],
+    slots: &mut [outq::Slot8; 256],
+    meta: &mut outq::OutQMeta<'_, { outq::CHUNK }, { outq::STRIDE }>,
+    st: &mut StripState<'_>,
+    mut m: u32,
+    mut pos: u32,
+) -> (usize, u32, u32) {
+    #[cfg(target_arch = "x86")]
+    use std::arch::x86 as arch;
+    #[cfg(target_arch = "x86_64")]
+    use std::arch::x86_64 as arch;
+
+    debug_assert!(out.len() >= 2 * outq::STRIDE && out.len() <= (u32::MAX - 64) as usize);
+    let iota = arch::_mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+    let slice = &records[..end_i.min(records.len())];
+    while i < slice.len() {
+        let rec = slice[i];
+        let w = u32::from(rec & 0xFF);
+        let a = usize::from(rec >> 8);
+        i += 1;
+        if w <= LIMIT {
+            if !NO_MARK && p.wrapping_sub(pos) < w {
+                st.mark = m + (p - pos);
+                st.mark_byte = a as u8;
+            }
+            let s = slots[a];
+            let next_cur = s.cur + (w << 1);
+            let epoch_ok = NO_EPOCH || ((m & (outq::EPOCH - 1)) + w < outq::EPOCH);
+            if next_cur <= s.end && epoch_ok {
+                let cur = s.cur as usize;
+                debug_assert!(cur + 32 <= out.len());
+                let v = arch::_mm256_add_epi16(arch::_mm256_set1_epi16(m as i16), iota);
+                arch::_mm256_storeu_si256(out.as_mut_ptr().add(cur) as *mut arch::__m256i, v);
+                slots[a].cur = next_cur;
+            } else {
+                meta.push_slow(out, slots, a, m, w);
+            }
+            m += w;
+            pos += w;
+        } else {
+            (i, m, pos) = take_thick(records, i, rec, w, a, p, out, slots, meta, st, m, pos);
+        }
+    }
+    (i, m, pos)
+}
+
 fn starts(counts: [u32; 256]) -> [u32; 256] {
     let mut total = 0;
     counts.map(|w| {
@@ -607,7 +678,7 @@ impl Kernel {
         limit: u32,
         out: &mut Vec<u8>,
     ) -> (Counts, u32, u32) {
-        self.construct_capped::<INDUCE, QUEUE>(records, false, n, p, limit, Cap::NONE, out)
+        self.construct_capped::<INDUCE, QUEUE>(records, false, n, p, limit, Cap::NONE, out, false)
             .expect("no cap")
     }
 
@@ -624,6 +695,7 @@ impl Kernel {
         limit: u32,
         cap: Cap,
         out: &mut Vec<u8>,
+        avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
@@ -632,7 +704,7 @@ impl Kernel {
             return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
         }
         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
-            self.construct_first_slot8(records, p, cap, &mut out[..])
+            self.construct_first_slot8(records, p, cap, &mut out[..], avx2)
         } else {
             let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
             maximal(records, |c, pos, width| {
@@ -686,10 +758,10 @@ impl Kernel {
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, out, &heads))
     }
 
-    /// Fast 100% safe first pass for injective `Runs` (`limit == LIMIT`, `QUEUE == true`):
+    /// Fast first pass for injective `Runs` (`limit == LIMIT`, `QUEUE == true`):
     /// packed 8-byte `Slot8 { cur, end }`, split-borrowed `OutQMeta` with lazy `thin[a]`
     /// derivation (zero per-thin-run `thin[a] += w` RMW), 256-record batch-hoisted `NO_MARK`
-    /// and `NO_EPOCH` checks, and outlined `#[cold] take_thick` for zero spills in the hot loop.
+    /// and `NO_EPOCH` checks, outlined `#[cold] take_thick`, and optional AVX2 32B iota stores.
     #[inline(never)]
     fn construct_first_slot8(
         &mut self,
@@ -697,6 +769,7 @@ impl Kernel {
         p: u32,
         cap: Cap,
         out: &mut [u8],
+        avx2: bool,
     ) -> (First, usize, outq::Heads, bool) {
         const BATCH: usize = 256;
         let mut slots = [outq::Slot8::default(); 256];
@@ -717,11 +790,46 @@ impl Kernel {
         };
         let (mut i, mut m, mut pos) = (0usize, 0u32, 0u32);
         let total_recs = records.len();
+        #[cfg(all(
+            feature = "out-scratch-flat",
+            any(target_arch = "x86", target_arch = "x86_64")
+        ))]
+        let use_avx2 =
+            avx2 && out.len() >= 2 * outq::STRIDE && out.len() <= (u32::MAX - 64) as usize;
+        #[cfg(not(all(
+            feature = "out-scratch-flat",
+            any(target_arch = "x86", target_arch = "x86_64")
+        )))]
+        let _ = avx2;
         while i < total_recs {
             let end_i = (i + BATCH).min(total_recs);
             let chunk_recs = (end_i - i) as u32;
             let no_mark = pos > p || (p - pos) >= chunk_recs * 127;
             let no_epoch = (m & (outq::EPOCH - 1)) + chunk_recs * LIMIT < outq::EPOCH;
+            #[cfg(all(
+                feature = "out-scratch-flat",
+                any(target_arch = "x86", target_arch = "x86_64")
+            ))]
+            if use_avx2 {
+                // SAFETY: `use_avx2` verified `k.avx2` and `2 * STRIDE <= out.len() <= u32::MAX - 64`.
+                (i, m, pos) = unsafe {
+                    match (no_mark, no_epoch) {
+                        (true, true) => process_chunk_slot8_avx2::<true, true>(
+                            records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                        ),
+                        (true, false) => process_chunk_slot8_avx2::<true, false>(
+                            records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                        ),
+                        (false, true) => process_chunk_slot8_avx2::<false, true>(
+                            records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                        ),
+                        (false, false) => process_chunk_slot8_avx2::<false, false>(
+                            records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
+                        ),
+                    }
+                };
+                continue;
+            }
             (i, m, pos) = match (no_mark, no_epoch) {
                 (true, true) => process_chunk_slot8::<true, true>(
                     records, i, end_i, p, out, &mut slots, &mut meta, &mut st, m, pos,
@@ -889,6 +997,12 @@ impl Kernel {
         if !INDUCE {
             self.offsets.push(0);
         }
+        // every block starts from clean metadata, whichever induction route (including the
+        // redesign, which collects none) runs: a stale `valid` must never reach `edited_length`
+        self.rle_meta.reset();
+        if self.rle_meta.enabled {
+            self.rle_meta.first = first;
+        }
         let mut cursors = if INDUCE {
             #[cfg(feature = "a6b-endpoint-redesign")]
             if use_redesign {
@@ -981,6 +1095,7 @@ impl Kernel {
                 wide,
                 &mut self.edges,
                 &mut self.extra,
+                &mut self.rle_meta,
             );
         } else {
             let mut stream = starts(thin);
@@ -1043,7 +1158,7 @@ impl Kernel {
         cap: Cap,
         out: &mut Vec<u8>,
     ) -> Option<Counts> {
-        self.try_run_with::<INDUCE, QUEUE>(records, false, n, p, limit, cap, out)
+        self.try_run_with::<INDUCE, QUEUE>(records, false, n, p, limit, cap, out, false)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1056,6 +1171,7 @@ impl Kernel {
         limit: u32,
         cap: Cap,
         out: &mut Vec<u8>,
+        avx2: bool,
     ) -> Option<Counts> {
         assert!(n > 0 && n <= 900_000 && (p as usize) < n);
         #[cfg(feature = "ideal-construction")]
@@ -1126,10 +1242,50 @@ impl Kernel {
             }
         }
         let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE>(
-            records, injective, n as u32, p, limit, cap, out,
+            records, injective, n as u32, p, limit, cap, out, avx2,
         )?;
         self.walk(n, stats.retained, mark, bits, out);
         Some(stats)
+    }
+
+    #[cfg(feature = "out-scratch-flat")]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_run_with_settle<const INDUCE: bool, const QUEUE: bool>(
+        &mut self,
+        records: &[u16],
+        injective: bool,
+        n: usize,
+        p: u32,
+        limit: u32,
+        cap: Cap,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<(Counts, Option<Result<u32, ()>>)> {
+        assert!(n > 0 && n <= 900_000 && (p as usize) < n);
+        let (stats, mark, bits) = self.construct_and_record::<INDUCE, QUEUE>(
+            records, injective, n as u32, p, limit, cap, out, k.avx2,
+        )?;
+        match self.tour.try_walk_settle(
+            &mut self.edges[..stats.retained],
+            self.predecessor.is_none() && self.extra.is_empty(),
+            mark,
+            bits,
+            &self.inline16,
+            &self.lens,
+            &self.spelling,
+            n,
+            out,
+            rle_runs,
+            k,
+        ) {
+            out_tail_tour::SettleOutcome::Finished(crc) => Some((stats, Some(Ok(crc)))),
+            out_tail_tour::SettleOutcome::RetryFromRuns => Some((stats, Some(Err(())))),
+            out_tail_tour::SettleOutcome::NotApplied => {
+                self.walk(n, stats.retained, mark, bits, out);
+                Some((stats, None))
+            }
+        }
     }
 
     /// Runs `construct_capped` and, under `ideal-construction`, counts and times the real
@@ -1146,12 +1302,14 @@ impl Kernel {
         limit: u32,
         cap: Cap,
         out: &mut Vec<u8>,
+        avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
         #[cfg(feature = "ideal-construction")]
         crate::ideal::construction::count_constructed();
         #[cfg(feature = "ideal-construction")]
         let t_construct = std::time::Instant::now();
-        let res = self.construct_capped::<INDUCE, QUEUE>(records, injective, n, p, limit, cap, out);
+        let res =
+            self.construct_capped::<INDUCE, QUEUE>(records, injective, n, p, limit, cap, out, avx2);
         #[cfg(feature = "ideal-construction")]
         crate::ideal::construction::record_construct(
             res.is_some(),
@@ -1308,15 +1466,23 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     wide: bool,
     edges: &mut [u32],
     extra: &mut [u32],
+    rle_meta: &mut interval_rle::RleMeta,
 ) {
+    let collect_aa = rle_meta.enabled && rle_meta.valid && !wide;
+    let mask = (1u32 << bits) - 1;
     let mut k = 0;
     for a in 0..256 {
+        if collect_aa {
+            rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
+        }
         let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
         let bslice = &bands[cursors[a]..end];
         if bslice.is_empty() {
             continue;
         }
         let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let lo1 = rle_meta.ret_start[a];
+        let hi1 = rle_meta.ret_start[a + 1];
         for &b in bslice {
             let bend = b.end();
             let span = (bend - k) as usize;
@@ -1327,8 +1493,23 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
                 extra[dst..dst + span].fill(bcode);
             }
             queue.wire(&mut edges[dst..dst + span], pack);
+            if collect_aa && lo1 < hi1 {
+                let y_first = edges[dst] & mask;
+                let y_last = edges[dst + span - 1] & mask;
+                if y_last >= lo1 && y_first < hi1 {
+                    rle_meta.aa_bands.push(interval_rle::AaBand {
+                        dst: dst as u32,
+                        span: span as u32,
+                        y_first,
+                        y_last,
+                    });
+                }
+            }
             k = bend;
         }
+    }
+    if collect_aa {
+        rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
     }
 }
 
@@ -1418,6 +1599,9 @@ pub type ForcedOpenCells = OpenCellsOf<true>;
 pub struct OpenCellsOf<const FORCED: bool> {
     open: Kernel,
     fallback: Segmented,
+    /// The last run-route block used the open kernel, not the fallback T-vector.
+    #[cfg(any(test, feature = "trace"))]
+    took: bool,
     /// (test only) blocks the open kernel inverted
     #[cfg(test)]
     pub(crate) opened: usize,
@@ -1637,11 +1821,11 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
     /// block refused by its literals alone, `runs::fold::refused`, before its runs are sent).
     pub(crate) fn fold(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
         use crate::runs::fold::{self, Outcome};
         let bound = b.max_len;
@@ -1668,7 +1852,7 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         } else {
             fold::refused(bound)
         };
-        let (n, records) = match fold::front(b, scratch, k, &mut sink, refused) {
+        let (n, records) = match fold::front_compact(b, scratch, k, &mut sink, refused) {
             Ok(x) => x,
             Err(o) => return o,
         };
@@ -1748,6 +1932,16 @@ fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
 }
 
 impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+    #[cfg(any(test, feature = "trace"))]
+    fn buffers(&self) -> Vec<crate::trace::Buffer> {
+        // The worker ledger validates the fallback T-vector and segmented scratch.
+        // Keep that retained allocation history visible even after an open block.
+        self.fallback.buffers()
+    }
+    #[cfg(any(test, feature = "trace"))]
+    fn took_cells(&self) -> bool {
+        self.took
+    }
     fn reads_runs(&self) -> bool {
         true
     }
@@ -1756,25 +1950,29 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         true
     }
     #[cfg(feature = "mtf-fold")]
+    #[allow(private_interfaces)]
     fn fold_runs(
         &mut self,
-        b: &mut crate::block::Symbols,
+        b: &mut crate::block::CompactSymbols,
         scratch: &mut Runs,
         buf: &mut Vec<u8>,
         k: Kernels,
-        admitted: &mut dyn FnMut(usize, Vec<u16>),
+        admitted: &mut dyn FnMut(usize, crate::block::SymBuf),
     ) -> crate::runs::fold::Outcome {
-        self.fold(b, scratch, buf, k, admitted)
+        let outcome = self.fold(b, scratch, buf, k, admitted);
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = matches!(&outcome, crate::runs::fold::Outcome::Done(_));
+        }
+        outcome
     }
     fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
+        #[cfg(any(test, feature = "trace"))]
+        {
+            self.took = false;
+        }
         let recs = r.records();
         if let Some(cap) = Self::cap(recs.len(), n, p) {
-            // Skip the scalar `within_cap` pre-scan on `lazy_counts_admit` blocks
-            // (`0.10 <= r/n < 0.15`): on Wikidata all 30/30 blocks pass the cap, so the
-            // separate scan was pure wasted CPU (+2.63% 8T / +1.52% 10T on 0.5.17 i9,
-            // `5182d546`). `try_run` enforces the exact same `cap` inside Pass 1 and falls
-            // back cleanly to `Segmented` on overflow, preserving identical routes on every
-            // block. Keep `within_cap` in `[0.15, 0.21)` where most off-Wikidata blocks refuse.
             if cap.m != u32::MAX
                 && !crate::cells::lazy_counts_admit(recs.len(), n)
                 && !within_cap(recs, p, LIMIT, cap)
@@ -1785,20 +1983,19 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
                 }
                 return self.fallback.invert_runs(r, n, p, out, k);
             }
-            let ran = self.open.try_run_with::<true, true>(
-                recs,
-                records_injective(recs),
-                n,
-                p,
-                LIMIT,
-                cap,
-                out,
-            );
+            let inj = r.is_injective() || records_injective(recs);
+            let ran = self
+                .open
+                .try_run_with::<true, true>(recs, inj, n, p, LIMIT, cap, out, k.avx2);
             #[cfg(feature = "census")]
             if let Some(c) = &ran {
                 crate::census::record(r.records(), n, p, LIMIT, c);
             }
             if ran.is_some() {
+                #[cfg(any(test, feature = "trace"))]
+                {
+                    self.took = true;
+                }
                 #[cfg(test)]
                 {
                     self.opened += 1;
@@ -1811,6 +2008,91 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
             }
         }
         self.fallback.invert_runs(r, n, p, out, k)
+    }
+
+    fn invert_and_unrle_runs(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        #[cfg(not(feature = "out-scratch-flat"))]
+        #[allow(clippy::needless_return)]
+        {
+            let _ = (r, n, p, out, rle_runs, k);
+            return crate::bwt::RunsInvertResult::NotHandled;
+        }
+        #[cfg(feature = "out-scratch-flat")]
+        {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.took = false;
+            }
+            let recs = r.records();
+            if let Some(cap) = Self::cap(recs.len(), n, p) {
+                if cap.m != u32::MAX
+                    && !crate::cells::lazy_counts_admit(recs.len(), n)
+                    && !within_cap(recs, p, LIMIT, cap)
+                {
+                    #[cfg(test)]
+                    {
+                        self.capped += 1;
+                    }
+                    return if self.fallback.invert_runs(r, n, p, out, k) {
+                        crate::bwt::RunsInvertResult::Inverted
+                    } else {
+                        crate::bwt::RunsInvertResult::NotHandled
+                    };
+                }
+                let inj = r.is_injective() || records_injective(recs);
+                if let Some((_stats, settled)) = self.open.try_run_with_settle::<true, true>(
+                    recs, inj, n, p, LIMIT, cap, out, rle_runs, k,
+                ) {
+                    #[cfg(feature = "census")]
+                    crate::census::record(r.records(), n, p, LIMIT, &_stats);
+                    return match settled {
+                        Some(Ok(crc)) => {
+                            #[cfg(any(test, feature = "trace"))]
+                            {
+                                self.took = true;
+                            }
+                            #[cfg(test)]
+                            {
+                                self.opened += 1;
+                            }
+                            crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                        }
+                        Some(Err(())) => {
+                            // Short cycle, clamp, >2n expansion, or terminal quartet: clean rebuild from retained `Runs`.
+                            crate::bwt::RunsInvertResult::NotHandled
+                        }
+                        None => {
+                            #[cfg(any(test, feature = "trace"))]
+                            {
+                                self.took = true;
+                            }
+                            #[cfg(test)]
+                            {
+                                self.opened += 1;
+                            }
+                            crate::bwt::RunsInvertResult::Inverted
+                        }
+                    };
+                }
+                #[cfg(test)]
+                {
+                    self.capped += 1;
+                }
+            }
+            if self.fallback.invert_runs(r, n, p, out, k) {
+                crate::bwt::RunsInvertResult::Inverted
+            } else {
+                crate::bwt::RunsInvertResult::NotHandled
+            }
+        }
     }
     fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
         self.fallback.invert(l, c, p, out);
@@ -1830,6 +2112,187 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
         out: &mut Vec<u8>,
     ) {
         self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
+    }
+}
+
+/// Fast header rule on the block's exact symbol count: a block whose MTF/RLE2 symbols are under
+/// 32% of its bound may enter `OpenCells`.
+#[cfg(test)]
+#[inline]
+pub(crate) fn sym_open(b: &crate::block::Symbols) -> bool {
+    (b.syms.len() as u64).saturating_mul(100) < (b.max_len as u64).saturating_mul(32)
+}
+
+/// [`sym_open`] on compact symbols: the same count, since a `u16` block's symbols end with its
+/// end-of-block symbol and the compact bytes leave it implicit
+#[inline]
+pub(crate) fn sym_open_compact(b: &crate::block::CompactSymbols) -> bool {
+    ((b.syms.bytes.len() + 1) as u64).saturating_mul(100) < (b.max_len as u64).saturating_mul(32)
+}
+
+/// One-thread per-block routing (`R_rec_sym`): routes each run-route block to `OpenCells` iff
+/// `0 < n <= 900_000`, `1/64 <= r/n < 0.21` (`OpenCells::cap` admits it), and its symbol count
+/// is under 32% of its bound (`syms.len() * 100 < max_len * 32`); sends every other run-route
+/// block and every column-route block to `Cells`.
+#[derive(Default)]
+pub(crate) struct SeqRouted {
+    open: OpenCells,
+    cells: crate::cells::Cells,
+    sym_open: bool,
+    #[cfg(any(test, feature = "trace"))]
+    last_cells: bool,
+    #[cfg(test)]
+    pub(crate) open_blocks: usize,
+    #[cfg(test)]
+    pub(crate) cells_blocks: usize,
+}
+
+impl SeqRouted {
+    /// Record the symbol-share pre-route for the block about to be decoded.
+    #[cfg(test)]
+    #[inline]
+    pub(crate) fn route_block(&mut self, b: &crate::block::Symbols) {
+        self.sym_open = sym_open(b);
+    }
+
+    /// [`Self::route_block`] on compact symbols
+    #[inline]
+    pub(crate) fn route_block_compact(&mut self, b: &crate::block::CompactSymbols) {
+        self.sym_open = sym_open_compact(b);
+    }
+
+    /// Whether a run-route block with `sym_open`, `records` records in `n` rows and primary
+    /// index `p` routes to `OpenCells` rather than `Cells`.
+    #[inline]
+    pub(crate) fn takes_open(sym_open: bool, records: usize, n: usize, p: u32) -> bool {
+        sym_open && OpenCells::cap(records, n, p).is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn cells_counts(&self) -> crate::cells::Counts {
+        self.cells.counts()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn open_opened(&self) -> usize {
+        self.open.opened
+    }
+
+    #[cfg(test)]
+    pub(crate) fn open_capped(&self) -> usize {
+        self.open.capped
+    }
+}
+
+impl InverseBwt for SeqRouted {
+    fn reads_runs(&self) -> bool {
+        true
+    }
+
+    fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
+        let sym = std::mem::take(&mut self.sym_open);
+        if Self::takes_open(sym, r.records().len(), n, p) {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = false;
+            }
+            #[cfg(test)]
+            {
+                self.open_blocks += 1;
+            }
+            self.open.invert_runs(r, n, p, out, k)
+        } else {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = true;
+            }
+            #[cfg(test)]
+            {
+                self.cells_blocks += 1;
+            }
+            self.cells.invert_runs(r, n, p, out, k)
+        }
+    }
+
+    fn invert_and_unrle_runs(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        let sym = std::mem::take(&mut self.sym_open);
+        if Self::takes_open(sym, r.records().len(), n, p) {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = false;
+            }
+            let res = self.open.invert_and_unrle_runs(r, n, p, out, rle_runs, k);
+            if matches!(res, crate::bwt::RunsInvertResult::NotHandled) {
+                // Restore `sym_open` so fallback `invert_runs` takes the exact same route.
+                self.sym_open = sym;
+            } else {
+                #[cfg(test)]
+                {
+                    self.open_blocks += 1;
+                }
+            }
+            res
+        } else {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = true;
+            }
+            #[cfg(test)]
+            {
+                self.cells_blocks += 1;
+            }
+            if self.cells.invert_runs(r, n, p, out, k) {
+                crate::bwt::RunsInvertResult::Inverted
+            } else {
+                crate::bwt::RunsInvertResult::NotHandled
+            }
+        }
+    }
+
+    fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+        self.sym_open = false;
+        self.cells.invert(l, c, p, out);
+    }
+
+    fn invert_in_place(&mut self, l: &mut Vec<u8>, c: &[u32; 256], p: u32) -> bool {
+        self.sym_open = false;
+        self.cells.invert_in_place(l, c, p)
+    }
+
+    fn wants_checkpoints(&self) -> bool {
+        self.cells.wants_checkpoints()
+    }
+
+    fn invert_checkpointed(
+        &mut self,
+        l: &[u8],
+        c: &[u32; 256],
+        checkpoints: &[[u32; 256]],
+        p: u32,
+        out: &mut Vec<u8>,
+    ) {
+        self.sym_open = false;
+        self.cells.invert_checkpointed(l, c, checkpoints, p, out);
+    }
+
+    #[cfg(any(test, feature = "trace"))]
+    fn took_cells(&self) -> bool {
+        self.last_cells && self.cells.took_cells()
+    }
+
+    #[cfg(any(test, feature = "trace"))]
+    fn buffers(&self) -> Vec<crate::trace::Buffer> {
+        let mut v = self.cells.buffers();
+        v.extend(self.open.buffers());
+        v
     }
 }
 
@@ -2090,9 +2553,10 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 }
 
 mod endpoint;
+pub(crate) mod interval_rle;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
-mod out_tail_tour;
+pub mod out_tail_tour;
 mod outq;
 
 #[cfg(test)]
@@ -2109,3 +2573,325 @@ mod spirals;
 
 #[cfg(test)]
 mod mux;
+
+#[cfg(test)]
+mod seq_routed_tests {
+    use super::*;
+    use crate::block::Symbols;
+    use crate::stream::{Event, Scanner, SliceSource};
+    use crate::{decode_block, decode_routed_block, decode_with, BzReader, Kernels, Scratch};
+    use std::io::{BufRead, Read};
+
+    fn dummy_symbols(syms_len: usize, max_len: usize) -> Symbols {
+        Symbols {
+            max_len,
+            orig_ptr: 0,
+            crc: 0,
+            seq_to_unseq: [0; 256],
+            syms: vec![0u16; syms_len],
+            eob: 1,
+        }
+    }
+
+    fn bz2_compress(data: &[u8], level: u32) -> Vec<u8> {
+        let mut enc = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
+        std::io::Write::write_all(&mut enc, data).unwrap();
+        enc.finish().unwrap()
+    }
+
+    #[test]
+    fn sym_open_exact_boundaries() {
+        assert!(!sym_open(&dummy_symbols(0, 0)));
+        assert!(!sym_open(&dummy_symbols(1, 0)));
+        assert!(sym_open(&dummy_symbols(319, 1000)));
+        assert!(!sym_open(&dummy_symbols(320, 1000)));
+        assert!(!sym_open(&dummy_symbols(321, 1000)));
+        assert!(sym_open(&dummy_symbols(287_999, 900_000)));
+        assert!(!sym_open(&dummy_symbols(288_000, 900_000)));
+    }
+
+    /// The compact pre-route is the `u16` one: a scanned block's `u16` symbols end with its
+    /// end-of-block symbol, which the compact bytes leave implicit
+    #[test]
+    fn sym_open_compact_is_sym_open() {
+        for (n, max_len) in [
+            (1, 0),
+            (1, 1),
+            (319, 1000),
+            (320, 1000),
+            (321, 1000),
+            (287_999, 900_000),
+            (288_000, 900_000),
+            (288_001, 900_000),
+        ] {
+            // n symbols in all: n - 1 literals, then the end-of-block symbol
+            let mut syms = vec![2u16; n - 1];
+            syms.push(3);
+            let b = Symbols {
+                max_len,
+                orig_ptr: 0,
+                crc: 0,
+                seq_to_unseq: [0; 256],
+                syms,
+                eob: 3,
+            };
+            let c = crate::block::CompactSymbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: [0; 256],
+                syms: crate::block::SymBuf::from_u16_slice(&b.syms, 3),
+                eob: 3,
+                max_len,
+            };
+            assert_eq!(
+                sym_open_compact(&c),
+                sym_open(&b),
+                "{n} symbols, bound {max_len}"
+            );
+        }
+    }
+
+    #[test]
+    fn takes_open_exact_boundaries() {
+        // Out of n / p bounds
+        assert!(!SeqRouted::takes_open(true, 1, 0, 0));
+        assert!(!SeqRouted::takes_open(true, 50_000, 900_001, 0));
+        assert!(!SeqRouted::takes_open(true, 100, 1000, 1000));
+        // sym_open = false always routes to Cells
+        assert!(!SeqRouted::takes_open(false, 100, 1000, 0));
+        assert!(!SeqRouted::takes_open(false, 16, 1000, 0));
+        assert!(!SeqRouted::takes_open(false, 209, 1000, 0));
+        // Exact lower edge 1/64: 15*64 = 960 < 1000 (false), 16*64 = 1024 >= 1000 (true)
+        assert!(!SeqRouted::takes_open(true, 15, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 16, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 1, 64, 0));
+        assert!(!SeqRouted::takes_open(true, 1, 65, 0));
+        // Exact upper edge 0.21: 209*100 < 21*1000 (true), 210*100 == 21*1000 (false)
+        assert!(SeqRouted::takes_open(true, 209, 1000, 0));
+        assert!(!SeqRouted::takes_open(true, 210, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 188_999, 900_000, 0));
+        assert!(!SeqRouted::takes_open(true, 189_000, 900_000, 0));
+    }
+
+    #[test]
+    fn mixed_stream_routes_both_and_stays_exact_without_stale_hint() {
+        // Construct blocks exercising OpenCells, Cells (r/n < 1/64), high-symbol Cells/column,
+        // and repeated reuse across one Scratch<SeqRouted>.
+        let open_block = bz2_compress(&b"ab".repeat(64), 9); // r=2, n=128 -> OpenCells
+        let cells_sparse = bz2_compress(&b"ab".repeat(120), 9); // r=2, n=240 -> Cells
+        let pseudo_text: Vec<u8> = (0..120_000u32)
+            .map(|i| {
+                b"abcdefghijklmnopqrstuvwxyz ,.\n"
+                    [((i.wrapping_mul(2654435761) >> 24) as usize) % 30]
+            })
+            .collect();
+        let text_block = bz2_compress(&pseudo_text, 1); // 100k blocks with high symbol share
+        let combined = [
+            open_block.clone(),
+            cells_sparse.clone(),
+            text_block.clone(),
+            open_block.clone(),
+            cells_sparse.clone(),
+        ]
+        .concat();
+
+        let ref_cells = decode_with::<crate::cells::Cells>(&combined, Kernels::detect()).unwrap();
+        let ref_seg = decode_with::<crate::bwt::Segmented>(&combined, Kernels::detect()).unwrap();
+        assert_eq!(ref_cells, ref_seg);
+
+        // Verify public APIs: decode, BzReader::new (read, read_to_end, fill_buf), decode_blocks.
+        assert_eq!(crate::decode(&combined).unwrap(), ref_cells);
+
+        let mut out = Vec::new();
+        BzReader::new(&combined[..]).read_to_end(&mut out).unwrap();
+        assert_eq!(out, ref_cells);
+
+        out.clear();
+        let mut r = BzReader::with_kernels(&combined[..], Kernels::scalar());
+        loop {
+            let chunk = r.fill_buf().unwrap();
+            let n = chunk.len();
+            if n == 0 {
+                break;
+            }
+            out.extend_from_slice(chunk);
+            r.consume(n);
+        }
+        assert_eq!(out, ref_cells);
+
+        out.clear();
+        for span in crate::scan(&combined) {
+            let span = span.unwrap();
+            crate::decode_blocks(
+                &combined,
+                span.start_bit,
+                span.end_bit,
+                span.level,
+                Kernels::detect(),
+                &mut out,
+            )
+            .unwrap();
+        }
+        assert_eq!(out, ref_cells);
+
+        // Verify Scratch<SeqRouted> routing counts and that sym_open never leaks to an unrouted
+        // decode_block call.
+        let mut sc = Scanner::new(SliceSource(&combined));
+        let mut s = Scratch::<SeqRouted>::default();
+        let mut syms = Vec::new();
+        out.clear();
+        while let Event::Block { symbols, .. } = sc.next(syms).unwrap() {
+            decode_routed_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+            syms = symbols.syms;
+        }
+        assert_eq!(out, ref_cells);
+        assert!(
+            s.open_blocks() >= 2,
+            "expected open blocks, got {}",
+            s.open_blocks()
+        );
+        assert!(
+            s.cells_blocks() >= 2,
+            "expected cells blocks, got {}",
+            s.cells_blocks()
+        );
+
+        // Direct decode_block without route_block after an Open-routed block must NOT reuse
+        // stale sym_open == true; it must safely fall through to Cells.
+        let mut sc2 = Scanner::new(SliceSource(&open_block));
+        let Event::Block { symbols, .. } = sc2.next(Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        let open_before = s.open_blocks();
+        let cells_before = s.cells_blocks();
+        out.clear();
+        decode_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+        assert_eq!(out, b"ab".repeat(64));
+        assert_eq!(s.open_blocks(), open_before);
+        assert_eq!(s.cells_blocks(), cells_before + 1);
+    }
+
+    #[test]
+    fn checked_in_text_corpus_never_touches_open_cells() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2");
+        if !path.exists() {
+            return;
+        }
+        let data = std::fs::read(&path).unwrap();
+        let mut sc = Scanner::new(SliceSource(&data));
+        let mut s = Scratch::<SeqRouted>::default();
+        let mut syms = Vec::new();
+        let mut out = Vec::new();
+        while let Event::Block { symbols, .. } = sc.next(syms).unwrap() {
+            decode_routed_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+            syms = symbols.syms;
+        }
+        assert_eq!(s.open_blocks(), 0, "text must never route to OpenCells");
+        assert_eq!(s.open_opened(), 0, "OpenCells must not open any text block");
+        assert_eq!(
+            s.open_capped(),
+            0,
+            "OpenCells must not even cap-scan any text block"
+        );
+        assert_eq!(
+            out,
+            decode_with::<crate::cells::Cells>(&data, Kernels::detect()).unwrap()
+        );
+    }
+}
+
+#[cfg(test)]
+mod allocation_tests {
+    use super::*;
+
+    #[test]
+    fn open_and_fallback_routes_preserve_the_table_history() {
+        let mut kernel = OpenCells::default();
+        let mut reference = Segmented::default();
+        let mut out = Vec::new();
+        let mut expected = Vec::new();
+        let mut retained = 0;
+        for width in [32, 1, 32, 1] {
+            let column: Vec<u8> = (0..4096).map(|i| ((i / width) % 7) as u8).collect();
+            let runs = Runs::of_column(&column);
+            let before = kernel.opened;
+            assert!(kernel.invert_runs(&runs, column.len(), 7, &mut out, Kernels::detect()));
+            assert!(reference.invert_runs(
+                &runs,
+                column.len(),
+                7,
+                &mut expected,
+                Kernels::detect()
+            ));
+            assert_eq!(out, expected);
+            assert_eq!(kernel.took_cells(), width == 32);
+            assert_eq!(kernel.took_cells(), kernel.opened > before);
+            let buffers = kernel.buffers();
+            let table = buffers.iter().find(|b| b.name == "tt").unwrap();
+            assert!(table.cap >= retained);
+            if width == 1 {
+                assert!(table.len >= 4 * column.len());
+            } else {
+                assert_eq!(
+                    table.cap, retained,
+                    "open blocks do not grow the fallback table"
+                );
+            }
+            retained = table.cap;
+            let inventory = |v: Vec<crate::trace::Buffer>| {
+                v.into_iter()
+                    .map(|b| (b.name, b.len, b.cap))
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(inventory(buffers), inventory(kernel.fallback.buffers()));
+        }
+    }
+}
+
+#[cfg(all(test, feature = "out-scratch-flat"))]
+mod direct_spell_tests;
+
+#[cfg(all(test, feature = "out-scratch-flat"))]
+pub(crate) use out_tail_tour::program::witness;
+#[cfg(feature = "out-scratch-flat")]
+pub(crate) use out_tail_tour::program::Program;
+
+#[cfg(feature = "out-scratch-flat")]
+impl OpenCellsOf<false> {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_program(
+        &mut self,
+        runs: &Runs,
+        n: usize,
+        p: u32,
+        work: &mut Vec<u8>,
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+    ) -> Option<usize> {
+        let recs = runs.records();
+        let cap = Self::cap(recs.len(), n, p)?;
+        if cap.m != u32::MAX
+            && !crate::cells::lazy_counts_admit(recs.len(), n)
+            && !within_cap(recs, p, LIMIT, cap)
+        {
+            return None;
+        }
+        // The page tape goes to `scratch`; construction uses `work`.
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_capped::<true, true>(
+            recs,
+            records_injective(recs),
+            n as u32,
+            p,
+            LIMIT,
+            cap,
+            work,
+            k.avx2,
+        );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+    }
+}

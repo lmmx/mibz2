@@ -1,0 +1,3 @@
+kind	statement	evidence	assumptions
+counterexample	Two-run Fibonacci columns have d0=2 but positive block growth P_split=q for n=F_(2q+3), so P_split=O(d0) fails even for a fixed binary alphabet.	README.md two-band recurrence; check.py verify_fibonacci_geometry; data/fibonacci.json	Single-cycle cyclic BWT; itinerary-attached maximal bands; mandatory block rounds and journal greedy phase policy; arbitrary equal-mass tie choices.
+operation	The same family has max d=3, R=2q+1 and sum d=5q+2; every changed-word block-born record lives one phase, separating total births from simultaneous excess.	README.md; data/fibonacci.json	Literal unchanged-original-arrow/itinerary identity; final singleton excluded from scanned states; no physical performance inference.

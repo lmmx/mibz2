@@ -1,0 +1,32 @@
+=== BASE release-fat objdump audit (pin 8a1da853a4bd057fa55f8cad2f37080796a9653b) ===
+total vzeroupper: 30
+non-finder vzeroupper: 23
+--- leaf_1lane_quad_bmi2 ---
+  0000000000037890 <speculative_offset_huff_and_gated_build::twolane::leaf_1lane_quad_bmi2::<7>>:: insns=138 calls=2 rsp=4 vzeroupper=0
+  0000000000037a70 <speculative_offset_huff_and_gated_build::twolane::leaf_1lane_quad_bmi2::<8>>:: insns=140 calls=2 rsp=2 vzeroupper=0
+--- leaf_1lane_single5_bmi2 ---
+  00000000000aab40 <speculative_offset_huff_and_gated_build::twolane::leaf_1lane_single5_bmi2>:: insns=133 calls=0 rsp=1 vzeroupper=0
+--- span_2lane_multi_direct_bmi2 ---
+  0000000000037c50 <speculative_offset_huff_and_gated_build::twolane::span_2lane_multi_direct_bmi2::<54, 54>>:: insns=261 calls=0 rsp=36 vzeroupper=0
+  0000000000038010 <speculative_offset_huff_and_gated_build::twolane::span_2lane_multi_direct_bmi2::<54, 55>>:: insns=261 calls=0 rsp=36 vzeroupper=0
+  00000000000383d0 <speculative_offset_huff_and_gated_build::twolane::span_2lane_multi_direct_bmi2::<55, 55>>:: insns=261 calls=0 rsp=36 vzeroupper=0
+  0000000000038790 <speculative_offset_huff_and_gated_build::twolane::span_2lane_multi_direct_bmi2::<55, 54>>:: insns=261 calls=0 rsp=36 vzeroupper=0
+--- span_2lane_single_direct_bmi2 ---
+  0000000000038b50 <speculative_offset_huff_and_gated_build::twolane::span_2lane_single_direct_bmi2::<54, 54>>:: insns=235 calls=0 rsp=22 vzeroupper=0
+  0000000000038ec0 <speculative_offset_huff_and_gated_build::twolane::span_2lane_single_direct_bmi2::<54, 55>>:: insns=235 calls=0 rsp=22 vzeroupper=0
+  0000000000039230 <speculative_offset_huff_and_gated_build::twolane::span_2lane_single_direct_bmi2::<55, 55>>:: insns=235 calls=0 rsp=22 vzeroupper=0
+  00000000000395a0 <speculative_offset_huff_and_gated_build::twolane::span_2lane_single_direct_bmi2::<55, 54>>:: insns=235 calls=0 rsp=22 vzeroupper=0
+--- decode_run_reg_direct_multi_bmi2 ---
+  000000000008f100 <speculative_offset_huff_and_gated_build::bitpos_huff::decode_run_reg_direct_multi_bmi2>:: insns=128 calls=1 rsp=29 vzeroupper=0
+     8f2e8:	e8 23 cf ff ff       	call   8c210 <<speculative_offset_huff_and_gated_build::bits::Bits>::at>: insns=24 calls=0 rsp=11 vzeroupper=0
+     8f34f:	e8 7c 77 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=63 calls=1 rsp=16 vzeroupper=0
+     8f45a:	e8 71 76 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=31 calls=1 rsp=16 vzeroupper=0
+     8f4df:	e8 2c cd ff ff       	call   8c210 <<speculative_offset_huff_and_gated_build::bits::Bits>::at>: insns=77 calls=0 rsp=20 vzeroupper=0
+     8f60e:	e8 bd 74 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=12 calls=0 rsp=11 vzeroupper=0
+     8f64d:	e8 7e 74 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=115 calls=0 rsp=21 vzeroupper=0
+     8f80e:	e8 bd 72 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=172 calls=2 rsp=52 vzeroupper=0
+     8facb:	e8 00 70 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=13 calls=0 rsp=12 vzeroupper=0
+     8fb0e:	e8 bd 6f 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=14 calls=0 rsp=10 vzeroupper=0
+     8fb53:	e8 78 6f 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=90 calls=2 rsp=38 vzeroupper=0
+     8fcd1:	e8 fa 6d 03 00       	call   c6ad0 <<mibz2::bits::Reg>::refill_slow>: insns=11 calls=0 rsp=8 vzeroupper=0
+     8fd08:	e8 03 c5 ff ff       	call   8c210 <<speculative_offset_huff_and_gated_build::bits::Bits>::at>: insns=22 calls=1 rsp=6 vzeroupper=0

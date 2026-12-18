@@ -41,7 +41,10 @@ SECONDARY = frozenset({"records", "random", "pattern", "onebyte", "runs"})
 TIMING = ("wall", "cpu")
 SECONDARY_GUARD = 1.05  # §2 rule 3: secondary wall point accepted up to 5%
 OWNER_RESERVED = 1.10  # §2 rule 3: above 10% needs Louis
-RSS_GUARD = 1.10  # §2 rule 4: peak RSS growth limit
+# §2 rule 4 (amended 14 December 2026): peak RSS is a resource cost to weigh, not a veto.
+RSS_REPORT = 1.10  # growth beyond 10% triggers reporting and proportionate assessment
+SUBSTANTIAL_GAIN = 0.95  # accepted by rule: a primary corpus at least 5% faster beyond noise
+RSS_ABS_MIB = 64.0  # accepted by rule: at most 64 MiB of peak RSS growth per process
 PRIMARY_MEMORY = 0.90  # §2 memory-gain rule: at least 10% lower peak RSS
 
 TERMINAL = frozenset({"done", "dropped"})  # a successor's durable disposition of the route
@@ -84,6 +87,8 @@ class Gate:
     corpus: str
     threads: int
     kind: str  # primary-timing | secondary-timing | memory | correctness | auxiliary | other
+    #            memory: a standing memory failure, i.e. unbounded growth (§2 rule 4); a registered
+    #            peak-RSS bound is a target stricter than §2 and adapters classify it auxiliary
 
 
 @dataclass(frozen=True)
@@ -105,6 +110,8 @@ class Evidence:
     controls_declared: bool = False
     independent_gain: str | None = None  # reference to separately evidenced gain
     policy: str | None = None  # policy revision identity
+    allocation: str | None = None  # bounded | unbounded | None (not evidenced); §2 rule 4
+    rss_mib: tuple = ()  # (((corpus, threads, scope), candidate - base MiB), ...) where measured
 
     @property
     def identity(self):
@@ -115,6 +122,8 @@ class Evidence:
             "cells": [list(map(str, dataclasses.astuple(c))) for c in self.cells],
             "failed": [list(map(str, dataclasses.astuple(g))) for g in self.failed],
         }
+        if self.allocation is not None:  # absent keeps every earlier identity unchanged
+            material["allocation"] = self.allocation
         return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()[:16]
 
 
@@ -196,14 +205,19 @@ def _screen(ev, cls, ctx):
         hard.append("malformed-input/error behaviour differs")
     if ev.safety_ok is False:
         hard.append("safety failure")
-    hard += [f"memory guard: {c.label}" for c in ev.cells if c.metric == "rss" and c.point > RSS_GUARD]
+    hard += _memory(ev)[0]
     hard += [f"{g.kind} gate {g.corpus}/{g.threads}" for g in ev.failed
              if g.kind in ("memory", "correctness")]
     if hard:
         return _d(ev, cls, "none", ["hard failure decides: " + "; ".join(hard)])
-    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric in TIMING
-            and not c.control and c.harm]
-    harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
+    # §2 rule 2 (workload-weighted): inside the delegated envelope only `text` harm is cleared;
+    # a Wikidata (or any non-text primary) cell or structured gate always stays decisive.
+    delegated = _primary_weighing(ev)[0]
+    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall"
+            and not c.control and c.harm  # §2 rule 2 is wall time; CPU is weighed (§2d)
+            and not (delegated and c.corpus == "text")]
+    harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"
+             and not (delegated and g.corpus == "text")]
     if harm and cls == "auxiliary" and ev.instrument == "local":
         return _d(ev, cls, "unknown", [
             "local primary flag (not a standing verdict; §2: a flagged primary regression gets "
@@ -233,6 +247,108 @@ def _value(ev, *, beyond_noise):
     return out
 
 
+def _primary_tradeoff():
+    """bench/primary_tradeoff.py, the one definition of §2 rule 2's delegated envelope."""
+    import importlib.util
+    import pathlib
+    import sys
+    name = "_tradeoff_primary_rule"
+    if name not in sys.modules:
+        path = pathlib.Path(__file__).resolve().parents[2] / "bench" / "primary_tradeoff.py"
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules[name]
+
+
+def _primary_weighing(ev):
+    """§2 rule 2, workload-weighted (owner decision 14 December 2026): (delegated, lines).
+
+    Each measured arm scope's primary wall cells are assessed separately; the loss is delegated
+    only when every scope with a primary loss is inside the envelope (a text loss, no Wikidata
+    loss, a substantial and proportionate Wikidata gain). Otherwise nothing is delegated and the
+    loss stays decisive (``genuine primary loss``) or owner-reserved.
+    """
+    scopes = {}
+    for c in ev.cells:
+        if c.corpus in PRIMARY and c.metric == "wall" and not c.control:
+            scopes.setdefault(c.scope, []).append(
+                {"corpus": c.corpus, "threads": c.threads, "point": c.point, "lo": c.lo, "hi": c.hi})
+    results = [(scope, *_primary_tradeoff().assess(cells)) for scope, cells in sorted(scopes.items())]
+    if any(status == "owner" for _, status, _ in results):
+        return False, []
+    lines = [f"§2 rule 2 delegated{' (' + scope + ')' if scope else ''}: " + "; ".join(text)
+             for scope, status, text in results if status == "delegated"]
+    return bool(lines), lines
+
+
+def _memory(ev):
+    """§2 rule 4 (amended 14 December 2026): (hard, risks) for peak-RSS growth.
+
+    Memory economy is weighed, never a veto: only unbounded growth (evidenced as such) is a
+    hard failure. Growth beyond 10% is reported per cell, in percent and MiB where measured,
+    and classed as accepted by rule (a substantial primary wall gain anywhere, bounded
+    allocation, at most 64 MiB per process) or as the integrating author's weighing. The
+    sensor cannot see allocation from ratios: unless evidenced, boundedness is the PR's to show.
+    """
+    if ev.allocation == "unbounded":
+        return ["unbounded memory growth (§2 rule 4: a defect to fix, not a trade-off)"], []
+    grown = [c for c in ev.cells if c.metric == "rss" and not c.control and c.point > RSS_REPORT]
+    if not grown:
+        return [], []
+    mib = dict(ev.rss_mib)
+    risks = []
+    for c in grown:
+        d = mib.get((c.corpus, c.threads, c.scope))
+        risks.append(f"§2 rule 4 report: peak RSS +{c.point - 1:.1%} at {c.label}"
+                     + (f", {d:+.1f} MiB" if d is not None else ", absolute MiB unobserved"))
+    gain = [c for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall" and not c.control
+            and c.hi < 1.0 and c.point <= SUBSTANTIAL_GAIN]
+    over = [c for c in grown if mib.get((c.corpus, c.threads, c.scope), 0.0) > RSS_ABS_MIB]
+    if not gain:
+        risks.append("§2 rule 4: no primary wall gain of at least 5% beyond noise; bounded growth is "
+                     "the integrating author's to weigh against the gain, not a veto")
+    elif over:
+        risks.append(f"§2 rule 4: above {RSS_ABS_MIB:.0f} MiB per process at "
+                     + ", ".join(f"{c.corpus}/{c.threads}" for c in over)
+                     + "; the integrating author weighs it for realistic hardware")
+    else:
+        unseen = [c for c in grown if (c.corpus, c.threads, c.scope) not in mib]
+        todo = (["bounded allocation"] if ev.allocation != "bounded" else []) + \
+            ([f"at most {RSS_ABS_MIB:.0f} MiB per process"] if unseen else [])
+        risks.append(f"§2 rule 4: accepted by rule given the substantial primary gain {gain[0].label}"
+                     + (f", once the PR shows {' and '.join(todo)}" if todo else ""))
+    return [], risks
+
+
+def _cpu_weighing(ev):
+    """§2d: (risks, verdict) for primary CPU cost; verdict None when no primary CPU harm.
+
+    Where a primary cell shows both a wall gain beyond noise and a CPU increase beyond noise,
+    the conservative relative wall reduction (1 - wall hi) must exceed the conservative
+    relative CPU increase (CPU hi - 1) at every such cell: one strong cell does not cover a
+    marginal-gain, large-CPU cell. Advisory weighing only; no exchange rate or limit.
+    """
+    cells = [c for c in ev.cells if not c.control]
+    cpu = [c for c in cells if c.metric == "cpu" and c.harm]
+    if not any(c.corpus in PRIMARY for c in cpu):
+        return [f"§2d CPU cost to weigh (no matching wall gain): {c.label}" for c in cpu], None
+    wall = {(c.corpus, c.threads, c.scope): c for c in cells if c.metric == "wall"}
+    risks, paired = [], []
+    for c in cpu:
+        w = wall.get((c.corpus, c.threads, c.scope))
+        if c.corpus in PRIMARY and w is not None and w.hi < 1.0:
+            gain, cost = 1.0 - w.hi, c.hi - 1.0
+            paired.append(gain > cost)
+            risks.append(f"§2d weighing {c.corpus}/{c.threads}: conservative wall reduction "
+                         f"{gain:.1%} vs CPU increase {cost:.1%}"
+                         + ("" if gain > cost else " (not disproportionate)"))
+        else:
+            risks.append(f"§2d CPU cost to weigh (no matching wall gain): {c.label}")
+    return risks, (all(paired) if paired else None)
+
+
 def _secondary_timing(ev):
     return [c for c in ev.cells if c.corpus in SECONDARY and c.metric in TIMING
             and not c.control and c.point > SECONDARY_GUARD]
@@ -248,10 +364,13 @@ def classify(ev, ctx=None):
             return dataclasses.replace(stop, reasons=stop.reasons + tuple(_existing_route(ctx)))
         return stop
     if cls == "tradeoff":
-        return _route(ev, cls, ctx, *_tradeoff(ev, ctx))
-    if cls == "auxiliary":
-        return _route(ev, cls, ctx, *_auxiliary(ev, ctx))
-    return _route(ev, cls, ctx, *_escalation(ev, ctx))
+        d = _route(ev, cls, ctx, *_tradeoff(ev, ctx))
+    elif cls == "auxiliary":
+        d = _route(ev, cls, ctx, *_auxiliary(ev, ctx))
+    else:
+        d = _route(ev, cls, ctx, *_escalation(ev, ctx))
+    weighed = _primary_weighing(ev)[1] + _memory(ev)[1]
+    return dataclasses.replace(d, risks=d.risks + tuple(weighed)) if weighed else d
 
 
 def _auxiliary(ev, ctx):
@@ -275,7 +394,10 @@ def _auxiliary(ev, ctx):
     reasons += [f"primary memory gain beyond 10%: {c.label}" for c in memory]
     if ev.independent_gain:
         reasons.append(f"independently evidenced gain: {ev.independent_gain}")
-    risks = []
+    risks, weighed = _cpu_weighing(ev)
+    if weighed is False:
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
+                                     "disproportionate to its CPU increase"], risks, None
     if cpu and not wall:
         reasons += [f"primary CPU gain beyond noise (diagnostic): {c.label}" for c in cpu]
         risks.append("wall-time gain unknown: a CPU/component gain justifies ordinary paired "
@@ -298,7 +420,7 @@ def _auxiliary(ev, ctx):
 def _tradeoff(ev, ctx):
     if ev.verdict != "STOP":
         return "none", [f"target verdict {ev.verdict}: no veto to weigh"], [], None
-    other = [g for g in ev.failed if g.kind not in ("secondary-timing", "gain")]
+    other = [g for g in ev.failed if g.kind not in ("secondary-timing", "gain", "auxiliary")]
     if other:
         return "unknown", ["unclassified failed gate(s): " + ", ".join(
             f"{g.corpus}/{g.threads} {g.kind}" for g in other)], [], None
@@ -317,14 +439,18 @@ def _tradeoff(ev, ctx):
     if worst is None:
         return "unknown", ["failed secondary gate has no matching measured cell"], [], None
     reasons = value + ["isolated secondary veto: " + "; ".join(c.label for c in vetoed)]
+    cpu_risks, weighed = _cpu_weighing(ev)
+    if weighed is False:
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
+                                     "disproportionate to its CPU increase"], cpu_risks, None
     if worst <= OWNER_RESERVED:
-        return "signal", reasons, [], "tradeoff-assessment"
+        return "signal", reasons, cpu_risks, "tradeoff-assessment"
     for a in ctx.authorisations:  # scope-limited: never transfers to another candidate
         if a.get("candidate") == ev.candidate and worst <= a.get("max_ratio", 0) and \
                 {f"{c.corpus}/{c.threads}" for c in vetoed} <= set(a.get("cells", ())):
             return "signal", reasons + [f"owner authorisation covers {a.get('ref', 'this exact candidate')}"], \
-                [], "production-admission"
-    return "signal", reasons + ["loss above 10% is owner-reserved (§2 rule 3)"], [], "needs_louis"
+                cpu_risks, "production-admission"
+    return "signal", reasons + ["loss above 10% is owner-reserved (§2 rule 3)"], cpu_risks, "needs_louis"
 
 
 def _escalation(ev, ctx):
@@ -334,7 +460,7 @@ def _escalation(ev, ctx):
         return "unknown", ["exact-pin target verdicts unobserved"], [], None
     if ev.candidate in ctx.target_verdicts:
         return "none", [f"exact target verdict {ctx.target_verdicts[ev.candidate]} already stands"], [], None
-    other = [g for g in ev.failed if g.kind != "secondary-timing"]
+    other = [g for g in ev.failed if g.kind not in ("secondary-timing", "auxiliary")]
     if any(g.kind == "other" for g in other):
         return "unknown", ["unclassified failed gate(s): " + ", ".join(
             f"{g.corpus}/{g.threads}" for g in other if g.kind == "other")], [], None
@@ -431,6 +557,13 @@ def _route(ev, cls, ctx, status, reasons, risks, route):
         if s.get("blocker"):
             return _d(ev, cls, "suppressed", reasons + notes, risks=tuple(risks), route=route,
                       action=f"blocked: {cid}: {s['blocker']}")
+        if s.get("status") == "open" and s.get("investigation"):
+            inv = s["investigation"]
+            mech = "".join(f" --mechanism {m}" for m in inv.get("mechanisms") or ())
+            return _d(ev, cls, "signal", reasons + notes, risks=tuple(risks), route=route,
+                      action=f"re-enter the released investigation: `frontier.py claim {inv['programme']} "
+                             f"--investigation {inv['slug']}{mech} --question '<its recorded question>' "
+                             "--by AGENT`")
         if s.get("status") == "open":
             return _d(ev, cls, "signal", reasons + notes, risks=tuple(risks), route=route,
                       action=f"`frontier.py claim {cid} --by AGENT`")
@@ -517,8 +650,10 @@ def _auxiliary_bound(kind, name, cells):
 
     Only a parsed numeric bound and a matching measured cell decide; otherwise the kind stands.
     """
+    if kind == "memory":  # §2 rule 4 sets no numeric memory veto: any registered bound is a target
+        return "auxiliary"
     m = _BOUND.search(name)
-    standing = {"secondary-timing": SECONDARY_GUARD, "memory": RSS_GUARD}.get(kind)
+    standing = {"secondary-timing": SECONDARY_GUARD}.get(kind)
     if not m or standing is None or float(m[1]) >= standing:
         return kind
     metric = "rss" if kind == "memory" else name.split()[1]
@@ -586,7 +721,7 @@ def from_paired_summary(summary, parity_rows, *, source, arm, candidate, base, c
                and all(x.get("err_kind") is None for x in rs))
     failed = [Gate(r["corpus"], int(r["threads"]), "primary-timing")
               for r in summary.get("primary_losses", []) if r.get("arm") == arm]
-    failed += [Gate(r["corpus"], int(r["threads"]), "memory")
+    failed += [Gate(r["corpus"], int(r["threads"]), "auxiliary")  # §2 rule 4: weighed, not a veto
                for r in summary.get("memory_losses", []) if r.get("arm") == arm]
     failed += [Gate(r["corpus"], int(r["threads"]),
                     "secondary-timing" if r["corpus"] in SECONDARY else "other")
@@ -613,7 +748,9 @@ def _finding_gate(text):
     corpus, threads, metric = m["corpus"], int(m["threads"]), m["metric"]
     value, bound = float(m["value"]), float(m["bound"])
     if metric == "rss":
-        kind = "auxiliary" if bound < RSS_GUARD and value <= RSS_GUARD else "memory"
+        kind = "auxiliary"  # §2 rule 4: a registered peak-RSS bound is a target, never a standing veto
+    elif metric == "cpu" and corpus in PRIMARY | SECONDARY:
+        kind = "auxiliary"  # §2d: §1–2 carry no CPU limit; a registered CPU bound is a target
     elif corpus in SECONDARY:
         kind = "auxiliary" if bound < SECONDARY_GUARD and value <= SECONDARY_GUARD else "secondary-timing"
     elif corpus in PRIMARY:
@@ -718,11 +855,13 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
         if c.control:
             continue
         if c.corpus in dec["corpora"] and c.metric == dec["metric"] and c.hi > dec["hi_max"]:
-            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.hi < 1.0 else "primary-timing"))
+            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.hi < 1.0 or c.metric == "cpu"
+                               else "primary-timing"))
         if c.corpus in dec["corpora"] and c.metric == "rss" and c.point > dec["rss_max"]:
-            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.point <= RSS_GUARD else "memory"))
+            failed.append(Gate(c.corpus, c.threads, "auxiliary"))  # §2 rule 4: weighed, not a veto
         if c.corpus in grd["corpora"] and c.metric in TIMING and c.lo > grd["lo_max"]:
-            kind = ("primary-timing" if c.corpus in PRIMARY else
+            kind = ("auxiliary" if c.metric == "cpu" else  # §2d: a CPU guard is a target
+                    "primary-timing" if c.corpus in PRIMARY else
                     "auxiliary" if c.point <= SECONDARY_GUARD else "secondary-timing")
             failed.append(Gate(c.corpus, c.threads, kind))
     rows = [r for rs in runs for r in rs]
@@ -743,7 +882,146 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
                     failed=tuple(dict.fromkeys(failed)), controls_declared=bool(ctl), policy=policy)
 
 
-_TARGET_ADAPTERS = ("gate-summary", "findings-summary")
+# ---- cooperative bundles (bench/cooperative, LIFECYCLE §7): raw samples, frozen bounds -------
+
+# t 97.5% quantiles, df 1..30: the interval bench/coop_decoder.geo_ci gives (kept identical)
+_T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
+         2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
+         2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
+
+# A frozen bound's declared meaning -> Gate kind. A minimum effect is a target (§2b), a CPU
+# bound is a target (§2d), a peak-RSS bound is a target (§2 rule 4 weighs memory); a loss
+# bound keeps the standing class of its corpus; a guard on a secondary corpus is read against
+# the standing 5% rule as every other adapter reads it.
+_BOUND_KINDS = ("minimum-effect", "loss", "guard", "cpu", "memory")
+
+
+def _geo_ci(ratios):
+    import math
+    import statistics
+    logs = [math.log(r) for r in ratios]
+    m = statistics.fmean(logs)
+    if len(logs) < 2:
+        return math.exp(m), float("nan"), float("nan")
+    h = _T975[min(len(logs) - 1, len(_T975)) - 1] * statistics.stdev(logs) / math.sqrt(len(logs))
+    return math.exp(m), math.exp(m - h), math.exp(m + h)
+
+
+
+
+def _bound_kind(b, cell, value):
+    kind = b["kind"]
+    if kind not in _BOUND_KINDS:
+        return "other"
+    if kind in ("minimum-effect", "cpu", "memory"):
+        return "auxiliary"
+    if kind == "loss":
+        return "primary-timing" if cell.corpus in PRIMARY else (
+            "secondary-timing" if cell.corpus in SECONDARY else "other")
+    if cell.corpus in SECONDARY and cell.metric == "wall":  # guard
+        return "auxiliary" if value <= SECONDARY_GUARD else "secondary-timing"
+    return "other"  # a guard on a primary corpus is not a guard: fail closed
+
+
+def from_cooperative(plan, records, *, source, candidate, base, ref_arm, cand_arm, corpora, rule,
+                     verified, controls=(), digests=(), policy=None):
+    """A cooperative paired comparison (plan + batch records), scored by its frozen bounds.
+
+    The registered grid is verified first (bench/coop_measure.verify_grid: every cell once, in
+    order, every run a success, one output hash per file, regime and budget); a grid that does
+    not verify is INCOMPLETE, never partly read. Cells are candidate/reference ratios paired by
+    (batch, round): wall, CPU and peak RSS as geometric means with the 95% t-interval
+    bench/coop_decoder.geo_ci gives. ``corpora`` maps each registered file to its corpus;
+    ``controls`` names (corpus, threads) declared unchanged-route. ``rule`` transcribes the
+    registration's frozen bounds before data: ``{"bounds": [{"rule", "corpus", "threads",
+    "metric", "stat" (point|lo|hi|median|mib_spread), "max", optional "strict" (fails at max),
+    "kind", "on_fail" (STOP|FAIL)}]}``; a failed bound
+    is a scorer finding, its kind declared (never inferred from its number). Parity is one
+    output hash per file across both arms with no error, which verify_grid also requires.
+    """
+    import importlib.util
+    import pathlib
+    import sys
+    bench = pathlib.Path(__file__).resolve().parents[2] / "bench" / "coop_measure.py"
+    spec = importlib.util.spec_from_file_location("_tradeoff_coop_measure", bench)
+    cm = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = cm
+    spec.loader.exec_module(cm)
+
+    def incomplete(why):
+        return Evidence(source=source, instrument="target", verdict="INCOMPLETE", candidate=candidate,
+                        base=base, verified=verified, digests=tuple(digests) + (("grid", why[:80]),),
+                        policy=policy)
+    try:
+        samples = cm.verify_grid(plan, records)
+    except cm.MeasureError as exc:
+        return incomplete(str(exc))
+    arms = plan["measure"]["arms"]
+    if ref_arm not in arms or cand_arm not in arms or set(corpora) != set(plan["measure"]["files"]):
+        return incomplete("arms or files do not match the registered plan")
+    pairs = {}
+    for b, rec in enumerate(records):
+        for s in rec["samples"]:
+            pairs.setdefault((s["file"], s["threads"]), {}).setdefault((b, s["round"]), {})[s["arm"]] = s
+    import statistics
+    cells, extra, rss_mib = [], {}, []
+    for (f, t), rounds in sorted(pairs.items()):
+        both = [r for r in rounds.values() if ref_arm in r and cand_arm in r]
+        if len(both) < 2:
+            return incomplete(f"fewer than two paired rounds at {f}/{t}")
+        ctl = (corpora[f], t) in {tuple(c) for c in controls}
+        for metric, key in (("wall", "wall"), ("cpu", "cpu"), ("rss", "rss_kb")):
+            ratios = [r[cand_arm][key] / r[ref_arm][key] for r in both]
+            c = Cell(corpora[f], int(t), metric, *_geo_ci(ratios), control=ctl, scope=cand_arm)
+            cells.append(c)
+            if metric == "rss":  # §2 rule 4's absolute cost: the paired median peak difference
+                rss_mib.append(((c.corpus, c.threads, c.scope),
+                                (statistics.median(r[cand_arm][key] for r in both)
+                                 - statistics.median(r[ref_arm][key] for r in both)) / 1024))
+            extra[(c.corpus, c.threads, metric)] = {
+                "median": statistics.median(ratios),
+                # largest candidate peak over smallest reference peak, MiB (score.py's VmHWM max)
+                "mib_spread": (max(r[cand_arm][key] for r in both)
+                               - min(r[ref_arm][key] for r in both)) / 1024,
+            }
+    failed, stop = [], False
+    for b in rule["bounds"]:
+        hit = [c for c in cells if (c.corpus, c.threads, c.metric) == (b["corpus"], b["threads"], b["metric"])
+               and not c.control]
+        if len(hit) != 1 or b["stat"] not in ("point", "lo", "hi", "median", "mib_spread") or \
+                (b["stat"] == "mib_spread" and b["metric"] != "rss"):
+            return incomplete(f"bound {b.get('rule')} names no single measured cell and statistic")
+        c = hit[0]
+        value = {"point": c.point, "lo": c.lo, "hi": c.hi}.get(b["stat"]) \
+            if b["stat"] in ("point", "lo", "hi") else extra[(c.corpus, c.threads, c.metric)][b["stat"]]
+        if value > b["max"] or (b.get("strict") and value >= b["max"]):
+            failed.append(Gate(hit[0].corpus, hit[0].threads, _bound_kind(b, hit[0], value)))
+            stop |= b["on_fail"] == "STOP"
+    verdict = "STOP" if stop else ("FAIL" if failed else "PASS")
+    files = {}
+    for s in samples:
+        files.setdefault(s["file"], set()).add(s["hash"])
+    good = sum(1 for f in files if len(files[f]) == 1)
+    return Evidence(source=source, instrument="target", verdict=verdict, candidate=candidate,
+                    base=base, verified=verified, digests=tuple(digests), parity=(good, len(files)),
+                    errors_ok=True, cells=tuple(cells), failed=tuple(dict.fromkeys(failed)),
+                    controls_declared=bool(controls), policy=policy, rss_mib=tuple(rss_mib))
+
+
+def _bundle_members(path, names):
+    """{basename: bytes} for the named members of a cooperative evidence tarball (one directory)."""
+    import io
+    import tarfile
+    out = {}
+    with tarfile.open(fileobj=io.BytesIO(path.read_bytes()), mode="r:gz") as tar:
+        for m in tar.getmembers():
+            base = m.name.rsplit("/", 1)[-1]
+            if m.isfile() and (base in names or re.fullmatch(r"batch-\d{4}\.json", base)):
+                out[base] = tar.extractfile(m).read()
+    return out
+
+
+_TARGET_ADAPTERS = ("gate-summary", "findings-summary", "cooperative")
 
 
 def _text(path):
@@ -835,6 +1113,20 @@ def _manifest_evidence(root, it, policy):
         return from_pooled_runs(runs, parity, rule=it["rule"], source=it["source"],
                                 candidate=it["candidate"], base=it["base"],
                                 verified=None if ok else False, digests=digests, policy=policy)
+    if it["adapter"] == "cooperative":
+        # The final batch's archive carries the plan, identity, roles and every batch record.
+        got = _bundle_members(files["bundle"], {"plan.json", "identity.json", "roles.json",
+                                                "completeness.json"})
+        identity = json.loads(got["identity.json"])
+        ok &= identity.get("pin") == it["pin"]
+        ok &= json.loads(got["roles.json"]).get("candidate") == it["candidate"]
+        ok &= json.loads(got["completeness.json"]).get("completeness") == "final"
+        plan = json.loads(got["plan.json"])
+        records = [json.loads(got[k]) for k in sorted(got) if re.fullmatch(r"batch-\d{4}\.json", k)]
+        return from_cooperative(plan, records, source=it["source"], candidate=it["candidate"],
+                                base=it["base"], ref_arm=it["ref_arm"], cand_arm=it["cand_arm"],
+                                corpora=it["corpora"], rule=it["rule"], verified=ok,
+                                controls=it.get("controls", ()), digests=digests, policy=policy)
     if it["adapter"] != "paired-summary":
         raise ValueError(f"unknown adapter {it['adapter']!r}")
     inputs = load_json(files["inputs"])
@@ -865,6 +1157,30 @@ def live_context(ctx, *, claims, all_holds, live, conflicts=None, flagged=None):
         cid = s.get("claim")
         card = claims.get(cid) if cid else None
         row = {"claim": cid, "owner_directed": s.get("owner_directed")}
+        prog, _, slug = (cid or "").partition("--")
+        if card is None and slug and (claims.get(prog) or {}).get("programme"):
+            # A programme investigation (CAPABILITIES.md) has no card: its live hold is its holder;
+            # released, it is re-enterable through its recorded lease. Its route is terminal only
+            # by a recorded disposition (the integrating agent writes it into the manifest).
+            found = (all_holds or {}).get(cid)
+            lease = found[1] if found else None
+            row["investigation"] = {"programme": prog, "slug": slug,
+                                    "mechanisms": list((lease or {}).get("mechanisms") or ()),
+                                    "question": (lease or {}).get("question")}
+            if s.get("pr"):
+                row["pr"] = s["pr"]
+            if s.get("disposition"):
+                row["status"], row["disposition"] = "done", f"(recorded) {s['disposition']}"
+            else:
+                row["status"] = "open"
+                if lease is not None and live(lease):
+                    row["holder"] = lease.get("holder") or "unknown holder"
+                elif lease is None:
+                    row["status"] = None  # never acquired or unreadable: unobserved, fails closed
+            if s.get("blocker") and row["status"] not in TERMINAL:
+                row["blocker"] = f"(snapshot) {s['blocker']}"
+            successors.append(row)
+            continue
         if card is None:
             row["status"] = None
         else:

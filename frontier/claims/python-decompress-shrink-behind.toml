@@ -1,0 +1,91 @@
+id = "python-decompress-shrink-behind"
+title = "Python decompress(): uninitialised bytes filled tail-first by parallel copiers while the decoded Vec shrinks behind them (abi3-py310 unchanged)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "python"]
+priority = 2
+status = "done"
+pr = 3405
+owned_paths = ["src/python.rs", "src/handover.rs"]
+mechanisms = ["python-handover-parallel-fill"]
+question = """
+**Narrowed 15 December 2026 (this claim's author; delta 2026-12-15-python-handover-parallel-fill.md).**
+The single-buffer handover itself duplicated `python-zero-extra-copy`'s admitted mechanism
+`python-uninit-bytes-handover` (#3390, implemented in #3394, held by another session); that
+part belongs there and is not pursued here. What remains distinct is the **parallel fill**:
+#3394 fills the result on one thread (wall within noise of base), while splitting each step
+among up to 4 scoped copiers cut `decompress` wall on Wikidata by 20% at `t = 4` over #3394's
+head (VM, n = 9; docs/notebook/2026-12-15-python-handover-parallel-fill/). This claim now
+covers only that follow-up on `src/handover.rs` and `src/python.rs`, after #3394 merges and
+its hold is released; prepared on `build/python-handover-parallel-fill` (d0632ff4). The frozen
+stop test below was written for the combined change against master and stays as written; it
+passed against master (9609e3ae) on the independent first implementation
+(`build/python-decompress-shrink-behind-v1`, 5c094448). The follow-up's own decision rule,
+fixed before its integration rerun: against #3394's merged head, `decompress` wall median
+paired ratio <= 0.95x at `t = 4` with the bootstrap upper end < 1.00, <= 1.02x at `t = 1`, peak
+RSS <= 1.02x at every `t`, and CPU reported and weighed (PERFORMANCE-POLICY §2d).
+
+`mibz2.decompress(data, threads)` decodes the whole output into one `Vec<u8>` (`crate::decode`
+or `decode_parallel`'s parallel whole-output assembly) and then copies all of it, on one thread
+and under the GIL, into a fresh `PyBytes::new`. That copy faults and fills a second full-size
+allocation: about 100 ms for 200 MB on a 4-vCPU cloud VM, a quarter of `decompress` at
+`t = 4`, and peak RSS about twice the output. `python-zero-extra-copy` held that halving peak
+RSS needs CPython's non-limited `_PyBytes_Resize` (a wheel-policy change, owner-reserved), and
+the chunked `Vec<Vec<u8>>` + 1:1 drop route is a STOP (frontier/dead-ends.tsv: glibc keeps freed
+900 KiB blocks resident).
+
+Distinct mechanism, inside the unchanged `abi3-py310` wheel: once the output length is known,
+allocate the result with the limited-API `PyBytes_FromStringAndSize(NULL, len)` (uninitialised;
+PyO3's safe `PyBytes::new_with` zero-fills it serially first, which measured no gain), detach
+the GIL, and fill it **tail-first** in steps: each step's range is copied by up to
+`min(threads, 4)` scoped copiers (fresh-memory faults spread as in `src/whole.rs`), then the
+source `Vec` is truncated and `shrink_to_fit` (on Linux a large allocation shrinks by `mremap`,
+returning its pages), so the two full-size buffers never coexist. On other targets the copy is
+the same but the `Vec` is dropped at the end (a shrinking `realloc` may copy there).
+
+Exploratory (cloud VM, 4 vCPU, 200 MB synthetic text, not evidence): fresh-process peak RSS
+449 -> 290 MiB at `t = 1` and 466 -> 326 MiB at `t = 4`; wall 401 -> 311 ms at `t = 4`.
+"""
+why = """
+The whole-output Python entry point carries about 2x output peak RSS and a serial full copy that
+grows in relative cost as the decoder gets faster (on the i9 at 10 threads the decode itself is
+tens of ms). Removing both without a packaging change delivers the owner's overnight priority 2
+(python-zero-extra-copy, #3389) for `decompress()` within existing API and wheel policy.
+"""
+stop_test = """
+Frozen before validation data (exploratory figures above are not evidence):
+1. Exactness: `mibz2.decompress` output byte-identical to `bz2.decompress` for every existing
+   `python/tests/` case plus new cases: empty input, an output smaller than one step, an output
+   spanning several steps with a partial last step, multi-stream input, `threads` in
+   {1, 2, 4, None}, and corrupt-CRC/truncated input raising `DecodeError` as before.
+2. Safety (B5): a written safety argument at the single `unsafe` site group; the copy routine is
+   safe Rust over `&mut [MaybeUninit<u8>]` in `src/whole.rs` with Rust unit tests that also run under Miri
+   (every step/copier/length boundary); the Python differential tests above; a randomized
+   differential over lengths straddling step and copier boundaries; at least five deliberate
+   mutations of the copy routine each caught by the tests; and an adversarial review by an
+   agent other than the implementer.
+3. Performance, paired interleaved A/B against the merge base, fresh process per run, n >= 9
+   pairs per cell, on `corpora/wikidata.bz2` (209.7 MB decoded) at `t = 1, 2, 4`:
+   - peak `VmHWM` (ru_maxrss) median ratio <= 0.80x at every `t`;
+   - `decompress` wall median paired ratio <= 1.02x at `t = 1` and <= 0.95x at `t = 4`, with
+     the bootstrap 95% interval's upper end < 1.00 at `t = 4`;
+   - a 1 MiB-output input (below one step) at `t = 1, 4`: wall median ratio <= 1.02x.
+   VM scope (as python-abi3-delivery-build); no claim about the i9 is made from it.
+"""
+done_when = """
+Striated PR on `src/python.rs`, `src/whole.rs` and `python/tests/test_decode.py` passing all CI, the frozen stop
+test and B5's independent review, merged under exact-head gates, with a delta, `surface.tsv`
+row `D` and a ledger row; then carried into the next release (0.5.28 or later).
+"""
+premises = [
+  "src/python.rs",
+  "src/whole.rs",
+  "frontier/claims/python-zero-extra-copy.toml",
+  "frontier/dead-ends.tsv",
+  "docs/notebook/2026-11-28-explore-python-abi3-delivery.md",
+]
+links = [
+  "frontier/claims/python-zero-extra-copy.toml",
+  "frontier/claims/python-abi3-delivery-build.toml",
+]
+expected_utility = 2

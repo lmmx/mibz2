@@ -1,0 +1,69 @@
+id = "stopped-run-disposition-supersession"
+title = "Let later preservation and custody dispositions supersede stopped-run snapshots in current-state sensing"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/swarm.py", "frontier/tools/health.py", "tests/test_swarm.py", "tests/test_health.py", "frontier/SWARM.md"]
+mechanisms = ["stopped-run-disposition-supersession"]
+regulates = ["custody", "preservation", "pressure-sensing"]
+needs_louis = ""
+question = """
+Owner direction, 13 December 2026 (docs/journal/decisions.md): "The durable regulatory correction
+is to let subsequent preservation and custody disposition records supersede immutable stopped-run
+snapshots in current-state sensing, without rewriting history or conflating preservation,
+retirement and scientific completion."
+
+A stopped run record (swarm/run/<tag>) is a frozen snapshot of what its custodian saw when it
+stopped. The four quota-interrupted Antigravity runs of 12 December (20261212T163952Z-fef7c5,
+20261212T163951Z-e16abd, 20261212T171702Z-b6e122, 20261212T164059Z-fc222c) still read "work NOT
+preserved" and "blocked" on origin, although later owner-authorised recovery runs
+(20261213T122305Z-21bb5a, 20261213T122109Z-c85eb3, 20261213T121633Z-7d6e7f,
+20261213T121858Z-af92db) preserved every clone at exact origin refs and recorded each handle's
+disposition. Current-state sensing (`brief`, `health.py`, `regulate`'s regulatory demand and
+`bootstrap`'s custody check) has no way to read the later record as superseding the earlier one.
+That is how the 4 incident reports became an owner decision request (quota-stopped-clone-salvage)
+that was already obsolete.
+
+Build the smallest append-only mechanism by which a later disposition record names an exact
+stopped run (tag and record revision) and, per original peer handle, three independent facts:
+- **preserved**: exact origin ref and commit plus a passing `depart --repo`, or unknown;
+- **retired**: native archive, physical kill of a verified idle peer, or verified terminal
+  retirement, or not retired, or unknown;
+- **complete**: merged result or recorded stop verdict for its investigation, or unfinished.
+Current-state sensing then reads the latest valid disposition over the snapshot. The snapshot
+itself is never rewritten and stays readable as history.
+"""
+why = """
+Without this, every interrupted run's immutable snapshot keeps generating custody and
+preservation pressure, and owner requests, after the obligation has been met. Collapsing the three
+facts into one would be worse: a preserved but unretired handle would be reported as retired, or a
+preserved but unfinished investigation as done. The owner explicitly forbade both.
+"""
+stop_test = """
+Frozen 13 December 2026, before implementation. Hermetic tests with fixtures modelled on the four
+runs show all of the following:
+(a) A stopped snapshot reporting work not preserved, plus a later valid disposition recording
+    preservation at exact refs, makes current sensing report that handle preserved. The snapshot
+    record and ref stay byte-identical and still render as history.
+(b) A handle that is preserved but not retired is reported as unretired outstanding custody,
+    never as retired or archived. One that is retired but not preserved is never reported preserved.
+(c) A preserved investigation without a merged result or stop verdict is not reported complete.
+(d) A disposition that names a different run revision or an absent ref, or is malformed, changes
+    nothing: the snapshot governs and the problem is reported, failing closed. Unknown stays
+    unknown, never zero.
+(e) Read-only against origin, recording the four runs' dispositions through the mechanism
+    reproduces the recovery records' own accounts: all 50 clones preserved; fef7c5's 16 handles
+    retired as recorded by 21bb5a; e16abd's 16, b6e122's 6 and fc222c's 12 original handles not
+    retired. No handle is declared retired beyond what a record evidences.
+"""
+done_when = """
+The mechanism and its tests merge under the ordinary gates (independent review if it changes a
+custody or admission gate), SWARM.md's Run records section states the supersession rule in a few
+sentences, and the four runs' dispositions are recorded through it without editing their
+snapshots. It does not perform salvage, rerun research, retire or reactivate any handle, or close
+those runs' residual handle custody. Those are separate obligations of whoever holds custody.
+"""
+premises = ["frontier/SWARM.md", "frontier/tools/swarm.py", "frontier/tools/health.py", "docs/journal/decisions.md"]
+links = ["frontier/claims/quota-stopped-clone-salvage.toml", "frontier/deltas/2026-12-13-quota-stopped-clone-salvage-discharge.md"]

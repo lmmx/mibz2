@@ -1,0 +1,176 @@
+{
+  "minimal_combinatorial": {
+    "n": 6,
+    "atoms": {
+      "a1": [
+        0,
+        2
+      ],
+      "a2": [
+        2,
+        4
+      ],
+      "a3": [
+        4,
+        5
+      ]
+    },
+    "state_1_rows": [
+      0,
+      2,
+      3,
+      4,
+      5
+    ],
+    "state_2_rows": [
+      0,
+      1,
+      2,
+      4,
+      5
+    ],
+    "F": 2,
+    "cross": 2,
+    "band_B0_total_J": -1,
+    "band_B0_deleted_neighbor_incidences": 2,
+    "state_1_J": {
+      "a1": 1,
+      "a2": -2,
+      "a3": -1
+    },
+    "state_2_J": {
+      "a1": -1,
+      "a2": 0,
+      "a3": -1
+    },
+    "state_1_holes": {
+      "a1": 1,
+      "a2": 0,
+      "a3": 0
+    },
+    "state_2_holes": {
+      "a1": 0,
+      "a2": 1,
+      "a3": 0
+    }
+  },
+  "reachable_trajectory": {
+    "found": false
+  },
+  "reachable_1846_coalescing_witness": {
+    "coalesced_hole_witness": {
+      "step": 5,
+      "after_op": 629,
+      "m": 26,
+      "d": 9,
+      "K_X": 6,
+      "F": 12,
+      "band_6_orig_rows": [
+        35,
+        36,
+        37,
+        39
+      ],
+      "band_6_atoms": [
+        {
+          "atom": [
+            2,
+            6
+          ],
+          "orig_rows": [
+            35
+          ],
+          "internal_holes": 0,
+          "J": -2
+        },
+        {
+          "atom": [
+            0,
+            6
+          ],
+          "orig_rows": [
+            36
+          ],
+          "internal_holes": 0,
+          "J": -2
+        },
+        {
+          "atom": [
+            3,
+            6
+          ],
+          "orig_rows": [
+            37,
+            39
+          ],
+          "internal_holes": 1,
+          "J": 0
+        }
+      ]
+    },
+    "noncoalesced_comparison": [
+      {
+        "step": 0,
+        "d_coalesced": 10,
+        "d_noncoalesced": 10,
+        "F": 2,
+        "all_contiguous": true
+      },
+      {
+        "step": 1,
+        "d_coalesced": 10,
+        "d_noncoalesced": 10,
+        "F": 3,
+        "all_contiguous": true
+      },
+      {
+        "step": 2,
+        "d_coalesced": 10,
+        "d_noncoalesced": 10,
+        "F": 6,
+        "all_contiguous": true
+      },
+      {
+        "step": 3,
+        "d_coalesced": 11,
+        "d_noncoalesced": 11,
+        "F": 8,
+        "all_contiguous": true
+      },
+      {
+        "step": 4,
+        "d_coalesced": 10,
+        "d_noncoalesced": 11,
+        "F": 10,
+        "all_contiguous": true
+      },
+      {
+        "step": 5,
+        "d_coalesced": 9,
+        "d_noncoalesced": 11,
+        "F": 12,
+        "all_contiguous": true
+      }
+    ]
+  },
+  "noncoalesced_e0_verification": {
+    "binary_n2_12": {
+      "runs": 1490,
+      "total_rounds": 6350,
+      "total_atoms_verified": 31543,
+      "max_bound_ratio": 0.211276,
+      "max_d_over_d0": 1.5,
+      "contiguity_violations": 0,
+      "O_d_score_mismatches": 0
+    },
+    "ternary_n2_8": {
+      "runs": 2630,
+      "total_rounds": 9449,
+      "total_atoms_verified": 39598,
+      "max_bound_ratio": 0.211595,
+      "max_d_over_d0": 1.5,
+      "contiguity_violations": 0,
+      "O_d_score_mismatches": 0
+    }
+  }
+}

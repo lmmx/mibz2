@@ -1,0 +1,33 @@
+id = "release-0-5-27"
+title = "Release 0.5.27: decode_parallel's parallel placement and the public in-memory pool reader at 6.30 GB/s"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0527"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.27 by docs/RELEASING.md tonight (owner direction, 14 December 2026, decisions.md via #3374: "Prioritise production adoption of both candidates and publication of 0.5.27 tonight. Preserve the frozen verdicts, reuse applicable evidence, complete the necessary integration and release gates, and avoid further speculative optimisation before publication. Ensure the 6.30 GB/s milestone is prominently documented in the release notes and benchmark History, with the precise API, corpus size and measurement contract.").
+
+Contents (both merged): #3366 decode_parallel whole-output parallel placement (96b71023; its §2c screen OWNER, 4T Wikidata trade-off accepted by the owner); #3364 BzReader::parallel_in_memory (0e5fb4d9; its frozen screen VALID, IM/SH and IML/SHL ADVANCE, 6.30 GB/s).
+
+Gate map (RELEASING §2b/§3):
+- §3.5: bench-release-preflight, candidate = the pinned master head, base = v0.5.26 (1aa84807). Required: #3364 adds an Inner arm to BzReader's read path and builds pooled by default (performance-relevant build inputs).
+- decode_parallel: #3366's own §2c screen at 1a9770b6 is reused (its reference arm is 0.5.26's shipped first-touch assembly; #3364 does not touch decode_parallel's path).
+- §5c: not required. Neither change alters stream worker cost or counts (BzReader::parallel's plan and workers are unchanged; the pool runs only under the new constructor).
+- §3.1 master CI at the pin, §3.2 paired Benchmark against v0.5.26: dispatched and read before Deploy Release.
+- Release notes (CHANGELOG) and History carry the 6.30 GB/s milestone: BzReader::parallel_in_memory(data, 10) read through fill_buf, Wikidata x4 (838,800,784 decoded bytes) in memory, construction to last byte after drop, i9-10900K, 10 threads.
+- Version: patch (0.5.27) as the owner named; the new constructor is additive.
+"""
+why = """
+The campaign's principal objective (6 GB/s on Wikidata through a public production API) is met; the owner asked to deliver it to users tonight.
+"""
+stop_test = """
+A §3.5 VALID FAIL blocks publication: isolate the regressing change and revert or hold it; never re-run to chase a pass. Publish only with every §3 obligation satisfied by a current or demonstrably equivalent result.
+"""
+done_when = """
+0.5.27 is on crates.io, PyPI (every wheel and sdist) and docs.rs; the release delta records the gates, pins and evidence; §5 scaling and §5a crossover are queued for the tag.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3366", "https://github.com/lmmx/mibz2/pull/3364", "https://github.com/lmmx/mibz2/pull/3374"]

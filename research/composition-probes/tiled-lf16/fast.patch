@@ -1,0 +1,32 @@
+--- construct.rs
++++ fast.rs
+@@ -132 +132 @@
+-                let mut end = TILE;
++                let mut end = TILE.min(n);
+@@ -136,0 +137,10 @@
++                    let v = tile.cursor[c];
++                    let next = v.wrapping_add(len as u16);
++                    // Every hot record fits a single page, one tile
++                    // and one block and occupies at most eight codes.
++                    if (len.wrapping_sub(1) < 8) & ((next ^ v) & 128 == 0) & (q + len <= end) {
++                        tile.cursor[c] = next;
++                        put_eight(&mut self.words[q..q + 8], v);
++                        q += len;
++                        continue;
++                    }
+@@ -149 +159 @@
+-                        end += TILE;
++                        end = (end + TILE).min(n);
+@@ -173,0 +184,12 @@
++}
++
++// A real code cannot exceed 0xff7f. These additions stay within
++// each 16-bit field. The extraction is endian independent.
++#[inline(always)]
++fn put_eight(dst: &mut [u16], v: u16) {
++    let base = u64::from(v) * 0x0001_0001_0001_0001;
++    let a = base + 0x0003_0002_0001_0000;
++    let b = base + 0x0007_0006_0005_0004;
++    let bytes = (u128::from(a) | (u128::from(b) << 64)).to_le_bytes();
++    let v: [u16; 8] = std::array::from_fn(|j| u16::from_le_bytes([bytes[j * 2], bytes[j * 2 + 1]]));
++    dst.copy_from_slice(&v);

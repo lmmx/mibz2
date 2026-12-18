@@ -42,17 +42,17 @@ The crate and the Python package are released at one version, from one commit.
 
 ## Deploy Release
 
-Run the **Deploy Release** workflow (`deploy.yml`) with a bump (patch, minor or major) only
-after all applicable pre-release checks—including the physical many-core regression gate on
-the exact release inputs—have passed.
-It runs `just release`, which:
+Run the **Deploy Release** workflow (`deploy.yml`) on master with the full qualified
+candidate SHA and a bump (patch, minor or major). All applicable pre-release checks,
+including the physical many-core regression gate, must have passed. The workflow verifies
+the candidate and calls `just release` in a detached worktree, which:
 
 1. bumps the version in `pyproject.toml` (`uv version --bump`) and sets the crate's in
    `Cargo.toml` to match;
 2. writes the crate's changelog with release-plz;
 3. commits `chore(release): bump 🐍 -> vX.Y.Z` and tags `py-X.Y.Z`;
-4. pushes the commit and the tag, then starts **CI** on the tag (a tag pushed with the
-   workflow's token starts no workflow by itself).
+4. pushes the tag and its commit. Deploy Release starts **CI** on that tag and integrates
+   the version commit into master separately. If dispatch fails, run **CI** on the existing tag.
 
 CI on a `py-*` tag builds the wheels and the sdist and publishes them to PyPI, and
 publishes the crate to crates.io with release-plz (which tags `mibz2-vX.Y.Z` and makes the

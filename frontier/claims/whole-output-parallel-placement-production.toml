@@ -1,0 +1,27 @@
+id = "whole-output-parallel-placement-production"
+title = "decode_parallel's whole output placed by parallel copiers: production port and §2c i9 screen"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "review"
+pr = 3366
+owned_paths = ["src/whole.rs", "examples/ab.rs", "bench/cooperative/bench-whole-output-placement-i9.json", "bench/workstation-queue.txt", "bench/coop_measure.py", "bench/test_coop_measure.py", "research/composition-probes/whole-output-parallel-placement/"]
+mechanisms = ["parallel-block-placement-production"]
+needs_louis = ""
+question = """
+Owner direction, 14 December 2026 (decisions.md, 6 GB/s campaign, strand 1: "eliminating serial output-delivery bottlenecks"; production integration over isolated research wins). Production successor of investigation decoder-composition--whole-output-parallel-placement (checkpoint research/whole-output-parallel-placement).
+
+Port whole-output parallel placement into src/whole.rs. The reader takes blocks in order, carves each block's final destination from the epoch's spare capacity, and hands block and destination to a few scoped copier threads. Each copier first-touches and copies its own blocks, then returns the buffer for the decoder to reuse. This replaces the single first-touch helper and the single copying reader of #3294; StreamDecoder is unchanged. src/lib.rs is not touched (it is reserved by the parked u10-one-thread-port-production, #3047): `Shape::for_input(input_len)` keeps its signature, and the copier count follows the machine (`available_parallelism`), not the `threads` argument. decode_parallel's doc comment in lib.rs ("a helper thread first-touches it") is corrected when that reservation ends. The screen is judged at matched timing boundaries. Its primary measure is the public API's return latency (ab's `api_s` span, from whole-output-timing-fidelity #3357, passed through bench/coop_measure.py's samples), with wall time including the file read and output verification reported beside it. Screen it on the i9 under PERFORMANCE-POLICY §2c, in one ab build against the shipped first-touch body, with Wikidata/text/random at 4/8/10/12/20 threads.
+"""
+why = """
+#3340's frozen readback: on the i9 the whole-output decode_parallel (Python mibz2.decompress) is bound by producing fresh output, about 91 ms per 210 MB of Wikidata (about 2.3 GB/s), not by decoding. On the session VM, fresh-output fault and copy scales almost linearly with threads (2.60 GB/s with 1, 4.98 with 2, 6.63 with 3, 7.40 with 4; research/composition-probes/whole-output-parallel-placement/results/vm-fault-scaling.txt). The one-thread rate matches the i9 ceiling. If it transfers, decompress approaches the streaming decoder's own rate (4.69 GB/s at 10T): a public-API gain, distinct from the failed pool adoptions #3317 and #3340, whose verdicts stand.
+"""
+stop_test = """
+Freeze the screen's arms, corpora, threads, copier policy and decision rule (§2 workload-weighted rules, §2c, §2d; no new threshold) before data. B5 for the changed unsafe: the only unsafe stays the epoch's set_len, with its invariant restated for carved destinations. Exhaustive boundary tests on tiny shapes, Miri, and error/cancel/panic paths are required. Byte-exact output and errors must be identical to decode_parallel's. Peak memory is bounded and reported. Merge only on a §2c SCREEN-PASS under the workload-weighted policy, or record the frozen verdict and stop; never rerun a frozen pin.
+"""
+done_when = """
+Either the placement assembly is merged into decode_parallel with its i9 screen recorded and its Changelog-Performance trailer, or the screen's frozen verdict is recorded with the configuration added to dead-ends. A delta is written either way.
+"""
+premises = ["docs/team/PERFORMANCE-POLICY.md", "frontier/deltas/2026-12-14-pool-adaptive-dispatch-readback.md", "frontier/deltas/2026-12-14-whole-output-first-touch-readback.md", "src/whole.rs", "docs/journal/decisions.md"]
+links = ["frontier/claims/decode-parallel-prefault-output.toml", "research/composition-probes/whole-output-parallel-placement/README.md"]

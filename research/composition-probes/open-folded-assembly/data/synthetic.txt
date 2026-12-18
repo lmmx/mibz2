@@ -1,0 +1,1 @@
+synthetic_cases=45; scalar_and_detected_kernels; bytes_crc_errors=PASS

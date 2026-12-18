@@ -1,0 +1,23 @@
+id = "whole-output-production-i9-queue"
+title = "Queue whole-output first-touch's production §2c screen on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does production whole-output first-touch in `decode_parallel` (candidate 3bb09293 = master + 0a276e1a's assembly with the shipped 4 x input first epoch) pass its frozen PERFORMANCE-POLICY §2c transfer screen against the shipped `decode_parallel` on the i9 (owner directions #3257, #3288, #3311 item 2)? One atomic run, bench-whole-output-production-i9, from perf/whole-output-first-touch, for decoder-composition--whole-output-first-touch-production, at the reviewed pin d67a3c7b8685944d5436a052401f26b595bd06e5 (#3294; independent exact-head review 6328172967 FIT TO QUEUE, reviewer instance b5e637e25dd9becd; CI green at that head).
+"""
+why = """
+The r1 i9 evidence for whole-output first-touch (−22.2% wall) predates OSF in the shipped decoder (#3253), so it cannot be carried; the frozen §2c screen is the smallest substantive physical validation the production merge needs. It is on the 0.5.26 critical path (#3311).
+"""
+stop_test = """
+Only after green checks at the exact pin, ordinary queue ownership (completion row under the investigation lease), verify, history, flags, tag and evidence checks. One attempt, expect=30m, budget_seconds 2400 within the investigation's 3000. Apply research/composition-probes/whole-output-first-touch-production/README.md and score.py unchanged: BLOCK / NOT-ESTABLISHED / OWNER / DEFER / WEIGH-MEMORY / SCREEN-PASS. No repeat on a partial result, and no verdict from the signal alone. A SCREEN-PASS never merges by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the SHA-256 verified and the offline score published as a bounded verdict on #3294, or a precise resumption is preserved for an external blockage. A completed queue line is retired normally.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3294"]

@@ -1,0 +1,10 @@
+   Compiling open-folded-assembly v0.1.0 (/workspace/peers/20261210T130758Z-8193a5-1/research/composition-probes/open-folded-assembly)
+    Finished `release` profile [optimized] target(s) in 0.71s
+     Running unittests src/main.rs (research/composition-probes/open-folded-assembly/target/release/deps/open_folded_assembly-7dd5d2573fc1f939)
+
+running 2 tests
+test assembler::tests::unfinished_run_parity_across_splits ... ok
+test assembler::tests::exhaustive_boundary_splits_and_runs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

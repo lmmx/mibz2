@@ -1,0 +1,43 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling libm v0.2.16
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling libc v0.2.191
+   Compiling syn v3.0.9
+   Compiling bytemuck v1.25.2
+   Compiling fearless_simd v1.2.0
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling mibz2 v0.5.24 (/workspace/peers/direct-tie-1)
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+    Finished `fuzz` profile [optimized + debuginfo] target(s) in 57.75s
+     Running `target/fuzz/examples/fuzz 20 20261210 target/endpoint-direct-tie/fuzz-failures classic`
+32752 cases in 20 s (seed 20261210, mode classic), 0 failures
+      135  both decode, same bytes
+     4909  both fail (BadBlockMagic)
+     3913  both fail (BadCodeLength)
+     1057  both fail (BadGroups)
+     3263  both fail (BadHuffmanCode)
+     1621  both fail (BadOrigPtr)
+     2814  both fail (BadSelector)
+       80  both fail (BadSelectors)
+     3481  both fail (BlockCrc)
+      386  both fail (BlockTooLong)
+      119  both fail (Empty)
+       76  both fail (NoSymbols)
+     4527  both fail (NotBz2)
+      395  both fail (Randomised)
+       55  both fail (RunTooLong)
+      104  both fail (RunUnfinished)
+      747  both fail (SelectorOverrun)
+      617  both fail (StreamCrc)
+       29  both fail (TrailingData)
+     4423  both fail (Truncated)
+        1  libbzip2 decodes, this refuses (Randomised)

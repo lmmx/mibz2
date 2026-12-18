@@ -1,0 +1,28 @@
+id = "release-0-5-28-history"
+title = "0.5.28's History follow-up: release scaling, decode_parallel and in-memory readbacks, and the downstream bump"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/"]
+mechanisms = ["release-0528-history"]
+needs_louis = ""
+question = """
+0.5.28 is published at v0.5.28 = py-0.5.28 = 233673b9 (delta 2026-12-15-release-0-5-28-published.md). Its RELEASING §5 runs are queued (#3422): decode_parallel and in-memory with ready tags at 233673b9, and release scaling re-armed at master 0282dbd5 after its 233673b9 attempt exited in 8 s, before the v0.5.28 tag existed (published delta).
+
+Steps:
+1. Read back `bench-release-scaling` (v0.5.28 against py-0.5.27), `bench-release-decode-parallel` (v0.5.28 against v0.5.27) and `bench-release-in-memory` (v0.5.28) from their `evidence.json` receipts: verify each SHA-256 against the receipt and sidecar, copy each `recorded/` directory into `bench/release-scaling/`, `bench/release-decode-parallel/` and `bench/release-in-memory/`, and add the scaling result as one sentence to the CHANGELOG [0.5.28] section.
+2. After the site deploys, check that History's Release scaling, Whole-output decode_parallel and In-memory reader views open on 0.5.28 in a fresh and a returning browser profile, each keeping its own run when switching.
+3. The downstream bump (§6.2): mibz2 0.5.28 in lmmx/wikidata-pq's `reshape/Cargo.toml`, in a PR, if that repository is reachable; otherwise record it as an exact handoff.
+"""
+why = """
+Every release gets its release-scaling record on the real many-core machine; the History page is where users see it.
+"""
+stop_test = """
+Only recorded, verified runs are shown. A run that does not land within its ETA plus a reasonable margin is recorded in needs_louis (the queue runs on his workstation), not re-queued speculatively.
+"""
+done_when = """
+The three 0.5.28 runs are verified, recorded and shown live on History; the downstream bump is merged or exactly handed off.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3422"]

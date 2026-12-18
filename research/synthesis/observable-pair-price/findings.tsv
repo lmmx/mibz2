@@ -1,0 +1,3 @@
+kind	statement	evidence	assumptions
+operation	An interval-only pre-move scan predicts exact maximal observable bands after a non-chaining pair round, including equal-word joins; 196408 differential comparisons agree.	README.md; check.py; results.json	Supplied band and selected atom records; observable concatenation and equality charged separately; no block rounds or throughput claim.
+counterexample	The contact-corrected price is strict on a reachable itinerary state of binary L_13: 40 live rows, old bound 22, actual 21.	small_witness.json; find_witness.py	Full selector, seed 9, round 6; smallest only in k=1..25 finite search.

@@ -1,5 +1,7 @@
 from typing import Any
 
+_HANDOVER_SHRINKS: bool
+
 class DecodeError(ValueError):
     """The input is not valid bzip2 data."""
 

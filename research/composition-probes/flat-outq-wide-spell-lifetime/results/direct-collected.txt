@@ -1,0 +1,4 @@
+2026-12-16T15:17:29Z
+Collector exited successfully before the cutoff. Scores withheld until the corrected full suite passes. No retries.
+d2ae280d575875128ec20d5957d19cf073491198e3a1c849a622b6150be08f22  research/composition-probes/flat-outq-wide-spell-lifetime/results/direct.tsv
+56 research/composition-probes/flat-outq-wide-spell-lifetime/results/direct.tsv
