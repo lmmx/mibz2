@@ -1,0 +1,3 @@
+57643 cases in 45 s (seed 1905264, mode classic), 0 failures
+844 read-api cases in 45 s (seed 1905264, forward_lanes=false), 0 failures
+379 cases in 45 s (seed 1905264, mode pipeline), 0 failures
