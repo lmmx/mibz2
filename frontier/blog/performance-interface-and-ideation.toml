@@ -4,10 +4,11 @@ kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 1
-status = "open"
+status = "done"
+pr = 3676
 owned_paths = ["docs/site/blog/2026-12-18-performance-interface-and-ideation.md"]
 needs_louis = ""
-stage = "idea"
+stage = "review"
 post = "docs/site/blog/2026-12-18-performance-interface-and-ideation.md"
 drafted_by = "claude"
 reviewed_by = ""
@@ -21,7 +22,7 @@ evidence = [
 ]
 use = [
   "docs/journal/2026-12-18-neon-projected-ideas.md",
-  "research/projectors",
+  "research/projectors/README.md",
 ]
 question = """
 Owner-directed publication (Louis, 18 December 2026). Publish
