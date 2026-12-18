@@ -1,0 +1,155 @@
+{
+  "by": "9f103e2f7dfee2bf",
+  "evidence": [
+    "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff"
+  ],
+  "handles": {
+    "count-seam-relative-fragments": {
+      "complete": {
+        "commit": "1ed6b407ea437d901f5cc0d22b9d1ff5dd384610",
+        "how": "merged",
+        "pr": 3193
+      },
+      "preserved": {
+        "commit": "5ea1f1719330683f68752c80b824be067c2a451a",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/count-seam-relative-fragments"
+      },
+      "retired": "not-retired"
+    },
+    "diag-counts-anchor-islands": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "a718eb86a6f4c48e92d49d2cdd747eed7c02208a",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/diag-counts-anchor-islands"
+      },
+      "retired": "not-retired"
+    },
+    "diagonal-psi4-count-and-island-origin": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "84498e4d2e1a5afb7641c936fec62e2ec0b34776",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/diagonal-psi4-count-and-island-origin"
+      },
+      "retired": "not-retired"
+    },
+    "first-use-strip-island-origin": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "415df15994dd95b19a1072403cbd2ed360cae00e",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/first-use-strip-island-origin"
+      },
+      "retired": "not-retired"
+    },
+    "inline-bytecode-and-priority-origin": {
+      "complete": {
+        "commit": "cae025191eb2bf15c861bc3af81ae10310464a64",
+        "how": "merged",
+        "pr": 3192
+      },
+      "preserved": {
+        "commit": "e53bbd104ccde7ec02a89aa35730be2e7595fb6f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/inline-bytecode-and-priority-origin"
+      },
+      "retired": "not-retired"
+    },
+    "lexical-survivor-hybrid-islands": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "a334aec677feb26abe3b1dfa5960a20c007d0f41",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/lexical-survivor-hybrid-islands"
+      },
+      "retired": "not-retired"
+    },
+    "open-sparse-island-origin": {
+      "complete": {
+        "commit": "05ced81bf1e82db521eca24325b98053af723d88",
+        "how": "merged",
+        "pr": 3191
+      },
+      "preserved": {
+        "commit": "88b0940205d9f3e15220e2d98520a991a4876d5c",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/open-sparse-island-origin"
+      },
+      "retired": "not-retired"
+    },
+    "psi-tagged-stateless-rle1": {
+      "complete": {
+        "commit": "a788fc94c544636c768864318801875dfb6a65ec",
+        "how": "merged",
+        "pr": 3190
+      },
+      "preserved": {
+        "commit": "51fc54543f239199da1c5008e524ca8b6c44761c",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/psi-tagged-stateless-rle1"
+      },
+      "retired": "not-retired"
+    },
+    "relative-island-hybrid-origin": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "5d8fb1b87064fecb6c37d57862075b42c8ccdb3e",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/relative-island-hybrid-origin"
+      },
+      "retired": "not-retired"
+    },
+    "relative-segment-island-loans": {
+      "complete": {
+        "commit": "1e019d75c219e1b6b68645429403d1fe8724ae25",
+        "how": "merged",
+        "pr": 3187
+      },
+      "preserved": {
+        "commit": "5d5af65effea673a230c4570017f322087507d26",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/relative-segment-island-loans"
+      },
+      "retired": "not-retired"
+    },
+    "selective-thin-island-elimination": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "1cf627bd2a0bfdd7585cedc020be536bd4ebc271",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/selective-thin-island-elimination"
+      },
+      "retired": "not-retired"
+    },
+    "side1-covering-guarded-pool": {
+      "complete": {
+        "commit": "2a7b563a1cf120ee7188c39e4b22c56e865a0f0d",
+        "how": "merged",
+        "pr": 3194
+      },
+      "preserved": {
+        "commit": "31a2a986522871eecd799e0035955cbfdbd751e5",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T121858Z-af92db@9d45b20e1f1e19cdb48c74da7a9723c084e293ff",
+        "ref": "refs/heads/research/side1-covering-guarded-pool"
+      },
+      "retired": "not-retired"
+    }
+  },
+  "recorded_at": "2026-12-18T11:34:51Z",
+  "revision": "206ead1762104ede5a9022c3eff350e38b5a4630",
+  "run": "20261212T164059Z-fc222c"
+}
