@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T19:56:29Z",
   "mode": "swarm",
-  "reason": "18:27Z sweep: peer 1 archived (dictionary-line-index killed at design stage on the rival: 0.66 against the tape's 0.83 of backward search; #3695 merged b0949c0b; hold released; unpushed_work false). 3 working (model-calibration, instruction-count-ideation, PR #3694). Peer 5 idle, waiting on its #3685 Claim-header question; left unarchived. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "18:39Z sweep: peer 2 archived (instruction-count-ideation done, #3696 merged b89589e0: sixteen ideas, no survivor; hold released; unpushed_work false). 2 working (model-calibration, ab-recipe-validation fix). Peer 5 idle, waiting on its #3685 Claim-header question; left unarchived. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-18T17:56:29Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-18T18:27:30Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-18T18:39:35Z"
 }
