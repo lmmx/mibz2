@@ -2721,6 +2721,10 @@ validate-bench-lf-stop-distance-i9:
 bench-pool-ideal-delivery:
     bash research/composition-probes/pool-ideal-delivery/physical.sh
 
+# Check the default stock and recency reader binaries on both registered grids.
+validate-bench-recency-buckets-i9:
+    python3 -B research/composition-probes/recency-buckets/validate.py
+
 # Both batch plans and compiled arms of the prefix-budget placement comparison.
 validate-bench-prefix-budget-placement-i9:
     python3 -B research/composition-probes/prefix-budget-placement/validate.py

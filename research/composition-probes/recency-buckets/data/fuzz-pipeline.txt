@@ -1,0 +1,22 @@
+596 cases in 35 s (seed 639187, mode pipeline), 0 failures
+       80  pipeline: both decode, same bytes
+       53  pipeline: both fail (BadBlockMagic), as the plain decoder
+       65  pipeline: both fail (BadCodeLength), as the plain decoder
+       16  pipeline: both fail (BadGroups), as the plain decoder
+       39  pipeline: both fail (BadHuffmanCode), as the plain decoder
+       14  pipeline: both fail (BadOrigPtr), as the plain decoder
+       22  pipeline: both fail (BadSelector), as the plain decoder
+      118  pipeline: both fail (BlockCrc), as the plain decoder
+       10  pipeline: both fail (BlockTooLong), as the plain decoder
+        2  pipeline: both fail (NotBz2), as the plain decoder
+        8  pipeline: both fail (Randomised), as the plain decoder
+        3  pipeline: both fail (RunUnfinished), as the plain decoder
+       22  pipeline: both fail (SelectorOverrun), as the plain decoder
+       18  pipeline: both fail (StreamCrc), as the plain decoder
+      126  pipeline: both fail (Truncated), as the plain decoder
+pipeline cases: candidate, cases, cases reaching the pipeline (a job taken overlapped) of those countable, cases with an overlapped job's error, overlapped jobs in all
+      119  mibz2 default 3x3 StreamDecoder::new w1048576 r65536: 33 of 119 reached, 0 with an overlapped error, 55 overlapped jobs
+      120  mibz2 default 3x3 StreamDecoder::new w997 r509: 43 of 120 reached, 1 with an overlapped error, 86 overlapped jobs
+      119  mibz2 default 3x3 BzReader::parallel r4093: not countable (the decoder is not in reach; the constructor is the counted one's)
+      119  mibz2 default 3x3 decode_parallel: not countable (the decoder is not in reach; the constructor is the counted one's)
+      119  mibz2 pipelined 1x3 park+small s4 w100003 r65536: 62 of 119 reached, 1 with an overlapped error, 167 overlapped jobs
