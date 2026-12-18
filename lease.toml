@@ -1,0 +1,10 @@
+id = "backward-search"
+holder = "claude-code"
+instance = "f66c7d15beba6590"
+session = "df0b17c34239"
+claimed_at = "2026-12-18T15:29:53+00:00"
+expires = "2026-12-18T23:29:53+00:00"
+owned_paths = ["research/explorations/backward-search/"]
+mechanisms = ["bwt-backward-search-query"]
+base = "9a8de2318908e73de045b5c266ae3fd8907daf59"
+released = false
