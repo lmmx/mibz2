@@ -5,11 +5,11 @@
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T19:56:29Z",
   "mode": "swarm",
-  "reason": "19:27Z sweep: peer 3 archived (model-calibration done, #3698 merged 3047d71c, NOT CALIBRATED under the frozen rule; hold released; unpushed_work false). Remaining: peer 5 only, idle, waiting on its open question about #3685's Claim header (incident 2026-12-18T181500Z-572392.md); unpushed_work false; no hold. Left unarchived. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Custody deadline 19:56:29Z reached (final check 19:57Z). Native archives 5 (peers 1-4, 6: #3693, #3695, #3696, #3698, and #3694 plus #3697; holds released; unpushed_work false). Outstanding custody 1: peer 5, idle and waiting on an owner question (change #3685's header to 'Claim: none' so the worker-resident-decode i9 readback can be acquired: claim counts draft #3685 as a pending PR, take-review refuses drafts, and its own header edit was refused). No hold, unpushed_work false; readback verified read-only in incident 2026-12-18T181500Z-572392.md. Left unarchived because it is waiting. No refill, successor or further wakeup. native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-18T17:56:29Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-18T19:27:37Z"
+  "updated_at": "2026-12-18T19:57:31Z"
 }
