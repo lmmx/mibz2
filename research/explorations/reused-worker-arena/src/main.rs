@@ -19,6 +19,10 @@
 //! - `fresh`: this driver with a fresh output buffer for every block (glibc's mmap threshold
 //!   fixed at 128 KiB so each one is a new mapping, first touched by the worker and unmapped
 //!   after): the only difference from `arena` is fresh output memory.
+//! - `fresh-keep` (added after the first VM run, PREDICTION.md amendment 1): as `fresh`, but
+//!   each block's buffer is kept until every worker has finished, then all are freed inside
+//!   the call, as a whole-output destination is. `fresh` unmaps each block's buffer while
+//!   the other workers run, which adds a TLB shootdown to every block; `fresh-keep` does not.
 //! - `cold`: this driver with all worker state (scratch, arena) made anew each call: the
 //!   arena is reused across blocks within a call only.
 //!
@@ -86,6 +90,8 @@ enum Out {
     Arena(usize),
     /// a fresh buffer every block
     Fresh,
+    /// a fresh buffer every block, all kept until the workers are done
+    FreshKeep,
 }
 
 struct Worker {
@@ -137,12 +143,14 @@ fn drive(
     let stop = AtomicBool::new(false);
     let failure: Failure = Mutex::new(None);
     let bytes = AtomicUsize::new(0);
+    let kept: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
     std::thread::scope(|s| {
         for w in workers.iter_mut() {
-            let (next, stop, failure, bytes) = (&next, &stop, &failure, &bytes);
+            let (next, stop, failure, bytes, kept) = (&next, &stop, &failure, &bytes, &kept);
             s.spawn(move || {
                 let mut mine = 0usize;
                 let mut fresh: Vec<u8> = Vec::new();
+                let mut mine_kept: Vec<Vec<u8>> = Vec::new();
                 loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
                     if i >= spans.len() || stop.load(Ordering::Relaxed) {
@@ -186,7 +194,7 @@ fn drive(
                             a.clear();
                             a
                         }
-                        Out::Fresh => {
+                        Out::Fresh | Out::FreshKeep => {
                             fresh = Vec::with_capacity(b.max_len + (b.max_len >> 2));
                             &mut fresh
                         }
@@ -209,12 +217,17 @@ fn drive(
                     if out == Out::Fresh {
                         // its pages go back to the kernel: the next block's are fresh
                         drop(std::mem::take(&mut fresh));
+                    } else if out == Out::FreshKeep {
+                        mine_kept.push(std::mem::take(&mut fresh));
                     }
                 }
                 bytes.fetch_add(mine, Ordering::Relaxed);
+                kept.lock().unwrap().append(&mut mine_kept);
             });
         }
     });
+    // a destination's pages are freed with it, after every worker is done
+    drop(kept);
     match failure.into_inner().unwrap() {
         Some(e) => Err(e),
         None => Ok(bytes.into_inner() as u64),
@@ -260,6 +273,7 @@ fn arm_out(arm: &str) -> Option<(Out, bool)> {
         "arena" => Some((Out::Arena(1), true)),
         "arena4" => Some((Out::Arena(4), true)),
         "fresh" => Some((Out::Fresh, true)),
+        "fresh-keep" => Some((Out::FreshKeep, true)),
         "cold" => Some((Out::Arena(1), false)),
         _ => None,
     }
@@ -306,7 +320,7 @@ fn shipped_call(arm: &str, data: &[u8], threads: usize, cap: usize, reuse: &mut 
 fn run(arm: &str, file: &str, threads: usize, calls: usize) {
     let data = std::fs::read(file).unwrap();
     let k = Kernels::detect();
-    if arm == "fresh" {
+    if arm == "fresh" || arm == "fresh-keep" {
         // SAFETY: plain libc call; fixes the threshold so each block's buffer is a new mapping
         unsafe { mallopt(M_MMAP_THRESHOLD, 128 << 10) };
     }
@@ -325,7 +339,7 @@ fn run(arm: &str, file: &str, threads: usize, calls: usize) {
     let driver = arm_out(arm);
     let mut workers: Vec<Worker> = match driver {
         Some((Out::Arena(w), _)) => (0..threads).map(|_| Worker::new(w)).collect(),
-        Some((Out::Fresh, _)) => (0..threads).map(|_| Worker::new(0)).collect(),
+        Some((Out::Fresh | Out::FreshKeep, _)) => (0..threads).map(|_| Worker::new(0)).collect(),
         None => Vec::new(),
     };
     for call in 0..calls {
@@ -371,7 +385,7 @@ fn output(arm: &str, data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
         Some((out, _)) => {
             let w = match out {
                 Out::Arena(w) => w,
-                Out::Fresh => 0,
+                Out::Fresh | Out::FreshKeep => 0,
             };
             let mut workers: Vec<Worker> = (0..threads).map(|_| Worker::new(w)).collect();
             let keep = Mutex::new(Vec::new());
@@ -439,7 +453,7 @@ fn malformed(file: &str, threads: usize) {
     let mut total = 0;
     for (name, d) in &cases {
         let want = mibz2::decode(d);
-        for arm in ["arena", "arena4", "fresh", "cold"] {
+        for arm in ["arena", "arena4", "fresh", "fresh-keep", "cold"] {
             let got = output(arm, d, threads);
             total += 1;
             let same = match (&want, &got) {

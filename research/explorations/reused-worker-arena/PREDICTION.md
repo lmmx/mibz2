@@ -101,3 +101,25 @@ and B6: four rotated buffers a worker against one, at 10 workers, walk DRAM fill
 Expected on the i9 (the claim's rule): `arena` beats the fresh destination in wall by more
 than 8.5% at 7 and at 10 workers; the cliff (aggregate throughput falling past 6-7 workers)
 moves right or flattens under `arena`, and does not under `fresh`.
+
+## Amendment 1 (written during the first VM run, before any `fresh-keep` measurement)
+
+Written after seeing round 0's rows at 1 and 2 workers (the `fresh` arm already measures
+1.17-1.22 times `arena`'s wall at 1 worker on Wikidata ×4), and before the 4-worker rows.
+
+A flaw in `fresh` as frozen: it unmaps each block's buffer as soon as the block is decoded,
+while the other workers run in the same address space. Each unmap then needs a TLB shootdown
+on every CPU running a worker, a cost a whole-output destination (freed once, after the
+workers) does not pay. So at more than one worker `fresh` overstates what fresh output costs.
+The frozen `fresh` arm and its rule stay as they are. Added, as a distinct arm measured after
+this commit: **`fresh-keep`**, the same fresh mapping for every block, kept until every worker
+has finished and then all freed inside the call.
+
+- Prediction: minor faults as `fresh` (one a page); system CPU 0.5-0.8 ms per MB, below
+  `fresh`'s at 4 workers; `fresh-keep` / `arena` decode wall 1.08-1.20 on Wikidata ×4 at 1, 2
+  and 4 workers, 1.03-1.10 on text ×4.
+- Rule: the frozen early-kill rule applies to `fresh-keep` exactly as to `fresh` (kill if
+  `arena` is slower than `fresh-keep` by more than 8.5% at 1 or 4 workers); the i9 recipe's
+  fresh comparator becomes `fresh-keep`, with `fresh` kept beside it.
+- Timing: `run_bench.py --arms arena,fresh-keep,fresh`, the same 3 rounds, builds, corpora
+  and thread counts, in a separate file (`results/vm-timing-amend1.jsonl`).
