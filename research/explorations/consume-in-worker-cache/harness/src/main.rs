@@ -169,7 +169,17 @@ fn consume_whole_par(c: Consumer, out: &[u8], w: usize) -> Result_ {
 /// The production decoder, fed as decode_parallel_shaped feeds it; `each` sees every block
 /// in order on the calling thread
 fn stream<F: FnMut(&[u8])>(data: &[u8], w: usize, mut each: F) -> Result<u64, mibz2::Error> {
-    let dec = StreamDecoder::new(w, SLOTS_PER_THREAD * w.max(1), Kernels::detect());
+    let mut dec = StreamDecoder::new(w, SLOTS_PER_THREAD * w.max(1), Kernels::detect());
+    if dec.is_service() {
+        // Only on the i9 at exactly ten threads: the service core's teams finish blocks
+        // outside `worker`, where the research hook is. The streaming arms then use the
+        // non-service trimmed choice at ten unpinned threads, lazy workers 8/32
+        // (`UNPINNED_FROM_TEN`); the dp arms keep production's own route. Logged once.
+        static LOGGED: std::sync::Once = std::sync::Once::new();
+        LOGGED.call_once(|| eprintln!("stream: service core at {w} threads; using workers(8, 32, lazy)"));
+        drop(dec);
+        dec = StreamDecoder::workers(8, 32, Kernels::detect(), true);
+    }
     std::thread::scope(|s| {
         s.spawn(|| {
             for c in data.chunks(4 << 20) {
@@ -404,6 +414,27 @@ fn main() {
             let w: usize = a[3].parse().unwrap();
             let r = run_arm(&a[4], Consumer::parse(&a[5]), &data, w).unwrap();
             eprintln!("len {} crc32c {:08x} nl {} tok {:?}", r.len, r.crc32c, r.newlines.len(), r.tok.kinds);
+        }
+        Some("simsvc") => {
+            // The service-core fallback under the i9's simulated machine facts (the decoder
+            // reads them through `with_machine` on this thread): at 10 threads the streaming
+            // arms must still give every block's part through the hook, exactly.
+            let data = std::fs::read(&a[2]).unwrap();
+            let refo = std::fs::read(&a[3]).unwrap();
+            let m = mibz2::parallel::Machine::service_target();
+            let svc = mibz2::parallel::with_machine(m.clone(), || {
+                StreamDecoder::new(10, 40, Kernels::detect()).is_service()
+            });
+            println!("simulated i9: StreamDecoder::new(10, 40) is_service = {svc}");
+            for c in [Consumer::Hash, Consumer::Nl, Consumer::Tok] {
+                let want = reference(c, &refo);
+                for arm in ["lent", "cb"] {
+                    let got = mibz2::parallel::with_machine(m.clone(), || run_arm(arm, c, &data, 10))
+                        .expect("decode");
+                    assert!(got == want, "{arm} {c:?} differs under the simulated i9");
+                    println!("simsvc\t{c:?}\tw=10\t{arm}\tEXACT");
+                }
+            }
         }
         Some("err") => {
             let data = std::fs::read(&a[2]).unwrap();

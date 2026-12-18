@@ -14,8 +14,13 @@ The VM harness unchanged ([`../harness`](../harness), [`../hook.patch`](../hook.
    decoded bytes of both routes and each consumer's deliverable on every arm against libbzip2's
    output under the sequential reference consumer. Any mismatch voids the run.
 2. Timing: 1, 4, 7 and 10 threads (unpinned, the shipped plan for each; at 10 threads
-   `decode_parallel` takes the direct contiguous route and `StreamDecoder::new` the trimmed
-   lazy workers, whose `worker` loop carries the hook), consumers hash (CRC-32C), newline index
+   `decode_parallel` takes the direct contiguous route). The streaming arms (`lent`, `cb0`,
+   `cb`) use `StreamDecoder::new`, which under the i9's facts simulated on the VM
+   (`with_machine(Machine::service_target())`) is the trimmed lazy workers at 10 threads, whose
+   `worker` loop carries the hook ([`../results/simulated-i9-10t.txt`](../results/simulated-i9-10t.txt):
+   not the service core; `lent` and `cb` exact for all three consumers). Should it ever be the
+   service core, whose teams finish blocks outside the hooked loop, the harness falls back to lazy
+   workers 8/32 and logs it. Consumers: hash (CRC-32C), newline index
    and JSON structural tokeniser, arms `dp`, `dp+seq`, `dp+par`, `lent`, `cb0`, `cb`, 10 rounds
    with the arm order rotated each round after one unrecorded warm-up of each arm. The harness
    asserts that every block's part came from the hook, so a route that bypassed it voids the run.
