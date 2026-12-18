@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T19:56:29Z",
   "mode": "swarm",
-  "reason": "18:09Z sweep: 5 working; peer 5 idle with an open question, unpushed_work false, no hold taken. It could not acquire the worker-resident-decode i9 readback: claim counts draft #3685 as a pending PR, take-review refuses drafts, and its edit to #3685's Claim header was refused by its permission layer. The read-only readback is in incident 2026-12-18T181500Z-572392.md. Left unarchived because it is waiting on that question; custody does not answer it. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "18:15Z sweep: peer 4 archived (resident-vs-lent done, #3693 merged fbbe84be, hold released, unpushed_work false). 4 working (model-calibration, dictionary-line-index, instruction-count-ideation, PR #3694). Peer 5 idle, waiting on its open question about #3685's Claim header (incident 2026-12-18T181500Z-572392.md), unpushed_work false, no hold; left unarchived. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-18T17:56:29Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-18T18:09:45Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-18T18:15:41Z"
 }
