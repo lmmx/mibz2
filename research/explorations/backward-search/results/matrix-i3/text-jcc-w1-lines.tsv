@@ -1,0 +1,61 @@
+pattern	w	answer	rep	arm	ms	result	candidates	blocks
+Douglas Adams	1	lines	0	baseline	889.15	0	0	0
+Douglas Adams	1	lines	0	stream	1009.76	0	0	0
+Douglas Adams	1	lines	0	parallel	459.81	0	0	208
+Douglas Adams	1	lines	0	serial	193.53	0	0	208
+Douglas Adams	1	lines	1	serial	168.16	0	0	208
+Douglas Adams	1	lines	1	parallel	387.03	0	0	208
+Douglas Adams	1	lines	1	stream	829.51	0	0	0
+Douglas Adams	1	lines	1	baseline	1053.45	0	0	0
+Douglas Adams	1	lines	2	baseline	950.42	0	0	0
+Douglas Adams	1	lines	2	stream	882.65	0	0	0
+Douglas Adams	1	lines	2	parallel	368.13	0	0	208
+Douglas Adams	1	lines	2	serial	250.80	0	0	208
+Douglas Adams	1	lines	3	serial	239.01	0	0	208
+Douglas Adams	1	lines	3	parallel	356.15	0	0	208
+Douglas Adams	1	lines	3	stream	817.24	0	0	0
+Douglas Adams	1	lines	3	baseline	1003.24	0	0	0
+Douglas Adams	1	lines	4	baseline	883.11	0	0	0
+Douglas Adams	1	lines	4	stream	944.85	0	0	0
+Douglas Adams	1	lines	4	parallel	338.78	0	0	208
+Douglas Adams	1	lines	4	serial	221.66	0	0	208
+mathematically	1	lines	0	baseline	864.52	28	0	0
+mathematically	1	lines	0	stream	817.91	28	0	0
+mathematically	1	lines	0	parallel	460.80	28	28	208
+mathematically	1	lines	0	serial	326.55	28	28	208
+mathematically	1	lines	1	serial	318.96	28	28	208
+mathematically	1	lines	1	parallel	435.08	28	28	208
+mathematically	1	lines	1	stream	851.20	28	0	0
+mathematically	1	lines	1	baseline	832.18	28	0	0
+mathematically	1	lines	2	baseline	841.58	28	0	0
+mathematically	1	lines	2	stream	908.63	28	0	0
+mathematically	1	lines	2	parallel	428.04	28	28	208
+mathematically	1	lines	2	serial	334.21	28	28	208
+mathematically	1	lines	3	serial	337.49	28	28	208
+mathematically	1	lines	3	parallel	430.45	28	28	208
+mathematically	1	lines	3	stream	842.96	28	0	0
+mathematically	1	lines	3	baseline	834.13	28	0	0
+mathematically	1	lines	4	baseline	938.45	28	0	0
+mathematically	1	lines	4	stream	908.18	28	0	0
+mathematically	1	lines	4	parallel	498.93	28	28	208
+mathematically	1	lines	4	serial	326.37	28	28	208
+let 	1	lines	0	baseline	932.72	963564	0	0
+let 	1	lines	0	stream	938.12	963564	0	0
+let 	1	lines	0	parallel	1170.65	963564	208	208
+let 	1	lines	0	serial	1149.11	963564	208	208
+let 	1	lines	1	serial	988.50	963564	208	208
+let 	1	lines	1	parallel	1039.72	963564	208	208
+let 	1	lines	1	stream	798.74	963564	0	0
+let 	1	lines	1	baseline	1048.70	963564	0	0
+let 	1	lines	2	baseline	995.69	963564	0	0
+let 	1	lines	2	stream	819.18	963564	0	0
+let 	1	lines	2	parallel	1379.84	963564	208	208
+let 	1	lines	2	serial	861.69	963564	208	208
+let 	1	lines	3	serial	991.06	963564	208	208
+let 	1	lines	3	parallel	1212.86	963564	208	208
+let 	1	lines	3	stream	880.97	963564	0	0
+let 	1	lines	3	baseline	966.11	963564	0	0
+let 	1	lines	4	baseline	904.56	963564	0	0
+let 	1	lines	4	stream	798.10	963564	0	0
+let 	1	lines	4	parallel	1011.72	963564	208	208
+let 	1	lines	4	serial	870.64	963564	208	208

@@ -5,6 +5,7 @@ zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
 status = "open"
+pr = 3689
 owned_paths = ["research/explorations/backward-search/"]
 mechanisms = ["bwt-backward-search-query"]
 needs_louis = ""

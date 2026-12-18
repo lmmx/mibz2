@@ -1,0 +1,61 @@
+pattern	w	answer	rep	arm	ms	result	candidates	blocks
+Douglas Adams	1	count	0	baseline	1007.28	0	0	0
+Douglas Adams	1	count	0	stream	810.68	0	0	0
+Douglas Adams	1	count	0	parallel	372.16	0	0	208
+Douglas Adams	1	count	0	serial	176.29	0	0	208
+Douglas Adams	1	count	1	serial	234.96	0	0	208
+Douglas Adams	1	count	1	parallel	331.14	0	0	208
+Douglas Adams	1	count	1	stream	859.82	0	0	0
+Douglas Adams	1	count	1	baseline	896.72	0	0	0
+Douglas Adams	1	count	2	baseline	901.57	0	0	0
+Douglas Adams	1	count	2	stream	764.05	0	0	0
+Douglas Adams	1	count	2	parallel	318.00	0	0	208
+Douglas Adams	1	count	2	serial	218.72	0	0	208
+Douglas Adams	1	count	3	serial	183.13	0	0	208
+Douglas Adams	1	count	3	parallel	314.19	0	0	208
+Douglas Adams	1	count	3	stream	855.95	0	0	0
+Douglas Adams	1	count	3	baseline	770.80	0	0	0
+Douglas Adams	1	count	4	baseline	874.05	0	0	0
+Douglas Adams	1	count	4	stream	863.01	0	0	0
+Douglas Adams	1	count	4	parallel	323.91	0	0	208
+Douglas Adams	1	count	4	serial	191.34	0	0	208
+mathematically	1	count	0	baseline	868.92	28	0	0
+mathematically	1	count	0	stream	869.53	28	0	0
+mathematically	1	count	0	parallel	592.41	28	28	208
+mathematically	1	count	0	serial	383.86	28	28	208
+mathematically	1	count	1	serial	331.16	28	28	208
+mathematically	1	count	1	parallel	534.57	28	28	208
+mathematically	1	count	1	stream	820.66	28	0	0
+mathematically	1	count	1	baseline	804.28	28	0	0
+mathematically	1	count	2	baseline	891.64	28	0	0
+mathematically	1	count	2	stream	993.64	28	0	0
+mathematically	1	count	2	parallel	588.46	28	28	208
+mathematically	1	count	2	serial	246.98	28	28	208
+mathematically	1	count	3	serial	254.09	28	28	208
+mathematically	1	count	3	parallel	414.03	28	28	208
+mathematically	1	count	3	stream	781.62	28	0	0
+mathematically	1	count	3	baseline	1001.47	28	0	0
+mathematically	1	count	4	baseline	933.25	28	0	0
+mathematically	1	count	4	stream	839.70	28	0	0
+mathematically	1	count	4	parallel	437.89	28	28	208
+mathematically	1	count	4	serial	251.34	28	28	208
+let 	1	count	0	baseline	1059.39	963956	0	0
+let 	1	count	0	stream	939.78	963956	0	0
+let 	1	count	0	parallel	1329.85	963956	208	208
+let 	1	count	0	serial	872.69	963956	208	208
+let 	1	count	1	serial	776.35	963956	208	208
+let 	1	count	1	parallel	1041.74	963956	208	208
+let 	1	count	1	stream	966.32	963956	0	0
+let 	1	count	1	baseline	1040.55	963956	0	0
+let 	1	count	2	baseline	1060.69	963956	0	0
+let 	1	count	2	stream	802.61	963956	0	0
+let 	1	count	2	parallel	1209.14	963956	208	208
+let 	1	count	2	serial	825.34	963956	208	208
+let 	1	count	3	serial	948.14	963956	208	208
+let 	1	count	3	parallel	1091.10	963956	208	208
+let 	1	count	3	stream	846.32	963956	0	0
+let 	1	count	3	baseline	823.65	963956	0	0
+let 	1	count	4	baseline	811.90	963956	0	0
+let 	1	count	4	stream	816.22	963956	0	0
+let 	1	count	4	parallel	1088.82	963956	208	208
+let 	1	count	4	serial	849.87	963956	208	208
