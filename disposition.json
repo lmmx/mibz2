@@ -1,0 +1,235 @@
+{
+  "by": "9f103e2f7dfee2bf",
+  "evidence": [
+    "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b"
+  ],
+  "handles": {
+    "budgeted-multilane-entropy": {
+      "complete": {
+        "commit": "d5f50bab688364d4f4e5516201814b29d0a5fbe1",
+        "how": "merged",
+        "pr": 3196
+      },
+      "preserved": {
+        "commit": "69e1672d58f2e4dc82219e173661965f5f76285f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/budgeted-multilane-entropy"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "caller-participative-streaming-reader": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "277ae4dba048b5e381b9c8947d54d15ec3d4823e",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/caller-participative-streaming-reader"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "collective-entropy-reader-topology": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "0b16a326ec0b27bfcb9624a30096ec2d21354031",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/collective-entropy-reader-topology"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "compound-mtf-collective-front": {
+      "complete": {
+        "commit": "d1bad286f20ef3c49b7f4fdebeef93c9b000cc79",
+        "how": "merged",
+        "pr": 3195
+      },
+      "preserved": {
+        "commit": "6c2064a210a017ae80c37ee6e5b7d3d16f440d92",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/compound-mtf-collective-front"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "elastic-simd-boundary-stealing": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "b8dc414975ffce1e99447b5f50d54d1cd33ef3c6",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/elastic-simd-boundary-stealing"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "equivariant-interior-mtf-outq": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "9d7f9b4426f78f02b6ef2831aea1e06e3317777f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/equivariant-interior-mtf-outq"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "equivariant-interior-packets": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "e77e52bac99bb214d942415f26c492997f4e790f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/equivariant-interior-packets"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "fused-huff-rle2-mtf-acquisition": {
+      "complete": {
+        "commit": "3c65d57674d8ad72f0211981d4783d4b7cf76119",
+        "how": "merged",
+        "pr": 3197
+      },
+      "preserved": {
+        "commit": "955fb4771cd80f11c86f72c5ebc426bbbad2c514",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/fused-huff-rle2-mtf-acquisition"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "idle-worker-speculative-entropy-helping": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "9476ca6be1af40adbaa765cb2119c12acf162cd5",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/idle-worker-speculative-entropy-helping"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "kraft-jump-scout-certificates": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "76dfeac7c2c5848121348777ff179b7a917a982b",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/kraft-jump-scout-certificates"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "reader-responsibility-reorg": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "190df47772c2e25fdfce1276d78cdded35ea0fd2",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/reader-responsibility-reorg"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "simd-cert-adaptive-two-lane-entropy": {
+      "complete": {
+        "commit": "b754b3ab17d1620250eb7efd856446abc2201847",
+        "how": "merged",
+        "pr": 3198
+      },
+      "preserved": {
+        "commit": "b85e999a683d41f8b72744b0747f926db41d054f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/simd-cert-adaptive-two-lane-entropy"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "simd-cert-stripe-pool": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "adf2f80aa75c20705112f81cc4bab435b5ed70c3",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/simd-cert-stripe-pool"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "sparse-seed-hungry-entropy": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "84e63699a8e4c2cad52a5058cb2c64fe0b458ab6",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/sparse-seed-hungry-entropy"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "streaming-parallel-entropy-reader": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "0f665ef51d69a4181de780bf65e0a4f5cd6cdb1d",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/streaming-parallel-entropy-reader"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    },
+    "subblock-interior-entropy-packets": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "afd02c7d6ede87a146a629395085320e7af3718e",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "ref": "refs/heads/preserve/20261212T163952Z-fef7c5/subblock-interior-entropy-packets"
+      },
+      "retired": {
+        "evidence": "swarm/run/20261213T122305Z-21bb5a@642c0032e40167336b23721b401a148bcdb3467b",
+        "how": "physical-kill"
+      }
+    }
+  },
+  "recorded_at": "2026-12-18T11:34:51Z",
+  "revision": "8d78165ddb2cd411ab22b4e9ccba86410b21754d",
+  "run": "20261212T163952Z-fef7c5"
+}
