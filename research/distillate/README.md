@@ -87,3 +87,29 @@ cd research/distillate && cargo build --release
 
 `all` in place of `85` dumps every block (about 1 GB); [`checks.tsv`](checks.tsv) is the loop over
 them. Logs are reproducible and not committed (block 85's is 11 MB).
+
+## Step 2: footprint (machine-independent)
+
+[`research/projectors`](../projectors/README.md)' footprint projector on every Open block
+([`results/footprint-233.tsv`](results/footprint-233.tsv), one row a block and stage;
+[`results/footprint-block85.tsv`](results/footprint-block85.tsv) adds the regions). `sweep.py`
+records each block's walk, projects it and deletes the log.
+
+| Stage | Working set, mean (min–max) | Misses of a fully associative LRU of 32 KiB / 256 KiB |
+|---|--:|--:|
+| `chase` | 446 KiB (255–906) | 37.7% / 14.0% of its line accesses |
+| `long` (long words to `out`) | 894 KiB | 18.9% / 11.5% |
+| `settle` | 879 KiB | 0.6% / 0.01% |
+| whole walk | **1,382 KiB** (1,166–1,846) | 15.7% / 7.1% |
+
+- **The chase's working set is the links table: 4.0 bytes a retained row** (correlation with `m`
+  1.000; 3.91 KiB a thousand rows, the stack included). 232 of 233 blocks' links exceed the
+  256 KiB L2. The whole walk's 1.38 MB matches the 1.352 MiB that the earlier footprint census
+  measured for Open's scratch (research/performance-model/README.md), from a different method.
+- **Reuse is short except in the chase.** The chase's median reuse distance is 15 lines (a lane's
+  stack batch and its own recent links), its 90th percentile about 4,800 lines (300 KiB): a
+  link is next touched, if at all, after most of the table has gone by. Spelling, long words and
+  settlement stream: settlement rereads each 8 KiB of `out` while it is still in L1.
+- **The stage that writes the output dominates the footprint, not the chase.** `out` is 879 KiB of
+  the walk's 1,382 KiB, written once and reread once in L1; the links table is the part that is
+  reused at long distance.
