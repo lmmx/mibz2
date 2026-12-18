@@ -1,15 +1,15 @@
 {
-  "archived": 9,
+  "archived": 10,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "11:32Z sweep: 5 peers retired after verified merges and released holds (#3482 10ad154a, #3485 d52e7a38, #3499 e1f06c29, #3627 2e84279f, #3654 ebd0ef50; unpushed_work false); 4 earlier archives were start-refused sessions that never ran. Two idle peers awaiting their own CI/merge check-ins (#3449, #3505), not terminal. native archives=9; verified terminal retirements=5; outstanding custody=21",
+  "reason": "11:40Z sweep: peer 5 handed off #3478 at 113a4314 for independent review, hold released, unpushed_work false; archived. native archives=10; verified terminal retirements=6; outstanding custody=20",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
   "state": "active",
-  "unarchived": 21,
-  "updated_at": "2026-12-18T11:31:48Z"
+  "unarchived": 20,
+  "updated_at": "2026-12-18T11:39:22Z"
 }
