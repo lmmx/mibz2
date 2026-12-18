@@ -1,0 +1,17 @@
+[package]
+name = "wrd"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "worker-resident-decode measurement harness (research only): resident decode with a per-block consumer against decode_parallel then the same consumer"
+
+# the prototype branch's own src/, with its research feature
+[dependencies]
+mibz2 = { path = "../../../..", features = ["worker-resident"] }
+
+[workspace]
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

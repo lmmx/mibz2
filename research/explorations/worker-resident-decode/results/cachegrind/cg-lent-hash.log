@@ -1,0 +1,7 @@
+==15529== Cachegrind, a high-precision tracing profiler
+==15529== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==15529== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==15529== Command: harness/target/release/wrd run lent hash /tmp/claude-0/s/433110043563/scratchpad/data/wikidata.bz2 1 1
+==15529== 
+==15529== 
+==15529== I refs:        4,272,023,073
