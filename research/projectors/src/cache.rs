@@ -175,20 +175,33 @@ impl Cache {
         let sets = (lines / l.ways).max(1);
         Cache { policy, psel: 512, bip: 0, sets, ways: l.ways, index, tags: vec![EMPTY; sets * l.ways], stamp: vec![0; sets * l.ways], dirty: vec![false; sets * l.ways], clock: 0 }
     }
-    fn set(&self, line: u64) -> usize {
+    fn set_in(&self, line: u64, slice: Option<(usize, usize)>) -> usize {
         let h = match self.index {
             Index::Modulo => line,
             Index::Hash => mix(line),
         };
-        (h % self.sets as u64) as usize * self.ways
+        let s = match slice {
+            Some((part, parts)) if parts > 1 && self.sets >= parts => {
+                let per = self.sets / parts;
+                part * per + (h % per as u64) as usize
+            }
+            _ => (h % self.sets as u64) as usize,
+        };
+        s * self.ways
     }
     fn find(&self, line: u64) -> Option<usize> {
-        let s = self.set(line);
+        self.find_in(line, None)
+    }
+    fn find_in(&self, line: u64, slice: Option<(usize, usize)>) -> Option<usize> {
+        let s = self.set_in(line, slice);
         (s..s + self.ways).find(|&i| self.tags[i] == line)
     }
     /// a hit refreshes the line (and dirties it on a store)
     fn hit(&mut self, line: u64, store: bool) -> bool {
-        if let Some(i) = self.find(line) {
+        self.hit_in(line, store, None)
+    }
+    fn hit_in(&mut self, line: u64, store: bool, slice: Option<(usize, usize)>) -> bool {
+        if let Some(i) = self.find_in(line, slice) {
             self.clock += 1;
             self.stamp[i] = self.clock;
             self.dirty[i] |= store;
@@ -199,7 +212,10 @@ impl Cache {
     }
     /// insert a line not present; the victim, if one was evicted, with its dirty bit
     fn insert(&mut self, line: u64, dirty: bool) -> Option<(u64, bool)> {
-        let s = self.set(line);
+        self.insert_in(line, dirty, None)
+    }
+    fn insert_in(&mut self, line: u64, dirty: bool, slice: Option<(usize, usize)>) -> Option<(u64, bool)> {
+        let s = self.set_in(line, slice);
         let i = (s..s + self.ways).min_by_key(|&i| if self.tags[i] == EMPTY { 0 } else { self.stamp[i] }).unwrap();
         let victim = (self.tags[i] != EMPTY).then_some((self.tags[i], self.dirty[i]));
         self.clock += 1;
@@ -230,7 +246,10 @@ impl Cache {
         Some(std::mem::take(&mut self.dirty[i]))
     }
     fn set_dirty(&mut self, line: u64) -> bool {
-        match self.find(line) {
+        self.set_dirty_in(line, None)
+    }
+    fn set_dirty_in(&mut self, line: u64, slice: Option<(usize, usize)>) -> bool {
+        match self.find_in(line, slice) {
             Some(i) => {
                 self.dirty[i] = true;
                 true
@@ -252,10 +271,12 @@ pub struct Hierarchy {
     l3: Option<Cache>,
     prefetch: Prefetch,
     seed: u64,
+    partition_l3: bool,
     /// lines written back to DRAM, and fetched from it (demand and prefetch)
     pub dram_writebacks: u64,
     pub dram_fills: u64,
     pub prefetches: u64,
+    pub nt_stores: u64,
 }
 
 impl Hierarchy {
@@ -264,25 +285,30 @@ impl Hierarchy {
             .map(|_| Core { l1: Cache::new(m.l1, Index::Modulo, Policy::Lru), l2: Cache::new(m.l2, Index::Modulo, Policy::Lru), recent: vec![] })
             .collect();
         let l3 = (m.l3.bytes > 0).then(|| Cache::new(m.l3, Index::Hash, l3_policy));
-        Hierarchy { m, cores, l3, prefetch, seed, dram_writebacks: 0, dram_fills: 0, prefetches: 0 }
+        Hierarchy { m, cores, l3, prefetch, seed, partition_l3: false, dram_writebacks: 0, dram_fills: 0, prefetches: 0, nt_stores: 0 }
     }
 
-    /// virtual address on `core` to a physical line
-    pub fn phys_line(&self, core: usize, addr: u64, physical: bool) -> u64 {
+    fn l3_slice(&self, c: usize) -> Option<(usize, usize)> {
+        self.partition_l3.then_some((c, self.cores.len()))
+    }
+
+    /// virtual address on `space` (core id or shared group id) to a physical line
+    pub fn phys_line(&self, space: usize, addr: u64, physical: bool) -> u64 {
         if !physical {
             return addr / 64;
         }
-        let vpage = (addr >> 12) ^ ((core as u64) << 44);
+        let vpage = (addr >> 12) ^ ((space as u64) << 44);
         let frame = mix(vpage ^ self.seed) & ((1 << 30) - 1);
         (frame << 6) | ((addr >> 6) & 63)
     }
 
     fn l2_victim(&mut self, c: usize, v: Option<(u64, bool)>) {
         if let Some((line, true)) = v {
+            let sl = self.l3_slice(c);
             match &mut self.l3 {
                 Some(l3) => {
-                    if !l3.set_dirty(line) {
-                        if let Some((_, d)) = l3.insert(line, true) {
+                    if !l3.set_dirty_in(line, sl) {
+                        if let Some((_, d)) = l3.insert_in(line, true, sl) {
                             self.dram_writebacks += d as u64;
                         }
                     }
@@ -290,7 +316,6 @@ impl Hierarchy {
                 None => self.dram_writebacks += 1,
             }
         }
-        let _ = c;
     }
 
     fn l1_victim(&mut self, c: usize, v: Option<(u64, bool)>) {
@@ -306,10 +331,11 @@ impl Hierarchy {
     }
 
     /// fill the L3 with a line from DRAM, back-invalidating an inclusive L3's victim
-    fn l3_fill(&mut self, line: u64) {
+    fn l3_fill(&mut self, c: usize, line: u64) {
         self.dram_fills += 1;
+        let sl = self.l3_slice(c);
         let Some(l3) = &mut self.l3 else { return };
-        if let Some((victim, mut dirty)) = l3.insert(line, false) {
+        if let Some((victim, mut dirty)) = l3.insert_in(line, false, sl) {
             if self.m.inclusive_l3 {
                 for core in &mut self.cores {
                     dirty |= core.l1.remove(victim).unwrap_or(false);
@@ -327,6 +353,22 @@ impl Hierarchy {
         }
     }
 
+    /// Non-temporal (cache-bypassing) store to `line`: does not allocate in L1/L2/L3.
+    /// If already resident, drops/flushes it without polluting; otherwise streams straight to DRAM.
+    pub fn access_nt_store(&mut self, c: usize, line: u64) -> u8 {
+        self.nt_stores += 1;
+        self.cores[c].l1.remove(line);
+        self.cores[c].l2.remove(line);
+        let sl = self.l3_slice(c);
+        if let Some(l3) = &mut self.l3 {
+            if let Some(i) = l3.find_in(line, sl) {
+                l3.tags[i] = EMPTY;
+                l3.dirty[i] = false;
+            }
+        }
+        1
+    }
+
     /// one line access on `core`: the level that served it (1 L1, 2 L2, 3 L3, 4 DRAM)
     pub fn access(&mut self, c: usize, line: u64, store: bool) -> u8 {
         if self.cores[c].l1.hit(line, store) {
@@ -335,11 +377,12 @@ impl Hierarchy {
         let level = if self.cores[c].l2.hit(line, false) {
             2
         } else {
-            let in_l3 = self.l3.as_mut().is_some_and(|l3| l3.hit(line, false));
+            let sl = self.l3_slice(c);
+            let in_l3 = self.l3.as_mut().is_some_and(|l3| l3.hit_in(line, false, sl));
             let level = if in_l3 {
                 3
             } else {
-                self.l3_fill(line);
+                self.l3_fill(c, line);
                 4
             };
             self.l2_fill(c, line);
@@ -354,9 +397,9 @@ impl Hierarchy {
                         }
                         if self.cores[c].l2.find(p).is_none() {
                             self.prefetches += 1;
-                            let in_l3 = self.l3.as_mut().is_some_and(|l3| l3.hit(p, false));
+                            let in_l3 = self.l3.as_mut().is_some_and(|l3| l3.hit_in(p, false, sl));
                             if !in_l3 {
-                                self.l3_fill(p);
+                                self.l3_fill(c, p);
                             }
                             self.l2_fill(c, p);
                         }
@@ -399,6 +442,7 @@ pub struct Run {
     pub dram_fills: u64,
     pub dram_writebacks: u64,
     pub prefetches: u64,
+    pub nt_stores: u64,
 }
 
 pub struct Options {
@@ -410,35 +454,162 @@ pub struct Options {
     pub passes: usize,
     /// the last level's insertion policy
     pub l3_policy: Policy,
+    /// region names whose stores bypass caches (non-temporal write-combining stores)
+    pub bypass_store_regions: Vec<String>,
+    /// stagger starting offsets across cores (phase de-correlation)
+    pub stagger: bool,
+    /// region names mapped to shared physical frames within groups of `share_group` cores
+    pub shared_regions: Vec<String>,
+    pub share_group: usize,
+    /// rotate a region across `W` distinct physical buffer slots across blocks/passes on a core
+    pub rotate_region: Option<(String, usize)>,
+    /// partition L3 sets evenly across physical cores
+    pub partition_l3: bool,
+    /// hardware threads per physical core sharing L1+L2 (default 1; 2 models 2-way SMT)
+    pub smt: usize,
+    /// if >0 and multiple logs map to the same logical core, interleave them in chunks of Q records
+    pub interleave_quantum: usize,
 }
 
-/// Replays `logs` on `opts.cores` cores: log `i` on core `i % cores`, cores interleaved one
-/// record at a time, each core's logs one after another
+impl Default for Options {
+    fn default() -> Self {
+        Self {
+            cores: 1,
+            prefetch: Prefetch::None,
+            physical: true,
+            seed: 1,
+            passes: 1,
+            l3_policy: Policy::Lru,
+            bypass_store_regions: Vec::new(),
+            stagger: false,
+            shared_regions: Vec::new(),
+            share_group: 2,
+            rotate_region: None,
+            partition_l3: false,
+            smt: 1,
+            interleave_quantum: 0,
+        }
+    }
+}
+
+fn region_ranges(log: &Log, names: &[String]) -> Vec<(u64, u64)> {
+    names
+        .iter()
+        .filter_map(|n| log.regions.iter().find(|r| r.name == *n).map(|r| (r.base, r.base + r.bytes)))
+        .collect()
+}
+
+fn in_ranges(addr: u64, ranges: &[(u64, u64)]) -> bool {
+    ranges.iter().any(|&(a, b)| addr >= a && addr < b)
+}
+
+/// Replays `logs` on `opts.cores` logical cores: log `i` on core `i % cores`, cores interleaved
+/// one record at a time, each core's logs one after another (or interleaved in quanta).
 pub fn run(m: &Machine, logs: &[&Log], opts: &Options) -> Run {
-    let mut h = Hierarchy::new(m.clone(), opts.cores, opts.prefetch, opts.seed, opts.l3_policy);
+    let smt = opts.smt.max(1);
+    let phys_cores = opts.cores.div_ceil(smt).max(1);
+    let mut h = Hierarchy::new(m.clone(), phys_cores, opts.prefetch, opts.seed, opts.l3_policy);
+    h.partition_l3 = opts.partition_l3;
     let per_core: Vec<Vec<usize>> = (0..opts.cores).map(|c| (c..logs.len()).step_by(opts.cores).collect()).collect();
+    let bypass_ranges: Vec<Vec<(u64, u64)>> = logs.iter().map(|l| region_ranges(l, &opts.bypass_store_regions)).collect();
+    let shared_ranges: Vec<Vec<(u64, u64)>> = logs.iter().map(|l| region_ranges(l, &opts.shared_regions)).collect();
+    let rotate_ranges: Vec<Option<(u64, u64)>> = logs
+        .iter()
+        .map(|l| {
+            opts.rotate_region
+                .as_ref()
+                .and_then(|(n, _)| l.regions.iter().find(|r| r.name == *n).map(|r| (r.base, r.base + r.bytes)))
+        })
+        .collect();
     let mut levels: Vec<Vec<u8>> = logs.iter().map(|l| vec![0; l.recs.len()]).collect();
     let mut stages: Vec<Vec<StageCache>> = logs.iter().map(|l| vec![StageCache::default(); l.stages.len()]).collect();
-    let (mut f0, mut w0, mut p0) = (0, 0, 0);
-    for pass in 0..opts.passes.max(1) {
-        let last = pass + 1 == opts.passes.max(1);
+    let (mut f0, mut w0, mut p0, mut nt0) = (0, 0, 0, 0);
+    let passes = opts.passes.max(1);
+    for pass in 0..passes {
+        let last = pass + 1 == passes;
         if last {
-            (f0, w0, p0) = (h.dram_fills, h.dram_writebacks, h.prefetches);
+            (f0, w0, p0, nt0) = (h.dram_fills, h.dram_writebacks, h.prefetches, h.nt_stores);
         }
-        // (log index in per_core[c], record index) for each core
-        let mut pos: Vec<(usize, usize)> = vec![(0, 0); opts.cores];
+        // Per logical core: track record progress for each assigned log
+        // When interleave_quantum == 0: sequential over per_core[c] (original behavior).
+        // When interleave_quantum > 0: round-robin over per_core[c] in chunks of Q records.
+        let mut cursors: Vec<Vec<usize>> = per_core
+            .iter()
+            .enumerate()
+            .map(|(c, v)| {
+                v.iter()
+                    .map(|&li| {
+                        let len = logs[li].recs.len();
+                        if opts.stagger && opts.cores > 1 && len > 0 {
+                            (c * len) / opts.cores
+                        } else {
+                            0
+                        }
+                    })
+                    .collect()
+            })
+            .collect();
+        let mut done_cnt: Vec<Vec<usize>> = per_core.iter().map(|v| vec![0; v.len()]).collect();
+        let mut active_slot: Vec<(usize, usize)> = vec![(0, 0); opts.cores]; // (k in per_core[c], q_used)
         loop {
             let mut any = false;
             for c in 0..opts.cores {
-                let (k, i) = pos[c];
-                let Some(&li) = per_core[c].get(k) else { continue };
+                let nlogs = per_core[c].len();
+                if nlogs == 0 {
+                    continue;
+                }
+                let (mut k, mut q_used) = active_slot[c];
+                // find next unfinished log on core c
+                let mut found = false;
+                for _ in 0..nlogs {
+                    if k >= nlogs {
+                        k = 0;
+                    }
+                    let li = per_core[c][k];
+                    if done_cnt[c][k] < logs[li].recs.len() {
+                        found = true;
+                        break;
+                    }
+                    k += 1;
+                    q_used = 0;
+                }
+                if !found {
+                    continue;
+                }
                 any = true;
+                let li = per_core[c][k];
+                let len = logs[li].recs.len();
+                let i = cursors[c][k] % len;
                 let r = logs[li].recs[i];
+                let pc = c / smt;
                 let (a, b) = r.lines();
+                let is_nt = !r.is_load() && in_ranges(r.addr, &bypass_ranges[li]);
+                let is_shared = in_ranges(r.addr, &shared_ranges[li]);
+                let space = if is_shared {
+                    let g = opts.share_group;
+                    if g == 0 {
+                        0x10_0000
+                    } else {
+                        0x10_0000 + (c / g)
+                    }
+                } else {
+                    c
+                };
+                let rot_off: u64 = if let (Some((_, w)), Some((rb, re))) = (&opts.rotate_region, rotate_ranges[li]) {
+                    if *w > 1 && r.addr >= rb && r.addr < re {
+                        let slot = (pass * nlogs + k) % *w;
+                        let span = ((re - rb).div_ceil(4096)) * 4096;
+                        (slot as u64) * span
+                    } else {
+                        0
+                    }
+                } else {
+                    0
+                };
                 let mut worst = 1u8;
                 for l in a..=b {
-                    let pl = h.phys_line(c, l * 64, opts.physical);
-                    let lv = h.access(c, pl, !r.is_load());
+                    let pl = h.phys_line(space, l * 64 + rot_off, opts.physical);
+                    let lv = if is_nt { h.access_nt_store(pc, pl) } else { h.access(pc, pl, !r.is_load()) };
                     worst = worst.max(lv);
                     if last {
                         let s = &mut stages[li][usize::from(r.stage)];
@@ -453,26 +624,45 @@ pub fn run(m: &Machine, logs: &[&Log], opts: &Options) -> Run {
                 if last {
                     levels[li][i] = worst;
                     let s = &mut stages[li][usize::from(r.stage)];
-                    let k = usize::from(r.kind);
-                    s.records[k] += 1;
-                    s.rec_l1_miss[k] += (worst > 1) as u64;
-                    s.rec_l2_miss[k] += (worst > 2) as u64;
+                    let kind_i = usize::from(r.kind);
+                    s.records[kind_i] += 1;
+                    s.rec_l1_miss[kind_i] += (worst > 1) as u64;
+                    s.rec_l2_miss[kind_i] += (worst > 2) as u64;
                 }
-                pos[c] = if i + 1 == logs[li].recs.len() { (k + 1, 0) } else { (k, i + 1) };
+                cursors[c][k] = (cursors[c][k] + 1) % len;
+                done_cnt[c][k] += 1;
+                if opts.interleave_quantum > 0 {
+                    q_used += 1;
+                    if q_used >= opts.interleave_quantum || done_cnt[c][k] >= len {
+                        k = (k + 1) % nlogs;
+                        q_used = 0;
+                    }
+                } else if done_cnt[c][k] >= len {
+                    k += 1;
+                    q_used = 0;
+                }
+                active_slot[c] = (k, q_used);
             }
             if !any {
                 break;
             }
         }
     }
-    Run { levels, stages, dram_fills: h.dram_fills - f0, dram_writebacks: h.dram_writebacks - w0, prefetches: h.prefetches - p0 }
+    Run {
+        levels,
+        stages,
+        dram_fills: h.dram_fills - f0,
+        dram_writebacks: h.dram_writebacks - w0,
+        prefetches: h.prefetches - p0,
+        nt_stores: h.nt_stores - nt0,
+    }
 }
 
 pub fn report(m: &Machine, logs: &[&Log], r: &Run) -> String {
     use std::fmt::Write;
     let mut s = String::new();
-    let _ = writeln!(s, "# cache: {} on {} log(s); DRAM fills {} lines ({:.1} KiB), writebacks {} lines, prefetches {}",
-        m.name, logs.len(), r.dram_fills, r.dram_fills as f64 / 16.0, r.dram_writebacks, r.prefetches);
+    let _ = writeln!(s, "# cache: {} on {} log(s); DRAM fills {} lines ({:.1} KiB), writebacks {} lines, prefetches {}, nt_stores {}",
+        m.name, logs.len(), r.dram_fills, r.dram_fills as f64 / 16.0, r.dram_writebacks, r.prefetches, r.nt_stores);
     let _ = writeln!(s, "log\tstage\tline_acc\tL1\tL2\tL3\tDRAM\tload_lines\tload_L1miss\tload_L2miss\tload_L3miss\tloads\tstores\tload_rec_L1miss\tstore_rec_L1miss\tload_rec_L2miss\tstore_rec_L2miss");
     for (li, st) in r.stages.iter().enumerate() {
         let mut tot = StageCache::default();

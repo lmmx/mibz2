@@ -1,15 +1,29 @@
 //! projectors: answer one question each about any `dstl 1` access log (FORMAT.md).
 //!
 //!   projectors text LOG [N]                 the header and the first N records, one a line
-//!   projectors footprint LOG                working set and reuse distance per stage
+//!   projectors footprint [OPTS] LOG         working set and reuse distance per stage
 //!   projectors cache [OPTS] LOG...          where each access was served, per stage
 //!   projectors latency [OPTS] LOG...        work, span and an estimated time, per log
 //!
 //! OPTS: --machine i9|vm|cg (vm: the research VM; cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
-//!       --fill-buffers F (latency: misses in flight)   --only STAGE[,STAGE] (those stages' records alone)
+//!       --fill-buffers F (latency: misses in flight)   --l3-latency CYCLES (override L3 latency)
+//!       --only STAGE[,STAGE] (keep only listed stages)   --drop-stage STAGE[,STAGE] (remove listed stages)
+//!       --drop-region REGION[,REGION] (remove accesses in listed regions)
 //!       --scale REGION=N/D (what if the region's elements were N/D their size; repeatable)
+//!       --ring [STAGES:]REGION=BYTES (fold addresses in REGION modulo BYTES; repeatable)
+//!       --thin-stores STAGE=N/D (keep N/D of stores in STAGE; repeatable)
+//!       --thin-stage STAGE=N/D (keep N/D of records in STAGE; repeatable)
+//!       --bin-stage STAGE=WINDOW (sort records by cache line within WINDOW-record chunks; repeatable)
+//!       --bypass-cache REGION[,REGION] (stores to REGION bypass caches, non-temporal)
+//!       --stagger (phase-stagger each core's start offset)
+//!       --shared-region REGION[,REGION] (map REGION to shared frames per --share-group G cores)
+//!       --share-group G (cores per shared-region group, default 2; 0 = all cores)
+//!       --rotate-region REGION=W (rotate REGION across W distinct physical slots across blocks/passes)
+//!       --partition-l3 (partition L3 sets evenly across physical cores)
+//!       --smt N (hardware threads sharing each physical core's L1+L2, default 1)
+//!       --interleave Q (interleave multiple logs on one core in chunks of Q records)
 //!       --l3 lru|dip (the last level's insertion policy; default lru)   --non-inclusive (L3 does not back-invalidate)
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::{footprint, latency, log::Log};
@@ -27,17 +41,45 @@ struct Opts {
     copts: cache::Options,
     fill_buffers: Option<usize>,
     only: Option<String>,
+    drop_stage: Vec<String>,
+    drop_region: Vec<String>,
     scale: Vec<(String, u64, u64)>,
+    ring: Vec<(Option<String>, String, u64)>,
+    thin_stores: Vec<(String, u64, u64)>,
+    thin_stage: Vec<(String, u64, u64)>,
+    bin_stage: Vec<(String, usize)>,
     logs: Vec<String>,
+}
+
+fn parse_ratio(x: &str) -> (String, u64, u64) {
+    let (r, f) = x.split_once('=').unwrap_or_else(|| panic!("expected NAME=N/D, got {x}"));
+    let (n, d) = f.split_once('/').unwrap_or_else(|| panic!("expected N/D, got {f}"));
+    (r.to_string(), n.parse().unwrap(), d.parse().unwrap())
+}
+
+fn parse_ring(x: &str) -> (Option<String>, String, u64) {
+    let (lhs, b) = x.split_once('=').unwrap_or_else(|| panic!("expected [STAGES:]REGION=BYTES, got {x}"));
+    let bytes: u64 = b.parse().unwrap();
+    if let Some((st, reg)) = lhs.split_once(':') {
+        (Some(st.to_string()), reg.to_string(), bytes)
+    } else {
+        (None, lhs.to_string(), bytes)
+    }
 }
 
 fn opts(a: &[String]) -> Opts {
     let mut o = Opts {
         machine: Machine::i9_10900k(),
-        copts: cache::Options { cores: 1, prefetch: Prefetch::None, physical: true, seed: 1, passes: 1, l3_policy: cache::Policy::Lru },
+        copts: cache::Options::default(),
         fill_buffers: None,
         only: None,
+        drop_stage: Vec::new(),
+        drop_region: Vec::new(),
         scale: Vec::new(),
+        ring: Vec::new(),
+        thin_stores: Vec::new(),
+        thin_stage: Vec::new(),
+        bin_stage: Vec::new(),
         logs: vec![],
     };
     let mut i = 0;
@@ -63,14 +105,73 @@ fn opts(a: &[String]) -> Opts {
             "--seed" => { o.copts.seed = v().parse().unwrap(); i += 1; }
             "--non-inclusive" => o.machine.inclusive_l3 = false,
             "--l3" => { o.copts.l3_policy = if v() == "dip" { cache::Policy::Dip } else { cache::Policy::Lru }; i += 1; }
-            "--scale" => { let x = v(); let (r, f) = x.split_once('=').unwrap(); let (n, d) = f.split_once('/').unwrap(); o.scale.push((r.to_string(), n.parse().unwrap(), d.parse().unwrap())); i += 1; }
+            "--l3-latency" => { o.machine.l3.latency = v().parse().unwrap(); i += 1; }
+            "--scale" => { o.scale.push(parse_ratio(&v())); i += 1; }
+            "--ring" => { o.ring.push(parse_ring(&v())); i += 1; }
+            "--thin-stores" => { o.thin_stores.push(parse_ratio(&v())); i += 1; }
+            "--thin-stage" => { o.thin_stage.push(parse_ratio(&v())); i += 1; }
+            "--bin-stage" => {
+                let x = v();
+                let (s, w) = x.split_once('=').unwrap();
+                o.bin_stage.push((s.to_string(), w.parse().unwrap()));
+                i += 1;
+            }
             "--only" => { o.only = Some(v()); i += 1; }
+            "--drop-stage" => { o.drop_stage.push(v()); i += 1; }
+            "--drop-region" => { o.drop_region.push(v()); i += 1; }
+            "--bypass-cache" => {
+                o.copts.bypass_store_regions.extend(v().split(',').map(|s| s.to_string()));
+                i += 1;
+            }
+            "--stagger" => o.copts.stagger = true,
+            "--shared-region" => {
+                o.copts.shared_regions.extend(v().split(',').map(|s| s.to_string()));
+                i += 1;
+            }
+            "--share-group" => { o.copts.share_group = v().parse().unwrap(); i += 1; }
+            "--rotate-region" => {
+                let x = v();
+                let (r, w) = x.split_once('=').unwrap();
+                o.copts.rotate_region = Some((r.to_string(), w.parse().unwrap()));
+                i += 1;
+            }
+            "--partition-l3" => o.copts.partition_l3 = true,
+            "--smt" => { o.copts.smt = v().parse().unwrap(); i += 1; }
+            "--interleave" => { o.copts.interleave_quantum = v().parse().unwrap(); i += 1; }
             "--fill-buffers" => { o.fill_buffers = Some(v().parse().unwrap()); i += 1; }
             x => o.logs.push(x.to_string()),
         }
         i += 1;
     }
     o
+}
+
+fn transform_log(mut l: Log, o: &Opts) -> Log {
+    if let Some(s) = &o.only {
+        l = l.only_stage(s);
+    }
+    for s in &o.drop_stage {
+        l = l.drop_stage(s);
+    }
+    for r in &o.drop_region {
+        l = l.drop_region(r);
+    }
+    for (r, n, d) in &o.scale {
+        l = l.scale_region(r, *n, *d);
+    }
+    for (st, r, b) in &o.ring {
+        l = l.ring_region(st.as_deref(), r, *b);
+    }
+    for (s, n, d) in &o.thin_stores {
+        l = l.thin_stores(s, *n, *d);
+    }
+    for (s, n, d) in &o.thin_stage {
+        l = l.thin_stage(s, *n, *d);
+    }
+    for (s, w) in &o.bin_stage {
+        l = l.bin_stage(s, *w);
+    }
+    l
 }
 
 fn main() {
@@ -94,21 +195,22 @@ fn main() {
             }
         }
         Some("footprint") => {
-            // footprint LOG [--only STAGE[,STAGE...]]
-            let l = load(&a[2]);
-            let l = if a.get(3).map(|s| s.as_str()) == Some("--only") { l.only_stage(&a[4]) } else { l };
-            print!("{}", footprint::report(&l, &footprint::project(&l)));
+            let o = opts(&a[2..]);
+            for p in &o.logs {
+                let l = transform_log(load(p), &o);
+                print!("{}", footprint::report(&l, &footprint::project(&l)));
+            }
         }
         Some("cache") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).map(|l| o.scale.iter().fold(l, |l, (r, n, d)| l.scale_region(r, *n, *d))).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             print!("{}", cache::report(&o.machine, &refs, &r));
         }
         Some("latency") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).map(|l| o.scale.iter().fold(l, |l, (r, n, d)| l.scale_region(r, *n, *d))).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             let mut p = latency::Params::of(&o.machine);
