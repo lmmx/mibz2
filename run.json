@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "36ad646f263dcbec",
   "custody_deadline": "2026-12-18T12:52:39Z",
   "mode": "swarm",
-  "reason": "Owner-directed: blog card performance-interface-and-ideation merged (#3662), then swarm 1. Started 1, no refusal. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Owner-directed swarm 1 after blog card #3662. Peer 1 merged #3277 and #3675 (anticipatory-research-flow), hold released, unpushed_work false, natively archived 12:30Z. The blog card performance-interface-and-ideation was taken by a separate participant (PR #3676, open). native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-18T10:52:39Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-18T11:11:41Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-18T12:30:27Z"
 }
