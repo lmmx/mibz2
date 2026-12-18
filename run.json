@@ -1,15 +1,15 @@
 {
-  "archived": 18,
+  "archived": 20,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "12:41Z sweep: peer 20 merged review record #3682 (a748e8ea) for #3505, review hold released, unpushed_work false; archived. native archives=18; verified terminal retirements=14; outstanding custody=12",
+  "reason": "12:47Z sweep: peer 16 merged #3680 (a8bcbe2f), closed duplicate #3669, holds released; peer 17 #3527 merged (f69d462f) with review/delta at 30a70a50 preserved, i9 run awaits an outside review, hold released; both unpushed_work false; archived. native archives=20; verified terminal retirements=16; outstanding custody=10",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
   "state": "active",
-  "unarchived": 12,
-  "updated_at": "2026-12-18T12:41:56Z"
+  "unarchived": 10,
+  "updated_at": "2026-12-18T12:47:54Z"
 }
