@@ -45,7 +45,8 @@ unsafe fn crc32c_sse42(crc: u32, buf: &[u8]) -> u32 {
             cd = _mm_crc32_u64(cd, wd);
         }
         // ca·x^(2048·8) ⊕ cb·x^(1024·8) ⊕ cd  (raw register combine; zero-seeded b, d)
-        c = (shift(shift(ca as u32, 1024) ^ cb as u32, 1024) ^ cd as u32) as u64;
+        let t = shift_tables();
+        c = (t.apply(t.apply(ca as u32) ^ cb as u32) ^ cd as u32) as u64;
     }
     let rest = chunks.remainder();
     let mut w = rest.chunks_exact(8);
@@ -57,6 +58,32 @@ unsafe fn crc32c_sse42(crc: u32, buf: &[u8]) -> u32 {
         c = _mm_crc32_u8(c, b);
     }
     c
+}
+
+/// The shift-by-1024-zero-bytes operator, byte-sliced: four 256-entry tables, built once
+struct ShiftTables([[u32; 256]; 4]);
+
+impl ShiftTables {
+    #[inline(always)]
+    fn apply(&self, c: u32) -> u32 {
+        self.0[0][(c & 0xff) as usize]
+            ^ self.0[1][((c >> 8) & 0xff) as usize]
+            ^ self.0[2][((c >> 16) & 0xff) as usize]
+            ^ self.0[3][(c >> 24) as usize]
+    }
+}
+
+fn shift_tables() -> &'static ShiftTables {
+    static T: std::sync::OnceLock<ShiftTables> = std::sync::OnceLock::new();
+    T.get_or_init(|| {
+        let mut t = [[0u32; 256]; 4];
+        for (k, tk) in t.iter_mut().enumerate() {
+            for (v, e) in tk.iter_mut().enumerate() {
+                *e = shift((v as u32) << (8 * k), 1024);
+            }
+        }
+        ShiftTables(t)
+    })
 }
 
 /// `crc` advanced over `n` zero bytes (raw register), by repeated squaring of the

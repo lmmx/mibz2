@@ -1,0 +1,40 @@
+== truncated w=1
+dp	Some(Truncated)
+lent	Some(Truncated)
+cb	Some(Truncated)
+== truncated w=4
+dp	Some(Truncated)
+lent	Some(Truncated)
+cb	Some(Truncated)
+== bitflip w=1
+dp	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+lent	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+cb	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+== bitflip w=4
+dp	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+lent	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+cb	Some(BlockCrc { stored: 1549441568, computed: 1278290591 })
+== crc w=1
+dp	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+lent	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+cb	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+== crc w=4
+dp	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+lent	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+cb	Some(BlockCrc { stored: 3536202203, computed: 3536267739 })
+== streamcrc w=1
+dp	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+lent	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+cb	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+== streamcrc w=4
+dp	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+lent	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+cb	Some(StreamCrc { stored: 1509226160, computed: 1509228208 })
+== trailing-garbage w=1
+dp	Some(TrailingData)
+lent	Some(TrailingData)
+cb	Some(TrailingData)
+== trailing-garbage w=4
+dp	Some(TrailingData)
+lent	Some(TrailingData)
+cb	Some(TrailingData)
