@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Three i9 bundles (middle-workers-open 20261215T134720Z, cross-stage-spell-direct 20261216T114105Z, direct-spell-fused-clmul 20261216T175536Z) are sensed returned-unread though read: verify each SHA-256 against the evidence branch and file receipt deltas citing the exact stamp, preserving the original verdicts."
 checkpoint = "work"
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
-released = false
+released = true
