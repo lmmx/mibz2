@@ -9,4 +9,4 @@ mechanisms = ["review-3505-b5-exact-head"]
 programmes = ["decoder-composition"]
 question = "Independent adversarial B5 memory-safety, exact-head fitness and scientific-contract review of PR #3505 (decoder-composition--recency-buckets) at 3949c3e2b9e6b366e2dc81356873011e03c73bb4, including queue fitness under bench/cooperative/LIFECYCLE.md section 3. Review only; no change to the PR branch or its hold."
 base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
-released = false
+released = true
