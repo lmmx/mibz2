@@ -1,10 +1,10 @@
-id = "dictionary-line-index"
+id = "resident-vs-lent"
 holder = "claude-code"
-instance = "66660ceaf0db7c37"
-session = "1a9c3aab4dd1"
-claimed_at = "2026-12-18T18:00:15+00:00"
-expires = "2026-12-19T02:00:15+00:00"
-owned_paths = ["research/explorations/dictionary-line-index/"]
-mechanisms = ["program-dictionary-newline-count"]
+instance = "9867afc7d6ec7d86"
+session = "458c6757f947"
+claimed_at = "2026-12-18T18:01:11+00:00"
+expires = "2026-12-19T02:01:11+00:00"
+owned_paths = ["research/explorations/resident-vs-lent/"]
+mechanisms = ["resident-vs-lent-attribution"]
 base = "ebe048eaf6b24729f1b7d66fc16beda3a0570b97"
 released = false
