@@ -1,13 +1,13 @@
-id = "decoder-composition--deferred-lf-origin"
+id = "decoder-composition--open-prebuild-node-skip"
 holder = "claude"
-instance = "7a0f7ce83086af77"
-session = "29c3de09c23e"
-claimed_at = "2026-12-18T11:21:37+00:00"
-expires = "2026-12-18T19:21:37+00:00"
-owned_paths = ["research/composition-probes/deferred-lf-origin/"]
-mechanisms = ["dated-select-emit-unbased-lf-pages"]
+instance = "c2c6b40b9d5d5bb3"
+session = "5c4ec627c23e"
+claimed_at = "2026-12-18T11:21:46+00:00"
+expires = "2026-12-18T19:21:46+00:00"
+owned_paths = ["research/composition-probes/open-prebuild-node-skip/"]
+mechanisms = ["gap-overlap-and-direct-exit-node-skip", "paired-gap-prebuild-pruned-induction"]
 programmes = ["decoder-composition"]
-question = "Can a streaming move-to-front decoder lay down LF codes immediately and resolve their unknown letter origins once per page, eliminating both column materialisation and a second per-row histogram recurrence? Compare full construction and inversion against the fastest #3510+#3509 and the #3513 dense path, with exact fallbacks and finite VM budget."
-checkpoint = "research/deferred-lf-origin"
-base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
+question = "Can pre-construction pruning of Open's temporary map — excising A-gap/B-gap overlaps (E0 = R cap B) and/or 1-step direct-exit/isolated strips before node creation, on both out_scratch_flat and #3449 paired-gap — skip enough nodes, elimination steps, and sealing work (and any pre-wiring link skipping) to reduce total discovery + construction + delivery time in full-buffer Rust decode_parallel on Wikidata x4 vs unchanged Qbase (c85b6d2c)? Staged VM comparison only, exact output and malformed-input parity, no production edits or i9 spend."
+checkpoint = "research/open-prebuild-node-skip"
+base = "de3cab4c153a5cf18ea3452aa8518b8f68f54b5f"
 released = false
