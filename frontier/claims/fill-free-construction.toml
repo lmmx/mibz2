@@ -5,6 +5,7 @@ zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
 status = "done"
+pr = 3678
 owned_paths = ["research/explorations/fill-free-construction/"]
 mechanisms = ["fill-free-construction-validity-epoch"]
 needs_louis = ""
