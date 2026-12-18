@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T19:56:29Z",
   "mode": "swarm",
-  "reason": "18:15Z sweep: peer 4 archived (resident-vs-lent done, #3693 merged fbbe84be, hold released, unpushed_work false). 4 working (model-calibration, dictionary-line-index, instruction-count-ideation, PR #3694). Peer 5 idle, waiting on its open question about #3685's Claim header (incident 2026-12-18T181500Z-572392.md), unpushed_work false, no hold; left unarchived. native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "18:27Z sweep: peer 1 archived (dictionary-line-index killed at design stage on the rival: 0.66 against the tape's 0.83 of backward search; #3695 merged b0949c0b; hold released; unpushed_work false). 3 working (model-calibration, instruction-count-ideation, PR #3694). Peer 5 idle, waiting on its #3685 Claim-header question; left unarchived. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-18T17:56:29Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-18T18:15:41Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-18T18:27:30Z"
 }
