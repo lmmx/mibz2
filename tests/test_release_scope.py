@@ -63,6 +63,32 @@ class ReleaseScopeTests(unittest.TestCase):
         self.assertEqual(list(out["eligible"]), ["claim:release-0-6-0"])
         self.assertEqual(out["demand"], ["release-0-6-0"])
 
+    def test_only_an_open_completion_recovers_admission_at_the_cap(self):
+        release_id = "release-0-6-0"
+        release_card = release()
+        waiting = card("waiting", status="idea")
+        booked_run = card("booked-run", kind="run")
+        stale_review = card("stale-review", status="review")
+        claims = [release_card, waiting, booked_run, stale_review]
+
+        def eligible(stage):
+            snapshot = state(item(release_id, stage))
+            open_count = sum(c["status"] == "open" for c in claims)
+            return scope(claims, snapshot, open_count=open_count, max_open=2)["eligible"]
+
+        self.assertIn(f"claim:{release_id}", eligible("returned-unread"))
+        release_card["depends_on"] = ["waiting"]
+        self.assertNotIn("admit:waiting", eligible("blocked-on-named-gate"))
+
+        stale_review["status"] = "done"
+        self.assertNotIn("admit:waiting", eligible("blocked-on-named-gate"))
+
+        booked_run["status"] = "done"
+        self.assertIn("admit:waiting", eligible("blocked-on-named-gate"))
+
+        waiting["status"] = "open"
+        self.assertIn("claim:waiting", eligible("blocked-on-named-gate"))
+
     def test_downstream_release_waits_while_a_dependency_is_unmet(self):
         claims = [release(deps=["regression-repair"]), card("regression-repair", status="idea")]
         out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate")))

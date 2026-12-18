@@ -101,3 +101,8 @@ predicted 1.079.
 `OUTCOME` line is `outcome.txt`). The scored results go to
 [../results/](../results/) and the distillate README; the measured latency curve goes into the
 cache/latency projector as a load-dependent L3 latency.
+
+**Scored, 18 December 2026** (run-20261218T105848Z): [`../results/i9-score.txt`](../results/i9-score.txt),
+and the post-hoc reruns by [`posthoc.py`](posthoc.py) (`results/step5-posthoc-i9-*.tsv`,
+`results/i9-posthoc-walk.tsv`, `results/i9-m1-cycles.tsv`). The reading is in the distillate
+README, "The i9 run".

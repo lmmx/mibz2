@@ -2696,6 +2696,10 @@ bench-island-loans-i9:
 bench-tour-release:
     bash research/composition-probes/tour-release/physical.sh
 
+# Validate the carried LF experiment's source trees and four-arm decoder grid.
+validate-bench-deferred-lf-origin-i9:
+    python3 -B research/composition-probes/deferred-lf-origin/dry_run.py
+
 # Supplied spelling under two cut policies, including the real borrower.
 bench-deferred-placement:
     bash research/composition-probes/deferred-placement/physical.sh

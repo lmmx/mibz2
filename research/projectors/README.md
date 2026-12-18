@@ -55,7 +55,10 @@ set duelling) and `--non-inclusive` turns off back-invalidation, both as sensiti
   loads and one store a cycle.
 
 Instructions that are not memory accesses are not in a log, so the estimate is the memory
-system's time, a floor for compute-bound code. **Resolution: 8.5%.** Estimates that differ by
+system's time, a floor for compute-bound code. **Load-dependent latency:** `--l3-ns K:NS,...` and `--dram-ns K:NS,...` give
+the last level's and memory's latency as curves against busy cores, interpolated linearly at
+`--busy` (default: the run's `--cores`) and converted at `--ghz`. The i9's measured curve is in
+[research/distillate/results/i9-l3-curve.tsv](../distillate/results/i9-l3-curve.tsv). **Resolution: 8.5%.** Estimates that differ by
 less are not ranked: branch alignment alone moved unchanged mibz2 code by that much.
 
 ## Compute
@@ -107,11 +110,17 @@ All transforms operate strictly on `dstl 1` records, stages, regions and cache g
 
 ## Known limits
 
-- **The last level's latency is constant.** On the i9, an L3 access costs more as cores are
-  added, at unchanged miss counts (research/distillate/README.md, step 5). The projector finds
-  only capacity effects of sharing; `--l3-latency` allows bracketing provisional contention bands.
+- **A spilled line is priced as a demand load that waits.** On the i9 the count is right but the
+  price is not: under sharing, Open's spill to DRAM matched the cache projector's LRU count
+  (0.98–1.25×), but cost nearly no cycles, because the hardware fetched almost all of it ahead of
+  demand (six to thirteen times fewer loads waited on DRAM than in the model). `--prefetch stream` moves the
+  price the right way. Its size is not validated (research/distillate/README.md, the i9 run).
+- **Latency against busy cores comes from a probe whose load is heavier than a decoder's.**
+  `--l3-ns` takes the measured curve, but the probe's busy cores make about 1.8 times a decoding
+  worker's L3 references. Read at the number of workers, the curve over-prices the walk with ten
+  workers by 54%. The curve's axis should be L3 request rate, which no projector counts yet.
 - **True LRU spills cleanly past capacity**; real last levels' replacement is adaptive and not
-  public. Spill under sharing is an upper bound.
+  public. On the i9 it was close enough for Open's spill counts.
 - **Logs from Valgrind's Lackey carry no dependences**, so their span is not measured and their
   time is the memory-level-parallelism bound only.
 

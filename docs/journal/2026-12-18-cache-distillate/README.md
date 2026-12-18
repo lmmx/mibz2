@@ -142,5 +142,8 @@ that is the block's own output, which none of the three removes. Ten workers' 17
   [research/distillate/README.md](../../../research/distillate/README.md#step-5-the-two-releases-the-old-model-got-wrong):
   31,635 and 44,585 DRAM line fills per worker and block before the diet, and 8,128 and 16,308
   after.
+- **The i9 run and the curve** were then done at the owner's direction: the spill counts held, the
+  price per spilled line did not, and the curve is steep only past eight busy cores
+  ([i9-run.md](i9-run.md)).
 - **The stretch goals** (parametric programs, symbolic execution of the table-driven front end)
   were not attempted. They were conditional on steps 1–5 passing, and step 5 did not.

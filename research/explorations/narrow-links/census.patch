@@ -1,0 +1,31 @@
+diff --git a/src/open.rs b/src/open.rs
+index 24e0b11f6e2..043c3c26fcb 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -1310,6 +1310,26 @@ impl Kernel {
+         let t_construct = std::time::Instant::now();
+         let res =
+             self.construct_capped::<INDUCE, QUEUE>(records, injective, n, p, limit, cap, out, avx2);
++        if std::env::var_os("NARROW_LINKS_CENSUS").is_some() {
++            if let Some((stats, _mark, bits)) = &res {
++                let (m, bits) = (stats.retained, *bits);
++                let mask = (1u32 << bits) - 1;
++                let (mut max_code, mut max_next) = (0u32, 0u32);
++                let mut hist = [0u64; 33];
++                for (i, &e) in self.edges[..m].iter().enumerate() {
++                    max_code = max_code.max(e >> bits);
++                    let nx = e & mask;
++                    max_next = max_next.max(nx);
++                    let d = (nx as i64 - i as i64).unsigned_abs();
++                    hist[(64 - d.leading_zeros()) as usize] += 1;
++                }
++                let h: Vec<String> = hist.iter().map(|x| x.to_string()).collect();
++                eprintln!("NLC\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", n, m, bits, self.lens.len(), max_code, max_next,
++                    self.predecessor.is_none(), self.extra.len(), h.join(","));
++            } else {
++                eprintln!("NLC-REFUSED\t{}", n);
++            }
++        }
+         #[cfg(feature = "ideal-construction")]
+         crate::ideal::construction::record_construct(
+             res.is_some(),
