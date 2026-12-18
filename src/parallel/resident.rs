@@ -39,6 +39,8 @@ pub struct Stats {
     pub by_caller: u64,
     pub arena_waits: u64,
     pub arenas: u64,
+    /// blocks left by a drainer for their idle owner (owner-first)
+    pub handoffs: u64,
 }
 
 /// The arena policy and the consumer, fixed for the decoder's life
@@ -47,6 +49,9 @@ pub(crate) struct ResCfg {
     /// arenas a worker may have out at once (0: the shared pool's buffers, as shipped: the
     /// arena-off ablation)
     w: usize,
+    /// leave a ready block for its idle owner (iteration 2; opt-in ablation
+    /// `MIBZ2_RESIDENT_OWNER_FIRST`, slower on the VM)
+    owner_first: bool,
     next_id: AtomicUsize,
     arena_cv: Condvar,
 }
@@ -63,6 +68,9 @@ pub(crate) struct ResState {
     /// the first failure in file order (the decode's error)
     failed: Option<Error>,
     waiting: usize,
+    /// workers now waiting for an arena (idle): the drainer hands such a worker's next
+    /// block to it, to consume in its own cache (the owner-first policy)
+    idle: Vec<bool>,
     stats: Stats,
 }
 
@@ -84,6 +92,7 @@ impl StreamDecoder {
         sh.resident = Some(ResCfg {
             consumer: Mutex::new(consumer),
             w,
+            owner_first: std::env::var_os("MIBZ2_RESIDENT_OWNER_FIRST").is_some(),
             next_id: AtomicUsize::new(0),
             arena_cv: Condvar::new(),
         });
@@ -91,6 +100,7 @@ impl StreamDecoder {
             let mut st = sh.lock();
             st.res.stash = (0..threads).map(|_| Vec::new()).collect();
             st.res.out = vec![0; threads];
+            st.res.idle = vec![false; threads];
         }
         let shared = Arc::new(sh);
         let (in_tx, in_rx) = sync_channel::<Vec<u8>>(INPUT_QUEUE);
@@ -163,6 +173,17 @@ fn drain(shared: &Shared, me: usize) {
     st.res.draining = true;
     loop {
         let taken = st.taken;
+        // owner-first: a ready block whose owner is idle (waiting for an arena) is left for
+        // it, and it is woken to drain from here in its own cache
+        if cfg.owner_first && st.ready.has(taken) {
+            if let Some(&(o, _)) = st.res.owner.get(&taken) {
+                if o != me && o != CALLER && st.res.idle[o] {
+                    st.res.stats.handoffs += 1;
+                    cfg.arena_cv.notify_all();
+                    break;
+                }
+            }
+        }
         let Some(res) = st.ready.remove(&taken) else {
             break;
         };
@@ -268,7 +289,9 @@ fn resident_worker<I: super::super::bwt::InverseBwt>(shared: &Shared, jobs: &Job
                 if st.res.stash[me].is_empty() && st.res.out[me] >= cfg.w && !st.cancelled {
                     st.res.stats.arena_waits += 1;
                     st.res.waiting += 1;
+                    st.res.idle[me] = true;
                     st = cfg.arena_cv.wait(st).unwrap_or_else(|e| e.into_inner());
+                    st.res.idle[me] = false;
                     st.res.waiting -= 1;
                 }
             }
