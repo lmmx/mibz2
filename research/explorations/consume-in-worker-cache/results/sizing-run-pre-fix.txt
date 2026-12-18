@@ -1,0 +1,18 @@
+# Budget-sizing run (1 round, after warm-up), before the timed runs, at 75bf6e06.
+# It exposed a consumer implementation bug: crc32c_sse42 rebuilt the shift-by-1024-bytes GF(2)
+# operator (repeated squaring) for every 3 KiB stripe, so the hash cost ~5.4 ns/B instead of the
+# ~0.1 ns/B the prediction assumed. Fixed (precomputed byte-sliced operator tables) before any
+# timed run; these rows are not evidence for the decision.
+round	w	consumer	arm	wall_ms	user_ms	sys_ms	minflt	out_bytes
+0	1	hash	dp	2038.434	2367.517	553.223	209803	838800784
+0	1	hash	dp+seq	6621.892	6884.110	469.612	206370	838800784
+0	1	hash	dp+par	6283.933	6532.331	448.736	212730	838800784
+0	1	hash	lent	4532.427	6724.926	47.168	7585	838800784
+0	1	hash	cb0	1682.945	1925.701	22.123	132	838800784
+0	1	hash	cb	6761.891	7023.107	55.352	6636	838800784
+0	4	hash	dp	739.367	1390.795	867.605	212257	838800784
+0	4	hash	dp+seq	4834.500	5655.094	461.274	210638	838800784
+0	4	hash	dp+par	1754.654	5952.185	469.048	210957	838800784
+0	4	hash	lent	4716.356	6461.804	90.173	5821	838800784
+0	4	hash	cb0	429.788	1414.158	37.932	5910	838800784
+0	4	hash	cb	1530.078	5990.965	43.426	4775	838800784
