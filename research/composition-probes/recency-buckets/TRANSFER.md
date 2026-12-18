@@ -10,8 +10,13 @@ primary gain and pass the usual exactness, B5, C2 and C6 gates.
 ## Inputs and accounting
 
 Compare the current production crate at
-932299414300129270dc412b9320aa1b31fc213a with the isolated port in
-[recency.rs](recency.rs). The baseline crate and harness must be
+99dec351248253bd6bec1f6de26166b74b4d5dc1 with the isolated port in
+[recency.rs](recency.rs). Its `src` is released 0.5.33. The plan was
+first pinned to 932299414300, before 0.5.31. The independent review
+(#3505, review 6410075009) found that later production changes to
+`decode_owned` invoke the precondition below, so the plan was re-pinned
+before any expenditure. `recency.rs`, `checks.rs`, the scorer and the
+decision rules are unchanged. The baseline crate and harness must be
 byte-identical to the corresponding inputs at the registered candidate
 and ready pin. Run physical.py --carry on the exact reviewed pin first.
 A new faster decoder on master requires comparison before expenditure.
