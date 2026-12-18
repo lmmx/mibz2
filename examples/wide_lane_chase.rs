@@ -12,14 +12,18 @@ fn main() {
         mibz2::wlc_stats::take();
         mibz2::wlc_stats::take_walk();
         let t = std::time::Instant::now();
-        let out = mibz2::decode_parallel(&data, threads).unwrap();
+        let out = if std::env::var("WLC_ROUTE").as_deref() == Ok("stream") {
+            mibz2::decode_parallel(&data, threads).unwrap()
+        } else {
+            mibz2::wlc_stats::direct(&data, threads).expect("direct route refused")
+        };
         let wall = t.elapsed().as_nanos();
         let (ns, codes, calls) = mibz2::wlc_stats::take();
         let walk = mibz2::wlc_stats::take_walk();
         let mut h = crc32fast_like(&out);
         h ^= out.len() as u32;
         println!(
-            "lanes={l} quantum={q} gather={} threads={threads} round={r} wall_ns={wall} walk_ns={walk} chase_ns={ns} chase_codes={codes} chase_calls={calls} out_len={} digest={h:08x}",
+            "lanes={l} quantum={q} gather={} threads={threads} round={r} wall_ns={wall} emit_ns={walk} chase_ns={ns} chase_codes={codes} chase_calls={calls} out_len={} digest={h:08x}",
             g as u8,
             out.len()
         );

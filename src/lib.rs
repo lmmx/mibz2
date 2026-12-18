@@ -88,7 +88,7 @@ pub mod wlc_stats {
     pub(crate) fn add_walk(ns: u64) {
         WALK.fetch_add(ns, Relaxed);
     }
-    /// Summed whole settled-walk time (chase, spelling, RLE1, CRC), reset to zero
+    /// Summed settled-walk time (try_walk_settle) plus deferred-tour emission (Program::finish: spelling and CRC), reset to zero
     pub fn take_walk() -> u64 {
         WALK.swap(0, Relaxed)
     }
@@ -100,6 +100,16 @@ pub mod wlc_stats {
     /// (ns, codes, calls), reset to zero
     pub fn take() -> (u64, u64, u64) {
         (NS.swap(0, Relaxed), CODES.swap(0, Relaxed), CALLS.swap(0, Relaxed))
+    }
+    /// The shipped direct whole-output route (`decode_parallel_direct` without its i9-only
+    /// admission), so the deferred tour runs on any machine; `None` on any refusal
+    pub fn direct(data: &[u8], workers: usize) -> Option<Vec<u8>> {
+        crate::placed::contiguous::budget::attempt_budget(
+            data,
+            workers,
+            crate::placed::contiguous::MAX_OUTPUT,
+        )
+        .map(|(v, _)| v)
     }
     /// The build's (lanes, quantum, gather)
     pub fn config() -> (usize, usize, bool) {

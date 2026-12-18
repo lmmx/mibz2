@@ -117,10 +117,15 @@ impl Program {
     }
 
     pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+        let t0 = std::time::Instant::now();
+        let r = (|| {
         if self.len != dst.len() {
             return None;
         }
         self.emit(scratch, dst, kernels)
+        })();
+        crate::wlc_stats::add_walk(t0.elapsed().as_nanos() as u64);
+        r
     }
 
     /// Spells each page directly in the assigned interval. The CRC is
