@@ -63,5 +63,6 @@ premises = [
   "docs/site/blog/2026-12-17-performance-described-by-a-program.md",
 ]
 links = [
-  "docs/journal/2026-12-17-moonshots/",
+  "docs/journal/2026-12-17-moonshots/README.md",
+  "docs/journal/2026-12-17-moonshots/results.md",
 ]
