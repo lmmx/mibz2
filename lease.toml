@@ -1,0 +1,10 @@
+id = "resident-vs-lent"
+holder = "claude-code"
+instance = "9867afc7d6ec7d86"
+session = "458c6757f947"
+claimed_at = "2026-12-18T18:01:11+00:00"
+expires = "2026-12-19T02:01:11+00:00"
+owned_paths = ["research/explorations/resident-vs-lent/"]
+mechanisms = ["resident-vs-lent-attribution"]
+base = "ebe048eaf6b24729f1b7d66fc16beda3a0570b97"
+released = false
