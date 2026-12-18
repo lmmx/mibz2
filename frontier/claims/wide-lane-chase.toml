@@ -1,0 +1,36 @@
+id = "wide-lane-chase"
+title = "Twelve to sixteen decoupled chase lanes at quantum 16 in the real walk kernel, with a spill check before any timing"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "idea"
+owned_paths = ["research/explorations/wide-lane-chase/"]
+mechanisms = ["decoupled-wide-lane-chase-q16"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 2: prototype if a peer is free; Neon round 1 A6). In `out_tail_tour::chase_pages` each lane already holds one u32 of state (the chase is decoupled from spelling), and today's 8 lanes fill about 3.84 of the i9's 12 fill buffers. Run 12-16 lanes at quantum 16 in the real kernel (a copy), batch stack unchanged at 512 B. Neon projected on block 85: LANES = 12 cuts the chase 26.7% and the walk 14.6%; LANES = 16 cuts the chase 40.1% and the walk 22.0%; at 10 workers -18..-22% of walk time across 65-120-cycle L3 (provisional). The walk is about a quarter of a decode, so expect about 6-10% of a decode at best.
+Check the assembly first: count %rsp loads and stores inside the hot loop (objdump of the copied kernel at each lane count, both builds). The earlier wide-lane versions died from spilling.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Memory-level parallelism in the chase is the one walk lever both sessions project above the floor on the walk itself, and the decoupled lane state may finally make it spill-free.
+"""
+stop_test = """
+Kill rule (owner, frozen here): kill on any spill in the hot loop at the lane count tested, or a walk gain under the 8.5% floor (either build). Then report the whole-decode figure beside it. Nearest dead ends: wider K > 4 MLP and decoupled batch-chase (row 35: K = 6/8/10 coupled regress +4.8..+14.4% from 15-GPR spilling; decoupled batch-chase lost by filling the ROB), K = 6/8 forward lanes (row 65), register-lean-wide-lanes (row 136) and boxed-wide-lanes-i9 (row 147: eight lanes 1.018 at one worker, 267 rsp ops). What is new: one u32 per lane in an already decoupled chase, so lanes carry no slab pointers; row 147 explicitly leaves open wider lanes with a different lane-state layout.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/wide-lane-chase/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/wide-lane-chase/ holds the copied kernel at 8/12/16 lanes, the per-lane-count spill audit, frozen projection, VM walk and whole-decode timing in both builds, exactness and Ir per output byte; a dead-ends row or an i9 recipe read back; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv"]
+links = ["frontier/claims/narrow-links.toml"]

@@ -1,0 +1,146 @@
+//! (throwaway worktree only; research/performance-model) Per-block counts for one release.
+//!   pm_count FILE.bz2 KERNEL       per-block TSV on stdout: one line a block
+//!   pm_count FILE.bz2 prod T       the production reader's output SHA-256 (T = 1: `decode`)
+use mibz2::stream::{Event, Scanner, SliceSource};
+use mibz2::{decode_block, Kernels, Scratch};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+
+struct Counting;
+// bytes allocated net, and their high-water mark, by allocations made while ZONE is set: the
+// kernel's scratch and output buffer as decode_block grows them (nothing the scanner holds)
+static CUR: AtomicUsize = AtomicUsize::new(0);
+static PEAK: AtomicUsize = AtomicUsize::new(0);
+thread_local! { static ZONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+fn zone() -> bool { ZONE.try_with(|z| z.get()).unwrap_or(false) }
+fn grow(n: usize) { let c = CUR.fetch_add(n, Relaxed) + n; PEAK.fetch_max(c, Relaxed); }
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        if zone() { grow(l.size()); }
+        unsafe { System.alloc(l) }
+    }
+    unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+        if zone() { grow(l.size()); }
+        unsafe { System.alloc_zeroed(l) }
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        if zone() { CUR.fetch_sub(l.size(), Relaxed); }
+        unsafe { System.dealloc(p, l) }
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        if zone() {
+            if n >= l.size() { grow(n - l.size()); } else { CUR.fetch_sub(l.size() - n, Relaxed); }
+        }
+        unsafe { System.realloc(p, l, n) }
+    }
+}
+#[global_allocator]
+static A: Counting = Counting;
+
+/// RLE1 run codes in a block's output: bzip2 writes a run of L >= 4 equal bytes as 4 bytes and
+/// a count, in pieces of at most 255
+fn rle1_runs(out: &[u8]) -> (usize, usize) {
+    let (mut runs, mut run_bytes, mut i) = (0, 0, 0);
+    while i < out.len() {
+        let mut j = i + 1;
+        while j < out.len() && out[j] == out[i] {
+            j += 1;
+        }
+        let mut l = j - i;
+        while l >= 4 {
+            let piece = l.min(255);
+            runs += 1;
+            run_bytes += piece;
+            l -= piece;
+        }
+        i = j;
+    }
+    (runs, run_bytes)
+}
+
+struct Hasher(std::process::Child);
+impl Hasher {
+    fn new() -> Self {
+        use std::process::{Command, Stdio};
+        Hasher(Command::new("sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap())
+    }
+    fn write(&mut self, d: &[u8]) {
+        use std::io::Write;
+        self.0.stdin.as_mut().unwrap().write_all(d).unwrap();
+    }
+    fn hex(mut self) -> String {
+        drop(self.0.stdin.take());
+        let o = self.0.wait_with_output().unwrap();
+        String::from_utf8(o.stdout).unwrap().split_whitespace().next().unwrap().to_string()
+    }
+}
+fn sha256_hex(data: &[u8]) -> String {
+    let mut h = Hasher::new();
+    h.write(data);
+    h.hex()
+}
+
+fn run<I: mibz2::bwt::InverseBwt + Default>(data: &[u8], name: &str) {
+    let k = Kernels::detect();
+    let mut sc = Scanner::new(SliceSource(data));
+    let mut s = Scratch::<I>::default();
+    let (mut out, mut syms) = (Vec::new(), Vec::new());
+    let (mut hasher, mut total) = (Hasher::new(), 0usize);
+    let mut id = 0;
+    println!("kernel\tblock\tsyms\tout\tchain\troute\tn\trecords\tm\tthick\tbands\twords\ttable_bytes\tsteps\topen_nodes\truns\tlanes\tdecision\trle1_runs\trle1_run_bytes\tlive_before\tpeak_during\tlive_after");
+    mibz2::pm_sink::take();
+    while let Event::Block { symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
+        out.clear();
+        let live_before = CUR.load(Relaxed);
+        PEAK.store(live_before, Relaxed);
+        ZONE.with(|z| z.set(true));
+        decode_block(&b, k, &mut s, &mut out).unwrap();
+        ZONE.with(|z| z.set(false));
+        let peak = PEAK.load(Relaxed);
+        let live_after = CUR.load(Relaxed);
+        let recs = mibz2::pm_sink::take();
+        let chain: Vec<String> = recs.iter().filter(|r| r.kernel != "walk").map(|r| format!("{}:{}", r.kernel, r.route)).collect();
+        let last = recs.iter().rev().find(|r| r.kernel != "walk" && r.kernel != "route").cloned().unwrap_or_default();
+        let decision = recs.iter().find(|r| r.kernel == "route").map(|r| r.route.clone()).unwrap_or("-".into());
+        let (rr, rb) = rle1_runs(&out);
+        println!(
+            "{name}\t{id}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{decision}\t{rr}\t{rb}\t{live_before}\t{peak}\t{live_after}",
+            b.syms.len(), out.len(), chain.join(">"), last.route, last.n, last.records, last.m, last.thick, last.bands,
+            last.words, last.table_bytes, last.steps, last.open_nodes, last.runs, last.lanes
+        );
+        hasher.write(&out);
+        total += out.len();
+        syms = b.syms;
+        id += 1;
+    }
+    eprintln!("{name}: {} blocks, {} bytes, sha256 {}", id, total, hasher.hex());
+}
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let data = std::fs::read(&a[1]).unwrap();
+    match a[2].as_str() {
+        "cells" => run::<mibz2::bwt::Cells>(&data, "cells"),
+        "lazy" => run::<mibz2::bwt::LazyCells>(&data, "lazy"),
+        //OPEN "ocells" => run::<mibz2::bwt::OpenCells>(&data, "ocells"),
+        "prod" => {
+            use std::io::Read;
+            let t: usize = a[3].parse().unwrap();
+            mibz2::pm_sink::take();
+            let out = if t == 1 {
+                mibz2::decode(&data).unwrap()
+            } else {
+                let mut v = Vec::new();
+                mibz2::BzReader::parallel(std::io::Cursor::new(data.clone()), t).read_to_end(&mut v).unwrap();
+                v
+            };
+            let recs = mibz2::pm_sink::take();
+            let mut tally = std::collections::BTreeMap::<String, usize>::new();
+            for r in &recs {
+                *tally.entry(format!("{}:{}", r.kernel, r.route)).or_default() += 1;
+            }
+            eprintln!("prod {t}: {} bytes, sha256 {} records {:?}", out.len(), sha256_hex(&out), tally);
+        }
+        m => panic!("kernel cells|lazy|ocells|prod, not {m}"),
+    }
+}

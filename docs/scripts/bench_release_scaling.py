@@ -30,6 +30,8 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
+import record_release_x4
+
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "bench" / "release-scaling"
 OUT = ROOT / "docs" / "generated" / "release-scaling.md"
@@ -159,15 +161,17 @@ def _version(v: str) -> tuple[int, ...] | None:
 
 
 def newest_first(dirs: list[Path]) -> list[Path]:
-    """Runs newest first: by the recorded date, then by the release measured, as a version.
+    """Runs newest first: by the release measured, as a version, then by the recorded date.
 
     Not by directory name: on one date, "…-0.5.9" sorts after "…-0.5.10" as text, which put
-    0.5.9's run at the top once 0.5.10's was recorded the same day.
+    0.5.9's run at the top once 0.5.10's was recorded the same day. Not by date first either:
+    a run recovered after its release's successor was recorded (0.5.29's, recorded on 16
+    December after 0.5.30's on the 15th) would be shown first and displace the newest release.
     """
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
         ref = meta.get("arms", {}).get(meta.get("ref"), "")
-        return (meta.get("date", ""), _version(ref) or (), d.name)
+        return (_version(ref) or (), meta.get("date", ""), d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
@@ -337,7 +341,7 @@ def dp_records() -> list[Path]:
 
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
-        return (meta.get("date", ""), _version(_dp_pair(meta)[0]) or (), d.name)
+        return (_version(_dp_pair(meta)[0]) or (), meta.get("date", ""), d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
@@ -500,14 +504,14 @@ def dp_lineage(runs: list[dict]) -> list[dict]:
 
 
 def im_records() -> list[Path]:
-    """The in-memory reader's records, newest first (release before screen on one date)."""
+    """The in-memory reader's records, newest release first (release before screen on one date)."""
     if not IM_RUNS.exists():
         return []
     dirs = [p for p in IM_RUNS.glob("*/") if (p / "meta.json").exists() and (p / "cells.json").exists()]
 
     def key(d: Path) -> tuple:
         meta = json.loads((d / "meta.json").read_text())
-        return (meta.get("date", ""), _version(meta.get("release", "")) or (), meta.get("kind") == "release", d.name)
+        return (_version(meta.get("release", "")) or (), meta.get("date", ""), meta.get("kind") == "release", d.name)
     return sorted(dirs, key=key, reverse=True)
 
 
@@ -563,6 +567,43 @@ def im_section(r: dict) -> str:
     return "\n".join(lines).replace("| -", "| \u2212")
 
 
+def x4_point(timings: list[list[float]], output_bytes: int) -> dict:
+    """Median of run medians (equal weight per run), and the observed sample range."""
+    seconds = statistics.median(statistics.median(t) for t in timings)
+    return {"mb": output_bytes / 1e6 / seconds, "ms": seconds * 1000,
+            "range_ms": [1000 * min(map(min, timings)), 1000 * max(map(max, timings))],
+            "runs": len(timings), "samples": sum(map(len, timings))}
+
+
+def x4_data(records: list[dict]) -> dict:
+    conditions = {}
+    runs = []
+    for run in records:
+        group = conditions.setdefault(run["condition"], [])
+        group.append(run)
+        cells = {}
+        for t, arms in run["samples"].items():
+            paired = ratio([math.log(a / b) for a, b in zip(
+                arms[run["old"]], arms[run["new"]], strict=True)])
+            cells[t] = {"points": {v: x4_point([s], run["bytes"]) for v, s in arms.items()},
+                        "relative": _pct(paired)}
+        runs.append({**{k: v for k, v in run.items() if k != "samples"}, "cells": cells})
+
+    groups = []
+    for key, compatible in conditions.items():
+        grid = {}
+        for run in compatible:
+            for t, arms in run["samples"].items():
+                for release, samples in arms.items():
+                    grid.setdefault(release, {}).setdefault(t, []).append(samples)
+        groups.append({"condition": key, "cpu": compatible[0]["cpu"],
+                       "placement": compatible[0]["placement"], "bytes": compatible[0]["bytes"],
+                       "series": {v: {t: x4_point(s, compatible[0]["bytes"]) for t, s in grid[v].items()}
+                                  for v in sorted(grid, key=record_release_x4.version)}})
+    groups.sort(key=lambda g: g["placement"] != "Unrestricted")
+    return {"runs": runs, "groups": groups}
+
+
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -572,7 +613,8 @@ def main() -> None:
                       else "No in-memory reader record is recorded yet.\n")
     ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
                                  "decode_parallel": {"runs": dp, "lineage": dp_lineage(dp) if dp else []},
-                                 "in_memory": {"runs": im}},
+                                 "in_memory": {"runs": im},
+                                 "decode_parallel_x4": x4_data(record_release_x4.recorded())},
                                 separators=(",", ":"), allow_nan=False))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")

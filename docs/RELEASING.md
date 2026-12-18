@@ -224,6 +224,30 @@ Apply §2b: satisfy these gates before publication; start independent validation
      yet pinned 8/10-thread i9 elapsed time rose 2.6%/1.5%. A route census that retained every
      Wikidata block missed added work within those routes. This rule would have blocked it.
 
+6. **Arm the release chain** (owner direction, 17 December 2026: start the preflight when its
+   prerequisites pass, and the release when the preflight passes). Once every other §3 gate has
+   passed (candidate checks, the paired CI benchmark, the feature review, any §2c screen) and the
+   queue rows for the §5c sweep and the §3.5 preflight are on master, the release holder fills
+   `bench/release-chain.toml` (version, claim, candidate, base tag, bump, sweep recipe or `""`,
+   the paired Benchmark run's id) in a PR of its own. Queue the preflight row as usual but
+   leave its ready signal to the chain. `bench/release_chain.py`, on run-signal.yml's 15-minute
+   schedule from the default branch, then:
+   - sets `ready/bench-release-preflight` when the candidate's checks are green, the claim is
+     open on the candidate, and the sweep's evidence (digest checked, fresh for the candidate's
+     worker-cost inputs) shows no adoption and no VOID in any family; an adoption, a VOID or
+     anything unreadable stops it for an agent (a retune is a C6 adoption with its own review);
+   - when the preflight's evidence returns, commits its receipt locally on master, runs Deploy
+     Release's own verifier against that snapshot, and only if it allows the release pushes the
+     receipt (leased on that master) and dispatches Deploy Release with the declared bump.
+   Each action happens at most once per release (create-only `chain/<version>/preflight` and
+   `chain/<version>/deploy` tags: a pass acts only if its own push created the tag). A marker
+   whose action did not follow (no ready tag at it; no Deploy Release run in flight and no
+   release tag) fails the job every pass until an agent finishes by hand, as does a stale,
+   adopting or unreadable sweep. `python3 bench/release_chain.py plan` says what the next pass
+   would do and why. The agent still reads the bundles back in the release delta, verifies the
+   publication (§4.2) and queues the History runs (§5). A VALID FAIL stops the chain; never
+   re-arm it to chase a pass.
+
 ## 4. The release
 
 1. **Dispatch Deploy Release on master after all applicable §3 gates pass.** Supply
@@ -253,12 +277,21 @@ three-team policy came from it). Every release gets one.
      release and its tag commit, in a queue-only PR (merged without waiting for CI, after
      `python3 bench/test_workstation_queue.py`). Pin every release reference its `args=` names as
      `refs=<tag>@<tag commit>` (for example `refs=v0.5.28@<40 hex>,py-0.5.27@<40 hex>`);
-   - dispatch `run-signal.yml` with `ready`, the recipe and the tag commit's full SHA. It
-     refuses, and issues no tag, until every `refs=` tag is on origin at its pinned commit
-     (`bench/run_requests.py check-refs`; the reconciler applies the same gate), so dispatch
-     once Deploy Release has created the tag; it then moves the tag left from the last release;
+   - dispatch `run-signal.yml` with `ready`, the recipe and the full SHA of **the queue-only
+     PR's merge commit**, not the tag commit (0.5.31: the tag commit `020a96d3` predates its
+     rows, so it still carried the previous release's arguments, the workstation refused it as
+     "queue arguments that no validated queue row carries" and nothing ran for hours). The
+     rows exist only at commits from the merge onward, the workstation admits a pin only for
+     the rows its own commit carries (`bench/ab_recipe_ci.py`), and the
+     `ab-recipe-validation` check must have succeeded at that commit, so wait for it on the
+     merge commit before signalling. The workflow now refuses a pin that does not carry the
+     default branch's rows (`ab_recipe_ci.py signal`) and refuses until every `refs=` tag is on
+     origin at its pinned commit (`bench/run_requests.py check-refs`; the reconciler applies
+     the same gate), so dispatch once Deploy Release has created the tag and the queue PR has
+     merged; it then moves the tag left from the last release. The release itself stays pinned
+     by `refs=`: the ready commit is only the queue's;
    - check the tag on origin: `git ls-remote --tags origin ready/bench-release-scaling`
-     must show the tag commit. Then the run is queued, not before;
+     must show that merge commit. Then the run is queued, not before;
    - the run's `started.json` receipt on the `evidence` branch
      (`receipts/bench-release-scaling/<UTC start stamp>-<pin first 12 hex>/`, shown by
      `python3 frontier/tools/frontier.py workstation` under "Workstation receipts" with its
@@ -285,15 +318,35 @@ three-team policy came from it). Every release gets one.
      not done (10 November 2026: the hero stayed on 0.2.4 against 0.2.1 after 0.2.9's run).
    - **Whole-output `decode_parallel` too** (owner direction, 14 December 2026, #3350). Release
      scaling times the streaming reader only, so queue `bench-release-decode-parallel` beside it,
-     the same way (its queue line and ready tag at the tag commit). It runs each release's own
+     the same way (its queue line and ready tag at the queue PR's merge commit, as above). It runs each release's own
      `decode_parallel` (`mibz2-whole`, in each release's own `ab`; 0.5.26 and later) at the same
      thread counts and rounds. When its evidence lands, verify it the same way and copy its
      `recorded/` directory to `bench/release-decode-parallel/<date>-<machine>-<release>/`. The
      History hero's **Whole-output decode_parallel** view must then open on the new release
      against the last, in a fresh and a returning browser profile, and switching between it and
      Release scaling must keep each view's own run. The two records are never combined.
+   - **Whole-output Wikidata ×4.** Reuse the release's `bench-release-decode-parallel-x4`
+     comparison between the two published Rust tags. If it has yet to run, queue it as above
+     with the two Rust tags pinned in `refs=` and the standard unrestricted 10- and 20-thread
+     grid. After the successful attempt is archived, fetch master, the evidence branch and the
+     Rust release tags, then run the recorder during the ordinary History readback:
+
+     ```sh
+     git fetch origin master evidence:refs/remotes/origin/evidence 'refs/tags/v*:refs/tags/v*'
+     python3 docs/scripts/record_release_x4.py --require "$RELEASE_TAG"
+     ```
+
+     Set `RELEASE_TAG` to the newly published Rust tag. The recorder discovers all attempts
+     under the recipe's receipts, validates the tag pins, archive SHA-256, affinity, complete
+     paired samples and output hash, then saves the original archives and their provenance under
+     `bench/release-decode-parallel-x4/`. Include any new directories in the release's History
+     recording PR. The site plots `api_s` for the complete allocation and return of the vector.
+     The explicit `--require` check and verification of the new tag in the live **Whole-output
+     ×4** view complete this part of post-release reporting. If either check is missing, keep
+     reporting open and record the gap under step 3. This check applies after publication.
+
    - **The public in-memory reader too** (owner direction, 14 December 2026, #3378). Queue
-     `bench-release-in-memory` beside them, the same way (its queue line and ready tag at the tag
+     `bench-release-in-memory` beside them, the same way (its queue line and ready tag at the queue PR’s merge
      commit). It times the release's `BzReader::parallel_in_memory`, read and lent, against
      `BzReader::parallel` over the same bytes in memory, on Wikidata ×1 and ×4 at the release's
      thread grid. When its evidence lands, verify it the same way and copy its `recorded/`
@@ -309,6 +362,17 @@ three-team policy came from it). Every release gets one.
    as 0.5.15's 1-thread row does. Any comparison that idles between runs uses `--settle 2.0`, never
    0.2: a 0.2 s gap lands in the clock's ramp-up hysteresis (13 of 13 slow 6-thread runs). This
    recipe's back-to-back `--settle 0` showed no slow-clock runs.
+5. **The settle comes from `bench/settle_policy.json`** (owner direction, 17 December 2026). The
+   2 s idle sample before every run was most of a release's i9 time (57 of the 0.5.33 sweep's 63
+   minutes, 25 of its preflight's 28). Bench 3.10.0's `ab run --settle 0` keeps the check for
+   other busy processes from the runs themselves and sleeps before none; `--settle-at T=2`
+   pauses only where a cell needs it. The preflight, the whole-output screen and History runs,
+   release scaling and the in-memory run take their settle from
+   `python3 bench/settle_policy.py args --driver <ab> --family pinned|unpinned`, which passes
+   it only to an `ab` with the windowed gate (a release whose own harness predates it runs as
+   before). The policy changes only on the frozen settle-zero comparison's readback
+   (`docs/journal/2026-12-17-settle-zero-registration.md`, `just bench-settle-zero`). Never a
+   gap between 0 and 2 s: the policy refuses one.
 
 ## 5a. The team threshold: when it may have moved
 
@@ -326,7 +390,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
 
    Not for docs, bench or packaging releases. When unsure, run it: it takes about 15 minutes.
 2. **The run:** queue `bench-crossover` (`bench/workstation-queue.txt`, its ready tag at the
-   release's tag commit, set and checked as in §5.1) beside the release scaling. It runs the
+   queue PR's merge commit, set and checked as in §5.1) beside the release scaling. It runs the
    shipped decoder against one block a thread (`mibz2-workers-w`) and teams of 2 and 3
    (`mibz2-team2`, `mibz2-team3`) at 4 to 10, 12, 16 and 20 threads, every arm with the default window.
    The same recipe also revisits the dense-anchor architecture contrast at 1–8, 10 and
@@ -399,7 +463,10 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
    contains a guarded architecture choice, include its forced alternatives in this same sweep
    and record architecture, effective workers, window and placement together; revisit the
    choice when either decoder's cost changes. Do not maintain a separate thread threshold
-   or calibration lifecycle. A change of trim
+   or calibration lifecycle. Each placement family's `ab run` takes its settle from
+   `bench/settle_policy.py args --driver "$AB" --family pinned|unpinned --threads <t>` (§5.5),
+   not a fixed `--settle`; `bench/test_settle_policy.py` refuses a sweep recipe after 0.5.33
+   that does not. Arm the release chain (§3.6) so the preflight starts when the sweep returns. A change of trim
    is an adoption registration (C6), with one independent review by a different agent (RULES O2).
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the

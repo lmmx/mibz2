@@ -5197,6 +5197,307 @@ mod plan_tests {
         })
     }
 
+    /// `decode_parallel` itself takes the direct route at the cell (a valid stream builds no
+    /// decoder and returns production's bytes), and a damaged one is refused whole and
+    /// returns production's exact error from the one decoder it builds; off the cell it
+    /// builds its decoder as before.
+    #[test]
+    fn decode_parallel_takes_the_direct_route_at_the_cell_only() {
+        let i9 = Machine::service_target();
+        let mut x = 0x2545f4914f6cdd1du64;
+        let raw: Vec<u8> = (0..3_000_000)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x % 7) as u8 + b'a'
+            })
+            .collect();
+        let enc = crate::placed::tests::bzip2(&raw, "-1");
+        let (out, b) = observe_builds(|| {
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap())
+        });
+        assert_eq!(out, raw);
+        assert!(b.is_empty(), "the direct route builds no decoder: {b:?}");
+        let mut bad = enc.clone();
+        let at = bad.len() / 2;
+        bad[at] ^= 0x10;
+        let want =
+            crate::decode_parallel_shaped(&bad, 10, crate::whole::Shape::for_input(bad.len()));
+        let (got, b) =
+            observe_builds(|| with_machine(i9.clone(), || crate::decode_parallel(&bad, 10)));
+        assert!(want.is_err());
+        assert_eq!(
+            got.map_err(|e| e.to_string()),
+            want.map_err(|e| e.to_string())
+        );
+        assert_eq!(
+            b.len(),
+            1,
+            "a refusal leaves production's one decoder: {b:?}"
+        );
+        // off the cell: the old route, one decoder
+        let (out, b) = observe_builds(|| {
+            with_machine(i9.clone(), || crate::decode_parallel(&enc, 4).unwrap())
+        });
+        assert_eq!(out, raw);
+        assert_eq!(b.len(), 1, "{b:?}");
+    }
+
+    /// The public `decode_parallel` reaches the deferred interval tour on eligible blocks at the
+    /// cell, and a forced bypass (every capture refused) both removes it and leaves the bytes
+    /// and the route unchanged. Off the cell nothing is captured.
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn decode_parallel_reaches_the_deferred_interval_tour() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let i9 = Machine::service_target();
+        let mut x = 0x2545f4914f6cdd1du64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        // random letters (column route), and compressible text whose words hold letter runs of
+        // many lengths (so the interval search finds counts to edit)
+        let sparse: Vec<u8> = (0..3_000_000).map(|_| (next() % 7) as u8 + b'a').collect();
+        // (a few hundred runs a block: the tour refuses past 4,096 edits)
+        let words: Vec<Vec<u8>> = (0..8)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let rare: [&[u8]; 3] = [
+            b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
+            b"xcccccddddeeeeeeff ",
+            b"gggg ",
+        ];
+        let mut runny = Vec::new();
+        while runny.len() < 6_000_000 {
+            let r = (next() % 128) as usize;
+            match r {
+                0..=2 => runny.extend_from_slice(rare[r]),
+                _ => runny.extend_from_slice(&words[r % 8]),
+            }
+        }
+        for (raw, on_run_route) in [(&sparse, false), (&runny, true)] {
+            let enc = crate::placed::tests::bzip2(raw, "-1");
+            let before = crate::open::witness::ACCEPTED.load(Relaxed);
+            let out = with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap());
+            assert_eq!(&out, raw);
+            let took = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+            // short-alphabet noise stays on the column route and is never captured
+            assert_eq!(
+                took > 0,
+                on_run_route,
+                "captures {took} (run route {on_run_route})"
+            );
+            // forced bypass: the same bytes, no program
+            if !on_run_route {
+                continue;
+            }
+            crate::open::witness::BYPASS.store(true, Relaxed);
+            let before = crate::open::witness::ACCEPTED.load(Relaxed);
+            let out = with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap());
+            crate::open::witness::BYPASS.store(false, Relaxed);
+            assert_eq!(&out, raw);
+            assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+            // off the cell: no direct route, so nothing is captured
+            let before = crate::open::witness::ACCEPTED.load(Relaxed);
+            let out = with_machine(i9.clone(), || crate::decode_parallel(&enc, 4).unwrap());
+            assert_eq!(&out, raw);
+            assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+        }
+    }
+
+    /// (Miri-sized) the deferred interval tour end to end on a checked-in 400 KB stream (19 KB compressed) of word
+    /// text with runs of many lengths: capture, edited dictionary, tape recording through
+    /// `chase_pages`, spelling with tile CRCs, a reused `Program`, and the forced bypass, all at
+    /// the service cell. The stream carries its own CRCs, so a wrong byte is an error; the
+    /// bypass must return the same bytes. (No external encoder: the fixture is a file.)
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn miri_deferred_tour_on_a_checked_in_stream() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        // two full blocks of word text with letter runs of many lengths, one stream
+        let enc = include_bytes!("open/out_tail_tour/program/fixtures/runs-185k.bz2");
+        // One worker decodes both blocks, so the second reuses the first's program and tape. The
+        // direct contiguous attempt has no machine-profile gate (`decode_parallel` needs AVX2 and
+        // CLMUL, which Miri's scalar kernels lack), so it reaches the tour under Miri too.
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let (out, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
+            .expect("direct contiguous attempt");
+        let took = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+        assert!(out.len() > 185_000);
+        assert!(took >= 1, "expected an accepted program, got {took}");
+        // the forced bypass returns the same bytes and accepts nothing (a second decode: skipped
+        // under Miri, where the first already ran every unsafe path)
+        if cfg!(miri) {
+            return;
+        }
+        crate::open::witness::BYPASS.store(true, Relaxed);
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let (plain, _) = crate::placed::contiguous::budget::attempt_budget(enc, 1, usize::MAX)
+            .expect("direct contiguous attempt");
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        assert_eq!(plain, out);
+        assert_eq!(crate::open::witness::ACCEPTED.load(Relaxed), before);
+    }
+
+    /// Untimed diagnostic (never a gate): decode the Wikidata x4 corpus named by
+    /// `MIBZ2_X4_CORPUS` (`bench/wikidata.py build`, four copies end to end) through the public
+    /// route at the cell, report how many blocks the deferred tour accepted, and compare the
+    /// bytes with the bypass. `MIBZ2_X4_EXPECT_PROGRAMS`, when set, must equal the count.
+    /// `cargo test --release --lib wikidata_x4_programs -- --ignored --nocapture`
+    #[test]
+    #[ignore = "needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)"]
+    #[cfg(feature = "out-scratch-flat")]
+    fn wikidata_x4_programs_accepted() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let path = std::env::var("MIBZ2_X4_CORPUS").expect("MIBZ2_X4_CORPUS");
+        let enc = std::fs::read(path).unwrap();
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let i9 = Machine::service_target();
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        let before = crate::open::witness::ACCEPTED.load(Relaxed);
+        let on = with_machine(i9.clone(), || crate::decode_parallel(&enc, 10).unwrap());
+        let programs = crate::open::witness::ACCEPTED.load(Relaxed) - before;
+        crate::open::witness::BYPASS.store(true, Relaxed);
+        let off = with_machine(i9, || crate::decode_parallel(&enc, 10).unwrap());
+        crate::open::witness::BYPASS.store(false, Relaxed);
+        eprintln!(
+            "wikidata x4: {} output bytes, {programs} programs accepted",
+            on.len()
+        );
+        assert!(on == off, "deferred tour and bypass disagree");
+        if let Ok(want) = std::env::var("MIBZ2_X4_EXPECT_PROGRAMS") {
+            assert_eq!(programs, want.parse::<usize>().unwrap());
+        }
+    }
+
+    /// With the deferred tour on and with every capture refused, the public route returns the same
+    /// bytes or the same error: concatenated streams, truncations, a flipped bit in each part of
+    /// the stream (block CRC, combined CRC, symbols, header) and a short tail.
+    #[test]
+    #[cfg(feature = "out-scratch-flat")]
+    fn deferred_interval_tour_matches_the_bypass_on_damaged_streams() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let _lock = crate::open::witness::LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let i9 = Machine::service_target();
+        let mut x = 0x9e3779b97f4a7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let words: Vec<Vec<u8>> = (0..8)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let mut raw = Vec::new();
+        while raw.len() < 1_500_000 {
+            let r = (next() % 128) as usize;
+            match r {
+                0 => raw.extend_from_slice(&[b'a'; 40]),
+                1 => raw.extend_from_slice(b"xcccccddddeeeeeeff "),
+                _ => raw.extend_from_slice(&words[r % 8]),
+            }
+        }
+        let enc = crate::placed::tests::bzip2(&raw, "-1");
+        let mut cases: Vec<(String, Vec<u8>)> = vec![("valid".into(), enc.clone())];
+        cases.push(("two streams".into(), [enc.clone(), enc.clone()].concat()));
+        cases.push((
+            "stream then short stream".into(),
+            [enc.clone(), crate::placed::tests::bzip2(b"tail", "-1")].concat(),
+        ));
+        for cut in [
+            enc.len() - 1,
+            enc.len() - 5,
+            enc.len() / 2,
+            enc.len() / 3,
+            40,
+        ] {
+            cases.push((format!("cut {cut}"), enc[..cut].to_vec()));
+        }
+        for at in [
+            4,
+            20,
+            enc.len() / 5,
+            enc.len() / 2,
+            enc.len() - 9,
+            enc.len() - 2,
+        ] {
+            for bit in [0x01u8, 0x40] {
+                let mut bad = enc.clone();
+                bad[at] ^= bit;
+                cases.push((format!("flip {at} {bit:#x}"), bad));
+            }
+        }
+        for (name, data) in &cases {
+            crate::open::witness::BYPASS.store(false, Relaxed);
+            let on = with_machine(i9.clone(), || crate::decode_parallel(data, 10));
+            crate::open::witness::BYPASS.store(true, Relaxed);
+            let off = with_machine(i9.clone(), || crate::decode_parallel(data, 10));
+            crate::open::witness::BYPASS.store(false, Relaxed);
+            assert_eq!(
+                on.map_err(|e| e.to_string()),
+                off.map_err(|e| e.to_string()),
+                "{name}"
+            );
+        }
+    }
+
+    /// The direct contiguous placement (#3486) asks for the threads requested, as the
+    /// measured adapter did (the weight rule then caps it at ten, or eight on dense
+    /// streams), not the nine workers the old pool takes on the service topology (#3529):
+    /// admission is only the eligibility test.
+    #[test]
+    fn direct_placement_keeps_the_measured_width() {
+        let i9 = Machine::service_target();
+        let mut x = 0x9e3779b97f4a7c15u64;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        // six words at random: about 19x, so the compressed bits are below the row weight,
+        // which is the Wikidata projection (ten); five letters at random: about 3x (eight)
+        let words: Vec<Vec<u8>> = (0..6)
+            .map(|i| format!("w{}x{} ", i * 7919 % 997, i).into_bytes())
+            .collect();
+        let mut dense = Vec::new();
+        while dense.len() < 6_000_000 {
+            dense.extend_from_slice(&words[(next() % 6) as usize]);
+        }
+        let sparse: Vec<u8> = (0..4_000_000).map(|_| (next() % 5) as u8 + b'a').collect();
+        for (raw, want) in [(&dense, 10), (&sparse, 8)] {
+            let enc = crate::placed::tests::bzip2(raw, "-1");
+            for t in [10, 12, 16, 20] {
+                let (out, used) =
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t))
+                        .unwrap_or_else(|| panic!("direct placement refused at {t}"));
+                assert_eq!(&out, raw, "{t}");
+                assert_eq!(used, want, "{t}: workers the attempt used, never nine");
+            }
+            // off the cell the old route is untouched and nothing is attempted
+            for t in [1, 4, 8, 9] {
+                assert!(
+                    with_machine(i9.clone(), || crate::decode_parallel_direct(&enc, t)).is_none()
+                );
+            }
+        }
+    }
+
     /// The unpinned cells from 10 threads (#145, the Researcher's REVIEW 6943617731, then
     /// journal §76): on the measured i9 unpinned at 10, 12, 16 and 20 threads asked (and every
     /// other count from 10), the default decoder, through each public entry point, is lazy,
@@ -5275,7 +5576,12 @@ mod plan_tests {
                 })
             });
             assert_eq!(out, service_tests::want(), "decode_parallel at {t}");
-            assert_eq!((b[0].threads, b[0].window), (8, 32), "{t}");
+            // (the pool's direct contiguous placement, #3486, builds no stream decoder where
+            // it is admitted; where it refuses, the stream decoder is the one built)
+            assert!(
+                b.is_empty() || (b[0].threads, b[0].window) == (8, 32),
+                "{t}: {b:?}"
+            );
         }
         // `new_lazy_as` (the W12 arms) applies the same trim: with the shipped lazy kernel it
         // is `new`'s decoder, and with another it differs in the kernel alone
@@ -5988,7 +6294,11 @@ mod plan_tests {
                     })
                 });
                 assert_eq!(out, service_tests::want(), "{what} decode_parallel at {t}");
-                assert_eq!((b[0].threads, b[0].window), (wn, ww as u64), "{what} {t}");
+                // (a stream decoder is built unless the pool's direct placement is admitted)
+                assert!(
+                    b.is_empty() || (b[0].threads, b[0].window) == (wn, ww as u64),
+                    "{what} {t}: {b:?}"
+                );
                 let w12 = with_machine(m.clone(), || {
                     StreamDecoder::new_lazy_as::<crate::bwt::W12LazyCells>(t, 4 * t, both)
                 });

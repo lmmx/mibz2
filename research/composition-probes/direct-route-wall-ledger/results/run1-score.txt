@@ -1,0 +1,20 @@
+=== v032: 40 samples, all outputs exact
+  W=1 huge  api_ms=1535 u=0.9971 stall=0.0004614 plan_ms=1246 finish_ms=246.3 take_ms=0.6603 cand_ms=42.78 alloc_ms=0.04132 suffix_ms=0.06246 tail_ms=0 user_ms=1356 sys_ms=175.4 sys_share=0.115 minflt=1656 worker_sys_ms=175.5 free_ms=2.033 free_sys_ms=2.019 plans=1724 huff_ms=0 front_ms=0 rest_ms=1246 madvise_rc=0
+  W=1 plain api_ms=1683 u=0.9975 stall=0.0004385 plan_ms=1246 finish_ms=392.2 take_ms=0.7069 cand_ms=42.27 alloc_ms=0.03187 suffix_ms=0.03989 tail_ms=0 user_ms=1286 sys_ms=359.6 sys_share=0.2197 minflt=2.056e+05 worker_sys_ms=359.3 free_ms=28.13 free_sys_ms=27.39 plans=1724 huff_ms=0 front_ms=0 rest_ms=1246 madvise_rc=0
+  W=4 huge  api_ms=416.3 u=0.9939 stall=0.002246 plan_ms=1299 finish_ms=309.2 take_ms=3.588 cand_ms=12.2 alloc_ms=0.02793 suffix_ms=0.2141 tail_ms=0.741 user_ms=1375 sys_ms=244.7 sys_share=0.1483 minflt=7306 worker_sys_ms=241.4 free_ms=2.066 free_sys_ms=0.2 plans=1724 huff_ms=0 front_ms=0 rest_ms=1299 madvise_rc=0
+  W=4 plain api_ms=451.2 u=0.994 stall=0.002479 plan_ms=1280 finish_ms=453.5 take_ms=4.284 cand_ms=12.19 alloc_ms=0.02026 suffix_ms=0.04542 tail_ms=0.9468 user_ms=1291 sys_ms=431.2 sys_share=0.2531 minflt=2.112e+05 worker_sys_ms=424 free_ms=29.37 free_sys_ms=28.15 plans=1724 huff_ms=0 front_ms=0 rest_ms=1280 madvise_rc=0
+  rule3 W=1: huge/plain api 0.9124 [0.8912, 0.9320] cpu 0.9144 [0.8933, 0.9334] api+free 0.8983 [0.8777, 0.9172] n=10
+  rule1 W=4: WORK-BOUND (u=0.994, stall=0.002)
+  rule2 W=4: MATERIAL (sys share 0.253)
+  rule3 W=4: huge/plain api 0.9313 [0.9019, 0.9600] cpu 0.9272 [0.9030, 0.9512] api+free 0.8792 [0.8533, 0.9046] n=10
+=== qbase: 40 samples, all outputs exact
+  W=1 huge  api_ms=1454 u=0.9974 stall=0.0004486 plan_ms=956.7 finish_ms=455.5 take_ms=0.619 cand_ms=37.11 alloc_ms=0.04081 suffix_ms=0.06055 tail_ms=0 user_ms=1306 sys_ms=155.4 sys_share=0.1112 minflt=1531 worker_sys_ms=155 free_ms=2.098 free_sys_ms=1.116 plans=1724 huff_ms=0 front_ms=0 rest_ms=956.7 madvise_rc=0
+  W=1 plain api_ms=1563 u=0.9975 stall=0.0004327 plan_ms=951.9 finish_ms=567.1 take_ms=0.6329 cand_ms=38.31 alloc_ms=0.03506 suffix_ms=0.04353 tail_ms=0 user_ms=1279 sys_ms=285.4 sys_share=0.187 minflt=2.055e+05 worker_sys_ms=285 free_ms=26.51 free_sys_ms=26.42 plans=1724 huff_ms=0 front_ms=0 rest_ms=951.9 madvise_rc=0
+  W=4 huge  api_ms=412.7 u=0.9938 stall=0.002702 plan_ms=1015 finish_ms=578.7 take_ms=4.357 cand_ms=10.77 alloc_ms=0.02876 suffix_ms=0.2268 tail_ms=1.241 user_ms=1324 sys_ms=281.7 sys_share=0.1763 minflt=6414 worker_sys_ms=281.5 free_ms=2.094 free_sys_ms=0.109 plans=1724 huff_ms=0 front_ms=0 rest_ms=1015 madvise_rc=0
+  W=4 plain api_ms=427.7 u=0.9944 stall=0.001964 plan_ms=1011 finish_ms=642.7 take_ms=3.297 cand_ms=10.6 alloc_ms=0.02284 suffix_ms=0.06423 tail_ms=1.045 user_ms=1336 sys_ms=331.5 sys_share=0.1983 minflt=2.099e+05 worker_sys_ms=328.4 free_ms=27.5 free_sys_ms=27.02 plans=1724 huff_ms=0 front_ms=0 rest_ms=1011 madvise_rc=0
+  rule3 W=1: huge/plain api 0.9272 [0.8965, 0.9622] cpu 0.9288 [0.8974, 0.9640] api+free 0.9125 [0.8823, 0.9469] n=10
+  rule1 W=4: WORK-BOUND (u=0.994, stall=0.002)
+  rule2 W=4: MATERIAL (sys share 0.198)
+  rule3 W=4: huge/plain api 0.9692 [0.9539, 0.9857] cpu 0.9681 [0.9542, 0.9850] api+free 0.9144 [0.9011, 0.9290] n=10
+VERDICT rule3 W=1: ADVANCE-HUGE
+VERDICT rule3 W=4: NO-GAIN

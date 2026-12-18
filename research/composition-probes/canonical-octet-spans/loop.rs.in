@@ -1,0 +1,20 @@
+        } else if let Some((lo,hi))=self.sevens {
+            batches!(8, |batch,bk| {
+                let word=r.buf;
+                let bad=abnormal(word,lo,hi);
+                for (j,dst) in batch[..8].iter_mut().enumerate() {
+                    let q=((word>>(57-7*j))&127) as usize;
+                    *dst=(self.lut[q<<3]>>SYM1) as u8;
+                }
+                if bad==0 {
+                    r.skip_short(56);
+                    bk+=8;
+                }else{
+                    // Stop early enough to have 10 real lookup bits left.
+                    let n=(bad.leading_zeros()/7).min(6);
+                    bk+=n as usize;
+                    r.skip_short(n*7);
+                    step!(batch,bk,false,false);
+                }
+                r.refill(data);
+            });

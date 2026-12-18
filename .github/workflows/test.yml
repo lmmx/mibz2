@@ -218,6 +218,15 @@ jobs:
       # the arms' outputs differ or a row lacks its span
       - name: The in-memory reader's record (synthetic runs)
         run: python3 bench/test_in_memory.py
+      # the release recipes' settle (`bench/settle_policy.py`): passed only to an ab with the
+      # windowed busy gate; every recipe reads it; the frozen settle-zero rule on synthetic
+      # bundles (`bench/settle_zero.py`); and the release chain's gates, receipt and verifier
+      # round trip (`bench/release_chain.py`)
+      - name: The settle policy, the settle-zero rule and the release chain
+        run: |
+          python3 bench/test_settle_policy.py
+          python3 bench/test_settle_zero.py
+          python3 bench/test_release_chain.py
       # the memory-lever experiment's staged Cells kernel (#145 QUEUED 6901989466; its lazy
       # kernel is production's now, tested above): against the original induction state by
       # state, the store fence's model, the public route, the harness's two arms built, the
@@ -238,6 +247,8 @@ jobs:
         run: |
           cargo build --example ab
           python3 bench/test_ab_validation.py target/debug/examples/ab
+          python3 bench/test_legacy_ab.py
+          python3 bench/test_release_plan_validate.py
           SG_AB=target/debug/examples/ab SG_REQUIRE_AB=1 python3 bench/test_service_guarded.py
       # the scanner diagnostic's harness (examples/par_scan.rs): a panic at each role of each
       # arm ends the decode, and the finder against the bit-by-bit reference
@@ -350,6 +361,7 @@ jobs:
       - name: The workstation queue, several repositories
         run: |
           python3 bench/test_run_queue_multi.py
+          python3 bench/test_refusal_receipts.py
           python3 bench/test_tee_restore.py
       # bench/cooperative.py (the cooperative lifecycle's batch runner: balanced resumable
       # batches, crash, integrity and cumulative budget) and bench/coop_measure.py (its real

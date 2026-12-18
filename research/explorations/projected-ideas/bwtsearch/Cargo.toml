@@ -1,0 +1,15 @@
+[package]
+name = "bwtsearch"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Scratch measurement (explore--projected-ideas): counting a pattern by backward search on a block's BWT string, against decoding the block. Not production code."
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = 1

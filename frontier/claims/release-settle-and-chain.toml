@@ -1,0 +1,25 @@
+id = "release-settle-and-chain"
+title = "Releases without the 2 s settle before every run, and a release chain from sweep to preflight to Deploy Release"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1  # owner direction, 17 December 2026: remove the cause of slow releases
+status = "done"
+pr = 3631
+owned_paths = ["bench/settle_policy.json", "bench/settle_policy.py", "bench/test_settle_policy.py", "bench/settle_zero.py", "bench/test_settle_zero.py", ".just/settle-zero.just", "bench/release_chain.py", "bench/test_release_chain.py", "bench/release-chain.toml"]
+mechanisms = ["release-settle", "release-chain"]
+needs_louis = ""
+question = """
+Owner direction, 17 December 2026. The 2 s idle sample ab takes before every timed run is about 57 of the 0.5.33 sweep's 63 minutes and 25 of its preflight's 28. Does settle 0 (bench 3.10.0: the busy check read from the runs themselves, no sleep) measure as cleanly as settle 2 on identical builds at 1, 4, 8, 10 and 20 threads, pinned and unpinned, on Wikidata and text: false differences, spread, clock and heat? If clean, switch the preflight, screen, sweep and History recipes (bench/settle_policy.json); if only some cells need a pause, pause only there. Then start the preflight automatically when its prerequisites pass, and the release when the preflight passes (bench/release_chain.py).
+Scope limits from the owner: do not touch the 0.5.33 release, its recipes or its i9 runs; queue i9 work after them; merge nothing until v0.5.33 is tagged.
+"""
+why = """
+A release spends most of its i9 time asleep: about 80 of 91 minutes for 0.5.33's sweep and preflight. And it waits on an agent twice after its last queued run. Removing both makes a release a matter of its measurements.
+"""
+stop_test = """
+Frozen in docs/journal/2026-12-17-settle-zero-registration.md before data: one bench-settle-zero attempt, per-cell rules R1-R5, VALID CLEAN / PARTIAL / NOT CLEAN / INVALID. The policy changes only to the scorer's proposal; an INVALID or NOT CLEAN keeps settle 2 and is recorded, never re-run to chase a result.
+"""
+done_when = """
+The settle-zero bundle read back and bench/settle_policy.json set to its proposal (or kept with the verdict recorded); the windowed gate, policy wiring and release chain merged after v0.5.33's tag; a delta.
+"""
+links = ["docs/journal/2026-12-17-settle-zero-registration.md", "docs/notebook/2026-11-28-i9-clock-modes-verdict.md"]

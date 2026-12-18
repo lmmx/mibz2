@@ -313,9 +313,8 @@ pub(crate) fn unrle_in_place(
     Ok(!s)
 }
 
-/// Research only (`pooled-division`, the placed pool): the length of `unrle`'s output for
+/// The length of `unrle`'s output for
 /// `rle`, its runs found into `runs` (`find_runs`); Err where `unrle` errs
-#[cfg(feature = "pooled-division")]
 pub(crate) fn plan(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<usize, ErrorKind> {
     if rle.len() > u32::MAX as usize {
         // (no block is this long: `Run`'s offsets are 32 bits)
@@ -327,10 +326,9 @@ pub(crate) fn plan(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<usize,
     Ok(rle.len() - runs.len() + grown)
 }
 
-/// Research only (`pooled-division`): `unrle`'s output for `rle`, given its runs (`plan`),
+/// `unrle`'s output for `rle`, given its runs (`plan`),
 /// written out of place into consecutive destination pieces (`into`), so that a block can be
 /// expanded straight into its final place
-#[cfg(feature = "pooled-division")]
 pub(crate) struct Expand<'a> {
     rle: &'a [u8],
     runs: &'a [Run],
@@ -342,7 +340,6 @@ pub(crate) struct Expand<'a> {
     left: usize,
 }
 
-#[cfg(feature = "pooled-division")]
 impl<'a> Expand<'a> {
     pub(crate) fn new(rle: &'a [u8], runs: &'a [Run]) -> Self {
         Expand {
@@ -391,7 +388,7 @@ impl<'a> Expand<'a> {
 
 /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
 /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
-fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
     runs.clear();
     #[cfg(target_arch = "x86_64")]
     {

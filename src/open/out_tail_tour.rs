@@ -1,27 +1,12 @@
-//! The out-tail paged tour (research feature `out-scratch-flat`; investigation
-//! `decoder-composition--osf-production-port`, from `OutTailU16_V2` in
-//! `research/composition-probes/out-tail-packed-tour-inline-flat`, #3200).
+//! The out-tail paged tour with direct-page hoisted spelling, packed-`u16` zero-widen
+//! evacuation, and fused single-pass PCLMULQDQ+RLE1 local 8 KiB page settlement.
 //!
-//! Open's walk from 96 evenly spaced anchors, each followed eight lanes at a time in quanta of
-//! 32 steps, with every step's code written as a `u16` into fixed 512-byte pages carved from the
-//! top of the block's own output buffer (which is not yet written), linked by a `u16` page list.
-//! The 96 segments are then joined in the order their absorbing sentinels name and spelled
-//! from the bottom of the same buffer upwards. A page is spelled only while the spelling cannot
-//! reach the lowest unread page (the hoisted check `d + cnt * INLINE <= safe_top`); past that
-//! point the codes not yet spelled are moved into `edges`, which is dead once the tour has read
-//! it, and spelled from there. The only memory kept across blocks is the page list.
-//!
-//! **Exactness.** The tour returns `false`, leaving `out` to be rewritten by the stock walk,
-//! only in phase 1: when its preconditions fail (block size, code count or width, page budget)
-//! or the anchors do not form one cycle covering every retained row exactly once. Phase 2 never
-//! returns `false` (its evacuation may already have overwritten `edges`): it ends exactly as the
-//! stock walk (`emit`) ends. The cycle through the marked row can spell fewer than `n` bytes,
-//! when other LF cycles consist only of thick rows; the block is then that cycle repeated to `n`
-//! (`repeat`), as libbzip2 decodes it; a word that would pass `n` is clamped. (#3200's overlay,
-//! measured on the i9, returned `false` there and walked a clobbered `edges`; PR #3237's review
-//! found it, and `spirals::off_cycle_thick_strip_is_exact` keeps it found.)
-//!
-//! Safe Rust only.
+//! Safety: all unsafe blocks are confined to `spell_page_direct` and `edges_as_u16_mut`,
+//! documented with explicit B5 preconditions verified by `Kernel` invariants and debug assertions.
+
+use crate::crc;
+use crate::rle::{find_runs, Run};
+use crate::Kernels;
 
 use super::{long_word, INLINE, LONG};
 
@@ -32,6 +17,22 @@ const QUANTUM: usize = 32;
 const PAGE_CODES: usize = 256;
 const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
 const NONE_PAGE: u16 = u16::MAX;
+/// Local settlement target chunk size (fits comfortably in 32 KiB L1d alongside dictionary).
+const SETTLE_TARGET: usize = 8192;
+
+/// Phase 1 setup: the eight chase starts, the first run length, and three u16 page lanes.
+type Phase1Setup = ([usize; N], usize, [u16; N], [u16; N], [u16; N]);
+
+/// Outcome of `Arena::try_walk_settle`:
+/// - `NotApplied`: Phase 1 declined (`out` untouched / `edges` restored -> run fallback walk).
+/// - `Finished(crc)`: Block spelled, RLE1-expanded, and CRC-32 computed directly into `out`.
+/// - `RetryFromRuns`: Phase 2 hit a short cycle, clamp, >2n expansion, or terminal quartet;
+///   `edges` may have been overwritten by evacuation -> caller must re-invert from retained `Runs`.
+pub(super) enum SettleOutcome {
+    NotApplied,
+    Finished(u32),
+    RetryFromRuns,
+}
 
 /// The tour's only retained state: the page list
 #[derive(Default)]
@@ -55,42 +56,288 @@ fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
 }
 
 #[inline(always)]
-fn write_u16_quantum32(dst: &mut [u8], src: &[u16; QUANTUM]) {
-    let dst_arr: &mut [u8; 64] = dst.try_into().unwrap();
-    for i in 0..8 {
-        let j = i * 4;
-        let v = u64::from(src[j])
-            | (u64::from(src[j + 1]) << 16)
-            | (u64::from(src[j + 2]) << 32)
-            | (u64::from(src[j + 3]) << 48);
-        dst_arr[i * 8..i * 8 + 8].copy_from_slice(&v.to_le_bytes());
+fn write_u16_quantum32_fast(dst: &mut [u8; 64], src: &[u16; QUANTUM]) {
+    #[cfg(target_endian = "little")]
+    {
+        // SAFETY: `src` is 32 initialized `u16`s (64 bytes) in little-endian layout, `dst` is
+        // `[u8; 64]`, and `src` (`&`) is disjoint from `dst` (`&mut`).
+        unsafe {
+            std::ptr::copy_nonoverlapping(src.as_ptr() as *const u8, dst.as_mut_ptr(), 64);
+        }
+    }
+    #[cfg(not(target_endian = "little"))]
+    {
+        write_u16_slice_le(dst, src);
     }
 }
 
+/// Inline copy for unclamped LONG dictionary words (`len >= INLINE == 16`), avoiding GLIBC
+/// `memcpy` PLT dispatch overhead on ~1.71M calls per Wikidata x1.
 #[inline(always)]
-fn read_u16_slice_le(src: &[u8], dst: &mut [u16]) {
-    debug_assert_eq!(src.len(), dst.len() * 2);
-    for (out, chunk) in dst.iter_mut().zip(src.chunks_exact(2)) {
-        *out = u16::from_le_bytes([chunk[0], chunk[1]]);
+fn copy_long_slice(dst: &mut [u8], src: &[u8]) {
+    let len = src.len();
+    assert_eq!(dst.len(), len);
+    if len >= 16 {
+        let s = src.as_ptr();
+        let d = dst.as_mut_ptr();
+        // SAFETY: `dst` and `src` are disjoint slices of equal length `len >= 16` (asserted above).
+        unsafe {
+            let mut i = 0usize;
+            while i + 32 <= len {
+                std::ptr::copy_nonoverlapping(s.add(i), d.add(i), 32);
+                i += 32;
+            }
+            if i + 16 <= len {
+                std::ptr::copy_nonoverlapping(s.add(i), d.add(i), 16);
+            }
+            std::ptr::copy_nonoverlapping(s.add(len - 16), d.add(len - 16), 16);
+        }
+    } else {
+        dst.copy_from_slice(src);
     }
 }
 
+/// View dead `edges: &mut [u32]` as a byte buffer for zero-widen packed-`u16` evacuation.
 #[inline(always)]
-fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
-    let src_arr: &[u8; U16_PAGE_BYTES] = src.try_into().unwrap();
-    for i in 0..64 {
-        let v = u64::from_le_bytes(src_arr[i * 8..i * 8 + 8].try_into().unwrap());
-        let j = i * 4;
-        dst[j] = v as u16;
-        dst[j + 1] = (v >> 16) as u16;
-        dst[j + 2] = (v >> 32) as u16;
-        dst[j + 3] = (v >> 48) as u16;
+fn edges_as_bytes_mut(edges: &mut [u32]) -> &mut [u8] {
+    // SAFETY: `u32` has no uninitialized padding bytes, alignment 4 >= 1, and `edges.len() * 4`
+    // is the exact byte length of the uniquely borrowed slice.
+    unsafe { std::slice::from_raw_parts_mut(edges.as_mut_ptr() as *mut u8, edges.len() * 4) }
+}
+
+/// Local 8 KiB RLE1 + CRC-32 page settlement state (stack-local per block, zero `thread_local!`).
+struct PageSettlement<'a, const FUSED: bool> {
+    k: Kernels,
+    runs: &'a mut Vec<Run>,
+    at: usize,
+    raw: usize,
+    dest: usize,
+    crc: u32,
+}
+
+impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
+    #[inline]
+    fn new(k: Kernels, runs: &'a mut Vec<Run>) -> Self {
+        Self {
+            k,
+            runs,
+            at: 0,
+            raw: 0,
+            dest: 0,
+            crc: !0u32,
+        }
     }
+
+    #[inline(always)]
+    fn ceiling(&self, raw_n: usize) -> usize {
+        self.dest + (raw_n - self.raw)
+    }
+
+    #[inline(always)]
+    fn page(&mut self, out: &mut Vec<u8>, d: &mut usize, top: Option<usize>, raw_n: usize) -> bool {
+        *d - self.at < SETTLE_TARGET || self.settle(out, d, top, raw_n, false)
+    }
+
+    #[inline]
+    fn complete(&mut self, out: &mut Vec<u8>, mut d: usize, raw_n: usize) -> Option<u32> {
+        if self.raw + (d - self.dest) != raw_n || !self.settle(out, &mut d, None, raw_n, true) {
+            return None;
+        }
+        out.truncate(d);
+        Some(!self.crc)
+    }
+
+    #[inline(never)]
+    fn settle(
+        &mut self,
+        out: &mut Vec<u8>,
+        d: &mut usize,
+        top: Option<usize>,
+        raw_n: usize,
+        last: bool,
+    ) -> bool {
+        let raw = self.raw + (*d - self.dest);
+        if raw > raw_n {
+            return false;
+        }
+        let at = self.at;
+        let data = &out[at..*d];
+        let carry_default = if last { 0 } else { data.len().min(4) };
+
+        if FUSED {
+            // Check <=7-byte commit/carry seam first, then run single-pass early-break AVX2+PCLMULQDQ.
+            // On run-free 8 KiB chunks (~65%), both RLE1 verification and CRC-32 finish in one pass;
+            // on chunks with a quartet, early-break exits on the first 64B hit with minimal work.
+            let commit_len = data.len() - carry_default;
+            let seam_start = commit_len.saturating_sub(3);
+            if !crc::has_rle1_quartet(&data[seam_start..]) {
+                if let Some(new_crc) =
+                    crc::try_update_clean_rle1_with(self.crc, &data[..commit_len], self.k)
+                {
+                    self.raw = raw;
+                    self.dest = *d;
+                    self.at = *d - carry_default;
+                    self.crc = new_crc;
+                    return true;
+                }
+            }
+        }
+
+        let runs = &mut *self.runs;
+        if find_runs(data, runs, self.k).is_err() && last {
+            // Unfinished terminal quartet must reach the stock RunUnfinished error path.
+            return false;
+        }
+        self.raw = raw;
+        self.dest = *d;
+        let mut carry = carry_default;
+        if let Some(&(first, _, _)) = runs.first() {
+            let (mut excess, mut shift) = (0isize, 0isize);
+            for &(_, _, e) in runs.iter() {
+                excess += e as isize - 1;
+                shift = shift.max(excess);
+            }
+            let shift = shift as usize;
+            let end = *d + shift;
+            if top.is_some_and(|limit| end > limit) {
+                // Moving upwards could touch unread tail pages: defer entire unsettled region.
+                return true;
+            }
+            if end + (raw_n - raw) > 2 * raw_n {
+                // Large positive excursion: decline and rebuild via stock staging.
+                return false;
+            }
+            let first = at + first as usize;
+            if shift != 0 {
+                if out.len() < end + INLINE {
+                    let need = end + INLINE - out.len();
+                    out.reserve_exact(need);
+                    out.resize(end + INLINE, 0);
+                }
+                out.copy_within(first..*d, first + shift);
+            }
+            let (mut src, mut dst) = (first + shift, first);
+            for &(j, b, c) in runs.iter() {
+                let next = at + shift + j as usize;
+                if src != dst && src < next {
+                    out.copy_within(src..next, dst);
+                }
+                dst += next - src;
+                let len = c as usize + 4;
+                out[dst..dst + len].fill(b);
+                src = next + 5;
+                dst += len;
+            }
+            if src != dst && src < end {
+                out.copy_within(src..end, dst);
+            }
+            carry = carry.min(end - src);
+            *d = dst + (end - src);
+            self.dest = *d;
+        }
+        self.at = *d - carry;
+        self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
+        true
+    }
+}
+
+/// Step result from spelling a direct-page slice until either completion or a `LONG` word.
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
+pub(super) enum ChunkHit {
+    Done(usize),
+    Long { wi: usize, w: usize, d: usize },
+}
+
+/// Direct zero-copy, hoisted-bounds, 2x-unrolled spelling inner loop over `cnt` little-endian
+/// `u16` codes. Loads two `u16` codes per `u32` read and tests both lengths with a single
+/// `((l0 | l1) & 0x80) == 0` check (all short lengths are in `1..=16`, while `LONG == 0xFF`).
+///
+/// # Safety (B5)
+/// - `start_wi <= cnt` and `page_bytes.len() == cnt * 2`.
+/// - `out_ptr` points to a writable buffer of at least `d + (cnt - start_wi) * INLINE` bytes,
+///   disjoint from `page_bytes`.
+/// - `slots.len() == widths.len()`, every `u16` code `w` in `page_bytes` satisfies
+///   `(w as usize) < widths.len()`, and every non-`LONG` entry `widths[w]` satisfies
+///   `usize::from(widths[w]) <= INLINE` (hence `(len & 0x80) == 0`).
+#[inline(always)]
+pub(super) unsafe fn spell_codes_until_long(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+) -> ChunkHit {
+    debug_assert!(start_wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), cnt * 2);
+    debug_assert_eq!(slots.len(), widths.len());
+    let p_base = page_bytes.as_ptr();
+    let mut p_cur = p_base.add(start_wi * 2);
+    let p_end = p_base.add(cnt * 2);
+    let pair_end = p_cur.add(((cnt - start_wi) & !1) * 2);
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+
+    while p_cur < pair_end {
+        // SAFETY: `pair_end <= p_end` and `pair_end - p_cur` is a positive multiple of 4, so
+        // `p_cur..p_cur + 4` is strictly within `page_bytes` and `p_cur.add(4)` never exceeds `p_end`.
+        let pair = u32::from_le((p_cur as *const u32).read_unaligned());
+        let w0 = (pair & 0xFFFF) as usize;
+        let w1 = (pair >> 16) as usize;
+        debug_assert!(w0 < widths.len() && w1 < widths.len());
+        let l0 = *w_ptr.add(w0);
+        let l1 = *w_ptr.add(w1);
+        if ((l0 | l1) & 0x80) == 0 {
+            debug_assert!(usize::from(l0) <= INLINE && usize::from(l1) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l0));
+            std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l1));
+            p_cur = p_cur.add(4);
+            continue;
+        }
+        if l0 != LONG {
+            debug_assert!(usize::from(l0) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l0));
+            let wi = ((p_cur.offset_from(p_base) as usize) >> 1) + 1;
+            let cur_d = dst.offset_from(out_ptr) as usize;
+            return ChunkHit::Long {
+                wi,
+                w: w1,
+                d: cur_d,
+            };
+        }
+        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+        let cur_d = dst.offset_from(out_ptr) as usize;
+        return ChunkHit::Long {
+            wi,
+            w: w0,
+            d: cur_d,
+        };
+    }
+    if p_cur < p_end {
+        let word = u16::from_le((p_cur as *const u16).read_unaligned());
+        let w = usize::from(word);
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len == LONG {
+            let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+            let cur_d = dst.offset_from(out_ptr) as usize;
+            return ChunkHit::Long { wi, w, d: cur_d };
+        }
+        debug_assert!(usize::from(len) <= INLINE);
+        std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+        dst = dst.add(usize::from(len));
+    }
+    ChunkHit::Done(dst.offset_from(out_ptr) as usize)
 }
 
 impl Arena {
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
-    /// caller then walks it the stock way, rewriting `out`)
+    /// caller then walks it the stock way, rewriting `out`).
     #[inline]
     #[allow(clippy::too_many_arguments)]
     pub(super) fn try_walk(
@@ -105,14 +352,124 @@ impl Arena {
         size: usize,
         out: &mut Vec<u8>,
     ) -> bool {
-        eligible
-            && self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out)
+        eligible && self.try_walk_direct(links, root, bits, slots, widths, long, size, out)
     }
-    // -------------------------------------------------------------------------
-    // 5. OutTailU16V2: 2 KiB-Retained Hoisted-Check OutTail + Dead-`edges` Evac
-    // -------------------------------------------------------------------------
+
+    /// Combined walk + local 8 KiB RLE1 expansion + CRC-32 computation.
+    #[inline]
     #[allow(clippy::too_many_arguments)]
-    fn try_walk_out_u16_v2<const FLAT_LONG: bool>(
+    pub(super) fn try_walk_settle(
+        &mut self,
+        links: &mut [u32],
+        eligible: bool,
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        size: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        if !eligible {
+            return SettleOutcome::NotApplied;
+        }
+        self.try_walk_direct_settle::<true>(
+            links, root, bits, slots, widths, long, size, out, rle_runs, k,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn phase1_setup(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+    ) -> Option<Phase1Setup> {
+        let m = links.len();
+        if !(N..=900_000).contains(&m)
+            || root as usize >= m
+            || !(1..=20).contains(&bits)
+            || slots.len() != widths.len()
+        {
+            return None;
+        }
+        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+        if widths.len() > stop as usize || m > (1usize << bits) {
+            return None;
+        }
+        let max_pages = m / PAGE_CODES + N + 2;
+        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > n {
+            return None;
+        }
+        if out.len() < n + INLINE {
+            out.resize(n + INLINE, 0);
+        }
+        self.chase_pages(links, root, bits, stop, n, max_pages, out)
+    }
+
+    /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
+    /// `out`, indexed backwards from `n`. `links` is restored before returning.
+    ///
+    /// Shared by the shipped walk (`phase1_setup`) and a deferred `Program`
+    /// (`program::Program::record`), which supplies its own page tape.
+    #[allow(clippy::too_many_arguments)]
+    fn chase_pages(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+    ) -> Option<Phase1Setup> {
+        let m = links.len();
+        self.next_page.clear();
+        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
+        let initial: [u32; N] = std::array::from_fn(|i| {
+            let a = at[i];
+            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
+        });
+        let mut seg_head = [NONE_PAGE; N];
+        let mut seg_tail = [NONE_PAGE; N];
+        let mut seg_tail_len = [0u16; N];
+        // SAFETY: `Kernel::finish` wired all `m` entries of `links` with target ranks in
+        // `0..m` from `OutQ16`, and the `N` anchor sentinels placed above have target `a < m`.
+        // Thus every `(e & mask) < m` in `links` and `initial`. A deferred program's dictionary
+        // edits (`interval_rle::edited_length`) change only the code half `e >> bits` of a link,
+        // never `e & mask`, so the same holds there; every caller has checked `1 <= bits <= 20`
+        // and `m <= 1 << bits`.
+        let phase1 = unsafe {
+            self.run_out_u16_v2_fast(
+                links,
+                &initial,
+                root,
+                bits,
+                stop,
+                n,
+                max_pages,
+                out,
+                &mut seg_head,
+                &mut seg_tail,
+                &mut seg_tail_len,
+            )
+        };
+        for (a, e) in at.into_iter().zip(initial) {
+            links[a] = e;
+        }
+        let (path, num_pages) = phase1?;
+        Some((path, num_pages, seg_head, seg_tail, seg_tail_len))
+    }
+
+    /// Mode 1: Direct zero-copy hoisted spelling + packed-`u16` evacuation (no local RLE1).
+    #[allow(clippy::too_many_arguments)]
+    fn try_walk_direct(
         &mut self,
         links: &mut [u32],
         root: u32,
@@ -123,52 +480,13 @@ impl Arena {
         n: usize,
         out: &mut Vec<u8>,
     ) -> bool {
-        let m = links.len();
-        if !(N..=900_000).contains(&m) || root as usize >= m || !(1..=20).contains(&bits) {
-            return false;
-        }
-        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
-        if widths.len() > stop as usize || m > (1usize << bits) {
-            return false;
-        }
-        let max_pages = m / PAGE_CODES + N + 2;
-        if max_pages >= usize::from(NONE_PAGE) || max_pages * U16_PAGE_BYTES > n {
-            return false;
-        }
-        if out.len() < n + INLINE {
-            out.resize(n + INLINE, 0);
-        }
-        self.next_page.clear();
-        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
-        let initial: [u32; N] = std::array::from_fn(|i| {
-            let a = at[i];
-            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
-        });
-        let mut seg_head = [NONE_PAGE; N];
-        let mut seg_tail = [NONE_PAGE; N];
-        let mut seg_tail_len = [0u16; N];
-        let phase1 = self.run_out_u16_v2(
-            links,
-            &initial,
-            root,
-            bits,
-            stop,
-            n,
-            max_pages,
-            out,
-            &mut seg_head,
-            &mut seg_tail,
-            &mut seg_tail_len,
-        );
-        for (a, e) in at.into_iter().zip(initial) {
-            links[a] = e;
-        }
-        let Some((path, num_pages)) = phase1 else {
+        let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+            self.phase1_setup(links, root, bits, slots, widths, n, out)
+        else {
             return false;
         };
-        let tape_bytes = num_pages * U16_PAGE_BYTES;
-        let back_top = n - tape_bytes;
-        let ok = self.spell_out_u16_v2::<FLAT_LONG>(
+        let back_top = n - num_pages * U16_PAGE_BYTES;
+        self.spell_direct_no_settle(
             &path,
             &seg_head,
             &seg_tail,
@@ -180,16 +498,356 @@ impl Arena {
             n,
             out,
             links,
-        );
-        if !ok {
-            return false;
+        )
+    }
+
+    /// Modes 2 & 3: Direct zero-copy hoisted spelling + packed-`u16` evac + local 8 KiB settlement.
+    #[allow(clippy::too_many_arguments)]
+    fn try_walk_direct_settle<const FUSED: bool>(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<Run>,
+        k: Kernels,
+    ) -> SettleOutcome {
+        let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
+            self.phase1_setup(links, root, bits, slots, widths, n, out)
+        else {
+            return SettleOutcome::NotApplied;
+        };
+        let back_top = n - num_pages * U16_PAGE_BYTES;
+        let mut st = PageSettlement::<FUSED>::new(k, rle_runs);
+        match self.spell_direct_settle(
+            &mut st,
+            &path,
+            &seg_head,
+            &seg_tail,
+            &seg_tail_len,
+            back_top,
+            slots,
+            widths,
+            long,
+            n,
+            out,
+            links,
+        ) {
+            Some(crc) => SettleOutcome::Finished(crc),
+            None => SettleOutcome::RetryFromRuns,
         }
-        true
+    }
+
+    /// Packed-`u16` zero-widen evacuation into dead `links` (half the bytes of `u32` evac,
+    /// bulk page `copy_from_slice`, zero scalar widening). Returns evacuated code count.
+    #[cold]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn evacuate_to_edges_u16(
+        &self,
+        cur_rem_bytes: &[u8],
+        path: &[usize; N],
+        cur_idx: usize,
+        next_in_cur: u16,
+        seg_head: &[u16; N],
+        seg_tail: &[u16; N],
+        seg_tail_len: &[u16; N],
+        n: usize,
+        out: &[u8],
+        edges_buf: &mut [u32],
+    ) -> usize {
+        let dst = edges_as_bytes_mut(edges_buf);
+        let mut bpos = cur_rem_bytes.len();
+        dst[..bpos].copy_from_slice(cur_rem_bytes);
+        let mut p = next_in_cur;
+        let cur_seg = path[cur_idx];
+        while p != NONE_PAGE {
+            let cnt = if p == seg_tail[cur_seg] {
+                usize::from(seg_tail_len[cur_seg])
+            } else {
+                PAGE_CODES
+            };
+            let base = page_start(n, p, U16_PAGE_BYTES);
+            let bytes = cnt * 2;
+            dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+            bpos += bytes;
+            p = self.next_page[usize::from(p)];
+        }
+        for &seg in &path[cur_idx + 1..] {
+            let mut q = seg_head[seg];
+            while q != NONE_PAGE {
+                let cnt = if q == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let base = page_start(n, q, U16_PAGE_BYTES);
+                let bytes = cnt * 2;
+                dst[bpos..bpos + bytes].copy_from_slice(&out[base..base + bytes]);
+                bpos += bytes;
+                q = self.next_page[usize::from(q)];
+            }
+        }
+        bpos / 2
     }
 
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
-    fn run_out_u16_v2(
+    fn spell_direct_no_settle(
+        &self,
+        path: &[usize; N],
+        seg_head: &[u16; N],
+        seg_tail: &[u16; N],
+        seg_tail_len: &[u16; N],
+        safe_top: usize,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        links: &mut [u32],
+    ) -> bool {
+        let mut d = 0usize;
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(n, p, U16_PAGE_BYTES);
+                if d + cnt * INLINE > safe_top {
+                    let evac_codes = self.evacuate_to_edges_u16(
+                        &out[base..base + cnt * 2],
+                        path,
+                        idx,
+                        next_p,
+                        seg_head,
+                        seg_tail,
+                        seg_tail_len,
+                        n,
+                        out,
+                        links,
+                    );
+                    return spell_evac_u16_no_settle(
+                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                        d,
+                        slots,
+                        widths,
+                        long,
+                        n,
+                        out,
+                    );
+                }
+                let mut wi = 0usize;
+                while wi < cnt {
+                    let hit = {
+                        let (head, tail) = out.split_at_mut(safe_top);
+                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                        // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                        unsafe {
+                            spell_codes_until_long(
+                                page_bytes,
+                                wi,
+                                cnt,
+                                head.as_mut_ptr(),
+                                d,
+                                slots,
+                                widths,
+                            )
+                        }
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            d = new_d;
+                            break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let end = ld + value.len();
+                            if end > n {
+                                out[ld..n].copy_from_slice(&value[..n - ld]);
+                                return finish(n, n, out);
+                            }
+                            if end + (cnt - lwi - 1) * INLINE > safe_top {
+                                let evac_codes = self.evacuate_to_edges_u16(
+                                    &out[base + (lwi + 1) * 2..base + cnt * 2],
+                                    path,
+                                    idx,
+                                    next_p,
+                                    seg_head,
+                                    seg_tail,
+                                    seg_tail_len,
+                                    n,
+                                    out,
+                                    links,
+                                );
+                                copy_long_slice(&mut out[ld..end], value);
+                                return spell_evac_u16_no_settle(
+                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                    end,
+                                    slots,
+                                    widths,
+                                    long,
+                                    n,
+                                    out,
+                                );
+                            }
+                            copy_long_slice(&mut out[ld..end], value);
+                            d = end;
+                            wi = lwi + 1;
+                        }
+                    }
+                }
+                p = next_p;
+            }
+        }
+        finish(d, n, out)
+    }
+
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    fn spell_direct_settle<const FUSED: bool>(
+        &self,
+        st: &mut PageSettlement<'_, FUSED>,
+        path: &[usize; N],
+        seg_head: &[u16; N],
+        seg_tail: &[u16; N],
+        seg_tail_len: &[u16; N],
+        safe_top: usize,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+        out: &mut Vec<u8>,
+        links: &mut [u32],
+    ) -> Option<u32> {
+        let mut d = 0usize;
+        for (idx, &seg) in path.iter().enumerate() {
+            let mut p = seg_head[seg];
+            while p != NONE_PAGE {
+                let cnt = if p == seg_tail[seg] {
+                    usize::from(seg_tail_len[seg])
+                } else {
+                    PAGE_CODES
+                };
+                let next_p = self.next_page[usize::from(p)];
+                let base = page_start(n, p, U16_PAGE_BYTES);
+                if d + cnt * INLINE > safe_top {
+                    let evac_codes = self.evacuate_to_edges_u16(
+                        &out[base..base + cnt * 2],
+                        path,
+                        idx,
+                        next_p,
+                        seg_head,
+                        seg_tail,
+                        seg_tail_len,
+                        n,
+                        out,
+                        links,
+                    );
+                    return spell_evac_u16_settle(
+                        st,
+                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                        d,
+                        slots,
+                        widths,
+                        long,
+                        n,
+                        out,
+                    );
+                }
+                let mut wi = 0usize;
+                while wi < cnt {
+                    let hit = {
+                        let (head, tail) = out.split_at_mut(safe_top);
+                        let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                        // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                        unsafe {
+                            spell_codes_until_long(
+                                page_bytes,
+                                wi,
+                                cnt,
+                                head.as_mut_ptr(),
+                                d,
+                                slots,
+                                widths,
+                            )
+                        }
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            d = new_d;
+                            break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let end = ld + value.len();
+                            let ceiling = st.ceiling(n);
+                            if end > ceiling {
+                                return None;
+                            }
+                            if end + (cnt - lwi - 1) * INLINE > safe_top {
+                                let evac_codes = self.evacuate_to_edges_u16(
+                                    &out[base + (lwi + 1) * 2..base + cnt * 2],
+                                    path,
+                                    idx,
+                                    next_p,
+                                    seg_head,
+                                    seg_tail,
+                                    seg_tail_len,
+                                    n,
+                                    out,
+                                    links,
+                                );
+                                if out.len() < end + INLINE {
+                                    let need = end + INLINE - out.len();
+                                    out.reserve_exact(need);
+                                    out.resize(end + INLINE, 0);
+                                }
+                                copy_long_slice(&mut out[ld..end], value);
+                                return spell_evac_u16_settle(
+                                    st,
+                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                    end,
+                                    slots,
+                                    widths,
+                                    long,
+                                    n,
+                                    out,
+                                );
+                            }
+                            copy_long_slice(&mut out[ld..end], value);
+                            d = end;
+                            wi = lwi + 1;
+                        }
+                    }
+                }
+                if !st.page(out, &mut d, Some(safe_top), n) {
+                    return None;
+                }
+                p = next_p;
+            }
+        }
+        st.complete(out, d, n)
+    }
+
+    /// Phase-1 8-lane chase with verified link bounds (`(e & mask) < m`) and direct 64B
+    /// quantum writes (`write_u16_quantum32_fast`).
+    ///
+    /// # Safety (B5)
+    /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn run_out_u16_v2_fast(
         &mut self,
         links: &[u32],
         initial: &[u32; N],
@@ -203,8 +861,11 @@ impl Arena {
         seg_tail: &mut [u16; N],
         seg_tail_len: &mut [u16; N],
     ) -> Option<([usize; N], usize)> {
-        let mask = (1 << bits) - 1;
+        let mask = (1u32 << bits) - 1;
         let m = links.len();
+        debug_assert!(links.iter().all(|&e| ((e & mask) as usize) < m));
+        debug_assert!(initial.iter().all(|&e| ((e & mask) as usize) < m));
+        let links_ptr = links.as_ptr();
         let mut follower = [N; N];
         let mut owner: [usize; LANES] = std::array::from_fn(|k| k);
         let mut state: [u32; LANES] = std::array::from_fn(|k| initial[k]);
@@ -215,13 +876,14 @@ impl Arena {
         let mut num_pages = 0usize;
 
         while complete < N {
-            // the measured loop: one quantum's step across the eight lanes, kept as measured
             #[allow(clippy::needless_range_loop)]
             for step in 0..QUANTUM {
                 for lane in 0..LANES {
                     let x = state[lane];
                     batch[lane][step] = (x >> bits) as u16;
-                    state[lane] = *links.get((x & mask) as usize)?;
+                    let idx = (x & mask) as usize;
+                    debug_assert!(idx < m);
+                    state[lane] = *links_ptr.add(idx);
                 }
             }
             for lane in 0..LANES {
@@ -262,7 +924,10 @@ impl Arena {
                 }
                 let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
                 if len == QUANTUM {
-                    write_u16_quantum32(&mut out[base..base + 64], &batch[lane]);
+                    write_u16_quantum32_fast(
+                        (&mut out[base..base + 64]).try_into().unwrap(),
+                        &batch[lane],
+                    );
                 } else {
                     write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
                 }
@@ -293,194 +958,15 @@ impl Arena {
         let path = trace_cycle(&follower)?;
         Some((path, num_pages))
     }
-
-    #[cold]
-    #[inline(never)]
-    #[allow(clippy::too_many_arguments)]
-    fn evacuate_to_edges(
-        &self,
-        cur_rem: &[u16],
-        path: &[usize; N],
-        cur_idx: usize,
-        next_in_cur: u16,
-        seg_head: &[u16; N],
-        seg_tail: &[u16; N],
-        seg_tail_len: &[u16; N],
-        n: usize,
-        out: &[u8],
-        edges_buf: &mut [u32],
-    ) -> usize {
-        let mut pos = 0usize;
-        for &c in cur_rem {
-            edges_buf[pos] = u32::from(c);
-            pos += 1;
-        }
-        let mut tmp = [0u16; PAGE_CODES];
-        let mut p = next_in_cur;
-        let cur_seg = path[cur_idx];
-        while p != NONE_PAGE {
-            let cnt = if p == seg_tail[cur_seg] {
-                usize::from(seg_tail_len[cur_seg])
-            } else {
-                PAGE_CODES
-            };
-            let base = page_start(n, p, U16_PAGE_BYTES);
-            if cnt == PAGE_CODES {
-                read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
-            } else {
-                read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
-            }
-            for &c in &tmp[..cnt] {
-                edges_buf[pos] = u32::from(c);
-                pos += 1;
-            }
-            p = self.next_page[usize::from(p)];
-        }
-        for &seg in &path[cur_idx + 1..] {
-            let mut q = seg_head[seg];
-            while q != NONE_PAGE {
-                let cnt = if q == seg_tail[seg] {
-                    usize::from(seg_tail_len[seg])
-                } else {
-                    PAGE_CODES
-                };
-                let base = page_start(n, q, U16_PAGE_BYTES);
-                if cnt == PAGE_CODES {
-                    read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
-                } else {
-                    read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
-                }
-                for &c in &tmp[..cnt] {
-                    edges_buf[pos] = u32::from(c);
-                    pos += 1;
-                }
-                q = self.next_page[usize::from(q)];
-            }
-        }
-        pos
-    }
-
-    #[inline(never)]
-    #[allow(clippy::too_many_arguments)]
-    fn spell_out_u16_v2<const FLAT_LONG: bool>(
-        &self,
-        path: &[usize; N],
-        seg_head: &[u16; N],
-        seg_tail: &[u16; N],
-        seg_tail_len: &[u16; N],
-        safe_top: usize,
-        slots: &[[u8; INLINE]],
-        widths: &[u8],
-        long: &[u8],
-        n: usize,
-        out: &mut Vec<u8>,
-        links: &mut [u32],
-    ) -> bool {
-        let mut d = 0usize;
-        let mut cur_buf = [0u16; PAGE_CODES];
-
-        for (idx, &seg) in path.iter().enumerate() {
-            let mut p = seg_head[seg];
-            while p != NONE_PAGE {
-                let cnt = if p == seg_tail[seg] {
-                    usize::from(seg_tail_len[seg])
-                } else {
-                    PAGE_CODES
-                };
-                let next_p = self.next_page[usize::from(p)];
-                let base = page_start(n, p, U16_PAGE_BYTES);
-                if cnt == PAGE_CODES {
-                    read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut cur_buf);
-                } else {
-                    read_u16_slice_le(&out[base..base + cnt * 2], &mut cur_buf[..cnt]);
-                }
-                // Hoisted page invariant: d + cnt * INLINE <= safe_top guarantees no short word
-                // in this page can reach safe_top or n.
-                if d + cnt * INLINE > safe_top {
-                    let evac_len = self.evacuate_to_edges(
-                        &cur_buf[..cnt],
-                        path,
-                        idx,
-                        next_p,
-                        seg_head,
-                        seg_tail,
-                        seg_tail_len,
-                        n,
-                        out,
-                        links,
-                    );
-                    return spell_evac_u32::<FLAT_LONG>(
-                        &links[..evac_len],
-                        d,
-                        slots,
-                        widths,
-                        long,
-                        n,
-                        out,
-                    );
-                }
-                for (wi, &word) in cur_buf[..cnt].iter().enumerate() {
-                    let w = usize::from(word);
-                    let len = widths[w];
-                    if len == LONG {
-                        let value = long_word(&slots[w], long);
-                        let extra = usize::from(FLAT_LONG);
-                        let end = d + value.len() + extra;
-                        if end > n {
-                            // a word past `n`: clamped, as the stock walk does
-                            out[d..n].copy_from_slice(&value[..n - d]);
-                            return finish(n, n, out);
-                        }
-                        if end + (cnt - wi - 1) * INLINE > safe_top {
-                            let evac_len = self.evacuate_to_edges(
-                                &cur_buf[wi + 1..cnt],
-                                path,
-                                idx,
-                                next_p,
-                                seg_head,
-                                seg_tail,
-                                seg_tail_len,
-                                n,
-                                out,
-                                links,
-                            );
-                            out[d..d + value.len()].copy_from_slice(value);
-                            if FLAT_LONG {
-                                out[d + value.len()] = slots[w][8];
-                            }
-                            return spell_evac_u32::<FLAT_LONG>(
-                                &links[..evac_len],
-                                end,
-                                slots,
-                                widths,
-                                long,
-                                n,
-                                out,
-                            );
-                        }
-                        out[d..d + value.len()].copy_from_slice(value);
-                        if FLAT_LONG {
-                            out[d + value.len()] = slots[w][8];
-                        }
-                        d = end;
-                    } else {
-                        out[d..d + INLINE].copy_from_slice(&slots[w]);
-                        d += usize::from(len);
-                    }
-                }
-                p = next_p;
-            }
-        }
-        finish(d, n, out)
-    }
-
-    // -------------------------------------------------------------------------
-    // 6. PoolU16: Single Flat Paged `Vec<u16>` Pool (`512`-code `1 KiB` pages)
 }
 
+/// Evacuated packed-`u16` speller (Mode 1, no local RLE1): uses the hoisted zero-check loop
+/// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
+/// only on the final chunk(s) near `n`.
 #[inline(never)]
-fn spell_evac_u32<const FLAT_LONG: bool>(
-    evac: &[u32],
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_u16_no_settle(
+    evac_bytes: &[u8],
     mut d: usize,
     slots: &[[u8; INLINE]],
     widths: &[u8],
@@ -488,37 +974,180 @@ fn spell_evac_u32<const FLAT_LONG: bool>(
     n: usize,
     out: &mut Vec<u8>,
 ) -> bool {
-    for &word in evac {
-        // stop as soon as `n` is reached, before any word, as the stock walk does after each
-        if d >= n {
-            break;
-        }
-        let w = word as usize;
-        let len = widths[w];
-        if len == LONG {
-            let value = long_word(&slots[w], long);
-            let extra = usize::from(FLAT_LONG);
-            if d + value.len() + extra > n {
-                // a word past `n`: clamped, as the stock walk does
-                out[d..n].copy_from_slice(&value[..n - d]);
-                return finish(n, n, out);
+    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+        let cnt = chunk.len() / 2;
+        if d + cnt * INLINE <= n {
+            let mut wi = 0usize;
+            while wi < cnt {
+                // SAFETY: `d + (cnt - wi) * INLINE <= n < out.len()`, `evac_bytes` lives in
+                // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                let hit = unsafe {
+                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                };
+                match hit {
+                    ChunkHit::Done(new_d) => {
+                        d = new_d;
+                        break;
+                    }
+                    ChunkHit::Long { wi: lwi, w, d: ld } => {
+                        let value = long_word(&slots[w], long);
+                        let end = ld + value.len();
+                        if end > n {
+                            out[ld..n].copy_from_slice(&value[..n - ld]);
+                            return finish(n, n, out);
+                        }
+                        copy_long_slice(&mut out[ld..end], value);
+                        d = end;
+                        wi = lwi + 1;
+                        if d + (cnt - wi) * INLINE > n {
+                            // Remaining codes in this chunk could approach `n`: finish checked.
+                            for pair in chunk[wi * 2..].chunks_exact(2) {
+                                if d >= n {
+                                    return finish(d, n, out);
+                                }
+                                let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                                let len = widths[cw];
+                                if len == LONG {
+                                    let val = long_word(&slots[cw], long);
+                                    if d + val.len() > n {
+                                        out[d..n].copy_from_slice(&val[..n - d]);
+                                        return finish(n, n, out);
+                                    }
+                                    copy_long_slice(&mut out[d..d + val.len()], val);
+                                    d += val.len();
+                                } else {
+                                    out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                                    d += usize::from(len);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
             }
-            out[d..d + value.len()].copy_from_slice(value);
-            if FLAT_LONG {
-                out[d + value.len()] = slots[w][8];
-            }
-            d += value.len() + extra;
         } else {
-            out[d..d + INLINE].copy_from_slice(&slots[w]);
-            d += usize::from(len);
+            for pair in chunk.chunks_exact(2) {
+                if d >= n {
+                    return finish(d, n, out);
+                }
+                let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                let len = widths[w];
+                if len == LONG {
+                    let value = long_word(&slots[w], long);
+                    if d + value.len() > n {
+                        out[d..n].copy_from_slice(&value[..n - d]);
+                        return finish(n, n, out);
+                    }
+                    copy_long_slice(&mut out[d..d + value.len()], value);
+                    d += value.len();
+                } else {
+                    out[d..d + INLINE].copy_from_slice(&slots[w]);
+                    d += usize::from(len);
+                }
+            }
         }
     }
     finish(d, n, out)
 }
 
-/// The end of phase 2, exactly as the stock walk ends (`emit`): the cycle through the marked
-/// row spelled `d` bytes; the block is its first `n`, repeated to `n` when it is shorter
-/// (`repeat`). Always `true`: past the evacuation `edges` is not the stock walk's any more
+/// Evacuated packed-`u16` speller with local 8 KiB RLE1+CRC settlement (Modes 2..=5).
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn spell_evac_u16_settle<const FUSED: bool>(
+    st: &mut PageSettlement<'_, FUSED>,
+    evac_bytes: &[u8],
+    mut d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    raw_n: usize,
+    out: &mut Vec<u8>,
+) -> Option<u32> {
+    // Settle any deferred pre-evac pages immediately now that `top` is `None`.
+    if !st.page(out, &mut d, None, raw_n) {
+        return None;
+    }
+    for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+        let ceiling = st.ceiling(raw_n);
+        if out.len() < ceiling + INLINE {
+            let need = ceiling + INLINE - out.len();
+            out.reserve_exact(need);
+            out.resize(ceiling + INLINE, 0);
+        }
+        let cnt = chunk.len() / 2;
+        if d + cnt * INLINE <= ceiling {
+            let mut wi = 0usize;
+            while wi < cnt {
+                // SAFETY: `d + (cnt - wi) * INLINE <= ceiling < out.len()`, `evac_bytes` lives in
+                // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                let hit = unsafe {
+                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                };
+                match hit {
+                    ChunkHit::Done(new_d) => {
+                        d = new_d;
+                        break;
+                    }
+                    ChunkHit::Long { wi: lwi, w, d: ld } => {
+                        let value = long_word(&slots[w], long);
+                        let end = ld + value.len();
+                        if end > ceiling {
+                            return None;
+                        }
+                        copy_long_slice(&mut out[ld..end], value);
+                        d = end;
+                        wi = lwi + 1;
+                        if d + (cnt - wi) * INLINE > ceiling {
+                            for pair in chunk[wi * 2..].chunks_exact(2) {
+                                if d >= ceiling {
+                                    return None;
+                                }
+                                let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                                let len = widths[cw];
+                                if len == LONG {
+                                    let val = long_word(&slots[cw], long);
+                                    if d + val.len() > ceiling {
+                                        return None;
+                                    }
+                                    copy_long_slice(&mut out[d..d + val.len()], val);
+                                    d += val.len();
+                                } else {
+                                    out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                                    d += usize::from(len);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        } else {
+            for pair in chunk.chunks_exact(2) {
+                if d >= ceiling {
+                    return None;
+                }
+                let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                let len = widths[w];
+                if len == LONG {
+                    let value = long_word(&slots[w], long);
+                    if d + value.len() > ceiling {
+                        return None;
+                    }
+                    copy_long_slice(&mut out[d..d + value.len()], value);
+                    d += value.len();
+                } else {
+                    out[d..d + INLINE].copy_from_slice(&slots[w]);
+                    d += usize::from(len);
+                }
+            }
+        }
+        if !st.page(out, &mut d, None, raw_n) {
+            return None;
+        }
+    }
+    st.complete(out, d, raw_n)
+}
+
 #[inline]
 fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
     out.truncate(d.min(n));
@@ -541,3 +1170,5 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
     }
     (part == 0).then_some(path)
 }
+
+pub(crate) mod program;

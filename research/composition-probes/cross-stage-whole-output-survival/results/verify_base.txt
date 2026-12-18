@@ -1,0 +1,17 @@
+CORPUS	wikidata.bz2	209700196	0x7e03818a3b10adaa
+CORPUS	text.bz2	31750742	0x7e0c52f7412523fd
+CORPUS	runs.bz2	20000375	0xb84c239d5afde8f0
+CORPUS	pattern.bz2	39200000	0x117f2aad6dc66c25
+CORPUS	random.bz2	16000000	0xf1802a20b62a0878
+CORPUS	records.bz2	19200000	0xda984a3cd102e37c
+MALFORMED	control_run3_bad_crc.bz2	Err(Error { kind: BlockCrc { stored: 3735928559, computed: 2492893739 }, block: Some(0), bit: Some(32) })	Err(Error { kind: BlockCrc { stored: 3735928559, computed: 2492893739 }, block: Some(0), bit: Some(32) })	Err(InvalidData)
+MALFORMED	direct_run30.bz2	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(InvalidData)
+MALFORMED	direct_run70.bz2	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(InvalidData)
+MALFORMED	run30_cross_word.bz2	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(InvalidData)
+MALFORMED	run30_in_word.bz2	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(InvalidData)
+MALFORMED	run30_lead.bz2	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(Error { kind: RunTooLong, block: Some(0), bit: Some(32) })	Err(InvalidData)
+SYNTH_MAL	empty	Err(Empty)	Err(Empty)
+SYNTH_MAL	bad_hdr	Err(NotBz2)	Err(NotBz2)
+SYNTH_MAL	bad_level	Err(NotBz2)	Err(NotBz2)
+SYNTH_MAL	bad_magic	Err(BadBlockMagic)	Err(BadBlockMagic)
+SYNTH_MAL	trunc_hdr	Err(Truncated)	Err(Truncated)

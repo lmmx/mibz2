@@ -1,0 +1,19 @@
+# Step 3 validation, block 85 of the pinned Wikidata file. No PMU on the VM (no cpu event source, no perf), so the reference is Cachegrind 3.22.
+# A: simulator vs Cachegrind on the same real-binary trace (Lackey --trace-mem of the whole single-block decode; Cachegrind --D1=32768,8,64 --LL=262144,4,64).
+check	quantity	reference	projector	difference
+A	D1 misses (all)	270689	270728	+0.014%
+A	D1 read misses	176469	176488	+0.011%
+A	D1 write misses	94220	94240	+0.021%
+A	LL data misses (all)	153542	152906	-0.41%
+A	LL read misses	68282	67891	-0.57%
+A	LL write misses	85260	85015	-0.29%
+# B: recorded copy (distillate walk) vs real binary's walk (Lackey, between marker stores), same block. Reference = real binary.
+B	walk line accesses	1067991	767517	-28.1% (real code's extra accesses are stack and spills, L1 hits)
+B	walk distinct lines (footprint)	21766	21368	-1.8%
+B	FA-LRU 256 KiB misses	59914	59099	-1.4%
+B	FA-LRU 32 KiB misses	139052	129327	-7.0%
+B	i9 cold, seed 1: load L1 misses	120706	111621	-7.5%
+B	i9 cold, seed 1: load L2 misses	47710	44471	-6.8%
+B	i9 cold, seed 1: load L3 misses (DRAM)	7534	7242	-3.9%
+B	i9 cold, seed 1: L2-served lines	74527	68066	-8.7%
+B	i9 cold, seed 1: L3-served lines	43868	40671	-7.3%

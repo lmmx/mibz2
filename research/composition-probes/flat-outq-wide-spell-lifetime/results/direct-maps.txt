@@ -1,0 +1,10 @@
+stock calls [('brk', 15), ('mmap', 135), ('mremap', 105), ('munmap', 119)]
+stock writable anonymous mappings 108 requested 1073999440 largest 962318336
+stock mremap net change -66871296 changed base 93
+stock large resize [('962318336', '838803456', 'same')]
+stock 901120 to 1802240 54
+project calls [('brk', 14), ('mmap', 135), ('mremap', 97), ('munmap', 112)]
+project writable anonymous mappings 108 requested 1073229392 largest 962318336
+project mremap net change -76402688 changed base 82
+project large resize [('962318336', '838803456', 'same')]
+project 901120 to 1802240 43

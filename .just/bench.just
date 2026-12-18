@@ -265,18 +265,33 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     "$NEWAB" env > "$W/env.json"
     lscpu > "$W/lscpu.txt"
     rm -f "$W/runs.jsonl"
-    # (the held spinner where NEW's harness has it: runs of 10 threads or fewer)
+    # Which harness drives. NEW's `ab` validates an external ARM@EXE with the `ab validate/1`
+    # protocol, which a release before 0.5.29 does not speak (its `validate` prints usage and
+    # exits 0). bench/legacy_ab.py then has OLD's own driver run both builds as ARM@EXE
+    # children (the bench.yml LEGACY_AB_BASE path) after probing both for the same output,
+    # and refuses every other unsupported arm before any run. `mibz2` is relabelled after.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2 --work "$W") \
+      || { echo "bench-release-scaling: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-scaling: $MODE comparison driven by $DRIVER"
+    # (the held spinner where the driving harness has it: runs of 10 threads or fewer)
     hold=(); hold_cpu=${HOLD_CPU:-auto}
     if [ "$hold_cpu" = off ]; then
       echo "bench-release-scaling: held spinner off (HOLD_CPU=off)"
-    elif grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    elif grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
       echo "bench-release-scaling: held spinner on ($hold_cpu) around runs of 10 threads or fewer"
     else
-      echo "bench-release-scaling: $NEW's ab has no --hold-cpu (before bench 3.8.0): no held spinner"
+      echo "bench-release-scaling: the driving ab has no --hold-cpu (before bench 3.8.0): no held spinner"
     fi
-    "$NEWAB" run "$W/runs.jsonl" --arms "mibz2,mibz2@$OLDAB,lbzip2" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    # the settle before each run (bench/settle_policy.json, pinned family), only where the
+    # driving ab has bench 3.10.0's windowed busy gate; an older driver keeps its own 2 s
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family pinned --threads "$threads")
+    python3 bench/settle_policy.py describe --driver "$DRIVER" --family pinned --threads "$threads"
+    # one paired run, lbzip2 an arm of the same rounds as in a current comparison
+    "$DRIVER" run "$W/runs.jsonl" --arms "$ARMS,lbzip2" \
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "${settle[@]}" "$W/wikidata.bz2" {{FILES}}
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$W/runs.jsonl" "$RELABEL" mibz2
     "$NEWAB" summary "$W/runs.jsonl" --ref mibz2 | tee "$W/summary.txt"
     lb=$(lbzip2 --version 2>&1 | head -1 | grep -oE '[0-9]+(\.[0-9]+)+' || true)
     files=(--file "wikidata=$W/wikidata.bz2")
@@ -332,26 +347,113 @@ bench-release-decode-parallel NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     fi
     python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
     [ -f "$W/wikidata.bz2" ] || python3 bench/wikidata.py build bench/wikidata.json "$dir" "$W/build-$NEW/target/release/examples/windows" "$W/wikidata.bz2"
+    # RELEASE_DP_X4=1 (set by bench-release-decode-parallel-x4 only) adds Wikidata x4, four copies
+    # of the corpus end to end (838,800,784 output bytes), as a second file beside the x1 one.
+    extra=({{FILES}})
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      [ -f "$W/wikidata-x4.bz2" ] || cat "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" "$W/wikidata.bz2" > "$W/wikidata-x4.bz2"
+      extra=("$W/wikidata-x4.bz2" "${extra[@]}")
+    fi
     threads="{{THREADS}}"
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 12, 16, n // 2, n} if t <= n))))")
     "$NEWAB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"
+    # Which harness drives: as bench-release-scaling. A release before 0.5.29 has no
+    # `ab validate/1`, so its own driver runs both builds as mibz2-whole@EXE children after
+    # bench/legacy_ab.py has probed both for the same output; any other unsupported arm
+    # stops here.
+    plan=$(python3 bench/legacy_ab.py plan "$NEWAB" "$OLDAB" mibz2-whole --work "$W") \
+      || { echo "bench-release-decode-parallel: the two releases' harnesses cannot be compared"; exit 1; }
+    read -r MODE DRIVER ARMS RELABEL <<< "$plan"
+    echo "bench-release-decode-parallel: $MODE comparison driven by $DRIVER"
     hold=(); hold_cpu=${HOLD_CPU:-auto}
-    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$NEWAB"; then
+    if [ "$hold_cpu" != off ] && grep -qa -- '--hold-max-threads' "$DRIVER"; then
       hold=(--hold-cpu "$hold_cpu" --hold-max-threads 10)
     fi
-    "$NEWAB" run "$O/runs.jsonl" --arms "mibz2-whole,mibz2-whole@$OLDAB" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2" {{FILES}}
+    # RELEASE_DP_X4=1 measures the shipped call as a user's process runs it: unrestricted, every
+    # online CPU (`--unpinned`, as the cooperative i9 plans do), not pinned to cores 0-9 with a
+    # spinner held beside it. 0.5.31's direct contiguous placement is chosen only on that
+    # unrestricted i9 cell (`pool_workers_here`), so the pinned release run never exercises it.
+    # The settle before each run comes from bench/settle_policy.json (pinned or unpinned
+    # family), only where the driving ab has bench 3.10.0's windowed busy gate; an older driver
+    # (0.5.33's own and before) runs exactly as it always did.
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family pinned --threads "$threads")
+    placement=(--spread "${hold[@]}" "${settle[@]}")
+    family=pinned
+    if [ -n "${RELEASE_DP_X4:-}" ]; then
+      grep -qa -- '--unpinned' "$DRIVER" \
+        || { echo "bench-release-decode-parallel: $DRIVER has no --unpinned (before 0.5.30)"; exit 1; }
+      family=unpinned
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+      mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DRIVER" --family unpinned --threads "$threads")
+      if [ "${#settle[@]}" -gt 0 ]; then
+        # the 100 ms warm-up spin answered an idle gap; with none before any run it goes too
+        if [ "$(python3 bench/settle_policy.py settle-free --driver "$DRIVER" --family unpinned --threads "$threads")" = yes ]; then
+          placement=(--unpinned --sysfs-state "${settle[@]}")
+        else
+          placement=(--unpinned --prespin-ms 100 --sysfs-state "${settle[@]}")
+        fi
+      fi
+    fi
+    python3 bench/settle_policy.py describe --driver "$DRIVER" --family "$family" --threads "$threads"
+    "$DRIVER" run "$O/runs.jsonl" --arms "$ARMS" \
+      --threads "$threads" --rounds {{ROUNDS}} "${placement[@]}" "$W/wikidata.bz2" "${extra[@]}"
+    [ "$RELABEL" = - ] || python3 bench/legacy_ab.py relabel "$O/runs.jsonl" "$RELABEL" mibz2-whole
     "$NEWAB" summary "$O/runs.jsonl" --ref mibz2-whole | tee "$O/summary.txt"
+    # which route each cell took, from the threads the harness observed: the pool names its
+    # workers mibz2-N beside mibz2-scan; direct placement's workers are unnamed (inferred, not asserted)
+    python3 bench/release_scaling.py route "$O/runs.jsonl" | tee "$O/dispatch.txt"
     files=(--file "wikidata=$W/wikidata.bz2")
-    for f in {{FILES}}; do files+=(--file "$(basename "$f" .bz2)=$f"); done
+    for f in "${extra[@]}"; do files+=(--file "$(basename "$f" .bz2)=$f"); done
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$O/runs.jsonl" \
       --env "$O/env.json" --lscpu "$O/lscpu.txt" --ref mibz2-whole \
       --arm "mibz2-whole=$NEW_LABEL" --arm "mibz2-whole@$OLDAB=$OLD_LABEL" "${files[@]}" \
-      --note "Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
+      --note "${RELEASE_DP_X4:+Unrestricted (every online CPU, no held spinner). }Two release builds: $NEW_LABEL's and $OLD_LABEL's own decode_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode_parallel returning its buffer and the harness hashing it, in both arms alike."
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
     bash bench/bundle.sh "$O"
+
+# Whole-output decode_parallel on Wikidata x4 as well as x1: the same recipe, the same harness
+# arm (`mibz2-whole`, the complete public call returning one contiguous Vec<u8>; ab records
+# `api_s`, `wall`, `cpu` and `rss_kb` per paired round) and the same hold, with the corpus four
+# times over (838,800,784 output bytes) added beside x1; the record keeps `wikidata` and
+# `wikidata-x4` apart. It runs unrestricted (`--unpinned`: every online CPU, nothing held), the
+# condition under which the shipped call chooses direct placement at all; the plain release
+# recipe pins to cores 0-9 and never does. Ten threads are the primary cell; 20 brackets it. Its queue row is
+# args=NEW,OLD with refs= exactly like bench-release-decode-parallel's, and its validator
+# checks the same plan.
+#   just bench-release-decode-parallel-x4 v0.5.31 v0.5.30
+bench-release-decode-parallel-x4 NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}"
+
+# The same unrestricted whole-output comparison as bench-release-decode-parallel-x4 (Wikidata x4
+# and x1 at 10 and 20 threads), with the guard corpora of the Qbase screen beside them: text x8
+# (the one cell where the staged qbase/fused ratio was 1.0277 [0.9969, 1.0595]), text and random,
+# all checked in. One paired run per cell; the record keeps each corpus apart. args=NEW,OLD with
+# refs= exactly as the x4 row's, and its validator checks the same plan (the files are not part
+# of the plan: both arms read the same bytes).
+#   just bench-release-decode-parallel-guards <candidate-commit> v0.5.32
+bench-release-decode-parallel-guards NEW="" OLD="" ROUNDS="12" THREADS="10,20":
+    RELEASE_DP_X4=1 just bench-release-decode-parallel "{{NEW}}" "{{OLD}}" "{{ROUNDS}}" "{{THREADS}}" \
+      research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 \
+      research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 \
+      research/pooled-division/corpora/random.bz2
+
+# The pre-merge physical transfer screen of the Qbase production port (PERFORMANCE-POLICY §2c;
+# docs/journal/2026-12-17-qbase-production-screen-registration.md). It is
+# bench-release-decode-parallel-guards with the candidate being this checkout's own commit
+# (the reviewed head of #3612 the ready signal names) against released v0.5.32, so no unmerged
+# commit is passed as a release argument and nothing merges to satisfy the ancestry gate. The
+# tag must still peel to the released commit, and the tree must be clean.
+#   just bench-qbase-production-screen
+bench-qbase-production-screen:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*'
+    [ "$(git rev-parse --verify v0.5.32^{commit})" = 5d90372e61ac18445aeae3bed08ead16aebf898e ] \
+      || { echo "bench-qbase-production-screen: v0.5.32 is not 5d90372e61ac"; exit 1; }
+    git diff --quiet HEAD -- . || { echo "bench-qbase-production-screen: the tree is not clean"; exit 1; }
+    exec just bench-release-decode-parallel-guards "$(git rev-parse HEAD)" v0.5.32 12 "10,20"
 
 # The public in-memory reader at a release (RELEASING §5; owner direction 14 December 2026, #3378):
 # BzReader::parallel_in_memory (0.5.27 on) against its matched reference, BzReader::parallel
@@ -403,8 +505,10 @@ bench-release-in-memory RELEASE="" ROUNDS="10" THREADS="" HARNESS="":
     [ -n "$threads" ] || threads=$(python3 -c "import os; n = os.cpu_count(); print(','.join(map(str, sorted(t for t in {1, 2, 4, 8, 10, 12, 16, n // 2, n} if t <= n))))")
     "$AB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$AB" --family pinned --threads "$threads")
+    python3 bench/settle_policy.py describe --driver "$AB" --family pinned --threads "$threads"
     "$AB" run "$O/runs.jsonl" --arms "mibz2-inmem,mibz2-inmem-lent,mibz2-mem,mibz2-mem-lent" \
-      --threads "$threads" --rounds {{ROUNDS}} --spread "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
+      --threads "$threads" --rounds {{ROUNDS}} --spread "${settle[@]}" "$W/wikidata.bz2" "$W/wikidata-x4.bz2"
     "$AB" summary "$O/runs.jsonl" --ref mibz2-mem | tee "$O/summary.txt"
     python3 bench/in_memory.py record "$O/recorded-tmp" --runs "$O/runs.jsonl" --env "$O/env.json" \
       --lscpu "$O/lscpu.txt" --release "$NEW_LABEL" \
@@ -2604,6 +2708,10 @@ bench-deferred-placement:
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
+# Check the two compiled readers and both grids of the LF distance experiment.
+validate-bench-lf-stop-distance-i9:
+    python3 -B research/composition-probes/lf-stop-distance/validate.py
+
 # Atomic pool diagnostic for decoder-composition--pool-ideal-delivery.
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
@@ -2612,3 +2720,319 @@ bench-pool-ideal-delivery:
 # Check the default stock and recency reader binaries on both registered grids.
 validate-bench-recency-buckets-i9:
     python3 -B research/composition-probes/recency-buckets/validate.py
+
+# Both batch plans and compiled arms of the prefix-budget placement comparison.
+validate-bench-prefix-budget-placement-i9:
+    python3 -B research/composition-probes/prefix-budget-placement/validate.py
+
+# Both batch plans and compiled arms of the direct-spell + fused CLMUL settlement comparison.
+validate-bench-direct-spell-fused-clmul-i9:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Spent once the candidate is in src (its production port): the overlay no longer applies, and
+    # the screen's evidence was taken at its ready pin.
+    if ! git apply --check research/composition-probes/direct-spell-fused-clmul-settlement/candidate.patch 2>/dev/null \
+       && grep -q 'fn spell_codes_until_long' src/open/out_tail_tour.rs; then
+      echo "validate-bench-direct-spell-fused-clmul-i9: the candidate is already in src; the screen ran at its ready pin"
+      exit 0
+    fi
+    python3 -B research/composition-probes/direct-spell-fused-clmul-settlement/validate.py
+
+# The exact queued historical comparisons (args=NEW,OLD): each release is resolved to the
+# commit its queue row pins, built, and planned by the code the recipe runs, the older
+# release's own driver included (bench/release_plan_validate.py). Test CI runs these once
+# for every queue row; the workstation admits only those argument sets.
+validate-bench-release-scaling NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-scaling mibz2 {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-x4 NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-x4 mibz2-whole {{NEW}} {{OLD}}
+
+validate-bench-release-decode-parallel-guards NEW OLD:
+    python3 bench/release_plan_validate.py bench-release-decode-parallel-guards mibz2-whole {{NEW}} {{OLD}}
+
+# The pre-merge screen runs the guards recipe on this checkout, which no queue row can name as a
+# release argument; what can be checked in CI is the baseline pin and the guard corpora's presence.
+validate-bench-qbase-production-screen:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' 2>/dev/null || true
+    if git rev-parse --verify -q 'v0.5.32^{commit}' >/dev/null; then
+      [ "$(git rev-parse --verify 'v0.5.32^{commit}')" = 5d90372e61ac18445aeae3bed08ead16aebf898e ]
+    fi
+    for f in research/composition-probes/whole-pool-parallel-copy/text-x8.bz2 \
+             research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 \
+             research/pooled-division/corpora/random.bz2; do
+      [ -f "$f" ] || { echo "validate-bench-qbase-production-screen: $f is missing"; exit 1; }
+    done
+
+# Both batch plans and all four compiled arms of the B3_movups x #3528 direct placement comparison.
+validate-bench-cross-stage-spell-direct-i9:
+    python3 -B research/composition-probes/cross-stage-whole-output-survival/validate.py
+
+# All four batch plans and all eight compiled arms of the interval-RLE1 + tile-CRC + wide-spell comparison.
+validate-bench-interval-rle1-tilecrc-i9:
+    python3 -B research/composition-probes/interval-rle1-tilecrc-production/validate.py
+
+# Both batch plans and all four compiled arms of the PackedQuantumV4 + UninitOut + SelfDesc16 + ord_regw_pre comparison.
+validate-bench-packed-quantum-uninit-spell-i9:
+    python3 -B research/composition-probes/packed-quantum-uninit-spell/validate.py
+
+# Both batch plans and all four compiled arms of the Q3 deferred interval tour comparison.
+validate-bench-deferred-interval-tour-i9:
+    python3 -B research/composition-probes/bwt-interval-rle1-tilecrc-spell/i9/validate.py
+
+# Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
+validate-bench-project-rle1-crc-direct-i9:
+    python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py
+
+# The public validator exercises the complete default grid without opening a corpus.
+validate-bench-recalibrate-0533:
+    just bench-recalibrate-0533 4 12 12 0.25 2 5 validate
+
+# Pre-release §5c worker-count recalibration for 0.5.33 on the candidate (Qbase deferred interval tour on the direct contiguous route, #3612),
+# decoder pin the master commit that contains them (docs/journal/2026-12-17-recalibration-0533-registration.md): pinned (4, 6, 8, 10) and
+# unpinned (4, 6, 8, 10, 12, 16, 20) against the shipped trims (including journal §76's
+# unpinned 8/32 from 10 threads), 2 s settle wherever no spinner holds the package awake.
+bench-recalibrate-0533 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTLE_HI="2" REPS="5" DRY="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    PIN=c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b
+    W=$PWD/target/recalibrate-0533
+    dry="{{DRY}}"
+    # (validate checks the planned grid only; the pin and the input digest are identity checks of the
+    # real run, which cannot hold on a tree that has not yet merged the candidate)
+    [ "$dry" = validate ] || [ "$PIN" != PENDING ] || { echo "bench-recalibrate-0533: the decoder pin is not set yet"; exit 1; }
+    export RUSTUP_TOOLCHAIN=1.99.1
+    AB=$PWD/target/release/examples/ab
+    # The CI checkout can be shallow. Freeze the tree entries from PIN as
+    # well as the full candidate comparison below on the workstation.
+    inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
+    digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
+    if [ "$dry" != validate ]; then
+      [ "$digest" = 96a933e27640be281d3e6b9269e06eceefd52445fac9d9c5e553506bf290003b ] \
+        && git diff --quiet HEAD -- "${inputs[@]}" \
+        || { echo "bench-recalibrate-0533: candidate input mismatch at $PIN" >&2; exit 1; }
+    fi
+    arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
+    dram_specs=("u:10:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40" \
+                  "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
+                  "u:6:mibz2-occ-6-24:mibz2-oce-6-24" \
+                  "p:4:mibz2-occ-3-12:mibz2-oce-3-12")
+    # pinned, one CPU a core: one `ab run` a count, its own arms alone (the shipped trim first);
+    # the spinner held on a free core where there is one (4, 6 and 8 threads); at 10, with no
+    # spinner, settle SETTLE_HI (2 s)
+    hold=(); hold_cpu=${HOLD_CPU:-auto}; hold_max=0
+    [ "$hold_cpu" = off ] || { hold=(--hold-cpu "$hold_cpu" --hold-max-threads 9); hold_max=9; }
+    # Pass "validate" for the same grid with no child, corpus or row file.
+    grid() {
+      local t spec r st
+      for spec in "10:mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-8-32,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
+                  "8:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-occ-7-28,mibz2-occ-8-32" \
+                  "6:mibz2-occ-5-20,mibz2-occ-4-16,mibz2-occ-6-24,mibz2-oce-6-24" \
+                  "4:mibz2-occ-3-12,mibz2-occ-2-8,mibz2-occ-4-16,mibz2-oce-3-12"; do
+        t=${spec%%:*}; r={{ROUNDS}}; [ "$t" = 8 ] && r={{ROUNDS_P8}}
+        st={{SETTLE}}; [ "$t" = 10 ] && st={{SETTLE_HI}}
+        echo "pinned at $t threads, $r rounds, settle $st s: ${spec#*:}"
+        "$AB" "$@" run "$O/pinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds "$r" \
+          --settle "$st" --spread "${hold[@]}" "${files[@]}" || return
+      done
+      # unpinned, every online CPU, no spinner; settle SETTLE_HI (2 s) at EVERY count so slow
+      # clock mode (b) hysteresis is excluded (RELEASING.md §5.4). Shipped unpinned trim from
+      # 10 threads is lazy 8/32 (UNPINNED_FROM_TEN = 8, journal §76), listed first.
+      for spec in "10:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-6-24,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-9-27" \
+                  "12:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-48,mibz2-occ-9-27" \
+                  "16:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-64,mibz2-occ-9-27" \
+                  "20:mibz2-occ-8-32,mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40,mibz2-occ-10-80,mibz2-occ-9-27" \
+                  "8:mibz2-occ-8-32,mibz2-occ-7-28" \
+                  "6:mibz2-occ-6-24,mibz2-occ-5-20,mibz2-oce-6-24" \
+                  "4:mibz2-occ-4-16,mibz2-occ-3-12,mibz2-oce-4-16"; do
+        t=${spec%%:*}; st={{SETTLE_HI}}
+        echo "unpinned at $t threads, {{ROUNDS}} rounds, settle $st s: ${spec#*:}"
+        "$AB" "$@" run "$O/unpinned.jsonl" --arms "${spec#*:}" --threads "$t" --rounds {{ROUNDS}} \
+          --settle "$st" --unpinned "${files[@]}" || return
+      done
+      # the guarded architecture choice (RELEASING §5c.2): the public in-memory reader's pool dispatch
+      # from ten threads unpinned (#3317, now BzReader::parallel_in_memory), the shipped dispatch
+      # (mibz2-inmem) against its forced stream path over the same bytes (mibz2-mem)
+      for t in 10 12 16 20; do
+        echo "dispatch, unpinned at $t threads, {{ROUNDS}} rounds, settle {{SETTLE_HI}} s: mibz2-inmem,mibz2-mem"
+        "$AB" "$@" run "$O/dispatch.jsonl" --arms mibz2-inmem,mibz2-mem --threads "$t" --rounds {{ROUNDS}} \
+          --settle {{SETTLE_HI}} --unpinned "${files[@]}" || return
+      done
+    }
+    validate_plan() {
+      local spec place t ref cands
+      grid validate || return
+      "$AB" validate --arms "${arms// /,}" || return
+      for spec in "${dram_specs[@]}"; do
+        IFS=: read -r place t ref cands <<< "$spec"
+        "$AB" validate --arms "$ref,$cands" || return
+      done
+    }
+    if [ "$dry" = validate ]; then
+      cargo build -q --release --locked --target-dir "$PWD/target" --example ab
+      O=$W/validation
+      files=("$W/wikidata-x{{COPIES}}.bz2" "$O/text.bz2" "$O/random.bz2")
+      validate_plan
+      exit 0
+    fi
+    mkdir -p "$W"
+    O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-recalibrate-0533 (docs/journal/2026-12-17-recalibration-0533-registration.md): 0.5.33 §5c worker-count recalibration on ${PIN:0:8}'s decoder at $(git rev-parse HEAD), pinned at 4, 6, 8 and 10 threads and unpinned at 4, 6, 8, 10, 12, 16 and 20, the shipped trim against its neighbours, the untrimmed plan and the other kernel, on {{COPIES}} copies of the Wikidata sample, text and random, {{ROUNDS}} paired rounds ({{ROUNDS_P8}} pinned at 8), settle {{SETTLE}} s where a spinner holds the package awake (pinned 4/6/8) and {{SETTLE_HI}} s at pinned 10 and every unpinned count; then the memory controller, {{REPS}} reps"
+    date -u +%FT%TZ > "$O/started.txt"
+    [ -z "$(git status --porcelain --untracked-files=no)" ] \
+      || { echo "bench-recalibrate-0533: the checkout has local changes"; exit 1; }
+    [ -z "$dry" ] || echo "bench-recalibrate-0533: DRY RUN: the untimed preflight; no timing kept; not evidence" | tee "$O/DRY-RUN.txt"
+    git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin master 2>/dev/null || true
+    git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin $PIN 2>/dev/null || true
+    git diff --quiet $PIN HEAD -- src Cargo.toml Cargo.lock .github/ci_scope.py \
+      || { echo "bench-recalibrate-0533: src, Cargo.toml, Cargo.lock or .github/ci_scope.py differs from ${PIN:0:8}'s"; exit 1; }
+    echo "src, Cargo.toml, Cargo.lock and .github/ci_scope.py: $PIN's" | tee "$O/pin.txt"
+    rustc -V | grep -q '^rustc 1\.99\.1 ' \
+      || { echo "bench-recalibrate-0533: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
+    cargo build -q --locked --release --target-dir "$PWD/target" --example ab --example windows
+    git rev-parse HEAD > "$O/commit.txt"
+    { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
+    sha256sum "$AB" | tee "$O/binaries.sha256"
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/examples/windows" "$W/wikidata.bz2"
+    : > "$W/wikidata-x{{COPIES}}.bz2"
+    for i in $(seq {{COPIES}}); do cat "$W/wikidata.bz2" >> "$W/wikidata-x{{COPIES}}.bz2"; done
+    # the guards, generated afresh for this run (text comes from the pinned tag's source tree)
+    G=$W/gen-${O##*/}
+    mkdir "$G"
+    "$AB" gen "$G" 16 >/dev/null
+    sha256sum "$W/wikidata-x{{COPIES}}.bz2" "$G/text.bz2" "$G/random.bz2" "$W/wikidata.bz2" | tee "$O/inputs.sha256"
+    "$AB" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    lscpu -e > "$O/lscpu-e.txt" || true
+    grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt"
+    cat /sys/devices/system/cpu/online > "$O/cpus-online.txt"
+    files=("$W/wikidata-x{{COPIES}}.bz2" "$G/text.bz2" "$G/random.bz2")
+    validate_plan | tee "$O/plan.txt"
+    if [ -n "$dry" ]; then
+      for f in "${files[@]}"; do
+        for arm in $arms; do
+          printf '%s %s ' "$(basename "$f")" "$arm"
+          AB_SHA256=1 "$AB" child "$arm" 4 "$f" | tail -1 | python3 -c 'import json,sys
+    r = json.load(sys.stdin)
+    if r.get("err") or not r["out"] or not r["sha256"]:
+        sys.exit(f"failed child: {r}")
+    print(r["out"], r["sha256"])'
+        done
+      done | tee "$O/untimed-check.txt"
+      python3 - "$O/untimed-check.txt" $arms <<'PY' | tee -a "$O/untimed-check.txt"
+    import sys
+    outs = {}
+    for line in open(sys.argv[1]):
+        corpus, arm, size, digest = line.split()
+        seen = outs.setdefault(corpus, {})
+        if arm in seen:
+            raise SystemExit(f"duplicate row: {corpus} {arm}")
+        seen[arm] = (size, digest)
+    for corpus, rows in outs.items():
+        if set(rows) != set(sys.argv[2:]) or len(set(rows.values())) != 1:
+            raise SystemExit(f"missing or unequal outputs: {corpus} {rows}")
+    if len(outs) != 3:
+        raise SystemExit(f"missing corpus: {list(outs)}")
+    print("every arm's output the same on every corpus")
+    PY
+      python3 bench/test_two_arm.py | tail -1 | tee "$O/scorer-checks.txt"
+      cargo test -q --release --test recalibrate_arms 2>&1 | tail -3 | tee "$O/arm-checks.txt"
+      date -u +%FT%TZ > "$O/finished.txt"
+      bash bench/bundle.sh "$O"
+      exit 0
+    fi
+    grid
+    date -u +%FT%TZ > "$O/timed.txt"
+    # each placement one Holm family at α 0.025: pinned, 14 cells
+    python3 bench/two_arm.py "$O/pinned.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
+      --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
+      --primary wikidata-x{{COPIES}},text --check-workers --judged 10,8,6,4 \
+      --hold-max-threads "$hold_max" --rounds-at 8={{ROUNDS_P8}} \
+      --ref-at mibz2-occ-7-28=10 --ref-at mibz2-occ-6-24=8 --ref-at mibz2-occ-5-20=6 --ref-at mibz2-occ-3-12=4 \
+      --cand mibz2-occ-6-24 --judge-at mibz2-occ-6-24=10,6 \
+      --cand mibz2-occ-8-32 --judge-at mibz2-occ-8-32=10,8 \
+      --cand mibz2-occ-9-36 --judge-at mibz2-occ-9-36=10 \
+      --cand mibz2-occ-9-27 --judge-at mibz2-occ-9-27=10 \
+      --cand mibz2-occ-10-40 --judge-at mibz2-occ-10-40=10 \
+      --cand mibz2-occ-7-28 --judge-at mibz2-occ-7-28=8 \
+      --cand mibz2-occ-5-20 --judge-at mibz2-occ-5-20=8 \
+      --cand mibz2-occ-4-16 --judge-at mibz2-occ-4-16=6,4 \
+      --cand mibz2-oce-6-24 --judge-at mibz2-oce-6-24=6 \
+      --cand mibz2-occ-2-8 --judge-at mibz2-occ-2-8=4 \
+      --cand mibz2-oce-3-12 --judge-at mibz2-oce-3-12=4 \
+      --pair mibz2-occ-9-36/mibz2-occ-8-32 --pair mibz2-occ-10-40/mibz2-occ-9-36 \
+      --pair mibz2-occ-9-27/mibz2-occ-9-36 \
+      | tee "$O/pinned-verdict.txt" \
+      || echo "bench-recalibrate-0533: the pinned family is VOID (pinned-verdict.txt says why); the bundle is kept"
+    # unpinned, 25 cells against shipped lazy 8/32 at 8, 10, 12, 16 and 20 threads
+    python3 bench/two_arm.py "$O/unpinned.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
+      --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
+      --primary wikidata-x{{COPIES}},text --check-workers --judged 10,12,16,20,8,6,4 \
+      --hold-max-threads 0 --unpinned \
+      --ref-at mibz2-occ-8-32=8,10,12,16,20 --ref-at mibz2-occ-6-24=6 --ref-at mibz2-occ-4-16=4 \
+      --cand mibz2-occ-7-28 --judge-at mibz2-occ-7-28=8,10,12,16,20 \
+      --cand mibz2-occ-6-24 --judge-at mibz2-occ-6-24=10 \
+      --cand mibz2-occ-9-36 --judge-at mibz2-occ-9-36=10,12,16,20 \
+      --cand mibz2-occ-9-27 --judge-at mibz2-occ-9-27=10,12,16,20 \
+      --cand mibz2-occ-10-40 --judge-at mibz2-occ-10-40=10,12,16,20 \
+      --cand mibz2-occ-10-48 --judge-at mibz2-occ-10-48=12 \
+      --cand mibz2-occ-10-64 --judge-at mibz2-occ-10-64=16 \
+      --cand mibz2-occ-10-80 --judge-at mibz2-occ-10-80=20 \
+      --cand mibz2-occ-5-20 --judge-at mibz2-occ-5-20=6 \
+      --cand mibz2-oce-6-24 --judge-at mibz2-oce-6-24=6 \
+      --cand mibz2-occ-3-12 --judge-at mibz2-occ-3-12=4 \
+      --cand mibz2-oce-4-16 --judge-at mibz2-oce-4-16=4 \
+      --pair mibz2-occ-9-36/mibz2-occ-8-32 --pair mibz2-occ-10-40/mibz2-occ-9-36 \
+      --pair mibz2-occ-10-48/mibz2-occ-10-40 --pair mibz2-occ-10-64/mibz2-occ-10-40 \
+      --pair mibz2-occ-10-80/mibz2-occ-10-40 --pair mibz2-occ-9-27/mibz2-occ-9-36 \
+      | tee "$O/unpinned-verdict.txt" \
+      || echo "bench-recalibrate-0533: the unpinned family is VOID (unpinned-verdict.txt says why); the bundle is kept"
+    # the dispatch, one Holm family at α 0.025: 4 cells, shipped dispatch against the forced stream path
+    python3 bench/two_arm.py "$O/dispatch.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
+      --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
+      --primary wikidata-x{{COPIES}},text --judged 10,12,16,20 --hold-max-threads 0 --unpinned \
+      --ref-at mibz2-inmem=10,12,16,20 \
+      --cand mibz2-mem --judge-at mibz2-mem=10,12,16,20 \
+      | tee "$O/dispatch-verdict.txt" \
+      || echo "bench-recalibrate-0533: the dispatch family is VOID (dispatch-verdict.txt says why); the bundle is kept"
+    # DRAM diagnostic (decides nothing): system-wide IMC when perf_event_paranoid <= 0
+    paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)
+    echo "kernel.perf_event_paranoid $paranoid" | tee "$O/perf_event_paranoid.txt"
+    if command -v perf >/dev/null && [ "$paranoid" != unknown ] && [ "$paranoid" -le 0 ]; then
+      perf --version | tee "$O/perf_version.txt"
+      : > "$O/dram.txt"
+      for spec in "${dram_specs[@]}"; do
+        IFS=: read -r place t ref cands <<< "$spec"
+        IFS=, read -ra cs <<< "$cands"
+        un=(); [ "$place" = u ] && un=(--unpinned)
+        f="$O/dram-$place$t.jsonl"
+        if python3 bench/counters.py run --ab "$AB" --arm "$ref" $(printf -- '--arm %s ' "${cs[@]}") --events imc \
+            "${un[@]}" --threads "$t" --reps {{REPS}} --file "$W/wikidata-x{{COPIES}}.bz2" --out "$f"; then
+          for c in "${cs[@]}"; do
+            echo "== $([ "$place" = u ] && echo unpinned || echo pinned) at $t threads: $c against $ref" | tee -a "$O/dram.txt"
+            python3 bench/counters.py report "$f" --ref "$ref" --cand "$c" --events imc \
+              --threads "$t" --reps {{REPS}} | tee -a "$O/dram.txt" \
+              || echo "bench-recalibrate-0533: the DRAM diagnostic for $c at $t is VOID (dram.txt says why); the verdicts stand" | tee -a "$O/dram.txt"
+          done
+        else
+          echo "bench-recalibrate-0533: the DRAM diagnostic at $place$t failed to count; the verdicts stand" | tee -a "$O/dram.txt"
+        fi
+      done
+    else
+      echo "bench-recalibrate-0533: the DRAM diagnostic skipped (no perf, or kernel.perf_event_paranoid $paranoid above 0); the verdicts stand" | tee "$O/dram.txt"
+    fi
+    date -u +%FT%TZ > "$O/finished.txt"
+    bash bench/bundle.sh "$O"

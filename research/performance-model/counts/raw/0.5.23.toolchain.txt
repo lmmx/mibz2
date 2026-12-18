@@ -1,0 +1,2 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+76f3a3ae8208501a0b73db6a90f485efc3deaea6

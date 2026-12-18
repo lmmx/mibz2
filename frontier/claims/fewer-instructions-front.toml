@@ -1,0 +1,36 @@
+id = "fewer-instructions-front"
+title = "Fewer instructions per byte in the move-to-front and pass-1 front end, by fusing passes in L1-sized chunks"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "idea"
+owned_paths = ["research/explorations/fewer-instructions-front/"]
+mechanisms = ["l1-chunk-fused-mtf-pass1"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 2). Move-to-front/RLE2 (`runs::front_avx2`, 1.78M Ir) and construction's pass 1 (`process_chunk_slot8_avx2` + `take_thick`, 1.71M Ir) are about 3.5M of ~11.6M instructions on Wikidata block 85 (Neon round 2 section 1). Cut instructions per byte by fusing the passes in L1-sized chunks, so the run records never round-trip through a whole-block buffer.
+Test text_x4 first: the earlier fold lost there. State what is different from that dead end before timing Wikidata. Candidate difference: Neon round 2 R2-A10 gates the fusion on the thick-row fraction of the first 32 KiB of rows (3.5% of a block), which separated all 383 takes_runs Wikidata blocks exactly (TP 233, FN 0, FP 0, TN 150) at thresholds 0.35-0.45; the old fold refused late, after running the whole fold on text's 28 full blocks. Read the blocked production claim mtf-fold-streaming-admission (streaming refusal bounds, preserved prototype origin/build/mtf-fold-full-f8 at 16f37aa2) and do not duplicate it: this claim is a research prototype priced in instructions; a production route goes through that claim or a successor.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+The compute projector shows one to six workers are issue-bound, so instructions per byte, not misses, decide those cells, and the front end is the second-largest instruction block after induction.
+"""
+stop_test = """
+Kill rule (frozen here; the owner named the dead end and the order): on text_x4 first, kill if whole decode regresses by more than 5% (point, either build; PERFORMANCE-POLICY section 2 rule 3's guard bar, since a guard bar at 1.02 fails on layout noise alone, synthesis 43). Then kill if Wikidata x4's whole-decode gain is under the 8.5% floor in either build. Report Ir per output byte for both corpora. Nearest dead end: mtf-fold-batch-measure (dead-ends row 58: -7.6% Wikidata worker CPU in JCC-32B, +36..+47% on text from late refusal). Also near: rows 57, 61, 72 and 101 (front_avx2 and fold micro-optimisations) and rle2-executing-huff-front (row 173). If nothing differs from row 58 but the gate, and the gate is mtf-fold-streaming-admission's, stop and say so in that claim instead.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/fewer-instructions-front/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/fewer-instructions-front/ holds a statement of what differs from row 58, the text_x4-first result, the frozen prediction, VM timing in both builds, exactness and Ir per output byte; a dead-ends row, or an i9 recipe read back with the production follow-up named in mtf-fold-streaming-admission; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "frontier/claims/mtf-fold-streaming-admission.toml", "frontier/deltas/2026-11-27-mtf-fold-batch-measure.md"]
+links = ["frontier/claims/mtf-fold-streaming-admission.toml"]

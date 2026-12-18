@@ -1,0 +1,5 @@
+# The release chain's declaration (bench/release_chain.py; RELEASING §3.6). Empty: no release
+# is armed. The release holder fills it, in a PR of its own, once every §3 gate other than
+# the §5c sweep and the §3.5 preflight has passed, with the queue rows for both on master
+# (the preflight row without a ready signal: the chain sets it when the sweep passes).
+version = ""

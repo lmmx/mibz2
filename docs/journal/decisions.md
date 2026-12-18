@@ -691,3 +691,40 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the exception covers RELEASING §3.5 for 0.5.29 only, bound to candidate `b3770017298f3418def43242cd04c4d6223c5206` (the #3458 merge) and base `233673b9a921fdf589c1304f24b2674f936a2fc5` (v0.5.28): `release-preflight-waiver: b3770017298f3418def43242cd04c4d6223c5206 233673b9a921fdf589c1304f24b2674f936a2fc5`. It excuses only the staleness of the retained preflight and recalibration evidence caused by those three audited paths. It is not a standing exemption: any further performance-relevant change after `b3770017` needs fresh assessment (the verifier admits later commits only if every changed path is non-performance). The existing dispatch (`BzReader::parallel_in_memory`, the pool from ten unpinned threads) ships unchanged; the text-corpus trade-off above is the recorded cost, and workload-sensitive dispatch is a separate research opportunity, not a 0.5.29 change.
 - **Applies:** 0.5.29 only; RULES D and E2. No measurement, verdict or frozen record changes; no change to `bench/release_preflight.py`.
+
+## 2026-12-17: the Qbase production screen accepts the discussed Wikidata-for-text-x8 trade on both clocks
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 13:00 UTC, in answer to independent registration review 6391369481 of #3615.
+- **Owner's words:**
+
+> My existing Qbase-specific decision stands: I accept the approximately 8% Wikidata API improvement in exchange for approximately 2.5–2.8% text ×8 regression. Fixed benchmark input-reading and output-verification overhead must not invalidate that decision. Preserve correctness and confirmed Wikidata regression protections. Record the decision under the normal repository procedure.
+
+- **Decision:** for the 0.5.33 Qbase production screen only (`docs/journal/2026-12-17-qbase-production-screen-registration.md`, clause 3), when a clock's ordinary PERFORMANCE-POLICY §2 rule 2 envelope falls short, the trade is accepted if the 10-thread Wikidata x4 API point is at most 0.92 with its upper bound below 1, no Wikidata cell has a confirmed loss on either clock (API or process wall), the only confirmed text loss on either clock is text x8, and no text point exceeds 1.0277. The harness's fixed single-threaded input read and final hash, which dilute the process wall of the large Wikidata cells, do not by themselves invalidate it.
+- **Applies:** that screen of that candidate only; RULES D. It changes no repository-wide policy, and waives no Wikidata loss, correctness, memory-safety, B5, review, §5c, §3.5 or later release gate.
+
+## 2026-12-17: the Qbase production screen runs without a further independent review; the i9 verdict still gates the release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026, to the 0.5.33 release holder (`release-0-5-33`).
+- **Observed:** 2026-12-17, about 14:30 UTC, after the independent reviewer's quota was exhausted.
+- **Owner's words:**
+
+> this is too slow. my codex quota ran out. there can no longer be a review from it. i need you to expedite this. the rules are for autonomous usage and i am now overriding that as a direct owner command to expedite. give ETA for how fast we can get this shipped. this does not mean i want to ship something which may introduce a performance regression: I still want the i9 run before we cut the release to ensure we do not ship a perf that is worse!
+
+- **Decision:** the `bench-qbase-production-screen` ready signal for the #3612 candidate may be set by the manual dispatch of `run-signal.yml` without a review at the final head and without waiting for every CI job (the signal's own admission, a green `ab-recipe-validation` on the exact pin, remains). The independent reviews that exist (6391574302 at `3f13de9e4d`, 6392627996 at `7abfc71ec9`, 6391369481 and 6392614011 on the registration) stand; the remaining delta (a Miri test reaching the tour through the direct attempt, its CI selection check, a lint exclusion) is test and CI only, and its CI must pass before merge. The frozen registration and its scoring rule are unchanged: a screen that is not a PASS blocks the merge and the release. The §5c and §3.5 gates, exact-head CI before merge, and every correctness and B5 requirement are unchanged.
+- **Applies:** the 0.5.33 Qbase candidate only; RULES D. It waives the review gate of the ready signal and of the merge for the test-and-CI-only delta above, and nothing else.
+
+## 2026-12-17: releases drop the settle before every run if the i9 finds it clean, and chain sweep to preflight to Deploy Release
+
+- **Source:** Louis, in his own Claude Code session on 17 December 2026 (`release-settle-and-chain`).
+- **Observed:** 2026-12-17, about 17:15 UTC.
+- **Owner's words:**
+
+> Do not touch the 0.5.33 release, its recipes or its i9 runs. Queue any i9 work after them, and merge nothing until v0.5.33 is tagged. Remove the cause of slow releases: the 2-second settle before every measurement. It is about 57 of the sweep's 63 minutes and 25 of the preflight's 28. The i9 clock-modes verdict (28 November) found settle 0 as clean as settle 2.
+>
+> Test --settle 0 against --settle 2 on identical builds at 1, 4, 8, 10 and 20 threads, pinned and unpinned, on Wikidata and text. Check for false differences, spread, clock speed and heat. Keep the check for other busy processes, but don't make it sleep before every run. If it is clean, switch the preflight, screen, sweep and History recipes. If only some cells need a pause, pause only there.
+>
+> Then start the preflight automatically when its prerequisites pass, and the release when the preflight passes.
+
+- **Decision:** the settle the release recipes use is `bench/settle_policy.json`, which changes only to the proposal of the frozen comparison `docs/journal/2026-12-17-settle-zero-registration.md` (until then, 2 s). The release chain (`bench/release_chain.py`, RELEASING §3.6) sets the preflight's ready signal once an armed release's gates pass and its §5c sweep reads as no adoption, and dispatches Deploy Release once the preflight's receipt makes Deploy Release's own verifier allow it. No measurement threshold, §5c or §3.5 rule, review requirement or verdict is relaxed; an adoption, VOID, VALID FAIL or unreadable input stops the chain for an agent.
+- **Applies:** every release after 0.5.33; RULES D and E2. Nothing merges before v0.5.33 is tagged, and the 0.5.33 release's recipes and runs are unchanged (the policy reaches only an `ab` with bench 3.10.0's gate).

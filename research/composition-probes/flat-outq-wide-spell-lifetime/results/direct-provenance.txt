@@ -1,0 +1,35 @@
+Source baseline 36f630fede3cc69cb7c5995becd1f69a59a372b8
+Carried candidate c519ca1c3aec60fc5ab3337c70b696ffc122c8ff
+Adapter and screen 133627972a18e62983df09a16045c5378b9bb580
+One shared Xeon VM. Release software paths through test-only machine selection.
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+Python 3.12.14
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+cpu.max 400000 100000
+memory.max 17179869184
+Cpus_allowed_list:	0-4
+strace -- version 6.13
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  corpora/wikidata.bz2
+0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e  corpora/wikidata_x4.bz2
+060083764699373e8e620e03a4e8a67085c4cd26342e8c6cfd0c61429757f235  research/composition-probes/flat-outq-wide-spell-lifetime/project.rs
+b134bc20f00f02b9280107abf1fae47545f446f8e51177fd3b86ae7ad6ca8315  research/composition-probes/flat-outq-wide-spell-lifetime/bridge.rs
+89f4126b30ad7eaa58b0f0a4dc211830a7f47c3bbc95a024d50a054cf351011b  research/composition-probes/flat-outq-wide-spell-lifetime/direct.py
+22af4a37e3e9a05c39977bacd41c89c663f862f37e623ec5ad5574b57574bbf7  research/composition-probes/flat-outq-wide-spell-lifetime/direct.rs
+57d04ca5a53fd10a752307534a8bcd4907907910fb6c5b79497dadf7c9e69272  research/composition-probes/flat-outq-wide-spell-lifetime/connect.py
+a3fa54bff2a5072e575dddc5197e961b666079480b701216f6301f3149081511  research/composition-probes/flat-outq-wide-spell-lifetime/screen.py
+439a6771723e7db91b77c579d76f85431ae32f69958218099a7a3dd829f9af8f  research/composition-probes/flat-outq-wide-spell-lifetime/verify_direct.py
+2906efee370dfd5b986290526d034bcad8f115bc107ab1275dc7a16fe5f35d4e  research/composition-probes/flat-outq-wide-spell-lifetime/check_edits.py
+6fb653ca0ff172344bd5a255d47bbefc95bb7bb222be548b9aa7d3c268b9c81e  research/composition-probes/flat-outq-wide-spell-lifetime/stage.py
+7473c602122bf569245c38d087b5db9f1772ce93bc2b7aae4c92da8530ad84f7  research/composition-probes/flat-outq-wide-spell-lifetime/commit.rs
+6152b9a71fd4d8bfbd783af5df61b3ea96a62471043a2cd0ecfc8b29c19832e7  research/composition-probes/flat-outq-wide-spell-lifetime/tour_wide_settle.rs
+65364d7b9c49e04817931b30d1fd567638fe8f58ba649699099b3e82ab74eceb  research/composition-probes/cross-stage-whole-output-survival/stage.py
+8d4b9feb2b62e34ce643db0aef153a123dfca806b9360b4f9b3b43e16ab28fdc  research/composition-probes/width-stratified-swar-osf-spell/ws_b3movups.rs
+6fa94592cb3258f023f0a0e7d4dde34a6c4654e4d011d8f1e6fa9d4e940ff9cc  research/composition-probes/open-first-pass-construction/patches.py
+1146297c6bcf481d7d58af0ae81b404a182eafb188e6ce2d4a55d7f7dd65f85b  research/composition-probes/inline-monoid-flat-elim/standalone_confirm.py
