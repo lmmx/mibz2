@@ -82,7 +82,13 @@ impl<S: Source> Scanner<S> {
     /// where `first`), its next block counted `blocks`: the search's parallel scan hands the
     /// rest of the input to production's scanner from exactly where its chain stopped
     #[cfg(feature = "bwt-search")]
-    pub(crate) fn resume(src: S, bit: u64, stream: Option<(u32, u32)>, first: bool, blocks: u64) -> Self {
+    pub(crate) fn resume(
+        src: S,
+        bit: u64,
+        stream: Option<(u32, u32)>,
+        first: bool,
+        blocks: u64,
+    ) -> Self {
         Scanner {
             src,
             bit,

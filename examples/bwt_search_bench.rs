@@ -99,7 +99,11 @@ fn check(data: &[u8], pats: &[String]) {
         }
         let has_nl = p.contains(&b'\n');
         let mut rl = Vec::new();
-        let rn = if has_nl { 0 } else { ref_lines(&x, &st, &mut rl) };
+        let rn = if has_nl {
+            0
+        } else {
+            ref_lines(&x, &st, &mut rl)
+        };
         for w in [1, 4] {
             for (route, o) in routes(w) {
                 let (c, s1) = search::count(data, &p, o).unwrap();
@@ -107,7 +111,9 @@ fn check(data: &[u8], pats: &[String]) {
                 let bl: Vec<(u64, u64)> = bl.iter().map(|b| (b.block, b.count)).collect();
                 let (mut lout, mut ln) = (Vec::new(), 0);
                 if !has_nl {
-                    ln = search::lines(data, &p, o, |q| lout.extend_from_slice(q)).unwrap().0;
+                    ln = search::lines(data, &p, o, |q| lout.extend_from_slice(q))
+                        .unwrap()
+                        .0;
                 }
                 let ok = c == st.len() as u64 && bl == ref_blocks && ln == rn && lout == rl;
                 fails += usize::from(!ok);
@@ -165,7 +171,10 @@ fn stream(data: &std::sync::Arc<[u8]>, w: usize, p: &[u8], lines: bool, sink: &m
             // occurrences starting in the carry and ending in this chunk, then inside it
             let mut seam = carry.clone();
             seam.extend_from_slice(&chunk[..m.min(len)]);
-            n += starts(&seam, p).iter().filter(|&&s| s < carry.len() && s + p.len() > carry.len()).count() as u64;
+            n += starts(&seam, p)
+                .iter()
+                .filter(|&&s| s < carry.len() && s + p.len() > carry.len())
+                .count() as u64;
             let mut at = 0;
             while let Some(i) = f.find(&chunk[at..]) {
                 n += 1;
@@ -219,7 +228,11 @@ fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
         let p = pat_of(name);
         for rep in 0..reps {
             let mut arms: Vec<&str> = std::env::var("ARMS")
-                .map(|a| a.split(',').map(|x| &*Box::leak(x.to_string().into_boxed_str())).collect())
+                .map(|a| {
+                    a.split(',')
+                        .map(|x| &*Box::leak(x.to_string().into_boxed_str()))
+                        .collect()
+                })
                 .unwrap_or_else(|_| vec!["baseline", "stream", "parallel", "serial"]);
             if rep % 2 == 1 {
                 arms.reverse();
@@ -228,8 +241,14 @@ fn time(data: &[u8], reps: usize, w: usize, answer: &str, pats: &[String]) {
                 let mut sink = Vec::new();
                 let t = Instant::now();
                 let (res, st) = match arm {
-                    "baseline" => (baseline(data, w, &p, lines, &mut sink), search::Stats::default()),
-                    "stream" => (stream(&shared, w, &p, lines, &mut sink), search::Stats::default()),
+                    "baseline" => (
+                        baseline(data, w, &p, lines, &mut sink),
+                        search::Stats::default(),
+                    ),
+                    "stream" => (
+                        stream(&shared, w, &p, lines, &mut sink),
+                        search::Stats::default(),
+                    ),
                     _ => {
                         let mut o = Options::new(w);
                         o.parallel_scan = arm != "serial";
@@ -274,19 +293,34 @@ fn main() {
     let data = std::fs::read(&a[2]).unwrap();
     match a[1].as_str() {
         "check" => check(&data, &a[3..]),
-        "time" => time(&data, a[3].parse().unwrap(), a[4].parse().unwrap(), &a[5], &a[6..]),
+        "time" => time(
+            &data,
+            a[3].parse().unwrap(),
+            a[4].parse().unwrap(),
+            &a[5],
+            &a[6..],
+        ),
         "error" => error(&data, &pat_of(&a[3])),
         "bits" => {
             let mut sc = Scanner::new(SliceSource(&data));
             let mut spent = Vec::new();
-            while let Ok(Event::Block { index, bit, end, symbols: b, .. }) = sc.next(std::mem::take(&mut spent)) {
+            while let Ok(Event::Block {
+                index,
+                bit,
+                end,
+                symbols: b,
+                ..
+            }) = sc.next(std::mem::take(&mut spent))
+            {
                 println!("{index}\t{bit}\t{end}\t{}", b.syms.len());
                 spent = b.syms;
             }
         }
         "dump" => {
             use std::io::Write;
-            std::io::stdout().write_all(&mibz2::decode(&data).unwrap()).unwrap();
+            std::io::stdout()
+                .write_all(&mibz2::decode(&data).unwrap())
+                .unwrap();
         }
         m => panic!("mode {m}"),
     }

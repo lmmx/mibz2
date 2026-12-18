@@ -10,7 +10,8 @@ use std::io::Write;
 fn main() {
     let mut args = std::env::args().skip(1);
     let (mut count, mut list) = (false, false);
-    let mut opts = mibz2::search::Options::new(std::thread::available_parallelism().map_or(1, |n| n.get()));
+    let mut opts =
+        mibz2::search::Options::new(std::thread::available_parallelism().map_or(1, |n| n.get()));
     let mut rest = Vec::new();
     while let Some(a) = args.next() {
         match a.as_str() {

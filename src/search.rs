@@ -21,7 +21,9 @@ use std::sync::{mpsc, Condvar, Mutex};
 use memchr::memmem;
 
 use crate::bits::Bits;
-use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
+use crate::block::{
+    self, CompactItem, CompactSymbols, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC,
+};
 use crate::stream::{CompactEvent, Scanner, SliceSource};
 use crate::{open, pooled, runs, Error, ErrorKind, Kernels, Scratch};
 
@@ -295,7 +297,10 @@ impl Index {
     /// The rows of `c` followed by the occurrences in rows lo..hi
     fn extend(&self, recs: &[u16], lo: u32, hi: u32, c: u8) -> (u32, u32) {
         let b = self.cc[c as usize];
-        (b + self.rank_any(recs, c, lo), b + self.rank_any(recs, c, hi))
+        (
+            b + self.rank_any(recs, c, lo),
+            b + self.rank_any(recs, c, hi),
+        )
     }
 
     /// The distinct bytes of L[lo..hi]
@@ -451,6 +456,10 @@ struct Done {
     edges: Edges,
 }
 
+/// A worker's result for a block: its first output byte, the bytes its output may end with, its
+/// decode (if decoded), whether it is a runt, whether the filter passed it, its exact edges
+type Filtered = (u8, [u8; 2], Option<Dec>, bool, bool, Edges);
+
 struct Worker {
     k: Kernels,
     runs: runs::Runs,
@@ -474,7 +483,12 @@ impl Worker {
     fn decode(&mut self, b: &CompactSymbols, plan: &Plan, mode: Mode) -> Result<Dec, ErrorKind> {
         self.out.clear();
         crate::decode_routed_block_compact(b, self.k, &mut self.scratch, &mut self.out)?;
-        Ok(dec_of(std::mem::take(&mut self.out), plan, mode, &mut self.out))
+        Ok(dec_of(
+            std::mem::take(&mut self.out),
+            plan,
+            mode,
+            &mut self.out,
+        ))
     }
 
     fn block(
@@ -483,7 +497,7 @@ impl Worker {
         plan: &Plan,
         opts: &Options,
         mode: Mode,
-    ) -> Result<(u8, [u8; 2], Option<Dec>, bool, bool, Edges), ErrorKind> {
+    ) -> Result<Filtered, ErrorKind> {
         let n = runs::front_compact(b, &mut self.runs, self.k)?;
         if b.orig_ptr as usize >= n {
             return Err(ErrorKind::BadOrigPtr);
@@ -502,10 +516,10 @@ impl Worker {
         let lf = self.index.cc[last as usize] + self.index.rank_any(recs, last, b.orig_ptr);
         let last2 = self.index.at(recs, lf);
         let n32 = n as u32;
-        let candidate = plan.any_of.iter().any(|conj| {
-            conj.iter()
-                .all(|q| self.index.count(recs, q, n32) > 0)
-        });
+        let candidate = plan
+            .any_of
+            .iter()
+            .any(|conj| conj.iter().all(|q| self.index.count(recs, q, n32) > 0));
         // a candidate's count from its BWT, where it is proven exact
         let certified = if candidate && mode == Mode::Count && opts.certify {
             self.certify(recs, plan, b.orig_ptr, n32)
@@ -577,7 +591,12 @@ impl Worker {
                 let mut q = vec![c1; j];
                 q.extend_from_slice(tail);
                 let (lo, hi) = ix.interval(recs, &q, n);
-                if lo < hi && ix.distinct(recs, lo, hi).into_iter().any(|d| nonempty_after(lo, hi, d, c1, 4)) {
+                if lo < hi
+                    && ix
+                        .distinct(recs, lo, hi)
+                        .into_iter()
+                        .any(|d| nonempty_after(lo, hi, d, c1, 4))
+                {
                     return None;
                 }
             }
@@ -754,12 +773,18 @@ impl Merge<'_, '_> {
     fn ensure(&mut self, c: &mut Cur) -> Result<(), Error> {
         if c.dec.is_none() {
             self.stats.crc_unchecked -= 1;
-            let d = reread(self.data, c.bit, c.level, &mut self.w, self.plan, self.mode).map_err(|kind| Error {
-                kind,
-                block: Some(c.index),
-                bit: Some(c.bit),
-            })?;
-            debug_assert_eq!(d.within, c.edges.certified.unwrap_or(0), "a filtered or certified count is wrong");
+            let d = reread(self.data, c.bit, c.level, &mut self.w, self.plan, self.mode).map_err(
+                |kind| Error {
+                    kind,
+                    block: Some(c.index),
+                    bit: Some(c.bit),
+                },
+            )?;
+            debug_assert_eq!(
+                d.within,
+                c.edges.certified.unwrap_or(0),
+                "a filtered or certified count is wrong"
+            );
             c.dec = Some(d);
         }
         Ok(())
@@ -784,7 +809,8 @@ impl Merge<'_, '_> {
         }
         // exact bytes on both sides, from the BWT where a block was not decoded; a decode only
         // where they are not certain
-        let exact = (c.dec.is_some() || c.edges.tail.is_some()) && (n.dec.is_some() || n.edges.head.is_some());
+        let exact = (c.dec.is_some() || c.edges.tail.is_some())
+            && (n.dec.is_some() || n.edges.head.is_some());
         if !exact {
             self.stats.seam_decodes += u64::from(c.dec.is_none()) + u64::from(n.dec.is_none());
             self.ensure(c)?;
@@ -832,7 +858,12 @@ impl Merge<'_, '_> {
                     left.extend(c.ctx.iter().map(|&(b, i)| (b, i, u32::MAX)));
                 }
                 let off = cd.len - cd.tail.len();
-                left.extend(cd.tail.iter().enumerate().map(|(j, &b)| (b, c.index, (off + j) as u32)));
+                left.extend(
+                    cd.tail
+                        .iter()
+                        .enumerate()
+                        .map(|(j, &b)| (b, c.index, (off + j) as u32)),
+                );
             }
             None => {
                 let t = c.edges.tail.as_ref().unwrap();
@@ -907,13 +938,12 @@ impl Merge<'_, '_> {
                 Piece::Bytes(b) => parts.push_front(b),
                 Piece::Block(index, bit, level) => {
                     self.stats.line_decodes += 1;
-                    let d = reread(self.data, bit, level, &mut self.w, self.plan, Mode::Lines).map_err(|kind| {
-                        Error {
+                    let d = reread(self.data, bit, level, &mut self.w, self.plan, Mode::Lines)
+                        .map_err(|kind| Error {
                             kind,
                             block: Some(index),
                             bit: Some(bit),
-                        }
-                    })?;
+                        })?;
                     let (bytes, _) = d.full.unwrap();
                     match memchr::memrchr(b'\n', &bytes) {
                         Some(i) => {
@@ -965,7 +995,9 @@ impl Order<'_, '_, '_> {
         s.runts += u64::from(d.runt);
         s.candidates += u64::from(d.candidate);
         s.hit_blocks += u64::from(
-            d.candidate && (d.dec.as_ref().is_some_and(|x| x.within > 0) || d.edges.certified.is_some_and(|k| k > 0)),
+            d.candidate
+                && (d.dec.as_ref().is_some_and(|x| x.within > 0)
+                    || d.edges.certified.is_some_and(|k| k > 0)),
         );
         s.certified += u64::from(d.edges.certified.is_some());
         s.crc_unchecked += u64::from(d.dec.is_none());
@@ -996,7 +1028,6 @@ impl Order<'_, '_, '_> {
         Ok(std::mem::take(&mut self.merge.stats))
     }
 }
-
 
 // ---- the routes -------------------------------------------------------------------------------
 
@@ -1133,19 +1164,21 @@ fn serial_route(
                     if stop_ref.load(Ordering::Relaxed) {
                         return;
                     }
-                    let r = w.block(&b, plan, opts, mode).map(|(first, last, dec, runt, candidate, edges)| Done {
-                        index,
-                        bit,
-                        end,
-                        level,
-                        crc: b.crc,
-                        first,
-                        last,
-                        dec,
-                        runt,
-                        candidate,
-                        edges,
-                    });
+                    let r = w.block(&b, plan, opts, mode).map(
+                        |(first, last, dec, runt, candidate, edges)| Done {
+                            index,
+                            bit,
+                            end,
+                            level,
+                            crc: b.crc,
+                            first,
+                            last,
+                            dec,
+                            runt,
+                            candidate,
+                            edges,
+                        },
+                    );
                     let _ = spent_tx.send(b.syms);
                     if res_tx.send(Msg::Block(index, bit, r)).is_err() {
                         return;
@@ -1221,7 +1254,8 @@ fn pooled_route(
     let moved = Condvar::new();
     std::thread::scope(|s| {
         for _ in 0..workers {
-            let (cands, levels, next, stop, state, moved) = (&cands, &levels, &next, &stop, &state, &moved);
+            let (cands, levels, next, stop, state, moved) =
+                (&cands, &levels, &next, &stop, &state, &moved);
             s.spawn(move || {
                 let mut w = Worker::new(k);
                 let mut scan = ScanScratch::default();
@@ -1245,8 +1279,12 @@ fn pooled_route(
                     }
                     let (bit, level) = (cands[i], levels[i]);
                     let mut br = Bits::at(data, bit);
-                    let item =
-                        block::read_item_compact_with_scratch(&mut br, level, std::mem::take(&mut syms), &mut scan);
+                    let item = block::read_item_compact_with_scratch(
+                        &mut br,
+                        level,
+                        std::mem::take(&mut syms),
+                        &mut scan,
+                    );
                     let res = if br.overran() {
                         match item {
                             Ok((CompactItem::Block(b), _)) => syms = b.syms,
