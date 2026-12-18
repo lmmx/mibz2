@@ -60,6 +60,10 @@ It assumes time linear in bytes, the sample's mix standing for the dump's, and t
 
 Loading the chart…
 
+**Whole-output ×4** follows released Rust versions on 838,800,784 bytes of Wikidata output. It measures the full `decode_parallel` API call (`api_s`), including allocation and return of the complete contiguous vector. Input reading and verification of the returned bytes are part of process wall time. Each dot marks a requested thread count measured on the workstation. **All releases** shows compatible runs together, with a placement control for the earlier pinned sweep. Individual comparisons retain the paired intervals and links to the raw archives.
+
+The ×4 archive starts at 0.5.30. Earlier whole-output release archives in History cover the single-copy corpus, and the in-memory reader has its own timing and delivery contract.
+
 How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The figures are measured on GitHub's runners ([methodology](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/benchmarks/index.md>)).
 
 - **The chart chains each merge's own benchmark.** A pull request's benchmark runs its head against its base on one runner, both builds, for 10 rounds with their order alternating. Each merge keeps that paired change ([`bench/links.py`](<https://github.com/lmmx/mibz2/blob/master/bench/links.py>)), and the chart multiplies the changes, from the first merge whose arms ran in balanced order (bench 3.0.0). The band is the product's 95% interval: the links' intervals added in quadrature, on the log scale.
@@ -121,6 +125,101 @@ These post-release runs describe what shipped; they do not replace the physical 
 - **The drift diagnostic** compares a release with itself: its ratio to lbzip2 in its two runs, made days apart. A difference beyond noise means the machine, or lbzip2's figure on it, moved between the runs.
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
+
+### 2026-12-17: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.33** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-17-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.33>)
+
+**`wikidata`**
+
+| threads | 0.5.33 wall (median) | lbzip2 2.5 wall (median) | 0.5.32 wall (median) | lbzip2 2.5 against 0.5.33 | 0.5.32 against 0.5.33 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.253 s | 2.511 s | 0.249 s | \+889.2% (+870.7, +908.1) **slower** | −1.5% (−3.7, +0.7) |
+| 2 | 0.210 s | 1.331 s | 0.210 s | \+535.0% (+524.9, +545.2) **slower** | −0.9% (−2.8, +1.1) |
+| 4 | 0.080 s | 0.713 s | 0.080 s | \+789.4% (+778.6, +800.3) **slower** | \+1.3% (−1.1, +3.7) |
+| 8 | 0.045 s | 0.513 s | 0.044 s | \+1052.3% (+1038.3, +1066.5) **slower** | −0.4% (−1.4, +0.6) |
+| 10 | 0.043 s | 0.505 s | 0.043 s | \+1079.6% (+1070.1, +1089.1) **slower** | \+2.7% (−4.2, +10.1) |
+| 12 | 0.049 s | 0.508 s | 0.049 s | \+940.7% (+892.5, +991.1) **slower** | −0.3% (−5.2, +5.0) |
+| 16 | 0.048 s | 0.501 s | 0.048 s | \+921.7% (+895.5, +948.5) **slower** | \+1.3% (−3.3, +6.2) |
+| 20 | 0.048 s | 0.492 s | 0.048 s | \+899.7% (+861.0, +940.0) **slower** | \+3.0% (−5.2, +12.0) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-12-17: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.32** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-17-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.32>)
+
+**`wikidata`**
+
+| threads | 0.5.32 wall (median) | lbzip2 2.5 wall (median) | 0.5.31 wall (median) | lbzip2 2.5 against 0.5.32 | 0.5.31 against 0.5.32 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.252 s | 2.513 s | 0.261 s | \+899.7% (+893.9, +905.6) **slower** | \+3.7% (+2.8, +4.7) **slower** |
+| 2 | 0.214 s | 1.339 s | 0.212 s | \+530.0% (+515.1, +545.1) **slower** | −0.1% (−2.4, +2.3) |
+| 4 | 0.082 s | 0.713 s | 0.086 s | \+768.7% (+750.6, +787.1) **slower** | \+6.8% (+3.5, +10.2) **slower** |
+| 8 | 0.044 s | 0.523 s | 0.047 s | \+1072.4% (+1064.6, +1080.2) **slower** | \+5.9% (+4.4, +7.3) **slower** |
+| 10 | 0.043 s | 0.508 s | 0.044 s | \+1079.4% (+1066.2, +1092.8) **slower** | \+2.0% (+0.1, +4.0) **slower** |
+| 12 | 0.048 s | 0.514 s | 0.050 s | \+967.0% (+949.7, +984.6) **slower** | \+3.8% (+1.3, +6.3) **slower** |
+| 16 | 0.048 s | 0.501 s | 0.054 s | \+898.8% (+849.0, +951.2) **slower** | \+5.3% (−2.2, +13.4) |
+| 20 | 0.049 s | 0.492 s | 0.049 s | \+870.7% (+805.4, +940.7) **slower** | −2.4% (−11.9, +8.2) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-12-16: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.31** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-16-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.31>)
+
+**`wikidata`**
+
+| threads | 0.5.31 wall (median) | lbzip2 2.5 wall (median) | 0.5.30 wall (median) | lbzip2 2.5 against 0.5.31 | 0.5.30 against 0.5.31 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.261 s | 2.513 s | 0.260 s | \+857.1% (+842.5, +872.0) **slower** | −0.8% (−2.0, +0.4) |
+| 2 | 0.213 s | 1.341 s | 0.209 s | \+530.1% (+516.5, +544.1) **slower** | \+5.8% (−10.2, +24.7) |
+| 4 | 0.087 s | 0.714 s | 0.086 s | \+722.4% (+709.8, +735.1) **slower** | −1.0% (−3.0, +1.0) |
+| 8 | 0.047 s | 0.514 s | 0.047 s | \+1009.0% (+996.1, +1022.0) **slower** | \+2.3% (−0.6, +5.3) |
+| 10 | 0.044 s | 0.515 s | 0.044 s | \+1071.0% (+1061.9, +1080.2) **slower** | −0.1% (−0.9, +0.7) |
+| 12 | 0.048 s | 0.509 s | 0.048 s | \+942.1% (+895.1, +991.4) **slower** | −0.6% (−5.6, +4.7) |
+| 16 | 0.048 s | 0.501 s | 0.049 s | \+932.4% (+908.3, +957.0) **slower** | \+1.5% (−3.4, +6.7) |
+| 20 | 0.049 s | 0.491 s | 0.048 s | \+882.7% (+845.0, +921.9) **slower** | −2.2% (−6.7, +2.5) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-12-15: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.30** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-15-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.30>)
+
+**`wikidata`**
+
+| threads | 0.5.30 wall (median) | lbzip2 2.5 wall (median) | 0.5.29 wall (median) | lbzip2 2.5 against 0.5.30 | 0.5.29 against 0.5.30 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.259 s | 2.511 s | 0.258 s | \+867.3% (+863.5, +871.2) **slower** | −0.5% (−1.3, +0.3) |
+| 2 | 0.213 s | 1.331 s | 0.212 s | \+528.2% (+513.5, +543.2) **slower** | −0.5% (−2.5, +1.5) |
+| 4 | 0.087 s | 0.723 s | 0.087 s | \+724.2% (+714.4, +734.2) **slower** | −0.1% (−2.0, +1.9) |
+| 8 | 0.046 s | 0.518 s | 0.047 s | \+1014.3% (+1003.1, +1025.6) **slower** | \+1.1% (−1.2, +3.4) |
+| 10 | 0.044 s | 0.510 s | 0.043 s | \+1064.6% (+1051.3, +1078.1) **slower** | −0.9% (−1.9, +0.1) |
+| 12 | 0.049 s | 0.510 s | 0.051 s | \+891.3% (+822.2, +965.5) **slower** | \+1.9% (−9.8, +15.1) |
+| 16 | 0.050 s | 0.501 s | 0.048 s | \+902.6% (+878.3, +927.6) **slower** | −1.8% (−7.7, +4.5) |
+| 20 | 0.049 s | 0.493 s | 0.049 s | \+911.7% (+877.5, +947.2) **slower** | \+5.8% (−1.3, +13.3) |
+
+Every arm's output was the same bytes as the reference's.
+
+### 2026-12-16: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.29** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-16-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.29>)
+
+**`wikidata`**
+
+| threads | 0.5.29 wall (median) | lbzip2 2.5 wall (median) | 0.5.28 wall (median) | lbzip2 2.5 against 0.5.29 | 0.5.28 against 0.5.29 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.260 s | 2.513 s | 0.262 s | \+867.9% (+863.8, +872.0) **slower** | \+0.9% (+0.3, +1.4) **slower** |
+| 2 | 0.215 s | 1.339 s | 0.215 s | \+525.4% (+517.0, +533.9) **slower** | \+0.5% (−0.6, +1.6) |
+| 4 | 0.086 s | 0.715 s | 0.088 s | \+729.6% (+715.8, +743.6) **slower** | \+1.7% (+0.3, +3.2) **slower** |
+| 8 | 0.047 s | 0.514 s | 0.048 s | \+993.4% (+979.4, +1007.5) **slower** | \+2.3% (+0.4, +4.2) **slower** |
+| 10 | 0.043 s | 0.515 s | 0.045 s | \+1079.4% (+1065.9, +1093.1) **slower** | \+3.5% (+2.4, +4.6) **slower** |
+| 12 | 0.048 s | 0.509 s | 0.049 s | \+944.9% (+902.1, +989.6) **slower** | \+3.6% (−2.8, +10.4) |
+| 16 | 0.048 s | 0.501 s | 0.050 s | \+893.7% (+843.8, +946.1) **slower** | \+2.6% (−3.5, +9.0) |
+| 20 | 0.048 s | 0.492 s | 0.051 s | \+889.9% (+847.3, +934.5) **slower** | \+2.6% (−1.3, +6.6) |
+
+Every arm's output was the same bytes as the reference's.
 
 ### 2026-12-15: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
@@ -892,6 +991,91 @@ From 0.5.27, each release's record comes from `just bench-release-decode-paralle
 
 This is an in-binary comparison, not two release builds. Both arms ran in one build of 0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs. The records, with their raw samples and evidence checksum, are in [`bench/release-decode-parallel/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel>).
 
+### 0.5.33 against 0.5.32: whole-output `decode_parallel`, 2026-12-17, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.33's and 0.5.32's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.32 MB/s | 0.5.33 MB/s | 0.5.33 wall over 0.5.32 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 494 | 497 | \+0.5% (−1.7, +2.7) | \+0.1 MiB |
+| 2 | 814 | 803 | \+1.8% (+0.7, +3.0) **slower** | \+3.7 MiB |
+| 4 | 1,686 | 1,682 | \+0.9% (−1.0, +2.8) | −1.2 MiB |
+| 8 | 2,395 | 2,402 | −0.5% (−2.2, +1.2) | −0.1 MiB |
+| 10 | 2,401 | 2,430 | −0.2% (−2.3, +2.0) | \+0.6 MiB |
+| 12 | 2,570 | 2,750 | −5.8% (−7.8, −3.8) **faster** | −9.5 MiB |
+| 16 | 2,578 | 2,723 | −5.8% (−7.3, −4.2) **faster** | −7.6 MiB |
+| 20 | 2,546 | 2,695 | −6.5% (−8.7, −4.2) **faster** | −10.2 MiB |
+
+### 0.5.32 against 0.5.31: whole-output `decode_parallel`, 2026-12-17, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.32's and 0.5.31's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.31 MB/s | 0.5.32 MB/s | 0.5.32 wall over 0.5.31 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 496 | 494 | \+1.8% (−1.1, +4.8) | \+0.1 MiB |
+| 2 | 802 | 800 | \+0.2% (−1.4, +2.0) | −0.4 MiB |
+| 4 | 1,641 | 1,694 | −3.7% (−5.3, −2.0) **faster** | −0.4 MiB |
+| 8 | 2,380 | 2,422 | −1.3% (−3.5, +1.0) | \+0.9 MiB |
+| 10 | 2,363 | 2,392 | −3.2% (−7.0, +0.8) | −0.3 MiB |
+| 12 | 2,491 | 2,584 | −3.6% (−5.5, −1.7) **faster** | \+1.7 MiB |
+| 16 | 2,485 | 2,584 | −4.4% (−5.9, −2.8) **faster** | \+0.1 MiB |
+| 20 | 2,461 | 2,554 | −4.2% (−5.9, −2.5) **faster** | \+2.3 MiB |
+
+### 0.5.31 against 0.5.30: whole-output `decode_parallel`, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.31's and 0.5.30's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.30 MB/s | 0.5.31 MB/s | 0.5.31 wall over 0.5.30 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 485 | 464 | \+2.2% (−0.4, +4.8) | \+0.4 MiB |
+| 2 | 792 | 788 | −0.6% (−2.3, +1.2) | \+0.1 MiB |
+| 4 | 1,586 | 1,628 | −2.5% (−3.7, −1.2) **faster** | \+0.0 MiB |
+| 8 | 2,351 | 2,311 | \+1.4% (−0.8, +3.8) | \+0.9 MiB |
+| 10 | 2,330 | 2,321 | \+0.4% (−2.2, +3.0) | −2.3 MiB |
+| 12 | 2,368 | 2,420 | \+0.7% (−5.4, +7.1) | \+17.2 MiB |
+| 16 | 2,413 | 2,423 | −0.7% (−1.6, +0.1) | \+21.7 MiB |
+| 20 | 2,424 | 2,430 | −0.3% (−2.0, +1.4) | \+18.0 MiB |
+
+### 0.5.30 against 0.5.29: whole-output `decode_parallel`, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.30's and 0.5.29's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.29 MB/s | 0.5.30 MB/s | 0.5.30 wall over 0.5.29 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 495 | 486 | \+3.1% (+0.2, +6.0) **slower** | \+0.0 MiB |
+| 2 | 796 | 791 | \+0.9% (−1.2, +3.0) | \+0.6 MiB |
+| 4 | 1,621 | 1,612 | −0.1% (−2.0, +1.8) | −1.0 MiB |
+| 8 | 2,351 | 2,306 | \+1.3% (−0.4, +3.0) | \+0.8 MiB |
+| 10 | 2,383 | 2,351 | \+1.5% (−0.6, +3.6) | \+0.4 MiB |
+| 12 | 2,443 | 2,433 | \+1.2% (−1.8, +4.2) | −1.5 MiB |
+| 16 | 2,433 | 2,461 | −1.2% (−2.3, −0.0) **faster** | \+0.3 MiB |
+| 20 | 2,417 | 2,430 | \+0.6% (−2.1, +3.4) | \+0.1 MiB |
+
+### 0.5.29 against 0.5.28: whole-output `decode_parallel`, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.29's and 0.5.28's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | 0.5.28 MB/s | 0.5.29 MB/s | 0.5.29 wall over 0.5.28 (95% interval) | peak memory |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 489 | 493 | −1.9% (−4.4, +0.6) | −0.3 MiB |
+| 2 | 781 | 802 | −1.6% (−3.3, +0.1) | \+0.1 MiB |
+| 4 | 1,605 | 1,619 | −0.9% (−2.6, +0.8) | \+0.0 MiB |
+| 8 | 2,327 | 2,356 | −0.8% (−3.3, +1.8) | −1.7 MiB |
+| 10 | 2,354 | 2,348 | −0.2% (−1.9, +1.6) | −0.5 MiB |
+| 12 | 2,424 | 2,434 | −1.2% (−2.8, +0.4) | −0.4 MiB |
+| 16 | 2,362 | 2,444 | −2.2% (−4.1, −0.2) **faster** | −2.9 MiB |
+| 20 | 2,398 | 2,448 | −2.5% (−4.0, −0.9) **faster** | −2.8 MiB |
+
 ### 0.5.28 against 0.5.27: whole-output `decode_parallel`, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
 Whole-output decode\_parallel (Python mibz2.decompress). Two release builds: 0.5.28's and 0.5.27's own decode\_parallel, each from its own release's ab (mibz2-whole), paired round by round. Each time is ab's whole call: decode\_parallel returning its buffer and the harness hashing it, in both arms alike.
@@ -973,6 +1157,156 @@ Whole-output decode\_parallel (Python mibz2.decompress), unpinned. An in-binary 
 - **Where the gain is.** The in-memory reader runs the whole-block pool where `BzReader::parallel` would run its measured plan from ten threads (unpinned), and is `BzReader::parallel` elsewhere, so below ten threads its curves meet the reference's.
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`, RELEASING §5). These figures are never combined with the streaming reader's or `decode_parallel`'s. The records are in [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>).
+
+### 0.5.33: the public in-memory reader, 2026-12-17, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.33), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 614 | 594 | 582 | 584 | −2.0% (−5.2, +1.4) | −2.8% (−5.6, −0.0) **faster** |
+| 2 | 1,053 | 1,031 | 1,037 | 1,038 | \+1.0% (−0.8, +3.0) | −1.1% (−2.7, +0.6) |
+| 4 | 2,665 | 2,638 | 2,682 | 2,673 | \+1.5% (−1.2, +4.4) | \+0.3% (−0.8, +1.5) |
+| 8 | 4,892 | 4,778 | 4,867 | 4,834 | \+1.1% (−0.5, +2.8) | −0.5% (−1.3, +0.4) |
+| 10 | 5,001 | 4,988 | 5,097 | 5,073 | \+1.6% (+1.2, +2.1) **slower** | \+2.2% (+1.2, +3.2) **slower** |
+| 12 | 5,679 | 5,602 | 4,965 | 4,922 | −11.0% (−20.9, +0.1) | −14.2% (−17.0, −11.3) **faster** |
+| 16 | 5,685 | 5,517 | 4,967 | 5,004 | −11.8% (−16.6, −6.8) **faster** | −13.7% (−16.1, −11.2) **faster** |
+| 20 | 5,565 | 5,580 | 4,756 | 4,911 | −15.1% (−20.5, −9.5) **faster** | −14.6% (−17.4, −11.7) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 632 | 619 | 629 | 620 | \+0.0% (−1.8, +1.9) | −0.6% (−1.9, +0.8) |
+| 2 | 1,082 | 1,074 | 1,100 | 1,057 | −1.3% (−2.3, −0.3) **faster** | \+1.9% (+0.2, +3.7) **slower** |
+| 4 | 2,841 | 2,808 | 2,839 | 2,807 | \+0.2% (−0.8, +1.2) | −0.3% (−0.8, +0.2) |
+| 8 | 5,369 | 5,319 | 5,374 | 5,312 | −0.2% (−1.0, +0.6) | \+0.1% (−0.8, +1.0) |
+| 10 | 5,611 | 5,594 | 5,635 | 5,602 | \+0.2% (−0.4, +0.8) | \+0.5% (+0.2, +0.9) **slower** |
+| 12 | 6,625 | 6,399 | 5,486 | 5,494 | −15.5% (−18.2, −12.7) **faster** | −18.5% (−21.8, −15.0) **faster** |
+| 16 | 6,662 | 6,333 | 5,479 | 5,519 | −15.9% (−20.6, −11.0) **faster** | −18.9% (−21.5, −16.2) **faster** |
+| 20 | 6,662 | 6,399 | 5,590 | 5,535 | −16.2% (−20.3, −11.9) **faster** | −17.9% (−20.3, −15.3) **faster** |
+
+### 0.5.32: the public in-memory reader, 2026-12-17, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.32), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 575 | 572 | 579 | 575 | \+1.0% (−1.4, +3.6) | \+0.4% (−3.3, +4.2) |
+| 2 | 1,068 | 1,039 | 1,056 | 1,038 | \+0.7% (−1.1, +2.6) | −1.1% (−4.2, +2.2) |
+| 4 | 2,695 | 2,609 | 2,660 | 2,651 | \+1.6% (−0.6, +3.8) | −0.9% (−1.8, +0.0) |
+| 8 | 4,868 | 4,821 | 4,861 | 4,827 | \+0.2% (−0.8, +1.2) | −0.8% (−2.9, +1.3) |
+| 10 | 5,023 | 4,993 | 5,093 | 5,081 | \+1.8% (+0.9, +2.6) **slower** | \+1.3% (+0.7, +1.9) **slower** |
+| 12 | 5,603 | 5,600 | 4,993 | 4,979 | −13.3% (−18.1, −8.2) **faster** | −12.1% (−13.8, −10.4) **faster** |
+| 16 | 5,651 | 5,600 | 4,991 | 4,992 | −13.0% (−16.6, −9.3) **faster** | −10.6% (−15.8, −5.0) **faster** |
+| 20 | 5,651 | 5,625 | 5,004 | 4,962 | −14.4% (−18.3, −10.4) **faster** | −13.3% (−15.6, −11.0) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 632 | 620 | 629 | 621 | \+0.9% (−0.8, +2.7) | −1.3% (−3.8, +1.4) |
+| 2 | 1,075 | 1,066 | 1,079 | 1,070 | −0.7% (−2.2, +0.8) | \+1.1% (−0.2, +2.4) |
+| 4 | 2,867 | 2,846 | 2,877 | 2,838 | −0.2% (−1.1, +0.8) | \+0.1% (−0.9, +1.1) |
+| 8 | 5,411 | 5,358 | 5,407 | 5,344 | −1.0% (−2.5, +0.6) | −0.3% (−0.9, +0.4) |
+| 10 | 5,609 | 5,592 | 5,621 | 5,618 | \+0.3% (−0.1, +0.8) | \+0.0% (−0.6, +0.6) |
+| 12 | 6,609 | 6,328 | 5,601 | 5,563 | −14.7% (−18.0, −11.4) **faster** | −18.0% (−20.9, −15.0) **faster** |
+| 16 | 6,571 | 6,615 | 5,603 | 5,529 | −17.5% (−20.9, −13.9) **faster** | −17.5% (−21.1, −13.7) **faster** |
+| 20 | 6,577 | 6,499 | 5,587 | 5,550 | −17.5% (−21.6, −13.2) **faster** | −17.1% (−19.9, −14.2) **faster** |
+
+### 0.5.31: the public in-memory reader, 2026-12-16, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.31), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 614 | 551 | 592 | 596 | \+3.5% (−1.4, +8.7) | −1.2% (−6.3, +4.2) |
+| 2 | 1,066 | 1,043 | 1,063 | 1,046 | −0.6% (−2.5, +1.3) | \+0.3% (−1.4, +2.1) |
+| 4 | 2,524 | 2,523 | 2,510 | 2,504 | −0.3% (−1.8, +1.2) | −1.7% (−4.8, +1.6) |
+| 8 | 4,636 | 4,610 | 4,663 | 4,604 | −0.2% (−1.0, +0.7) | −1.8% (−7.6, +4.3) |
+| 10 | 4,929 | 4,903 | 5,026 | 4,994 | \+1.8% (+0.6, +3.0) **slower** | \+4.8% (−1.7, +11.8) |
+| 12 | 5,326 | 5,230 | 4,797 | 4,912 | −7.1% (−9.7, −4.3) **faster** | −10.7% (−13.8, −7.4) **faster** |
+| 16 | 5,258 | 5,003 | 4,897 | 4,955 | −3.7% (−7.8, +0.6) | −11.2% (−17.8, −4.1) **faster** |
+| 20 | 5,327 | 5,038 | 4,834 | 4,945 | −4.6% (−9.0, −0.1) **faster** | −8.6% (−10.3, −6.8) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 629 | 614 | 636 | 623 | \+0.6% (−0.5, +1.7) | \+1.4% (−0.5, +3.2) |
+| 2 | 1,087 | 1,080 | 1,078 | 1,080 | \+0.6% (−0.8, +2.0) | −0.7% (−2.6, +1.2) |
+| 4 | 2,670 | 2,649 | 2,665 | 2,638 | −0.1% (−1.3, +1.1) | −0.6% (−1.5, +0.3) |
+| 8 | 5,124 | 5,060 | 5,103 | 5,080 | \+0.6% (−0.2, +1.3) | −0.5% (−1.4, +0.4) |
+| 10 | 5,552 | 5,505 | 5,569 | 5,525 | \+0.4% (+0.0, +0.7) **slower** | \+0.4% (+0.2, +0.5) **slower** |
+| 12 | 6,273 | 5,936 | 5,514 | 5,494 | −11.7% (−15.5, −7.8) **faster** | −13.3% (−16.3, −10.1) **faster** |
+| 16 | 6,156 | 6,143 | 5,540 | 5,448 | −12.3% (−15.8, −8.7) **faster** | −11.9% (−15.1, −8.6) **faster** |
+| 20 | 6,143 | 6,135 | 5,481 | 5,488 | −11.1% (−15.0, −6.9) **faster** | −11.4% (−13.7, −9.0) **faster** |
+
+### 0.5.30: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.30), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 619 | 600 | 612 | 598 | −0.4% (−3.4, +2.6) | −1.9% (−4.4, +0.6) |
+| 2 | 1,053 | 1,032 | 1,051 | 1,044 | \+0.6% (−1.2, +2.4) | \+0.4% (−1.9, +2.8) |
+| 4 | 2,522 | 2,496 | 2,488 | 2,501 | −0.1% (−1.3, +1.0) | −1.8% (−4.8, +1.4) |
+| 8 | 4,618 | 4,602 | 4,640 | 4,561 | \+1.3% (−4.1, +6.9) | \+0.3% (−0.8, +1.5) |
+| 10 | 4,918 | 4,844 | 4,999 | 4,980 | \+5.3% (−1.3, +12.3) | \+1.8% (+0.8, +2.8) **slower** |
+| 12 | 5,284 | 5,214 | 4,960 | 4,944 | −6.7% (−11.4, −1.6) **faster** | −7.4% (−10.6, −4.1) **faster** |
+| 16 | 5,200 | 5,215 | 4,902 | 4,949 | −4.5% (−6.9, −2.0) **faster** | −7.1% (−9.9, −4.3) **faster** |
+| 20 | 5,252 | 5,117 | 4,950 | 4,866 | −8.7% (−15.3, −1.7) **faster** | −7.1% (−9.8, −4.2) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 632 | 621 | 636 | 626 | \+0.6% (−0.1, +1.4) | \+0.7% (−0.5, +1.9) |
+| 2 | 1,096 | 1,070 | 1,093 | 1,090 | \+0.4% (−1.1, +1.9) | −0.1% (−0.6, +0.5) |
+| 4 | 2,657 | 2,638 | 2,653 | 2,650 | \+0.7% (+0.0, +1.4) **slower** | −0.7% (−2.0, +0.6) |
+| 8 | 5,098 | 5,042 | 5,093 | 5,040 | −0.1% (−0.6, +0.4) | \+0.0% (−0.6, +0.6) |
+| 10 | 5,523 | 5,488 | 5,550 | 5,514 | \+0.5% (−0.0, +1.1) | \+0.7% (+0.2, +1.2) **slower** |
+| 12 | 6,131 | 6,101 | 5,539 | 5,391 | −12.9% (−17.0, −8.5) **faster** | −10.1% (−10.9, −9.3) **faster** |
+| 16 | 6,183 | 6,077 | 5,481 | 5,472 | −11.0% (−13.6, −8.3) **faster** | −11.8% (−13.9, −9.8) **faster** |
+| 20 | 6,081 | 6,113 | 5,537 | 5,476 | −13.7% (−18.1, −9.1) **faster** | −11.3% (−14.3, −8.3) **faster** |
+
+### 0.5.29: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
+
+One release build (0.5.29), its harness's in-memory arms paired round by round: each time is the reader's own span, building it over input already in memory and delivering every byte (ab's last\_byte\_s - read\_s), every byte hashed as it is delivered.
+
+**wikidata** (209,700,196 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 620 | 610 | 619 | 589 | −0.2% (−3.1, +2.6) | \+0.4% (−1.9, +2.7) |
+| 2 | 1,062 | 1,041 | 1,061 | 1,043 | −0.3% (−2.7, +2.1) | −0.7% (−2.2, +0.9) |
+| 4 | 2,540 | 2,526 | 2,538 | 2,514 | −0.0% (−1.4, +1.4) | \+0.0% (−1.5, +1.6) |
+| 8 | 4,652 | 4,618 | 4,687 | 4,618 | \+0.0% (−0.6, +0.7) | \+0.7% (−0.4, +1.9) |
+| 10 | 4,978 | 4,908 | 5,045 | 4,984 | \+4.7% (−2.1, +12.0) | \+1.2% (+0.8, +1.8) **slower** |
+| 12 | 5,372 | 5,297 | 5,029 | 4,949 | −7.9% (−12.9, −2.7) **faster** | −6.7% (−8.3, −5.1) **faster** |
+| 16 | 5,300 | 5,251 | 4,933 | 4,978 | −6.2% (−10.8, −1.3) **faster** | −4.2% (−12.7, +5.0) |
+| 20 | 5,340 | 5,212 | 4,945 | 4,947 | −6.4% (−9.9, −2.9) **faster** | −9.1% (−12.1, −5.9) **faster** |
+
+**wikidata-x4** (838,800,784 bytes of output)
+
+| threads | parallel\_in\_memory, lent MB/s | parallel\_in\_memory, Read MB/s | BzReader::parallel, lent MB/s | BzReader::parallel, Read MB/s | in-memory over reference, Read (95%) | in-memory over reference, lent (95%) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 635 | 625 | 636 | 620 | \+0.7% (−1.3, +2.7) | −0.1% (−2.4, +2.3) |
+| 2 | 1,078 | 1,074 | 1,090 | 1,085 | \+1.2% (−0.9, +3.3) | \+1.4% (−0.1, +2.9) |
+| 4 | 2,674 | 2,673 | 2,696 | 2,655 | −0.8% (−1.6, +0.1) | \+0.5% (−0.5, +1.5) |
+| 8 | 5,113 | 5,089 | 5,118 | 5,096 | \+0.5% (−0.4, +1.3) | \+0.3% (−0.7, +1.3) |
+| 10 | 5,556 | 5,528 | 5,586 | 5,540 | \+0.1% (−0.2, +0.4) | \+0.4% (+0.0, +0.8) **slower** |
+| 12 | 6,164 | 6,105 | 5,571 | 5,461 | −9.9% (−11.8, −8.0) **faster** | −12.3% (−15.4, −9.0) **faster** |
+| 16 | 6,237 | 5,875 | 5,555 | 5,494 | −10.8% (−14.8, −6.6) **faster** | −12.5% (−14.8, −10.0) **faster** |
+| 20 | 6,293 | 6,132 | 5,532 | 5,504 | −12.2% (−16.6, −7.6) **faster** | −14.3% (−17.6, −10.9) **faster** |
 
 ### 0.5.28: the public in-memory reader, 2026-12-15, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (release run)
 
@@ -1072,6 +1406,34 @@ With no releases named, it compares the newest release tag with the one before i
 ## What changed, release by release
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
+
+### 0.5.33
+
+17 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0533---2026-12-17>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33>)
+
+A decoder release: Wikidata whole-output `decode_parallel` on the i9-10900K takes about 9% less API time at ten or more unpinned threads, from a deferred interval tour that learns each block's length early.
+
+### 0.5.32
+
+17 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0532---2026-12-17>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.31...v0.5.32>)
+
+### 0.5.31
+
+16 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0531---2026-12-16>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.30...v0.5.31>)
+
+### 0.5.30
+
+15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0530---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.29...v0.5.30>)
+
+- Less time and memory at five threads. On Wikidata with five threads pinned to five cores of an Intel i9-10900K, decoding took 72 ms, down from 111 ms in 0.5.29.
+
+### 0.5.29
+
+15 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0529---2026-12-15>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.28...v0.5.29>)
+
+- Faster multi-thread decoding and lower peak memory. The decoder moves each block's symbols from the scanner to its workers at one byte each instead of two, and Python's whole-output calls fill their result with several threads.
+
+**Changes:** Symbols travel from scanner to workers at one byte each ([\#3399](<https://github.com/lmmx/mibz2/pull/3399>)).
 
 ### 0.5.28
 
@@ -1657,11 +2019,11 @@ mibz2 beside other bzip2 decoders on master's latest recorded commit, decoded in
 
 Not included: `bzip2 -dc` and Python's `bz2` module, which are libbzip2 itself (its arm stands for them); and bz2k, mibz2's own prototype, which it replaced.
 
-The latest record: [`8bd575c`](<https://github.com/lmmx/mibz2/commit/8bd575c0670bbfc889a126acad87c618c3c8d850>) (2026-12-15).
+The latest record: [`26e1ba2`](<https://github.com/lmmx/mibz2/commit/26e1ba219a82c79abcab3ed7cc1bb60e61975958>) (2026-12-17).
 
-**mibz2 against pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs, bz2ngrs and bz2ng**: 10 rounds on one runner · [run](<https://github.com/lmmx/mibz2/actions/runs/49520098827>)
+**mibz2 against pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs, libbzip2, libbz2-rs, bz2ngrs and bz2ng**: 10 rounds on one runner · [run](<https://github.com/lmmx/mibz2/actions/runs/50174431434>)
 
-AMD EPYC 9V45 96-Core Processor, 4 cores · rustc 1.99.1 (58cf8f9c3 2026-10-13) · bench 3.9.0
+Intel(R) Xeon(R) 6975P-C, 4 cores · rustc 1.99.1 (58cf8f9c3 2026-10-13) · bench 3.10.0
 
 Each round decodes every corpus once with each decoder at each thread count (`ab run`), their order rotated round to round. **Against mibz2** is the decoder's wall (or CPU, or peak RSS) over mibz2's: the geometric mean of the rounds' paired ratios and its 95% interval; above 1, mibz2 is faster (or leaner). 1-thread runs are pinned to one CPU.
 
@@ -1671,79 +2033,79 @@ Block-parallel: pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs. Single-threaded (�
 
 | corpus | threads | mibz2 wall (median) | mibz2 MB/s | mibz2 c/B | pbz2 | lbzip2 | indexed\_bzip2 | fbz | lbzip2-rs | libbzip2 ¹ | libbz2-rs ¹ | bz2ngrs ¹ | bz2ng ¹ | same bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 0.229 s | 916 | 4.8 | 3.82× (3.80–3.85) | 9.32× (9.19–9.44) | 9.68× (9.58–9.79) | 11.05× (10.90–11.20) | 9.99× (9.82–10.15) | 10.22× (10.04–10.41) | 9.66× (9.49–9.83) | 2.94× (2.88–3.00) | 3.38× (3.30–3.45) | yes |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 0.158 s | 1,328 | 6.3 | 3.16× (2.95–3.38) | 7.11× (6.72–7.53) | 8.29× (7.82–8.79) | 8.47× (7.93–9.05) | 7.58× (7.14–8.04) | 14.36× (13.55–15.23) | 13.57× (12.83–14.36) | 4.13× (3.89–4.39) | 4.74× (4.49–5.01) | yes |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 0.132 s | 1,589 | 9.7 | 3.07× (2.98–3.16) | 5.07× (4.94–5.20) | 6.52× (6.28–6.76) | 6.11× (5.96–6.25) | 6.31× (6.10–6.53) | 17.80× (17.39–18.23) | 16.83× (16.50–17.16) | 5.12× (4.99–5.26) | 5.88× (5.74–6.03) | yes |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 0.013 s | 1,600 | 3.0 | 0.65× (0.64–0.66) | 4.11× (4.05–4.16) | 5.06× (4.99–5.13) | 4.22× (4.19–4.26) | 7.60× (7.51–7.70) | 3.21× (3.16–3.27) | 3.22× (3.16–3.28) | 1.14× (1.11–1.17) | 2.46× (2.43–2.50) | yes |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 0.015 s | 1,324 | 3.8 | 0.53× (0.46–0.61) | 2.85× (2.64–3.07) | 5.56× (5.37–5.76) | 3.53× (3.42–3.64) | 6.11× (5.93–6.30) | 2.65× (2.57–2.73) | 2.66× (2.57–2.75) | 0.94× (0.90–0.98) | 2.04× (1.97–2.11) | yes |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 0.015 s | 1,316 | 3.7 | 0.49× (0.48–0.51) | 2.85× (2.53–3.21) | 6.01× (5.24–6.88) | 3.59× (3.33–3.87) | 6.07× (5.90–6.25) | 2.60× (2.51–2.68) | 2.61× (2.51–2.70) | 0.92× (0.89–0.96) | 1.99× (1.93–2.06) | yes |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 0.016 s | 1,214 | 3.9 | 3.43× (3.38–3.48) | 4.30× (4.13–4.46) | 5.09× (4.95–5.25) | 5.28× (5.20–5.36) | 6.72× (6.16–7.33) | 3.66× (3.50–3.82) | 2.98× (2.93–3.04) | 2.47× (2.44–2.51) | 3.79× (3.72–3.86) | yes |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 0.012 s | 1,613 | 5.4 | 2.61× (2.23–3.06) | 3.36× (3.25–3.47) | 4.50× (4.19–4.84) | 4.15× (3.77–4.56) | 6.53× (5.78–7.38) | 4.71× (4.35–5.10) | 3.84× (3.58–4.12) | 3.18× (2.97–3.41) | 4.87× (4.53–5.25) | yes |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 0.014 s | 1,356 | 10.5 | 1.85× (1.71–2.00) | 2.19× (2.00–2.40) | 3.06× (2.82–3.32) | 2.44× (2.24–2.66) | 4.92× (4.55–5.32) | 4.08× (3.72–4.48) | 3.33× (3.05–3.63) | 2.76× (2.53–3.00) | 4.23× (3.88–4.60) | yes |
-| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 0.076 s | 106 | 41.7 | 1.51× (1.51–1.52) | 3.37× (3.31–3.43) | 2.99× (2.93–3.05) | 2.98× (2.93–3.03) | 3.37× (3.31–3.42) | 3.78× (3.74–3.83) | 3.82× (3.79–3.84) | 1.46× (1.44–1.48) | 1.63× (1.60–1.67) | yes |
-| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 0.046 s | 174 | 45.8 | 1.46× (1.44–1.49) | 3.25× (3.11–3.40) | 2.99× (2.91–3.06) | 3.74× (3.62–3.86) | 3.53× (3.45–3.62) | 6.25× (6.10–6.41) | 6.31× (6.17–6.45) | 2.41× (2.36–2.47) | 2.70× (2.63–2.77) | yes |
-| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 0.036 s | 222 | 60.6 | 1.51× (1.46–1.57) | 3.00× (2.78–3.24) | 2.81× (2.70–2.91) | 3.30× (3.21–3.39) | 3.76× (3.55–3.97) | 7.92× (7.71–8.14) | 7.99× (7.79–8.19) | 3.06× (2.96–3.15) | 3.42× (3.30–3.54) | yes |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 0.080 s | 121 | 36.5 | 1.62× (1.59–1.64) | 4.04× (3.88–4.21) | 3.30× (3.23–3.37) | 3.32× (3.25–3.40) | 3.77× (3.72–3.83) | 4.73× (4.62–4.84) | 5.12× (5.02–5.22) | 1.74× (1.70–1.78) | 1.97× (1.93–2.01) | yes |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 0.049 s | 195 | 41.9 | 1.46× (1.24–1.72) | 3.48× (2.96–4.09) | 2.97× (2.70–3.26) | 4.17× (3.71–4.68) | 3.52× (3.18–3.91) | 7.26× (6.53–8.06) | 7.86× (7.10–8.71) | 2.67× (2.41–2.97) | 3.02× (2.73–3.35) | yes |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 0.040 s | 241 | 57.0 | 1.61× (1.58–1.64) | 3.14× (2.94–3.37) | 2.88× (2.77–3.00) | 3.95× (3.81–4.09) | 3.66× (3.60–3.73) | 9.52× (9.29–9.75) | 10.32× (10.06–10.59) | 3.51× (3.42–3.60) | 3.97× (3.88–4.06) | yes |
-| `runs` (38 kB → 10 MB, 263.2×) | 1 | 0.008 s | 1,266 | 4.0 | 0.75× (0.74–0.76) | 3.91× (3.83–4.00) | 5.43× (5.30–5.56) | 3.96× (3.70–4.24) | 8.69× (8.57–8.81) | 2.86× (2.80–2.93) | 2.87× (2.82–2.93) | 1.19× (1.17–1.21) | 2.62× (2.56–2.67) | yes |
-| `runs` (38 kB → 10 MB, 263.2×) | 2 | 0.010 s | 990 | 5.3 | 0.51× (0.50–0.52) | 3.05× (3.00–3.09) | 5.15× (4.93–5.37) | 2.98× (2.94–3.03) | 6.63× (6.48–6.79) | 2.23× (2.19–2.26) | 2.23× (2.21–2.26) | 0.93× (0.92–0.94) | 2.03× (2.01–2.06) | yes |
-| `runs` (38 kB → 10 MB, 263.2×) | 4 | 0.010 s | 962 | 5.4 | 0.50× (0.49–0.50) | 2.96× (2.91–3.00) | 4.97× (4.78–5.17) | 2.93× (2.87–2.99) | 6.55× (6.41–6.68) | 2.16× (2.13–2.18) | 2.17× (2.14–2.19) | 0.90× (0.88–0.91) | 1.97× (1.94–2.00) | yes |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 0.035 s | 450 | 10.0 | 2.33× (2.25–2.40) | 5.23× (5.08–5.39) | 5.66× (5.44–5.89) | 5.95× (5.77–6.14) | 6.31× (6.10–6.54) | 6.22× (6.01–6.44) | 5.91× (5.75–6.07) | 1.99× (1.93–2.04) | 2.27× (2.21–2.33) | yes |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 0.027 s | 586 | 14.2 | 1.76× (1.60–1.93) | 3.79× (3.56–4.03) | 4.69× (4.29–5.14) | 5.01× (4.66–5.40) | 5.17× (4.90–5.46) | 8.02× (7.49–8.59) | 7.61× (7.19–8.05) | 2.56× (2.42–2.71) | 2.93× (2.76–3.10) | yes |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 0.025 s | 644 | 22.6 | 1.57× (1.52–1.62) | 2.85× (2.70–3.01) | 3.85× (3.69–4.02) | 4.05× (3.96–4.14) | 4.61× (4.53–4.70) | 9.01× (8.63–9.41) | 8.55× (8.33–8.78) | 2.88× (2.79–2.97) | 3.29× (3.18–3.40) | yes |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 0.275 s | 761 | 4.4 | 4.89× (4.87–4.91) | 11.26× (11.21–11.31) | 11.95× (11.90–12.00) | 13.26× (13.19–13.33) | 12.03× (11.98–12.07) | 12.56× (12.51–12.61) | 12.21× (12.13–12.28) | 3.86× (3.84–3.87) | 3.44× (3.42–3.46) | yes |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 0.216 s | 971 | 6.7 | 3.46× (3.38–3.54) | 7.55× (7.48–7.63) | 9.02× (8.94–9.10) | 9.02× (8.93–9.12) | 8.16× (8.10–8.23) | 16.06× (15.95–16.16) | 15.60× (15.50–15.70) | 4.93× (4.89–4.97) | 4.39× (4.35–4.43) | yes |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 0.112 s | 1,870 | 6.2 | 5.56× (5.43–5.68) | 10.16× (9.90–10.42) | 12.07× (11.85–12.29) | 11.85× (11.61–12.10) | 11.62× (11.37–11.88) | 30.49× (29.83–31.17) | 29.63× (28.95–30.32) | 9.36× (9.16–9.56) | 8.34× (8.15–8.54) | yes |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 0.015 s | 1,370 | 2.7 | 0.69× (0.67–0.71) | 3.50× (3.43–3.56) | 4.98× (4.89–5.08) | 4.18× (4.05–4.32) | 7.19× (7.07–7.30) | 3.14× (3.09–3.20) | 3.18× (3.12–3.24) | 1.25× (1.22–1.28) | 1.41× (1.39–1.44) | yes |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 0.017 s | 1,153 | 3.2 | 0.53× (0.52–0.54) | 2.98× (2.92–3.05) | 6.03× (5.89–6.16) | 3.58× (3.50–3.65) | 6.04× (5.88–6.20) | 2.68× (2.63–2.74) | 2.71× (2.65–2.77) | 1.07× (1.05–1.08) | 1.21× (1.18–1.23) | yes |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 0.018 s | 1,146 | 3.2 | 0.52× (0.52–0.53) | 2.93× (2.88–2.98) | 5.92× (5.81–6.02) | 3.50× (3.43–3.56) | 5.98× (5.87–6.10) | 2.63× (2.59–2.67) | 2.66× (2.62–2.70) | 1.04× (1.02–1.07) | 1.18× (1.16–1.20) | yes |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 0.028 s | 693 | 5.1 | 2.78× (2.74–2.83) | 3.60× (3.56–3.65) | 4.36× (4.31–4.42) | 4.67× (4.60–4.73) | 5.15× (5.09–5.21) | 3.46× (3.41–3.50) | 3.15× (3.11–3.19) | 2.19× (2.14–2.23) | 2.23× (2.14–2.32) | yes |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 0.019 s | 1,026 | 6.3 | 2.30× (2.10–2.52) | 3.33× (2.88–3.86) | 4.42× (3.92–4.97) | 3.79× (3.50–4.11) | 5.20× (4.79–5.65) | 4.97× (4.59–5.38) | 4.53× (4.17–4.92) | 3.15× (2.91–3.40) | 3.20× (2.88–3.57) | yes |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 0.018 s | 1,110 | 11.1 | 2.10× (2.03–2.17) | 2.31× (2.20–2.43) | 3.26× (3.01–3.52) | 2.75× (2.68–2.83) | 4.72× (4.54–4.90) | 5.49× (5.32–5.67) | 5.01× (4.84–5.17) | 3.48× (3.36–3.60) | 3.54× (3.32–3.78) | yes |
+| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 0.100 s | 80 | 42.2 | 1.55× (1.55–1.56) | 3.45× (3.44–3.47) | 3.16× (3.11–3.22) | 3.20× (3.19–3.21) | 3.55× (3.53–3.57) | 3.91× (3.89–3.93) | 4.04× (4.03–4.06) | 1.42× (1.41–1.43) | 1.42× (1.41–1.42) | yes |
+| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 0.058 s | 137 | 44.8 | 1.60× (1.43–1.79) | 3.43× (3.19–3.70) | 3.39× (3.16–3.63) | 4.28× (3.93–4.67) | 3.79× (3.71–3.88) | 6.73× (6.59–6.87) | 6.96× (6.82–7.11) | 2.45× (2.39–2.51) | 2.44× (2.39–2.49) | yes |
+| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 0.047 s | 171 | 61.2 | 1.67× (1.61–1.73) | 3.31× (3.20–3.42) | 3.08× (3.00–3.17) | 3.82× (3.68–3.96) | 3.88× (3.76–4.00) | 8.27× (8.03–8.51) | 8.55× (8.30–8.81) | 3.01× (2.93–3.09) | 3.00× (2.91–3.09) | yes |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 0.115 s | 83 | 40.5 | 1.54× (1.53–1.55) | 3.69× (3.67–3.71) | 3.11× (3.08–3.13) | 3.25× (3.23–3.27) | 3.67× (3.65–3.69) | 4.46× (4.43–4.48) | 4.76× (4.74–4.78) | 1.59× (1.59–1.60) | 1.67× (1.66–1.68) | yes |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 0.065 s | 149 | 43.1 | 1.51× (1.47–1.55) | 3.70× (3.54–3.87) | 3.31× (3.24–3.38) | 4.42× (4.32–4.52) | 3.87× (3.79–3.96) | 7.93× (7.76–8.11) | 8.48× (8.29–8.67) | 2.84× (2.78–2.90) | 2.97× (2.90–3.03) | yes |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 0.054 s | 177 | 59.3 | 1.66× (1.61–1.72) | 3.43× (3.35–3.51) | 3.12× (3.06–3.19) | 4.16× (4.06–4.28) | 3.76× (3.68–3.85) | 9.56× (9.34–9.79) | 10.22× (9.99–10.47) | 3.42× (3.34–3.51) | 3.58× (3.49–3.66) | yes |
+| `runs` (38 kB → 10 MB, 263.2×) | 1 | 0.009 s | 1,093 | 3.6 | 0.82× (0.80–0.83) | 3.36× (3.31–3.41) | 4.63× (4.56–4.70) | 3.76× (3.71–3.82) | 8.21× (8.08–8.35) | 2.88× (2.84–2.92) | 2.93× (2.88–2.97) | 1.23× (1.20–1.25) | 1.15× (1.12–1.18) | yes |
+| `runs` (38 kB → 10 MB, 263.2×) | 2 | 0.012 s | 855 | 4.7 | 0.52× (0.51–0.53) | 2.65× (2.60–2.71) | 5.40× (5.29–5.51) | 3.01× (2.95–3.08) | 6.51× (6.37–6.65) | 2.27× (2.23–2.32) | 2.31× (2.26–2.36) | 0.97× (0.95–0.99) | 0.91× (0.88–0.94) | yes |
+| `runs` (38 kB → 10 MB, 263.2×) | 4 | 0.012 s | 848 | 4.6 | 0.52× (0.51–0.53) | 2.63× (2.59–2.66) | 5.14× (4.84–5.45) | 3.00× (2.94–3.06) | 6.43× (6.29–6.57) | 2.24× (2.21–2.28) | 2.28× (2.24–2.32) | 0.96× (0.93–0.98) | 0.90× (0.88–0.92) | yes |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 0.052 s | 307 | 11.2 | 2.33× (2.32–2.34) | 4.91× (4.90–4.93) | 5.56× (5.50–5.61) | 5.66× (5.64–5.68) | 5.76× (5.74–5.78) | 5.93× (5.90–5.96) | 5.81× (5.79–5.82) | 1.88× (1.87–1.88) | 1.77× (1.76–1.77) | yes |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 0.036 s | 440 | 14.3 | 1.84× (1.63–2.08) | 3.90× (3.70–4.12) | 4.82× (4.46–5.22) | 4.85× (4.47–5.25) | 4.89× (4.50–5.32) | 8.16× (7.52–8.85) | 7.98× (7.35–8.67) | 2.58× (2.37–2.80) | 2.43× (2.24–2.64) | yes |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 0.030 s | 525 | 22.5 | 1.92× (1.88–1.95) | 3.44× (3.38–3.51) | 4.46× (4.30–4.63) | 4.66× (4.60–4.73) | 4.87× (4.78–4.96) | 10.10× (9.92–10.28) | 9.88× (9.72–10.04) | 3.19× (3.14–3.25) | 3.01× (2.96–3.06) | yes |
 
 ## CPU time against mibz2
 
 | corpus | threads | pbz2 | lbzip2 | indexed\_bzip2 | fbz | lbzip2-rs | libbzip2 ¹ | libbz2-rs ¹ | bz2ngrs ¹ | bz2ng ¹ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 3.80× (3.78–3.83) | 9.24× (9.11–9.38) | 9.60× (9.50–9.71) | 10.98× (10.82–11.14) | 9.92× (9.76–10.10) | 10.15× (9.97–10.34) | 9.60× (9.42–9.78) | 2.93× (2.87–2.98) | 3.34× (3.26–3.41) |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 2.96× (2.93–2.99) | 7.28× (7.15–7.41) | 7.63× (7.50–7.77) | 8.91× (8.76–9.06) | 7.62× (7.53–7.70) | 7.70× (7.62–7.78) | 7.28× (7.16–7.39) | 2.22× (2.16–2.27) | 2.53× (2.49–2.57) |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 2.85× (2.80–2.90) | 5.47× (5.34–5.61) | 6.01× (5.85–6.17) | 6.67× (6.58–6.76) | 5.96× (5.80–6.12) | 4.98× (4.90–5.06) | 4.70× (4.66–4.75) | 1.43× (1.40–1.47) | 1.64× (1.60–1.67) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 0.70× (0.69–0.72) | 3.50× (3.42–3.58) | 4.45× (4.36–4.54) | 3.93× (3.89–3.96) | 6.99× (6.89–7.09) | 3.02× (2.96–3.08) | 3.01× (2.95–3.07) | 1.13× (1.10–1.16) | 2.16× (2.12–2.20) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 0.57× (0.51–0.64) | 2.70× (2.61–2.80) | 4.68× (4.56–4.80) | 3.18× (3.10–3.26) | 5.41× (5.28–5.55) | 2.39× (2.33–2.46) | 2.39× (2.32–2.46) | 0.89× (0.86–0.93) | 1.71× (1.67–1.75) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 0.52× (0.50–0.53) | 2.95× (2.70–3.22) | 5.09× (4.57–5.68) | 3.28× (3.05–3.54) | 5.44× (5.31–5.58) | 2.39× (2.32–2.45) | 2.38× (2.30–2.46) | 0.89× (0.86–0.92) | 1.71× (1.66–1.76) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 3.25× (3.20–3.29) | 3.70× (3.56–3.85) | 4.36× (4.29–4.43) | 4.97× (4.89–5.05) | 6.30× (5.77–6.88) | 3.47× (3.33–3.62) | 2.84× (2.79–2.89) | 2.36× (2.33–2.40) | 3.23× (3.15–3.31) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 2.64× (2.26–3.08) | 2.91× (2.73–3.10) | 3.35× (3.28–3.42) | 3.76× (3.68–3.84) | 4.62× (4.14–5.15) | 2.48× (2.39–2.57) | 2.02× (1.98–2.07) | 1.68× (1.65–1.72) | 2.30× (2.23–2.38) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 2.08× (1.99–2.17) | 1.92× (1.84–1.99) | 2.28× (2.18–2.38) | 2.31× (2.17–2.46) | 2.61× (2.49–2.73) | 1.27× (1.20–1.35) | 1.04× (1.00–1.08) | 0.87× (0.83–0.91) | 1.18× (1.12–1.25) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 1.51× (1.50–1.51) | 3.26× (3.20–3.33) | 2.90× (2.86–2.95) | 2.95× (2.90–3.00) | 3.33× (3.28–3.38) | 3.74× (3.70–3.78) | 3.77× (3.75–3.79) | 1.45× (1.43–1.48) | 1.58× (1.56–1.60) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 1.43× (1.41–1.45) | 3.10× (3.03–3.17) | 2.67× (2.63–2.70) | 3.47× (3.44–3.51) | 3.06× (3.03–3.10) | 3.38× (3.32–3.43) | 3.40× (3.35–3.46) | 1.31× (1.29–1.34) | 1.43× (1.41–1.45) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 1.59× (1.56–1.62) | 2.86× (2.75–2.97) | 2.39× (2.34–2.44) | 3.14× (3.10–3.17) | 3.01× (2.88–3.14) | 2.55× (2.52–2.58) | 2.57× (2.54–2.60) | 0.99× (0.97–1.01) | 1.08× (1.07–1.09) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 1.61× (1.58–1.63) | 3.95× (3.80–4.12) | 3.19× (3.13–3.25) | 3.29× (3.21–3.36) | 3.73× (3.67–3.78) | 4.67× (4.56–4.78) | 5.05× (4.96–5.16) | 1.73× (1.69–1.77) | 1.89× (1.85–1.92) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 1.43× (1.30–1.58) | 3.38× (3.05–3.75) | 2.75× (2.50–3.03) | 3.91× (3.47–4.41) | 3.20× (2.89–3.54) | 3.93× (3.53–4.37) | 4.25× (3.84–4.71) | 1.45× (1.31–1.61) | 1.59× (1.43–1.75) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 1.71× (1.64–1.78) | 3.24× (3.13–3.34) | 2.45× (2.39–2.50) | 3.49× (3.38–3.60) | 3.14× (3.09–3.19) | 3.01× (2.92–3.10) | 3.26× (3.17–3.35) | 1.11× (1.09–1.14) | 1.21× (1.18–1.25) |
-| `runs` (38 kB → 10 MB, 263.2×) | 1 | 0.80× (0.79–0.82) | 3.08× (3.03–3.14) | 4.06× (3.98–4.15) | 3.57× (3.32–3.85) | 7.62× (7.47–7.78) | 2.64× (2.57–2.70) | 2.62× (2.56–2.69) | 1.17× (1.14–1.20) | 1.82× (1.78–1.87) |
-| `runs` (38 kB → 10 MB, 263.2×) | 2 | 0.56× (0.55–0.57) | 2.27× (2.14–2.40) | 3.77× (3.70–3.84) | 2.62× (2.57–2.67) | 5.56× (5.41–5.70) | 1.95× (1.92–1.98) | 1.94× (1.90–1.97) | 0.86× (0.85–0.88) | 1.35× (1.33–1.36) |
-| `runs` (38 kB → 10 MB, 263.2×) | 4 | 0.53× (0.52–0.54) | 2.34× (2.31–2.38) | 3.72× (3.65–3.79) | 2.65× (2.59–2.71) | 5.66× (5.55–5.78) | 1.95× (1.93–1.98) | 1.94× (1.91–1.97) | 0.86× (0.85–0.88) | 1.35× (1.32–1.37) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 2.27× (2.18–2.37) | 4.94× (4.79–5.10) | 5.37× (5.12–5.63) | 5.76× (5.54–5.98) | 6.10× (5.85–6.37) | 6.02× (5.77–6.28) | 5.70× (5.50–5.91) | 1.94× (1.88–2.02) | 2.15× (2.08–2.23) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 1.80× (1.65–1.96) | 3.72× (3.66–3.78) | 4.12× (4.06–4.18) | 4.81× (4.74–4.88) | 4.48× (4.43–4.53) | 4.33× (4.19–4.47) | 4.10× (4.05–4.15) | 1.40× (1.38–1.42) | 1.55× (1.53–1.57) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 1.68× (1.64–1.72) | 2.83× (2.77–2.90) | 3.13× (3.08–3.18) | 3.53× (3.47–3.59) | 3.42× (3.35–3.49) | 2.71× (2.63–2.78) | 2.56× (2.53–2.60) | 0.87× (0.86–0.89) | 0.97× (0.95–0.99) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 4.87× (4.85–4.88) | 11.18× (11.13–11.23) | 11.87× (11.82–11.91) | 13.19× (13.11–13.26) | 11.96× (11.91–12.01) | 12.49× (12.44–12.54) | 12.14× (12.06–12.21) | 3.84× (3.82–3.85) | 3.40× (3.38–3.42) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 3.27× (3.24–3.29) | 7.62× (7.53–7.70) | 8.33× (8.26–8.41) | 9.09× (9.03–9.15) | 7.90× (7.84–7.96) | 8.16× (8.10–8.22) | 7.93× (7.87–7.99) | 2.51× (2.49–2.53) | 2.22× (2.20–2.24) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 5.77× (5.71–5.83) | 11.75× (11.63–11.87) | 12.55× (12.37–12.72) | 13.71× (13.52–13.89) | 12.25× (12.09–12.40) | 8.97× (8.85–9.08) | 8.71× (8.61–8.82) | 2.76× (2.72–2.79) | 2.44× (2.41–2.47) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 0.72× (0.71–0.73) | 3.16× (3.11–3.21) | 4.24× (4.17–4.32) | 3.84× (3.73–3.96) | 6.54× (6.44–6.63) | 2.92× (2.87–2.97) | 2.95× (2.90–3.00) | 1.22× (1.19–1.25) | 0.90× (0.88–0.91) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 0.57× (0.56–0.58) | 2.70× (2.64–2.76) | 5.18× (5.05–5.31) | 3.26× (3.19–3.33) | 5.44× (5.29–5.58) | 2.46× (2.41–2.51) | 2.48× (2.43–2.54) | 1.03× (1.02–1.04) | 0.75× (0.74–0.77) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 0.55× (0.55–0.56) | 3.04× (2.95–3.13) | 5.21× (5.10–5.33) | 3.25× (3.20–3.30) | 5.47× (5.37–5.57) | 2.46× (2.42–2.50) | 2.49× (2.45–2.52) | 1.03× (1.01–1.05) | 0.75× (0.74–0.77) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 2.68× (2.63–2.73) | 3.32× (3.27–3.36) | 3.88× (3.83–3.93) | 4.45× (4.39–4.51) | 4.91× (4.84–4.97) | 3.31× (3.27–3.36) | 3.02× (2.99–3.06) | 2.12× (2.07–2.16) | 2.05× (2.02–2.08) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 2.39× (2.34–2.44) | 2.91× (2.82–3.00) | 3.45× (3.38–3.52) | 3.70× (3.62–3.78) | 4.08× (3.99–4.18) | 2.68× (2.62–2.74) | 2.45× (2.39–2.51) | 1.71× (1.66–1.76) | 1.66× (1.61–1.71) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 2.16× (2.10–2.23) | 1.95× (1.91–2.00) | 2.44× (2.36–2.51) | 2.40× (2.33–2.47) | 2.52× (2.45–2.58) | 1.52× (1.48–1.56) | 1.39× (1.35–1.43) | 0.97× (0.94–1.01) | 0.94× (0.91–0.97) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 1.54× (1.54–1.55) | 3.35× (3.33–3.36) | 3.08× (3.01–3.14) | 3.17× (3.16–3.18) | 3.51× (3.49–3.53) | 3.86× (3.84–3.88) | 3.99× (3.97–4.01) | 1.41× (1.40–1.43) | 1.39× (1.38–1.40) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 1.51× (1.51–1.52) | 3.31× (3.29–3.33) | 3.02× (3.00–3.05) | 3.85× (3.83–3.88) | 3.38× (3.36–3.40) | 3.63× (3.62–3.65) | 3.76× (3.74–3.77) | 1.33× (1.32–1.34) | 1.31× (1.30–1.31) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 1.74× (1.66–1.82) | 3.34× (3.19–3.49) | 2.85× (2.77–2.93) | 3.69× (3.58–3.80) | 3.33× (3.23–3.44) | 2.64× (2.56–2.72) | 2.73× (2.65–2.82) | 0.97× (0.94–1.00) | 0.95× (0.92–0.98) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 1.53× (1.52–1.54) | 3.60× (3.59–3.62) | 3.05× (3.04–3.05) | 3.22× (3.20–3.24) | 3.63× (3.61–3.65) | 4.40× (4.38–4.42) | 4.71× (4.69–4.73) | 1.59× (1.58–1.59) | 1.59× (1.59–1.60) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 1.49× (1.45–1.53) | 3.54× (3.45–3.64) | 3.01× (2.94–3.09) | 4.08× (3.97–4.18) | 3.46× (3.37–3.55) | 4.11× (4.00–4.21) | 4.39× (4.28–4.51) | 1.48× (1.44–1.52) | 1.48× (1.45–1.52) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 1.80× (1.76–1.85) | 3.63× (3.55–3.72) | 2.77× (2.70–2.85) | 3.84× (3.78–3.90) | 3.36× (3.30–3.43) | 2.96× (2.91–3.02) | 3.17× (3.11–3.23) | 1.07× (1.05–1.09) | 1.07× (1.05–1.09) |
+| `runs` (38 kB → 10 MB, 263.2×) | 1 | 0.85× (0.83–0.86) | 2.84× (2.81–2.88) | 3.93× (3.88–3.98) | 3.34× (3.30–3.39) | 7.10× (6.98–7.23) | 2.60× (2.57–2.63) | 2.63× (2.59–2.67) | 1.19× (1.17–1.21) | 0.87× (0.86–0.88) |
+| `runs` (38 kB → 10 MB, 263.2×) | 2 | 0.57× (0.56–0.59) | 2.18× (2.13–2.23) | 4.19× (4.10–4.28) | 2.68× (2.62–2.74) | 5.57× (5.44–5.70) | 2.02× (1.98–2.06) | 2.04× (2.00–2.09) | 0.93× (0.90–0.95) | 0.68× (0.66–0.69) |
+| `runs` (38 kB → 10 MB, 263.2×) | 4 | 0.55× (0.54–0.57) | 2.57× (2.49–2.64) | 4.16× (4.07–4.26) | 2.73× (2.67–2.80) | 5.64× (5.51–5.78) | 2.05× (2.01–2.08) | 2.07× (2.03–2.11) | 0.94× (0.92–0.96) | 0.69× (0.67–0.70) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 2.29× (2.28–2.29) | 4.71× (4.69–4.73) | 5.36× (5.35–5.38) | 5.52× (5.50–5.54) | 5.61× (5.60–5.63) | 5.78× (5.75–5.81) | 5.66× (5.64–5.67) | 1.85× (1.84–1.86) | 1.72× (1.71–1.73) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 1.87× (1.85–1.88) | 3.86× (3.81–3.92) | 4.57× (4.52–4.63) | 4.85× (4.79–4.90) | 4.47× (4.42–4.52) | 4.50× (4.45–4.54) | 4.40× (4.35–4.45) | 1.44× (1.43–1.45) | 1.34× (1.33–1.35) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 1.94× (1.91–1.97) | 3.30× (3.20–3.40) | 3.69× (3.63–3.75) | 4.00× (3.92–4.08) | 3.73× (3.67–3.80) | 2.85× (2.80–2.90) | 2.79× (2.74–2.84) | 0.91× (0.90–0.93) | 0.85× (0.83–0.87) |
 
 ## Peak RSS against mibz2
 
 | corpus | threads | mibz2 peak RSS | pbz2 | lbzip2 | indexed\_bzip2 | fbz | lbzip2-rs | libbzip2 ¹ | libbz2-rs ¹ | bz2ngrs ¹ | bz2ng ¹ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 16 MB | 0.54× (0.54–0.54) | 0.57× (0.55–0.59) | 1.69× (1.68–1.69) | 1.38× (1.36–1.40) | 19.06× (19.00–19.11) | 0.47× (0.47–0.47) | 0.50× (0.49–0.50) | 0.74× (0.73–0.75) | 0.37× (0.37–0.37) |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 54 MB | 0.36× (0.35–0.37) | 0.49× (0.40–0.60) | 0.72× (0.69–0.74) | 0.62× (0.61–0.64) | 5.82× (5.64–6.00) | 0.14× (0.14–0.15) | 0.15× (0.15–0.16) | 0.23× (0.22–0.23) | 0.11× (0.11–0.12) |
-| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 84 MB | 0.36× (0.35–0.38) | 0.63× (0.53–0.74) | 0.64× (0.62–0.66) | 0.57× (0.54–0.59) | 3.72× (3.59–3.86) | 0.09× (0.09–0.09) | 0.10× (0.09–0.10) | 0.14× (0.14–0.15) | 0.07× (0.07–0.07) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 30 MB | 0.32× (0.31–0.32) | 0.20× (0.20–0.20) | 0.91× (0.91–0.92) | 0.91× (0.91–0.92) | 4.82× (4.80–4.83) | 0.30× (0.30–0.30) | 0.31× (0.31–0.31) | 1.02× (1.02–1.03) | 0.12× (0.12–0.12) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 30 MB | 0.23× (0.23–0.24) | 0.17× (0.17–0.17) | 1.93× (1.93–1.94) | 0.92× (0.92–0.93) | 4.79× (4.78–4.81) | 0.29× (0.29–0.30) | 0.30× (0.30–0.31) | 1.01× (1.01–1.02) | 0.12× (0.12–0.12) |
-| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 30 MB | 0.23× (0.23–0.23) | 0.17× (0.17–0.17) | 1.93× (1.93–1.94) | 0.92× (0.92–0.93) | 4.79× (4.78–4.80) | 0.29× (0.29–0.30) | 0.30× (0.30–0.31) | 1.01× (1.01–1.02) | 0.12× (0.12–0.12) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 13 MB | 0.67× (0.67–0.68) | 0.57× (0.57–0.57) | 2.19× (2.18–2.19) | 0.86× (0.85–0.86) | 10.32× (10.28–10.35) | 0.86× (0.85–0.86) | 0.89× (0.88–0.89) | 0.96× (0.95–0.97) | 0.47× (0.47–0.48) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 23 MB | 0.67× (0.66–0.69) | 0.67× (0.61–0.73) | 1.58× (1.56–1.61) | 0.81× (0.79–0.82) | 5.75× (5.66–5.84) | 0.47× (0.46–0.48) | 0.49× (0.48–0.50) | 0.53× (0.52–0.54) | 0.26× (0.26–0.27) |
-| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 39 MB | 0.65× (0.61–0.70) | 0.72× (0.68–0.77) | 1.18× (1.11–1.26) | 0.73× (0.69–0.77) | 3.43× (3.24–3.64) | 0.27× (0.26–0.29) | 0.28× (0.27–0.30) | 0.31× (0.29–0.33) | 0.15× (0.14–0.16) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 23 MB | 0.42× (0.41–0.42) | 0.32× (0.32–0.32) | 1.19× (1.18–1.19) | 0.75× (0.74–0.75) | 5.27× (5.24–5.30) | 0.34× (0.34–0.34) | 0.36× (0.35–0.36) | 0.54× (0.54–0.54) | 0.27× (0.27–0.27) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 35 MB | 0.56× (0.55–0.57) | 0.45× (0.43–0.48) | 1.00× (0.98–1.01) | 0.80× (0.77–0.83) | 3.45× (3.39–3.52) | 0.22× (0.22–0.23) | 0.23× (0.23–0.23) | 0.35× (0.34–0.36) | 0.17× (0.17–0.18) |
-| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 44 MB | 0.73× (0.71–0.75) | 0.51× (0.50–0.51) | 0.97× (0.96–0.98) | 0.92× (0.91–0.94) | 2.84× (2.82–2.87) | 0.18× (0.17–0.18) | 0.18× (0.18–0.18) | 0.28× (0.27–0.28) | 0.14× (0.14–0.14) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 23 MB | 0.42× (0.42–0.42) | 0.32× (0.32–0.32) | 1.20× (1.19–1.21) | 0.85× (0.84–0.86) | 5.31× (5.28–5.34) | 0.34× (0.33–0.34) | 0.35× (0.35–0.36) | 0.53× (0.53–0.54) | 0.27× (0.27–0.27) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 38 MB | 0.53× (0.51–0.54) | 0.41× (0.38–0.44) | 0.93× (0.91–0.95) | 0.80× (0.78–0.81) | 3.19× (3.13–3.25) | 0.20× (0.20–0.21) | 0.21× (0.21–0.22) | 0.32× (0.31–0.32) | 0.16× (0.16–0.16) |
-| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 50 MB | 0.67× (0.66–0.69) | 0.51× (0.47–0.54) | 0.87× (0.86–0.89) | 0.88× (0.85–0.91) | 2.52× (2.48–2.55) | 0.15× (0.15–0.16) | 0.16× (0.16–0.16) | 0.24× (0.24–0.25) | 0.12× (0.12–0.12) |
-| `runs` (38 kB → 10 MB, 263.2×) | 1 | 20 MB | 0.45× (0.45–0.45) | 0.27× (0.25–0.28) | 1.27× (1.27–1.27) | 0.91× (0.91–0.91) | 6.36× (6.35–6.37) | 0.43× (0.42–0.43) | 0.45× (0.44–0.45) | 1.09× (1.08–1.10) | 0.16× (0.16–0.16) |
-| `runs` (38 kB → 10 MB, 263.2×) | 2 | 20 MB | 0.30× (0.29–0.30) | 0.23× (0.23–0.23) | 1.84× (1.84–1.84) | 0.89× (0.89–0.90) | 6.12× (6.11–6.13) | 0.41× (0.41–0.41) | 0.43× (0.42–0.43) | 1.04× (1.04–1.05) | 0.15× (0.15–0.15) |
-| `runs` (38 kB → 10 MB, 263.2×) | 4 | 20 MB | 0.28× (0.28–0.29) | 0.23× (0.23–0.23) | 1.83× (1.83–1.84) | 0.89× (0.89–0.90) | 6.09× (6.07–6.11) | 0.41× (0.40–0.41) | 0.42× (0.42–0.43) | 1.04× (1.03–1.04) | 0.15× (0.15–0.15) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 18 MB | 0.51× (0.50–0.51) | 0.42× (0.42–0.42) | 1.53× (1.53–1.53) | 0.73× (0.73–0.74) | 7.08× (7.07–7.09) | 0.43× (0.43–0.44) | 0.46× (0.46–0.47) | 0.70× (0.69–0.70) | 0.34× (0.33–0.34) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 34 MB | 0.50× (0.48–0.52) | 0.45× (0.41–0.50) | 1.10× (1.06–1.15) | 0.76× (0.71–0.81) | 3.69× (3.55–3.84) | 0.23× (0.22–0.24) | 0.24× (0.23–0.25) | 0.36× (0.35–0.38) | 0.17× (0.17–0.18) |
-| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 55 MB | 0.51× (0.50–0.53) | 0.47× (0.43–0.51) | 0.92× (0.90–0.94) | 0.77× (0.75–0.80) | 2.37× (2.31–2.43) | 0.14× (0.14–0.15) | 0.15× (0.15–0.15) | 0.23× (0.22–0.23) | 0.11× (0.11–0.11) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 1 | 16 MB | 0.54× (0.54–0.54) | 0.48× (0.45–0.51) | 1.69× (1.69–1.70) | 1.37× (1.36–1.37) | 19.12× (19.06–19.18) | 0.47× (0.47–0.48) | 0.50× (0.49–0.50) | 0.74× (0.73–0.75) | 0.37× (0.37–0.37) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 2 | 52 MB | 0.37× (0.35–0.38) | 0.58× (0.49–0.69) | 0.75× (0.72–0.77) | 0.63× (0.60–0.66) | 5.95× (5.74–6.18) | 0.15× (0.14–0.15) | 0.15× (0.15–0.16) | 0.23× (0.22–0.24) | 0.12× (0.11–0.12) |
+| `wikidata` (11.9 MB → 210 MB, 17.7×) | 4 | 37 MB | 0.84× (0.83–0.86) | 1.26× (1.08–1.48) | 1.49× (1.46–1.52) | 1.31× (1.28–1.33) | 8.69× (8.60–8.79) | 0.21× (0.21–0.22) | 0.22× (0.22–0.22) | 0.33× (0.33–0.34) | 0.17× (0.16–0.17) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 1 | 30 MB | 0.31× (0.31–0.31) | 0.19× (0.18–0.19) | 0.91× (0.91–0.91) | 0.91× (0.91–0.92) | 4.81× (4.80–4.81) | 0.30× (0.30–0.30) | 0.30× (0.30–0.31) | 1.02× (1.02–1.02) | 0.12× (0.12–0.12) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 2 | 30 MB | 0.22× (0.22–0.23) | 0.17× (0.17–0.17) | 1.93× (1.92–1.93) | 0.92× (0.91–0.92) | 4.78× (4.77–4.78) | 0.29× (0.29–0.30) | 0.30× (0.30–0.31) | 1.01× (1.01–1.01) | 0.12× (0.12–0.12) |
+| `onebyte` (51 B → 20 MB, 392156.9×) | 4 | 30 MB | 0.22× (0.22–0.23) | 0.17× (0.17–0.17) | 1.93× (1.92–1.93) | 0.92× (0.91–0.92) | 4.77× (4.76–4.78) | 0.29× (0.29–0.30) | 0.30× (0.30–0.31) | 1.01× (1.01–1.01) | 0.12× (0.12–0.12) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 1 | 13 MB | 0.68× (0.68–0.69) | 0.56× (0.54–0.57) | 2.18× (2.16–2.19) | 0.86× (0.85–0.87) | 10.28× (10.22–10.35) | 0.86× (0.85–0.86) | 0.88× (0.87–0.89) | 0.96× (0.95–0.97) | 0.47× (0.47–0.48) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 2 | 21 MB | 0.71× (0.69–0.73) | 0.71× (0.65–0.78) | 1.67× (1.64–1.70) | 0.84× (0.82–0.86) | 6.06× (5.94–6.18) | 0.50× (0.49–0.51) | 0.52× (0.51–0.53) | 0.56× (0.55–0.57) | 0.28× (0.27–0.28) |
+| `pattern` (1.12 kB → 19.6 MB, 17562.7×) | 4 | 37 MB | 0.69× (0.67–0.71) | 0.74× (0.68–0.80) | 1.22× (1.19–1.26) | 0.77× (0.75–0.79) | 3.67× (3.57–3.77) | 0.29× (0.28–0.30) | 0.30× (0.29–0.31) | 0.33× (0.32–0.34) | 0.16× (0.16–0.17) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 1 | 22 MB | 0.42× (0.41–0.42) | 0.32× (0.32–0.32) | 1.19× (1.19–1.20) | 0.75× (0.75–0.76) | 5.28× (5.26–5.30) | 0.34× (0.34–0.34) | 0.36× (0.35–0.36) | 0.54× (0.53–0.54) | 0.27× (0.27–0.27) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 2 | 34 MB | 0.56× (0.55–0.57) | 0.45× (0.42–0.47) | 1.00× (0.99–1.02) | 0.77× (0.74–0.81) | 3.46× (3.41–3.52) | 0.22× (0.22–0.22) | 0.23× (0.23–0.24) | 0.35× (0.34–0.35) | 0.18× (0.17–0.18) |
+| `random` (7.1 MB → 8 MB, 1.1×) | 4 | 44 MB | 0.70× (0.68–0.72) | 0.50× (0.49–0.52) | 0.95× (0.93–0.98) | 0.88× (0.85–0.92) | 2.76× (2.69–2.84) | 0.17× (0.16–0.18) | 0.18× (0.17–0.18) | 0.27× (0.26–0.27) | 0.13× (0.13–0.14) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 1 | 23 MB | 0.42× (0.42–0.42) | 0.32× (0.32–0.32) | 1.20× (1.20–1.20) | 0.85× (0.85–0.86) | 5.31× (5.29–5.32) | 0.34× (0.34–0.34) | 0.35× (0.35–0.36) | 0.53× (0.53–0.54) | 0.27× (0.27–0.27) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 2 | 38 MB | 0.52× (0.51–0.53) | 0.42× (0.42–0.43) | 0.92× (0.90–0.93) | 0.78× (0.76–0.80) | 3.13× (3.08–3.19) | 0.20× (0.20–0.20) | 0.21× (0.21–0.21) | 0.31× (0.31–0.32) | 0.16× (0.16–0.16) |
+| `records` (9.59 MB → 9.6 MB, 1.0×) | 4 | 51 MB | 0.65× (0.62–0.68) | 0.52× (0.50–0.55) | 0.87× (0.84–0.89) | 0.89× (0.86–0.92) | 2.50× (2.43–2.57) | 0.16× (0.15–0.16) | 0.16× (0.16–0.17) | 0.24× (0.23–0.25) | 0.12× (0.12–0.12) |
+| `runs` (38 kB → 10 MB, 263.2×) | 1 | 20 MB | 0.44× (0.44–0.45) | 0.25× (0.23–0.26) | 1.26× (1.26–1.27) | 0.91× (0.91–0.92) | 6.31× (6.28–6.34) | 0.43× (0.42–0.43) | 0.44× (0.43–0.44) | 1.08× (1.07–1.08) | 0.15× (0.15–0.16) |
+| `runs` (38 kB → 10 MB, 263.2×) | 2 | 20 MB | 0.29× (0.28–0.29) | 0.23× (0.23–0.23) | 1.83× (1.83–1.84) | 0.89× (0.88–0.89) | 6.08× (6.06–6.10) | 0.41× (0.41–0.41) | 0.42× (0.41–0.43) | 1.04× (1.03–1.04) | 0.15× (0.15–0.15) |
+| `runs` (38 kB → 10 MB, 263.2×) | 4 | 21 MB | 0.28× (0.28–0.29) | 0.23× (0.23–0.23) | 1.82× (1.81–1.82) | 0.88× (0.87–0.88) | 6.03× (6.01–6.05) | 0.41× (0.40–0.41) | 0.42× (0.41–0.42) | 1.03× (1.02–1.03) | 0.15× (0.14–0.15) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 1 | 18 MB | 0.50× (0.50–0.50) | 0.42× (0.42–0.42) | 1.52× (1.51–1.52) | 0.74× (0.73–0.74) | 7.04× (7.02–7.06) | 0.45× (0.44–0.45) | 0.46× (0.45–0.46) | 0.68× (0.68–0.69) | 0.33× (0.33–0.34) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 2 | 32 MB | 0.54× (0.52–0.56) | 0.50× (0.44–0.57) | 1.23× (1.17–1.29) | 0.81× (0.77–0.85) | 3.99× (3.83–4.16) | 0.25× (0.24–0.26) | 0.26× (0.25–0.27) | 0.39× (0.37–0.41) | 0.19× (0.18–0.20) |
+| `text` (2.38 MB → 15.9 MB, 6.7×) | 4 | 53 MB | 0.52× (0.50–0.54) | 0.48× (0.43–0.55) | 0.93× (0.90–0.97) | 0.78× (0.75–0.81) | 2.42× (2.33–2.50) | 0.15× (0.14–0.15) | 0.15× (0.15–0.16) | 0.23× (0.22–0.24) | 0.11× (0.11–0.11) |
 
 **Same bytes:** every run of every arm gave the same output hash on that corpus, with no error.
 
@@ -1753,40 +2115,40 @@ Block-parallel: pbz2, lbzip2, indexed\_bzip2, fbz, lbzip2-rs. Single-threaded (�
 
 | threads: placement | mibz2 MB/s | mibz2 CPU ns/B | mibz2 amplification | mibz2 efficiency | lbzip2 amplification | pbz2 amplification |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1: pinned to CPU 1 | 916 | 1.10 | 1 | – | 1 | 1 |
-| 2: CPUs 0,2, one a core | 1,328 | 1.46 | 1.32× (1.29–1.35) | 70% | 1.04× (1.03–1.05) | 1.03× (1.01–1.04) |
-| 4: all 4 CPUs, sharing SMT siblings | 1,589 | 2.23 | 2.04× (2.00–2.08) | 44% | 1.21× (1.18–1.23) | 1.53× (1.50–1.55) |
+| 1: pinned to CPU 1 | 761 | 1.32 | 1 | – | 1 | 1 |
+| 2: CPUs 0,1, one a core | 971 | 2.02 | 1.53× (1.52–1.54) | 64% | 1.04× (1.03–1.05) | 1.03× (1.03–1.03) |
+| 4: all 4 CPUs, sharing SMT siblings | 1,870 | 1.86 | 1.39× (1.38–1.41) | 61% | 1.46× (1.46–1.47) | 1.65× (1.63–1.67) |
 
-**Best:** mibz2 at 4 threads (1,589 MB/s); lbzip2 at 4 threads (315 MB/s); pbz2 at 4 threads (517 MB/s).
+**Best:** mibz2 at 4 threads (1,870 MB/s); lbzip2 at 4 threads (182 MB/s); pbz2 at 4 threads (333 MB/s).
 
-Conditions: 4 CPUs on 2 physical cores (0,1 | 2,3); no CPU quota; the run-queue counter checked and counting; 2-thread runs on CPUs 0,2 (one CPU a core); 4-thread runs share cores' SMT siblings.
+Conditions: 4 CPUs on 2 physical cores (0,2 | 1,3); no CPU quota; the run-queue counter checked and counting; 2-thread runs on CPUs 0,1 (one CPU a core); 4-thread runs share cores' SMT siblings.
 
 **How to read it, and what it cannot show**
 
-\- \*\*The four comparisons the assessment reads,\*\* declared in bench/report.py (\`assessment\`): best against best (wall), CPU per byte at the most threads, amplification at each thread count, and peak RSS at the most threads. Each moves only where its 95% interval excludes no change. With no real change, about one run in five flags one by chance: a flag that matters reproduces on a re-run. - \*\*A trade-off is not a failure.\*\* Faster for more CPU or memory, or the reverse, is for the reviewer to weigh against the deployment; the report names it, and nothing here fails CI but the outputs and the accounting. - \*\*What it can't show:\*\* which shared resource a rise in amplification comes from (cache, memory bandwidth, SMT, the scanner's handoffs): no hardware counters are read. CI's runners have 2 physical cores, so it cannot show a knee past 2 (the workstation's is at 4-5 workers, \#39). The cores' L3 is shared with other tenants and its size unknown. - \*\*Run-queue wait\*\* (threads' mean count runnable, not running; schedstat): mibz2 1t 0.00, mibz2 2t 0.79, mibz2 4t 1.03, lbzip2 1t 0.07, lbzip2 2t 0.31, lbzip2 4t 0.43, pbz2 1t 0.00, pbz2 2t 0.44, pbz2 4t 0.60. A pinned 2-thread run has four threads (two workers, the scanner, the reader) on two CPUs, so some wait is its shape, not interference. - \*\*The per-thread split's unattributed CPU\*\* (the process's total that no sampled thread holds, sampled every 10 ms): mibz2 2t 13%, mibz2 4t 15%, lbzip2 2t 4%, lbzip2 4t 4%, pbz2 2t 4%, pbz2 4t 5%.
+\- \*\*The four comparisons the assessment reads,\*\* declared in bench/report.py (\`assessment\`): best against best (wall), CPU per byte at the most threads, amplification at each thread count, and peak RSS at the most threads. Each moves only where its 95% interval excludes no change. With no real change, about one run in five flags one by chance: a flag that matters reproduces on a re-run. - \*\*A trade-off is not a failure.\*\* Faster for more CPU or memory, or the reverse, is for the reviewer to weigh against the deployment; the report names it, and nothing here fails CI but the outputs and the accounting. - \*\*What it can't show:\*\* which shared resource a rise in amplification comes from (cache, memory bandwidth, SMT, the scanner's handoffs): no hardware counters are read. CI's runners have 2 physical cores, so it cannot show a knee past 2 (the workstation's is at 4-5 workers, \#39). The cores' L3 is shared with other tenants and its size unknown. - \*\*Run-queue wait\*\* (threads' mean count runnable, not running; schedstat): mibz2 1t 0.00, mibz2 2t 0.76, mibz2 4t 1.20, lbzip2 1t 0.04, lbzip2 2t 0.25, lbzip2 4t 0.26, pbz2 1t 0.00, pbz2 2t 0.28, pbz2 4t 0.40. A pinned 2-thread run has four threads (two workers, the scanner, the reader) on two CPUs, so some wait is its shape, not interference. - \*\*The per-thread split's unattributed CPU\*\* (the process's total that no sampled thread holds, sampled every 10 ms): mibz2 2t 14%, mibz2 4t 17%, lbzip2 2t 3%, lbzip2 4t 2%, pbz2 2t 3%, pbz2 4t 3%.
 
 ## Where mibz2's CPU goes: the Wikidata blocks at 4 threads (median CPU seconds)
 
 | build | scanner (serial) | workers (summed) | the reading thread and the rest | unattributed | wall |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| mibz2 | 0.03 | 0.35 | 0.01 | 0.07 | 0.132 |
+| mibz2 | 0.04 | 0.26 | 0.02 | 0.06 | 0.112 |
 
 Unattributed: the process's CPU that no sampled thread holds (threads ending between samples). Before bench 3.0.0 the sampler ran every 50 ms and left 0.1-0.35 s a run here; a base built before 3.0.0 still does, so its split and the model below undercount its workers against head's.
 
 ## Where a decode's time goes, stage by stage: the Wikidata blocks on one thread (median c/B)
 
-Each of 5 rounds runs the build's `examples/phases.rs` once (bench/stages.py), pinned to one CPU: the file decoded in decode order, block by block, each stage timed as it runs with the library's own functions (each stage's fastest of 2 passes), summed over the blocks, in cycles a byte of output at the reported clock (4335 MHz). Diagnostic only: the decoder's own figures are the tables above. 5 runs, 36.8s of the run.
+Each of 5 rounds runs the build's `examples/phases.rs` once (bench/stages.py), pinned to one CPU: the file decoded in decode order, block by block, each stage timed as it runs with the library's own functions (each stage's fastest of 2 passes), summed over the blocks, in cycles a byte of output at the reported clock (3323 MHz). Diagnostic only: the decoder's own figures are the tables above. 5 runs, 55.1s of the run.
 
 | stage | mibz2 c/B (median) | share |
 | --- | ---: | ---: |
-| scanner (headers, Huffman) | 0.67 | 10.1% |
-| MTF + RLE2 | 1.43 | 21.5% |
-| T-vector build | 1.32 | 19.9% |
-| walk (the one each build uses) | 2.89 | 43.5% |
-| of which: segment assembly | 0.12 | 1.9% |
-| RLE1 | 0.08 | 1.2% |
-| CRC | 0.25 | 3.8% |
-| **total** | 6.64 |  |
+| scanner (headers, Huffman) | 0.64 | 7.2% |
+| MTF + RLE2 | 1.44 | 16.2% |
+| T-vector build | 1.34 | 15.1% |
+| walk (the one each build uses) | 5.18 | 58.3% |
+| of which: segment assembly | 0.27 | 3.0% |
+| RLE1 | 0.16 | 1.8% |
+| CRC | 0.12 | 1.3% |
+| **total** | 8.89 |  |
 
 The walk row is the stage, the same in every build; its implementation is each build's own, as its `phases` names it: mibz2, “walk, room (used)”.
 
@@ -1796,10 +2158,10 @@ The kernels on the same Wikidata blocks' last columns, on one pinned CPU, 10 pas
 
 | phase | mibz2 | bz2ngrs | libsais | bz2ngrs / mibz2 | libsais / mibz2 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| T-vector build | 0.298 | 0.725 | (in its total) | 2.44× (2.41–2.46) |  |
-| walk | 0.656 | 1.620 | (in its total) | 2.48× (2.45–2.51) |  |
-| segment assembly (mibz2) / gather (bz2ngrs) | 0.030 | 0.034 | (in its total) | 1.11× (1.06–1.16) |  |
-| inverse BWT, total | 0.986 | 2.380 | 1.325 | 2.43× (2.40–2.45) | 1.38× (1.34–1.42) |
+| T-vector build | 0.370 | 0.931 | (in its total) | 2.52× (2.51–2.52) |  |
+| walk | 1.475 | 2.792 | (in its total) | 1.89× (1.89–1.90) |  |
+| segment assembly (mibz2) / gather (bz2ngrs) | 0.079 | 0.073 | (in its total) | 0.91× (0.91–0.92) |  |
+| inverse BWT, total | 1.924 | 3.797 | 1.988 | 1.97× (1.97–1.98) | 1.03× (1.03–1.03) |
 
 ## Modelled, not measured: a whole dump
 
@@ -1807,13 +2169,13 @@ The decode of `wikidata-20261019-all.json.bz2` (103 GB of bz2; 1.83 TB of JSON a
 
 |  | mibz2 |
 | --- | ---: |
-| 1 thread | 33m14s ± 4m00s |
-| 4 threads | 19m05s ± 2m42s |
-| 4 threads, the sample's overlap gap as a fixed cost | 12m46s ± 1m50s |
-| the scanner alone (its serial part) | 4m48s ± 30.2s |
-| the workers alone, over 4 | 12m46s ± 1m50s |
+| 1 thread | 40m07s ± 4m48s |
+| 4 threads | 16m32s ± 2m21s |
+| 4 threads, the sample's overlap gap as a fixed cost | 9m32s ± 1m22s |
+| the scanner alone (its serial part) | 5m49s ± 0.00s |
+| the workers alone, over 4 | 9m32s ± 1m22s |
 
-At 4 threads the workers bound it. Per byte: the scanner 2.8 ns a byte of bz2, the workers 1.67 ns a byte of output at 4 threads (CPU, summed over them), 0.93 ns at 1 thread (wall, less the scanner's part); the scanner would bind from about 11 worker threads (mibz2).
+At 4 threads the workers bound it. Per byte: the scanner 3.4 ns a byte of bz2, the workers 1.25 ns a byte of output at 4 threads (CPU, summed over them), 1.12 ns at 1 thread (wall, less the scanner's part); the scanner would bind from about 7 worker threads (mibz2).
 
 **What the model assumes**
 
@@ -1821,7 +2183,7 @@ At 4 threads the workers bound it. Per byte: the scanner 2.8 ns a byte of bz2, t
 
 **The corpora, the machine and the toolchain**
 
-| corpus | bz2 bytes | output bytes | SHA-256 | source | |---|--:|--:|---|---| | \`wikidata\` | 11,854,933 | 209,700,196 | \`82f65ace0731962d…\` | wikidata-20261019-all.json.bz2: 12 windows' whole blocks (bench/wikidata.json) | | \`onebyte\` | 51 | 20,000,000 | \`22924f5b3187645f…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`pattern\` | 1,116 | 19,600,000 | \`0f07e2a274b91896…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`random\` | 7,097,921 | 8,000,000 | \`10d444e6204289af…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`records\` | 9,587,840 | 9,600,000 | \`ff8b5f6ed3dd4445…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`runs\` | 37,995 | 10,000,235 | \`af3be4d130faf312…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`text\` | 2,378,190 | 15,875,364 | \`dfdb0c7c4c1fc17e…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | - CPU: AMD EPYC 9V45 96-Core Processor, 4 cores, reported clock 4335.0 MHz (cycles a byte use it), flags avx2, avx512f, bmi1, bmi2, pclmulqdq, sse4\_1, ssse3; kernel 7.0.0-1020-azure; image ubuntu26 20261129.15.1 - rustc 1.99.1 (58cf8f9c3 2026-10-13); pbz2 0.2.0; lbzip2 version 2.5; indexed\_bzip2 1.7.0; fbz 0.1.13; lbzip2-rs 0.5.13 (the lbzip2 crate); libbzip2 1.0.8 (the bzip2 crate's bundled source); libbz2-rs 0.2.5 (libbz2-rs-sys, through the bzip2 crate); bz2ngrs 0.1.0 at 6a92590 (git); bz2ng bz2-ng 0.1.0 (C, its \`bzip2 -dc\`); libbzip2 (the corpora's encoder) 1.0.8 (the bzip2 crate's bundled source); libsais (the kernels' only) 2.12.1 at c284ba8 (C: -O3 -march=native, single-threaded; bench/libsais.sh) - bench 3.9.0 (bench/report.py), 10 rounds, threads 1, 2, 4
+| corpus | bz2 bytes | output bytes | SHA-256 | source | |---|--:|--:|---|---| | \`wikidata\` | 11,854,933 | 209,700,196 | \`82f65ace0731962d…\` | wikidata-20261019-all.json.bz2: 12 windows' whole blocks (bench/wikidata.json) | | \`onebyte\` | 51 | 20,000,000 | \`22924f5b3187645f…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`pattern\` | 1,116 | 19,600,000 | \`0f07e2a274b91896…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`random\` | 7,097,921 | 8,000,000 | \`10d444e6204289af…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`records\` | 9,587,840 | 9,600,000 | \`ff8b5f6ed3dd4445…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`runs\` | 37,995 | 10,000,235 | \`af3be4d130faf312…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | | \`text\` | 2,378,190 | 15,875,364 | \`dfdb0c7c4c1fc17e…\` | ab gen (tests/common/mod.rs corpora), libbzip2 -9 | - CPU: Intel(R) Xeon(R) 6975P-C, 4 cores, reported clock 3322.7 MHz (cycles a byte use it), flags avx2, avx512f, bmi1, bmi2, pclmulqdq, sse4\_1, ssse3; kernel 7.0.0-1021-aws; image ubuntu26 20261214.36.1 - rustc 1.99.1 (58cf8f9c3 2026-10-13); pbz2 0.2.0; lbzip2 version 2.5; indexed\_bzip2 1.7.0; fbz 0.1.13; lbzip2-rs 0.5.13 (the lbzip2 crate); libbzip2 1.0.8 (the bzip2 crate's bundled source); libbz2-rs 0.2.5 (libbz2-rs-sys, through the bzip2 crate); bz2ngrs 0.1.0 at 6a92590 (git); bz2ng bz2-ng 0.1.0 (C, its \`bzip2 -dc\`); libbzip2 (the corpora's encoder) 1.0.8 (the bzip2 crate's bundled source); libsais (the kernels' only) 2.12.1 at c284ba8 (C: -O3 -march=native, single-threaded; bench/libsais.sh) - bench 3.10.0 (bench/report.py), 10 rounds, threads 1, 2, 4
 
 # Throughput–memory frontier
 
@@ -2268,6 +2630,452 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 # Blog
 
 What mibz2's experiments are finding, and where they go next. The evidence behind each post is in the [journals](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/background/journals/index.md>) and the pull requests they link.
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/index.md>)
+
+# What a performance interface has done for idea generation
+
+mibz2 now screens ideas against recorded traces of its own memory accesses before building them, which has made rejection far cheaper but has not yet improved the ideas.
+
+18 December 2026 · 12 min read · [Research synthesis](<#conclusion>)
+
+mibz2 is a bzip2 decoder written in Rust. Its aim is to decompress ordinary `.bz2` files as fast as the hardware allows. Release 0.5.33 decodes an 839 MB Wikidata JSON benchmark at [about 5.8 GB/s](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/docs/journal/2026-12-17-carbon-moonshots.md>) on a ten-core Intel Core i9-10900K, and the project's stated destination is 10 GB/s. Most recent progress has come from successive changes to the kernel that inverts the Burrows–Wheeler transform (BWT). Over the past month, new ideas for further speed have failed more and more often.
+
+On 17 and 18 December the project built a piece of research tooling modelled on CFAR, a system for describing how code uses the CPU cache, which [the previous post](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-12-17-performance-described-by-a-program/index.md>) reviewed among seven papers on describing a program's cost. This note asks what that tooling has done to the way ideas are proposed and judged. It is written for a reader who has not followed the work. The short answer is that it has changed the economics of rejecting ideas a great deal, and their quality so far hardly at all. The rest of this note explains why, and what would change that.
+
+## The problem the tool was meant to address
+
+Decoding a bzip2 block takes several stages:
+
+- Huffman decoding of the compressed bitstream.
+- Undoing the move-to-front and run-length codes, which recovers the [last column](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-12-08-taking-a-bwt-apart/index.md>) of the BWT matrix.
+- Inverting the transform. In mibz2 this is itself several passes. A construction phase (a first pass, an induction step that eliminates intervals, and a wiring step) builds a compact program describing the block. A walk, called the tour, follows that program's links. A spelling phase writes the output bytes.
+- Undoing bzip2's initial run-length encoding, and checking each block's CRC-32.
+
+A [profile taken on 17 December](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/docs/journal/2026-12-17-moonshots/README.md>) found no stage above about 17% of CPU time: Huffman 12%, move-to-front 9%, construction's first pass 10%, induction 17%, wiring 5%, tour 8% and spelling 17%. A further 16% went to page faults on the first touch of freshly allocated output memory.
+
+**The Burrows–Wheeler transform** sorts every rotation of a block and keeps the last letter of each, which groups similar contexts together and makes the block easier to compress. Inverting it means following a permutation from row to row through a chain of dependent memory loads, which is why the walk's cache behaviour has drawn so much of the project's attention. [Taking a BWT apart](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-12-08-taking-a-bwt-apart/index.md>) sets out the structure in detail.
+
+That flat profile has two consequences. The first follows from Amdahl's law: deleting any single stage outright would make decoding at most about 1.2 times faster. The second is a matter of evaluation cost. The measurements that decide production changes come from a single workstation with a shared queue. A typical idea therefore costs an implementation and a queued run before it is known to fail.
+
+The cost of this arrangement became plain in mid-December. Three independent agent sessions proposed ambitious "moonshot" ideas, which were [ranked together](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/docs/journal/2026-12-17-moonshots/README.md>), and a swarm of agents [built the leading candidates](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/docs/journal/2026-12-17-moonshots/results.md>). Almost none survived. Many had rested on claims about cache residency that nobody had checked before building: that a table would stay resident in the 256 KiB L2 cache, or that a worker's working set would fall below some size.
+
+An earlier attempt to predict performance had not filled the gap. A [model reconstructed from the project's release history](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/research/performance-model/README.md>) called 28 of 30 historical cases correctly (six releases, each at five thread counts). Its predicted sizes, however, correlated with the ten measured gains at a rank correlation of only 0.20. Its term for cache spill overstated the gain of release 0.5.10 roughly five- to eightfold, and predicted no change in CPU time for release 0.5.1, whose CPU time in fact rose by 10% at ten threads.
+
+## What was built
+
+[CFAR](<https://www.usenix.org/conference/osdi24/presentation/iyer>) (Iyer, Argyraki and Candea, OSDI 2024) is an example of a *performance interface*: a description of a system's performance that is itself a program, and can be queried rather than merely read. CFAR splits the work in two. A *distillate* is a program that reproduces the sequence of memory accesses made by the original code, with addresses written as functions of the input and state. *Projectors* are separate programs that know nothing about the original code. Each takes any distillate and answers one question about it, such as how large its memory footprint is, how many cache misses it incurs, or whether its accesses depend on secret data. CFAR derives its distillates automatically by symbolic execution.
+
+The mibz2 version, merged on 18 December as [PR \#3659](<https://github.com/lmmx/mibz2/pull/3659>), takes a simpler and more concrete route. An instrumented copy of the inversion kernel's walk runs on real blocks. It records every load and store with its address, size and pipeline stage, and the earlier load on which the address depended. The result is a *recorded* distillate, not a symbolic one: a trace-driven instance of CFAR's architecture ([research/distillate](<https://github.com/lmmx/mibz2/tree/10ad154a8970007c8805469679ef1410080c724f/research/distillate>)).
+
+The projectors live in a [separate crate](<https://github.com/lmmx/mibz2/tree/10ad154a8970007c8805469679ef1410080c724f/research/projectors>) with no dependency on mibz2, and read a plain, [documented log format](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/research/projectors/FORMAT.md>). There are three:
+
+- A **footprint** projector reports the working set and the LRU stack (reuse) distance of each stage.
+- A **cache** projector replays the log through a set-associative model of the i9-10900K: a private 32 KiB L1 data cache and 256 KiB L2 per core, and a 20 MB L3 shared by several simulated workers.
+- A **latency** projector reports the total memory traffic (the *work*) and the longest chain of dependent misses (the *span*). From these it estimates a time, given a stated number of misses that can be outstanding at once (*memory-level parallelism*).
+
+The validation was careful:
+
+- **Exactness.** The recorded walk reproduced the decoder's output and CRC exactly on all 233 blocks of the Wikidata benchmark handled by the main inversion kernel.
+- **The cache simulator.** The development machine is a virtual machine without hardware performance counters, so the cache projector was checked against Valgrind's [Cachegrind](<https://valgrind.org/docs/manual/cg-manual.html>) simulator instead. It agreed within 0.014% on L1 data misses and 0.41% on last-level misses.
+- **Timing.** A walk-time prediction was committed before the real walk was timed. It got the cost per retained row within 5%. It underestimated the total by 22%, almost all of it a fixed cost per output byte that the model did not include.
+- **Release history.** For release 0.5.10 the projector overstated the gain by a factor of 1.8 to 2.8, against the old model's five to eight. For release 0.5.1 it predicted a 3% fall in CPU time where the measured change was a 10% rise.
+
+The diagnosis was that two inputs are missing from the model. One is how many workers decode blocks at the same time, which the worker pool determines rather than the kernel. The other is that each L3 access slows as more cores become active. The tool is therefore accurate about a single kernel on a single block, and still imprecise about the effect of a whole release on the real machine.
+
+## How it entered idea generation
+
+The tool was used for ideation in two ways.
+
+First, it re-examined the cache claims behind three of the leading moonshot ideas. Second, a [separate ideation session](<https://github.com/lmmx/mibz2/blob/10ad154a8970007c8805469679ef1410080c724f/docs/journal/2026-12-18-neon-projected-ideas.md>) on 18 December was asked to propose at least twenty ideas in three lanes: full decoding toward 10 GB/s; concurrency, meaning how workers share the L3 cache and how blocks are scheduled across cores; and changing the deliverable itself, for instance answering a query without producing every decompressed byte. Each idea was to be screened by one of three methods:
+
+- run as a transformation of the recorded logs through the projectors;
+- if the tools could not express it, killed or kept by the cheapest decisive scratch measurement;
+- otherwise considered on paper, with the reason stated.
+
+That session screened 25 ideas, kept nine and killed sixteen. Along the way it added a set of generic transformations to the projector crate: dropping a stage or a memory region, rescaling a region's element size, making stores bypass the cache, confining output to a small ring buffer, interleaving two blocks on one core, sharing regions between cores, and simulating simultaneous multithreading. It treated differences under 8.5% as noise, the size of the variation that branch-alignment effects alone can produce on these builds.
+
+## What changed
+
+### Ideas now fail before they are built
+
+The most direct effect is on when ideas fail. The moonshot swarm spent a full cycle of implementation discovering that its candidates lost. The screening session reached sixteen rejections in one sitting, each with a number attached, and without using the workstation at all. For a project whose scarcest resource is that workstation's queue, this is a large change. An idea that the projectors can express, and that cannot clear the noise floor even under idealised assumptions, no longer needs to be built to be dismissed.
+
+### Premises have become measurements
+
+The second effect is that claims which had previously been argued over became quantities. The walk touches about 1,382 KiB per block. A whole worker decoding one block touches about 1,751 KiB, of which 879 KiB is the block's own output; no idea that leaves the output in place can bring a worker below that. The table of links followed during the walk costs 4.0 bytes per retained row and overflows the L2 cache on 232 of the 233 blocks.
+
+Construction's cache misses are almost all first touches of memory not previously used. Shrinking a table so that it fits a cache therefore cannot help construction; only touching fewer lines can. One moonshot had assumed a per-worker budget of 350 KiB. The measured figure was five times larger.
+
+The most consequential correction concerned the idea that had headed the combined moonshot ranking: writing each output byte once, with non-temporal (cache-bypassing) stores. Projected on the recorded walk, it made the walk 1.9 times *slower*, because the walk reads back regions of its own output during later steps. An idea ranked first by argument was ranked last by measurement, before anyone wrote it.
+
+### The search has been redirected
+
+The third effect may matter most in the long run: the screen showed where cost no longer lies. Nearly every idea that reshaped memory traffic within the existing pipeline fell below the noise floor. On a representative block the fixed cost per output byte came to about 131 µs, of which only about 31 µs was read-for-ownership misses on the output buffer. The remainder is computation. Memory behaviour was the lens through which most mibz2 work of the past month had been conceived, and it is no longer the main lever.
+
+**A read-for-ownership miss** occurs when a core writes to a cache line it does not hold: before the store can complete, the line must be fetched so that the bytes not being written are preserved. Herein lies the whole appeal of non-temporal stores, which skip that fetch, and the reason they fail when the code later reads its own output back.
+
+The session also put bounds on ideas that change what the decoder delivers. The compact program from which the walk spells its output holds about 0.127 entries per output byte, so code that processed that program instead of the bytes would take about eight times fewer steps, not a hundred. Between 13% and 30% of occurrences of common JSON keys straddle two entries, and resolving them needs the walk's ordering. Stopping after Huffman decoding and the recovery of the BWT's last column took about a third of the time of a full decode. That is a ceiling of roughly threefold for any query that must examine a whole file this way.
+
+These figures turn vague hopes of "orders of magnitude" into specific factors, and they show where such factors could and could not come from.
+
+## What has not changed
+
+### A filter, not a source of ideas
+
+The performance interface is a filter, not a generator. Nothing in a distillate or a projector proposes a new mechanism. The nine ideas that survived the screen are modest: improvements to the walk of roughly 10–25% under assumptions not yet confirmed on real hardware, which is a few percent of a whole decode. A considerable share of the proposals were re-screens of approaches already recorded as dead ends, now given numbers. Making rejection cheap has not, by itself, made the proposals better.
+
+### Proposals bend toward what the tool can measure
+
+The tool also shapes what gets proposed. A session asked to screen its ideas with the projectors will propose ideas the projectors can price. In the first round those were overwhelmingly transformations of memory layout and memory traffic, because memory was the only thing the tools could see. This is the [streetlight effect](<https://en.wikipedia.org/wiki/Streetlight_effect>): the search concentrates where measurement is possible, not where the answer is most likely to be. Since the same round showed that memory is no longer the main cost, the effect worked directly against finding something useful.
+
+### Survivors cluster in the tool's blind spots
+
+A subtler problem lies in what survives the screen. The screen removes ideas whose failure it can detect. The ideas left over therefore over-represent those whose likely failure it cannot detect. Each of the three leading survivors depends on a property the projectors do not model:
+
+- **Streaming output through a small ring buffer** depends on the walk emitting bytes in order, and the non-temporal-store result suggests it partly does not.
+- **Running more independent chains in the walk at once** depends on register pressure. An earlier version of that idea died from register spilling, which a recorded memory log cannot see.
+- **Searching the BWT directly, without inverting it,** depends on the answers being correct. bzip2 applies a run-length encoding *before* the BWT, so a pattern containing four or more repeated bytes does not appear in the transformed text in its original form. Matches can also wrap around the end of a block, or span two blocks. None of this had been checked against a reference decoder when the idea was ranked first.
+
+Without explicit checks for these blind spots, "survived the screen" partly means "failed in a way the screen could not observe".
+
+### Precise numbers, untested assumptions
+
+The tool also produces precise-looking numbers from transformations that carry strong assumptions. The streaming-ring idea was reported as cutting the walk's DRAM fills and writebacks by 99.9%. That figure follows almost entirely from assuming that the consumer takes every byte out of cache as soon as it is written. The direct-search idea was reported in "gigabytes per second equivalent": output bytes the search never produces, counted as though it had produced them. A projection is exact *given its inputs*. When the inputs are idealised, the exactness is a property of the arithmetic, not of the prediction.
+
+### Gains are not yet calibrated
+
+Finally, gain sizes are not yet calibrated against the machine that matters. The validation so far shows that the projectors count misses correctly and estimate per-row costs well on a virtual machine. On the i9, the best release-level prediction still misses by a factor of about two, and the two missing inputs (concurrent workers and L3 latency under load) are exactly what most concurrency ideas depend on.
+
+## Conclusion
+
+So far the performance interface has made ideas far cheaper to evaluate and has aimed the search better, mainly by showing where cost no longer lies. It has not yet made the ideas themselves better, and in one respect it has made them worse: proposals bent toward what it could measure, at a time when what it could measure had ceased to be the main cost.
+
+Three changes would alter that balance:
+
+- **A projector for computation.** Per-stage instruction counts, which the existing traces already contain, combined with a simple model of instruction issue and validated against Cachegrind's instruction counts. This would let the screen see the costs that remain, so that ideas which reduce work, not misses, can be judged on equal terms.
+- **Calibration on the target machine.** One run on the i9 that measures L3 latency against the number of active cores, last-level cache misses at six and seven concurrent workers before and after release 0.5.10, and the current walk's time per block. The projector's predictions for these are already committed, so the run is an out-of-sample test.
+- **Explicit blind-spot checks.** Any idea that survives the screen should be required to state, and pass, a check for each property the tool cannot see: emission order, register pressure, and the exactness of any changed deliverable.
+
+Until those are in place, the right way to read the tool's verdicts is asymmetric. A rejection is trustworthy when an idea fails to clear the noise floor even under assumptions that favour it. An acceptance is a hypothesis about a property the tool may not be able to see, and should be tested as one.
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/index.md>)
+
+# A program's performance, described by a smaller program
+
+Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow.
+
+17 December 2026 · 14 min read · [Research synthesis](<#9-what-should-we-build>)
+
+Programmers have long been able to write down what a function returns and have a machine check it. Writing down what it costs has been harder. The seven papers reviewed here, published over twenty-two years, each propose a way to do it, and read in order they show the description itself changing. It begins as a limit attached to a block of code. It becomes a comparison between two methods, then a probability distribution. In the most recent work it is a program in its own right, which takes the same input as the original and returns the cost instead of the answer.
+
+Two groups reached that last form from opposite directions. Systems researchers at EPFL got there by trying to explain network code to the people who operate it. Type theorists around Carnegie Mellon got there because, once a program can toss coins or read mutable state, no single number can state its cost.
+
+The reading was done for mibz2, a bzip2 decoder whose speed depends on how its tables sit in cache and on how many memory loads are in flight at once. The project has [proposed](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/docs/journal/2026-12-17-performance-model-proposal.md>) writing down what it has learned about those facts as a *performance model*, a set of relations between the quantities that describe a block, the memory they occupy and the machine, which could then be tested against the project's history of releases and rejected ideas. That is a proposal, not a result. These papers supply most of the parts such a model needs, and together they show which part is missing.
+
+Four conclusions come out of the reading, and the sections below show how each is known. The form to copy is a small program that takes a block's measured structure and returns the memory accesses that [Open](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-19-open-returns/index.md>), the decoder's main kernel, would make ([section 9](<#9-what-should-we-build>)). Counting cache misses is not enough for us, because the two tools closest to our need do not model loads that overlap, and overlapping loads are how the decoder hides its misses ([sections 4 and 5](<#4-what-if-the-interface-were-a-program-pix-2022>)). Cost theory already has a place for overlap: the type-theoretic work counts parallel cost as a pair, the total work and the longest chain of dependent steps, and loads can be counted the same way ([section 6](<#6-how-can-cost-and-correctness-share-one-proof-calf-2022>)). Finally, several of our habits have known failure modes, described in sections 2 and 3. We read one corpus, trust a processor that runs in two clock modes, and compare each release only with its predecessor.
+
+**Open, retained rows and thick strips.** Herein are three terms the post leans on. bzip2 stores a block of text as the last column of its sorted rotations, the Burrows–Wheeler transform, and decoding walks that table one dependent memory read at a time. **[Open](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-19-open-returns/index.md>)** is the kernel that decodes by walking only about a tenth of the rows. Those it keeps are its *retained rows*, and the *thick strips* are the long stretches of consecutive rows it removes. A model of the walk therefore starts from three counts of a block, and the decoder's speed follows from them.
+
+## 1\. What did the first performance assertions look like? (Vetter and Worley, 2002)
+
+Performance assertions predate this paper. Perl and Weihl's PSpec, described in [Performance Assertion Checking](<https://doi.org/10.1145/168619.168630>) (1993), had developers write assertions over a log of timestamped events, which a separate checker then read. Vetter and Worley, in [Asserting Performance Expectations](<https://doi.org/10.1109/SC.2002.10046>), moved the assertion into the program. A programmer marks a region with `pa_start` and `pa_end` and states what is expected of it. The expression can use hardware performance counters and any value that the program chooses to pass in. A runtime library picks the instrumentation that the expression needs and evaluates it while the program runs.
+
+Checking during the run changes what an assertion is for. A program that evaluates its own expectations can react to the outcome, and a measurement that meets its expectation need not be stored, which would matter on a large machine where the raw data is unmanageable (the second point is our inference, not one the sources state). The abstract, as we could read it, describes a methodology and prototype for stating performance expectations explicitly in source code, in place of reading raw data against expectations that stay in the analyst's head.
+
+The limits are in the form of the claim. Rogora's thesis, which reviews this work, observes of PSpec and of Vetter and Worley together that both let developers specify fixed bounds on a metric such as running time, offer no statistical approach based on the distribution of that metric, and need the assertions to be specified by hand. A paper on [performance assertions for mobile devices](<https://www.raimondas.com/PerformanceAssertions.camera.4.pdf>) adds that Vetter and Worley "only presented the idea of online assertions", leaving the problems of applying it to large systems unexamined.
+
+*We could not obtain the full text of Vetter and Worley, so this section rests on the abstract and on the descriptions in these two later works, listed under Sources.*
+
+## 2\. Why state a comparison instead of a limit? (Stochastic Performance Logic, 2012)
+
+A limit in milliseconds is wrong on the next machine. Bulej and colleagues in Prague, in [Capturing Performance Assumptions using Stochastic Performance Logic](<https://doi.org/10.1145/2188286.2188345>), replace it with a comparison. Their logic, SPL, treats a method's running time on a given workload as a random variable. Its claims read like this one, from the paper: "On buffers of 256, 1024, 4096, 16384, and 65536 bytes, the Rijndael encryption algorithm is at least 10% faster than the Blowfish encryption algorithm and at most 200 times slower than array copy." In Java the claim is an annotation on the method, so it also documents it.
+
+Each comparison is decided by a statistical test (a one-sided [Welch's *t*-test](<https://en.wikipedia.org/wiki/Welch%27s_t-test>)) on collected timings. Measuring is expensive, so a SAT solver, a program that finds assignments satisfying a logical formula, works out which of the comparisons the truth of the whole formula depends on, and only those are measured. Their own example shows the method at work. The claim about copying an array failed at a factor of 200, where the test rejected it for three of the five buffer sizes, and held at 275. The authors also note that a result of "true" is weak when it only means that the tests failed to reject the claim, so they give a stricter form of each relation in which "true" means every test rejected the opposite.
+
+Two of the stated limits apply to us directly.
+
+The first is that the relation is not transitive. The paper says the analogue of transitivity "cannot be introduced" because it does not hold for every interpretation, and it is deliberately absent. If each version tests as no slower than the one before, the last may still be slower than the first. Our archive holds forty-five releases, each timed on the same Wikidata file against its predecessor, and at ten threads twenty-seven of them show no clear change. Because each was compared only with the one before, that run of results does not show that nothing drifted.
+
+The second is that the test assumes one peak and light tails. The authors say their approach suits methods whose performance "can be reasonably described by a mean value, i.e. the underlying distribution is unimodal, without heavy tails", and that the mean describes a multi-modal distribution poorly. The i9 workstation on which our releases are timed has shown [two clock modes](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-28-clock-modes-and-memory-noise/index.md>), with every thread about 1.45 times slower in the slow one, whenever runs followed each other too quickly.
+
+**The i9's clock modes.** The project's reference machine is a ten-core Intel Core i9-10900K desktop processor. When one timed run began within a fraction of a second of the last, the chip could be caught part-way through a change of boost state and stay below its full clock for the whole run, so the same code produced two clusters of timings. A pause of two seconds between runs removes the effect ([the post on it](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-28-clock-modes-and-memory-noise/index.md>)), and a statistic that averages the two clusters describes neither.
+
+## 3\. Can the distribution be learned from runs? (Freud, 2020)
+
+Rogora and colleagues, in [Analyzing System Performance with Probabilistic Performance Annotations](<https://doi.org/10.1145/3342195.3387554>), keep the random variable and stop asking the programmer to supply it. Their annotation language is meant to be generated automatically, "possibly without any manual input from the performance analyst". Freud instruments a C or C++ binary, records a method's cost beside the values of variables in the program, and fits an annotation. For `std::list<int>::sort` it finds, with the time in microseconds and *s* the list's length:
+
+```text
+time ~ Norm(0.15 * s * log(s), 72124.40)
+```
+
+The time is normally distributed, with a mean that grows as *s* log *s*. The useful part is the vocabulary: the cost is expressed in the program's own terms. Costs can be running time, lock waiting or holding, memory, or minor and major page faults.
+
+Annotations can also have *scopes*, conditions that split the input range. The same sort, run with its resident memory limited to 36 MB, gets three. Small lists follow *s* log *s*, a middle range climbs steeply as the list overflows memory, and long lists are linear again, at a lower slope. When no variable explains the cost, Freud describes it as a mixture instead, giving each behaviour a probability, so a method with two behaviours is described as having two.
+
+The results on real software are specific. In MySQL, one form of a query grew quadratically while an equivalent form grew linearly. Freud traced the difference to a function called `key_or()`: each call costs time that grows with the size of a key, and it is called again and again as that key grows. The bug report had been marked fixed in MySQL 8, and Freud showed it was still present in 8.0.15. The cost of instrumentation was at most 21% with only the instrumentation needed, and 31% when more was instrumented than the annotations required.
+
+Freud's authors are clear about the weakness of learning from observation: an annotation cannot contain a variable that never varied. The thesis gives the example that, had no experiment used different list sizes, the size would not appear in the sort's annotation, and a behaviour never observed cannot be predicted. Our release series uses one Wikidata file, so no model fitted to it can say anything about how cost depends on the data. Annotations can refer to one another, so that a function's annotation includes those of the sorts it calls, but predicting the cost of a method that was never observed is described as a direction for future work.
+
+*The Freud details here come from Rogora's doctoral thesis of the same title. The conference paper itself could not be fetched from this environment.*
+
+## 4\. What if the interface were a program? (PIX, 2022)
+
+[Iyer, Argyraki and Candea](<https://www.usenix.org/conference/nsdi22/presentation/iyer>) start from documentation. Anyone can use a library they did not write because its interface says what it does in far less space than the code. Nothing comparable says how it performs. They propose a *performance interface*: a short Python program that takes the same input as the original and returns what processing it will cost, in latency rather than throughput. Their tool, [PIX](<https://github.com/dslab-epfl/pix>), extracts one from the code of a network function, such as a firewall or load balancer, using symbolic execution to enumerate the paths through it.
+
+**Symbolic execution** runs a program on placeholders in place of real inputs and records, for each path through the code, the condition on the input that selects it. Wherein a test exercises one input, this exercises every path, which is why PIX and the tool in the next section can speak of all inputs and not only those a benchmark happened to try. It is also why loops with no fixed bound trouble them.
+
+Two ideas in PIX transfer to mibz2 without the tool.
+
+**Performance-critical variables** stand for everything beyond the input that affects cost, such as how full a hash table is. The paper took the idea from earlier work on performance contracts. The interface's costs are formulas in these variables. Open has its own: the rows it retains, the thick strips it eliminates, and the distinct bytes in the block. The proposal reached the same idea under the name *quantities*.
+
+**Resolution** is the smallest difference that an interface distinguishes. A path that costs 12 instructions more than its neighbour is merged with it if the reader asked for a resolution of 20, and the interface gets shorter. This is the honest way to handle an effect we have already measured: branch alignment alone moved unchanged code by [8.5%](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/frontier/deltas/2026-12-17-deferred-tour-writer-cost.md>). A model of mibz2 should declare a resolution coarser than that and refuse to rank anything finer.
+
+**Branch alignment.** The position of a conditional jump in the executable, relative to 32-byte boundaries, can change how fast the processor runs it, whatever the jump computes. In the experiment cited, a build that kept every conditional jump from crossing a 32-byte boundary made the unchanged baseline 8.5% faster, because two jumps on its hot path had crossed such boundaries, and that reversed two rewrites that had looked like gains.
+
+PIX was tested on twelve open-source network functions, several of them in production. Its interfaces had 26 to 210 times fewer lines than the code. Predicting the median latency, the largest error across the twelve was 1.8% in instructions and 4% in memory accesses, at the finest resolution, where PIX does worst, and it vanished at any reasonable resolution. Cycles were harder, with errors up to 26%, and for the slowest 1% of packets the error reached 61%. The authors attribute the second figure to a hardware model too simple for the tail of the distribution. Comparing the interfaces of successive versions of Facebook's Katran load balancer exposed a 14.6% rise, over three years, in the maximum number of instructions predicted for a new flow, counted in LLVM instructions.
+
+The formula that turns counts into cycles explains why we cannot adopt it as it is. PIX adds the instructions, at a base cycles-per-instruction rate, to the last-level cache misses, each charged a measured miss latency. The authors note that measuring that latency properly would mean accounting for instruction- and memory-level parallelism, and avoid it by restricting themselves to functions whose state sits in a few pre-analysed data structures, each priced by a microbenchmark. That is sound when misses happen one at a time. Open's walk deliberately has several outstanding at once, so a count of misses times a latency would overprice it.
+
+## 5\. Can the memory accesses be a program too? (CFAR, 2024)
+
+The same group's next paper, [CFAR](<https://www.usenix.org/conference/osdi24/presentation/iyer>), is the closest work we found to what mibz2 needs. It separates two questions that profilers mix: what memory the code touches, and what that means for a particular cache.
+
+The first answer is a *distillate*: a Python program, generated from the code, that takes the same input and returns the sequence of memory accesses the code would make. The second comes from a *projector*, a short program that asks one question of any distillate. One reports how the cache footprint grows with the input. Another replays the accesses through a cache model and reports hits and misses. A third checks whether a secret ever influences an address, which would leak it. The first and third are each under 100 lines, and the second about 800, almost 600 of which translate a cache model from the gem5 simulator. None knows anything about the code being studied.
+
+The predictions are testable, and the paper tests them. It first counted the cache lines that a packet on the fast path of each TCP stack touches: twelve for Linux 6.5, eight for Linux 6.8, five for the stack used by the IX kernel-bypass operating system and four for lwIP, though Linux's connection structure occupies forty-two lines in all. From those counts it predicted how many connections each stack could hold before its working set overflowed the last-level cache and latency climbed.
+
+| TCP stack | Predicted | Observed |
+| --- | ---: | ---: |
+| Linux 6.5 | 28,000 | 26,000 |
+| Linux 6.8 | 47,000 | 44,000 |
+| IX (bypasses the kernel) | 76,000 | 72,000 |
+| lwIP | 91,000 | 86,000 |
+
+It also led to changes. In IX, a single field on a connection's fifth cache line was being updated on the fast path, to record that the connection was still live. Moving it into the first four lines let the stack hold 88,000 connections, up from 72,000, before misses slowed it. In a research kernel, a memory-mapping call with invalid permissions touched 201 cache lines before failing, because it checked permissions only after walking and preparing the page tables, and 3 once the check was moved earlier.
+
+This is the argument the proposal makes for Open, carried out on other code: a structural fact sets a footprint, the footprint meets a cache size, and the meeting point can be predicted and then measured.
+
+CFAR's limits are the decoder's main features. Loops without a statically computable bound suit it badly, arbitrary symbolic pointers can overwhelm it, and multi-threaded code is not a good fit. Open's walk is an unbounded loop whose every address comes from the last load, run on ten cores. The tool also reports hits and misses and not time, and the authors say it cannot reason about speculative memory accesses, since the scheduling of an out-of-order processor is not public. We found no treatment of overlapping loads in what we read. The one discrepancy the authors report between prediction and measurement, in a hash table's deletions, they put down to a hardware prefetcher that their cache model does not include.
+
+## 6\. How can cost and correctness share one proof? (calf, 2022)
+
+The other line of work starts from a difficulty in logic. Insertion sort and merge sort are the same function: they return equal results for every input. In a mathematical theory of programs, equal things cannot be told apart, so no function inside the theory can say that one is faster.
+
+calf, introduced by Niu, Sterling, Grodin and Harper in [A Cost-Aware Logical Framework](<https://doi.org/10.1145/3498670>), resolves this by making cost an effect. A program is annotated with `step`, which charges some number of units and otherwise does nothing. The theory then has two views of it. In one, the steps count, and the two sorts differ. In the other, called the *extensional phase*, every step is erased, and they are equal. A theorem of the system, *noninterference*, guarantees that the cost annotations can never affect the result. The whole development is checked in the [Agda](<https://en.wikipedia.org/wiki/Agda_(programming_language)>) proof assistant.
+
+This is the arrangement that the [proof programme](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/docs/team/research-charter/PROOF-PROGRAMME.md#59-cost-theorems-beside-correctness-theorems>) asks for when it wants a cost theorem beside each correctness theorem: one program, two statements about it, and a guarantee that the bookkeeping for the second cannot disturb the first.
+
+What a step stands for is the author's choice. The paper counts the arithmetic `mod` operations in [Euclid's algorithm](<https://en.wikipedia.org/wiki/Euclidean_algorithm>), the list iterations in a batched queue and the comparisons in a sort. Nothing prevents it from counting loads from memory.
+
+More useful still is its treatment of parallelism. There the cost is a pair: the *work*, which is the total, and the *span*, which is the longest chain of steps that must happen in order. Running two computations side by side adds their works and takes the larger of their spans, and the paper derives tight bounds for both the sequential and the parallel cost of merge sort. **Counting loads this way describes memory-level parallelism.** For Open's walk the work is about one load for each retained row, whatever the number of lanes, the independent chains of the walk that the processor can advance together ([four lanes](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-28-four-lanes-forward/index.md>)). With four lanes of roughly equal length, the span is about a quarter of that. The application to loads is ours and not the paper's, and it leaves out one thing the hardware imposes, a ceiling on how many misses can be outstanding.
+
+## 7\. When is a bound another program? (decalf, 2024)
+
+calf states a bound as a number, and its successor shows where that fails. In [Decalf: A Directed, Effectful Cost-Aware Logical Framework](<https://doi.org/10.1145/3632852>), Grodin, Niu, Sterling and Harper admit programs with effects beyond cost, of which the paper works through probabilistic choice. Take randomised quicksort. Its number of comparisons differs on every run, so there is no single cost recurrence to state, and the paper's own reading is that the cost is random by design.
+
+Their answer is that a cost bound should be another program. decalf gives every type an ordering, in which one program is bounded by another when their behaviour agrees and the first costs no more than the second. Quicksort is bounded by a program that charges |*l*|² steps and returns the sorted list. In a second example, a list is mapped with a function whose cost is a coin flip: with some probability it costs a fixed amount, and otherwise nothing. The bound for the whole mapping is a program that draws from a binomial distribution, one trial for each element.
+
+Ordinary bounds are the special case in which the bounding program charges a fixed number of steps and returns the answer: insertion sort by |*l*|², merge sort by |*l*| lg |*l*|. And since a bound agrees with its program on the result, proving the two bounds also proves that the two sorts are the same function.
+
+Every program bounds itself, exactly and uselessly: a program costs what it costs. A good bound is a simpler program that is still above the original, and finding one means choosing which details to drop. That is the choice PIX makes with its resolution, made there by a number and here by a proof.
+
+The paper is candid about the other side. If nothing is known about a function passed in, the only reasonable bound for mapping it is the mapping itself, and a concise bound exists only when some property of the input is known. Its worked examples are sorting, randomised quicksort and list mapping. Shared mutable state and parallel composition do not appear in them, so applying the framework to a walk that has both would be new work and not a lookup.
+
+## 8\. How do the seven compare?
+
+| Work | What describes the cost | Who writes it | What it is checked against |
+| --- | --- | --- | --- |
+| Vetter and Worley, 2002 | A limit on counters and timings | The programmer | Each run |
+| SPL, 2012 | A comparison between methods | The programmer | A statistical test |
+| Freud, 2020 | A distribution over program variables | Learned from runs | More runs |
+| PIX, 2022 | A program returning cost | Extracted from source | Measured counts and cycles |
+| CFAR, 2024 | A program returning memory accesses | Extracted from source | Replayed runs, and latency |
+| calf, 2022 | A number, proved | The programmer | A proof checker |
+| decalf, 2024 | A program, proved to be a bound | The programmer | A proof checker |
+
+The proofs are exact about a cost model that someone chose, and say nothing about whether it fits a processor. The systems tools are tied to a processor, and give no guarantee beyond the paths they explored. A model of mibz2 needs both halves: relations proved about the permutation, and prices measured on the machine.
+
+## 9\. What should we build?
+
+**Write the distillate by hand.** CFAR's tool would probably fail on Open, but its output format would not. A program that takes the retained rows, strips and lanes, and returns the accesses, can be written from the existing proofs. For the walk alone it is short:
+
+```python
+def open_walk(m, lanes):
+    """The walk over m retained rows. An illustration, not a finished model."""
+    return {
+        "table_bytes": 4 * m,  # one 32-bit link a row
+        "loads": m,  # the work: every row is visited once
+        "chain": m / lanes,  # the span: loads that must wait in turn
+    }
+```
+
+Running it beside an instrumented walk on real blocks would test it, as CFAR tests its distillates by replaying the binary.
+
+**Give it both numbers.** The work fixes the traffic and the span fixes the waiting. The proposal's worked example needs both to be explained: cutting the retained rows by three quarters brought the edge table from about 456 KB to 110 KB and made the walk only 16.5% faster. A model that multiplied misses by latency would have promised far more.
+
+**State its resolution,** and refuse to rank changes smaller than the alignment effect.
+
+**Vary what we want to learn about.** More corpora and block sizes are needed before any model fitted here can speak about data.
+
+**Compare releases with more than their neighbours.** An occasional direct run against a much older release would catch slow drift that a chain of single steps cannot rule out.
+
+Two parts of the proposal have no counterpart in these papers. None of them records the alternatives that were rejected, or why, and none asks whether a model could have judged a project's past decisions before they were made. With 174 recorded [dead ends](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/frontier/dead-ends.tsv>) beside forty-five measured releases, mibz2 is unusually well placed to try.
+
+---
+
+**Sources:**
+
+- J. S. Vetter and P. H. Worley, "Asserting Performance Expectations", SC 2002, [doi:10.1109/SC.2002.10046](<https://doi.org/10.1109/SC.2002.10046>). Read as [the abstract](<https://impact.ornl.gov/en/publications/asserting-performance-expectations/>) and through the accounts in Rogora's thesis (below) and in [a later paper on mobile devices](<https://www.raimondas.com/PerformanceAssertions.camera.4.pdf>) (R. Lencevicius and E. Metz, ISSTA 2006).
+- S. E. Perl and W. E. Weihl, "Performance Assertion Checking", SOSP 1993, [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>).
+- L. Bulej, T. Bureš, J. Keznikl, A. Koubková, A. Podzimek and P. Tůma, "Capturing Performance Assumptions using Stochastic Performance Logic", ICPE 2012, [doi:10.1145/2188286.2188345](<https://doi.org/10.1145/2188286.2188345>), [PDF](<https://research.spec.org/icpe_proceedings/2012/p311.pdf>).
+- D. Rogora, A. Carzaniga, A. Diwan, M. Hauswirth and R. Soulé, "Analyzing System Performance with Probabilistic Performance Annotations", EuroSys 2020, [doi:10.1145/3342195.3387554](<https://doi.org/10.1145/3342195.3387554>). The details here come from Rogora's [doctoral thesis](<https://folia.unifr.ch/documents/319226/files/2020INFO024.pdf>) of the same title.
+- R. Iyer, K. Argyraki and G. Candea, "Performance Interfaces for Network Functions", NSDI 2022, [PDF](<https://dslab.epfl.ch/pubs/pix.pdf>).
+- R. Iyer, K. Argyraki and G. Candea, "Automatically Reasoning About How Systems Code Uses the CPU Cache", OSDI 2024, [PDF](<https://usenix.org/system/files/osdi24-iyer.pdf>).
+- Y. Niu, J. Sterling, H. Grodin and R. Harper, "A Cost-Aware Logical Framework", POPL 2022, [doi:10.1145/3498670](<https://doi.org/10.1145/3498670>), [arXiv:2107.04663](<https://arxiv.org/abs/2107.04663>).
+- H. Grodin, Y. Niu, J. Sterling and R. Harper, "Decalf: A Directed, Effectful Cost-Aware Logical Framework", POPL 2024, [doi:10.1145/3632852](<https://doi.org/10.1145/3632852>), [arXiv:2307.05938](<https://arxiv.org/abs/2307.05938>).
+- mibz2's own figures are from [the performance model proposal](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/docs/journal/2026-12-17-performance-model-proposal.md>) and its [release table](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/docs/journal/2026-12-17-performance-model-proposal/releases.tsv>). The reading notes are in [the research journal](<https://github.com/lmmx/mibz2/blob/315edc5dbc2701a12387aa9b6e15bb5144dd04c2/docs/journal/2026-12-17-performance-described-by-a-program.md>).
+
+Every figure from the papers was checked against the PDFs listed above, apart from those of the Vetter and Worley paper and of the Freud conference paper, as noted in their sections.
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/index.md>)
+
+# Decoding a compressed file held in memory one block at a time
+
+With the compressed file already in memory, nine workers decode its blocks in any order while the application streams them at over 6 GB/s on ten cores.
+
+17 December 2026 · 13 min read · [Research result](<#6-what-we-do-not-know-yet>)
+
+A program that processes a large compressed dump (a Wikidata export, a year of logs, a genome archive) usually wants one of two things from the decompressor. It may want the whole output as one array, to index or search at random. More often it only needs to see every byte once, in order, as a parser does. mibz2 has served the first need with a call that returns one vector holding the entire output, and the second with an ordinary streaming reader, one that implements Rust's standard [`Read`](<https://doc.rust-lang.org/std/io/trait.Read.html>) and [`BufRead`](<https://doc.rust-lang.org/std/io/trait.BufRead.html>) interfaces.
+
+Since release 0.5.27 there is a third route, for the common case where the compressed file is already in memory (read into a vector, or memory-mapped). [`BzReader::parallel_in_memory`](<https://docs.rs/mibz2/0.5.32/mibz2/struct.BzReader.html#method.parallel_in_memory>) is still a streaming reader: the application sees an ordinary stream of bytes in order. Inside, because it can look anywhere in the compressed input, it does away with the single thread that feeds every worker in the ordinary reader. Workers find block boundaries for themselves and decode whole blocks, and the application's thread follows the chain of blocks and *lends* each finished block to the caller in turn. On our ten-core test machine, streaming 838.8 MB of Wikidata with every CPU available to it, it reached 6.6 GB/s in the 0.5.32 release, about 18% more throughput than the ordinary reader given the same input in memory, and it never holds the whole output.
+
+Three qualifications belong with that figure, and this post keeps them with it. The new decoder runs only on the machine it was tuned for, from ten requested threads, and only when the process may use every CPU; everywhere else the reader is exactly the ordinary one, and in one of those places it is measurably a little slower. Its speed is compared only with the other streaming reader, never with the whole-output call, because the two do different jobs. And its memory story is a comparison of jobs, not of speeds.
+
+[Section 1](<#1-what-feeds-the-workers-in-the-ordinary-reader>) describes what the ordinary reader does and where it stalls, and [section 2](<#2-decoding-whole-blocks-found-anywhere-in-the-input>) how the in-memory reader decodes and lends blocks instead. [Section 3](<#3-how-fast-is-it-against-the-ordinary-reader>) gives the measured speed, and [section 4](<#4-when-does-the-new-decoder-run>) says when the new decoder actually runs and what it costs where it does not. [Section 5](<#5-what-lending-blocks-does-to-memory>) covers memory, and [section 6](<#6-what-we-do-not-know-yet>) what is still unknown.
+
+## 1\. What feeds the workers in the ordinary reader?
+
+A bzip2 file is a sequence of independent **blocks**. Each block holds up to 900 kB of input, transformed and compressed on its own, so in principle every block can be decoded on its own thread. The difficulty is finding them. Block boundaries are marked by a 48-bit pattern, but the pattern is not aligned to bytes, and nothing in the file says where the next block starts except the end of the one before it. Reading a block's compressed bits also means decoding its Huffman codes, the variable-length codes that make up most of the compressed data.
+
+mibz2's ordinary parallel reader, `BzReader::parallel`, solves this with a **scanner**: one thread reads the compressed stream in order, decodes each block's Huffman codes into symbols, and hands the symbols to a worker that does the rest (undoing the Burrows–Wheeler transform and the run-length coding, and checking the block's checksum). The reader then returns the workers' output in order. This design works on any source, including a pipe or a socket whose bytes have not all arrived, which is why it is the default. The [pooled-scan post](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/2026-11-26-true-floor-and-pooled-scan/index.md>) explains how that serial scanner, and the handing of its symbols to other threads, came to bound the reader's speed once the workers became fast.
+
+When the whole compressed file is already in memory, that constraint is gone. Nothing forces anyone to read the compressed bits in order.
+
+## 2\. Decoding whole blocks found anywhere in the input
+
+The in-memory reader replaces the scanner with three kinds of work, shown in the figure below.
+
+Who does what: the ordinary reader and the in-memory reader
+
+Conceptual diagram of the two decoders as of release 0.5.32, drawn from the source. Worker counts are those the readers use on the measured machine from ten requested threads, unpinned; the calling thread is the application's own.
+
+**A finder** first scans the whole compressed input for every place the 48-bit block marker occurs, at any bit offset. bzip2 also ends each stream with a second 48-bit pattern, the end-of-stream marker, and the finder looks for both. Because a marker can start at any of 32 bit positions relative to a four-byte boundary, each marker leaves one of 32 possible sixteen-bit pieces on the aligned pair of bytes it is sure to cover: 64 pieces for the two markers. The finder probes every fourth byte against those 64 pieces and confirms each hit on all 48 bits, which finds every occurrence exactly once. Some hits are not block starts at all: the same 48 bits can occur by chance inside a block's compressed data. The finder cannot tell which, so it lists them all as **candidates**.
+
+**Nine workers**, which together with the finder we call the *whole-block pool*, then take candidates in order from a shared counter. Each one reads the block that would start at its candidate, including the Huffman decoding the scanner used to do, and decodes it completely into a buffer of decoded bytes. No symbols pass between threads.
+
+**The calling thread** (the application's own) follows the true chain. It starts at the first block, and each block's end tells it where the next real block begins. It waits for that candidate's result, checks it, and moves on; a candidate the chain skips over was one of the chance occurrences, and its decoded result is discarded. Along the way it checks each stream's combined checksum, as any bzip2 decoder must. If anything does not fit as it stands (a malformed or truncated file, trailing bytes, a block whose maximum size differs from the one its worker assumed, since each stream's header sets its own block size and a worker takes it from the last header before its candidate), it hands the rest of the input to the ordinary reader at exactly the byte it reached. So every byte of output, and every error and the place it occurs, is the ordinary reader's.
+
+### Lending a block, and reusing its buffer
+
+The reader then gives the decoded bytes to the application through `BufRead`. Its [`fill_buf`](<https://doc.rust-lang.org/std/io/trait.BufRead.html#tymethod.fill_buf>) method returns a borrowed slice of the decoder's own buffer for the current block, and `consume` tells the reader how much of it the application has used. This is what *lending* means: the application reads the block where the decoder wrote it, without the bytes being copied into a buffer of its own. A program that prefers `Read::read` still works; it gets the same bytes copied into its buffer.
+
+When the application asks for more after finishing a block, the reader takes that block's buffer back and puts it on a free list, and the next worker to start a block decodes into a buffer from that list rather than allocating a new one. Workers may not start a candidate more than 36 places ahead of the block the chain is waiting for. That look-ahead, the *window*, is four blocks per worker, the same allowance per thread as the ordinary reader's, and the free list keeps at most one buffer for each place in it. Discarded candidates return their buffers to the same list. So in steady state the decoder neither allocates nor holds output beyond a bounded set of block-sized buffers, however large the file.
+
+The cost of this design is speculative work: decoding candidates that turn out not to be blocks. That work only wastes processor time; it can never produce wrong output, because only blocks on the true chain are delivered.
+
+## 3\. How fast is it against the ordinary reader?
+
+Every release from 0.5.27 to 0.5.32 has been measured on the same workstation: an Intel i9-10900K with ten physical cores and twenty logical CPUs. The corpus, **Wikidata ×4**, is four copies of an extract of real Wikidata blocks that is 11.9 MB compressed and 210 MB decoded: 1,724 bzip2 blocks decoding to 838,800,784 bytes in all ([the benchmark page](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/benchmarks/history/#the-in-memory-reader>) describes it). The compressed file is read into memory before the clock starts. The clock runs from building the reader to delivering the last byte, and every byte is hashed as it is delivered, so each figure includes a little real work on the output. The comparison is always against the ordinary reader, `BzReader::parallel`, given the same bytes from memory in the same build. Each figure is the median of ten rounds.
+
+This is how the two readers compare in the 0.5.32 release, with each block lent:
+
+| Requested threads | Affinity | Ordinary reader (GB/s) | In-memory reader (GB/s) |
+| ---: | --- | ---: | ---: |
+| 1 | one CPU (CPU 1) | 0.629 | 0.632 |
+| 2 | one CPU per core | 1.079 | 1.075 |
+| 4 | one CPU per core | 2.877 | 2.867 |
+| 8 | one CPU per core | 5.407 | 5.411 |
+| 10 | one CPU per core | 5.621 | 5.609 |
+| 12 | every CPU | 5.601 | 6.609 |
+| 16 | every CPU | 5.603 | 6.571 |
+| 20 | every CPU | 5.587 | 6.577 |
+
+Lent throughput by requested threads, Wikidata ×4, release 0.5.32
+
+Measured: median of ten rounds per point, one release build, both readers given the same input from memory, each block lent. Up to ten requested threads the harness pins the run: one thread to a single CPU, and two to ten threads to one CPU per physical core. From twelve it allows every CPU. The jump at twelve is a change of decoder, not more parallelism: section 4 explains why.
+
+From one to ten threads the two curves lie on top of each other, because there the in-memory reader *is* the ordinary reader (section 4). From twelve threads they separate. At twelve, the lent in-memory reader's 6.609 GB/s against the ordinary reader's 5.601 GB/s is 18.0% more throughput, computed from those two reported medians; at sixteen and twenty the figures are 6.571 against 5.603 and 6.577 against 5.587, again about 18% more. Throughput and time are reciprocal, so 18% more throughput corresponds to about 15% less time for the same output. The release record also keeps a paired, round-by-round time ratio, 0.82 (0.79 to 0.85) at twelve threads, which agrees on the direction; it averages the rounds differently from the medians, so the two summaries are not interchangeable, and we quote the throughput read from the medians.
+
+Reading through `Read`, which copies every byte out, costs little. At twenty threads the in-memory reader delivered 6.499 GB/s through `Read` against 6.577 lent, so most of the gain comes from how blocks are found and decoded, not from avoiding the final copy. At twelve, sixteen and twenty threads in 0.5.32 the in-memory reader used about 5% more processor time than the ordinary reader (ratios of the medians from 1.046 to 1.053), the price of the speculative candidates.
+
+The speed is not a single lucky run. At twenty threads on Wikidata ×4 the lent in-memory reader measured 6.004, 6.002, 6.293, 6.081, 6.143 and 6.577 GB/s in releases 0.5.27 to 0.5.32. These are independent runs, and this record does not explain the differences between releases. On the single copy (Wikidata ×1, 210 MB) it peaks at 5.651 GB/s, at sixteen and twenty threads in 0.5.32.
+
+The research screen that qualified the reader for 0.5.27 measured it differently: unpinned at ten threads, twelve rounds, hashing outside the clock. There it took 133.2 ms against the ordinary reader's 153.8 ms on Wikidata ×4, or 6.30 against 5.45 GB/s. The paired time ratio across the rounds was 0.865 (0.862 to 0.868). Through `Read` the figures were 6.23 against 5.43 GB/s. The same screen measured 6.27 GB/s at twenty threads, and 5.68 GB/s on the single copy at ten. That screen also included a small plain-text file (7.9 MB decoded), on which the lent in-memory reader took 7.4% less time than the ordinary reader (2.4% to 12.2% less) for about 12% more processor time; through `Read` the difference was not distinguishable from none.
+
+## 4\. When does the new decoder run?
+
+The whole-block decoder is not a general replacement. It was adopted on evidence from one machine, in one configuration, and it runs only there. `parallel_in_memory` uses it when all of these hold:
+
+1. The machine is the measured one: an Intel i9-10900K identified by vendor, family, model and name, with ten physical cores and twenty CPUs online, a 20 MiB last-level cache, AVX2 and carry-less multiplication, and no CPU quota on the process.
+2. At least ten threads are requested.
+3. The process may run on every CPU of the machine. Its CPU affinity must be the whole machine.
+
+Then it always uses nine workers beside the calling thread, whatever the request above ten. Those nine are the eight workers the ordinary reader runs in that configuration plus the thread its scanner would have used. Anywhere else, including another CPU of the same shape, the reader [falls through](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/read.rs#L181-L196>) to `BzReader::parallel` on the same bytes, with nothing else changed.
+
+The third condition explains the shape of the chart. The release benchmark pins thread counts up to ten to one CPU on each of the first physical cores, so that a ten-thread run has exactly one CPU on every core. That is ten of the machine's twenty CPUs, so the affinity is not the whole machine and the [check](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/parallel.rs#L3786-L3791>) declines. Above ten threads the harness has no one-per-core placement to offer and leaves the process unrestricted, and the pool engages. The step at twelve threads is therefore a change of decoder and of affinity at once. It is not evidence that the second logical CPU on each core (simultaneous multithreading) suddenly helps, since the pool runs nine workers at twelve, sixteen and twenty alike. The research screen's 6.30 GB/s at ten threads was measured unpinned, which is why that ten-thread figure exceeds the release run's.
+
+Falling through is not quite free. At ten pinned threads, where both readers run the same decoder, the in-memory reader was measurably slower on the single copy in every release. In 0.5.32 it took 1.3% more time lent (0.7% to 1.9%) and 1.8% more through `Read` (0.9% to 2.6%). Releases 0.5.27 to 0.5.30 show the same lent penalty, between 1.2% and 1.8%, with each interval above zero. In 0.5.31 the interval is wide and includes zero. On Wikidata ×4 the 0.5.32 difference at ten pinned threads was not distinguishable from none (0.02%, −0.6% to 0.6%), though some earlier releases recorded up to 0.7% more time. At ten pinned threads the in-memory reader's only extra work is deciding whether to run the pool, which reads the machine's description before building the same decoder; we have not measured whether that check accounts for the half-millisecond (of about 42 ms) on the single copy. Anyone who pins a process to one CPU per core should expect the ordinary reader's speed, or a little less, from this API.
+
+## 5\. What lending blocks does to memory
+
+Two different comparisons answer two different questions here, and they should not be merged.
+
+**Against the ordinary reader, the same job.** Both readers stream the output; neither holds it whole. The release records give each reader's median peak resident memory, and their ratio:
+
+| Corpus | Threads | Peak memory, in-memory ÷ ordinary (lent), 0.5.27 to 0.5.32 |
+| --- | ---: | ---: |
+| Wikidata ×4 | 10 (pinned) | 0.99 to 1.00 |
+| Wikidata ×4 | 12 to 20 (unpinned) | 0.95 to 0.97 |
+| Wikidata ×1 | 10 (pinned) | 1.00 to 1.01 |
+| Wikidata ×1 | 12 to 20 (unpinned) | 1.41 to 1.52 |
+
+The ratios come from each release's summary, but the raw per-round records archived with it keep the absolute peaks: every reader and round runs in a fresh process, and its peak resident memory is recorded. On Wikidata ×4 at twelve threads and above, the in-memory reader peaked 3% to 5% lower: about 96 to 98 MiB against about 99 to 103 MiB for the ordinary reader, a few MiB less. On the single copy at twelve threads and above it peaked 41% to 52% higher in every release: about 59 to 62 MiB against about 40 to 44 MiB. That is 17 to 21 MiB more on a base of about 41 MiB. The pool runs on both corpora at these thread counts. We do not yet know why the single copy costs more.
+
+The research screen that qualified the reader cannot settle it. In that screen every reader's median peak on the single copy, and on the small text file, sat at about 96 MiB, above both readers' peaks on the single copy in the release runs, so its ratios close to one there cannot resolve a difference of about 20 MiB. On Wikidata ×4 the screen measured the in-memory reader up to 4.5% higher than the ordinary reader, but in a different harness whose peaks sit about 30 MiB higher (about 126 to 132 MiB), so that figure is not directly comparable with the release records.
+
+**Against returning the whole output, a different job.** The whole-output call, [`decode_parallel`](<https://docs.rs/mibz2/0.5.32/mibz2/fn.decode_parallel.html>), must return one owned, contiguous vector holding all 838.8 MB, so its peak memory includes the output. A development run on the code released as 0.5.31 (Wikidata ×4, ten unpinned threads, the same workstation, twelve rounds) recorded both in one harness:
+
+| What the caller gets | Median peak resident memory |
+| --- | ---: |
+| Blocks lent one at a time (`parallel_in_memory`) | 107.5 MiB |
+| One vector of the whole output (`decode_parallel`) | 922.0 MiB |
+
+About 45 MiB of the reader's peak is the compressed input itself (four copies of an 11.9 MB file); the rest is bounded by the 36-block window and each worker's working tables. The whole-output call's peak is dominated by the output it must return, 838.8 MB or 800 MiB. That is the memory a consumer avoids when it only needs to see each byte once. This was one development run, not a release measurement, and it compares two calls that do different work, so its timings are not a speed comparison and are not quoted here; the whole-output call's own speed is the subject of a separate post.
+
+## 6\. What we do not know yet
+
+The in-memory reader is in every release from 0.5.27 and is Rust only; the Python bindings still use the ordinary streaming reader and the whole-output call. Several questions remain open.
+
+- **Whether the pool finds more parallelism or only uses the ten cores better.** It runs nine workers whatever is requested above ten, and no unrestricted sweep from one to twenty threads, or run with a forced pool width, has been measured. Our reading of the design favours the second.
+- **Whether nine workers is still the right width.** It was fixed on 14 December evidence, before later releases made the decoding stages faster.
+- **How much survives a real consumer.** The benchmark hashes every byte, which is real but cheap. A parser building columns competes with the decoder for cores and memory bandwidth, and its time to the first record has not been measured.
+- **Why the single copy costs more memory.** With the pool running, the in-memory reader's peak on Wikidata ×1 is about 20 MiB above the ordinary reader's in every release (section 5), and no measurement yet explains it.
+- **Anything off the measured machine,** where the reader is, by design, the ordinary one.
+
+The general point is a familiar one in parallel systems: a pipeline built to accept data as it arrives pays for that generality with a serial stage at its head, and when the whole input is already present, the work can be divided by a different rule.
+
+---
+
+**Sources:**
+
+- The reader's source at release 0.5.32: [`src/read.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/read.rs>) (the public API and its fall-through), [`src/pooled.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/pooled.rs>) (finder, workers, chain, lending and the free list), [`src/parallel.rs`](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/src/parallel.rs#L3530-L3567>) (when the pool runs, and with how many workers).
+- The change that added it: [\#3364](<https://github.com/lmmx/mibz2/pull/3364>), released in 0.5.27.
+- Release records, one directory per release, with `cells.json` holding every figure above: [`bench/release-in-memory/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory>) ([0.5.32](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-17-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.32/cells.json>), [0.5.27 screen](<https://github.com/lmmx/mibz2/blob/master/bench/release-in-memory/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27-screen/cells.json>)), and how they are computed, [`bench/in_memory.py`](<https://github.com/lmmx/mibz2/blob/master/bench/in_memory.py>). The raw per-round records behind them, including each run's peak resident memory, are archived one per release: [`release-scaling/`](<https://github.com/lmmx/mibz2/tree/e982b605eebea4260374e94f253b318c39756700/release-scaling>) (the `in-memory-*` archives, each with its SHA-256).
+- The benchmark harness's placement rule (one CPU per core up to the core count): [`examples/ab.rs` at 0.5.32](<https://github.com/lmmx/mibz2/blob/5d90372e61ac18445aeae3bed08ead16aebf898e/examples/ab.rs#L2606-L2616>).
+- The research behind the reader: [`research/composition-probes/pool-lent-bzreader/`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/pool-lent-bzreader/README.md>), and its [readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-pool-lent-bzreader-readback-adopted.md>).
+- The memory comparison with the whole-output call: [the development run's readback](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-interval-rle1-tilecrc-production-readback.md>).
+- The research journal's account of the reader: [17 December 2026](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-in-memory-reader.md>).
 
 [mibz2 · Research blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/blog/index.md>)
 
@@ -17641,7 +18449,7 @@ mibz2's development is recorded in dated entries in [docs/journal/](<https://git
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/pr-preview/pr-3397/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-203 works cited and 528 screened, from 58 journal entries.
+211 works cited and 528 screened, from 60 journal entries.
 
 ## What the research used
 
@@ -17833,6 +18641,8 @@ Works the journal reads, discusses or relies on, newest first.
   The move structure: LF in constant time per step from O(r) space, by balancing run intervals. Adopted as the run-length ψ question ([\#42](<https://github.com/lmmx/mibz2/pull/42>)). A branchless balanced move representation at about 0.701× packed-edge routing bytes beat the run-coded consumer but not packed edges warm (situation report, 6 December).
 - **Subpath queries on compressed graphs: A survey**. N. Prezza (2021).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
+- *Title not recorded.* (2021). arXiv preprint. [arXiv:2107.04663](<https://arxiv.org/abs/2107.04663>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Cartesian and Lyndon trees**. Maxime Crochemore, Luís M.S. Russo (2020). Theoretical Computer Science. [doi:10.1016/j.tcs.2018.08.011](<https://doi.org/10.1016/j.tcs.2018.08.011>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **Compressed Orthogonal Search on Suffix Arrays with Applications to Range LCP**. Kotaro Matsuda, Kunihiko Sadakane, Tatiana Starikovskaya, Masakazu Tateshita (2020). LIPIcs 161, CPM 2020, 23:1–23:13. [doi:10.4230/lipics.cpm.2020.23](<https://doi.org/10.4230/lipics.cpm.2020.23>)  
@@ -18041,12 +18851,20 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **On Unicursal Paths in a Network of Degree 4**. W. T. Tutte, C. A. B. Smith (1941). The American Mathematical Monthly. [doi:10.1080/00029890.1941.11991103](<https://doi.org/10.1080/00029890.1941.11991103>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- **A Cost-Aware Logical Framework**. (year unknown). [doi:10.1145/3498670](<https://doi.org/10.1145/3498670>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **a study of \*Myxococcus xanthus**. (year unknown). [www.nature.com](<https://www.nature.com/articles/srep26005>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Adams et al., "Learning to Optimize Halide with Tree Search and Random Programs"**. (year unknown). [doi:10.1145/3306346.3322967](<https://doi.org/10.1145/3306346.3322967>)  
+  Cited in [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
 - **AMAC paper**. (year unknown). [www.vldb.org](<https://www.vldb.org/pvldb/vol9/p252-kocberber.pdf>)  
   Cited in [2026-10-27-mlp-scheduling-and-run-structures](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md>), [2026-10-29-expert-review](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-expert-review.md>), [2026-10-29-literature-study](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-29-literature-study.md>).
+- **Analyzing System Performance with Probabilistic Performance Annotations**. (year unknown). [doi:10.1145/3342195.3387554](<https://doi.org/10.1145/3342195.3387554>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Assemblage — J. Macgregor Wise**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/abs/gilles-deleuze/assemblage/59105F070FCF36FC9061B54909317404>)  
   Cited in [2026-12-02-adaptive-computational-assemblage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-adaptive-computational-assemblage.md>).
+- **Asserting Performance Expectations**. (year unknown). [doi:10.1109/sc.2002.10046](<https://doi.org/10.1109/sc.2002.10046>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Austin’s account of uptake**. (year unknown). [academic.oup.com](<https://academic.oup.com/book/5162/chapter-abstract/147782891>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Block-Sorting Compression**. M. Burrows (year unknown).  
@@ -18055,14 +18873,20 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>).
 - **Cambridge Core**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/journals/ergodic-theory-and-dynamical-systems/article/abs/deviation-for-interval-exchange-transformations/771C6A6170821CE64112CA01F3528005>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Capturing Performance Assumptions using Stochastic Performance Logic**. (year unknown). [doi:10.1145/2188286.2188345](<https://doi.org/10.1145/2188286.2188345>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Clustering words and interval exchanges, J. Integer Seq. 16 (2013) 13.2.1**. (year unknown). [cs.uwaterloo.ca](<https://cs.uwaterloo.ca/journals/JIS/VOL16/Zamboni/zamboni2.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>), [2026-12-08-routing-and-spelling](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-routing-and-spelling>).
+- **Decalf: A Directed, Effectful Cost-Aware Logical Framework**. (year unknown). [doi:10.1145/3632852](<https://doi.org/10.1145/3632852>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>).
 - **Grothendieck’s relative viewpoint**. (year unknown). [www.numdam.org](<https://www.numdam.org/item/PMIHES_1961__8__5_0>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Ho et al. (2013)**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC4230489>)  
   Cited in [2026-12-11-gliding-research-relay](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-11-gliding-research-relay.md>).
 - **P. Berk et al**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/services/aop-cambridge-core/content/view/37C2F96CAB5E86B4120EBC847BAFA745/S014338572610282Xa.pdf/on_the_ergodicity_of_antisymmetric_skew_products_with_singularities_and_its_applications.pdf>)  
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
+- **Performance Assertion Checking**. (year unknown). [doi:10.1145/168619.168630](<https://doi.org/10.1145/168619.168630>)  
+  Cited in [2026-12-17-performance-described-by-a-program](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-described-by-a-program.md>), [2026-12-17-performance-model-proposal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-17-performance-model-proposal.md>).
 - **prefix-free parsing**. (year unknown). [pmc.ncbi.nlm.nih.gov](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6534911>)  
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
@@ -19345,12 +20169,12 @@ The crate and the Python package are released at one version, from one commit.
 
 ## Deploy Release
 
-Run the **Deploy Release** workflow (`deploy.yml`) with a bump (patch, minor or major) only after all applicable pre-release checks—including the physical many-core regression gate on the exact release inputs—have passed. It runs `just release`, which:
+Run the **Deploy Release** workflow (`deploy.yml`) on master with the full qualified candidate SHA and a bump (patch, minor or major). All applicable pre-release checks, including the physical many-core regression gate, must have passed. The workflow verifies the candidate and calls `just release` in a detached worktree, which:
 
 1. bumps the version in `pyproject.toml` (`uv version --bump`) and sets the crate's in `Cargo.toml` to match;
 2. writes the crate's changelog with release-plz;
 3. commits `chore(release): bump 🐍 -> vX.Y.Z` and tags `py-X.Y.Z`;
-4. pushes the commit and the tag, then starts **CI** on the tag (a tag pushed with the workflow's token starts no workflow by itself).
+4. pushes the tag and its commit. Deploy Release starts **CI** on that tag and integrates the version commit into master separately. If dispatch fails, run **CI** on the existing tag.
 
 CI on a `py-*` tag builds the wheels and the sdist and publishes them to PyPI, and publishes the crate to crates.io with release-plz (which tags `mibz2-vX.Y.Z` and makes the GitHub release). Both use Trusted Publishing, in the `pypi` and `crates-io` environments.
 
