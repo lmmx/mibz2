@@ -7,4 +7,4 @@ expires = "2026-12-19T03:03:03+00:00"
 owned_paths = ["research/explorations/worker-resident-decode/"]
 mechanisms = ["worker-resident-decode"]
 base = "3047d71ca06df0a80c443eb9cd523aaa009dfbb7"
-released = false
+released = true
