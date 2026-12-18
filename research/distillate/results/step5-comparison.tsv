@@ -1,0 +1,13 @@
+# Step 5 comparison, written after results/step5-prediction.tsv was committed (ef1670ce). Measured: docs/journal/2026-12-17-performance-model-proposal/releases.tsv (i9 release-scaling runs, ratio [95% interval]).
+# Projector = the release model with R4 replaced by the projectors' price, primary composition max(t_mem, t_ins). R4 = the release model as frozen (research/performance-model/predictions.tsv).
+release	threads	workers	quantity	measured	lo	hi	projector	R4	projector_gain_over_measured	R4_gain_over_measured
+0.5.10	8	6 Open	cpu_ratio	0.9510	0.9464	0.9556	0.8783	0.6185	2.49	7.79
+0.5.10	10	7 Open	cpu_ratio	0.9064	0.8987	0.9142	0.8293	0.5253	1.82	5.06
+0.5.10	20	7 Open	cpu_ratio	0.9389	0.8970	0.9828	0.8288	0.5240	2.80	7.79
+0.5.10	8	6 Open	wall_ratio	0.9409	0.9303	0.9516	0.8690	0.6764	2.22	5.48
+0.5.10	10	7 Open	wall_ratio	0.9218	0.9139	0.9298	0.8220	0.7343	2.28	3.40
+0.5.10	20	7 Open	wall_ratio	0.9514	0.9145	0.9899	0.8314	0.7511	3.47	5.12
+0.5.1	10	10 lazy	cpu_ratio	1.1038	1.0881	1.1197	0.9711	1.0068	wrong sign	wrong sign
+0.5.1	20	10 lazy	cpu_ratio	1.2886	1.2190	1.3622	0.9374	0.9714	wrong sign	wrong sign
+0.5.1	10	10 lazy	wall_ratio	0.9269	0.9171	0.9367	0.8007	0.8252	2.72	2.39
+0.5.1	20	10 lazy	wall_ratio	0.9222	0.8835	0.9626	0.7690	0.7924	2.97	2.67
