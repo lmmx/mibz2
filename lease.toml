@@ -7,4 +7,4 @@ expires = "2026-12-19T09:41:28+00:00"
 owned_paths = ["research/distillate/", "research/projectors/", "docs/journal/2026-12-18-cache-distillate/"]
 mechanisms = ["recorded-access-distillate-projectors"]
 base = "5365d1cb2c680c4f40e37fb0fcde84e75b080891"
-released = false
+released = true
