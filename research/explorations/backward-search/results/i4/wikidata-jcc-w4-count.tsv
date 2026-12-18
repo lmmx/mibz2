@@ -1,0 +1,61 @@
+pattern	w	answer	rep	arm	ms	result	candidates	blocks	certified	decoded
+Douglas Adams	4	count	0	baseline	821.46	0	0	0	0	0
+Douglas Adams	4	count	0	stream	465.57	0	0	0	0	0
+Douglas Adams	4	count	0	parallel	155.04	0	0	1724	0	512
+Douglas Adams	4	count	0	nocert	155.12	0	0	1724	0	512
+Douglas Adams	4	count	1	nocert	141.57	0	0	1724	0	512
+Douglas Adams	4	count	1	parallel	153.61	0	0	1724	0	512
+Douglas Adams	4	count	1	stream	483.30	0	0	0	0	0
+Douglas Adams	4	count	1	baseline	822.10	0	0	0	0	0
+Douglas Adams	4	count	2	baseline	867.26	0	0	0	0	0
+Douglas Adams	4	count	2	stream	506.85	0	0	0	0	0
+Douglas Adams	4	count	2	parallel	153.53	0	0	1724	0	512
+Douglas Adams	4	count	2	nocert	167.91	0	0	1724	0	512
+Douglas Adams	4	count	3	nocert	160.98	0	0	1724	0	512
+Douglas Adams	4	count	3	parallel	147.13	0	0	1724	0	512
+Douglas Adams	4	count	3	stream	509.44	0	0	0	0	0
+Douglas Adams	4	count	3	baseline	847.46	0	0	0	0	0
+Douglas Adams	4	count	4	baseline	808.47	0	0	0	0	0
+Douglas Adams	4	count	4	stream	520.85	0	0	0	0	0
+Douglas Adams	4	count	4	parallel	162.07	0	0	1724	0	512
+Douglas Adams	4	count	4	nocert	172.48	0	0	1724	0	512
+Berlin	4	count	0	baseline	878.36	136	0	0	0	0
+Berlin	4	count	0	stream	481.91	136	0	0	0	0
+Berlin	4	count	0	parallel	138.16	136	48	1724	48	356
+Berlin	4	count	0	nocert	193.31	136	48	1724	0	404
+Berlin	4	count	1	nocert	214.21	136	48	1724	0	404
+Berlin	4	count	1	parallel	167.68	136	48	1724	48	356
+Berlin	4	count	1	stream	472.68	136	0	0	0	0
+Berlin	4	count	1	baseline	781.87	136	0	0	0	0
+Berlin	4	count	2	baseline	771.36	136	0	0	0	0
+Berlin	4	count	2	stream	452.57	136	0	0	0	0
+Berlin	4	count	2	parallel	139.06	136	48	1724	48	356
+Berlin	4	count	2	nocert	197.57	136	48	1724	0	404
+Berlin	4	count	3	nocert	205.60	136	48	1724	0	404
+Berlin	4	count	3	parallel	137.39	136	48	1724	48	356
+Berlin	4	count	3	stream	491.56	136	0	0	0	0
+Berlin	4	count	3	baseline	804.26	136	0	0	0	0
+Berlin	4	count	4	baseline	758.45	136	0	0	0	0
+Berlin	4	count	4	stream	485.18	136	0	0	0	0
+Berlin	4	count	4	parallel	156.45	136	48	1724	48	356
+Berlin	4	count	4	nocert	192.87	136	48	1724	0	404
+"P31"	4	count	0	baseline	853.20	131592	0	0	0	0
+"P31"	4	count	0	stream	490.35	131592	0	0	0	0
+"P31"	4	count	0	parallel	138.35	131592	932	1724	932	340
+"P31"	4	count	0	nocert	499.31	131592	932	1724	0	1272
+"P31"	4	count	1	nocert	502.70	131592	932	1724	0	1272
+"P31"	4	count	1	parallel	146.48	131592	932	1724	932	340
+"P31"	4	count	1	stream	483.82	131592	0	0	0	0
+"P31"	4	count	1	baseline	818.12	131592	0	0	0	0
+"P31"	4	count	2	baseline	784.38	131592	0	0	0	0
+"P31"	4	count	2	stream	479.17	131592	0	0	0	0
+"P31"	4	count	2	parallel	170.39	131592	932	1724	932	340
+"P31"	4	count	2	nocert	505.96	131592	932	1724	0	1272
+"P31"	4	count	3	nocert	525.85	131592	932	1724	0	1272
+"P31"	4	count	3	parallel	148.94	131592	932	1724	932	340
+"P31"	4	count	3	stream	484.05	131592	0	0	0	0
+"P31"	4	count	3	baseline	789.65	131592	0	0	0	0
+"P31"	4	count	4	baseline	831.81	131592	0	0	0	0
+"P31"	4	count	4	stream	482.76	131592	0	0	0	0
+"P31"	4	count	4	parallel	153.25	131592	932	1724	932	340
+"P31"	4	count	4	nocert	454.88	131592	932	1724	0	1272
