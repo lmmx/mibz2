@@ -35,16 +35,29 @@ process. From the 6-call process's repeat calls (1-5): wall, decode wall, CPU an
 (medians). Per repeat call, from the difference of the two processes over the 5 extra calls:
 `perf stat` core counters (cycles, instructions, `LONGEST_LAT_CACHE.MISS` and `.REFERENCE`,
 `MEM_LOAD_RETIRED.L3_MISS`) and, if `perf stat -a` may count them, memory-controller bytes
-(`uncore_imc/data_reads`, `data_writes`). Every arm's output is checked against libbzip2's at
+(`uncore_imc/data_reads`, `data_writes`; less the idle rate measured for 5 s before the cells,
+over the extra calls' wall; any event counted less than all the time is flagged). The crate is
+built from a copy in the attempt's build directory, so cargo never rewrites the checkout's
+`Cargo.lock`. Arm order rotates by repetition, and `arena` and `fresh-keep` swap places on even
+repetitions. Every arm's output is checked against libbzip2's at
 10 workers first; a mismatch voids the run.
 
 ## Rule (frozen here, before the run; scored by `score.py`)
 
-- **KEEP** (the overlap cliff is first-touch writes to fresh memory, and reuse removes it) if
-  `arena` / `fresh-keep` decode wall, paired within a repetition and the median over the
-  three, is at most 0.915 at 7 workers and at 10 workers, in both builds. **KILL** otherwise
-  (the claim's kill rule: wall at 7-10 workers improves by less than the 8.5% floor).
-- Reported, deciding nothing: the same ratio against `fresh`; scaling efficiency
+- **KEEP** (reuse cuts decode wall by 8.5% or more at 7-10 workers) if `arena` / `fresh-keep`
+  decode wall, paired within a repetition and the median over the three, is at most 0.915 at
+  7 workers and at 10 workers, in both builds. **KILL** otherwise (the claim's kill rule: wall
+  at 7-10 workers improves by less than the 8.5% floor). **VOID** if any planned cell is
+  missing or failed, or the arms' output sizes differ.
+- KEEP alone does not say the cliff *is* first-touch writes: the VM already shows 0.58-0.79 at
+  1-4 workers, so the rule is expected to pass. The cliff is attributed to fresh memory only if
+  the 7- and 10-worker ratios are clearly below the 1-worker ratio and `arena`'s scaling
+  efficiency past 4 workers holds where `fresh-keep`'s falls; the scorer prints both.
+- `fresh-keep` frees all its output on the calling thread after the workers finish, inside the
+  timed call, as a destination's owner eventually must; the binary reports that free as
+  `free_ms`, and the scorer prints the ratio on whole wall and on decode wall less the free
+  beside the rule's.
+- Reported, deciding nothing: the same ratio against `fresh`, and at 1 and 4 workers; scaling efficiency
   (throughput at `T` over `T` times throughput at 1) for every arm, which locates the cliff
   and shows whether it moves under `arena`; `arena4` / `arena` against Neon B6's provisional
   -8.1% walk time; memory-controller bytes per output byte against #3661 c1's projection

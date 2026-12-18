@@ -84,6 +84,9 @@ fn ms(t: Timeval) -> f64 {
 
 type K = bwt::OpenCells;
 
+/// The last call's time spent freeing `fresh-keep`'s kept buffers, in nanoseconds
+static FREE_NS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Out {
     /// `w` arenas a worker, rotated
@@ -226,8 +229,11 @@ fn drive(
             });
         }
     });
-    // a destination's pages are freed with it, after every worker is done
+    // a destination's pages are freed with it, after every worker is done (timed apart:
+    // `free_ms` in the JSON)
+    let t = Instant::now();
     drop(kept);
+    FREE_NS.store(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
     match failure.into_inner().unwrap() {
         Some(e) => Err(e),
         None => Ok(bytes.into_inner() as u64),
@@ -343,6 +349,7 @@ fn run(arm: &str, file: &str, threads: usize, calls: usize) {
         None => Vec::new(),
     };
     for call in 0..calls {
+        FREE_NS.store(0, Ordering::Relaxed);
         let r0 = rusage();
         let t = Instant::now();
         let mut scan_ms = 0.0;
@@ -366,13 +373,14 @@ fn run(arm: &str, file: &str, threads: usize, calls: usize) {
             Err(_) => (false, 0),
         };
         println!(
-            "{{\"arm\":\"{arm}\",\"file\":\"{}\",\"threads\":{threads},\"call\":{call},\"wall_ms\":{wall:.3},\"user_ms\":{:.3},\"sys_ms\":{:.3},\"minflt\":{},\"majflt\":{},\"nivcsw\":{},\"scan_ms\":{scan_ms:.3},\"bytes\":{bytes},\"ok\":{ok},\"maxrss_kb\":{}}}",
+            "{{\"arm\":\"{arm}\",\"file\":\"{}\",\"threads\":{threads},\"call\":{call},\"wall_ms\":{wall:.3},\"user_ms\":{:.3},\"sys_ms\":{:.3},\"minflt\":{},\"majflt\":{},\"nivcsw\":{},\"scan_ms\":{scan_ms:.3},\"free_ms\":{:.3},\"bytes\":{bytes},\"ok\":{ok},\"maxrss_kb\":{}}}",
             std::path::Path::new(file).file_name().unwrap().to_string_lossy(),
             ms(r1.utime) - ms(r0.utime),
             ms(r1.stime) - ms(r0.stime),
             r1.minflt - r0.minflt,
             r1.majflt - r0.majflt,
             r1.nivcsw - r0.nivcsw,
+            FREE_NS.load(Ordering::Relaxed) as f64 / 1e6,
             r1.maxrss,
         );
     }
@@ -403,6 +411,10 @@ fn output(arm: &str, data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
             "into-fresh" | "into-reuse" => {
                 let cap = mibz2::decode_parallel(data, threads)?.len() + (1 << 20);
                 let mut v = vec![0u8; cap];
+                if arm == "into-reuse" {
+                    // a reused destination holds old bytes: check writing over them
+                    v.fill(1);
+                }
                 let n = mibz2::placed::contiguous::try_decode_into(data, &mut v, threads)
                     .ok_or_else(|| Error::new(ErrorKind::Internal("try_decode_into refused".into())))?;
                 v.truncate(n);

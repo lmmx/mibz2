@@ -93,13 +93,20 @@ IMC_OK=no
 if perf stat -a -x, -e "$IMC" -o "$O/imc-check.csv" -- sleep 0.2 2>/dev/null; then IMC_OK=yes; fi
 echo "memory-controller counts: $IMC_OK" | tee "$O/imc.txt"
 
+# the crate is built from a copy, its path dependency pointed at this checkout, so that cargo
+# rewriting its lock (a version bump since it was committed) never touches the checkout
+C=$B/crate
+mkdir "$C"
+cp -r "$HERE/Cargo.toml" "$HERE/Cargo.lock" "$HERE/src" "$C/"
+sed -i "s#^mibz2 = { path = \"../../..\" }#mibz2 = { path = \"$ROOT\" }#" "$C/Cargo.toml"
+grep -q "path = \"$ROOT\"" "$C/Cargo.toml" || void "could not point the crate copy at the checkout"
 declare -A BIN
 for b in "${BUILDS[@]}"; do
   td=$B/cargo-$b
   if [ "$b" = jcc32 ]; then
-    (cd "$HERE" && CARGO_TARGET_DIR=$td RUSTFLAGS="$ALIGN" cargo build -q --release)
+    (cd "$C" && CARGO_TARGET_DIR=$td RUSTFLAGS="$ALIGN" cargo build -q --release)
   else
-    (cd "$HERE" && env -u RUSTFLAGS CARGO_TARGET_DIR=$td cargo build -q --release)
+    (cd "$C" && env -u RUSTFLAGS CARGO_TARGET_DIR=$td cargo build -q --release)
   fi
   BIN[$b]=$td/release/reused-worker-arena
 done
@@ -130,8 +137,15 @@ n=${#ARMS[@]}
 for r in $(seq 1 "$REPS"); do
   for b in "${BUILDS[@]}"; do
     for t in "${THREADS[@]}"; do
-      for i in $(seq 0 $((n - 1))); do
-        a=${ARMS[$(( (i + r) % n ))]}
+      # arms rotated by rep; `arena` and `fresh-keep` (the rule's pair) swap order on even reps
+      order=()
+      for i in $(seq 0 $((n - 1))); do order+=("${ARMS[$(( (i + r) % n ))]}"); done
+      if (( r % 2 == 0 )); then
+        for i in "${!order[@]}"; do
+          case "${order[$i]}" in arena) order[$i]=fresh-keep;; fresh-keep) order[$i]=arena;; esac
+        done
+      fi
+      for a in "${order[@]}"; do
         cell "$b" "$a" "$t" "$r" 1
         cell "$b" "$a" "$t" "$r" "$CALLS"
         echo "rep $r $b t=$t $a"

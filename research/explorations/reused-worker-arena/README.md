@@ -136,5 +136,9 @@ writes stream through memory. A real whole-output destination is the `fresh-keep
 - `arena` against a fresh destination measures the cost of fresh memory, not a route: the
   whole-output API still needs its 839 MB somewhere. #3653's `into-reuse` (a reused destination
   across calls) is the deliverable-preserving form, and it also beats `par` here.
+- After the VM runs, an independent review of the i9 recipe added `free_ms` to the binary's
+  JSON (the time `fresh-keep` spends freeing its output; nothing else in the binary changed)
+  and made the `into-reuse` exactness dump write over a dirty buffer, as a reused destination
+  holds; that dump is exact on both corpora.
 - The VM has no 7-10 worker L3 regime and no hardware counters. The claim's rule is decided on
   the i9: [i9/README.md](i9/README.md), recipe `bench-reused-worker-arena-i9`.

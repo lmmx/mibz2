@@ -5,6 +5,7 @@ zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
 status = "open"
+pr = 3681
 owned_paths = ["research/explorations/reused-worker-arena/"]
 mechanisms = ["reused-pretouched-worker-output-arena"]
 needs_louis = ""

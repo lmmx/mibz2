@@ -72,3 +72,5 @@ wikidata_x4 fresh-keep t=1 target-jcc32b 02949df2160357245d83e635cb155950ad0d31d
 wikidata_x4 fresh-keep t=4 target-jcc32b 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
 text_x4 fresh-keep t=1 target-jcc32b ce673bbf5887622a333f185a5978f2c988dcd5870c0ca530e40b740342f76632
 text_x4 fresh-keep t=4 target-jcc32b ce673bbf5887622a333f185a5978f2c988dcd5870c0ca530e40b740342f76632
+wikidata_x4 into-reuse(dirty) t=4 target 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+text_x4 into-reuse(dirty) t=4 target ce673bbf5887622a333f185a5978f2c988dcd5870c0ca530e40b740342f76632
