@@ -4,12 +4,13 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 3
-status = "idea"
+status = "open"
 owned_paths = ["research/explorations/narrow-links/"]
 mechanisms = ["u16-links-under-65536-rows"]
 needs_louis = ""
 question = """
 Owner direction, 18 December 2026 (tier 2; Neon round 1 A2, #3661 a5). Use 16-bit links on blocks whose retained rows m < 65,536 (the owner's count: about 143 of the 233 Open Wikidata blocks) and 32-bit otherwise, with no change to m or the dictionary. Projected walk gain 13-17%, roughly 6-8% of a whole decode (Neon A2: links at 1/2 scale, -12.9% walk at one worker, -25.7% at 10 workers, provisional; #3661 a5: three-byte links -6.2%).
+Admitted 18 December 2026 (consolidation, delta `2026-12-18-narrow-links-admit.md`): 24 of 25 open at admission; one bounded investigation under the frozen kill rule.
 Census first, before building: the retained-row distribution over all 233 Open blocks at the claim's pin, and what a link must address. Neon A2 reports that 232 of 233 blocks need 17-18 bits for `next` alone, which conflicts with 143 eligible blocks; settle which quantity bounds a link (m, or a wider index) and how many blocks qualify. Project the whole-decode gain from the qualifying share before timing.
 
 Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
