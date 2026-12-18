@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-distillate-i9/20261218T105843Z-1a7072406ed1",
+ "bundle": "distillate-i9/run-20261218T105848Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a2850cc65045bb13f65d9785a3047c64d7a2c389",
+ "head": "",
+ "outcome": "SCORED: m1 default: 059@6 level confirmed; 059@7 level confirmed; 0510@6 level confirmed; 0510@7 level confirmed / jcc32: 059@6 level confirmed; 059@7 level confirmed; 0510@6 level confirmed; 0510@7 level confirmed | m2 curve recorded | m3 default w1 level 1.10 (outside 8.5%), slope 0.84 (outside); default w10 level 1.15 (outside 8.5%), slope 0.92 (within); jcc32 w1 level 1.10 (outside 8.5%), slope 0.83 (outside); jcc32 w10 level 1.15 (outside 8.5%), slope 0.92 (within); default w10/w1 1.13 vs 1.08; jcc32 w10/w1 1.13 vs 1.08",
+ "repo": "lmmx/mibz2",
+ "run": "distillate-i9/run-20261218T105848Z",
+ "schema": 1,
+ "sha256": "b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e",
+ "size": 165934
+}
