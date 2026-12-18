@@ -2239,6 +2239,212 @@ class TestFrontierStress(unittest.TestCase):
                 reviewer.finish_review("c1", 42, moved, session=session)
         self.assertFalse(reviewer.holds()["c1"][1].get("released"))
 
+    # --- stranded-lease-recovery: independent release of a stranded terminal reservation ---
+
+    _STRANDED_INCIDENT = "2026-12-13T160000Z-5a1e0d.md"
+
+    def _strand(self, *, park=True, lapse=False, on_master=True, unrelated=False):
+        """#2164 with its holder gone: the moved-head merge of open c1, holder parked or lapsed.
+
+        Returns (reviewer, recovery module, tip, recorded head, merged head, merged PR, merge).
+        """
+        reviewer, session, head, moved, merged, merge_sha = self._moved_head_open_claim_merge(
+            on_master=on_master, unrelated=unrelated)
+        if park:
+            reviewer.yield_review("c1", session)
+        if lapse:
+            sha, lease = reviewer.holds()["c1"]
+            past = (reviewer.now() - reviewer.dt.timedelta(minutes=5)).isoformat()
+            self.assertTrue(reviewer.write_lease("c1", {**lease, "expires": past}, sha, sha)[0])
+        recovery = _load_frontier_module(self.sb.clone("recovery"))
+        tip = recovery.holds()["c1"][0]
+        return reviewer, recovery, tip, head, moved, merged, merge_sha
+
+    def _publish_incident(self, tip, instance, overrides=None):
+        fm = {"kind": "stale-hold", "by": "claude-code", "operation": "frontier.py release-stranded",
+              "hold": "c1", "tip": tip, "instance": instance, "local-work": "preserved",
+              "in-flight": "none", **(overrides or {})}
+        body = "---\n" + "".join(f"{k}: {v}\n" for k, v in fm.items() if v is not None) + "---\n"
+        body += "**Observed:** the integration holder's checkout no longer exists.\n"
+        seed = self.sb.seed
+        path = seed / "frontier/incidents" / self._STRANDED_INCIDENT
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body)
+        _git(seed, "add", str(path))
+        _git(seed, "commit", "-qm", "incident: stranded c1 reservation")
+        _git(seed, "push", "-q", "origin", "master")
+
+    def _stranded_mocks(self, mod, merged, moved, *, reviews=None, checks=None):
+        reviews = ([{"id": 7, "commit_id": moved, "state": "COMMENTED", "body": "exact-head review"}]
+                   if reviews is None else reviews)
+        checks = ([{"name": "check", "status": "completed", "conclusion": "success"}]
+                  if checks is None else checks)
+        stack = contextlib.ExitStack()
+        stack.enter_context(mock.patch.object(mod, "read_pr", return_value=merged))
+        stack.enter_context(mock.patch.object(mod, "pr_reviews", return_value=reviews))
+        stack.enter_context(mock.patch.object(mod, "head_check_runs", return_value=checks))
+        return stack
+
+    def _release(self, mod, tip, moved, incident=None):
+        mod.release_stranded("c1", tip, 42, moved, incident or self._STRANDED_INCIDENT,
+                             "holder checkout destroyed")
+
+    def test_stranded_release_from_independent_instance(self):
+        """(1) An independent instance releases the parked #2164 reservation, recording provenance."""
+        reviewer, recovery, tip, head, moved, merged, merge_sha = self._strand()
+        holder_instance = recovery.holds()["c1"][1]["instance"]
+        self._publish_incident(tip, holder_instance)
+        with self._stranded_mocks(recovery, merged, moved):
+            self._release(recovery, tip, moved)
+            sha, lease = recovery.holds()["c1"]
+            self.assertTrue(lease["released"])
+            self.assertEqual(lease["terminal"], merge_sha)
+            self.assertEqual(lease["moved_head"], [head, moved])
+            self.assertEqual(lease["recovery_tip"], tip)
+            self.assertEqual(lease["recovery_incident"], self._STRANDED_INCIDENT)
+            self.assertEqual(lease["recovery_instance"], recovery.checkout_instance())
+            self.assertEqual(lease["instance"], holder_instance)  # identity preserved
+            self.assertEqual(lease["recovery_reviews"], ["7"])
+            self.assertEqual(recovery.git("rev-parse", f"{sha}^")[1], tip)  # history kept
+            # A repeat is harmless, and the released hold is no stranded remedy any more.
+            self._release(recovery, tip, moved)
+            self.assertEqual(recovery.holds()["c1"][0], sha)
+            self.assertEqual(recovery.stranded_lines(recovery.holds(), read=lambda n: merged), [])
+        self.assertIn('status = "open"', (self.sb.seed / "frontier/claims/c1.toml").read_text())
+
+    def test_stranded_release_of_lapsed_integration(self):
+        """An integration lease past its expiry (holder cannot act) is recoverable the same way."""
+        _, recovery, tip, _, moved, merged, _ = self._strand(park=False, lapse=True)
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        with self._stranded_mocks(recovery, merged, moved):
+            self._release(recovery, tip, moved)
+        self.assertTrue(recovery.holds()["c1"][1]["released"])
+
+    def test_stranded_release_refuses_live_holder_and_holder_instance(self):
+        """(2) No early revocation of an unexpired integration holder; the holder uses --session."""
+        reviewer, recovery, tip, _, moved, merged, _ = self._strand(park=False)
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        with self._stranded_mocks(recovery, merged, moved):
+            with self.assertRaisesRegex(SystemExit, "can still act"):
+                self._release(recovery, tip, moved)
+            lines = recovery.stranded_lines(recovery.holds(), read=lambda n: merged)
+            self.assertEqual(len(lines), 1)
+            self.assertIn("held", lines[0])
+        with self._stranded_mocks(reviewer, merged, moved):
+            with self.assertRaisesRegex(SystemExit, "holder's instance"):
+                self._release(reviewer, tip, moved)
+        self.assertFalse(recovery.holds()["c1"][1].get("released"))
+
+    def test_stranded_release_refuses_bad_incidents(self):
+        """(2) Missing, unpublished, unrelated or unattested incidents all refuse."""
+        _, recovery, tip, _, moved, merged, _ = self._strand()
+        inst = recovery.holds()["c1"][1]["instance"]
+        with self._stranded_mocks(recovery, merged, moved):
+            with self.assertRaisesRegex(SystemExit, "not published"):
+                self._release(recovery, tip, moved)
+            # A local, uncommitted file is not a published report.
+            local = recovery.REPO / "frontier/incidents" / self._STRANDED_INCIDENT
+            local.parent.mkdir(parents=True, exist_ok=True)
+            local.write_text("---\nkind: stale-hold\n---\nlocal only\n")
+            with self.assertRaisesRegex(SystemExit, "not published"):
+                self._release(recovery, tip, moved)
+            local.unlink()
+            with self.assertRaisesRegex(SystemExit, "published report name"):
+                self._release(recovery, tip, moved, incident="../claims/c1.toml")
+        cases = (
+            ({"hold": "c2"}, "incident hold"),
+            ({"tip": "0" * 40}, "incident tip"),
+            ({"instance": "0123456789abcdef"}, "incident instance"),
+            ({"kind": "tool-failure"}, "incident kind"),
+            ({"local-work": "unknown"}, "local-work"),
+            ({"local-work": None}, "local-work"),
+            ({"in-flight": "dispatched"}, "in-flight"),
+        )
+        for i, (override, message) in enumerate(cases):
+            with self.subTest(override=override):
+                self._STRANDED_INCIDENT = f"2026-12-13T16000{i}Z-5a1e0d.md"
+                self._publish_incident(tip, inst, override)
+                with self._stranded_mocks(recovery, merged, moved):
+                    with self.assertRaisesRegex(SystemExit, message):
+                        self._release(recovery, tip, moved)
+        self.assertFalse(recovery.holds()["c1"][1].get("released"))
+
+    def test_stranded_release_refuses_missing_head_evidence(self):
+        """(2) No review at the merged head, failing, pending, absent or unreadable checks refuse."""
+        _, recovery, tip, _, moved, merged, _ = self._strand()
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        stale = [{"id": 1, "commit_id": "f" * 40, "state": "APPROVED", "body": "older head"}]
+        cases = (
+            ({"reviews": []}, "no submitted review"),
+            ({"reviews": stale}, "no submitted review"),
+            ({"checks": [{"name": "rust", "status": "completed", "conclusion": "failure"}]}, "not green"),
+            ({"checks": [{"name": "rust", "status": "in_progress", "conclusion": None}]}, "not green"),
+            ({"checks": []}, "no check runs"),
+        )
+        for kwargs, message in cases:
+            with self.subTest(kwargs=kwargs), self._stranded_mocks(recovery, merged, moved, **kwargs):
+                with self.assertRaisesRegex(SystemExit, message):
+                    self._release(recovery, tip, moved)
+        with self._stranded_mocks(recovery, merged, moved), \
+                mock.patch.object(recovery, "head_check_runs", return_value=None):
+            with self.assertRaisesRegex(SystemExit, "gate evidence unknown"):
+                self._release(recovery, tip, moved)
+        with self._stranded_mocks(recovery, merged, moved), \
+                mock.patch.object(recovery, "pr_reviews", return_value=None):
+            with self.assertRaisesRegex(SystemExit, "review evidence unknown"):
+                self._release(recovery, tip, moved)
+        self.assertFalse(recovery.holds()["c1"][1].get("released"))
+
+    def test_stranded_release_refuses_moved_tip(self):
+        """(2,5) A tip that moved after observation (renew, transfer, release) loses the decision."""
+        reviewer, recovery, tip, _, moved, merged, _ = self._strand()
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        sha, lease = reviewer.holds()["c1"]
+        self.assertTrue(reviewer.write_lease("c1", {**lease, "note": "moved"}, sha, sha)[0])
+        with self._stranded_mocks(recovery, merged, moved):
+            with self.assertRaisesRegex(SystemExit, "re-observe"):
+                self._release(recovery, tip, moved)
+        self.assertFalse(recovery.holds()["c1"][1].get("released"))
+
+    def _assert_stranded_refused(self, **kwargs):
+        _, recovery, tip, _, moved, merged, _ = self._strand(**kwargs)
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        with self._stranded_mocks(recovery, merged, moved):
+            with self.assertRaises(SystemExit):
+                self._release(recovery, tip, moved)
+        self.assertFalse(recovery.holds()["c1"][1].get("released"))
+
+    def test_stranded_release_refuses_unrelated_merged_head(self):
+        """(2) A merged head unrelated to the recorded integration head refuses."""
+        self._assert_stranded_refused(unrelated=True)
+
+    def test_stranded_release_refuses_merge_off_master(self):
+        """(2) A merge commit absent from origin/master refuses."""
+        self._assert_stranded_refused(on_master=False)
+
+    def test_stranded_release_defers_to_finish_review(self):
+        """Where finish-review already suffices (terminal claim), release-stranded refuses."""
+        _, recovery, tip, _, moved, merged, _ = self._strand()
+        self._publish_incident(tip, recovery.holds()["c1"][1]["instance"])
+        self._squash_marking_done(self.sb.seed)
+        with self._stranded_mocks(recovery, merged, moved):
+            with self.assertRaisesRegex(SystemExit, "finish-review"):
+                self._release(recovery, tip, moved)
+            lines = recovery.stranded_lines(recovery.holds(), read=lambda n: merged)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("finish-review c1", lines[0])
+
+    def test_stranded_projection_names_exact_remedy(self):
+        """(7) The projection shows the exact command once for an eligible stranded reservation."""
+        _, recovery, tip, _, moved, merged, _ = self._strand()
+        lines = recovery.stranded_lines(recovery.holds(), read=lambda n: merged)
+        self.assertEqual(len(lines), 1)
+        self.assertIn(f"release-stranded c1 --tip {tip} --pr 42 --head {moved}", lines[0])
+        unknown = recovery.stranded_lines(recovery.holds(), read=lambda n: None)
+        self.assertIn("unknown", unknown[0])
+        still_open = {**merged, "state": "open", "merged": False}
+        self.assertEqual(recovery.stranded_lines(recovery.holds(), read=lambda n: still_open), [])
+
     def _stale_docs_team_pair(self):
         """Set up archive-team-strata holding docs/team/ and migrate-rules needing docs/team/RULES.md."""
         seed = self.sb.seed

@@ -16,6 +16,7 @@
     frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
     frontier.py finish-review ID --pr N --head SHA [--session S]   recover/release verified merged reservation
+    frontier.py release-stranded ID --tip SHA --pr N --head SHA --incident NAME --reason R   independent recovery
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
     frontier.py conditions [--all] [--seed S]       research conditions surface (advisory; assigns nothing)
@@ -2851,6 +2852,285 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
         sys.exit(f"terminal hold not released: {out}")
     print(f"{cid}: terminal PR #{number}; reservation released")
     return True
+
+
+# ---------------------------------------------------------------------------------------------
+# Independent recovery of a stranded terminal reservation (claim stranded-lease-recovery).
+#
+# finish-review releases a verified terminal PR reservation without a session, except in one
+# case: a recurring (still open) claim whose PR merged at a head that moved after take-review
+# (#2164). There only the integration holder's own live session may attest the merged head. When
+# that holder or its checkout no longer exists, the reservation stayed in force with no remedy
+# but owner intervention. `release-stranded` is that remedy for an independent participant. It
+# needs an immutable incident bound to the exact hold tip and holder instance, exact-head review
+# and check evidence at the merged head, and a holder that can no longer act (parked, or
+# integration past its expiry). It releases by CAS on the exact observed tip, never acquires, and
+# changes no PR, claim, branch or evidence. The heartbeat/fencing contract (part B of the card)
+# is not implemented here, so an unexpired active holder is never revoked.
+# ---------------------------------------------------------------------------------------------
+
+STRANDED_INCIDENT_KIND = "stale-hold"
+STRANDED_LOCAL_WORK = ("none", "preserved")
+STRANDED_IN_FLIGHT = ("none", "reconciled")
+_INCIDENT_NAME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{6}Z-[0-9a-f]{4,}\.md")
+INCIDENT_RECORD_REF = "refs/heads/swarm/incidents"
+GOOD_CHECK_CONCLUSIONS = ("success", "neutral", "skipped")
+
+
+def _github_get(endpoint):
+    """Parsed JSON for one GitHub REST endpoint, or None when it cannot be read."""
+    if shutil.which("gh"):
+        try:
+            proc = subprocess.run(
+                ["gh", "api", "--hostname", "github.com", endpoint],
+                cwd=REPO, capture_output=True, text=True, timeout=20,
+            )
+            if proc.returncode == 0:
+                return json.loads(proc.stdout)
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            pass
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "frontier-review"}
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        req = urllib.request.Request(f"https://api.github.com/{endpoint}", headers=headers)
+        with urllib.request.urlopen(req, timeout=12) as response:
+            return json.load(response)
+    except (OSError, ValueError):
+        return None
+
+
+def pr_reviews(number):
+    """The PR's submitted reviews (first 100), or None when unreadable."""
+    repo = github_repository()
+    if not repo:
+        return None
+    data = _github_get(f"repos/{repo}/pulls/{number}/reviews?per_page=100")
+    return data if isinstance(data, list) else None
+
+
+def head_check_runs(head):
+    """The latest check runs at an exact commit, or None when unreadable or incomplete."""
+    repo = github_repository()
+    if not repo:
+        return None
+    data = _github_get(f"repos/{repo}/commits/{head}/check-runs?filter=latest&per_page=100")
+    try:
+        runs = data["check_runs"]
+        if not isinstance(runs, list) or data["total_count"] != len(runs):
+            return None
+    except (KeyError, TypeError):
+        return None
+    return runs
+
+
+def _front_matter(body):
+    m = re.match(r"---\n(.*?)\n---\n", body, re.S)
+    if not m:
+        return None
+    out = {}
+    for line in m[1].splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip()
+    return out
+
+
+def stranded_incident(name):
+    """(body, source) of an immutable published incident report; exit when unavailable.
+
+    Reports live on origin/master (frontier/incidents/) or, since 1 December, on the guarded
+    swarm/incidents record branch. A local or uncommitted file is not a published report.
+    """
+    if not _INCIDENT_NAME_RE.fullmatch(name or ""):
+        sys.exit("refused: --incident must be a published report name YYYY-MM-DDTHHMMSSZ-<hex>.md")
+    _fetch_master(strict=True)
+    rc, body = git("show", f"origin/master:frontier/incidents/{name}")
+    if rc == 0:
+        return body, "origin/master"
+    rc, out = git("ls-remote", "origin", INCIDENT_RECORD_REF)
+    if rc:
+        sys.exit(f"refused: cannot read {INCIDENT_RECORD_REF}: {out}")
+    if out:
+        sha = out.split()[0]
+        if git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", sha)[0]:
+            sys.exit(f"refused: cannot fetch {INCIDENT_RECORD_REF}")
+        rc, raw = git("show", f"{sha}:incidents.json")
+        try:
+            data = json.loads(raw) if rc == 0 else None
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            sys.exit(f"refused: {INCIDENT_RECORD_REF} is unreadable; shared state unknown")
+        if isinstance(data.get(name), str):
+            return data[name], f"swarm/incidents@{sha[:12]}"
+    sys.exit(f"refused: incident {name} is not published on origin/master or {INCIDENT_RECORD_REF}")
+
+
+def _stranded_incident_errors(fm, cid, tip, instance):
+    """What a stranded-hold incident fails to bind or attest; empty when it qualifies."""
+    if fm is None:
+        return ["incident has no front matter"]
+    errors = []
+    expected = {"kind": STRANDED_INCIDENT_KIND, "hold": cid, "tip": tip, "instance": instance}
+    for key, want in expected.items():
+        if fm.get(key) != want:
+            errors.append(f"incident {key} is {fm.get(key)!r}, not {want!r}")
+    if fm.get("local-work") not in STRANDED_LOCAL_WORK:
+        errors.append(f"incident local-work must be one of {', '.join(STRANDED_LOCAL_WORK)} "
+                      f"(unknown local work refuses), not {fm.get('local-work')!r}")
+    if fm.get("in-flight") not in STRANDED_IN_FLIGHT:
+        errors.append(f"incident in-flight must be one of {', '.join(STRANDED_IN_FLIGHT)} "
+                      f"(an unreconciled operation refuses), not {fm.get('in-flight')!r}")
+    return errors
+
+
+def _exact_head_evidence(number, head):
+    """(review ids, check names) proving review and green checks at `head`; exit otherwise."""
+    reviews = pr_reviews(number)
+    if reviews is None:
+        sys.exit(f"refused: cannot read PR #{number}'s reviews; review evidence unknown")
+    at_head = []
+    for r in reviews:
+        if (isinstance(r, dict) and r.get("commit_id") == head
+                and r.get("state") in ("APPROVED", "COMMENTED")
+                and isinstance(r.get("body"), str) and r["body"].strip()):
+            at_head.append(str(r.get("id")))
+    if not at_head:
+        sys.exit(f"refused: PR #{number} has no submitted review at the merged head {head[:12]}")
+    runs = head_check_runs(head)
+    if runs is None:
+        sys.exit(f"refused: cannot read complete check runs at {head[:12]}; gate evidence unknown")
+    if not runs:
+        sys.exit(f"refused: no check runs at the merged head {head[:12]}")
+    bad = [str(r.get("name")) for r in runs
+           if not isinstance(r, dict) or r.get("status") != "completed"
+           or r.get("conclusion") not in GOOD_CHECK_CONCLUSIONS]
+    if bad:
+        sys.exit(f"refused: checks at {head[:12]} are not green: {', '.join(sorted(bad))}")
+    return at_head, sorted(str(r.get("name")) for r in runs)
+
+
+def release_stranded(cid, tip, number, head, incident, reason):
+    """Release a stranded terminal reservation from an independent instance, by exact-tip CAS."""
+    for what, value in (("--tip", tip), ("--head", head)):
+        if not re.fullmatch(r"[0-9a-f]{40}", value or ""):
+            sys.exit(f"refused: {what} must be a full 40-character SHA")
+    if not (reason or "").strip():
+        sys.exit("refused: --reason is required")
+    sha, lease = holds().get(cid, (None, None))
+    if lease is None:
+        sys.exit(f"refused: no hold/{cid} on origin")
+    if lease.get("_malformed"):
+        sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); repair it first")
+    if lease.get("released"):
+        if lease.get("recovery_incident") == incident and lease.get("recovery_tip") == tip:
+            print(f"{cid}: already released by this recovery")
+            return
+        sys.exit(f"refused: hold/{cid} is already released; nothing is stranded")
+    if sha != tip:
+        sys.exit(f"refused: hold/{cid} is at {sha[:12]}, not the observed tip {tip[:12]}; "
+                 "re-observe (it was renewed, transferred or released)")
+    if lease.get("phase") not in ("integration", "parked") or lease.get("pr") != number:
+        sys.exit(f"refused: hold/{cid} is not an integration reservation for PR #{number}")
+    holder_instance = lease.get("instance")
+    if not re.fullmatch(r"[0-9a-f]{16}", holder_instance or ""):
+        sys.exit("refused: the reservation records no valid holder instance, so an independent "
+                 "recovery cannot be told apart from the holder")
+    me = checkout_instance()
+    if me is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded")
+    if me == holder_instance:
+        sys.exit("refused: this checkout is the holder's instance; use finish-review --session")
+    expires = _parse_aware(lease.get("expires"))
+    if lease.get("phase") == "integration" and (expires is None or expires > now()):
+        sys.exit(f"refused: hold/{cid}'s integration holder can still act until "
+                 f"{lease.get('expires')}; it finishes with its own --session (no early revocation)")
+    _fetch_master(strict=True)  # claim status, incident and merge are all read from fresh master
+    trunk = _trunk_item(cid)
+    if not trunk:
+        sys.exit(f"refused: {cid} is not a claim or card on origin/master")
+    if lease.get("pr_head") == head or trunk.get("status") in TERMINAL_CLAIM_STATES:
+        sys.exit("refused: finish-review already releases this reservation without a session")
+    body, source = stranded_incident(incident)
+    errors = _stranded_incident_errors(_front_matter(body), cid, tip, holder_instance)
+    if errors:
+        sys.exit("refused: " + "; ".join(errors))
+    pr = check_review_pr(cid, number, head, merged=True)
+    merge = pr.get("merge_commit_sha")
+    if not re.fullmatch(r"[0-9a-f]{40}", merge or ""):
+        sys.exit("refused: missing exact merge commit")
+    if git("merge-base", "--is-ancestor", merge, "origin/master")[0]:
+        sys.exit("refused: merge commit is not on origin/master")
+    if not _merged_pr_head_descends(number, lease.get("pr_head"), head, merge):
+        sys.exit("refused: merged PR head does not descend from the recorded integration head")
+    review_ids, checks = _exact_head_evidence(number, head)
+    # Re-read the tip immediately before the CAS: the push itself is guarded by it as well.
+    sha_now, _ = holds().get(cid, (None, None))
+    if sha_now != tip:
+        sys.exit(f"refused: hold/{cid} moved during recovery; re-observe")
+    updated = {
+        **lease,
+        "released": True,
+        "terminal": merge,
+        "moved_head": [lease.get("pr_head"), head],
+        "recovery": "stranded",
+        "recovery_instance": me,
+        "recovery_at": now().isoformat(),
+        "recovery_tip": tip,
+        "recovery_incident": incident,
+        "recovery_incident_source": source,
+        "recovery_incident_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "recovery_reason": reason.strip(),
+        "recovery_reviews": review_ids,
+        "recovery_checks": checks,
+    }
+    ok, out = write_lease(cid, updated, tip, tip)
+    if not ok:
+        sys.exit(f"refused: hold/{cid} not released (lost the CAS; re-observe): {out}")
+    print(f"{cid}: stranded reservation for PR #{number} released by independent instance "
+          f"{me[:8]} (incident {incident}); this is not an acquisition: claim or take-review "
+          "under the ordinary gates")
+
+
+def stranded_lines(all_holds, *, read=None):
+    """Projection: reservations that only `release-stranded` can release, with the command.
+
+    Reads each live integration/parked reservation's PR; an unreadable PR is reported as
+    unknown, never as eligible. Nothing here releases or acquires anything.
+    """
+    read = read or (lambda n: _github_get(f"repos/{github_repository()}/pulls/{n}"))
+    lines = []
+    for cid, (sha, lease) in sorted(all_holds.items()):
+        if (lease.get("_malformed") or lease.get("released")
+                or lease.get("phase") not in ("integration", "parked")):
+            continue
+        number = lease.get("pr")
+        pr = read(number) if type(number) is int and number > 0 else None
+        if not isinstance(pr, dict):
+            lines.append(f"- hold/{cid} at {sha[:12]}: PR #{number} unreadable; state unknown")
+            continue
+        if pr.get("state") != "closed" or pr.get("merged") is not True:
+            continue
+        head = (pr.get("head") or {}).get("sha")
+        if head == lease.get("pr_head") or _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
+            lines.append(f"- hold/{cid} at {sha[:12]}: PR #{number} merged; "
+                         f"`frontier.py finish-review {cid} --pr {number} --head {head}`")
+            continue
+        exp = _parse_aware(lease.get("expires"))
+        if lease.get("phase") == "integration" and exp is not None and exp > now():
+            lines.append(f"- hold/{cid} at {sha[:12]}: PR #{number} merged at a moved head; "
+                         f"held: its integration holder finishes with --session until {exp.isoformat()}")
+            continue
+        lines.append(
+            f"- hold/{cid} at {sha[:12]}: PR #{number} merged at moved head {str(head)[:12]} on an "
+            f"open claim; holder cannot act. Remedy (independent instance): publish a "
+            f"`{STRANDED_INCIDENT_KIND}` incident with hold/tip/instance/local-work/in-flight, then "
+            f"`frontier.py release-stranded {cid} --tip {sha} --pr {number} --head {head} "
+            f"--incident NAME --reason R`"
+        )
+    return lines
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
@@ -7832,6 +8112,16 @@ def _build_parser():
             p_fr.add_argument("--session", default=None, type=_nonempty,
                               help="integration holder's session: attests a moved-head merge of an open claim")
 
+    p_rs = add_cmd("release-stranded",
+                   "independent recovery of a stranded terminal reservation (exact-tip CAS)")
+    p_rs.add_argument("id", help="claim or blog card id")
+    p_rs.add_argument("--tip", required=True, type=_nonempty, help="exact observed hold tip SHA")
+    p_rs.add_argument("--pr", required=True, type=int, help="the reservation's merged PR")
+    p_rs.add_argument("--head", required=True, type=_nonempty, help="exact merged PR head SHA")
+    p_rs.add_argument("--incident", required=True, type=_nonempty,
+                      help="published stale-hold incident name binding hold, tip and instance")
+    p_rs.add_argument("--reason", required=True, type=_nonempty, help="why the holder cannot act")
+
     p_arrive = add_cmd("arrive", "opt in to observational presence")
     p_arrive.add_argument("--as", dest="as_family", required=True, type=_nonempty, help="participant family")
     p_arrive.add_argument("--can", default="", help="comma-separated capabilities")
@@ -7901,12 +8191,22 @@ def main(argv):
     elif cmd == "workstation":
         return retirement_checks(args.retire_check) if args.retire_check else workstation_report()
     elif cmd == "holds":
-        for k, (sha, v) in sorted(holds().items()):
+        all_holds = holds()
+        for k, (sha, v) in sorted(all_holds.items()):
             state = (f"malformed ({v['_malformed']})" if v.get("_malformed")
                      else "live" if live(v) else ("released" if v.get("released") else "expired"))
+            if state == "live" and v.get("phase") in ("integration", "parked"):
+                exp = _parse_aware(v.get("expires"))
+                lapsed = v.get("phase") == "integration" and (exp is None or exp <= now())
+                state = f"live {v['phase']}" + (" (holder lapsed; reservation retained)" if lapsed else "")
             print(
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
+        _fetch_master(strict=False)
+        stranded = stranded_lines(all_holds)
+        if stranded:
+            print("\nTerminal reservations (finish-review or release-stranded; never an acquisition):")
+            print("\n".join(stranded))
     elif cmd == "claim":
         if args.investigation is not None:
             if args.consolidate:
@@ -7935,6 +8235,8 @@ def main(argv):
         finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review",
                       session=getattr(args, "session", None))
         presence_checkpoint(ended=args.id)
+    elif cmd == "release-stranded":
+        release_stranded(args.id, args.tip, args.pr, args.head, args.incident, args.reason)
     elif cmd == "arrive":
         try:
             rec, (ok, msg) = presence_arrive(args.as_family, can, args.state)
