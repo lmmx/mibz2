@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-worker-resident-decode-i9/20261218T163329Z-4e8c397727e2",
+ "bundle": "worker-resident-decode-i9/run-20261218T163334Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e5597b6b1bc4b6081c680477cd81d922e1595759",
+ "head": "",
+ "outcome": "KEEP: resident/decode-then-consume wall at 10 workers (rule <= 0.915 in both builds, per consumer): kept 2 of 4: hash (default 0.5822, jcc32 0.5759); nl (default 0.6357, jcc32 0.6436); none (default 0.7649, jcc32 0.7753) [failed at the VM stage]; tok (default 0.9072, jcc32 0.8948) [failed at the VM stage]",
+ "repo": "lmmx/mibz2",
+ "run": "worker-resident-decode-i9/run-20261218T163334Z",
+ "schema": 1,
+ "sha256": "333562ebdc8e2487c2d2624f7c5edd384ca6c33cfc20cd95d898dfcecc600daa",
+ "size": 385933
+}
