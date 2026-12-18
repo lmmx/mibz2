@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "15:30Z checkpoint: peers 1 and 2 running (WORKING); native archives=0; verified terminal retirements=0; outstanding custody=2. Prior-run b7a4ff peer 3 archived after recovery (preserve/perf/whole-output-parallel-placement @1e52435f, unpushed_work false).",
+  "reason": "15:36Z checkpoint: peer 1 idle/completed, unpushed_work false, hold ledger-ci-check released, branch frontier/ledger-ci-require-pr-port pushed (af8a2058); merged #3217, opened #3687 for independent review; archived. Peer 2 running. native archives=1; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-18T15:30:28Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-18T15:36:32Z"
 }
