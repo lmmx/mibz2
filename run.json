@@ -1,15 +1,15 @@
 {
-  "archived": 15,
+  "archived": 16,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "12:11Z sweep: peer 22 handed off #3671 (release-0-5-30 closure, CI green at bbaa0216) for independent take-review; hold released, unpushed_work false; archived. native archives=15; verified terminal retirements=11; outstanding custody=15",
+  "reason": "12:17Z sweep: peer 21 recovered orphaned #3561 (release-swarm-scope), merged e50b0467, hold released, unpushed_work false; archived. native archives=16; verified terminal retirements=12; outstanding custody=14",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
   "state": "active",
-  "unarchived": 15,
-  "updated_at": "2026-12-18T12:11:46Z"
+  "unarchived": 14,
+  "updated_at": "2026-12-18T12:17:24Z"
 }
