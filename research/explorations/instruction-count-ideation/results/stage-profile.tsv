@@ -1,0 +1,19 @@
+# Callgrind 3.22 Ir of one warm-Scratch decode_block per block (harness/, `measured`, --toggle-collect), master ebe048eaf6 default features (out-scratch-flat), OpenCells.
+# sample block85 = global block 85 of Wikidata x4 (899,988 output bytes; the round-2 audit block); sample b81-99 = global blocks 81..99 (8,999,976 output bytes). Inclusive Ir unless noted.
+# floor = 8.5% of the sample's Ir per output byte. Mispredicts are Callgrind's model (--branch-sim=yes).
+sample	stage	function(s)	Ir	Ir_per_out_byte	share_of_decode_Ir	mispredicts
+block85	whole decode	decode_block	10332912	11.48	1.000	53601
+block85	induction	Kernel::induced_out_scratch_flat (incl. eliminate)	2801991	3.11	0.271	15690
+block85	induction: elimination	FlatSliceElim<Narrow>::eliminate::<false> (exclusive, all inlined files)	1634374	1.82	0.158	9767
+block85	induction: setup and bands	induced_out_scratch_flat body (exclusive)	1064587	1.18	0.103	4650
+block85	MTF/RLE2 front	runs::front_avx2	1847497	2.05	0.179	4189
+block85	pass 1	construct_first_slot8 (process_chunk_slot8_avx2 + take_thick)	1730973	1.92	0.168	6614
+block85	spelling + evac	spell_direct_no_settle (incl. spell_evac, long copies)	1770987	1.97	0.171	19145
+block85	walk chase	chase_pages	896676	1.00	0.087	1849
+b81-99	whole decode	decode_block	111316130	12.37	1.000	546408
+b81-99	induction	Kernel::induced_out_scratch_flat (incl. eliminate)	24084795	2.68	0.216	.
+b81-99	induction: elimination	eliminate::<false> (inclusive)	17591221	1.95	0.158	113058
+b81-99	MTF/RLE2 front	runs::front_avx2	18887043	2.10	0.170	42303
+b81-99	pass 1	construct_first_slot8	17745241	1.97	0.159	.
+b81-99	spelling + evac	spell_direct_no_settle	17701015	1.97	0.159	.
+b81-99	walk chase	chase_pages	9125526	1.01	0.082	.
