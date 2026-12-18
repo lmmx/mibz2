@@ -1,0 +1,3 @@
+block	out_bytes	tprime_bytes	out_nl	tprime_nl	ambiguous_rows	count_bytes_eq_nl	nl_groups	max_walk	uncertified
+rec00001w.out	35437990	899985	0	328	328	328	0	9	1
+rec00002w.out	4562051	116137	0	42	42	42	0	9	1
