@@ -1,15 +1,15 @@
 {
-  "archived": 10,
+  "archived": 11,
   "attempts": 0,
   "blocked": 0,
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "11:40Z sweep: peer 5 handed off #3478 at 113a4314 for independent review, hold released, unpushed_work false; archived. native archives=10; verified terminal retirements=6; outstanding custody=20",
+  "reason": "11:49Z sweep: peer 13 merged #3509 (de3cab4c) and delta #3664 (5e2a9fdd), hold released, unpushed_work false; archived. native archives=11; verified terminal retirements=7; outstanding custody=19",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
   "state": "active",
-  "unarchived": 20,
-  "updated_at": "2026-12-18T11:39:22Z"
+  "unarchived": 19,
+  "updated_at": "2026-12-18T11:49:34Z"
 }
