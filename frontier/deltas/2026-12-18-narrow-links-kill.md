@@ -13,5 +13,7 @@ evidence: research/explorations/narrow-links/ (README, results/census.tsv, censu
 
 **What would reopen it:** a construction that brings m under 65,536 on most blocks without growing the dictionary, or a code narrow enough to share 16 bits with `next`; neither exists at this pin.
 
+**Authority:** the census was read-only (scratch worktree, nothing pushed from it) and the result is a disposition of the claim, which the consolidation hold `e4f7aebd668b` covers; no prototype was built, so no ordinary implementation claim was needed.
+
 **Incidents:** none. (The one-thread `bzcat` route takes no Open block; the census ran at four threads.)
 **Utility:** 2 | Settles the conflicting 143-versus-1 counts with one census and closes a tier-2 line before anyone builds it; the per-block table also serves wide-lane-chase and any later link-width idea.
