@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "16:54Z checkpoint: peer 2 active on backward-search iteration 4 (rebuilding 32B-aligned build, rerunning count cells); branch at bd6df8a9. outstanding custody=1.",
+  "reason": "17:00Z checkpoint: peer 2 active on backward-search, committing iteration 4; branch pushed at 174cda6e. native archives=1; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-18T16:54:39Z"
+  "updated_at": "2026-12-18T17:00:45Z"
 }
