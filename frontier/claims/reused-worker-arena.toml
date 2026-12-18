@@ -4,11 +4,12 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "open"
+status = "dropped"
 owned_paths = ["research/explorations/reused-worker-arena/"]
 mechanisms = ["reused-pretouched-worker-output-arena"]
 needs_louis = ""
 question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): DROPPED, merged into worker-resident-decode (frontier/claims/worker-resident-decode.toml) with consume-in-worker-cache and fill-free-construction. The holder of this claim's hold takes worker-resident-decode: claim it, record this claim's findings in a handoff delta (frontier/deltas/2026-12-18-reused-worker-arena-handoff.md: branch, SHA, findings) and release this hold. Prototypes are now proper (real decoder, own branch, cargo feature, real parallel path, public API, whole files, not merged): see worker-resident-decode's rules. The text below is kept as the record of the original item.
 Owner direction, 18 December 2026 (tier 1 of the 18 December ideation batch). Give each worker one reused, pre-touched output arena, so no block's output ever lands in fresh memory, and measure at 1, 4, 7 and 10 workers. The question is whether the "overlap cliff" between 4 and 7 workers is first-touch writes to fresh memory (page faults, the kernel's zeroing, reads for ownership) rather than L3 capacity or latency under load.
 Two sessions found this independently. #3661 (idea c1, research/explorations/projected-ideas/results/fresh-vs-reuse-raw.txt) projected 3.36 -> 0.89 bytes of DRAM traffic per output byte at 10 workers (47.2k -> 12.5k DRAM lines a block; 1.86 -> 0.07 at 7), with the faults that the 17 December ledger put at 16% of CPU gone. Neon round 1 B6 projected that rotating `out` over one buffer per worker instead of four cuts 10-worker walk DRAM fills 13.1x (14,008 -> 1,066 lines a block) and writebacks 5.6x. Builds on #3653 (research/reuse-output-slab-pool, open, draft API proposal; branch research/reuse-output-slab-pool at 7fb2a9f7): its 4 KiB OutputBuf and MADV_FREE SlabPool cleared its VM rules at t = 4 (-23..-28% repeat wall on Wikidata). This claim asks a different question of the same mechanism: does reuse remove the cliff, worker count by worker count?
 Report per worker count: minor page faults (getrusage / perf page-faults), DRAM traffic (projected on the VM; uncore IMC bytes on the i9), LLC misses per output byte on the i9, instructions per output byte, wall time and CPU time. Contrast: the shipped fresh destination, #3653's reused whole-output buffer, and the per-worker arena.

@@ -4,11 +4,12 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 3
-status = "idea"
+status = "dropped"
 owned_paths = ["research/explorations/fewer-instructions-induction/"]
 mechanisms = ["induction-skip-or-batch-work"]
 needs_louis = ""
 question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): WITHDRAWN (dropped). It names a target, not a mechanism. Re-register only when a screen names a concrete mechanism. Anyone holding it: push what you have, record it as an exploratory note (research/explorations/fewer-instructions-induction/README.md and a short delta), and release. The text below is kept as the record of the original item.
 Owner direction, 18 December 2026 (tier 2). Endpoint induction (`induced_out_scratch_flat_with::<Narrow>`) is the largest single instruction cost: about 2.69M Ir a block, 23.2% of a decode, 3,060 instructions of code with 461/171 %rsp loads/stores and 132 calls (Neon round 2 section 1). Look for work that can be skipped or batched rather than made more cache-friendly: elimination steps that cannot change the result, per-step bounds checks and calls that can be hoisted, words built and then discarded. Report instructions per retained row beside time and Ir per output byte.
 Read first and do not duplicate: Neon round 2 R2-A2 (u64 in-register words of 7 bytes or less, 60.0% of FlatSlice::put concatenations, plus direct u16 Narrow links; projected -12% worker at 1-6 workers) and PR #3482 (regword-elim-split-literal-osf, an open research PR whose investigation is released and waits for re-acquisition), which builds the same register-word algebra. If the best lever is #3482's, carry #3482 through its own route instead.
 

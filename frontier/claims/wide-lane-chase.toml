@@ -10,6 +10,7 @@ owned_paths = ["research/explorations/wide-lane-chase/"]
 mechanisms = ["decoupled-wide-lane-chase-q16"]
 needs_louis = ""
 question = """
+Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): merged with narrow-links into walk-shape (frontier/claims/walk-shape.toml), blocked until worker-resident-decode has a result. This claim had already reached its result before the amendment merged (#3670: scalar 12/16 lanes spill; a spill-free 16-lane gather lane state is 1.116x/1.150x slower at one worker), so it stays done; walk-shape carries that finding forward. The text below is kept as the record of the original item.
 Owner direction, 18 December 2026 (tier 2: prototype if a peer is free; Neon round 1 A6). In `out_tail_tour::chase_pages` each lane already holds one u32 of state (the chase is decoupled from spelling), and today's 8 lanes fill about 3.84 of the i9's 12 fill buffers. Run 12-16 lanes at quantum 16 in the real kernel (a copy), batch stack unchanged at 512 B. Neon projected on block 85: LANES = 12 cuts the chase 26.7% and the walk 14.6%; LANES = 16 cuts the chase 40.1% and the walk 22.0%; at 10 workers -18..-22% of walk time across 65-120-cycle L3 (provisional). The walk is about a quarter of a decode, so expect about 6-10% of a decode at best.
 Check the assembly first: count %rsp loads and stores inside the hot loop (objdump of the copied kernel at each lane count, both builds). The earlier wide-lane versions died from spilling.
 
