@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "done"
+pr = 3673
 owned_paths = ["frontier/tools/swarm.py", "frontier/tools/health.py", "tests/test_swarm.py", "tests/test_health.py", "frontier/SWARM.md"]
 mechanisms = ["stopped-run-disposition-supersession"]
 regulates = ["custody", "preservation", "pressure-sensing"]
