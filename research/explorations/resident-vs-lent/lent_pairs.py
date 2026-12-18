@@ -13,6 +13,7 @@ changed or re-scored here.
 
 Usage: python3 -I lent_pairs.py BUNDLE_DIR
 """
+
 import json
 import re
 import statistics
@@ -27,13 +28,21 @@ FLOOR = 0.915
 
 
 def main() -> None:
+    """Print the resident arms against lent from the bundle directory in argv[1]."""
     cells = Path(sys.argv[1]) / "cells"
     names = sorted(p.name for p in cells.glob("*.jsonl"))
     calls = max(int(re.search(r"-c(\d+)\.jsonl$", n).group(1)) for n in names)
     rows: dict = {}
     for n in names:
         m = re.match(r"(\w+)-(\w+)-(\w+)-t(\d+)-r(\d+)-c(\d+)\.jsonl$", n)
-        b, a, c, t, r, k = m.group(1), m.group(2), m.group(3), int(m.group(4)), int(m.group(5)), int(m.group(6))
+        b, a, c, t, r, k = (
+            m.group(1),
+            m.group(2),
+            m.group(3),
+            int(m.group(4)),
+            int(m.group(5)),
+            int(m.group(6)),
+        )
         if k != calls:
             continue
         js = [json.loads(x) for x in (cells / n).read_text().splitlines() if x.strip()]
@@ -51,7 +60,9 @@ def main() -> None:
         r1, r2 = rows[(b, a1, c, t)], rows[(b, a2, c, t)]
         return [r1[r][k] / r2[r][k] for r in sorted(r1) if r in r2]
 
-    print(f"calls per process {calls}; ratios paired within a rep, median over reps (per-rep values in brackets)")
+    print(
+        f"calls per process {calls}; ratios paired within a rep, median over reps (per-rep values in brackets)"
+    )
     print()
     print("wall, resident arm / lent")
     for b in BUILDS:
@@ -60,20 +71,31 @@ def main() -> None:
                 parts = []
                 for a in ARMS:
                     v = pairs(b, a, "lent", c, t)
-                    parts.append(f"{a}/lent {statistics.median(v):.4f} [{' '.join(f'{x:.3f}' for x in v)}]")
+                    parts.append(
+                        f"{a}/lent {statistics.median(v):.4f} [{' '.join(f'{x:.3f}' for x in v)}]"
+                    )
                 print(f"{b:7} {c:4} T{t:<2} " + "  ".join(parts))
     print()
     print("10 workers, res:2 / lent: cpu, sys and minor-fault ratios (median over reps)")
     for b in BUILDS:
         for c in CONSUMERS:
-            print(f"{b:7} {c:4} " + "  ".join(
-                f"{k} {statistics.median(pairs(b, 'resw2', 'lent', c, 10, k)):.3f}" for k in ("cpu", "sys", "flt")))
+            print(
+                f"{b:7} {c:4} "
+                + "  ".join(
+                    f"{k} {statistics.median(pairs(b, 'resw2', 'lent', c, 10, k)):.3f}"
+                    for k in ("cpu", "sys", "flt")
+                )
+            )
     print()
-    print(f"counterfactual second rule (information only; not frozen before the run): res:2 / lent wall at 10 workers <= {FLOOR} in both builds")
+    print(
+        f"counterfactual second rule (information only; not frozen before the run): res:2 / lent wall at 10 workers <= {FLOOR} in both builds"
+    )
     for c in ("hash", "nl"):
         v = {b: statistics.median(pairs(b, "resw2", "lent", c, 10)) for b in BUILDS}
         ok = all(x <= FLOOR for x in v.values())
-        print(f"  {c}: {', '.join(f'{b} {x:.4f}' for b, x in v.items())} -> {'would beat lent' if ok else 'no gain over the shipped lent API'}")
+        print(
+            f"  {c}: {', '.join(f'{b} {x:.4f}' for b, x in v.items())} -> {'would beat lent' if ok else 'no gain over the shipped lent API'}"
+        )
 
 
 if __name__ == "__main__":
