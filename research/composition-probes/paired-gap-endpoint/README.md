@@ -145,3 +145,21 @@ size, digest, solver and recorded decision. For a failed attempt preserve
 the original archive and logs. Recover a missing archive by resubmitting
 the retained bundle following frontier/OPERATIONS.md. No retry or
 production adoption is authorised here.
+
+## Disposition, 18 December 2026
+
+The diagnostic above was never queued and is retired unrun. Its harness
+pins `src/` to the 0.5.28 baseline `1978a841` through
+`pool-ideal-delivery/build.py`, so at any head containing current master
+(0.5.33) it fails closed before building. The `bench-paired-gap-endpoint`
+recipe was removed for that reason. No i9 data were collected, and the
+VM rehearsal result above stands as development evidence only.
+
+The physical question passes to the `P0` arm of
+[open-strip-chain-precollapse](../open-strip-chain-precollapse/README.md)
+(#3629). `P0` is this paired gap on the newer Qbase source with the
+predecessor load `v` moved inside the `wx >= wy` branch. On the VM at four
+workers it measured `api 0.9483 [0.9337, 0.9839]`, eight wins in nine,
+whereas this registration's three-thread rehearsal was adverse. An i9
+screen of `P0` against unchanged Qbase, under a fresh registration on that
+harness, is the next physical test of the layout.
