@@ -1,0 +1,18 @@
+default/stock: 324 insn lines, memcpy_calls=2
+  a9841:	ff 15 71 44 07 00    	call   *0x74471(%rip)        # 11dcb8 <memcpy@GLIBC_2.14>
+  a9a01:	ff 15 b1 42 07 00    	call   *0x742b1(%rip)        # 11dcb8 <memcpy@GLIBC_2.14>
+default/arm_l: 397 insn lines, memcpy_calls=2
+  a9894:	ff 15 4e 45 07 00    	call   *0x7454e(%rip)        # 11dde8 <memcpy@GLIBC_2.14>
+  a9a69:	ff 15 79 43 07 00    	call   *0x74379(%rip)        # 11dde8 <memcpy@GLIBC_2.14>
+default/arm_ls: 351 insn lines, memcpy_calls=2
+  a995b:	ff 15 77 44 07 00    	call   *0x74477(%rip)        # 11ddd8 <memcpy@GLIBC_2.14>
+  a9b1d:	ff 15 b5 42 07 00    	call   *0x742b5(%rip)        # 11ddd8 <memcpy@GLIBC_2.14>
+jcc32/stock: 347 insn lines, memcpy_calls=2
+  ad962:	ff 15 80 80 07 00    	call   *0x78080(%rip)        # 1259e8 <memcpy@GLIBC_2.14>
+  adb31:	ff 15 b1 7e 07 00    	call   *0x77eb1(%rip)        # 1259e8 <memcpy@GLIBC_2.14>
+jcc32/arm_l: 404 insn lines, memcpy_calls=2
+  ad9c5:	ff 15 5d 81 07 00    	call   *0x7815d(%rip)        # 125b28 <memcpy@GLIBC_2.14>
+  adbb6:	ff 15 6c 7f 07 00    	call   *0x77f6c(%rip)        # 125b28 <memcpy@GLIBC_2.14>
+jcc32/arm_ls: 372 insn lines, memcpy_calls=2
+  adacb:	ff 15 97 80 07 00    	call   *0x78097(%rip)        # 125b68 <memcpy@GLIBC_2.14>
+  adc9d:	ff 15 c5 7e 07 00    	call   *0x77ec5(%rip)        # 125b68 <memcpy@GLIBC_2.14>
