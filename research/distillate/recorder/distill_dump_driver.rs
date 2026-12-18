@@ -4,7 +4,7 @@
 //!   distill_dump FILE.bz2 DIR all|ID[,ID...]
 //!   distill_dump FILE.bz2 OUT.bz2 extract ID     (block ID as a one-block stream)
 //!   distill_dump ONE.bz2 - one                    (marker stores only, for Valgrind's Lackey)
-//!   distill_dump FILE.bz2 OUT.tsv time REPS       (every Open walk timed, REPS decodes)
+//!   distill_dump FILE.bz2 OUT.tsv time REPS [W]   (every Open walk timed, REPS decodes, W workers)
 //!
 //! 1. Block by block with `decode_block` and the workers' kernel (`OpenCells`): each selected
 //!    block's output to DIR/blockID.out, the reference the recorded walk is checked against.
@@ -33,8 +33,9 @@ fn sha256_hex(d: &[u8]) -> String {
     String::from_utf8(o.stdout).unwrap().split_whitespace().next().unwrap().to_string()
 }
 
-fn workers(data: &[u8], k: Kernels) -> Vec<u8> {
-    let dec = StreamDecoder::workers(1, 4, k, true);
+fn workers(data: &[u8], k: Kernels, n: usize) -> Vec<u8> {
+    // four slots a worker, as the single worker always had
+    let dec = StreamDecoder::workers(n, 4 * n, k, true);
     let mut out = Vec::with_capacity(data.len().saturating_mul(18));
     std::thread::scope(|s| {
         s.spawn(|| {
@@ -67,7 +68,7 @@ fn extract(data: &[u8], id: usize) -> Vec<u8> {
     while let Event::Block { bit, end, level, symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
         if k == id {
             let mut bits: Vec<bool> = Vec::new();
-            let mut put = |v: u64, n: u32, bits: &mut Vec<bool>| (0..n).rev().for_each(|i| bits.push((v >> i) & 1 == 1));
+            let put = |v: u64, n: u32, bits: &mut Vec<bool>| (0..n).rev().for_each(|i| bits.push((v >> i) & 1 == 1));
             for c in [b'B', b'Z', b'h', b'0' + level as u8] {
                 put(u64::from(c), 8, &mut bits);
             }
@@ -102,14 +103,15 @@ fn main() {
         mibz2::distill_dump::MARK_ONLY.store(true, std::sync::atomic::Ordering::Relaxed);
         mibz2::distill_dump::set_targets(HashMap::from([(b.crc, std::path::PathBuf::from("-"))]));
         eprintln!("marks {:#x} {:#x} {:#x}", mibz2::distill_dump::mark_addr(0), mibz2::distill_dump::mark_addr(1), mibz2::distill_dump::mark_addr(2));
-        let w = workers(&data, k);
+        let w = workers(&data, k, 1);
         eprintln!("one: {} bytes, sha256 {}", w.len(), sha256_hex(&w));
         return;
     }
     if a[3] == "time" {
-        // distill_dump FILE.bz2 OUT.tsv time REPS: every Open walk timed, REPS whole decodes
-        // through one worker; per block (in file order) each repetition's nanoseconds
+        // distill_dump FILE.bz2 OUT.tsv time REPS [W]: every Open walk timed, REPS whole decodes
+        // through W workers (default 1); per block (in file order) each repetition's nanoseconds
         let reps: usize = a[4].parse().unwrap();
+        let n: usize = a.get(5).map_or(1, |x| x.parse().unwrap());
         let k = Kernels::detect();
         let mut sc = Scanner::new(SliceSource(&data));
         let mut crcs = Vec::new();
@@ -123,9 +125,9 @@ fn main() {
         let mut per: HashMap<u32, Vec<u64>> = HashMap::new();
         for r in 0..reps {
             mibz2::distill_dump::TIMES.lock().unwrap().clear();
-            let w = workers(&data, k);
+            let w = workers(&data, k, n);
             let t = std::mem::take(&mut *mibz2::distill_dump::TIMES.lock().unwrap());
-            eprintln!("rep {r}: {} bytes, sha256 {}, {} walks timed", w.len(), sha256_hex(&w), t.len());
+            eprintln!("rep {r} ({n} workers): {} bytes, sha256 {}, {} walks timed", w.len(), sha256_hex(&w), t.len());
             for (c, ns) in t {
                 per.entry(c).or_default().push(ns);
             }
@@ -170,6 +172,6 @@ fn main() {
     }
     eprintln!("decode_block: {id} blocks, {} bytes, sha256 {}", whole.len(), sha256_hex(&whole));
     mibz2::distill_dump::set_targets(targets);
-    let w = workers(&data, k);
+    let w = workers(&data, k, 1);
     eprintln!("workers(1, OpenCells): {} bytes, sha256 {}", w.len(), sha256_hex(&w));
 }
