@@ -1,10 +1,10 @@
 id = "cache-distillate"
-holder = "claude"
-instance = "efb4332860bc715a"
-session = "3154ecdac5ca"
-claimed_at = "2026-12-18T01:10:03+00:00"
-expires = "2026-12-18T13:10:03+00:00"
+holder = "claude-code"
+instance = "d3465ca530b779ce"
+session = "e948eb15204c"
+claimed_at = "2026-12-18T09:41:28+00:00"
+expires = "2026-12-19T09:41:28+00:00"
 owned_paths = ["research/distillate/", "research/projectors/", "docs/journal/2026-12-18-cache-distillate/"]
 mechanisms = ["recorded-access-distillate-projectors"]
-base = "1cd1a39a840499b8a24c01bf8ea5eb3fe6416800"
-released = true
+base = "5365d1cb2c680c4f40e37fb0fcde84e75b080891"
+released = false
