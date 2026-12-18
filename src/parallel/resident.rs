@@ -56,6 +56,12 @@ pub(crate) struct ResCfg {
     arena_cv: Condvar,
 }
 
+impl ResCfg {
+    pub(crate) fn wake_arena_waiters(&self) {
+        self.arena_cv.notify_all();
+    }
+}
+
 /// The drain's state, under the decoder's state lock
 #[derive(Default)]
 pub(crate) struct ResState {
@@ -177,7 +183,9 @@ fn drain(shared: &Shared, me: usize) {
         // it, and it is woken to drain from here in its own cache
         if cfg.owner_first && st.ready.has(taken) {
             if let Some(&(o, _)) = st.res.owner.get(&taken) {
-                if o != me && o != CALLER && st.res.idle[o] {
+                // (the calling thread never hands off: it would spin re-offering the block
+                // until the owner wakes; review F4)
+                if me != CALLER && o != me && o != CALLER && st.res.idle[o] {
                     st.res.stats.handoffs += 1;
                     cfg.arena_cv.notify_all();
                     break;
@@ -212,6 +220,8 @@ fn drain(shared: &Shared, me: usize) {
                     st.res.stats.by_other += 1;
                 }
                 if arena && owner != CALLER {
+                    // (back in its owner's stash: no longer out; review F1)
+                    st.res.out[owner] -= 1;
                     st.res.stash[owner].push(v);
                 } else if !arena && cfg.w == 0 {
                     shared.push_free_out(&mut st, v);
@@ -501,6 +511,12 @@ mod tests {
                     next += 1;
                 })
                 .unwrap();
+                // never more arenas than `w` a worker; all of them once any worker waited
+                assert!(
+                    stats.arenas <= (w * threads) as u64,
+                    "arenas {} w {w} threads {threads}",
+                    stats.arenas
+                );
                 let n = stats.by_owner + stats.by_other + stats.by_caller;
                 assert!(n >= 5, "blocks drained {n}");
             }

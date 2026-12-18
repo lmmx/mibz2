@@ -9,7 +9,8 @@ median over reps; ratios are paired within a rep, then the median over reps.
 
 The frozen rule (README.md beside this file), the claim's: per consumer, KEEP if resident
 (`res:2`) / decode-then-consume (`base`) wall at 10 workers is at most 0.915 in both builds,
-else that consumer FAILS; the claim is KILLED if no consumer is kept. VOID if any planned cell
+else that consumer FAILS; the claim is KILLED if no consumer is kept. A consumer that failed at
+the VM stage (`nl`, ../README.md "Verdicts") is reported but can never be kept here. VOID if any planned cell
 is missing or failed. Everything else is reported.
 """
 
@@ -27,6 +28,8 @@ CONSUMERS = ["none", "hash", "nl", "tok"]
 BUILDS = ["default", "jcc32"]
 THREADS = [1, 4, 7, 10]
 REPS = 3
+# consumers already failed at the VM stage (early kill): reported, never kept
+VM_FAILED = {"nl"}
 BYTES = 838_800_784
 UNIT = {"": 1.0, "B": 1.0, "KiB": 1024.0, "MiB": 1024.0**2, "GiB": 1024.0**3, "msec": 1.0}
 MULTIPLEXED = []
@@ -108,6 +111,9 @@ def main() -> None:
         rows[(b, a, c, t)][r] = d
     missing = [f"{b}-{a}-{c}-t{t}" for b in BUILDS for a in ARMS for c in CONSUMERS for t in THREADS
                if len(rows.get((b, a, c, t), {})) != reps]
+    # the 1-call processes too: each planned one present (a failed one is already in `bad`)
+    missing += [f"{b}-{a}-{c}-t{t}-r{r}-c1" for b in BUILDS for a in ARMS for c in CONSUMERS for t in THREADS
+                for r in range(1, reps + 1) if not (cells / f"{b}-{a}-{c}-t{t}-r{r}-c1.jsonl").exists()]
     if bad or missing:
         print(f"OUTCOME VOID: failed {bad[:10]}, incomplete {missing[:10]} ({len(bad)} failed, {len(missing)} incomplete)")
         return
@@ -154,7 +160,8 @@ def main() -> None:
     for c in CONSUMERS:
         v = {b: ratio(b, "resw2", "base", c, 10) for b in BUILDS}
         ok = all(x <= FLOOR for x in v.values()) and not any(math.isnan(x) for x in v.values())
-        (kept if ok else failed).append(f"{c} ({', '.join(f'{b} {x:.4f}' for b, x in v.items())})")
+        note = " [failed at the VM stage]" if c in VM_FAILED else ""
+        (kept if ok and c not in VM_FAILED else failed).append(f"{c} ({', '.join(f'{b} {x:.4f}' for b, x in v.items())}){note}")
     print(f"consumers kept: {kept}; failed: {failed}")
     print(f"OUTCOME {'KEEP' if kept else 'KILL'}: resident/decode-then-consume wall at 10 workers (rule <= {FLOOR} in both builds, per consumer): kept {len(kept)} of {len(CONSUMERS)}: " + "; ".join(kept + failed))
 

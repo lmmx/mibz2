@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# bench-reused-worker-arena-i9 (claim reused-worker-arena, research only; decides nothing in
-# production): each worker decoding every block into one reused, pre-touched output arena,
-# against the same driver writing every block into fresh memory, and the shipped routes, on
-# Wikidata x4 at 1, 4, 7 and 10 workers, unpinned, in a default and a 32-byte branch-aligned
-# build. Per cell: wall, CPU and minor faults per repeat call (the binary's JSON), and per
-# repeat call core counters (perf stat, per process) and memory-controller bytes (perf stat
-# -a), each the difference between a 6-call and a 1-call process over the 5 extra calls.
-# The frozen rule is in research/explorations/reused-worker-arena/i9/README.md.
-# One new directory per attempt under target/reused-worker-arena-i9/, one tarball back.
+# bench-worker-resident-decode-i9 (claim worker-resident-decode, research only; decides nothing
+# in production): the feature-gated prototype on prototype/worker-resident-decode (feature
+# worker-resident): resident decode feeding a per-block consumer (none, hash, newline index,
+# JSON tokeniser) against decode_parallel then the same consumer, and the lent control, on
+# Wikidata x4 at 1, 4, 7 and 10 workers, unpinned, default and 32-byte branch-aligned builds.
+# Per cell: wall, CPU, minor faults and the drain's counts per repeat call (the harness's JSON),
+# and per repeat call core counters and memory-controller bytes (6-call minus 1-call process).
+# Every binary call is under a 900 s timeout. The frozen rule is in
+# research/explorations/worker-resident-decode/i9/README.md.
+# One new directory per attempt under target/worker-resident-decode-i9/, one tarball back.
 set -euo pipefail
 
 REPS=${REPS:-3}
@@ -74,7 +75,6 @@ cat "$CORPUS" "$CORPUS" "$CORPUS" "$CORPUS" > "$X4"
 [ "$(sha256sum < "$X4" | cut -d' ' -f1)" = "$X4_SHA" ] || void "wikidata x4 is not the expected concatenation"
 rustc -V | grep -q '^rustc 1\.99\.1 ' || void "rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"
 command -v bzip2 >/dev/null || void "bzip2 is not installed"
-[ "$(git rev-parse --abbrev-ref HEAD)" != master ] || echo "note: run from master; the prototype is on its branch"
 
 { rustc -vV; cargo -vV; } > "$O/toolchain.txt"
 lscpu > "$O/lscpu.txt"; lscpu -e > "$O/lscpu-e.txt" || true
@@ -116,10 +116,10 @@ done
 
 # exactness on this machine: every arm, consumer and arena count against sequential references
 # over decode's bytes at 10 workers, and the ordered output against libbzip2's
-"${BIN[default]}" check "$X4" 10 > "$O/exactness.txt"
+timeout 900 "${BIN[default]}" check "$X4" 10 > "$O/exactness.txt" || void "the exactness check failed or timed out"
 grep -q "^check: 25 of 25 exact" "$O/exactness.txt" || void "an arm is not exact at 10 workers: $(grep DIFFERENT "$O/exactness.txt" | tr '\n' ' ')"
 want=$(bzip2 -dc "$X4" | sha256sum | cut -d' ' -f1)
-"${BIN[default]}" dump "$X4" 10 "$B/out.bin"
+timeout 900 "${BIN[default]}" dump "$X4" 10 "$B/out.bin" || void "the ordered-output dump failed or timed out"
 got=$(sha256sum < "$B/out.bin" | cut -d' ' -f1)
 echo "libbzip2 $want resident-to-vec $got" >> "$O/exactness.txt"
 [ "$got" = "$want" ] || void "the ordered output is not libbzip2's"
@@ -133,9 +133,9 @@ cell() { # BUILD ARM CONSUMER T REP CALLS
   [ "$name" = "$2" ] && w=2
   if [ $IMC_OK = yes ]; then
     env "${env[@]}" perf stat -a -x, -e "$IMC" -o "$f.imc" -- \
-      perf stat -x, -e "$EV" -o "$f.perf" -- "${BIN[$1]}" run "$name" "$3" "$X4" "$4" "$6" "$w" > "$f.jsonl"
+      perf stat -x, -e "$EV" -o "$f.perf" -- timeout 900 "${BIN[$1]}" run "$name" "$3" "$X4" "$4" "$6" "$w" > "$f.jsonl" || void "cell $(basename "$f") failed or timed out"
   else
-    env "${env[@]}" perf stat -x, -e "$EV" -o "$f.perf" -- "${BIN[$1]}" run "$name" "$3" "$X4" "$4" "$6" "$w" > "$f.jsonl"
+    env "${env[@]}" perf stat -x, -e "$EV" -o "$f.perf" -- timeout 900 "${BIN[$1]}" run "$name" "$3" "$X4" "$4" "$6" "$w" > "$f.jsonl" || void "cell $(basename "$f") failed or timed out"
   fi
 }
 n=${#ARMS[@]}

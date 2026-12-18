@@ -438,6 +438,11 @@ impl Shared {
         self.cv.notify_all();
         self.scan_cv.notify_all();
         self.worker_cv.notify_all();
+        // (research, `worker-resident`) workers waiting for an arena
+        #[cfg(feature = "worker-resident")]
+        if let Some(r) = &self.resident {
+            r.wake_arena_waiters();
+        }
     }
 
     /// `place`'s block in `ready`, unless the decode is cancelled, under the lock held as

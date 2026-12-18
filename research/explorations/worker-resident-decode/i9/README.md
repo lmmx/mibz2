@@ -6,7 +6,7 @@ nothing in production). Rule R6: the VM stage cleared the kill rule (../README.m
 `worker-resident` on.*
 
 ```sh
-just submit bench-worker-resident-decode-i9      # about 50 minutes; one tarball back
+just submit bench-worker-resident-decode-i9      # about 1.5-2 hours; one tarball back
 ```
 
 ## What it runs
@@ -41,8 +41,10 @@ sequential references over `decode`'s bytes, and the ordered output equals libbz
 - The claim's kill rule, per consumer: **KEEP** the consumer if `res:2` / `base` wall at 10
   workers, paired within a repetition and the median over the three, is at most 0.915 in both
   builds; otherwise it **FAILS**. The claim is **KILLED** if no consumer is kept, and **KEEP**
-  otherwise (a failing consumer recorded as failed). **VOID** if any planned cell is missing
-  or failed.
+  otherwise (a failing consumer recorded as failed). The newline index (`nl`) already failed
+  the VM stage's early-kill rule (../README.md, "Verdicts"): it is measured and reported, and
+  can never be kept here. **VOID** if any planned cell (6-call or 1-call) is missing or failed;
+  every binary call runs under a 900 s timeout, and one that fails or times out voids the run.
 - Reported, deciding nothing: every arm against `base` at every worker count; `lent` against
   `res:2` (whether residence adds anything to the absent destination); `res:0`, `res:4` and
   `resof:2` against `res:2`; scaling efficiency; memory-controller bytes per output byte at 10
