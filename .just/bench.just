@@ -2592,6 +2592,10 @@ bench-island-loans-i9:
 bench-tour-release:
     bash research/composition-probes/tour-release/physical.sh
 
+# Validate the carried LF experiment's source trees and four-arm decoder grid.
+validate-bench-deferred-lf-origin-i9:
+    python3 -B research/composition-probes/deferred-lf-origin/dry_run.py
+
 # Supplied spelling under two cut policies, including the real borrower.
 bench-deferred-placement:
     bash research/composition-probes/deferred-placement/physical.sh
@@ -2603,10 +2607,6 @@ bench-deferred-placement:
 # Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
-
-# Validate the carried LF experiment's source trees and four-arm decoder grid.
-validate-bench-deferred-lf-origin-i9:
-    python3 -B research/composition-probes/deferred-lf-origin/dry_run.py
 
 # Atomic pool diagnostic for decoder-composition--pool-ideal-delivery.
 # The interactions include emission and lending, with independently built paid controls.
