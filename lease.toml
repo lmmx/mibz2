@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Account for the returned i9 bundle of this investigation, which was read on 16 December but whose readback delta header does not cite the bundle commit or attempt, so the brief keeps sensing it as returned-unread. Record a citing disposition receipt only; no new measurement, verdict change or production change."
 checkpoint = "research/direct-spell-fused-clmul-settlement"
 base = "e1f06c29500b91aaffcb96991ea312517b7a12c8"
-released = false
+released = true
