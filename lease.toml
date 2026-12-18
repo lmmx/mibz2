@@ -1,10 +1,10 @@
-id = "stage-counters-i9"
+id = "zero-outq-transfer"
 holder = "antigravity"
-instance = "77d6ce9d58f798f3"
-session = "3db910d8b66f"
-claimed_at = "2026-12-18T21:34:07+00:00"
-expires = "2026-12-19T05:34:07+00:00"
-owned_paths = ["research/explorations/stage-counters-i9/"]
-mechanisms = ["stage-counters-i9"]
+instance = "7d0b15331dec0925"
+session = "556a6465ff52"
+claimed_at = "2026-12-18T21:34:42+00:00"
+expires = "2026-12-19T05:34:42+00:00"
+owned_paths = ["research/explorations/zero-outq-transfer/"]
+mechanisms = ["zero-outq-transfer-i9"]
 base = "19dc3bc561695b0b277dd36375bcac97c47a300a"
 released = false
