@@ -4,7 +4,7 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "blocked"
+status = "done"
 candidate_pin = "932299414300129270dc412b9320aa1b31fc213a"
 previous_release = "13b237d20a709695efcf6a3af989b752d162aa4a"
 owned_paths = ["bench/workstation-queue.txt"]
@@ -26,6 +26,8 @@ See 2026-12-15-release-0-5-30-published.md. The only remaining publication check
 is to verify the successful 0.5.30 build on https://docs.rs/crate/mibz2/0.5.30
 from a network with access to docs.rs. This checkout receives HTTP 403 there.
 Record that evidence before closing this card. No repeat deployment or spending.
+Closed 18 December 2026: docs.rs build 5850629 succeeded (rustc 1.102.0-nightly
+2026-12-14), doc_status true; see 2026-12-18-release-0-5-30-docsrs-closed.md.
 The independent History work continues in release-0-5-30-history.
 
 Gate map (RELEASING §2b/§3):
