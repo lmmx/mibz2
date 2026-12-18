@@ -1,14 +1,13 @@
 id = "decoder-composition--whole-output-page-provisioning"
-holder = "antigravity"
-instance = "e719872fa9d97c82"
-session = "add6c04ae99a"
-claimed_at = "2026-12-15T14:57:06+00:00"
-expires = "2026-12-15T18:57:06+00:00"
+holder = "claude"
+instance = "68ad07bc0cbf6fe6"
+session = "901c7a1adab0"
+claimed_at = "2026-12-18T11:22:40+00:00"
+expires = "2026-12-18T19:22:40+00:00"
 owned_paths = ["research/composition-probes/whole-output-page-provisioning/"]
 mechanisms = ["allocator-hugetlb-whole-output-contrast"]
 programmes = ["decoder-composition"]
 question = "How much of the 45.86 ms decode_parallel vs pooled-lent gap on i9 Wikidata x4 (#3437: 177.77 ms vs 131.91 ms) is recovered by allocator-only huge-page provisioning (GLIBC_TUNABLES=glibc.malloc.hugetlb=1) on unmodified decode_parallel and pooled whole-output assembly, measuring complete API latency, wall/consumed latency, page faults, system/user time, peak RSS, and AnonHugePages? Also characterise the #3466 mremap EFAULT failure, constrained-allocation (RLIMIT_AS) behaviour, economical output growth, and copier/worker coordination before any custom allocation port."
-draws_on = ["bda939ab8b042382faa663637ac253c88376947d:frontier/deltas/2026-12-15-output-page-domains.md", "bda939ab8b042382faa663637ac253c88376947d:src/whole.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/whole-pool-parallel-copy/parallel_copy.rs", "bda939ab8b042382faa663637ac253c88376947d:research/composition-probes/pool-ideal-delivery/README.md"]
 checkpoint = "research/whole-output-page-provisioning"
-base = "bda939ab8b042382faa663637ac253c88376947d"
-released = true
+base = "2e84279f5e9a5a49127277e3f813238f97199195"
+released = false
