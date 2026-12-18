@@ -12,6 +12,11 @@
 //!
 //! Stdout: one TSV line a selected block (id, stored CRC, bytes out, SHA-256 of its output).
 //! Stderr: the SHA-256 of both whole decodes.
+//!
+//!   distill_dump FILE.bz2 OUT.bz2 extract ID   block ID alone as a stream of its own
+//!   distill_dump ONE.bz2 - one                  decode a one-block stream through one worker,
+//!                                               marking (no dump) for an address tracer; the
+//!                                               markers' addresses go to stderr
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{decode_block, Kernels, Scratch, StreamDecoder};
 use std::collections::HashMap;
@@ -50,9 +55,54 @@ fn workers(data: &[u8], k: Kernels) -> Vec<u8> {
     out
 }
 
+/// block `id` of `data` as a bzip2 stream of its own: header, the block's bits, the end marker
+/// and the combined CRC (the block's own)
+fn extract(data: &[u8], id: usize) -> Vec<u8> {
+    let mut sc = Scanner::new(SliceSource(data));
+    let mut syms = Vec::new();
+    let mut k = 0;
+    while let Event::Block { bit, end, level, symbols: b, .. } = sc.next(std::mem::take(&mut syms)).unwrap() {
+        if k == id {
+            let mut bits: Vec<bool> = Vec::new();
+            let mut put = |v: u64, n: u32, bits: &mut Vec<bool>| (0..n).rev().for_each(|i| bits.push((v >> i) & 1 == 1));
+            for c in [b'B', b'Z', b'h', b'0' + level as u8] {
+                put(u64::from(c), 8, &mut bits);
+            }
+            for i in bit..end {
+                bits.push((data[(i / 8) as usize] >> (7 - i % 8)) & 1 == 1);
+            }
+            put(0x1772_4538_5090, 48, &mut bits);
+            put(u64::from(b.crc), 32, &mut bits);
+            let mut out = vec![0u8; bits.len().div_ceil(8)];
+            for (i, &x) in bits.iter().enumerate() {
+                out[i / 8] |= (x as u8) << (7 - i % 8);
+            }
+            return out;
+        }
+        syms = b.syms;
+        k += 1;
+    }
+    panic!("no block {id}");
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let data = std::fs::read(&a[1]).unwrap();
+    if a[3] == "extract" {
+        std::fs::write(&a[2], extract(&data, a[4].parse().unwrap())).unwrap();
+        return;
+    }
+    if a[3] == "one" {
+        let k = Kernels::detect();
+        let mut sc = Scanner::new(SliceSource(&data));
+        let Event::Block { symbols: b, .. } = sc.next(Vec::new()).unwrap() else { panic!("no block") };
+        mibz2::distill_dump::MARK_ONLY.store(true, std::sync::atomic::Ordering::Relaxed);
+        mibz2::distill_dump::set_targets(HashMap::from([(b.crc, std::path::PathBuf::from("-"))]));
+        eprintln!("marks {:#x} {:#x} {:#x}", mibz2::distill_dump::mark_addr(0), mibz2::distill_dump::mark_addr(1), mibz2::distill_dump::mark_addr(2));
+        let w = workers(&data, k);
+        eprintln!("one: {} bytes, sha256 {}", w.len(), sha256_hex(&w));
+        return;
+    }
     let dir = std::path::PathBuf::from(&a[2]);
     std::fs::create_dir_all(&dir).unwrap();
     let all = a[3] == "all";

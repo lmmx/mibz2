@@ -33,6 +33,9 @@ pub struct Machine {
     pub l2: Level,
     pub l3: Level,
     pub inclusive_l3: bool,
+    /// a dirty line evicted from L1 (L2) is written into L2 (L3), allocating it if absent;
+    /// false: write-backs are not simulated (Cachegrind's simulator)
+    pub writeback_alloc: bool,
     /// DRAM load-to-use latency, cycles
     pub dram_latency: f64,
     /// core clock, GHz
@@ -58,6 +61,7 @@ impl Machine {
             l2: Level { bytes: 256 << 10, ways: 4, latency: 14.0 },
             l3: Level { bytes: 20 << 20, ways: 16, latency: 65.0 },
             inclusive_l3: true,
+            writeback_alloc: true,
             dram_latency: 80.0 * 4.9,
             ghz: 4.9,
             fill_buffers: 12,
@@ -74,6 +78,7 @@ impl Machine {
             l2: ll,
             l3: Level { bytes: 0, ways: 1, latency: 0.0 },
             inclusive_l3: false,
+            writeback_alloc: false,
             dram_latency: 0.0,
             ghz: 1.0,
             fill_buffers: 12,
@@ -235,6 +240,9 @@ impl Hierarchy {
     }
 
     fn l1_victim(&mut self, c: usize, v: Option<(u64, bool)>) {
+        if !self.m.writeback_alloc {
+            return;
+        }
         if let Some((line, true)) = v {
             if !self.cores[c].l2.set_dirty(line) {
                 let v2 = self.cores[c].l2.insert(line, true);
@@ -260,7 +268,9 @@ impl Hierarchy {
 
     fn l2_fill(&mut self, c: usize, line: u64) {
         let v = self.cores[c].l2.insert(line, false);
-        self.l2_victim(c, v);
+        if self.m.writeback_alloc {
+            self.l2_victim(c, v);
+        }
     }
 
     /// one line access on `core`: the level that served it (1 L1, 2 L2, 3 L3, 4 DRAM)
@@ -316,6 +326,11 @@ impl Hierarchy {
 
 #[derive(Default, Clone, Debug)]
 pub struct StageCache {
+    /// records, and those any of whose lines missed L1, and missed L2 (Cachegrind counts a
+    /// reference once, as a miss if any of its lines missed)
+    pub records: [u64; 2],
+    pub rec_l1_miss: [u64; 2],
+    pub rec_l2_miss: [u64; 2],
     pub line_accesses: u64,
     pub load_lines: u64,
     pub served: [u64; 5],
@@ -381,6 +396,11 @@ pub fn run(m: &Machine, logs: &[&Log], opts: &Options) -> Run {
                 }
                 if last {
                     levels[li][i] = worst;
+                    let s = &mut stages[li][usize::from(r.stage)];
+                    let k = usize::from(r.kind);
+                    s.records[k] += 1;
+                    s.rec_l1_miss[k] += (worst > 1) as u64;
+                    s.rec_l2_miss[k] += (worst > 2) as u64;
                 }
                 pos[c] = if i + 1 == logs[li].recs.len() { (k + 1, 0) } else { (k, i + 1) };
             }
@@ -397,26 +417,33 @@ pub fn report(m: &Machine, logs: &[&Log], r: &Run) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "# cache: {} on {} log(s); DRAM fills {} lines ({:.1} KiB), writebacks {} lines, prefetches {}",
         m.name, logs.len(), r.dram_fills, r.dram_fills as f64 / 16.0, r.dram_writebacks, r.prefetches);
-    let _ = writeln!(s, "log\tstage\tline_acc\tL1\tL2\tL3\tDRAM\tload_lines\tload_L1miss\tload_L2miss\tload_L3miss");
+    let _ = writeln!(s, "log\tstage\tline_acc\tL1\tL2\tL3\tDRAM\tload_lines\tload_L1miss\tload_L2miss\tload_L3miss\tloads\tstores\tload_rec_L1miss\tstore_rec_L1miss\tload_rec_L2miss\tstore_rec_L2miss");
     for (li, st) in r.stages.iter().enumerate() {
         let mut tot = StageCache::default();
         for (si, x) in st.iter().enumerate() {
             if x.line_accesses == 0 {
                 continue;
             }
-            let _ = writeln!(s, "{li}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", logs[li].stage_name(si as u8), x.line_accesses,
+            let _ = writeln!(s, "{li}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", logs[li].stage_name(si as u8), x.line_accesses,
                 x.served[1], x.served[2], x.served[3], x.served[4], x.load_lines,
-                x.load_served[2] + x.load_served[3] + x.load_served[4], x.load_served[3] + x.load_served[4], x.load_served[4]);
+                x.load_served[2] + x.load_served[3] + x.load_served[4], x.load_served[3] + x.load_served[4], x.load_served[4],
+                x.records[0], x.records[1], x.rec_l1_miss[0], x.rec_l1_miss[1], x.rec_l2_miss[0], x.rec_l2_miss[1]);
             tot.line_accesses += x.line_accesses;
             tot.load_lines += x.load_lines;
+            for k in 0..2 {
+                tot.records[k] += x.records[k];
+                tot.rec_l1_miss[k] += x.rec_l1_miss[k];
+                tot.rec_l2_miss[k] += x.rec_l2_miss[k];
+            }
             for k in 0..5 {
                 tot.served[k] += x.served[k];
                 tot.load_served[k] += x.load_served[k];
             }
         }
         let x = tot;
-        let _ = writeln!(s, "{li}\tALL\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", x.line_accesses, x.served[1], x.served[2], x.served[3], x.served[4],
-            x.load_lines, x.load_served[2] + x.load_served[3] + x.load_served[4], x.load_served[3] + x.load_served[4], x.load_served[4]);
+        let _ = writeln!(s, "{li}\tALL\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", x.line_accesses, x.served[1], x.served[2], x.served[3], x.served[4],
+            x.load_lines, x.load_served[2] + x.load_served[3] + x.load_served[4], x.load_served[3] + x.load_served[4], x.load_served[4],
+            x.records[0], x.records[1], x.rec_l1_miss[0], x.rec_l1_miss[1], x.rec_l2_miss[0], x.rec_l2_miss[1]);
     }
     s
 }

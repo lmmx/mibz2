@@ -8,7 +8,7 @@
 //! OPTS: --machine i9|cg (cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
-//!       --fill-buffers F (latency: misses in flight)
+//!       --fill-buffers F (latency: misses in flight)   --only STAGE (that stage's records alone)
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::{footprint, latency, log::Log};
 use std::path::Path;
@@ -24,6 +24,7 @@ struct Opts {
     machine: Machine,
     copts: cache::Options,
     fill_buffers: Option<usize>,
+    only: Option<String>,
     logs: Vec<String>,
 }
 
@@ -32,6 +33,7 @@ fn opts(a: &[String]) -> Opts {
         machine: Machine::i9_10900k(),
         copts: cache::Options { cores: 1, prefetch: Prefetch::None, physical: true, seed: 1, passes: 1 },
         fill_buffers: None,
+        only: None,
         logs: vec![],
     };
     let mut i = 0;
@@ -54,6 +56,7 @@ fn opts(a: &[String]) -> Opts {
             "--virtual" => o.copts.physical = false,
             "--passes" => { o.copts.passes = v().parse().unwrap(); i += 1; }
             "--seed" => { o.copts.seed = v().parse().unwrap(); i += 1; }
+            "--only" => { o.only = Some(v()); i += 1; }
             "--fill-buffers" => { o.fill_buffers = Some(v().parse().unwrap()); i += 1; }
             x => o.logs.push(x.to_string()),
         }
@@ -88,14 +91,14 @@ fn main() {
         }
         Some("cache") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             print!("{}", cache::report(&o.machine, &refs, &r));
         }
         Some("latency") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             let mut p = latency::Params::of(&o.machine);

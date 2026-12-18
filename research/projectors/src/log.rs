@@ -125,6 +125,22 @@ impl Log {
         Ok(Log { meta, regions, stages, recs })
     }
 
+    /// the records of one stage alone, dependences remapped (one on a dropped record becomes none)
+    pub fn only_stage(&self, name: &str) -> Log {
+        let keep: Vec<bool> = self.recs.iter().map(|r| self.stage_name(r.stage) == name).collect();
+        let mut idx = vec![NONE; self.recs.len()];
+        let mut recs = Vec::new();
+        for (i, r) in self.recs.iter().enumerate() {
+            if keep[i] {
+                idx[i] = recs.len() as u32;
+                let mut r = *r;
+                r.dep = if r.dep == NONE { NONE } else { idx[r.dep as usize] };
+                recs.push(r);
+            }
+        }
+        Log { meta: self.meta.clone(), regions: self.regions.clone(), stages: self.stages.clone(), recs }
+    }
+
     pub fn meta(&self, key: &str) -> Option<&str> {
         self.meta.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
     }

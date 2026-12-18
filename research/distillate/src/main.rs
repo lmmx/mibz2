@@ -10,6 +10,7 @@
 //! - and to REF, the block's output from `decode_block` (a route that walks without the fused
 //!   settlement), whose CRC the decoder checked against the stored one.
 mod dump;
+mod lackey;
 mod log;
 mod tour;
 
@@ -17,6 +18,18 @@ use std::path::Path;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if a.len() == 7 && a[1] == "lackey" {
+        // distillate lackey LACKEY.log MARK0 MARK1 MARK2 OUT.dstl
+        let m = |i: usize| u64::from_str_radix(a[i].trim_start_matches("0x"), 16).unwrap();
+        let c = lackey::convert(Path::new(&a[2]), [m(3), m(4), m(5)]);
+        let mut per = [0u64; 4];
+        for r in &c.log.recs {
+            per[usize::from(r.stage)] += 1;
+        }
+        eprintln!("records by stage (before front walk after): {per:?}; instructions {:?}", c.instructions);
+        c.log.write(Path::new(&a[6])).unwrap();
+        return;
+    }
     if a.len() < 5 || a[1] != "walk" {
         eprintln!("usage: distillate walk DUMP REF OUT.dstl [SOURCE]");
         std::process::exit(2);

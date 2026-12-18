@@ -113,3 +113,51 @@ records each block's walk, projects it and deletes the log.
 - **The stage that writes the output dominates the footprint, not the chase.** `out` is 879 KiB of
   the walk's 1,382 KiB, written once and reread once in L1; the links table is the part that is
   reused at long distance.
+
+## Step 3: cache (i9-10900K model), and how it was validated
+
+The VM has no hardware counters (no `cpu` event source under `/sys/bus/event_source/devices`,
+no `perf`), so **the cache projector is validated against Cachegrind, not against the i9's
+counters**. Two separate questions are checked
+([`results/validation-block85.tsv`](results/validation-block85.tsv)):
+
+**A. Does the simulator count misses correctly?** Valgrind's Lackey (`--trace-mem=yes`) records
+every data access of the *real* binary decoding a one-block stream of block 85
+(`distill_dump … extract 85`; it decodes to block 85's reference output exactly). `distillate
+lackey` turns that trace into a `dstl 1` log, staged by three marker stores the patched worktree
+makes before the front end, before the walk and after it. The projector's Cachegrind-shaped
+machine (`--machine cg --virtual`: 32 KiB 8-way D1, 256 KiB 4-way LL, write-allocate, no
+prefetch) replaying that log is set against Cachegrind 3.22 run on the same binary and input with
+the same geometry:
+
+| | Cachegrind | projector | |
+|---|--:|--:|--:|
+| D1 misses | 270,689 | 270,728 | +0.014% |
+| LL data misses | 153,542 | 152,906 | −0.41% |
+
+Cachegrind's LL also holds instructions (4,993 LLi misses), which a data log does not contain;
+the residue was not chased further.
+
+**B. Does the recorded copy access memory as the real code does?** The real binary's walk (the
+Lackey records between the second and third markers) against the copy's log for the same block:
+the footprint differs by 1.8% (21,766 lines real, 21,368 copy) and a fully associative 256 KiB
+cache misses 1.4% fewer lines on the copy. The real code makes 39% more line accesses, almost
+all L1 hits: stack traffic and register spills that safe, logged Rust does not reproduce. On the
+i9 model, cold, the copy has **7% fewer L1 misses, 7% fewer L2 misses and 4% fewer L3 misses**
+than the real walk; three placement seeds agree within 1.5%. So differences between two recorded
+copies smaller than about 7% in L2 traffic are not resolved by recording either; that is below
+the 8.5% resolution at which step 4 ranks anything.
+
+**Cold and warm.** A walk run on its own starts cold: 21,368 DRAM fills, one per line it touches.
+In the real decode the front end has just built the links and slots, so in the Lackey trace
+replayed whole, the walk's DRAM fills fall to 282 and its L3 hits rise from 43,868 to 64,122;
+its L2 misses do not change (75,727 vs 74,527 L2-served lines). **The walk is an L2-missing,
+L3-hitting kernel**: its 1.4 MB does not fit L2 and does fit L3. `--passes 2` reproduces the warm
+case on a copy (each core replays its log twice and the second pass is reported).
+
+**Ten workers sharing L3.** Ten consecutive Open blocks (81–99) on ten cores, one record each in
+turn: cold, each core's walk fills its own 21,400 lines from DRAM (13.4 MB in all, under the
+20 MB L3); warm (`--passes 2`), DRAM fills fall to about 1,000 lines a core, 4.6% of the cold
+figure, the rest being inclusive back-invalidation and set conflicts. **Ten walks fit the shared
+L3 together.** Whether ten *whole decodes* do is the question for 0.5.1 and 0.5.10 (step 5),
+since the front end's scratch is resident beside the walk's.
