@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can pre-construction pruning of Open's temporary map — excising A-gap/B-gap overlaps (E0 = R cap B) and/or 1-step direct-exit/isolated strips before node creation, on both out_scratch_flat and #3449 paired-gap — skip enough nodes, elimination steps, and sealing work (and any pre-wiring link skipping) to reduce total discovery + construction + delivery time in full-buffer Rust decode_parallel on Wikidata x4 vs unchanged Qbase (c85b6d2c)? Staged VM comparison only, exact output and malformed-input parity, no production edits or i9 spend."
 checkpoint = "research/open-prebuild-node-skip"
 base = "de3cab4c153a5cf18ea3452aa8518b8f68f54b5f"
-released = false
+released = true
