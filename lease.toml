@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can each segmented LF anchor point into a private distance ramp so a lane executes fixed unmarked byte steps and reads its successor segment and overshoot from the final address? Target primary text Runs and dense Column with all table growth, tail, assembly and reader costs. No LF powers, full table repack, Open route, entropy, MTF or spelling changes."
 checkpoint = "research/lf-stop-distance"
 base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
-released = false
+released = true
