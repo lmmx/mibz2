@@ -16,6 +16,7 @@ cargo build --release
 ./target/release/projectors footprint LOG [--only STAGE[,STAGE]]   # step 2
 ./target/release/projectors cache [OPTS] LOG...   # step 3
 ./target/release/projectors latency [OPTS] LOG... # step 4
+./target/release/projectors compute [OPTS] LOG... # per-stage instruction counts + issue-rate vs memory bounds
 ```
 
 ## Footprint (machine-independent)
@@ -57,6 +58,33 @@ Instructions that are not memory accesses are not in a log, so the estimate is t
 system's time, a floor for compute-bound code. **Resolution: 8.5%.** Estimates that differ by
 less are not ranked: branch alignment alone moved unchanged mibz2 code by that much.
 
+## Compute
+
+[`src/compute.rs`](src/compute.rs). Adds a generic per-stage instruction-count and issue-rate
+model on top of the cache and latency projectors, so ideas that cut computation rather than misses
+can be screened with zero mibz2 imports. Instruction counts are read from `meta instructions` /
+`meta stage_insns` headers (when recorded by Lackey or Cachegrind) or supplied/overridden via
+`--stage-insns STAGE=COUNT`, `--insns-per-rec [STAGE=]F`, and `--scale-insns STAGE=N/D`.
+For each stage it reports `t_issue_us` (`insns / (ipc × ghz)`), `t_port_us` (AGU load/store port
+floor), `t_mem_us` (memory replay bound), `t_max_us = max(t_issue_us, t_mem_us)`, and the
+dominant bound (`compute`, `mem`, or `port`). At the whole-log level it reports:
+- `t_whole_max_us = max(total_issue, total_mem)` (optimistic full overlap),
+- `t_phase_sum_us`: groups stages whose active record intervals overlap by >50% of the shorter
+  stage into concurrent phases and sums `max(phase_issue, phase_mem)` across disjoint sequential
+  phases (capturing e.g. memory-bound chase followed by compute-bound spelling without double-counting
+  interleaved stages),
+- `t_upper_us = total_issue + total_mem` (zero-overlap ceiling).
+
+**Validation:**
+1. *Instruction count vs Cachegrind `Ir`:* on the single-block whole-worker trace (`block85.bz2`),
+   Cachegrind `Ir` (`23,705,049`) matches Lackey's `I` (`23,707,293`) to **+0.0095%**.
+2. *Timing vs Step 4 VM measurements (`research/distillate/results/walktime-vm.tsv`, 233 Open blocks):*
+   step 4's uniform 4.0-IPC whole-log `max(t_mem, t_ins)` under-predicted the VM walk by 1.300×
+   (mean 275.7 µs predicted vs 354.6 µs measured; block 85: 242.0 vs 310.6 µs). Separating
+   memory-bound chase from compute-bound spelling via `t_phase_sum_us` at 4.0 IPC yields a 233-block
+   mean `measured / predicted = 1.028` (range 0.85–1.26, zero fitted parameters); on block 85 at
+   3.0 IPC, `t_phase_sum_us = 326.7 µs` vs `310.6 µs` measured (`0.951×`).
+
 ## What-if transforms
 
 All transforms operate strictly on `dstl 1` records, stages, regions and cache geometry; the crate remains free of mibz2 imports.
@@ -75,6 +103,7 @@ All transforms operate strictly on `dstl 1` records, stages, regions and cache g
 - `--smt N`: map `N` logical threads onto each physical core's private L1 and L2.
 - `--interleave Q`: interleave multiple logs assigned to one logical core in chunks of `Q` records.
 - `--l3-latency CYCLES`: override the machine model's L3 load-to-use latency for provisional L3-contention sensitivity sweeps.
+- `--ipc F` / `--stage-ipc STAGE=F` / `--stage-insns STAGE=COUNT` / `--insns-per-rec [STAGE=]F` / `--scale-insns STAGE=N/D`: compute projector parameters and what-if instruction-count transforms.
 
 ## Known limits
 

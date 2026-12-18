@@ -1,6 +1,7 @@
 //! CFAR-style projectors over recorded memory-access logs (`dstl 1`, FORMAT.md). Each answers
 //! one question about any log and knows nothing about the code that produced it.
 pub mod cache;
+pub mod compute;
 pub mod footprint;
 pub mod latency;
 pub mod log;
@@ -8,11 +9,13 @@ pub mod log;
 #[cfg(test)]
 mod tests {
     use crate::cache::{self, Machine};
+    use crate::compute::{self, ComputeOpts};
+    use crate::latency;
     use crate::log::{Log, Rec, Region, NONE};
 
     fn sample_log() -> Log {
         Log {
-            meta: vec![],
+            meta: vec![("instructions".into(), "s0 4000 s1 8000".into())],
             regions: vec![
                 Region { id: 0, name: "a".into(), base: 0x1000_0000, bytes: 1 << 20 },
                 Region { id: 1, name: "b".into(), base: 0x2000_0000, bytes: 1 << 20 },
@@ -78,5 +81,21 @@ mod tests {
         o3.interleave_quantum = 2;
         let r3 = cache::run(&m, &[&l, &l], &o3);
         assert_eq!(r3.levels.len(), 2);
+    }
+
+    #[test]
+    fn generic_compute_projector() {
+        let l = sample_log();
+        let m = Machine::i9_10900k();
+        let r = cache::run(&m, &[&l], &cache::Options::default());
+        let p = latency::Params::of(&m);
+        let lat = latency::project(&m, p, &l, &r.levels[0]);
+        let mut co = ComputeOpts::default();
+        let c0 = compute::project(&m, p, &l, &lat, &co);
+        assert_eq!(c0.total_insns, 12_000);
+        co.scale_insns.push(("s1".into(), 1, 2));
+        let c1 = compute::project(&m, p, &l, &lat, &co);
+        assert_eq!(c1.total_insns, 8_000);
+        assert!(c1.t_issue_us < c0.t_issue_us);
     }
 }

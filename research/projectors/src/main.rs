@@ -4,11 +4,14 @@
 //!   projectors footprint [OPTS] LOG         working set and reuse distance per stage
 //!   projectors cache [OPTS] LOG...          where each access was served, per stage
 //!   projectors latency [OPTS] LOG...        work, span and an estimated time, per log
+//!   projectors compute [OPTS] LOG...        per-stage instruction counts, issue-rate and memory bounds
 //!
 //! OPTS: --machine i9|vm|cg (vm: the research VM; cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
 //!       --fill-buffers F (latency: misses in flight)   --l3-latency CYCLES (override L3 latency)
+//!       --ipc F (compute: default instructions/cycle, default 4.0)   --stage-ipc STAGE=F
+//!       --stage-insns STAGE=COUNT   --insns-per-rec [STAGE=]F   --scale-insns STAGE=N/D
 //!       --only STAGE[,STAGE] (keep only listed stages)   --drop-stage STAGE[,STAGE] (remove listed stages)
 //!       --drop-region REGION[,REGION] (remove accesses in listed regions)
 //!       --scale REGION=N/D (what if the region's elements were N/D their size; repeatable)
@@ -29,6 +32,7 @@
 //!         latencies, ns against busy cores K, linear between points, read at --busy K, default
 //!         the --cores count, and converted at the machine's clock)   --ghz G (the clock)
 use projectors::cache::{self, Machine, Prefetch};
+use projectors::compute::{self, ComputeOpts};
 use projectors::{footprint, latency, log::Log};
 use std::path::Path;
 
@@ -42,6 +46,7 @@ fn load(p: &str) -> Log {
 struct Opts {
     machine: Machine,
     copts: cache::Options,
+    comp: ComputeOpts,
     fill_buffers: Option<usize>,
     only: Option<String>,
     drop_stage: Vec<String>,
@@ -103,6 +108,7 @@ fn opts(a: &[String]) -> Opts {
     let mut o = Opts {
         machine: Machine::i9_10900k(),
         copts: cache::Options::default(),
+        comp: ComputeOpts::default(),
         fill_buffers: None,
         only: None,
         drop_stage: Vec::new(),
@@ -141,6 +147,29 @@ fn opts(a: &[String]) -> Opts {
             "--non-inclusive" => o.machine.inclusive_l3 = false,
             "--l3" => { o.copts.l3_policy = if v() == "dip" { cache::Policy::Dip } else { cache::Policy::Lru }; i += 1; }
             "--l3-latency" => { o.machine.l3.latency = v().parse().unwrap(); i += 1; }
+            "--ipc" => { o.comp.ipc = v().parse().unwrap(); i += 1; }
+            "--stage-ipc" => {
+                let x = v();
+                let (s, val) = x.split_once('=').unwrap();
+                o.comp.stage_ipc.insert(s.to_string(), val.parse().unwrap());
+                i += 1;
+            }
+            "--stage-insns" => {
+                let x = v();
+                let (s, val) = x.split_once('=').unwrap();
+                o.comp.stage_insns.insert(s.to_string(), val.parse().unwrap());
+                i += 1;
+            }
+            "--insns-per-rec" => {
+                let x = v();
+                if let Some((s, val)) = x.split_once('=') {
+                    o.comp.stage_insns_per_rec.insert(s.to_string(), val.parse().unwrap());
+                } else {
+                    o.comp.default_insns_per_rec = Some(x.parse().unwrap());
+                }
+                i += 1;
+            }
+            "--scale-insns" => { o.comp.scale_insns.push(parse_ratio(&v())); i += 1; }
             "--scale" => { o.scale.push(parse_ratio(&v())); i += 1; }
             "--ring" => { o.ring.push(parse_ring(&v())); i += 1; }
             "--thin-stores" => { o.thin_stores.push(parse_ratio(&v())); i += 1; }
@@ -270,8 +299,23 @@ fn main() {
                 print!("{}", latency::report(l, &latency::project(&o.machine, p, l, &r.levels[i])));
             }
         }
+        Some("compute") => {
+            let o = opts(&a[2..]);
+            let logs: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
+            let refs: Vec<&Log> = logs.iter().collect();
+            let r = cache::run(&o.machine, &refs, &o.copts);
+            let mut p = latency::Params::of(&o.machine);
+            if let Some(f) = o.fill_buffers {
+                p.fill_buffers = f;
+            }
+            for (i, l) in logs.iter().enumerate() {
+                println!("## log {i}: {}", o.logs[i]);
+                let lat = latency::project(&o.machine, p, l, &r.levels[i]);
+                print!("{}", compute::report(&compute::project(&o.machine, p, l, &lat, &o.comp)));
+            }
+        }
         _ => {
-            eprintln!("usage: projectors text|footprint|cache|latency ... (see src/main.rs)");
+            eprintln!("usage: projectors text|footprint|cache|latency|compute ... (see src/main.rs)");
             std::process::exit(2);
         }
     }
