@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can eliminating OutQ16 rank expansion and redundant out zero-fill via a strip-only first pass plus direct interval-cursor band wiring into edges, combined with Phase-1 exact segment-offset discovery for multi-lane parallel OSF spelling and compact L1d-deduped dictionary sealing, substantially reduce Open first-pass, wiring, memory-touch and spelling cost over shipped OSF on Wikidata (borrowed pool and fresh whole-output contracts)? Measure each mechanism independently and composed with exactness and malformed-input parity."
 checkpoint = "research/zero-outq-band-direct-osf"
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
-released = false
+released = true
