@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does admitting at most k of ten pool workers to Open's settled walk at once (projected-ideas survivor b1) have room to pay on the i9, judged before any build or spend from the returned bench-distillate-i9 bundle: L3 latency against busy cores (m2) and the measured walk per Open block at 1 and 10 workers in the real pool (m3)? Disposition only: no src/, queue or i9 change; distinct from staggered-phase-pool (dead end 145), which gated the whole decode after Huffman."
 draws_on = ["cache-distillate@d52e7a3838bd65405550e5739d9f18be22a8ff6e"]
 base = "d52e7a3838bd65405550e5739d9f18be22a8ff6e"
-released = false
+released = true
