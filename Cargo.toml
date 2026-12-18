@@ -58,6 +58,12 @@ default = ["out-scratch-flat"]
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
 pooled-division = []
+# Research: worker-resident decode (src/parallel/resident.rs), the prototype of claim
+# worker-resident-decode: workers drain the window in file order into a caller's per-block
+# consumer, each block decoded into its worker's reused arena. Never a default; the branch
+# prototype/worker-resident-decode is its deliverable and it is not merged. Remove with that
+# claim's verdict, or promote under its own production claim
+worker-resident = []
 # Research: compact flat spelling in Open's induced construction (src/open/endpoint/compact_flat.rs),
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
