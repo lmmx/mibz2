@@ -1,0 +1,10 @@
+id = "consume-in-worker-cache"
+holder = "claude"
+instance = "545c7faaabc1b255"
+session = "4e9d3e62a655"
+claimed_at = "2026-12-18T11:23:52+00:00"
+expires = "2026-12-18T19:23:52+00:00"
+owned_paths = ["research/explorations/consume-in-worker-cache/"]
+mechanisms = ["per-block-consumer-callback-in-worker-cache"]
+base = "2e84279f5e9a5a49127277e3f813238f97199195"
+released = false
