@@ -1,6 +1,6 @@
 //! Phase 2: RUNA/RUNB runs and move-to-front undone, into the BWT's last column (`ll`)
 //! and its byte counts, with libbzip2's checks: a run's weight below 2^21, and the block
-//! no longer than its stream's level allows. The scalar loop, or (AVX2) libbzip2's
+//! no longer than its stream's level allows. The scalar loop, or (AVX2 or NEON) libbzip2's
 //! two-level list: its first 32 bytes in two registers, the move of an index below 32
 //! (nearly all of them) a few shuffles with no branch on the index; the rest in memory.
 
@@ -37,6 +37,22 @@ fn mtf_with_syms(
         if k.avx2 {
             // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant)
             return unsafe { mtf_avx2(b, syms, ll, counts) };
+        }
+    }
+    #[cfg(target_arch = "aarch64")]
+    {
+        if k.neon {
+            // SAFETY: `k.neon` is set only when ARMv8 NEON was detected (a `Kernels` invariant)
+            return unsafe {
+                mtf_neon(
+                    b.max_len,
+                    &b.seq_to_unseq,
+                    b.eob,
+                    syms.iter().copied(),
+                    ll,
+                    counts,
+                )
+            };
         }
     }
     let _ = k;
@@ -315,6 +331,198 @@ unsafe fn mtf_avx2(
         n += 1;
     }
     // SAFETY: the first n bytes were written above, n <= max <= capacity
+    ll.set_len(n);
+    result.map(|()| n)
+}
+
+/// ARMv8 NEON first-level move table for indices `nn < 32` across the 32-byte concatenation
+/// `(f0, f1)`: `vqtbl2q_u8` permutes any 16 bytes from both registers in a single `tbl`
+/// instruction, so each row is 32 bytes (`i0`, `i1`, 1 KiB total).
+#[cfg(target_arch = "aarch64")]
+#[repr(C, align(32))]
+#[derive(Clone, Copy)]
+pub(crate) struct NeonStep {
+    pub(crate) i0: [u8; 16],
+    pub(crate) i1: [u8; 16],
+}
+
+#[cfg(target_arch = "aarch64")]
+const fn neon_steps() -> [NeonStep; 32] {
+    let mut t = [NeonStep {
+        i0: [0; 16],
+        i1: [0; 16],
+    }; 32];
+    let mut nn = 0;
+    while nn < 32 {
+        let mut k = 0;
+        while k < 16 {
+            t[nn].i0[k] = if k == 0 {
+                nn as u8
+            } else if k <= nn {
+                (k - 1) as u8
+            } else {
+                k as u8
+            };
+            t[nn].i1[k] = if nn < 16 {
+                (16 + k) as u8
+            } else if k == 0 {
+                15
+            } else if k <= nn - 16 {
+                (16 + k - 1) as u8
+            } else {
+                (16 + k) as u8
+            };
+            k += 1;
+        }
+        nn += 1;
+    }
+    t
+}
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) static NEON_STEPS: [NeonStep; 32] = neon_steps();
+
+/// ARMv8 NEON second-level move of index `t` (list index `t + 32`, `t < 224`) across
+/// 14 aligned 16-byte rows at `tail`, shifting `f1[15]` into byte 0.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available; `tail` must point to 224 initialized, 16-byte aligned bytes;
+/// `t < 224`.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+#[inline]
+pub(crate) unsafe fn second_neon(
+    tail: *mut u8,
+    t: usize,
+    f1: std::arch::aarch64::uint8x16_t,
+    idx: std::arch::aarch64::uint8x16_t,
+) -> u8 {
+    use std::arch::aarch64::*;
+    debug_assert!(t < 224);
+    let v = *tail.add(t);
+    let tv = vdupq_n_u8(t as u8);
+    if t < 16 {
+        let r0 = vld1q_u8(tail);
+        let m0 = vcleq_u8(idx, tv);
+        vst1q_u8(tail, vbslq_u8(m0, vextq_u8::<15>(f1, r0), r0));
+    } else if t < 32 {
+        let r0 = vld1q_u8(tail);
+        let r1 = vld1q_u8(tail.add(16));
+        let m1 = vcleq_u8(vaddq_u8(idx, vdupq_n_u8(16)), tv);
+        vst1q_u8(tail, vextq_u8::<15>(f1, r0));
+        vst1q_u8(tail.add(16), vbslq_u8(m1, vextq_u8::<15>(r0, r1), r1));
+    } else {
+        let r: [uint8x16_t; 14] = std::array::from_fn(|j| vld1q_u8(tail.add(16 * j)));
+        for j in 0..14 {
+            let p = vaddq_u8(idx, vdupq_n_u8((16 * j) as u8));
+            let m = vcleq_u8(p, tv);
+            let prev = if j == 0 { f1 } else { r[j - 1] };
+            vst1q_u8(
+                tail.add(16 * j),
+                vbslq_u8(m, vextq_u8::<15>(prev, r[j]), r[j]),
+            );
+        }
+    }
+    v
+}
+
+/// ARMv8 NEON twin of `mtf_avx2`: first 32 list bytes in `(f0, f1)` permuted with two
+/// `vqtbl2q_u8` (`tbl`) instructions per literal, remaining 224 bytes in 14 aligned rows.
+///
+/// # Safety
+///
+/// ARMv8 NEON must be available.
+#[cfg(target_arch = "aarch64")]
+#[target_feature(enable = "neon")]
+unsafe fn mtf_neon(
+    max: usize,
+    s2u: &[u8; 256],
+    eob: u16,
+    syms: impl Iterator<Item = u16>,
+    ll: &mut Vec<u8>,
+    counts: &mut [u32; 256],
+) -> Result<usize, ErrorKind> {
+    use std::arch::aarch64::*;
+    ll.clear();
+    ll.reserve(max);
+    *counts = [0; 256];
+    // SAFETY: `s2u` has 256 bytes, so loading `0..16`, `16..32` and copying `32..256` are in bounds.
+    let mut f0 = vld1q_u8(s2u.as_ptr());
+    let mut f1 = vld1q_u8(s2u.as_ptr().add(16));
+    #[repr(align(16))]
+    struct Rows([u8; 224]);
+    let mut rows = Rows([0u8; 224]);
+    rows.0.copy_from_slice(&s2u[32..]);
+    let tail = rows.0.as_mut_ptr();
+    const IDX_ARR: [u8; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    let idx = vld1q_u8(IDX_ARR.as_ptr());
+    let steps = NEON_STEPS.as_ptr();
+    let (mut run, mut weight) = (0u32, 1u32);
+    let out = ll.as_mut_ptr();
+    let mut n = 0usize;
+    let mut result = Ok(());
+    for s in syms {
+        if s <= 1 {
+            if weight >= MAX_RUN_WEIGHT {
+                result = Err(ErrorKind::RunTooLong);
+                break;
+            }
+            run += (s as u32 + 1) * weight;
+            weight <<= 1;
+            continue;
+        }
+        if run != 0 {
+            if n + run as usize > max {
+                result = Err(ErrorKind::BlockTooLong);
+                break;
+            }
+            let c = vgetq_lane_u8::<0>(f0);
+            counts[c as usize] += run;
+            if run <= 64 && n + 64 <= max {
+                // SAFETY: `n + 64 <= max <= ll.capacity()`, so writing 64 bytes is in bounds;
+                // bytes past `n + run` are overwritten by subsequent writes or excluded by `set_len`.
+                let v = vdupq_laneq_u8::<0>(f0);
+                vst1q_u8(out.add(n), v);
+                vst1q_u8(out.add(n + 16), v);
+                vst1q_u8(out.add(n + 32), v);
+                vst1q_u8(out.add(n + 48), v);
+            } else {
+                // SAFETY: `n + run <= max <= ll.capacity()`.
+                std::ptr::write_bytes(out.add(n), c, run as usize);
+            }
+            n += run as usize;
+            (run, weight) = (0, 1);
+        }
+        if s == eob {
+            break;
+        }
+        if n >= max {
+            result = Err(ErrorKind::BlockTooLong);
+            break;
+        }
+        let nn = ((s - 1) as usize).min(255);
+        if nn < 32 {
+            // SAFETY: `nn < 32 == NEON_STEPS.len()`.
+            let t = steps.add(nn);
+            let i0 = vld1q_u8((*t).i0.as_ptr());
+            let i1 = vld1q_u8((*t).i1.as_ptr());
+            let pair = uint8x16x2_t(f0, f1);
+            f0 = vqtbl2q_u8(pair, i0);
+            f1 = vqtbl2q_u8(pair, i1);
+        } else {
+            // SAFETY: `32 <= nn <= 255`, so `nn - 32 < 224`.
+            let v = second_neon(tail, nn - 32, f1, idx);
+            f1 = vextq_u8::<15>(f0, f1);
+            f0 = vextq_u8::<15>(vdupq_n_u8(v), f0);
+        }
+        let c = vgetq_lane_u8::<0>(f0);
+        counts[c as usize] += 1;
+        // SAFETY: `n < max <= ll.capacity()`.
+        *out.add(n) = c;
+        n += 1;
+    }
+    // SAFETY: the first `n` bytes were initialized above and `n <= max <= ll.capacity()`.
     ll.set_len(n);
     result.map(|()| n)
 }
@@ -603,6 +811,40 @@ fn mtf_compact_with_syms(
             // SAFETY: `k.avx2` is set only when AVX2 was detected (a `Kernels` invariant).
             return unsafe { mtf_avx2_compact(b, bytes, pos256, ll, counts) };
         }
+    }
+    #[cfg(target_arch = "aarch64")]
+    if k.neon {
+        // Compact symbols have no explicit end marker. Add one that cannot be a literal,
+        // so a final run is flushed just as for the public u16 input. No widened buffer.
+        const END: u16 = 257;
+        let mut wide = pos256.iter().copied().peekable();
+        let syms = bytes.iter().enumerate().map(|(i, &s)| {
+            // 256 is represented by a 255 placeholder. No other byte needs the side list.
+            if s == 255 && wide.peek().is_some_and(|&p| p as usize == i) {
+                wide.next();
+                256
+            } else {
+                u16::from(s)
+            }
+        });
+        // SAFETY: `k.neon` requires NEON. Both the byte array and the side list are
+        // accessed by safe iteration. The kernel guards its stores by max_len.
+        let n = unsafe {
+            mtf_neon(
+                b.max_len,
+                &b.seq_to_unseq,
+                END,
+                syms.chain([END]),
+                ll,
+                counts,
+            )
+        }?;
+        // Every valid entry has a corresponding 255 placeholder. A missed entry
+        // also catches a duplicate, out-of-order or out-of-range index.
+        if wide.next().is_some() {
+            return Err(ErrorKind::Internal("invalid pos256".into()));
+        }
+        return Ok(n);
     }
     let _ = k;
     mtf_scalar_compact_with_syms(b, bytes, pos256, ll, counts)
@@ -986,6 +1228,51 @@ mod compact_tests {
         }
     }
 
+    // A new Vec for every case. Spare capacity from a larger block would hide a
+    // short-run SIMD store past max_len. Include both sides of the 64-byte guard,
+    // pos256, a run immediately before the end marker and the no-room error.
+    #[test]
+    fn miri_compact_mtf_fresh_run_store() {
+        let k = Kernels::detect();
+        for run in [1, 63, 64, 65] {
+            for remaining in [0, 1, 48, 63, 64, 65] {
+                let mut syms = vec![2, 32, 33, 255, 256];
+                let max_len = syms.len() + remaining;
+                run_syms(run, &mut syms);
+                syms.push(257);
+                let public = Symbols {
+                    crc: 0,
+                    orig_ptr: 0,
+                    seq_to_unseq: std::array::from_fn(|i| i as u8),
+                    syms,
+                    eob: 257,
+                    max_len,
+                };
+                let compact = CompactSymbols {
+                    crc: 0,
+                    orig_ptr: 0,
+                    seq_to_unseq: public.seq_to_unseq,
+                    syms: SymBuf::from_u16_slice(&public.syms, public.eob),
+                    eob: public.eob,
+                    max_len,
+                };
+                let (mut expected, mut counts) = (Vec::new(), [0; 256]);
+                let want = mtf_scalar(&public, &mut expected, &mut counts);
+                for narrow in [false, true] {
+                    let (mut col, mut got_counts) = (Vec::new(), [0; 256]);
+                    let got = if narrow {
+                        mtf_compact(&compact, &mut col, &mut got_counts, k)
+                    } else {
+                        mtf(&public, &mut col, &mut got_counts, k)
+                    };
+                    assert_eq!(got, want);
+                    assert_eq!(col, expected);
+                    assert_eq!(got_counts, counts);
+                }
+            }
+        }
+    }
+
     /// The compact MTF against the `u16` MTF on random blocks, on both kernel sets: every list
     /// index (the `STEPS` / second-row boundary at 31 and 32 included), symbol 256, and runs of
     /// exactly 1..=70 rows (the wide-store boundary at 64 and 65) and longer, with bounds that
@@ -1125,12 +1412,12 @@ mod compact_tests {
         }
     }
 
-    /// The AVX2 compact MTF refuses `pos256` entries out of order or out of range (the
+    /// The SIMD compact MTFs refuse `pos256` entries out of order or out of range (the
     /// scanner never makes them; the kernel checks rather than trusts them)
     #[test]
-    fn compact_mtf_avx2_refuses_bad_pos256() {
+    fn compact_mtf_simd_refuses_bad_pos256() {
         let k = Kernels::detect();
-        if !k.avx2 {
+        if !k.avx2 && !k.neon() {
             return;
         }
         let mut b = CompactSymbols {
