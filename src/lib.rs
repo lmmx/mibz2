@@ -29,7 +29,8 @@
 //! - [`decode`], [`decode_parallel`]: a whole .bz2 (its streams one after another);
 //! - [`BzReader`]: a `Read` adaptor, sequential or parallel ([`BzReader::parallel`]);
 //! - [`StreamDecoder`]: the push form (write compressed bytes from one thread, read
-//!   decoded bytes from another), with an explicit thread count and in-flight bound;
+//!   decoded bytes from another), with an explicit thread count and in-flight bound; its
+//!   blocks lent without a copy by [`StreamDecoder::next_block`] ([`BlockGuard`]);
 //! - [`scan`] and [`decode_blocks`]: a .bz2's block boundaries, then ranges of whole
 //!   blocks decoded independently (a caller's own parallelism);
 //! - [`Error`] and [`ErrorKind`]: what is wrong with the input, and where (block, bit);
@@ -168,7 +169,7 @@ pub use coop::wait_stats;
 #[cfg(feature = "walk-stats")]
 #[doc(hidden)]
 pub use coop::walk_stats;
-pub use parallel::StreamDecoder;
+pub use parallel::{BlockGuard, StreamDecoder};
 pub use read::{scan, BlockSpan, BzReader, Scan};
 
 use std::fmt;

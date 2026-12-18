@@ -95,7 +95,7 @@ for span in mibz2::scan(&data) {
 |---|---|
 | `decode`, `decode_parallel(data, threads)` | a whole .bz2 in memory (on this thread with `bwt::Cells`, or parallel via `StreamDecoder::new`) |
 | `BzReader::new(r)`, `with_kernels(r, kernels)`, `BzReader::parallel(r, threads)`, `parallel_with(r, threads, slots, kernels)`, `parallel_planned(r, plan, slots, kernels)` | a `Read` and `BufRead` adaptor (`fill_buf` lends the current decoded block directly); a bad stream is an `io::Error` (`InvalidData`) wrapping `mibz2::Error` |
-| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` or `read_block` decoded bytes from another, `close`, `cancel`; at most `slots` blocks in flight |
+| `StreamDecoder::new(threads, slots, kernels)`, `planned(plan, slots, kernels)` | the push form: `write` compressed chunks from one thread (reusing buffers via `spare`), `read` decoded bytes from another, or borrow them a block at a time without a copy with `next_block` (a `BlockGuard` that returns its buffer to the decoder when dropped), `close`, `cancel`; at most `slots` blocks in flight |
 | `scan(data)` → `BlockSpan { index, start_bit, end_bit, crc, stream, level }` | block boundaries, without decoding |
 | `decode_blocks(data, start_bit, end_bit, level, kernels, out)` → `Range` | a range of whole blocks, each CRC checked; `combine(...)` computes a stream's combined CRC |
 | `Error { kind: ErrorKind, block, bit }` | what is wrong with the input, and where |

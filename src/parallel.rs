@@ -313,6 +313,9 @@ struct State {
     ready_bytes_hwm: usize,
     #[cfg(test)]
     free_out_bytes_hwm: usize,
+    /// (testing) output buffers a worker allocated afresh because the pool was empty
+    #[cfg(test)]
+    fresh_out: u64,
     /// the decode's terminal failure, if it failed as a whole (the service core's outer
     /// unwind, `Hub::fail`): set with `cancelled`, before either is announced, and the
     /// reader's error in place of `Cancelled`
@@ -342,6 +345,8 @@ impl State {
             ready_bytes_hwm: 0,
             #[cfg(test)]
             free_out_bytes_hwm: 0,
+            #[cfg(test)]
+            fresh_out: 0,
             terminal: None,
         }
     }
@@ -505,6 +510,46 @@ impl Shared {
 /// A write refused: the input is closed, or the decode has stopped
 #[derive(Debug)]
 pub struct Stopped;
+
+/// A decoded block lent by [`StreamDecoder::next_block`]: its bytes, in order, without the
+/// copy [`StreamDecoder::read`] makes into the caller's buffer. It derefs to `[u8]`.
+///
+/// Dropping it gives its buffer back to the decoder, whose workers decode a later block
+/// into it, so a reader that takes every block this way reuses the same few output buffers
+/// (about one a block in flight) instead of allocating, and faulting in, a fresh one per
+/// block. Several may be held at once; each returns its buffer when it is dropped. To keep
+/// a block's bytes past its guard, copy them (`to_vec`).
+pub struct BlockGuard<'a> {
+    dec: &'a StreamDecoder,
+    bytes: Vec<u8>,
+}
+
+impl std::ops::Deref for BlockGuard<'_> {
+    type Target = [u8];
+    fn deref(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+impl AsRef<[u8]> for BlockGuard<'_> {
+    fn as_ref(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+impl std::fmt::Debug for BlockGuard<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlockGuard")
+            .field("len", &self.bytes.len())
+            .finish_non_exhaustive()
+    }
+}
+
+impl Drop for BlockGuard<'_> {
+    fn drop(&mut self) {
+        self.dec.recycle(std::mem::take(&mut self.bytes));
+    }
+}
 
 pub struct StreamDecoder {
     input: Mutex<Option<SyncSender<Vec<u8>>>>,
@@ -968,11 +1013,43 @@ impl StreamDecoder {
         }
     }
 
+    /// The next decoded block, whole and in order, lent: `read`'s bytes without their copy
+    /// into a buffer of the caller's. Ok(None) at the end; errors as `read`'s (once the
+    /// stream is found bad, the same error every time after, or after `cancel`). After a
+    /// `read` that took part of a block, the rest of that block comes first, in a buffer of
+    /// its own. Dropping the [`BlockGuard`] returns its buffer to the decoder for a later
+    /// block, so lending allocates no buffer a block.
+    ///
+    /// ```no_run
+    /// use std::sync::Arc;
+    /// let dec = Arc::new(mibz2::StreamDecoder::new(4, 16, mibz2::Kernels::detect()));
+    /// let feeder = {
+    ///     let dec = dec.clone();
+    ///     std::thread::spawn(move || {
+    ///         let _ = dec.write(std::fs::read("file.bz2").expect("file.bz2"));
+    ///         dec.close();
+    ///     })
+    /// };
+    /// let mut lines = 0;
+    /// while let Some(block) = dec.next_block()? {
+    ///     lines += block.iter().filter(|&&b| b == b'\n').count();
+    /// } // (each block's buffer goes back to the decoder here)
+    /// feeder.join().unwrap();
+    /// # Ok::<(), mibz2::Error>(())
+    /// ```
+    pub fn next_block(&self) -> Result<Option<BlockGuard<'_>>, Error> {
+        Ok(self
+            .read_block(Vec::new())?
+            .map(|bytes| BlockGuard { dec: self, bytes }))
+    }
+
     /// The next decoded block, whole, in order: `read`'s bytes without their copy, for a
     /// caller that takes them a block at a time (`decode_parallel`, `BzReader`'s `BufRead`,
     /// examples/bzcat.rs). Ok(None) at the end; errors as `read`'s. `spent` is a block this
     /// returned before, given back for the decoder to reuse its buffer (or an empty Vec).
     /// After a `read` that took part of a block, the rest of that block comes first.
+    /// Callers outside the crate use `next_block`, whose guard cannot forget to give the
+    /// buffer back (a forgotten one costs a fresh, page-faulted buffer a block).
     #[doc(hidden)]
     pub fn read_block(&self, spent: Vec<u8>) -> Result<Option<Vec<u8>>, Error> {
         let mut r = self.reader.lock().unwrap_or_else(|e| e.into_inner());
@@ -1398,8 +1475,13 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                     st.free_syms.push(syms);
                 }
                 if n >= POOLED_FROM {
-                    Shared::pop_free_out(&mut st)
-                        .unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
+                    Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+                        #[cfg(test)]
+                        {
+                            st.fresh_out += 1;
+                        }
+                        Vec::with_capacity(n + n / 16 + 64)
+                    })
                 } else {
                     Vec::new()
                 }
@@ -1773,7 +1855,13 @@ fn take_out(shared: &Shared) -> Option<Vec<u8>> {
     if st.cancelled {
         return None;
     }
-    let mut out = Shared::pop_free_out(&mut st).unwrap_or_default();
+    let mut out = Shared::pop_free_out(&mut st).unwrap_or_else(|| {
+        #[cfg(test)]
+        {
+            st.fresh_out += 1;
+        }
+        Vec::new()
+    });
     out.clear();
     Some(out)
 }
