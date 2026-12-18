@@ -162,6 +162,9 @@ pub struct Runs {
     trusted: bool,
     /// The block row count validated when `trusted` is true.
     len: usize,
+    /// Whether `seq_to_unseq[..in_use]` was injective for the last completed `front*` call,
+    /// guaranteeing no two adjacent records share a byte unless the first has width `CAP`.
+    injective: bool,
 }
 
 impl Default for Runs {
@@ -177,11 +180,23 @@ impl Default for Runs {
             one: Vec::new(),
             trusted: false,
             len: 0,
+            injective: false,
         }
     }
 }
 
 impl Runs {
+    /// Whether the records are guaranteed injective (no adjacent equal-byte records except
+    /// `CAP`-split continuations), established in O(256) from `seq_to_unseq`.
+    #[inline]
+    pub(crate) fn is_injective(&self) -> bool {
+        #[cfg(feature = "ideal-mtf")]
+        if self.shared_runs.is_some() {
+            return false;
+        }
+        self.injective
+    }
+
     #[inline]
     fn records_slice(&self) -> &[u16] {
         #[cfg(feature = "ideal-mtf")]
@@ -233,6 +248,7 @@ impl Runs {
     ) {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         self.shared_runs = Some(runs);
         self.counts = *counts;
         self.per = *per;
@@ -269,6 +285,7 @@ impl Runs {
     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
         self.trusted = false;
         self.len = 0;
+        self.injective = false;
         &mut self.runs
     }
 }
@@ -320,6 +337,7 @@ fn front_with_syms(
     r: &mut Runs,
     k: Kernels,
 ) -> Result<usize, ErrorKind> {
+    r.injective = false;
     #[cfg(target_arch = "x86_64")]
     if front_fast(k) {
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
@@ -371,6 +389,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     }
     r.trusted = false;
     r.len = 0;
+    r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
     runs.clear();
     *counts = [0; 256];
@@ -429,6 +448,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
     close(open, runs);
     r.trusted = n < (1 << 24);
     r.len = n;
+    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
     Ok(n)
 }
 
@@ -574,6 +594,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::mem::MaybeUninit;
     f.trusted = false;
     f.len = 0;
+    f.injective = false;
     let m = syms.len();
     let sp = syms.as_ptr();
     if b.max_len >= 1 << 31 || m >= 1 << 24 {
@@ -881,6 +902,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     let n = n as usize;
     f.trusted = n < (1 << 24);
     f.len = n;
+    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
     Some(n)
 }
 
@@ -907,6 +929,24 @@ pub(crate) fn front_compact(
     }
 }
 
+#[inline]
+fn seq_is_injective(seq_to_unseq: &[u8; 256], eob: u16) -> bool {
+    let in_use = usize::from(eob).saturating_sub(1);
+    if in_use > 256 {
+        return false;
+    }
+    let mut seen = [0u64; 4];
+    for &byte in &seq_to_unseq[..in_use] {
+        let w = &mut seen[(byte >> 6) as usize];
+        let bit = 1u64 << (byte & 63);
+        if (*w & bit) != 0 {
+            return false;
+        }
+        *w |= bit;
+    }
+    true
+}
+
 fn front_compact_with_syms(
     b: &crate::block::CompactSymbols,
     bytes: &[u8],
@@ -914,16 +954,22 @@ fn front_compact_with_syms(
     r: &mut Runs,
     k: Kernels,
 ) -> Result<usize, ErrorKind> {
+    r.injective = false;
     #[cfg(target_arch = "x86_64")]
     if front_fast(k) && pos256.is_empty() {
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
         // detected, and `pos256.is_empty()` guarantees every symbol in `bytes` is `< 256`.
         if let Some(n) = unsafe { front_avx2_u8(b, bytes, r) } {
+            r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
             return Ok(n);
         }
     }
     let _ = k;
-    front_scalar_compact_with_syms(b, bytes, pos256, r)
+    let res = front_scalar_compact_with_syms(b, bytes, pos256, r);
+    if res.is_ok() {
+        r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
+    }
+    res
 }
 
 pub(crate) fn front_scalar_compact_with_syms(
@@ -953,6 +999,7 @@ pub(crate) fn front_scalar_compact_with_syms(
     }
     r.trusted = false;
     r.len = 0;
+    r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
     runs.clear();
     *counts = [0; 256];
@@ -1022,6 +1069,7 @@ pub(crate) fn front_scalar_compact_with_syms(
     close(open, runs);
     r.trusted = n < (1 << 24);
     r.len = n;
+    r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
     Ok(n)
 }
 
@@ -1056,6 +1104,7 @@ unsafe fn front_avx2_u8(
     use std::mem::MaybeUninit;
     f.trusted = false;
     f.len = 0;
+    f.injective = false;
     let m = syms.len();
     let sp = syms.as_ptr();
     if b.max_len >= 1 << 31 || m >= 1 << 24 {
@@ -1284,6 +1333,7 @@ unsafe fn front_avx2_u8(
     let n = n as usize;
     f.trusted = n < (1 << 24);
     f.len = n;
+    f.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
     Some(n)
 }
 

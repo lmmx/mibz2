@@ -1,0 +1,16 @@
+wikidata 11854933 431 12 headers
+  last True count 12 min/median/max 47 66.5 78506 level Counter({9: 12})
+  last False count 419 min/median/max 23 40806 109004 level Counter({9: 419})
+ nominal 387900000 level plus 4x tails 377590104
+text 1191795 8 1 headers
+  last True count 1 min/median/max 68326 68326 68326 level Counter({9: 1})
+  last False count 7 min/median/max 130661 151187 191342 level Counter({9: 7})
+ nominal 7200000 level plus 4x tails 6573304
+text-x8 9534360 64 8 headers
+  last True count 8 min/median/max 68326 68330.0 68330 level Counter({9: 8})
+  last False count 56 min/median/max 130661 151187.0 191342 level Counter({9: 56})
+ nominal 57600000 level plus 4x tails 52586544
+random 1774781 3 1 headers
+  last True count 1 min/median/max 181318 181318 181318 level Counter({9: 1})
+  last False count 2 min/median/max 796662 796730.0 796798 level Counter({9: 2})
+ nominal 2700000 level plus 4x tails 2525272

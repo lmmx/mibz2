@@ -1,0 +1,20 @@
+DIAG_API arm=Q rep=0 used=1 api_ms=2799.46 out_bytes=838800784
+DIAG arm=Q blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=246.79 strip_ord=9.06 disc=0.00 build=103.15 elim=267.74 seal=103.48 wire=115.77 edlen=26.71 chase=213.80 spell_crc=1066.32 | ns/B: pass1=0.2942 disc=0.0000 build=0.1230 elim=0.3192 seal=0.1234 wire=0.1380 chase=0.2549 spell_crc=1.2712
+DIAG_API arm=Q rep=1 used=1 api_ms=2824.86 out_bytes=838800784
+DIAG arm=Q blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=242.02 strip_ord=8.93 disc=0.00 build=102.38 elim=259.77 seal=100.47 wire=113.11 edlen=25.49 chase=210.84 spell_crc=1115.41 | ns/B: pass1=0.2885 disc=0.0000 build=0.1221 elim=0.3097 seal=0.1198 wire=0.1349 chase=0.2514 spell_crc=1.3298
+DIAG_API arm=Q rep=2 used=1 api_ms=2827.01 out_bytes=838800784
+DIAG arm=Q blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=250.37 strip_ord=10.58 disc=0.00 build=102.30 elim=262.15 seal=102.43 wire=115.80 edlen=26.42 chase=217.93 spell_crc=1087.29 | ns/B: pass1=0.2985 disc=0.0000 build=0.1220 elim=0.3125 seal=0.1221 wire=0.1381 chase=0.2598 spell_crc=1.2962
+DIAG_API arm=M1 rep=0 used=1 api_ms=2807.90 out_bytes=838800784
+DIAG arm=M1 blocks=932 retained=106270324 nodes=4535772 steps=8494900 | ms: pass1=235.85 strip_ord=9.06 disc=86.35 build=100.69 elim=217.31 seal=89.95 wire=95.58 edlen=25.40 chase=210.34 spell_crc=1053.20 | ns/B: pass1=0.2812 disc=0.1029 build=0.1200 elim=0.2591 seal=0.1072 wire=0.1140 chase=0.2508 spell_crc=1.2556
+DIAG_API arm=M1 rep=1 used=1 api_ms=2893.04 out_bytes=838800784
+DIAG arm=M1 blocks=932 retained=106270324 nodes=4535772 steps=8494900 | ms: pass1=235.99 strip_ord=9.68 disc=85.28 build=102.09 elim=221.58 seal=90.70 wire=96.79 edlen=25.79 chase=212.92 spell_crc=1124.32 | ns/B: pass1=0.2813 disc=0.1017 build=0.1217 elim=0.2642 seal=0.1081 wire=0.1154 chase=0.2538 spell_crc=1.3404
+DIAG_API arm=M1 rep=2 used=1 api_ms=2897.80 out_bytes=838800784
+DIAG arm=M1 blocks=932 retained=106270324 nodes=4535772 steps=8494900 | ms: pass1=243.07 strip_ord=8.82 disc=85.00 build=102.52 elim=223.74 seal=92.71 wire=97.02 edlen=26.06 chase=238.86 spell_crc=1078.52 | ns/B: pass1=0.2898 disc=0.1013 build=0.1222 elim=0.2667 seal=0.1105 wire=0.1157 chase=0.2848 spell_crc=1.2858
+DIAG_API arm=P0 rep=0 used=1 api_ms=2771.58 out_bytes=838800784
+DIAG arm=P0 blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=246.12 strip_ord=9.20 disc=0.00 build=80.55 elim=250.95 seal=113.15 wire=120.04 edlen=25.40 chase=222.03 spell_crc=1086.23 | ns/B: pass1=0.2934 disc=0.0000 build=0.0960 elim=0.2992 seal=0.1349 wire=0.1431 chase=0.2647 spell_crc=1.2950
+DIAG_API arm=P0 rep=1 used=1 api_ms=3177.10 out_bytes=838800784
+DIAG arm=P0 blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=246.07 strip_ord=9.30 disc=0.00 build=77.31 elim=248.96 seal=111.96 wire=117.37 edlen=26.49 chase=216.70 spell_crc=1503.23 | ns/B: pass1=0.2934 disc=0.0000 build=0.0922 elim=0.2968 seal=0.1335 wire=0.1399 chase=0.2583 spell_crc=1.7921
+DIAG_API arm=P0 rep=2 used=1 api_ms=2693.83 out_bytes=838800784
+DIAG arm=P0 blocks=932 retained=106270324 nodes=7211896 steps=10675880 | ms: pass1=234.39 strip_ord=10.78 disc=0.00 build=77.29 elim=245.01 seal=110.76 wire=115.24 edlen=25.38 chase=207.85 spell_crc=1054.95 | ns/B: pass1=0.2794 disc=0.0000 build=0.0921 elim=0.2921 seal=0.1320 wire=0.1374 chase=0.2478 spell_crc=1.2577
+DIAG_API arm=M1P rep=0 used=1 api_ms=3318.62 out_bytes=838800784
+DIAG arm=M1P blocks=932 retained=106270324 nodes=4535772 steps=8494900 | ms: pass1=266.00 strip_ord=9.58 disc=0.00 build=159.00 elim=206.26 seal=99.79 wire=104.88 edlen=26.56 chase=215.02 spell_crc=1631.80 | ns/B: pass1=0.3171 disc=0.0000 build=0.1896 elim=0.2459 seal=0.1190 wire=0.1250 chase=0.2563 spell_crc=1.9454

@@ -1,0 +1,18 @@
+S-base-audit	direct	wikidata_x4	838800784	02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+S-base-audit	direct	wikidata_x4	direct	1	10	838800784
+S-base-audit	direct	wikidata_x4	open	932	838790648	106270324
+S-base-audit	direct	wikidata_x4	address	0
+S-base-audit	direct	wikidata_x4	scalar	0
+S-base-audit	direct	wikidata_x4	evac	0
+S-base-audit	direct	wikidata_x4	move	0
+S-base-audit	direct	wikidata_x4	tape	928	835190648	106009876	235675648
+S-base-audit	direct	wikidata_x4	copy	928	835190648	106009876	130120896
+W-base-audit	direct	wikidata_x4	838800784	02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf
+W-base-audit	direct	wikidata_x4	direct	1	10	838800784
+W-base-audit	direct	wikidata_x4	open	932	838790648	106270324
+W-base-audit	direct	wikidata_x4	address	0
+W-base-audit	direct	wikidata_x4	scalar	0
+W-base-audit	direct	wikidata_x4	evac	0
+W-base-audit	direct	wikidata_x4	move	0
+W-base-audit	direct	wikidata_x4	tape	928	835190648	106009876	235675648
+W-base-audit	direct	wikidata_x4	copy	928	835190648	106009876	65061360

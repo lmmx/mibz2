@@ -1,0 +1,9 @@
+compressed 124990 0292eb4d34523123e0cdf6d2fb68fba2df13d74356df4fe154845182f5e29ec1
+expanded 2625154 f962fb718dc45b21b45904fa12e2765d5ad671a294c45839711cf0c3e05688c9
+stock f962fb718dc45b21b45904fa12e2765d5ad671a294c45839711cf0c3e05688c9 {'width': 3}
+project f962fb718dc45b21b45904fa12e2765d5ad671a294c45839711cf0c3e05688c9 {'width': 3}
+project-census f962fb718dc45b21b45904fa12e2765d5ad671a294c45839711cf0c3e05688c9 {'plans': 3, 'raw': 2510678, 'edits': 1647, 'gap': 2510678, 'osf': 3, 'osf_raw': 2510678, 'settled': 0, 'late_scan': 0, 'late_crc': 0, 'projected': 3, 'projected_raw': 2510678, 'placed': 2625154, 'width': 3}
+prefix 0 Error { kind: BlockCrc { stored: 1055324223, computed: 3202807871 }, block: Some(0), bit: Some(32) }
+prefix 51 Error { kind: BlockCrc { stored: 1055324223, computed: 3202807871 }, block: Some(1), bit: Some(440) }
+prefix 0 Error { kind: StreamCrc { stored: 3054556221, computed: 3056653373 }, block: Some(3), bit: Some(999838) }
+prefix 51 Error { kind: StreamCrc { stored: 3054556221, computed: 3056653373 }, block: Some(4), bit: Some(1000246) }

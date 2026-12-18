@@ -2537,6 +2537,20 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
         lease = None
+    # The same holds for an admission-shaped PR (checked above) whose consolidator released
+    # before integrating, but only for the bare decision lease (well formed, owning no paths
+    # or mechanisms, never an integration/parked phase, never terminal) and only when the
+    # PR's head does not descend from its base. A descending PR keeps the lease, and with it
+    # the recorded producer. Anything else keeps its ancestry, phase and terminal refusals.
+    # The dropped lease's holder stays ineligible below: recovery is never self-review.
+    finished_decision = None
+    if (lease is not None and admission and lease.get("purpose") == "consolidation"
+            and not lease.get("_malformed") and not live(lease)
+            and lease.get("owned_paths", []) == [] and lease.get("mechanisms", []) == []
+            and lease.get("phase") is None and not lease.get("terminal")
+            and (not lease.get("base")
+                 or git("merge-base", "--is-ancestor", lease["base"], head)[0])):
+        finished_decision, lease = lease, None
     # A released reservation whose terminal records the verified merge of a different PR
     # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
     # is no part of it, so it is recovered like never-reserved work below. The previous
@@ -2599,6 +2613,15 @@ def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner
     if by == producer and not producer_instance:
         sys.exit("refused: integration handoff requires a participant different from the producer "
                  "(the producer's lease records no instance, so an equal name cannot be told apart)")
+    if finished_decision is not None:
+        decided_by = finished_decision.get("producer", finished_decision.get("holder"))
+        decided_instance = (finished_decision.get("producer_instance")
+                            if "producer" in finished_decision
+                            else finished_decision.get("instance"))
+        if (decided_instance and instance == decided_instance) or (
+                not decided_instance and by == decided_by):
+            sys.exit("refused: integration handoff requires a participant different from the "
+                     "consolidator whose released decision lease this recovery drops")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
     diff_paths = []
@@ -2831,7 +2854,16 @@ def _release_terminal_ordinary(cid, sha, lease, trunk):
 
 
 def reconcile_integrations(all_holds, *, fetch_master=True):
-    """Recover terminal reservations before admitting new work; never release on uncertainty."""
+    """Recover terminal reservations before admitting new work; never release on uncertainty.
+
+    The inventory is re-read only after this call attempted a release write or met
+    uncertainty, never merely because an integration or parked hold exists (claim
+    admission-read-window, slice 2). Freshness: every acquisition (claim, investigation,
+    take-review, renew, editorial acquire) pushes atomically against the admission epoch the
+    caller read before `all_holds`, so a later rival acquisition fails the caller's push; the
+    writes that skip the epoch only release or park a lease, so an unrefreshed view can only
+    over-count live holds and refuse, never admit a conflict.
+    """
     refresh = False
     master_ok = True
     has_ordinary = any(live(v) and v.get("phase") is None for _, v in all_holds.values())
@@ -2842,7 +2874,6 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
-            refresh = True
             try:
                 pr = read_pr(lease["pr"])
                 if pr.get("state") == "closed" and isinstance(pr.get("merged"), bool):
@@ -2853,6 +2884,8 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
                             head = pr_head
                     elif _trunk_item(cid).get("status") in TERMINAL_CLAIM_STATES:
                         head = pr["head"]["sha"]
+                    # A release write is attempted: re-read even if it ends uncertainly.
+                    refresh = True
                     finish_review(cid, lease["pr"], head, cancelled=not pr["merged"])
             except (SystemExit, KeyError, TypeError, ValueError):
                 print(
@@ -4160,6 +4193,16 @@ def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
     return lines
 
 
+def workstation_refusals(rows, mod, queue_state):
+    """Unresolved refusal receipts (a job the runner saw and would not start), as pairs for
+    frontier/tools/workstation_receipts.py's refusal_lines; [] when none or unreadable."""
+    if mod is None:
+        return []
+    refusals, _ = mod.read_refusals(cwd=str(ROOT.parent))
+    current = {r: sha for r, sha in (queue_state.get("runnable") or [])} if queue_state else {}
+    return mod.unresolved_refusals(refusals, rows, current)
+
+
 def workstation_report():
     """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
     claims = load("claims")
@@ -4172,6 +4215,9 @@ def workstation_report():
         print(f"- unknown: {error}")
     else:
         print("\n".join(mod.lines(rows, error)))
+        refused = mod.refusal_lines(workstation_refusals(rows, mod, queue_state), limit=8)
+        if refused:
+            print("\n".join(refused))
     print("")
     for r, sha in ledger["outstanding"]:
         print(f"- outstanding: {r} @ {sha[:12]}")
@@ -6612,7 +6658,11 @@ def brief(can, rules=False, full=False):
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
     ws_rows, ws_error, ws_mod = workstation_receipt_rows()
-    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    ws_lines = (
+        ws_mod.brief_lines(ws_rows, ws_error, workstation_refusals(ws_rows, ws_mod, queue_state))
+        if ws_mod
+        else [f"- unknown: {ws_error}"]
+    )
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"

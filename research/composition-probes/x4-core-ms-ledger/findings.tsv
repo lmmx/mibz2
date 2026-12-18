@@ -1,0 +1,5 @@
+date	finding	verdict	evidence
+2026-12-17	i9 Wikidata x4 whole-output call is throughput-bound: qbase in-API ~1513 core-ms at 10.33 busy cores; every arm pair converts CPU to API at 1/9.7-1/9.9	CONFIRMED (falsifiers frozen in claim did not fire)	results/i9-3604-utilisation.txt from origin/evidence ac48ce9c (#3604)
+2026-12-17	84 ms at the same occupancy needs ~865 in-API core-ms, 43% below qbase	derived	README section 1
+2026-12-17	VM qbase x4 4W core-ms shares: candidates 2.7, huff 10.7, front 8.8, construct first pass ~9, construct finish ~21, capture 9.1, spelling+CRC ~21, page provisioning ~17, waits <1	MEASURED (VM shares, not i9 ms)	results/vm-4w-run1.txt, results/vm-4w-run2.txt
+2026-12-17	whole-destination MADV_HUGEPAGE on the fixed-capacity direct-placement allocation: faults -99%, in-API core-ms 1759.4 vs 1757.7, API 446.1 vs 448.7 ms	NO GAIN on VM (provisioning is zero-fill, moves to first toucher); i9 split left to #3478	results/vm-4w-run2.txt arm H

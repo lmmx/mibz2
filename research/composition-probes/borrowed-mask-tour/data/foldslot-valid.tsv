@@ -1,0 +1,17 @@
+input	route	bytes	fold	counts
+train	serial	106200085	14648006406897373693	Counts { folded: 109, bailed: 0, not_open: 0 }
+train	bz_w2	106200085	14648006406897373693	Counts { folded: 109, bailed: 0, not_open: 0 }
+train	pool_w2	106200085	14648006406897373693	Counts { folded: 109, bailed: 0, not_open: 0 }
+train	vec3	106200085	0	Counts { folded: 0, bailed: 0, not_open: 0 }
+onebyte	serial	40000000	14468034567613432640	Counts { folded: 0, bailed: 0, not_open: 0 }
+onebyte	bz_w2	40000000	14468034567613432640	Counts { folded: 0, bailed: 0, not_open: 0 }
+pattern	serial	39200000	11212443102948610951	Counts { folded: 0, bailed: 0, not_open: 0 }
+pattern	bz_w2	39200000	11212443102948610951	Counts { folded: 0, bailed: 0, not_open: 0 }
+random	serial	16000000	3354443354809400689	Counts { folded: 0, bailed: 0, not_open: 0 }
+random	bz_w2	16000000	3354443354809400689	Counts { folded: 0, bailed: 0, not_open: 0 }
+records	serial	19200000	8177763500875436826	Counts { folded: 0, bailed: 0, not_open: 0 }
+records	bz_w2	19200000	8177763500875436826	Counts { folded: 0, bailed: 0, not_open: 0 }
+runs	serial	20000375	8582513666643302642	Counts { folded: 0, bailed: 0, not_open: 0 }
+runs	bz_w2	20000375	8582513666643302642	Counts { folded: 0, bailed: 0, not_open: 0 }
+text	serial	31750742	15863766499140353391	Counts { folded: 0, bailed: 0, not_open: 1 }
+text	bz_w2	31750742	15863766499140353391	Counts { folded: 0, bailed: 0, not_open: 1 }

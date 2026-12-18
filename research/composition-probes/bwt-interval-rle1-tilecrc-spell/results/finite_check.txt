@@ -1,0 +1,1 @@
+FINITE_CHECK PASS: mono_columns=2046 tuples=677022 accepted=391836 accepted_nonempty=95648 single_hop_probes=1343530

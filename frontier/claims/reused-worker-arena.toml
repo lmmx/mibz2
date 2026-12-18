@@ -1,0 +1,37 @@
+id = "reused-worker-arena"
+title = "Reused, pre-touched output arena per worker: is the 4-to-7-worker overlap cliff first-touch writes to fresh memory?"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/reused-worker-arena/"]
+mechanisms = ["reused-pretouched-worker-output-arena"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 1 of the 18 December ideation batch). Give each worker one reused, pre-touched output arena, so no block's output ever lands in fresh memory, and measure at 1, 4, 7 and 10 workers. The question is whether the "overlap cliff" between 4 and 7 workers is first-touch writes to fresh memory (page faults, the kernel's zeroing, reads for ownership) rather than L3 capacity or latency under load.
+Two sessions found this independently. #3661 (idea c1, research/explorations/projected-ideas/results/fresh-vs-reuse-raw.txt) projected 3.36 -> 0.89 bytes of DRAM traffic per output byte at 10 workers (47.2k -> 12.5k DRAM lines a block; 1.86 -> 0.07 at 7), with the faults that the 17 December ledger put at 16% of CPU gone. Neon round 1 B6 projected that rotating `out` over one buffer per worker instead of four cuts 10-worker walk DRAM fills 13.1x (14,008 -> 1,066 lines a block) and writebacks 5.6x. Builds on #3653 (research/reuse-output-slab-pool, open, draft API proposal; branch research/reuse-output-slab-pool at 7fb2a9f7): its 4 KiB OutputBuf and MADV_FREE SlabPool cleared its VM rules at t = 4 (-23..-28% repeat wall on Wikidata). This claim asks a different question of the same mechanism: does reuse remove the cliff, worker count by worker count?
+Report per worker count: minor page faults (getrusage / perf page-faults), DRAM traffic (projected on the VM; uncore IMC bytes on the i9), LLC misses per output byte on the i9, instructions per output byte, wall time and CPU time. Contrast: the shipped fresh destination, #3653's reused whole-output buffer, and the per-worker arena.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Both ideation sessions put the largest projected effect of the day on where the output goes, not on any kernel. If the cliff is first-touch writes, reuse buys worker scaling past 6 on the i9, which every route to 10 GB/s needs; if not, the cliff is L3 latency under load and the concurrency claims (walk-admission-batching, producer-emitter-split) carry the question.
+"""
+stop_test = """
+Kill rule (owner, frozen here): kill if wall time at 7-10 workers improves by less than the 8.5% floor (decided on the i9; see the VM note below). Nearest dead end: decode-parallel-prefault-output (dead-ends row 167: a helper thread first-touching 1 MiB pieces ahead gave Wikidata 10T wall 0.818 but process CPU 1.0285, over its 1.02 bound). What is new: no first touch is ever paid, by anyone, after warm-up, and the measurement is across 1/4/7/10 workers to locate the cliff's cause. Also near: pooled-buffer-affinity-i9 (row 143, writer-affine recycling moved +0.6 GB DRAM and was slower: LIFO recency matters), transparent huge pages (row 51), tighter READY_BYTES (row 62). The prediction frozen before measuring is the #3661 c1 / Neon B6 projection re-run at the claim's pin.
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/reused-worker-arena/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/reused-worker-arena/ holds the prototype, the frozen prediction, VM results in both builds at 1 and 4 workers (projected at 7 and 10), exactness and Ir per output byte; then either a dead-ends row (scoped) or a queued i9 recipe and its read-back verdict at 1/4/7/10 workers; a delta and a short journal note."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/explorations/projected-ideas/results/fresh-vs-reuse-raw.txt"]
+links = ["https://github.com/lmmx/mibz2/pull/3653", "https://github.com/lmmx/mibz2/pull/3661", "https://github.com/lmmx/mibz2/pull/3660"]

@@ -1,0 +1,20 @@
+train 5960261 e1ed0716e75885295a22ea38ce62f02030ad4748ff87041cf4640c24258dad70
+train plain default 0 pool=false size=106200085
+train prefix default 0 pool=true size=106200085
+train plain hint 0 pool=false size=106200085
+train prefix hint 0 pool=true size=106200085
+level9-1024KiB 63360560 a9d709541bf6d00d90192baef421ad6001074c373335b3a78a7f6eb6a62a1388
+level9-1024KiB plain default 0 pool=false size=83886080
+level9-1024KiB prefix default 0 pool=false size=83886080
+level9-1024KiB plain hint 0 pool=false size=83886080
+level9-1024KiB prefix hint 0 pool=false size=83886080
+level1-1024KiB 63471200 a9d709541bf6d00d90192baef421ad6001074c373335b3a78a7f6eb6a62a1388
+level1-1024KiB plain default 0 pool=false size=83886080
+level1-1024KiB prefix default 0 pool=false size=83886080
+level1-1024KiB plain hint 0 pool=false size=83886080
+level1-1024KiB prefix hint 0 pool=false size=83886080
+level9-64KiB 63554560 25f4ed50e935b6916c16035e4dc570da6b386f31727631dd44fa35a299669415
+level9-64KiB plain default 0 pool=false size=83886080
+level9-64KiB prefix default 0 pool=true size=83886080
+level9-64KiB plain hint 0 pool=false size=83886080
+level9-64KiB prefix hint 0 pool=true size=83886080

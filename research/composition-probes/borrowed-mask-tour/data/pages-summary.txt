@@ -1,0 +1,12 @@
+pages prefixH 20 pool 20
+prefixH wall ms,process ms,rss KiB 141.4815 397.791 131022.0
+prefix wall ms,process ms,rss KiB 151.2563 426.289 128976.0
+openH wall ms,process ms,rss KiB 159.0678 408.029 131604.0
+plainH wall ms,process ms,rss KiB 190.4343 531.3985 174704.0
+streamH wall ms,process ms,rss KiB 188.0665 528.6 173780.0
+plain wall ms,process ms,rss KiB 209.5903 583.7375 165472.0
+prefixH prefix 0.94064 0.85352 0.97242 16 0.93005 1.01351
+prefixH openH 0.88738 0.81242 0.9623 17 0.98357 0.99344
+prefixH plainH 0.73731 0.7175 0.77933 19 0.75069 0.74919
+prefixH streamH 0.75344 0.68368 0.7883 18 0.75455 0.75599
+prefixH plain 0.65983 0.60543 0.71111 20 0.67242 0.79081

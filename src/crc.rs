@@ -167,6 +167,125 @@ unsafe fn clmul_update(state: u32, data: &[u8]) -> u32 {
     update(s, &data[blocks * 64..])
 }
 
+/// Scalar exact check for any 4 consecutive equal bytes in `data`.
+#[inline]
+pub fn has_rle1_quartet(data: &[u8]) -> bool {
+    let n = data.len();
+    if n < 4 {
+        return false;
+    }
+    let mut i = 0;
+    while i + 3 < n {
+        let b = data[i];
+        if data[i + 1] == b && data[i + 2] == b && data[i + 3] == b {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Computes `Some(next_crc)` in a single pass over `data` if `data` contains NO 4-equal-byte
+/// RLE1 quartet (`data[i] == data[i+1] == data[i+2] == data[i+3]`), or `None` immediately upon
+/// encountering a quartet (avoiding wasted CRC folding on chunks that require RLE1 expansion).
+#[inline]
+pub fn try_update_clean_rle1_with(s: u32, data: &[u8], k: Kernels) -> Option<u32> {
+    #[cfg(target_arch = "x86_64")]
+    {
+        if k.avx2 && k.clmul && data.len() >= 129 {
+            // SAFETY: `k.avx2 && k.clmul` guarantees AVX2, PCLMULQDQ, SSE4.1, SSSE3, SSE2.
+            return unsafe { clmul_update_clean_rle1_avx2(s, data) };
+        }
+    }
+    let _ = k;
+    if has_rle1_quartet(data) {
+        None
+    } else {
+        Some(update(s, data))
+    }
+}
+
+/// Fused single-pass 256-bit AVX2 RLE1 quartet filter + 4x128-bit VEX PCLMULQDQ CRC-32/BZIP2 fold.
+/// Breaks immediately on the first 64-byte block containing a quartet so chunks with RLE1 runs
+/// pay zero wasted CRC work. Needs `data.len() >= 129`.
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2,pclmulqdq,sse4.1,ssse3,sse2")]
+unsafe fn clmul_update_clean_rle1_avx2(state: u32, data: &[u8]) -> Option<u32> {
+    use std::arch::x86_64::*;
+    const K_HI: u64 = xpow_mod(512 + 64);
+    const K_LO: u64 = xpow_mod(512);
+    debug_assert!(data.len() >= 129);
+    let rev = _mm_setr_epi8(15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+    let p = data.as_ptr();
+    // Each 64-byte block reads bytes `b*64 .. b*64 + 65` (needs `blocks * 64 + 1 <= data.len()`).
+    let blocks = (data.len() - 1) / 64;
+
+    // Block 0
+    let y0 = _mm256_loadu_si256(p as *const __m256i);
+    let y0s = _mm256_loadu_si256(p.add(1) as *const __m256i);
+    let y1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
+    let y1s = _mm256_loadu_si256(p.add(33) as *const __m256i);
+    let m0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(y0, y0s)) as u32 as u64;
+    let m1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(y1, y1s)) as u32 as u64;
+    let m_init = m0 | (m1 << 32);
+    if (m_init & (m_init >> 1) & (m_init >> 2)) != 0 {
+        return None;
+    }
+    let mut prev_top2 = m_init >> 62;
+
+    let mut x0 = _mm_xor_si128(
+        _mm_shuffle_epi8(_mm256_castsi256_si128(y0), rev),
+        _mm_set_epi32(state as i32, 0, 0, 0),
+    );
+    let mut x1 = _mm_shuffle_epi8(_mm256_extracti128_si256(y0, 1), rev);
+    let mut x2 = _mm_shuffle_epi8(_mm256_castsi256_si128(y1), rev);
+    let mut x3 = _mm_shuffle_epi8(_mm256_extracti128_si256(y1, 1), rev);
+
+    let k = _mm_set_epi64x(K_HI as i64, K_LO as i64);
+    let fold = |x: __m128i, y: __m128i| {
+        let h = _mm_clmulepi64_si128(x, k, 0x11);
+        let l = _mm_clmulepi64_si128(x, k, 0x00);
+        _mm_xor_si128(_mm_xor_si128(h, l), y)
+    };
+
+    for b in 1..blocks {
+        let q = p.add(b * 64);
+        let y0 = _mm256_loadu_si256(q as *const __m256i);
+        let y0s = _mm256_loadu_si256(q.add(1) as *const __m256i);
+        let y1 = _mm256_loadu_si256(q.add(32) as *const __m256i);
+        let y1s = _mm256_loadu_si256(q.add(33) as *const __m256i);
+
+        let m0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(y0, y0s)) as u32 as u64;
+        let m1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(y1, y1s)) as u32 as u64;
+        let m = m0 | (m1 << 32);
+        let cross = (m << 2) | prev_top2;
+        if ((m & (m >> 1) & (m >> 2)) | ((cross & (cross >> 1) & (cross >> 2)) & 3)) != 0 {
+            return None;
+        }
+        prev_top2 = m >> 62;
+
+        x0 = fold(x0, _mm_shuffle_epi8(_mm256_castsi256_si128(y0), rev));
+        x1 = fold(x1, _mm_shuffle_epi8(_mm256_extracti128_si256(y0, 1), rev));
+        x2 = fold(x2, _mm_shuffle_epi8(_mm256_castsi256_si128(y1), rev));
+        x3 = fold(x3, _mm_shuffle_epi8(_mm256_extracti128_si256(y1, 1), rev));
+    }
+
+    let done = blocks * 64;
+    if has_rle1_quartet(&data[done - 2..]) {
+        return None;
+    }
+
+    let mut tail = [0u8; 64];
+    for (i, x) in [x0, x1, x2, x3].into_iter().enumerate() {
+        _mm_storeu_si128(
+            tail.as_mut_ptr().add(i * 16) as *mut __m128i,
+            _mm_shuffle_epi8(x, rev),
+        );
+    }
+    let s = update(0, &tail);
+    Some(update(s, &data[done..]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -270,6 +389,62 @@ mod tests {
                             "s {s:#x} off {off} n {n}"
                         );
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn fused_clmul_detect_rle1_exhaustive() {
+        let mut base = vec![0u8; 320];
+        for (i, b) in base.iter_mut().enumerate() {
+            *b = ((i * 73 + 19) % 251) as u8;
+        }
+        // Verify base has no 3+ equal bytes anywhere
+        for i in 0..base.len() - 1 {
+            if base[i] == base[i + 1] {
+                base[i + 1] = base[i].wrapping_add(1);
+            }
+        }
+        for k in [Kernels::scalar(), Kernels::detect()] {
+            // Test lengths 0..=260 with no quartets, plus triples (3 equal bytes: must be Some(crc)!)
+            for n in 0..=260 {
+                let d = &base[..n];
+                let want_crc = update_bytewise(!0, d);
+                assert_eq!(
+                    try_update_clean_rle1_with(!0, d, k),
+                    Some(want_crc),
+                    "clean n={n}"
+                );
+            }
+            // Place a triple (3 equal bytes) at every position in a 200-byte buffer -> MUST return Some(crc)!
+            for pos in 0..=197 {
+                let mut buf = base[..200].to_vec();
+                let v = 0xAA;
+                if pos > 0 && buf[pos - 1] == v {
+                    buf[pos - 1] = 0x55;
+                }
+                if pos + 3 < buf.len() && buf[pos + 3] == v {
+                    buf[pos + 3] = 0x55;
+                }
+                buf[pos..pos + 3].fill(v);
+                let want_crc = update_bytewise(0x1234_5678, &buf);
+                assert_eq!(
+                    try_update_clean_rle1_with(0x1234_5678, &buf, k),
+                    Some(want_crc),
+                    "triple pos={pos} k={k:?}"
+                );
+            }
+            // Place a quartet (4 equal bytes) at EVERY single position across 16B, 64B, and tail boundaries!
+            for n in [128, 129, 130, 131, 132, 191, 192, 193, 195, 255, 256, 260] {
+                for pos in 0..=n - 4 {
+                    let mut buf = base[..n].to_vec();
+                    buf[pos..pos + 4].fill(0xCC);
+                    assert_eq!(
+                        try_update_clean_rle1_with(0xDEAD_BEEF, &buf, k),
+                        None,
+                        "quartet n={n} pos={pos} k={k:?}"
+                    );
                 }
             }
         }

@@ -1,0 +1,4 @@
+96 edge tables verified
+4 blocks, 3599928 entries, 7429232 table bytes, all verified
+4 blocks, 3599924 entries, 7429224 table bytes, all verified
+4 blocks, 3599924 entries, 7429224 table bytes, all verified

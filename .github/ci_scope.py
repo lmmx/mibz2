@@ -75,6 +75,7 @@ WORKSTATION = {
     "bench/workstation-queue.txt",
     "bench/test_workstation_queue.py",
     "bench/test_run_queue_multi.py",
+    "bench/test_refusal_receipts.py",
     "bench/test_run_requests.py",
     "bench/test_submit.py",
     # the cooperative lifecycle (bench/cooperative/LIFECYCLE.md): its batch runner, the

@@ -192,12 +192,37 @@ def record(a: argparse.Namespace) -> None:
     print(out)
 
 
+def routes(runs: Path) -> list[str]:
+    """Which route each (corpus, threads, arm) cell took, from the threads `ab` observed per run.
+
+    The pool names its workers `mibz2-N` beside `mibz2-scan`; direct contiguous placement (0.5.31,
+    chosen only on the unrestricted i9 cell) spawns unnamed scoped workers. So a cell whose runs
+    all show `mibz2-scan` took the pool, none the direct route, a mix is reported as such.
+    This is inferred from thread names, and the report says so."""
+    cells: dict[tuple, list[bool]] = {}
+    for line in runs.read_text().splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        if r.get("termination") not in (None, "success"):
+            continue
+        key = (r.get("corpus"), r.get("threads"), str(r.get("arm", "")).split("@")[0], "@" in str(r.get("arm", "")))
+        cells.setdefault(key, []).append("mibz2-scan" in str(r.get("observed_threads", "")).split())
+    out = ["route per cell (inferred from the observed thread names: pool = mibz2-N workers and mibz2-scan; direct = neither)"]
+    for (corpus, threads, arm, other), seen in sorted(cells.items(), key=lambda kv: (str(kv[0][0]), kv[0][1] or 0, kv[0][3])):
+        route = "pool" if all(seen) else "direct" if not any(seen) else f"mixed ({sum(seen)}/{len(seen)} pool)"
+        out.append(f"{corpus} {threads}T {'older release' if other else 'newer release'} ({arm}): {route}, {len(seen)} run(s)")
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     select = sub.add_parser("select", help="select NEW/OLD stable release tags")
     select.add_argument("--new", default="")
     select.add_argument("--old", default="")
+    rt = sub.add_parser("route", help="which route each cell of a runs.jsonl took")
+    rt.add_argument("runs", type=Path)
     r = sub.add_parser("record")
     r.add_argument("dir", type=Path)
     r.add_argument("--runs", type=Path, required=True)
@@ -210,7 +235,9 @@ def main() -> None:
     r.add_argument("--note")
     r.add_argument("--date")
     a = ap.parse_args()
-    if a.cmd == "record":
+    if a.cmd == "route":
+        print("\n".join(routes(a.runs)))
+    elif a.cmd == "record":
         record(a)
     elif a.cmd == "select":
         try:

@@ -1194,6 +1194,33 @@ class ReleaseRefGate(Fixture):
         self.publish()
         self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
 
+    def test_untagged_candidate_pinned_to_itself_must_be_on_the_default_branch(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        head = git(self.work, "rev-parse", "master")
+        self.queue_row(
+            args=f"{head},{self.TAG}", refs=f"{head}@{head},{self.TAG}@{self.sha}"
+        )
+        self.publish()
+        self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
+
+    def test_candidate_not_on_the_default_branch_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        git(self.work, "checkout", "-q", "-b", "side")
+        (self.work / "side.txt").write_text("x")
+        git(self.work, "add", "side.txt")
+        git(self.work, "commit", "-qm", "side")
+        off = git(self.work, "rev-parse", "HEAD")
+        git(self.work, "push", "-q", "origin", "side")
+        git(self.work, "checkout", "-q", "master")
+        self.queue_row(args=f"{off},{self.TAG}", refs=f"{off}@{off},{self.TAG}@{self.sha}")
+        self.refused("not on the default branch")
+
+    def test_candidate_pin_naming_another_commit_is_refused(self):
+        self.push_tag(self.TAG, self.sha, annotated=True)
+        head = git(self.work, "rev-parse", "master")
+        self.queue_row(args=f"{head},{self.TAG}", refs=f"{head}@{self.sha},{self.TAG}@{self.sha}")
+        self.refused("names another commit")
+
     def test_manual_signal_path_check_refs_command(self):
         self.release_row()
         argv = ["check-refs", "--recipe", RECIPE, "--remote", str(self.origin)]
