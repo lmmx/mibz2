@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-worker-resident-decode-i9/20261218T163329Z-4e8c397727e2",
+ "branch": "prototype/worker-resident-decode",
+ "eta": "2026-12-18T18:33:29Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 7200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-worker-resident-decode-i9-20261218T163318Z.log",
+ "overdue_at": "2026-12-18T20:33:29Z",
+ "overrun_factor": 2,
+ "pin": "4e8c397727e2372accd09a12a391a700812e7cff",
+ "recipe": "bench-worker-resident-decode-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-18T16:33:29Z"
+}
