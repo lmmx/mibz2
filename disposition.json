@@ -1,0 +1,196 @@
+{
+  "by": "9f103e2f7dfee2bf",
+  "evidence": [
+    "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+    "swarm/run/20261213T122109Z-c85eb3@6132a418044fb37e001b2216f63ed457991f0ac7"
+  ],
+  "handles": {
+    "action-collective-regen-tour": {
+      "complete": {
+        "commit": "9c8ab17052ca966fb5245cb6f9e7f6cce7f7e915",
+        "how": "merged",
+        "pr": 3201
+      },
+      "preserved": {
+        "commit": "1d2aa93c82796ba33296a2ae387b2c04862be76a",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/action-collective-regen-tour"
+      },
+      "retired": "not-retired"
+    },
+    "action64-macrowindow-flat": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "a18995f754404626a4ab876f45e5dd333a76914c",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/action64-macrowindow-flat"
+      },
+      "retired": "not-retired"
+    },
+    "affix-flat-direct-chunk-nostitch": {
+      "complete": {
+        "commit": "c9118ea00c220ec97fdc7f6ccc8d4f5e0c42da32",
+        "how": "merged",
+        "pr": 3203
+      },
+      "preserved": {
+        "commit": "590584e9a05c0d686687671d5d54673d48660f44",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/affix-flat-direct-chunk-nostitch"
+      },
+      "retired": "not-retired"
+    },
+    "bounded-epoch-tour-compact-flat": {
+      "complete": {
+        "commit": "61de4015bd98a962bd8a279854531d68ed410b44",
+        "how": "merged",
+        "pr": 3202
+      },
+      "preserved": {
+        "commit": "4a327771ec1e6b077b34280c8f324b43fb503606",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/bounded-epoch-tour-compact-flat"
+      },
+      "retired": "not-retired"
+    },
+    "checkpoint-regenerable-tour-short-dict": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "4d8804dfdc34735030f207796f326505faa68ed9",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/checkpoint-regenerable-tour-short-dict"
+      },
+      "retired": "not-retired"
+    },
+    "checkpoint-spill-tour-action-flat": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "a342ec0554e43f8e035c09dfc967c72b6123ed0c",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/checkpoint-spill-tour-action-flat"
+      },
+      "retired": "not-retired"
+    },
+    "edge64-co-located-flat-walk": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "20e0001f8014e683f3d8c6d18d508ed5e553996d",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/edge64-co-located-flat-walk"
+      },
+      "retired": "not-retired"
+    },
+    "frontier-drain-action-fused-tour": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "3c217328fda8a6272f326b27e08328b54ba0c287",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/frontier-drain-action-fused-tour"
+      },
+      "retired": "not-retired"
+    },
+    "fused-l1-tour-rle1-crc-inline3-flat": {
+      "complete": {
+        "commit": "b5140cd822945dc7a7698a5f0f0440075a9e501c",
+        "how": "merged",
+        "pr": 3199
+      },
+      "preserved": {
+        "commit": "8d6b80e13b1dc8efdcf2b8dacde878a4c229ab25",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/fused-l1-tour-rle1-crc-inline3-flat"
+      },
+      "retired": "not-retired"
+    },
+    "out-tail-packed-tour-inline-flat": {
+      "complete": {
+        "commit": "574dcbd4fbeab3b6ebcba356e288e47ffa467abe",
+        "how": "merged",
+        "pr": 3200
+      },
+      "preserved": {
+        "commit": "0c0e63fde2b4d9811175e6f295c8aff9fe2e1c5d",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/out-tail-packed-tour-inline-flat"
+      },
+      "retired": "not-retired"
+    },
+    "prefix-action-freq-flat-tour": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "8bbee280f9b36d06de202f4218648d156a262015",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/prefix-action-freq-flat-tour"
+      },
+      "retired": "not-retired"
+    },
+    "priority-ring-tour-split-flat": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "879cf03ef23a523576c24f6926116f0e638a149e",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/priority-ring-tour-split-flat"
+      },
+      "retired": "not-retired"
+    },
+    "quantum-tag-shared-pool-tour": {
+      "complete": {
+        "commit": "5920a969eb220be4935d8831ba2176312938dbb6",
+        "how": "merged",
+        "pr": 3204
+      },
+      "preserved": {
+        "commit": "fa34f5b15647857ef5092e238b5518417b930a17",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/quantum-tag-shared-pool-tour"
+      },
+      "retired": "not-retired"
+    },
+    "skeleton-collective-tour-inplace-flat": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "075042548572e4e67b38cc5a022f8bb84dee6e3f",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/skeleton-collective-tour-inplace-flat"
+      },
+      "retired": "not-retired"
+    },
+    "swct-reclaim-flat": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "cef2f3b053c327bb9092c659e0542940ac9cb4b7",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/swct-reclaim-flat"
+      },
+      "retired": "not-retired"
+    },
+    "unpermuted-action-phase-split": {
+      "complete": "unfinished",
+      "preserved": {
+        "commit": "0b20ce70700d722ce3a581fc50efec750a6133a3",
+        "depart": "exit 0",
+        "evidence": "swarm/run/20261213T122109Z-c85eb3@939b2a58d311561a11acecf35d04dbb7227123b2",
+        "ref": "refs/heads/preserve/20261212T163951Z-e16abd/unpermuted-action-phase-split"
+      },
+      "retired": "not-retired"
+    }
+  },
+  "recorded_at": "2026-12-18T11:34:51Z",
+  "revision": "46a84df4dcdd7444ad6699bbec8bada2c045cae2",
+  "run": "20261212T163951Z-e16abd"
+}
