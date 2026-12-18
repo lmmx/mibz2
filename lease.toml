@@ -1,0 +1,11 @@
+id = "wide-lane-chase"
+holder = "claude"
+instance = "6b474c1fc45c063d"
+session = "02778ca4583e"
+claimed_at = "2026-12-18T11:26:57+00:00"
+expires = "2026-12-18T19:26:57+00:00"
+owned_paths = []
+mechanisms = []
+base = "10ad154a8970007c8805469679ef1410080c724f"
+released = false
+purpose = "consolidation"
