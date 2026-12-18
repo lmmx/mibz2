@@ -1,0 +1,28 @@
+C-base-audit	direct	train	73800039	cc7de48d8e2a385b042b0d5c3342dbac3aba24729b22ecc5c64fd23d3a28a19c
+C-base-audit	direct	train	direct	1	10	73800039
+C-base-audit	direct	train	open	82	73799270	8775312
+C-base-audit	direct	train	address	81	72899270	8710200	5573306	293395
+C-base-audit	direct	train	scalar	0
+C-base-audit	direct	train	evac	81	72899270	58178219	14613504
+C-base-audit	direct	train	move	8211	3153024
+C-base-audit	direct	cycle-400000	800000	e9c880c978db592db960530db9eaad7fca4f5703912637e53d94e1576cc0014b
+C-base-audit	direct	cycle-400000	direct	0
+C-base-audit	direct	cycle-400000	open	2	1599972	146812
+C-base-audit	direct	cycle-400000	address	2	1599972	146812	125768	4924
+C-base-audit	direct	cycle-400000	scalar	2	1599972
+C-base-audit	direct	cycle-400000	evac	0
+C-base-audit	direct	cycle-400000	move	0
+C-base-audit	direct	cycle-435000	870000	0b1636440fe4e9770ebf66f129ddc2bec43d07f86f950091f7ec2366071ab181
+C-base-audit	direct	cycle-435000	direct	0
+C-base-audit	direct	cycle-435000	open	2	1739788	164308
+C-base-audit	direct	cycle-435000	address	2	1739788	164308	135784	5436
+C-base-audit	direct	cycle-435000	scalar	2	1739788
+C-base-audit	direct	cycle-435000	evac	0
+C-base-audit	direct	cycle-435000	move	0
+C-base-audit	direct	cycle-446000	892000	b70e2e67277b1e99df9334ca77fe5b1ab2fdc9032a49b3dd0b3940a23dc14499
+C-base-audit	direct	cycle-446000	direct	0
+C-base-audit	direct	cycle-446000	open	2	1783692	156304
+C-base-audit	direct	cycle-446000	address	2	1783692	156304	141468	5604
+C-base-audit	direct	cycle-446000	scalar	2	1783692
+C-base-audit	direct	cycle-446000	evac	0
+C-base-audit	direct	cycle-446000	move	0

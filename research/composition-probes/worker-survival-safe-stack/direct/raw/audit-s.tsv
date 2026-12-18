@@ -1,0 +1,9 @@
+S-base-audit	direct	train	73800039	cc7de48d8e2a385b042b0d5c3342dbac3aba24729b22ecc5c64fd23d3a28a19c
+S-base-audit	direct	train	direct	1	10	73800039
+S-base-audit	direct	train	open	82	73799270	8775312
+S-base-audit	direct	train	address	0
+S-base-audit	direct	train	scalar	0
+S-base-audit	direct	train	evac	0
+S-base-audit	direct	train	move	0
+S-base-audit	direct	train	tape	81	72899270	8710200	19484672
+S-base-audit	direct	train	copy	81	72899270	8710200	10108948
