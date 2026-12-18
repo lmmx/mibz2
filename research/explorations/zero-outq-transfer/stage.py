@@ -19,6 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 
 def sub(text: str, old: str, new: str, what: str) -> str:
+    """Replace an exact single occurrence or exit on mismatch."""
     n = text.count(old)
     if n != 1:
         sys.exit(f"stage: {what}: expected 1 match, found {n}")
@@ -85,6 +86,7 @@ PACK_SELF_DESC = r"""    #[inline]
 
 
 def stage(pin: str, arm: str, dest: pathlib.Path) -> None:
+    """Export `pin` into `dest` and apply the isolated patch for `arm`."""
     if arm not in ("stock", "arm_l", "arm_ls"):
         sys.exit(f"stage: unknown arm {arm!r}")
     if dest.exists():
