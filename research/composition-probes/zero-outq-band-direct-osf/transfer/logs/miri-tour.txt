@@ -1,0 +1,3 @@
+compact walk ok
+walk ok
+columns: 12 cases 15852 rows
