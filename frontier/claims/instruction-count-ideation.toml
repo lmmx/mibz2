@@ -1,0 +1,54 @@
+id = "instruction-count-ideation"
+title = "Instruction-count ideation, round 3: at least fifteen ideas for fewer instructions per output byte in induction, spelling, move-to-front and pass 1, each against its nearest dead end; research, not a prototype"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/instruction-count-ideation/"]
+mechanisms = ["instruction-count-ideation-round3"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (prototype batch 3, item 4; start now). A research claim, not a prototype. No round-2 idea that cut instructions survived registration (#3686):
+- R2-A2 (in-register words up to 7 bytes, plus direct u16 links) had already lost twice when measured: `Inline7_flat` 1.0414x pool2 with 0/8 wins, and RegWord64 at +7-10 ms. Both losses came from inline-against-tape tag-branch mispredictions, which the compute projector cannot see.
+- R2-A10 is mtf-fold-streaming-admission's route, below the floor in the default build.
+- R2-A1 was killed by its own screen, and deferred-tour-writer-cost (dead-ends row 176) stopped all five spelling arms.
+
+Run one bounded ideation aimed only at cutting instructions per output byte in four places. Per full Open block (block 85, Cachegrind, round 2's audit):
+- endpoint induction: about 2.7M Ir (`induced_out_scratch_flat_with::<Narrow>`, 23.2%; 461 stack loads and 171 stack stores);
+- spelling and evac: about 1.9M (`spell_direct_no_settle` + `spell_evac`, 16.1%, scalar);
+- move-to-front with RLE2 front, plus construction pass 1: about 3.5M together (`runs::front_avx2` 1.78M; `process_chunk_slot8_avx2` + `take_thick` 1.71M).
+The whole decode is about 11.55M Ir.
+
+Method:
+- Screen with the compute projector (research/projectors, compute). Use model-calibration's corrected model if that claim has landed on master by the time screening starts; otherwise say it had not, and treat every gain as provisional.
+- Produce at least 15 ideas. For each, name the nearest dead end (frontier.py evidence TERM, including --source dead-ends) and what is new against it.
+- Give each idea's projected Ir change per output byte and its share of the 8.5% floor.
+- Apply the blind-spot checks to every survivor of the screen (docs/journal/2026-12-18-performance-interface-and-ideation.md, "Survivors cluster in the tool's blind spots"): emission order; register pressure (stack loads and stores, from the real disassembly or a copied kernel); and exactness of the output.
+- Add a fourth check that comes from the round-2 evidence: branch-misprediction exposure. Price it from a micro-screen on copied kernels where it decides the sign.
+
+Output:
+- A journal entry, docs/journal/<date>-instruction-count-ideation-round3.md, covering every idea, its screen, its blind-spot checks and its disposition.
+- research/explorations/instruction-count-ideation/ with the screen inputs and outputs.
+- A registration PR for each survivor that meets the registration test and the prototype standard below. Each PR carries a concrete mechanism, a screen result, a stated check for every blind spot, a frozen kill rule, and the standard copied verbatim. Ideas that fail are recorded with the reason they failed; ideas killed by a measurement are added to dead-ends.
+"""
+why = """
+Spelling and output movement no longer dominate the decode's cost, and construction now carries most of its instructions. Round 2 produced no instruction-count survivor, because the screen could not see why its best idea had already lost. A round that has to name each idea's nearest dead end, and check what the tool cannot see, is the cheapest way to find out whether instructions per output byte still have a route under the floor.
+"""
+stop_test = """
+Bounded: one ideation pass. Copied-kernel micro-screens are allowed only to settle a blind-spot check or a sign; no prototype is built under this claim. Each survivor's prototype is a separate registered claim. Done when the journal entry and the explorations directory have landed, and every survivor either has a registration PR or a recorded reason it was not registered. Zero survivors is a valid result if each idea is recorded with its reason. Nothing under 8.5% counts as a gain. No GPU, no profile-guided optimisation, no cloud machines, no gating by CPU model name. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+
+Registration test for survivors: a concrete mechanism; a screen result; a stated check for each blind spot (emission order, register pressure, exactness of the deliverable, and here branch-misprediction exposure). The prototype standard each registered survivor carries, verbatim:
+Prototype standard (owner, 18 December 2026, prototype batch 3; copied verbatim):
+- Built in the real decoder on its own branch behind a cargo feature, default off. It goes through the real parallel path, with a usable API, on whole files end to end. Not merged; the branch is the deliverable.
+- Starts with a one-page design note: mechanism, instruction and memory budget, frozen projector prediction.
+- Iterate to the best version. Stop when the gain stops moving or the kill rule fires.
+- Exact against libbzip2 on Wikidata ×4 and text_x4, plus malformed inputs. New unsafe code carries B5.
+- Default and 32-byte-aligned builds; nothing under the 8.5% floor is a win. Report instructions per output byte.
+- If the VM result clears the kill rule, queue one short i9 recipe per OPERATIONS.md with an `expect=` estimate.
+- No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name.
+- Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "docs/journal/<date>-instruction-count-ideation-round3.md with at least 15 ideas (nearest dead end and what is new for each, projected Ir per output byte, blind-spot checks for survivors, disposition); research/explorations/instruction-count-ideation/ with the screen inputs and outputs; a registration PR per survivor or the recorded reason for none; dead-ends rows for measured kills; a delta."
+premises = ["docs/journal/2026-12-18-neon-projected-ideas-round2.md", "docs/journal/2026-12-18-performance-interface-and-ideation.md", "research/projectors/README.md", "frontier/claims/model-calibration.toml", "frontier/dead-ends.tsv", "frontier/claims/mtf-fold-streaming-admission.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/3686", "frontier/claims/model-calibration.toml"]

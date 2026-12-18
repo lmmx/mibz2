@@ -1,0 +1,28 @@
+id = "backward-search-parallel-scan"
+title = "Backward search's parallel block-boundary scan: split at verified block-magic candidates and run the Huffman scan on workers, for the search route only (done as backward-search's iteration)"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+pr = 3690
+owned_paths = []
+mechanisms = ["search-route-parallel-magic-scan"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (prototype batch 3, item 3; registered blocked on backward-search's hold, with the instruction: if the backward-search holder already does this as an iteration, mark this claim done with a pointer). For the search route only, find block boundaries in parallel: split the compressed stream at block-magic candidates and run the Huffman scan on workers, verified by the in-order chain of block end bits and the stream CRC, with malformed input giving the same error class and block as today.
+
+Done at registration, with a pointer. backward-search's holder did this as an iteration of its prototype (#3690, research/explorations/backward-search/README.md, "What it does" step 1; branch prototype/backward-search at 23243836, draft #3689):
+- Each block is read by the Huffman scan and `runs::front` on a worker. The block magics come from the shipped pooled finder (`pooled::block_magics`). The chain of blocks is checked in order on the calling thread. Anything the chain does not accept hands the rest of the input to production's `Scanner`, resumed at exactly that bit.
+- The serial-scan route at 4 VM workers is 0.41-0.58 of the baseline, bound by the scan's one thread as projected. The parallel scan is what clears the kill rule with margin (selective count 0.287 / 0.304, lines 0.384 / 0.391).
+- Malformed input is identical in kind, block and bit to `decode` on every route, the parallel scan included (results/malformed.tsv). The one stated exception is a CRC-only fault in a block the filter skips. It is counted in `Stats::crc_unchecked` and removed by `verify_all`. A flipped stored CRC is caught as `StreamCrc` at the stream's end.
+"""
+why = """
+The search leaves the workers mostly idle, which could reverse the trade that killed pooled scanning for decode (dead-ends rows 8 and 140). That turned out to be the case on the VM.
+"""
+stop_test = """
+Nothing further under this claim. The 10-worker i9 decision belongs to backward-search's own recipe, `bench-backward-search-i9`: both routes, both builds, 10 and 4 workers. Read the parallel scan's i9 result there. Any production use of the parallel scan for search goes through backward-search's production-qualification follow-up. For decode, the kills in rows 8 and 140 stand.
+"""
+done_when = "Pointer recorded: research/explorations/backward-search/README.md (#3690)."
+premises = ["research/explorations/backward-search/README.md", "research/explorations/backward-search/results/malformed.tsv", "frontier/claims/backward-search.toml", "frontier/dead-ends.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3690", "https://github.com/lmmx/mibz2/pull/3689", "frontier/claims/backward-search.toml"]
