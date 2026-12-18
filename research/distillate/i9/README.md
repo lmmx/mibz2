@@ -15,7 +15,10 @@ just submit bench-distillate-i9      # about 12 minutes; one tarball back
 One recipe, three measurements, each in two builds of every binary: **`default`** (no
 `RUSTFLAGS`) and **`jcc32`** (`-C llvm-args=-x86-branches-within-32B-boundaries`, the 32-byte
 branch alignment the other i9 recipes use as their alignment control). Every output file names
-its build. Corpus: `corpora/wikidata.bz2` (SHA-256 `82f65ace…`), the recipe voids without it.
+its build. Corpus: `corpora/wikidata.bz2` (SHA-256 `82f65ace…`), built from its windows (the
+`bench-data` branch) if absent, as `share-nothing` does; the recipe voids if it cannot be had.
+Counters: the recipe voids unless `kernel.perf_event_paranoid` ≤ 1 and every core event counts
+(measurement 1 is the pre-registered one, so there is no partial run without it).
 Cores: the first CPU of each of the first ten cores (`bench/counters.py spread`), no
 hyperthreads.
 
@@ -66,7 +69,12 @@ minimum and median load-to-use latency of a random pointer chase at 128 KiB, 1, 
 through a private 1.5 MiB buffer, the walk's eight lanes of dependent loads, sized to miss the
 256 KiB L2 and hit the L3. `k` = 1, 2, 4, 6, 8, 10; the busy cores stop when the probe ends
 (each also reports its own ns a load). No prediction: this is the curve the next projector
-takes as a load-dependent L3 latency.
+takes as a load-dependent L3 latency. At 2 MiB with 4 KiB pages about an eighth of the chase still
+hits L2 and most loads miss the L1 DTLB, so the absolute figure is not a pure L3 latency. Decided
+before the data: the projector takes the **ratio** to `k` = 1 of the 2 MiB median (ns), applied to
+its own L3 latency (65 cycles, 13.3 ns at 4.9 GHz), and the 64 MiB ratio applied to its DRAM
+80 ns, both read at the number of busy cores (`--l3-ns`, `--dram-ns`); the cycles ratio, which
+also carries the turbo clock's fall with load, is reported beside it.
 
 ## 3. The settled walk on the i9
 

@@ -56,6 +56,10 @@ finish() {
   if [[ ! -s "$O/outcome.txt" ]]; then
     echo "INCOMPLETE (exit $rc)" > "$O/outcome.txt"
   fi
+  # stop any busy cores or workers still running (an early void), so none holds the logger
+  touch "$B"/stop-* 2>/dev/null || true
+  for p in $(jobs -p); do [ "$p" = "$logger" ] || kill "$p" 2>/dev/null || true; done
+  sleep 0.2
   for wt in "$B"/wt-*; do
     [ -d "$wt" ] && git -C "$ROOT" worktree remove --force "$wt" >/dev/null 2>&1 || true
   done
@@ -73,6 +77,15 @@ void() { echo "VOID: $*" | tee "$O/outcome.txt"; exit 1; }
 echo "bench-distillate-i9 at $(git rev-parse HEAD): DUR=$DUR DUR1=$DUR1 REPS=$REPS LOADSEC=$LOADSEC WALK_REPS=$WALK_REPS"
 [ -z "$(git status --porcelain --untracked-files=no)" ] || void "the checkout has local changes"
 git rev-parse HEAD > "$O/commit.txt"
+if [ ! -f "$CORPUS" ] || [ "$(sha256sum < "$CORPUS" | cut -d' ' -f1)" != "$CORPUS_SHA" ]; then
+  # built from its windows (bench/wikidata.json; the bench-data branch keeps them), as share-nothing does
+  wdir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+  if ! ls "$wdir"/*.bin >/dev/null 2>&1; then
+    git fetch -q origin bench-data:refs/remotes/origin/bench-data && git archive origin/bench-data "$wdir" | tar -x || true
+  fi
+  cargo build -q --release --example windows && mkdir -p corpora \
+    && python3 bench/wikidata.py build bench/wikidata.json "$wdir" target/release/examples/windows "$CORPUS" > "$O/corpus-build.txt" 2>&1 || true
+fi
 [ "$(sha256sum < "$CORPUS" | cut -d' ' -f1)" = "$CORPUS_SHA" ] || void "corpora/wikidata.bz2 is missing or not the pinned corpus"
 for c in "$V059" "$V0510"; do
   git cat-file -e "$c^{commit}" 2>/dev/null || git fetch -q origin tag v0.5.9 tag v0.5.10 || true
@@ -87,25 +100,29 @@ lscpu > "$O/lscpu.txt"; lscpu -e > "$O/lscpu-e.txt" || true
 grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt"
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor > "$O/governor.txt" 2>/dev/null || true
 uptime > "$O/uptime-start.txt"
-python3 -c 'import sys; sys.path.insert(0, "bench"); import counters; c = counters.spread(10); print(" ".join(map(str, c or [])))' \
+# counters.spread returns a comma-separated string ("0,1,...,9"), or None past the cores
+python3 -c 'import sys; sys.path.insert(0, "bench"); import counters; print(counters.spread(10) or "")' \
   > "$O/cpus.txt"
-read -r -a CPUS < "$O/cpus.txt"
-[ "${#CPUS[@]}" -ge 10 ] || void "fewer than 10 physical cores are allowed here"
+IFS=, read -r -a CPUS < "$O/cpus.txt"
+[ "${#CPUS[@]}" -eq 10 ] || void "fewer than 10 physical cores are allowed here"
+for c in "${CPUS[@]}"; do [[ $c =~ ^[0-9]+$ ]] || void "bad CPU list: $(cat "$O/cpus.txt")"; done
 echo "one CPU a core: ${CPUS[*]}"
 
 # counters: measurement 1 needs perf's per-process core events; the memory controller's are
 # whole-machine (perf stat -a) and are recorded only if this user may count them
-PERF=yes
+# measurement 1 is the pre-registered one: without its counters the run is void, not partial
 paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)
 echo "kernel.perf_event_paranoid $paranoid" | tee "$O/perf_event_paranoid.txt"
-if ! command -v perf >/dev/null || ! perf stat -x, -e "$EV" -o "$O/perf-check.csv" -- true; then
-  PERF=no
-  echo "measurement 1: perf cannot count the core events here; it is skipped (try: sudo sysctl kernel.perf_event_paranoid=1)" | tee "$O/m1-skipped.txt"
-else
-  perf --version > "$O/perf_version.txt"
-fi
+command -v perf >/dev/null || void "perf is not installed"
+[ "$paranoid" != unknown ] && [ "$paranoid" -le 1 ] \
+  || void "perf cannot count here (kernel.perf_event_paranoid $paranoid; try: sudo sysctl kernel.perf_event_paranoid=1)"
+perf stat -x, -e "$EV" -o "$O/perf-check.csv" -- true || void "perf stat failed on the core events"
+! grep -q '<not' "$O/perf-check.csv" || void "a core event is not supported or not counted: $(grep '<not' "$O/perf-check.csv" | tr '\n' ' ')"
+perf --version > "$O/perf_version.txt"
+PERF=yes
+cat /sys/kernel/mm/transparent_hugepage/enabled > "$O/thp.txt" 2>/dev/null || echo unknown > "$O/thp.txt"
 IMC_OK=no
-if [ $PERF = yes ] && perf stat -a -x, -e "$IMC" -o "$O/imc-check.csv" -- sleep 0.2 2>/dev/null; then IMC_OK=yes; fi
+if perf stat -a -x, -e "$IMC" -o "$O/imc-check.csv" -- sleep 0.2 2>/dev/null; then IMC_OK=yes; fi
 echo "memory-controller counts: $IMC_OK" | tee "$O/imc.txt"
 
 # builds: each tree in a default and a jcc32 build, separate target directories
@@ -208,7 +225,7 @@ mkdir "$O/m3"
 for b in "${BUILDS[@]}"; do
   for n in 1 10; do
     "${DD[$b]}" "$CORPUS" "$O/m3/$b-w$n.tsv" time "$WALK_REPS" "$n" 2> "$O/m3/$b-w$n.err"
-    bad=$(grep -c "^rep " "$O/m3/$b-w$n.err" | tr -d ' ')
+    bad=$(grep -c "^rep " "$O/m3/$b-w$n.err" || true)
     [ "$bad" = "$WALK_REPS" ] || void "measurement 3 $b w$n: $bad of $WALK_REPS decodes reported"
     if grep "^rep " "$O/m3/$b-w$n.err" | grep -v "sha256 $OUT_SHA" | grep -q .; then
       void "measurement 3 $b w$n: a decode's output is not the reference"

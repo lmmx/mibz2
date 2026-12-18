@@ -122,6 +122,9 @@ def m1(run):
                 if not rows:
                     continue
                 med = {k: statistics.median(x[k] for x in rows) for k in rows[0]}
+                bad = [k for k in ("llc", "spill", "l3miss", "ref", "us", "ipc") if med[k] != med[k]]
+                if bad:
+                    raise SystemExit(f"OUTCOME VOID: measurement 1 {b} {t} n={n}: no count for {', '.join(bad)}")
                 table[(b, t, n)] = med
                 pf = FILLS[(t, n)]
                 ratio = med["spill"] / pf if pf else float("nan")
@@ -150,10 +153,15 @@ def m1(run):
         for n, pred in ((6, 31635 / 8128), (7, 44585 / 16308)):
             m = s("059", n) / s("0510", n) if s("0510", n) > 0 else float("inf")
             rat.append(f"ratio at {n} {m:.2f} vs {pred:.2f} ({'within 2x' if pred / 2 <= m <= pred * 2 else 'outside 2x'})")
-        verdicts[b] = "; ".join(cells)
+        verdicts[b] = "; ".join(c.rsplit(" (", 1)[0] for c in cells)
         lines.append(f"{b}: " + "; ".join(cells) + " | " + ", ".join(shape) + " | " + "; ".join(rat))
         one = "; ".join(f"{t} alone {table[(b, t, 1)]['llc']:.0f} LLC misses a decode ({table[(b, t, 1)]['per_KB']:.2f} a KB)" for t in TAGS)
         lines.append(f"{b}: 1 worker (predicted 0 fills): {one}")
+    if len(verdicts) == 2:
+        same = verdicts["default"] == verdicts["jcc32"]
+        lines.append("builds: the verdicts " + ("agree" if same else "differ: ALIGNMENT-SENSITIVE (default is primary)"))
+        if not same:
+            verdicts["jcc32"] += " [ALIGNMENT-SENSITIVE]"
     if MULTIPLEXED:
         lines.append(f"WARNING: {len(MULTIPLEXED)} counts were multiplexed (scaled estimates): " + "; ".join(MULTIPLEXED[:5]))
     return lines, "m1 " + " / ".join(f"{b}: {v}" for b, v in verdicts.items()) + (" (MULTIPLEXED)" if MULTIPLEXED else "")
@@ -183,8 +191,10 @@ def m2(run):
     for b in BUILDS:
         if (b, 1, 2048) in curve:
             base = curve[(b, 1, 2048)][1]
-            lines.append(f"{b}: 2 MiB median latency relative to k=1: " + ", ".join(
-                f"k={k} {curve[(b, k, 2048)][1] / base:.3f}" for k in (1, 2, 4, 6, 8, 10) if (b, k, 2048) in curve))
+            cb = base * curve[(b, 1, 2048)][2]
+            lines.append(f"{b}: 2 MiB median latency relative to k=1, ns (cycles at each k's clock): " + ", ".join(
+                f"k={k} {curve[(b, k, 2048)][1] / base:.3f} ({curve[(b, k, 2048)][1] * curve[(b, k, 2048)][2] / cb:.3f})"
+                for k in (1, 2, 4, 6, 8, 10) if (b, k, 2048) in curve))
     return lines, curve
 
 
