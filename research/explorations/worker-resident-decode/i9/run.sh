@@ -162,5 +162,5 @@ for r in $(seq 1 "$REPS"); do
 done
 uptime > "$O/uptime-end.txt"
 
-python3 "$HERE/i9/score.py" "$O" | tee "$O/score.txt"
+python3 "$HERE/i9/score.py" "$O" "$REPS" | tee "$O/score.txt"
 grep '^OUTCOME' "$O/score.txt" | head -1 | sed 's/^OUTCOME //' > "$O/outcome.txt"
