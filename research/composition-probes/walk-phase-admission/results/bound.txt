@@ -1,0 +1,17 @@
+build	stat	blocks	walk_core_ms_w1	walk_core_ms_w10	excess_core_ms_x1	excess_core_ms_x4	share_of_x4_in_api	wall_ms_at_1_over_9.8
+default	min	233	83.4	94.2	10.8	43.0	2.843%	4.4
+default	median	233	86.0	110.6	24.6	98.4	6.503%	10.0
+jcc32	min	233	83.2	94.1	10.9	43.7	2.888%	4.5
+jcc32	median	233	89.0	109.5	20.5	81.9	5.413%	8.4
+
+build	k_busy	ratio_2MiB_ns	ratio_4MiB_ns	ratio_4MiB_cycles	ratio_64MiB_ns
+default	2	1.03	1.00	1.00	1.01
+default	4	1.08	1.08	1.02	1.03
+default	6	1.17	1.32	1.22	1.03
+default	8	1.42	1.72	1.59	1.04
+default	10	2.23	2.95	2.73	1.12
+jcc32	2	1.00	1.00	1.00	1.01
+jcc32	4	1.08	1.08	1.02	1.02
+jcc32	6	1.19	1.30	1.20	1.03
+jcc32	8	1.36	1.76	1.63	1.03
+jcc32	10	2.20	2.78	2.57	1.10

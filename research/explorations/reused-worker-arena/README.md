@@ -11,7 +11,9 @@ fresh memory that is kept like a destination (`arena` / `fresh-keep` 0.58-0.79 a
 workers, both builds), with the same user-space instructions (15.63 against 15.61 `Ir` per
 output byte, scan included) and about 206,000 fewer page faults a call. On text ×4 the gain is
 smaller and within this VM's noise at 4 workers (0.72-0.98). The frozen early-kill rule is not
-met, so the screen passes and the i9 recipe is prepared (R6). The VM cannot show the 7-10
+met, so the screen passes. The owner's amendment (#3679) then merged this claim into
+`worker-resident-decode`, which builds the arena in the real decoder; this driver's i9 recipe
+was therefore not queued (i9/ is kept as a reviewed harness), and the record is its input. The VM cannot show the 7-10
 worker L3 regime the claim asks about: what it shows is that fresh output's cost on this
 machine is the kernel's work and cold pages, not cache capacity (its L3 is 504 MiB).
 
@@ -140,5 +142,6 @@ writes stream through memory. A real whole-output destination is the `fresh-keep
   JSON (the time `fresh-keep` spends freeing its output; nothing else in the binary changed)
   and made the `into-reuse` exactness dump write over a dirty buffer, as a reused destination
   holds; that dump is exact on both corpora.
-- The VM has no 7-10 worker L3 regime and no hardware counters. The claim's rule is decided on
-  the i9: [i9/README.md](i9/README.md), recipe `bench-reused-worker-arena-i9`.
+- The VM has no 7-10 worker L3 regime and no hardware counters. The question goes to the i9
+  with the flagship's prototype; [i9/](i9/README.md) is this driver's reviewed but unqueued
+  recipe.

@@ -1,4 +1,9 @@
-# bench-reused-worker-arena-i9: the claim's one i9 run
+# bench-reused-worker-arena-i9: the driver's i9 harness (not queued)
+
+**Not queued.** The owner's amendment (#3679, 18 December 2026) merged claim
+`reused-worker-arena` into `worker-resident-decode`, whose i9 run is of the real-decoder
+prototype. This recipe was reviewed (PR #3681) but has no Justfile entry or queue row; it is
+kept as a harness to adapt. The text below is as frozen for review.
 
 *Claim `reused-worker-arena` (owner direction, 18 December 2026; research only, no `src/`
 change, decides nothing in production). Rule R6: the VM screen did not kill (../README.md),
