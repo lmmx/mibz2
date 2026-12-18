@@ -3,6 +3,9 @@
 //!   distillate walk DUMP REF OUT.dstl [SOURCE]
 //!   distillate lackey LACKEY.log MARK0 MARK1 MARK2 OUT.dstl
 //!   distillate probe                      (this machine's clock and load latencies)
+//!   distillate probe KIB[,KIB...] [REPS]  (the clock, min and median latency at those sizes)
+//!   distillate load KIB SECONDS [SEED [STOP]]  (one busy core: 8 chases through KIB until
+//!                                         SECONDS pass or the file STOP exists)
 //!
 //! Replays Open's settled walk (src/tour.rs, a recorded copy of the decoder's) on the inputs
 //! the recorder hook dumped (recorder/), checks it, and writes its access log in the `dstl 1`
@@ -23,6 +26,16 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     if a.len() == 2 && a[1] == "probe" {
         probe::run();
+        return;
+    }
+    if (a.len() == 3 || a.len() == 4) && a[1] == "probe" {
+        let kibs: Vec<usize> = a[2].split(',').map(|x| x.parse().unwrap()).collect();
+        probe::run_sizes(&kibs, a.get(3).map_or(5, |x| x.parse().unwrap()));
+        return;
+    }
+    if (4..=6).contains(&a.len()) && a[1] == "load" {
+        let stop = a.get(5).map(std::path::Path::new);
+        probe::run_load(a[2].parse().unwrap(), a[3].parse().unwrap(), a.get(4).map_or(7, |x| x.parse().unwrap()), stop);
         return;
     }
     if a.len() == 7 && a[1] == "lackey" {

@@ -11,6 +11,9 @@
 //!       --fill-buffers F (latency: misses in flight)   --only STAGE[,STAGE] (those stages' records alone)
 //!       --scale REGION=N/D (what if the region's elements were N/D their size; repeatable)
 //!       --l3 lru|dip (the last level's insertion policy; default lru)   --non-inclusive (L3 does not back-invalidate)
+//!       --l3-ns K:NS[,K:NS...]  --dram-ns K:NS[,K:NS...]  (latency: load-dependent L3 and DRAM
+//!         latencies, ns against busy cores K, linear between points, read at --busy K, default
+//!         the --cores count, and converted at the machine's clock)   --ghz G (the clock)
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::{footprint, latency, log::Log};
 use std::path::Path;
@@ -29,6 +32,35 @@ struct Opts {
     only: Option<String>,
     scale: Vec<(String, u64, u64)>,
     logs: Vec<String>,
+    l3_ns: Option<Vec<(f64, f64)>>,
+    dram_ns: Option<Vec<(f64, f64)>>,
+    busy: Option<f64>,
+}
+
+/// `K:NS,K:NS,...`, sorted by K
+fn curve(s: &str) -> Vec<(f64, f64)> {
+    let mut c: Vec<(f64, f64)> = s
+        .split(',')
+        .map(|p| {
+            let (k, v) = p.split_once(':').unwrap_or_else(|| panic!("curve point {p}: want K:NS"));
+            (k.parse().unwrap(), v.parse().unwrap())
+        })
+        .collect();
+    c.sort_by(|a, b| a.0.total_cmp(&b.0));
+    c
+}
+
+/// the curve at `k`, linear between its points and flat beyond its ends
+fn at(c: &[(f64, f64)], k: f64) -> f64 {
+    if k <= c[0].0 {
+        return c[0].1;
+    }
+    for w in c.windows(2) {
+        if k <= w[1].0 {
+            return w[0].1 + (w[1].1 - w[0].1) * (k - w[0].0) / (w[1].0 - w[0].0);
+        }
+    }
+    c[c.len() - 1].1
 }
 
 fn opts(a: &[String]) -> Opts {
@@ -39,6 +71,9 @@ fn opts(a: &[String]) -> Opts {
         only: None,
         scale: Vec::new(),
         logs: vec![],
+        l3_ns: None,
+        dram_ns: None,
+        busy: None,
     };
     let mut i = 0;
     while i < a.len() {
@@ -66,9 +101,21 @@ fn opts(a: &[String]) -> Opts {
             "--scale" => { let x = v(); let (r, f) = x.split_once('=').unwrap(); let (n, d) = f.split_once('/').unwrap(); o.scale.push((r.to_string(), n.parse().unwrap(), d.parse().unwrap())); i += 1; }
             "--only" => { o.only = Some(v()); i += 1; }
             "--fill-buffers" => { o.fill_buffers = Some(v().parse().unwrap()); i += 1; }
+            "--l3-ns" => { o.l3_ns = Some(curve(&v())); i += 1; }
+            "--dram-ns" => { o.dram_ns = Some(curve(&v())); i += 1; }
+            "--busy" => { o.busy = Some(v().parse().unwrap()); i += 1; }
+            "--ghz" => { o.machine.ghz = v().parse().unwrap(); i += 1; }
             x => o.logs.push(x.to_string()),
         }
         i += 1;
+    }
+    // load-dependent latencies: read at the busy cores, in cycles at the machine's clock
+    let busy = o.busy.unwrap_or(o.copts.cores as f64);
+    if let Some(c) = &o.l3_ns {
+        o.machine.l3.latency = at(c, busy) * o.machine.ghz;
+    }
+    if let Some(c) = &o.dram_ns {
+        o.machine.dram_latency = at(c, busy) * o.machine.ghz;
     }
     o
 }
@@ -111,6 +158,7 @@ fn main() {
             let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).map(|l| o.scale.iter().fold(l, |l, (r, n, d)| l.scale_region(r, *n, *d))).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
+            println!("# machine {}: L1 {} L2 {} L3 {:.1} cycles, DRAM {:.1} cycles, {} GHz", o.machine.name, o.machine.l1.latency, o.machine.l2.latency, o.machine.l3.latency, o.machine.dram_latency, o.machine.ghz);
             let mut p = latency::Params::of(&o.machine);
             if let Some(f) = o.fill_buffers {
                 p.fill_buffers = f;

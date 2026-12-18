@@ -9,6 +9,12 @@
 //!   prefetcher can predict it), 4 KiB pages. Reported in ns and in cycles at the measured clock.
 //!
 //! Each figure is the minimum of several repetitions: the machine's own latency, not its noise.
+//!
+//! **Under load** (`probe KIB[,KIB...]` beside `load`): the same chase at chosen sizes, minimum
+//! and median, while other cores, each pinned by the caller, run `load`: eight independent
+//! chases through a private buffer (8 lanes of dependent loads in flight, as Open's walk keeps),
+//! sized to miss L2 and hit L3. That is how an L3 access's latency changes with the number of
+//! busy cores, the input research/distillate step 5 found missing.
 
 use std::time::Instant;
 
@@ -83,6 +89,101 @@ pub fn chase(bytes: usize, seed: u64) -> f64 {
         best = best.min(s);
     }
     best / steps as f64 * 1e9
+}
+
+/// a random cyclic order through every line of a `bytes`-sized buffer, as `chase` builds it:
+/// `buf[i]` is the index of the next line's first word
+fn cycle(bytes: usize, seed: u64) -> Vec<u64> {
+    let lines = bytes / 64;
+    let stride = 8;
+    let mut order: Vec<usize> = (0..lines).collect();
+    let mut s = seed;
+    for i in (1..lines).rev() {
+        let j = (splitmix(&mut s) % (i as u64 + 1)) as usize;
+        order.swap(i, j);
+    }
+    let mut buf = vec![0u64; lines * stride];
+    for k in 0..lines {
+        buf[order[k] * stride] = (order[(k + 1) % lines] * stride) as u64;
+    }
+    buf
+}
+
+/// `chase`, but every repetition's time kept: (minimum, median) ns a load over `reps`
+/// repetitions of `steps` dependent loads each, after one warming cycle
+pub fn chase_spread(bytes: usize, seed: u64, reps: usize) -> (f64, f64) {
+    let buf = cycle(bytes, seed);
+    let lines = bytes / 64;
+    let steps = (lines * 4).max(2_000_000);
+    let mut p = 0usize;
+    for _ in 0..lines {
+        p = buf[p] as usize;
+    }
+    let mut v = Vec::with_capacity(reps);
+    for _ in 0..reps {
+        let t = Instant::now();
+        for _ in 0..steps {
+            p = buf[p] as usize;
+        }
+        v.push(t.elapsed().as_secs_f64() / steps as f64 * 1e9);
+        std::hint::black_box(p);
+    }
+    v.sort_by(f64::total_cmp);
+    (v[0], v[v.len() / 2])
+}
+
+/// The load a busy core puts on the shared cache: `CHAINS` (8) independent pointer chases at once
+/// through one random cycle of a private `bytes`-sized buffer, as Open's walk keeps 8 lanes of
+/// dependent loads in flight, for `seconds` or until `stop` exists. Returns (loads, seconds).
+pub fn load(bytes: usize, seed: u64, seconds: f64, stop: Option<&std::path::Path>) -> (u64, f64) {
+    const CHAINS: usize = 8;
+    let buf = cycle(bytes, seed);
+    let lines = bytes / 64;
+    // the chains start evenly spaced along the cycle (walking it once also warms the buffer)
+    let mut p = [0usize; CHAINS];
+    let mut at = 0usize;
+    for x in p.iter_mut() {
+        *x = at;
+        for _ in 0..lines / CHAINS {
+            at = buf[at] as usize;
+        }
+    }
+    let t = Instant::now();
+    let mut n = 0u64;
+    let mut round = 0u64;
+    while t.elapsed().as_secs_f64() < seconds {
+        round += 1;
+        if round.is_multiple_of(64) && stop.is_some_and(|s| s.exists()) {
+            break;
+        }
+        for _ in 0..4096 {
+            for x in p.iter_mut() {
+                *x = buf[*x] as usize;
+            }
+        }
+        n += 4096 * CHAINS as u64;
+    }
+    std::hint::black_box(p);
+    (n, t.elapsed().as_secs_f64())
+}
+
+/// `distillate load KIB SECONDS [SEED [STOPFILE]]`: one busy core (run pinned by the caller)
+/// until SECONDS pass or STOPFILE exists, then one line, its loads and ns a load per chain
+pub fn run_load(kib: usize, seconds: f64, seed: u64, stop: Option<&std::path::Path>) {
+    let (n, s) = load(kib << 10, seed, seconds, stop);
+    println!("load\t{}\t{n}\t{s:.3}\t{:.2}", kib << 10, s / (n as f64 / 8.0) * 1e9);
+}
+
+/// `distillate probe KIB[,KIB...] [REPS]`: the clock, then the minimum and median latency at
+/// each size, for a run beside busy cores (the caller starts and pins them)
+pub fn run_sizes(kibs: &[usize], reps: usize) {
+    let ghz = clock();
+    println!("# clock: {ghz:.3} GHz (dependent adds)");
+    println!("bytes\tns_min\tns_median\tcycles_min\tcycles_median");
+    for &kib in kibs {
+        let (lo, med) = chase_spread(kib << 10, kib as u64, reps);
+        println!("{}\t{lo:.2}\t{med:.2}\t{:.1}\t{:.1}", kib << 10, lo * ghz, med * ghz);
+    }
 }
 
 pub fn run() {
