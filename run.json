@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "prototype batch 2 (#3686 a5764789): 2 start-now claims registered (backward-search, model-calibration), 2 fresh peers each told only take one; no refusal. Pre-launch custody: archived 3 idle completed faa812 peers (2, 4, 18; unpushed_work false, holds released) and b7a4ff peer 5; one copied recovery request to b7a4ff peer 3 (unpushed_work true), pending; faa812 peer 9 (worker-resident-decode holder) untouched; 8fabfc launched no sessions. Custody deadline 17:23:47Z. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "15:30Z checkpoint: peers 1 and 2 running (WORKING); native archives=0; verified terminal retirements=0; outstanding custody=2. Prior-run b7a4ff peer 3 archived after recovery (preserve/perf/whole-output-parallel-placement @1e52435f, unpushed_work false).",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-18T15:24:08Z"
+  "updated_at": "2026-12-18T15:30:28Z"
 }
