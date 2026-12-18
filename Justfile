@@ -28,7 +28,6 @@ import ".just/packed-word-transfer.just"
 import ".just/segmented-u24-transfer.just"
 import ".just/wavefront-column.just"
 import ".just/distillate-i9.just"
-import ".just/consume-in-worker-cache-i9.just"
 
 default: clippy
 

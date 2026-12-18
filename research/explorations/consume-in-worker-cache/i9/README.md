@@ -1,8 +1,12 @@
-# bench-consume-in-worker-cache-i9: the frozen i9 rule
+# bench-consume-in-worker-cache-i9: the frozen i9 rule (unqueued draft)
+
+*Never queued: the claim was dropped into `worker-resident-decode` (#3679) after the VM stage,
+and the just wiring was removed. Kept as a reusable skeleton; run it directly with
+`bash research/explorations/consume-in-worker-cache/i9/run.sh` if ever needed.*
 
 Claim `consume-in-worker-cache` (owner direction, 18 December 2026; rule R6). Research only: the
 recipe decides whether each consumer's route survives at the i9's 7–10 worker regime, never a
-production change. `just bench-consume-in-worker-cache-i9` runs [`run.sh`](run.sh).
+production change.
 
 ## What runs
 

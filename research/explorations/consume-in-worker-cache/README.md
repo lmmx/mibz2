@@ -12,8 +12,8 @@ worker's cache, so that no whole-output destination ever exists. Does it beat
 both builds: cb/baseline **0.67** (hash), **0.73** (newline index), **0.72 / 0.79** (tokeniser,
 default / JCC-32B). Nothing regresses beyond the floor in any of the 36 cells. Most of the gain
 is the destination's absence, not cache residence. On this VM the destination is
-dominated by first-touch page faults. All three consumers go to the i9 under the frozen rule in
-[`i9/README.md`](i9/README.md).
+dominated by first-touch page faults. The claim was then dropped into `worker-resident-decode` (#3679) before any i9
+run; see Next.
 
 ## What was built
 
@@ -152,12 +152,12 @@ Wikidata ×4, W = 4, default build; medians in ms:
 
 ## Next
 
-`just bench-consume-in-worker-cache-i9` ([`i9/run.sh`](i9/run.sh), rule and predictions in
-[`i9/README.md`](i9/README.md)). The i9 adds 7 and 10 threads and the same arms, plus the
-memory-controller bytes per output byte where `perf` may count them. Each consumer is either kept
-there or gets a dead-ends row. A production route, a public per-block consumer API, would be a
-separate claim and needs an owner API decision. It sits beside the open
-`parallel-decoder-pool-and-sysfs-cache` and `stabilise-read-block` questions in `needs_louis`.
+This claim was **dropped** by the owner amendment of 18 December (#3679) and merged into
+`worker-resident-decode`, before any i9 run. What that claim should reuse and avoid is in
+`frontier/deltas/2026-12-18-consume-in-worker-cache-handoff.md`. The i9 recipe here
+([`i9/run.sh`](i9/run.sh), its rule in [`i9/README.md`](i9/README.md)) is an **unqueued draft**.
+It was smoke-tested end to end on the VM, but it has no just wiring and was never reviewed or
+queued. The flagship queues its own recipe.
 
 How to reproduce: from the repository root, with `corpora/wikidata.bz2` (`bench/corpus.sh`),
 `cat` it four times into `corpora/wikidata-x4.bz2`, run `sh <this dir>/gen-text.sh corpora/text`,

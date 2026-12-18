@@ -42,8 +42,11 @@ So the design question for a production route is where a consumer can run withou
 and without serialising, rather than how to stay in a worker's cache. Cachegrind agrees that
 instructions barely move: the destination copy is 0.24 Ir per output byte.
 
-**What the VM cannot say.** The i9's 7–10 worker L3 regime decides the claim. Its direct
-contiguous route also provisions pages differently from this VM's 4 KiB faults under THP
-`madvise`, so the destination may cost less there. The recipe `bench-consume-in-worker-cache-i9`
-carries the rule, frozen with the predictions of the VM stage: keep a consumer if cb/baseline is
-below 0.915 at 10 threads in both builds, with no cell above 1.085.
+**What the VM cannot say, and what happened next.** The i9's 7-10 worker L3 regime would have
+decided the claim. Its direct contiguous route also provisions pages differently from this VM's
+4 KiB faults under THP `madvise`, so the destination may cost less there. Before an i9 run, the
+owner's amendment of the same day (#3679) merged this claim, with the reused worker arena and
+fill-free construction, into one flagship, `worker-resident-decode`. That claim builds the three
+parts together in the real decoder behind a feature. This record and its handoff delta are its
+input: the consumers, their seam folds, the exactness drivers, and the attribution above, which
+tells it to keep the lent reader as the control separating destination cost from cache residence.
