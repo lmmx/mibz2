@@ -1,0 +1,11 @@
+action = "read-i9"
+by = "claude-code"
+claim = "cache-distillate"
+critical = false
+declared_at = 1797591494
+dep = "evidence:bench-distillate-i9@1a7072406ed14fab688a126b006f35927ab8941c"
+independent = false
+key = "cache-distillate--read-i9"
+next = "score the bundle (research/distillate/i9/score.py), record results, feed the latency curve into step5.py (--l3-ns/--dram-ns), journal, release"
+priority = 3
+state = "waiting"
