@@ -5,11 +5,11 @@
   "custodian": "1717f58ab9dd1529",
   "custody_deadline": "2026-12-18T17:23:47Z",
   "mode": "swarm",
-  "reason": "16:18Z checkpoint: peer 2 running on backward-search; hold live until 23:29Z, prototype/backward-search pushed at 011b4917. outstanding custody=1.",
+  "reason": "16:24Z checkpoint: peer 2 running on backward-search, measuring on Wikidata x4 and text_x4; branch pushed at bd6df8a9. outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-18T15:23:47Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-18T16:18:37Z"
+  "updated_at": "2026-12-18T16:24:32Z"
 }
