@@ -5,11 +5,11 @@
   "custodian": "d99f4d7dcab1f69e",
   "custody_deadline": "2026-12-18T23:22:34Z",
   "mode": "swarm",
-  "reason": "Peers 1, 2, 3, 6, 7 and 8 verified terminally retired (Peer 1: PR #3671 release-0-5-30 merged 19dc3bc56169; Peer 2: PR #3687 ledger-ci-check reviewed and merged d06befe7feaf; Peer 3: PR #3709 whole-output-provisioning 3-arm study + bench-direct-prefault-i9 handed off at 1ef052113894; Peer 6: PR #3706 anticipatory-research-flow merged 1e213d5b4; Peer 7: PR #3705 stranded-lease-recovery admission merged 7527a360f07b; Peer 8: PR #3707 stage-counters-i9 frozen i9 recipe handed off at f41aba9bb3e2; all depart --repo exit 0, single worktree, zero untracked/changed/stashes, holds released=true on origin, zero active clone procs, retired via native kill, clones preserved on disk). Peers 4 and 5 active (deadline 23:22:34Z). native archives=0; verified terminal retirements=6; outstanding custody=2",
+  "reason": "Peers 1, 2, 3, 4, 6, 7 and 8 verified terminally retired (Peer 1: PR #3671 release-0-5-30 merged 19dc3bc56169; Peer 2: PR #3687 ledger-ci-check reviewed and merged d06befe7feaf; Peer 3: PR #3709 whole-output-provisioning 3-arm study + bench-direct-prefault-i9 handed off at 1ef052113894; Peer 4: PR #3708 zero-outq-transfer pre-i9 STOP merged bf985d0c77ca; Peer 6: PR #3706 anticipatory-research-flow merged 1e213d5b4; Peer 7: PR #3705 stranded-lease-recovery admission merged 7527a360f07b; Peer 8: PR #3707 stage-counters-i9 frozen i9 recipe handed off at f41aba9bb3e2; all depart --repo exit 0, single worktree, zero untracked/changed/stashes, holds released=true on origin, zero active clone procs, retired via native kill, clones preserved on disk). Peer 5 active (deadline 23:22:34Z). native archives=0; verified terminal retirements=7; outstanding custody=1",
   "requested": 49,
   "started": 8,
   "started_at": "2026-12-18T21:22:34Z",
   "state": "active",
   "unarchived": 8,
-  "updated_at": "2026-12-18T22:48:18Z"
+  "updated_at": "2026-12-18T22:49:43Z"
 }
