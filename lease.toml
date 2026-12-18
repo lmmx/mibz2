@@ -1,10 +1,10 @@
-id = "whole-output-provisioning"
+id = "stage-counters-i9"
 holder = "antigravity"
-instance = "7041937b1905429e"
-session = "f401c12415a0"
-claimed_at = "2026-12-18T21:33:38+00:00"
-expires = "2026-12-19T05:33:38+00:00"
-owned_paths = ["research/whole-output-provisioning/", "src/whole.rs"]
-mechanisms = ["whole-output-provisioning-hugetlb-prefault-reuse"]
+instance = "77d6ce9d58f798f3"
+session = "3db910d8b66f"
+claimed_at = "2026-12-18T21:34:07+00:00"
+expires = "2026-12-19T05:34:07+00:00"
+owned_paths = ["research/explorations/stage-counters-i9/"]
+mechanisms = ["stage-counters-i9"]
 base = "19dc3bc561695b0b277dd36375bcac97c47a300a"
 released = false
