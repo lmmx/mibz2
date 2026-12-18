@@ -166,7 +166,7 @@ the lines answer costs at most 7% more than the baseline.
 
 ## The i9 run
 
-[`.just/backward-search.just`](../../../.just/backward-search.just) (`bench-backward-search-i9`,
+`.just/backward-search.just` on branch `prototype/backward-search` (`bench-backward-search-i9`,
 driven by [i9.py](i9.py)) is the one short i9 recipe that the prototype standard requires once the
 VM clears the rule. It covers both builds, 10 and 4 workers, count and lines, three
 selectivities, both corpora, seven reps, and the frozen verdict at 10 workers. `expect=15m`.
