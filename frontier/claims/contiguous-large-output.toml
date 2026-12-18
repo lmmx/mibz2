@@ -1,0 +1,23 @@
+id = "contiguous-large-output"
+title = "Direct contiguous route: no double decode above 1 GiB"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/", "src/demand_zero.rs"]
+mechanisms = ["contiguous-large-output"]
+needs_louis = ""
+question = """
+Owner direction, 17 December 2026. In src/placed/contiguous/budget.rs the capacity is clamped to MAX_OUTPUT, so `capacity > limit` never refuses: an output above 1 GiB fills 1 GiB, is discarded, then production decodes it again (present since 0.5.31). Support large outputs safely in one decode rather than only refusing early. The estimate is an upper bound, so every input accepted today must stay accepted. Add a test with a small injected limit and benchmark an output above 1 GiB.
+"""
+why = """
+A >1 GiB whole-output decode on the direct route currently costs a wasted 1 GiB decode plus the production decode.
+"""
+stop_test = """
+Byte-exact output and exact errors on every input; first reservation unchanged for inputs accepted today; fallible allocation only; no src/ merge until v0.5.33 is tagged.
+"""
+done_when = """
+The fix is merged after v0.5.33 with the injected-limit test and a >1 GiB benchmark read back; or a precise handoff.
+"""
+links = []
