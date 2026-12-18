@@ -1,13 +1,13 @@
-id = "decoder-composition--open-prebuild-node-skip"
+id = "decoder-composition--paired-gap-endpoint"
 holder = "claude"
-instance = "c2c6b40b9d5d5bb3"
-session = "5c4ec627c23e"
-claimed_at = "2026-12-18T11:21:46+00:00"
-expires = "2026-12-18T19:21:46+00:00"
-owned_paths = ["research/composition-probes/open-prebuild-node-skip/"]
-mechanisms = ["gap-overlap-and-direct-exit-node-skip", "paired-gap-prebuild-pruned-induction"]
+instance = "b6b93913335326bf"
+session = "529b597d6c1e"
+claimed_at = "2026-12-18T11:21:57+00:00"
+expires = "2026-12-18T19:21:57+00:00"
+owned_paths = ["research/composition-probes/paired-gap-endpoint/"]
+mechanisms = ["open-paired-gap-single-predecessor"]
 programmes = ["decoder-composition"]
-question = "Can pre-construction pruning of Open's temporary map — excising A-gap/B-gap overlaps (E0 = R cap B) and/or 1-step direct-exit/isolated strips before node creation, on both out_scratch_flat and #3449 paired-gap — skip enough nodes, elimination steps, and sealing work (and any pre-wiring link skipping) to reduce total discovery + construction + delivery time in full-buffer Rust decode_parallel on Wikidata x4 vs unchanged Qbase (c85b6d2c)? Staged VM comparison only, exact output and malformed-input parity, no production edits or i9 spend."
-checkpoint = "research/open-prebuild-node-skip"
+question = "Can one paired gap per live band, unchanged on every strict Open move, pay for its formation and release through the stock spelling consumer on the i9, and does this transfer to the exact borrowed Wikidata x4 reader? One atomic diagnostic, cap 900s."
+checkpoint = "research/paired-gap-endpoint"
 base = "de3cab4c153a5cf18ea3452aa8518b8f68f54b5f"
 released = false
