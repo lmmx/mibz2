@@ -9,7 +9,8 @@ from pathlib import Path
 
 import physical
 from inputs import references
-from transfer import ROLES, stage
+from stage import BASE
+from transfer import ROLES, source_commit, stage
 
 
 def main():
@@ -39,8 +40,12 @@ def main():
             raise ValueError(f"wrong input {name}")
     (physical.ROOT / "target").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=physical.ROOT / "target") as scratch:
+        # The run declines any ready tree whose sources differ from the VM build, so
+        # it is pinned off master (#3527's head). The dry run checks the same locked
+        # sources from their 0.5.30 base, so master's drift cannot fail it.
+        base = source_commit(BASE)
         for role in ROLES:
-            stage(Path(scratch) / role, role)
+            stage(Path(scratch) / role, role, base)
     physical.cm.prepare_batch(plan)
     for batch in range(plan["batches"]):
         rounds = physical.cm.batch_rounds(plan, batch)
