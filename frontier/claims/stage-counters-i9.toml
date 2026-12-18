@@ -5,6 +5,7 @@ zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 1
 status = "open"
+pr = 3707
 owned_paths = ["research/explorations/stage-counters-i9/"]
 mechanisms = ["stage-counters-i9"]
 needs_louis = ""
