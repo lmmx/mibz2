@@ -5,11 +5,11 @@
   "custodian": "fb8179810e19d581",
   "custody_deadline": "2026-12-18T23:13:12Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "checkpoint",
   "requested": 3,
-  "started": null,
+  "started": 3,
   "started_at": "2026-12-18T21:13:12Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-18T21:13:12Z"
+  "updated_at": "2026-12-18T21:13:33Z"
 }
