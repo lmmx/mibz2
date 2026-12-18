@@ -1,0 +1,11 @@
+# Per-unit costs on block 85 (Callgrind per-instruction counts, cg --dump-instr=yes) and the all-Open census (elim-census.tsv).
+unit	count_block85	Ir_per_unit	note
+elimination step	11799	138	census mean over 233 Open blocks: 0.0127 steps per output byte; 37.0% equal-width, 39.3% aw>bw, 23.7% aw<bw; 27.2%/27.8% with an empty word on x/y
+elimination step: bounds-check cmp+branch	11799	28	20.5% of eliminate Ir
+elimination step: stack loads/stores	11799	19	14.0% of eliminate Ir
+setup per strip (both list passes, node, append)	3858	115	plus about 65 per gap node (4,937 gaps); setup and bands are 70% of the induced body
+band emission	3609	57	plus inline16/lens pushes; 0.00395 bands per output byte (census)
+MTF/RLE2 literal (front_avx2, both passes)	62533	29.5	literal indices: 52.4% <8, 84.8% <16, 98.5% <32 (dead-ends row 105)
+pass-1 record (process_chunk_slot8_avx2)	62533	20	plus take_thick for thick runs
+spelling pair of inline codes	52785	20	about 10 Ir a code; pair-loop long test mispredicts 14% of pairs
+spelling LONG exit (direct + evac)	7088	75	ChunkHit return, dispatch, copy_long_slice, re-entry; 0.0079 long words per output byte

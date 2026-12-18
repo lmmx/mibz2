@@ -1,0 +1,13 @@
+[package]
+name = "icr3-harness"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+debug = true
