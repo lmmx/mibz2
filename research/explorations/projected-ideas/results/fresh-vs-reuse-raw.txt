@@ -1,0 +1,8 @@
+N=1 reuse # cache: i9-10900K on 1 log(s); DRAM fills 28202 lines (1762.6 KiB), writebacks 0 lines, prefetches 163642
+N=1 fresh # cache: i9-10900K on 1 log(s); DRAM fills 58259 lines (3641.2 KiB), writebacks 0 lines, prefetches 163831
+N=4 reuse # cache: i9-10900K on 4 log(s); DRAM fills 111876 lines (6992.2 KiB), writebacks 0 lines, prefetches 646213
+N=4 fresh # cache: i9-10900K on 4 log(s); DRAM fills 232057 lines (14503.6 KiB), writebacks 3826 lines, prefetches 648537
+N=7 reuse # cache: i9-10900K on 7 log(s); DRAM fills 203647 lines (12727.9 KiB), writebacks 6920 lines, prefetches 1131226
+N=7 fresh # cache: i9-10900K on 7 log(s); DRAM fills 442050 lines (27628.1 KiB), writebacks 121462 lines, prefetches 1134038
+N=10 reuse # cache: i9-10900K on 10 log(s); DRAM fills 409074 lines (25567.1 KiB), writebacks 122582 lines, prefetches 1620302
+N=10 fresh # cache: i9-10900K on 10 log(s); DRAM fills 787674 lines (49229.6 KiB), writebacks 438232 lines, prefetches 1624910
