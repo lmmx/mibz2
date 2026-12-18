@@ -276,6 +276,10 @@ fn minflt() -> i64 {
     }
 }
 
+/// `struct rusage` as Linux x86_64 lays it out (two `timeval`s of two i64, then fourteen
+/// longs). SAFETY of the two `getrusage(RUSAGE_SELF = 0, &mut u)` calls: `u` is a zeroed,
+/// correctly sized and aligned value the kernel only writes; the return code is not needed
+/// (on failure `u` stays zero and the row shows zeros). Measurement fields only.
 #[repr(C)]
 struct libc_rusage {
     ru_utime: [i64; 2],

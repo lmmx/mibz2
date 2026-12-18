@@ -11,6 +11,7 @@ const POLY_C: u32 = 0x82F6_3B78; // Castagnoli, reflected
 pub fn crc32c_update(mut crc: u32, buf: &[u8]) -> u32 {
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("sse4.2") {
+        // SAFETY: SSE4.2 was detected at run time; the function reads only within `buf`.
         return unsafe { crc32c_sse42(crc, buf) };
     }
     for &b in buf {
@@ -158,6 +159,7 @@ pub fn reference_crc32c(data: &[u8]) -> u32 {
 pub fn newlines(buf: &[u8], out: &mut Vec<u32>) {
     #[cfg(target_arch = "x86_64")]
     if std::is_x86_feature_detected!("avx2") {
+        // SAFETY: AVX2 and BMI1 were detected at run time; reads stay within `buf` (below).
         return unsafe { newlines_avx2(buf, out) };
     }
     out.extend(
@@ -175,6 +177,7 @@ unsafe fn newlines_avx2(buf: &[u8], out: &mut Vec<u32>) {
     let nl = _mm256_set1_epi8(b'\n' as i8);
     let mut i = 0;
     while i + 64 <= buf.len() {
+        // in bounds: the two 32-byte unaligned loads cover buf[i..i + 64], i + 64 <= len
         let p = buf.as_ptr().add(i);
         let a = _mm256_loadu_si256(p as *const __m256i);
         let b = _mm256_loadu_si256(p.add(32) as *const __m256i);
@@ -384,6 +387,8 @@ pub fn tokenise(buf: &[u8]) -> TokPiece {
     while i < n {
         let (bs, q, s, valid) = if i + 64 <= n {
             let m = if avx2 {
+                // SAFETY: AVX2 detected at run time (`avx2`); masks64 reads exactly
+                // buf[i..i + 64], and i + 64 <= n here.
                 #[cfg(target_arch = "x86_64")]
                 unsafe {
                     masks64(buf.as_ptr().add(i))
