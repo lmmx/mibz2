@@ -2708,6 +2708,10 @@ bench-deferred-placement:
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
+# Check the two compiled readers and both grids of the LF distance experiment.
+validate-bench-lf-stop-distance-i9:
+    python3 -B research/composition-probes/lf-stop-distance/validate.py
+
 # Atomic pool diagnostic for decoder-composition--pool-ideal-delivery.
 # The interactions include emission and lending, with independently built paid controls.
 bench-pool-ideal-delivery:
