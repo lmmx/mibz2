@@ -1,0 +1,11 @@
+id = "narrow-links"
+holder = "claude"
+instance = "3ae856a5a7194a73"
+session = "e4f7aebd668b"
+claimed_at = "2026-12-18T11:27:09+00:00"
+expires = "2026-12-18T19:27:09+00:00"
+owned_paths = []
+mechanisms = []
+base = "10ad154a8970007c8805469679ef1410080c724f"
+released = false
+purpose = "consolidation"
