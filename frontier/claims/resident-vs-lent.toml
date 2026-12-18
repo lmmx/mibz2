@@ -1,0 +1,40 @@
+id = "resident-vs-lent"
+title = "Resident against lent: review the queued i9 recipe bench-worker-resident-decode-i9 before it runs, so its frozen rule decides resident decode against the lent API and its arms attribute the gain"
+kind = "review"
+zone = "smooth"
+needs = ["shell", "rust", "long-context", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["research/explorations/resident-vs-lent/"]
+mechanisms = ["resident-vs-lent-attribution"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (prototype batch 3, item 1; start now). A review claim on the queued i9 recipe `bench-worker-resident-decode-i9` (branch `prototype/worker-resident-decode`, ready tag at 4e8c3977, last row of bench/workstation-queue.txt, expect=2h), to land before the row reaches the front of the queue.
+
+The VM result that motivates it (research/explorations/worker-resident-decode/README.md, iteration 4, Wikidata x4, 4 workers, default / 32-byte-aligned, ratio to decode-then-consume `base`):
+- `res:2` (resident decode, two arenas a worker): hash 0.585 / 0.597, newline 0.580 / 0.565, none 0.818 / 0.711, tokeniser 0.855 / 0.680.
+- `lent` (the shipped StreamDecoder, each block consumed on the calling thread, no destination): hash 0.613 / 0.551, newline 0.633 / 0.585, none 0.893 / 0.807, tokeniser 0.574 / 0.673.
+- `res:0` (resident drain with the shared pool's buffers, arena off): hash 0.563 / 0.560, newline 0.648 / 0.550, none 0.744 / 0.705, tokeniser 0.585 / 0.593.
+The record itself says the gain is the absent destination: the lent control is within noise of resident at 4 workers, and the arena adds nothing measurable there.
+
+Registration finding (read at master 0ec3f0d0, research/explorations/worker-resident-decode/i9/README.md and run.sh):
+- The frozen i9 rule decides only `res:2` / `base` at 10 workers (KEEP at most 0.915, both builds, hash and newline deciding). `lent` against `res:2` is "reported, deciding nothing". A KEEP therefore cannot tell resident decode from what the shipped lent API already delivers.
+- The arms are base, lent, res:2, res:4, res:0, resof:2. Part (b), fill-free construction, is not rebuilt (DESIGN.md: KILL #3678 stands; production's fills are already absent on reused buffers; "checked by Ir"), so no arm prices it and the recipe reports no Ir check for it. No arm has the arena without in-worker consumption.
+
+Do:
+(1) Check both findings against the recipe at the queued pin and the claim worker-resident-decode's own ablation requirement ("arena alone; arena + fill-free; all three").
+(2) If confirmed, amend the recipe under the standing queue authorisation (OPERATIONS.md, workstation recipes) with a frozen addendum, committed before the run: a second decision that rules resident decode against `lent` at 10 workers under the same 0.915 bar and pairing (a resident KEEP that does not also beat `lent` reads "no gain over the shipped lent API"), and the arms or reported quantities that attribute the gain between the arena, fill-free construction (an Ir or fault check if no arm is meaningful) and in-cache consumption. Keep the original rule's verdict reproducible; add, do not replace. Move the ready tag to the amended head through the normal signal. Stay inside the recipe's expect=2h or state the new estimate.
+(3) Coordinate with worker-resident-decode's holder if one exists (no live hold at registration); its paths and branch are that claim's, so a change there is made through or with it, never over a live hold.
+(4) If the queue row runs before the addendum lands, do not amend after the fact: record the gap in the readback instead (what the frozen rule could and could not decide, and the lent comparison as reported numbers).
+"""
+why = """
+On the VM the shipped lent API already gets about the whole gain. If the i9 run keeps resident decode without asking whether it beats lent, the result could adopt a new API that adds nothing over one that ships. The run costs two hours of the i9, so its question should be the right one before it spends them.
+"""
+stop_test = """
+Review, not a prototype: no change to src/ on master, no production gate. Done when either the frozen addendum is committed on the recipe's branch before the run (with the ready tag at the amended head and a pointer from research/explorations/resident-vs-lent/), or the review finds the recipe already decides resident against lent and attributes the parts (recorded with the lines that show it), or the run started first and the gap is recorded for the readback. Frozen verdicts are not edited; no rerun to change a verdict.
+Blind-spot checks (registration test): emission order, since the addendum's arms keep the run's exactness void condition (every arm and consumer exact at 10 workers against sequential references, ordered output equal to libbzip2) and any new arm joins it; register pressure, none expected because the addendum adds no kernel, and if an arm changes a kernel it reports stack loads and stores in both builds; exactness of the deliverable, the same void condition.
+Nearest prior work: the recipe's own frozen rule; fill-free-construction KILL #3678; consume-in-worker-cache and reused-worker-arena, folded into the flagship.
+"""
+done_when = "research/explorations/resident-vs-lent/README.md records the review (the rule's lines, the arms, the decision), and either the frozen addendum on prototype/worker-resident-decode with the ready tag at its head, or the recorded gap for the readback; a delta."
+premises = ["research/explorations/worker-resident-decode/README.md", "research/explorations/worker-resident-decode/DESIGN.md", "research/explorations/worker-resident-decode/i9/README.md", "research/explorations/worker-resident-decode/i9/run.sh", "research/explorations/worker-resident-decode/i9/score.py", "frontier/claims/worker-resident-decode.toml", "frontier/OPERATIONS.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3688", "https://github.com/lmmx/mibz2/pull/3685", "https://github.com/lmmx/mibz2/pull/3678", "frontier/claims/worker-resident-decode.toml"]
