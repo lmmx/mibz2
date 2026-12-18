@@ -1,9 +1,9 @@
-id = "wide-lane-chase"
+id = "narrow-links"
 holder = "claude"
-instance = "6b474c1fc45c063d"
-session = "02778ca4583e"
-claimed_at = "2026-12-18T11:26:57+00:00"
-expires = "2026-12-18T19:26:57+00:00"
+instance = "3ae856a5a7194a73"
+session = "e4f7aebd668b"
+claimed_at = "2026-12-18T11:27:09+00:00"
+expires = "2026-12-18T19:27:09+00:00"
 owned_paths = []
 mechanisms = []
 base = "10ad154a8970007c8805469679ef1410080c724f"
