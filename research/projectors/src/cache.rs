@@ -69,6 +69,29 @@ impl Machine {
             store_buffer: 56,
         }
     }
+    /// The research VM's core: a Golden Cove-class Xeon guest with 48 KiB 12-way L1d and 2 MiB
+    /// 16-way L2 per core and 260 MiB of shared 20-way L3, as its kernel reports them,
+    /// non-inclusive. Latencies measured on the VM by `distillate probe` (random pointer chase,
+    /// 4 KiB pages; research/distillate/results/probe-vm.tsv): L1 1.55 ns, L2 5.0 ns (its flat
+    /// part, 64 KiB to 384 KiB; past 1 MiB the TLB adds up to 5 ns, which this model leaves
+    /// out), L3 50 ns, DRAM 170 ns; clock 3.5 GHz (dependent adds measured 3.4 to 3.7). 16 fill
+    /// buffers, 192-entry load and 114-entry store buffers (Golden Cove).
+    pub fn xeon_vm() -> Machine {
+        let ghz = 3.5;
+        Machine {
+            name: "research VM (Xeon)",
+            l1: Level { bytes: 48 << 10, ways: 12, latency: 1.55 * ghz },
+            l2: Level { bytes: 2 << 20, ways: 16, latency: 5.0 * ghz },
+            l3: Level { bytes: 260 << 20, ways: 20, latency: 50.0 * ghz },
+            inclusive_l3: false,
+            writeback_alloc: true,
+            dram_latency: 170.0 * ghz,
+            ghz,
+            fill_buffers: 16,
+            load_buffer: 192,
+            store_buffer: 114,
+        }
+    }
     /// The same caches as Valgrind's Cachegrind configured `--D1=32768,8,64 --LL=262144,4,64`
     /// (two levels, no L3): a check of this simulator against Cachegrind's on the same trace
     pub fn cachegrind_like(d1: Level, ll: Level) -> Machine {

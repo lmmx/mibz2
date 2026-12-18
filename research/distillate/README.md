@@ -161,3 +161,28 @@ turn: cold, each core's walk fills its own 21,400 lines from DRAM (13.4 MB in al
 figure, the rest being inclusive back-invalidation and set conflicts. **Ten walks fit the shared
 L3 together.** Whether ten *whole decodes* do is the question for 0.5.1 and 0.5.10 (step 5),
 since the front end's scratch is resident beside the walk's.
+
+## Step 4: latency, and a frozen out-of-sample test on the VM
+
+The latency projector's estimate is the memory system's time: loads at their level's latency,
+at most a stated number of L1 misses in flight (the fill buffers), two loads and a store a cycle.
+It leaves out every instruction that is not a load or a store, so it is a floor for compute-heavy
+code. **Resolution 8.5%**, the branch-alignment effect: estimates closer than that are not ranked.
+
+The i9 has no timing of the current walk in the evidence, so the estimate is first tested where
+the walk can be timed: on this VM, with a machine model whose latencies were **measured here
+before** any walk was timed. `distillate probe` ([`src/probe.rs`](src/probe.rs);
+[`results/probe-vm.tsv`](results/probe-vm.tsv)) measures the clock with a chain of dependent
+register adds (3.4–3.7 GHz; add-immediate chains are folded by this core's renamer and read
+10.5 GHz) and load-to-use latency with a random pointer chase: L1 1.55 ns to 48 KiB, L2 5.0 ns
+from 64 to 384 KiB rising to 10 ns at 1.5 MiB (TLB), L3 47–56 ns, DRAM 120–210 ns. The
+projector's `vm` machine takes these, and the kernel's reported geometry (48 KiB L1d, 2 MiB L2,
+260 MiB L3).
+
+**Frozen prediction** ([`results/prediction-vm-walk.tsv`](results/prediction-vm-walk.tsv),
+committed before the walk was timed): Open's settled walk, one worker, inputs warm, per block
+`max(t_mem, t_ins)`, where `t_mem` is the latency projector's estimate and `t_ins` the real walk's
+instructions (Lackey's count for block 85, 4.857 a record, scaled by each block's records) at
+four a cycle. Mean over the 233 Open blocks: `t_mem` 266.5 µs, `t_ins` 272.7 µs, **prediction
+275.7 µs**, no-overlap bound 539.1 µs. The span, the longest dependent chain, is 20–22 µs: on
+this machine the walk's links stay in L2 and the chase is throughput-, not latency-, bound.

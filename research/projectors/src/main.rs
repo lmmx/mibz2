@@ -5,7 +5,7 @@
 //!   projectors cache [OPTS] LOG...          where each access was served, per stage
 //!   projectors latency [OPTS] LOG...        work, span and an estimated time, per log
 //!
-//! OPTS: --machine i9|cg (cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
+//! OPTS: --machine i9|vm|cg (vm: the research VM; cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
 //!       --fill-buffers F (latency: misses in flight)   --only STAGE (that stage's records alone)
@@ -43,6 +43,7 @@ fn opts(a: &[String]) -> Opts {
             "--machine" => {
                 o.machine = match v().as_str() {
                     "i9" => Machine::i9_10900k(),
+                    "vm" => Machine::xeon_vm(),
                     "cg" => Machine::cachegrind_like(
                         cache::Level { bytes: 32768, ways: 8, latency: 1.0 },
                         cache::Level { bytes: 262_144, ways: 4, latency: 1.0 },

@@ -1,6 +1,8 @@
 //! Recorded distillates of mibz2 kernels.
 //!
 //!   distillate walk DUMP REF OUT.dstl [SOURCE]
+//!   distillate lackey LACKEY.log MARK0 MARK1 MARK2 OUT.dstl
+//!   distillate probe                      (this machine's clock and load latencies)
 //!
 //! Replays Open's settled walk (src/tour.rs, a recorded copy of the decoder's) on the inputs
 //! the recorder hook dumped (recorder/), checks it, and writes its access log in the `dstl 1`
@@ -12,12 +14,17 @@
 mod dump;
 mod lackey;
 mod log;
+mod probe;
 mod tour;
 
 use std::path::Path;
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
+    if a.len() == 2 && a[1] == "probe" {
+        probe::run();
+        return;
+    }
     if a.len() == 7 && a[1] == "lackey" {
         // distillate lackey LACKEY.log MARK0 MARK1 MARK2 OUT.dstl
         let m = |i: usize| u64::from_str_radix(a[i].trim_start_matches("0x"), 16).unwrap();
