@@ -202,6 +202,182 @@ class LedgerGitDiscoveryTests(unittest.TestCase):
             self.assertEqual(ledger.since_newest_prs(repo, ledger_path, "v0.5.14", "HEAD"), [])
 
 
+_HEADER = "\t".join(ledger.COLUMNS) + "\n"
+
+
+def _row(pr: int) -> str:
+    """One valid ledger row for ``pr``."""
+    return f"{pr}\t2026-12-13\tSpeeds up decoding.\tdefault\tnot measured\tPR #{pr}\n"
+
+
+class LedgerRequirePRTests(unittest.TestCase):
+    """``--require-pr``: a software PR's own merge result must carry its row (ledger-ci-check).
+
+    Frozen replays: #2616 (software change without a row) fails; #2605 + #2608 (two rows for
+    one PR) fails ``--check`` on the merge result; a docs-only PR passes even when the base
+    already carries an unrelated historical omission. Identity comes from the event, so the
+    GitHub test merge (subject ``Merge <head> into <base>``) and squash commits read alike.
+    """
+
+    def _repo(self, tmp: str) -> pathlib.Path:
+        """A base with one ledgered software PR (#1003) and one historical omission (#1004)."""
+        repo = _init_fixture_repo(pathlib.Path(tmp))
+        (repo / "ledger.tsv").write_text(_HEADER + _row(1003), encoding="utf-8")
+        _run_git(repo, "add", "ledger.tsv")
+        _run_git(repo, "commit", "-m", "frontier(ledger): record #1003 (#1005)")
+        return repo
+
+    def _branch(self, repo: pathlib.Path, files: dict[str, str]) -> str:
+        """Commit ``files`` on a PR branch from master; return to master; return the head."""
+        _run_git(repo, "checkout", "-q", "-b", "pr", "master")
+        for rel, text in files.items():
+            path = repo / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+            _run_git(repo, "add", rel)
+        _run_git(repo, "commit", "-m", "work on the PR")
+        head = _run_git(repo, "rev-parse", "HEAD")
+        _run_git(repo, "checkout", "-q", "master")
+        return head
+
+    def _test_merge(self, repo: pathlib.Path, head: str) -> None:
+        """Check out GitHub's PR test merge: base first parent, subject ``Merge X into Y``."""
+        base = _run_git(repo, "rev-parse", "HEAD")
+        _run_git(repo, "checkout", "-q", "--detach", base)
+        _run_git(repo, "merge", "--no-ff", "-q", "-m", f"Merge {head} into {base}", head)
+
+    def _require(self, repo: pathlib.Path, pr: int, *extra: str) -> int:
+        """Run the CLI as CI does, reading the checked-out ledger."""
+        return ledger.main(
+            [
+                "--require-pr",
+                str(pr),
+                "--repo",
+                str(repo),
+                "--ledger",
+                str(repo / "ledger.tsv"),
+                *extra,
+            ]
+        )
+
+    def test_software_pr_without_its_row_fails_on_github_merge_ref(self) -> None:
+        """Replay of #2616: src/ changes and no row for the event's PR number."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            head = self._branch(repo, {"src/lib.rs": "pub fn v() -> u32 { 2 }\n"})
+            self._test_merge(repo, head)
+            self.assertIn("Merge ", _run_git(repo, "log", "-1", "--format=%s"))
+            # The subject-based history scan cannot see this PR: the reason for event identity.
+            self.assertEqual(ledger.merged_software_prs(repo, "HEAD^1", "HEAD"), [])
+            self.assertEqual(self._require(repo, 2616), 1)
+            # A row for some other PR does not satisfy it.
+            paths, errs = ledger.require_pr_row(repo, repo / "ledger.tsv", 1003, "HEAD^1", "HEAD")
+            self.assertEqual(paths, ["src/lib.rs"])
+            self.assertEqual(errs, [])
+            self.assertEqual(self._require(repo, 2616, "--check"), 1)
+
+    def test_software_pr_with_its_own_row_passes(self) -> None:
+        """The same change with the PR's own row added on its branch passes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            head = self._branch(
+                repo,
+                {
+                    "src/lib.rs": "pub fn v() -> u32 { 2 }\n",
+                    "ledger.tsv": _HEADER + _row(1003) + _row(2616),
+                },
+            )
+            self._test_merge(repo, head)
+            self.assertEqual(self._require(repo, 2616, "--check"), 0)
+
+    def test_docs_only_pr_passes_despite_historical_omission(self) -> None:
+        """A docs-only PR is not charged for #1004's old omission, which --missing still sees."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            head = self._branch(repo, {"docs/note.md": "docs only\n"})
+            self._test_merge(repo, head)
+            self.assertEqual(self._require(repo, 2624, "--check"), 0)
+            missing = ledger.missing_prs(repo, repo / "ledger.tsv", "v0.5.14", "HEAD")
+            self.assertEqual([p.pr for p in missing], [1004])
+
+    def test_duplicate_row_on_merge_result_fails_check(self) -> None:
+        """Replay of #2605 + #2608: master already records PR 1775; the PR adds it again."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            (repo / "ledger.tsv").write_text(_HEADER + _row(1003) + _row(1775), encoding="utf-8")
+            _run_git(repo, "add", "ledger.tsv")
+            _run_git(repo, "commit", "-m", "frontier(ledger): record #1775 (#2605)")
+            # The PR branched before #2605 and appends its own #1775 row at the end.
+            _run_git(repo, "checkout", "-q", "-b", "pr", "HEAD^")
+            (repo / "ledger.tsv").write_text(
+                _HEADER + _row(1003) + _row(1775).replace("Speeds", "Moves"),
+                encoding="utf-8",
+            )
+            _run_git(repo, "add", "ledger.tsv")
+            _run_git(repo, "commit", "-m", "frontier(ledger): restate #1775")
+            head = _run_git(repo, "rev-parse", "HEAD")
+            _run_git(repo, "checkout", "-q", "master")
+            base = _run_git(repo, "rev-parse", "HEAD")
+            _run_git(repo, "checkout", "-q", "--detach", base)
+            proc = subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "merge",
+                    "--no-ff",
+                    "-q",
+                    "-m",
+                    f"Merge {head} into {base}",
+                    head,
+                ],
+                capture_output=True,
+                text=True,
+                env={
+                    "GIT_AUTHOR_NAME": "T",
+                    "GIT_AUTHOR_EMAIL": "t@e",
+                    "GIT_COMMITTER_NAME": "T",
+                    "GIT_COMMITTER_EMAIL": "t@e",
+                    "PATH": "/usr/local/bin:/usr/bin:/bin",
+                },
+            )
+            if proc.returncode != 0:
+                # Git saw the two rows as one conflicting hunk: resolve as a union, as the
+                # #2605/#2608 pair did on master.
+                (repo / "ledger.tsv").write_text(
+                    _HEADER + _row(1003) + _row(1775) + _row(1775).replace("Speeds", "Moves"),
+                    encoding="utf-8",
+                )
+                _run_git(repo, "add", "ledger.tsv")
+                _run_git(repo, "commit", "-q", "--no-edit")
+            joined = "\n".join(ledger.validate_ledger(repo / "ledger.tsv"))
+            self.assertIn("duplicate PR 1775", joined)
+            self.assertEqual(self._require(repo, 2608, "--check"), 1)
+            # No software path changed: the missing-row predicate itself is satisfied.
+            self.assertEqual(
+                ledger.require_pr_row(repo, repo / "ledger.tsv", 2608, "HEAD^1", "HEAD")[0], []
+            )
+
+    def test_squash_commit_needs_an_explicit_base(self) -> None:
+        """A single-parent (squash) target refuses without --base and is judged with one."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            (repo / "Cargo.toml").write_text('[package]\nname = "demo2"\n', encoding="utf-8")
+            _run_git(repo, "add", "Cargo.toml")
+            _run_git(repo, "commit", "-m", "perf: rename (#2700)")
+            self.assertEqual(self._require(repo, 2700), 1)  # not a merge: refuses, no guess
+            self.assertEqual(self._require(repo, 2700, "--base", "HEAD^"), 1)
+            with (repo / "ledger.tsv").open("a", encoding="utf-8") as fh:
+                fh.write(_row(2700))
+            self.assertEqual(self._require(repo, 2700, "--base", "HEAD^"), 0)
+
+    def test_rejects_non_positive_pr(self) -> None:
+        """A malformed event number is an error, not a pass."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = self._repo(tmp)
+            self.assertEqual(self._require(repo, 0, "--base", "HEAD^"), 1)
+
+
 class RealRepoLedgerTests(unittest.TestCase):
     """Verify the repository's own ``frontier/ledger.tsv`` against the frozen stop test."""
 
@@ -231,9 +407,12 @@ class RealRepoLedgerTests(unittest.TestCase):
 
         # Cross-check Cargo.toml: experimental research features remain off by default.
         cargo = tomllib.loads((REPO / "Cargo.toml").read_text(encoding="utf-8"))
-        self.assertEqual(cargo["features"]["default"], [])
+        # Only i9-adopted features may be defaults: out-scratch-flat since #3253.
+        adopted_defaults = {"out-scratch-flat"}
+        self.assertLessEqual(set(cargo["features"]["default"]), adopted_defaults)
         for feat in ("mtf-fold", "a6b-endpoint-redesign", "forward-anchor-lanes", "scan-oracle"):
             self.assertIn(feat, cargo["features"])
+            self.assertNotIn(feat, cargo["features"]["default"])
 
         # Completeness check against git history (when v0.5.14 is reachable).
         ref = ledger.resolve_ref(REPO)
