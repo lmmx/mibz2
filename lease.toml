@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Continue #3499. Does safe worker composition survive the deferred JCC-32B comparison and the shipped 0.5.31 direct placement when induction and collective wide-mask spelling exchange directly executable address codes instead of disjoint dictionaries? Eliminate short/LONG sealing and lookups jointly, with exact fallbacks, contrast stock and W_SPELL_V4, preserve the original H/I/S results and the delivery contract. No scheduler, production change or workstation spend."
 checkpoint = "research/worker-survival-safe-stack"
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
-released = false
+released = true
