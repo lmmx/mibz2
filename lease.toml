@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can pre-construction merging of runs that never split (Neon #4 fanout-1 zero-split thin-run pullback and Carbon #3 contained/bijective run-ribbon pre-welding, with 16-bit L2-resident edges when retained rows m < 65,536) reduce retained rows, per-block memory, and paid end-to-end BWT inverse + RLE1 + CRC32 CPU time on Wikidata and non-Wikidata corpora in both default and 32-byte branch-aligned builds against origin/master (4436c674), and how does it compose with placeholder-free/copy-free construction and backward construction?"
 checkpoint = "research/fanout1-unsplit-run-merge"
 base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
-released = false
+released = true
