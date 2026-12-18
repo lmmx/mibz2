@@ -1,0 +1,10 @@
+id = "fill-free-construction"
+holder = "claude-code"
+instance = "4f528cee795dc0b2"
+session = "c1763d15c1c2"
+claimed_at = "2026-12-18T11:24:50+00:00"
+expires = "2026-12-18T19:24:50+00:00"
+owned_paths = ["research/explorations/fill-free-construction/"]
+mechanisms = ["fill-free-construction-validity-epoch"]
+base = "2e84279f5e9a5a49127277e3f813238f97199195"
+released = false
