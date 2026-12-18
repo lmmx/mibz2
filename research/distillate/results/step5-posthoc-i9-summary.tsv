@@ -1,0 +1,9 @@
+# POST-HOC: step 5's CPU ratios with bench-distillate-i9's measured curve (results/i9-l3-curve.tsv) in the projectors; primary composition max(t_mem, t_ins).
+# measured and frozen projector: results/step5-comparison.tsv. Variants (i9/posthoc.py): l3 = --l3-ns read at the number of workers; l3dram = with --dram-ns too;
+# l3dram-rate = both read at 1 + (k-1)*293/530 busy cores (a decoding worker makes 55% of a probe loader's L3 references); l3dram-prefetch and prefetch add --prefetch stream.
+release	threads	workers	measured	lo	hi	frozen_projector	l3	l3dram	l3dram-rate	l3dram-prefetch	prefetch
+0.5.10	8	6 Open	0.9510	0.9464	0.9556	0.8783	0.8629	0.8546	0.8638	1.0017	1.0162
+0.5.10	10	7 Open	0.9064	0.8987	0.9142	0.8293	0.8362	0.8290	0.8261	0.9576	0.9842
+0.5.10	20	7 Open	0.9389	0.8970	0.9828	0.8288	0.8358	0.8286	0.8256	0.9575	0.9841
+0.5.1	10	10 lazy	1.1038	1.0881	1.1197	0.9711	1.0100	1.0515	0.9745	0.9958	0.9406
+0.5.1	20	10 lazy	1.2886	1.2190	1.3622	0.9374	0.9745	1.0141	0.9406	0.9610	0.9083

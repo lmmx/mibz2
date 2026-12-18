@@ -290,13 +290,112 @@ The other, how an L3 access is priced as cores are added, is a missing input: a 
 latency, which the next projector should take from a measured curve (latency against active
 cores, as `distillate probe` measures latency against size).
 
-No i9 counter run was registered: steps 1–5 did not need one, since the comparison is with
-measurements already in the evidence. The run that would settle point 2 is the one the
+No i9 counter run was registered for steps 1–5, which did not need one: the comparison is with
+measurements already in the evidence. The run below came later, at the owner's direction. The run that would settle point 2 is the one the
 performance model already lists: LLC misses per output byte for Open at 6 and 7 workers, before
 and after 0.5.10. The projector's numbers to score are frozen here: DRAM line fills per worker
 and block 31,635 / 44,585 at v0.5.9 and 8,128 / 16,308 at v0.5.10 (6 / 7 workers), 0 for one
 worker; a measured ratio far smaller than 4–5× would confirm that the i9's L3 retains more than
 LRU does.
+
+## The i9 run: step 5's frozen numbers scored, and the missing curve measured
+
+One recipe on the i9-10900K ([i9/](i9/README.md), `bench-distillate-i9`), predictions frozen at
+`05c92d65` before it ran, two builds (`default` and `jcc32`, the 32-byte branch alignment
+control; they agree on every verdict below). Bundle: evidence branch `a2850cc6`,
+`distillate-i9/run-20261218T105848Z.tar.gz`. Scored: [`results/i9-score.txt`](results/i9-score.txt).
+
+**1. The spill count is confirmed; its price is not.** The spill is LLC misses a decode at `n`
+workers less the same block alone, against step 5's DRAM fills. Every cell is "level
+confirmed" by the frozen rule, and every shape check holds:
+
+| default build | v0.5.9, 6 | v0.5.9, 7 | v0.5.10, 6 | v0.5.10, 7 |
+|---|--:|--:|--:|--:|
+| spill, LLC misses a decode | 35,380 | 55,930 | 8,003 | 16,020 |
+| frozen prediction | 31,635 | 44,585 | 8,128 | 16,308 |
+| ratio | 1.12 | 1.25 | 0.98 | 0.98 |
+| cycles a decode, millions (alone: 7.59 / 7.77) | 7.57 | 7.77 | 7.56 | 7.58 |
+| loads served by DRAM (predicted) | 315 (2,240) | 541 (3,329) | 90 (897) | 146 (1,887) |
+
+A lone worker misses 46–59 times a decode (prediction 0). So true LRU counted the i9's spill
+well. Step 5's point 2 ("LRU spills too cleanly") is answered: it does not, for these blocks.
+**The spill nearly costs nothing.** In cycles, a worker at six costs what it costs alone, and
+0.5.9 at seven costs 2.3% more, about 3 cycles a spilled line. The projector charged about 53
+([`results/i9-m1-cycles.tsv`](results/i9-m1-cycles.tsv)). Memory controller reads are about two thirds
+of the spill and writes under half, so the lines do go to DRAM and back. But six to thirteen
+times fewer loads wait for them than the model has: they come back ahead of demand. The decode's
+time rises 5–7% from one worker to six because the clock falls from 5.26 to 4.89 GHz, not because of
+memory. In isolation, warm, 0.5.10's kernel saves nothing at six workers and 38 µs (2.4%) at
+seven. The release measured 111 and 232 µs a block. **Most of 0.5.10's measured gain is not in
+the Open kernel's spill**, the term R4 and step 5 were built around. Two smaller findings: the
+projector's instruction floor (four a cycle) is half the real rate (1.8–2.0 instructions a
+cycle), so `max(t_mem, t_ins)` is half the measured decode time; and the run had no multiplexed
+counts.
+
+**2. L3 latency against busy cores** ([`results/i9-l3-curve.tsv`](results/i9-l3-curve.tsv)):
+`distillate load` keeps `k − 1` other cores chasing eight chains each through 1.5 MiB while
+`distillate probe` measures from core 0.
+
+| busy cores | 1 | 2 | 4 | 6 | 8 | 10 |
+|---|--:|--:|--:|--:|--:|--:|
+| clock, GHz | 5.29 | 5.29 | 4.99 | 4.89 | 4.89 | 4.88 |
+| 2 MiB (L3) median, ns | 11.02 | 11.30 | 11.91 | 12.92 | 15.64 | 24.55 |
+| ratio to 1 core (in cycles) | 1.00 | 1.02 | 1.08 (1.02) | 1.17 (1.08) | 1.42 (1.31) | **2.23 (2.05)** |
+| 64 MiB (DRAM) median, ns | 78.7 | 79.7 | 80.9 | 80.9 | 82.2 | 87.8 |
+
+L3 latency is flat to six busy cores and steep from eight to ten. DRAM latency hardly moves. The
+steep part is where 0.5.1 goes (eight lazy workers to ten), and its shape matches dead-ends row 88
+(task-clock +34% from 8 to 10 cores at unchanged misses). One caution: a probe loader makes
+about 530 M L3 references a second, an Open worker about 293 M.
+
+**3. The walk, timed** (233 Open blocks, the settled tour, minimum of 25):
+
+| | measured | predicted | ratio | ns a row (predicted) | with step 4's fixed cost |
+|---|--:|--:|--:|--:|--:|
+| 1 worker | 358.1 µs | 325.8 | 1.10 | 2.69 (3.19) | 0.96 |
+| 10 workers | 404.2 µs | 351.6 | 1.15 | 3.09 (3.35) | 1.02 |
+
+The level is 10–15% low, outside the 8.5% resolution, with correlation across blocks of
+0.99. The cause is the one step 4 found on the VM. The per-row slope is close (slightly high) and
+the projection misses a fixed cost of about 50 µs a block. The frozen secondary prediction carried
+that cost over from the VM (46 µs at the i9's clock) and lands within 4% at both worker counts.
+That fixed cost has now been seen on two machines. Ten workers cost 1.129 times one; predicted
+1.079.
+
+**Post hoc: the curve in the projectors, and 0.5.1's sign** (`i9/posthoc.py`; nothing here is a
+prediction). The rule fixed before the data applies the curve's ratio at the number of workers
+to the model's L3 (13.27 ns) and DRAM (80 ns) latencies (`--l3-ns`, `--dram-ns`). Step 5 reran in
+five variants ([`results/step5-posthoc-i9-summary.tsv`](results/step5-posthoc-i9-summary.tsv)):
+
+| CPU ratio | measured | frozen | L3 curve | + DRAM curve | both, rate-matched | both + prefetch |
+|---|--:|--:|--:|--:|--:|--:|
+| 0.5.10, 8 (6 Open) | 0.951 | 0.878 | 0.863 | 0.855 | 0.864 | 1.002 |
+| 0.5.10, 10 (7 Open) | 0.906 | 0.829 | 0.836 | 0.829 | 0.826 | 0.958 |
+| 0.5.10, 20 (7 Open) | 0.939 | 0.829 | 0.836 | 0.829 | 0.826 | 0.958 |
+| 0.5.1, 10 (10 lazy) | **1.104** | 0.971 | 1.010 | **1.052** | 0.975 | 0.996 |
+| 0.5.1, 20 (10 lazy) | **1.289** | 0.937 | 0.975 | **1.014** | 0.941 | 0.961 |
+
+- **0.5.1 gets the right sign only under the pre-set rule with both curves**: 1.052 and 1.014,
+  against measured 1.104 and 1.289. With the L3 curve alone, only the 10-thread case turns.
+- **That sign does not hold up.** The same rule, applied to measurement 3's walk, puts ten
+  workers at 621 µs a block against the measured 404
+  ([`results/i9-posthoc-walk.tsv`](results/i9-posthoc-walk.tsv)). It over-prices loaded L3 by
+  half. If the curve is read at the load a worker actually makes (rate-matched: busy cores
+  `1 + (k − 1) × 293/530`), 0.5.1 is back to the wrong sign. The probe measured the mechanism,
+  steep from eight cores to ten. But a curve indexed by core count cannot carry it to code whose
+  L3 traffic differs from the probe's. It needs the L3 request rate as its axis, and the lazy
+  kernel's own rate, which was not measured.
+- **0.5.10 is moved only by the prefetcher.** None of the latency curves narrows its 2–3×
+  over-prediction, since its workers sit on the flat part. Adding the stream prefetcher, the
+  mechanism measurement 1 found, brings the 10-thread ratio to 0.958 (measured 0.906) and loses
+  the 8-thread gain. Measurement 1 says the rest of the release's gain is not in this kernel.
+
+**What it says about R4 now.** The count half of the problem is solved: the distillate and LRU
+cache give the i9's spill to within 25%. The price half has three parts: a spilled line is
+mostly prefetched; L3 latency against load is steep only past eight cores; and 0.5.10's gain
+lies largely outside the Open kernel. The release model still gets 0.5.1 wrong. The next
+projector input is L3 request rate per worker (`llc_ref` a second, which perf counts), with the
+latency curve indexed by total request rate.
 
 ## First use: the cache-fit claims behind moonshot ideas 2, 4 and 5
 
@@ -326,6 +425,44 @@ LRU does.
 - **Neon 10, "workers under 350 KiB".** A worker's decode touches 1,751 KiB at master, 879 KiB
   of it the block's own output, which none of ideas 2, 4 or 5 removes. Ten workers' 17.5 MB fit
   the L3; twenty workers' 35 MB do not.
+
+## Second use: moonshot idea 1, "write output once", priced on the walk
+
+Idea 1 (2 MB pages prepared ahead, writes that bypass the cache, the checksum kept in registers;
+ranked first in docs/journal/2026-12-17-moonshots/) was priced with the existing what-if options
+alone, no i9 time and no new projector code ([`whatif_idea1.py`](whatif_idea1.py),
+[`results/whatif-idea1.tsv`](results/whatif-idea1.tsv), every Open block, one worker, warm):
+`--scale out=0/1` puts every access to the output buffer on one line, so writes cost nothing in
+the caches and rereads always hit L1 (the cache-side ceiling of the write path); `--only` without
+`settle` removes the 8 KiB settlement pass, as a checksum computed while spelling would.
+
+| mean a block | i9 model | VM model |
+|---|--:|--:|
+| walk memory time `t_mem`, as recorded | 325.8 µs | 269.0 µs |
+| output free in the caches | 276.0 (−49.7) | 231.0 (−38.1) |
+| settlement pass removed | 321.6 (−4.1) | 263.6 (−5.4) |
+| both | 272.5 (−53.3) | 226.0 (−43.0) |
+| `max(t_mem, t_ins)`, recorded → both | 325.8 → 272.5 | 277.7 → 259.6 |
+
+- **What it buys is not the fixed per-output-byte cost.** Step 4's VM test missed a fixed
+  ≈65 µs a block (46 µs at the i9's clock): instruction work per byte, which the write path does
+  not remove. The idea's saving on the i9 model is mostly a different cost: across blocks it is
+  0.27 ns a retained row plus 19 µs (correlation with rows 0.95, with output bytes 0.03; every
+  Open block writes about 900 KB). The output streams through the same 256 KiB L2 as the chase's
+  links table and evicts it; output that bypasses the cache leaves the links in L2. Only the
+  19 µs intercept is per output byte, about 40% of the fixed cost's size, and it is memory time,
+  not the instructions the fixed cost is made of.
+- **The checksum in registers is worth little on the walk's memory**: settlement rereads what
+  was just written, from L1 (4–5 µs). Its instruction saving is at most settlement's share of
+  the walk's records (4%, 9 µs of `t_ins` on the i9; a proxy, since its records are wide).
+- **Where the walk is instruction-bound (the VM), the idea moves it 7%** (277.7 → 259.6 µs, the
+  instruction proxy); on the i9 model, where it is memory-bound, 16% (325.8 → 272.5 µs), about
+  7% of a whole Open worker decode (≈720 µs, step 5). The i9 run does not settle which the i9
+  is. Its walk is within 10–15% of the memory-bound projection, but measurement 1 found the whole
+  decode at half the instruction rate the floor assumes.
+- **2 MB pages are not priced**: neither model has a TLB, and the faults and zeroing the idea
+  removes happen outside the walk's distillate (16% of v0.5.33's CPU is page faults, by the
+  moonshot page's ledger). The idea's larger claim rests there, not on the walk.
 
 ## Stretch
 
