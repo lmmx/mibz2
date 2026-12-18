@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can absent bits identify the source of a dense MTF output without moving bytes? Reserve future slots above the live end, extract a source by ordinal in a 64-bit occupancy word, append a head independently and price packing versus #3505 and the full strongest BzReader. Include LF composition only if the stage survives. No Open, scanner or spelling changes."
 checkpoint = "research/dated-mtf"
 base = "c3e05c85d9b837cd30aa11ef3946b9e283c995e6"
-released = false
+released = true
