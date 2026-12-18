@@ -7,4 +7,4 @@ expires = "2026-12-18T19:24:25+00:00"
 owned_paths = ["frontier/tools/swarm.py", "frontier/tools/health.py", "tests/test_swarm.py", "tests/test_health.py", "frontier/SWARM.md"]
 mechanisms = ["stopped-run-disposition-supersession"]
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
-released = false
+released = true
