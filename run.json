@@ -5,11 +5,11 @@
   "custodian": "d99f4d7dcab1f69e",
   "custody_deadline": "2026-12-18T23:22:34Z",
   "mode": "swarm",
-  "reason": "Peer 1 verified terminally retired (PR #3671 release-0-5-30 merged to 19dc3bc56169; depart --repo exit 0, single worktree, zero untracked/changed/stashes, hold released=true on origin, zero active clone procs, retired via native kill, clone preserved on disk). Peers 2-8 active. native archives=0; verified terminal retirements=1; outstanding custody=7",
+  "reason": "Peers 1 and 7 verified terminally retired (Peer 1: PR #3671 release-0-5-30 merged 19dc3bc56169; Peer 7: PR #3705 stranded-lease-recovery admission merged 7527a360f07b; both depart --repo exit 0, single worktree, zero untracked/changed/stashes, holds released=true on origin, zero active clone procs, retired via native kill, clones preserved on disk). Peers 2-6 and 8 active. native archives=0; verified terminal retirements=2; outstanding custody=6",
   "requested": 49,
   "started": 8,
   "started_at": "2026-12-18T21:22:34Z",
   "state": "active",
   "unarchived": 8,
-  "updated_at": "2026-12-18T21:36:01Z"
+  "updated_at": "2026-12-18T21:48:49Z"
 }
