@@ -131,9 +131,6 @@ pub fn lines(
 /// The pattern's filter (DESIGN.md, E1)
 struct Plan {
     p: Vec<u8>,
-    /// its distinct bytes, and each byte's slot among them (u8::MAX: not in the pattern)
-    alpha: Vec<u8>,
-    slot: [u8; 256],
     /// a block passes if any of these holds: every pattern in a conjunct occurs in `T'`
     any_of: Vec<Vec<Vec<u8>>>,
     /// a block of fewer rows is always decoded (it may decode to fewer than |P| - 1 bytes)
@@ -141,6 +138,10 @@ struct Plan {
     /// (a, b) with a = P[j-1], b = P[j], 1 <= j < |P|: a boundary whose left block may end in
     /// `a` and whose right block starts with `b` may hold a crossing occurrence
     pairs: Vec<u64>,
+    /// bytes of P[1..] (a block starting with one may end a crossing occurrence) and of
+    /// P[..|P|-1] (a block ending with one may start one)
+    later: [bool; 256],
+    earlier: [bool; 256],
 }
 
 impl Plan {
@@ -175,25 +176,25 @@ impl Plan {
             }
             v
         };
-        let mut alpha = p.to_vec();
-        alpha.sort_unstable();
-        alpha.dedup();
-        let mut slot = [u8::MAX; 256];
-        for (j, &c) in alpha.iter().enumerate() {
-            slot[c as usize] = j as u8;
-        }
         let mut pairs = vec![0u64; 1024];
         for w in p.windows(2) {
             let i = (w[0] as usize) << 8 | w[1] as usize;
             pairs[i >> 6] |= 1 << (i & 63);
         }
+        let (mut later, mut earlier) = ([false; 256], [false; 256]);
+        for &c in &p[1..] {
+            later[c as usize] = true;
+        }
+        for &c in &p[..p.len() - 1] {
+            earlier[c as usize] = true;
+        }
         Plan {
             p: p.to_vec(),
-            alpha,
-            slot,
             any_of,
             runt_rows: 2 * p.len() + 8,
             pairs,
+            later,
+            earlier,
         }
     }
 
@@ -211,28 +212,23 @@ impl Plan {
 
 // ---- one block's checkpoints ------------------------------------------------------------------
 
-/// Checkpoints over a block's run records for the pattern's bytes, and the facts a seam needs
+/// Checkpoints over a block's run records: every byte's count before each [`SNAP`]-record
+/// snapshot. One table serves the backward search, LF and Psi
 #[derive(Default)]
 struct Index {
-    /// each checkpoint's first row
-    row: Vec<u32>,
-    /// occurrences of alpha[j] before checkpoint k: occ[k * na + j]
-    occ: Vec<u32>,
-    na: usize,
     /// C[c]: rows of bytes below c
     cc: Vec<u32>,
-    run: Vec<u32>,
+    /// every byte's occurrences before each snapshot, and its first row
+    snaps: Vec<u32>,
+    snap_row: Vec<u32>,
 }
 
+/// Snapshot interval, in run records
+pub const SNAP: usize = 512;
+
 impl Index {
-    /// Builds the table, and returns L[orig_ptr] (`T'`'s last byte) and LF(orig_ptr)
-    fn build(&mut self, recs: &[u16], counts: &[u32; 256], plan: &Plan, orig_ptr: u32) -> (u8, u32) {
-        let na = plan.alpha.len();
-        self.na = na;
-        self.row.clear();
-        self.occ.clear();
-        self.run.clear();
-        self.run.resize(na, 0);
+    /// Builds the table
+    fn build(&mut self, recs: &[u16], counts: &[u32; 256]) {
         self.cc.clear();
         let mut acc = 0u32;
         for &c in counts.iter() {
@@ -240,37 +236,54 @@ impl Index {
             acc += c;
         }
         self.cc.push(acc);
+        self.snaps.clear();
+        self.snap_row.clear();
         let mut all = [0u32; 256];
         let mut r = 0u32;
-        let (mut last, mut lf) = (0u8, 0u32);
-        for (i, chunk) in recs.chunks(CK).enumerate() {
-            let _ = i;
-            self.row.push(r);
-            self.occ.extend_from_slice(&self.run);
+        for chunk in recs.chunks(SNAP) {
+            self.snap_row.push(r);
+            self.snaps.extend_from_slice(&all);
             for &x in chunk {
-                let (c, len) = ((x >> 8) as usize, u32::from(x & 0xff));
-                if r <= orig_ptr && orig_ptr < r + len {
-                    last = c as u8;
-                    lf = self.cc[c] + all[c] + (orig_ptr - r);
-                }
-                all[c] += len;
-                let s = plan.slot[c];
-                if s != u8::MAX {
-                    self.run[s as usize] += len;
-                }
+                let len = u32::from(x & 0xff);
+                all[(x >> 8) as usize] += len;
                 r += len;
             }
         }
-        (last, lf)
     }
 
-    /// Occurrences of byte `c` (slot `j`) in L[..i]
-    #[inline]
-    fn rank(&self, recs: &[u16], j: usize, c: u8, i: u32) -> u32 {
-        let k = self.row.partition_point(|&r| r <= i) - 1;
-        let mut r = self.row[k];
-        let mut acc = self.occ[k * self.na + j];
-        for &x in &recs[k * CK..] {
+    /// L[i]
+    fn at(&self, recs: &[u16], i: u32) -> u8 {
+        let k = self.snap_row.partition_point(|&r| r <= i) - 1;
+        let mut r = self.snap_row[k];
+        for &x in &recs[k * SNAP..] {
+            let len = u32::from(x & 0xff);
+            if i < r + len {
+                return (x >> 8) as u8;
+            }
+            r += len;
+        }
+        unreachable!("row {i} past the records")
+    }
+
+    /// Occurrences of `q` in `T'`, cyclically: backward search
+    fn count(&self, recs: &[u16], q: &[u8], n: u32) -> u32 {
+        let (mut lo, mut hi) = (0u32, n);
+        for &c in q.iter().rev() {
+            lo = self.cc[c as usize] + self.rank_any(recs, c, lo);
+            hi = self.cc[c as usize] + self.rank_any(recs, c, hi);
+            if lo >= hi {
+                return 0;
+            }
+        }
+        hi - lo
+    }
+
+    /// Occurrences of any byte `c` in L[..i] (from the 256-way snapshots)
+    fn rank_any(&self, recs: &[u16], c: u8, i: u32) -> u32 {
+        let k = self.snap_row.partition_point(|&r| r <= i) - 1;
+        let mut r = self.snap_row[k];
+        let mut acc = self.snaps[k * 256 + c as usize];
+        for &x in &recs[k * SNAP..] {
             if r >= i {
                 break;
             }
@@ -283,32 +296,57 @@ impl Index {
         acc
     }
 
-    /// L[i]
-    fn at(&self, recs: &[u16], i: u32) -> u8 {
-        let k = self.row.partition_point(|&r| r <= i) - 1;
-        let mut r = self.row[k];
-        for &x in &recs[k * CK..] {
+    /// The row of the `j`-th (from 0) occurrence of `c` in L
+    fn select(&self, recs: &[u16], c: u8, j: u32) -> u32 {
+        let col = |k: usize| self.snaps[k * 256 + c as usize];
+        let (mut lo, mut hi) = (0usize, self.snap_row.len());
+        while hi - lo > 1 {
+            let mid = (lo + hi) / 2;
+            if col(mid) <= j {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let (mut r, mut acc) = (self.snap_row[lo], col(lo));
+        for &x in &recs[lo * SNAP..] {
             let len = u32::from(x & 0xff);
-            if i < r + len {
-                return (x >> 8) as u8;
+            if (x >> 8) as u8 == c {
+                if acc + len > j {
+                    return r + (j - acc);
+                }
+                acc += len;
             }
             r += len;
         }
-        unreachable!("row {i} past the records")
+        unreachable!("select past the records")
     }
 
-    /// Occurrences of `q` (bytes of the pattern) in `T'`, cyclically: backward search
-    fn count(&self, recs: &[u16], plan: &Plan, q: &[u8], n: u32) -> u32 {
-        let (mut lo, mut hi) = (0u32, n);
-        for &c in q.iter().rev() {
-            let j = plan.slot[c as usize] as usize;
-            lo = self.cc[c as usize] + self.rank(recs, j, c, lo);
-            hi = self.cc[c as usize] + self.rank(recs, j, c, hi);
-            if lo >= hi {
-                return 0;
+    /// `T'`'s first `h` bytes, forward from `orig_ptr` by Psi
+    fn head(&self, recs: &[u16], orig_ptr: u32, h: usize, out: &mut Vec<u8>) {
+        out.clear();
+        let mut i = orig_ptr;
+        for t in 0..h {
+            let c = self.first(i);
+            out.push(c);
+            if t + 1 < h {
+                i = self.select(recs, c, i - self.cc[c as usize]);
             }
         }
-        hi - lo
+    }
+
+    /// `T'`'s last `h` bytes (in text order), backward from `orig_ptr` by LF
+    fn tail(&self, recs: &[u16], orig_ptr: u32, h: usize, out: &mut Vec<u8>) {
+        out.clear();
+        let mut i = orig_ptr;
+        for t in 0..h {
+            let c = self.at(recs, i);
+            out.push(c);
+            if t + 1 < h {
+                i = self.cc[c as usize] + self.rank_any(recs, c, i);
+            }
+        }
+        out.reverse();
     }
 
     /// F[i]: the byte whose rows hold row i
@@ -359,6 +397,7 @@ struct Done {
     dec: Option<Dec>,
     runt: bool,
     candidate: bool,
+    edges: Edges,
 }
 
 struct Worker {
@@ -393,7 +432,7 @@ impl Worker {
         plan: &Plan,
         opts: &Options,
         mode: Mode,
-    ) -> Result<(u8, [u8; 2], Option<Dec>, bool, bool), ErrorKind> {
+    ) -> Result<(u8, [u8; 2], Option<Dec>, bool, bool, Edges), ErrorKind> {
         let n = runs::front_compact(b, &mut self.runs, self.k)?;
         if b.orig_ptr as usize >= n {
             return Err(ErrorKind::BadOrigPtr);
@@ -403,24 +442,82 @@ impl Worker {
             let d = self.decode(b, plan, mode)?;
             let first = d.head.first().copied().unwrap_or(0);
             let l = d.tail.last().copied().unwrap_or(0);
-            return Ok((first, [l, l], Some(d), runt, false));
+            return Ok((first, [l, l], Some(d), runt, false, Edges::default()));
         }
         let (recs, counts) = self.runs.records_and_counts();
-        let (last, lf) = self.index.build(recs, counts, plan, b.orig_ptr);
+        self.index.build(recs, counts);
         let first = self.index.first(b.orig_ptr);
+        let last = self.index.at(recs, b.orig_ptr);
+        let lf = self.index.cc[last as usize] + self.index.rank_any(recs, last, b.orig_ptr);
         let last2 = self.index.at(recs, lf);
         let n32 = n as u32;
         let candidate = plan.any_of.iter().any(|conj| {
             conj.iter()
-                .all(|q| self.index.count(recs, plan, q, n32) > 0)
+                .all(|q| self.index.count(recs, q, n32) > 0)
         });
+        // a seam's exact bytes, where this block's edge could take part in one
+        let m = plan.p.len() - 1;
+        let mut edges = Edges::default();
+        if !candidate && m > 0 {
+            if plan.later[first as usize] {
+                let mut t = Vec::new();
+                self.index.head(recs, b.orig_ptr, m + m / 4 + 5, &mut t);
+                edges.head = Some(rle1_head(&t, m));
+            }
+            if plan.earlier[last as usize] || plan.earlier[last2 as usize] {
+                let mut t = Vec::new();
+                self.index.tail(recs, b.orig_ptr, m + 4, &mut t);
+                // no four equal bytes in the window: none of the last m is a count byte
+                if !t.windows(4).any(|w| w.iter().all(|&x| x == w[0])) {
+                    edges.tail = Some(t[4..].to_vec());
+                }
+            }
+        }
         let dec = if candidate {
             Some(self.decode(b, plan, mode)?)
         } else {
             None
         };
-        Ok((first, [last, last2], dec, false, candidate))
+        Ok((first, [last, last2], dec, false, candidate, edges))
     }
+}
+
+/// A filtered block's exact output edges, where they were needed and are certain
+#[derive(Default)]
+struct Edges {
+    /// its first |P| - 1 output bytes
+    head: Option<Vec<u8>>,
+    /// its last |P| - 1 output bytes
+    tail: Option<Vec<u8>>,
+}
+
+/// The first `m` output bytes of a block whose `T'` begins with `t` (RLE1 undone forward: a
+/// block's RLE1 starts afresh, so the parse is certain)
+fn rle1_head(t: &[u8], m: usize) -> Vec<u8> {
+    let mut out = Vec::with_capacity(m);
+    let (mut prev, mut same) = (None, 0usize);
+    let mut i = 0;
+    while out.len() < m && i < t.len() {
+        let c = t[i];
+        i += 1;
+        if same == 4 {
+            let p = prev.unwrap();
+            out.extend(std::iter::repeat(p).take(c as usize));
+            prev = None;
+            same = 0;
+            continue;
+        }
+        if Some(c) == prev {
+            same += 1;
+        } else {
+            prev = Some(c);
+            same = 1;
+        }
+        out.push(c);
+    }
+    assert!(out.len() >= m, "rle1_head: too few bytes extracted");
+    out.truncate(m);
+    out
 }
 
 /// Occurrence starts of `p` in `h`, overlapping ones included
@@ -489,6 +586,7 @@ struct Cur {
     first: u8,
     last: [u8; 2],
     dec: Option<Dec>,
+    edges: Edges,
     /// exact output bytes just before this block (each with its block), where an occurrence
     /// crossing into this block may have started there
     ctx: Vec<(u8, u64)>,
@@ -545,43 +643,64 @@ impl Merge<'_, '_> {
         if !self.plan.seam(last, first) {
             return Ok(());
         }
-        if c.dec.is_none() || n.dec.is_none() {
+        // exact bytes on both sides, from the BWT where a block was not decoded; a decode only
+        // where they are not certain
+        let exact = (c.dec.is_some() || c.edges.tail.is_some()) && (n.dec.is_some() || n.edges.head.is_some());
+        if !exact {
             self.stats.seam_decodes += u64::from(c.dec.is_none()) + u64::from(n.dec.is_none());
+            self.ensure(c)?;
+            self.ensure(n)?;
         }
-        self.ensure(c)?;
-        self.ensure(n)?;
-        let (cd, nd) = (c.dec.as_ref().unwrap(), n.dec.as_ref().unwrap());
-        // the left context: what came before `c` where it may matter, then `c`'s tail
-        let mut left: Vec<(u8, u64, u32)> = Vec::new();
-        if cd.len < m {
-            left.extend(c.ctx.iter().map(|&(b, i)| (b, i, u32::MAX)));
+        let mut left = self.left(c);
+        let head: &[u8] = match &n.dec {
+            Some(d) => &d.head,
+            None => n.edges.head.as_deref().unwrap(),
+        };
+        let mut found = crossings(&self.plan.p, &left, head);
+        if !found.is_empty() && self.mode == Mode::Lines && c.dec.is_none() {
+            // a crossing occurrence starts in a block not held: its line needs the block
+            self.stats.line_decodes += 1;
+            self.ensure(c)?;
+            left = self.left(c);
+            found = crossings(&self.plan.p, &left, head);
         }
-        let off = cd.len - cd.tail.len();
-        left.extend(cd.tail.iter().enumerate().map(|(j, &b)| (b, c.index, (off + j) as u32)));
-        if left.len() > m {
-            left.drain(..left.len() - m);
-        }
-        let p = &self.plan.p;
-        let a = left.len();
-        for s in 0..a {
-            let need = p.len() - (a - s);
-            if need == 0 || need > nd.head.len() {
-                continue;
-            }
-            if left[s..].iter().map(|x| x.0).eq(p[..a - s].iter().copied()) && nd.head[..need] == p[a - s..] {
-                let (_, blk, o) = left[s];
-                (self.emit)(Emit::Count(blk, 1));
-                if self.mode == Mode::Lines {
-                    if blk == c.index {
-                        c.extra.push(o);
-                    } else {
-                        self.in_match = true;
-                    }
+        for s in found {
+            let (_, blk, o) = left[s];
+            (self.emit)(Emit::Count(blk, 1));
+            if self.mode == Mode::Lines {
+                if blk == c.index {
+                    c.extra.push(o);
+                } else {
+                    self.in_match = true;
                 }
             }
         }
         n.ctx = left.iter().map(|&(b, i, _)| (b, i)).collect();
         Ok(())
+    }
+
+    /// The exact bytes before the boundary after `c` that a crossing occurrence may start in,
+    /// each with its block and its offset there (u32::MAX: not known, the block not held)
+    fn left(&self, c: &Cur) -> Vec<(u8, u64, u32)> {
+        let m = self.plan.p.len() - 1;
+        let mut left: Vec<(u8, u64, u32)> = Vec::new();
+        match &c.dec {
+            Some(cd) => {
+                if cd.len < m {
+                    left.extend(c.ctx.iter().map(|&(b, i)| (b, i, u32::MAX)));
+                }
+                let off = cd.len - cd.tail.len();
+                left.extend(cd.tail.iter().enumerate().map(|(j, &b)| (b, c.index, (off + j) as u32)));
+            }
+            None => {
+                let t = c.edges.tail.as_ref().unwrap();
+                left.extend(t.iter().map(|&b| (b, c.index, u32::MAX)));
+            }
+        }
+        if left.len() > m {
+            left.drain(..left.len() - m);
+        }
+        left
     }
 
     /// A block whose boundaries are resolved: counted, or its lines given out
@@ -675,6 +794,20 @@ impl Merge<'_, '_> {
     }
 }
 
+/// Starts (in `left`) of occurrences of `p` that begin in `left` and end in `head`
+fn crossings(p: &[u8], left: &[(u8, u64, u32)], head: &[u8]) -> Vec<usize> {
+    let a = left.len();
+    (0..a)
+        .filter(|&s| {
+            let need = p.len() - (a - s);
+            need > 0
+                && need <= head.len()
+                && left[s..].iter().map(|x| x.0).eq(p[..a - s].iter().copied())
+                && head[..need] == p[a - s..]
+        })
+        .collect()
+}
+
 /// Feeds the merge the blocks in order
 struct Order<'a, 'b, 'e> {
     merge: &'b mut Merge<'a, 'e>,
@@ -695,6 +828,7 @@ impl Order<'_, '_, '_> {
             first: d.first,
             last: d.last,
             dec: d.dec,
+            edges: d.edges,
             ctx: Vec::new(),
             extra: Vec::new(),
         };
@@ -851,7 +985,7 @@ fn serial_route(
                     if stop_ref.load(Ordering::Relaxed) {
                         return;
                     }
-                    let r = w.block(&b, plan, opts, mode).map(|(first, last, dec, runt, candidate)| Done {
+                    let r = w.block(&b, plan, opts, mode).map(|(first, last, dec, runt, candidate, edges)| Done {
                         index,
                         bit,
                         end,
@@ -862,6 +996,7 @@ fn serial_route(
                         dec,
                         runt,
                         candidate,
+                        edges,
                     });
                     let _ = spent_tx.send(b.syms);
                     if res_tx.send(Msg::Block(index, bit, r)).is_err() {
@@ -978,7 +1113,7 @@ fn pooled_route(
                                 // (an error here: the chain falls back, and the serial route
                                 // reports production's)
                                 let r = w.block(&b, plan, opts, mode).ok().map(
-                                    |(first, last, dec, runt, candidate)| Done {
+                                    |(first, last, dec, runt, candidate, edges)| Done {
                                         index: 0,
                                         bit,
                                         end,
@@ -989,6 +1124,7 @@ fn pooled_route(
                                         dec,
                                         runt,
                                         candidate,
+                                        edges,
                                     },
                                 );
                                 syms = b.syms;
