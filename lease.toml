@@ -7,4 +7,4 @@ expires = "2026-12-18T19:23:52+00:00"
 owned_paths = ["research/explorations/consume-in-worker-cache/"]
 mechanisms = ["per-block-consumer-callback-in-worker-cache"]
 base = "2e84279f5e9a5a49127277e3f813238f97199195"
-released = false
+released = true
