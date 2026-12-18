@@ -1,0 +1,37 @@
+=== Deterministic Valgrind Callgrind (I1=32KiB, D1=32KiB, LL=20MiB, branch-sim=yes) pin 8a1da853a4bd057fa55f8cad2f37080796a9653b ===
+random.bz2 | S0_stock | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+random.bz2 | S0_stock | summary: 164428858 15851295 11666524 2307 273302 145208 2207 112656 21821 17775435 190766 9188 378
+random.bz2 | D11g_adaptive_1lane_g | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+random.bz2 | D11g_adaptive_1lane_g | summary: 172051735 17632135 9057739 2247 214164 161839 2164 112655 22293 15432172 595899 1198 376
+random.bz2 | D8_direct_2lane_unp | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+random.bz2 | D8_direct_2lane_unp | summary: 375234009 61438714 32833463 2627 561890 348950 2368 112666 68833 49990310 1164278 1566 387
+random.bz2 | D9_direct_2lane_paid | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+random.bz2 | D9_direct_2lane_paid | summary: 190462654 31137221 16507045 2431 338962 176665 2304 112666 36713 25256409 585809 1257 382
+records.bz2 | S0_stock | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+records.bz2 | S0_stock | summary: 202528700 20004129 14538916 2249 348247 179485 2140 151553 22236 22100337 284760 10827 378
+records.bz2 | D11g_adaptive_1lane_g | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+records.bz2 | D11g_adaptive_1lane_g | summary: 197728666 21982359 19102340 2170 239797 194795 2086 151552 22709 22360653 457194 1238 376
+records.bz2 | D8_direct_2lane_unp | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+records.bz2 | D8_direct_2lane_unp | summary: 505407116 86275118 57647622 2497 753706 416511 2321 151564 68837 54801441 2223353 1662 387
+records.bz2 | D9_direct_2lane_paid | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+records.bz2 | D9_direct_2lane_paid | summary: 256449501 43673300 28914645 2362 466144 210499 2256 151564 37828 27721455 1115378 1306 382
+text.bz2 | S0_stock | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+text.bz2 | S0_stock | summary: 69207124 8200778 6110926 2300 133391 101693 2203 38912 14449 8326025 287345 6588 375
+text.bz2 | D11g_adaptive_1lane_g | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+text.bz2 | D11g_adaptive_1lane_g | summary: 69171004 8079340 6106297 2327 129182 103458 2199 38916 16455 8454875 287374 6569 375
+text.bz2 | D8_direct_2lane_unp | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+text.bz2 | D8_direct_2lane_unp | summary: 192344484 39582977 23502372 2650 812159 239551 2362 38923 51712 23829183 1159799 1746 386
+text.bz2 | D9_direct_2lane_paid | events: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw Bc Bcm Bi Bim
+text.bz2 | D9_direct_2lane_paid | summary: 97085844 19770985 11627295 2389 422739 118647 2295 38923 27873 11848474 583308 1350 381
+=== Non-mibz2 vzeroupper verification ===
+      7 00000000000aa3a0 <speculative_offset_huff_and_gated_build::finder::find_avx2_5n_64b_inner>:
+      1 00000000000c4740 <mibz2::bwt::reverse_copy_avx2>:
+      1 00000000000c4be0 <mibz2::runs::fill_avx2_trusted>:
+      3 00000000000c4d30 <mibz2::runs::front_avx2_u8>:
+      6 00000000000c5c20 <mibz2::mtf::mtf_avx2_compact>:
+      2 00000000000fbdb0 <mibz2::mtf::mtf_avx2>:
+      3 00000000000fc270 <mibz2::runs::front_avx2>:
+      4    c3ca2:	e8 89 90 ff ff       	call   bcd30 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+      1    c4b9b:	e8 90 81 ff ff       	call   bcd30 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+      1    c5bca:	e8 61 71 ff ff       	call   bcd30 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+      1    fd158:	e8 d3 fb fb ff       	call   bcd30 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>

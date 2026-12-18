@@ -61,7 +61,7 @@ definition of green. Release preflight and recalibration remain atomic and claim
 **Completion row** (claim `admission-completion-deadlock`; owner direction 13 December 2026:
 admission control regulates the creation of new obligations, not the completion of existing
 ones). The same investigation lease, original or re-acquired after its producer departed, may
-own `bench/workstation-queue.txt` exclusively for exactly one row: `claim PROGRAMME
+reserve one append to `bench/workstation-queue.txt` by recipe: `claim PROGRAMME
 --investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID`, or `renew ID
 --session S --queue-row ...` for a live lease. Acquisition verifies, from origin, that the
 recipe is registered for that investigation (a plan here declaring it, which the plan at `SHA`
@@ -73,13 +73,17 @@ investigation's hold history; the producer's self-review is ineligible), that no
 `run-receipt/RECIPE/SHA` tombstone exists, that master's queue neither lists the recipe nor
 has a row for the investigation, and that the recipe never had a row in master's queue history
 (a run set ready through the standing route leaves no receipt tag; queueing it again is a repeat,
-an ordinary new obligation). The queue path then joins the lease's owned paths (any other
-live queue owner conflicts both ways), and the lease records `queue_row`, `queue_pin`,
+an ordinary new obligation). Since 15 December 2026, the admission epoch protects a logical
+`bench/workstation-queue.rows/RECIPE` key. Distinct reviewed appends can coexist with each
+other and a versioned release. Existing broad maintenance locks, flags, legacy whole-file
+grants, the same investigation or recipe and release recipes remain exclusive. No row file
+is executed or written. Follow [reconciliation](../../frontier/OPERATIONS.md#concurrent-workstation-submissions)
+for the queue-only PR. The lease records `queue_row`, `queue_pin`,
 `queue_pr`, `queue_review`, `queue_registration` and `queue_granted_at`. The grant ends six hours
 after `queue_granted_at`: no renewal, and no repeated `--queue-row` for the same row, extends the
-lease past that bound. A plain renewal once master's queue lists the row drops the queue path and
+lease past that bound. A plain renewal once master's queue lists the row drops the row key and
 every `queue_*` field, so the investigation continues as an ordinary lease. If the row has not
-landed by the bound, the whole lease lapses there and the queue file is free; continuing needs a
+landed by the bound, the whole lease lapses there and its recipe key is free; continuing needs a
 fresh acquisition through `claim PROGRAMME --investigation SLUG`, with every check above made
 again (each grant is bounded; a fresh one starts its own six hours).
 No claim is opened and `max_open_claims` is not read; quiet/drain, flags, the live-hold budget

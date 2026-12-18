@@ -1,0 +1,21 @@
+id = "performance-model"
+title = "Performance model reconstructed from the releases: counts, machine parameters and prices that judge a change before it is built"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "done"
+owned_paths = ["research/performance-model/", "docs/journal/2026-12-17-performance-model/"]
+mechanisms = ["release-reconstructed-performance-model"]
+needs_louis = ""
+question = """
+Owner direction, 17 December 2026 (docs/journal/2026-12-17-performance-model-proposal.md, 49dd034a). Can one small model take a block's counts (retained rows, strips, table and scratch bytes, dependent loads and chains, lanes, workers, kernel chosen) plus machine parameters (caches, loads in flight, the bottleneck share kappa) and priced terms, and say faster / slower / no clear change at each thread count, with a reason, for the six releases of the proposal's section 6 (0.5.1, 0.5.10, 0.5.22, 0.5.23, 0.5.26, 0.5.28)? Counts come from each release built from its tag and instrumented on the pinned Wikidata file, with byte-identical output. Predictions are committed before comparison with releases.tsv. Only if the six are explained without a per-release special term: replay the dead ends and gains in order (section 7), and commit a forward prediction for idea 4 of docs/journal/2026-12-17-neon-moonshots.md before it is built.
+"""
+why = """
+The design knowledge that perf counters and ablations earned is scattered across the journal, probes and dead-ends.tsv, so readers rediscover it by profiling. A model that can fail gives new ideas a dry run and chooses the theta that PROOF-PROGRAMME section 5.9 asks for.
+"""
+stop_test = """
+Frozen before counting: stop and write up why if one small model cannot account for the six releases' faster / no clear change / slower cells at 1, 4, 8, 10 and 20 threads, or needs a special term for each. Prices from different machines stay separate; no estimate mixes VM and i9 figures without saying so. No model revision after a miss is called a prediction; every revision is logged with what prompted it. No src/ changes and no i9 runs; instrumentation lives only in per-release worktrees outside the repository's history.
+"""
+done_when = "research/performance-model/ holds the inventory, the six releases' counts, the model as code with a README marking every term proved, counted, assumed or measured, the committed predictions and their comparison with every miss reported, section 7 if the six pass, a committed idea-4 forward prediction, and a journal entry that opens with whether the model works."
+premises = ["docs/journal/2026-12-17-performance-model-proposal.md", "docs/journal/2026-12-17-performance-model-proposal/releases.tsv", "frontier/dead-ends.tsv"]

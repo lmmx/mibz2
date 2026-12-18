@@ -1,0 +1,17 @@
+# First use: cache-fit claims behind the 17 December moonshot ranking's ideas 2, 4 and 5. Projectors at this branch; i9 model, one worker, warm (--passes 2) unless stated.
+idea	claim	quantity	value	source
+4	edges fit L2 after the cut	walk memory time per retained row, 32-bit links, slope over 233 blocks	3.16 ns	sweep latency --machine i9 --passes 2 (corr with m 0.996)
+4	edges fit L2 after the cut	walk memory time per retained row, 16-bit links (--scale links=1/2)	2.96 ns	same, links scaled
+4	edges fit L2 after the cut	16-bit links at unchanged rows, mean saving	51.0 us a block	329.0 -> 278.0 us
+4	edges fit L2 after the cut	block 47 (65,112 rows, the cut's size): chase loads served by L3, 32-bit -> 16-bit	17,354 -> 5,200	7% of chase loads still reach L3
+4	edges fit L2 after the cut	block 47 walk memory time, 32-bit -> 16-bit	175.3 -> 138.3 us	
+4	walk time saved	at the idea's census (rows -38.7%; 16-bit on the 143 blocks then under 65,536)	164.1 us a block	139.4 from rows, 24.7 from 16-bit; frozen v1 304, v2 81 (7508b951)
+4	walk time saved	at the build's cut (rows -15% / -22%, #3654)	54.6 / 80.9 us a block	construction growth (strips x1.6-3.4) not priced
+4	each block fits one core's cache	walk's reused state besides the output, block 85	links 398 KiB + code pages 205 KiB + spelling 55 KiB	footprint-block85.tsv; about 6 bytes a row + 57 KiB
+4	each block fits one core's cache	same after the cut, median block (62.5k rows, 16-bit) / mean block (69.9k rows, 32-bit)	about 307 / 476 KiB	above the 256 KiB L2 either way
+2,5	construction fits L1/L2 after the change	construction (front) of the real decoder at 9a5bb2f5, block 85: footprint	1,733 KiB	Lackey, --only front
+2,5	construction fits L1/L2 after the change	front: line misses of a fully associative LRU at 32 KiB / 256 KiB / 2 MiB (= first touches)	2.08% / 1.35% / 0.74%	median reuse 0 lines, p90 8 lines
+2,5	construction fits L1/L2 after the change	front: loads / stores	1.45M / 2.24M	stores are 61% of accesses
+2,5	construction fits L1/L2 after the change	front memory time warm / instruction floor (8.1M at 4 a cycle)	526 / 413 us	
+all	workers under 350 KiB (Neon 10)	whole worker decode (front + walk), block 85, master	1,751 KiB	output 879 KiB of it; 10 workers 17.5 MB, 20 workers 35 MB against a 20 MiB L3
+all	workers under 350 KiB (Neon 10)	front + walk line misses at 350 KiB / first touches	1.84% / 0.58%	

@@ -1,0 +1,36 @@
+id = "narrow-links"
+title = "Sixteen-bit links on blocks under 65,536 retained rows, 32-bit otherwise"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 3
+status = "idea"
+owned_paths = ["research/explorations/narrow-links/"]
+mechanisms = ["u16-links-under-65536-rows"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (tier 2; Neon round 1 A2, #3661 a5). Use 16-bit links on blocks whose retained rows m < 65,536 (the owner's count: about 143 of the 233 Open Wikidata blocks) and 32-bit otherwise, with no change to m or the dictionary. Projected walk gain 13-17%, roughly 6-8% of a whole decode (Neon A2: links at 1/2 scale, -12.9% walk at one worker, -25.7% at 10 workers, provisional; #3661 a5: three-byte links -6.2%).
+Census first, before building: the retained-row distribution over all 233 Open blocks at the claim's pin, and what a link must address. Neon A2 reports that 232 of 233 blocks need 17-18 bits for `next` alone, which conflicts with 143 eligible blocks; settle which quantity bounds a link (m, or a wider index) and how many blocks qualify. Project the whole-decode gain from the qualifying share before timing.
+
+Sources: docs/journal/2026-12-18-performance-interface-and-ideation.md; docs/journal/2026-12-18-projected-ideas/README.md and research/explorations/projected-ideas/ (#3661, its findings.tsv and results/); docs/journal/2026-12-18-neon-projected-ideas.md (Neon round 1, 9a82fd24) and docs/journal/2026-12-18-neon-projected-ideas-round2.md (Neon round 2, 7b11dec2); research/distillate/README.md, research/projectors/README.md, research/distillate/i9/README.md (#3660).
+"""
+why = """
+Links cost 4.0 bytes a retained row and overflow the 256 KiB L2 on 232 of 233 blocks; halving them is the only link-width cut that might bring the walk's table under L2, and it composes with wide-lane-chase.
+"""
+stop_test = """
+Kill rule (owner, frozen here): kill if the whole-decode gain is under the 8.5% floor (both builds). Kill without building if the census and projection put it under the floor on the qualifying blocks (the prior projection, 6-8%, is already under it alone; record the composed figure with wide-lane-chase if both exist). Nearest dead ends: fanout1-unsplit-run-merge (#3654, STOP: 16-bit edges came only with run merging, 7.65x dictionary blowup), packed-u16-link node layouts in induction (row 69: RMW on the serial chase path regressed +8..+10 ms) and the u16 literal destination census (row 94). What is new: width chosen per block from m, unchanged m and dictionary, plain u16 loads (no packing or RMW).
+
+Prototype rules (owner direction, 18 December 2026), frozen with this claim:
+(R1) Exploratory record only. Build in research/explorations/narrow-links/ on copied kernels, or on a branch; no src/ change on master, no production gate touched. A prototype does not qualify a production change; a separate claim does that later.
+(R2) Freeze a prediction in a commit before measuring, using the projectors (research/projectors: footprint, cache, latency, compute) wherever they can express the change; state which properties the projectors cannot see (emission order, register pressure, exactness of a changed deliverable) and check each one explicitly.
+(R3) Exact output against libbzip2 on Wikidata x4 and text_x4, plus the malformed-input suite (truncated, bit-flipped and CRC-corrupted streams give the same error class as the shipped decoder) because this touches decoding.
+(R4) Measure on the VM with the default build and a 32-byte-aligned build (RUSTFLAGS='-C llvm-args=-x86-branches-within-32B-boundaries'). A difference under the 8.5% branch-alignment floor is not a win, in either build.
+(R5) Report instructions per output byte (Cachegrind Ir) beside time; about 13 per byte today (11.55M Ir on Wikidata block 85, Neon round 2 section 1). 10 GB/s probably needs fewer.
+(R6) If the VM result clears the kill rule, add a short i9 recipe to the workstation queue with an `expect=` estimate, following frontier/OPERATIONS.md (workstation recipes, standing authorisation). If bench-distillate-i9 (#3660, ready/bench-distillate-i9 at 1a707240, held under cache-distillate) has not run by then, combine with it through that claim's holder rather than queue a second run.
+(R7) No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index. No gating by CPU model name: any hardware dependence comes from measured properties, never a string match.
+(R8) Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+The research VM has 4 vCPUs, 2 MiB L2 per core and a very large L3, and no hardware performance counters: it cannot show the i9's 7-10 worker L3 regime. Where a kill rule is stated at 7-10 workers, the VM stage screens (exactness, 1 and 4 workers, frozen projection at 7 and 10 on the i9 model) and the stated rule is decided on the i9; a VM regression beyond the floor at 1 or 4 workers kills early.
+"""
+done_when = "research/explorations/narrow-links/ holds the census, the frozen projection, and either a kill on paper with numbers or a prototype with VM timing in both builds, exactness and Ir per output byte; a dead-ends row or an i9 recipe read back; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-18-projected-ideas/README.md", "docs/journal/2026-12-18-neon-projected-ideas.md", "docs/journal/2026-12-18-neon-projected-ideas-round2.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/dead-ends.tsv", "research/explorations/projected-ideas/results/walk-screen.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3654", "frontier/claims/wide-lane-chase.toml"]

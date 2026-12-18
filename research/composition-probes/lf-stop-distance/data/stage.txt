@@ -1,0 +1,4 @@
+52 blocks 46446953 rows, output and table verified
+43 blocks 38400003 rows, output and table verified
+36 blocks 32000007 rows, output and table verified
+431 blocks 209706557 rows, output and table verified

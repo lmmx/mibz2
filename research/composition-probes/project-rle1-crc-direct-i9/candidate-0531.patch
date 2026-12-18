@@ -1,0 +1,2770 @@
+diff --git a/src/bwt.rs b/src/bwt.rs
+index 0ee71ca..0d5216b 100644
+--- a/src/bwt.rs
++++ b/src/bwt.rs
+@@ -141,6 +141,19 @@ pub trait InverseBwt: Default + Send {
+         let _ = (r, n, orig_ptr, out, k);
+         unreachable!("invert_runs on a kernel that doesn't read runs");
+     }
++
++    /// Invert `r` into an owned buffer, optionally completing RLE1 and returning the block CRC-32.
++    fn invert_runs_settled(
++        &mut self,
++        r: &crate::runs::Runs,
++        n: usize,
++        orig_ptr: u32,
++        out: &mut Vec<u8>,
++        k: crate::Kernels,
++        _rle_runs: &mut Vec<crate::rle::Run>,
++    ) -> (bool, Option<u32>) {
++        (self.invert_runs(r, n, orig_ptr, out, k), None)
++    }
+ }
+ 
+ /// The plain walk: one chain of dependent loads (lbzip2's and libbzip2's)
+diff --git a/src/lib.rs b/src/lib.rs
+index a8a19f7..317d6e0 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -790,7 +790,7 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+             n as u64,
+             trace::UNREAD,
+         );
+-        let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
++        let (done, settled_crc) = s.inverse.invert_runs_settled(&s.runs, n, orig_ptr, &mut out, k, &mut s.rle_runs);
+         #[cfg(feature = "trace")]
+         trace::mark(trace::Kind::InvertEnd, trace::NONE);
+         if !done {
+@@ -825,7 +825,10 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
+         ideal::rle1::count_executed();
+         #[cfg(any(test, feature = "trace"))]
+         let ll_before = s.ll.as_ptr();
+-        let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k);
++        let computed = match settled_crc {
++            Some(c) => Ok(c),
++            None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
++        };
+         // (the footprint ledger's sample, after the RLE1, so that it sees the buffers the
+         // block leaves: its own, and `ll` if its inverted bytes were staged there)
+         #[cfg(any(test, feature = "trace"))]
+@@ -1269,3 +1272,23 @@ impl Scratch<open::SeqRouted> {
+         self.inverse.open_capped()
+     }
+ }
++
++static PROJECT_QUAL_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
++
++/// Select the physical qualification arm (`carried` = 0, `lifetime` = 1, `project` = 2).
++/// Set once before `decode_parallel` by the qualification harness; checked once per block.
++#[doc(hidden)]
++pub fn configure_project_arm(arm: &str) {
++    let mode = match arm {
++        "carried" => 0,
++        "lifetime" => 1,
++        "project" => 2,
++        other => panic!("unknown project qualification arm: {other}"),
++    };
++    PROJECT_QUAL_MODE.store(mode, std::sync::atomic::Ordering::Relaxed);
++}
++
++#[inline]
++pub(crate) fn project_qual_mode() -> u8 {
++    PROJECT_QUAL_MODE.load(std::sync::atomic::Ordering::Relaxed)
++}
+diff --git a/cand/src/open/commit/project.rs b/src/open/commit/project.rs
+new file mode 100644
+index 0000000..e04a896
+--- /dev/null
++++ b/src/open/commit/project.rs
+@@ -0,0 +1,146 @@
++//! Read-only OSF settlement for a consumer which already owns a placement
++//! engine. A raw block has at most 900,000 rows. Payload bytes and the live
++//! page tape never move here, including on positive length excursions.
++#![forbid(unsafe_code)]
++
++use super::{crc, find_runs, Cursor, Kernels, Status};
++
++impl Cursor {
++    /// At entry [0, at) is consumed, found holds exactly its edits, logical
++    /// counts their expanded prefix including literals, and reg is its CRC
++    /// state. raw and dest stay zero, so the original raw ceiling stays n.
++    #[inline(never)]
++    pub(super) fn project(&mut self, buf: &[u8], d: usize, k: Kernels, last: bool) -> bool {
++        let base = self.at;
++        if find_runs(&buf[base..d], &mut self.page_runs, k).is_err() && last {
++            return false;
++        }
++        let mut src = base;
++        for &(off, byte, extra) in &self.page_runs {
++            let i = base + off as usize;
++            self.reg = crc::update_with(self.reg, &buf[src..i], k);
++            let count = 4 + extra as usize;
++            self.reg = crc::update_with(self.reg, &[byte; 259][..count], k);
++            self.logical += i - src + count;
++            self.found.push((i as u32, byte, extra));
++            src = i + 5;
++        }
++        // A start strictly before d-4 has all five bytes available. If
++        // d-4 lies inside a consumed record, restart just after that record.
++        let end = if last {
++            d
++        } else {
++            src.max(d.saturating_sub(4))
++        };
++        self.reg = crc::update_with(self.reg, &buf[src..end], k);
++        self.logical += end - src;
++        self.at = end;
++        true
++    }
++
++    pub(super) fn finish_project(
++        &mut self,
++        d: usize,
++        n: usize,
++        out: &mut Vec<u8>,
++        k: Kernels,
++    ) -> bool {
++        self.status = if d == n && self.project(out, d, k, true) {
++            Status::Ready(self.logical, !self.reg)
++        } else {
++            // The raw prefix is intact. Restore the ordinary repeat and
++            // let the ordinary complete-block parser decide every error.
++            Status::Raw
++        };
++        crate::open::out_tail_tour::finish(d, n, out)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::rle;
++
++    fn check(raw: &[u8], cuts: &[usize], k: Kernels) {
++        let mut want = Vec::new();
++        let oracle = rle::unrle_scalar(raw, &mut want, 0);
++        let mut records = Vec::new();
++        let expected = rle::plan(raw, &mut records, k);
++        let mut got = raw.to_vec();
++        let mut cursor = Cursor::new(Status::Project(k), vec![]);
++        for &d in cuts {
++            assert!(cursor.project(raw, d, k, false));
++            assert!(d - cursor.at <= 4);
++            assert!(cursor.logical <= want.len());
++            assert_eq!(
++                !cursor.reg,
++                crc::crc32(&want[..cursor.logical], Kernels::scalar())
++            );
++            assert!(records.starts_with(&cursor.found));
++        }
++        // No block with n == 0 can have orig_ptr < n. Test the parser's
++        // empty identity without invoking the non-empty orbit repeater.
++        if raw.is_empty() {
++            assert!(cursor.project(raw, 0, k, true));
++            assert_eq!((cursor.logical, !cursor.reg), (0, 0));
++            assert!(cursor.found.is_empty() && want.is_empty());
++            return;
++        }
++        assert!(cursor.finish(raw.len(), raw.len(), &mut got));
++        assert_eq!(got, raw);
++        match (oracle, expected, cursor.status) {
++            (Ok(()), Ok(n), Status::Ready(len, crc)) => {
++                assert_eq!(len, n);
++                assert_eq!(len, want.len());
++                assert_eq!(crc, crc::crc32(&want, Kernels::scalar()));
++                assert_eq!(records, cursor.found);
++            }
++            (
++                Err(crate::ErrorKind::RunUnfinished),
++                Err(crate::ErrorKind::RunUnfinished),
++                Status::Raw,
++            ) => {}
++            _ => panic!("incorrect projection {raw:?} at {cuts:?}"),
++        }
++    }
++
++    #[test]
++    fn binary_seams() {
++        for k in [Kernels::scalar(), Kernels::detect()] {
++            for n in 0..=13 {
++                for i in 0..1usize << n {
++                    let raw = (0..n).map(|j| ((i >> j) & 1) as u8).collect::<Vec<_>>();
++                    for cut in 0..=n {
++                        check(&raw, &[cut], k);
++                    }
++                    check(&raw, &(0..=n).collect::<Vec<_>>(), k);
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn page_front_seam_full_range_and_repeat() {
++        for k in [Kernels::scalar(), Kernels::detect()] {
++            let mut raw: Vec<u8> = (0..8190).map(|i| (i % 249) as u8).collect();
++            for x in 0..=255 {
++                raw.extend([x, x, x, x, x]);
++            }
++            for d in 8188..=8196 {
++                check(&raw, &[d, d + 1, d + 5, d + 255], k);
++            }
++            check(&[255; 50], &[3, 9, 21, 44, 44], k);
++            let mut cursor = Cursor::new(Status::Project(k), vec![]);
++            let copy = raw.clone();
++            let mut d = 8192;
++            assert!(cursor.page_front(&mut raw[..d], &mut d, copy.len()));
++            assert_eq!(raw, copy);
++            assert_eq!(d, 8192);
++            let n = d * 2;
++            assert!(cursor.finish(d, n, &mut raw));
++            assert!(matches!(cursor.status, Status::Raw));
++            assert_eq!(raw.len(), n);
++            assert_eq!(&raw[..d], &raw[d..]);
++        }
++    }
++}
+diff --git a/cand/src/open/commit.rs b/src/open/commit.rs
+new file mode 100644
+index 0000000..08c5a04
+--- /dev/null
++++ b/src/open/commit.rs
+@@ -0,0 +1,346 @@
++//! Worker-local 8 KiB earned OSF page settlement cursor (`#![forbid(unsafe_code)]`).
++//!
++//! Adapted from the grant-free port of #3473 (`osf-page-settlement`, i9 DEVELOP-PAID
++//! 0.9742x [0.9667, 0.9818]) in #3489 (`osf-commit-frontier`, commit `ae2a8732`),
++//! extended with `page_front` so zero-copy `split_at_mut(safe_top)` spelling settles
++//! freshly written L1/L2-hot bytes directly inside `front` without copying pages out
++//! of `out` or mutating `out`'s length while the live tape sits at `safe_top..`.
++//!
++//! Every short marked cycle, growth-bound breach, or terminal RLE1 parse error requests
++//! a fresh inversion from retained `Runs` on the disabled path (`Status::Rebuild`).
++#![forbid(unsafe_code)]
++
++use crate::{
++    crc,
++    rle::{find_runs, Run},
++    Kernels,
++};
++
++mod project;
++
++pub(super) const TARGET: usize = 8192;
++
++#[derive(Default)]
++pub(super) enum Status {
++    #[default]
++    Raw,
++    Armed(Kernels),
++    Project(Kernels),
++    Ready(usize, u32),
++    Done(u32),
++    Rebuild,
++}
++
++pub(super) struct Cursor {
++    pub(super) status: Status,
++    pub(super) found: Vec<Run>,
++    page_runs: Vec<Run>,
++    logical: usize,
++    /// Raw pre-RLE1 bytes accounted for up to `dest`.
++    raw: usize,
++    /// Post-settlement destination offset corresponding to `raw`.
++    dest: usize,
++    /// Bytes below `at` have their final post-RLE1 value; `fed <= at <= dest`.
++    at: usize,
++    /// Bytes below `fed` have already been folded into `reg`.
++    fed: usize,
++    reg: u32,
++}
++
++impl Cursor {
++    pub(super) fn new(status: Status, found: Vec<Run>) -> Self {
++        Self {
++            status,
++            found,
++            page_runs: Vec::new(),
++            logical: 0,
++            raw: 0,
++            dest: 0,
++            at: 0,
++            fed: 0,
++            reg: !0,
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn active(&self) -> bool {
++        matches!(self.status, Status::Armed(_) | Status::Project(_))
++    }
++
++    #[inline(always)]
++    pub(super) fn ceiling(&self, n: usize) -> usize {
++        self.dest + (n - self.raw)
++    }
++
++    #[cold]
++    pub(super) fn retry(&mut self) -> bool {
++        self.status = Status::Rebuild;
++        // Return `true` so `invert_runs` does not attempt stock walk on clobbered `edges`.
++        true
++    }
++
++    /// Settle directly inside the `front` half of `out.split_at_mut(safe_top)`.
++    /// Postpones unchanged if any positive RLE1 excursion would cross `front.len()`.
++    #[inline(always)]
++    pub(super) fn page_front(
++        &mut self,
++        front: &mut [u8],
++        d: &mut usize,
++        n: usize,
++    ) -> bool {
++        if !self.active() || *d - self.at < TARGET { return true; }
++        if let Status::Project(k) = self.status { return self.project(front, *d, k, false); }
++        self.settle_slice(front, d, n)
++    }
++
++    /// Settle inside `out: &mut Vec<u8>` (used during post-evacuation spelling and stock port).
++    #[inline(always)]
++    pub(super) fn page(
++        &mut self,
++        out: &mut Vec<u8>,
++        d: &mut usize,
++        top: Option<usize>,
++        n: usize,
++    ) -> bool {
++        if !self.active() || *d - self.at < TARGET { return true; }
++        if let Status::Project(k) = self.status { return self.project(out, *d, k, false); }
++        self.settle(out, d, top, n, false)
++    }
++
++    pub(super) fn finish(&mut self, mut d: usize, n: usize, out: &mut Vec<u8>) -> bool {
++        if let Status::Project(k) = self.status {
++            return self.finish_project(d, n, out, k);
++        }
++        if !self.active() {
++            return super::out_tail_tour::finish(d, n, out);
++        }
++        if self.raw + (d - self.dest) != n || !self.settle(out, &mut d, None, n, true) {
++            return self.retry();
++        }
++        debug_assert_eq!(self.fed, d);
++        out.truncate(d);
++        self.status = Status::Done(!self.reg);
++        true
++    }
++
++    #[inline(never)]
++    fn settle_slice(&mut self, buf: &mut [u8], d: &mut usize, n: usize) -> bool {
++        let Status::Armed(k) = self.status else {
++            unreachable!()
++        };
++        let raw = self.raw + (*d - self.dest);
++        if raw > n {
++            return false;
++        }
++        let at = self.at;
++        let runs = &mut self.found;
++        let _ = find_runs(&buf[at..*d], runs, k);
++        let mut carry = (*d - at).min(4);
++        if let Some(&(first, _, _)) = runs.first() {
++            let (mut drift, mut height) = (0isize, 0isize);
++            for &(_, _, x) in runs.iter() {
++                drift += x as isize - 1;
++                height = height.max(drift);
++            }
++            let h = height as usize;
++            let end = *d + h;
++            if end > buf.len() {
++                // Would touch the live tape at `safe_top..`: postpone whole group unchanged.
++                return true;
++            }
++            if end + (n - raw) > 2 * n {
++                return false;
++            }
++            let first = at + first as usize;
++            if h != 0 {
++                buf.copy_within(first..*d, first + h);
++            }
++            let (mut src, mut dst) = (first + h, first);
++            for &(j, b, x) in runs.iter() {
++                let next = at + h + j as usize;
++                if src != dst && src < next {
++                    buf.copy_within(src..next, dst);
++                }
++                dst += next - src;
++                let len = x as usize + 4;
++                buf[dst..dst + len].fill(b);
++                src = next + 5;
++                dst += len;
++            }
++            if src != dst && src < end {
++                buf.copy_within(src..end, dst);
++            }
++            carry = carry.min(end - src);
++            *d = dst + (end - src);
++        }
++        self.raw = raw;
++        self.dest = *d;
++        self.at = *d - carry;
++        if self.at > self.fed {
++            self.reg = crc::update_with(self.reg, &buf[self.fed..self.at], k);
++            self.fed = self.at;
++        }
++        true
++    }
++
++    #[inline(never)]
++    fn settle(
++        &mut self,
++        out: &mut Vec<u8>,
++        d: &mut usize,
++        top: Option<usize>,
++        n: usize,
++        last: bool,
++    ) -> bool {
++        let Status::Armed(k) = self.status else {
++            unreachable!()
++        };
++        let raw = self.raw + (*d - self.dest);
++        if raw > n {
++            return false;
++        }
++        let at = self.at;
++        let runs = &mut self.found;
++        if find_runs(&out[at..*d], runs, k).is_err() && last {
++            return false;
++        }
++        let mut carry = if last { 0 } else { (*d - at).min(4) };
++        if let Some(&(first, _, _)) = runs.first() {
++            let (mut drift, mut height) = (0isize, 0isize);
++            for &(_, _, x) in runs.iter() {
++                drift += x as isize - 1;
++                height = height.max(drift);
++            }
++            let h = height as usize;
++            let end = *d + h;
++            if top.is_some_and(|limit| end > limit) {
++                return true;
++            }
++            if end + (n - raw) > 2 * n {
++                return false;
++            }
++            if out.len() < end {
++                out.reserve_exact(end - out.len());
++                out.resize(end, 0);
++            }
++            let first = at + first as usize;
++            if h != 0 {
++                out.copy_within(first..*d, first + h);
++            }
++            let (mut src, mut dst) = (first + h, first);
++            for &(j, b, x) in runs.iter() {
++                let next = at + h + j as usize;
++                if src != dst && src < next {
++                    out.copy_within(src..next, dst);
++                }
++                dst += next - src;
++                let len = x as usize + 4;
++                out[dst..dst + len].fill(b);
++                src = next + 5;
++                dst += len;
++            }
++            if src != dst && src < end {
++                out.copy_within(src..end, dst);
++            }
++            carry = carry.min(end - src);
++            *d = dst + (end - src);
++        }
++        self.raw = raw;
++        self.dest = *d;
++        self.at = *d - carry;
++        if self.at > self.fed {
++            self.reg = crc::update_with(self.reg, &out[self.fed..self.at], k);
++            self.fed = self.at;
++        }
++        true
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::ErrorKind;
++
++    fn check_seams(raw: &[u8], cuts: &[usize], k: Kernels, use_front: bool) {
++        let mut want = vec![];
++        let result = crate::rle::unrle_scalar(raw, &mut want, 0);
++        let mut c = Cursor::new(Status::Armed(k), Vec::new());
++        let mut buf = Vec::new();
++        let mut start = 0;
++        for &cut in cuts {
++            buf.extend_from_slice(&raw[start..cut]);
++            let mut d = buf.len();
++            if use_front {
++                let cap_limit = d + 1024;
++                buf.resize(cap_limit, 0);
++                assert!(c.settle_slice(&mut buf[..cap_limit], &mut d, raw.len()));
++                buf.truncate(d);
++            } else {
++                assert!(c.settle(&mut buf, &mut d, None, raw.len(), false));
++                buf.truncate(d);
++            }
++            assert!(d - c.at <= 4);
++            assert_eq!(&buf[c.at..d], &raw[cut - (d - c.at)..cut]);
++            assert!(want.starts_with(&buf[..c.at]));
++            assert!(c.fed <= c.at);
++            assert_eq!(c.reg, !crc::crc32(&buf[..c.fed], Kernels::scalar()));
++            start = cut;
++        }
++        buf.extend_from_slice(&raw[start..]);
++        let d = buf.len();
++        assert!(c.finish(d, raw.len(), &mut buf));
++        match (result, c.status) {
++            (Ok(()), Status::Done(sum)) => {
++                assert_eq!(buf, want);
++                assert_eq!(sum, crc::crc32(&want, Kernels::scalar()));
++            }
++            (Err(ErrorKind::RunUnfinished), Status::Rebuild) => {}
++            _ => panic!("parse mismatch {raw:?} at {cuts:?}"),
++        }
++    }
++
++    #[test]
++    fn all_binary_seams_both_paths() {
++        for k in [Kernels::scalar(), Kernels::detect()] {
++            for n in 0..=13 {
++                for i in 0..1usize << n {
++                    let s: Vec<u8> = (0..n).map(|j| ((i >> j) & 1) as u8).collect();
++                    for cut in 0..=n {
++                        check_seams(&s, &[cut], k, false);
++                        check_seams(&s, &[cut], k, true);
++                    }
++                    check_seams(&s, &(0..=n).collect::<Vec<_>>(), k, true);
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn front_limit_postpones_cleanly() {
++        let k = Kernels::detect();
++        // Quartet + count 200 expands by +199 bytes; keep final length <= 2*n while
++        // giving a tight front limit so settle_slice postpones unchanged and finish completes.
++        let mut raw: Vec<u8> = (0..300).map(|i| (i % 3 + 40) as u8).collect();
++        raw.extend_from_slice(&[7, 7, 7, 7, 200]);
++        raw.extend_from_slice(b"tail");
++        let mut buf = raw.clone();
++        buf.resize(raw.len() + 10, 0); // limit too small for +199 expansion
++        let mut d = raw.len();
++        let mut c = Cursor::new(Status::Armed(k), Vec::new());
++        assert!(c.settle_slice(&mut buf, &mut d, raw.len()));
++        assert_eq!(d, raw.len());
++        assert_eq!(c.at, 0);
++        assert_eq!(c.fed, 0);
++        buf.truncate(d);
++        assert!(c.finish(d, raw.len(), &mut buf));
++        let mut want = Vec::new();
++        crate::rle::unrle_scalar(&raw, &mut want, 0).unwrap();
++        match c.status {
++            Status::Done(sum) => {
++                assert_eq!(buf, want);
++                assert_eq!(sum, crc::crc32(&want, Kernels::scalar()));
++            }
++            _ => panic!("expected Done after postponed front settlement"),
++        }
++    }
++}
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index 7bd1cd5..cc55078 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -429,60 +429,71 @@ impl Kernel {
+             nodes: 0,
+             _links: std::marker::PhantomData,
+         };
+-        e.node(0, 0);
+-        let mut widest = 0;
+-        for i in 0..ns {
+-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+-            e.node(s.width, flat_atom(s.byte));
+-            widest = widest.max(s.width);
+-        }
+-        let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
+-        let mut x = 0;
+-        for i in 0..ns {
+-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+-            if x < s.from {
+-                widest = widest.max(s.from - x);
+-                let id = e.node(s.from - x, 0);
++        let ordered = L::STRIDE == Narrow::STRIDE && ns > 0 && n > 0 && e.a.len() >= 4 * most + ns;
++        let widest = if ordered {
++            let (nodes, w) = ordered_lists_narrow(strips_raw, image_order, n, e.a, most);
++            e.nodes = nodes;
++            stats.open_nodes = nodes as usize - 1;
++            w
++        } else {
++            e.node(0, 0);
++            let mut widest = 0;
++            for i in 0..ns {
++                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
++                e.node(s.width, flat_atom(s.byte));
++                widest = widest.max(s.width);
++            }
++            let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
++            let mut x = 0;
++            for i in 0..ns {
++                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
++                if x < s.from {
++                    widest = widest.max(s.from - x);
++                    let id = e.node(s.from - x, 0);
++                    e.append_to(&mut order[0], id, 0);
++                    e.append_to(&mut terminals[1], id, 1);
++                }
++                e.append_to(&mut order[0], i as u32 + 1, 0);
++                x = s.from + s.width;
++            }
++            if x < n {
++                widest = widest.max(n - x);
++                let id = e.node(n - x, 0);
+                 e.append_to(&mut order[0], id, 0);
+                 e.append_to(&mut terminals[1], id, 1);
+             }
+-            e.append_to(&mut order[0], i as u32 + 1, 0);
+-            x = s.from + s.width;
+-        }
+-        if x < n {
+-            widest = widest.max(n - x);
+-            let id = e.node(n - x, 0);
+-            e.append_to(&mut order[0], id, 0);
+-            e.append_to(&mut terminals[1], id, 1);
+-        }
+-        x = 0;
+-        for &i in image_order.iter() {
+-            let idx = i as usize;
+-            let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+-            if x < s.to {
+-                widest = widest.max(s.to - x);
+-                let id = e.node(s.to - x, 0);
++            x = 0;
++            for &i in image_order.iter() {
++                let idx = i as usize;
++                let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
++                if x < s.to {
++                    widest = widest.max(s.to - x);
++                    let id = e.node(s.to - x, 0);
++                    e.append_to(&mut order[1], id, 1);
++                    e.append_to(&mut terminals[0], id, 0);
++                }
++                e.append_to(&mut order[1], i + 1, 1);
++                x = s.to + s.width;
++            }
++            if x < n {
++                widest = widest.max(n - x);
++                let id = e.node(n - x, 0);
+                 e.append_to(&mut order[1], id, 1);
+                 e.append_to(&mut terminals[0], id, 0);
+             }
+-            e.append_to(&mut order[1], i + 1, 1);
+-            x = s.to + s.width;
+-        }
+-        if x < n {
+-            widest = widest.max(n - x);
+-            let id = e.node(n - x, 0);
+-            e.append_to(&mut order[1], id, 1);
+-            e.append_to(&mut terminals[0], id, 0);
+-        }
+-        stats.open_nodes = e.nodes as usize - 1;
+-        for side in 0..2 {
+-            e.close(side, terminals[side], order[side]);
+-        }
++            stats.open_nodes = e.nodes as usize - 1;
++            for side in 0..2 {
++                e.close(side, terminals[side], order[side]);
++            }
++            widest
++        };
+         let (mut remaining, mut steps) = (n, 0);
+         let spirals = widest > CERTIFIED_WIDTH;
+         stats.spirals = spirals;
+         if spirals {
+             e.eliminate::<true>(&mut remaining, &mut steps);
++        } else if ordered {
++            e.ordered_reduce_regword(&mut remaining, &mut steps);
+         } else {
+             e.eliminate::<false>(&mut remaining, &mut steps);
+         }
+@@ -532,28 +543,38 @@ impl Kernel {
+                     lens.push((wlen + 1) as u8);
+                     code
+                 } else {
+-                    let start = spelling.len();
+-                    spelling.extend_from_slice(tape.bytes(p, wlen));
+-                    spelling.push(a as u8);
++                    let prefix = tape.bytes(p, wlen);
+                     if !long_table.is_empty() {
+-                        let bytes = &spelling[start..];
+-                        let idx = long_hash(bytes) as usize & (LONG_TABLE - 1);
++                        let idx = long_hash_plus(prefix, a as u8) as usize & (LONG_TABLE - 1);
+                         let old = long_table[idx] as usize;
+-                        if old != 0
+-                            && lens[old] == LONG
+-                            && super::super::long_word(&inline16[old], spelling) == bytes
+-                        {
+-                            spelling.truncate(start);
+-                            old as u32
++                        if old != 0 && lens[old] == LONG {
++                            let ob = super::super::long_word(&inline16[old], spelling);
++                            if ob.len() == wlen + 1 && ob[wlen] == a as u8 && &ob[..wlen] == prefix {
++                                old as u32
++                            } else {
++                                let start = spelling.len();
++                                spelling.extend_from_slice(prefix);
++                                spelling.push(a as u8);
++                                let code = lens.len() as u32;
++                                inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
++                                lens.push(LONG);
++                                long_table[idx] = code;
++                                code
++                            }
+                         } else {
++                            let start = spelling.len();
++                            spelling.extend_from_slice(prefix);
++                            spelling.push(a as u8);
+                             let code = lens.len() as u32;
+-                            inline16
+-                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
++                            inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+                             lens.push(LONG);
+                             long_table[idx] = code;
+                             code
+                         }
+                     } else {
++                        let start = spelling.len();
++                        spelling.extend_from_slice(prefix);
++                        spelling.push(a as u8);
+                         let code = lens.len() as u32;
+                         inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+                         lens.push(LONG);
+@@ -763,3 +784,221 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
+         (*remaining, *steps) = (left, taken);
+     }
+ }
++
++
++/// Pre-copy hash of `(prefix || a)` where `prefix.len() >= 16`, bit-identical to `long_hash`.
++#[inline(always)]
++fn long_hash_plus(prefix: &[u8], a: u8) -> u64 {
++    let wlen = prefix.len();
++    debug_assert!(wlen >= INLINE);
++    let full_len = wlen + 1;
++    let low = u64::from_le_bytes(prefix[0..8].try_into().unwrap());
++    let tail8 = u64::from_le_bytes(prefix[wlen - 8..wlen].try_into().unwrap());
++    let high = (tail8 >> 8) | (u64::from(a) << 56);
++    let mid_off = full_len / 2 - 4;
++    let middle = u64::from_le_bytes(prefix[mid_off..mid_off + 8].try_into().unwrap());
++    let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
++        ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
++        ^ middle.wrapping_mul(0xD6E8_FEB8_6659_FD93)
++        ^ (full_len as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
++    h ^ (h >> 30)
++}
++
++fn ordered_lists_narrow(
++    raw: &[u32],
++    order: &[u32],
++    n: u32,
++    arena: &mut [u32],
++    most: usize,
++) -> (u32, u32) {
++    let (a, ids) = arena.split_at_mut(4 * most);
++    let (mut t, mut prev, mut y, mut start, mut widest) = (0usize, 0u32, 0usize, 0, 0);
++    macro_rules! node {
++        ($w:expr,$word:expr) => {{
++            t += 1;
++            let w = $w;
++            widest = widest.max(w);
++            let here = 4 * t;
++            let data = [((t as u32 + 1) << 16) | (t as u32 - 1), 0, w, $word];
++            a[here..here + 4].copy_from_slice(&data);
++        }};
++    }
++    macro_rules! bottom {
++        ($b:expr) => {{
++            let b = $b;
++            a[4 * y + 1] = ((b as u32) << 16) | prev;
++            prev = y as u32;
++            y = b;
++        }};
++    }
++    for (i, sw) in raw.chunks_exact(3).enumerate() {
++        let s = Strip::unpack(sw);
++        if start < s.from {
++            node!(s.from - start, 0);
++            bottom!(t);
++        }
++        node!(s.width, flat_atom(s.byte));
++        ids[i] = t as u32;
++        start = s.from + s.width;
++    }
++    if start < n {
++        node!(n - start, 0);
++        bottom!(t);
++    }
++    let x = t;
++    start = 0;
++    for &j in order {
++        let i = j as usize;
++        let s = Strip::unpack(&raw[3 * i..3 * i + 3]);
++        if start < s.to {
++            node!(s.to - start, 0);
++            bottom!(t);
++        }
++        bottom!(ids[i] as usize);
++        start = s.to + s.width;
++    }
++    if start < n {
++        node!(n - start, 0);
++        bottom!(t);
++    }
++    a[4 * y + 1] = prev;
++    a[1] |= y as u32;
++    a[4 * x] &= 65535;
++    let mut first = 1;
++    if x < t {
++        a[4 * (x + 1)] &= 0xffff_0000;
++        a[4 * t] = (a[4 * t] & 65535) | (1 << 16);
++        a[4] |= t as u32;
++        first = x + 1;
++    }
++    a[0] = ((first as u32) << 16) | x as u32;
++    a[2] = 0;
++    a[3] = 0;
++    ((t + 1) as u32, widest)
++}
++
++impl FlatSlice<'_> {
++    #[inline(always)]
++    fn put_short(&mut self, x: u32, y: u32) -> u32 {
++        let m = (x >> 19) as usize;
++        let n = (y >> 19) as usize;
++        let p = self.stop;
++        let len = m + n;
++        if (m | n) >= INLINE || p + len > self.limit {
++            return self.put(x, y);
++        }
++        let a = (x & FLAT_MASK) as usize;
++        let b = (y & FLAT_MASK) as usize;
++        let u: [u8; INLINE] = self.v[a..a + INLINE].try_into().unwrap();
++        let v: [u8; INLINE] = self.v[b..b + INLINE].try_into().unwrap();
++        self.v[p..p + INLINE].copy_from_slice(&u);
++        self.v[p + m..p + m + INLINE].copy_from_slice(&v);
++        self.stop = p + len;
++        if len == 0 {
++            0
++        } else {
++            ((len as u32) << 19) | (p as u32)
++        }
++    }
++}
++
++impl<L: Links> FlatSliceElim<'_, '_, L> {
++    #[inline(always)]
++    fn shift_narrow(&mut self, i: u32, at: u32, side: usize) -> u32 {
++        let p = Narrow::prev(self.a, i, side);
++        let next = Narrow::next(self.a, at, side);
++        self.a[4 * i as usize + side] = (next << 16) | at;
++        Narrow::set_next(self.a, at, side, i);
++        if p != at {
++            Narrow::set_prev(self.a, next, side, i);
++            p
++        } else {
++            i
++        }
++    }
++
++    #[inline(always)]
++    fn merge_narrow(&mut self, x: u32, y: u32) -> (u32, u32) {
++        let p = Narrow::prev(self.a, x, 0);
++        let q = Narrow::prev(self.a, y, 1);
++        if x == y {
++            return (p, q);
++        }
++        let ay = self.a[y as usize * 4];
++        let b = ay & 65535;
++        let d = ay >> 16;
++        self.a[x as usize * 4] = ay;
++        Narrow::set_next(self.a, b, 0, x);
++        if p == y {
++            (x, q)
++        } else {
++            Narrow::set_prev(self.a, d, 0, x);
++            (p, q)
++        }
++    }
++
++    #[inline(never)]
++    fn ordered_reduce_regword(&mut self, left: &mut u32, steps: &mut usize) {
++        debug_assert_eq!(L::STRIDE, Narrow::STRIDE);
++        let mut x = Narrow::prev(self.a, 0, 0);
++        let mut y = Narrow::prev(self.a, 0, 1);
++        let mut wx = self.width(x);
++        let mut wy = self.width(y);
++        let mut word_x = self.word(x);
++        let mut word_y = self.word(y);
++        let mut n = *left;
++        let mut s = 0;
++        while n != 0 {
++            let z = wx.min(wy);
++            assert!(z > 0 && z <= n);
++            n -= z;
++            s += 1;
++            let w = if x == y {
++                0
++            } else {
++                self.tape.put_short(word_x, word_y)
++            };
++            if self.tape.failed {
++                return;
++            }
++            let m = if wx <= wy { x } else { y };
++            self.set_word(m, w);
++            self.set_width(m, z);
++            if wx < wy {
++                let next_x = self.shift_narrow(x, y, 0);
++                wy -= wx;
++                if next_x == x {
++                    word_x = w;
++                } else {
++                    x = next_x;
++                    wx = self.width(x);
++                    word_x = self.word(x);
++                }
++            } else if wx > wy {
++                let next_y = self.shift_narrow(y, x, 1);
++                wx -= wy;
++                if next_y == y {
++                    word_y = w;
++                } else {
++                    y = next_y;
++                    wy = self.width(y);
++                    word_y = self.word(y);
++                }
++            } else {
++                (x, y) = self.merge_narrow(x, y);
++                wx = self.width(x);
++                wy = self.width(y);
++                word_x = self.word(x);
++                word_y = self.word(y);
++            }
++        }
++        Narrow::set_next(self.a, x, 0, 0);
++        Narrow::set_next(self.a, y, 1, 0);
++        Narrow::set_prev(self.a, 0, 0, x);
++        Narrow::set_prev(self.a, 0, 1, y);
++        self.set_width(x, wx);
++        self.set_width(y, wy);
++        *left = n;
++        *steps = s;
++    }
++}
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 86304fe..d7dc917 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1,42 +1,35 @@
+-//! The out-tail paged tour (research feature `out-scratch-flat`; investigation
+-//! `decoder-composition--osf-production-port`, from `OutTailU16_V2` in
+-//! `research/composition-probes/out-tail-packed-tour-inline-flat`, #3200).
++//! Composed out-tail paged tour (`#![forbid(unsafe_code)]`):
+ //!
+-//! Open's walk from 96 evenly spaced anchors, each followed eight lanes at a time in quanta of
+-//! 32 steps, with every step's code written as a `u16` into fixed 512-byte pages carved from the
+-//! top of the block's own output buffer (which is not yet written), linked by a `u16` page list.
+-//! The 96 segments are then joined in the order their absorbing sentinels name and spelled
+-//! from the bottom of the same buffer upwards. A page is spelled only while the spelling cannot
+-//! reach the lowest unread page (the hoisted check `d + cnt * INLINE <= safe_top`); past that
+-//! point the codes not yet spelled are moved into `edges`, which is dead once the tour has read
+-//! it, and spelled from there. The only memory kept across blocks is the page list.
++//! 1. Zero-copy `out.split_at_mut(safe_top)` 16-code register-packed wide-bitmask collective
++//!    spelling (`W_SPELL_V4`, #3481) with packed 2×`u16`-in-`u32` evacuation into dead `edges`.
++//! 2. Worker-local 8 KiB earned OSF page settlement (`commit::Cursor`, #3473 / #3489) settling
++//!    L1/L2-hot RLE1 + CRC directly inside `front` and inside 256-code chunks of the evacuated
++//!    tail, with exact 4-byte seam carry and clean rebuild from retained `Runs` on any short
++//!    marked cycle, growth-bound breach, or terminal RLE1 error.
+ //!
+-//! **Exactness.** The tour returns `false`, leaving `out` to be rewritten by the stock walk,
+-//! only in phase 1: when its preconditions fail (block size, code count or width, page budget)
+-//! or the anchors do not form one cycle covering every retained row exactly once. Phase 2 never
+-//! returns `false` (its evacuation may already have overwritten `edges`): it ends exactly as the
+-//! stock walk (`emit`) ends. The cycle through the marked row can spell fewer than `n` bytes,
+-//! when other LF cycles consist only of thick rows; the block is then that cycle repeated to `n`
+-//! (`repeat`), as libbzip2 decodes it; a word that would pass `n` is clamped. (#3200's overlay,
+-//! measured on the i9, returned `false` there and walked a clobbered `edges`; PR #3237's review
+-//! found it, and `spirals::off_cycle_thick_strip_is_exact` keeps it found.)
+-//!
+-//! Safe Rust only.
++//! Compile-time toggle `const WIDE_SPELL: bool` (patched by `stage.py` per arm) selects either
++//! stock speller + settlement (`r_settle`) or wide-bitmask speller (+ optional settlement).
++#![forbid(unsafe_code)]
+ 
+ use super::{long_word, INLINE, LONG};
+ 
+ const N: usize = 96;
+ const LANES: usize = 8;
+ const QUANTUM: usize = 32;
+-/// Exactly eight quanta, so a quantum never straddles a page
++/// Exactly eight quanta, so a quantum never straddles a page.
+ const PAGE_CODES: usize = 256;
+ const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
+ const NONE_PAGE: u16 = u16::MAX;
+ 
+-/// The tour's only retained state: the page list
++/// Replaced by `stage.py` (`true` for `e_wide`/`er_wide`/`bc12_wide`/`full_wide`, `false` for `r_settle`).
++const USE_WIDE_SPELL: bool = true;
++
++/// The tour's retained state: the page list plus worker-local settlement cursor state.
+ #[derive(Default)]
+ pub(super) struct Arena {
+     next_page: Vec<u16>,
++    pub(super) status: super::commit::Status,
++    pub(super) runs: Vec<crate::rle::Run>,
+ }
+ 
+ #[inline(always)]
+@@ -88,9 +81,61 @@ fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
+     }
+ }
+ 
++/// Packs `u16` code streams as 2×`u16` per `u32` into dead `edges[]` (halving evacuation traffic).
++struct PackedEvacWriter<'a> {
++    dst: &'a mut [u32],
++    words: usize,
++    codes: usize,
++    pending: u32,
++}
++
++impl<'a> PackedEvacWriter<'a> {
++    #[inline(always)]
++    fn new(dst: &'a mut [u32]) -> Self {
++        Self {
++            dst,
++            words: 0,
++            codes: 0,
++            pending: 0,
++        }
++    }
++
++    #[inline(always)]
++    fn push_le_bytes(&mut self, bytes: &[u8]) {
++        debug_assert_eq!(bytes.len() & 1, 0);
++        let mut i = 0usize;
++        if (self.codes & 1) != 0 && i + 2 <= bytes.len() {
++            let c = u16::from_le_bytes([bytes[0], bytes[1]]);
++            self.dst[self.words] = self.pending | (u32::from(c) << 16);
++            self.words += 1;
++            self.codes += 1;
++            i = 2;
++        }
++        let rem = &bytes[i..];
++        let mut chunks = rem.chunks_exact(4);
++        for ch in &mut chunks {
++            self.dst[self.words] = u32::from_le_bytes([ch[0], ch[1], ch[2], ch[3]]);
++            self.words += 1;
++            self.codes += 2;
++        }
++        let tail = chunks.remainder();
++        if tail.len() == 2 {
++            self.pending = u32::from(u16::from_le_bytes([tail[0], tail[1]]));
++            self.codes += 1;
++        }
++    }
++
++    #[inline(always)]
++    fn finish(self) -> usize {
++        if (self.codes & 1) != 0 {
++            self.dst[self.words] = self.pending;
++        }
++        self.codes
++    }
++}
++
+ impl Arena {
+-    /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
+-    /// caller then walks it the stock way, rewriting `out`)
++    /// Walk the block through the out-tail tour into `out`; `false` if it does not apply.
+     #[inline]
+     #[allow(clippy::too_many_arguments)]
+     pub(super) fn try_walk(
+@@ -106,13 +151,11 @@ impl Arena {
+         out: &mut Vec<u8>,
+     ) -> bool {
+         eligible
+-            && self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out)
++            && self.try_walk_out_u16_v2(links, root, bits, slots, widths, long, size, out)
+     }
+-    // -------------------------------------------------------------------------
+-    // 5. OutTailU16V2: 2 KiB-Retained Hoisted-Check OutTail + Dead-`edges` Evac
+-    // -------------------------------------------------------------------------
++
+     #[allow(clippy::too_many_arguments)]
+-    fn try_walk_out_u16_v2<const FLAT_LONG: bool>(
++    fn try_walk_out_u16_v2(
+         &mut self,
+         links: &mut [u32],
+         root: u32,
+@@ -168,23 +211,44 @@ impl Arena {
+         };
+         let tape_bytes = num_pages * U16_PAGE_BYTES;
+         let back_top = n - tape_bytes;
+-        let ok = self.spell_out_u16_v2::<FLAT_LONG>(
+-            &path,
+-            &seg_head,
+-            &seg_tail,
+-            &seg_tail_len,
+-            back_top,
+-            slots,
+-            widths,
+-            long,
+-            n,
+-            out,
+-            links,
++        let mut st = super::commit::Cursor::new(
++            std::mem::take(&mut self.status),
++            std::mem::take(&mut self.runs),
+         );
+-        if !ok {
+-            return false;
+-        }
+-        true
++        let ok = if USE_WIDE_SPELL {
++            self.spell_out_wide_u16(
++                &mut st,
++                &path,
++                &seg_head,
++                &seg_tail,
++                &seg_tail_len,
++                back_top,
++                slots,
++                widths,
++                long,
++                n,
++                out,
++                links,
++            )
++        } else {
++            self.spell_out_u16_v2(
++                &mut st,
++                &path,
++                &seg_head,
++                &seg_tail,
++                &seg_tail_len,
++                back_top,
++                slots,
++                widths,
++                long,
++                n,
++                out,
++                links,
++            )
++        };
++        self.status = st.status;
++        self.runs = st.found;
++        ok
+     }
+ 
+     #[inline(never)]
+@@ -215,7 +279,6 @@ impl Arena {
+         let mut num_pages = 0usize;
+ 
+         while complete < N {
+-            // the measured loop: one quantum's step across the eight lanes, kept as measured
+             #[allow(clippy::needless_range_loop)]
+             for step in 0..QUANTUM {
+                 for lane in 0..LANES {
+@@ -260,11 +323,11 @@ impl Arena {
+                     tpage = p;
+                     tlen = 0;
+                 }
+-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
++                let dst = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                 if len == QUANTUM {
+-                    write_u16_quantum32(&mut out[base..base + 64], &batch[lane]);
++                    write_u16_quantum32(&mut out[dst..dst + 64], &batch[lane]);
+                 } else {
+-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
++                    write_u16_slice_le(&mut out[dst..dst + len * 2], &batch[lane][..len]);
+                 }
+                 seg_tail_len[part] = (tlen + len) as u16;
+ 
+@@ -294,7 +357,299 @@ impl Arena {
+         Some((path, num_pages))
+     }
+ 
+-    #[cold]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn evacuate_packed_from_out(
++        &self,
++        cur_page: u16,
++        cur_start_code: usize,
++        cur_cnt: usize,
++        path: &[usize; N],
++        cur_idx: usize,
++        next_in_cur: u16,
++        seg_head: &[u16; N],
++        seg_tail: &[u16; N],
++        seg_tail_len: &[u16; N],
++        n: usize,
++        out: &[u8],
++        edges_buf: &mut [u32],
++    ) -> usize {
++        let mut w = PackedEvacWriter::new(edges_buf);
++        if cur_start_code < cur_cnt {
++            let base = page_start(n, cur_page, U16_PAGE_BYTES);
++            w.push_le_bytes(&out[base + cur_start_code * 2..base + cur_cnt * 2]);
++        }
++        let mut p = next_in_cur;
++        let cur_seg = path[cur_idx];
++        while p != NONE_PAGE {
++            let cnt = if p == seg_tail[cur_seg] {
++                usize::from(seg_tail_len[cur_seg])
++            } else {
++                PAGE_CODES
++            };
++            let base = page_start(n, p, U16_PAGE_BYTES);
++            w.push_le_bytes(&out[base..base + cnt * 2]);
++            p = self.next_page[usize::from(p)];
++        }
++        for &seg in &path[cur_idx + 1..] {
++            let mut q = seg_head[seg];
++            while q != NONE_PAGE {
++                let cnt = if q == seg_tail[seg] {
++                    usize::from(seg_tail_len[seg])
++                } else {
++                    PAGE_CODES
++                };
++                let base = page_start(n, q, U16_PAGE_BYTES);
++                w.push_le_bytes(&out[base..base + cnt * 2]);
++                q = self.next_page[usize::from(q)];
++            }
++        }
++        w.finish()
++    }
++
++    /// Zero-copy `split_at_mut(safe_top)` 16-code register-packed wide-bitmask collective spelling
++    /// + packed-`u16` evacuation + optional 8 KiB earned OSF page settlement.
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn spell_out_wide_u16(
++        &self,
++        st: &mut super::commit::Cursor,
++        path: &[usize; N],
++        seg_head: &[u16; N],
++        seg_tail: &[u16; N],
++        seg_tail_len: &[u16; N],
++        safe_top: usize,
++        slots: &[[u8; INLINE]],
++        widths: &[u8],
++        long: &[u8],
++        n: usize,
++        out: &mut Vec<u8>,
++        links: &mut [u32],
++    ) -> bool {
++        let dict_len = widths.len().min(slots.len());
++        let widths = &widths[..dict_len];
++        let slots = &slots[..dict_len];
++        let settling = st.active();
++
++        let mut d = 0usize;
++        let mut low32 = [0u8; 32];
++
++        enum EvacAction<'a> {
++            None,
++            Retry,
++            Clamp(&'a [u8]),
++            Evac {
++                page: u16,
++                start_code: usize,
++                cnt: usize,
++                idx: usize,
++                next_p: u16,
++                pending_long: Option<&'a [u8]>,
++            },
++        }
++
++        let action = {
++            let (front, tail) = out.split_at_mut(safe_top);
++            let mut evac = EvacAction::None;
++
++            'outer: for (idx, &seg) in path.iter().enumerate() {
++                let mut p = seg_head[seg];
++                while p != NONE_PAGE {
++                    let cnt = if p == seg_tail[seg] {
++                        usize::from(seg_tail_len[seg])
++                    } else {
++                        PAGE_CODES
++                    };
++                    let next_p = self.next_page[usize::from(p)];
++                    if d + cnt * INLINE > safe_top {
++                        evac = EvacAction::Evac {
++                            page: p,
++                            start_code: 0,
++                            cnt,
++                            idx,
++                            next_p,
++                            pending_long: None,
++                        };
++                        break 'outer;
++                    }
++                    let rel_base = page_start(n, p, U16_PAGE_BYTES) - safe_top;
++                    let page_bytes = &tail[rel_base..rel_base + cnt * 2];
++
++                    let full_chunks = cnt / 16;
++                    for ci in 0..full_chunks {
++                        let chunk_base = ci * 16;
++                        let raw32: &[u8; 32] =
++                            page_bytes[ci * 32..ci * 32 + 32].try_into().unwrap();
++                        let mut codes = [0u16; 16];
++                        for q in 0..4 {
++                            let v = u64::from_le_bytes(
++                                raw32[q * 8..q * 8 + 8].try_into().unwrap(),
++                            );
++                            codes[q * 4] = v as u16;
++                            codes[q * 4 + 1] = (v >> 16) as u16;
++                            codes[q * 4 + 2] = (v >> 32) as u16;
++                            codes[q * 4 + 3] = (v >> 48) as u16;
++                        }
++                        let mut wide_mask = 0u32;
++                        for i in 0..16 {
++                            let c = codes[i];
++                            low32[i] = c as u8;
++                            wide_mask |= u32::from(c >= 256) << i;
++                        }
++                        if wide_mask == 0 {
++                            front[d..d + 16].copy_from_slice(&low32[..16]);
++                            d += 16;
++                        } else {
++                            let mut prev = 0usize;
++                            let mut wm = wide_mask;
++                            while wm != 0 {
++                                let k = wm.trailing_zeros() as usize;
++                                front[d..d + INLINE].copy_from_slice(&low32[prev..prev + INLINE]);
++                                d += k - prev;
++                                let w = usize::from(codes[k]);
++                                let len = widths[w];
++                                if len == LONG {
++                                    let wi = chunk_base + k;
++                                    let value = long_word(&slots[w], long);
++                                    let end = d + value.len();
++                                    let ceil = if settling { st.ceiling(n) } else { n };
++                                    if end > ceil {
++                                        evac = if settling {
++                                            EvacAction::Retry
++                                        } else {
++                                            EvacAction::Clamp(value)
++                                        };
++                                        break 'outer;
++                                    }
++                                    if end + (cnt - wi - 1) * INLINE > safe_top {
++                                        evac = EvacAction::Evac {
++                                            page: p,
++                                            start_code: wi + 1,
++                                            cnt,
++                                            idx,
++                                            next_p,
++                                            pending_long: Some(value),
++                                        };
++                                        break 'outer;
++                                    }
++                                    front[d..end].copy_from_slice(value);
++                                    d = end;
++                                } else {
++                                    front[d..d + INLINE].copy_from_slice(&slots[w]);
++                                    d += usize::from(len);
++                                }
++                                prev = k + 1;
++                                wm &= wm - 1;
++                            }
++                            if prev < 16 {
++                                front[d..d + INLINE].copy_from_slice(&low32[prev..prev + INLINE]);
++                                d += 16 - prev;
++                            }
++                        }
++                    }
++
++                    for wi in (full_chunks * 16)..cnt {
++                        let w = usize::from(u16::from_le_bytes([
++                            page_bytes[2 * wi],
++                            page_bytes[2 * wi + 1],
++                        ]));
++                        let len = widths[w];
++                        if len == LONG {
++                            let value = long_word(&slots[w], long);
++                            let end = d + value.len();
++                            let ceil = if settling { st.ceiling(n) } else { n };
++                            if end > ceil {
++                                evac = if settling {
++                                    EvacAction::Retry
++                                } else {
++                                    EvacAction::Clamp(value)
++                                };
++                                break 'outer;
++                            }
++                            if end + (cnt - wi - 1) * INLINE > safe_top {
++                                evac = EvacAction::Evac {
++                                    page: p,
++                                    start_code: wi + 1,
++                                    cnt,
++                                    idx,
++                                    next_p,
++                                    pending_long: Some(value),
++                                };
++                                break 'outer;
++                            }
++                            front[d..end].copy_from_slice(value);
++                            d = end;
++                        } else {
++                            front[d..d + INLINE].copy_from_slice(&slots[w]);
++                            d += usize::from(len);
++                        }
++                    }
++                    if settling && !st.page_front(front, &mut d, n) {
++                        evac = EvacAction::Retry;
++                        break 'outer;
++                    }
++                    p = next_p;
++                }
++            }
++            evac
++        };
++
++        match action {
++            EvacAction::None => st.finish(d, n, out),
++            EvacAction::Retry => st.retry(),
++            EvacAction::Clamp(value) => {
++                out[d..n].copy_from_slice(&value[..n - d]);
++                finish(n, n, out)
++            }
++            EvacAction::Evac {
++                page,
++                start_code,
++                cnt,
++                idx,
++                next_p,
++                pending_long,
++            } => {
++                let evac_codes = self.evacuate_packed_from_out(
++                    page,
++                    start_code,
++                    cnt,
++                    path,
++                    idx,
++                    next_p,
++                    seg_head,
++                    seg_tail,
++                    seg_tail_len,
++                    n,
++                    out,
++                    links,
++                );
++                if let Some(value) = pending_long {
++                    let end = d + value.len();
++                    if out.len() < end + INLINE {
++                        out.reserve_exact(end + INLINE - out.len());
++                        out.resize(end + INLINE, 0);
++                    }
++                    out[d..end].copy_from_slice(value);
++                    d = end;
++                    if settling && !st.page(out, &mut d, None, n) {
++                        return st.retry();
++                    }
++                }
++                spell_evac_packed_u16(
++                    st,
++                    links,
++                    evac_codes,
++                    d,
++                    slots,
++                    widths,
++                    long,
++                    n,
++                    out,
++                )
++            }
++        }
++    }
++
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+     fn evacuate_to_edges(
+@@ -315,7 +670,6 @@ impl Arena {
+             edges_buf[pos] = u32::from(c);
+             pos += 1;
+         }
+-        let mut tmp = [0u16; PAGE_CODES];
+         let mut p = next_in_cur;
+         let cur_seg = path[cur_idx];
+         while p != NONE_PAGE {
+@@ -325,13 +679,8 @@ impl Arena {
+                 PAGE_CODES
+             };
+             let base = page_start(n, p, U16_PAGE_BYTES);
+-            if cnt == PAGE_CODES {
+-                read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
+-            } else {
+-                read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
+-            }
+-            for &c in &tmp[..cnt] {
+-                edges_buf[pos] = u32::from(c);
++            for c in out[base..base + cnt * 2].chunks_exact(2) {
++                edges_buf[pos] = u32::from(u16::from_le_bytes([c[0], c[1]]));
+                 pos += 1;
+             }
+             p = self.next_page[usize::from(p)];
+@@ -345,13 +694,8 @@ impl Arena {
+                     PAGE_CODES
+                 };
+                 let base = page_start(n, q, U16_PAGE_BYTES);
+-                if cnt == PAGE_CODES {
+-                    read_u16_page256(&out[base..base + U16_PAGE_BYTES], &mut tmp);
+-                } else {
+-                    read_u16_slice_le(&out[base..base + cnt * 2], &mut tmp[..cnt]);
+-                }
+-                for &c in &tmp[..cnt] {
+-                    edges_buf[pos] = u32::from(c);
++                for c in out[base..base + cnt * 2].chunks_exact(2) {
++                    edges_buf[pos] = u32::from(u16::from_le_bytes([c[0], c[1]]));
+                     pos += 1;
+                 }
+                 q = self.next_page[usize::from(q)];
+@@ -360,10 +704,12 @@ impl Arena {
+         pos
+     }
+ 
++    /// Stock speller + `commit::Cursor` (matches #3489 port when `USE_WIDE_SPELL == false`).
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+-    fn spell_out_u16_v2<const FLAT_LONG: bool>(
++    fn spell_out_u16_v2(
+         &self,
++        st: &mut super::commit::Cursor,
+         path: &[usize; N],
+         seg_head: &[u16; N],
+         seg_tail: &[u16; N],
+@@ -394,8 +740,6 @@ impl Arena {
+                 } else {
+                     read_u16_slice_le(&out[base..base + cnt * 2], &mut cur_buf[..cnt]);
+                 }
+-                // Hoisted page invariant: d + cnt * INLINE <= safe_top guarantees no short word
+-                // in this page can reach safe_top or n.
+                 if d + cnt * INLINE > safe_top {
+                     let evac_len = self.evacuate_to_edges(
+                         &cur_buf[..cnt],
+@@ -409,7 +753,8 @@ impl Arena {
+                         out,
+                         links,
+                     );
+-                    return spell_evac_u32::<FLAT_LONG>(
++                    return spell_evac_u32(
++                        st,
+                         &links[..evac_len],
+                         d,
+                         slots,
+@@ -424,10 +769,12 @@ impl Arena {
+                     let len = widths[w];
+                     if len == LONG {
+                         let value = long_word(&slots[w], long);
+-                        let extra = usize::from(FLAT_LONG);
+-                        let end = d + value.len() + extra;
+-                        if end > n {
+-                            // a word past `n`: clamped, as the stock walk does
++                        let end = d + value.len();
++                        let ceil = if st.active() { st.ceiling(n) } else { n };
++                        if end > ceil {
++                            if st.active() {
++                                return st.retry();
++                            }
+                             out[d..n].copy_from_slice(&value[..n - d]);
+                             return finish(n, n, out);
+                         }
+@@ -444,11 +791,13 @@ impl Arena {
+                                 out,
+                                 links,
+                             );
+-                            out[d..d + value.len()].copy_from_slice(value);
+-                            if FLAT_LONG {
+-                                out[d + value.len()] = slots[w][8];
++                            if out.len() < end + INLINE {
++                                out.reserve_exact(end + INLINE - out.len());
++                                out.resize(end + INLINE, 0);
+                             }
+-                            return spell_evac_u32::<FLAT_LONG>(
++                            out[d..end].copy_from_slice(value);
++                            return spell_evac_u32(
++                                st,
+                                 &links[..evac_len],
+                                 end,
+                                 slots,
+@@ -458,86 +807,229 @@ impl Arena {
+                                 out,
+                             );
+                         }
+-                        out[d..d + value.len()].copy_from_slice(value);
+-                        if FLAT_LONG {
+-                            out[d + value.len()] = slots[w][8];
+-                        }
++                        out[d..end].copy_from_slice(value);
+                         d = end;
+                     } else {
+                         out[d..d + INLINE].copy_from_slice(&slots[w]);
+                         d += usize::from(len);
+                     }
+                 }
++                if !st.page(out, &mut d, Some(safe_top), n) {
++                    return st.retry();
++                }
+                 p = next_p;
+             }
+         }
+-        finish(d, n, out)
++        st.finish(d, n, out)
+     }
++}
++
++/// Spell evacuated packed-`u16` (2 codes per `u32`) tail using 16-code wide-bitmask collective
++/// spelling in 256-code settlement pages.
++#[inline(never)]
++#[allow(clippy::too_many_arguments)]
++fn spell_evac_packed_u16(
++    st: &mut super::commit::Cursor,
++    evac_u32: &[u32],
++    evac_codes: usize,
++    mut d: usize,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    raw_n: usize,
++    out: &mut Vec<u8>,
++) -> bool {
++    let dict_len = widths.len().min(slots.len());
++    let widths = &widths[..dict_len];
++    let slots = &slots[..dict_len];
++    let settling = st.active();
++    let mut low32 = [0u8; 32];
++
++    let mut code_idx = 0usize;
++    while code_idx < evac_codes {
++        let page_end = (code_idx + PAGE_CODES).min(evac_codes);
++        let lim = if settling { st.ceiling(raw_n) } else { raw_n };
++        if out.len() < lim + INLINE {
++            out.reserve_exact(lim + INLINE - out.len());
++            out.resize(lim + INLINE, 0);
++        }
+ 
+-    // -------------------------------------------------------------------------
+-    // 6. PoolU16: Single Flat Paged `Vec<u16>` Pool (`512`-code `1 KiB` pages)
++        // Fast 16-code wide-bitmask chunks while `d + 16 * INLINE <= lim` and aligned on even index.
++        while code_idx + 16 <= page_end && (code_idx & 1) == 0 && d + 16 * INLINE <= lim {
++            let word_base = code_idx >> 1;
++            let mut codes = [0u16; 16];
++            for q in 0..8 {
++                let packed = evac_u32[word_base + q];
++                codes[q * 2] = packed as u16;
++                codes[q * 2 + 1] = (packed >> 16) as u16;
++            }
++            let mut wide_mask = 0u32;
++            for i in 0..16 {
++                let c = codes[i];
++                low32[i] = c as u8;
++                wide_mask |= u32::from(c >= 256) << i;
++            }
++            if wide_mask == 0 {
++                out[d..d + 16].copy_from_slice(&low32[..16]);
++                d += 16;
++            } else {
++                let mut prev = 0usize;
++                let mut wm = wide_mask;
++                while wm != 0 {
++                    let k = wm.trailing_zeros() as usize;
++                    out[d..d + INLINE].copy_from_slice(&low32[prev..prev + INLINE]);
++                    d += k - prev;
++                    let w = usize::from(codes[k]);
++                    let len = widths[w];
++                    if len == LONG {
++                        let value = long_word(&slots[w], long);
++                        let end = d + value.len();
++                        if end > lim {
++                            if settling {
++                                return st.retry();
++                            }
++                            out[d..raw_n].copy_from_slice(&value[..raw_n - d]);
++                            return finish(raw_n, raw_n, out);
++                        }
++                        if out.len() < end + INLINE {
++                            out.reserve_exact(end + INLINE - out.len());
++                            out.resize(end + INLINE, 0);
++                        }
++                        out[d..end].copy_from_slice(value);
++                        d = end;
++                    } else {
++                        out[d..d + INLINE].copy_from_slice(&slots[w]);
++                        d += usize::from(len);
++                    }
++                    prev = k + 1;
++                    wm &= wm - 1;
++                }
++                if prev < 16 {
++                    out[d..d + INLINE].copy_from_slice(&low32[prev..prev + INLINE]);
++                    d += 16 - prev;
++                }
++            }
++            code_idx += 16;
++        }
++
++        // Exact scalar tail for the remainder of this page (or near `lim`).
++        while code_idx < page_end {
++            if d >= lim {
++                if settling {
++                    return st.retry();
++                }
++                return finish(d, raw_n, out);
++            }
++            let packed = evac_u32[code_idx >> 1];
++            let c = if (code_idx & 1) == 0 {
++                packed as u16
++            } else {
++                (packed >> 16) as u16
++            };
++            let w = usize::from(c);
++            let len = widths[w];
++            if len == LONG {
++                let value = long_word(&slots[w], long);
++                let end = d + value.len();
++                if end > lim {
++                    if settling {
++                        return st.retry();
++                    }
++                    out[d..raw_n].copy_from_slice(&value[..raw_n - d]);
++                    return finish(raw_n, raw_n, out);
++                }
++                if out.len() < end + INLINE {
++                    out.reserve_exact(end + INLINE - out.len());
++                    out.resize(end + INLINE, 0);
++                }
++                out[d..end].copy_from_slice(value);
++                d = end;
++            } else {
++                if out.len() < d + INLINE {
++                    out.reserve_exact(d + INLINE - out.len());
++                    out.resize(d + INLINE, 0);
++                }
++                out[d..d + INLINE].copy_from_slice(&slots[w]);
++                d += usize::from(len);
++            }
++            code_idx += 1;
++        }
++
++        if settling && !st.page(out, &mut d, None, raw_n) {
++            return st.retry();
++        }
++    }
++    st.finish(d, raw_n, out)
+ }
+ 
+ #[inline(never)]
+-fn spell_evac_u32<const FLAT_LONG: bool>(
++#[allow(clippy::too_many_arguments)]
++fn spell_evac_u32(
++    st: &mut super::commit::Cursor,
+     evac: &[u32],
+     mut d: usize,
+     slots: &[[u8; INLINE]],
+     widths: &[u8],
+     long: &[u8],
+-    n: usize,
++    raw_n: usize,
+     out: &mut Vec<u8>,
+ ) -> bool {
+-    for &word in evac {
+-        // stop as soon as `n` is reached, before any word, as the stock walk does after each
+-        if d >= n {
+-            break;
++    for page in evac.chunks(PAGE_CODES) {
++        let n = if st.active() { st.ceiling(raw_n) } else { raw_n };
++        if out.len() < n + INLINE {
++            out.reserve_exact(n + INLINE - out.len());
++            out.resize(n + INLINE, 0);
+         }
+-        let w = word as usize;
+-        let len = widths[w];
+-        if len == LONG {
+-            let value = long_word(&slots[w], long);
+-            let extra = usize::from(FLAT_LONG);
+-            if d + value.len() + extra > n {
+-                // a word past `n`: clamped, as the stock walk does
+-                out[d..n].copy_from_slice(&value[..n - d]);
+-                return finish(n, n, out);
++        for &word in page {
++            if d >= n {
++                if st.active() {
++                    return st.retry();
++                }
++                return finish(d, raw_n, out);
+             }
+-            out[d..d + value.len()].copy_from_slice(value);
+-            if FLAT_LONG {
+-                out[d + value.len()] = slots[w][8];
++            let w = word as usize;
++            let len = widths[w];
++            if len == LONG {
++                let value = long_word(&slots[w], long);
++                if d + value.len() > n {
++                    if st.active() {
++                        return st.retry();
++                    }
++                    out[d..raw_n].copy_from_slice(&value[..raw_n - d]);
++                    return finish(raw_n, raw_n, out);
++                }
++                out[d..d + value.len()].copy_from_slice(value);
++                d += value.len();
++            } else {
++                out[d..d + INLINE].copy_from_slice(&slots[w]);
++                d += usize::from(len);
+             }
+-            d += value.len() + extra;
+-        } else {
+-            out[d..d + INLINE].copy_from_slice(&slots[w]);
+-            d += usize::from(len);
++        }
++        if !st.page(out, &mut d, None, raw_n) {
++            return st.retry();
+         }
+     }
+-    finish(d, n, out)
++    st.finish(d, raw_n, out)
+ }
+ 
+-/// The end of phase 2, exactly as the stock walk ends (`emit`): the cycle through the marked
+-/// row spelled `d` bytes; the block is its first `n`, repeated to `n` when it is shorter
+-/// (`repeat`). Always `true`: past the evacuation `edges` is not the stock walk's any more
+ #[inline]
+-fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
++pub(super) fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
+     out.truncate(d.min(n));
+     super::repeat(n, out);
+     true
+ }
+ 
+-#[inline(always)]
+ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
+     let mut path = [0usize; N];
+-    let mut visited = [false; N];
+-    let mut part = 0usize;
+-    for x in &mut path {
+-        if *visited.get(part)? {
++    let mut seen = [false; N];
++    let mut cur = 0usize;
++    for slot in &mut path {
++        if cur >= N || seen[cur] {
+             return None;
+         }
+-        visited[part] = true;
+-        *x = part;
+-        part = follower[part];
++        seen[cur] = true;
++        *slot = cur;
++        cur = follower[cur];
+     }
+-    (part == 0).then_some(path)
++    (cur == 0).then_some(path)
+ }
+diff --git a/src/open/outq.rs b/src/open/outq.rs
+index b5dbe2d..b44e194 100644
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -100,6 +100,10 @@ pub(super) type Queues<'a> = QueuesOf<'a, CHUNK, STRIDE>;
+ pub(super) struct Heads {
+     heads: [u32; 256],
+     in_out: u32,
++    pub(super) flat: bool,
++    pub(super) flat_starts: [u32; 256],
++    pub(super) flat_thin: [u32; 256],
++    pub(super) flat_used_bytes: usize,
+     /// the chunks the queues used, so the tail past them is dead (`out-scratch-flat`)
+     #[cfg(feature = "out-scratch-flat")]
+     used_chunks: u32,
+@@ -111,7 +115,11 @@ impl Heads {
+     /// buffer from here is not read again before the walk writes it
+     #[inline(always)]
+     pub(super) fn free_offset(&self, stride: usize) -> usize {
+-        (self.used_chunks.min(self.in_out) as usize) * 2 * stride
++        if self.flat {
++            self.flat_used_bytes
++        } else {
++            (self.used_chunks.min(self.in_out) as usize) * 2 * stride
++        }
+     }
+ }
+ 
+@@ -160,6 +168,10 @@ impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
+         Heads {
+             heads: self.heads,
+             in_out: self.in_out,
++            flat: false,
++            flat_starts: [0; 256],
++            flat_thin: [0; 256],
++            flat_used_bytes: 0,
+             #[cfg(feature = "out-scratch-flat")]
+             used_chunks: self.chunks,
+         }
+@@ -445,6 +457,10 @@ impl<'a, const C: usize, const STRIDE: usize> OutQMeta<'a, C, STRIDE> {
+         Heads {
+             heads: self.heads,
+             in_out: self.in_out,
++            flat: false,
++            flat_starts: [0; 256],
++            flat_thin: [0; 256],
++            flat_used_bytes: 0,
+             #[cfg(feature = "out-scratch-flat")]
+             used_chunks: self.chunks,
+         }
+@@ -1328,3 +1344,109 @@ mod tests {
+         }
+     }
+ }
++
++pub(super) fn flat_heads(starts: [u32; 256], thin: [u32; 256], used_bytes: usize) -> Heads {
++    Heads {
++        heads: [NONE; 256],
++        in_out: 0,
++        flat: true,
++        flat_starts: starts,
++        flat_thin: thin,
++        flat_used_bytes: used_bytes,
++        #[cfg(feature = "out-scratch-flat")]
++        used_chunks: 0,
++    }
++}
++
++pub(super) fn spill_reset_cuts(spill: &mut Spill) {
++    spill.ovf.clear();
++    spill.cuts.clear();
++}
++
++pub(super) fn spill_push_cut(spill: &mut Spill, cut: [u32; 256]) {
++    spill.cuts.push(cut);
++}
++
++pub(super) struct FlatReader<'a> {
++    out: &'a [u8],
++    spill: &'a Spill,
++    a: usize,
++    base: usize,
++    read: u32,
++    epoch: u32,
++    cut: u32,
++    cur: &'a [u8],
++}
++
++impl<'a> FlatReader<'a> {
++    #[inline(always)]
++    pub(super) fn new(out: &'a [u8], spill: &'a Spill, heads: &Heads, a: usize) -> Self {
++        let base = heads.flat_starts[a] as usize;
++        let total = heads.flat_thin[a];
++        let mut epoch = 0u32;
++        let mut cut = spill.cuts.first().map_or(total, |c| c[a]);
++        while cut == 0 && epoch < spill.cuts.len() as u32 {
++            epoch += 1;
++            cut = spill.cuts.get(epoch as usize).map_or(total, |c| c[a]);
++        }
++        let end = cut.min(total);
++        let cur = &out[base..base + (end as usize) * 2];
++        FlatReader {
++            out,
++            spill,
++            a,
++            base,
++            read: end,
++            epoch,
++            cut: end,
++            cur,
++        }
++    }
++
++    #[cold]
++    #[inline(never)]
++    fn refill(&mut self, total: u32) {
++        let prev = self.read;
++        while self.read == self.cut {
++            self.epoch += 1;
++            self.cut = self
++                .spill
++                .cuts
++                .get(self.epoch as usize)
++                .map_or(total, |c| c[self.a])
++                .min(total);
++        }
++        let start = self.base + (prev as usize) * 2;
++        let end = self.base + (self.cut as usize) * 2;
++        self.cur = &self.out[start..end];
++        self.read = self.cut;
++    }
++
++    #[inline(always)]
++    pub(super) fn wire(&mut self, dst: &mut [u32], pack: u32, total: u32) {
++        let bytes_need = dst.len() * 2;
++        if bytes_need <= self.cur.len() {
++            let (src, rest) = self.cur.split_at(bytes_need);
++            self.cur = rest;
++            fill_fwd_overlap(dst, src, pack | (self.epoch << 16));
++        } else {
++            self.wire_slow(dst, pack, total);
++        }
++    }
++
++    #[cold]
++    #[inline(never)]
++    fn wire_slow(&mut self, mut dst: &mut [u32], pack: u32, total: u32) {
++        while !dst.is_empty() {
++            if self.cur.is_empty() {
++                self.refill(total);
++            }
++            let take = dst.len().min(self.cur.len() / 2);
++            let (src, rest) = self.cur.split_at(take * 2);
++            self.cur = rest;
++            let (now, drest) = dst.split_at_mut(take);
++            fill_fwd_overlap(now, src, pack | (self.epoch << 16));
++            dst = drest;
++        }
++    }
++}
+diff --git a/src/open.rs b/src/open.rs
+index 2305259..35251ca 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -102,6 +102,7 @@ impl Band {
+ #[derive(Default)]
+ pub struct Kernel {
+     endpoint: endpoint::Endpoint,
++    hint_thin: Option<[u32; 256]>,
+     predecessor: Option<u32>,
+     spill: outq::Spill,
+     tiles: Vec<Tile>,
+@@ -632,7 +633,7 @@ impl Kernel {
+             return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
+         }
+         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
+-            self.construct_first_slot8(records, p, cap, &mut out[..])
++            self.construct_first_flat(records, p, cap, &mut out[..])
+         } else {
+             let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
+             maximal(records, |c, pos, width| {
+@@ -686,6 +687,218 @@ impl Kernel {
+         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, out, &heads))
+     }
+ 
++    /// Exact contiguous-bucket flat first pass: Pass 1a counts `thin[256]` and extracts
++    /// thick strips sequentially (refusing over-cap blocks before touching `out`); Pass 1b
++    /// scatters thin ranks directly into exact contiguous buckets `out[start[a]..]` (zero
++    /// chunks, zero `Spill::next`, zero 2 KiB waste). Falls back to `construct_first_slot8`
++    /// only if `2 * m + 32 > out.len()` (never on Wikidata Open blocks).
++    /// Outlined thick-run handler for 1-pass guarded flat OutQ.
++    #[cold]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn flat_take_thick(
++        records: &[u16],
++        mut i: usize,
++        rec: u16,
++        mut width: u32,
++        a: usize,
++        p: u32,
++        out: &mut [u8],
++        starts_b: &[u32; 256],
++        curs: &mut [u32; 256],
++        spill: &mut outq::Spill,
++        st: &mut StripState<'_>,
++        mut m: u32,
++        pos: u32,
++    ) -> (usize, u32, u32) {
++        if width == 127 {
++            let c_hi = rec & 0xFF00;
++            while i < records.len() && (records[i] & 0xFF00) == c_hi {
++                width += u32::from(records[i] & 0xFF);
++                i += 1;
++                st.merged += 1;
++            }
++        }
++        let thin_a = (curs[a] - starts_b[a]) >> 1;
++        if p.wrapping_sub(pos) >= width {
++            st.push_strip(a as u8, pos, width, thin_a);
++        } else {
++            let end = pos + width;
++            if pos < p {
++                st.push_strip(a as u8, pos, p - pos, thin_a);
++            }
++            st.mark = m;
++            st.mark_byte = a as u8;
++            let cur = curs[a] as usize;
++            let b = (m as u16).to_le_bytes();
++            out[cur] = b[0];
++            out[cur + 1] = b[1];
++            curs[a] = (cur as u32) + 2;
++            m += 1;
++            if m % outq::EPOCH == 0 {
++                let cut = std::array::from_fn(|k| (curs[k] - starts_b[k]) >> 1);
++                outq::spill_push_cut(spill, cut);
++            }
++            if p + 1 < end {
++                st.push_strip(a as u8, p + 1, end - p - 1, thin_a + 1);
++            }
++        }
++        (i, m, pos + width)
++    }
++
++    #[cold]
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn flat_push_epoch(
++        out: &mut [u8],
++        starts_b: &[u32; 256],
++        curs: &mut [u32; 256],
++        spill: &mut outq::Spill,
++        a: usize,
++        mut m: u32,
++        w: u32,
++    ) {
++        let mut left = w;
++        let mut cur = curs[a] as usize;
++        while left > 0 {
++            let b = (m as u16).to_le_bytes();
++            out[cur] = b[0];
++            out[cur + 1] = b[1];
++            cur += 2;
++            m += 1;
++            left -= 1;
++            if m % outq::EPOCH == 0 {
++                curs[a] = cur as u32;
++                let cut = std::array::from_fn(|k| (curs[k] - starts_b[k]) >> 1);
++                outq::spill_push_cut(spill, cut);
++            }
++        }
++        curs[a] = cur as u32;
++    }
++
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    fn process_chunk_flat<const NO_MARK: bool, const NO_EPOCH: bool>(
++        records: &[u16],
++        mut i: usize,
++        end_i: usize,
++        p: u32,
++        out: &mut [u8],
++        starts_b: &[u32; 256],
++        curs: &mut [u32; 256],
++        spill: &mut outq::Spill,
++        st: &mut StripState<'_>,
++        mut m: u32,
++        mut pos: u32,
++    ) -> (usize, u32, u32) {
++        let slice = &records[..end_i.min(records.len())];
++        while i < slice.len() {
++            let rec = slice[i];
++            let w = u32::from(rec & 0xFF);
++            let a = usize::from(rec >> 8);
++            i += 1;
++            if w <= LIMIT {
++                if !NO_MARK && p.wrapping_sub(pos) < w {
++                    st.mark = m + (p - pos);
++                    st.mark_byte = a as u8;
++                }
++                if NO_EPOCH || ((m & (outq::EPOCH - 1)) + w < outq::EPOCH) {
++                    let cur = curs[a] as usize;
++                    outq::write_iota16(&mut out[cur..cur + 32], m as u16);
++                    curs[a] = (cur as u32) + (w << 1);
++                } else {
++                    Self::flat_push_epoch(out, starts_b, curs, spill, a, m, w);
++                }
++                m += w;
++                pos += w;
++            } else {
++                (i, m, pos) = Self::flat_take_thick(
++                    records, i, rec, w, a, p, out, starts_b, curs, spill, st, m, pos,
++                );
++            }
++        }
++        (i, m, pos)
++    }
++
++    /// 1-pass guarded flat first pass consuming `hint_thin` from `runs::front_compact`.
++    /// Zero `s.end` check, zero `Slot8`, zero `push_slow` chunks, zero `Spill::next`, zero 2048 B
++    /// aliasing, +120 KiB dead tail for OSF `FlatSlice`, and single-slice SIMD `FlatReader` wiring.
++    #[inline(never)]
++    fn construct_first_flat(
++        &mut self,
++        records: &[u16],
++        p: u32,
++        cap: Cap,
++        out: &mut [u8],
++    ) -> (First, usize, outq::Heads, bool) {
++        let Some(thin_est) = self.hint_thin.take() else {
++            return self.construct_first_slot8(records, p, cap, out);
++        };
++        let m_est: u32 = thin_est.iter().sum();
++        if m_est > cap.m {
++            return (First::default(), 0, outq::flat_heads([0; 256], [0; 256], 0), true);
++        }
++        // Reserve 2 * thin_est[a] + 34 B per bucket (34 B = 17 u16s: handles 16-rank write_iota16
++        // overshoot PLUS +1 extra retained row if `p` lands inside a thick strip of byte `a`!).
++        let mut starts_b = [0u32; 256];
++        let mut cur_b = 0u32;
++        for a in 0..256 {
++            starts_b[a] = cur_b;
++            cur_b += thin_est[a] * 2 + 34;
++        }
++        let used_bytes = cur_b as usize;
++        if used_bytes > out.len() {
++            return self.construct_first_slot8(records, p, cap, out);
++        }
++        let mut curs = starts_b;
++        outq::spill_reset_cuts(&mut self.spill);
++        let mut st = StripState {
++            edges: &mut self.edges,
++            ns: 0,
++            cap_strips: cap.strips,
++            thick: [0; 256],
++            thick_rows: [0; 256],
++            mark: 0,
++            mark_byte: 0,
++            merged: 0,
++        };
++        let (mut i, mut m, mut pos) = (0usize, 0u32, 0u32);
++        let total_recs = records.len();
++        const BATCH: usize = 256;
++        while i < total_recs {
++            let end_i = (i + BATCH).min(total_recs);
++            let chunk_recs = (end_i - i) as u32;
++            let no_mark = pos > p || (p - pos) >= chunk_recs * 127;
++            let no_epoch = (m & (outq::EPOCH - 1)) + chunk_recs * LIMIT < outq::EPOCH;
++            (i, m, pos) = match (no_mark, no_epoch) {
++                (true, true) => Self::process_chunk_flat::<true, true>(
++                    records, i, end_i, p, out, &starts_b, &mut curs, &mut self.spill, &mut st, m, pos,
++                ),
++                (true, false) => Self::process_chunk_flat::<true, false>(
++                    records, i, end_i, p, out, &starts_b, &mut curs, &mut self.spill, &mut st, m, pos,
++                ),
++                (false, true) => Self::process_chunk_flat::<false, true>(
++                    records, i, end_i, p, out, &starts_b, &mut curs, &mut self.spill, &mut st, m, pos,
++                ),
++                (false, false) => Self::process_chunk_flat::<false, false>(
++                    records, i, end_i, p, out, &starts_b, &mut curs, &mut self.spill, &mut st, m, pos,
++                ),
++            };
++        }
++        let thin: [u32; 256] = std::array::from_fn(|a| (curs[a] - starts_b[a]) >> 1);
++        let f = First {
++            thick_rows: st.thick_rows,
++            thin,
++            thick: st.thick,
++            m,
++            mark: st.mark,
++            mark_byte: st.mark_byte,
++            runs: total_recs - st.merged,
++        };
++        let over = m > cap.m || st.ns > cap.strips;
++        (f, st.ns, outq::flat_heads(starts_b, thin, used_bytes), over)
++    }
++
+     /// Fast 100% safe first pass for injective `Runs` (`limit == LIMIT`, `QUEUE == true`):
+     /// packed 8-byte `Slot8 { cur, end }`, split-borrowed `OutQMeta` with lazy `thin[a]`
+     /// derivation (zero per-thin-run `thin[a] += w` RMW), 256-record batch-hoisted `NO_MARK`
+@@ -957,7 +1170,7 @@ impl Kernel {
+         self.predecessor = None;
+         // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
+         let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+-        if QUEUE && !wide && m >= 65_536 && xor {
++        if QUEUE && !heads.flat && !wide && m >= 65_536 && xor {
+             self.predecessor = Some(wire_xor_edges::<CHUNK, STRIDE>(
+                 out,
+                 &self.spill,
+@@ -1309,6 +1522,31 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+     edges: &mut [u32],
+     extra: &mut [u32],
+ ) {
++    if heads.flat {
++        let mut k = 0;
++        for a in 0..256 {
++            let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
++            let bslice = &bands[cursors[a]..end];
++            if bslice.is_empty() {
++                continue;
++            }
++            let total = heads.flat_thin[a];
++            let mut queue = outq::FlatReader::new(out, spill, heads, a);
++            for &b in bslice {
++                let bend = b.end();
++                let span = (bend - k) as usize;
++                let dst = b.dst() as usize;
++                let bcode = b.code();
++                let pack = if wide { 0 } else { bcode << bits };
++                if wide {
++                    extra[dst..dst + span].fill(bcode);
++                }
++                queue.wire(&mut edges[dst..dst + span], pack, total);
++                k = bend;
++            }
++        }
++        return;
++    }
+     let mut k = 0;
+     for a in 0..256 {
+         let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+@@ -1808,9 +2046,11 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+                 }
+                 return self.fallback.invert_runs(r, n, p, out, k);
+             }
++            self.open.hint_thin = if r.thin_valid { Some(r.thin_est) } else { None };
++            let inj = if r.thin_valid { true } else { records_injective(recs) };
+             let ran = self.open.try_run_with::<true, true>(
+                 recs,
+-                records_injective(recs),
++                inj,
+                 n,
+                 p,
+                 LIMIT,
+@@ -1839,6 +2079,31 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
+         }
+         self.fallback.invert_runs(r, n, p, out, k)
+     }
++    #[cfg(all(feature = "out-scratch-flat", not(any(feature = "ideal-rle1", feature = "ideal-construction"))))]
++    fn invert_runs_settled(
++        &mut self,
++        r: &Runs,
++        n: usize,
++        p: u32,
++        out: &mut Vec<u8>,
++        k: Kernels,
++        runs: &mut Vec<crate::rle::Run>,
++    ) -> (bool, Option<u32>) {
++        use commit::Status;
++        self.open.tour.status = Status::Armed(k);
++        std::mem::swap(&mut self.open.tour.runs, runs);
++        let ok = self.invert_runs(r, n, p, out, k);
++        std::mem::swap(&mut self.open.tour.runs, runs);
++        match std::mem::take(&mut self.open.tour.status) {
++            Status::Done(sum) => (ok, Some(sum)),
++            Status::Rebuild => {
++                out.clear();
++                (self.invert_runs(r, n, p, out, k), None)
++            }
++            _ => (ok, None),
++        }
++    }
++
+     fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+         self.fallback.invert(l, c, p, out);
+     }
+@@ -2549,3 +2814,37 @@ mod allocation_tests {
+         }
+     }
+ }
++
++#[cfg(feature = "out-scratch-flat")]
++mod commit;
++
++// Included in the staged open.rs, which owns the private OSF tour.
++impl<const FORCED: bool> OpenCellsOf<FORCED> {
++    pub(crate) fn invert_projected(
++        &mut self,
++        r: &Runs,
++        n: usize,
++        p: u32,
++        out: &mut Vec<u8>,
++        k: Kernels,
++        runs: &mut Vec<crate::rle::Run>,
++    ) -> (bool, Option<(usize, u32)>) {
++        use commit::Status;
++        self.open.tour.status = Status::Project(k);
++        runs.clear();
++        std::mem::swap(&mut self.open.tour.runs, runs);
++        let ok = self.invert_runs(r, n, p, out, k);
++        std::mem::swap(&mut self.open.tour.runs, runs);
++        match std::mem::take(&mut self.open.tour.status) {
++            Status::Ready(length, sum) => (ok, Some((length, sum))),
++            Status::Rebuild => {
++                out.clear();
++                (self.invert_runs(r, n, p, out, k), None)
++            }
++            _ => (ok, None),
++        }
++    }
++}
++
++#[cfg(test)]
++mod project_qual_tests;
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index 6d18367..15de64b 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -75,6 +75,9 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+ 
+ #[derive(Default)]
+ struct Buffer {
++    projected: Option<u32>,
++    other: Vec<u8>,
++    small: bool,
+     pre: Vec<u8>,
+     runs: Vec<Run>,
+ }
+@@ -129,13 +132,24 @@ impl Decoder {
+         }
+         let s = &mut self.scratch;
+         let ptr = b.orig_ptr;
++        buf.projected = None;
++        let mut ready = None;
+         if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
+             }
++            if crate::project_qual_mode() >= 1 {
++                buf.select(n);
++            }
+             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
+-            if !s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k) || buf.pre.len() != n {
++            let (ok, projected) = if crate::project_qual_mode() == 2 {
++                s.inverse.invert_projected(&s.runs, n, ptr, &mut buf.pre, k, &mut buf.runs)
++            } else {
++                (s.inverse.invert_runs(&s.runs, n, ptr, &mut buf.pre, k), None)
++            };
++            ready = projected;
++            if !ok || buf.pre.len() != n {
+                 return None;
+             }
+         } else {
+@@ -143,8 +157,16 @@ impl Decoder {
+             if ptr as usize >= n {
+                 return None;
+             }
++            if crate::project_qual_mode() >= 1 {
++                buf.select(n);
++            }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+-                mem::swap(&mut buf.pre, &mut s.ll);
++                if buf.small && s.ll.capacity() > 4096 {
++                    buf.pre.clear();
++                    buf.pre.extend_from_slice(&s.ll);
++                } else {
++                    mem::swap(&mut buf.pre, &mut s.ll);
++                }
+             } else {
+                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
+             }
+@@ -153,7 +175,12 @@ impl Decoder {
+             }
+         }
+         self.syms = b.syms;
+-        let len = rle::plan(&buf.pre, &mut buf.runs, k).ok()?;
++        let len = if let Some((len, sum)) = ready {
++            buf.projected = Some(sum);
++            len
++        } else {
++            rle::plan(&buf.pre, &mut buf.runs, k).ok()?
++        };
+         Some(Plan {
+             end: br.bit_pos(),
+             level,
+@@ -164,6 +191,13 @@ impl Decoder {
+ }
+ 
+ impl Buffer {
++    fn select(&mut self, n: usize) {
++        if (n <= 4096) != self.small {
++            mem::swap(&mut self.pre, &mut self.other);
++            self.small = !self.small;
++        }
++    }
++
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+         // A literal block is already contiguous. Read the CRC from hot
+         // scratch instead of rereading the newly faulted destination.
+@@ -171,7 +205,7 @@ impl Buffer {
+             if self.pre.len() != dst.len() {
+                 return None;
+             }
+-            let sum = !crc::update_with(!0, &self.pre, k);
++            let sum = self.projected.unwrap_or_else(|| !crc::update_with(!0, &self.pre, k));
+             dst.copy_from_slice(&self.pre);
+             return Some(sum);
+         }
+@@ -192,7 +226,7 @@ impl Buffer {
+             end = stop;
+             src = from + 5;
+             // CRC only complete tiles, up to the latest written byte.
+-            if end - at >= PAGE {
++            if self.projected.is_none() && end - at >= PAGE {
+                 let tiled = end / PAGE * PAGE;
+                 sum = crc::update_with(sum, &dst[at..tiled], k);
+                 at = tiled;
+@@ -203,7 +237,7 @@ impl Buffer {
+             return None;
+         }
+         dst[end..].copy_from_slice(rest);
+-        Some(!crc::update_with(sum, &dst[at..], k))
++        Some(self.projected.unwrap_or_else(|| !crc::update_with(sum, &dst[at..], k)))
+     }
+ }
+ 
+diff --git a/src/pooled.rs b/src/pooled.rs
+index c2a3ba2..00e18f2 100644
+--- a/src/pooled.rs
++++ b/src/pooled.rs
+@@ -227,6 +227,7 @@ struct State {
+     base: usize,
+     /// delivered blocks' buffers, for the workers to reuse
+     free: Vec<(usize, Vec<u8>)>,
++    small_free: Vec<Vec<u8>>,
+     reuse: ReuseStats,
+ }
+ 
+@@ -279,6 +280,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
+                 results: (0..n).map(|_| None).collect(),
+                 base: 0,
+                 free: Vec::new(),
++                small_free: Vec::new(),
+                 reuse: ReuseStats::default(),
+             }),
+             moved: Condvar::new(),
+@@ -339,9 +341,21 @@ impl<D: AsRef<[u8]>> Pool<D> {
+                     }
+                 };
+                 let crc = b.crc;
+-                let given = out.take();
++                let mut given = out.take();
+                 let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
+                     syms = s;
++                    if n < 256 * 1024 {
++                        if let Some(big) = given.take() {
++                            if big.len() >= 512 * 1024 {
++                                let mut st = self.state.lock().unwrap();
++                                Self::recycle(&mut st, self.window, worker, big);
++                                let mut sv = st.small_free.pop().unwrap_or_default();
++                                sv.reserve(n.saturating_sub(sv.len()));
++                                return sv;
++                            }
++                            given = Some(big);
++                        }
++                    }
+                     let mut v = given.unwrap_or_default();
+                     v.reserve(n.saturating_sub(v.len()));
+                     v
+@@ -403,6 +417,12 @@ impl<D: AsRef<[u8]>> Pool<D> {
+ 
+     /// A buffer kept for reuse, up to one a window slot; dropped beyond that
+     fn recycle(st: &mut State, window: usize, worker: usize, v: Vec<u8>) {
++        if v.len() < 256 * 1024 && v.capacity() < 512 * 1024 {
++            if st.small_free.len() < window {
++                st.small_free.push(v);
++            }
++            return;
++        }
+         if st.free.len() < window {
+             st.free.push((worker, v));
+         }
+diff --git a/src/rle.rs b/src/rle.rs
+index 4f804d9..11002a9 100644
+--- a/src/rle.rs
++++ b/src/rle.rs
+@@ -388,7 +388,7 @@ impl<'a> Expand<'a> {
+ 
+ /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
+ /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
+-fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
++pub(crate) fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
+     runs.clear();
+     #[cfg(target_arch = "x86_64")]
+     {
+diff --git a/src/runs.rs b/src/runs.rs
+index 8450126..3d5cca5 100644
+--- a/src/runs.rs
++++ b/src/runs.rs
+@@ -162,6 +162,11 @@ pub struct Runs {
+     trusted: bool,
+     /// The block row count validated when `trusted` is true.
+     len: usize,
++    /// Per-byte count of rows in thin (`w <= 16`) runs when `thin_valid` holds.
++    pub(crate) thin_est: [u32; 256],
++    /// True when `front_avx2_u8` produced `runs` from injective `seq_to_unseq`, proving every
++    /// `w <= 16` record is a maximal thin run and `thin_est[a]` is exact up to `+1` for `orig_ptr`.
++    pub(crate) thin_valid: bool,
+ }
+ 
+ impl Default for Runs {
+@@ -177,6 +182,8 @@ impl Default for Runs {
+             one: Vec::new(),
+             trusted: false,
+             len: 0,
++            thin_est: [0; 256],
++            thin_valid: false,
+         }
+     }
+ }
+@@ -233,6 +240,7 @@ impl Runs {
+     ) {
+         self.trusted = false;
+         self.len = 0;
++        self.thin_valid = false;
+         self.shared_runs = Some(runs);
+         self.counts = *counts;
+         self.per = *per;
+@@ -269,6 +277,7 @@ impl Runs {
+     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
+         self.trusted = false;
+         self.len = 0;
++        self.thin_valid = false;
+         &mut self.runs
+     }
+ }
+@@ -371,6 +380,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
+     }
+     r.trusted = false;
+     r.len = 0;
++    r.thin_valid = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+     *counts = [0; 256];
+@@ -574,6 +584,7 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     use std::mem::MaybeUninit;
+     f.trusted = false;
+     f.len = 0;
++    f.thin_valid = false;
+     let m = syms.len();
+     let sp = syms.as_ptr();
+     if b.max_len >= 1 << 31 || m >= 1 << 24 {
+@@ -718,6 +729,8 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+     let mut slack = b.max_len / CAP as usize + 1;
+     f.runs.clear();
++    f.thin_valid = false;
++    f.thin_est = [0; 256];
+     f.runs.reserve(m + slack + 2);
+     let out0 = f.runs.as_mut_ptr();
+     let mut out = out0;
+@@ -739,6 +752,9 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+             }
+             slack -= more;
+             cnt[c as usize] += total as u32;
++            if total > 16 {
++                f.thin_est[c as usize] += total as u32;
++            }
+             let mut left = total;
+             while left > 0 {
+                 let len = left.min(CAP as u64);
+@@ -768,6 +784,9 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+                 *(out as *mut u8).add(1) = c as u8;
+                 out = out.add(1);
+                 cnt[c as usize] += total as u32;
++                if total > 16 {
++                    f.thin_est[c as usize] += total as u32;
++                }
+             }
+         }};
+     }
+@@ -871,6 +890,25 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
+     // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
+     f.runs.set_len(out.offset_from(out0) as usize);
+     f.counts = cnt;
++    let in_use = (b.eob as usize).saturating_sub(1);
++    let mut seen = [0u64; 4];
++    let mut inj = in_use <= 256;
++    let in_use = in_use.min(256);
++    for &u in &b.seq_to_unseq[..in_use] {
++        let w = (u >> 6) as usize;
++        let bit = 1u64 << (u & 63);
++        if (seen[w] & bit) != 0 {
++            inj = false;
++            break;
++        }
++        seen[w] |= bit;
++    }
++    if inj {
++        for a in 0..256 {
++            f.thin_est[a] = cnt[a].wrapping_sub(f.thin_est[a]);
++        }
++    }
++    f.thin_valid = inj;
+     #[cfg(any(test, feature = "ideal-mtf"))]
+     {
+         f.per = [0; 256];
+@@ -953,6 +991,7 @@ pub(crate) fn front_scalar_compact_with_syms(
+     }
+     r.trusted = false;
+     r.len = 0;
++    r.thin_valid = false;
+     let (runs, counts) = (&mut r.runs, &mut r.counts);
+     runs.clear();
+     *counts = [0; 256];
+@@ -1056,6 +1095,7 @@ unsafe fn front_avx2_u8(
+     use std::mem::MaybeUninit;
+     f.trusted = false;
+     f.len = 0;
++    f.thin_valid = false;
+     let m = syms.len();
+     let sp = syms.as_ptr();
+     if b.max_len >= 1 << 31 || m >= 1 << 24 {
+@@ -1132,6 +1172,8 @@ unsafe fn front_avx2_u8(
+     let steps = STEPS.as_ptr();
+     let mut slack = b.max_len / CAP as usize + 1;
+     f.runs.clear();
++    f.thin_valid = false;
++    f.thin_est = [0; 256];
+     // A record for each literal and one for the block's first run, plus `slack` for runs > 127
+     // rows: a block within `max_len` needs at most `max_len / 127` extra records.
+     f.runs.reserve(m + slack + 2);
+@@ -1152,6 +1194,9 @@ unsafe fn front_avx2_u8(
+             }
+             slack -= more;
+             cnt[c as usize] += total as u32;
++            if total > 16 {
++                f.thin_est[c as usize] += total as u32;
++            }
+             let mut left = total;
+             while left > 0 {
+                 let len = left.min(CAP as u64);
+@@ -1179,6 +1224,9 @@ unsafe fn front_avx2_u8(
+                 *(out as *mut u8).add(1) = c as u8;
+                 out = out.add(1);
+                 cnt[c as usize] += total as u32;
++                if total > 16 {
++                    f.thin_est[c as usize] += total as u32;
++                }
+             }
+         }};
+     }
+@@ -1274,6 +1322,25 @@ unsafe fn front_avx2_u8(
+     // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
+     f.runs.set_len(out.offset_from(out0) as usize);
+     f.counts = cnt;
++    let in_use = (b.eob as usize).saturating_sub(1);
++    let mut seen = [0u64; 4];
++    let mut inj = in_use <= 256;
++    let in_use = in_use.min(256);
++    for &u in &b.seq_to_unseq[..in_use] {
++        let w = (u >> 6) as usize;
++        let bit = 1u64 << (u & 63);
++        if (seen[w] & bit) != 0 {
++            inj = false;
++            break;
++        }
++        seen[w] |= bit;
++    }
++    if inj {
++        for a in 0..256 {
++            f.thin_est[a] = cnt[a].wrapping_sub(f.thin_est[a]);
++        }
++    }
++    f.thin_valid = inj;
+     #[cfg(any(test, feature = "ideal-mtf"))]
+     {
+         f.per = [0; 256];

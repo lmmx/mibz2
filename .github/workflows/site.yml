@@ -29,6 +29,7 @@ on:
     paths:
       - ".github/workflows/site.yml"
       - "bench/report.py"
+      - "bench/release-decode-parallel-x4/**"
       - "CHANGELOG.md"
       - "docs/conftest.py"
       - "docs/journal/bibliography.toml"
@@ -96,6 +97,7 @@ jobs:
           python3 docs/scripts/bench_history.py
           python3 docs/scripts/bench_release_scaling.py
           python3 docs/scripts/test_bench_release_scaling.py
+          python3 docs/scripts/test_record_release_x4.py
           python3 docs/scripts/release_notes.py
           python3 docs/scripts/test_release_notes.py
           python3 docs/scripts/test_check_prose.py
@@ -158,6 +160,17 @@ jobs:
           uv run --no-project -p 3.13 --with playwright==1.56.0 playwright install --with-deps chromium
           if [ -n "$BASE" ]; then pages="--changed $BASE"; else pages="--blog"; fi
           uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/look_pages.py $pages
+      - name: Exercise benchmark History
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ format('origin/{0}', github.base_ref) }}
+        run: |
+          if git diff --quiet "$BASE"...HEAD -- docs/site/benchmarks/history.md docs/site/assets/javascripts/bench.js docs/site/assets/stylesheets/bench.css docs/scripts/bench_release_scaling.py docs/scripts/record_release_x4.py docs/scripts/check_history.py bench/release-decode-parallel-x4/; then
+            exit 0
+          fi
+          uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_history.py --out site-shots/history
+          uv run --no-project -p 3.13 --with playwright==1.56.0 playwright install --with-deps webkit
+          uv run --no-project -p 3.13 --with playwright==1.56.0 python docs/scripts/check_history.py --engine webkit --layout ipad-portrait --layout ipad-landscape --out site-shots/history-webkit
       - name: Check the changed posts' deks and sentence complexity
         if: github.event_name == 'pull_request'
         env:
@@ -199,6 +212,26 @@ jobs:
           clean-exclude: pr-preview/
           force: false
           commit-message: Deploy the documentation site from ${{ github.sha }}
+
+      - name: Verify deployed History
+        run: |
+          url="${PAGES_URL}benchmarks/history/"
+          assets="${PAGES_URL}assets"
+          for i in $(seq 1 60); do
+            bust="run=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${i}"
+            if curl -fsS "${url}?${bust}" -o history-live.html &&
+               grep -Fq "bench.js?v=${GITHUB_SHA::12}" history-live.html &&
+               curl -fsS "${assets}/release-scaling.json?${bust}" -o history-live.json &&
+               cmp -s site/assets/release-scaling.json history-live.json &&
+               curl -fsS "${assets}/javascripts/bench.js?${bust}" -o history-live.js &&
+               cmp -s site/assets/javascripts/bench.js history-live.js; then
+              echo "History serves the generated page, chart script and evidence from ${GITHUB_SHA}: ${url}"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::History at ${url} did not serve the expected build ${GITHUB_SHA}"
+          exit 1
 
   # Pull request previews. Only for pull requests from this repository: a fork's workflow
   # has a read-only token, and this job runs none of the pull request's code, only the

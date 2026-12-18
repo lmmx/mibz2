@@ -76,6 +76,7 @@ REQUEST_REF = re.compile(r"^refs/heads/run-request/([a-z0-9][a-z0-9-]{0,63})/([0
 # a release reference named in a queue row's args= (v0.5.28, py-0.5.27): such a tag must be pinned
 # by a refs= column, name@<40 hex peeled commit>, and exist on origin at that commit
 RELEASE_REF = re.compile(r"^(?:[a-z]+-)?v?\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.]+)*$")
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 REF_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]{0,63})@([0-9a-f]{40})$")
 MAX_BYTES = 4096
 MAX_AGE = dt.timedelta(hours=72)
@@ -289,6 +290,15 @@ class World:
             elif ref == full + "^{}":
                 peeled = sha
         return peeled or plain
+
+    def on_default(self, sha):
+        """Whether the full commit is on the default branch's history (a candidate release pin)."""
+        p = _git(
+            self.cwd, "merge-base", "--is-ancestor", sha, "refs/reconcile/default", check=False
+        )
+        if p.returncode not in (0, 1):
+            raise Unavailable(f"could not read {sha[:12]} against the default branch")
+        return p.returncode == 0
 
     def claim(self, claim_id):
         text = self._show("refs/reconcile/default", f"frontier/claims/{claim_id}.toml")
@@ -702,7 +712,16 @@ def check_release_refs(world, recipe):
         for name in named:
             if name not in pins:
                 raise Refused(f"{recipe}: args= names release reference {name} with no refs= pin")
+        # A release candidate may be named by its own full commit, pinned to itself, in a row that
+        # compares it with a tag: it must be on the default branch's history, the same exact-commit
+        # guarantee as a tag, for a release that is not yet tagged. Other rows are unchanged.
         for name, expected in pins.items():
+            if FULL_SHA.match(name):
+                if name != expected:
+                    raise Refused(f"{recipe}: candidate pin {name[:12]} names another commit")
+                if not world.on_default(name):
+                    raise Refused(f"{recipe}: candidate {name[:12]} is not on the default branch")
+                continue
             got = world.resolve_tag(name)
             if not got:
                 raise Refused(f"{recipe}: release reference {name} is not on origin yet")
