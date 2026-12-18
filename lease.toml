@@ -1,10 +1,11 @@
-id = "synthesise"
+id = "wide-lane-chase"
 holder = "claude"
-instance = "2262ba280120382f"
-session = "fddbca9d40d7"
-claimed_at = "2026-12-18T11:26:20+00:00"
-expires = "2026-12-18T19:26:20+00:00"
+instance = "6b474c1fc45c063d"
+session = "02778ca4583e"
+claimed_at = "2026-12-18T11:26:57+00:00"
+expires = "2026-12-18T19:26:57+00:00"
 owned_paths = []
 mechanisms = []
 base = "10ad154a8970007c8805469679ef1410080c724f"
 released = false
+purpose = "consolidation"
