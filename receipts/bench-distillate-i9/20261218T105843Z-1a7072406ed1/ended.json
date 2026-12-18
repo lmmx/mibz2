@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-distillate-i9/20261218T105843Z-1a7072406ed1",
+ "ended_at": "2026-12-18T11:06:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-distillate-i9-20261218T105834Z.log",
+ "outcome": "passed",
+ "pin": "1a7072406ed14fab688a126b006f35927ab8941c",
+ "recipe": "bench-distillate-i9",
+ "schema": 1,
+ "started_at": "2026-12-18T10:58:43Z"
+}
