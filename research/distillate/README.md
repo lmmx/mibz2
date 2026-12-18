@@ -214,4 +214,4 @@ misses a fixed per-byte cost by about 65 µs. On this machine the walk's links f
 is not latency-bound (span 21 µs, 7% of the time); on the i9, whose L2 is 256 KiB, it is
 L3-bound, and there the same projector puts the span at 31–63 µs and the estimate at 274–483 µs
 (warm with stream prefetch, cold without), against the 540.7 µs summed worker walk measured for
-the older four-lane walk (research/synthesis/interval-cut-i9-consumer-replication).
+the older four-lane walk at 10 threads, unpinned (research/synthesis/interval-cut-consumer-i9).
