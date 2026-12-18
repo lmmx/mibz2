@@ -36,8 +36,8 @@ def stage(dest, role, tree="HEAD"):
     # The private allocation model is compiled only for tests or --features trace.
     # Check both endpoints, including old lines without context in the patch.
     trace = src / "trace.rs"
-    before = "a1c69d3c1c9db959e806f6996d77340dc9b25bcdec83b7f5d5a89a66ebb7a26a"
-    after = "e5ec2c7fc5f35352469c4a83852fdbb7cd9ac219cfd6a19af2cf96d6acbe251d"
+    before = "6407515442a47b58c20772b3a1655e9ca035ddd0493c1afe3f5f216cabd4ea31"
+    after = "9c38fc0c35c0ca2f0a55ac3b48073782625aa3704e49797e7b8bfa61420f63b4"
     if hashlib.sha256(trace.read_bytes()).hexdigest() != before:
         raise ValueError("trace source changed")
     sp.run(

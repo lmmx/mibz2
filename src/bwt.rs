@@ -1894,7 +1894,8 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             _ => _mm_prefetch::<_MM_HINT_T0>(p as *const i8),
         }
     };
-    #[cfg(target_arch = "aarch64")]
+    // (not under Miri, which interprets no inline assembly: a prefetch is only a hint)
+    #[cfg(all(target_arch = "aarch64", not(miri)))]
     // SAFETY: a prefetch never faults and writes nothing
     unsafe {
         match H {
@@ -1909,7 +1910,7 @@ pub(crate) fn prefetch<const H: u8>(t: *const u32, row: u32) {
             }
         }
     };
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(not(any(target_arch = "x86_64", all(target_arch = "aarch64", not(miri)))))]
     let _ = p;
 }
 

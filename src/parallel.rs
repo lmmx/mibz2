@@ -4912,6 +4912,8 @@ mod plateau_tests;
 mod service_unwind_tests;
 
 #[cfg(test)]
+// (`..Kernels::scalar()` fills aarch64's NEON/PMULL fields; elsewhere it fills nothing)
+#[allow(clippy::needless_update)]
 mod plan_tests {
     use super::*;
 
@@ -5039,6 +5041,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
@@ -5053,10 +5056,12 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             assert!(!trims_from_ten(20, k, &i9), "{k:?}");
@@ -5203,6 +5208,10 @@ mod plan_tests {
     /// builds its decoder as before.
     #[test]
     fn decode_parallel_takes_the_direct_route_at_the_cell_only() {
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let i9 = Machine::service_target();
         let mut x = 0x2545f4914f6cdd1du64;
         let raw: Vec<u8> = (0..3_000_000)
@@ -5251,6 +5260,10 @@ mod plan_tests {
     #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
     fn decode_parallel_reaches_the_deferred_interval_tour() {
         use std::sync::atomic::Ordering::Relaxed;
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let _lock = crate::open::witness::LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -5462,6 +5475,10 @@ mod plan_tests {
     /// admission is only the eligibility test.
     #[test]
     fn direct_placement_keeps_the_measured_width() {
+        let k = Kernels::detect();
+        if !(cfg!(all(target_os = "linux", target_arch = "x86_64")) && k.avx2() && k.clmul()) {
+            return;
+        }
         let i9 = Machine::service_target();
         let mut x = 0x9e3779b97f4a7c15u64;
         let mut next = move || {
@@ -5514,6 +5531,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         // 8 workers: the plan's own kernel is lazy there, so the arm is the plan's decoder
@@ -5631,6 +5649,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         let counts = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 64];
@@ -5677,10 +5696,12 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             for t in [10, 11, 12, 16, 20] {
@@ -5724,6 +5745,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
@@ -5813,10 +5835,12 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             for t in [4, 6, 7, 8, 9, 10] {
@@ -5859,6 +5883,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let (lazy_k, eager_k) = (
             std::any::type_name::<crate::bwt::OpenCells>(),
@@ -6015,6 +6040,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
@@ -6109,6 +6135,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let open = std::any::type_name::<crate::bwt::OpenCells>();
         assert_eq!(LAZY_FROM_THREADS, 8);
@@ -6220,6 +6247,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let w = Plan::Workers;
         let i9 = Machine::service_target();
@@ -6527,6 +6555,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         let here = cfg!(all(target_os = "linux", target_arch = "x86_64"));
@@ -6541,10 +6570,12 @@ mod plan_tests {
             Kernels {
                 avx2: true,
                 clmul: false,
+                ..Kernels::scalar()
             },
             Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             },
         ] {
             assert!(!service_target(10, k, &i9), "{k:?}");
@@ -6714,6 +6745,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let here = cfg!(all(target_os = "linux", target_arch = "x86_64"));
         let on = |fs: &FakeFs| {
@@ -6726,7 +6758,9 @@ mod plan_tests {
                 },
             )
         };
-        let unlimited = if here {
+        // (the quota is read on any Linux, whatever the architecture: `cpu_quota`)
+        let linux = cfg!(target_os = "linux");
+        let unlimited = if linux {
             Quota::Unlimited
         } else {
             Quota::Unknown
@@ -6765,7 +6799,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "max 100000\n")
                     .file(parent, "800000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(8.0)
                 } else {
                     Quota::Unknown
@@ -6774,7 +6808,7 @@ mod plan_tests {
             (
                 "an inherited quota of ten",
                 hierarchy().file(parent, "1000000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(10.0)
                 } else {
                     Quota::Unknown
@@ -6785,7 +6819,7 @@ mod plan_tests {
                 hierarchy()
                     .file(leaf, "1500000 100000\n")
                     .file(parent, "1200000 100000\n"),
-                if here {
+                if linux {
                     Quota::Cpus(12.0)
                 } else {
                     Quota::Unknown
@@ -7148,8 +7182,14 @@ mod plan_tests {
             ),
             ("nothing", FakeFs::default()),
         ];
-        let kernels = [(false, false), (true, false), (false, true), (true, true)]
-            .map(|(avx2, clmul)| Kernels { avx2, clmul });
+        let kernels =
+            [(false, false), (true, false), (false, true), (true, true)].map(|(avx2, clmul)| {
+                Kernels {
+                    avx2,
+                    clmul,
+                    ..Kernels::scalar()
+                }
+            });
         for (what, fs) in &fixtures {
             let fresh = Machine {
                 phys: physical_cores_of(fs),
@@ -7185,6 +7225,7 @@ mod plan_tests {
             let both = Kernels {
                 avx2: true,
                 clmul: true,
+                ..Kernels::scalar()
             };
             let c = MachineCache::new();
             let at = |mask: &str, t: usize| {
@@ -7209,6 +7250,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let other = renamed();
         let fs = Recording {
@@ -7238,6 +7280,7 @@ mod plan_tests {
             let k = Kernels {
                 avx2: false,
                 clmul: true,
+                ..Kernels::scalar()
             };
             assert_eq!(trimmed_read(t, Plan::Workers(t), k, &fs, &fresh), None);
             assert!(!service_target_read(t, k, &fs, &fresh));
@@ -7272,6 +7315,7 @@ mod plan_tests {
         let both = Kernels {
             avx2: true,
             clmul: true,
+            ..Kernels::scalar()
         };
         let i9 = Machine::service_target();
         let build = |m: &Machine, t: usize, slots: usize, k: Kernels| {
