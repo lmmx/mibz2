@@ -1,0 +1,15 @@
+claim: ledger-ci-check
+by: antigravity
+outcome: done
+evidence: PR #3687 review 6418489156 at af8a205891e4fb1b59b81c603b7a7f226dbdc070; tests/test_ledger.py 11/11; tests/test_ci_checks.py 15/15; real-history replays (#2616, #3577, #3612, #2608 fail; #3699, #3294, #3312, #2663 pass); CI run 50327279898 classified
+
+**What was asked:** take one. The brief listed PR #3687 (`ledger-ci-check`) as an eligible CODE RED integration obstruction (terminal check failures `ab-recipe-validation` and `rust`) awaiting independent exact-head review of its merge-gate change.
+**What I checked:** independently audited `af8a205891e4fb1b59b81c603b7a7f226dbdc070` (`frontier/tools/ledger.py`, `.github/workflows/CI.yml`, `tests/test_ledger.py`, and both prior deltas).
+- `ledger.py --require-pr N` reads the PR's own diff (`HEAD^1..HEAD` on GitHub's test merge, refusing single-parent commits without `--base` and refusing `N <= 0`), uses `SOFTWARE_PATHSPECS`, and runs both `--check` and `--require-pr` without short-circuiting so schema/duplicate and missing-row errors are both reported.
+- `.github/workflows/CI.yml`'s `ledger` job runs on `pull_request` with `contents: read`, `persist-credentials: false`, `fetch-depth: 2` (verified on run 50327280041 job 155245410791), and passes `github.event.pull_request.number` via `env` (`PR_NUMBER`).
+- `python3 -m unittest tests/test_ledger.py` passed 11/11 (covering all frozen `stop_test` fixtures and updated `RealRepoLedgerTests` for adopted default `out-scratch-flat`); `python3 tests/test_ci_checks.py` passed 15/15; `ledger.py --check --missing --ref HEAD` passed (62 rows valid, 0 missing since `v0.5.33`).
+- Real-history replays at each squash commit with that commit's `frontier/ledger.tsv`: missing-row software PRs `#2616` (`286de10c`), `#3577` (`631ac4bf`), `#3612` (`c85b6d2c`) exit 1; duplicate-row PR `#2608` (`5bc17019`) exits 1 (`duplicate PR 1775`); docs-only PR `#3699` (`73c38979`) and software PRs with own row `#3294` (`87364978`), `#3312` (`e1599add`), `#2663` (`3b9b43ef`) exit 0.
+- Classified run 50327279898 failures on `af8a205891e4`: `ab-recipe-validation` (job 155245452777) failed in `validate-bench-deferred-lf-origin-i9` on stale pre-#3697 master base `9a8de2318` (fixed in #3697 `3c149243c`); `rust` (job 155245653354) failed in `examples/ab.rs` `tests::settle_zero_samples_only_before_the_first_run` (`26.869s` under runner load 2.16, Class C flake).
+**What changed:** posted exact-head review 6418489156 (`FIT TO MERGE`) on PR #3687 at `af8a205891e4fb1b59b81c603b7a7f226dbdc070`, set `frontier/claims/ledger-ci-check.toml` to `status = "done"`, added this delta, and refreshed CI against current `master` (post-#3697) for exact-head merge.
+**Caveats:** `tests/test_ledger.py` itself is still not wired into `.github/workflows/frontier.yml` (outside this claim's `owned_paths`); left out of scope to respect path boundaries, while `CI.yml`'s `ledger` job enforces `ledger.py --check --require-pr` on every PR.
+**Utility:** 2 | completes independent scrutiny and integrates the CI ledger gate, clearing one CODE RED PR obstruction.
