@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 9,
   "attempts": 0,
   "blocked": null,
   "custodian": "b46df155693920a5",
   "custody_deadline": "2026-12-18T13:16:57Z",
   "mode": "swarm",
-  "reason": "pref none; owner bound 49 (Claude ceiling); 30 created, 26 started, 4 refused at start for a limit (archived at once, never ran); launch stopped on refusal, no refill. Registration PR #3663 merged c3e05c85 before launch. native archives=4; verified terminal retirements=0; outstanding custody=26",
+  "reason": "11:32Z sweep: 5 peers retired after verified merges and released holds (#3482 10ad154a, #3485 d52e7a38, #3499 e1f06c29, #3627 2e84279f, #3654 ebd0ef50; unpushed_work false); 4 earlier archives were start-refused sessions that never ran. Two idle peers awaiting their own CI/merge check-ins (#3449, #3505), not terminal. native archives=9; verified terminal retirements=5; outstanding custody=21",
   "requested": 49,
   "started": 26,
   "started_at": "2026-12-18T11:16:57Z",
   "state": "active",
-  "unarchived": 26,
-  "updated_at": "2026-12-18T11:19:12Z"
+  "unarchived": 21,
+  "updated_at": "2026-12-18T11:31:48Z"
 }
