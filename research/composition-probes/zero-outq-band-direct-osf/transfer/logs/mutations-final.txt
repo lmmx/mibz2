@@ -1,0 +1,4 @@
+BAD_FLAT detected at audit.rs line 20:9:
+BAD_QUEUE detected at audit.rs line 80:5:
+BAD_LONG detected at audit.rs line 132:9:
+BASE intact

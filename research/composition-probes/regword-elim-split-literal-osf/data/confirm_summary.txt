@@ -1,0 +1,34 @@
+=== pool_1w_x1 (rounds=4, bytes=209700196, hash=448d3bcbece0fe5f) ===
+arm                     med_ms   mean_ms  gm_vs_stk                ci95    wins  gm_vs_ord    rss_kb
+confirm_stock          2511.30   2495.82     1.0000 [1.0000, 1.0000]   0/4       1.0288     30648
+confirm_ordered        2408.44   2427.37     0.9720 [0.9120, 1.0360]   3/4       1.0000     30536
+confirm_packed         2261.79   2316.03     0.9226 [0.7710, 1.1040]   3/4       0.9491     30638
+confirm_ord_packed     2276.35   2221.62     0.8877 [0.7720, 1.0206]   4/4       0.9132     30536
+
+=== pool_2w_x1 (rounds=4, bytes=209700196, hash=448d3bcbece0fe5f) ===
+arm                     med_ms   mean_ms  gm_vs_stk                ci95    wins  gm_vs_ord    rss_kb
+confirm_stock          1548.12   1538.93     1.0000 [1.0000, 1.0000]   0/4       0.9861     36006
+confirm_ordered        1549.98   1558.57     1.0141 [0.9727, 1.0572]   1/4       1.0000     35970
+confirm_packed         1440.52   1418.52     0.9208 [0.8163, 1.0386]   3/4       0.9080     35952
+confirm_ord_packed     1338.61   1337.97     0.8717 [0.7688, 0.9884]   4/4       0.8597     35940
+
+=== whole_2t_x1 (rounds=4, bytes=209700196, hash=59f7476f7df7e002) ===
+arm                     med_ms   mean_ms  gm_vs_stk                ci95    wins  gm_vs_ord    rss_kb
+confirm_stock          2532.85   2535.99     1.0000 [1.0000, 1.0000]   0/4       1.0265    278830
+confirm_ordered        2453.85   2474.72     0.9742 [0.8540, 1.1113]   2/4       1.0000    274466
+confirm_packed         2471.12   2399.46     0.9432 [0.7763, 1.1459]   3/4       0.9682    276648
+confirm_ord_packed     2265.27   2327.02     0.9162 [0.8203, 1.0234]   4/4       0.9405    277384
+
+=== seq_1t_x1 (rounds=2, bytes=209700196, hash=59f7476f7df7e002) ===
+arm                     med_ms   mean_ms  gm_vs_stk                ci95    wins  gm_vs_ord    rss_kb
+confirm_stock          3499.90   3499.90     1.0000 [1.0000, 1.0000]   0/2       0.9298    240420
+confirm_ordered        3698.59   3698.59     1.0756 [0.0640, 18.0772]   1/2       1.0000    240502
+confirm_packed         3361.55   3361.55     0.9780 [0.0910, 10.5061]   1/2       0.9093    240596
+confirm_ord_packed     3378.17   3378.17     0.9828 [0.0810, 11.9218]   1/2       0.9138    240406
+
+=== Synthetic Off-Wikidata Guard (3-round median, pool 1W, exact hash parity) ===
+  synth_random_400k        bytes=   400000 hash=d584b8b07ab0dd3d  stock=  46.23ms  packed=  45.85ms (0.992x)  ord_packed=  34.23ms (0.740x)
+  synth_runs_1m            bytes=  1008000 hash=221b9eb7adcef5a5  stock=  16.30ms  packed=  12.98ms (0.796x)  ord_packed=  16.71ms (1.025x)
+  synth_dense_xml_1m       bytes=  1030000 hash=d6f8307280755245  stock=  45.48ms  packed=  41.75ms (0.918x)  ord_packed=  36.05ms (0.793x)
+  synth_single_byte_100k   bytes=   100000 hash=14b8fb8969b87885  stock=   4.75ms  packed=  10.68ms (2.247x)  ord_packed=   7.89ms (1.659x)
+  synth_tiny_17b           bytes=       17 hash=1c752d8f90a27651  stock=   7.12ms  packed=   9.12ms (1.281x)  ord_packed=  11.29ms (1.587x)

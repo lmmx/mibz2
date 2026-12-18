@@ -1,0 +1,9 @@
+seed=7edec016abe11417 cases=160 accepted=[136, 160, 139, 139, 136, 160, 139]
+seed=7edec016abe11417 cases=1 accepted=[1, 1, 1, 1, 0, 0, 0]
+zero-literals dual_page_v2 detected case=0 arm=0
+zero-literals packed_quantum_v3 detected case=0 arm=1
+zero-literals packed_quantum_v4 detected case=0 arm=3
+zero-copy packed_quantum_v4 detected case=0 arm=3
+test result: ok. 250 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 999.91s
+nib exhaustive=262144
+pairs exhaustive=262144
