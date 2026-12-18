@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for bench-direct-prefault-i9 scorer and fail-closed verification."""
+"""Synthetic unit tests for bench-direct-prefault-i9 score.py. No measured samples."""
 
 from __future__ import annotations
 
@@ -10,187 +10,165 @@ import tempfile
 import unittest
 
 import score
-
-
-def _fake_bundle(
-    root: Path,
-    plan: dict,
-    pin: str,
-    *,
-    api_scale: dict[str, float] | None = None,
-    used_direct_override: dict[tuple[str, str], bool] | None = None,
-    mpw_override: dict[str, int] | None = None,
-) -> Path:
-    api_scale = api_scale or {}
-    used_direct_override = used_direct_override or {}
-    mpw_override = mpw_override or {}
-
-    reg_sha = score.coop.registration_digest(plan)
-    attempt = f"{score.RECIPE}/20261218T230000Z-{pin[:12]}"
-    bundle = root / "bundle"
-    bundle.mkdir()
-    (bundle / "plan.json").write_text(json.dumps(plan))
-    (bundle / "roles.json").write_text(json.dumps(plan["roles"]))
-    identity = {
-        "recipe": score.RECIPE,
-        "pin": pin,
-        "registration": reg_sha,
-        "attempt": attempt,
-    }
-    (bundle / "identity.json").write_text(json.dumps(identity))
-    comp = score.coop.completeness(attempt, reg_sha, plan["batches"] - 1, plan["batches"])
-    (bundle / "completeness.json").write_text(json.dumps(comp))
-
-    m = plan["measure"]
-    machine = {
-        "files": m["files"],
-        "executables": {
-            m["ab"]: "0" * 64,
-            **m["builds"],
-        },
-        "env": {
-            "cpus_allowed": "0-19",
-            "cores": 10,
-            "core_cpus": "0-19",
-            "cpu_quota": {"state": "max", "cpus": 20},
-            "machine": {
-                "cpufreq_driver": "intel_pstate",
-                "governor": "performance",
-                "epp": "performance",
-                "turbo": 1,
-            },
-        },
-    }
-
-    batch_receipts = []
-    for b in range(plan["batches"]):
-        samples = []
-        raw = []
-        rounds = score.cm.batch_rounds(plan, b)
-        for r in rounds:
-            for file_path in m["files"]:
-                name = Path(file_path).stem
-                for arm in m["arms"]:
-                    short = score.arm_short(arm)
-                    scale = api_scale.get(name, 1.0) if short == "direct-worker-mpw" else 1.0
-                    base_api = 0.140 if name == "wikidata" else 0.020
-                    api_s = base_api * scale * (1.0 + 0.002 * (r % 3))
-                    read_s = 0.005
-                    verify_s = 0.015 if name == "wikidata" else 0.002
-                    wall = read_s + api_s + verify_s + 0.001
-                    sys_s = 0.250 if short == "direct-worker-mpw" else 0.350
-                    user_s = 1.150
-                    cpu = user_s + sys_s
-                    rss_kb = 890_000 if name == "wikidata" else 80_000
-                    s = {
-                        "round": r,
-                        "arm": arm,
-                        "threads": 10,
-                        "file": file_path,
-                        "termination": "success",
-                        "hash": score.EXPECT_HASH[name],
-                        "read_s": read_s,
-                        "api_s": api_s,
-                        "verify_s": verify_s,
-                        "wall": wall,
-                        "cpu": cpu,
-                        "rss_kb": rss_kb,
-                    }
-                    raw_row = {
-                        "round": r,
-                        "arm": arm,
-                        "threads": 10,
-                        "corpus": name,
-                        "out": score.EXPECT_BYTES[name],
-                        "user_s": user_s,
-                        "sys_s": sys_s,
-                        "minflt": 210_000 if name == "wikidata" else 12_000,
-                        "majflt": 0,
-                        "vm_hwm_kib": rss_kb,
-                        "vm_peak_kib": rss_kb + 120_000,
-                        "anon_huge_kib": 0,
-                        "thp_enabled": "madvise",
-                        "thp_defrag": "madvise",
-                        "glibc_tunables": "",
-                        "used_direct": used_direct_override.get((name, short), True),
-                        "mpw_min_cap": mpw_override.get(
-                            short, score.MPW_ARMS.get(short, 0)
-                        ),
-                    }
-                    samples.append(s)
-                    raw.append(raw_row)
-        batch_obj = {
-            "index": b,
-            "registration": reg_sha,
-            "machine": machine,
-            "effort_seconds": 300.0,
-            "samples": samples,
-            "raw": raw,
-        }
-        bfile = f"batch-{b:04d}.json"
-        bbytes = json.dumps(batch_obj).encode()
-        (bundle / bfile).write_bytes(bbytes)
-        batch_receipts.append(
-            {
-                "index": b,
-                "registration": reg_sha,
-                "file": bfile,
-                "sha256": hashlib.sha256(bbytes).hexdigest(),
-                "effort_seconds": 300.0,
-                "overran": False,
-            }
-        )
-    (bundle / "batches.json").write_text(json.dumps(batch_receipts))
-    return bundle
+from score import cm, coop
 
 
 class TestDirectPrefaultScore(unittest.TestCase):
     def setUp(self) -> None:
-        self.plan = json.loads(score.REG.read_text())
-        self.pin = self.plan["roles"]["candidate"]
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name)
+        self.plan = p = json.loads(score.REG.read_text())
+        self.pin = "1" * 40
+        self.identity = {"registration": coop.registration_digest(p), "pin": self.pin}
+        self.final = coop.completeness(
+            score.RECIPE + "/fixture",
+            self.identity["registration"],
+            p["batches"] - 1,
+            p["batches"],
+        )
+        self.rows = self._build_rows(wikidata_scale=0.92)
+
+    def _build_rows(
+        self,
+        *,
+        wikidata_scale: float = 0.92,
+        used_direct_override: dict[tuple[str, str], bool] | None = None,
+        mpw_override: dict[str, int] | None = None,
+    ) -> list[dict]:
+        used_direct_override = used_direct_override or {}
+        mpw_override = mpw_override or {}
+        p = self.plan
+        m = p["measure"]
+        out = []
+        for b in range(p["batches"]):
+            machine = dict(
+                files=m["files"].copy(),
+                executables={m["ab"]: "b" * 64, **m["builds"]},
+                host="fixture",
+                kernel="test",
+                machine="x86_64",
+            )
+            samples = []
+            raw = []
+            for r, f, t, a, pos in cm.expected_cells(p, cm.batch_rounds(p, b)):
+                name = Path(f).stem
+                short = score.arm_short(a)
+                is_mpw = short in score.MPW_ARMS
+                used_direct = used_direct_override.get((name, short), True)
+                if name == "wikidata":
+                    base_api = 0.146 * (1.0 + 0.002 * (r % 3))
+                    api = base_api * wikidata_scale if is_mpw else base_api
+                    sys_s = 0.25 if is_mpw else 0.36
+                    minflt = 210_000
+                    vm_peak = 1200 * 1024
+                    rss = 871 * 1024
+                else:
+                    api = 0.050 * (1.0 + 0.002 * (r % 3))
+                    sys_s = 0.04 if is_mpw else 0.05
+                    minflt = 15_000
+                    vm_peak = 300 * 1024
+                    rss = 80 * 1024
+
+                srec = dict(
+                    round=r,
+                    file=f,
+                    threads=t,
+                    arm=a,
+                    position=pos,
+                    termination="success",
+                    hash=score.EXPECT_HASH[name],
+                    cpu=1.40 if is_mpw else 1.52,
+                    wall=api + 0.025,
+                    read_s=0.004,
+                    api_s=api,
+                    verify_s=0.015,
+                    rss_kb=rss,
+                )
+                rrec = dict(
+                    round=r,
+                    corpus=name,
+                    threads=t,
+                    arm=a,
+                    out=score.EXPECT_BYTES[name],
+                    hash=score.EXPECT_HASH[name],
+                    wall=srec["wall"],
+                    cpu=srec["cpu"],
+                    rss_kb=rss,
+                    user_s=srec["cpu"] - sys_s,
+                    sys_s=sys_s,
+                    minflt=minflt,
+                    majflt=0,
+                    vm_hwm_kib=rss,
+                    vm_peak_kib=vm_peak,
+                    anon_huge_kib=0,
+                    thp_enabled="madvise",
+                    thp_defrag="madvise",
+                    glibc_tunables="",
+                    used_direct=used_direct,
+                    mpw_min_cap=mpw_override.get(short, score.MPW_ARMS.get(short, 0)),
+                )
+                samples.append(srec)
+                raw.append(rrec)
+            out.append(
+                dict(
+                    index=b,
+                    identity=self.identity,
+                    effort_seconds=300,
+                    machine=machine,
+                    samples=samples,
+                    raw=raw,
+                )
+            )
+        return out
+
+    def run_verify(self, rows: list[dict] | None = None) -> dict:
+        rows = self.rows if rows is None else rows
+        for name, record in (
+            ("identity", self.identity),
+            ("plan", self.plan),
+            ("roles", self.plan["roles"]),
+            ("completeness", self.final),
+        ):
+            (self.path / f"{name}.json").write_text(json.dumps(record))
+        for b, row in enumerate(rows):
+            data = json.dumps(row).encode()
+            path = self.path / f"batch-{b:04d}.json"
+            path.write_bytes(data)
+            path.with_suffix(".sha256").write_text(hashlib.sha256(data).hexdigest())
+        return score.verify(self.path, self.plan, self.pin)
 
     def test_established_gain(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = _fake_bundle(Path(td), self.plan, self.pin, api_scale={"wikidata": 0.92})
-            res = score.verify(bundle, self.plan, self.pin)
-            status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
-            self.assertEqual(status, "ESTABLISHED-GAIN")
+        coop.validate(self.plan)
+        self.assertFalse(cm.validate_measure(self.plan))
+        res = self.run_verify()
+        status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
+        self.assertEqual(status, "ESTABLISHED-GAIN")
 
     def test_slower(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = _fake_bundle(Path(td), self.plan, self.pin, api_scale={"wikidata": 1.06})
-            res = score.verify(bundle, self.plan, self.pin)
-            status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
-            self.assertEqual(status, "SLOWER")
+        res = self.run_verify(self._build_rows(wikidata_scale=1.06))
+        status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
+        self.assertEqual(status, "SLOWER")
 
     def test_not_established(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = _fake_bundle(Path(td), self.plan, self.pin, api_scale={"wikidata": 1.0})
-            res = score.verify(bundle, self.plan, self.pin)
-            status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
-            self.assertEqual(status, "NOT-ESTABLISHED")
+        res = self.run_verify(self._build_rows(wikidata_scale=1.0))
+        status, _ = score.classify_contrast(res["contrasts"][score.CONTRAST])
+        self.assertEqual(status, "NOT-ESTABLISHED")
 
     def test_refused_direct_on_primary_fails_closed(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = _fake_bundle(
-                Path(td),
-                self.plan,
-                self.pin,
-                used_direct_override={("wikidata", "direct-plain"): False, ("wikidata", "direct-worker-mpw"): False},
-            )
-            with self.assertRaises(ValueError):
-                score.verify(bundle, self.plan, self.pin)
+        rows = self._build_rows(
+            used_direct_override={
+                ("wikidata", "direct-plain"): False,
+                ("wikidata", "direct-worker-mpw"): False,
+            }
+        )
+        with self.assertRaises(ValueError):
+            self.run_verify(rows)
 
     def test_wrong_mpw_min_cap_fails_closed(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            bundle = _fake_bundle(
-                Path(td),
-                self.plan,
-                self.pin,
-                mpw_override={"direct-worker-mpw": 0},
-            )
-            with self.assertRaises(ValueError):
-                score.verify(bundle, self.plan, self.pin)
+        rows = self._build_rows(mpw_override={"direct-worker-mpw": 0})
+        with self.assertRaises(ValueError):
+            self.run_verify(rows)
 
 
 if __name__ == "__main__":
