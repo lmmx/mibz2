@@ -11,8 +11,31 @@ use crate::Kernels;
 use super::{long_word, INLINE, LONG};
 
 const N: usize = 96;
-const LANES: usize = 8;
-const QUANTUM: usize = 32;
+/// Research (wide-lane-chase): build-time lane count, quantum and kernel. Defaults are the
+/// shipped 8 lanes at quantum 32 on the scalar kernel.
+const fn env_usize(v: Option<&str>, default: usize) -> usize {
+    match v {
+        None => default,
+        Some(s) => {
+            let b = s.as_bytes();
+            let mut i = 0;
+            let mut x = 0usize;
+            while i < b.len() {
+                x = x * 10 + (b[i] - b'0') as usize;
+                i += 1;
+            }
+            x
+        }
+    }
+}
+const LANES: usize = env_usize(option_env!("MIBZ2_CHASE_LANES"), 8);
+const QUANTUM: usize = env_usize(option_env!("MIBZ2_CHASE_QUANTUM"), 32);
+const GATHER: bool = env_usize(option_env!("MIBZ2_CHASE_GATHER"), 0) == 1;
+const _: () = assert!(PAGE_CODES % QUANTUM == 0 && LANES >= 1 && LANES <= N);
+const _: () = assert!(!GATHER || LANES == 16);
+pub(crate) fn wlc_config() -> (usize, usize, bool) {
+    (LANES, QUANTUM, GATHER)
+}
 /// Exactly eight quanta, so a quantum never straddles a page
 const PAGE_CODES: usize = 256;
 const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
@@ -56,13 +79,13 @@ fn write_u16_slice_le(dst: &mut [u8], src: &[u16]) {
 }
 
 #[inline(always)]
-fn write_u16_quantum32_fast(dst: &mut [u8; 64], src: &[u16; QUANTUM]) {
+fn write_u16_quantum32_fast(dst: &mut [u8; 2 * QUANTUM], src: &[u16; QUANTUM]) {
     #[cfg(target_endian = "little")]
     {
         // SAFETY: `src` is 32 initialized `u16`s (64 bytes) in little-endian layout, `dst` is
         // `[u8; 64]`, and `src` (`&`) is disjoint from `dst` (`&mut`).
         unsafe {
-            std::ptr::copy_nonoverlapping(src.as_ptr() as *const u8, dst.as_mut_ptr(), 64);
+            std::ptr::copy_nonoverlapping(src.as_ptr() as *const u8, dst.as_mut_ptr(), 2 * QUANTUM);
         }
     }
     #[cfg(not(target_endian = "little"))]
@@ -375,9 +398,12 @@ impl Arena {
         if !eligible {
             return SettleOutcome::NotApplied;
         }
-        self.try_walk_direct_settle::<true>(
+        let t0 = std::time::Instant::now();
+        let r = self.try_walk_direct_settle::<true>(
             links, root, bits, slots, widths, long, size, out, rle_runs, k,
-        )
+        );
+        crate::wlc_stats::add_walk(t0.elapsed().as_nanos() as u64);
+        r
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -430,6 +456,7 @@ impl Arena {
         out: &mut [u8],
     ) -> Option<Phase1Setup> {
         let m = links.len();
+        let t0 = std::time::Instant::now();
         self.next_page.clear();
         let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
         let initial: [u32; N] = std::array::from_fn(|i| {
@@ -445,7 +472,32 @@ impl Arena {
         // edits (`interval_rle::edited_length`) change only the code half `e >> bits` of a link,
         // never `e & mask`, so the same holds there; every caller has checked `1 <= bits <= 20`
         // and `m <= 1 << bits`.
-        let phase1 = unsafe {
+        #[cfg(target_arch = "x86_64")]
+        let use_gather = GATHER && std::is_x86_feature_detected!("avx2");
+        #[cfg(not(target_arch = "x86_64"))]
+        let use_gather = false;
+        let phase1 = if use_gather {
+            #[cfg(target_arch = "x86_64")]
+            // SAFETY: as below, and AVX2 was detected.
+            unsafe {
+                self.run_out_u16_gather16(
+                    links,
+                    &initial,
+                    root,
+                    bits,
+                    stop,
+                    n,
+                    max_pages,
+                    out,
+                    &mut seg_head,
+                    &mut seg_tail,
+                    &mut seg_tail_len,
+                )
+            }
+            #[cfg(not(target_arch = "x86_64"))]
+            unreachable!()
+        } else {
+            unsafe {
             self.run_out_u16_v2_fast(
                 links,
                 &initial,
@@ -459,10 +511,12 @@ impl Arena {
                 &mut seg_tail,
                 &mut seg_tail_len,
             )
+            }
         };
         for (a, e) in at.into_iter().zip(initial) {
             links[a] = e;
         }
+        crate::wlc_stats::add(t0.elapsed().as_nanos() as u64, m as u64);
         let (path, num_pages) = phase1?;
         Some((path, num_pages, seg_head, seg_tail, seg_tail_len))
     }
@@ -925,7 +979,155 @@ impl Arena {
                 let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
                 if len == QUANTUM {
                     write_u16_quantum32_fast(
-                        (&mut out[base..base + 64]).try_into().unwrap(),
+                        (&mut out[base..base + 2 * QUANTUM]).try_into().unwrap(),
+                        &batch[lane],
+                    );
+                } else {
+                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                }
+                seg_tail_len[part] = (tlen + len) as u16;
+
+                if done {
+                    let x = (state[lane] & mask) as usize;
+                    let offset = (x + m - root as usize) % m;
+                    let id = (offset * N).div_ceil(m);
+                    if id >= N || id * m / N != offset {
+                        return None;
+                    }
+                    follower[part] = id;
+                    complete += 1;
+                    if next < N {
+                        owner[lane] = next;
+                        state[lane] = initial[next];
+                        next += 1;
+                    } else {
+                        owner[lane] = N;
+                    }
+                }
+            }
+        }
+        if taken != m {
+            return None;
+        }
+        let path = trace_cycle(&follower)?;
+        Some((path, num_pages))
+    }
+
+
+    /// Research (wide-lane-chase): Phase-1 16-lane chase with lane state in two YMM registers
+    /// and AVX2 gathers, so no lane state lives in a general-purpose register. Otherwise as
+    /// `run_out_u16_v2_fast`.
+    ///
+    /// Phase-1 chase with verified link bounds (`(e & mask) < m`) and direct 64B
+    /// quantum writes (`write_u16_quantum32_fast`).
+    ///
+    /// # Safety (B5)
+    /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
+    #[inline(never)]
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn run_out_u16_gather16(
+        &mut self,
+        links: &[u32],
+        initial: &[u32; N],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+        seg_head: &mut [u16; N],
+        seg_tail: &mut [u16; N],
+        seg_tail_len: &mut [u16; N],
+    ) -> Option<([usize; N], usize)> {
+        if LANES != 16 {
+            return None;
+        }
+        let mask = (1u32 << bits) - 1;
+        let m = links.len();
+        debug_assert!(links.iter().all(|&e| ((e & mask) as usize) < m));
+        debug_assert!(initial.iter().all(|&e| ((e & mask) as usize) < m));
+        let links_ptr = links.as_ptr();
+        let mut follower = [N; N];
+        let mut owner: [usize; LANES] = std::array::from_fn(|k| k);
+        let mut state: [u32; LANES] = std::array::from_fn(|k| initial[k]);
+        let mut batch = [[0u16; QUANTUM]; LANES];
+        let mut stepbuf = [[0u16; LANES]; QUANTUM];
+        let mut next = LANES;
+        let mut complete = 0;
+        let mut taken = 0;
+        let mut num_pages = 0usize;
+
+        while complete < N {
+            {
+                use std::arch::x86_64::*;
+                let vmask = _mm256_set1_epi32(mask as i32);
+                let low16 = _mm256_set1_epi32(0xffff);
+                let shift = _mm_cvtsi32_si128(bits as i32);
+                let mut s0 = _mm256_loadu_si256(state.as_ptr() as *const __m256i);
+                let mut s1 = _mm256_loadu_si256(state.as_ptr().add(8) as *const __m256i);
+                for row in stepbuf.iter_mut() {
+                    let c0 = _mm256_and_si256(_mm256_srl_epi32(s0, shift), low16);
+                    let c1 = _mm256_and_si256(_mm256_srl_epi32(s1, shift), low16);
+                    let p = _mm256_permute4x64_epi64::<0b11_01_10_00>(_mm256_packus_epi32(c0, c1));
+                    _mm256_storeu_si256(row.as_mut_ptr() as *mut __m256i, p);
+                    let i0 = _mm256_and_si256(s0, vmask);
+                    let i1 = _mm256_and_si256(s1, vmask);
+                    // SAFETY (B5): every index is `(e & mask) < m` (the function's precondition),
+                    // non-negative as an i32 because `bits <= 20`, so each gathered `u32` is in
+                    // `links`.
+                    s0 = _mm256_i32gather_epi32::<4>(links_ptr as *const i32, i0);
+                    s1 = _mm256_i32gather_epi32::<4>(links_ptr as *const i32, i1);
+                }
+                _mm256_storeu_si256(state.as_mut_ptr() as *mut __m256i, s0);
+                _mm256_storeu_si256(state.as_mut_ptr().add(8) as *mut __m256i, s1);
+                for lane in 0..LANES {
+                    for step in 0..QUANTUM {
+                        batch[lane][step] = stepbuf[step][lane];
+                    }
+                }
+            }
+            for lane in 0..LANES {
+                let part = owner[lane];
+                if part == N {
+                    continue;
+                }
+                let done = (state[lane] >> bits) == stop;
+                let len = if done {
+                    batch[lane]
+                        .iter()
+                        .position(|&x| x == stop as u16)
+                        .unwrap_or(QUANTUM)
+                } else {
+                    QUANTUM
+                };
+                taken += len;
+                if taken > m || len == 0 {
+                    return None;
+                }
+                let mut tpage = seg_tail[part];
+                let mut tlen = usize::from(seg_tail_len[part]);
+                if tpage == NONE_PAGE || tlen == PAGE_CODES {
+                    if num_pages >= max_pages {
+                        return None;
+                    }
+                    let p = num_pages as u16;
+                    num_pages += 1;
+                    self.next_page.push(NONE_PAGE);
+                    if tpage == NONE_PAGE {
+                        seg_head[part] = p;
+                    } else {
+                        self.next_page[usize::from(tpage)] = p;
+                    }
+                    seg_tail[part] = p;
+                    tpage = p;
+                    tlen = 0;
+                }
+                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                if len == QUANTUM {
+                    write_u16_quantum32_fast(
+                        (&mut out[base..base + 2 * QUANTUM]).try_into().unwrap(),
                         &batch[lane],
                     );
                 } else {

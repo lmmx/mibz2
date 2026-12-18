@@ -2557,6 +2557,8 @@ pub(crate) mod interval_rle;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
+#[cfg(feature = "out-scratch-flat")]
+pub(crate) use out_tail_tour::wlc_config;
 mod outq;
 
 #[cfg(test)]

@@ -78,6 +78,34 @@
 //!   about 4.2 MB; only a code-length table padded with no-op steps could be longer).
 
 pub mod bits;
+/// Research (wide-lane-chase): accumulated Phase-1 chase time and codes, all threads.
+pub mod wlc_stats {
+    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+    static NS: AtomicU64 = AtomicU64::new(0);
+    static CODES: AtomicU64 = AtomicU64::new(0);
+    static CALLS: AtomicU64 = AtomicU64::new(0);
+    static WALK: AtomicU64 = AtomicU64::new(0);
+    pub(crate) fn add_walk(ns: u64) {
+        WALK.fetch_add(ns, Relaxed);
+    }
+    /// Summed whole settled-walk time (chase, spelling, RLE1, CRC), reset to zero
+    pub fn take_walk() -> u64 {
+        WALK.swap(0, Relaxed)
+    }
+    pub(crate) fn add(ns: u64, codes: u64) {
+        NS.fetch_add(ns, Relaxed);
+        CODES.fetch_add(codes, Relaxed);
+        CALLS.fetch_add(1, Relaxed);
+    }
+    /// (ns, codes, calls), reset to zero
+    pub fn take() -> (u64, u64, u64) {
+        (NS.swap(0, Relaxed), CODES.swap(0, Relaxed), CALLS.swap(0, Relaxed))
+    }
+    /// The build's (lanes, quantum, gather)
+    pub fn config() -> (usize, usize, bool) {
+        crate::open::wlc_config()
+    }
+}
 pub mod block;
 pub mod bwt;
 mod cells;
