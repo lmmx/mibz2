@@ -2781,6 +2781,11 @@ validate-bench-packed-quantum-uninit-spell-i9:
 validate-bench-deferred-interval-tour-i9:
     python3 -B research/composition-probes/bwt-interval-rle1-tilecrc-spell/i9/validate.py
 
+# Both batch plans, the scorer's tests and a byte-exact staged-child smoke per arm of the
+# shipped direct route with and without allocator huge-page advice (decoder-composition--whole-output-page-provisioning).
+validate-bench-direct-output-hugetlb-i9:
+    python3 -B research/composition-probes/whole-output-page-provisioning/direct/validate.py
+
 # Both batch plans, all three compiled binaries, and end-to-end scorer smoke of the #3503 project qualification.
 validate-bench-project-rle1-crc-direct-i9:
     python3 -B research/composition-probes/project-rle1-crc-direct-i9/validate.py
