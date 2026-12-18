@@ -1,0 +1,10 @@
+id = "model-calibration"
+holder = "claude-code"
+instance = "90deaec5e7040b47"
+session = "4e97aace454d"
+claimed_at = "2026-12-18T18:01:25+00:00"
+expires = "2026-12-19T02:01:25+00:00"
+owned_paths = ["research/projectors/", "research/distillate/", "research/explorations/model-calibration/"]
+mechanisms = ["projector-calibration-settle-l3-spill"]
+base = "ebe048eaf6b24729f1b7d66fc16beda3a0570b97"
+released = false
