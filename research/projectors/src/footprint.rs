@@ -59,7 +59,11 @@ pub fn distances(log: &Log) -> Distances {
 /// Capacities reported, in lines, with their names
 pub const CAPS: &[(u64, &str)] = &[
     (512, "32KiB"),
+    (2048, "128KiB"),
     (4096, "256KiB"),
+    (5600, "350KiB"),
+    (8192, "512KiB"),
+    (16384, "1MiB"),
     (32768, "2MiB"),
     (327_680, "20MiB"),
 ];

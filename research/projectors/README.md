@@ -13,7 +13,7 @@ load its address depended on, so a projector can report **work** (total traffic)
 ```sh
 cargo build --release
 ./target/release/projectors text LOG [N]          # header and first N records
-./target/release/projectors footprint LOG         # step 2
+./target/release/projectors footprint LOG [--only STAGE[,STAGE]]   # step 2
 ./target/release/projectors cache [OPTS] LOG...   # step 3
 ./target/release/projectors latency [OPTS] LOG... # step 4
 ```
@@ -26,7 +26,8 @@ distance**, the number of distinct other lines touched since a line was last use
 stack distance, computed exactly with a Fenwick tree). A fully associative LRU cache of `C`
 lines misses exactly the accesses at distance `C` or more, so the report's `miss@32KiB`,
 `miss@256KiB`, `miss@2MiB` and `miss@20MiB` columns are the miss ratios of such caches of those
-sizes, first touches included. No machine enters: sizes are only where the curve is read.
+sizes, first touches included (32 KiB to 20 MiB, with 350 KiB for the per-worker budgets some
+designs assume). No machine enters: sizes are only where the curve is read.
 
 ## Cache
 
@@ -37,7 +38,10 @@ core given more than one log runs them one after another in one address space. V
 mapped to pseudo-random physical frames before L2 and L3 index them (`--virtual` turns this off).
 An optional stream prefetcher (`--prefetch stream`) fetches the next four lines of a page after
 an ascending L2 miss. Machines: `i9` (the i9-10900K: 32 KiB 8-way L1d, 256 KiB 4-way L2, 20 MiB
-16-way inclusive L3) and `cg` (Cachegrind's two levels, for validation).
+16-way inclusive L3), `vm` (the research VM's Xeon, latencies measured on it by
+`research/distillate`'s probe) and `cg` (Cachegrind's two levels, for validation). The last
+level is true LRU by default; `--l3 dip` gives it dynamic insertion (LRU and bimodal leader sets,
+set duelling) and `--non-inclusive` turns off back-invalidation, both as sensitivity checks.
 
 ## Latency
 
@@ -52,6 +56,23 @@ an ascending L2 miss. Machines: `i9` (the i9-10900K: 32 KiB 8-way L1d, 256 KiB 4
 Instructions that are not memory accesses are not in a log, so the estimate is the memory
 system's time, a floor for compute-bound code. **Resolution: 8.5%.** Estimates that differ by
 less are not ranked: branch alignment alone moved unchanged mibz2 code by that much.
+
+## What-if transforms
+
+`--scale REGION=N/D` (cache and latency, repeatable) asks what happens if a region's elements
+were `N/D` their size: every access inside it moves to `base + offset × N/D` with its size scaled
+the same way. It knows nothing of the code; `--scale links=1/2` is "16-bit instead of 32-bit
+links". `--only STAGE[,STAGE]` keeps those stages' records (dependences renumbered).
+
+## Known limits
+
+- **The last level's latency is constant.** On the i9, an L3 access costs more as cores are
+  added, at unchanged miss counts (research/distillate/README.md, step 5). The projector finds
+  only capacity effects of sharing.
+- **True LRU spills cleanly past capacity**; real last levels' replacement is adaptive and not
+  public. Spill under sharing is an upper bound.
+- **Logs from Valgrind's Lackey carry no dependences**, so their span is not measured and their
+  time is the memory-level-parallelism bound only.
 
 Validation of the cache and latency projectors is recorded in
 [research/distillate/README.md](../distillate/README.md), where the logs come from.

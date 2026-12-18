@@ -8,7 +8,8 @@
 //! OPTS: --machine i9|vm|cg (vm: the research VM; cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
 //!       --prefetch none|stream   --virtual (no physical page mapping)   --passes P   --seed S
-//!       --fill-buffers F (latency: misses in flight)   --only STAGE (that stage's records alone)
+//!       --fill-buffers F (latency: misses in flight)   --only STAGE[,STAGE] (those stages' records alone)
+//!       --scale REGION=N/D (what if the region's elements were N/D their size; repeatable)
 //!       --l3 lru|dip (the last level's insertion policy; default lru)   --non-inclusive (L3 does not back-invalidate)
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::{footprint, latency, log::Log};
@@ -26,6 +27,7 @@ struct Opts {
     copts: cache::Options,
     fill_buffers: Option<usize>,
     only: Option<String>,
+    scale: Vec<(String, u64, u64)>,
     logs: Vec<String>,
 }
 
@@ -35,6 +37,7 @@ fn opts(a: &[String]) -> Opts {
         copts: cache::Options { cores: 1, prefetch: Prefetch::None, physical: true, seed: 1, passes: 1, l3_policy: cache::Policy::Lru },
         fill_buffers: None,
         only: None,
+        scale: Vec::new(),
         logs: vec![],
     };
     let mut i = 0;
@@ -60,6 +63,7 @@ fn opts(a: &[String]) -> Opts {
             "--seed" => { o.copts.seed = v().parse().unwrap(); i += 1; }
             "--non-inclusive" => o.machine.inclusive_l3 = false,
             "--l3" => { o.copts.l3_policy = if v() == "dip" { cache::Policy::Dip } else { cache::Policy::Lru }; i += 1; }
+            "--scale" => { let x = v(); let (r, f) = x.split_once('=').unwrap(); let (n, d) = f.split_once('/').unwrap(); o.scale.push((r.to_string(), n.parse().unwrap(), d.parse().unwrap())); i += 1; }
             "--only" => { o.only = Some(v()); i += 1; }
             "--fill-buffers" => { o.fill_buffers = Some(v().parse().unwrap()); i += 1; }
             x => o.logs.push(x.to_string()),
@@ -90,19 +94,21 @@ fn main() {
             }
         }
         Some("footprint") => {
+            // footprint LOG [--only STAGE[,STAGE...]]
             let l = load(&a[2]);
+            let l = if a.get(3).map(|s| s.as_str()) == Some("--only") { l.only_stage(&a[4]) } else { l };
             print!("{}", footprint::report(&l, &footprint::project(&l)));
         }
         Some("cache") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).map(|l| o.scale.iter().fold(l, |l, (r, n, d)| l.scale_region(r, *n, *d))).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             print!("{}", cache::report(&o.machine, &refs, &r));
         }
         Some("latency") => {
             let o = opts(&a[2..]);
-            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).collect();
+            let logs: Vec<Log> = o.logs.iter().map(|p| load(p)).map(|l| match &o.only { Some(s) => l.only_stage(s), None => l }).map(|l| o.scale.iter().fold(l, |l, (r, n, d)| l.scale_region(r, *n, *d))).collect();
             let refs: Vec<&Log> = logs.iter().collect();
             let r = cache::run(&o.machine, &refs, &o.copts);
             let mut p = latency::Params::of(&o.machine);

@@ -297,3 +297,38 @@ and after 0.5.10. The projector's numbers to score are frozen here: DRAM line fi
 and block 31,635 / 44,585 at v0.5.9 and 8,128 / 16,308 at v0.5.10 (6 / 7 workers), 0 for one
 worker; a measured ratio far smaller than 4–5× would confirm that the i9's L3 retains more than
 LRU does.
+
+## First use: the cache-fit claims behind moonshot ideas 2, 4 and 5
+
+[`results/first-use-moonshots.tsv`](results/first-use-moonshots.tsv) has every figure. In short:
+
+- **Idea 4 (merge unsplit runs), "16-bit edges are L2-resident".** Mostly true for the links
+  table: on block 47, which already has the cut's 65,112 rows, halving the links' width
+  (`--scale links=1/2`) cuts the chase's L3 loads by 70% and the walk's memory time by 21%.
+  Seven per cent of chase loads still reach L3, because the walk streams the output and its code
+  pages through the same L2.
+- **Idea 4, "each block fits one core's cache".** Not for the walk. Besides the 879 KiB output,
+  the walk reuses about 6 bytes a retained row (links and code pages) plus 57 KiB of spelling:
+  about 307 KiB for the median block after the cut (16-bit) and 476 KiB for the mean one, which
+  still needs 32-bit edges. The idea's "123 KB" is the median block's links alone.
+- **Idea 4's size.** At the idea's census (rows −38.7%), the walk saves **164 µs a block** on the
+  i9 model: 139 µs from fewer rows at 3.16 ns each, 25 µs from 16-bit edges on the 143 blocks
+  that fall under 65,536. Neither frozen price's band (v1, 304 µs and at least 250; v2, 81 µs and
+  60–100). At the swarm build's actual cut (rows −15 to −22%), 55–81 µs, before the construction
+  that grew with strips, which a trace of that build would price.
+- **Ideas 2 and 5 (construction without placeholders; building backwards), "fits L1/L2".** The
+  claims are about a stage that is not capacity-bound now. Open's construction in the real
+  decoder touches 1,733 KiB, but its reuse is short (median 0 lines, 90th percentile 8): a 32 KiB
+  fully associative cache misses 2.1% of its line accesses and a 2 MiB one 0.74%, which is first
+  touches alone. A 56 KiB arena or a 3 KiB cursor table cannot buy a cache-fit gain where
+  almost nothing is lost to capacity. What they can buy is fewer lines first-touched and fewer
+  stores (61% of construction's accesses are stores). They should be screened on those counts.
+- **Neon 10, "workers under 350 KiB".** A worker's decode touches 1,751 KiB at master, 879 KiB
+  of it the block's own output, which none of ideas 2, 4 or 5 removes. Ten workers' 17.5 MB fit
+  the L3; twenty workers' 35 MB do not.
+
+## Stretch
+
+Not attempted. The owner's condition was that steps 1–5 pass; step 5's projections fell outside
+every measured interval (directionally better than R4, still too large), so the parametric and
+symbolic programs were left for after the L3 latency input is added.

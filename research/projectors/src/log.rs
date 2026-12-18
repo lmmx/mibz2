@@ -126,8 +126,31 @@ impl Log {
     }
 
     /// the records of one stage alone, dependences remapped (one on a dropped record becomes none)
+    /// What if region `name`'s elements were `num/den` their size: every access in it moves to
+    /// `base + offset * num / den` with its size scaled the same way (at least one byte), and
+    /// the region shrinks or grows with it. Knows nothing of the code: a question a projector
+    /// can ask of any distillate (e.g. 16-bit instead of 32-bit links: `1/2`).
+    pub fn scale_region(&self, name: &str, num: u64, den: u64) -> Log {
+        let g = self.regions.iter().find(|g| g.name == name).unwrap_or_else(|| panic!("no region {name}")).clone();
+        let mut out = Log { meta: self.meta.clone(), regions: self.regions.clone(), stages: self.stages.clone(), recs: self.recs.clone() };
+        for r in out.recs.iter_mut() {
+            if r.addr >= g.base && r.addr < g.base + g.bytes {
+                r.addr = g.base + (r.addr - g.base) * num / den;
+                r.size = ((u64::from(r.size) * num / den).max(1)) as u16;
+            }
+        }
+        for h in out.regions.iter_mut() {
+            if h.name == name {
+                h.bytes = (h.bytes * num / den).max(1);
+            }
+        }
+        out.meta.push(("scaled".into(), format!("{name} {num}/{den}")));
+        out
+    }
+
     pub fn only_stage(&self, name: &str) -> Log {
-        let keep: Vec<bool> = self.recs.iter().map(|r| self.stage_name(r.stage) == name).collect();
+        // `name` may list several stages, separated by commas
+        let keep: Vec<bool> = self.recs.iter().map(|r| name.split(',').any(|n| self.stage_name(r.stage) == n)).collect();
         let mut idx = vec![NONE; self.recs.len()];
         let mut recs = Vec::new();
         for (i, r) in self.recs.iter().enumerate() {
