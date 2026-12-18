@@ -1,0 +1,26 @@
+id = "contiguous-large-output"
+title = "Direct contiguous route: no double decode above 1 GiB (reconcile #3628 registration, lineage, correctness, memory, and >1 GiB speedup)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/", "src/demand_zero.rs"]
+mechanisms = ["contiguous-large-output"]
+needs_louis = ""
+question = """
+Owner direction, 17 and 18 December 2026 (speedup swarm, item 2; production-track). In `src/placed/contiguous/budget.rs` the capacity is clamped to `MAX_OUTPUT` (1 GiB), so `capacity > limit` never refuses: an output above 1 GiB fills 1 GiB, is discarded, and `decode_parallel` then decodes the whole input again on the stream route (present since 0.5.31).
+
+PR #3628 (`claude/magical-tesla-5p9kxr`, current head `b5b62158787b76bfda3db52d2a15fbc844204295`) already implements unclamped `budget()` (capped at 24x input), lazy zeroed reservation falling back to 1 GiB, and safe epoch-preserving destination growth (`try_reserve_exact`), with no new `unsafe`. Independent review 6398222482 at `5da77bbb` found it sound (`FIT TO RUN` after v0.5.33 is tagged, `FIT TO MERGE` only after PASS readback including `api_s`/`rss_kb`), and v0.5.33 is now tagged. PR #3628 was blocked in CODE RED because this claim was not registered on master and `ab-recipe-validation` failed.
+
+Reconcile #3628's registration and lineage on current `origin/master` (removing its duplicate claim creation or updating status on merge, and ensuring CI including `ab-recipe-validation` is green), verify correctness and memory safety first (exact bytes, malformed parity, injected small-limit and forced-growth tests, fallible allocation only, first reservation unchanged for inputs accepted today), confirm the speedup on a >1 GiB input (Wikidata x8, 1.68 GB, beside x4 control via `bench-contiguous-large-output-i9` under independent exact-head review), and integrate into `src/` under the normal gates.
+"""
+why = """
+A >1 GiB whole-output decode on the direct route currently costs a wasted 1 GiB decode plus a full second decode on the stream route (~2x slower on VM x8: 1,597.4 -> 786.0 ms). Reconciling #3628's registration and lineage unblocks an active CODE RED PR and fixes a real production throughput and memory defect.
+"""
+stop_test = """
+Production-track (`docs/team/PERFORMANCE-POLICY.md`, `docs/team/RULES.md`, B5 if any `unsafe` is added or changed, independent scrutiny of exact-head code and i9 registration). Byte-exact output and exact malformed-input errors on every input; first reservation unchanged for inputs accepted today; fallible allocation only; peak RSS and `api_s` reported alongside wall; >1 GiB speedup confirmed on the i9 (`bench-contiguous-large-output-i9`, ordered ahead of already-read-back long release rows, `expect=` set) before merging `src/`. No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "PR #3628's registration and lineage are reconciled, correctness/memory/CI checks pass, the >1 GiB i9 comparison (`bench-contiguous-large-output-i9`) is read back with `api_s` and `rss_kb`, and the fix is integrated into `src/` (or its exact failure/handoff is recorded with a delta)."
+premises = ["docs/team/PERFORMANCE-POLICY.md", "docs/team/RULES.md", "frontier/deltas/2026-12-17-contiguous-large-output-review.md", "src/placed/contiguous/budget.rs", "src/demand_zero.rs"]
+links = ["https://github.com/lmmx/mibz2/pull/3628"]

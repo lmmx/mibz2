@@ -1,0 +1,26 @@
+id = "cpu-identity-free-dispatch"
+title = "Remove CPU identity from the library's dispatch: measured properties only (reconcile #3635 registration, lineage, and i9/CI verification)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/parallel.rs", "src/read.rs", "src/lib.rs", "tests/service_default.rs", "tests/recalibrate_arms.rs", "tests/cpu_identity.rs", "examples/svc_target.rs", "docs/team/PERFORMANCE-POLICY.md"]
+mechanisms = ["cpu-identity-free-dispatch"]
+needs_louis = ""
+question = """
+Owner direction, 17 and 18 December 2026 (docs/journal/decisions.md; speedup swarm, item 3; production-track). Replace the CPU-model-name check in `src/parallel.rs` (and every other production decision in `src/`) with dispatch from measured general properties (core count, SMT/affinity topology, cache sizes, instruction sets, CPU quota, or a calibrated probe). No production decision in `src/` may read or match CPU vendor, family, model or name (`/proc/cpuinfo`, CPUID brand strings, SKU names). The i9 must not be disguised as an exact cores-plus-cache match. A test (`tests/cpu_identity.rs`) must fail if CPU identity returns.
+
+PR #3635 (`claude/magical-tesla-5p9kxr-cpu-identity`, current head `0053fdb9b80749ebf159a541702bd499f2252b97`) already implements the identity removal, `tests/cpu_identity.rs` guard, `general-dispatch.yml` CI workflow, and `bench-general-dispatch-i9` registration, and v0.5.33 is now tagged. PR #3635 was blocked in CODE RED because this claim was not registered on master, `ab-recipe-validation` and `rust` CI failed, and `src/parallel.rs`/`src/lib.rs` overlap the expired integration hold `hold/aarch64-neon-pmull-kernels` (PR #3397, expired 15 December; recoverable via independent `take-review` on #3397 if still held).
+
+Reconcile #3635's registration and lineage on current `origin/master` (clearing or sequencing behind #3397's expired integration hold through the legitimate route, fixing `rust` and `ab-recipe-validation` CI, removing duplicate claim creation on merge), obtain independent review of `bench-general-dispatch-i9` and the `PERFORMANCE-POLICY.md` hardware-gating amendment, verify no regression on the i9 (whole machine and 4/6/8-core slices) and no worse behaviour elsewhere (free CI runners), and integrate under the normal gates.
+"""
+why = """
+A rule keyed on one SKU gives every other CPU the unmeasured fallback and makes measured gains non-transferable by construction. General properties make dispatch predictable, testable on CI, and compliant with the project invariant against CPU-model-name gating.
+"""
+stop_test = """
+Production-track (`docs/team/PERFORMANCE-POLICY.md`, `docs/team/RULES.md`, B5 if any `unsafe` is added or changed, independent scrutiny of `bench-general-dispatch-i9` and the `PERFORMANCE-POLICY.md` gate amendment). Measure on the i9 (whole machine and 4, 6 and 8 physical cores; `expect=` set, ordered ahead of already-read-back long release rows) and on the free CI runners at the thread counts their CPUs allow, general rule against the current route. Must show no regression on the i9 and no worse behaviour elsewhere; report any i9 loss to the owner in `needs_louis` before merging and never restore the identity check to avoid it. No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "PR #3635's registration and lineage are reconciled, CI and independent reviews (i9 registration + PERFORMANCE-POLICY gate amendment) pass, the i9 and CI evidence is read back showing no i9 regression and no worse behaviour elsewhere, and the identity-free dispatch is merged into `src/` (with decisions.md, PERFORMANCE-POLICY.md and CHANGELOG updated); or a documented handoff with exact pin and next action."
+premises = ["docs/journal/decisions.md", "docs/team/PERFORMANCE-POLICY.md", "docs/team/RULES.md", "frontier/deltas/2026-12-17-contiguous-large-output-review.md", "src/parallel.rs"]
+links = ["https://github.com/lmmx/mibz2/pull/3635", "https://github.com/lmmx/mibz2/pull/3397"]

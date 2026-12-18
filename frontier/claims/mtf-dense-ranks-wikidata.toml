@@ -1,0 +1,29 @@
+id = "mtf-dense-ranks-wikidata"
+title = "MTF dense ranks on Wikidata and text: measure #3505's recency buckets on the primary workload before any i9 run or production route"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["research/explorations/mtf-dense-ranks-wikidata/"]
+mechanisms = ["mtf-dense-ranks-wikidata-screen"]
+needs_louis = ""
+question = """
+Owner direction, 18 December 2026 (speedup swarm, item 6; measurement and screening, research only). Full-decode throughput on the primary workload (Wikidata x4 on the i9) and the contiguous whole-output API.
+
+#3505 (`research/composition-probes/recency-buckets/`, merged at `1b13d425`) measured cumulative-end dense-rank MTF buckets at 0.744x / 0.787x wall on synthetic random and records corpora (1T VM), and prepared `bench-recency-buckets-i9` (45m i9 run, awaiting re-pin review at `6ebc18a5`). However, #3505 hooked `recency::fill` only into `src/mtf.rs::mtf_avx2_compact` behind `recency::prefer` (`bytes.len() >= 8192 && bytes[..256].iter().filter(|&&x| x >= 33).count() >= 128`), and reported that **the selector was inactive on all 483 primary blocks** (431 Wikidata + 52 text: 1T Wikidata 1.018 [0.972, 1.067], 4T Wikidata 0.955 [0.865, 1.054], 1T text 1.012 [0.972, 1.053] and 1.057 [0.997, 1.120] in the peak pass). Furthermore, 99.9988% of Wikidata's output bytes (209,697,662 / 209,700,196 B across 233 Open blocks) decode through `src/runs.rs::front_avx2` / `front_avx2_u8`, not `mtf_avx2_compact`.
+
+Measure Wikidata (x4 and x1) and text (x4 and x1) first on the VM:
+1. Census the actual MTF rank distribution of Wikidata and text blocks (how many blocks enter `mtf_avx2_compact` vs `runs::front_avx2`, and the fraction of literals with rank >= 17 and >= 33 where `second()`'s 7-row scan runs).
+2. Test cumulative-end dense-rank recency buckets actually active on Wikidata and text's real MTF path (both default and 32-byte-aligned builds, exact against libbzip2 + malformed parity, reporting wall, CPU, and instructions per output byte, priced against MTF/RLE2's ~9-10% whole-decode CPU / 17.9% Ir share and dead-ends row 58).
+3. Decide under a rule frozen before timing: ONLY if Wikidata improves above the 8.5% branch-alignment floor (with text not regressing), carry it to one short paired i9 comparison (`expect=` set, independently reviewed before ready signal) and open a production follow-up claim for a later `swarm`. Otherwise STOP with a scoped `frontier/dead-ends.tsv` row (and record that #3505's pending `bench-recency-buckets-i9` should not consume i9 time for primary full-decode throughput).
+"""
+why = """
+#3505's dramatic gains (0.744x/0.787x) came only on synthetic high-entropy corpora while its selector never fired on a single Wikidata or text block. Measuring Wikidata and text with dense ranks actually active settles cheaply on the VM whether dense-rank MTF has any primary-workload payoff before spending i9 time.
+"""
+stop_test = """
+Research only: no production `src/` merge under this claim. Freeze the rank-census criteria and VM kill rule before timing (default and 32-byte-aligned builds; exact against libbzip2 on Wikidata x4 and text_x4 plus malformed parity; instructions per output byte reported; nothing under the 8.5% floor counts as a win; B5/Miri if any `unsafe` is modified). Only if Wikidata improves above the 8.5% floor on the VM (in both builds, without regressing text), proceed to one short paired i9 comparison (`expect=` set, ordered ahead of already-read-back long release rows, independently reviewed and green before ready signal) and register a production follow-up claim for a later `swarm` if i9 clears. Otherwise STOP before any i9 spend and append a scoped row to `frontier/dead-ends.tsv`. No GPU, no profile-guided optimisation, no cloud machines, no stored sidecar or index, and no gating by CPU model name. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "Rank-distribution census and VM measurements on Wikidata and text (default and 32B-aligned builds, exactness/malformed parity, Ir/output byte) under a rule frozen first; either a scoped `frontier/dead-ends.tsv` STOP before i9 spend, or (only if Wikidata beats the 8.5% floor) a frozen, reviewed i9 comparison and a production follow-up claim for a later `swarm`; a delta."
+premises = ["research/composition-probes/recency-buckets/README.md", "research/composition-probes/recency-buckets/TRANSFER.md", "frontier/deltas/2026-12-18-decoder-composition--recency-buckets.md", "frontier/dead-ends.tsv", "src/runs.rs", "src/mtf.rs"]
+links = ["https://github.com/lmmx/mibz2/pull/3505"]
