@@ -1,7 +1,7 @@
 # Zero-OutQ / `U3_full` Transfer Audit & Protocol (`zero-outq-transfer`)
 
 - **Claim:** `frontier/claims/zero-outq-transfer.toml` (research only; no production `src/` merge under this claim)
-- **Base pin (`origin/master`, shipped v0.5.33):** `f2e6f4da4de4d955e6be51520353277a0b09b574` (`src/` identical to tag `v0.5.33` `3271d52f660922c0d5d08856b407fa67e069f665`)
+- **Base pin (`origin/master`, shipped v0.5.33):** `f2e6f4da4d3b0847926e49fbe23c4c6d224d1849` (`src/` identical to tag `v0.5.33` `3271d52f660922c0d5d08856b407fa67e069f665`)
 - **Precursor evidence audited:** `#3485` (`research/composition-probes/zero-outq-band-direct-osf/REPORT.md` & `transfer/README.md`), `#3501` (`docs/journal/2026-12-17-packed-quantum-uninit-spell-readback.md`), `#3612` (shipped v0.5.33 `Program` deferred interval tour), dead-ends rows 177 (`#3630`, `deferred-tour-writer-cost`), 181 (`#3678`, `fill-free-construction`), and 185 (`#3696`, `instruction-count-ideation` round 3).
 
 ---
