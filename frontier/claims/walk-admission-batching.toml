@@ -4,11 +4,13 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 3
-status = "blocked"
+status = "done"
+pr = 3672
 owned_paths = ["research/explorations/walk-admission-batching/"]
 mechanisms = ["walk-phase-admission-k-of-n"]
 needs_louis = ""
 question = """
+Outcome, 18 December 2026: killed by decoder-composition--walk-phase-admission (#3672, c4117877; frontier/deltas/2026-12-18-walk-phase-admission.md; research/composition-probes/walk-phase-admission/). The curve is not flat (2.23x at nine busy cores), so the frozen rule's first clause does not apply, but inside the real ten-worker pool the walk costs only 1.13x its one-worker time: a perfect, free k-of-ten gate could recover at most 2.8-6.5% of the call on x4, under the 8.5% floor, without building. Marked done in the prototype batch 2 registration; nothing built.
 Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): kept as registered, still blocked on the i9 curve. The prototype rules are amended, and the amendment overrides (R1) and (R2) of the frozen stop_test below where they conflict: build a proper prototype, not a toy, in the real decoder (src/), on its own branch `prototype/walk-admission-batching` on origin, behind a cargo feature (default off), through the real parallel path, with a usable public API, on whole files end to end; it is not merged, the pushed branch pinned by SHA is the deliverable, and the record lands under research/explorations/walk-admission-batching/ with a delta. Start with a one-page design note (research/explorations/walk-admission-batching/DESIGN.md, committed before the code): the mechanism, its instruction and memory budget, and a frozen projector prediction; then iterate to the best version, not the first that works. Exactness and the malformed suite run through the new API; the kill rule and (R3)-(R8) stand. The full amended rules are in frontier/claims/worker-resident-decode.toml.
 Owner direction, 18 December 2026 (tier 3: register now, build after the curve; #3661 idea b1, kept provisional). Per instruction the walk makes about seven times as many L3 accesses as construction (14.7 against 2.1 per thousand). If an L3 access costs more with concurrent L3 demand rather than with active cores alone, allowing at most k workers to walk at once lowers every walk's cost, while the others construct. #3661's i9 experiment: only if latency rises with concurrent demand, run the pool with walks gated to k = 3, 4 and 5 of 10 workers; count walk time per block and CYCLE_ACTIVITY.STALLS_L2_MISS.
 

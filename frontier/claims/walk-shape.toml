@@ -4,11 +4,13 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 3
-status = "blocked"
+status = "dropped"
+merged_into = "interleaved-walks"
 owned_paths = ["research/explorations/walk-shape/"]
 mechanisms = ["walk-shape-wide-lanes-link-width"]
 needs_louis = ""
 question = """
+Superseded, 18 December 2026 (prototype batch 2 registration, owner direction item 6): dropped, merged_into interleaved-walks. Two of its three parts are dead with numbers: wide lanes (#3670: scalar 12/16 lanes spill, the 16-lane gather kernel is 1.116x / 1.150x slower) and 16-bit links (#3668: 1 of 233 blocks qualifies). What remains, interleaving two walks on one core, is registered as interleaved-walks with the same unblock condition (worker-resident-decode done or dropped) and #3674's reason for the kill recorded before any rebuild.
 Owner amendment, 18 December 2026 (replaces the batch's idea list; everything else stands): items 4 and 5 of the batch (wide-lane-chase, narrow-links) are merged into this one claim, blocked until worker-resident-decode has a result (its delta with a verdict), because the walk's cost depends on where the output goes. Build on top of that prototype's feature if it survives, otherwise on the shipped path, and say which.
 Wide lanes (Neon round 1 A6): in `out_tail_tour::chase_pages` each lane holds one u32 of state (the chase is decoupled from spelling) and today's 8 lanes fill about 3.84 of the i9's 12 fill buffers. Run 12-16 lanes at quantum 16 in the real kernel, batch stack unchanged at 512 B. Neon projected on block 85: 12 lanes cut the chase 26.7% and the walk 14.6%, 16 lanes 40.1% and 22.0%; at 10 workers -18..-22% of walk time (provisional). The walk is about a quarter of a decode, so expect about 6-10% of a decode at best.
 Link width: narrow-links was killed on its census (#3668, research/explorations/narrow-links/): at unchanged m only 1 of 233 Open Wikidata blocks has m <= 65,536 (min 65,112, median 101,980), and a link packs next and code in 26-30 bits; the owner's 143 eligible blocks hold only after a row cut (#3654, stopped). A narrower link is in scope here only if a mechanism in this claim changes what a link must address; otherwise this claim is wide lanes alone.
