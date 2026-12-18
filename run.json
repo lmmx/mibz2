@@ -9,7 +9,7 @@
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-18T21:13:12Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-18T22:19:44Z"
+  "state": "stopped",
+  "unarchived": 1,
+  "updated_at": "2026-12-18T23:13:52Z"
 }
