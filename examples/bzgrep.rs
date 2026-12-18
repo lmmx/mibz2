@@ -32,12 +32,14 @@ fn main() {
     });
     let pat = pat.as_bytes();
     let res = if count {
-        mibz2::search::count(&data, pat, opts).map(|(n, _)| {
+        mibz2::search::count(&data, pat, opts).map(|(n, st)| {
             println!("{n}");
+            note(&st);
             n
         })
     } else if list {
-        mibz2::search::blocks(&data, pat, opts).map(|(v, _)| {
+        mibz2::search::blocks(&data, pat, opts).map(|(v, st)| {
+            note(&st);
             for b in &v {
                 println!("block {}\t{}", b.block, b.count);
             }
@@ -48,7 +50,10 @@ fn main() {
         let mut out = std::io::BufWriter::with_capacity(1 << 16, out.lock());
         let r = mibz2::search::lines(&data, pat, opts, |p| out.write_all(p).unwrap());
         out.flush().unwrap();
-        r.map(|(n, _)| n)
+        r.map(|(n, st)| {
+            note(&st);
+            n
+        })
     };
     match res {
         Ok(0) => std::process::exit(1),
@@ -57,5 +62,15 @@ fn main() {
             eprintln!("bzgrep: {file}: {e:?}");
             std::process::exit(2);
         }
+    }
+}
+
+/// The answer's one caveat, on stderr: blocks skipped without their CRC checked
+fn note(st: &mibz2::search::Stats) {
+    if st.crc_unchecked > 0 && std::env::var_os("BZGREP_QUIET").is_none() {
+        eprintln!(
+            "bzgrep: {} of {} blocks answered without decoding: their CRCs were not checked (--verify-all checks them)",
+            st.crc_unchecked, st.blocks
+        );
     }
 }

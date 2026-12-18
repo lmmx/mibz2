@@ -69,6 +69,11 @@ pub struct Stats {
     pub line_decodes: u64,
     /// whether the parallel scan's chain fell back to the serial scan
     pub fell_back: bool,
+    /// blocks whose CRC was not checked (never decoded). A block whose symbols are valid but
+    /// whose bytes do not match its stored CRC is found only by decoding it: where such a block
+    /// is filtered out, the answer is given without that check (production's `decode` would
+    /// fail with `BlockCrc`). `Options::verify_all` checks every block, at a decode's cost
+    pub crc_unchecked: u64,
 }
 
 /// One block that holds occurrences: its index (counted across streams, from 0) and how many
@@ -615,6 +620,7 @@ enum Piece {
 impl Merge<'_, '_> {
     fn ensure(&mut self, c: &mut Cur) -> Result<(), Error> {
         if c.dec.is_none() {
+            self.stats.crc_unchecked -= 1;
             let d = reread(self.data, c.bit, c.level, &mut self.w, self.plan, self.mode).map_err(|kind| Error {
                 kind,
                 block: Some(c.index),
@@ -824,6 +830,7 @@ impl Order<'_, '_, '_> {
         s.runts += u64::from(d.runt);
         s.candidates += u64::from(d.candidate);
         s.hit_blocks += u64::from(d.dec.as_ref().is_some_and(|x| x.within > 0) && d.candidate);
+        s.crc_unchecked += u64::from(d.dec.is_none());
         let mut n = Cur {
             index: d.index,
             bit: d.bit,
