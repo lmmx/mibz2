@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [Proving what unsafe Rust takes on trust](<https://lmmx.github.io/mibz2/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/index.md>): A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable.
 - [A performance interface and ideation](<https://lmmx.github.io/mibz2/blog/2026-12-18-performance-interface-and-ideation/index.md>): Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost.
 - [Performance, described by a program](<https://lmmx.github.io/mibz2/blog/2026-12-17-performance-described-by-a-program/index.md>): Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow.
 - [One block at a time, from memory](<https://lmmx.github.io/mibz2/blog/2026-12-17-in-memory-reader-one-block-at-a-time/index.md>): With the compressed file already in memory, nine workers decode its blocks in any order while the application streams them at over 6 GB/s on ten cores.
