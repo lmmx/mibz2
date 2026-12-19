@@ -1,5 +1,13 @@
 # elimination-chain-production: the register-chain Narrow elimination in `src/`
 
+**Verdict: STOP on the i9** (frozen rule, [i9/README.md](i9/README.md)): Wikidata 1T whole
+decode 0.9928 (default) and 0.9960 (jcc32) of base, above the 0.985 stop, although the port
+removed 61% of `ld_blocks.store_forward` and 1.3-1.6% of instructions
+([i9/result-20261219T144016Z.txt](i9/result-20261219T144016Z.txt),
+`frontier/deltas/2026-12-19-elimination-chain-production-verdict.md`). The kernel is not in
+`src/`; it is kept as [port.patch](port.patch) against `f529dc4b`. Everything below is the
+record of the port as built, reviewed (ACCEPT, #3741) and measured.
+
 Claim `elimination-chain-production`. Owner direction, 19 December 2026: take the
 [elimination-chain](../../../docs/journal/2026-12-19-elimination-chain.md) result (variant V6,
 research branch `research/elimination-chain` at `d06cfb99`) to production under the normal
@@ -123,3 +131,12 @@ about.
 
 An end-to-end VM pairing (16 rounds, Wikidata, 1 thread pinned) agreed byte for byte but
 was too noisy to read (paired ratios 0.75 to 1.50, equal minimum walls): the i9 decides.
+
+## In-place timing on the VM ([insitu-vm.txt](insitu-vm.txt))
+
+After the i9 verdict: the elimination timed inside the real 1T decode (`ab child mibz2 1`,
+`Instant` around the call, both builds instrumented alike, 12 interleaved pairs, one pinned
+vCPU). Every one of the 233 Open blocks goes through `eliminate_plain`. Base 42.0 ms, port
+30.5 ms (paired median 0.775, range 0.60-0.91), 11.5% of base wall; the whole-decode pairs were
+too noisy (rest-of-decode ratio 0.79-1.13) to show where the saved time went. Columns: round,
+arm (b base, c port), elimination ns, wall s.
