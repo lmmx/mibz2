@@ -34,6 +34,17 @@ nav = [
     { "Installation" = "getting-started/installation.md" },
     { "Quickstart" = "getting-started/quickstart.md" },
   ] },
+  { "Stages" = [
+    "stages/index.md",
+    { "1. Huffman" = "stages/huffman.md" },
+    { "2. MTF and runs" = "stages/mtf-and-runs.md" },
+    { "3. Pass 1" = "stages/pass-1.md" },
+    { "4. Induction and elimination" = "stages/induction.md" },
+    { "5. Wiring" = "stages/wiring.md" },
+    { "6. The tour's chase" = "stages/chase.md" },
+    { "7. Spelling" = "stages/spelling.md" },
+    { "8. Settle" = "stages/settle.md" },
+  ] },
   { "Concepts" = [
     "concepts/index.md",
     { "Why 32 couriers beat one" = "concepts/couriers.md" },
@@ -65,6 +76,9 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "Costs defined by the proof" = "blog/2026-12-19-costs-defined-by-the-proof.md" },
+    { "From cache traces to compiled loops" = "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" },
+    { "Proving what unsafe Rust takes on trust" = "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" },
     { "A performance interface and ideation" = "blog/2026-12-18-performance-interface-and-ideation.md" },
     { "Performance, described by a program" = "blog/2026-12-17-performance-described-by-a-program.md" },
     { "One block at a time, from memory" = "blog/2026-12-17-in-memory-reader-one-block-at-a-time.md" },
@@ -326,8 +340,19 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "concepts/index.md" = "What mibz2 decodes, what it checks, and how it decodes in parallel." },
   { "concepts/couriers.md" = "mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements." },
   { "concepts/checks.md" = "Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses." },
-  { "concepts/how-it-works.md" = "mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT." },
+  { "concepts/how-it-works.md" = "How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together." },
   { "concepts/prior-work.md" = "The work mibz2 builds on: libbzip2's format and checks, Kärkkäinen, Kempa and Puglisi's interleaved BWT inversion, and lbzip2's and pbzip2's block parallelism." },
+]
+"Stages" = [
+  { "stages/index.md" = "How a bzip2 block travels through mibz2's eight decoding stages, where every cycle goes on an Intel Core i9-10900K at one and ten threads, and where permutations and proofs meet." },
+  { "stages/huffman.md" = "Stage 1 of mibz2: canonical Huffman decoding, its bit-buffer dependency chain, Rust implementation, i9 cost decomposition, levers tried, and open questions." },
+  { "stages/mtf-and-runs.md" = "Stage 2 of mibz2: move-to-front decoding and RLE2 run expansion, its dynamic symbol-list permutation, Rust AVX2 hot loop, i9 cost decomposition, and levers tried." },
+  { "stages/pass-1.md" = "Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick-vs-thin run splitting, per-byte rank queues, Lean LF theorems, i9 cost decomposition, and levers tried." },
+  { "stages/induction.md" = "Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried." },
+  { "stages/wiring.md" = "Stage 5 of mibz2: wiring the compressed permutation into navigable links, Lean flip/toPerm theorems, Rust OutQ16 batch writers, i9 cost decomposition, and levers tried." },
+  { "stages/chase.md" = "Stage 6 of mibz2: the tour's chase across the compressed permutation, multi-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried." },
+  { "stages/spelling.md" = "Stage 7 of mibz2: spelling return words along the chased tour, evacuation, Lean tourReadout and spelledLength theorems, i9 cost decomposition, and levers tried." },
+  { "stages/settle.md" = "Stage 8 of mibz2: settle — bzip2 initial run-length expansion (RLE1) and IEEE CRC-32 verification, fused L1-hot settlement vs separate passes, i9 cost decomposition, and levers tried." },
 ]
 "Get started" = [
   { "getting-started/installation.md" = "Install mibz2 from PyPI or crates.io." },
@@ -335,7 +360,10 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
-  { "blog/2026-12-18-performance-interface-and-ideation.md" = "mibz2 now screens ideas against recorded traces of its own memory accesses before building them, which has made rejection far cheaper but has not yet improved the ideas." },
+  { "blog/2026-12-19-costs-defined-by-the-proof.md" = "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds." },
+  { "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" = "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core." },
+  { "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" = "A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable." },
+  { "blog/2026-12-18-performance-interface-and-ideation.md" = "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost." },
   { "blog/2026-12-17-performance-described-by-a-program.md" = "Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow." },
   { "blog/2026-12-17-in-memory-reader-one-block-at-a-time.md" = "With the compressed file already in memory, nine workers decode its blocks in any order while the application streams them at over 6 GB/s on ten cores." },
   { "blog/2026-12-12-a-physical-research-glider.md" = "Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine." },

@@ -1,0 +1,23 @@
+runs	10240638
+runs_le127	10219908	0.9980
+runs_128_254	14033	0.0014
+runs_gt254	6697	0.0007
+blocks	52
+symbols	18443704
+run_symbols	8203066
+literals	10240638
+rows	46446953
+near_moves(s<33)	9714687	0.9486
+far_moves(s>=33)	525951	0.0514
+next_literal_same_word	9952429	0.9719
+records_of_127	86988
+symbols_per_literal	1.801
+rows_per_literal	4.536
+gap	1	5573721	0.5443	cum 0.5443
+gap	2	2599637	0.2539	cum 0.7981
+gap	3	1188353	0.1160	cum 0.9142
+gap	4	518346	0.0506	cum 0.9648
+gap	5	217711	0.0213	cum 0.9861
+gap	6	87493	0.0085	cum 0.9946
+gap	7	34595	0.0034	cum 0.9980
+gap	8	14081	0.0014	cum 0.9994

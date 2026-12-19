@@ -30,6 +30,10 @@ import ".just/packed-word-transfer.just"
 import ".just/segmented-u24-transfer.just"
 import ".just/wavefront-column.just"
 import ".just/distillate-i9.just"
+import ".just/stage-counters-i9.just"
+import ".just/elimination-chain-i9.just"
+import ".just/v6-in-context-i9.just"
+import ".just/par-fused-i9.just"
 
 default: clippy
 

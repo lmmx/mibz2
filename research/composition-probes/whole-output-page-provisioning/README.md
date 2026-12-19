@@ -131,6 +131,8 @@ Cooperative schema-2 mechanism plan: `bench/cooperative/bench-whole-output-huget
 
 **Local check (4-vCPU VM, not evidence).** The staged binary decoded Wikidata x4 byte-exact under both arms (`0bb184f44d120804`, 838,800,784 B). With `hugetlb=1`, minor faults fell from 229,169 to 13,408 and `sys_s` from 0.513 to 0.404 s, with 116 MiB of live `AnonHugePages`. `used_direct` was `false` here: the direct route is admitted only on the i9 cell, which is why the rule requires it on the primary cell. The direct destination comes from `alloc_zeroed` (`src/demand_zero.rs`), which is glibc `calloc`; a C check on glibc 2.39 confirmed that the tunable advises such a chunk (838,800,784 B `calloc`, every page touched: 0 kB `AnonHugePages` without it, 817,152 kB with it), so the arm exercises the shipped allocation. Synthetic scorer tests: `python3 direct/test_score.py`.
 
+**Re-registration, 18 December 2026 (before any queue row or run).** Queue reconciliation after #3478 merged refused the reviewed pin because the plan declared no `validate-bench-direct-output-hugetlb-i9` dry run. Writing it exposed a defect the review and the local smoke had missed: `ab` asks every external child `validate --arms ARM` before it runs (`RunArm::parse`, in `ab run` as well as `ab validate run`), and the registered `direct/child.sh` accepted only `child ...` and exited 2. The i9 run would have stopped on its first call. The child now builds the same staged binary and lets it answer for `mibz2-whole-traced`; the `child` path, the arms, the staging and the binary it runs are unchanged. The plan's `candidate` role moves to the commit carrying the fixed child, and its `builds` digest follows it. Question, arms, corpora, grid, budget and frozen rule are unchanged. [`direct/validate.py`](direct/validate.py) (`just validate-bench-direct-output-hugetlb-i9`) plans both batches with `ab validate`, runs the scorer's tests and decodes the random guard once per arm through the real staged child, checking bytes, route field and tunable. It does not check carry against the roles, since it also runs on later master commits; `direct/score.py --carry PIN` does that before dispatch. The earlier review (6415695470 at 113a4314) does not cover this pin, so a fresh independent exact-head review is required before the completion row.
+
 ## Reproduction
 
 ```sh
@@ -152,6 +154,7 @@ python3 "$p/score.py" "$BUNDLE_DIR" "$READY_PIN"   # Part 4 (withdrawn)
 python3 "$p/direct/stage.py" target/wodp-check/source
 cargo build --locked --release --manifest-path target/wodp-check/source/Cargo.toml --example ab
 python3 "$p/direct/test_score.py"
+python3 -B "$p/direct/validate.py"
 python3 "$p/direct/score.py" --carry "$(git rev-parse HEAD)"
 python3 "$p/direct/score.py" "$BUNDLE_DIR" "$READY_PIN"
 ```

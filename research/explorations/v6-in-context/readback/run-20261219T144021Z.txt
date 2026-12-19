@@ -1,0 +1,16 @@
+default-text-10t       n=12 geo=1.0083 [0.9715, 1.0465] median=1.0120 sd(log)=5.85% mde80=4.73%
+default-text-1t        n=12 geo=0.9967 [0.9888, 1.0047] median=0.9993 sd(log)=1.26% mde80=1.02%
+default-wikidata-10t   n=16 geo=0.9958 [0.9577, 1.0353] median=0.9977 sd(log)=7.31% mde80=5.12%
+default-wikidata-1t    n=16 geo=0.9939 [0.9842, 1.0036] median=0.9928 sd(log)=1.82% mde80=1.28%
+default-wikidata-6t    n=16 geo=0.9981 [0.9709, 1.0260] median=0.9862 sd(log)=5.18% mde80=3.62%
+jcc32-text-10t         n=12 geo=0.9983 [0.9574, 1.0410] median=1.0058 sd(log)=6.59% mde80=5.33%
+jcc32-text-1t          n=12 geo=0.9930 [0.9799, 1.0062] median=0.9890 sd(log)=2.09% mde80=1.69%
+jcc32-wikidata-10t     n=16 geo=0.9750 [0.9397, 1.0115] median=0.9907 sd(log)=6.91% mde80=4.84%
+jcc32-wikidata-1t      n=16 geo=0.9981 [0.9927, 1.0035] median=0.9960 sd(log)=1.01% mde80=0.71%
+jcc32-wikidata-6t      n=16 geo=0.9966 [0.9707, 1.0231] median=0.9984 sd(log)=4.93% mde80=3.45%
+perf default cycles: base 1295.9M cand 1292.6M (n=5/5) ratio 0.9974 [0.9955, 0.9994]
+perf default instructions: base 2868.1M cand 2830.8M (n=5/5) ratio 0.9870 [0.9869, 0.9871]
+perf default ld_blocks.store_forward: base 2.6M cand 1.0M (n=5/5) ratio 0.3898 [0.3662, 0.4134]
+perf jcc32 cycles: base 1299.9M cand 1293.1M (n=5/5) ratio 0.9948 [0.9924, 0.9972]
+perf jcc32 instructions: base 2917.2M cand 2870.2M (n=5/5) ratio 0.9839 [0.9839, 0.9839]
+perf jcc32 ld_blocks.store_forward: base 2.5M cand 1.0M (n=5/5) ratio 0.3970 [0.3938, 0.4001]

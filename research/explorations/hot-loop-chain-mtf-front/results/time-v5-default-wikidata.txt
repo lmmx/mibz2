@@ -1,0 +1,26 @@
+A	EXACT	0 of 383 blocks differ (16326954 records)
+A2	EXACT	0 of 383 blocks differ (16326954 records)
+V0	EXACT	0 of 383 blocks differ (16326954 records)
+V5	EXACT	0 of 383 blocks differ (16326954 records)
+V5w	EXACT	0 of 383 blocks differ (16326954 records)
+round	1	A=39.790ms	A2=39.742ms	V0=40.401ms	V5=50.058ms	V5w=50.089ms
+round	2	A=39.886ms	A2=39.575ms	V0=40.201ms	V5=49.514ms	V5w=50.842ms
+round	3	A=39.553ms	A2=39.771ms	V0=40.358ms	V5=49.184ms	V5w=49.879ms
+round	4	A=39.332ms	A2=42.551ms	V0=39.755ms	V5=49.684ms	V5w=49.579ms
+round	5	A=39.812ms	A2=40.442ms	V0=40.466ms	V5=49.767ms	V5w=50.251ms
+round	6	A=39.567ms	A2=39.954ms	V0=40.662ms	V5=49.393ms	V5w=49.842ms
+round	7	A=39.705ms	A2=39.592ms	V0=40.368ms	V5=49.621ms	V5w=50.768ms
+round	8	A=40.257ms	A2=40.019ms	V0=41.076ms	V5=51.468ms	V5w=50.513ms
+round	9	A=40.433ms	A2=40.461ms	V0=40.803ms	V5=50.166ms	V5w=51.135ms
+round	10	A=40.369ms	A2=41.417ms	V0=40.647ms	V5=50.444ms	V5w=50.803ms
+round	11	A=40.208ms	A2=41.605ms	V0=40.819ms	V5=50.838ms	V5w=50.950ms
+round	12	A=40.775ms	A2=40.172ms	V0=42.072ms	V5=50.705ms	V5w=50.857ms
+round	13	A=40.440ms	A2=40.465ms	V0=40.697ms	V5=50.158ms	V5w=50.925ms
+round	14	A=42.134ms	A2=41.136ms	V0=41.721ms	V5=50.371ms	V5w=51.060ms
+round	15	A=40.552ms	A2=40.803ms	V0=40.998ms	V5=50.692ms	V5w=51.032ms
+arm	median_ms	ns_per_literal	paired_vs_A	min	max
+A	40.208	2.654	1.0000	1.0000	1.0000
+A2	40.442	2.670	1.0007	0.9763	1.0818
+V0	40.662	2.684	1.0152	0.9902	1.0318
+V5	50.158	3.311	1.2496	1.1955	1.2785
+V5w	50.803	3.354	1.2597	1.2119	1.2786

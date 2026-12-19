@@ -36,6 +36,8 @@ on:
       - "docs/scripts/**"
       - "docs/site/**"
       - "python/**"
+      - "research/cost-map/results/**"
+      - "research/lean-bwt/LeanBwt/**"
       - "src/**"
       - "zensical.toml"
   workflow_run:
@@ -91,7 +93,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
       # The benchmark's records (data only): none yet before master's first Benchmark run
-      - name: Benchmark history, release notes and the journal's bibliography
+      - name: Benchmark history, release notes, stage pages and the journal's bibliography
         run: |
           git fetch -q origin bench-results:refs/remotes/origin/bench-results || echo "no bench-results branch yet"
           python3 docs/scripts/bench_history.py
@@ -100,6 +102,8 @@ jobs:
           python3 docs/scripts/test_record_release_x4.py
           python3 docs/scripts/release_notes.py
           python3 docs/scripts/test_release_notes.py
+          python3 docs/scripts/render_stages.py --check
+          python3 docs/scripts/test_render_stages.py
           python3 docs/scripts/test_check_prose.py
           python3 docs/scripts/bibliography.py
           python3 docs/scripts/test_bibliography.py

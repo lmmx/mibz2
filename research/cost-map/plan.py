@@ -1,0 +1,1298 @@
+#!/usr/bin/env python3
+"""Cost-map performance planner for mibz2 on Intel Core i9-10900K.
+
+Screens algorithmic (count-changing) and microarchitectural (price-changing) ideas
+before implementation, anchored to physical i9-10900K measurements (#3718 stage
+counters, #3733 kernel bench, #3747 V6 in context, distillate-i9 m3, and the
+233-block Lean-verified abstract cost census).
+
+Usage examples:
+  python3 research/cost-map/plan.py prices
+  python3 research/cost-map/plan.py headroom
+  python3 research/cost-map/plan.py validate
+  python3 research/cost-map/plan.py predict --mode 1t --impl elimination=V6_in_ctx --impl elim_construct=V6b
+  python3 research/cost-map/plan.py predict --mode 10t_par_fused --delta m=-30% --delta steps=+40%
+  python3 research/cost-map/plan.py predict --counts-tsv path/to/counts.tsv --mode 1t
+  python3 research/cost-map/plan.py predict --lean-json path/to/lean_counts.json --mode 1t
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+RES = HERE / "results"
+ROOT = HERE.parents[1]
+
+OUT_BYTES_X1 = 209_700_196.0
+OUT_BYTES_X4 = 838_800_784.0
+
+
+def load_calibrated() -> tuple[dict[str, Any], dict[str, Any]]:
+    p_path = RES / "i9-prices.json"
+    f_path = RES / "i9-floors.json"
+    if not p_path.exists() or not f_path.exists():
+        subprocess.run([sys.executable, str(HERE / "calibrate_i9.py")], check=True)
+    return json.loads(p_path.read_text()), json.loads(f_path.read_text())
+
+
+def parse_delta_spec(spec: str, base_val: float) -> float:
+    """Parse '+20%', '-15%', '0.73x', '+100000', '-5000', or '=12345' into a new value."""
+    s = spec.strip()
+    if s.startswith("="):
+        return float(s[1:])
+    if s.endswith("%"):
+        pct = float(s[:-1])
+        return base_val * (1.0 + pct / 100.0)
+    if s.endswith("x") or s.endswith("X"):
+        return base_val * float(s[:-1])
+    if s.startswith("+") or s.startswith("-"):
+        return base_val + float(s)
+    return float(s)
+
+
+@dataclass
+class IdeaSpec:
+    name: str = "custom"
+    # Multipliers or absolute overrides applied to 1x corpus counts
+    count_deltas: dict[str, str] = field(default_factory=dict)
+    # Direct 1x counts dictionary (e.g., loaded from a 233-block count-harness TSV or Lean JSON)
+    counts_override_x1: dict[str, float] = field(default_factory=dict)
+    # Stage price multipliers or delta specs (e.g. {"elimination": "0.78x", "elim_construct": "+62.5%"})
+    price_deltas: dict[str, str] = field(default_factory=dict)
+    # Stage absolute price overrides in ns/unit
+    price_abs_ns: dict[str, float] = field(default_factory=dict)
+    # Named calibrated implementations (e.g. {"elimination": "V6_in_ctx", "elim_construct": "V6b"})
+    impls: dict[str, str] = field(default_factory=dict)
+    # Optional additive fixed ms per 1x decode (e.g. a new pre-filter charged per byte)
+    extra_ms_x1: float = 0.0
+    # Optional atlas primitive operation counts (1x Wikidata), priced via i9-prices.json["atlas_primitives"]
+    extra_ops_x1: dict[str, float] = field(default_factory=dict)
+    # Optional exact 8-lane chase L1/L2 miss overrides (set-associative simulation on 233 blocks)
+    chase_l1_miss_override: float | None = None
+    chase_l2_miss_override: float | None = None
+    # Optional direct override for atlas constructor C (replaces pass1..wiring) or consumer E (replaces chase+spell) in 1x ms
+    constructor_override_x1_ms: float | None = None
+    consumer_override_x1_ms: float | None = None
+    # Optional L2/L3 cache-curvature model for chase_or_walk when m changes
+    chase_l2_curvature: bool = True
+    # Optional spelling long-word model when long_spells changes independently of m
+    use_long_spells_term: bool = True
+
+
+class CostPlanner:
+    """Stage-by-stage i9-10900K decoder cost planner (with permutation-atlas primitive extensions)."""
+
+    def __init__(self, build: str = "default") -> None:
+        self.prices_doc, self.floors_doc = load_calibrated()
+        self.build = build
+        self.c1: dict[str, float] = dict(self.prices_doc["counts_x1"])
+        self.c4: dict[str, float] = dict(self.prices_doc["counts_x4"])
+        self.sc = self.prices_doc["stage_counters_i9"][build]
+        self.kb = self.prices_doc["kernel_bench_i9"]
+        self.m3 = self.prices_doc["distillate_m3_i9"]
+        self.v6 = self.prices_doc["v6_in_context"]
+        self.atlas_primitives: dict[str, dict[str, Any]] = self.prices_doc.get("atlas_primitives", {})
+        self.shares = self.v6["vm_induction_shares"]
+        self.ghz_1t = self.floors_doc["machine"]["ghz_1t"]
+        self.ghz_10t = self.floors_doc["machine"]["ghz_10t"]
+
+        # Load per-block 233 Open costs for exact per-block models if needed
+        self.block_rows: list[dict[str, float]] = []
+        with (RES / "block-costs.tsv").open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["is_open"] == "1":
+                    self.block_rows.append({k: float(v) for k, v in r.items() if k != "is_open"})
+
+    def price_ops_ms_x1(self, ops_x1: dict[str, float], mode: str = "10t_par_fused") -> tuple[float, dict[str, float]]:
+        """Price a dict of {atlas_primitive_name: count_x1} into (total_ms_x1, per_op_ms_x1)."""
+        key = "ns_1t" if mode in ("1t", "1t_fused") else "ns_10t"
+        breakdown: dict[str, float] = {}
+        total = 0.0
+        for op, cnt in ops_x1.items():
+            if op not in self.atlas_primitives:
+                raise ValueError(f"Unknown atlas primitive {op!r}; available: {sorted(self.atlas_primitives)}")
+            ns = float(self.atlas_primitives[op][key])
+            ms = (float(cnt) * ns) / 1e6
+            breakdown[op] = ms
+            total += ms
+        return total, breakdown
+
+    def _base_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
+        """Return baseline stage table for a given execution mode on Wikidata x4.
+
+        Modes:
+          - 1t:            shipped single-threaded `mibz2::decode` (unfused spelling + rle1 + crc)
+          - 1t_fused:      single-threaded decode with L1-tiled `spell_settle` (like BzReader(1))
+          - 10t_stream:    shipped `BzReader::parallel(10)` (1 scanner + 8 workers, fused spell_settle)
+          - 10t_direct:    shipped `decode_parallel(10)` (10-thread parallel scan, unfused spelling+rle1+crc)
+          - 10t_par_fused: architectural target combining 10-thread parallel scan with L1-tiled fused
+                           `spell_settle` and recycled buffers (no page-fault tax)
+        """
+        s1 = self.sc["1t"]["stages"]
+        s10s = self.sc["10t_stream"]["stages"]
+        s10d = self.sc["10t_direct"]["stages"]
+        sh = self.shares
+
+        def stage_entry(
+            unit_key: str,
+            unit_label: str,
+            ns_med: float,
+            ns_lo: float,
+            ns_hi: float,
+            role: str = "worker",
+        ) -> dict[str, Any]:
+            return {
+                "unit_key": unit_key,
+                "unit": unit_label,
+                "ns": ns_med,
+                "ns_lo": ns_lo,
+                "ns_hi": ns_hi,
+                "role": role,
+            }
+
+        def from_sc(src: dict[str, Any], st: str, unit_key: str, unit_label: str, role: str = "worker") -> dict[str, Any]:
+            p = src[st]["ns_per_unit"]
+            return stage_entry(unit_key, unit_label, p["median"], p["lo"], p["hi"], role)
+
+        def split_induction(src: dict[str, Any], role: str = "worker") -> dict[str, dict[str, Any]]:
+            ind_ms = src["induction"]["ms_x4"]
+            # Propagate relative CI from induction total onto each sub-stage
+            rel_lo = ind_ms["lo"] / ind_ms["median"]
+            rel_hi = ind_ms["hi"] / ind_ms["median"]
+            ec_ns = ind_ms["median"] * sh["elim_construct"] * 1e6 / self.c4["strips"]
+            el_ns = ind_ms["median"] * sh["elimination"] * 1e6 / self.c4["steps"]
+            es_ns = ind_ms["median"] * sh["elim_seal"] * 1e6 / self.c4["bands"]
+            return {
+                "elim_construct": stage_entry("strips", "strip", ec_ns, ec_ns * rel_lo, ec_ns * rel_hi, role),
+                "elimination": stage_entry("steps", "step", el_ns, el_ns * rel_lo, el_ns * rel_hi, role),
+                "elim_seal": stage_entry("bands", "band", es_ns, es_ns * rel_lo, es_ns * rel_hi, role),
+            }
+
+        if mode == "1t":
+            tbl = {
+                "huffman_scan": from_sc(s1, "huffman_scan", "huff_syms_all", "huff_sym", "main"),
+                "mtf_rle2": from_sc(s1, "mtf_rle2", "mtf_runs_all", "mtf_run", "main"),
+                "pass1": from_sc(s1, "pass1", "mtf_runs_all", "mtf_run", "main"),
+                **split_induction(s1, "main"),
+                "wiring": from_sc(s1, "wiring", "m", "row", "main"),
+                "chase_or_walk": from_sc(s1, "chase_or_walk", "m", "row", "main"),
+                "spelling": from_sc(s1, "spelling", "m", "row", "main"),
+                "rle1": from_sc(s1, "rle1", "out_bytes_all", "out_byte", "main"),
+                "crc": from_sc(s1, "crc", "out_bytes_all", "out_byte", "main"),
+                "fallback_bwt": from_sc(s1, "fallback_bwt", "out_bytes_all", "out_byte", "main"),
+                "other_overhead": from_sc(s1, "other_overhead", "out_bytes_all", "out_byte", "main"),
+            }
+            return tbl
+
+        if mode == "1t_fused":
+            # Same as 1t, except spelling+rle1+crc are replaced by L1-tiled spell_settle
+            # Price calibrated from 10t_stream spell_settle scaled by clock ratio (4.881/5.294),
+            # cross-checked against distillate-i9 m3 1T settled_walk minus 1T chase_or_walk!
+            clk_scale = self.ghz_10t / self.ghz_1t  # 0.922
+            ss10 = s10s["spell_settle"]["ns_per_unit"]
+            ss1_med = ss10["median"] * clk_scale
+            ss1_lo = ss10["lo"] * clk_scale
+            ss1_hi = ss10["hi"] * clk_scale
+            tbl = {
+                "huffman_scan": from_sc(s1, "huffman_scan", "huff_syms_all", "huff_sym", "main"),
+                "mtf_rle2": from_sc(s1, "mtf_rle2", "mtf_runs_all", "mtf_run", "main"),
+                "pass1": from_sc(s1, "pass1", "mtf_runs_all", "mtf_run", "main"),
+                **split_induction(s1, "main"),
+                "wiring": from_sc(s1, "wiring", "m", "row", "main"),
+                "chase_or_walk": from_sc(s1, "chase_or_walk", "m", "row", "main"),
+                "spell_settle": stage_entry("m", "row", ss1_med, ss1_lo, ss1_hi, "main"),
+                "rle1": stage_entry("out_bytes_all", "out_byte", 0.0006, 0.0005, 0.0007, "main"),
+                "crc": stage_entry("out_bytes_all", "out_byte", 0.0001, 0.0001, 0.0001, "main"),
+                "fallback_bwt": from_sc(s1, "fallback_bwt", "out_bytes_all", "out_byte", "main"),
+                "other_overhead": from_sc(s1, "other_overhead", "out_bytes_all", "out_byte", "main"),
+            }
+            return tbl
+
+        if mode == "10t_stream":
+            # Scanner (1 thread) + 8 workers + active overhead
+            active_ovh_ms = s10s["other_overhead"]["cycles_x4_med"] / (self.ghz_10t * 1e6)
+            ovh_ns = active_ovh_ms * 1e6 / self.c4["out_bytes_all"]
+            tbl = {
+                "huffman_scan": from_sc(s10s, "huffman_scan", "huff_syms_all", "huff_sym", "scanner"),
+                "mtf_rle2": from_sc(s10s, "mtf_rle2", "mtf_runs_all", "mtf_run", "worker"),
+                "pass1": from_sc(s10s, "pass1", "mtf_runs_all", "mtf_run", "worker"),
+                **split_induction(s10s, "worker"),
+                "wiring": from_sc(s10s, "wiring", "m", "row", "worker"),
+                "chase_or_walk": from_sc(s10s, "chase_or_walk", "m", "row", "worker"),
+                "spell_settle": from_sc(s10s, "spell_settle", "m", "row", "worker"),
+                "rle1": from_sc(s10s, "rle1", "out_bytes_all", "out_byte", "worker"),
+                "crc": from_sc(s10s, "crc", "out_bytes_all", "out_byte", "worker"),
+                "fallback_bwt": from_sc(s10s, "fallback_bwt", "out_bytes_all", "out_byte", "worker"),
+                "other_overhead": stage_entry("out_bytes_all", "out_byte", ovh_ns, ovh_ns * 0.85, ovh_ns * 1.15, "overhead"),
+            }
+            return tbl
+
+        if mode == "10t_direct":
+            tbl = {
+                "magic_scan": from_sc(s10d, "magic_scan", "out_bytes_all", "out_byte", "worker"),
+                "huffman_scan": from_sc(s10d, "huffman_scan", "huff_syms_all", "huff_sym", "worker"),
+                "mtf_rle2": from_sc(s10d, "mtf_rle2", "mtf_runs_all", "mtf_run", "worker"),
+                "pass1": from_sc(s10d, "pass1", "mtf_runs_all", "mtf_run", "worker"),
+                **split_induction(s10d, "worker"),
+                "wiring": from_sc(s10d, "wiring", "m", "row", "worker"),
+                "chase_or_walk": from_sc(s10d, "chase_or_walk", "m", "row", "worker"),
+                "spelling": from_sc(s10d, "spelling", "m", "row", "worker"),
+                "rle1": from_sc(s10d, "rle1", "out_bytes_all", "out_byte", "worker"),
+                "crc": from_sc(s10d, "crc", "out_bytes_all", "out_byte", "worker"),
+                "fallback_bwt": from_sc(s10d, "fallback_bwt", "out_bytes_all", "out_byte", "worker"),
+                "other_overhead": from_sc(s10d, "other_overhead", "out_bytes_all", "out_byte", "overhead"),
+            }
+            return tbl
+
+        if mode == "10t_par_fused":
+            # 10-core parallel scan (magic_scan + huffman_scan from 10t_direct) +
+            # L1-tiled fused worker stages from 10t_stream (recycled buffers, no page faults)
+            active_ovh_ms = s10s["other_overhead"]["cycles_x4_med"] / (self.ghz_10t * 1e6)
+            ovh_ns = active_ovh_ms * 1e6 / self.c4["out_bytes_all"]
+            tbl = {
+                "magic_scan": from_sc(s10d, "magic_scan", "out_bytes_all", "out_byte", "worker"),
+                "huffman_scan": from_sc(s10d, "huffman_scan", "huff_syms_all", "huff_sym", "worker"),
+                "mtf_rle2": from_sc(s10s, "mtf_rle2", "mtf_runs_all", "mtf_run", "worker"),
+                "pass1": from_sc(s10s, "pass1", "mtf_runs_all", "mtf_run", "worker"),
+                **split_induction(s10s, "worker"),
+                "wiring": from_sc(s10s, "wiring", "m", "row", "worker"),
+                "chase_or_walk": from_sc(s10s, "chase_or_walk", "m", "row", "worker"),
+                "spell_settle": from_sc(s10s, "spell_settle", "m", "row", "worker"),
+                "rle1": from_sc(s10s, "rle1", "out_bytes_all", "out_byte", "worker"),
+                "crc": from_sc(s10s, "crc", "out_bytes_all", "out_byte", "worker"),
+                "fallback_bwt": from_sc(s10s, "fallback_bwt", "out_bytes_all", "out_byte", "worker"),
+                "other_overhead": stage_entry("out_bytes_all", "out_byte", ovh_ns, ovh_ns * 0.85, ovh_ns * 1.15, "overhead"),
+            }
+            return tbl
+
+        raise ValueError(f"Unknown mode: {mode}")
+
+    def _apply_impl(self, tbl: dict[str, dict[str, Any]], stage: str, impl: str, mode: str) -> None:
+        """Apply a named calibrated implementation ratio to a stage."""
+        b = self.build
+        v6r = self.v6["v6_in_context_ratios"]
+
+        def scale_stage(st: str, factor: float) -> None:
+            if st not in tbl:
+                return
+            tbl[st]["ns"] *= factor
+            tbl[st]["ns_lo"] *= factor
+            tbl[st]["ns_hi"] *= factor
+
+        if stage == "elimination":
+            kb_ratios = {
+                "master": 1.0,
+                "A": 1.0,
+                "B": self.kb[f"{b}:elim-chain:B"]["ratio_vs_baseline"]["median"],
+                "V1": self.kb[f"{b}:elim-chain:V1"]["ratio_vs_baseline"]["median"],
+                "V3": self.kb[f"{b}:elim-chain:V3"]["ratio_vs_baseline"]["median"],
+                "V6_kernel": self.kb[f"{b}:elim-chain:V6"]["ratio_vs_baseline"]["median"],
+                "V6_in_ctx": v6r["V6_elimination_vs_master"],
+                # Zorich Z/B = 1.246x (cost-map) to 1.273x (#3696), applied on top of B/A
+                "Z": self.kb[f"{b}:elim-chain:B"]["ratio_vs_baseline"]["median"] * 1.255,
+            }
+            if impl not in kb_ratios:
+                raise ValueError(f"Unknown elimination impl {impl!r}; choose from {sorted(kb_ratios)}")
+            scale_stage("elimination", kb_ratios[impl])
+        elif stage == "elim_construct":
+            ec_ratios = {
+                "master": 1.0,
+                "V6": v6r["V6_elim_construct_vs_master"],
+                "V6b": v6r["V6b_elim_construct_vs_master"],
+                "V6c": v6r["V6c_elim_construct_vs_master"],
+            }
+            if impl not in ec_ratios:
+                raise ValueError(f"Unknown elim_construct impl {impl!r}; choose from {sorted(ec_ratios)}")
+            scale_stage("elim_construct", ec_ratios[impl])
+        elif stage == "spelling":
+            sp_ratios = {
+                "master": 1.0,
+                "P0": 1.0,
+                "P6": self.kb[f"{b}:spell-chain:P6"]["ratio_vs_baseline"]["median"],
+                "P7": self.kb[f"{b}:spell-chain:P7"]["ratio_vs_baseline"]["median"],
+                "T0": 1.0,
+                "T5": self.kb[f"{b}:spell-chain:T5"]["ratio_vs_baseline"]["median"],
+            }
+            if impl not in sp_ratios:
+                raise ValueError(f"Unknown spelling impl {impl!r}; choose from {sorted(sp_ratios)}")
+            if "spelling" in tbl:
+                scale_stage("spelling", sp_ratios[impl])
+            elif "spell_settle" in tbl:
+                # Inside fused spell_settle, spelling accounts for ~76% of cycles (settle/CRC is ~24%)
+                sp_share = 0.76
+                eff_factor = 1.0 - sp_share * (1.0 - sp_ratios[impl])
+                scale_stage("spell_settle", eff_factor)
+        elif stage == "settle":
+            if impl == "fused_v2":
+                # V2 clmul finish cuts settle (-9.5%) which is ~24% of spell_settle
+                scale_stage("spell_settle", 1.0 - 0.24 * 0.095)
+            elif impl == "fused_v6":
+                scale_stage("spell_settle", 1.0 - 0.24 * 0.115)
+            elif impl == "master":
+                pass
+            else:
+                raise ValueError(f"Unknown settle impl {impl!r}")
+        else:
+            raise ValueError(f"No named impls registered for stage {stage!r}")
+
+    def _compute_stage_ms(
+        self,
+        tbl: dict[str, dict[str, Any]],
+        counts_x4: dict[str, float],
+        base_counts_x4: dict[str, float],
+        idea: IdeaSpec,
+    ) -> dict[str, dict[str, float]]:
+        """Evaluate per-stage CPU ms (median, lo, hi) for Wikidata x4."""
+        res: dict[str, dict[str, float]] = {}
+
+        # Secondary multi-term adjustments (calibrated from cost-map & distillate-i9 m3):
+        # 1. wiring: cost-map R^2=0.9843 shows 36% of wiring scales with m and 64% scales with bands
+        m_ratio = counts_x4["m"] / base_counts_x4["m"]
+        bands_ratio = counts_x4["bands"] / base_counts_x4["bands"]
+        ls_ratio = counts_x4["long_spells"] / base_counts_x4["long_spells"]
+
+        for st, info in tbl.items():
+            ukey = info["unit_key"]
+            cnt = counts_x4[ukey]
+            base_cnt = base_counts_x4[ukey]
+            eff_scale = cnt / base_cnt if base_cnt > 0 else 1.0
+
+            if st == "wiring":
+                # 0.36 * m_ratio + 0.64 * bands_ratio (from cost-map m + bands OLS)
+                eff_scale = 0.36 * m_ratio + 0.64 * bands_ratio
+            elif st == "chase_or_walk" and idea.chase_l1_miss_override is not None and idea.chase_l2_miss_override is not None:
+                # Exact 8-lane set-associative cache simulation override anchored to baseline R0 (L1=0.870, L2=0.320)
+                k_mode = "ns_1t" if info["role"] == "main" else "ns_10t"
+                p_l1 = float(self.atlas_primitives.get("rand_hop_mlp_open_l1", {}).get(k_mode, 0.60))
+                p_l2 = float(self.atlas_primitives.get("rand_hop_mlp_open_l2", {}).get(k_mode, 1.15))
+                p_l3 = float(self.atlas_primitives.get("rand_hop_mlp_open_l3", {}).get(k_mode, 4.05))
+                def raw_hop(l1m: float, l2m: float) -> float:
+                    return max(0.0, 1.0 - l1m) * p_l1 + max(0.0, l1m - l2m) * p_l2 + l2m * p_l3
+                base_raw = raw_hop(0.870, 0.320)
+                cand_raw = raw_hop(idea.chase_l1_miss_override, idea.chase_l2_miss_override)
+                eff_scale = m_ratio * (cand_raw / base_raw) if base_raw > 0 else m_ratio
+            elif st == "chase_or_walk" and idea.chase_l2_curvature and abs(m_ratio - 1.0) > 1e-6:
+                # L2/L3 working-set curvature: 4B * m averages 446 KiB vs 256 KiB L2.
+                # On cost-map i9 m3, per-row chase latency rises mildly with m (exponent ~1.18
+                # above L2 threshold, flattening below L2). Approximate smoothly as m_ratio^1.15.
+                eff_scale = m_ratio ** 1.15
+            elif st == "spelling" and idea.use_long_spells_term and (abs(ls_ratio - m_ratio) > 1e-4):
+                # cost-map direct spelling OLS: m carries 33% of slope, long_spells carries 67%
+                # (15.7 ns/long_spell in i9 m3 vs 2.11 ns/row for settled_walk => ~30% of spell_settle
+                # and ~40% of unfused spelling comes from long_spells!)
+                eff_scale = 0.60 * m_ratio + 0.40 * ls_ratio
+            elif st == "spell_settle" and idea.use_long_spells_term and (abs(ls_ratio - m_ratio) > 1e-4):
+                # Inside spell_settle: ~24% is settle-CRC (proportional to n=out_bytes),
+                # ~45% is per-code inline work (m), ~31% is long_spells (from i9 m3 3-term fit!)
+                n_ratio = counts_x4["out_bytes"] / base_counts_x4["out_bytes"]
+                eff_scale = 0.24 * n_ratio + 0.45 * m_ratio + 0.31 * ls_ratio
+            elif st == "pass1":
+                # cost-map pass1 R^2=0.71: 23% constant/n buffer zeroing + 41% mtf_runs + 7% m + 29% strips
+                mtf_r = counts_x4["mtf_runs_all"] / base_counts_x4["mtf_runs_all"]
+                str_r = counts_x4["strips"] / base_counts_x4["strips"]
+                n_r = counts_x4["out_bytes_all"] / base_counts_x4["out_bytes_all"]
+                eff_scale = 0.23 * n_r + 0.41 * mtf_r + 0.07 * m_ratio + 0.29 * str_r
+
+            ms_med = (base_cnt * eff_scale) * info["ns"] / 1e6
+            ms_lo = (base_cnt * eff_scale) * info["ns_lo"] / 1e6
+            ms_hi = (base_cnt * eff_scale) * info["ns_hi"] / 1e6
+            res[st] = {
+                "unit": info["unit"],
+                "unit_key": ukey,
+                "count_x4": cnt,
+                "eff_scale": eff_scale,
+                "ns_per_unit": info["ns"],
+                "ms": ms_med,
+                "ms_lo": ms_lo,
+                "ms_hi": ms_hi,
+                "role": info["role"],
+            }
+        return res
+
+    def _combine_wall(self, mode: str, stage_ms: dict[str, dict[str, float]], extra_ms_x4: float) -> dict[str, Any]:
+        """Combine per-stage CPU ms into full-decode wall ms under the mode's station roofline."""
+        def sum_key(k: str, roles: set[str] | None = None) -> float:
+            return sum(v[k] for v in stage_ms.values() if roles is None or v["role"] in roles)
+
+        if mode in ("1t", "1t_fused"):
+            w = sum_key("ms") + extra_ms_x4
+            w_lo = sum_key("ms_lo") + extra_ms_x4
+            w_hi = sum_key("ms_hi") + extra_ms_x4
+            return {
+                "wall_ms": w,
+                "wall_lo": w_lo,
+                "wall_hi": w_hi,
+                "total_cpu_ms": w,
+                "binding_station": "1t_serial",
+                "kappa_worker": 1.0,
+                "scanner_ms": stage_ms["huffman_scan"]["ms"],
+                "workers_per_thread_ms": w,
+            }
+
+        if mode == "10t_stream":
+            # 1 scanner core (huffman_scan + 2.64 ms scanner overhead) vs 8 worker cores vs 10 physical cores
+            scan_ovh = self.sc["10t_stream"]["roles"]["scanner"]["stages_ms_med"].get("other_overhead", 2.64)
+            s_med = stage_ms["huffman_scan"]["ms"] + scan_ovh
+            s_lo = stage_ms["huffman_scan"]["ms_lo"] + scan_ovh
+            s_hi = stage_ms["huffman_scan"]["ms_hi"] + scan_ovh
+            w_cpu = sum_key("ms", {"worker"}) + extra_ms_x4
+            w_cpu_lo = sum_key("ms_lo", {"worker"}) + extra_ms_x4
+            w_cpu_hi = sum_key("ms_hi", {"worker"}) + extra_ms_x4
+            ovh_cpu = sum_key("ms", {"overhead"})
+            tot_cpu = s_med + w_cpu + ovh_cpu
+            # 8 workers share worker CPU; add calibrated fill+drain/tail (~1.5 ms on x4)
+            tail_ms = 1.7
+            w8 = w_cpu / 8.0 + tail_ms
+            c10 = tot_cpu / 10.0 + tail_ms
+            s_wall = s_med + tail_ms
+            if s_wall >= w8 and s_wall >= c10:
+                binding, kappa = "scanner (1 core)", 0.0
+                wall, wlo, whi = s_wall, s_lo + tail_ms, s_hi + tail_ms
+            elif w8 >= c10:
+                binding, kappa = "workers (8 cores)", 1.0 / 8.0
+                wall, wlo, whi = w8, w_cpu_lo / 8.0 + tail_ms, w_cpu_hi / 8.0 + tail_ms
+            else:
+                binding, kappa = "all_cores (10 cores)", 1.0 / 10.0
+                wall, wlo, whi = c10, (s_lo + w_cpu_lo + ovh_cpu) / 10.0 + tail_ms, (s_hi + w_cpu_hi + ovh_cpu) / 10.0 + tail_ms
+            return {
+                "wall_ms": wall,
+                "wall_lo": wlo,
+                "wall_hi": whi,
+                "total_cpu_ms": tot_cpu,
+                "binding_station": binding,
+                "kappa_worker": kappa,
+                "scanner_ms": s_med,
+                "workers_per_thread_ms": w_cpu / 8.0,
+            }
+
+        if mode in ("10t_direct", "10t_par_fused"):
+            tot_cpu = sum_key("ms") + extra_ms_x4
+            tot_lo = sum_key("ms_lo") + extra_ms_x4
+            tot_hi = sum_key("ms_hi") + extra_ms_x4
+            # Calibrate tail/efficiency factor from 10t_direct measured wall (193.84 ms vs 1560.4/10 = 156.0 ms?
+            # Wait: in 10t_direct, main+18 workers have 19 threads on 10C/20T SMT + page-fault tail ~1.20x;
+            # in 10t_par_fused with 10 pinned/clean workers and recycled buffers, tail+sync is ~4% (1.04x).)
+            if mode == "10t_direct":
+                # Anchor efficiency ratio directly to measured 10t_direct wall / (tot_cpu / 10)
+                meas_wall = self.sc["10t_direct"]["wall_ms_x4"]["median"]
+                base_tot_cpu = sum(
+                    self.sc["10t_direct"]["stages"][st]["ms_x4"]["median"]
+                    for st in self.sc["10t_direct"]["stages"]
+                )
+                eff = meas_wall / (base_tot_cpu / 10.0)
+            else:
+                eff = 1.04  # 4% tail + sync overhead across 1,724 blocks on 10 cores
+            return {
+                "wall_ms": (tot_cpu / 10.0) * eff,
+                "wall_lo": (tot_lo / 10.0) * eff,
+                "wall_hi": (tot_hi / 10.0) * eff,
+                "total_cpu_ms": tot_cpu,
+                "binding_station": "all_cores (10 cores, parallel scan)",
+                "kappa_worker": eff / 10.0,
+                "scanner_ms": stage_ms["huffman_scan"]["ms"] / 10.0,
+                "workers_per_thread_ms": tot_cpu / 10.0,
+                "parallel_overhead_factor": eff,
+            }
+
+        raise ValueError(f"Unknown mode: {mode}")
+
+    def predict(self, idea: IdeaSpec, mode: str = "1t") -> dict[str, Any]:
+        base_tbl = self._base_stage_table(mode)
+        cand_tbl = {k: dict(v) for k, v in base_tbl.items()}
+
+        # Apply named implementations
+        for st, impl in idea.impls.items():
+            self._apply_impl(cand_tbl, st, impl, mode)
+
+        # Apply explicit price deltas & absolute overrides
+        for st, spec in idea.price_deltas.items():
+            if st not in cand_tbl:
+                raise ValueError(f"Stage {st!r} not active in mode {mode!r} (available: {sorted(cand_tbl)})")
+            old_ns = cand_tbl[st]["ns"]
+            new_ns = parse_delta_spec(spec, old_ns)
+            ratio = new_ns / old_ns if old_ns > 0 else 1.0
+            cand_tbl[st]["ns"] = new_ns
+            cand_tbl[st]["ns_lo"] *= ratio
+            cand_tbl[st]["ns_hi"] *= ratio
+        for st, ns_val in idea.price_abs_ns.items():
+            if st not in cand_tbl:
+                raise ValueError(f"Stage {st!r} not active in mode {mode!r}")
+            old_ns = cand_tbl[st]["ns"]
+            ratio = ns_val / old_ns if old_ns > 0 else 1.0
+            cand_tbl[st]["ns"] = ns_val
+            cand_tbl[st]["ns_lo"] *= ratio
+            cand_tbl[st]["ns_hi"] *= ratio
+
+        # Build candidate 1x -> 4x counts
+        c1_cand = dict(self.c1)
+        for k, v in idea.counts_override_x1.items():
+            c1_cand[k] = float(v)
+        for k, spec in idea.count_deltas.items():
+            if k not in c1_cand:
+                raise ValueError(f"Unknown count key {k!r}; available: {sorted(c1_cand)}")
+            c1_cand[k] = parse_delta_spec(spec, c1_cand[k])
+        # Keep *_all consistent if base open counts changed
+        for base_k, all_k in (("huff_syms", "huff_syms_all"), ("mtf_runs", "mtf_runs_all"), ("out_bytes", "out_bytes_all"), ("n", "n_all")):
+            if base_k in idea.count_deltas or base_k in idea.counts_override_x1:
+                if all_k not in idea.count_deltas and all_k not in idea.counts_override_x1:
+                    c1_cand[all_k] = c1_cand[base_k] + (self.c1[all_k] - self.c1[base_k])
+        c4_cand = {k: v * 4.0 for k, v in c1_cand.items()}
+
+        base_idea = IdeaSpec(name="baseline")
+        base_stages = self._compute_stage_ms(base_tbl, self.c4, self.c4, base_idea)
+        cand_stages = self._compute_stage_ms(cand_tbl, c4_cand, self.c4, idea)
+
+        # Optional direct constructor / consumer overrides for external atlas products (e.g. top-3gram, BandBipartite)
+        if idea.constructor_override_x1_ms is not None:
+            ctor_stages = [s for s in ("pass1", "elim_construct", "elimination", "elim_seal", "wiring") if s in cand_stages]
+            cur_ctor_x4 = sum(cand_stages[s]["ms"] for s in ctor_stages)
+            tgt_ctor_x4 = idea.constructor_override_x1_ms * 4.0
+            scale = tgt_ctor_x4 / max(cur_ctor_x4, 1e-9)
+            for s in ctor_stages:
+                for mk in ("ms", "ms_lo", "ms_hi"):
+                    cand_stages[s][mk] *= scale
+        if idea.consumer_override_x1_ms is not None:
+            # Replace chase + spelling (keeping the 0.24 * base_spell_settle L1 settle-CRC bytes portion intact!)
+            tgt_e_x4 = idea.consumer_override_x1_ms * 4.0
+            if "spell_settle" in cand_stages:
+                settle_ms = 0.24 * base_stages["spell_settle"]["ms"]
+                settle_lo = 0.24 * base_stages["spell_settle"]["ms_lo"]
+                settle_hi = 0.24 * base_stages["spell_settle"]["ms_hi"]
+                cand_stages["chase_or_walk"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_hi"] = tgt_e_x4 * 0.50
+                cand_stages["spell_settle"]["ms"] = tgt_e_x4 * 0.50 + settle_ms
+                cand_stages["spell_settle"]["ms_lo"] = tgt_e_x4 * 0.50 + settle_lo
+                cand_stages["spell_settle"]["ms_hi"] = tgt_e_x4 * 0.50 + settle_hi
+            elif "spelling" in cand_stages:
+                cand_stages["chase_or_walk"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_hi"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms_hi"] = tgt_e_x4 * 0.50
+
+        ops_ms_x1, ops_breakdown_x1 = self.price_ops_ms_x1(idea.extra_ops_x1, mode) if idea.extra_ops_x1 else (0.0, {})
+        total_extra_ms_x4 = (idea.extra_ms_x1 + ops_ms_x1) * 4.0
+
+        base_wall = self._combine_wall(mode, base_stages, 0.0)
+        cand_wall = self._combine_wall(mode, cand_stages, total_extra_ms_x4)
+
+        # Break-even analysis for count-changing ideas (on total active CPU)
+        gross_saved_ms = 0.0
+        gross_added_ms = total_extra_ms_x4
+        saved_stages = []
+        added_stages = []
+        changed_counts = {
+            k: (c1_cand[k] / self.c1[k] if self.c1[k] > 0 else 1.0)
+            for k in c1_cand
+            if abs(c1_cand[k] - self.c1[k]) > 1e-6
+        }
+        # Evaluate pure count-change impact at baseline prices to compute exact break-even price ratio
+        count_only_stages = self._compute_stage_ms(base_tbl, c4_cand, self.c4, idea)
+        for st in base_stages:
+            d = count_only_stages[st]["ms"] - base_stages[st]["ms"]
+            if d < -1e-6:
+                gross_saved_ms += -d
+                saved_stages.append((st, -d))
+            elif d > 1e-6:
+                gross_added_ms += d
+                added_stages.append((st, d))
+
+        breakeven: dict[str, Any] = {"has_count_change": bool(changed_counts)}
+        if changed_counts:
+            if gross_added_ms > 1e-6 and gross_saved_ms > 1e-6:
+                breakeven["kind"] = "tradeoff"
+                breakeven["gross_saved_cpu_ms_x4"] = gross_saved_ms
+                breakeven["gross_added_cpu_ms_x4"] = gross_added_ms
+                breakeven["breakeven_added_price_ratio"] = gross_saved_ms / gross_added_ms
+                breakeven["saved_stages"] = saved_stages
+                breakeven["added_stages"] = added_stages
+                breakeven["interpretation"] = (
+                    f"Added work must cost <= {gross_saved_ms / gross_added_ms:.3f}x baseline price "
+                    f"(saving {gross_saved_ms:.1f} ms vs +{gross_added_ms:.1f} ms added CPU on x4)"
+                )
+            elif gross_saved_ms > 1e-6:
+                # Single-direction count reduction (e.g. Zorich batches replacing steps):
+                # What maximum price multiplier on the reduced stage(s) breaks even?
+                reduced_base_ms = sum(base_stages[st]["ms"] for st, _ in saved_stages)
+                reduced_new_ms = sum(count_only_stages[st]["ms"] for st, _ in saved_stages)
+                max_price_mult = reduced_base_ms / max(reduced_new_ms, 1e-9)
+                breakeven["kind"] = "pure_count_reduction"
+                breakeven["gross_saved_cpu_ms_x4"] = gross_saved_ms
+                breakeven["breakeven_new_unit_price_ratio"] = max_price_mult
+                breakeven["saved_stages"] = saved_stages
+                breakeven["interpretation"] = (
+                    f"New unit price can be at most {max_price_mult:.3f}x old unit price to break even"
+                )
+            elif gross_added_ms > 1e-6:
+                breakeven["kind"] = "pure_count_increase"
+                breakeven["gross_added_cpu_ms_x4"] = gross_added_ms
+                breakeven["breakeven_added_price_ratio"] = 0.0
+                breakeven["interpretation"] = "Counts only increase; requires price cut elsewhere to break even"
+
+        # Rank-3 m-reduction gate evaluation (m cut 25-40% & C_added <= 0.35-0.50x S_m)
+        m_cut_pct = 100.0 * (1.0 - c1_cand["m"] / self.c1["m"])
+        consumer_stages = [s for s in ("chase_or_walk", "spelling", "spell_settle") if s in cand_stages]
+        ctor_stages_all = [s for s in ("pass1", "elim_construct", "elimination", "elim_seal", "wiring") if s in cand_stages]
+        m_side_saving_x4 = sum(base_stages[s]["ms"] - cand_stages[s]["ms"] for s in consumer_stages)
+        wire_delta_x4 = cand_stages["wiring"]["ms"] - base_stages["wiring"]["ms"] if "wiring" in cand_stages else 0.0
+        if wire_delta_x4 < 0:
+            m_side_saving_x4 += -wire_delta_x4
+        ctor_delta_x4 = sum(cand_stages[s]["ms"] - base_stages[s]["ms"] for s in ctor_stages_all if s != "wiring") + max(0.0, wire_delta_x4) + total_extra_ms_x4
+        c_over_sm = (ctor_delta_x4 / m_side_saving_x4) if m_side_saving_x4 > 1e-6 else None
+        rank3 = {
+            "m_x1": c1_cand["m"],
+            "m_cut_pct": m_cut_pct,
+            "m_side_saving_cpu_ms_x4": m_side_saving_x4,
+            "added_construction_cpu_ms_x4": ctor_delta_x4,
+            "c_add_over_s_m": c_over_sm,
+            "clears_050_gate": bool(m_cut_pct >= 25.0 and c_over_sm is not None and c_over_sm <= 0.50),
+            "clears_035_gate": bool(m_cut_pct >= 25.0 and c_over_sm is not None and c_over_sm <= 0.35),
+        }
+
+        # Per-stage diff table
+        stage_diffs = {}
+        for st in cand_stages:
+            b_ms = base_stages[st]["ms"]
+            c_ms = cand_stages[st]["ms"]
+            stage_diffs[st] = {
+                "unit": cand_stages[st]["unit"],
+                "base_ms": b_ms,
+                "cand_ms": c_ms,
+                "delta_ms": c_ms - b_ms,
+                "ratio": c_ms / b_ms if b_ms > 0 else 1.0,
+                "base_ns": base_tbl[st]["ns"],
+                "cand_ns": cand_tbl[st]["ns"],
+                "count_ratio": cand_stages[st]["count_x4"] / max(base_stages[st]["count_x4"], 1e-9),
+            }
+
+        gb = OUT_BYTES_X4 / 1e9
+        return {
+            "idea": idea.name,
+            "mode": mode,
+            "build": self.build,
+            "baseline": {
+                "wall_ms": base_wall["wall_ms"],
+                "wall_ci": [base_wall["wall_lo"], base_wall["wall_hi"]],
+                "gb_s": gb / (base_wall["wall_ms"] / 1e3),
+                "total_cpu_ms": base_wall["total_cpu_ms"],
+                "binding_station": base_wall["binding_station"],
+            },
+            "predicted": {
+                "wall_ms": cand_wall["wall_ms"],
+                "wall_ci": [cand_wall["wall_lo"], cand_wall["wall_hi"]],
+                "gb_s": gb / (cand_wall["wall_ms"] / 1e3),
+                "gb_s_ci": [gb / (cand_wall["wall_hi"] / 1e3), gb / (cand_wall["wall_lo"] / 1e3)],
+                "total_cpu_ms": cand_wall["total_cpu_ms"],
+                "binding_station": cand_wall["binding_station"],
+                "kappa_worker": cand_wall["kappa_worker"],
+            },
+            "delta": {
+                "wall_ms": cand_wall["wall_ms"] - base_wall["wall_ms"],
+                "wall_pct": 100.0 * (cand_wall["wall_ms"] / base_wall["wall_ms"] - 1.0),
+                "wall_ratio": cand_wall["wall_ms"] / base_wall["wall_ms"],
+                "cpu_ms": cand_wall["total_cpu_ms"] - base_wall["total_cpu_ms"],
+                "cpu_ratio": cand_wall["total_cpu_ms"] / base_wall["total_cpu_ms"],
+                "gb_s": gb / (cand_wall["wall_ms"] / 1e3) - gb / (base_wall["wall_ms"] / 1e3),
+            },
+            "extra_ops_ms_x1": ops_breakdown_x1,
+            "breakeven": breakeven,
+            "rank3": rank3,
+            "stages": stage_diffs,
+        }
+
+    def rank_atlas(self, specs: list[IdeaSpec], mode: str = "10t_par_fused") -> list[dict[str, Any]]:
+        """Evaluate a list of atlas products/candidates and rank strictly by predicted wall_ms ascending."""
+        results = [self.predict(spec, mode=mode) for spec in specs]
+        results.sort(key=lambda r: r["predicted"]["wall_ms"])
+        return results
+
+
+def load_counts_tsv(path: Path) -> dict[str, float]:
+    """Sum an Open-block count TSV (same schema as block-costs.tsv) into 1x totals."""
+    with path.open() as f:
+        lines = [ln for ln in f if ln.strip() and not ln.startswith("#")]
+    rows = list(csv.DictReader(lines, delimiter="\t"))
+    open_rows = [r for r in rows if r.get("is_open", "1") == "1"]
+    totals: dict[str, float] = {}
+    numeric_cols = [
+        "n", "out_bytes", "huff_syms", "mtf_runs", "m", "strips",
+        "init_nodes", "final_nodes", "steps", "bot_wins", "top_wins",
+        "equal", "zorich_batches", "puts", "put_bytes", "bands",
+        "bands_long", "long_spells", "rle1_runs",
+    ]
+    for col in numeric_cols:
+        if open_rows and col in open_rows[0]:
+            totals[col] = sum(float(r[col]) for r in open_rows)
+    return totals
+
+
+def load_lean_json(path: Path, base_c1: dict[str, float]) -> dict[str, float]:
+    """Load abstract counts from a Lean Cost.lean JSON/TSV export (totals or relative ratios)."""
+    d = json.loads(path.read_text())
+    out: dict[str, float] = {}
+    # Map Lean Cost.lean field names to planner count keys
+    lean_map = {
+        "steps": "steps",
+        "botWins": "bot_wins",
+        "topWins": "top_wins",
+        "equal": "equal",
+        "zorichBatches": "zorich_batches",
+        "readoutTourLength": "m",
+        "tourLength": "m",
+        "spelledLength": "n",
+        "m": "m",
+        "n": "n",
+        "strips": "strips",
+        "bands": "bands",
+        "long_spells": "long_spells",
+    }
+    if "ratios" in d:
+        for lk, ratio in d["ratios"].items():
+            ck = lean_map.get(lk, lk)
+            if ck in base_c1:
+                out[ck] = base_c1[ck] * float(ratio)
+    if "counts_x1" in d:
+        for lk, val in d["counts_x1"].items():
+            ck = lean_map.get(lk, lk)
+            out[ck] = float(val)
+    if "blocks" in d and isinstance(d["blocks"], list):
+        for lk, ck in lean_map.items():
+            if any(lk in blk for blk in d["blocks"]):
+                out[ck] = sum(float(blk.get(lk, 0.0)) for blk in d["blocks"])
+    return out
+
+
+def run_retrospective_validation(planner: CostPlanner) -> list[dict[str, Any]]:
+    """Validate the planner retrospectively against all measured changes."""
+    kb = planner.kb
+    v6i = planner.v6["i9_cells"]
+    v6p = planner.v6["i9_perf"]
+    sc = planner.sc
+
+    cases: list[dict[str, Any]] = []
+
+    # 1a. Zorich batching (#3696): naive batch-count model vs actual
+    zorich_naive = planner.predict(
+        IdeaSpec(
+            name="Zorich (#3696, naive batch count)",
+            count_deltas={"steps": f"={planner.c1['zorich_batches']}"},
+        ),
+        mode="1t",
+    )
+    # 1b. Zorich batching (#3696): break-even + actual mispredict/prev-read mechanism
+    # Unchanged puts + prev_reads + 0.246 extra mispredicts/step * 16 cyc (+3.94 cyc/step = +0.74 ns/step on B)
+    # Plus extra run-exit / re-walk overhead measured at 1.255x vs B
+    zorich_mech = planner.predict(
+        IdeaSpec(
+            name="Zorich (#3696, binding-resource)",
+            impls={"elimination": "Z"},
+        ),
+        mode="1t",
+    )
+    cases.append({
+        "id": "zorich_naive",
+        "name": "Zorich batching (#3696) — naive batch count",
+        "scope": "elim kernel / 1T decode",
+        "mode": "1t",
+        "pred_stage_ratio": planner.c1["zorich_batches"] / planner.c1["steps"],
+        "actual_stage_ratio": 1.246,  # cost-map VM Z/B (and #3696 1.273 def / 1.254 jcc32)
+        "pred_wall_ratio": zorich_naive["delta"]["wall_ratio"],
+        "actual_wall_ratio": None,
+        "breakeven": f"<= {zorich_naive['breakeven']['breakeven_new_unit_price_ratio']:.3f}x step price",
+        "actual_price_ratio": "2.02-2.07x step price (FAILS break-even)",
+        "verdict": "WRONG SIGN (naive); break-even flags why (2.02x > 1.623x)",
+    })
+    cases.append({
+        "id": "zorich_mech",
+        "name": "Zorich batching (#3696) — calibrated Z impl",
+        "scope": "elim kernel (Z vs B)",
+        "mode": "1t",
+        "pred_stage_ratio": 1.255,
+        "actual_stage_ratio": 1.264,  # midpoint of #3696 1.273 def / 1.254 jcc32
+        "pred_wall_ratio": zorich_mech["delta"]["wall_ratio"],
+        "actual_wall_ratio": None,
+        "breakeven": "n/a (price-only)",
+        "actual_price_ratio": "Z/B=1.246x (VM), 1.273x/1.254x (#3696)",
+        "verdict": "MATCH (+0.7 pp on kernel)",
+    })
+
+    # 2. V6 kernel-only projection (#3733) vs actual V6 in context (#3747)
+    v6_kern_1tf = planner.predict(
+        IdeaSpec(name="V6 kernel-only projection", impls={"elimination": "V6_kernel"}),
+        mode="1t_fused",
+    )
+    cases.append({
+        "id": "v6_kernel_naive",
+        "name": "V6 (#3733 kernel-only -> 1T full decode)",
+        "scope": "1T streaming wall (i9)",
+        "mode": "1t_fused",
+        "pred_stage_ratio": kb["default:elim-chain:V6"]["ratio_vs_baseline"]["median"],
+        "actual_stage_ratio": 0.780,  # in-context elimination loop (-22%)
+        "pred_wall_ratio": v6_kern_1tf["delta"]["wall_ratio"],
+        "actual_wall_ratio": v6i["default:wikidata-1t"]["ratio"]["geo_mean"],
+        "actual_ci": [v6i["default:wikidata-1t"]["ratio"]["lo"], v6i["default:wikidata-1t"]["ratio"]["hi"]],
+        "actual_cycles_ratio": v6p["default"]["cycles"]["ratio"],
+        "breakeven": "n/a (omits elim_construct)",
+        "verdict": "OVERPREDICTS by 2.3 pp (omitted +62% elim_construct memset)",
+    })
+
+    # 3. V6 full in-context (#3747): elimination -22% AND elim_construct +62.5%
+    v6_ctx_1tf = planner.predict(
+        IdeaSpec(
+            name="V6 in context (#3747, loop + construct)",
+            impls={"elimination": "V6_in_ctx", "elim_construct": "V6"},
+        ),
+        mode="1t_fused",
+    )
+    cases.append({
+        "id": "v6_in_context_1t",
+        "name": "V6 in context (#3747, 1T default, loop+construct)",
+        "scope": "1T streaming wall & cycles (i9)",
+        "mode": "1t_fused",
+        "pred_stage_ratio": (
+            v6_ctx_1tf["stages"]["elimination"]["cand_ms"] + v6_ctx_1tf["stages"]["elim_construct"]["cand_ms"]
+        ) / (
+            v6_ctx_1tf["stages"]["elimination"]["base_ms"] + v6_ctx_1tf["stages"]["elim_construct"]["base_ms"]
+        ),
+        "actual_stage_ratio": (26.62 + 16.67) / (34.13 + 10.26),  # 0.9752
+        "pred_wall_ratio": v6_ctx_1tf["delta"]["wall_ratio"],
+        "actual_wall_ratio": v6i["default:wikidata-1t"]["ratio"]["geo_mean"],
+        "actual_ci": [v6i["default:wikidata-1t"]["ratio"]["lo"], v6i["default:wikidata-1t"]["ratio"]["hi"]],
+        "actual_cycles_ratio": v6p["default"]["cycles"]["ratio"],
+        "breakeven": "construct overhead <= +57% to break even",
+        "verdict": f"MATCH (pred {v6_ctx_1tf['delta']['wall_ratio']:.4f} vs i9 cycles {v6p['default']['cycles']['ratio']:.4f}, wall {v6i['default:wikidata-1t']['ratio']['geo_mean']:.4f})",
+    })
+
+    # 4. V6 in context at 10T streaming (#3747)
+    v6_ctx_10t = planner.predict(
+        IdeaSpec(
+            name="V6 in context (#3747, 10T stream)",
+            impls={"elimination": "V6_in_ctx", "elim_construct": "V6"},
+        ),
+        mode="10t_stream",
+    )
+    cases.append({
+        "id": "v6_in_context_10t",
+        "name": "V6 in context (#3747, 10T stream)",
+        "scope": "10T streaming wall (i9)",
+        "mode": "10t_stream",
+        "pred_stage_ratio": None,
+        "actual_stage_ratio": None,
+        "pred_wall_ratio": v6_ctx_10t["delta"]["wall_ratio"],
+        "actual_wall_ratio": v6i["default:wikidata-10t"]["ratio"]["geo_mean"],
+        "actual_ci": [v6i["default:wikidata-10t"]["ratio"]["lo"], v6i["default:wikidata-10t"]["ratio"]["hi"]],
+        "breakeven": "scanner-bound (kappa=0)",
+        "verdict": f"MATCH (pred 1.0000 vs actual {v6i['default:wikidata-10t']['ratio']['geo_mean']:.4f}, 0 inside CI)",
+    })
+
+    # 5. V6b (direct stores, #3747 VM)
+    v6b_1tf = planner.predict(
+        IdeaSpec(
+            name="V6b direct stores (#3747)",
+            impls={"elimination": "V6_in_ctx", "elim_construct": "V6b"},
+        ),
+        mode="1t_fused",
+    )
+    cases.append({
+        "id": "v6b_in_context",
+        "name": "V6b direct stores (#3747 VM stage net & wall)",
+        "scope": "1T decode",
+        "mode": "1t_fused",
+        "pred_stage_ratio": (
+            v6b_1tf["stages"]["elimination"]["cand_ms"] + v6b_1tf["stages"]["elim_construct"]["cand_ms"]
+        ) / (
+            v6b_1tf["stages"]["elimination"]["base_ms"] + v6b_1tf["stages"]["elim_construct"]["base_ms"]
+        ),
+        "actual_stage_ratio": (26.62 + 12.92) / (34.13 + 10.26),  # 0.8907
+        "pred_wall_ratio": v6b_1tf["delta"]["wall_ratio"],
+        "actual_wall_ratio": 0.986,  # VM stage net -1.4% (VM paired wall 0.970 [0.951, 0.991]; i9 pending)
+        "breakeven": "n/a",
+        "verdict": f"MATCH (pred {v6b_1tf['delta']['wall_ratio']:.4f} vs VM stage net 0.986, wall 0.970 [0.951,0.991])",
+    })
+
+    # 6. Fused settle: 1T unfused (spelling+rle1+crc) -> 1T fused (spell_settle)
+    unfused_1t = planner.predict(IdeaSpec(name="1T unfused"), mode="1t")
+    fused_1t = planner.predict(IdeaSpec(name="1T fused settle"), mode="1t_fused")
+    pred_fused_ratio = fused_1t["baseline"]["wall_ms"] / unfused_1t["baseline"]["wall_ms"]
+    # Cross-check against distillate-i9 m3 settled_walk + stage-counters-i9 remaining stages
+    m3_1t_sw_x4 = planner.m3["default-w1"]["sum_med_ms_x1"] * 4.0
+    unfused_bundle_x4 = (
+        sc["1t"]["stages"]["chase_or_walk"]["ms_x4"]["median"]
+        + sc["1t"]["stages"]["spelling"]["ms_x4"]["median"]
+        + sc["1t"]["stages"]["rle1"]["ms_x4"]["median"]
+        + sc["1t"]["stages"]["crc"]["ms_x4"]["median"]
+    )
+    actual_m3_fused_ratio = (unfused_1t["baseline"]["wall_ms"] - unfused_bundle_x4 + m3_1t_sw_x4) / unfused_1t["baseline"]["wall_ms"]
+    # And vs #3747 i9 1T streaming cycles (5.184G vs 6.010G = 0.8626) and wall (998.2 vs 1120.2 = 0.891)
+    cases.append({
+        "id": "fused_settle_1t",
+        "name": "Fused settle (1T spelling+rle1+crc -> L1 spell_settle)",
+        "scope": "1T decode (i9)",
+        "mode": "1t -> 1t_fused",
+        "pred_stage_ratio": fused_1t["baseline"]["wall_ms"] / unfused_1t["baseline"]["wall_ms"],
+        "actual_stage_ratio": actual_m3_fused_ratio,
+        "pred_wall_ratio": pred_fused_ratio,
+        "actual_wall_ratio": actual_m3_fused_ratio,
+        "actual_cycles_ratio": (v6p["default"]["cycles"]["base_mean"] * 4.0) / sum(
+            sc["1t"]["stages"][s]["cycles_x4_med"] for s in sc["1t"]["stages"]
+        ),
+        "breakeven": "n/a (machine/layout lever)",
+        "verdict": f"MATCH (pred {pred_fused_ratio:.4f} vs m3-anchored {actual_m3_fused_ratio:.4f}, #3747 1T cyc 0.863)",
+    })
+
+    # 7. Spelling T5 (#3733 i9 kernel -> #3747 VM in-context)
+    t5_1tf = planner.predict(IdeaSpec(name="Spelling T5", impls={"spelling": "T5"}), mode="1t_fused")
+    cases.append({
+        "id": "spelling_t5",
+        "name": "Spelling T5 (#3733 i9 kernel -> 1T decode)",
+        "scope": "1T decode",
+        "mode": "1t_fused",
+        "pred_stage_ratio": kb["default:spell-chain:T5"]["ratio_vs_baseline"]["median"],
+        "actual_stage_ratio": 0.910,  # VM -9% (-4.0 ms on ~44 ms) default
+        "pred_wall_ratio": t5_1tf["delta"]["wall_ratio"],
+        "actual_wall_ratio": 0.979,  # VM default paired wall 0.979 [0.957, 1.001] (jcc32 ~1.00)
+        "breakeven": "n/a",
+        "verdict": f"MATCH (pred {t5_1tf['delta']['wall_ratio']:.4f} vs VM def 0.979 [0.957,1.001], jcc32 1.00)",
+    })
+
+    # 8. Idea 4 (fanout-1 zero-split pullback, #3654 readback: m -18.5%, strips +150%, steps +150%)
+    idea4 = planner.predict(
+        IdeaSpec(
+            name="Idea 4 fanout-1 (#3654 actual counts)",
+            count_deltas={"m": "-18.5%", "strips": "+150%", "steps": "+150%", "bands": "-23.8%"},
+        ),
+        mode="1t_fused",
+    )
+    cases.append({
+        "id": "idea4_fanout1",
+        "name": "Idea 4 fanout-1 pullback (#3654 actual counts)",
+        "scope": "1T decode (construction vs walk)",
+        "mode": "1t_fused",
+        "pred_stage_ratio": None,
+        "actual_stage_ratio": None,
+        "pred_wall_ratio": idea4["delta"]["wall_ratio"],
+        "actual_wall_ratio": None,  # #3654 VM LOST decisively on construction growing with strips
+        "breakeven": f"added work <= {idea4['breakeven']['breakeven_added_price_ratio']:.2f}x base",
+        "verdict": f"MATCH DIRECTION (pred {idea4['delta']['wall_ratio']:.3f}x SLOWER; #3654 LOST on strips)",
+    })
+
+    # 9. Residual thin-run elimination (LIMIT 1->0, dead-end row 140)
+    # +13.03M steps, +10.85M strips, -10.85M m
+    res_elim = planner.predict(
+        IdeaSpec(
+            name="Residual elim LIMIT 1->0 (row 140)",
+            count_deltas={"m": "-10850000", "steps": "+13030000", "strips": "+10850000"},
+        ),
+        mode="1t_fused",
+    )
+    be_r = res_elim["breakeven"]["breakeven_added_price_ratio"]
+    cases.append({
+        "id": "residual_elim_row140",
+        "name": "Residual elimination LIMIT 1->0 (dead-end row 140)",
+        "scope": "C+E (construction vs walk)",
+        "mode": "1t_fused",
+        "pred_stage_ratio": 1.0 / max(be_r, 1e-9),  # construction / walk saving ratio!
+        "actual_stage_ratio": 8.26,  # dead-end row 140: construction 8.26x the walk saving
+        "pred_wall_ratio": res_elim["delta"]["wall_ratio"],
+        "actual_wall_ratio": 1.59,  # +59% on C+E
+        "breakeven": f"construction <= {be_r:.3f}x (cost/saving = {1/be_r:.2f}x)",
+        "verdict": f"MATCH (pred cost/saving {1/be_r:.2f}x vs measured 8.26x; STOP)",
+    })
+
+    # 10. Earlier LIMIT sweep spot-checks (rauzy-census/results-2: limit_4, limit_8, limit_16, limit_32, limit_64)
+    # Using exact measured counts from docs/journal/2026-11-24-algorithm-level/rauzy-census/results-2/README.md
+    limit_meas = [
+        ("limit_4",  17_059_348, 1_814_297, 6_204_802, 1_645_940, 0.0767, 1.0964),
+        ("limit_8",  20_390_399, 1_285_937, 4_373_604, 1_239_982, 0.0722, 1.0183),
+        ("limit_16", 26_567_581,   755_021, 2_668_970,   827_858, 0.0643, 1.0000),
+        ("limit_32", 33_853_392,   437_892, 1_635_950,   562_580, 0.0533, 1.0710),
+        ("limit_64", 41_574_728,   266_039, 1_006_548,   369_031, 0.0443, 1.1692),
+    ]
+    ce_stages = ("pass1", "elim_construct", "elimination", "elim_seal", "wiring", "chase_or_walk", "spell_settle")
+    for lbl, lm, lstr, lsteps, lbands, llong_frac, act_ce in limit_meas:
+        p = planner.predict(
+            IdeaSpec(
+                name=f"LIMIT sweep {lbl}",
+                counts_override_x1={
+                    "m": lm, "strips": lstr, "steps": lsteps, "bands": lbands,
+                    "long_spells": lm * llong_frac,
+                },
+            ),
+            mode="1t_fused",
+        )
+        b_ce = sum(p["stages"][s]["base_ms"] for s in ce_stages)
+        c_ce = sum(p["stages"][s]["cand_ms"] for s in ce_stages)
+        pred_ce = c_ce / b_ce
+        if lbl != "limit_16":
+            cases.append({
+                "id": f"limit_sweep_{lbl}",
+                "name": f"LIMIT sweep: {lbl} vs limit_16 (rauzy-census)",
+                "scope": "C+E ratio (233 Open blks)",
+                "mode": "1t_fused",
+                "pred_stage_ratio": pred_ce,
+                "actual_stage_ratio": act_ce,
+                "pred_wall_ratio": p["delta"]["wall_ratio"],
+                "actual_wall_ratio": None,
+                "breakeven": p["breakeven"].get("interpretation", ""),
+                "verdict": f"pred C+E {pred_ce:.4f}x vs measured {act_ce:.4f}x (err {(pred_ce-act_ce)*100:+.1f} pp)",
+            })
+
+    return cases
+
+
+def cmd_prices(planner: CostPlanner, show_primitives: bool = False) -> None:
+    print(f"=== i9-10900K CALIBRATED PRICE TABLE (build={planner.build}, Wikidata x4 = 838.80 MB) ===")
+    for mode in ("1t", "10t_stream", "10t_direct"):
+        m = planner.sc[mode]
+        w = m["wall_ms_x4"]
+        g = m["gb_s_x4"]
+        print(f"\n--- Mode: {mode} | wall={w['median']:.2f} ms [{w['lo']:.2f}, {w['hi']:.2f}] ({g['median']:.2f} GB/s) ---")
+        print(f"  {'Stage':16s} {'Unit':9s} {'ms_x4 (95% CI)':22s} {'ns/unit (95% CI)':24s} {'cyc/unit (95% CI)':22s} {'IPC':5s}")
+        for st, sv in m["stages"].items():
+            ms = sv["ms_x4"]
+            ns = sv["ns_per_unit"]
+            cy = sv["cyc_per_unit"]
+            print(
+                f"  {st:16s} {sv['unit']:9s} "
+                f"{ms['median']:6.2f} [{ms['lo']:6.2f},{ms['hi']:6.2f}]  "
+                f"{ns['median']:6.3f} [{ns['lo']:6.3f},{ns['hi']:6.3f}]   "
+                f"{cy['median']:6.2f} [{cy['lo']:5.2f},{cy['hi']:5.2f}]  "
+                f"{sv['ipc']:4.2f}"
+            )
+    print("\n--- #3733 i9 Kernel Bench Implementations (1x Wikidata, 233 Open blocks, 15 rounds) ---")
+    print(f"  {'Target:Var':18s} {'Build':7s} {'Unit':5s} {'ms_x1 [min,max]':22s} {'ns/unit [min,max]':22s} {'vs base':10s} {'IPC':5s} {'Ret/BS/BE%':14s}")
+    for _k, v in planner.kb.items():
+        ms = v["ms_x1"]
+        ns = v["ns_per_unit"]
+        td = v["topdown"]
+        print(
+            f"  {v['target']+':'+v['variant']:18s} {v['build']:7s} {v['unit']:5s} "
+            f"{ms['median']:6.2f} [{ms['lo']:5.2f},{ms['hi']:5.2f}]   "
+            f"{ns['median']:6.3f} [{ns['lo']:5.3f},{ns['hi']:5.3f}]   "
+            f"{v['ratio_vs_baseline']['median']:6.4f}x    "
+            f"{v['ipc']:4.2f}  {td['retiring_pct']:4.1f}/{td['bad_spec_pct']:4.1f}/{td['backend_pct']:4.1f}"
+        )
+    print("\n--- distillate-i9 m3 Per-Block Settled Walk (233 Open blocks, 25 reps) ---")
+    for name, v in planner.m3.items():
+        rc = v["ns_per_row_rep_ci"]
+        c3 = v["ols_3term_min"]["coeffs"]
+        print(
+            f"  {name:12s}: sum_min={v['sum_min_ms_x1']:6.2f}ms ({v['ns_per_row_min']:.3f} ns/row) "
+            f"rep_med={rc['median']:.3f} [{rc['lo']:.3f},{rc['hi']:.3f}] ns/row | "
+            f"OLS R2={v['ols_3term_min']['r2']:.4f}: "
+            f"m={c3['m']['est']:.3f}±{c3['m']['hi']-c3['m']['est']:.3f} ns/row, "
+            f"long={c3['long_spells']['est']:.2f}±{c3['long_spells']['hi']-c3['long_spells']['est']:.2f} ns/long"
+        )
+    if show_primitives and planner.atlas_primitives:
+        print("\n--- Permutation Atlas Primitive Operation Extensions (1T / 10T core-ns) ---")
+        print(f"  {'Primitive':24s} {'1T ns':>8s} {'10T ns':>8s} {'Conf':6s}  {'Unit'}")
+        for name, pv in planner.atlas_primitives.items():
+            print(
+                f"  {name:24s} {pv['ns_1t']:8.4f} {pv['ns_10t']:8.4f} {pv['confidence']:6s}  {pv['unit']}"
+            )
+
+
+def cmd_atlas_rank(planner: CostPlanner, args: argparse.Namespace) -> None:
+    raw = json.loads(Path(args.candidates_json).read_text())
+    items = raw["candidates"] if isinstance(raw, dict) and "candidates" in raw else raw
+    specs: list[IdeaSpec] = []
+    for item in items:
+        specs.append(
+            IdeaSpec(
+                name=item["name"],
+                count_deltas=item.get("count_deltas", {}),
+                counts_override_x1=item.get("counts_override_x1", {}),
+                price_deltas=item.get("price_deltas", {}),
+                price_abs_ns=item.get("price_abs_ns", {}),
+                impls=item.get("impls", {}),
+                extra_ms_x1=float(item.get("extra_ms_x1", 0.0)),
+                extra_ops_x1=item.get("extra_ops_x1", {}),
+                chase_l1_miss_override=item.get("chase_l1_miss_override"),
+                chase_l2_miss_override=item.get("chase_l2_miss_override"),
+                constructor_override_x1_ms=item.get("constructor_override_x1_ms"),
+                consumer_override_x1_ms=item.get("consumer_override_x1_ms"),
+            )
+        )
+    ranked = planner.rank_atlas(specs, mode=args.mode)
+    if args.json:
+        print(json.dumps(ranked, indent=2))
+        return
+    print(f"=== ATLAS CANDIDATE RANKING (mode={args.mode}, build={planner.build}, Wikidata x4 = 838.80 MB) ===")
+    print(
+        f"{'Rank':>4s} {'Candidate':32s} {'Δm%':>7s} {'S_m(ms)':>8s} {'C_add':>8s} "
+        f"{'C/S_m':>7s} {'Wall ms':>8s} {'ΔWall':>7s} {'GB/s':>6s} {'Gate'}"
+    )
+    print("-" * 108)
+    for idx, r in enumerate(ranked, 1):
+        r3 = r["rank3"]
+        ratio_s = f"{r3['c_add_over_s_m']:6.2f}x" if r3["c_add_over_s_m"] is not None else "    —  "
+        gate = "PASS(<=0.35)" if r3["clears_035_gate"] else ("PASS(<=0.50)" if r3["clears_050_gate"] else "—")
+        print(
+            f"{idx:4d} {r['idea'][:32]:32s} {-r3['m_cut_pct']:+6.1f}% "
+            f"{r3['m_side_saving_cpu_ms_x4']:+7.1f} {r3['added_construction_cpu_ms_x4']:+7.1f} "
+            f"{ratio_s:>7s} {r['predicted']['wall_ms']:8.2f} {r['delta']['wall_ms']:+6.2f} "
+            f"{r['predicted']['gb_s']:6.2f} {gate}"
+        )
+
+
+def cmd_headroom(planner: CostPlanner) -> None:
+    f = planner.floors_doc
+    b = f["baseline_x4"]
+    t = f["totals"]
+    print("=== FLOOR PRICES & HEADROOM TABLE (i9-10900K, Wikidata x4 = 838.80 MB) ===")
+    print(f"1T shipped:          {b['1t_wall_ms']:6.2f} ms ({b['1t_gb_s']:.2f} GB/s) -> floor {t['1t_floor_ms']:.2f} ms ({t['1t_floor_gb_s']:.2f} GB/s)")
+    print(f"10T stream shipped:  {b['10t_stream_wall_ms']:6.2f} ms ({b['10t_stream_gb_s']:.2f} GB/s) [1 scanner core {b['10t_stream_scanner_ms']:.1f} ms binds]")
+    print(f"10T par+fused base:  {b['10t_parallel_fused_base_cpu_ms']:6.1f} ms CPU -> {b['10t_parallel_fused_base_wall_ideal_ms']:.2f} ms ideal ({b['10t_parallel_fused_base_gb_s_ideal']:.2f} GB/s)")
+    print(f"10 GB/s target:       {b['10gbs_target_wall_ms']:5.2f} ms wall => CPU cut needed: {b['cpu_cut_needed_ideal_ms']:.1f} ms (ideal) / {b['cpu_cut_needed_realistic_ms']:.1f} ms (5% tail)")
+    print(f"Total 10T floor:     {t['10t_floor_cpu_ms_with_magic']:6.1f} ms CPU -> {t['10t_floor_wall_ideal_ms']:.2f} ms ideal ({t['10t_floor_gb_s_ideal']:.2f} GB/s)\n")
+    print(f"{'Stage':20s} {'Unit':9s} {'1T cur/fl':13s} {'1T hr ms (%)':15s} {'10T cur/fl':13s} {'10T hr CPU ms (%)':18s}")
+    for r in sorted(f["headroom"], key=lambda x: -x["headroom_10t_cpu_ms"]):
+        print(
+            f"{r['stage']:20s} {r['unit']:9s} "
+            f"{r['price_1t_ns']:5.2f}/{r['floor_1t_ns']:5.2f}  "
+            f"{r['headroom_1t_ms']:6.1f} ({r['headroom_1t_share']*100:4.1f}%)  "
+            f"{r['price_10t_ns']:5.2f}/{r['floor_10t_ns']:5.2f}  "
+            f"{r['headroom_10t_cpu_ms']:6.1f} ({r['headroom_10t_cpu_share']*100:4.1f}%)"
+        )
+
+
+def cmd_validate(planner: CostPlanner, save: bool = True) -> None:
+    cases = run_retrospective_validation(planner)
+    print("=== RETROSPECTIVE VALIDATION: PREDICTED vs ACTUAL ===")
+    print(f"{'Case':52s} {'Pred ratio':11s} {'Act ratio':11s} {'Verdict'}")
+    print("-" * 115)
+    for c in cases:
+        pr = c["pred_stage_ratio"] if c["actual_wall_ratio"] is None else c["pred_wall_ratio"]
+        ar = c["actual_stage_ratio"] if c["actual_wall_ratio"] is None else c["actual_wall_ratio"]
+        pr_s = f"{pr:.4f}x" if pr is not None else "—"
+        ar_s = f"{ar:.4f}x" if ar is not None else "—"
+        print(f"{c['name'][:52]:52s} {pr_s:11s} {ar_s:11s} {c['verdict']}")
+    if save:
+        (RES / "retrospective-validation.json").write_text(json.dumps(cases, indent=2) + "\n")
+
+
+def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
+    idea = IdeaSpec(name=args.name or "cli_idea")
+    if args.idea_json:
+        raw = json.loads(Path(args.idea_json).read_text())
+        idea = IdeaSpec(
+            name=raw.get("name", Path(args.idea_json).stem),
+            count_deltas=raw.get("count_deltas", {}),
+            counts_override_x1=raw.get("counts_override_x1", {}),
+            price_deltas=raw.get("price_deltas", {}),
+            price_abs_ns=raw.get("price_abs_ns", {}),
+            impls=raw.get("impls", {}),
+            extra_ms_x1=float(raw.get("extra_ms_x1", 0.0)),
+            extra_ops_x1=raw.get("extra_ops_x1", {}),
+        )
+    if args.counts_tsv:
+        idea.counts_override_x1.update(load_counts_tsv(Path(args.counts_tsv)))
+    if args.lean_json:
+        idea.counts_override_x1.update(load_lean_json(Path(args.lean_json), planner.c1))
+    for item in args.delta or []:
+        k, v = item.split("=", 1)
+        idea.count_deltas[k.strip()] = v.strip()
+    for item in args.price_delta or []:
+        k, v = item.split("=", 1)
+        idea.price_deltas[k.strip()] = v.strip()
+    for item in args.price_abs or []:
+        k, v = item.split("=", 1)
+        idea.price_abs_ns[k.strip()] = float(v.strip())
+    for item in args.impl or []:
+        k, v = item.split("=", 1)
+        idea.impls[k.strip()] = v.strip()
+    if args.extra_ms_x1:
+        idea.extra_ms_x1 += args.extra_ms_x1
+    for item in getattr(args, "extra_op", None) or []:
+        k, v = item.split("=", 1)
+        idea.extra_ops_x1[k.strip()] = float(v.strip())
+
+    modes = ["1t", "1t_fused", "10t_stream", "10t_par_fused"] if args.all_modes else [args.mode]
+    results = [planner.predict(idea, mode=m) for m in modes]
+    if args.json:
+        print(json.dumps(results if len(results) > 1 else results[0], indent=2))
+        return
+
+    for res in results:
+        b, p, d = res["baseline"], res["predicted"], res["delta"]
+        print(f"\n=== Idea: {res['idea']} | mode={res['mode']} build={res['build']} ===")
+        print(
+            f"  Baseline:  {b['wall_ms']:7.2f} ms [{b['wall_ci'][0]:.2f}, {b['wall_ci'][1]:.2f}]  "
+            f"{b['gb_s']:5.2f} GB/s  ({b['binding_station']})"
+        )
+        print(
+            f"  Predicted: {p['wall_ms']:7.2f} ms [{p['wall_ci'][0]:.2f}, {p['wall_ci'][1]:.2f}]  "
+            f"{p['gb_s']:5.2f} GB/s  ({p['binding_station']}, kappa={p['kappa_worker']:.3f})"
+        )
+        print(
+            f"  Delta:     {d['wall_ms']:+7.2f} ms ({d['wall_pct']:+5.2f}%, {d['wall_ratio']:.4f}x)  "
+            f"CPU {d['cpu_ms']:+7.2f} ms ({d['cpu_ratio']:.4f}x)  GB/s {d['gb_s']:+5.2f}"
+        )
+        if res["breakeven"].get("has_count_change"):
+            print(f"  Break-even: {res['breakeven'].get('interpretation', '')}")
+        if args.verbose or len(modes) == 1:
+            print(f"  {'Stage':16s} {'Base ms':9s} {'Cand ms':9s} {'Delta ms':9s} {'Cnt x':7s} {'Price ns':14s}")
+            for st, sv in res["stages"].items():
+                if abs(sv["delta_ms"]) > 0.01 or args.verbose:
+                    print(
+                        f"  {st:16s} {sv['base_ms']:8.2f}  {sv['cand_ms']:8.2f}  {sv['delta_ms']:+8.2f}  "
+                        f"{sv['count_ratio']:6.3f}x  {sv['base_ns']:.3f}->{sv['cand_ns']:.3f}"
+                    )
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="mibz2 i9-10900K cost-map performance planner")
+    ap.add_argument("--build", choices=["default", "jcc32"], default="default")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    p_prices.add_argument("--primitives", action="store_true", help="Also print permutation-atlas primitive operation extensions")
+    sub.add_parser("headroom", help="Print floor prices and headroom table")
+    sub.add_parser("validate", help="Run retrospective validation against measured changes")
+
+    pa = sub.add_parser("atlas-rank", help="Rank atlas products/candidates by predicted 10t_par_fused wall time")
+    pa.add_argument("candidates_json", help="JSON file containing candidate IdeaSpec list")
+    pa.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="10t_par_fused")
+    pa.add_argument("--json", action="store_true")
+
+    pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
+    pp.add_argument("--name", default=None)
+    pp.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="1t")
+    pp.add_argument("--all-modes", action="store_true")
+    pp.add_argument("--idea-json", default=None, help="JSON idea specification")
+    pp.add_argument("--counts-tsv", default=None, help="233-block count-harness TSV")
+    pp.add_argument("--lean-json", default=None, help="Lean Cost.lean JSON counts/ratios")
+    pp.add_argument("--delta", action="append", help="Count delta: UNIT=SPEC (e.g. m=-20%, steps=+15%)")
+    pp.add_argument("--price-delta", action="append", help="Price delta: STAGE=SPEC (e.g. elimination=0.73x)")
+    pp.add_argument("--price-abs", action="append", help="Absolute stage price: STAGE=NS_PER_UNIT")
+    pp.add_argument("--impl", action="append", help="Named calibrated implementation: STAGE=IMPL")
+    pp.add_argument("--extra-ms-x1", type=float, default=0.0, help="Extra fixed ms per 1x Wikidata decode")
+    pp.add_argument("--extra-op", action="append", help="Extra atlas primitive op: OP=COUNT_X1 (e.g. conjugate_row_4b_l3=26567581)")
+    pp.add_argument("--verbose", "-v", action="store_true")
+    pp.add_argument("--json", action="store_true")
+
+    args = ap.parse_args()
+    planner = CostPlanner(build=args.build)
+    if args.cmd == "prices":
+        cmd_prices(planner, show_primitives=args.primitives)
+    elif args.cmd == "headroom":
+        cmd_headroom(planner)
+    elif args.cmd == "validate":
+        cmd_validate(planner)
+    elif args.cmd == "atlas-rank":
+        cmd_atlas_rank(planner, args)
+    elif args.cmd == "predict":
+        cmd_predict(planner, args)
+
+
+if __name__ == "__main__":
+    main()

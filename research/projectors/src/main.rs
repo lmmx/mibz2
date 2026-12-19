@@ -5,6 +5,25 @@
 //!   projectors cache [OPTS] LOG...          where each access was served, per stage
 //!   projectors latency [OPTS] LOG...        work, span and an estimated time, per log
 //!   projectors compute [OPTS] LOG...        per-stage instruction counts, issue-rate and memory bounds
+//!   projectors core [COPTS] BIN SYMBOL...   per innermost loop: llvm-mca/uiCA cycles, bottleneck,
+//!                                           critical chain, spills, calls, store-forwarding hazards
+//!   projectors combine [OPTS] --core STAGE=CYC:ITERS ... LOG
+//!                                           core cycles joined with the memory replay, per stage
+//!
+//! COPTS: --cpu NAME (llvm-mca -mcpu, default skylake)  --mca PATH  --uica PATH/uiCA.py
+//!        --range LO-HI (hex addresses: one region, address order, instead of found loops)
+//!        --paths N (most probable paths per loop, default 32)  --seq N (trips in the mixed region)
+//!        --stlf-penalty C (failed forwarding, default 11)  --load-latency C (default 5)
+//!        --min-insns N (skip smaller loops)  --tsv (one row per loop)  --quiet-paths
+//!        --iterations N (trips simulated for hazards and the recurrence, default 64)
+//!        --dispatch N (llvm-mca -dispatch; default 4, the Skylake-family allocation width; 0: model's)
+//!        --branch-probs FILE (lines `ADDR PROB_TAKEN [EXECS [MISPREDICT_RATE]]`, hex address:
+//!          a branch profile, e.g. tools/branch_profile.py from Callgrind)
+//!        --branch-penalty C (cycles per mispredict, default 16)
+//!        --all-loops (every natural loop; default: innermost, or with a profile's execution
+//!          counts the hot loops)
+//! combine: ITERS is a number, or `records` / `loads` (the stage's own count in the log), or
+//!        `records/K`; CYC is cycles per iteration from `core`.
 //!
 //! OPTS: --machine i9|vm|cg (vm: the research VM; cg: Cachegrind's two levels, --D1=32768,8,64 --LL=262144,4,64)
 //!       --cores K (logs run on K cores, log i on core i mod K, sharing the last level)
@@ -37,7 +56,7 @@
 use projectors::cache::{self, Machine, Prefetch};
 use projectors::calibrate::{self, Queue};
 use projectors::compute::{self, ComputeOpts};
-use projectors::{footprint, latency, log::Log};
+use projectors::{core_model, footprint, latency, log::Log};
 use std::path::Path;
 
 fn load(p: &str) -> Log {
@@ -410,8 +429,105 @@ fn main() {
                 print!("{}", compute::report(&compute::project(&o.machine, p, l, &lat, &o.comp)));
             }
         }
+        Some("core") => {
+            let mut co = core_model::Opts::default();
+            let mut tsv = false;
+            let mut pos: Vec<String> = vec![];
+            let mut i = 2;
+            while i < a.len() {
+                let v = |k: usize| a.get(k).cloned().unwrap_or_else(|| panic!("{} wants a value", a[k - 1]));
+                match a[i].as_str() {
+                    "--cpu" => { co.cpu = v(i + 1); i += 1; }
+                    "--mca" => { co.mca = v(i + 1); i += 1; }
+                    "--uica" => { co.uica = Some(v(i + 1)); i += 1; }
+                    "--paths" => { co.max_paths = v(i + 1).parse().unwrap(); i += 1; }
+                    "--seq" => { co.seq_len = v(i + 1).parse().unwrap(); i += 1; }
+                    "--iterations" => { co.hz.iterations = v(i + 1).parse().unwrap(); i += 1; }
+                    "--stlf-penalty" => { co.hz.stlf_fail_penalty = v(i + 1).parse().unwrap(); i += 1; }
+                    "--load-latency" => { co.hz.load_latency = v(i + 1).parse().unwrap(); i += 1; }
+                    "--min-insns" => { co.min_insns = v(i + 1).parse().unwrap(); i += 1; }
+                    "--quiet-paths" => co.quiet_paths = true,
+                    "--branch-penalty" => { co.branch_penalty = v(i + 1).parse().unwrap(); i += 1; }
+                    "--dispatch" => { co.dispatch = v(i + 1).parse().unwrap(); i += 1; }
+                    "--branch-probs" => {
+                        let t = std::fs::read_to_string(v(i + 1)).expect("--branch-probs FILE");
+                        for line in t.lines().filter(|l| l.starts_with("#calls\t")) {
+                            let w: Vec<&str> = line.splitn(3, '\t').collect();
+                            co.calls.insert(w[2].to_string(), w[1].parse().expect("calls"));
+                        }
+                        for line in t.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')) {
+                            let w: Vec<&str> = line.split_whitespace().collect();
+                            let addr = u64::from_str_radix(w[0].trim_start_matches("0x"), 16).expect("hex branch address");
+                            co.profile.insert(addr, w[1].parse().expect("probability taken"));
+                            if let Some(n) = w.get(2) {
+                                co.exec.insert(addr, n.parse().expect("executions"));
+                            }
+                            if let Some(r) = w.get(3) {
+                                co.mispredict.insert(addr, r.parse().expect("mispredict rate"));
+                            }
+                        }
+                        i += 1;
+                    }
+                    "--tsv" => tsv = true,
+                    "--all-loops" => co.all_loops = true,
+                    "--range" => {
+                        let x = v(i + 1);
+                        let (lo, hi) = x.split_once('-').expect("--range LO-HI");
+                        let h = |s: &str| u64::from_str_radix(s.trim_start_matches("0x"), 16).expect("hex address");
+                        co.range = Some((h(lo), h(hi)));
+                        i += 1;
+                    }
+                    x => pos.push(x.to_string()),
+                }
+                i += 1;
+            }
+            if pos.len() < 2 {
+                eprintln!("usage: projectors core [COPTS] BIN SYMBOL...");
+                std::process::exit(2);
+            }
+            match core_model::analyse(&pos[0], &pos[1..], &co) {
+                Ok(r) => print!("{}", if tsv { core_model::tsv(&r, &co) } else { core_model::report(&r, &co) }),
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            }
+        }
+        Some("combine") => {
+            // --core STAGE=CYC:ITERS (STAGE `all`: the whole log), the rest as for latency
+            let mut cores: Vec<(String, f64, String)> = vec![];
+            let mut rest: Vec<String> = vec![];
+            let mut i = 2;
+            while i < a.len() {
+                if a[i] == "--core" {
+                    let x = a.get(i + 1).cloned().expect("--core STAGE=CYC:ITERS");
+                    let (st, r) = x.split_once('=').expect("--core STAGE=CYC:ITERS");
+                    let (c, n) = r.split_once(':').expect("--core STAGE=CYC:ITERS");
+                    cores.push((st.to_string(), c.parse().unwrap(), n.to_string()));
+                    i += 2;
+                } else {
+                    rest.push(a[i].clone());
+                    i += 1;
+                }
+            }
+            let o = opts(&rest);
+            let logs: Vec<Log> = o.logs.iter().map(|p| transform_log(load(p), &o)).collect();
+            let refs: Vec<&Log> = logs.iter().collect();
+            let r = cache::run(&o.machine, &refs, &o.copts);
+            let mut p = latency::Params::of(&o.machine);
+            if let Some(f) = o.fill_buffers {
+                p.fill_buffers = f;
+            }
+            for (li, l) in logs.iter().enumerate() {
+                println!("## log {li}: {}", o.logs[li]);
+                let lat = latency::project(&o.machine, p, l, &r.levels[li]);
+                let l1: Vec<u8> = r.levels[li].iter().map(|&v| if v == 0 { 0 } else { 1 }).collect();
+                let lat1 = latency::project(&o.machine, p, l, &l1);
+                print!("{}", core_model::combine(l, &lat, &lat1, &cores, o.machine.ghz));
+            }
+        }
         _ => {
-            eprintln!("usage: projectors text|footprint|cache|latency|compute ... (see src/main.rs)");
+            eprintln!("usage: projectors text|footprint|cache|latency|compute|core|combine ... (see src/main.rs)");
             std::process::exit(2);
         }
     }

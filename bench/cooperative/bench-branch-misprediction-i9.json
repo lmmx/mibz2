@@ -1,0 +1,81 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "branch-misprediction",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "8102bbfbd25b7ea6233a595dd549047789d83022",
+    "baseline": "6282379f327a7ef7aba7373d58b919c8e4dd9eaa"
+  },
+  "question": "Do the branch-misprediction keepers layered on top of V6 (BM8, BM11, BM13 in elim-branch) and P6/T5 (PB6, PB8, TB6, TB7, TB8 in spell-branch) confirm additive wall-clock gains and reduce hardware branch misses and Top-Down L1 BadSpec% on the i9-10900K in both default and jcc32 builds?",
+  "decision_rule": "Mechanism confirmation batch for branch-misprediction (research only; no production acceptance verdict). Every variant must pass byte/state exactness on all 233 Open Wikidata blocks in both default and jcc32 builds before timing. A variant confirms for production follow-up on i9 if its additive ratio vs the existing keeper baseline (BM* vs V6; PB* vs P6; TB* vs T5) is <= 0.96 in both default and jcc32 builds, its cycles ratio tracks the wall gain, and hardware branch-misses or BadSpec% decreases; 0.96..0.985 is marginal/review; > 0.985 in either build is STOP/no production port for that variant.",
+  "batches": 1,
+  "rounds_per_batch": 15,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 600,
+  "kernel_bench": {
+    "builds": [
+      "default",
+      "jcc32"
+    ],
+    "corpus": {
+      "path": "corpora/wikidata.bz2",
+      "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "expected_open_blocks": 233,
+    "counters": {
+      "enabled": true,
+      "reps": 3,
+      "inner_rounds": 5,
+      "pin_cpu": true
+    },
+    "targets": [
+      {
+        "id": "elim-branch",
+        "branch": "master",
+        "pin": "8102bbfbd25b7ea6233a595dd549047789d83022",
+        "crate": "research/explorations/branch-misprediction/elim-branch",
+        "kind": "elim-screen",
+        "baseline": "V6",
+        "variants": [
+          "A",
+          "V6",
+          "BM8",
+          "BM11",
+          "BM13"
+        ]
+      },
+      {
+        "id": "spell-branch",
+        "branch": "master",
+        "pin": "8102bbfbd25b7ea6233a595dd549047789d83022",
+        "crate": "research/explorations/branch-misprediction/spell-branch",
+        "kind": "spell-screen",
+        "tracks": [
+          {
+            "id": "P",
+            "baseline": "P0",
+            "variants": [
+              "P0",
+              "P6",
+              "PB6",
+              "PB8"
+            ]
+          },
+          {
+            "id": "T",
+            "baseline": "T0",
+            "variants": [
+              "T0",
+              "T5",
+              "TB6",
+              "TB7",
+              "TB8"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

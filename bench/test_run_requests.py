@@ -1234,5 +1234,289 @@ class ReleaseRefGate(Fixture):
             os.chdir(cwd)
 
 
+
+class QueueRows(Fixture):
+    """Owner direction 19 December 2026 (claim queue-row-signal): a merged queue row carrying
+    pin=, claim=, pr= and review= is itself a run request, under the same gates, with no
+    manual signal; a row failing a gate for over 20 minutes is recorded with that gate."""
+
+    OTHER, OTHER_BRANCH = "bench-other", "bench/second"
+
+    def setUp(self):
+        super().setUp()
+        w = self.work
+        git(w, "checkout", "-qb", self.OTHER_BRANCH, "master")
+        (w / "second.txt").write_text("second candidate\n")
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "second candidate")
+        self.sha2 = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", self.OTHER_BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[8] = {
+            "state": "closed", "draft": False, "merged": True, "base": {"ref": "master"},
+            "head": {"sha": self.sha2, "ref": self.OTHER_BRANCH, "repo": {"full_name": "o/r"}},
+        }
+        self.api.reviews[8] = [
+            {"id": 199, "commit_id": self.sha2, "state": "APPROVED", "body": "Recipe review: fit."}
+        ]
+        self.make_green(self.sha2)
+
+    def row(self, recipe, branch, pin, pr, review, claim=CLAIM, extra=""):
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} pr={pr} "
+                f"review={review}{extra} the {recipe} run\n")
+
+    def merge(self, *rows, minutes_ago=30):
+        """Merge rows onto master as one commit made `minutes_ago` before NOW."""
+        q = self.work / "bench" / "workstation-queue.txt"
+        q.write_text(q.read_text() + "".join(rows))
+        when = (NOW - dt.timedelta(minutes=minutes_ago)).isoformat()
+        env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when,
+                   GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
+        subprocess.run(["git", "commit", "-qam", "queue rows"], cwd=self.work, env=env, check=True)
+        git(self.work, "push", "-q", "origin", "master")
+
+    def both(self, **kw):
+        self.merge(self.row(RECIPE, BRANCH, self.sha, 7, 99),
+                   self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199), **kw)
+
+    def rows_report(self, apply=True):
+        return [d for d in rr.reconcile(self.world(), now=NOW, apply=apply)
+                if d.ref.startswith("queue-row:")]
+
+    def ready_tags(self):
+        out = git(self.work, "ls-remote", str(self.origin), "refs/tags/ready/*")
+        return {line.split("\t")[1][len("refs/tags/ready/"):]: line.split("\t")[0]
+                for line in out.splitlines()}
+
+    def watch(self, apply=True):
+        world = self.world()
+        rr.reconcile(world, now=NOW, apply=apply)
+        entries, note = rr.record_watch(world, world.row_decisions, NOW, apply=apply)
+        return entries, note
+
+    def brief(self):
+        git(self.work, "fetch", "-q", "origin", "+refs/heads/master:refs/remotes/origin/master")
+        return rr.watch_lines(self.work, remote=str(self.origin), now=NOW)
+
+    # requirement 4: two eligible rows, no manual signal, each exactly one ready tag at its pin
+    def test_two_eligible_rows_each_get_exactly_one_ready_tag_at_their_pins(self):
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([d.outcome for d in report], ["activated", "activated"], report)
+        self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
+        self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{self.sha}"), self.sha)
+        self.assertEqual(self.tag(f"run-receipt/{self.OTHER}/{self.sha2}"), self.sha2)
+        again = self.rows_report()  # idempotent: no second tag, no move
+        self.assertEqual([d.outcome for d in again], ["done", "done"], again)
+        self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
+        self.assertEqual(self.brief(), [])
+
+    def test_a_cleared_row_signal_is_not_reissued_and_says_why(self):
+        self.both()
+        self.rows_report()
+        git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
+        report = self.rows_report()
+        self.assertEqual((report[0].outcome, report[0].gate), ("refused", "receipt"), report)
+        self.assertNotIn(RECIPE, self.ready_tags())
+        self.watch()
+        self.assertIn("gate receipt:", " ".join(self.brief()))
+
+    def test_a_hand_signalled_row_gets_its_tombstone(self):
+        self.both()
+        git(self.work, "push", "-q", "origin", f"{self.sha}:refs/tags/ready/{RECIPE}")
+        report = self.rows_report()
+        self.assertEqual(report[0].outcome, "done", report)
+        self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{self.sha}"), self.sha)
+        git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
+        self.assertEqual(self.rows_report()[0].gate, "receipt")
+        self.assertNotIn(RECIPE, self.ready_tags())
+
+    def test_an_explicit_request_and_its_row_signal_once(self):
+        self.both()
+        self.publish()
+        report = rr.reconcile(self.world(), now=NOW, apply=True)
+        self.assertEqual([d.outcome for d in report if d.ref.startswith("refs/")], ["activated"])
+        self.assertEqual([d.outcome for d in report if d.ref.startswith("queue-row:")],
+                         ["done", "activated"])
+        self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
+
+    def test_a_row_without_a_pin_is_not_a_request(self):
+        report = self.rows_report()  # the fixture's own row has no pin=
+        self.assertEqual(report, [])
+        self.assertEqual(self.ready_tags(), {})
+
+    # requirement 4: a failing gate gets no tag and shows in the brief with the right gate
+    def test_failing_gate_gets_no_tag_and_shows_in_the_brief_with_that_gate(self):
+        self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
+        self.both()
+        report = self.rows_report(apply=False)
+        self.assertEqual([(d.outcome, d.gate) for d in report],
+                         [("eligible", ""), ("refused", "ci")], report)
+        entries, note = self.watch()
+        self.assertEqual(note, "")
+        self.assertEqual([(e["recipe"], e["gate"]) for e in entries], [(self.OTHER, "ci")])
+        self.assertEqual(self.ready_tags(), {RECIPE: self.sha})
+        lines = self.brief()
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn(f"BLOCKED {self.OTHER} at {self.sha2[:12]}", lines[0])
+        self.assertIn("gate ci:", lines[0])
+        self.assertIn("fix: wait for or fix CI", lines[0])
+
+    def test_each_gate_is_named(self):
+        cases = {
+            "hold": lambda: git(self.work, "push", "-q", "origin",
+                                f"{self.sha2}:refs/tags/hold/{self.OTHER}"),
+            "lease": lambda: self.set_lease(released=True),
+            "review": lambda: self.api.reviews[8].append(
+                {"id": 200, "commit_id": self.sha2, "state": "CHANGES_REQUESTED", "body": "no"}),
+            "pr": lambda: self.api.prs[8]["head"].update(sha="f" * 40),
+            "ready-moved": lambda: git(self.work, "push", "-q", "origin",
+                                       f"{self.sha}:refs/tags/ready/{self.OTHER}"),
+        }
+        for gate, breakit in cases.items():
+            with self.subTest(gate=gate):
+                self.setUp()  # a fresh origin per gate
+                breakit()
+                self.both()
+                self.watch()
+                report = self.rows_report()
+                second = report[1]
+                self.assertEqual((second.outcome, second.gate), ("refused", gate), second)
+                self.assertNotEqual(self.ready_tags().get(self.OTHER), self.sha2)
+                self.assertIn(f"gate {gate}:", " ".join(self.brief()))
+
+    # the claim-to-recipe gates of a request apply to a row too (review 6425657977, finding 1)
+    def test_a_queue_claim_that_does_not_name_the_recipe_is_refused(self):
+        self.write_claim(stop_test="Queue something else entirely.")
+        git(self.work, "commit", "-qam", "claim")
+        git(self.work, "push", "-q", "origin", "master")
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([(d.outcome, d.gate) for d in report], [("refused", "claim")] * 2, report)
+        self.assertEqual(self.ready_tags(), {})
+
+    def test_a_claim_that_is_not_a_queue_claim_is_refused(self):
+        self.write_claim(mechanisms=[], owned_paths=["src/x.rs"])
+        git(self.work, "commit", "-qam", "claim")
+        git(self.work, "push", "-q", "origin", "master")
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([(d.outcome, d.gate) for d in report], [("refused", "claim")] * 2, report)
+        self.assertEqual(self.ready_tags(), {})
+        self.watch()
+        self.assertIn("gate claim:", " ".join(self.brief()))
+
+    def test_an_investigation_needs_its_programme_and_registered_plan(self):
+        inv = f"{CLAIM}--side"
+        self.set_lease(claim=inv)
+        self.merge(self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199, claim=inv))
+        d = self.rows_report()[0]  # demo-queue is not a programme, and no plan at the pin
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+        self.write_claim(programme=True)
+        git(self.work, "commit", "-qam", "programme")
+        git(self.work, "push", "-q", "origin", "master")
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+        self.assertIn("no bench/cooperative", d.reason)
+        self.assertEqual(self.ready_tags(), {})
+
+    def test_a_malformed_plan_is_a_registration_gate_not_unavailable(self):
+        inv = f"{CLAIM}--side"
+        self.write_claim(programme=True)
+        git(self.work, "commit", "-qam", "programme")
+        git(self.work, "push", "-q", "origin", "master")
+        self.set_lease(claim=inv)
+        w = self.work
+        git(w, "checkout", "-q", self.OTHER_BRANCH)
+        (w / "bench" / "cooperative").mkdir(parents=True, exist_ok=True)
+        (w / "bench" / "cooperative" / f"{self.OTHER}.json").write_text("{not json")
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "bad plan")
+        bad = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", self.OTHER_BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[8]["head"]["sha"] = bad
+        self.api.reviews[8][0]["commit_id"] = bad
+        self.make_green(bad)
+        self.merge(self.row(self.OTHER, self.OTHER_BRANCH, bad, 8, 199, claim=inv))
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+
+    def test_a_young_refusal_shows_its_recorded_gate_once_old(self):
+        self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
+        self.both(minutes_ago=10)
+        self.watch()  # recorded while young: in rows, not yet in blocked
+        later = NOW + dt.timedelta(minutes=15)
+        git(self.work, "fetch", "-q", "origin", "+refs/heads/master:refs/remotes/origin/master")
+        lines = rr.watch_lines(self.work, remote=str(self.origin), now=later)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("gate ci;", lines[0])
+
+    def test_pin_not_on_the_rows_branch(self):
+        self.merge(self.row(self.OTHER, BRANCH, self.sha2, 8, 199))
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "branch"), d)
+
+    def test_a_young_failing_row_is_not_yet_a_blocker(self):
+        self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
+        self.both(minutes_ago=10)
+        entries, _ = self.watch()
+        self.assertEqual(entries, [])
+        self.assertEqual(self.brief(), [])
+
+    def test_a_row_missing_request_columns_is_named_by_the_brief(self):
+        self.merge(f"{self.OTHER:<28} {self.OTHER_BRANCH:<24} expect=5m pin={self.sha2} "
+                   "a hand-written row with no review named\n")
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "row-fields"), d)
+        self.assertIn("gate row-fields", self.brief()[0])
+
+    def test_hand_written_and_queue_rows_shapes_without_columns_are_read(self):
+        hand = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} pin={self.sha2} V6 run "
+                            f"(claim {CLAIM}, #8 at {self.sha2[:8]}, review 199): rule frozen")
+        self.assertEqual((hand.claim, hand.pr, hand.review, hand.missing), (CLAIM, 8, 199, ""))
+        tool = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} expect=7m pin={self.sha2} "
+                            "prog--slug (#8, review 199)")
+        self.assertEqual((tool.claim, tool.pr, tool.review), ("prog--slug", 8, 199))
+        wrong_prefix = rr.parse_row(f"{self.OTHER} b pin={self.sha2} "
+                                    f"(claim {CLAIM}, #8 at {'0' * 8}, review 199)")
+        self.assertTrue(wrong_prefix.missing)
+        for bad in (f"r b pin={self.sha2} claim={CLAIM} pr=8 desc",  # partial columns
+                    f"r b pin={self.sha2} pin={self.sha2} claim=c pr=1 review=2",
+                    f"r b pin={self.sha2[:12]} claim=c pr=1 review=2",
+                    f"r b pin={self.sha2} claim=C! pr=1 review=2",
+                    f"r b pin={self.sha2} claim=c pr=0 review=2"):
+            self.assertTrue(rr.parse_row(bad).missing, bad)
+        self.assertIsNone(rr.parse_row(f"# r b pin={self.sha2} claim=c pr=1 review=2"))
+        self.assertIsNone(rr.parse_row("r b expect=5m args=v0.5.1 a release row"))
+
+    def test_a_prior_attempt_at_the_pin_is_done_not_resignalled(self):
+        w = self.work
+        attempt = f"receipts/{self.OTHER}/20261126T100000Z-{self.sha2[:12]}"
+        blob = git(w, "hash-object", "-w", "--stdin", input=json.dumps({"pin": self.sha2}))
+        tree = git(w, "mktree", input=f"100644 blob {blob}\tstarted.json\n")
+        for part in reversed(attempt.split("/")):
+            tree = git(w, "mktree", input=f"040000 tree {tree}\t{part}\n")
+        git(w, "push", "-qf", "origin", f"{git(w, 'commit-tree', tree, '-m', 'r')}:refs/heads/evidence")
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([d.outcome for d in report], ["activated", "done"], report)
+        self.assertNotIn(self.OTHER, self.ready_tags())
+
+    def test_the_watch_record_is_appended_only_when_decisions_change(self):
+        self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
+        self.both()
+        self.watch()
+        tip = git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0]
+        self.watch()
+        self.assertEqual(git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0], tip)
+        self.make_green(self.sha2)
+        self.watch()
+        new = git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0]
+        self.assertNotEqual(new, tip)
+        self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
+        self.assertEqual(self.brief(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

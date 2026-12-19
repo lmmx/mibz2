@@ -1,0 +1,26 @@
+total 3234769743 3197912904 -36856839
+  586,043,284   290,333,566  -295,709,718  <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+            0   212,771,098  +212,771,098  <mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow
+  180,735,074   204,173,752   +23,438,678  __memset_avx2_unaligned_erms
+            0    22,643,069   +22,643,069  mibz2::open::endpoint::out_scratch_flat::put_cold
+       65,243        65,334           +91  _dl_relocate_object
+        4,188         4,148           -40  core::fmt::float::float_to_decimal_common_exact::<f64>
+          407           392           -15  core::str::converts::from_utf8
+        1,985         1,976            -9  __memchr_avx2
+  227,938,425   227,938,434            +9  __memcpy_avx_unaligned_erms
+       26,146        26,140            -6  ____strtoul_l_internal
+        1,600         1,604            +4  __strlen_avx2
+          642           642            +0  _dl_start
+           15            15            +0  version_check_doit
+        1,476         1,476            +0  unlink_chunk.isra.0
+   13,302,699    13,302,699            +0  <mibz2::huff::Huff>::decode_entry_slow
+            9             9            +0  sin
+          310           310            +0  __GI___tunable_set_val
+            8             8            +0  __pow_finite@GLIBC_2.15
+    2,440,933     2,440,933            +0  mibz2::open::outq::cursor_refill::<1008, 1024>
+       38,728        38,728            +0  mibz2::decode_routed_block_compact
+           56            56            +0  _IO_file_close_it@@GLIBC_2.2.5
+          323           323            +0  _dl_init_paths
+          573           573            +0  open_path
+       13,405        13,405            +0  _int_malloc
+          286           286            +0  __libc_sigaction

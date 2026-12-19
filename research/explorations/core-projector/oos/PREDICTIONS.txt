@@ -1,0 +1,34 @@
+# research/explorations/core-projector/oos/huff-emeraldrapids.tsv: predicted cycles a call in the reported loops; ratio to A; tie class at 8.5%
+V3	193200	0.9208	class 1
+A	209811	1.0000	class 2
+V6	213323	1.0167	class 2
+V2	235964	1.1246	class 3
+V1	252922	1.2055	class 3
+V4	287015	1.3680	class 4
+V5	293478	1.3988	class 4
+# research/explorations/core-projector/oos/huff-skylake.tsv: predicted cycles a call in the reported loops; ratio to A; tie class at 8.5%
+V4	241312	0.9466	class 1
+V1	243545	0.9554	class 1
+V5	245046	0.9613	class 1
+A	254922	1.0000	class 1
+V6	255496	1.0023	class 1
+V3	261875	1.0273	class 2
+V2	289664	1.1363	class 3
+# research/explorations/core-projector/oos/mtf-emeraldrapids.tsv: predicted cycles a call in the reported loops; ratio to A; tie class at 8.5%
+V3	322427	0.8910	class 1
+V3b	323944	0.8952	class 1
+V13	325354	0.8991	class 1
+V0	361409	0.9987	class 2
+V1	361788	0.9998	class 2
+A	361876	1.0000	class 2
+V1234	388433	1.0734	class 2
+V4	423947	1.1715	class 3
+# research/explorations/core-projector/oos/mtf-skylake.tsv: predicted cycles a call in the reported loops; ratio to A; tie class at 8.5%
+V3b	335839	0.9488	class 1
+V3	341572	0.9650	class 1
+V0	351154	0.9921	class 1
+A	353965	1.0000	class 1
+V1	372107	1.0513	class 2
+V13	374338	1.0576	class 2
+V1234	428927	1.2118	class 3
+V4	439541	1.2418	class 3

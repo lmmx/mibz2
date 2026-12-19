@@ -43,6 +43,9 @@ def main(argv):
         raise SystemExit("coop_inner: the plan in the container is not the registered plan")
     # the pin's measurement procedure (a fixture may name another)
     os.environ.setdefault("COOP_MEASURE_MODULE", str(Path.cwd() / "bench" / "coop_measure.py"))
+    os.environ.setdefault(
+        "COOP_KERNEL_BENCH_MODULE", str(Path.cwd() / "bench" / "coop_kernel_bench.py")
+    )
     if verb == "facts":
         tools = []
         for cmd in (["rustc", "-vV"], ["cargo", "-V"]):
@@ -57,9 +60,12 @@ def main(argv):
                 for arm, command in plan["commands"].items()
             }
     elif verb == "prepare":
-        prepare = (
-            getattr(coop.measure_module(), "prepare_batch", None) if "measure" in plan else None
-        )
+        if "measure" in plan:
+            prepare = getattr(coop.measure_module(), "prepare_batch", None)
+        elif "kernel_bench" in plan:
+            prepare = getattr(coop.kernel_bench_module(), "prepare_batch", None)
+        else:
+            prepare = None
         if prepare is not None:
             prepare(plan)
         result = {"prepared": prepare is not None}

@@ -6623,6 +6623,23 @@ def brief_rule(rules=False):
     return text
 
 
+def queue_watch_lines():
+    """The run-signal reconciler's watchdog (bench/run_requests.py watch_lines): every pinned
+    queue row on origin/master for over 20 minutes without ready/<recipe> at its pin, with the
+    failing gate and its fix. Read-only; unreadable state is reported, never hidden."""
+    import importlib.util
+    try:
+        mod = sys.modules.get("run_requests")
+        if mod is None:
+            spec = importlib.util.spec_from_file_location("run_requests", REPO / "bench" / "run_requests.py")
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["run_requests"] = mod
+            spec.loader.exec_module(mod)
+        return mod.watch_lines(REPO)
+    except Exception as e:  # noqa: BLE001 - the brief reports, never fails, on this section
+        return [f"- unknown: queue watchdog unreadable ({type(e).__name__}: {e})"[:300]]
+
+
 def brief(can, rules=False, full=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
@@ -6657,6 +6674,8 @@ def brief(can, rules=False, full=False):
         + "\n".join(recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can))
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
+    print("\n## Queue rows without their ready tag after 20 minutes (blockers: recipe, gate, fix)\n"
+          + ("\n".join(queue_watch_lines()) or "- none"))
     ws_rows, ws_error, ws_mod = workstation_receipt_rows()
     ws_lines = (
         ws_mod.brief_lines(ws_rows, ws_error, workstation_refusals(ws_rows, ws_mod, queue_state))
@@ -6762,6 +6781,12 @@ def brief(can, rules=False, full=False):
         print(
             f"\n## Or synthesise (about one session in five; explore is a programme above): {', '.join(c['id'] for c in other)}"
         )
+    print(
+        "\n## Stage pages: docs/site/stages/index.md "
+        "(huffman, mtf-and-runs, pass-1, induction, wiring, chase, spelling, settle). "
+        "Read the matching stage page before working on a stage; its numbers render from "
+        "research/cost-map/results/ (`python3 docs/scripts/render_stages.py --check`)."
+    )
     n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Search relevant attempts with "
