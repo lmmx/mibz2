@@ -141,13 +141,48 @@ def refusal(cwd, pin, recipe, args, read_checks):
     return None
 
 
+def queue_rows(cwd, at, recipe):
+    """The arguments of every queue row of the recipe at `at`, `[]` for a row without `args=`.
+
+    Unlike queue_args, a row with no arguments counts, and a commit without the queue file
+    carries no rows."""
+    queue = _git(cwd, "show", f"{at}:{QUEUE}")
+    if queue.returncode:
+        return []
+    rows = []
+    for line in queue.stdout.splitlines():
+        fields = line.split()
+        if len(fields) < 2 or fields[0] != recipe or line.lstrip().startswith("#"):
+            continue
+        given = [f[5:] for f in fields[2:5] if f.startswith("args=")]
+        rows.append(given[0].split(",") if given and given[0] else [])
+    return rows
+
+
 def signal_refusal(cwd, pin, recipe, read_checks, queue_at="HEAD"):
     """Refuse a ready signal whose pin does not carry the queue rows the workstation will run.
 
     The runner takes a recipe's arguments from the default branch's queue but admits the pin only
     for the rows its own commit carries, so a release's rows merged after the tag commit exist
     only at later commits. Check every row of the default branch's queue (`queue_at`) at the pin.
+
+    A pin that carries rows of its own for the recipe was queued as a run of them. Whether or not
+    the recipe has a validator, it is signalled only while the default branch still has a row for
+    the recipe and every such row is one the pin carries: an older pin stays signallable after
+    unrelated pushes, never after its row was changed or removed.
     """
+    carried = queue_rows(cwd, pin, recipe)
+    if carried:
+        current = queue_rows(cwd, queue_at, recipe)
+        if not current:
+            return f"{recipe} has no queue row on the default branch any more; {pin[:12]} queued one, so nothing is signalled"
+        for args in current:
+            if args not in carried:
+                return (
+                    f"{recipe} at {pin[:12]} does not carry the default branch's queue row "
+                    f"{','.join(args) or '(no arguments)'}; signal a commit that carries the queue rows "
+                    "(the queue-row merge, not the tag commit)"
+                )
     rows = queue_args(cwd, queue_at, recipe) or [[]]
     for args in rows:
         problem = refusal(cwd, pin, recipe, args, read_checks)

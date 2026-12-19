@@ -701,6 +701,9 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
         stats = {}
         e.mine_work(candidates, unmined, deltas, blobs, cards, stats)
         e.refine_fingerprints(candidates, blobs, read)
+        all_claims = {p: tomllib.loads(read(p)) for p in sorted(blobs)
+                      if p.startswith("frontier/claims/") and p.endswith(".toml")}
+        e.add_research_intent(candidates, stats, all_claims, blobs, read, posts)
         receipts = {}
         for key in candidates:
             path = e.receipt_path(key)
@@ -1106,3 +1109,46 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResearchIntentIntegrationTests(unittest.TestCase):
+    """The research-intent candidate rides the ordinary editorial reservation and receipt."""
+
+    def setUp(self):
+        self.purpose = "docs/journal/2026-11-30-programme.md"
+        self.card_path = "frontier/claims/prog.toml"
+        self.claims = {self.card_path: {"id": "prog", "programme": True, "status": "open",
+                                        "question": "q", "premises": [self.purpose]},
+                       "frontier/claims/lone.toml": {"id": "lone", "programme": True,
+                                                      "status": "open", "premises": []}}
+        self.text = {self.purpose: "Purpose.", "docs/site/blog/2026-12-01-p.md": "no citation"}
+        self.blobs = {**{p: "x" for p in self.text}, **{p: "y" for p in self.claims}}
+        self.posts = {"docs/site/blog/2026-12-01-p.md": "x"}
+
+    def build(self, read=None):
+        stats = {}
+        cands = e.add_research_intent({}, stats, self.claims, self.blobs,
+                                      read or self.text.__getitem__, self.posts)
+        return cands, stats
+
+    def test_candidate_states_dispatch_through_coverage_state(self):
+        cands, stats = self.build()
+        self.assertEqual(stats["research_intent_unrecorded"], ["lone"])
+        (key, c), = cands.items()
+        self.assertEqual(e.coverage_state(c, None, {}, "tree", [])[0], "check")
+        r = {"topic": key, "kind": "research-intent", "evidence_fingerprint": c["evidence_fingerprint"],
+             "inputs": c["inputs"], "disposition": "drift", "reason": "proxy replaced purpose",
+             "remedy": "renew valuation"}
+        self.assertEqual(e.coverage_state(c, r, {}, "tree", [])[0], "finding")
+        self.assertEqual(e.assessment_state(c, r, {}, "tree", [])[0], "finding")
+        self.assertTrue(e.valid_receipt(c, r))
+        lines = e.format_intent("check", key, c)
+        self.assertTrue(any(f"editorial_pressure.py take {key}" in x for x in lines))
+        self.assertTrue(any("exposition gap" in x for x in lines))
+
+    def test_projection_failure_is_unknown_not_absence(self):
+        def broken(path):
+            raise OSError("object store unavailable")
+        cands, stats = self.build(broken)
+        self.assertEqual(cands, {})
+        self.assertIn("object store unavailable", stats["research_intent_error"])

@@ -1,0 +1,36 @@
+id = "core-projector"
+title = "Core projector: loop extraction, llvm-mca/uiCA core model, assembly hazard check and a core-plus-memory per-stage estimate, added to research/projectors"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+owned_paths = ["research/projectors/", "research/explorations/core-projector/", "docs/journal/2026-12-19-core-projector.md"]
+mechanisms = ["core-projector"]
+needs_louis = """
+Proposal, not added: a non-gating CI job that runs research/projectors/tools/hot_loop_audit.py on PRs touching src/ and posts its per-function table (spills, calls in loops, partial store forwards, reloads; base vs head) as one updated PR comment. Cost: one extra release build of examples/bzcat at base and head plus llvm-mca and objdump (LLVM 18 on the runner), a few minutes; no timing, no gate, no failure status. Recommendation: adopt it as advisory and comment-only, posting only when a row changes between base and head, because the audit has no profile and counts cold-path findings fully (Huffman's 8 partial forwards are all on slow-path calls), so an unconditional table would be noise and a gate would be wrong. Decision needed: whether a bot comment on src/ PRs is wanted at all.
+"""
+question = """
+Owner direction, 19 December 2026: add a core projector to the performance interface, so it can see inside the CPU core as well as memory. Research tooling only: no src/ changes and no production gates.
+
+Background: research/projectors and research/distillate model memory (footprint, cache, latency, and a compute projector driven by instruction counts). They could not explain why the elimination step was slow; docs/journal/2026-12-19-elimination-chain.md found the cause by reading the compiled assembly and running llvm-mca (register spills forced by a cold memmove path inlined into the hot loop; a 16-bit store followed by a 32-bit load of the same word; loop state reloaded from memory every iteration). Fixing them made the step 28-31% faster. That analysis should be a standing part of the toolkit.
+
+Build, in research/projectors, keeping the crate free of mibz2 imports; inputs are a compiled binary and a list of function symbols:
+1. Loop extraction: disassemble each named function, find its innermost hot loops (backward branches), emit each loop body as an llvm-mca input region; an explicit address range overrides.
+2. Core model: llvm-mca with bottleneck analysis for a stated CPU model (skylake for the i9-10900K's Comet Lake cores); uiCA too if available. Per loop: cycles per iteration, the bottleneck resource (ports, dependency chain or front end), the critical dependency chain. Record the modelling assumptions (L1 hits; aliasing only when asked).
+3. Assembly check per loop, each finding with instruction addresses: stack-pointer loads and stores (spills); calls or inlined cold paths inside the loop; narrow stores followed in the same or next iteration by a wider overlapping load (partial store-forwarding hazards); values stored and reloaded across iterations.
+4. Combination: join core cycles per iteration with the memory projectors' stall estimates for the same stage (from a distillate log) into a per-stage time estimate stating which side dominates.
+
+Validate: retrospective on research/elimination-chain (A, B, V1, V3, V6: flag 89/54/26 stack references, the 16/32-bit forwarding hazard in A and B but not V6, the inlined memmove path; rank the variants in the measured order; report the cycle-estimate gap and whether the memory side closes it). Out of sample: for hot-loop sweep (#3715) loops whose variants are on origin before their timings, freeze the predicted ranking in a commit, then compare. Calibration: once bench-stage-counters-i9 is read back, compare per-stage cycles and IPC.
+
+Regression check: a script that runs the assembly check over the shipped decoder's hot loops and prints a per-function table (spills, cold calls, forwarding hazards), runnable on any commit. A non-gating CI job posting it on PRs touching src/ is proposed in needs_louis, not added.
+"""
+why = """
+The memory projectors are blind to the core: the elimination step's 28-31% came from spills, a partial store-forward and reloaded loop state, none of which appear in an access log or an instruction count. Making the compiled-loop audit a standing, mibz2-free projector lets every later screen see core-side hazards before timing, and lets a stage estimate say whether the core or memory dominates.
+"""
+stop_test = """
+Frozen here. Research tooling only: no src/ changes, no production gates, no i9 spend under this claim (calibration reads back existing bench-stage-counters-i9 evidence only). Out-of-sample rankings are committed before the corresponding timings are read; no projector revision after a miss is called a prediction. The hot-loop sweep sessions are neither coordinated with nor delayed; only what they have pushed is read. Differences inside the projectors' stated 8.5% resolution are not ranked. If loop extraction cannot recover the elimination loop from the compiled binary, or the assembly check misses any of the three named hazards on A/B, stop and write up why. Commits as Louis Maddox <louismmx@gmail.com>, author and committer, with no AI attribution.
+"""
+done_when = "research/projectors holds the core projector (loop extraction, llvm-mca/uiCA model, assembly check, core+memory combination) with README coverage of inputs, assumptions and limits; a regression-check script prints the shipped decoder's per-function hazard table; docs/journal/2026-12-19-core-projector.md reports the retrospective, out-of-sample and i9 calibration scores (or their exact pending dependency); the CI-job proposal sits in needs_louis with a recommendation; a delta."
+premises = ["docs/journal/2026-12-19-elimination-chain.md", "research/projectors/README.md", "research/distillate/README.md", "frontier/claims/stage-counters-i9.toml", "frontier/claims/hot-loop-chain-spelling.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/3715", "https://github.com/lmmx/mibz2/pull/3707"]

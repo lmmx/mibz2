@@ -13,7 +13,7 @@ post = "docs/site/blog/2026-12-18-performance-interface-and-ideation.md"
 drafted_by = "claude"
 reviewed_by = ""
 news_kind = "methodology"
-news = "mibz2 now screens ideas for speed against recorded cache distillates before building them, which has made rejecting ideas far cheaper but has not yet improved the ideas themselves."
+news = "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost."
 evidence = [
   "docs/journal/2026-12-18-performance-interface-and-ideation.md",
   "docs/journal/2026-12-18-neon-projected-ideas.md",

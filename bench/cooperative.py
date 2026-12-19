@@ -90,6 +90,15 @@ def measure_module():
         raise ValueError(f"measure plans need bench/coop_measure.py: {exc}") from None
 
 
+def kernel_bench_module():
+    """bench/coop_kernel_bench.py (i9-kernel-bench); COOP_KERNEL_BENCH_MODULE for fixtures."""
+    path = os.environ.get("COOP_KERNEL_BENCH_MODULE") or HERE / "coop_kernel_bench.py"
+    try:
+        return _load("coop_kernel_bench", path)
+    except ValueError as exc:
+        raise ValueError(f"kernel_bench plans need bench/coop_kernel_bench.py: {exc}") from None
+
+
 def housing():
     """The housing container link in housed mode, else None."""
     staging = os.environ.get("WORKSTATION_HOUSING_STAGING")
@@ -170,12 +179,19 @@ def validate(plan, housed=None):
         errs = lifecycle().validate_registration(plan)
         if errs:
             raise ValueError("invalid registration: " + "; ".join(errs))
-        if ("measure" in plan) == ("commands" in plan):
-            raise ValueError("a schema 2 plan registers exactly one of commands or measure")
+        modes = sum(k in plan for k in ("commands", "measure", "kernel_bench"))
+        if modes != 1:
+            raise ValueError(
+                "a schema 2 plan registers exactly one of commands, measure or kernel_bench"
+            )
         if "commands" in plan:
             _validate_commands(plan, legacy=False)
-        else:
+        elif "measure" in plan:
             measure_module()
+        else:
+            kerrs = kernel_bench_module().validate_kernel_bench(plan)
+            if kerrs:
+                raise ValueError("invalid kernel_bench: " + "; ".join(kerrs))
     for name, expected in plan.get("files", {}).items():
         if digest(pin_bytes(name, housed)) != expected:
             raise ValueError(f"changed input/build: {name}")
@@ -193,7 +209,7 @@ def records(state, plan, identity):
         row = json.loads(raw)
         if row["identity"] != identity or row["index"] != i:
             raise ValueError("mixed identity or incomplete balanced unit")
-        if "measure" in plan:
+        if "measure" in plan or "kernel_bench" in plan:
             if not isinstance(row.get("samples"), list) or not row["samples"]:
                 raise ValueError("incomplete balanced unit")
         else:
@@ -229,6 +245,8 @@ def verify(state, plan, identity):
         raise ValueError("a batch overran batch_seconds: partial evidence only")
     if "measure" in plan:
         measure_module().verify_grid(plan, rows)
+    elif "kernel_bench" in plan:
+        kernel_bench_module().verify_grid(plan, rows)
     return rows
 
 
@@ -353,6 +371,12 @@ def measure(plan, index, spent, started, housed=None, plan_path=None):
             raise ValueError("cumulative budget exhausted")
         out = measure_module().measure_batch(plan, index, remaining)
         return out["samples"], out.get("machine")
+    if "kernel_bench" in plan:
+        remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
+        if remaining <= 0:
+            raise ValueError("cumulative budget exhausted")
+        out = kernel_bench_module().measure_batch(plan, index, remaining)
+        return out["samples"], out.get("machine")
 
     def run(arm):
         remaining = plan["budget_seconds"] - spent - (time.monotonic() - started)
@@ -436,12 +460,13 @@ def step(plan_path, state, pin, publish=True, attempt=None):
                 f"{archived} batch(es) of {attempt} are archived but {len(rows)} are local: "
                 "recover (--recover) or publish them; never measure again"
             )
-    if "measure" in plan:
+    if "measure" in plan or "kernel_bench" in plan:
         # build the harness from this checkout (the dispatched pin) before measuring; a failed
         # build ends the step before the batch is in flight, so nothing is half-measured, and
         # the batch stays resumable (at batch 0 as at any later batch): a transient build
         # failure is retried by a later step, never measured as anything
-        prepare = getattr(measure_module(), "prepare_batch", None)  # (a fixture may have none)
+        mod = measure_module() if "measure" in plan else kernel_bench_module()
+        prepare = getattr(mod, "prepare_batch", None)  # (a fixture may have none)
         if housed is not None:  # the pin's own procedure decides, inside the container
             prepare = lambda plan: housed.prepare(relative_plan(plan_path), registration_digest(plan))  # noqa: E731
         if prepare is not None:

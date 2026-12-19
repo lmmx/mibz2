@@ -1,0 +1,12 @@
+arm	thin_path_lines	rsp_refs
+A	15	0
+C	17	1
+V1	16	1
+V2	16	1
+V3	14	1
+V4	16	1
+V11	15	1
+V12	16	1
+V13	16	0
+V14	15	0
+V16	15	0

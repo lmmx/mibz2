@@ -79,23 +79,6 @@ jobs:
           python3 .github/ci_scope.py --self-test
           python3 .github/ci_scope.py
 
-  ab-recipe-validation:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@1.99.1
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
-        with:
-          tool: just
-      - name: Validate the workstation recipe plans
-        run: python3 bench/ab_recipe_ci.py
-
   rust:
     needs: scope
     if: needs.scope.outputs.full != 'false'

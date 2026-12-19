@@ -41,7 +41,10 @@ schema 2 and add, frozen before any batch (`validate_registration`):
 - `batch_seconds`: the registered bound on one uninterrupted batch (at most 1800), alongside the
   cumulative `budget_seconds`; optional `investigation_budget_seconds` (constant across the
   investigation's experiments);
-- either schema-1 `commands`/`stdout_sha256`, or `measure` (§7) for real decoder comparisons.
+- either schema-1 `commands`/`stdout_sha256`, `measure` (§7) for real decoder comparisons, or
+  `kernel_bench` (`bench/coop_kernel_bench.py`) for standing copied-kernel variant screens
+  (frozen `question` + `decision_rule`, `default` + `jcc32` builds, 233 Open Wikidata exactness,
+  paired medians vs verbatim copy, per-variant hardware counters).
 
 The registration digest is sha256 of the canonical (key-sorted) JSON. Any change is a new
 experiment. Because the digest ignores object key order, any order that matters to execution or

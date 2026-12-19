@@ -1,0 +1,15 @@
+arm	symbol	insns	frame_bytes	rsp_refs	calls	vzeroupper
+A	p1_screen::verbatim::process_chunk_slot8_avx2::<true, true>	127	72	44	2	3
+C	p1_screen::variants::chunk::<0, true, true>	126	56	32	2	3
+V1	p1_screen::variants::chunk::<1, true, true>	121	88	35	2	3
+V2	p1_screen::variants::chunk::<3, true, true>	143	88	33	2	3
+V5	p1_screen::variants::chunk::<5, true, true>	235	120	54	4	5
+V6	p1_screen::variants::chunk::<13, true, true>	348	136	84	6	7
+D16	p1_screen::variants::chunk::<21, true, true>	257	120	54	4	5
+V3=V7(ICF)	p1_screen::variants::chunk::<36, true, true>	226	72	46	4	5
+V4=V8(ICF)	p1_screen::variants::chunk::<39, true, true>	254	120	55	4	5
+V11	p1_screen::variants::chunk::<132, true, true>	243	72	51	4	5
+V12	p1_screen::variants::chunk::<135, true, true>	240	104	52	4	5
+V13	p1_screen::variants::chunk::<128, true, true>	123	56	33	2	3
+V14	p1_screen::variants::chunk_p::<0, true, true>	226	104	44	4	5
+V16	p1_screen::variants::chunk_p::<1, true, true>	244	136	48	4	5

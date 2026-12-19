@@ -1,0 +1,353 @@
+#### A
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1427 from a profile, the rest static
+
+function <icr3_elim_screen::a::Elim>::eliminate
+  471 insns, frame 184 B, rsp refs 89 (60 loads, 29 stores), calls 24, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 2.5914e8, 5.5610e5 a call over 466 calls
+
+  loop 0 header 22310 [22310..228ae], 326 body insns, 32 paths (11% of trips on paths with calls)
+    estimate 48.5 cycles/iter = max(llvm-mca 38.8 [alias 126.0], interval 48.5); recurrence 12.3, of which mispredicts 14.7 (0.889/iter); 132.9 insns/iter, IPC 3.36, Block RThroughput 1080.5/32 trips
+    bottleneck: branch mispredicts and their resolution (0.89/iter; +14.7 cycles/iter)
+    profile: 5337940 trips, so 2.591e8 cycles in this loop
+    llvm-mca pressure: resources 12.2%, data dependencies 31.8% (registers 31.8%, memory 0.0%); top resource SKLPort0
+    spills: 52 rsp loads [22439 22452 22472 2248c 224b1 224bd 224d2 224da 224ed 224fd 22502 2250b 22510 2251c 22529 2258b 22593 225b2 225d6 2262f 22640 22648 2264f 2266c 2267a 22683 2269e 226b6 226c7 226e2 226ed 226f5 22710 2271b 22723 22741 22753 22774 22779 2277e 22790 227a3 227bd 227c2 227cb 227e3 227ef 227f8 2283e 22847 2286b 22881], 21 rsp stores [223c0 223d5 223dd 223f6 22405 2240d 22421 2249b 224c8 224cd 224f8 22506 22521 22662 22667 22671 226bf 2274e 2275b 22760 227f4]
+    calls in loop: 2276e QWORD PTR [rip+0x4882c]; 227b7 QWORD PTR [rip+0x487e3]
+    partial store forwarding (narrow store, wider load): 3
+      store 22598 (2B) -> load 2257f (4B), next iteration x22
+      store 22598 (2B) -> load 225c6 (4B), same iteration x57
+      store 2284c (2B) -> load 22831 (4B), next iteration x41
+    stored and reloaded: 50
+      store 223c0 (8B) -> load 2258b (4B), same iteration, stack x102
+      store 223c0 (8B) -> load 22847 (8B), same iteration, stack x90
+      store 223d5 (8B) -> load 2262f (8B), same iteration, stack x45
+      store 223dd (8B) -> load 22593 (8B), same iteration, stack x102
+      store 223dd (8B) -> load 2283e (4B), same iteration, stack x90
+      store 223f6 (8B) -> load 2286b (8B), same iteration, stack x90
+      store 22405 (8B) -> load 225b2 (8B), same iteration, stack x102
+      store 2240d (8B) -> load 225d6 (8B), same iteration, stack x57
+      store 2240d (8B) -> load 22881 (8B), same iteration, stack x135
+      store 22421 (8B) -> load 227f8 (8B), same iteration, stack x149
+      store 2249b (8B) -> load 2250b (8B), same iteration, stack x42
+      store 2249b (8B) -> load 2267a (8B), same iteration, stack x98
+      store 2249b (8B) -> load 226f5 (8B), same iteration, stack x89
+      store 224c8 (8B) -> load 22510 (8B), same iteration, stack x42
+      store 224c8 (8B) -> load 2251c (8B), same iteration, stack x42
+      store 224cd (8B) -> load 227cb (8B), same iteration, stack x42
+      store 224f8 (8B) -> load 2269e (8B), same iteration, stack x15
+      store 224f8 (8B) -> load 22779 (8B), same iteration, stack x27
+      store 22506 (8B) -> load 227ef (8B), same iteration, stack x42
+      store 22521 (8B) -> load 226c7 (8B), same iteration, stack x15
+      store 22521 (8B) -> load 226ed (8B), same iteration, stack x15
+      store 22521 (8B) -> load 22741 (8B), same iteration, stack x27
+      store 22521 (8B) -> load 227e3 (8B), same iteration, stack x15
+      store 22577 (4B) -> load 22559 (2B), next iteration x101
+    possible partial forwarding (same field, unproven element): 24
+      store 22518 (4B) -> load 226bb (16B), same iteration x15
+      store 22518 (4B) -> load 226bb (16B), next iteration x66
+      store 2257b (2B) -> load 2257f (4B), same iteration x102
+      store 2257b (2B) -> load 2257f (4B), next iteration x422
+      store 22598 (2B) -> load 2257f (4B), next iteration x430
+      store 225ad (2B) -> load 22342 (4B), next iteration x655
+      store 225ad (2B) -> load 22346 (4B), next iteration x883
+      store 225ad (2B) -> load 223f2 (4B), next iteration x1186
+      store 225ad (2B) -> load 223fe (4B), next iteration x1185
+      store 225ad (2B) -> load 2257f (4B), next iteration x454
+      store 225ad (2B) -> load 225c6 (4B), same iteration x57
+      store 225ad (2B) -> load 22831 (4B), next iteration x317
+      store 225e6 (2B) -> load 2257f (4B), next iteration x262
+      store 225fd (2B) -> load 22342 (4B), next iteration x400
+      store 225fd (2B) -> load 22346 (4B), next iteration x488
+      store 225fd (2B) -> load 223f2 (4B), next iteration x660
+      store 225fd (2B) -> load 223fe (4B), next iteration x659
+      store 225fd (2B) -> load 2257f (4B), next iteration x263
+      store 225fd (2B) -> load 22831 (4B), next iteration x182
+      store 22622 (2B) -> load 22831 (4B), next iteration x182
+      store 2282c (2B) -> load 22831 (4B), same iteration x90
+      store 2282c (2B) -> load 22831 (4B), next iteration x216
+      store 2284c (2B) -> load 22831 (4B), next iteration x217
+      store 22866 (2B) -> load 22831 (4B), next iteration x260
+    critical chain (last iterations, recurrence model):
+         22809  load            + 5.0  movzx r10d,WORD PTR [r14+r9*4+0x4]
+         2282c  reg             + 1.0  mov WORD PTR [r14+0x4],r10w
+         22328  store-forward   + 5.0  movzx edx,WORD PTR [r14+0x4]
+         2232d  addr            + 1.0  lea r9d,[rdx*4+0x0]
+         22598  addr            + 1.0  mov WORD PTR [r14+r9*4+0x2],r10w
+         225c6  failed-forward  +16.0  mov ecx,DWORD PTR [r14+r9*4]
+         225ec  reg             + 1.0  mov edi,ecx
+         225ee  reg             + 1.0  shr edi,0xe
+         225f1  reg             + 1.0  and edi,0xfffffffc
+         225fd  addr            + 1.0  mov WORD PTR [r14+rdi*4],cx
+    llvm-mca critical sequence (indices into the mixed region): 1402:REGISTER dependency:  edx; 1403:REGISTER dependency:  r9d; 1404:REGISTER dependency:  rdi; 1417:RESOURCE interference:  SKLPort5 [ probability: 100% ]; 1418:REGISTER dependency:  rax; 1423:RESOURCE interference:  SKLPort5 [ probability: 100% ]; 1429:REGISTER dependency:  r8; 1438:RESOURCE interference:  SKLPort2 [ probability: 100% ]
+#### A, static (no profile)
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+function <icr3_elim_screen::a::Elim>::eliminate
+    estimate 21.1 cycles/iter = max(llvm-mca 20.0 [alias 69.5], interval 21.1); recurrence 8.7, mispredicts not modelled (no profile); 80.8 insns/iter, IPC 3.92, Block RThroughput 636.5/32 trips
+    bottleneck: front end / dispatch width (interval model)
+#### A, store-forwarding penalty 0
+  predicted cycles in its loops (profile trips x estimate): 2.5797e8, 5.5359e5 a call over 466 calls
+    estimate 48.3 cycles/iter = max(llvm-mca 38.8 [alias 126.0], interval 48.3); recurrence 12.1, of which mispredicts 14.7 (0.889/iter); 132.9 insns/iter, IPC 3.36, Block RThroughput 1080.5/32 trips
+#### B
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1427 from a profile, the rest static
+
+function <icr3_elim_screen::b::Elim>::eliminate
+  239 insns, frame 152 B, rsp refs 54 (34 loads, 20 stores), calls 2, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 1.7398e8, 3.7336e5 a call over 466 calls
+
+  loop 0 header 233d0 [233d0..23727], 201 body insns, 32 paths (11% of trips on paths with calls)
+    estimate 32.6 cycles/iter = max(llvm-mca 27.2 [alias 86.6], interval 32.6); recurrence 14.6, of which mispredicts 11.1 (0.678/iter); 84.5 insns/iter, IPC 3.05, Block RThroughput 692.3/32 trips
+    bottleneck: branch mispredicts and their resolution (0.68/iter; +11.1 cycles/iter)
+    profile: 5337940 trips, so 1.740e8 cycles in this loop
+    llvm-mca pressure: resources 19.9%, data dependencies 34.2% (registers 34.2%, memory 0.0%); top resource SKLPort4
+    spills: 30 rsp loads [2347e 23499 234a0 234d1 234dc 234ed 234f9 2359d 235a6 235c0 235c7 235d4 235e7 235f4 23603 23608 23627 23635 23666 2366b 2366f 23674 23679 23684 23689 2368e 23693 236b1 236bb 2370f], 14 rsp stores [23440 23466 234a9 234cc 235bb 23611 2363d 23642 23647 2364c 23651 23656 2365b 236b6]
+    calls in loop: 23660 QWORD PTR [rip+0x4793a]; 2367e QWORD PTR [rip+0x4791c]
+    partial store forwarding (narrow store, wider load): 6
+      store 23534 (2B) -> load 23524 (4B), next iteration x101
+      store 23551 (2B) -> load 2356a (4B), same iteration x57
+      store 23592 (2B) -> load 23587 (4B), next iteration x21
+      store 23592 (2B) -> load 236d0 (4B), next iteration x35
+      store 236de (2B) -> load 23587 (4B), next iteration x36
+      store 236de (2B) -> load 236d0 (4B), next iteration x54
+    stored and reloaded: 25
+      store 23440 (4B) -> load 2359d (4B), same iteration, stack x57
+      store 23440 (4B) -> load 235a6 (4B), same iteration, stack x45
+      store 23440 (4B) -> load 2370f (4B), same iteration, stack x90
+      store 23466 (8B) -> load 235d4 (8B), same iteration, stack x9
+      store 23466 (8B) -> load 236bb (8B), same iteration, stack x140
+      store 234a9 (8B) -> load 23603 (8B), same iteration, stack x89
+      store 234a9 (8B) -> load 23666 (8B), same iteration, stack x51
+      store 234cc (8B) -> load 236b1 (8B), same iteration, stack x42
+      store 2353b (2B) -> load 233d0 (2B), next iteration x190
+      store 23551 (2B) -> load 2353f (2B), next iteration x22
+      store 23599 (2B) -> load 233d5 (2B), next iteration x76
+      store 235ad (4B) -> load 233f2 (4B), next iteration x45
+      store 235bb (8B) -> load 236b1 (8B), same iteration, stack x98
+      store 23611 (16B) -> load 23627 (16B), same iteration, stack x89
+      store 2363d (8B) -> load 2366f (8B), same iteration, stack x51
+      store 23642 (8B) -> load 23693 (8B), same iteration, stack x51
+      store 23647 (8B) -> load 23689 (8B), same iteration, stack x51
+      store 2364c (8B) -> load 23684 (8B), same iteration, stack x51
+      store 23651 (8B) -> load 2368e (8B), same iteration, stack x51
+      store 23656 (8B) -> load 23674 (8B), same iteration, stack x51
+      store 2365b (8B) -> load 23679 (8B), same iteration, stack x51
+      store 236b6 (8B) -> load 23499 (8B), next iteration, stack x148
+      store 236e5 (2B) -> load 233d5 (2B), next iteration x115
+      store 236fb (2B) -> load 236e9 (2B), next iteration x41
+    possible partial forwarding (same field, unproven element): 27
+      store 234f1 (4B) -> load 2360c (16B), same iteration x15
+      store 234f1 (4B) -> load 2360c (16B), next iteration x74
+      store 2353b (2B) -> load 23524 (4B), next iteration x101
+      store 23545 (2B) -> load 23524 (4B), next iteration x101
+      store 2354b (2B) -> load 23524 (4B), next iteration x101
+      store 23551 (2B) -> load 23524 (4B), next iteration x101
+      store 2355a (2B) -> load 23524 (4B), next iteration x101
+      store 2355a (2B) -> load 2356a (4B), same iteration x57
+      store 2357a (2B) -> load 23524 (4B), next iteration x56
+      store 23582 (2B) -> load 233e8 (4B), next iteration x487
+      store 23582 (2B) -> load 233f2 (4B), next iteration x640
+      store 23582 (2B) -> load 2344c (4B), next iteration x855
+      store 23582 (2B) -> load 23450 (4B), next iteration x855
+      store 23582 (2B) -> load 23524 (4B), next iteration x56
+      store 23582 (2B) -> load 23587 (4B), same iteration x57
+      store 23599 (2B) -> load 23587 (4B), next iteration x21
+      store 23599 (2B) -> load 236d0 (4B), next iteration x35
+      store 236e5 (2B) -> load 23587 (4B), next iteration x36
+      store 236e5 (2B) -> load 236d0 (4B), next iteration x54
+      store 236ef (2B) -> load 23587 (4B), next iteration x36
+      store 236ef (2B) -> load 236d0 (4B), next iteration x54
+      store 236f5 (2B) -> load 23587 (4B), next iteration x36
+      store 236f5 (2B) -> load 236d0 (4B), next iteration x54
+      store 236fb (2B) -> load 23587 (4B), next iteration x36
+    critical chain (last iterations, recurrence model):
+         236d0  failed-forward  + 5.0  mov edx,DWORD PTR [rbp+r9*4+0x4]
+         236e5  reg             + 1.0  mov WORD PTR [rbp+0x4],dx
+         233d5  store-forward   + 5.0  movzx r14d,WORD PTR [rbp+0x4]
+         23444  addr            + 1.0  lea r9d,[r14*4+0x0]
+         23528  reg             + 1.0  mov r8,r9
+         23551  addr            + 1.0  mov WORD PTR [rbp+r8*4+0x2],r12w
+         2356a  failed-forward  +16.0  mov ecx,DWORD PTR [rbp+r8*4+0x0]
+         2356f  reg             + 1.0  mov edx,ecx
+         23571  reg             + 1.0  shr edx,0x10
+         2357f  reg             + 1.0  shl edx,0x4
+         23582  addr            + 1.0  mov WORD PTR [rbp+rdx*1+0x0],cx
+    llvm-mca critical sequence (indices into the mixed region): 998:RESOURCE interference:  SKLPort3 [ probability: 100% ]; 1004:RESOURCE interference:  SKLPort3 [ probability: 100% ]; 1016:RESOURCE interference:  SKLPort2 [ probability: 100% ]; 1043:RESOURCE interference:  SKLPort2 [ probability: 100% ]; 1046:REGISTER dependency:  r12d; 1047:REGISTER dependency:  eax; 1048:REGISTER dependency:  eax; 1052:REGISTER dependency:  ebx
+#### B, static (no profile)
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+function <icr3_elim_screen::b::Elim>::eliminate
+    estimate 14.4 cycles/iter = max(llvm-mca 13.5 [alias 45.7], interval 14.4); recurrence 12.1, mispredicts not modelled (no profile); 56.3 insns/iter, IPC 3.95, Block RThroughput 429.0/32 trips
+    bottleneck: dependency chain (registers)
+#### B, store-forwarding penalty 0
+  predicted cycles in its loops (profile trips x estimate): 1.7273e8, 3.7067e5 a call over 466 calls
+    estimate 32.4 cycles/iter = max(llvm-mca 27.2 [alias 86.6], interval 32.4); recurrence 10.0, of which mispredicts 11.1 (0.678/iter); 84.5 insns/iter, IPC 3.05, Block RThroughput 692.3/32 trips
+#### V1
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1427 from a profile, the rest static
+
+function <icr3_elim_screen::v::Elim>::eliminate_v1
+  196 insns, frame 120 B, rsp refs 27 (15 loads, 11 stores), calls 1, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 1.5563e8, 3.3398e5 a call over 466 calls
+
+  loop 0 header 237a0 [237a0..239ff], 142 body insns, 16 paths (21% of trips on paths with calls)
+    estimate 29.2 cycles/iter = max(llvm-mca 25.0 [alias 56.0], interval 29.2); recurrence 11.2, of which mispredicts 11.5 (0.674/iter); 70.2 insns/iter, IPC 2.78, Block RThroughput 585.3/32 trips
+    bottleneck: branch mispredicts and their resolution (0.67/iter; +11.5 cycles/iter)
+    profile: 5337940 trips, so 1.556e8 cycles in this loop
+    llvm-mca pressure: resources 19.3%, data dependencies 31.0% (registers 31.0%, memory 0.0%); top resource SKLPort4
+    spills: 10 rsp loads [23869 23872 2388d 238aa 238bd 238c2 238c7 239d0 239f5 239fa], 7 rsp stores [2383b 23840 23845 23888 23897 239e2 239eb]
+    calls in loop: 239f0 icr3_elim_screen::v::Tape>::put_slow
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 15
+      store 237e4 (2B) -> load 237a0 (2B), next iteration x3
+      store 237fc (2B) -> load 237a5 (2B), next iteration x53
+      store 2383b (8B) -> load 238c7 (8B), same iteration, stack x83
+      store 23840 (4B) -> load 238c2 (4B), same iteration, stack x83
+      store 23845 (8B) -> load 238bd (8B), same iteration, stack x83
+      store 23888 (8B) -> load 23869 (8B), next iteration, stack x65
+      store 23897 (16B) -> load 238aa (16B), same iteration, stack x51
+      store 238e4 (2B) -> load 237a5 (2B), next iteration x74
+      store 2390f (2B) -> load 238f0 (2B), next iteration x21
+      store 23926 (4B) -> load 237b2 (4B), next iteration x56
+      store 23957 (2B) -> load 237a0 (2B), next iteration x123
+      store 2397d (2B) -> load 23962 (2B), next iteration x16
+      store 239bf (4B) -> load 237bd (4B), next iteration x31
+      store 239e2 (8B) -> load 239fa (8B), same iteration, stack x32
+      store 239eb (8B) -> load 239f5 (8B), same iteration, stack x32
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+         237bd  load            + 5.0  mov r14d,DWORD PTR [r12+rbx*1+0x8]
+         237c2  reg             + 1.0  cmp r14d,r13d
+         237c8  flags           + 1.0  cmovb r10d,r14d
+         23840  reg             + 1.0  mov DWORD PTR [rsp+0xc],r10d
+         238c2  store-forward   + 5.0  mov r10d,DWORD PTR [rsp+0xc]
+         239bc  reg             + 1.0  sub r14d,r10d
+         239bf  reg             + 1.0  mov DWORD PTR [r12+rbx*1+0x8],r14d
+         237bd  store-forward   + 5.0  mov r14d,DWORD PTR [r12+rbx*1+0x8]
+         237c2  reg             + 1.0  cmp r14d,r13d
+         237c8  flags           + 1.0  cmovb r10d,r14d
+         23840  reg             + 1.0  mov DWORD PTR [rsp+0xc],r10d
+         238c2  store-forward   + 5.0  mov r10d,DWORD PTR [rsp+0xc]
+         23802  reg             + 1.0  sub ebp,r10d
+         23808  reg             + 1.0  test ebp,ebp
+    llvm-mca critical sequence (indices into the mixed region): 0:RESOURCE interference:  SKLPort2 [ probability: 95% ]; 2:REGISTER dependency:  r8d; 3:REGISTER dependency:  r15d; 4:REGISTER dependency:  r15d; 7:RESOURCE interference:  SKLPort2 [ probability: 95% ]; 13:RESOURCE interference:  SKLPort2 [ probability: 100% ]; 14:RESOURCE interference:  SKLPort3 [ probability: 100% ]; 17:REGISTER dependency:  eax
+#### V1, static (no profile)
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+function <icr3_elim_screen::v::Elim>::eliminate_v1
+    estimate 21.4 cycles/iter = max(llvm-mca 21.4 [alias 42.9], interval 14.3); recurrence 8.7, mispredicts not modelled (no profile); 56.7 insns/iter, IPC 2.62, Block RThroughput 473.8/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+#### V1, store-forwarding penalty 0
+  predicted cycles in its loops (profile trips x estimate): 1.5563e8, 3.3398e5 a call over 466 calls
+    estimate 29.2 cycles/iter = max(llvm-mca 25.0 [alias 56.0], interval 29.2); recurrence 11.2, of which mispredicts 11.5 (0.674/iter); 70.2 insns/iter, IPC 2.78, Block RThroughput 585.3/32 trips
+#### V3
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1427 from a profile, the rest static
+
+function <icr3_elim_screen::v::Elim>::eliminate_v3
+  377 insns, frame 120 B, rsp refs 79 (43 loads, 32 stores), calls 4, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 1.6022e8, 3.4382e5 a call over 466 calls
+
+  loop 0 header 23e00 [23e00..24310], 301 body insns, 32 paths (21% of trips on paths with calls)
+    estimate 30.0 cycles/iter = max(llvm-mca 24.4 [alias 46.8], interval 30.0); recurrence 7.9, of which mispredicts 12.6 (0.773/iter); 68.0 insns/iter, IPC 2.72, Block RThroughput 556.8/32 trips
+    bottleneck: branch mispredicts and their resolution (0.77/iter; +12.6 cycles/iter)
+    profile: 5337940 trips, so 1.602e8 cycles in this loop
+    llvm-mca pressure: resources 15.7%, data dependencies 29.4% (registers 29.4%, memory 0.0%); top resource SKLPort0
+    spills: 37 rsp loads [23f0d 23f16 23f36 23f51 23f63 23f68 23f6d 23f72 23f75 24041 2404a 2406a 24085 24094 24099 2409e 240a1 24177 24180 2419c 241b7 241ca 241cf 241d4 241d9 24250 24281 2429a 242b0 242ca 242cf 242d4 242d9 242ed 24301 24306 2430b], 27 rsp stores [23ed7 23edb 23ede 23ee3 23ee8 23f31 23f40 24012 24017 2401a 24039 24065 24073 2414b 2414e 24153 24158 24197 241a5 24277 24290 242ab 242b5 242ba 242e8 242f2 242f7]
+    calls in loop: 2427c icr3_elim_screen::v::Tape>::put_slow; 24295 icr3_elim_screen::v::Tape>::put_slow; 242c2 icr3_elim_screen::v::Tape>::put_slow; 242fc icr3_elim_screen::v::Tape>::put_slow
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 55
+      store 23eab (2B) -> load 23e9a (2B), next iteration x9
+      store 23eab (2B) -> load 240f7 (2B), next iteration x15
+      store 23ec0 (4B) -> load 241f5 (4B), next iteration x1
+      store 23ed7 (4B) -> load 23f75 (4B), same iteration, stack x16
+      store 23edb (4B) -> load 23f72 (4B), same iteration, stack x16
+      store 23ede (4B) -> load 23f6d (4B), same iteration, stack x16
+      store 23ee3 (4B) -> load 23f68 (4B), same iteration, stack x16
+      store 23ee8 (4B) -> load 23f63 (4B), same iteration, stack x16
+      store 23f31 (8B) -> load 23f0d (8B), next iteration, stack x1
+      store 23f31 (8B) -> load 24041 (8B), next iteration, stack x2
+      store 23f31 (8B) -> load 24177 (8B), next iteration, stack x6
+      store 23f40 (16B) -> load 23f51 (16B), same iteration, stack x7
+      store 23f79 (4B) -> load 241fa (4B), next iteration x1
+      store 23fc7 (2B) -> load 23fd3 (2B), same iteration x16
+      store 23fd9 (2B) -> load 23fba (2B), next iteration x17
+      store 23fd9 (2B) -> load 24121 (2B), next iteration x15
+      store 23fe5 (2B) -> load 23fd3 (2B), next iteration x24
+      store 23ffb (4B) -> load 240b4 (4B), same iteration x1
+      store 24012 (8B) -> load 240a1 (8B), same iteration, stack x54
+      store 24017 (4B) -> load 2409e (4B), same iteration, stack x54
+      store 2401a (4B) -> load 24094 (4B), same iteration, stack x38
+      store 2401a (4B) -> load 242d9 (4B), same iteration, stack x16
+      store 24039 (4B) -> load 24099 (4B), same iteration, stack x38
+      store 24065 (8B) -> load 23f0d (8B), next iteration, stack x3
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+         2406f  load            + 6.0  movups xmm0,XMMWORD PTR [rdi+rdx*1]
+         24073  reg             + 1.0  movaps XMMWORD PTR [rsp+0x50],xmm0
+         24085  store-forward   + 6.0  movaps xmm0,XMMWORD PTR [rsp+0x50]
+         2408a  reg             + 1.0  movups XMMWORD PTR [r15+r9*1],xmm0
+    llvm-mca critical sequence (indices into the mixed region): 264:REGISTER dependency:  flags; 277:RESOURCE interference:  SKLPort0 [ probability: 100% ]; 278:REGISTER dependency:  r15; 279:REGISTER dependency:  ecx; 280:REGISTER dependency:  r12d; 307:RESOURCE interference:  SKLPort0 [ probability: 100% ]; 309:REGISTER dependency:  ecx; 317:RESOURCE interference:  SKLPort5 [ probability: 100% ]
+#### V3, static (no profile)
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+function <icr3_elim_screen::v::Elim>::eliminate_v3
+    estimate 17.5 cycles/iter = max(llvm-mca 17.5 [alias 35.8], interval 13.9); recurrence 7.6, mispredicts not modelled (no profile); 54.1 insns/iter, IPC 3.04, Block RThroughput 446.5/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+#### V3, store-forwarding penalty 0
+  predicted cycles in its loops (profile trips x estimate): 1.6022e8, 3.4382e5 a call over 466 calls
+    estimate 30.0 cycles/iter = max(llvm-mca 24.4 [alias 46.8], interval 30.0); recurrence 7.9, of which mispredicts 12.6 (0.773/iter); 68.0 insns/iter, IPC 2.72, Block RThroughput 556.8/32 trips
+#### V6
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+# branch probabilities: 1427 from a profile, the rest static
+
+function <icr3_elim_screen::v::Elim>::eliminate_v6
+  252 insns, frame 72 B, rsp refs 26 (16 loads, 9 stores), calls 1, loops reported 1
+  predicted cycles in its loops (profile trips x estimate): 1.5551e8, 3.3371e5 a call over 466 calls
+
+  loop 0 header 25383 [25383..25694], 188 body insns, 32 paths (21% of trips on paths with calls)
+    estimate 29.1 cycles/iter = max(llvm-mca 25.5 [alias 44.3], interval 29.1); recurrence 7.0, of which mispredicts 12.6 (0.750/iter); 66.7 insns/iter, IPC 2.61, Block RThroughput 551.8/32 trips
+    bottleneck: branch mispredicts and their resolution (0.75/iter; +12.6 cycles/iter)
+    profile: 5337940 trips, so 1.555e8 cycles in this loop
+    llvm-mca pressure: resources 15.0%, data dependencies 30.3% (registers 30.3%, memory 0.0%); top resource SKLPort0
+    spills: 14 rsp loads [2543a 25458 25475 2556b 25604 25608 2561c 25654 25671 25676 25680 25685 2568a 2568f], 5 rsp stores [25401 25405 2540a 25462 25667]
+    calls in loop: 2567b icr3_elim_screen::v::Elim>::put_slow_val
+    partial store forwarding (narrow store, wider load): none
+    stored and reloaded: 39
+      store 25401 (8B) -> load 25604 (8B), same iteration, stack x51
+      store 25401 (8B) -> load 25654 (8B), same iteration, stack x141
+      store 25405 (4B) -> load 25608 (4B), same iteration, stack x51
+      store 2540a (4B) -> load 2556b (4B), same iteration, stack x34
+      store 2540a (4B) -> load 2561c (4B), same iteration, stack x22
+      store 25462 (16B) -> load 25475 (16B), same iteration, stack x81
+      store 25462 (16B) -> load 25685 (4B), next iteration, stack x50
+      store 25462 (16B) -> load 2568a (8B), next iteration, stack x50
+      store 25462 (16B) -> load 2568f (1B), next iteration, stack x50
+      store 254b6 (2B) -> load 254c2 (2B), same iteration x9
+      store 254c8 (2B) -> load 253a6 (2B), next iteration x2
+      store 254c8 (2B) -> load 254ab (2B), next iteration x9
+      store 254c8 (2B) -> load 2557f (2B), next iteration x6
+      store 254c8 (2B) -> load 25597 (2B), next iteration x2
+      store 254cd (2B) -> load 254c2 (2B), next iteration x2
+      store 254cd (2B) -> load 2559f (2B), next iteration x1
+      store 254d3 (2B) -> load 254c2 (2B), next iteration x10
+      store 254d3 (2B) -> load 2559f (2B), next iteration x15
+      store 254e5 (2B) -> load 25597 (2B), next iteration x1
+      store 254ea (4B) -> load 25561 (4B), next iteration x2
+      store 254ea (4B) -> load 2564c (4B), next iteration x2
+      store 254ef (4B) -> load 25566 (4B), next iteration x2
+      store 254ef (4B) -> load 25650 (4B), next iteration x2
+      store 25521 (2B) -> load 2552d (2B), same iteration x8
+    possible partial forwarding (same field, unproven element): none
+    critical chain (last iterations, recurrence model):
+         2538f  reg             + 1.0  inc r10
+         25401  reg             + 1.0  mov QWORD PTR [rsp],r10
+         25654  store-forward   + 5.0  mov r10,QWORD PTR [rsp]
+         2538f  reg             + 1.0  inc r10
+         25401  reg             + 1.0  mov QWORD PTR [rsp],r10
+         25654  store-forward   + 5.0  mov r10,QWORD PTR [rsp]
+    llvm-mca critical sequence (indices into the mixed region): 647:REGISTER dependency:  r9d; 648:REGISTER dependency:  r9; 649:REGISTER dependency:  r11d; 650:REGISTER dependency:  r12d; 671:REGISTER dependency:  r12d; 683:REGISTER dependency:  ebp; 685:REGISTER dependency:  flags; 700:RESOURCE interference:  SKLPort6 [ probability: 100% ]
+#### V6, static (no profile)
+# core: cpu skylake, dispatch 4; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+function <icr3_elim_screen::v::Elim>::eliminate_v6
+    estimate 8.3 cycles/iter = max(llvm-mca 8.3 [alias 10.0], interval 7.0); recurrence 7.0, mispredicts not modelled (no profile); 21.0 insns/iter, IPC 2.51, Block RThroughput 168.0/32 trips
+    bottleneck: dependency chain (llvm-mca, registers)
+#### V6, store-forwarding penalty 0
+  predicted cycles in its loops (profile trips x estimate): 1.5551e8, 3.3371e5 a call over 466 calls
+    estimate 29.1 cycles/iter = max(llvm-mca 25.5 [alias 44.3], interval 29.1); recurrence 7.0, of which mispredicts 12.6 (0.750/iter); 66.7 insns/iter, IPC 2.61, Block RThroughput 551.8/32 trips
