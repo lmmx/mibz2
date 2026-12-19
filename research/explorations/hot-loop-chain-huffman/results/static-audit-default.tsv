@@ -1,0 +1,11 @@
+A	drivers::a::run	2784	200	888	60
+V1	drivers::v1::run	2616	184	951	60
+V2	drivers::v2::run	2921	200	936	72
+V3	drivers::v3::run	3005	200	930	61
+V4	drivers::v4::run	2797	184	913	76
+V5	drivers::v5::run	2288	216	764	60
+V6	drivers::v6::run	2312	184	725	51
+V7	v7_run	604	200	208	20
+V8	v8_run	1030	200	336	24
+V9	v9_run	1399	216	554	29
+arm	function	insns	frame_B	rsp_refs	calls

@@ -350,6 +350,9 @@ fn main() {
                 }
             }
         }
+        if rounds == 0 {
+            continue; // a profiling run: the warm-up only
+        }
         let med = |v: &mut Vec<f64>| {
             v.sort_by(|x, y| x.partial_cmp(y).unwrap());
             v[v.len() / 2]

@@ -1,0 +1,89 @@
+Iterations:        100
+Instructions:      800
+Total Cycles:      161
+Total uOps:        800
+
+Dispatch Width:    6
+uOps Per Cycle:    4.97
+IPC:               4.97
+Block RThroughput: 1.3
+
+
+Cycles with backend pressure increase [ 54.04% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 47.20% ]
+  - SKLPort0  [ 46.58% ]
+  - SKLPort1  [ 47.20% ]
+  - SKLPort5  [ 47.20% ]
+  - SKLPort6  [ 46.58% ]
+  Data Dependencies:      [ 52.80% ]
+  - Register Dependencies [ 52.80% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 6.    shr	r13d, 30
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    cmp	r9, 1001                          ## RESOURCE interference:  SKLPort0 [ probability: 85% ]
+ |      1.    lea	rbx, [r11 + r9]
+ |      2.    mov	rcx, qword ptr [rsp + 16]
+ +----> 3.    shr	rcx, 54                           ## RESOURCE interference:  SKLPort0 [ probability: 1% ]
+ +----> 4.    mov	eax, dword ptr [rdi + 4*rcx]      ## REGISTER dependency:  rcx
+ +----> 5.    mov	r13d, eax                         ## REGISTER dependency:  eax
+ +----> 6.    shr	r13d, 30                          ## REGISTER dependency:  r13d
+ |      7.    cmp	rdx, 11
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    cmp	r9, 1001                          ## RESOURCE interference:  SKLPort0 [ probability: 85% ]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.25                        cmp	r9, 1001
+ 1      1     0.50                        lea	rbx, [r11 + r9]
+ 1      5     0.50    *                   mov	rcx, qword ptr [rsp + 16]
+ 1      1     0.50                        shr	rcx, 54
+ 1      5     0.50    *                   mov	eax, dword ptr [rdi + 4*rcx]
+ 1      1     0.25                        mov	r13d, eax
+ 1      1     0.50                        shr	r13d, 30
+ 1      1     0.25                        cmp	rdx, 11
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     1.50   1.49   1.00   1.00    -     1.50   1.51    -     
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -     0.03   0.47    -      -      -     0.08   0.42    -     cmp	r9, 1001
+ -      -      -     0.57    -      -      -     0.43    -      -     lea	rbx, [r11 + r9]
+ -      -      -      -     0.45   0.55    -      -      -      -     mov	rcx, qword ptr [rsp + 16]
+ -      -     0.46    -      -      -      -      -     0.54    -     shr	rcx, 54
+ -      -      -      -     0.55   0.45    -      -      -      -     mov	eax, dword ptr [rdi + 4*rcx]
+ -      -     0.01   0.01    -      -      -     0.97   0.01    -     mov	r13d, eax
+ -      -     0.98    -      -      -      -      -     0.02    -     shr	r13d, 30
+ -      -     0.02   0.44    -      -      -     0.02   0.52    -     cmp	rdx, 11
