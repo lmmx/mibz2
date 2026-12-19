@@ -1,0 +1,4 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+a3dff72abe127c436fc76ea98800d30b4261ccb4
+model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
+taskset -c 2, 15 rounds, arms A,C,V1,V2,V3,V4,V6,V11,V12,V13,V14,V16

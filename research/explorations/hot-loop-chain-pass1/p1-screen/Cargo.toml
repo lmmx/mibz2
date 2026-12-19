@@ -1,0 +1,12 @@
+[package]
+name = "p1-screen"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[profile.release]
+debug = "line-tables-only"
+codegen-units = 1
+lto = "fat"

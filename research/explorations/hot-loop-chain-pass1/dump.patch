@@ -1,0 +1,21 @@
+diff --git a/src/open.rs b/src/open.rs
+index 24e0b11f6e..81047d0c6f 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -704,6 +704,16 @@ impl Kernel {
+             return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
+         }
+         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
++            if let Some(path) = std::env::var_os("P1_DUMP") {
++                use std::io::Write;
++                let mut fh = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
++                let mut hdr: Vec<u8> = Vec::new();
++                for v in [n as u64, p as u64, cap.m as u64, cap.strips.min(u64::MAX as usize) as u64, out.len() as u64, avx2 as u64, records.len() as u64] {
++                    hdr.extend_from_slice(&v.to_le_bytes());
++                }
++                for r in records { hdr.extend_from_slice(&r.to_le_bytes()); }
++                fh.write_all(&hdr).unwrap();
++            }
+             self.construct_first_slot8(records, p, cap, &mut out[..], avx2)
+         } else {
+             let mut pass = self.begin(&mut out[..], cap.m, cap.strips);
