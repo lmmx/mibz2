@@ -1,0 +1,51 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "cpu-identity-free-dispatch",
+  "investigation_budget_seconds": 6000,
+  "roles": {
+    "candidate": "5004c300821d1a9c8e9669aa0821a709b1da9089",
+    "base": "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
+  },
+  "note": "Registered, frozen before data, 17 December 2026: research/composition-probes/general-dispatch-i9/README.md (owner direction of 17 December 2026 and its amendment, docs/journal/decisions.md; claim cpu-identity-free-dispatch, #3635). The general dispatch rule (ARM+general, with_general_from 1) against the older route (ARM+older) for the streaming reader and the whole-output decode_parallel, and the branch's shipped route against master (the frozen 0.5.33 candidate c85b6d2c, its own ab built by child.sh), each run on every CPU of the first N whole cores of the i9 (child.sh: 4 and 8 threads on 4 cores, 6 and 12 on 6, 16 on 8, 10 and 20 on all ten). Scored by that directory's score.py: rule 1 moves SHARED_FROM_CORES and DIRECT_FROM_CORES only where 4, 6 or 8 cores are supported; rule 2 reports any i9 loss to Louis before merging. Dispatch only at a pin where git diff --quiet 5004c300821d1a9c8e9669aa0821a709b1da9089 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/general-dispatch-i9/child.sh research/composition-probes/general-dispatch-i9/score.py research/composition-probes/general-dispatch-i9/wikidata-x4.concat holds.",
+  "batches": 2,
+  "rounds_per_batch": 4,
+  "warmups": 1,
+  "batch_seconds": 3000,
+  "budget_seconds": 6000,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": ["cargo", "build", "--release", "--example", "ab", "--locked"],
+    "arms": [
+      "general-stream@research/composition-probes/general-dispatch-i9/child.sh",
+      "older-stream@research/composition-probes/general-dispatch-i9/child.sh",
+      "general-whole@research/composition-probes/general-dispatch-i9/child.sh",
+      "older-whole@research/composition-probes/general-dispatch-i9/child.sh",
+      "master-stream@research/composition-probes/general-dispatch-i9/child.sh",
+      "master-whole@research/composition-probes/general-dispatch-i9/child.sh"
+    ],
+    "threads": [4, 6, 8, 10, 12, 16, 20],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/general-dispatch-i9/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": ["--settle", "2", "--prespin-ms", "100", "--sysfs-state"],
+    "settle": {"seconds": 60, "interval": 1},
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

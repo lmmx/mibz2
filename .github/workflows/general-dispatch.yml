@@ -1,0 +1,116 @@
+# The general dispatch rule against the older route on CI's free runners (owner direction,
+# 17 December 2026, docs/journal/decisions.md: measure on the i9 and the free CI runners only,
+# general rule against the current route at the thread counts the runners' CPUs allow).
+#
+# One build of examples/ab.rs, its arms run under `mibz2::parallel::with_general_from`:
+# `ARM+general` applies the rule at every core count (its thresholds answer 1) and `ARM+older`
+# takes the older route everywhere (the plan's decoder, the stream route for whole outputs).
+# Interleaved rounds, a fresh process per run, outputs hashed. The shipped arm without a
+# suffix is the head's default. A diagnostic: bench/general_dispatch.py reports each cell's
+# paired ratio, and nothing here judges or moves a threshold.
+#
+# On a runner of 2 cores x 2 SMT CPUs the rule changes whole outputs alone: at 4 threads the
+# affinity is shared and the whole-output routes take one worker a core; the streaming
+# decoder is the plan's at every count there (no pinned cell below 4 cores, no shared trim
+# below 4), so its pairs are a null control. Where a runner reports 4 cores of one CPU, 4
+# threads are one CPU a core and the streaming cells differ too.
+name: General dispatch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/general-dispatch.yml"
+      - "bench/general_dispatch.py"
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Rounds"
+        default: "30"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: general-dispatch-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  ROUNDS: ${{ inputs.rounds || '30' }}
+  SCALE: 4
+  SETTLE: 0.25
+
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # (ab gen's text is a pinned tree of this history)
+      - name: lbzip2
+        run: sudo apt-get install -y -qq lbzip2 > /dev/null && lbzip2 --version | head -1
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: |
+          cargo build --locked --release --example ab --example windows
+          mkdir -p bin && cp target/release/examples/ab bin/ab
+      - name: Corpora
+        run: |
+          bin/ab gen corpora "$SCALE" 2> gen.txt || { cat gen.txt; exit 1; }
+          grep -q '^text source: pinned ' gen.txt || { echo "::error::ab gen's text is not the pinned tree"; exit 1; }
+      - name: Wikidata windows (cache)
+        uses: actions/cache@v4
+        with:
+          path: windows
+          key: bench-wikidata-${{ hashFiles('bench/wikidata.json') }}
+      - name: Wikidata windows
+        run: |
+          dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+          if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ] && git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null; then
+            git archive origin/bench-data "$dir" | tar -x || true
+          fi
+          python3 bench/wikidata.py fetch bench/wikidata.json "$dir"
+          python3 bench/wikidata.py build bench/wikidata.json "$dir" target/release/examples/windows corpora/wikidata.bz2
+          ls -l corpora
+      - name: Machine
+        run: |
+          lscpu | tee lscpu.txt
+          bin/ab env | tee env.json
+          echo "cores: $(python3 -c 'import os; print(len({open(f"/sys/devices/system/cpu/cpu{c}/topology/core_id").read() for c in os.sched_getaffinity(0)}))') of $(nproc) CPUs"
+      - name: Run
+        run: |
+          n=$(nproc)
+          files="corpora/wikidata.bz2 corpora/text.bz2 corpora/random.bz2"
+          # whole outputs, every CPU (the shared affinity): where the rule differs
+          bin/ab run whole.jsonl --unpinned --threads "$n" --rounds "$ROUNDS" --settle "$SETTLE" \
+            --arms "mibz2-whole+general,mibz2-whole+older,mibz2-inmem+general,mibz2-inmem+older,mibz2-whole" $files
+          # streaming, one CPU a core at 2 (and at every CPU where they are cores of one), and every CPU
+          bin/ab run stream.jsonl --spread --threads "2,$n" --rounds "$ROUNDS" --settle "$SETTLE" \
+            --arms "mibz2+general,mibz2+older,mibz2" $files
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## General rule against the older route: ${{ matrix.runner }}"
+            echo
+            grep -m1 'Model name' lscpu.txt || true
+            echo
+            python3 bench/general_dispatch.py whole.jsonl stream.jsonl
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: general-dispatch-${{ matrix.runner }}
+          path: |
+            whole.jsonl
+            stream.jsonl
+            lscpu.txt
+            env.json
+            gen.txt
