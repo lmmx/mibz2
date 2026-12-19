@@ -1,0 +1,19 @@
+# bench-stage-counters-i9 1t stages (v0.5.33, mibz2::decode) -> the functions holding their loops
+huffman_scan	mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+mtf_rle2	mibz2::runs::front_avx2_u8
+mtf_rle2	mibz2::mtf::mtf_avx2_compact
+pass1	<mibz2::open::Kernel>::construct_first_slot8
+pass1	mibz2::open::process_chunk_slot8_avx2::<true, true>
+pass1	mibz2::open::take_thick
+induction	<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+induction	<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Wide>
+wiring	mibz2::open::wire_fwd_edges::<1008, 1024>
+wiring	mibz2::open::wire_xor_edges::<1008, 1024>
+chase_or_walk	<mibz2::open::out_tail_tour::Arena>::run_out_u16_v2_fast
+chase_or_walk	<mibz2::open::out_tail_tour::Arena>::chase_pages
+spelling	<mibz2::open::out_tail_tour::Arena>::spell_direct_no_settle
+spelling	mibz2::open::out_tail_tour::spell_evac_u16_no_settle
+spelling	<mibz2::open::out_tail_tour::Arena>::evacuate_to_edges_u16
+rle1	mibz2::rle::unrle_avx2_2load
+rle1	mibz2::rle::unrle_scalar
+crc	mibz2::crc::clmul_update

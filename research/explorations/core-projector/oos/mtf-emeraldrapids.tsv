@@ -1,0 +1,18 @@
+A	front_screen::a::front_avx2_u8	0	272d0	150	26.7	8.88	53.44	4.00	5.59	-	1.02	8.88	dependency chain (llvm-mca, registers)	159	16	13	0	0	12	1	25	393838146	3.4978e9	9958
+A	front_screen::a::front_avx2_u8	1	275d0	8	8.0	3.02	12.01	3.00	3.65	-	0.65	3.65	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	159	0	0	0	0	0	0	0	29009058	1.0576e8	9958
+V0	front_screen::variants::v::front::<0>	0	1a1f0	146	26.7	8.87	53.44	4.00	5.58	-	1.05	8.87	dependency chain (llvm-mca, registers)	159	16	13	0	0	12	1	24	30295242	2.6882e8	766
+V0	front_screen::variants::v::front::<0>	1	1a4e0	8	8.0	3.02	12.01	3.00	3.59	-	0.59	3.59	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	159	0	0	0	0	0	0	0	2231466	8.0193e6	766
+V1	front_screen::variants::v::front::<1>	0	1d940	150	28.7	8.88	55.38	4.00	5.93	-	1.05	8.88	dependency chain (llvm-mca, registers)	151	15	13	0	0	12	1	23	30295242	2.6911e8	766
+V1	front_screen::variants::v::front::<1>	1	1dc40	8	8.0	3.02	12.01	3.00	3.59	-	0.59	3.59	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	151	0	0	0	0	0	0	0	2231466	8.0193e6	766
+V3	front_screen::variants::v::front::<4>	0	1e950	146	28.6	7.89	52.47	4.00	5.91	-	1.05	7.89	dependency chain (llvm-mca, registers)	153	15	12	0	0	11	1	22	15147621	1.1948e8	383
+V3	front_screen::variants::v::front::<4>	1	1ec50	8	8.0	3.02	12.01	3.00	3.59	-	0.59	3.59	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	153	0	0	0	0	0	0	0	1115733	4.0097e6	383
+V3b	front_screen::variants::v::front::<8>	0	20960	144	26.7	7.88	52.47	4.00	5.57	-	1.05	7.88	dependency chain (llvm-mca, registers)	153	15	12	0	0	11	1	22	15147621	1.1941e8	383
+V3b	front_screen::variants::v::front::<8>	1	20c50	8	8.0	3.02	12.01	3.00	4.18	-	1.18	4.18	branch mispredicts and their resolution (0.16/iter; +1.2 cycles/iter)	153	0	0	0	0	0	0	0	1115733	4.6605e6	383
+V4	front_screen::variants::v::front::<16>	0	1ad50	11	11.0	3.03	36.00	1.00	1.83	-	0.00	3.03	ports: SPRPort00 (1.6 cycles/iter)	253	2	2	0	0	0	0	0	8163378	2.4732e7	383
+V4	front_screen::variants::v::front::<16>	1	1b5e0	144	24.7	8.82	41.44	4.00	5.26	-	1.05	8.82	dependency chain (llvm-mca, registers)	253	13	10	0	0	11	1	0	15147621	1.3363e8	383
+V4	front_screen::variants::v::front::<16>	2	1b8c0	8	8.0	3.02	12.01	3.00	3.59	-	0.59	3.59	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	253	0	0	0	0	0	0	0	1115733	4.0097e6	383
+V13	front_screen::variants::v::front::<5>	0	1f950	152	30.6	7.92	54.41	4.00	6.26	-	1.05	7.92	dependency chain (llvm-mca, registers)	151	15	13	0	0	12	1	23	30295242	2.3990e8	766
+V13	front_screen::variants::v::front::<5>	1	1fc50	8	8.0	3.02	12.01	3.00	4.18	-	1.18	4.18	branch mispredicts and their resolution (0.16/iter; +1.2 cycles/iter)	151	0	0	0	0	0	0	0	2231466	9.3210e6	766
+V1234	front_screen::variants::v::front::<23>	0	1c0e0	11	11.0	3.03	36.00	1.00	1.83	-	0.00	3.03	ports: SPRPort00 (1.6 cycles/iter)	252	2	2	0	0	0	0	0	8163378	2.4732e7	383
+V1234	front_screen::variants::v::front::<23>	1	1c990	149	28.6	7.92	42.41	4.00	5.93	-	1.05	7.92	dependency chain (llvm-mca, registers)	252	13	11	0	0	12	1	0	15147621	1.1997e8	383
+V1234	front_screen::variants::v::front::<23>	2	1cc80	8	8.0	3.02	12.01	3.00	3.65	-	0.65	3.65	branch mispredicts and their resolution (0.14/iter; +0.6 cycles/iter)	252	0	0	0	0	0	0	0	1115733	4.0678e6	383

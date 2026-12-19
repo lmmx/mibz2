@@ -1,0 +1,15 @@
+# The shipped decoder's hot loops, as symbols of `examples/bzcat` (demangled; exact names,
+# else a unique substring). One per line: STAGE<TAB>SYMBOL. Keep in step with renames; a
+# symbol that is no longer emitted (inlined, renamed) is reported as absent, not skipped.
+huffman	mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>
+mtf	mibz2::mtf::mtf_avx2_compact
+mtf-front	mibz2::runs::front_avx2_u8
+pass1	<mibz2::open::Kernel>::construct_first_slot8
+elimination	<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+wiring	mibz2::open::wire_xor_edges::<1008, 1024>
+wiring	mibz2::open::wire_fwd_edges::<1008, 1024>
+chase	<mibz2::open::out_tail_tour::Arena>::chase_pages
+spelling	<mibz2::open::out_tail_tour::Arena>::spell_direct_settle::<true>
+spelling	mibz2::open::out_tail_tour::spell_evac_u16_settle::<true>
+settle	<mibz2::open::out_tail_tour::PageSettlement<true>>::settle
+crc	mibz2::crc::clmul_update_clean_rle1_avx2
