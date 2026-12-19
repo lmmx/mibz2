@@ -2,8 +2,12 @@
 //! byte is copied to publish the job. No output slice exists until finish.
 #![forbid(unsafe_code)]
 
-use super::super::{interval_rle, long_word, Kernel};
-use super::{page_start, Arena, INLINE, LONG, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+#[cfg(any(test, not(feature = "spell-inline-long")))]
+use super::super::long_word;
+use super::super::{interval_rle, Kernel};
+#[cfg(any(test, not(feature = "spell-inline-long")))]
+use super::LONG;
+use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
 use crate::{crc, Kernels};
 
 const TILE: usize = 32 << 10;
@@ -140,7 +144,21 @@ impl Program {
                 };
                 let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
                 let raw = scratch.get(start..start + words * 2)?;
-                d += self.spell(raw, dst.get_mut(d..)?)?;
+                #[cfg(feature = "spell-inline-long")]
+                {
+                    d += super::spell_program_page(
+                        raw,
+                        dst.get_mut(d..)?,
+                        &self.slots,
+                        &self.widths,
+                        &self.long,
+                        k.avx2,
+                    )?;
+                }
+                #[cfg(not(feature = "spell-inline-long"))]
+                {
+                    d += self.spell(raw, dst.get_mut(d..)?)?;
+                }
                 if d - at >= TILE {
                     sum = crc::update_with(sum, &dst[at..d], k);
                     at = d;
@@ -159,6 +177,20 @@ impl Program {
     // its own output slice. LONG releases its true length, then the check
     // on the next vector store applies afresh. The final partial group
     // uses exact copies, including a count-only code of length zero.
+    #[cfg(all(test, feature = "spell-inline-long"))]
+    #[inline]
+    fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+        super::spell_program_page(
+            page,
+            dst,
+            &self.slots,
+            &self.widths,
+            &self.long,
+            Kernels::detect().avx2,
+        )
+    }
+
+    #[cfg(not(feature = "spell-inline-long"))]
     #[inline(never)]
     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
         let mut low = [0u8; 32];
