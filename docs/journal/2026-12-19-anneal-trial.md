@@ -260,4 +260,95 @@ Running `cargo anneal verify` with default Lean memory (`-M2048`) elaborated all
 - **Digests**: `request=39a8d0a85987`, `capture=6ba40c08b516`, `capture_bin=b6142a33b781`, `model=b177c9e8b7f5`, `specification=debbe53cecc8`.
 - **Coverage**: `18/28` required crate bodies verified (all 18 callable functions `body_0`–`body_17`, including `put_cold_raw`, `join_word`, the four step helpers, and `eliminate_narrow_raw`); the remaining `10` unselected required bodies are 5 module constants (`INLINE`, `NARROW_NODES`, `FLAT_SPACE`, `FLAT_MASK`, `FLAT_ESC`), 4 anonymous array-length constants (`inline_join::{constant#0..3}`), and `<NarrowArena as Clone>::clone`, plus 5 struct/impl owners (`39` census items total).
 
+## 10. Proved `WordIET` refinement bridge and loop-level `elimToWidth` consequence
 
+*Anneal proof branch updated at `c0ead177d` (`research/anneal-elimination-chain-v6`); `lean-bwt` equivalence proof added on `master` under `research/lean-bwt/LeanBwt/`. **Scope note:** this proof covers **V6's extracted `#![no_std]` copy** (`research/explorations/elimination-chain-production/anneal/src/lib.rs`, extracted from `src/open/endpoint/out_scratch_flat.rs` in PR #3724), not `master`'s `src/`.*
+
+### Crossing the Anneal ↔ `lean-bwt` toolchain gap
+
+Anneal's verification sandbox forbids Mathlib (and currently runs Lean `4.35.0` with no external Lake dependencies), whereas `research/lean-bwt` builds on Mathlib under Lean `4.37.1` (`Equiv.Perm`, `Finset`, `List.Nodup`, `WordIET.Represents`). Three options exist for crossing that gap:
+
+1. **Rewrite `lean-bwt`'s `WordIET` / `Represents` theory without Mathlib** — duplicates cycle-permutation, `Finset`, and `List.Nodup` proofs across two trees.
+2. **Trust an unproved side-by-side translation by inspection** — leaves a formal gap between Anneal's specification and `lean-bwt`'s mathematical model.
+3. **Byte-identical Mathlib-free mirror seam (`WordIETMirror.lean`) + Mathlib equivalence proof (`AnnealBridge.lean`)** *(chosen)* — isolate the exact discrete state machine (`WordIET`, `WordIET.step`, `WordIET.elimLoop`, `WordIET.elimToWidth`, `WordIET.totalWidth`, `WordIET.WellFormed`) into a 140-line, zero-dependency Lean file importing only `Init.Prelude`, `Init.Data.List.Basic`, and `Init.Data.UInt.Basic`.
+
+We chose Option 3 because the seam is minimal (`140` lines, `5,200` bytes), cryptographically pinned inside Anneal's receipt on one side, and mechanically proved equivalent to Mathlib's `WordIET` on the other:
+
+- **Anneal side (`proof/WordIETMirror.lean` on `research/anneal-elimination-chain-v6`)**: registered with `"role": "specification"` in `proof/request.json`, so Anneal binds its exact SHA-256 (`15228800904b040890710bc9dbe469022c8d2a16228664839a668c596a133070`) verbatim into `receipt.json` (`Spec.specs`, 2 spec modules, `specification=fd0691931f09`).
+- **`lean-bwt` side (`research/lean-bwt/LeanBwt/WordIETMirror.lean` + `LeanBwt/AnnealBridge.lean`)**: holds the **byte-for-byte identical** `WordIETMirror.lean` (verified by `sha256sum`) and proves in `LeanBwt.AnnealBridge` (`366` lines, `lake build` with `0` `sorry`, axioms `[propext, Classical.choice, Quot.sound]`):
+  - `toWordIET_step`: `toWordIET st.step = (toWordIET st).step`
+  - `toWordIET_elimToWidth`: `toWordIET (st.elimToWidth target) = (toWordIET st).elimToWidth target`
+  - `mirror_step_represents`: if `toWordIET st` represents `(π, L)`, then `toWordIET st.step` represents `(π, L)` (via `WordIET.step_represents`)
+  - `mirror_elimToWidth_represents`: if `toWordIET st` represents `(π, L)`, then `toWordIET (st.elimToWidth target)` represents `(π, L)` (via `WordIET.elimToWidth_represents`).
+
+The only cross-toolchain check required across Lean `4.35.0` and `4.37.1` is confirming that the two copies of `WordIETMirror.lean` share the exact SHA-256 recorded in `receipt.json`.
+
+### What was proved on the Anneal side
+
+All three `sorry`s from Section 9's `Bridge.lean` were discharged, `Bridge` was added to `proof/request.json` and imported by `Proof.lean`, and the loop-level `elimToWidth` refinement was conjoined into `Spec.property` (`Expected.claim`):
+
+- **Tape byte-concatenation refinements (`ElimCore.lean`, `ElimHelpers.lean`, `ElimSteps.lean`)**:
+  - Added `tapeOnlyAfterStop_preserves_decodeTapeWord` in `ElimCore.lean`, exact concatenated byte-slice postconditions in `ElimHelpers.lean::inline_join_exec`, and exact concatenated byte-slice postconditions in `ElimSteps.lean::put_cold_raw_exec` and `join_word_exec` (covering both inline `m + n < FLAT_ESC` and cold `FLAT_ESC` length-prefixed words), plus exact cursor link/width postconditions in `ElimHelpers.lean::flush_exit_exec`.
+- **All three `Bridge.lean` `sorry`s discharged (`0` `sorry`, `maxHeartbeats 200000`)**:
+  - `Bridge.wordIET_step_four_branches` (axioms `[propext, Quot.sound]`): characterizes `WordIETMirror.WordIET.step` across all four branches (`x = y`, `aw < bw`, `bw < aw`, `aw = bw`).
+  - `Bridge.step_totalWidth` (axioms `[propext, Quot.sound]`): proves `st.step.totalWidth = st.totalWidth - min (st.width x) (st.width y)` for every well-formed positive-width state.
+  - `Bridge.eliminate_narrow_iter_refines_wordIET_step` (axioms `[propext, Classical.choice, Quot.sound]`): proves that one non-failing loop iteration of `eliminate_narrow_raw` preserves `Spec.ArenaRepresentsWordIET` and advances the represented `WordIET` state by exactly `st.step` across all four branches (`x = y`, `aw < bw`, `bw < aw`, `aw = bw`).
+- **Loop-level `elimToWidth` consequence (`Bridge.lean`, `Spec.lean`, `Proof.lean`)**:
+  - `Bridge.eliminate_narrow_run_refines_elimToWidth`: by strong induction on `left`, any non-failing run of the `eliminate_narrow_raw` loop starting from a state satisfying `ArenaRepresentsWordIET` for `st` (with `st.totalWidth = m + left`) exits the loop at `bb31` with an arena and loop registers satisfying `ArenaRepresentsWordIET` for `st.elimToWidth m`.
+  - `Spec.elimLoopBridgePost` (inside `Spec.property` / `Expected.claim`, proved via `Bridge.arenaRep_flush_exit`, `Bridge.arenaFlushedRep_extractCaller`, and `Bridge.body17_summary` in `Proof.verify`): when `eliminate_narrow_raw` returns `(left', taken', stop', failed')` with `failed' = false` after running `flush_exit`, the caller's arena and tape allocations satisfy `Spec.ArenaFlushedRepresentsWordIET` for `st.elimToWidth m` — every active node's cyclic side-0/side-1 links, widths, and decoded tape byte slices match `st.elimToWidth m`.
+
+### Sizes and ratio vs. 44.0x
+
+| File | Lines | Bytes | Role |
+|---|---:|---:|---|
+| `src/lib.rs` | 371 | 11,966 | Raw-pointer `#![no_std]` extraction (18 verified functions) |
+| `proof/request.json` | 51 | 1,567 | Anneal verification request (18 roots, 8 Lean modules: 2 spec + 6 proof) |
+| `proof/WordIETMirror.lean` | 140 | 5,200 | Mathlib-free `WordIET` mirror (`role: specification`, hashed in receipt) |
+| `proof/Spec.lean` | 747 | 32,046 | Invariants, `ArenaRepresentsWordIET`, `ArenaFlushedRepresentsWordIET`, `elimLoopBridgePost` |
+| `proof/ElimCore.lean` | 2,457 | 125,854 | Shared memory, frame, `WordInTape`, `decodeTapeWord` preservation |
+| `proof/ElimLoop.lean` | 2,944 | 151,853 | List-width invariant (`ElimListsInv`) and 4-branch preservation |
+| `proof/ElimHelpers.lean` | 4,730 | 253,484 | Proofs for `body_0`–`body_10`, `inline_join` byte concat, `flush_exit` exact postconditions |
+| `proof/ElimSteps.lean` | 3,824 | 303,944 | Proofs for `body_11`–`body_16`, `put_cold_raw` and `join_word` byte concat |
+| `proof/Bridge.lean` | 3,990 | 306,137 | 4-branch `WordIET.step` refinement, `elimToWidth` loop induction, `flush_exit` bridge, `body17_summary` |
+| `proof/Proof.lean` | 309 | 20,409 | Top-level `all_bodies_verified` and `Proof.verify : Expected.claim` |
+| **Verified Anneal Lean total** | **19,141** | **1,198,927** | **51.6x** Rust extraction lines (up from **44.0x** / 16,327 lines; `0` `sorry`) |
+| `research/lean-bwt/LeanBwt/AnnealBridge.lean` | 366 | 16,093 | Mathlib equivalence (`toWordIET_step`, `toWordIET_elimToWidth`, `Represents` bridge) |
+| **Combined non-duplicated Lean total** | **19,507** | **1,215,020** | **52.6x** Rust extraction lines (`+3,180` lines / `+8.6x` over Section 9's safety-only proof) |
+
+*(Note: `research/lean-bwt/LeanBwt/WordIETMirror.lean` is the exact byte-identical copy of `proof/WordIETMirror.lean` and is counted once in the combined total; `Proof.lean` shrank from 2,201 to 309 lines because `body_17`'s coupled + bridge loop induction was consolidated into `Bridge.lean`.)*
+
+### Verification time and `con-ron` fuel note
+
+Running `cargo anneal verify --request proof/request.json --receipt-out receipt.json --lean-memory-mb 6144 --max-inspector-output-bytes 268435456 --child-timeout-secs 900` completed untainted in **19m 31.1s** (`1,171,068 ms` across 24 single-threaded `linux_bwrap` subprocesses) — **+43.5s (+3.9%)** over Section 9's `18m 47.9s`:
+
+| Phase | Section 9 (ms) | Section 10 (ms) | Share | Delta |
+|---|---:|---:|---:|---:|
+| Capture (`rustc` MIR extraction) | 2,655 | 2,764 | 0.2% | +109 |
+| Headers + spec preflight | 4,673 | 5,499 | 0.5% | +826 |
+| Lean elaboration (`-j1`, 6 → 8 modules) | 693,484 | 710,693 | 60.7% | +17,209 |
+| Proof / expected NDJSON export | 111,975 | 117,175 | 10.0% | +5,200 |
+| Trusted boundary audit (`TrustedBoundaryEntry`) | 207,069 | 227,382 | 19.4% | +20,313 |
+| Independent kernel replay (`con-ron`, 7,890 → 8,104 decls) | 61,827 | 60,633 | 5.2% | -1,194 |
+| Other orchestration / pin checks | 45,850 | 46,922 | 4.0% | +1,072 |
+| **Total** | **1,127,533** (`18m 47.9s`) | **1,171,068** (`19m 31.1s`) | **100%** | **+43,535 (+3.9%)** |
+
+An initial `cargo anneal verify` run passed elaboration, export, and trusted boundary audit, then hit `con-ron: error: fuel exhausted: whnfCore` at declaration 6,698 (`inline_join_exec._proof_11`). The culprit was two `omega` sub-proofs (`ElimHelpers.lean` and `ElimSteps.lean`) deducing `a = 0` from `a * 524288 + b = 0`; replacing both with `Nat.mul_eq_zero.mp (Nat.add_eq_zero_iff.mp h).1` and `cases` eliminated the large-multiplier reduction, after which `con-ron` replayed all `8,104` declarations in `60.6s`.
+
+### Receipt (`receipt.json`, `c0ead177d`)
+
+- **Branch & commit**: `research/anneal-elimination-chain-v6` at `c0ead177d9d876f5e3b97d5b10f100faf3d9ad42`.
+- **Receipt SHA-256**: `9f031a35a61df34ab000e97476e4b4bed6aa62899231947fe3127ffa191d5e11`.
+- **Mirror SHA-256 (pinned in receipt & `lean-bwt`)**: `15228800904b040890710bc9dbe469022c8d2a16228664839a668c596a133070`.
+- **Verdict & assurance**: `selected_unit_verified [QUALIFIED]` (`correspondence=inapplicable`), `taint_reasons = []` (**untainted**), containment `linux_bwrap` (`ExecSeal` Tier 1), multi-kernel replay `passed=con-ron` (`8,104` replayed declarations, `0` `sorry`, axioms `[Classical.choice, Quot.sound, propext]`).
+- **Digests**: `request=558793ed20ba`, `capture=b03cfac8fadf`, `capture_bin=b6142a33b781`, `model=b177c9e8b7f5`, `specification=fd0691931f09`.
+- **Coverage**: `18/28` required crate bodies verified (all 18 callable functions `body_0`–`body_17`, now including `Spec.elimLoopBridgePost` inside `Expected.claim`).
+
+### Scope: V6's extracted copy vs. covering `src/` after V6b's i9 readback
+
+This proof covers **V6's extracted `#![no_std]` copy** (`research/explorations/elimination-chain-production/anneal/src/lib.rs`, extracted from `src/open/endpoint/out_scratch_flat.rs` in PR #3724). Meanwhile, V6b (PR #3747, `v6-in-context`; i9 readback landed in PR #3764, evidence `867786a1`, verdict **KEEP** with the `src/` merge decision in `needs_louis`) keeps `eliminate_narrow` and all four branch helpers identical to V6 and changes only `FlatSliceElim::node()` to replace `self.a[at..at + L::STRIDE - 2].fill(0)` (which lowered to ~1.8M libc `memset` calls per decode) with direct zero stores (`self.a[at] = 0; self.a[at + 1] = 0;`, plus `at + 2`/`at + 3` when `STRIDE == 6`).
+
+If V6b merges into `src/`, extending this proof from V6's extracted copy to production `src/` would require three pieces:
+
+1. **Arena construction and output readback outside the loop**: verify `FlatSliceElim::node()` (with V6b's direct-store zeroing), `append_to`, `close`, and `init` — establishing `CoupledInv`, `ElimListsInv`, and the initial `ArenaRepresentsWordIET` from the BWT/LF cycle representation — plus the post-loop output readback that extracts the surviving cyclic word(s) from the flushed arena and tape.
+2. **Eliminating the manual `#![no_std]` extraction gap**: either upstream Anneal support for `std`/workspace dependencies, `&mut FlatSliceElim`/`&mut FlatSlice` slice-to-raw-pointer bridges (`slice::from_raw_parts_mut`, `as_mut_ptr`), and generic layout trait items (`L::STRIDE`, `From<u16>`), or factoring `eliminate_narrow_raw` and its helpers into a shared `#![no_std]` submodule compiled verbatim by both `mibz2` and Anneal so the verified MIR comes directly from the shipped source file.
+3. **Aliasing and correspondence closure**: Profile v3 aliasing semantics (Stacked or Tree Borrows) to discharge the raw-pointer provenance and disjointness assumptions across `from_raw_parts_mut` and `&mut` arena/tape borrows, together with locked Pass-2 source-to-binary correspondence for Profile v2/v3 captures.

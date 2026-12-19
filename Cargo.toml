@@ -58,6 +58,14 @@ default = ["out-scratch-flat"]
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
 pooled-division = []
+# Research: 10t_par_fused parallel-scan + L1-tiled fused spell_settle + recycled-buffer pool
+# (src/pooled/par_fused.rs; investigation decoder-composition--par-fused-10t, cost planner
+# rank 1 #3759): all requested cores (including the calling thread) run parallel magic_scan,
+# parallel huffman_scan, and OpenCells L1-tiled spell_settle into POOLED_FROM-guarded LIFO
+# recycled worker buffers, with cooperative ordered delivery and streaming fallback. Never a
+# default. Retain until the i9 readback verdict is recorded, or promote under its own adoption
+# claim
+par-fused = []
 # Research: compact flat spelling in Open's induced construction (src/open/endpoint/compact_flat.rs),
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim

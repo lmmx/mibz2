@@ -1,0 +1,20 @@
+claim: decoder-composition--par-fused-10t
+by: antigravity
+outcome: done
+evidence: bench-par-fused-i9 attempt 20261219T211141Z-a736fc3105f0 (pin a736fc3105f045d0b902542cc90d775846b7c2d4, baseline 7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed, i9-10900K), evidence commit fb1a3524d573d11164a16eabcf87e7c077841068, bundle par-fused-i9/run-20261219T211146Z.tar.gz sha256 a444164d1f63ccce8b68364a63d384d548bb9f1b29d30cffa5352bc143bb567e (checked); readback in research/composition-probes/par-fused-10t/README.md section 5
+
+**Verdict (frozen `readback_plan.py` rule):** **`MATCH_WITHIN_2PP`** in both `default` and `jcc32` builds. Re-running `research/composition-probes/par-fused-10t/readback_plan.py` offline on the verified bundle reproduces `report.md`, `summary.tsv`, and `outcome.txt` byte-for-byte. All 10 build × mode pre-timing exactness checks plus the base reference match exact 838,800,784-byte SHA-256 `02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`, and all 120 timed A/B rows emit 838,800,784 bytes. Stage-counter cycle accounting matches unmodified `perf stat` (`stage_cyc / decode_only_perf_stat` = 1.0236 `default`, 1.0077 `jcc32` for `10t_par_fused`).
+
+**Measured i9 paired A/B (Wikidata ×4, 10T unpinned, 12 interleaved rounds):**
+- **`default`:** `10t_par_fused` **109.08 ms (7.69 GB/s, 86.2 MiB RSS)** vs `10t_stream` 150.13 ms (5.59 GB/s, 98.8 MiB), `10t_inmem` 124.45 ms (6.74 GB/s, 140.3 MiB), `10t_direct` 182.53 ms (4.60 GB/s, 899.8 MiB); `10t_par_fused_inmem` (`BzReader::parallel_in_memory`) **113.03 ms (7.42 GB/s, 131.7 MiB RSS)**.
+  - Paired geometric-mean wall ratios `[95% t-CI]`: `10t_par_fused` vs `10t_stream` **0.7232 `[0.7164, 0.7301]`** (CPU 1.0096×, RSS 0.8716×); vs `10t_inmem` **0.8790 `[0.8754, 0.8827]`** (CPU 0.9906×, RSS 0.6156×); vs `10t_direct` **0.5966 `[0.5912, 0.6021]`** (CPU 0.7447×, RSS 0.0958×); `10t_par_fused_inmem` vs `10t_inmem` **0.9167 `[0.9036, 0.9300]`** (CPU 1.0000×, RSS 0.9393×).
+  - Prediction check: predicted 105.81–110.04 ms (7.62–7.93 GB/s, ratio 0.7382×); measured 109.08 ms (7.69 GB/s, ratio 0.7266×, `eff = 1.0088`, `κ = 0.1009`, error −0.87% vs 1.04× wall, −1.16 pp on ratio).
+- **`jcc32`:** `10t_par_fused` **109.46 ms (7.66 GB/s, 85.4 MiB RSS)** vs `10t_stream` 150.83 ms (5.56 GB/s), `10t_inmem` 124.21 ms (6.75 GB/s), `10t_direct` 181.80 ms (4.61 GB/s); `10t_par_fused_inmem` **113.71 ms (7.38 GB/s, 131.2 MiB RSS)**.
+  - Paired ratios: `10t_par_fused` vs `10t_stream` **0.7264 `[0.7204, 0.7325]`** (RSS 0.8675×); vs `10t_inmem` **0.8838 `[0.8764, 0.8913]`** (RSS 0.6099×); `10t_par_fused_inmem` vs `10t_inmem` **0.9232 `[0.9117, 0.9349]`** (RSS 0.9365×).
+  - Prediction check: predicted 106.06–110.30 ms; measured 109.46 ms (`eff = 1.0134`, `κ = 0.1013`, error −0.76% vs 1.04× wall, −1.27 pp on ratio).
+
+**Mechanism & re-predicted levers (`κ = 0.101 > 0`):** parallel stride-4 magic scanning across all 10 cores + cooperative calling-thread decoding + `POOLED_FROM = 64 KiB` LIFO buffer recycling eliminated the serial scanner bottleneck and cut peak RSS below both `10t_stream` (−13%) and `10t_inmem` (−38%). Re-predicted worker levers under measured `10t_par_fused` (`default` / `jcc32`): `V6b` → 7.81 / 7.78 GB/s (−1.54% / −1.55%), `P6` → 7.87 / 7.80 GB/s (−2.34% / −1.72%), `pass1` zero-fill removal → 7.91 / 7.89 GB/s (−2.84% / −2.90%), combined `V6b + P6 + pass1` → 8.24 / 8.17 GB/s (−6.73% / −6.17%).
+
+**What's next:** merge PR #3762, dequeue `bench-par-fused-i9` and retire `ready/bench-par-fused-i9`, then queue the breadth i9 recipe (`bench-par-fused-breadth-i9`) across `PERFORMANCE-POLICY.md` corpora (`text`, `runs`, `pattern`, `wikidata` ×1 and ×4) and thread counts (including 4 and 6 cores and low-thread paths) before promoting `par_fused` to the default parallel in-memory and `decode_into` paths.
+**Incidents:** none
+**Utility:** 3 | confirms the cost planner's rank-1 lever at 7.69 GB/s on i9 (109.08 ms vs 150.13 ms stream and 124.45 ms inmem) with lower peak RSS and unlocks κ > 0 worker-lever translation.

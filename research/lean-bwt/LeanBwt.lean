@@ -6,4 +6,6 @@ public import LeanBwt.IET
 public import LeanBwt.Elimination
 public import LeanBwt.Inversion
 public import LeanBwt.Cost
+public import LeanBwt.WordIETMirror
+public import LeanBwt.AnnealBridge
 public import LeanBwt.TwoStepSelection
