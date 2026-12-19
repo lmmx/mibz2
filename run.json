@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "11:56Z sweep: peer 2 archived (pass1 #3719 merged 2edd1e7e, no keeper; hold released; unpushed_work false). Remaining: peer 4 huffman #3723, peer 5 mtf-front #3722, both CI pending with holds. native archives=5; verified terminal retirements=5; outstanding custody=2",
+  "reason": "12:03Z sweep: peer 5 archived (mtf-front #3722 merged 4279e79e, no keeper; hold released; unpushed_work false). Remaining: peer 4 huffman PR #3723 CI pending, hold live, session running. native archives=6; verified terminal retirements=6; outstanding custody=1",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-19T11:56:31Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-19T12:03:50Z"
 }
