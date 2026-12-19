@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-i9-kernel-bench/20261219T125237Z-9ae0279b7282",
+ "batch_seconds": 600,
+ "batches": 1,
+ "branch": "master",
+ "budget_seconds": 600,
+ "cooperative": true,
+ "eta": "2026-12-19T13:02:37Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "i9-kernel-bench",
+ "investigation_budget_seconds": 7200,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-i9-kernel-bench-20261219T125227Z.log",
+ "overdue_at": "2026-12-19T13:12:37Z",
+ "overrun_factor": 2,
+ "pin": "9ae0279b72828267fe73b0e046a3d1eacff40168",
+ "purpose": "mechanism",
+ "recipe": "bench-i9-kernel-bench",
+ "registration": "1320b40ac2e68a7a3fa4e81263593acf03c3bd38c335f7268125f360e2d335bc",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "6282379f327a7ef7aba7373d58b919c8e4dd9eaa",
+  "candidate": "d06cfb99a13c491d66232118abfe3638ce2a3734"
+ },
+ "schema": 1,
+ "started_at": "2026-12-19T12:52:37Z"
+}
