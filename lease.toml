@@ -7,4 +7,4 @@ expires = "2026-12-19T17:18:28+00:00"
 owned_paths = ["research/explorations/big-leap/"]
 mechanisms = ["big-leap"]
 base = "6282379f327a7ef7aba7373d58b919c8e4dd9eaa"
-released = false
+released = true
