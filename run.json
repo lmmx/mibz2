@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "10:52Z sweep: all 7 running, none terminal; settle-crc PR #3720 open (no keeper). native archives=0; verified terminal retirements=0; outstanding custody=7",
+  "reason": "10:58Z sweep: peer 7 archived (settle-crc #3720 merged b8ae006e, no keeper; hold released; unpushed_work false). Peer 5 idle awaiting its own PR #3722 (mtf-front, no keeper) with hold and own check armed; 5 others running. native archives=1; verified terminal retirements=1; outstanding custody=6",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-19T10:52:51Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-19T10:58:57Z"
 }
