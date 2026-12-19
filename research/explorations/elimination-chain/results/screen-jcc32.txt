@@ -1,0 +1,25 @@
+arm	median_ms	min_ms	max_ms	ratio_median_vs_A	ns_per_step
+A	53.555	53.325	74.918	1.0000	20.07
+B	47.809	47.394	49.442	0.8927	17.91
+V1a	45.075	44.898	47.736	0.8417	16.89
+V1	41.107	40.786	42.000	0.7676	15.40
+V2	40.617	40.300	43.077	0.7584	15.22
+V3	37.988	37.698	48.002	0.7093	14.23
+V4	38.566	38.188	40.835	0.7201	14.45
+V5	43.601	43.373	45.436	0.8141	16.34
+V6	38.654	38.382	40.592	0.7218	14.48
+paired B/A: min 0.6351 median 0.8905 max 0.9189
+paired V1a/A: min 0.6055 median 0.8423 max 0.8896
+paired V1/A: min 0.5482 median 0.7674 max 0.7828
+paired V2/A: min 0.5417 median 0.7588 max 0.8048
+paired V3/A: min 0.5081 median 0.7108 max 0.8968
+paired V4/A: min 0.5451 median 0.7170 max 0.7305
+paired V5/A: min 0.5852 median 0.8156 max 0.8488
+paired V6/A: min 0.5183 median 0.7232 max 0.7510
+paired V1a/B: min 0.9117 median 0.9456 max 0.9988
+paired V1/B: min 0.8351 median 0.8622 max 0.8785
+paired V2/B: min 0.8285 median 0.8529 max 0.9067
+paired V3/B: min 0.7797 median 0.7961 max 1.0104
+paired V4/B: min 0.7800 median 0.8065 max 0.8583
+paired V5/B: min 0.8799 median 0.9123 max 0.9564
+paired V6/B: min 0.7810 median 0.8080 max 0.8479

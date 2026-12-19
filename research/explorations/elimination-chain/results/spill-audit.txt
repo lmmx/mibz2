@@ -1,0 +1,20 @@
+=== default ===
+<<icr3_elim_screen::a::Elim>::eliminate>:       insns=488  frame=184B  rsp_refs=89  calls=24
+<<icr3_elim_screen::b::Elim>::eliminate>:       insns=244  frame=152B  rsp_refs=54  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v1a>:   insns=256  frame=168B  rsp_refs=49  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v1>:    insns=201  frame=120B  rsp_refs=27  calls= 1
+<<icr3_elim_screen::v::Elim>::eliminate_v2>:    insns=218  frame= 72B  rsp_refs=26  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v3>:    insns=384  frame=120B  rsp_refs=79  calls= 4
+<<icr3_elim_screen::v::Elim>::eliminate_v4>:    insns=577  frame=120B  rsp_refs=118  calls=11
+<<icr3_elim_screen::v::Elim>::eliminate_v5>:    insns=410  frame=152B  rsp_refs=72  calls= 1
+<<icr3_elim_screen::v::Elim>::eliminate_v6>:    insns=260  frame= 72B  rsp_refs=26  calls= 1
+=== jcc32 ===
+<<icr3_elim_screen::a::Elim>::eliminate>:       insns=523  frame=184B  rsp_refs=89  calls=24
+<<icr3_elim_screen::b::Elim>::eliminate>:       insns=245  frame=152B  rsp_refs=54  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v1a>:   insns=281  frame=168B  rsp_refs=49  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v1>:    insns=204  frame=120B  rsp_refs=27  calls= 1
+<<icr3_elim_screen::v::Elim>::eliminate_v2>:    insns=224  frame= 72B  rsp_refs=26  calls= 2
+<<icr3_elim_screen::v::Elim>::eliminate_v3>:    insns=417  frame=120B  rsp_refs=79  calls= 4
+<<icr3_elim_screen::v::Elim>::eliminate_v4>:    insns=600  frame=120B  rsp_refs=118  calls=11
+<<icr3_elim_screen::v::Elim>::eliminate_v5>:    insns=456  frame=152B  rsp_refs=72  calls= 1
+<<icr3_elim_screen::v::Elim>::eliminate_v6>:    insns=260  frame= 72B  rsp_refs=26  calls= 1
