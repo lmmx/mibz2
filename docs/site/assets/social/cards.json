@@ -546,7 +546,7 @@
     "title": "A program's performance, described by a smaller program"
   },
   "assets/social/blog-2026-12-18-performance-interface-and-ideation.png": {
-    "description": "mibz2 now screens ideas against recorded traces of its own memory accesses before building them, which has made rejection far cheaper but has not yet improved the ideas.",
+    "description": "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost.",
     "foot": "lmmx.github.io/mibz2 · 18 December 2026",
     "kind": "synthesis",
     "section": " · Research blog",
