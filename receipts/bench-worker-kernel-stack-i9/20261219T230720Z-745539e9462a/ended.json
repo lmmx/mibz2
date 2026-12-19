@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-worker-kernel-stack-i9/20261219T230720Z-745539e9462a",
+ "ended_at": "2026-12-19T23:18:32Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-worker-kernel-stack-i9-20261219T230710Z.log",
+ "outcome": "passed",
+ "pin": "745539e9462a413eace0f83a652de7183b0f61a9",
+ "recipe": "bench-worker-kernel-stack-i9",
+ "schema": 1,
+ "started_at": "2026-12-19T23:07:20Z"
+}
