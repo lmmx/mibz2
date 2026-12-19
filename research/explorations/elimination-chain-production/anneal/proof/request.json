@@ -38,11 +38,13 @@
     "specification": "Spec.specs",
     "theorem": "Proof.verify",
     "sources": [
+      { "module": "WordIETMirror", "path": "WordIETMirror.lean", "role": "specification" },
       { "module": "Spec", "path": "Spec.lean", "role": "specification" },
       { "module": "ElimCore", "path": "ElimCore.lean", "role": "proof" },
       { "module": "ElimLoop", "path": "ElimLoop.lean", "role": "proof" },
       { "module": "ElimHelpers", "path": "ElimHelpers.lean", "role": "proof" },
       { "module": "ElimSteps", "path": "ElimSteps.lean", "role": "proof" },
+      { "module": "Bridge", "path": "Bridge.lean", "role": "proof" },
       { "module": "Proof", "path": "Proof.lean", "role": "proof" }
     ]
   }

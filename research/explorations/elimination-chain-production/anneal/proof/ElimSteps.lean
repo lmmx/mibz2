@@ -365,6 +365,9 @@ theorem put_cold_decode_x {entryId : DefId} {callers : List FrameState}
       mxSv.width = .isize ∧ mxSv.signed = false ∧ mxSv.wf = true ∧
       pxSv.bits.toNat = wx.bits.toNat % Spec.flatSpace ∧
       pxSv.bits.toNat + mxSv.bits.toNat ≤ stopSv.bits.toNat ∧
+      (wx.bits.toNat ≠ 0 →
+        Spec.readTapeSlice m.allocations v pxSv.bits.toNat mxSv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wx.bits.toNat) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2 ({ frameV2 11 0 0 (initLocalsLoop Captured.body_11
           [.ptr v, .scalar limitSv, .scalar stopSv, .scalar wx, .scalar wy] 0 Captured.body_11.locals)
@@ -437,7 +440,15 @@ theorem put_cold_decode_x {entryId : DefId} {callers : List FrameState}
         rcases hWxIn with hZ | ⟨_, hInl, _⟩
         · rw [hPxNat, hHdrNat, hZ]; simp
         · rw [hPxNat, hHdrNat]; exact hInl hHdrLt
-      refine ⟨pxSv, hdrSv, rfl, rfl, hPxSvWf, rfl, rfl, hHdrSvWf, hPxNat, hInB, ?_⟩
+      have hDecX : wx.bits.toNat ≠ 0 →
+          Spec.readTapeSlice m.allocations v pxSv.bits.toNat hdrSv.bits.toNat =
+            Spec.decodeTapeWord m.allocations v wx.bits.toNat := by
+        intro hNe
+        unfold Spec.decodeTapeWord
+        simp only [hNe, ↓reduceIte]
+        have h1 : Nat.div wx.bits.toNat Spec.flatSpace < Spec.flatEsc := hHdrLt
+        simp only [h1, ↓reduceIte, hPxNat, hHdrNat]; rfl
+      refine ⟨pxSv, hdrSv, rfl, rfl, hPxSvWf, rfl, rfl, hHdrSvWf, hPxNat, hInB, hDecX, ?_⟩
       rw [hInitLoc]
       s_live; s_live; s_live; s_copy hChkWx
       apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAnd); exact hChkPx32; rfl; rfl; rfl
@@ -497,7 +508,17 @@ theorem put_cold_decode_x {entryId : DefId} {callers : List FrameState}
       have hInB : pxSv.bits.toNat + mxSv.bits.toNat ≤ stopSv.bits.toNat := by
         show pxSv.bits.toNat + len32.bits.toNat ≤ stopSv.bits.toNat
         rw [hLen32Eq, hPxNat]; exact hReadIn
-      refine ⟨pxSv, mxSv, rfl, rfl, hPxSvWf, rfl, rfl, hMxWf, hPxNat, hInB, ?_⟩
+      have hDecX : wx.bits.toNat ≠ 0 →
+          Spec.readTapeSlice m.allocations v pxSv.bits.toNat mxSv.bits.toNat =
+            Spec.decodeTapeWord m.allocations v wx.bits.toNat := by
+        intro hNe
+        unfold Spec.decodeTapeWord
+        simp only [hNe, ↓reduceIte]
+        have h1 : ¬ (Nat.div wx.bits.toNat Spec.flatSpace < Spec.flatEsc) := Nat.not_lt.mpr hHdrGe
+        simp only [h1, ↓reduceIte]
+        change Spec.readTapeSlice m.allocations v pxSv.bits.toNat len32.bits.toNat = _
+        rw [hLen32Eq, hPxNat]; rfl
+      refine ⟨pxSv, mxSv, rfl, rfl, hPxSvWf, rfl, rfl, hMxWf, hPxNat, hInB, hDecX, ?_⟩
       rw [hInitLoc]
       s_live; s_live; s_live; s_copy hChkWx
       apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAnd); exact hChkPx32; rfl; rfl; rfl
@@ -540,6 +561,9 @@ theorem put_cold_decode_y {entryId : DefId} {callers : List FrameState}
       nySv.width = .isize ∧ nySv.signed = false ∧ nySv.wf = true ∧
       pySv.bits.toNat = wy.bits.toNat % Spec.flatSpace ∧
       pySv.bits.toNat + nySv.bits.toNat ≤ stopSv.bits.toNat ∧
+      (wy.bits.toNat ≠ 0 →
+        Spec.readTapeSlice m.allocations v pySv.bits.toNat nySv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wy.bits.toNat) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2 ({ frameV2 11 5 0
           ([.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)), .immediate (some (.scalar wy)), .immediate (some (.scalar pxSv)), .dead, .dead, .immediate (some (.scalar mxSv)), .dead, .dead, .immediate (some .unit), .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead])
@@ -609,7 +633,15 @@ theorem put_cold_decode_y {entryId : DefId} {callers : List FrameState}
         rcases hWyIn with hZ | ⟨_, hInl, _⟩
         · rw [hPyNat, hHdrNat, hZ]; simp
         · rw [hPyNat, hHdrNat]; exact hInl hHdrLt
-      refine ⟨pySv, hdrSv, rfl, rfl, hPySvWf, rfl, rfl, hHdrSvWf, hPyNat, hInB, ?_⟩
+      have hDecY : wy.bits.toNat ≠ 0 →
+          Spec.readTapeSlice m.allocations v pySv.bits.toNat hdrSv.bits.toNat =
+            Spec.decodeTapeWord m.allocations v wy.bits.toNat := by
+        intro hNe
+        unfold Spec.decodeTapeWord
+        simp only [hNe, ↓reduceIte]
+        have h1 : Nat.div wy.bits.toNat Spec.flatSpace < Spec.flatEsc := hHdrLt
+        simp only [h1, ↓reduceIte, hPyNat, hHdrNat]; rfl
+      refine ⟨pySv, hdrSv, rfl, rfl, hPySvWf, rfl, rfl, hHdrSvWf, hPyNat, hInB, hDecY, ?_⟩
       s_dead; s_dead
       s_live; s_live; s_live; s_copy hChkWy
       apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAnd); exact hChkPy32; rfl; rfl; rfl
@@ -669,7 +701,17 @@ theorem put_cold_decode_y {entryId : DefId} {callers : List FrameState}
       have hInB : pySv.bits.toNat + nySv.bits.toNat ≤ stopSv.bits.toNat := by
         show pySv.bits.toNat + len32.bits.toNat ≤ stopSv.bits.toNat
         rw [hLen32Eq, hPyNat]; exact hReadIn
-      refine ⟨pySv, nySv, rfl, rfl, hPySvWf, rfl, rfl, hNyWf, hPyNat, hInB, ?_⟩
+      have hDecY : wy.bits.toNat ≠ 0 →
+          Spec.readTapeSlice m.allocations v pySv.bits.toNat nySv.bits.toNat =
+            Spec.decodeTapeWord m.allocations v wy.bits.toNat := by
+        intro hNe
+        unfold Spec.decodeTapeWord
+        simp only [hNe, ↓reduceIte]
+        have h1 : ¬ (Nat.div wy.bits.toNat Spec.flatSpace < Spec.flatEsc) := Nat.not_lt.mpr hHdrGe
+        simp only [h1, ↓reduceIte]
+        change Spec.readTapeSlice m.allocations v pySv.bits.toNat len32.bits.toNat = _
+        rw [hLen32Eq, hPyNat]; rfl
+      refine ⟨pySv, nySv, rfl, rfl, hPySvWf, rfl, rfl, hNyWf, hPyNat, hInB, hDecY, ?_⟩
       s_dead; s_dead
       s_live; s_live; s_live; s_copy hChkWy
       apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAnd); exact hChkPy32; rfl; rfl; rfl
@@ -727,6 +769,9 @@ theorem put_cold_copy_and_pack {entryId : DefId} {callers : List FrameState}
       Spec.TapeInv ⟨m3.allocations⟩ v len limitSv.bits.toNat newStopSv.bits.toNat ∧
       Spec.WordInTape m3.allocations v limitSv.bits.toNat newStopSv.bits.toNat wordSv.bits.toNat ∧
       Spec.TapeOnlyAfterStop m1.allocations m3.allocations v outSv.bits.toNat ∧
+      Spec.decodeTapeWord m3.allocations v wordSv.bits.toNat =
+        Spec.readTapeSlice m1.allocations v pxSv.bits.toNat mxSv.bits.toNat ++
+        Spec.readTapeSlice m1.allocations v pySv.bits.toNat nySv.bits.toNat ∧
       (∀ alloc, alloc ∈ m3.allocations → alloc.allocId ∈ allocIdsOf m1.allocations) ∧
       Trusted.MirSemantics.getElem? retLocals 0 =
         some (.immediate (some (.tuple [.scalar wordSv, .scalar newStopSv, .bool false]))) ∧
@@ -785,7 +830,7 @@ theorem put_cold_copy_and_pack {entryId : DefId} {callers : List FrameState}
     rw [hPtrPxEq] at hPtrAddPx; rw [hPtrOutEq] at hPtrAddOut
     rcases tape_copy_u8_preserves (stop' := newStopSv.bits.toNat) (srcOff := pxSv.bits.toNat) (dstOff := outSv.bits.toNat)
         (countSv := mxSv) hVW hBound64 hInv1Copy hNewStopLe hMxW hMxS hMxWf
-        (by omega) (by omega) (by rw [hIsizeMax]; omega) with ⟨m2, hCoreCp1, hIds2, hInv2, hFr2⟩
+        (by omega) (by omega) (by rw [hIsizeMax]; omega) with ⟨m2, hCoreCp1, hIds2, hInv2, hFr2, hCp1⟩
     -- Second copy: `ny` bytes from `v + py` to `v + out + mx`
     have hInv2Copy := hInv2
     rcases hInv2 with ⟨_, _, _, hRest2⟩
@@ -815,12 +860,29 @@ theorem put_cold_copy_and_pack {entryId : DefId} {callers : List FrameState}
     rw [hPtrPyEq] at hPtrAddPy; rw [hPtrOutMxEq] at hPtrAddOutMx
     rcases tape_copy_u8_preserves (stop' := newStopSv.bits.toNat) (srcOff := pySv.bits.toNat) (dstOff := outMxNat)
         (countSv := nySv) hVW hBound64 hInv2Copy hNewStopLe hNyW hNyS hNyWf
-        (by omega) (by dsimp only [outMxNat]; omega) (by rw [hIsizeMax]; omega) with ⟨m3, hCoreCp2, hIds3, hInv3, hFr3⟩
+        (by omega) (by dsimp only [outMxNat]; omega) (by rw [hIsizeMax]; omega) with ⟨m3, hCoreCp2, hIds3, hInv3, hFr3, hCp2⟩
     have hInv2OutMx : Spec.TapeInv ⟨m2.allocations⟩ v len limitSv.bits.toNat outMxNat := by
       rcases hInv2Copy with ⟨hA, _, hC, hD⟩
       exact ⟨hA, by dsimp only [outMxNat]; omega, hC, hD⟩
     have hFr23 : Spec.TapeOnlyAfterStop m1.allocations m3.allocations v outSv.bits.toNat :=
       tapeOnlyAfterStop_trans hInv2OutMx (by dsimp only [outMxNat]; omega) hFr2 hFr3
+    have hInv1Out : Spec.TapeInv ⟨m1.allocations⟩ v len limitSv.bits.toNat outSv.bits.toNat := by
+      rcases hInv1Copy with ⟨hA, _, hC, hD⟩
+      exact ⟨hA, by omega, hC, hD⟩
+    have hSlice3 : Spec.readTapeSlice m3.allocations v outSv.bits.toNat totSv.bits.toNat =
+        Spec.readTapeSlice m1.allocations v pxSv.bits.toNat mxSv.bits.toNat ++
+        Spec.readTapeSlice m1.allocations v pySv.bits.toNat nySv.bits.toNat := by
+      rw [hTotEq, readTapeSlice_add]
+      have hPart1 : Spec.readTapeSlice m3.allocations v outSv.bits.toNat mxSv.bits.toNat =
+          Spec.readTapeSlice m1.allocations v pxSv.bits.toNat mxSv.bits.toNat := by
+        rw [tapeOnlyAfterStop_preserves_readTapeSlice hInv2OutMx hInv3 hFr3 (Nat.le_refl _), hCp1]
+      have hPart2 : Spec.readTapeSlice m3.allocations v (outSv.bits.toNat + mxSv.bits.toNat) nySv.bits.toNat =
+          Spec.readTapeSlice m1.allocations v pySv.bits.toNat nySv.bits.toNat := by
+        have hPyPres : Spec.readTapeSlice m2.allocations v pySv.bits.toNat nySv.bits.toNat =
+            Spec.readTapeSlice m1.allocations v pySv.bits.toNat nySv.bits.toNat :=
+          tapeOnlyAfterStop_preserves_readTapeSlice hInv1Out hInv2Copy hFr2 (by omega)
+        exact hCp2.trans hPyPres
+      rw [hPart1, hPart2]
     -- Pack header and word
     let hdrNat : Nat := if totSv.bits.toNat < 8191 then totSv.bits.toNat else 8191
     let hdrSv : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 hdrNat⟩
@@ -884,13 +946,46 @@ theorem put_cold_copy_and_pack {entryId : DefId} {callers : List FrameState}
           rw [hEq]; exact hRd1
         rw [show wordNat = (Spec.flatEsc * Spec.flatSpace) ||| outSv.bits.toNat by dsimp only [wordNat]; rw [hH]]
         exact wordInTape_of_pack_cold hOutLtFS (by omega) hGe4 hRd3 (by omega)
+    have hDecWord3 : Spec.decodeTapeWord m3.allocations v wordSv.bits.toNat =
+        Spec.readTapeSlice m1.allocations v pxSv.bits.toNat mxSv.bits.toNat ++
+        Spec.readTapeSlice m1.allocations v pySv.bits.toNat nySv.bits.toNat := by
+      rw [← hSlice3]
+      unfold Spec.decodeTapeWord
+      have ⟨hDiv, hMod⟩ := packed_word_div_mod (hdr := hdrNat) hOutLtFS
+      split
+      · rename_i hW0
+        rw [hWordEq, hPackEq] at hW0
+        have hH0 : hdrNat = 0 :=
+          (Nat.mul_eq_zero.mp (Nat.add_eq_zero_iff.mp hW0).1).resolve_right (by rw [hFS]; intro h; cases h)
+        have hTot0 : totSv.bits.toNat = 0 := by
+          dsimp only [hdrNat] at hH0
+          split at hH0
+          · exact hH0
+          · cases hH0
+        rw [hTot0]
+        unfold Spec.readTapeSlice; cases v.allocId with | none => rfl | some aid' => dsimp only; cases findAllocation aid' m3.allocations with | none => rfl | some a' => rfl
+      · dsimp only
+        rw [hWordEq, hDiv, hMod]
+        cases hTb : decide (totSv.bits.toNat < 8191) with
+        | true =>
+          have hT : totSv.bits.toNat < 8191 := by simpa using hTb
+          have hH : hdrNat = totSv.bits.toNat := by dsimp only [hdrNat]; simp [hT]
+          rw [hH, ite_eq_left (by rw [hFE]; exact hT)]
+        | false =>
+          have hT : ¬ (totSv.bits.toNat < 8191) := by simpa using hTb
+          have hH : hdrNat = Spec.flatEsc := by dsimp only [hdrNat]; rw [hFE]; simp [hT]
+          rcases hOutGe4 (by omega) with ⟨hGe4, hRd1⟩
+          have hRd3 : Spec.readU32At m3.allocations v (outSv.bits.toNat - 4) = totSv.bits.toNat := by
+            have hEq := tapeOnlyAfterStop_readU32At_lt (relOff := outSv.bits.toNat - 4) hInv1Out hInv3 hFr23 (by omega)
+            rw [hEq]; exact hRd1
+          rw [hH, ite_eq_right (Nat.lt_irrefl _), hRd3]
     have hChkRet := checkValV2_ty2 (b := false) (checkValV2_scalar_ok (sv := wordSv) rfl rfl hWordWf) hChkNewStop
     refine ⟨wordSv, m3,
       [.immediate (some (.tuple [.scalar wordSv, .scalar newStopSv, .bool false])),
        .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)),
        .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
        .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead],
-      rfl, rfl, hWordWf, hInv3, hWordIn3, hFr23, allocIds_trans hIds2 hIds3, rfl, rfl, hChkRet, ?_⟩
+      rfl, rfl, hWordWf, hInv3, hWordIn3, hFr23, hDecWord3, allocIds_trans hIds2 hIds3, rfl, rfl, hChkRet, ?_⟩
     -- bb20..bb22 (first copy)
     s_dead; s_dead; s_live; s_live; s_live; s_live; s_copy (checkValV2_ptr_mut_u8 hVW)
     s_live; s_copy hChkPx
@@ -992,6 +1087,10 @@ theorem put_cold_write_and_copy {entryId : DefId} {callers : List FrameState}
       Spec.TapeInv ⟨m'.allocations⟩ v len limitSv.bits.toNat stopSv'.bits.toNat ∧
       Spec.WordInTape m'.allocations v limitSv.bits.toNat stopSv'.bits.toNat wordSv.bits.toNat ∧
       Spec.TapeOnlyAfterStop m.allocations m'.allocations v stopSv.bits.toNat ∧
+      (failed = false →
+        Spec.decodeTapeWord m'.allocations v wordSv.bits.toNat =
+          Spec.readTapeSlice m.allocations v pxSv.bits.toNat mxSv.bits.toNat ++
+          Spec.readTapeSlice m.allocations v pySv.bits.toNat nySv.bits.toNat) ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Trusted.MirSemantics.getElem? retLocals 0 =
         some (.immediate (some (.tuple [.scalar wordSv, .scalar stopSv', .bool failed]))) ∧
@@ -1117,7 +1216,7 @@ theorem put_cold_write_and_copy {entryId : DefId} {callers : List FrameState}
          .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)),
          .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
          .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead], rfl, rfl, u32_const_wf_0, hStopW, hStopS, hStopWf,
-        Nat.le_refl _, hInvCopy, hWord0, tapeOnlyAfterStop_refl _ _ _,
+        Nat.le_refl _, hInvCopy, hWord0, tapeOnlyAfterStop_refl _ _ _, (fun h => by cases h),
         fun _ hm => mem_allocIdsOf hm, rfl, rfl, hChkRet, hT10_13.trans ?_⟩
       -- bb13 -> bb14 -> bb30
       s_dead; s_live; s_live; s_live; s_copy hChkStop; s_live; s_copy hChkTot
@@ -1267,15 +1366,23 @@ theorem put_cold_write_and_copy {entryId : DefId} {callers : List FrameState}
             by rw [hOutNat, hTotNat]; rw [hTotNat] at hGe; exact hRd1 hGe⟩)
           (by rw [hNewStopNat, hOutNat, hTotNat]; dsimp only [newStopNat, stNat, outNat]; omega)
           (by rw [hNewStopNat]; exact hNewStopLe) with
-        ⟨wordSv, m3, retLocals, hWW, hWS, hWWf, hInv3, hWIn3, hFr23, hIds23, hSlot, hDealloc, hChkRet, hT20_30⟩
+        ⟨wordSv, m3, retLocals, hWW, hWS, hWWf, hInv3, hWIn3, hFr23, hDecWord3, hIds23, hSlot, hDealloc, hChkRet, hT20_30⟩
       have hInv1Out : Spec.TapeInv ⟨m1.allocations⟩ v len limitSv.bits.toNat outSv.bits.toNat := by
         rcases hInv1 with ⟨hA, _, hC, hD⟩
         exact ⟨hA, by rw [hOutNat]; dsimp only [outNat, newStopNat, stNat] at hNewStopLe ⊢; omega, hC, hD⟩
       have hFrAll : Spec.TapeOnlyAfterStop m.allocations m3.allocations v stopSv.bits.toNat :=
         tapeOnlyAfterStop_trans hInv1Out (by rw [hOutNat]; dsimp only [outNat]; omega) hFr1 hFr23
+      have hDecAll : false = false →
+          Spec.decodeTapeWord m3.allocations v wordSv.bits.toNat =
+            Spec.readTapeSlice m.allocations v pxSv.bits.toNat mxSv.bits.toNat ++
+            Spec.readTapeSlice m.allocations v pySv.bits.toNat nySv.bits.toNat := by
+        intro _
+        rw [hDecWord3,
+          tapeOnlyAfterStop_preserves_readTapeSlice hInvCopy hInv1 hFr1 hPxIn,
+          tapeOnlyAfterStop_preserves_readTapeSlice hInvCopy hInv1 hFr1 hPyIn]
       exact ⟨wordSv, newStopSv, false, m3, retLocals, hWW, hWS, hWWf, rfl, rfl, hNewStopWf,
         by rw [hNewStopNat]; dsimp only [newStopNat, stNat]; omega,
-        hInv3, hWIn3, hFrAll, allocIds_trans hIds1 hIds23, hSlot, hDealloc, hChkRet,
+        hInv3, hWIn3, hFrAll, hDecAll, allocIds_trans hIds1 hIds23, hSlot, hDealloc, hChkRet,
         (hT10_13.trans hT13_20).trans hT20_30⟩
 
 /-- Stack-polymorphic execution theorem for `put_cold_raw` (`body_11`). -/
@@ -1300,6 +1407,10 @@ theorem put_cold_raw_exec {entryId : DefId} {callers : List FrameState}
       Spec.TapeInv ⟨m'.allocations⟩ v len limitSv.bits.toNat stopSv'.bits.toNat ∧
       Spec.WordInTape m'.allocations v limitSv.bits.toNat stopSv'.bits.toNat wordSv.bits.toNat ∧
       Spec.TapeOnlyAfterStop m.allocations m'.allocations v stopSv.bits.toNat ∧
+      (wx.bits.toNat ≠ 0 → wy.bits.toNat ≠ 0 → failed = false →
+        Spec.decodeTapeWord m'.allocations v wordSv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wx.bits.toNat ++
+          Spec.decodeTapeWord m.allocations v wy.bits.toNat) ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Trusted.MirSemantics.getElem? retLocals 0 =
         some (.immediate (some (.tuple [.scalar wordSv, .scalar stopSv', .bool failed]))) ∧
@@ -1314,20 +1425,22 @@ theorem put_cold_raw_exec {entryId : DefId} {callers : List FrameState}
   rcases put_cold_decode_x (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm)
       hVW hWxW hWxS hWxWf hBound64 hInv hWxIn with
-    ⟨pxSv, mxSv, hPxW, hPxS, hPxWf, hMxW, hMxS, hMxWf, _, hPxIn, hTx⟩
+    ⟨pxSv, mxSv, hPxW, hPxS, hPxWf, hMxW, hMxS, hMxWf, _, hPxIn, hDecX, hTx⟩
   rcases put_cold_decode_y (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm)
       (pxSv := pxSv) (mxSv := mxSv) hVW hWyW hWyS hWyWf hBound64 hInv hWyIn with
-    ⟨pySv, nySv, hPyW, hPyS, hPyWf, hNyW, hNyS, hNyWf, _, hPyIn, hTy⟩
+    ⟨pySv, nySv, hPyW, hPyS, hPyWf, hNyW, hNyS, hNyWf, _, hPyIn, hDecY, hTy⟩
   rcases put_cold_write_and_copy (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm)
       hVW hLimW hLimS hLimWf hStopW hStopS hStopWf
       hPxW hPxS hPxWf hMxW hMxS hMxWf hPyW hPyS hPyWf hNyW hNyS hNyWf
       hBound64 hLimLt hInv hPxIn hPyIn with
     ⟨wordSv, stopSv', failed, m', retLocals, hWW, hWS, hWWf, hSW, hSS, hSWf,
-     hMon, hInv', hWIn', hFr, hIds, hSlot, hDealloc, hChk, hTw⟩
+     hMon, hInv', hWIn', hFr, hDecW, hIds, hSlot, hDealloc, hChk, hTw⟩
   exact ⟨wordSv, stopSv', failed, m', retLocals, hWW, hWS, hWWf, hSW, hSS, hSWf,
-    hMon, hInv', hWIn', hFr, hIds, hSlot, hDealloc, hChk, (hTx.trans hTy).trans hTw⟩
+    hMon, hInv', hWIn', hFr,
+    fun hWxNe hWyNe hF => by rw [hDecW hF, hDecX hWxNe, hDecY hWyNe],
+    hIds, hSlot, hDealloc, hChk, (hTx.trans hTy).trans hTw⟩
 
 theorem findAllocation_extractCallerAllocations_none (m : MemoryState) (aid : AllocId) :
     ∀ (xs : List Allocation),
@@ -1511,7 +1624,7 @@ theorem body11_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_11 q
             (cm := cm) (m := entryMemoryWithCaller cm)
             hVW hLimW hLimS hLimWf hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf
             hBound64 hLimLt hInvM hWxIn hWyIn with
-          ⟨wordSv, stopSv', failed, m', retLocals, _, _, _, _, _, _, hMon, hInv', hWIn', hFr, hIds,
+          ⟨wordSv, stopSv', failed, m', retLocals, _, _, _, _, _, _, hMon, hInv', hWIn', hFr, _, hIds,
            hSlot, hDealloc, hChkRet, hTr⟩
         have hDone : evalStepV2 (prog 11) (stateV2 (frameV2 11 30 0 retLocals) cm m') =
             .done (.returned ⟨.tuple [.scalar wordSv, .scalar stopSv', .bool failed], extractCallerMemory cm m'⟩) :=
@@ -1555,6 +1668,10 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
       Spec.TapeInv ⟨m'.allocations⟩ v len limitSv.bits.toNat stopSv'.bits.toNat ∧
       Spec.WordInTape m'.allocations v limitSv.bits.toNat stopSv'.bits.toNat wordSv.bits.toNat ∧
       Spec.TapeOnlyAfterStop m.allocations m'.allocations v stopSv.bits.toNat ∧
+      (failed = false →
+        Spec.decodeTapeWord m'.allocations v wordSv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wx.bits.toNat ++
+          Spec.decodeTapeWord m.allocations v wy.bits.toNat) ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Trusted.MirSemantics.getElem? retLocals 0 =
         some (.immediate (some (.tuple [.scalar wordSv, .scalar stopSv', .bool failed]))) ∧
@@ -1590,6 +1707,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
   cases hWx0 : decide (wx.bits.toNat = 0) with
   | true =>
     rw [hWx0] at hEqWx
+    have hWxEq0 : wx.bits.toNat = 0 := by simpa using hWx0
     have hChkRet := checkValV2_ty2 (b := false) hChkWy hChkStop
     refine ⟨wy, stopSv, false, m,
       [.immediate (some (.tuple [.scalar wy, .scalar stopSv, .bool false])),
@@ -1597,6 +1715,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
        .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
        .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead], hWyW, hWyS, hWyWf, hStopW, hStopS, hStopWf,
       Nat.le_refl _, hInvCopy, hWyIn, tapeOnlyAfterStop_refl _ _ _,
+      (fun _ => by rw [hWxEq0]; unfold Spec.decodeTapeWord; simp),
       fun _ hm => mem_allocIdsOf hm, rfl, rfl, hChkRet, ?_⟩
     rw [hInitLoc]
     s_live; s_live; s_copy hChkWx
@@ -1608,6 +1727,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
     s_dead; s_dead; s_goto; s_dead; exact .refl _
   | false =>
     rw [hWx0] at hEqWx
+    have hWxNe0 : wx.bits.toNat ≠ 0 := by simpa using hWx0
     have hEqWy : evalBinOp .eq (.scalar wy) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) =
         .ok (.bool (decide (wy.bits.toNat = 0))) := by
       cases wy with | mk w s b =>
@@ -1616,6 +1736,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
     cases hWy0 : decide (wy.bits.toNat = 0) with
     | true =>
       rw [hWy0] at hEqWy
+      have hWyEq0 : wy.bits.toNat = 0 := by simpa using hWy0
       have hChkRet := checkValV2_ty2 (b := false) hChkWx hChkStop
       refine ⟨wx, stopSv, false, m,
         [.immediate (some (.tuple [.scalar wx, .scalar stopSv, .bool false])),
@@ -1623,6 +1744,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
          .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
          .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead], hWxW, hWxS, hWxWf, hStopW, hStopS, hStopWf,
         Nat.le_refl _, hInvCopy, hWxIn, tapeOnlyAfterStop_refl _ _ _,
+        (fun _ => by rw [hWyEq0]; unfold Spec.decodeTapeWord; simp),
         fun _ hm => mem_allocIdsOf hm, rfl, rfl, hChkRet, ?_⟩
       rw [hInitLoc]
       s_live; s_live; s_copy hChkWx
@@ -1638,6 +1760,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
       s_dead; s_dead; s_goto; s_dead; s_goto; s_dead; exact .refl _
     | false =>
       rw [hWy0] at hEqWy
+      have hWyNe0 : wy.bits.toNat ≠ 0 := by simpa using hWy0
       -- bb4: compute m = (wx >> 19) as usize, n = (wy >> 19) as usize, end = stop + m + n
       have hWxLt32 : wx.bits.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt hWxW hWxWf
       have hWyLt32 : wy.bits.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt hWyW hWyWf
@@ -1716,6 +1839,10 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
             Spec.TapeInv ⟨m'.allocations⟩ v len limitSv.bits.toNat stopSv'.bits.toNat ∧
             Spec.WordInTape m'.allocations v limitSv.bits.toNat stopSv'.bits.toNat wordSv.bits.toNat ∧
             Spec.TapeOnlyAfterStop m.allocations m'.allocations v stopSv.bits.toNat ∧
+            (failed = false →
+              Spec.decodeTapeWord m'.allocations v wordSv.bits.toNat =
+                Spec.decodeTapeWord m.allocations v wx.bits.toNat ++
+                Spec.decodeTapeWord m.allocations v wy.bits.toNat) ∧
             (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
             Trusted.MirSemantics.getElem? retLocals 0 =
               some (.immediate (some (.tuple [.scalar wordSv, .scalar stopSv', .bool failed]))) ∧
@@ -1742,7 +1869,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
             hVW hLimW hLimS hLimWf hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf
             hBound64 hLimLt hInvCopy hWxIn hWyIn with
           ⟨wordSv, stopSv', failed, m', coldLoc, hWW, hWS, hWWf, hSW, hSS, hSWf,
-           hMon, hInv', hWIn', hFr, hIds, hSlot, hDealloc, hChkRet, hColdTr⟩
+           hMon, hInv', hWIn', hFr, hDecC, hIds, hSlot, hDealloc, hChkRet, hColdTr⟩
         have hChkArgs11 : checkArgsMatchV2
             [.ptr v, .scalar limitSv, .scalar stopSv, .scalar wx, .scalar wy]
             ((Captured.body_11.locals.drop 1).take Captured.body_11.argumentCount) = true := by
@@ -1753,7 +1880,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
            .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)),
            .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
            .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead], hWW, hWS, hWWf, hSW, hSS, hSWf,
-          hMon, hInv', hWIn', hFr, hIds, rfl, rfl, hChkRet, ?_⟩
+          hMon, hInv', hWIn', hFr, hDecC hWxNe0 hWyNe0, hIds, rfl, rfl, hChkRet, ?_⟩
         s_live; s_copy hChkV; s_live; s_copy hChkLim; s_live; s_copy hChkStop
         s_live; s_copy hChkWx; s_live; s_copy hChkWy
         apply step_call_exec (callee := 11) (calleeBody := Captured.body_11)
@@ -1851,8 +1978,8 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
       | false =>
         rw [hBrM] at hPre4
         rcases hColdFrom12 (.immediate none) .dead .dead (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) with
-          ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hC⟩
-        refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+          ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, hC⟩
+        refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
           hPre4.trans ?_⟩
         apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
         s_dead; s_goto; exact hC
@@ -1864,8 +1991,8 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
         | false =>
           rw [hBrN] at hLeN
           rcases hColdFrom12 (.immediate none) (.immediate none) .dead (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) with
-            ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hC⟩
-          refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+            ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, hC⟩
+          refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
             hPre4.trans ?_⟩
           apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
           s_dead; s_live; s_live; s_copy hChkNSv
@@ -1880,8 +2007,8 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
           | false =>
             rw [hBrE] at hLeEnd
             rcases hColdFrom12 (.immediate none) (.immediate none) (.immediate none) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) with
-              ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, hC⟩
-            refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14,
+              ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, hC⟩
+            refine ⟨w, st, f, m', rl, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15,
               hPre4.trans ?_⟩
             apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
             s_dead; s_live; s_live; s_copy hChkNSv
@@ -1910,7 +2037,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
                 hVW hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf
                 hBound64 hLimLt hInvCopy hMxLe16 hMyLe16 hEndLeLim hPxLe hPyLe with
               ⟨wordSv, endSv', m2, ijLoc, hWW, hWS, hWWf, hEW, hES, hEWf, hMon, _,
-               hInv2, hWIn2, hFr12, hIds2, hSlotIJ, hDeallocIJ, hChkIJ, hTrIJ⟩
+               hInv2, hWIn2, hFr12, hDecIJ, hIds2, hSlotIJ, hDeallocIJ, hChkIJ, hTrIJ⟩
             have hChkArgs9 : checkArgsMatchV2
                 [.ptr v, .scalar stopSv, .scalar wx, .scalar wy]
                 ((Captured.body_9.locals.drop 1).take Captured.body_9.argumentCount) = true := by
@@ -1924,7 +2051,7 @@ theorem join_word_exec {entryId : DefId} {callers : List FrameState}
                .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)),
                .immediate (some (.scalar stopSv)), .immediate (some (.scalar wx)),
                .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead], hWW, hWS, hWWf, hEW, hES, hEWf,
-              hMon, hInv2, hWIn2, hFr12, hIds2, rfl, rfl, hChkRet, hPre4.trans ?_⟩
+              hMon, hInv2, hWIn2, hFr12, (fun _ => hDecIJ hWxNe0 hWyNe0), hIds2, rfl, rfl, hChkRet, hPre4.trans ?_⟩
             apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
             s_dead; s_live; s_live; s_copy hChkNSv
             apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_isize_16]; rfl) hLeN); exact (checkValV2_bool true); rfl; rfl; rfl
@@ -2064,7 +2191,7 @@ theorem body12_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_12 q
             (cm := cm) (m := entryMemoryWithCaller cm)
             hVW hLimW hLimS hLimWf hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf
             hBound64 hLimLt hInvM hWxIn hWyIn with
-          ⟨wordSv, stopSv', failed, m', retLocals, _, _, _, _, _, _, hMon, hInv', hWIn', hFr, hIds,
+          ⟨wordSv, stopSv', failed, m', retLocals, _, _, _, _, _, _, hMon, hInv', hWIn', hFr, _, hIds,
            hSlot, hDealloc, hChkRet, hTr⟩
         have hDone : evalStepV2 (prog 12) (stateV2 (frameV2 12 16 1 retLocals) cm m') =
             .done (.returned ⟨.tuple [.scalar wordSv, .scalar stopSv', .bool failed], extractCallerMemory cm m'⟩) :=

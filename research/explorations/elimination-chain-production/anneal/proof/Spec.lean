@@ -1,6 +1,7 @@
 module
 prelude
 public import Trusted.MirSemantics
+public import WordIETMirror
 
 @[expose] public section
 
@@ -200,6 +201,78 @@ def TapeOnlyAfterStop (allocs allocs' : List Allocation) (v : PtrVal) (stop : Na
     ∀ j, j < stop →
       Trusted.MirSemantics.getElem? a'.bytes (v.offsetBytes.toNat + j) =
       Trusted.MirSemantics.getElem? a.bytes (v.offsetBytes.toNat + j))
+
+/-! ## Tape-Word Decoders and `WordIET` Abstraction Relation -/
+
+/-- Extract initialized byte values from a slice of `AllocByte`s. -/
+def extractInitBytes : List AllocByte → List UInt8
+  | [] => []
+  | .init b _ :: rest => b :: extractInitBytes rest
+  | .uninit :: rest => 0 :: extractInitBytes rest
+
+/-- Read `len` bytes from the flat tape allocation `v` starting at relative offset `relOff`. -/
+noncomputable def readTapeSlice (allocs : List Allocation) (v : PtrVal) (relOff len : Nat) : List UInt8 :=
+  match v.allocId with
+  | none => []
+  | some aid =>
+    match findAllocation aid allocs with
+    | none => []
+    | some a =>
+      extractInitBytes ((a.bytes.drop (v.offsetBytes.toNat + relOff)).take len)
+
+/-- Decode a packed 32-bit tape word `rawWord` into its byte sequence in `v`:
+- `0` denotes the empty word `[]`;
+- `hdr = rawWord / FLAT_SPACE < FLAT_ESC` denotes an inline/short word of length `hdr` at
+  `p = rawWord % FLAT_SPACE`;
+- `hdr ≥ FLAT_ESC` denotes a cold word whose 4-byte little-endian length `n` lives at `p - 4`
+  and whose `n` payload bytes live at `p .. p + n`. -/
+noncomputable def decodeTapeWord (allocs : List Allocation) (v : PtrVal) (rawWord : Nat) : List UInt8 :=
+  if rawWord = 0 then
+    []
+  else
+    let p := Nat.mod rawWord flatSpace
+    let hdr := Nat.div rawWord flatSpace
+    let n := if hdr < flatEsc then hdr else readU32At allocs v (p - 4)
+    readTapeSlice allocs v p n
+
+/-- Logical packed word of node `u`, accounting for register-resident tails `wx` (at `x`)
+and `wy` (at `y`). -/
+noncomputable def logWord (allocs : List Allocation) (a : PtrVal) (x y wx wy u : Nat) : Nat :=
+  if u = 0 then 0
+  else if u = x then wx
+  else if u = y then wy
+  else arenaReadWord allocs a u
+
+/-- Abstraction relation: the concrete arena `a`, flat tape `v`, and loop-head registers
+`(x, y, aw, bw, wx, wy)` represent the abstract `WordIETMirror.WordIET` state `st` with
+retained prefix width `m` and remaining elimination budget `left` (`st.totalWidth = m + left`). -/
+def ArenaRepresentsWordIET
+    (allocs : List Allocation) (a v : PtrVal)
+    (nodes x y aw bw wx wy m left : Nat) (st : WordIETMirror.WordIET) : Prop :=
+  st.WellFormed ∧
+  (∀ u, u ∈ st.side0 → 1 ≤ u ∧ u < nodes) ∧
+  listTail st.side0 = x ∧
+  listTail st.side1 = y ∧
+  DoublyLinkedSide allocs a 0 st.side0 ∧
+  DoublyLinkedSide allocs a 1 st.side1 ∧
+  (∀ u, u ∈ st.side0 → st.width u = logWidth allocs a x y aw bw u) ∧
+  (∀ u, u ∈ st.side0 → st.word u = decodeTapeWord allocs v (logWord allocs a x y wx wy u)) ∧
+  (x = y → aw = bw ∧ wx = wy) ∧
+  st.totalWidth = m + left
+
+/-- Flushed abstraction relation (used at entry and after `flush_exit`): the arena memory alone
+(with `x = prev(0, 0)`, `y = prev(0, 1)`, and widths/words read directly from arena memory)
+represents `st : WordIETMirror.WordIET`. -/
+def ArenaFlushedRepresentsWordIET
+    (allocs : List Allocation) (a v : PtrVal)
+    (nodes m left : Nat) (st : WordIETMirror.WordIET) : Prop :=
+  let x := arenaReadLink allocs a 0 0 0
+  let y := arenaReadLink allocs a 0 1 0
+  let aw := arenaReadWidth allocs a x
+  let bw := arenaReadWidth allocs a y
+  let wx := arenaReadWord allocs a x
+  let wy := arenaReadWord allocs a y
+  ArenaRepresentsWordIET allocs a v nodes x y aw bw wx wy m left st
 
 /-! ## Identities -/
 
@@ -614,6 +687,38 @@ def elimLoopPost (p : Program) : Prop :=
               (.returned ⟨.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'], cm'⟩)
       | _ => False
 
+/-- End-to-end functional refinement postcondition for `eliminate_narrow_raw`:
+starting from valid entry memory representing `st : WordIETMirror.WordIET` with total width
+`m + left`, whenever `eliminate_narrow_raw` terminates without tape overflow (`failed' = false`),
+`left' = 0` and the flushed arena in memory represents `st.elimToWidth m`. -/
+def elimLoopBridgePost (p : Program) : Prop :=
+  match Trusted.MirSemantics.getElem? p.bodies 17 with
+  | none => False
+  | some body =>
+    ∀ q, ValidEntryArgsV2 body q →
+      match q.args with
+      | [.tuple [.ptr a], .ptr v, .scalar limit, .scalar stop, .bool _, .scalar left, .scalar _] =>
+        ∀ nodes len m (st : WordIETMirror.WordIET),
+          a.allocId ≠ v.allocId →
+          limit.bits.toNat < flatSpace →
+          NarrowArenaInv q.callerMem a nodes limit.bits.toNat →
+          TapeInv q.callerMem v len limit.bits.toNat stop.bits.toNat →
+          ArenaWordsValid q.callerMem.allocations a v nodes limit.bits.toNat stop.bits.toNat →
+          elimEntryListsInv q.callerMem.allocations a nodes m left.bits.toNat →
+          ArenaFlushedRepresentsWordIET q.callerMem.allocations a v nodes m left.bits.toNat st →
+          ∃ (stop' left' taken' : ScalarVal) (failed' : Bool) (cm' : CallerMemory),
+            stop.bits.toNat ≤ stop'.bits.toNat ∧
+            (left'.bits.toNat = 0 ∨ failed' = true) ∧
+            NarrowArenaInv cm' a nodes limit.bits.toNat ∧
+            TapeInv cm' v len limit.bits.toNat stop'.bits.toNat ∧
+            ArenaWordsValid cm'.allocations a v nodes limit.bits.toNat stop'.bits.toNat ∧
+            (failed' = false →
+              left'.bits.toNat = 0 ∧
+              ArenaFlushedRepresentsWordIET cm'.allocations a v nodes m 0 (st.elimToWidth m)) ∧
+            BehaviorV2 (entryProgForBody p 17) q
+              (.returned ⟨.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'], cm'⟩)
+      | _ => False
+
 def property (p : Program) : Prop :=
   halfPost p ∧
   linkReadPost p 1 ∧
@@ -632,7 +737,8 @@ def property (p : Program) : Prop :=
   stepLtGtPost p 14 ∧
   stepLtGtPost p 15 ∧
   stepEqPost p ∧
-  elimLoopPost p
+  elimLoopPost p ∧
+  elimLoopBridgePost p
 
 def specs : SpecsV2 := ⟨safetyPre, property⟩
 

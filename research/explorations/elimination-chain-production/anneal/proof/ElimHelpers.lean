@@ -2306,7 +2306,7 @@ theorem inline_join_bb1_bb7 {entryId : DefId} {callers : List FrameState} {retDs
     (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
     (hInv : Spec.TapeInv ⟨m.allocations⟩ v len limit stop.bits.toNat)
     (hMx : wx.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (_hMy : wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
+    (hMy : wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
     (hEndLe : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ≤ limit)
     (hPxLe : wx.bits.toNat % Spec.flatSpace ≤ limit)
     (hPyLe : wy.bits.toNat % Spec.flatSpace ≤ limit) :
@@ -2322,6 +2322,10 @@ theorem inline_join_bb1_bb7 {entryId : DefId} {callers : List FrameState} {retDs
       Spec.TapeInv ⟨m2.allocations⟩ v len limit
         (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) ∧
       Spec.TapeOnlyAfterStop m.allocations m2.allocations v stop.bits.toNat ∧
+      Spec.readTapeSlice m2.allocations v stop.bits.toNat
+          (wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) =
+        Spec.readTapeSlice m.allocations v (wx.bits.toNat % Spec.flatSpace) (wx.bits.toNat / Spec.flatSpace) ++
+        Spec.readTapeSlice m.allocations v (wy.bits.toNat % Spec.flatSpace) (wy.bits.toNat / Spec.flatSpace) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2 ({ frameV2 9 1 0
           [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
@@ -2387,12 +2391,12 @@ theorem inline_join_bb1_bb7 {entryId : DefId} {callers : List FrameState} {retDs
       have h := evalBinOp_usize_add hStopWf hMxWf (by rw [hMxNat]; exact hStMxLt64)
       rw [hMxNat] at h; exact h
     rcases tape_read16_ok hVW hBound64 hInvCopy (by omega : wx.bits.toNat % Spec.flatSpace + 16 ≤ len) with
-      ⟨_, arrX, encX, _, hChkArrX, hEncXLen, hEncXInit, hEncXNoP, hEncX, hReadX⟩
+      ⟨_, arrX, encX, _, hChkArrX, hEncXLen, hEncXInit, hEncXNoP, hExtX, hEncX, hReadX⟩
     rcases tape_read16_ok hVW hBound64 hInvCopy (by omega : wy.bits.toNat % Spec.flatSpace + 16 ≤ len) with
-      ⟨_, arrY, encY, _, hChkArrY, hEncYLen, hEncYInit, hEncYNoP, hEncY, hReadY⟩
+      ⟨_, arrY, encY, _, hChkArrY, hEncYLen, hEncYInit, hEncYNoP, hExtY, hEncY, hReadY⟩
     rcases tape_write16_preserves hVW hBound64 hInvCopy hStopLe
         (by omega : stop.bits.toNat + 16 ≤ len) hChkArrX hEncXLen hEncXInit hEncXNoP hEncX with
-      ⟨_, m1, _, hWriteX, hIds1, hInv1, hFr1⟩
+      ⟨_, m1, _, hWriteX, hIds1, hInv1, hFr1, hWrX⟩
     have hInv1Copy := hInv1
     rcases hInv1 with ⟨_, _, _, hRest1⟩
     rw [hAid] at hRest1
@@ -2402,7 +2406,7 @@ theorem inline_join_bb1_bb7 {entryId : DefId} {callers : List FrameState} {retDs
       Nat.le_trans (Nat.add_le_add_right (Nat.le_trans (Nat.le_add_right _ _) hEndLe) 16) (by omega)
     rcases tape_write16_preserves hVW hBound64 hInv1Copy hEndLe hStMx16
         hChkArrY hEncYLen hEncYInit hEncYNoP hEncY with
-      ⟨_, m2, _, hWriteY, hIds2, hInv2, hFr2⟩
+      ⟨_, m2, _, hWriteY, hIds2, hInv2, hFr2, hWrY⟩
     have hIds12 := allocIds_trans hIds1 hIds2
     let stMx : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace)⟩
     let vStopMx : PtrVal := { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + stMx.bits.toNat * 1) }
@@ -2410,7 +2414,28 @@ theorem inline_join_bb1_bb7 {entryId : DefId} {callers : List FrameState} {retDs
     have hChkSt := checkValV2_scalar_ok hStopW hStopS hStopWf
     have hFr12 : Spec.TapeOnlyAfterStop m.allocations m2.allocations v stop.bits.toNat :=
       tapeOnlyAfterStop_trans hInv1Copy (Nat.le_refl _) hFr1 (tapeOnlyAfterStop_mono (Nat.le_add_right _ _) hFr2)
-    refine ⟨m2, arrX, arrY, vStopMx, hIds12, hInv2, hFr12, ?_⟩
+    have hConcat : Spec.readTapeSlice m2.allocations v stop.bits.toNat
+          (wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) =
+        Spec.readTapeSlice m.allocations v (wx.bits.toNat % Spec.flatSpace) (wx.bits.toNat / Spec.flatSpace) ++
+        Spec.readTapeSlice m.allocations v (wy.bits.toNat % Spec.flatSpace) (wy.bits.toNat / Spec.flatSpace) := by
+      have hMx16 : wx.bits.toNat / Spec.flatSpace ≤ 16 := hMx
+      have hMy16 : wy.bits.toNat / Spec.flatSpace ≤ 16 := hMy
+      have hInv1StMx : Spec.TapeInv ⟨m1.allocations⟩ v len limit (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace) := by
+        rcases hInv1Copy with ⟨hA, _, hC, hD⟩
+        exact ⟨hA, Nat.le_trans (Nat.le_add_right _ _) hEndLe, hC, hD⟩
+      rw [readTapeSlice_add]
+      have hPart1 : Spec.readTapeSlice m2.allocations v stop.bits.toNat (wx.bits.toNat / Spec.flatSpace) =
+          Spec.readTapeSlice m.allocations v (wx.bits.toNat % Spec.flatSpace) (wx.bits.toNat / Spec.flatSpace) := by
+        rw [tapeOnlyAfterStop_preserves_readTapeSlice hInv1StMx hInv2 hFr2 (Nat.le_refl _)]
+        rw [← readTapeSlice_take m1.allocations v stop.bits.toNat _ 16 hMx16, hWrX, hExtX,
+            readTapeSlice_take m.allocations v _ _ 16 hMx16]
+      have hPart2 : Spec.readTapeSlice m2.allocations v (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace)
+          (wy.bits.toNat / Spec.flatSpace) =
+          Spec.readTapeSlice m.allocations v (wy.bits.toNat % Spec.flatSpace) (wy.bits.toNat / Spec.flatSpace) := by
+        rw [← readTapeSlice_take m2.allocations v _ _ 16 hMy16, hWrY, hExtY,
+            readTapeSlice_take m.allocations v _ _ 16 hMy16]
+      rw [hPart1, hPart2]
+    refine ⟨m2, arrX, arrY, vStopMx, hIds12, hInv2, hFr12, hConcat, ?_⟩
     -- bb1: ptrReadUnaligned arrX
     s_dead; s_dead
     s_copy (checkValV2_ptr_shared_arr16 hVW)
@@ -2708,7 +2733,7 @@ theorem body9_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_9 q)
           hAid hFind hLive hLenGe hLim hLen hMx hMy hEndLe hPxLe hPyLe
         rcases inline_join_bb1_bb7 (entryId := 9) (callers := []) (retDst? := none) (retTarget? := none) (cm := cm) (m := entryMemoryWithCaller cm)
           hVW hStopW hStopS hStopWf hBound64 hInvM hMx hMy hEndLe hPxLe hPyLe with
-          ⟨m2, arrX, arrY, vStopMx, hIds2, hInv2, _, hT17⟩
+          ⟨m2, arrX, arrY, vStopMx, hIds2, hInv2, _, _, hT17⟩
         rcases inline_join_bb8 (entryId := 9) (callers := []) (retDst? := none) (retTarget? := none) (cm := cm) (m2 := m2) (v := v) (arrX := arrX) (arrY := arrY)
           (vStopMx := vStopMx) hStopW hStopS hStopWf hLim hStopLe hMx hMy hEndLe with
           ⟨hWordLe, hWordEq, hT8⟩
@@ -2763,6 +2788,11 @@ theorem flush_exit_after_bb6 {entryId : DefId} {callers : List FrameState}
       Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
       (∀ aid, some aid ≠ ptr.allocId → findAllocation aid m'.allocations = findAllocation aid m.allocations) ∧
       (∀ id, id < nodes → Spec.arenaReadWord m'.allocations ptr id = Spec.arenaReadWord m.allocations ptr id) ∧
+      (∀ id side high, id < nodes → side < 2 → high < 2 →
+        Spec.arenaReadLink m'.allocations ptr id side high = Spec.arenaReadLink m.allocations ptr id side high) ∧
+      (∀ id, 1 ≤ id → id < nodes →
+        Spec.arenaReadWidth m'.allocations ptr id =
+          if id = y.bits.toNat then wy.bits.toNat else Spec.arenaReadWidth m.allocations ptr id) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2 ({ frameV2 10 6 0
           [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
@@ -2790,7 +2820,10 @@ theorem flush_exit_after_bb6 {entryId : DefId} {callers : List FrameState}
   cases hBY : (y.bits.toNat != 0) with
   | false =>
     rw [hBY] at hNeY
-    refine ⟨m, fun _ hm => mem_allocIdsOf hm, hInv, fun _ _ => rfl, fun _ _ => rfl, ?_⟩
+    have hY0 : y.bits.toNat = 0 := by simp [bne] at hBY; exact hBY
+    refine ⟨m, fun _ hm => mem_allocIdsOf hm, hInv, fun _ _ => rfl, fun _ _ => rfl,
+      fun _ _ _ _ _ _ => rfl,
+      fun id hGe1 _ => by rw [hY0]; simp [show id ≠ 0 by omega], ?_⟩
     s_dead; s_dead; s_live; s_live; s_copy hChkY
     apply step_assign; rfl; rfl; rfl; rfl
     · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeY
@@ -2813,7 +2846,17 @@ theorem flush_exit_after_bb6 {entryId : DefId} {callers : List FrameState}
         (retDst? := some ⟨21, []⟩) (retTarget? := some 8)
         hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv hYLt with
       ⟨m', swRetLoc, hSwRetSlot, hSwDealloc, hIds', hInv', hUpW, hSwTrace⟩
-    refine ⟨m', hIds', hInv', hUpW.1, fun id _ => by have h := hUpW.2.2 id 3 (.inr rfl); simp only [show (3 : Nat) ≠ 2 by decide, and_false, ↓reduceIte] at h; exact h, ?_⟩
+    refine ⟨m', hIds', hInv', hUpW.1,
+      fun id _ => by have h := hUpW.2.2 id 3 (.inr rfl); simp only [show (3 : Nat) ≠ 2 by decide, and_false, ↓reduceIte] at h; exact h,
+      fun id side high _ hSide hHigh => hUpW.2.1 id side high hSide hHigh,
+      fun id _ _ => by
+        have h := hUpW.2.2 id 2 (.inl rfl)
+        change Spec.arenaReadWidth m'.allocations ptr id = _
+        change Spec.readU32At m'.allocations ptr (16 * id + 4 * 2) = _ at h
+        have h1 : 16 * id + 4 * 2 = 16 * id + 8 := by omega
+        rw [h1] at h
+        simp only [and_true] at h
+        exact h, ?_⟩
     s_dead; s_dead; s_live; s_live; s_copy hChkY
     apply step_assign; rfl; rfl; rfl; rfl
     · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeY
@@ -3255,7 +3298,7 @@ theorem body10_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_10 q
             exact .refl _
         rcases hPre6 with ⟨m3, hIds3, hInv3, hTr06⟩
         rcases flush_exit_after_bb6 (entryId := 10) (callers := []) (retDst? := none) (retTarget? := none) (cm := cm) (m := m3) (x := x) (wx := wx)
-            hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv3 hYLt with ⟨m4, hIds4, hInv4, _, _, hTr610⟩
+            hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv3 hYLt with ⟨m4, hIds4, hInv4, _, _, _, _, hTr610⟩
         have hIdsAll := allocIds_trans hIds3 hIds4
         have hDone : evalStepV2 (prog 10)
             (stateV2 (frameV2 10 10 1
@@ -4151,6 +4194,10 @@ theorem inline_join_exec {entryId : DefId} {callers : List FrameState}
       Spec.TapeInv ⟨m2.allocations⟩ v len limit endSv.bits.toNat ∧
       Spec.WordInTape m2.allocations v limit endSv.bits.toNat wordSv.bits.toNat ∧
       Spec.TapeOnlyAfterStop m.allocations m2.allocations v stop.bits.toNat ∧
+      (wx.bits.toNat ≠ 0 → wy.bits.toNat ≠ 0 →
+        Spec.decodeTapeWord m2.allocations v wordSv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wx.bits.toNat ++
+          Spec.decodeTapeWord m.allocations v wy.bits.toNat) ∧
       (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Trusted.MirSemantics.getElem? retLocals 0 =
         some (.immediate (some (.tuple [.scalar wordSv, .scalar endSv]))) ∧
@@ -4179,7 +4226,7 @@ theorem inline_join_exec {entryId : DefId} {callers : List FrameState}
     rcases inline_join_bb1_bb7 (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm) (m := m)
       hVW hStopW hStopS hStopWf hBound64 hInvCopy hMx hMy hEndLe hPxLe hPyLe with
-      ⟨m2, arrX, arrY, vStopMx, hIds2, hInv2, hFr12, hT17⟩
+      ⟨m2, arrX, arrY, vStopMx, hIds2, hInv2, hFr12, hConcat, hT17⟩
     rcases inline_join_bb8 (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm) (m2 := m2) (v := v)
       (arrX := arrX) (arrY := arrY) (vStopMx := vStopMx)
@@ -4211,12 +4258,44 @@ theorem inline_join_exec {entryId : DefId} {callers : List FrameState}
       exact wordInTape_of_pack_inline hStopLtFS hStopLe
         (by dsimp only [mnNat]; rw [hFE]; rw [hIL] at hMx hMy; omega)
         (by dsimp only [endNat, mnNat]; omega)
+    have hDecEq : wx.bits.toNat ≠ 0 → wy.bits.toNat ≠ 0 →
+        Spec.decodeTapeWord m2.allocations v wordSv.bits.toNat =
+          Spec.decodeTapeWord m.allocations v wx.bits.toNat ++
+          Spec.decodeTapeWord m.allocations v wy.bits.toNat := by
+      intro hWxNe hWyNe
+      have hMxLt : wx.bits.toNat / Spec.flatSpace < Spec.flatEsc := by rw [hFE]; rw [hIL] at hMx; omega
+      have hMyLt : wy.bits.toNat / Spec.flatSpace < Spec.flatEsc := by rw [hFE]; rw [hIL] at hMy; omega
+      have hMnLt : mnNat < Spec.flatEsc := by dsimp only [mnNat]; rw [hFE]; rw [hIL] at hMx hMy; omega
+      have hDecWx : Spec.decodeTapeWord m.allocations v wx.bits.toNat =
+          Spec.readTapeSlice m.allocations v (wx.bits.toNat % Spec.flatSpace) (wx.bits.toNat / Spec.flatSpace) := by
+        unfold Spec.decodeTapeWord
+        simp only [hWxNe, ↓reduceIte]
+        have h1 : Nat.div wx.bits.toNat Spec.flatSpace < Spec.flatEsc := hMxLt
+        simp only [h1, ↓reduceIte]; rfl
+      have hDecWy : Spec.decodeTapeWord m.allocations v wy.bits.toNat =
+          Spec.readTapeSlice m.allocations v (wy.bits.toNat % Spec.flatSpace) (wy.bits.toNat / Spec.flatSpace) := by
+        unfold Spec.decodeTapeWord
+        simp only [hWyNe, ↓reduceIte]
+        have h1 : Nat.div wy.bits.toNat Spec.flatSpace < Spec.flatEsc := hMyLt
+        simp only [h1, ↓reduceIte]; rfl
+      rw [hDecWx, hDecWy, ← hConcat]
+      unfold Spec.decodeTapeWord
+      split
+      · rename_i hW0
+        rw [hWordEq, hPackEq] at hW0
+        have hMn0 : mnNat = 0 :=
+          (Nat.mul_eq_zero.mp (Nat.add_eq_zero_iff.mp hW0).1).resolve_right (by rw [hFS]; intro h; cases h)
+        dsimp only [mnNat] at hMn0; rw [hMn0]
+        unfold Spec.readTapeSlice; cases v.allocId with | none => rfl | some aid' => dsimp only; cases findAllocation aid' m2.allocations with | none => rfl | some a' => rfl
+      · dsimp only
+        have ⟨hDiv, hMod⟩ := packed_word_div_mod (hdr := mnNat) hStopLtFS
+        rw [hWordEq, hDiv, hMod, ite_eq_left hMnLt]
     have hChkTuple : checkValV2 (.tuple [.scalar wordSv, .scalar endSv]) Captured.ty_1 = true :=
       checkValV2_ty1 (checkValV2_scalar_ok rfl rfl hWordWf) (checkValV2_scalar_ok rfl rfl hEndWf)
     refine ⟨wordSv, endSv, m2, _, rfl, rfl, hWordWf, rfl, rfl, hEndWf,
       by rw [hEndEq]; dsimp only [endNat]; exact Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _),
       hEndEq, by rw [hEndEq]; exact hInv2,
-      hWordIn, hFr12, hIds2, rfl, rfl, hChkTuple, (hT0.trans hT17).trans hT8⟩
+      hWordIn, hFr12, hDecEq, hIds2, rfl, rfl, hChkTuple, (hT0.trans hT17).trans hT8⟩
 
 theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
     {cm : CallerMemory} {m : MemoryState}
@@ -4237,6 +4316,15 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
       Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
       (∀ aid, some aid ≠ ptr.allocId → findAllocation aid m'.allocations = findAllocation aid m.allocations) ∧
       (∀ id, id < nodes → Spec.arenaReadWord m'.allocations ptr id = Spec.arenaReadWord m.allocations ptr id) ∧
+      Spec.arenaReadLink m'.allocations ptr 0 0 0 = x.bits.toNat ∧
+      Spec.arenaReadLink m'.allocations ptr 0 1 0 = y.bits.toNat ∧
+      (∀ id side high, 1 ≤ id → id < nodes → side < 2 → high < 2 →
+        Spec.arenaReadLink m'.allocations ptr id side high = Spec.arenaReadLink m.allocations ptr id side high) ∧
+      (∀ id, 1 ≤ id → id < nodes →
+        Spec.arenaReadWidth m'.allocations ptr id =
+          if id = y.bits.toNat then wy.bits.toNat
+          else if id = x.bits.toNat then wx.bits.toNat
+          else Spec.arenaReadWidth m.allocations ptr id) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2
           ({ frameV2 10 0 0 (initLocalsLoop Captured.body_10
@@ -4278,6 +4366,30 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
     fun aid hNe => (hUp2.1 aid hNe).trans (hUp1.1 aid hNe)
   have hWord12 : ∀ id, id < nodes → Spec.arenaReadWord m2.allocations ptr id = Spec.arenaReadWord m.allocations ptr id :=
     fun id _ => (hUp2.2.2 id).2.trans (hUp1.2.2 id).2
+  have hLink00 : Spec.arenaReadLink m2.allocations ptr 0 0 0 = x.bits.toNat := by
+    have h2 := hUp2.2.1 0 0 0 (by decide) (by decide)
+    change Spec.arenaReadLink m2.allocations ptr 0 0 0 = _ at h2
+    simp only [show s1.bits.toNat = 1 from rfl, show (0 : Nat) ≠ 1 by decide, and_false, false_and, ↓reduceIte] at h2
+    have h1 := hUp1.2.1 0 0 0 (by decide) (by decide)
+    change Spec.arenaReadLink m1.allocations ptr 0 0 0 = _ at h1
+    simp only [show z32.bits.toNat = 0 from rfl, show s0.bits.toNat = 0 from rfl, and_self, ↓reduceIte] at h1
+    exact h2.trans h1
+  have hLink01 : Spec.arenaReadLink m2.allocations ptr 0 1 0 = y.bits.toNat := by
+    have h2 := hUp2.2.1 0 1 0 (by decide) (by decide)
+    change Spec.arenaReadLink m2.allocations ptr 0 1 0 = _ at h2
+    simp only [show z32.bits.toNat = 0 from rfl, show s1.bits.toNat = 1 from rfl, and_self, ↓reduceIte] at h2
+    exact h2
+  have hLinks12 : ∀ id side high, 1 ≤ id → id < nodes → side < 2 → high < 2 →
+      Spec.arenaReadLink m2.allocations ptr id side high = Spec.arenaReadLink m.allocations ptr id side high := by
+    intro id side high hGe1 _ hSide hHigh
+    have h2 := hUp2.2.1 id side high hSide hHigh
+    have h1 := hUp1.2.1 id side high hSide hHigh
+    have hNe : id ≠ z32.bits.toNat := by rw [show z32.bits.toNat = 0 from rfl]; omega
+    simp only [hNe, false_and, ↓reduceIte] at h2 h1
+    exact h2.trans h1
+  have hWidths12 : ∀ id, 1 ≤ id → id < nodes →
+      Spec.arenaReadWidth m2.allocations ptr id = Spec.arenaReadWidth m.allocations ptr id :=
+    fun id _ _ => (hUp2.2.2 id).1.trans (hUp1.2.2 id).1
   have hNeX : evalBinOp .ne (.scalar x) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) =
       .ok (.bool (x.bits.toNat != 0)) := by
     cases x with | mk w s b =>
@@ -4295,6 +4407,13 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
       Spec.NarrowArenaInv ⟨m3.allocations⟩ ptr nodes limit ∧
       (∀ aid, some aid ≠ ptr.allocId → findAllocation aid m3.allocations = findAllocation aid m.allocations) ∧
       (∀ id, id < nodes → Spec.arenaReadWord m3.allocations ptr id = Spec.arenaReadWord m.allocations ptr id) ∧
+      Spec.arenaReadLink m3.allocations ptr 0 0 0 = x.bits.toNat ∧
+      Spec.arenaReadLink m3.allocations ptr 0 1 0 = y.bits.toNat ∧
+      (∀ id side high, 1 ≤ id → id < nodes → side < 2 → high < 2 →
+        Spec.arenaReadLink m3.allocations ptr id side high = Spec.arenaReadLink m.allocations ptr id side high) ∧
+      (∀ id, 1 ≤ id → id < nodes →
+        Spec.arenaReadWidth m3.allocations ptr id =
+          if id = x.bits.toNat then wx.bits.toNat else Spec.arenaReadWidth m.allocations ptr id) ∧
       SafeTraceTo (prog entryId) Spec.safetyPre
         (stackStateV2 ({ frameV2 10 0 0 (initLocalsLoop Captured.body_10
           [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] 0 Captured.body_10.locals)
@@ -4310,7 +4429,9 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
     cases hBX : (x.bits.toNat != 0) with
     | false =>
       rw [hBX] at hNeX
-      refine ⟨m2, hIds12, hInv2, hOth12, hWord12, ?_⟩
+      have hX0 : x.bits.toNat = 0 := by simp [bne] at hBX; exact hBX
+      refine ⟨m2, hIds12, hInv2, hOth12, hWord12, hLink00, hLink01, hLinks12,
+        fun id hGe1 hLt => by rw [hX0]; simp [show id ≠ 0 by omega]; exact hWidths12 id hGe1 hLt, ?_⟩
       rw [hInitLoc]
       s_live; s_live; s_copy hChkArena; s_live; s_copy hChkX
       apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
@@ -4428,7 +4549,19 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
         fun id hId => by
           have h := hUp3.2.2 id 3 (.inr rfl)
           simp only [show (3 : Nat) ≠ 2 by decide, and_false, ↓reduceIte] at h
-          exact h.trans (hWord12 id hId), ?_⟩
+          exact h.trans (hWord12 id hId),
+        (hUp3.2.1 0 0 0 (by decide) (by decide)).trans hLink00,
+        (hUp3.2.1 0 1 0 (by decide) (by decide)).trans hLink01,
+        fun id side high hGe1 hLt hSide hHigh =>
+          (hUp3.2.1 id side high hSide hHigh).trans (hLinks12 id side high hGe1 hLt hSide hHigh),
+        fun id hGe1 hLt => by
+          have h := hUp3.2.2 id 2 (.inl rfl)
+          change Spec.arenaReadWidth m3.allocations ptr id = _ at h
+          have h1 : 16 * id + 4 * 2 = 16 * id + 8 := by omega
+          simp only [h1, and_true] at h
+          rw [h]; split
+          · rfl
+          · exact hWidths12 id hGe1 hLt, ?_⟩
       rw [hInitLoc]
       s_live; s_live; s_copy hChkArena; s_live; s_copy hChkX
       apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
@@ -4575,13 +4708,23 @@ theorem flush_exit_exec {entryId : DefId} {callers : List FrameState}
       · rfl
       s_dead; s_dead; s_dead; s_dead; s_copy rfl; s_goto
       exact .refl _
-  rcases hPre6 with ⟨m3, hIds3, hInv3, hOth3, hWord3, hTr06⟩
+  rcases hPre6 with ⟨m3, hIds3, hInv3, hOth3, hWord3, hL00_3, hL01_3, hLinks3, hWidths3, hTr06⟩
   rcases flush_exit_after_bb6 (entryId := entryId) (callers := callers)
       (retDst? := retDst?) (retTarget? := retTarget?) (cm := cm) (m := m3) (x := x) (wx := wx)
-      hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv3 hYLt with ⟨m4, hIds4, hInv4, hOth4, hWord4, hTr610⟩
+      hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv3 hYLt with
+    ⟨m4, hIds4, hInv4, hOth4, hWord4, hLinks4, hWidths4, hTr610⟩
   exact ⟨m4, _, rfl, rfl, allocIds_trans hIds3 hIds4, hInv4,
     fun aid hNe => (hOth4 aid hNe).trans (hOth3 aid hNe),
     fun id hId => (hWord4 id hId).trans (hWord3 id hId),
+    (hLinks4 0 0 0 hPos (by decide) (by decide)).trans hL00_3,
+    (hLinks4 0 1 0 hPos (by decide) (by decide)).trans hL01_3,
+    fun id side high hGe1 hLt hSide hHigh =>
+      (hLinks4 id side high hLt hSide hHigh).trans (hLinks3 id side high hGe1 hLt hSide hHigh),
+    fun id hGe1 hLt => by
+      rw [hWidths4 id hGe1 hLt]
+      split
+      · rfl
+      · exact hWidths3 id hGe1 hLt,
     hTr06.trans hTr610⟩
 
 end ElimHelpers

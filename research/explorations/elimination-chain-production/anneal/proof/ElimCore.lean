@@ -1063,6 +1063,23 @@ private theorem decode_encode_u8_byte (b : UInt8) (p : Option AllocId) :
     change Except.ok [AllocByte.init (UInt8.ofNat (b.toNat % 256)) none] = _
     rw [hOf]
 
+theorem take_drop_splice {α : Type} {xs bs : List α} {wOff : Nat}
+    (hWLe : wOff ≤ xs.length) :
+    ((xs.take wOff ++ bs ++ xs.drop (wOff + bs.length)).drop wOff).take bs.length = bs := by
+  have hDropApp : ∀ (l1 l2 : List α), (l1 ++ l2).drop l1.length = l2 := by
+    intro l1; induction l1 with
+    | nil => intro _; rfl
+    | cons _ t ih => intro l2; exact ih l2
+  have hTakeApp : ∀ (l1 l2 : List α), (l1 ++ l2).take l1.length = l1 := by
+    intro l1; induction l1 with
+    | nil => intro _; rfl
+    | cons x t ih => intro l2; exact congrArg (x :: ·) (ih l2)
+  have hTkLen : (xs.take wOff).length = wOff := len_take_of_le xs wOff hWLe
+  rw [List.append_assoc]
+  have hD := hDropApp (xs.take wOff) (bs ++ xs.drop (wOff + bs.length))
+  rw [hTkLen] at hD
+  rw [hD, hTakeApp]
+
 theorem decode_encode_u8_chunks :
     ∀ (k : Nat) (bs : List AllocByte),
       bs.length = k →
@@ -1075,19 +1092,20 @@ theorem decode_encode_u8_chunks :
           bs'.length = k ∧
           isSliceAllInit bs' = true ∧
           anyByteHasProv bs' = false ∧
+          Spec.extractInitBytes bs' = Spec.extractInitBytes bs ∧
           encodeValListWith (encodeValV2 .little (.int .i8 false)) vs = .ok bs'
-  | 0, [], _, _ => ⟨[], rfl, rfl, rfl, [], rfl, rfl, rfl, rfl⟩
+  | 0, [], _, _ => ⟨[], rfl, rfl, rfl, [], rfl, rfl, rfl, rfl, rfl⟩
   | 0, _ :: _, hLen, _ => by cases hLen
   | _ + 1, [], hLen, _ => by cases hLen
   | k + 1, .uninit :: _, _, hInit => by cases hInit
   | k + 1, .init b p :: rest, hLen, hInit => by
     have hRestLen : rest.length = k := Nat.succ.inj hLen
     rcases decode_encode_u8_chunks k rest hRestLen hInit with
-      ⟨vs, hVsLen, hDecRest, hChkRest, bs', hBs'Len, hBs'Init, hBs'NoP, hEncRest⟩
+      ⟨vs, hVsLen, hDecRest, hChkRest, bs', hBs'Len, hBs'Init, hBs'NoP, hBs'Ext, hEncRest⟩
     rcases decode_encode_u8_byte b p with ⟨hDec1, hChk1, hEnc1⟩
     let v0 : Val := .scalar ⟨.i8, false, BitVec.ofNat 128 b.toNat⟩
     refine ⟨v0 :: vs, congrArg Nat.succ hVsLen, ?_, ?_, .init b none :: bs',
-      congrArg Nat.succ hBs'Len, hBs'Init, hBs'NoP, ?_⟩
+      congrArg Nat.succ hBs'Len, hBs'Init, hBs'NoP, congrArg (b :: ·) hBs'Ext, ?_⟩
     · unfold decodeFixedChunks
       change (match decodeValV2 .little (.int .i8 false) [.init b p],
           decodeFixedChunks 1 (decodeValV2 .little (.int .i8 false)) k rest with
@@ -1104,7 +1122,7 @@ theorem decode_encode_u8_chunks :
       rfl
 
 /-- Unaligned 16-byte array read from a valid tape allocation succeeds and returns a valid
-`[u8; 16]` value whose re-encoding is 16 initialized provenance-free bytes. -/
+`[u8; 16]` value whose re-encoding is 16 initialized provenance-free bytes matching the tape. -/
 theorem tape_read16_ok {m : MemoryState} {v : PtrVal} {len limit stop p : Nat}
     (hW : v.width = .isize)
     (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
@@ -1116,6 +1134,7 @@ theorem tape_read16_ok {m : MemoryState} {v : PtrVal} {len limit stop p : Nat}
       encBytes.length = 16 ∧
       isSliceAllInit encBytes = true ∧
       anyByteHasProv encBytes = false ∧
+      Spec.extractInitBytes encBytes = Spec.readTapeSlice m.allocations v p 16 ∧
       encodeValV2 .little (.array (.int .i8 false) 16) arrVal = .ok encBytes ∧
       execCoreCallOp m (.ptrReadUnaligned .shared (.array (.int .i8 false) 16))
         [(.rawPtr .shared (.array (.int .i8 false) 16),
@@ -1139,7 +1158,7 @@ theorem tape_read16_ok {m : MemoryState} {v : PtrVal} {len limit stop p : Nat}
       have hLe := Nat.le_of_ble_eq_true hSubB
       exact len_take_of_le _ 16 (by rw [len_drop]; omega)
     rcases decode_encode_u8_chunks 16 _ hSliceLen hSubInit with
-      ⟨vs, hVsLen, hDecChunks, hChkAll, encBytes, hEncLen, hEncInit, hEncNoP, hEncList⟩
+      ⟨vs, hVsLen, hDecChunks, hChkAll, encBytes, hEncLen, hEncInit, hEncNoP, hEncExt, hEncList⟩
     have hChkArr : checkValV2 (.array vs) (.array (.int .i8 false) 16) = true := by
       unfold checkValV2
       simp [hVsLen, hChkAll]
@@ -1153,7 +1172,9 @@ theorem tape_read16_ok {m : MemoryState} {v : PtrVal} {len limit stop p : Nat}
     have hRead : readBytes m ⟨aid, v.offsetBytes.toNat + p⟩ 16 0 =
         .ok ((a.bytes.drop (v.offsetBytes.toNat + p)).take 16) :=
       readBytes_ok_of_alloc hFind hLive hSubB (isAligned_zero a _)
-    refine ⟨aid, .array vs, encBytes, rfl, hChkArr, hEncLen, hEncInit, hEncNoP, hEncArr, ?_⟩
+    have hExtSlice : Spec.extractInitBytes encBytes = Spec.readTapeSlice m.allocations v p 16 := by
+      unfold Spec.readTapeSlice; rw [hAid]; dsimp only; rw [hFind]; exact hEncExt
+    refine ⟨aid, .array vs, encBytes, rfl, hChkArr, hEncLen, hEncInit, hEncNoP, hExtSlice, hEncArr, ?_⟩
     unfold execCoreCallOp
     dsimp only
     rw [hW]
@@ -1209,7 +1230,7 @@ theorem getElem_splice_lt {α : Type} {xs bs : List α} {wOff idx : Nat}
   exact h2 xs wOff idx hLt
 
 /-- Unaligned 16-byte array write into a valid tape allocation succeeds, preserves `TapeInv`
-(at any `stop' ≤ limit`), and only touches bytes at offsets `≥ p`. -/
+(at any `stop' ≤ limit`), only touches bytes at offsets `≥ p`, and writes `encBytes` at `p`. -/
 theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
     {len limit stop stop' p : Nat} {arrVal : Val} {encBytes : List AllocByte}
     (hW : v.width = .isize)
@@ -1231,7 +1252,8 @@ theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
         .unit = .ok (.unit, m') ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Spec.TapeInv ⟨m'.allocations⟩ v len limit stop' ∧
-      Spec.TapeOnlyAfterStop m.allocations m'.allocations v p := by
+      Spec.TapeOnlyAfterStop m.allocations m'.allocations v p ∧
+      Spec.readTapeSlice m'.allocations v p 16 = Spec.extractInitBytes encBytes := by
   rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
   cases hAid : v.allocId with
   | none => rw [hAid] at hRest; exact False.elim hRest
@@ -1266,7 +1288,12 @@ theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
       splice_sub_init hInit hEncInit (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
     have hNoP' : anyByteHasProv ((a'.bytes.drop v.offsetBytes.toNat).take len) = false :=
       splice_sub_noProv hNoP hEncNoP (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
-    refine ⟨aid, m', rfl, ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ?_, ?_⟩
+    have hWritten : Spec.readTapeSlice m'.allocations v p 16 = Spec.extractInitBytes encBytes := by
+      unfold Spec.readTapeSlice; rw [hAid]; dsimp only; rw [hFind']
+      have hWLe : wOff ≤ a.bytes.length := by have hB := Nat.le_of_ble_eq_true hSubB; omega
+      change Spec.extractInitBytes (((a.bytes.take wOff ++ encBytes ++ a.bytes.drop (wOff + encBytes.length)).drop wOff).take 16) = _
+      rw [← hEncLen, take_drop_splice hWLe]
+    refine ⟨aid, m', rfl, ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ⟨?_, ?_⟩, hWritten⟩
     · unfold execCoreContractOpInfallible
       dsimp only
       rw [hW, hChk]
@@ -1918,7 +1945,8 @@ theorem tape_write_u32_preserves {m : MemoryState} {v : PtrVal}
       exact decodeUInt_little_encode_four hVLt
 
 /-- `core::ptr::copy::<u8>` inside a valid tape allocation succeeds, preserves `TapeInv`
-(at any `stop' ≤ limit`), and only touches bytes at offsets `≥ dstOff`. -/
+(at any `stop' ≤ limit`), only touches bytes at offsets `≥ dstOff`, and copies the `count`
+bytes from `srcOff` to `dstOff`. -/
 theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
     {len limit stop stop' srcOff dstOff : Nat} {countSv : ScalarVal}
     (hW : v.width = .isize)
@@ -1939,7 +1967,9 @@ theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
         .unit = .ok .unit m' ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
       Spec.TapeInv ⟨m'.allocations⟩ v len limit stop' ∧
-      Spec.TapeOnlyAfterStop m.allocations m'.allocations v dstOff := by
+      Spec.TapeOnlyAfterStop m.allocations m'.allocations v dstOff ∧
+      Spec.readTapeSlice m'.allocations v dstOff countSv.bits.toNat =
+        Spec.readTapeSlice m.allocations v srcOff countSv.bits.toNat := by
   rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
   cases hAid : v.allocId with
   | none => rw [hAid] at hRest; exact False.elim hRest
@@ -1973,7 +2003,7 @@ theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
     cases hCnt : countSv.bits.toNat with
     | zero =>
       refine ⟨m, ?_, fun _ hm => mem_allocIdsOf hm, ⟨hLim, hStop', hLen, ?_⟩,
-        ⟨fun _ _ => rfl, fun _ _ _ _ hF0 hF1 _ _ => by rw [hF0] at hF1; injection hF1 with h; rw [h]⟩⟩
+        ⟨fun _ _ => rfl, fun _ _ _ _ hF0 hF1 _ _ => by rw [hF0] at hF1; injection hF1 with h; rw [h]⟩, ?_⟩
       · unfold execCoreCallWithMemOutcome execCoreContractOpOutcome execCoreContractOpInfallible
         dsimp only
         rw [hCntS, hCntWf, hCntW, ite_bool_false hGuard]
@@ -2011,6 +2041,7 @@ theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
           rw [hW0]
         rw [hZSrc, hZDst]; rfl
       · rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBounds, hInit, hNoP⟩
+      · unfold Spec.readTapeSlice; rw [hAid]; dsimp only; rw [hFind]; simp
     | succ k =>
       let cnt := k + 1
       have hSrcB : isInBounds a (v.offsetBytes.toNat + srcOff) cnt = true :=
@@ -2048,7 +2079,14 @@ theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
         splice_sub_init hInit hBsInit (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
       have hNoP' : anyByteHasProv ((a'.bytes.drop v.offsetBytes.toNat).take len) = false :=
         splice_sub_noProv hNoP hBsNoP (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
-      refine ⟨m', ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ⟨?_, ?_⟩⟩
+      have hCopied : Spec.readTapeSlice m'.allocations v dstOff cnt =
+          Spec.readTapeSlice m.allocations v srcOff cnt := by
+        unfold Spec.readTapeSlice; rw [hAid]; dsimp only; rw [hFind', hFind]
+        have hWLe : wOff ≤ a.bytes.length := by have hB := Nat.le_of_ble_eq_true hDstB; omega
+        change Spec.extractInitBytes (((a.bytes.take wOff ++ bs ++ a.bytes.drop (wOff + bs.length)).drop wOff).take cnt) =
+          Spec.extractInitBytes bs
+        rw [← hBsLen, take_drop_splice hWLe]
+      refine ⟨m', ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ⟨?_, ?_⟩, hCopied⟩
       · unfold execCoreCallWithMemOutcome execCoreContractOpOutcome execCoreContractOpInfallible
         dsimp only
         rw [hCntS, hCntWf, hCntW, ite_bool_false hGuard]
@@ -2251,6 +2289,168 @@ theorem evalBinOp_usize_add_wrap {a b : BitVec 128}
     rw [toNat_bvOfNat_128 hSumLt128, Nat.shiftRight_zero]
   change (BitVec.ofNat 128 ((BitVec.ofNat 128 (a.toNat + b.toNat)).extractLsb 63 0).toNat).toNat = s
   rw [hExt, toNat_bvOfNat_128 hSLt128]
+
+/-! ## Tape-Slice Algebra and Frame Lemmas -/
+
+theorem extractInitBytes_append (xs ys : List AllocByte) :
+    Spec.extractInitBytes (xs ++ ys) = Spec.extractInitBytes xs ++ Spec.extractInitBytes ys := by
+  induction xs with
+  | nil => rfl
+  | cons b rest ih =>
+    cases b with
+    | init u p => exact congrArg (u :: ·) ih
+    | uninit => exact congrArg (0 :: ·) ih
+
+theorem extractInitBytes_take : ∀ (n : Nat) (xs : List AllocByte),
+    Spec.extractInitBytes (xs.take n) = (Spec.extractInitBytes xs).take n
+  | 0, _ => rfl
+  | _ + 1, [] => rfl
+  | n + 1, .init u _ :: rest => congrArg (u :: ·) (extractInitBytes_take n rest)
+  | n + 1, .uninit :: rest => congrArg (0 :: ·) (extractInitBytes_take n rest)
+
+theorem take_add_list {α : Type} : ∀ (m n : Nat) (xs : List α),
+    xs.take (m + n) = xs.take m ++ (xs.drop m).take n
+  | 0, _, _ => by simp
+  | _ + 1, _, [] => by simp
+  | m + 1, n, x :: rest => by
+    have h1 : m + 1 + n = (m + n) + 1 := by omega
+    rw [h1]
+    exact congrArg (x :: ·) (take_add_list m n rest)
+
+theorem drop_add_list {α : Type} : ∀ (a b : Nat) (xs : List α),
+    xs.drop (a + b) = (xs.drop a).drop b
+  | 0, _, _ => by simp
+  | _ + 1, _, [] => by simp
+  | a + 1, b, _ :: rest => by
+    have h1 : a + 1 + b = (a + b) + 1 := by omega
+    rw [h1]
+    exact drop_add_list a b rest
+
+theorem take_take_le_list {α : Type} : ∀ (m k : Nat) (xs : List α),
+    m ≤ k → (xs.take k).take m = xs.take m
+  | 0, _, _, _ => rfl
+  | _ + 1, 0, _, h => by omega
+  | _ + 1, _ + 1, [], _ => rfl
+  | m + 1, k + 1, x :: rest, h => congrArg (x :: ·) (take_take_le_list m k rest (by omega))
+
+theorem readTapeSlice_add (allocs : List Allocation) (v : PtrVal) (p m n : Nat) :
+    Spec.readTapeSlice allocs v p (m + n) =
+      Spec.readTapeSlice allocs v p m ++ Spec.readTapeSlice allocs v (p + m) n := by
+  unfold Spec.readTapeSlice
+  cases v.allocId with
+  | none => rfl
+  | some aid =>
+    dsimp only
+    cases findAllocation aid allocs with
+    | none => rfl
+    | some a =>
+      dsimp only
+      rw [take_add_list, extractInitBytes_append, ← drop_add_list, Nat.add_assoc]
+
+theorem readTapeSlice_take (allocs : List Allocation) (v : PtrVal) (p m k : Nat) (hLe : m ≤ k) :
+    (Spec.readTapeSlice allocs v p k).take m = Spec.readTapeSlice allocs v p m := by
+  unfold Spec.readTapeSlice
+  cases v.allocId with
+  | none => simp
+  | some aid =>
+    dsimp only
+    cases findAllocation aid allocs with
+    | none => simp
+    | some a =>
+      dsimp only
+      rw [← extractInitBytes_take, take_take_le_list m k _ hLe]
+
+theorem take_eq_of_getElem?_eq {α : Type} :
+    ∀ (n : Nat) (xs ys : List α),
+      (∀ i, i < n → Trusted.MirSemantics.getElem? xs i = Trusted.MirSemantics.getElem? ys i) →
+      xs.take n = ys.take n
+  | 0, _, _, _ => rfl
+  | n + 1, [], [], _ => rfl
+  | n + 1, [], y :: _, h => by
+    have h0 := h 0 (Nat.zero_lt_succ n); cases h0
+  | n + 1, x :: _, [], h => by
+    have h0 := h 0 (Nat.zero_lt_succ n); cases h0
+  | n + 1, x :: xs, y :: ys, h => by
+    have h0 := h 0 (Nat.zero_lt_succ n)
+    have hxy : x = y := Option.some.inj h0
+    subst hxy
+    exact congrArg (x :: ·) (take_eq_of_getElem?_eq n xs ys fun i hi => h (i + 1) (Nat.succ_lt_succ hi))
+
+theorem getElem?_drop_core {α : Type} :
+    ∀ (k : Nat) (xs : List α) (i : Nat),
+      Trusted.MirSemantics.getElem? (xs.drop k) i = Trusted.MirSemantics.getElem? xs (k + i)
+  | 0, xs, i => by simp
+  | _ + 1, [], i => by
+    have h : ∀ j, Trusted.MirSemantics.getElem? ([] : List α) j = none := fun j => by cases j <;> rfl
+    simp [h]
+  | k + 1, _ :: xs, i => by
+    have h1 : k + 1 + i = (k + i) + 1 := by omega
+    rw [h1]
+    exact getElem?_drop_core k xs i
+
+theorem tapeOnlyAfterStop_preserves_readTapeSlice {allocs allocs' : List Allocation} {v : PtrVal}
+    {len limit stop stop' p n : Nat}
+    (hT0 : Spec.TapeInv ⟨allocs⟩ v len limit stop)
+    (hT1 : Spec.TapeInv ⟨allocs'⟩ v len limit stop')
+    (hFr : Spec.TapeOnlyAfterStop allocs allocs' v stop)
+    (hLe : p + n ≤ stop) :
+    Spec.readTapeSlice allocs' v p n = Spec.readTapeSlice allocs v p n := by
+  rcases hT0 with ⟨_, _, _, hR0⟩
+  rcases hT1 with ⟨_, _, _, hR1⟩
+  unfold Spec.readTapeSlice
+  cases hAid : v.allocId with
+  | none => rfl
+  | some aid =>
+    rw [hAid] at hR0 hR1
+    rcases hR0 with ⟨a0, hF0, _⟩
+    rcases hR1 with ⟨a1, hF1, _⟩
+    dsimp only; rw [hF0, hF1]; dsimp only
+    apply congrArg Spec.extractInitBytes
+    apply take_eq_of_getElem?_eq
+    intro i hi
+    rw [getElem?_drop_core, getElem?_drop_core, Nat.add_assoc]
+    exact hFr.2 aid a0 a1 hAid hF0 hF1 (p + i) (by omega)
+
+theorem tapeOnlyAfterStop_preserves_decodeTapeWord {allocs allocs' : List Allocation} {v : PtrVal}
+    {len limit stop stop' w : Nat}
+    (hT0 : Spec.TapeInv ⟨allocs⟩ v len limit stop)
+    (hT1 : Spec.TapeInv ⟨allocs'⟩ v len limit stop')
+    (hFr : Spec.TapeOnlyAfterStop allocs allocs' v stop)
+    (hW : Spec.WordInTape allocs v limit stop w) :
+    Spec.decodeTapeWord allocs' v w = Spec.decodeTapeWord allocs v w := by
+  rcases hW with hZ | ⟨_, hInl, hCold⟩
+  · subst hZ; unfold Spec.decodeTapeWord; simp
+  · unfold Spec.decodeTapeWord
+    split
+    · rfl
+    · dsimp only
+      split
+      · rename_i hLt
+        exact tapeOnlyAfterStop_preserves_readTapeSlice hT0 hT1 hFr (hInl hLt)
+      · rename_i hNotLt
+        have hGe : Spec.flatEsc ≤ Nat.div w Spec.flatSpace := by omega
+        rcases hCold hGe with ⟨hGe4, hEnd⟩
+        have hRdEq : Spec.readU32At allocs' v (Nat.mod w Spec.flatSpace - 4) =
+            Spec.readU32At allocs v (Nat.mod w Spec.flatSpace - 4) := by
+          rcases hT0 with ⟨_, _, _, hR0⟩
+          rcases hT1 with ⟨_, _, _, hR1⟩
+          unfold Spec.readU32At
+          cases hAid : v.allocId with
+          | none => rfl
+          | some aid =>
+            rw [hAid] at hR0 hR1
+            rcases hR0 with ⟨a0, hF0, _⟩
+            rcases hR1 with ⟨a1, hF1, _⟩
+            dsimp only; rw [hF0, hF1]; dsimp only
+            have hTk4 : (a1.bytes.drop (v.offsetBytes.toNat + (Nat.mod w Spec.flatSpace - 4))).take 4 =
+                (a0.bytes.drop (v.offsetBytes.toNat + (Nat.mod w Spec.flatSpace - 4))).take 4 := by
+              apply take_eq_of_getElem?_eq
+              intro i hi
+              rw [getElem?_drop_core, getElem?_drop_core, Nat.add_assoc]
+              exact hFr.2 aid a0 a1 hAid hF0 hF1 ((Nat.mod w Spec.flatSpace - 4) + i) (by omega)
+            rw [hTk4]
+        rw [hRdEq]
+        exact tapeOnlyAfterStop_preserves_readTapeSlice hT0 hT1 hFr hEnd
 
 end ElimCore
 

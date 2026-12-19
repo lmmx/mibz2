@@ -13,18 +13,18 @@
       "propext"
     ],
     "bindings": {
-      "captureSha256": "6ba40c08b516c57b4976476cfcf515655a9836e143393a5604d0d2a979a5dbf0",
+      "captureSha256": "b03cfac8fadf04dc6dc2cf432d3764ce0588e923ad1ec0b486067c318341656e",
       "modelManifestSha256": "b177c9e8b7f5a15bf7cbaa4dc18253e27f3b8486a2b2a48f87cae434517f1977",
-      "requestSha256": "39a8d0a85987b5d7b4850cebe01fdddebe0433c26778b473d500ce888e3ba3b6",
-      "specificationManifestSha256": "debbe53cecc871e76c677e37975e3aad08fb0bad0e04e62bf20b344289718bd6"
+      "requestSha256": "558793ed20ba2bfdc7bf7b546dba82799b2f1d052d9a8e0fc3caa9913cf9a82c",
+      "specificationManifestSha256": "fd0691931f0935ca6157e17ba4761fcce61116d8527ea4a8fe4741a2483c18d6"
     },
     "canonicalRoot": "Trusted.MirSemantics.UnitTheoremV2",
     "checkedAlternateProofs": 4,
     "conRonSha256": "60f4ca9fb9436c323789fa49aae33af6dcd1b9b54b43a66b461779ce79fd8eec",
     "exactType": true,
     "expected": "Expected.claim",
-    "expectedConeDeclarations": 4436,
-    "expectedConeSha256": "a4c26831cf13223c6959f60f89f316c917d1de0c234589337f0c73980a6e38c8",
+    "expectedConeDeclarations": 4507,
+    "expectedConeSha256": "377c6cb6ad4870ef0ea06ed46c465d14799f78f40213248f488edb162e703f74",
     "graph": {
       "Anneal.CallSummaryV2": [
         {
@@ -1360,6 +1360,92 @@
           "isExported": false,
           "isMeta": false,
           "module": "Init.Data.Nat.Bitwise.Basic"
+        }
+      ],
+      "Bridge": [
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.BitVec.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.Nat.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.List.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Omega"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "WordIETMirror"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Spec"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Captured"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimCore"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimLoop"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimHelpers"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimSteps"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2StepShield"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2ReturnMem"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.CallSummaryV2"
         }
       ],
       "Captured": [
@@ -6584,6 +6670,12 @@
           "importAll": false,
           "isExported": false,
           "isMeta": false,
+          "module": "Bridge"
+        },
+        {
+          "importAll": false,
+          "isExported": false,
+          "isMeta": false,
           "module": "Anneal.MirWp.V2StepShield"
         },
         {
@@ -6605,6 +6697,12 @@
           "isExported": true,
           "isMeta": false,
           "module": "Trusted.MirSemantics"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "WordIETMirror"
         }
       ],
       "Trusted": [
@@ -8369,6 +8467,26 @@
           "isExported": true,
           "isMeta": false,
           "module": "Trusted.MirSemantics.Memory"
+        }
+      ],
+      "WordIETMirror": [
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Prelude"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.List.Basic"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.UInt.Basic"
         }
       ]
     },
@@ -24928,18 +25046,18 @@
         "artifacts": [
           {
             "part": "Spec.olean",
-            "sha256": "16ba0cf54ec2c7e652bac5de69cbcafba633ead488f02545d2d18a63c566d814"
+            "sha256": "ab2cff17ab66ad6d8cfd18e7a88eb7c48e47d39bfbc47b37b029cc1a17998a35"
           },
           {
             "part": "Spec.olean.server",
-            "sha256": "3db64b519f088973d79c5339c72366dc4d04f8ade4485f80ecc6dba94767bd8e"
+            "sha256": "a294070d97d83834993fa700ea775adf29bbdceec7af3d60258a3d944082d5fc"
           },
           {
             "part": "Spec.olean.private",
-            "sha256": "a3dd2205c08778841cf8c5d03bab887fe447f74bfdfa91c839057e05e6cc8e7a"
+            "sha256": "af2463778e69b3fa35606a1610370a0403c0230fc2bbb95a635c115564f382d8"
           }
         ],
-        "sourceSha256": "fcf1afe2c22bf7a753ef1056c5b5c1bf3196491e6a1ef84024aa6617fbc5de9c"
+        "sourceSha256": "65bbf067045e2225ebdb563150082bd1a2d678129691e03560d7d973d741b743"
       },
       "Trusted.MirAst.Body": {
         "artifacts": [
@@ -25314,14 +25432,31 @@
           }
         ],
         "sourceSha256": "9f6a7d8156b215aad55cc5e082d0738f154b9e37381b2ab693cdf04823762c0c"
+      },
+      "WordIETMirror": {
+        "artifacts": [
+          {
+            "part": "WordIETMirror.olean",
+            "sha256": "40bcf283acc307e27e26b528610e0321c715f7ab3be1133ba00b044532f5f698"
+          },
+          {
+            "part": "WordIETMirror.olean.server",
+            "sha256": "45187c334e55c38f30624f0ec86736e7acd6e090a09ee9fc814ad4956ac1d75b"
+          },
+          {
+            "part": "WordIETMirror.olean.private",
+            "sha256": "2002b7e35ada4cc75d4c1a2a4abd556658a8fb8dcea5e4e829d127f8c17a0522"
+          }
+        ],
+        "sourceSha256": "15228800904b040890710bc9dbe469022c8d2a16228664839a668c596a133070"
       }
     },
     "nanodaBinSha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5",
     "paranoidQuorum": false,
     "pinnedPrimitivesCount": 39,
-    "proofNdjsonSha256": "ccaaa1e69aa08bb54dfc5f66d1c91e753101d8683ff3d564e82c7891d85136cd",
+    "proofNdjsonSha256": "ffa261fdac05013c82702c23293411dfa6cd58852ed8b73fbece405a7c18947d",
     "replay": true,
-    "replayedDeclarations": 7890,
+    "replayedDeclarations": 8104,
     "sorryDeclarations": [],
     "sources": [
       {
@@ -26239,34 +26374,50 @@
       {
         "artifacts": [
           {
-            "sha256": "16ba0cf54ec2c7e652bac5de69cbcafba633ead488f02545d2d18a63c566d814"
+            "sha256": "40bcf283acc307e27e26b528610e0321c715f7ab3be1133ba00b044532f5f698"
           },
           {
-            "sha256": "3db64b519f088973d79c5339c72366dc4d04f8ade4485f80ecc6dba94767bd8e"
+            "sha256": "45187c334e55c38f30624f0ec86736e7acd6e090a09ee9fc814ad4956ac1d75b"
           },
           {
-            "sha256": "a3dd2205c08778841cf8c5d03bab887fe447f74bfdfa91c839057e05e6cc8e7a"
+            "sha256": "2002b7e35ada4cc75d4c1a2a4abd556658a8fb8dcea5e4e829d127f8c17a0522"
           }
         ],
-        "module": "Spec",
+        "module": "WordIETMirror",
         "role": "specification",
-        "sourceSha256": "fcf1afe2c22bf7a753ef1056c5b5c1bf3196491e6a1ef84024aa6617fbc5de9c"
+        "sourceSha256": "15228800904b040890710bc9dbe469022c8d2a16228664839a668c596a133070"
       },
       {
         "artifacts": [
           {
-            "sha256": "177a7bcb7d456bf0fdb0555db6176dfc53de7a6c7f2c3cefeab7f5dbf024f3f1"
+            "sha256": "ab2cff17ab66ad6d8cfd18e7a88eb7c48e47d39bfbc47b37b029cc1a17998a35"
           },
           {
-            "sha256": "bed67d6578ebe889e5ee9b0eb5b18d6d27cc87f2469370cf076e005623e20d26"
+            "sha256": "a294070d97d83834993fa700ea775adf29bbdceec7af3d60258a3d944082d5fc"
           },
           {
-            "sha256": "f2046e0dbe5d2d3b72b05b5dab30d1bb10748b70b8ea38f84ed4f8d3f956d9e0"
+            "sha256": "af2463778e69b3fa35606a1610370a0403c0230fc2bbb95a635c115564f382d8"
+          }
+        ],
+        "module": "Spec",
+        "role": "specification",
+        "sourceSha256": "65bbf067045e2225ebdb563150082bd1a2d678129691e03560d7d973d741b743"
+      },
+      {
+        "artifacts": [
+          {
+            "sha256": "8e529ffe25a1d58b0c435f4e8687d7fb8823511a610301e85718b0cafbe207fe"
+          },
+          {
+            "sha256": "ca2bdc1f84b242abe0f15a86f63128a49e0693dea3ee8c4efdf2ce2f5f4f9e11"
+          },
+          {
+            "sha256": "eb30eed972cbeee72614f2c3cf200e4925dc36913d29a2e4e50e5321e326920d"
           }
         ],
         "module": "ElimCore",
         "role": "proof",
-        "sourceSha256": "37f9986d37e4b29005782899cc6aa5c1b6c9526824383bda8aa52f671394844a"
+        "sourceSha256": "f1b20fcbf42fb39dca40f2a4372314d3fd5a4e04a6f4fc802067b8dc99a23ec0"
       },
       {
         "artifacts": [
@@ -26277,7 +26428,7 @@
             "sha256": "72fccccb99b82977daadad92991cae59d10c7c9fd0615941534b46b04e16f057"
           },
           {
-            "sha256": "07957cafcaab8aa1234b46f93394de7bf5f50112033e50a350c88bccd6ca80de"
+            "sha256": "f00c9bbb7a22502e29154e79473b673a96d7429bdc0afc2a65833f06852e15b5"
           }
         ],
         "module": "ElimLoop",
@@ -26287,50 +26438,66 @@
       {
         "artifacts": [
           {
-            "sha256": "5502a082a2fd06eae0128477aa5a00eacae3a29940af7012e6c49b27e3d9b4ec"
+            "sha256": "80594ac04d0da9a0cc15ccab6713affeab33f6716e65e824a901dc084726e5aa"
           },
           {
-            "sha256": "07904eef8020f03d9ea8817744a3b7945a842040085b3295f17964962f17ff8c"
+            "sha256": "f22a5d59009bf5b077d58e9a8a02c1c225e268e85ebca4ac6df26cfbc32f7b1a"
           },
           {
-            "sha256": "069abe16fa39b260a1b3ac7a20539bde366772156057dd9e6583c9da86319951"
+            "sha256": "5d01b9fb045d8a2300667305d2af9f9d87bf510d6d18dcdfc261ef1da53e3c91"
           }
         ],
         "module": "ElimHelpers",
         "role": "proof",
-        "sourceSha256": "0fd5dc0388225a4666bceb3e0637d26db0eccb50bd431fe6dafa7228308fb426"
+        "sourceSha256": "af93298ab5ae35016c63ddffe49db7e3dec4a76f1b6aa5b17af5d653b6097e3a"
       },
       {
         "artifacts": [
           {
-            "sha256": "b9fb0df0e00d94e733d8286f25104dea23f6e04a3a10eddd0ba54720b4d5de11"
+            "sha256": "aebff647b8d1908797524f0bd41204b65606049f2c9cbf94fd57a6c7f49d9ead"
           },
           {
-            "sha256": "86b0a9e3b33142a7db07fab2d18428b1b51042b2840d2dff29e7a53d4bb0e462"
+            "sha256": "1783fe3e45036ddff4fbc77193552a8d0caafae9086bf88885e974bffeb78399"
           },
           {
-            "sha256": "026101552c1e294cd23b744eca2cfd8e32e7aef32044b06224fd671670e45a8a"
+            "sha256": "e41e9b239884636eb16009e23765dec5bd31d711212e6e9442ab7a13287dbdc0"
           }
         ],
         "module": "ElimSteps",
         "role": "proof",
-        "sourceSha256": "b0d88b7a3feace51381b77d6df994a08f275622a1fa8c1b7ef29b1eabf190d65"
+        "sourceSha256": "16ddac295c8b52f5512f89bae1525d7e8bf22f83ef30e09a2b2f54a1619c21e8"
       },
       {
         "artifacts": [
           {
-            "sha256": "5dcdf94a6f94d5f56075b808cb155efd35d8df849fa85a9bb6c2ab9bc1e079bb"
+            "sha256": "8ec476fe6bcd0c5700affecf2381f45f1fa3f2434cd9bb3d66db330128e68bfa"
           },
           {
-            "sha256": "8466051ee57ea0e7dbc6ceb201029c288af06c2b815ca700d48c08519fafbb3b"
+            "sha256": "f9d3b9d370dd87dad130b5e6a9cee0a332645be8ad9108699e49b6e615d1a4cb"
           },
           {
-            "sha256": "fd3cd0d274ae084b2564c1adaf1c6de65a1ab5924b623d8ed37cb7ec624e0162"
+            "sha256": "5f75d48c984b5cc9f9dad72c22343505ce2e4876b84823af0ef0c4376f9979e2"
+          }
+        ],
+        "module": "Bridge",
+        "role": "proof",
+        "sourceSha256": "357ebdf59d71356d29baa8341da075a9ff1a38c0e0bbb194e6ee72d1ed1acfd7"
+      },
+      {
+        "artifacts": [
+          {
+            "sha256": "860988076bdb0928eaf410d0b5f76d5fdf2259c6db00f703e36c283ae6d285a6"
+          },
+          {
+            "sha256": "f5825f3a928a6a2d9ee2f17b8a9fa10e7fba56504615498fdefb47822ef136a6"
+          },
+          {
+            "sha256": "104c051557473edd40ed921e914b0fb932968c08755c3e7cea76034aaec81984"
           }
         ],
         "module": "Proof",
         "role": "proof",
-        "sourceSha256": "d97f4f833c2e75aaf9e5ace18ba1f77c099146363c30de1ba09845c74d5086cd"
+        "sourceSha256": "8c9bf229d9f3d978b9dd2ff4cbb9a75f2a72a977a1670922daf284641e9500a7"
       },
       {
         "artifacts": [
@@ -28398,6 +28565,14 @@
       },
       {
         "module": "Spec",
+        "name": "Spec.ArenaFlushedRepresentsWordIET"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.ArenaRepresentsWordIET"
+      },
+      {
+        "module": "Spec",
         "name": "Spec.ArenaWordsValid"
       },
       {
@@ -28446,7 +28621,15 @@
       },
       {
         "module": "Spec",
+        "name": "Spec.decodeTapeWord"
+      },
+      {
+        "module": "Spec",
         "name": "Spec.elimEntryListsInv"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopBridgePost"
       },
       {
         "module": "Spec",
@@ -28467,6 +28650,18 @@
       {
         "module": "Spec",
         "name": "Spec.elimLoopSafety.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.extractInitBytes"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.extractInitBytes._f"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.extractInitBytes.match_1"
       },
       {
         "module": "Spec",
@@ -28590,6 +28785,10 @@
       },
       {
         "module": "Spec",
+        "name": "Spec.logWord"
+      },
+      {
+        "module": "Spec",
         "name": "Spec.narrowNodes"
       },
       {
@@ -28615,6 +28814,10 @@
       {
         "module": "Spec",
         "name": "Spec.putColdId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readTapeSlice"
       },
       {
         "module": "Spec",
@@ -41557,6 +41760,134 @@
         "name": "WellFoundedRelation.wf"
       },
       {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.WellFormed"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.elimLoop"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.elimLoop._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.elimLoop.match_1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.elimToWidth"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.listWidth"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.listWidth._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.mk"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.side0"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.side1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.step"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.totalWidth"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.width"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.WordIET.word"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.dropLast"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.dropLast._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.dropLast.match_1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.insertAfter"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.insertAfter._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.insertAfter.match_1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.listNoDup"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.listTail"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.listTail._sparseCasesOn_2"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.listTail.match_1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.listTail.match_2"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.nth?"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.nth?._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.nth?.match_1"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.replaceFirst"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.replaceFirst._f"
+      },
+      {
+        "module": "WordIETMirror",
+        "name": "WordIETMirror.updateFn"
+      },
+      {
         "module": "Init.Data.Nat.Basic",
         "name": "_private.Init.Data.Nat.Basic.0.Nat.add_assoc.match_1_1"
       },
@@ -45632,20 +45963,20 @@
         "name": "trivial"
       }
     ],
-    "sysrootPinnedDeclarations": 3124,
-    "sysrootPinsSha256": "4c9df67acf2bc7b6facf0561afa2307937acf930e652faed5c2d38a092c9829d",
+    "sysrootPinnedDeclarations": 3143,
+    "sysrootPinsSha256": "90c3796953a0385eb8734a1d3c8b515091771b165d2552d0fdd875da301a010f",
     "theorem": "Proof.verify",
     "timingMs": {
-      "conRon": 61827,
-      "exportExpected": 7445,
-      "exportProof": 22191,
-      "initPrimitives": 2003,
+      "conRon": 60633,
+      "exportExpected": 7236,
+      "exportProof": 22173,
+      "initPrimitives": 2660,
       "nanoda": 0,
       "paranoidQuorum": 0,
-      "rustCompare": 6370,
-      "sysrootPins": 4659,
-      "targetConsts": 6,
-      "total": 88555
+      "rustCompare": 5892,
+      "sysrootPins": 4365,
+      "targetConsts": 7,
+      "total": 87988
     },
     "toolchain": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"
   },
@@ -45654,7 +45985,7 @@
     "mir_semantics"
   ],
   "capture_binary_sha256": "b6142a33b781a28c4430fda9647bfaba2f2124b6d63607677071e891232068fe",
-  "capture_sha256": "6ba40c08b516c57b4976476cfcf515655a9836e143393a5604d0d2a979a5dbf0",
+  "capture_sha256": "b03cfac8fadf04dc6dc2cf432d3764ce0588e923ad1ec0b486067c318341656e",
   "census": [
     {
       "def_id": 0,
@@ -46014,7 +46345,7 @@
       "source": "cartridge"
     }
   ],
-  "request_sha256": "39a8d0a85987b5d7b4850cebe01fdddebe0433c26778b473d500ce888e3ba3b6",
+  "request_sha256": "558793ed20ba2bfdc7bf7b546dba82799b2f1d052d9a8e0fc3caa9913cf9a82c",
   "schema_version": 3,
   "scope": {
     "kind": "selected_unit",
@@ -46138,14 +46469,14 @@
     }
   ],
   "spec_warnings": [],
-  "specification_manifest_sha256": "debbe53cecc871e76c677e37975e3aad08fb0bad0e04e62bf20b344289718bd6",
+  "specification_manifest_sha256": "fd0691931f0935ca6157e17ba4761fcce61116d8527ea4a8fe4741a2483c18d6",
   "specification_manifest_version": 2,
   "status": "selected_unit_verified",
   "taint_reasons": [],
   "timing_ms": {
-    "capture": 2655,
-    "proof_and_audit": 1124649,
-    "total": 1127533
+    "capture": 2764,
+    "proof_and_audit": 1168057,
+    "total": 1171068
   },
   "toolchain_identity": {
     "sha256_locked": [
