@@ -7,4 +7,4 @@ expires = "2026-12-19T18:37:29+00:00"
 owned_paths = ["research/explorations/stage-counters-i9/"]
 mechanisms = ["stage-counters-i9"]
 base = "ae21c76e2066ace6f82973d87b92b5821b13bc5f"
-released = false
+released = true
