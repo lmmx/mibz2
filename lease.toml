@@ -1,0 +1,10 @@
+id = "v6-in-context"
+holder = "claude-code"
+instance = "7a181ac60413b1aa"
+session = "bd3691c01803"
+claimed_at = "2026-12-19T16:01:22+00:00"
+expires = "2026-12-20T00:01:22+00:00"
+owned_paths = ["research/explorations/v6-in-context/", "docs/journal/2026-12-19-v6-in-context.md", ".just/v6-in-context-i9.just"]
+mechanisms = ["in-context-attribution"]
+base = "86bc86b6ee85ddfa111def559e8f1c2f2730be0e"
+released = false
