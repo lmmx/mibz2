@@ -114,7 +114,7 @@ Every stage page follows the same eight-part template: a plain-language account,
 | 7 | [Spelling](spelling.md) | `m` | VM 0.98/row + 31.3/long; i9 +15.2/long ($R^2=0.963$) | 13.3% | *22.4% fused* | 30.0% | BadSpec (35%) | Edge (consumer output) |
 | 8 | [Settle](settle.md) | `n` | VM 0.83 RLE1 + 0.10 CRC ns/B (constant $n$) | 20.5% | *0.1% sep (+fused)* | 4.5% | Backend (43%) | None |
 | — | Fallback BWT, magic scan & overhead | — | — | 3.5% | 2.8% | 6.4% | BE-bound | None |
-| **Total** | **Full Wikidata x4 decode (838.8 MB)** | **`n` = 838.8M B** | — | **6.010 G cyc** | **5.094 G cyc** | **7.248 G cyc** | **0.74 / 5.59 GB/s** | — |
+| **Total** | **Full Wikidata x4 decode (838.8 MB)** | **`n` = 838.8M B** | — | **6.010 G cyc** | **5.094 G cyc** | **7.248 G cyc** | **0.74 / 5.59 / 4.33 GB/s** | — |
 <!-- stages:end overview-stage-table -->
 
 ## Where the permutations live

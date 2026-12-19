@@ -211,9 +211,10 @@ def verify_source_lines(meta: dict, errors: list[str]) -> None:
                 errors.append(f"{st['id']}: Lean line out of range {sym['file']}:{ln}")
                 continue
             short = sym["name"].split(".")[-1]
-            if short not in lines[ln - 1]:
+            kind = sym["kind"]
+            if not re.search(rf"\b{re.escape(kind)}\s+{re.escape(short)}\b", lines[ln - 1]):
                 errors.append(
-                    f"{st['id']}: Lean symbol {sym['name']} not found at {sym['file']}:{ln} "
+                    f"{st['id']}: Lean {kind} {sym['name']} not found at {sym['file']}:{ln} "
                     f"(line is: {lines[ln - 1].strip()!r})"
                 )
         for fn in st["rust_functions"]:
@@ -365,13 +366,19 @@ def render_overview_stacked_svg(i9: dict) -> str:
         )
         parts.append(f'<text x="{lx + 16}" y="{cy}" class="bf-tm">{lname}</text>')
 
+    sep_cyc = (
+        d["1t"]["roles"]["all"]["stages"]["spelling"]["cycles_med"]
+        + d["1t"]["roles"]["all"]["stages"]["rle1"]["cycles_med"]
+        + d["1t"]["roles"]["all"]["stages"]["crc"]["cycles_med"]
+    )
+    fused_cyc = d["10t_stream"]["roles"]["all"]["stages"]["spell_settle"]["cycles_med"]
+    pct_drop = round(100.0 * (1.0 - fused_cyc / sep_cyc))
     parts.append("</svg>")
     parts.append(
         "<figcaption>Cycle shares summed across all threads from <code>bench-stage-counters-i9</code> "
         "(PR #3718, SMT-corrected Top-Down L1, median of 7 runs on <code>wikidata-x4.bz2</code>). "
         "At 10T streaming, L1-tiled fused <code>spell_settle</code> drops spelling + RLE1 + CRC "
-        f"from {fmt_gcyc(d['1t']['roles']['all']['stages']['spelling']['cycles_med'] + d['1t']['roles']['all']['stages']['rle1']['cycles_med'] + d['1t']['roles']['all']['stages']['crc']['cycles_med'])} G cycles "
-        f"to {fmt_gcyc(d['10t_stream']['roles']['all']['stages']['spell_settle']['cycles_med'])} G cycles (−44%).</figcaption>"
+        f"from {fmt_gcyc(sep_cyc)} G cycles to {fmt_gcyc(fused_cyc)} G cycles (−{pct_drop}%).</figcaption>"
     )
     parts.append("</figure>")
     return "\n".join(parts)
@@ -410,15 +417,17 @@ def render_overview_stage_table(i9: dict, summary: dict, meta: dict) -> str:
     # Overhead row
     o1 = (
         d["1t"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
+        + d["1t"]["roles"]["all"]["stages"].get("magic_scan", {}).get("cycle_share_pct", 0.0)
         + d["1t"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
     )
     o10s = (
         d["10t_stream"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
+        + d["10t_stream"]["roles"]["all"]["stages"].get("magic_scan", {}).get("cycle_share_pct", 0.0)
         + d["10t_stream"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
     )
     o10d = (
         d["10t_direct"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
-        + d["10t_direct"]["roles"]["all"]["stages"]["magic_scan"]["cycle_share_pct"]
+        + d["10t_direct"]["roles"]["all"]["stages"].get("magic_scan", {}).get("cycle_share_pct", 0.0)
         + d["10t_direct"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
     )
     lines.append(
@@ -430,7 +439,7 @@ def render_overview_stage_table(i9: dict, summary: dict, meta: dict) -> str:
         f"**{fmt_gcyc(d['1t']['roles']['all']['total_cycles'])} G cyc** | "
         f"**{fmt_gcyc(d['10t_stream']['roles']['all']['total_cycles'])} G cyc** | "
         f"**{fmt_gcyc(d['10t_direct']['roles']['all']['total_cycles'])} G cyc** | "
-        f"**{d['1t']['overall']['gb_s_med']:.2f} / {d['10t_stream']['overall']['gb_s_med']:.2f} GB/s** | — |"
+        f"**{d['1t']['overall']['gb_s_med']:.2f} / {d['10t_stream']['overall']['gb_s_med']:.2f} / {d['10t_direct']['overall']['gb_s_med']:.2f} GB/s** | — |"
     )
     return "\n".join(lines)
 
@@ -470,7 +479,11 @@ def format_primary_price(st: dict, summary: dict) -> str:
         return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run + {fmt_ns(m['beta']['strips'])} ns/strip ($R^2={m['r2']:.3f}$)"
     if sid == "induction":
         m = cm["models"]["steps"]
-        return f"{fmt_ns(m['beta']['steps'])} ns/step total; 21.5 elim ($R^2={m['r2']:.3f}$)"
+        elim = summary["stages"]["elimination (VM 1T in-ctx)"]["models"]["steps"]
+        return (
+            f"{fmt_ns(m['beta']['steps'])} ns/step total; "
+            f"{fmt_ns(elim['beta']['steps'])} elim ($R^2={m['r2']:.3f}$)"
+        )
     if sid == "wiring":
         m = cm["models"]["m + bands"]
         return f"{fmt_ns(m['beta']['m'])} ns/row + {fmt_ns(m['beta']['bands'])} ns/band ($R^2={m['r2']:.3f}$)"

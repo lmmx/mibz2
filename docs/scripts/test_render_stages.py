@@ -84,6 +84,35 @@ class RenderStagesTests(unittest.TestCase):
                 "run python3 docs/scripts/render_stages.py",
             )
 
+    def test_verify_source_lines_checks_kind(self) -> None:
+        """Lean source verification rejects a mismatched declaration kind on a cited line."""
+        meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        bad_meta = {
+            "stages": [
+                {
+                    "id": "pass-1",
+                    "lean_symbols": [
+                        {
+                            "name": "LeanBwt.lf",
+                            "kind": "theorem",  # actual kind is abbrev
+                            "file": "research/lean-bwt/LeanBwt/BWT.lean",
+                            "line": next(
+                                s["line"]
+                                for st in meta["stages"]
+                                if st["id"] == "pass-1"
+                                for s in st["lean_symbols"]
+                                if s["name"] == "LeanBwt.lf"
+                            ),
+                        }
+                    ],
+                    "rust_functions": [],
+                }
+            ]
+        }
+        errors: list[str] = []
+        rs.verify_source_lines(bad_meta, errors)
+        self.assertTrue(any("Lean theorem LeanBwt.lf" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

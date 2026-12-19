@@ -52,7 +52,7 @@ $$
 \mathrm{CRC}_{\text{block}}(M) = \Bigl(\bigl(x^{32} M(x) + x^{8N} I(x)\bigr) \bmod G(x)\Bigr) \oplus I(x).
 $$
 
-Carry-less multiplication (`vpclmulqdq` on x86-64, `pmull` on aarch64) exploits linearity over $\mathbb{F}_2[x]$ to fold four 128-bit lanes in parallel by multiplying each 64-byte stride by precomputed powers $x^{512} \bmod G(x)$ and $x^{576} \bmod G(x)$, reducing 64 bytes per iteration to 14 Skylake port-5 µops in the fused clean-RLE1+CRC loop (12 µops in standalone `clmul_update`). Across a multi-block stream with block CRCs $c_1, \dots, c_B$, bzip2 checks the stream CRC via left rotation by one bit:
+Carry-less multiplication (`pclmulqdq` on x86-64, `pmull` on aarch64) exploits linearity over $\mathbb{F}_2[x]$ to fold four 128-bit lanes in parallel by multiplying each 64-byte stride by precomputed powers $x^{512} \bmod G(x)$ and $x^{576} \bmod G(x)$, reducing 64 bytes per iteration to 14 Skylake port-5 µops in the fused clean-RLE1+CRC loop (12 µops in standalone `clmul_update`). Across a multi-block stream with block CRCs $c_1, \dots, c_B$, bzip2 checks the stream CRC via left rotation by one bit:
 
 $$
 C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.

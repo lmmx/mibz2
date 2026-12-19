@@ -4,7 +4,7 @@ description: "Stage 4 of mibz2: Rauzy–Veech induction and right-end eliminatio
 
 # 4. Induction and elimination
 
-Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md) and the single heaviest worker stage on the ten-thread streaming path. Rather than chasing the Burrows–Wheeler permutation across all $n \approx 900{,}000$ rows of a block, Open eliminates the thick strips gathered in [Pass 1](pass-1.md) from the right end of an interval exchange, replacing the full permutation by its **first-return map** onto the roughly one tenth of rows ($m \approx 114{,}000$) that remain. Every thick strip removed along the way contributes its skipped symbols into concatenated return words stored on a flat byte tape, shrinking an $n$-step random walk into an $m$-step tour at roughly one elimination step for every eighty-three removed rows.
+Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md) and the single heaviest worker stage on the ten-thread streaming path. Rather than chasing the Burrows–Wheeler permutation across all $n \approx 900{,}000$ rows of a block, Open eliminates the thick strips gathered in [Pass 1](pass-1.md) from the right end of an interval exchange, replacing the full permutation by its **first-return map** onto the roughly one tenth of rows ($m \approx 114{,}000$) that remain. Every thick strip removed along the way contributes its skipped symbols into concatenated return words stored on a flat byte tape, shrinking an $n$-step random walk into an $m$-step tour at roughly one elimination step for every 79 removed rows overall (mean 83 per block).
 
 <!-- stages:begin induction-summary -->
 | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
