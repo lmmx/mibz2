@@ -32,6 +32,7 @@ import ".just/stage-counters-i9.just"
 import ".just/elimination-chain-i9.just"
 import ".just/v6-in-context-i9.just"
 import ".just/par-fused-i9.just"
+import ".just/par-fused-breadth-i9.just"
 
 default: clippy
 
