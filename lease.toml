@@ -1,0 +1,10 @@
+id = "stabilise-read-block"
+holder = "claude-code"
+instance = "375ca58602dbe5d8"
+session = "54549ac13504"
+claimed_at = "2026-12-19T00:12:39+00:00"
+expires = "2026-12-19T08:12:39+00:00"
+owned_paths = ["src/parallel.rs", "src/lib.rs"]
+mechanisms = ["delivery"]
+base = "24f4c8a9ce34ad3a3d5ca281a9837e1e8d534ce6"
+released = false
