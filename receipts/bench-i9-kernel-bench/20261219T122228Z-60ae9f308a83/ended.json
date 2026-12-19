@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-i9-kernel-bench/20261219T122228Z-60ae9f308a83",
+ "ended_at": "2026-12-19T12:24:03Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-i9-kernel-bench-20261219T122218Z.log",
+ "outcome": "failed",
+ "pin": "60ae9f308a832d6b7aebe46fd8e6a0f7cdba37c6",
+ "recipe": "bench-i9-kernel-bench",
+ "schema": 1,
+ "started_at": "2026-12-19T12:22:28Z"
+}
