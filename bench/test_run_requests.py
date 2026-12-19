@@ -1331,6 +1331,25 @@ class QueueRows(Fixture):
         self.assertEqual(self.rows_report()[0].gate, "receipt")
         self.assertNotIn(RECIPE, self.ready_tags())
 
+    def test_a_failed_tombstone_write_for_a_signalled_row_is_not_a_blocker(self):
+        self.both()
+        git(self.work, "push", "-q", "origin", f"{self.sha}:refs/tags/ready/{RECIPE}")
+        world = self.world()
+        real = world.push_tags
+
+        def refuse_receipts(updates, now):
+            if all(name.startswith("run-receipt/") for name, *_ in updates):
+                raise rr.Unavailable("remote rejected (timeout)")
+            return real(updates, now)
+
+        world.push_tags = refuse_receipts
+        rr.reconcile(world, now=NOW, apply=True)
+        first = [d for _, d in world.row_decisions][0]
+        self.assertEqual((first.outcome, first.gate), ("done", ""), first)
+        self.assertIn("not recorded yet", first.reason)
+        entries, _ = rr.record_watch(world, world.row_decisions, NOW, apply=True)
+        self.assertNotIn(RECIPE, [e["recipe"] for e in entries])
+
     def test_an_explicit_request_and_its_row_signal_once(self):
         self.both()
         self.publish()

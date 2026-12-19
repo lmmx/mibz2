@@ -1191,12 +1191,18 @@ def reconcile_rows(world, now, apply=False):
                 # tag later is not undone by this row (a row signals a pin at most once)
                 d.outcome = "done"
                 if apply:
-                    world.push_tags(
-                        [(f"run-receipt/{row.recipe}/{row.pin}", row.pin,
-                          _row_receipt(world, row, now, observed=True), "")],
-                        now,
-                    )
-                    d.reason += "; receipt recorded"
+                    # the row is signalled already: a failed tombstone write (such as GitHub's
+                    # workflow-scope check timing out on an old pin) is retried next pass and is
+                    # not a blocker
+                    try:
+                        world.push_tags(
+                            [(f"run-receipt/{row.recipe}/{row.pin}", row.pin,
+                              _row_receipt(world, row, now, observed=True), "")],
+                            now,
+                        )
+                        d.reason += "; receipt recorded"
+                    except Unavailable as e:
+                        d.reason += f"; receipt not recorded yet (retried next pass): {e}"[:300]
             if d.outcome == "eligible" and apply:
                 receipt = _row_receipt(world, row, now)
                 world.push_tags(
