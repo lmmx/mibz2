@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "compilation": {
+    "source_root": "../src",
+    "crate_root": "lib.rs",
+    "crate_name": "elim_narrow_anneal",
+    "edition": "2021",
+    "target": "x86_64-unknown-linux-gnu",
+    "panic": "unwind",
+    "overflow_checks": false,
+    "source_files": ["lib.rs"]
+  },
+  "scope": {
+    "kind": "selected_unit",
+    "roots": [
+      "NarrowArena::half",
+      "NarrowArena::prev",
+      "NarrowArena::next",
+      "NarrowArena::set_prev",
+      "NarrowArena::set_next",
+      "NarrowArena::width",
+      "NarrowArena::set_width",
+      "NarrowArena::word",
+      "NarrowArena::set_word",
+      "inline_join",
+      "flush_exit"
+    ]
+  },
+  "proof": {
+    "source_root": ".",
+    "specification": "Spec.specs",
+    "theorem": "Proof.verify",
+    "sources": [
+      { "module": "Spec", "path": "Spec.lean", "role": "specification" },
+      { "module": "ElimCore", "path": "ElimCore.lean", "role": "proof" },
+      { "module": "Proof", "path": "Proof.lean", "role": "proof" }
+    ]
+  }
+}
