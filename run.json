@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "10:46Z sweep: all 7 running, none terminal. native archives=0; verified terminal retirements=0; outstanding custody=7",
+  "reason": "10:52Z sweep: all 7 running, none terminal; settle-crc PR #3720 open (no keeper). native archives=0; verified terminal retirements=0; outstanding custody=7",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
   "unarchived": 7,
-  "updated_at": "2026-12-19T10:46:45Z"
+  "updated_at": "2026-12-19T10:52:51Z"
 }
