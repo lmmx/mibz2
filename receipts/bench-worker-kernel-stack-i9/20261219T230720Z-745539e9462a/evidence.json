@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-worker-kernel-stack-i9/20261219T230720Z-745539e9462a",
+ "bundle": "worker-kernel-stack-i9/run-20261219T230725Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "05a14bed0747f99e2df081ec563a7417646b6642",
+ "head": "",
+ "outcome": "pf_v6b: HOLD | pf_p6: KEEP | pf_v6b_p6: HOLD | pf_r7a: HOLD | pf_r7b: HOLD | pf_stack: KEEP",
+ "repo": "lmmx/mibz2",
+ "run": "worker-kernel-stack-i9/run-20261219T230725Z",
+ "schema": 1,
+ "sha256": "ad3175cab36d9871edaff31cc8f60699010bb28887d5a28c702a1916dbc4df09",
+ "size": 37307
+}
