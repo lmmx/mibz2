@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "contiguous-large-output",
+  "investigation_budget_seconds": 1500,
+  "roles": {
+    "candidate": "4b2d4cbc25a723c852eafae46b52ecdf3fde0a7d",
+    "baseline": "c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b"
+  },
+  "note": "Registered, frozen before data, 17 December 2026: research/composition-probes/contiguous-large-output/README.md, i9 registration (owner direction of 17 December 2026, docs/journal/decisions.md, item 2: benchmark an output above 1 GiB; claim contiguous-large-output, #3628). decode_parallel through the fixed direct contiguous route (the pin's ab, mibz2-whole) against the frozen 0.5.33 candidate c85b6d2c's own ab (built by child.sh), which fills 1 GiB, discards it and decodes again past 1 GiB. Wikidata x8 (1.68 GB out) and x4 (the control below 1 GiB) at 10 and 20 threads unpinned. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs and the directory's child.sh, score.py and two .concat descriptors holds.",
+  "batches": 1,
+  "rounds_per_batch": 12,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": ["cargo", "build", "--release", "--example", "ab", "--locked"],
+    "arms": [
+      "fixed-whole@research/composition-probes/contiguous-large-output/child.sh",
+      "master-whole@research/composition-probes/contiguous-large-output/child.sh"
+    ],
+    "threads": [10, 20],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/contiguous-large-output/wikidata-x8.concat": "22c73d7a6fcdcacf66089f8ce8eb738da2685e151d5066a836cb2145b15cda5f",
+      "research/composition-probes/contiguous-large-output/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31"
+    },
+    "args": ["--settle", "2", "--unpinned", "--prespin-ms", "100", "--sysfs-state"],
+    "settle": {"seconds": 60, "interval": 1},
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

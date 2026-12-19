@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- **No second decode for outputs over 1 GiB on the direct contiguous route.** Since 0.5.31, an output larger than the route's 1 GiB first reservation filled that reservation, was discarded at the first block that did not fit, and was decoded again from the start by the streaming decoder. The route now reserves its whole output estimate up front. The reservation is lazily zeroed, so pages that are never written cost neither time nor memory. Where that allocation fails, it reserves at most 1 GiB as before and grows the destination for each block whose exact size is known; a growth that cannot be reserved is retried smaller, down to the end of that block, so an address space with room for the output but not the estimate still completes in one decode. Every block is decoded once. Every output the route accepted before is still accepted, with the same bytes.
 ## [0.5.33](https://github.com/lmmx/mibz2/compare/v0.5.32...v0.5.33) - 2026-12-17
 
 A decoder release: Wikidata whole-output `decode_parallel` on the i9-10900K takes about 9% less API time at ten or more unpinned threads, from a deferred interval tour that learns each block's length early.
