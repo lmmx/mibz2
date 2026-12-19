@@ -19,6 +19,7 @@ evidence = [
   "docs/journal/2026-12-19-formal-proof-post-arc.md",
   "docs/journal/2026-12-19-elimination-chain.md",
   "docs/journal/2026-12-19-anneal-trial.md",
+  "docs/journal/2026-12-19-lean-bwt-core.md",
 ]
 use = [
   "frontier/deltas/2026-12-19-review-3724-elimination-chain-b5.md",
@@ -36,8 +37,9 @@ is therefore met by that re-edit, not by this publication; the build, render, pr
 clauses are met now.
 
 Results added 19 December 2026 at owner direction: section 6 reports the trial record and the
-receipt on research/anneal-elimination-chain-v6 (5507ed396), section 7 follows from them, and the
-meta label is Research result.
+receipt on research/anneal-elimination-chain-v6 (5507ed396), section 7 reports the Lean BWT
+inversion core proof merged to master (ad79d0f52), section 8 follows from them, and the meta
+label is Research result.
 """
 why = "A materially new research practice for a performance-driven Rust library: machine-checked bounds as the justification for unchecked accesses, structured so that agent-written formalisation stays small."
 stop_test = "The trial record exists; section 6 reports it faithfully, failure included; strict build, check_render.py and check_prose.py pass; no model or product names for agents; every figure traced to its source."
