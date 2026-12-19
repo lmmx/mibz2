@@ -1,56 +1,7 @@
 {
- "at": "2026-12-19T20:22:58+00:00",
- "blocked": [
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "b526d66b75b45dac080792408825599f2682da1a",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-python-lent-i9/b526d66b75b45dac080792408825599f2682da1a -> run-receipt/bench-python-lent-i9/b526d66b75b45dac080792408825599f2682da1a (Unable to determine if workflow can be cre",
-   "recipe": "bench-python-lent-i9",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-whole-pool-parallel-copy-i9/1827a6b3ec8fcfe56688ed5833eac5fff81d7459 -> run-receipt/bench-whole-pool-parallel-copy-i9/1827a6b3ec8fcfe56688ed5833eac5fff81d7459 (Unable to determ",
-   "recipe": "bench-whole-pool-parallel-copy-i9",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "a5ae4b37e3a961a3e2a38b159eeaed4508ca7640",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-pool-contiguous-output-i9/a5ae4b37e3a961a3e2a38b159eeaed4508ca7640 -> run-receipt/bench-pool-contiguous-output-i9/a5ae4b37e3a961a3e2a38b159eeaed4508ca7640 (Unable to determine ",
-   "recipe": "bench-pool-contiguous-output-i9",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "6874d0bf1d927eeb85b67949dd9ce24fdcefdff0",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-pool-ideal-delivery/6874d0bf1d927eeb85b67949dd9ce24fdcefdff0 -> run-receipt/bench-pool-ideal-delivery/6874d0bf1d927eeb85b67949dd9ce24fdcefdff0 (Unable to determine if workflow ",
-   "recipe": "bench-pool-ideal-delivery",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "d896303846e3cad3d8af8f03af878770754d31c9",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-osf-page-settlement-i9/d896303846e3cad3d8af8f03af878770754d31c9 -> run-receipt/bench-osf-page-settlement-i9/d896303846e3cad3d8af8f03af878770754d31c9 (Unable to determine if wor",
-   "recipe": "bench-osf-page-settlement-i9",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "00c6424c7273da38a392b0f978c2fa28a205ba0c",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-cross-stage-spell-direct-i9/00c6424c7273da38a392b0f978c2fa28a205ba0c -> run-receipt/bench-cross-stage-spell-direct-i9/00c6424c7273da38a392b0f978c2fa28a205ba0c (Unable to determ",
-   "recipe": "bench-cross-stage-spell-direct-i9",
-   "since": null
-  }
- ],
- "default_head": "7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed",
+ "at": "2026-12-19T20:58:43+00:00",
+ "blocked": [],
+ "default_head": "db1204f5731001fdbe2be1d152a77f45d03e264c",
  "rows": [
   {
    "gate": "",
@@ -59,32 +10,32 @@
    "recipe": "bench-middle-workers-open-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "b526d66b75b45dac080792408825599f2682da1a",
    "recipe": "bench-python-lent-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "1827a6b3ec8fcfe56688ed5833eac5fff81d7459",
    "recipe": "bench-whole-pool-parallel-copy-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "a5ae4b37e3a961a3e2a38b159eeaed4508ca7640",
    "recipe": "bench-pool-contiguous-output-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "6874d0bf1d927eeb85b67949dd9ce24fdcefdff0",
    "recipe": "bench-pool-ideal-delivery"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "d896303846e3cad3d8af8f03af878770754d31c9",
    "recipe": "bench-osf-page-settlement-i9"
   },
@@ -95,8 +46,8 @@
    "recipe": "bench-prefix-budget-placement-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "00c6424c7273da38a392b0f978c2fa28a205ba0c",
    "recipe": "bench-cross-stage-spell-direct-i9"
   },
@@ -123,6 +74,12 @@
    "outcome": "done",
    "pin": "65c6354c7317c8170c40306a6439dc8e992c4582",
    "recipe": "bench-v6-in-context-i9"
+  },
+  {
+   "gate": "row-fields",
+   "outcome": "refused",
+   "pin": "a736fc3105f045d0b902542cc90d775846b7c2d4",
+   "recipe": "bench-par-fused-i9"
   }
  ],
  "version": 1
