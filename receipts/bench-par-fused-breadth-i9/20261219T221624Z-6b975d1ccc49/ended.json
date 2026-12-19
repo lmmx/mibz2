@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-par-fused-breadth-i9/20261219T221624Z-6b975d1ccc49",
+ "ended_at": "2026-12-19T22:26:38Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-par-fused-breadth-i9-20261219T221614Z.log",
+ "outcome": "passed",
+ "pin": "6b975d1ccc49abb382249aa347adf0c67a687008",
+ "recipe": "bench-par-fused-breadth-i9",
+ "schema": 1,
+ "started_at": "2026-12-19T22:16:24Z"
+}
