@@ -17,6 +17,12 @@ input again on the stream route.
   past its share of the estimate), the joined epoch carries every plan and buffer; the
   destination grows by `try_reserve_exact` (safe code, no new `unsafe`) to at least that
   block's end and the next epoch continues. No block is decoded twice; no prefix is discarded.
+- A growth reservation that fails is retried at halving sizes down to the end of the waiting
+  block (`grow_toward`, 19 December 2026): the fallback is reached when the whole estimate could
+  not be reserved, where growing straight back to the estimate tends to fail too. On the VM under
+  `ulimit -v 2100000` (x8, 4 threads, the forced fallback) the attempt now completes byte for byte
+  at 1.79 GB peak RSS, where it refused whole before and production then aborted on its own
+  32x-input reservation.
 - `attempt_within(.., reserve, limit)` exposes an injected first reservation and a hard
   limit for tests: a limit refuses only an output that does not fit, wherever the estimate
   lies (the estimate is an upper bound only for ordinary blocks).

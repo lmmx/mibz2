@@ -56,13 +56,19 @@ pub(crate) fn attempt_budget(
     workers: usize,
     reserve: usize,
 ) -> Option<(Vec<u8>, usize)> {
-    attempt_with(data, workers, usize::MAX, |capacity| {
-        crate::demand_zero::try_zeroed(capacity).or_else(|| {
-            (capacity > reserve)
-                .then(|| crate::demand_zero::try_zeroed(reserve))
-                .flatten()
-        })
-    })
+    attempt_with(
+        data,
+        workers,
+        usize::MAX,
+        |capacity| {
+            crate::demand_zero::try_zeroed(capacity).or_else(|| {
+                (capacity > reserve)
+                    .then(|| crate::demand_zero::try_zeroed(reserve))
+                    .flatten()
+            })
+        },
+        super::grow,
+    )
 }
 
 /// `attempt_budget` with its first reservation the estimate clamped to `reserve` alone, and
@@ -75,9 +81,13 @@ pub(crate) fn attempt_within(
     reserve: usize,
     limit: usize,
 ) -> Option<(Vec<u8>, usize)> {
-    attempt_with(data, workers, limit, |capacity| {
-        crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit))
-    })
+    attempt_with(
+        data,
+        workers,
+        limit,
+        |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit)),
+        super::grow,
+    )
 }
 
 /// The attempt into a first destination `first(estimate)`, bounded by `limit`. Where the
@@ -87,12 +97,15 @@ pub(crate) fn attempt_within(
 /// that block (to the estimate where the estimate is larger, else by half), and the next
 /// epoch continues from the same plans. No block is decoded twice and no written prefix is
 /// discarded. (Growth initialises its new bytes on this thread, so it is the fallback, not
-/// the route: `attempt_budget` reserves the whole estimate first.)
+/// the route: `attempt_budget` reserves the whole estimate first.) `extend(dst, n)` grows
+/// `dst` to `n` bytes by a fallible reservation, leaving it unchanged on failure; where it
+/// fails, `grow_toward` retries smaller, down to the end of the waiting block.
 fn attempt_with(
     data: &[u8],
     workers: usize,
     limit: usize,
     first: impl FnOnce(usize) -> Option<Vec<u8>>,
+    mut extend: impl FnMut(&mut Vec<u8>, usize) -> Option<()>,
 ) -> Option<(Vec<u8>, usize)> {
     let workers = workers.clamp(1, MAX_WORKERS);
     let bits = candidates(data, workers)?;
@@ -124,12 +137,55 @@ fn attempt_with(
         } else {
             end.saturating_add(end / 2)
         };
-        super::grow(&mut dst, grown.max(want).min(limit))?;
+        grow_toward(&mut dst, want, grown.max(want).min(limit), &mut extend)?;
     }
     drop(carry);
     dst.truncate(at);
     dst.shrink_to_fit();
     Some((dst, shape.workers))
+}
+
+/// Grow `dst` to `target` bytes or, where that fallible reservation fails, to the largest
+/// size that succeeds as the extension past `want` (the end of the waiting block, at most
+/// `target`) is halved. The fallback is reached when the whole estimate could not be
+/// reserved, which is where growing straight back to the estimate is likely to fail too:
+/// an address space with room for the output but not the estimate then completes the
+/// decode over more epochs instead of refusing it whole and decoding it again. `None` only
+/// where `want` itself cannot be reserved, with `dst` unchanged; at most one reservation
+/// attempt per bit of the extension.
+fn grow_toward(
+    dst: &mut Vec<u8>,
+    want: usize,
+    mut target: usize,
+    extend: &mut impl FnMut(&mut Vec<u8>, usize) -> Option<()>,
+) -> Option<()> {
+    loop {
+        if extend(dst, target).is_some() {
+            return Some(());
+        }
+        if target <= want {
+            return None;
+        }
+        target = want + (target - want) / 2;
+    }
+}
+
+/// `attempt_within` (no hard limit) whose growth reservations succeed only up to `cap`
+/// bytes, as in an address space too small for the estimate (tests only)
+#[cfg(all(test, not(miri)))]
+fn attempt_capped(
+    data: &[u8],
+    workers: usize,
+    reserve: usize,
+    cap: usize,
+) -> Option<(Vec<u8>, usize)> {
+    attempt_with(
+        data,
+        workers,
+        usize::MAX,
+        |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve)),
+        |dst, n| (n <= cap).then(|| super::grow(dst, n)).flatten(),
+    )
 }
 
 /// Benchmarks: the direct contiguous attempt wherever this runs, whatever the dispatch would
@@ -308,6 +364,37 @@ mod tests {
                     assert!(got.expect("accepted").0 == *raw, "{what}");
                     // the estimate is an upper bound except past a run-heavy block's share
                     assert!(heavy || n == 1, "{what}: {n} epochs");
+                }
+            }
+        }
+    }
+
+    /// A growth reservation that fails (an address space with room for the output but not
+    /// for the estimate) is retried at halving sizes down to the end of the waiting block:
+    /// the decode completes byte for byte whenever the output itself can be reserved, and
+    /// is refused whole only when it cannot.
+    #[test]
+    fn a_refused_growth_retries_down_to_the_waiting_block() {
+        let raw = text(450_000);
+        let mut runs = raw.clone();
+        runs.extend(vec![b'x'; 3 << 20]);
+        runs.extend_from_slice(&raw[..12_345]);
+        for (raw, level) in [(&raw, "-1"), (&raw, "-9"), (&runs, "-1"), (&runs, "-9")] {
+            let enc = bzip2(raw, level);
+            for workers in [1, 3, 10] {
+                let Some((_, capacity, _)) = projected(&enc, workers) else {
+                    continue;
+                };
+                for reserve in [0, 4096, raw.len() / 3] {
+                    let what = format!("{level} workers {workers} reserve {reserve}");
+                    let caps = [raw.len(), raw.len() + 1, raw.len() + 70_000, capacity - 1];
+                    for cap in caps.into_iter().filter(|&c| c >= raw.len()) {
+                        let (got, n) = epochs(|| attempt_capped(&enc, workers, reserve, cap));
+                        let (out, _) = got.unwrap_or_else(|| panic!("{what} cap {cap}"));
+                        assert!(out == *raw, "{what} cap {cap}");
+                        assert!(n >= 2, "{what} cap {cap}: {n} epochs");
+                    }
+                    assert!(attempt_capped(&enc, workers, reserve, raw.len() - 1).is_none());
                 }
             }
         }
