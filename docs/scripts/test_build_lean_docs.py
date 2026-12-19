@@ -19,11 +19,14 @@ class BuildLeanDocsTests(unittest.TestCase):
     """Verify doc-gen4 Path B helpers: discovery, DB seeding, link rewriting, and anchor checks."""
 
     def test_read_toolchain_and_discover_modules(self) -> None:
-        """Toolchain tag and all seven LeanBwt modules are discovered from research/lean-bwt/."""
+        """Toolchain tag and all LeanBwt modules are discovered from research/lean-bwt/."""
         tag = bld.read_toolchain_tag()
         self.assertTrue(tag.startswith("v4."), tag)
         modules = dict(bld.discover_lean_modules())
-        self.assertEqual(len(modules), 7)
+        expected = {"LeanBwt"} | {
+            f"LeanBwt.{p.stem}" for p in (ROOT / "research/lean-bwt/LeanBwt").glob("*.lean")
+        }
+        self.assertEqual(set(modules), expected)
         for mod in (
             "LeanBwt",
             "LeanBwt.BWT",
@@ -32,6 +35,7 @@ class BuildLeanDocsTests(unittest.TestCase):
             "LeanBwt.FirstReturn",
             "LeanBwt.IET",
             "LeanBwt.Inversion",
+            "LeanBwt.TwoStepSelection",
         ):
             self.assertIn(mod, modules)
 

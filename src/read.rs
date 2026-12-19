@@ -182,10 +182,12 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
     /// map), decoded on `threads` threads: the same bytes, and the same errors at the same
     /// place, as `BzReader::parallel(io::Cursor::new(data), threads)`.
     ///
-    /// With the whole input at hand it need not be read in order: where `parallel` would
-    /// build its measured unpinned cell from ten threads (eight lazy workers and a scanner),
-    /// this decodes with the whole-block pool instead, nine workers finding and decoding
-    /// whole blocks anywhere in the input while the reading thread follows their chain
+    /// With the whole input at hand it need not be read in order: where the general
+    /// dispatch admits the whole-block routes (`parallel::whole_output_workers`: a shared
+    /// affinity of at least `parallel::DIRECT_FROM_CORES` physical cores, at least as many
+    /// threads asked as cores), this decodes with the whole-block pool instead, a worker a
+    /// core less the reading thread's (nine on ten cores) finding and decoding whole blocks
+    /// anywhere in the input while the reading thread follows their chain
     /// (`parallel::pool_workers`). Its blocks are lent through `fill_buf`, as `parallel`'s
     /// are. Anything the pool's chain does not accept as it stands (a malformed or truncated
     /// stream, trailing bytes) is handed to `parallel`'s decoder from the byte it reached, so

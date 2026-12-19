@@ -1,0 +1,7 @@
+text source: pinned v0.5.22 (88178376434f), 15875364 bytes, sha256 d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+corpora/text.bz2: 15875364 -> 2378190 bytes
+corpora/random.bz2: 8000000 -> 7097921 bytes
+corpora/onebyte.bz2: 20000000 -> 51 bytes
+corpora/pattern.bz2: 19600000 -> 1116 bytes
+corpora/runs.bz2: 10000235 -> 37995 bytes
+corpora/records.bz2: 9600000 -> 9587840 bytes
