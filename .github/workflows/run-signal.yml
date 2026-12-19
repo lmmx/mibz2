@@ -11,9 +11,19 @@
 # the exact head is reviewed and green and nothing holds it (bench/run_requests.py's docstring
 # has every condition). It never checks out or runs a request or a candidate. A push to a
 # request branch starts nothing: `schedule` runs this file as it is on the default branch.
+#
+# Queue rows (claim queue-row-signal): a row of the default branch's queue that carries
+# pin=, claim=, pr= and review= is itself a run request under the same gates, so a merged row
+# needs no separate signal. A push to the default branch that changes the queue runs the
+# reconciler at once (the pushed, master-trusted file; rows are parsed, never executed); the
+# schedule remains the sweep. A pinned row left for over 20 minutes without its ready tag is
+# recorded with its failing gate on refs/heads/queue-watch, which `frontier.py brief` shows.
 name: Run signal
 
 on:
+  push:
+    branches: [master]
+    paths: [bench/workstation-queue.txt]
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -158,16 +168,21 @@ jobs:
 
   reconcile:
     # scheduled runs use the default branch's copy of this file and of bench/run_requests.py;
-    # a manual reconcile must be dispatched on the default branch too
+    # a queue push runs the pushed default-branch commit's copy; a manual reconcile must be
+    # dispatched on the default branch too
     if: >-
-      (github.event_name == 'schedule' || inputs.signal == 'reconcile')
+      (github.event_name == 'schedule' || github.event_name == 'push'
+       || inputs.signal == 'reconcile')
       && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    # one reconcile at a time; a newer pending one replacing an older is harmless (each is a
-    # full idempotent pass). Manual signals are not in this group, so none is ever cancelled:
-    # the reconciler's leased atomic push refuses a tag that moved under it.
+    # one reconcile at a time, in a group of its own: a newer pending reconcile replacing an
+    # older one is harmless (each is a full idempotent pass), and since queue pushes now also
+    # start one, sharing the manual writers' group would let a queued reconcile displace a
+    # pending manual hold, ready or retire. Racing them is safe: the reconciler's leased atomic
+    # push refuses a tag that moved under it, and retire deletes only an unqueued recipe's tag
+    # by exact value.
     concurrency:
-      group: run-requests
+      group: run-requests-reconcile
       cancel-in-progress: false
     permissions:
       contents: write

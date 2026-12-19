@@ -264,14 +264,16 @@ hours. The fresh queue remains the single input to the unchanged, locked runner.
    outstanding grants. Preserve every existing line. Never resolve a concurrent append by
    replacing the file or reusing stale checks. Identical submissions already on master
    go to signal verification or readback. A different pin needs its own resolution.
-4. Once the rows land, switch to fresh master and run `--before-signal` with each
-   investigation argument immediately before its separate dispatch. This rechecks the
-   exact row, review, live gates, receipts and signals. Never retag an observed attempt.
-   Keep release priority. For the manual `run-signal.yml` route, confirm from fresh
-   master with the same arguments and `--confirm` while the grants remain live, then
-   renew without `--queue-row` or release. The separate request reconciler writes a
-   receipt tag, which stops this manual route. Each investigation owns its original
-   evidence, stop rule and readback. Refresh old clients before acquiring queue locks.
+4. Once the rows land, the run-signal reconciler treats each row (its `pin=`, `claim=`,
+   `pr=` and `review=` columns) as a run request and sets its ready tag within minutes,
+   under the request gates, with a receipt tag ([run-requests.md](../docs/ops/run-requests.md#queue-rows-are-requests)).
+   Keep the grant live until then. Confirm from fresh master with the same arguments and
+   `--confirm`, then renew without `--queue-row` or release. A row still unsignalled after
+   20 minutes appears in `frontier.py brief` with its failing gate and fix: fix that gate,
+   not the signal. `--before-signal` and a manual `run-signal.yml` dispatch remain for a
+   row the reconciler cannot read; never retag an observed attempt. Keep release priority.
+   Each investigation owns its original evidence, stop rule and readback. Refresh old
+   clients before acquiring queue locks.
 
 Prepared runs wait in the **workstation queue**, `bench/workstation-queue.txt`
 An entry goes in only once nothing about it remains to be decided; a row that names a release
