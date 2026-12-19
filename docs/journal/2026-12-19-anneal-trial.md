@@ -202,3 +202,62 @@ A future attempt to prove `eliminate_narrow`'s `while left != 0 && !failed` loop
   - `put_cold` reconstructs `FlatSlice { v: slice::from_raw_parts_mut(v, len), ... }` and calls `FlatSlice::put`, both refused by Profile v2 (`from_raw_parts_mut`, `&mut FlatSlice`), while bare `--assume-stub` faults with `.unsupported` inside `UnitTheoremV2`.
   - Two routes exist: (1) verify `put_cold` as a separate compositional contract via Anneal's `MirEnvelope`/`Link` mechanism (assuming `TapeInv mem v len limit stop` and `a.allocId ≠ v.allocId`, guaranteeing `TapeInv mem' v len limit s`, `a` untouched, and `word & FLAT_MASK <= limit`), or (2) rewrite `FlatSlice::put`'s slice operations into raw-pointer byte copies in the `#![no_std]` crate so `put_cold` is verified inside the same Profile v2 unit. In either case, the non-aliasing obligation of `from_raw_parts_mut(v, len)` stays outside Profile v2 until an aliasing model (Tree Borrows / Profile v3) is supported.
 
+## 9. Full `eliminate_narrow` loop proof (Plans A–C) and `WordIET` bridge statement
+
+*Research branch updated at `ad6bd04c0` (`research/anneal-elimination-chain-v6`). **Scope note:** elimination-chain V6 is **not** in `master`'s `src/` (PR #3724 received a `STOP` verdict on the i9 and merged with no `src/` change), so this proof covers shipped code only if V6 merges.*
+
+### What was proved
+
+Extending the `#![no_std]` raw-pointer extraction `elim_narrow_anneal` (`research/explorations/elimination-chain-production/anneal/src/lib.rs`) to include `put_cold_raw`, `join_word`, the four branch helpers (`step_same_node`, `step_aw_lt_bw`, `step_aw_gt_bw`, `step_aw_eq_bw`), and the full `eliminate_narrow_raw` loop, Anneal verified all **18/18** callable bodies (`body_0`–`body_17`) under `UnitTheoremV2` with `0` `sorry`, `0` custom axioms, and `set_option maxHeartbeats 200000` in every module:
+
+- **Plan A — Coupled loop invariant and `step_out_of_range()` unreachability theorem (`Spec.lean`, `ElimLoop.lean`, `Proof.lean`)**:
+  - `CoupledInv` couples the arena and tape through disjoint live allocations (`a.allocId ≠ v.allocId`), one shared `limit < FLAT_SPACE` (`524288`), `NarrowArenaInv`, `TapeInv`, `ArenaWordsValid` (`WordInTape` for every node's encoded word, including the 4-byte `FLAT_ESC` length prefix at `off - 4..off` inside `v[..stop]`), valid cursors `x < nodes` and `y < nodes`, and `left` as the strictly decreasing strong-induction measure.
+  - `ElimListsInv` (factored into `ElimLoop.lean`) maintains that every active node in `1..nodes` has positive logical width (`w > 0`), both side-0 and side-1 cyclic lists are duplicate-free permutations of the same active node set, and each list splits into prefix `P` (width sum `m`) and active suffix `Q` (width sum `left`, total `m + left`). From this, `elimLists_step_bounds` proves **`0 < w ∧ w ≤ left`** at every loop head with `left > 0`, so `w.wrapping_sub(1) < left` always holds, the early `break` is never taken on valid input, the loop exits only with `left' = 0 ∨ failed' = true`, and the post-loop `step_out_of_range()` (`panicAbort`) branch is proved **unreachable** (relevant because `mibz2`'s sequential decode path does not catch panics).
+  - Loop preservation is factored into four named per-branch lemmas (`coupled_preserve_same_node`, `coupled_preserve_aw_lt_bw`, `coupled_preserve_aw_gt_bw`, `coupled_preserve_aw_eq_bw`), composed into `elim_loop_iter`, `elim_loop_run` (strong induction on `left`), `elim_loop_exit` (discharging `flush_exit`), and `body17_summary`.
+- **Plan B — Inline branch discharging `inline_join` (`ElimSteps.lean`, `join_word`, `body_12`)**:
+  - On the fast path `m <= INLINE && n <= INLINE && end <= limit`, `body12_summary` proves `stop + m + n` does not wrap `usize`, discharges `inline_join`'s `CallSiteSafetyV2` precondition from the shared `limit` and `WordInTape` invariants, and re-establishes `TapeInv`, `WordInTape` for the new word, and `TapeOnlyAfterStop` (framing existing tape bytes before `stop`).
+- **Plan C — `put_cold_raw` raw-pointer rewrite (`ElimSteps.lean`, `body_11`)**:
+  - Rewrote `FlatSlice::put` into straight-line raw-pointer operations (`core::ptr::read_unaligned`, `core::ptr::write_unaligned`, `core::ptr::copy`) inside the same Profile v2 unit rather than using an external contract stub. Proved UB-freedom, non-panic, `TapeInv`, `WordInTape` (for both inline and `FLAT_ESC` length-prefixed words), and `TapeOnlyAfterStop` across both the overflow (`failed = true`) and write paths.
+- **Statement-only `WordIET` bridge (`proof/Bridge.lean`, excluded from `request.json`)**:
+  - Separate file clearly marked **statement only (unproved, with `sorry`)** and not imported by `Proof.lean`, so `receipt.json` stays `0` `sorry` and untainted.
+  - Defines `ArenaRepresentsWordIET` mapping the arena's cyclic side-0/side-1 links, active widths, and tape-backed words (`decodeTapeWord`) to a `WordIET` state (matching `research/lean-bwt/LeanBwt/Elimination.lean`), states `wordIET_step_four_branches` and `step_totalWidth`, and states `eliminate_narrow_iter_refines_wordIET_step` asserting that one non-failing loop iteration performs one `WordIET.step` across all four branches (`x = y`, `aw < bw`, `bw < aw`, `aw = bw`). Typechecks standalone with only the 3 intended `sorry` warnings.
+
+### Sizes
+
+| File | Lines | Bytes | Role |
+|---|---:|---:|---|
+| `src/lib.rs` | 371 | 11,966 | Raw-pointer `#![no_std]` extraction (18 verified functions) |
+| `proof/request.json` | 49 | 1,405 | Anneal verification request (18 roots, 6 Lean modules) |
+| `proof/Spec.lean` | 641 | 26,735 | Type invariants, `CoupledInv`, `ElimListsInv`, all 18 specs |
+| `proof/ElimCore.lean` | 2,257 | 116,749 | Shared memory, frame, `WordInTape`, and arithmetic lemmas |
+| `proof/ElimLoop.lean` | 2,944 | 151,853 | List-width invariant (`ElimListsInv`) and 4-branch preservation |
+| `proof/ElimHelpers.lean` | 4,587 | 244,165 | Proofs for `body_0`–`body_10` (arena accessors, `inline_join`, `flush_exit`) |
+| `proof/ElimSteps.lean` | 3,697 | 296,231 | Proofs for `body_11`–`body_16` (`put_cold_raw`, `join_word`, 4 step helpers) |
+| `proof/Proof.lean` | 2,201 | 204,222 | `body_17` (`eliminate_narrow_raw`), `all_bodies_verified`, `Proof.verify` |
+| **Verified Lean total** | **16,327** | **1,039,955** | **44.0x** Rust extraction lines (`0` `sorry`, `maxHeartbeats 200000`) |
+| `proof/Bridge.lean` | 301 | 13,429 | Statement-only `WordIET` refinement bridge (`3` `sorry`, outside request) |
+
+### Verification time and memory note
+
+Running `cargo anneal verify` with default Lean memory (`-M2048`) elaborated all six Lean modules cleanly inside `linux_bwrap`, then hit Lean's default 2048 MiB interpreter cap during the `audit` phase (total compiled `.olean` + `.olean.private` footprint was ~113 MiB). Passing `--lean-memory-mb 6144 --max-inspector-output-bytes 268435456 --child-timeout-secs 900` (none of which taint the receipt) completed untainted in **18m 47.9s** (`1,127,533 ms` wall clock across 22 single-threaded `linux_bwrap` subprocesses):
+
+| Phase | Time (ms) | Share |
+|---|---:|---:|
+| Capture (`rustc` MIR extraction) | 2,655 | 0.2% |
+| Headers + spec preflight | 4,673 | 0.4% |
+| Lean elaboration (`Spec`..`Proof`, `-j1`) | 693,484 | 61.5% |
+| Proof / expected NDJSON export | 111,975 | 9.9% |
+| Trusted boundary audit (`TrustedBoundaryEntry`) | 207,069 | 18.4% |
+| Independent kernel replay (`con-ron`, 7,890 decls) | 61,827 | 5.5% |
+| Other orchestration / pin checks | 45,850 | 4.1% |
+| **Total** | **1,127,533** | **100%** |
+
+### Receipt (`receipt.json`, `ad6bd04c0`)
+
+- **Branch & commit**: `research/anneal-elimination-chain-v6` at `ad6bd04c06062521ff2571cbf2544fb714f10ca6`.
+- **Receipt SHA-256**: `9cc652baa60e03e966d8bd85d8a04f3f2fb9a47f6dc5bfbda1d45ec71f7a8d05`.
+- **Verdict & assurance**: `selected_unit_verified [QUALIFIED]` (`correspondence=inapplicable`), `taint_reasons = []` (**untainted**), containment `linux_bwrap` (`ExecSeal` Tier 1), multi-kernel replay `passed=con-ron` (`7,890` replayed declarations, `0` `sorry`, axioms `[Classical.choice, Quot.sound, propext]`).
+- **Digests**: `request=39a8d0a85987`, `capture=6ba40c08b516`, `capture_bin=b6142a33b781`, `model=b177c9e8b7f5`, `specification=debbe53cecc8`.
+- **Coverage**: `18/28` required crate bodies verified (all 18 callable functions `body_0`–`body_17`, including `put_cold_raw`, `join_word`, the four step helpers, and `eliminate_narrow_raw`); the remaining `10` unselected required bodies are 5 module constants (`INLINE`, `NARROW_NODES`, `FLAT_SPACE`, `FLAT_MASK`, `FLAT_ESC`), 4 anonymous array-length constants (`inline_join::{constant#0..3}`), and `<NarrowArena as Clone>::clone`, plus 5 struct/impl owners (`39` census items total).
+
+
