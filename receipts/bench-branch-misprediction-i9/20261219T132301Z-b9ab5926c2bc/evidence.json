@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-branch-misprediction-i9/20261219T132301Z-b9ab5926c2bc",
+ "batches": 1,
+ "bundle": "bench-branch-misprediction-i9/20261219T132301Z-b9ab5926c2bc-batch-0000.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "f4caecfe544a2e586b603125b50dc9cf57d13c9d",
+ "head": "b9ab5926c2bc1b8a7222f4a7c9ee93deee3732a6",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-19T13:25:02Z",
+ "registration": "6bf3b0a5e99739f5c17651805dba855c48d7628dc9d15997180e30b4badd89cf",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "6282379f327a7ef7aba7373d58b919c8e4dd9eaa",
+  "candidate": "8102bbfbd25b7ea6233a595dd549047789d83022"
+ },
+ "run": "bench-branch-misprediction-i9/20261219T132301Z-b9ab5926c2bc-batch-0000",
+ "schema": 1,
+ "sha256": "d1d1b69b842c3990e27199c7342d988cd77774afbb463b3a936c54adef3c6334",
+ "size": 6172
+}
