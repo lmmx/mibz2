@@ -739,3 +739,22 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the recommended option of the claim's question. `StreamDecoder` gains a public, documented way to borrow each decoded block without copying it, as a guard that returns the block's buffer to the decoder's bounded pool when dropped. Raw `read_block(spent)` is not un-hidden. Naming and the exact signature are delegated design, recorded on the claim.
 - **Applies:** the `stabilise-read-block` claim only; RULES D (public API). Its frozen `stop_test` (zero `unsafe`, exact bytes on the unit, plateau and unwind tests, no regression on `BzReader` and `StreamDecoder::read`, verified recycling bounded by `slots`), CI and review gates are unchanged.
+
+## 2026-12-19: settle the general dispatch's 4- and 6-core x4 gap on identical input before merging #3714
+
+- **Source:** Louis, in his own Claude Code session on 19 December 2026, answering the `cpu-identity-free-dispatch` claim's `needs_louis` (#3746).
+- **Observed:** 2026-12-19, about 16:00 UTC.
+- **Owner's words:**
+
+> Owner direction: settle the 4- and 6-core gap in the CPU-identity-free dispatch readback (#3746) before merging #3714.
+>
+> The readback supports enabling the whole-output fast path at 8 cores (Wikidata x4 at 16 threads, 5.2% less wall time), with no 10-core regression. But three 4- and 6-core x4 comparisons against master were 2.4-4.1% slower, although both builds chose the same decoder route. The suspected cause is a harness difference: one arm joins input files inside the timed region while the other reads a single prepared file.
+>
+> 1. Confirm from the recipe code that the arms handle input differently, and where the timer starts in each.
+> 2. Run a short i9 check (about 30 minutes, standing queue authorisation): both arms read the same single prepared x4 file, with any joining done before timing, at 4, 6, 8 and 10 cores, default and jcc32 builds, interleaved pairs. Freeze the rule first: merge if no cell regresses beyond its paired interval and the 8-core gain holds.
+> 3. If the gap disappears, record the harness fault in the readback, fix the recipe so future runs can't repeat it, and integrate #3714 under the gates. If it persists with identical input, find what differs at 4 and 6 cores despite the same route, and don't merge until that's explained.
+>
+> Don't restore the CPU-name check in either case. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** neither option of the `needs_louis` as written: #3714 merges only on the frozen verdict of a new i9 check, `bench-general-dispatch-x4-i9` (registration `research/composition-probes/general-dispatch-x4-i9/README.md`), in which every arm reads one prepared x4 file. MERGE needs no cell of either build with its lower bound above 1.00, and 16 threads on 8 cores with its upper bound below 1.00 in both builds. On HOLD, #3714 waits until the 4- and 6-core difference is explained. The run is queued under the standing authorisation.
+- **Applies:** the `cpu-identity-free-dispatch` claim and #3714 only. Its other gates (independent review of the rule-1 constant `DIRECT_FROM_CORES` 8 and of the new registration, exact-head CI, B5 if `unsafe` changes) are unchanged. The CPU-name check is not restored on either verdict.

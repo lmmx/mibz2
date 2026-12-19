@@ -12,8 +12,9 @@ V6 (#3724) ports the elimination-chain kernel (`docs/journal/2026-12-19-eliminat
 into `FlatSliceElim::<Narrow>`. On the i9 kernel bench (#3733) it cut the loop 27-29% and was
 exact in both builds. In the full decoder it moved 1T Wikidata decode 0.7% (default) and 0.4%
 (jcc32) against a 2% bar, so `bench-elimination-chain-i9` stopped it. That verdict is frozen and
-stands. V6's disposition is **parked: composable candidate**, not a dead end, and it is not in
-`frontier/dead-ends.tsv`. This entry asks three questions: is the gain real, where did it go,
+stands. V6's disposition is **parked: composable candidate**, not a dead end. (#3724 nonetheless
+added a `frontier/dead-ends.tsv` row when it merged its records. That file is append-only, so
+whether the row stays is Louis's decision.) This entry asks three questions: is the gain real, where did it go,
 and what should be merged?
 
 ## 1. Is the gain real? The interval readback

@@ -21,6 +21,7 @@ evidence: elimination-chain-i9/run-20261219T144021Z.tar.gz on origin/evidence (s
 - `docs/journal/2026-12-19-v6-in-context.md`.
 - A flag at the top of `research/explorations/i9-kernel-bench/README.md`: a copied-loop result is an upper bound until the port's construction and caller changes are timed with it.
 - `needs_louis` on the claim, holding the provisional merge decision: V6b over V6, pending the i9 run.
+- `elimination-in-situ-cost` (an idea claim #3724 added at 16:25, asking this claim's question) is marked dropped as covered here.
 
 **What's next:**
 1. An independent review of PR #3747 at its exact head (fitness to run).
@@ -28,4 +29,4 @@ evidence: elimination-chain-i9/run-20261219T144021Z.tar.gz on origin/evidence (s
 3. Then read back the verdict, the explanation terms and the additivity into the journal, and update `needs_louis` with the intervals.
 
 **Caveats:** all timing here is VM and indicative. T5 is not B5-reviewed and is not a merge candidate here; its production form belongs to `hot-loop-chain-spelling-production`. V6b changes code that #3741's B5 argument relies on (invariant I), so merging it needs a B5 re-check of that delta.
-**Incidents:** the claim's first mechanism collided with `elimination-chain-production` (fixed in #3745). An amendment to the frozen `stop_test`'s RSS wording was refused by C2 and reverted, so the scorer keeps the frozen median form.
+**Incidents:** #3724 merged a `dead-ends.tsv` row for V6 at 16:25, after this direction was recorded in #3744 but probably without its producer seeing it. The file is append-only, so the row stands until Louis decides (in `needs_louis`). the claim's first mechanism collided with `elimination-chain-production` (fixed in #3745). An amendment to the frozen `stop_test`'s RSS wording was refused by C2 and reverted, so the scorer keeps the frozen median form.

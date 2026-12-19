@@ -1,0 +1,141 @@
+# Anneal trial on elimination-chain V6 (PR #3724)
+
+*19 December 2026. Trial of Google's Anneal (`cargo-anneal v0.2.0-alpha.19`, Lean 4.35.0) against the unsafe arena and tape kernels of PR #3724 (`8f9c9d8f`, `src/open/endpoint/out_scratch_flat.rs`). Research only; no `src/` changes on `master`. Verified artifact and untainted receipt live on branch `research/anneal-elimination-chain-v6` (`5507ed396`).*
+
+## 1. Setup and toolchain
+
+- **Anneal CLI**: `cargo-anneal v0.2.0-alpha.19` (built from `github.com/google/anneal`).
+- **Pinned omnibus toolchain**: `anneal-toolchain-30f745ebcf00-1f7a3997b2e7f11c` (`anneal-toolchain-linux-x86_64.tar.zst`, 917,156,147 bytes, `sha256:1f7a3997b2e7f11c...`):
+  - `rustc 1.98.0-nightly (f8a08b688 2026-05-30)`
+  - `Lean 4.35.0` (`eb6cafb7290e8bd5f2937522d8d804f58f02bafc`, Release)
+- **Sandbox**: `bubblewrap 0.9.0-1ubuntu0.3` (`ExecSeal` Tier 1, `linux_bwrap`).
+- **Baseline sanity checks**: two bundled examples ran untainted before touching `mibz2`:
+  - `scalar` (`zero`): 53.95 s, 2,006 replayed declarations, axioms `[propext]`.
+  - `profile_v2` (`load_u32`): 2m 26.74 s, 4,798 replayed declarations, axioms `[propext]`.
+
+## 2. What was proved
+
+Unmodified `mibz2` PR #3724 cannot be captured directly by Anneal (Section 5). To measure what Anneal can actually machine-check on these unsafe kernels, the 11 leaf and helper functions from `src/open/endpoint/out_scratch_flat.rs` were extracted into a standalone `#![no_std]` crate at `research/explorations/elimination-chain-production/anneal/` on branch `research/anneal-elimination-chain-v6` (`5507ed396`):
+
+- **All 9 `NarrowArena` unsafe methods**: `half`, `prev`, `next`, `set_prev`, `set_next`, `width`, `set_width`, `word`, `set_word`.
+- **`inline_join`**: 16-byte unaligned tape reads and writes (`ptr::read_unaligned` / `ptr::write_unaligned` via `u128`/two-chunk byte transfers) plus bit-packed `(len << 19) | off` word construction.
+- **`flush_exit`**: writing both sentinel `prev` links and conditionally updating tail widths via internal calls to `set_prev` and `set_width`.
+
+### Specifications (`proof/Spec.lean`)
+
+Two memory/type invariants encode PR #3724's Invariant I:
+
+- **`NarrowArenaInv`**: `base` points into a live mutable allocation of at least `16 * nodes` bytes (`1 <= nodes <= 65536`, 4-byte aligned, no 64-bit address wrap), every node's four 16-bit link halves (`prev`/`next` for both sides) satisfy `link < nodes`, and every node's packed 32-bit word satisfies `(word / 2^19 <= 16) ∧ (word % 2^19 <= limit)` (or `len = 0`).
+- **`TapeInv`**: `v` points into a live mutable byte allocation of length `len` with `stop <= limit` and `limit + 32 <= len` (no 64-bit address wrap).
+
+Preconditions require `NarrowArenaInv` (or `TapeInv`) plus index bounds (`id < nodes`, `side < 2`, `to < nodes` for link writes; `mx, my <= 16`, `stop + mx + my <= limit`, `px, py <= limit` for `inline_join`).
+
+### Machine-checked theorem and receipt
+
+`Proof.verify : Expected.claim` proves both `Trusted.MirSemantics.UnitTheoremV2` and `CallSiteSafetyV2` across all 11 selected bodies (`panic = "unwind"`, `overflow-checks = false`):
+
+1. **Bounds and alignment**: every unchecked pointer offset (`ptr::add`) and dereference (2-byte aligned `u16` link halves, 4-byte aligned `u32` width/word fields, 16-byte unaligned tape loads and stores) lies within the live allocation and satisfies its alignment requirement.
+2. **No panics and no UB**: every body terminates normally with a well-typed return value and zero traps, panics, or uninitialized reads under Profile v2 MIR semantics.
+3. **Internal call-site safety**: `flush_exit`'s calls to `set_prev` (twice) and `set_width` (conditionally on `x != 0` and `y != 0`) satisfy each callee's `safetyPre` (`CallSiteSafetyV2`).
+4. **Invariant-I preservation and behavioral postconditions**: `prev`/`next` return values strictly less than `nodes`; `word` returns packed words respecting `limit`; every mutating operation (`set_prev`, `set_next`, `set_width`, `set_word`, `flush_exit`) preserves `NarrowArenaInv` across the whole arena; and `inline_join` preserves `TapeInv` and returns the updated `(packed_word, new_stop)`.
+
+Receipt summary (`research/explorations/elimination-chain-production/anneal/receipt.json` on `research/anneal-elimination-chain-v6`):
+
+| Field | Value |
+|---|---|
+| Schema / Verdict | Receipt v3, `selected_unit_verified [QUALIFIED]` |
+| Receipt SHA-256 | `48d4ed62c11e0b98eb85f1529a3b1b7b061f2c726e694eb37f3bedde02ed2adc` |
+| Taint / Containment | `untainted`, `linux_bwrap` (`ExecSeal` Tier 1) |
+| Selected scope | `selected_unit` (11/11 target bodies verified; 31 census items) |
+| Independent replay | Multi-kernel (`passed=con-ron`, 6,950 declarations, 0 `sorry`) |
+| Axioms reported | `[Classical.choice, Quot.sound, propext]` |
+| Digests | request `e568f0c9fcc6`, capture `74acc5238866`, spec `bb5573c23bec`, model `b177c9e8b7f5` |
+
+## 3. What was axiomatised or assumed, and why
+
+**Zero custom Lean axioms and zero `unsafe(axiom)` declarations were used.** Anneal `0.2.0-alpha.19` does not implement a Rust `unsafe(axiom)` construct. Its stub mechanism (`--assume-stub` / `#[anneal::assume_stub]`) marks bodies `isExternal = true`, which causes Profile v2's evaluator to fault conservatively with `.unsupported` when called directly inside `UnitTheoremV2` (it is intended for unreachable stubs or separate `Link` composition). The verified receipt depends solely on Lean's standard logical foundation (`Classical.choice`, `Quot.sound`, `propext`).
+
+What *is* assumed sits at the boundary outside the verified unit and inside Anneal's Stage-0 Profile v2 trust base:
+
+1. **Extraction correspondence**: the proof checks the standalone `#![no_std]` crate `elim_narrow_anneal`, not `src/open/endpoint/out_scratch_flat.rs` directly. One body-level edit was needed: `u32::from(val)` in `prev`/`next` was written as `val as u32` (identical `CastKind::IntToInt` MIR) because Profile v2 refuses `core::convert::From<u16> for u32`.
+2. **Entry preconditions**: `NarrowArenaInv` and `TapeInv` are assumed at function entry. The proof does not verify that `FlatSlice::node`, `append_to`, `close`, and the runtime `assert!` checks before the loop establish them.
+3. **Unverified surrounding code**: the outer register-resident `eliminate_narrow` loop, `put_cold`, and the slice-to-raw-pointer bridge (`as_mut_ptr` / `from_raw_parts_mut`) are outside the selected unit.
+4. **Profile v2 semantic model assumptions** (recorded explicitly in `receipt.json`):
+   - **No aliasing model**: neither Stacked Borrows nor Tree Borrows is modeled; raw-pointer arguments are assumed to carry provenance permitting the accesses made through them.
+   - **Correspondence qualification**: `correspondence=inapplicable` — bundled Pass 2 locked correspondence certifies arbitrary targets under Profile v1 only; Profile v2 is covered only by finite canary replays in the Anneal repository.
+   - **Baseline Stage-0 TCB**: faithful pinned compiler capture, Lean kernel and admitted foundation, intact host environment.
+
+## 4. Size of specs and proofs
+
+| Artifact | Lines | Bytes | Role |
+|---|---:|---:|---|
+| `src/lib.rs` | 122 | 4,776 | Extracted `#![no_std]` crate (11 unsafe functions) |
+| `Captured.lean` (generated) | 1,162 | 87,980 | Anneal Profile v2 MIR AST for the 11 bodies |
+| `proof/Spec.lean` | 320 | 12,302 | `NarrowArenaInv`, `TapeInv`, 11 preconditions, 11 postconditions |
+| `proof/ElimCore.lean` | 1,595 | 78,632 | Shared stepping combinators, bit-vector/offset arithmetic, load/store preservation lemmas, `CallGuard` helpers |
+| `proof/Proof.lean` | 3,685 | 201,986 | Symbolic execution proofs for `body_0`–`body_10`, `all_bodies_verified`, `spec_property_ok`, `Proof.verify` |
+| **Total handwritten Lean** | **5,600** | **292,920** | **45.9x proof-to-code ratio** (2.6x spec, 43.3x core + proof) |
+
+Proof-hygiene constraints met:
+
+- `set_option maxHeartbeats 200000` in both `ElimCore.lean` and `Proof.lean` (default 200,000 in `Spec.lean`).
+- Shared MIR stepping, memory-update, and invariant-preservation lemmas factored into `ElimCore.lean`.
+- Large blocks split into named sublemmas (`inline_join_bb0` at 56 statements, `inline_join_bb1_bb7`, `inline_join_bb8` at 40 statements, `flush_exit_after_bb6`, and per-callee `*_exec` helpers).
+- Zero `sorry`, zero warnings, zero Mathlib (Anneal forbids Mathlib and monolithic `import Init`, allowing only `prelude`, targeted `Init.*` modules, and bundled `Anneal.*`).
+
+## 5. Time taken
+
+| Phase | Wall time | Notes |
+|---|---:|---|
+| Build & install `cargo-anneal v0.2.0-alpha.19` | 2m 21s | From `google/anneal` source |
+| Download & unpack pinned omnibus toolchain | 1m 32.4s | 917 MB archive via `cargo anneal setup --local-archive` |
+| Verify bundled examples (`scalar`, `profile_v2`) | 3m 20.7s | 53.95 s + 2m 26.74 s |
+| Capture probes on unmodified PR #3724 & extraction | ~25m | Diagnosing all 5 refusals + 140-BB raw-loop probe |
+| Authoring `Spec.lean`, `ElimCore.lean`, `Proof.lean` | ~2h 15m | Including flattening `FrameState` updates and removing `truncateBits` `whnf` bottlenecks to stay under `200,000` heartbeats |
+| Final untainted `cargo anneal verify` | **9m 14.0s** | Receipt `timing_ms`: capture 2,451 ms, proof & sandboxed audit 551,043 ms (of which multi-kernel `con-ron` replay is 42,798 ms), total 553,720 ms |
+| `cargo anneal inspect` + `cargo check` | 0.1s | Policy validation (`--allow-anneal-unstable=capture_alpha,mir_ast,mir_semantics`) and Rust compile check |
+
+## 6. What Anneal couldn't handle
+
+### Specification ergonomics vs doc-comment workflow
+
+Anneal `0.2.0-alpha.19` does not support doc-comment specifications, type-invariant attributes, or `unsafe(axiom)`:
+
+- Specs live in standalone Lean (`Spec.lean`, `SpecsV2`) written directly against generated MIR value/memory types (`Val`, `PtrVal`, `ScalarVal`, `MemoryState`).
+- The experimental untrusted `tools/anneal-spec` attribute front-end supports `#[anneal::spec(...)]` only and rejects `#[anneal::invariant(...)]` with `E_ANNEAL_UNSUPPORTED_ATTRIBUTE`.
+- Without Mathlib or a MIR symbolic-execution tactic library, proofs must step through MIR statements and terminators explicitly.
+
+### Five fail-closed capture refusals on unmodified PR #3724
+
+Attempting to capture `mibz2` PR #3724 directly (under both Profile v2 and experimental Profile v3 `--experimental-tree-borrows`) hit five separate refusals:
+
+1. **Ambient `std` intrinsics**: linking `std` pulls in `std::any::TypeId::of` / `type_name` CTFE ambient-intrinsic refusals across the crate, forcing `#![no_std]` extraction.
+2. **Mutable references to structs holding references**: `&mut FlatSliceElim<'_, '_, Narrow>` and `&mut FlatSlice<'_>` are refused in both Profile v2 and experimental Profile v3.
+3. **Profile v2 no-mix rule and slice/pointer bridges**: functions cannot mix references and non-fake raw pointers in the same body, and `<[T]>::as_mut_ptr` and `core::slice::from_raw_parts_mut` are rejected.
+4. **Unsupported core trait call**: `u32::from(u16)` (`core::convert::From<u16> for u32`) in `NarrowArena::prev`/`next` is refused (replacing it with `as u32` captures cleanly).
+5. **Crate-wide scope with `#[derive(Clone)]`**: `--scope crate` refuses `<NarrowArena as Clone>::clone(&self)` because `&NarrowArena` is a reference to a struct containing a raw pointer; `--scope selected_unit` is required to omit `Clone::clone`.
+
+### Scaling and kernel-reduction limits
+
+- **Full loop size**: a raw-pointer-only extraction of the full `eliminate_narrow` loop captures into Profile v2, producing **140 basic blocks and 4,002 lines of `Captured.lean`**. Without loop-invariant automation or symbolic-execution tactics, proving the full loop by manual MIR stepping would require an order-of-magnitude larger proof and break on every register-allocation or branch-ordering tweak.
+- **Heartbeat cliffs**: naive `{ f with ... }` record updates across 40–56 statement basic blocks and letting `rfl` reduce `truncateBits` on concrete `BitVec` literals hit the `200,000`-heartbeat cap immediately. Staying under `200,000` heartbeats required flattening `FrameState` constructor stepping in `ElimCore.lean` and routing scalar truncation through explicit arithmetic lemmas.
+
+## 7. Can Anneal replace or reduce B5 review for kernels like this?
+
+**Replace B5 review: no.** Even with an untainted Tier-1 receipt and 5,600 lines of zero-`sorry` Lean, the verified artifact leaves the hardest B5 questions outside the proof boundary:
+
+- correspondence between the extracted `#![no_std]` crate and production `src/open/endpoint/out_scratch_flat.rs`,
+- the outer `eliminate_narrow` loop and `put_cold` establishing and maintaining the preconditions at every iteration,
+- aliasing soundness under Stacked Borrows / Tree Borrows (unmodeled in Profile v2),
+- functional equivalence against the reference implementation and malformed-input parity.
+
+For PR #3724, the manual B5 audit (hand derivation of Invariant I, branch-by-branch equivalence, 70,000 differential cases, Miri under both Stacked and Tree Borrows, and 420 s of fuzzing) covered the real code and all of those risk dimensions in less time than authoring the extracted leaf proof alone.
+
+**Reduce B5 review: not yet for hot loops, and only marginally for stable leaf kernels.** At `0.2.0-alpha.19`, a ~46x proof-to-code ratio, a ~9-minute verification cycle for 122 lines of Rust, and mandatory `#![no_std]` extraction make Anneal impractical for actively iterated hot loops in `mibz2`. The one niche where it could pay back today is a **small, frozen, `#![no_std]` pointer/bit-packing helper module** whose layout arithmetic is subtle and rarely changes—where machine-checked bounds and invariant preservation can turn repeat audits into a cached receipt check.
+
+For Anneal to meaningfully offload B5 review across `mibz2`'s unsafe kernels, four upstream changes are needed:
+
+1. **Direct capture of `std` crates and `&mut` structs holding slices/references**, plus slice-to-raw-pointer bridges (`as_mut_ptr`), so verification runs on unmodified `src/` with zero extraction gap.
+2. **A verified aliasing model** (Profile v3 Tree Borrows) and locked Pass-2 correspondence for Profile v2/v3.
+3. **Reusable MIR symbolic-execution tactics and loop-invariant automation** to bring the proof-to-code ratio down from ~46x toward ~2–5x and make multi-block hot loops tractable.
+4. **In-source specification ergonomics** (including struct invariants) that track refactoring without manual AST index chasing.

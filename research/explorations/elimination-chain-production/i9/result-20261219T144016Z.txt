@@ -1,0 +1,15 @@
+default  wikidata-1t  wall cand/base 0.9928 [0.943, 1.018] cpu 0.9928 base 0.2495s rss 16320/16320 KB
+default  wikidata-6t  wall cand/base 0.9862 [0.932, 1.121] cpu 0.9951 base 0.0611s rss 40592/40352 KB
+default  wikidata-10t wall cand/base 0.9977 [0.811, 1.188] cpu 0.9981 base 0.0428s rss 43600/43520 KB
+default  text-1t      wall cand/base 0.9993 [0.971, 1.013] cpu 0.9993 base 0.1454s rss 25600/25440 KB
+default  text-10t     wall cand/base 1.0120 [0.887, 1.127] cpu 1.0135 base 0.0691s rss 120240/121760 KB
+jcc32    wikidata-1t  wall cand/base 0.9960 [0.982, 1.014] cpu 0.9967 base 0.2521s rss 16160/16160 KB
+jcc32    wikidata-6t  wall cand/base 0.9984 [0.910, 1.084] cpu 0.9970 base 0.0612s rss 40320/40160 KB
+jcc32    wikidata-10t wall cand/base 0.9907 [0.803, 1.028] cpu 0.9909 base 0.0432s rss 43520/43520 KB
+jcc32    text-1t      wall cand/base 0.9891 [0.958, 1.033] cpu 0.9888 base 0.1458s rss 25440/25440 KB
+jcc32    text-10t     wall cand/base 1.0059 [0.898, 1.100] cpu 0.9993 base 0.0696s rss 121360/120240 KB
+default  perf base: L1-dcache-load-misses 7.001e+07, branch-misses 1.175e+07, cycles 1.296e+09, instructions 2.868e+09, ld_blocks.store_forward 2.601e+06
+default  perf cand: L1-dcache-load-misses 7.009e+07, branch-misses 1.173e+07, cycles 1.293e+09, instructions 2.831e+09, ld_blocks.store_forward 1.005e+06
+jcc32    perf base: L1-dcache-load-misses 6.999e+07, branch-misses 1.169e+07, cycles 1.3e+09, instructions 2.917e+09, ld_blocks.store_forward 2.495e+06
+jcc32    perf cand: L1-dcache-load-misses 7.005e+07, branch-misses 1.17e+07, cycles 1.293e+09, instructions 2.87e+09, ld_blocks.store_forward 9.886e+05
+STOP: wikidata/1T default 0.9928; wikidata/1T jcc32 0.9960 (stop above 0.985); store_forward cand/base default 0.386, jcc32 0.396

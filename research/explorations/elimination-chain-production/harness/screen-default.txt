@@ -1,0 +1,8 @@
+exact: 233 blocks, arms A/B/V1a/V1/V2/V3/V4/V5/V6 equal (steps 2668970, final lists, words, tape bytes)
+arm	median_ms	min_ms	max_ms	ratio_median_vs_A	ns_per_step
+A	39.089	38.734	64.360	1.0000	14.65
+V6	28.966	28.597	41.108	0.7410	10.85
+P	29.247	28.913	47.057	0.7482	10.96
+paired V6/A: min 0.4624 median 0.7402 max 0.7849
+paired P/A: min 0.5505 median 0.7460 max 0.7855
+paired P/arm1: min 0.8447 median 1.0078 max 1.5814
