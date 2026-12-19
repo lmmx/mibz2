@@ -1,0 +1,10 @@
+id = "hot-loop-chain-spelling"
+holder = "antigravity"
+instance = "ec5f8622d650553f"
+session = "816bf05e4062"
+claimed_at = "2026-12-19T10:30:27+00:00"
+expires = "2026-12-19T18:30:27+00:00"
+owned_paths = ["research/explorations/hot-loop-chain-spelling/"]
+mechanisms = ["hot-loop-chain-spelling"]
+base = "a3dff72abe127c436fc76ea98800d30b4261ccb4"
+released = false
