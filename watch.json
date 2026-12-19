@@ -1,5 +1,5 @@
 {
- "at": "2026-12-19T23:00:34+00:00",
+ "at": "2026-12-19T23:24:16+00:00",
  "blocked": [],
  "default_head": "3337c708938d915ccca14423b43789c721e45ce6",
  "rows": [
@@ -76,8 +76,8 @@
    "recipe": "bench-par-fused-breadth-i9"
   },
   {
-   "gate": "row-fields",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "745539e9462a413eace0f83a652de7183b0f61a9",
    "recipe": "bench-worker-kernel-stack-i9"
   }
