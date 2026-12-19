@@ -1,0 +1,40 @@
+id = "formal-proof-unsafe-kernels"
+title = "Formal proof for mibz2's unsafe kernels"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "blocked"
+pr = 0
+owned_paths = ["docs/site/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md"]
+needs_louis = ""
+stage = "idea"
+post = "docs/site/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md"
+drafted_by = "claude"
+reviewed_by = ""
+question = """
+Owner-commissioned post (Louis, 19 December 2026): formal proof for mibz2's unsafe kernels. The
+agreed arc, thesis and editorial rules are in docs/journal/2026-12-19-formal-proof-post-arc.md.
+
+BLOCKED ON: docs/journal/2026-12-19-anneal-trial.md, the Anneal trial on the elimination-chain V6
+port (PR #3724), commissioned in docs/journal/2026-12-19-lean-formalisation-and-anneal.md
+section 2. Publish only once that record exists on origin/master.
+
+The draft lives on branch claude/wonderful-archimedes-912vdk: sections 1-5, 7 and 8 are written;
+section 6 ("What the trial showed") is a marked placeholder, and the dek and section 7's
+recommendation are provisional. To finish: read the trial record; write section 6 from it
+(what was proved, what was axiomatised and why, spec and proof sizes, time taken, what Anneal
+could not handle, whether it can stand in for part of a B5 review), including failure; bring the
+dek, the opening's takeaways and section 7 into line with what actually happened; set this card
+to stage draft or later with news_kind methodology, evidence and use naming the trial record;
+re-date the post to its publication day; then the write-blog-post, register, link-and-gloss and publish-page passes and integration.
+"""
+why = "A materially new research practice for a performance-driven Rust library: machine-checked bounds as the justification for unchecked accesses, structured so that agent-written formalisation stays small."
+stop_test = "The trial record exists; section 6 reports it faithfully, failure included; strict build, check_render.py and check_prose.py pass; no model or product names for agents; every figure traced to its source."
+done_when = "Published through the normal blog PR route with index, navigation and social card; card at stage published, status done."
+premises = [
+  "docs/journal/2026-12-19-formal-proof-post-arc.md",
+  "docs/journal/2026-12-19-lean-formalisation-and-anneal.md",
+  "docs/journal/2026-12-19-proofs-and-performance-interfaces.md",
+  "docs/journal/2026-12-19-elimination-chain.md",
+]
