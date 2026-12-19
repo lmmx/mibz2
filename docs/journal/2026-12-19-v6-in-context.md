@@ -98,7 +98,8 @@ text at 1T and 10T in both builds (smoke).
   an isolated-loop result from the kernel bench (#3733) is an upper bound, not a prediction.
   This applies to any port that adds work outside the copied loop: asserts, zeroing, or a changed
   call shape. Before projecting, check the port's diff for code outside the copied region. The
-  stage-counter recipe here is the in-context check that the kernel bench lacks.
+  stage-counter recipe here is the in-context check that the kernel bench lacks. The flag is now
+  at the top of `research/explorations/i9-kernel-bench/README.md`.
 
 ## 4. The powered measurement and the composite
 
