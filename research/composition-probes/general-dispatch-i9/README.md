@@ -98,4 +98,7 @@ grown from empty. `child.sh` gave master's arms a materialised single file, read
 prepared file, joined before any timing (attempt `20261219T175222Z-30136eaccde7`): no cell
 of either build was slower (4 and 6 cores 0.994–1.008, every interval spanning 1.00), and
 RSS was equal. The three losses were the harness. `child.sh` now gives every arm the
-materialised file. The attempt's evidence and its rule-1 thresholds stand unchanged.
+materialised file, and `ab` no longer joins a `.concat` for an arm that reads its input
+whole: such an arm reads one file, and a `.concat` given to it fails with a message naming
+it. Only the streaming arms chain a `.concat`'s members. The attempt's evidence and its
+rule-1 thresholds stand unchanged.
