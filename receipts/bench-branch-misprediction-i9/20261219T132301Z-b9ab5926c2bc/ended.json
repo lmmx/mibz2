@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-branch-misprediction-i9/20261219T132301Z-b9ab5926c2bc",
+ "ended_at": "2026-12-19T13:25:18Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-branch-misprediction-i9-20261219T132251Z.log",
+ "outcome": "passed",
+ "pin": "b9ab5926c2bc1b8a7222f4a7c9ee93deee3732a6",
+ "recipe": "bench-branch-misprediction-i9",
+ "schema": 1,
+ "started_at": "2026-12-19T13:23:01Z"
+}
