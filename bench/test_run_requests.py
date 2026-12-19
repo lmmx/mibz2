@@ -1481,7 +1481,8 @@ class QueueRows(Fixture):
         wrong_prefix = rr.parse_row(f"{self.OTHER} b pin={self.sha2} "
                                     f"(claim {CLAIM}, #8 at {'0' * 8}, review 199)")
         self.assertTrue(wrong_prefix.missing)
-        for bad in (f"r b pin={self.sha2} claim={CLAIM} pr=8 desc",  # partial columns
+        for bad in (f"r b pin={self.sha2} claim={CLAIM} desc",  # partial columns
+                    f"r b pin={self.sha2} pr=8 review=3 desc",
                     f"r b pin={self.sha2} pin={self.sha2} claim=c pr=1 review=2",
                     f"r b pin={self.sha2[:12]} claim=c pr=1 review=2",
                     f"r b pin={self.sha2} claim=C! pr=1 review=2",
@@ -1489,6 +1490,91 @@ class QueueRows(Fixture):
             self.assertTrue(rr.parse_row(bad).missing, bad)
         self.assertIsNone(rr.parse_row(f"# r b pin={self.sha2} claim=c pr=1 review=2"))
         self.assertIsNone(rr.parse_row("r b expect=5m args=v0.5.1 a release row"))
+
+    # no review= on the row: the PR named in it is searched (owner direction 19 December 2026)
+    def norow(self, recipe, branch, pin, pr, claim=CLAIM):
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} pr={pr} "
+                f"the {recipe} run\n")
+
+    def lookup_row(self, author="author", reviewer="reviewer"):
+        self.api.prs[8]["user"] = {"login": author}
+        self.api.reviews[8] = [{"id": 301, "commit_id": self.sha2, "state": "APPROVED",
+                                "body": "Independent review: fit.", "user": {"login": reviewer}}]
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        return self.rows_report()[0]
+
+    def test_row_without_review_signals_from_the_prs_exact_head_review(self):
+        d = self.lookup_row()
+        self.assertEqual(d.outcome, "activated", d)
+        self.assertEqual(self.ready_tags()[self.OTHER], self.sha2)
+        receipt = git(self.work, "ls-remote", str(self.origin),
+                      f"refs/tags/run-receipt/{self.OTHER}/{self.sha2}")
+        self.assertTrue(receipt)
+
+    def test_row_without_review_and_no_review_on_the_pr_is_refused(self):
+        self.api.prs[8]["user"] = {"login": "author"}
+        self.api.reviews[8] = []
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.assertEqual(self.ready_tags(), {})
+        self.watch()
+        self.assertIn("gate review:", " ".join(self.brief()))
+
+    def test_lookup_ignores_stale_self_empty_and_changes_requested_reviews(self):
+        base = {"id": 301, "commit_id": self.sha2, "state": "APPROVED",
+                "body": "ok", "user": {"login": "reviewer"}}
+        bad = {
+            "stale head": {**base, "commit_id": "e" * 40},
+            "self review": {**base, "user": {"login": "author"}},
+            "no reviewer": {k: v for k, v in base.items() if k != "user"},
+            "empty body": {**base, "body": "  "},
+            "dismissed": {**base, "state": "DISMISSED"},
+        }
+        for name, review in bad.items():
+            with self.subTest(name):
+                self.setUp()
+                self.api.prs[8]["user"] = {"login": "author"}
+                self.api.reviews[8] = [review]
+                self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+                d = self.rows_report()[0]
+                self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.setUp()
+        self.api.prs[8]["user"] = {"login": "author"}
+        self.api.reviews[8] = [base, {**base, "id": 302, "state": "CHANGES_REQUESTED",
+                                      "user": {"login": "other"}}]
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        self.assertEqual(self.rows_report()[0].gate, "review")
+
+    def test_row_without_review_still_meets_every_other_gate(self):
+        cases = {
+            "hold": lambda: git(self.work, "push", "-q", "origin",
+                                f"{self.sha2}:refs/tags/hold/{self.OTHER}"),
+            "lease": lambda: self.set_lease(released=True),
+            "pr": lambda: self.api.prs[8]["head"].update(sha="f" * 40),
+            "ci": lambda: self.api.checks[self.sha2]["check_runs"][0].update(conclusion="failure"),
+            "ready-moved": lambda: git(self.work, "push", "-q", "origin",
+                                       f"{self.sha}:refs/tags/ready/{self.OTHER}"),
+            "receipt": lambda: git(self.work, "push", "-q", "origin",
+                                   f"{self.sha2}:refs/tags/run-receipt/{self.OTHER}/{self.sha2}"),
+        }
+        for gate, breakit in cases.items():
+            with self.subTest(gate=gate):
+                self.setUp()
+                breakit()
+                d = self.lookup_row()
+                self.assertNotEqual(d.outcome, "activated", d)
+                self.assertEqual(d.gate, gate, d)
+                self.assertNotEqual(self.ready_tags().get(self.OTHER), self.sha2)
+
+    def test_row_without_review_in_description_shape_is_read(self):
+        row = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} expect=5m pin={self.sha2} screen "
+                           f"(investigation prog--slug, PR #8 at {self.sha2[:8]}): frozen rule")
+        self.assertEqual((row.claim, row.pr, row.review, row.missing), ("prog--slug", 8, 0, ""))
+        col = rr.parse_row(f"{self.OTHER} b pin={self.sha2} claim=prog--slug pr=8 desc")
+        self.assertEqual((col.claim, col.pr, col.review, col.missing), ("prog--slug", 8, 0, ""))
+        wrong = rr.parse_row(f"{self.OTHER} b pin={self.sha2} (claim c, #8 at {'0' * 8})")
+        self.assertTrue(wrong.missing)
 
     def test_a_prior_attempt_at_the_pin_is_done_not_resignalled(self):
         w = self.work

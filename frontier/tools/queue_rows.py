@@ -8,7 +8,7 @@
 
 Run on a fresh branch from origin/master. Check the committed PR
 tree against a new snapshot before merging. Each row carries pin=, claim=, pr=
-and review= columns: once merged, the run-signal reconciler treats the row as a
+and review= columns (a row without review= has it looked up on its PR): once merged, the run-signal reconciler treats the row as a
 run request and sets its ready tag under the request gates, within minutes of
 the merge (bench/run_requests.py, "Queue rows"). --before-signal and --confirm
 remain for the manual route and to check the tag. On a collision,

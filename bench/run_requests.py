@@ -50,7 +50,8 @@ request not yet acted on; an activated run is stopped by a hold. Nothing here ex
 content, checks out a candidate or interpolates request text into a shell.
 
 Queue rows (claim queue-row-signal): each row of the default branch's queue that carries
-pin=, claim=, pr= and review= columns is also a run request, decided after the explicit
+pin=, claim= and pr= columns is also a run request (review= is optional: without it the review
+is looked up on the named PR, any independent review at the exact pin), decided after the explicit
 requests by the same gates and the same leased activation and receipt ("Queue rows" below;
 docs/ops/run-requests.md). A pinned row left more than 20 minutes without ready/<recipe> at its
 pin is recorded, with its failing gate and the fix, on refs/heads/queue-watch for
@@ -94,6 +95,11 @@ POSITIVE = re.compile(r"^[1-9][0-9]{0,14}$")
 # columns, and the hand-written `(claim C, #N at <pin prefix>, review M)`
 LEGACY_ROW = re.compile(
     r"^([a-z0-9][a-z0-9-]*--[a-z0-9][a-z0-9-]*) \(#([1-9][0-9]{0,8}), review ([1-9][0-9]{0,14})\)"
+)
+# a row naming claim and PR with no review at all: `(claim|investigation) C, [PR ]#N at <pin prefix>`
+LEGACY_NOREVIEW = re.compile(
+    r"\b(?:claim|investigation) ([a-z0-9][a-z0-9-]{0,79}), (?:PR )?#([1-9][0-9]{0,8}) at "
+    r"([0-9a-f]{7,40})\b(?!, review)"
 )
 LEGACY_HAND = re.compile(
     r"\(claim ([a-z0-9][a-z0-9-]{0,79}), #([1-9][0-9]{0,8}) at ([0-9a-f]{7,40}), "
@@ -157,8 +163,8 @@ class Refused(Exception):
 
 # the fix the watchdog names for each gate a queue row can fail
 FIXES = {
-    "row-fields": "give the row pin=<40 hex> claim=<id> pr=<n> review=<id> columns "
-    "(queue_rows.py writes them) in a queue-only PR",
+    "row-fields": "give the row pin=<40 hex> claim=<id> pr=<n> columns (review=<id> is optional; "
+    "queue_rows.py writes them) in a queue-only PR",
     "duplicate-row": "leave one row for the recipe on master",
     "hold": "hold/<recipe> is deliberate: clear it with run-signal.yml signal=clear only once "
     "the run should go ahead",
@@ -174,7 +180,8 @@ FIXES = {
     "lease": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
     "branch": "push the pin to the row's branch, or correct the row's branch or pin",
     "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
-    "review": "post an exact-head review at the pin and address any changes requested",
+    "review": "post an independent (not the PR author's) review with a body at the pin on the row's "
+    "PR and address any changes requested",
     "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
     "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
     "run-signal.yml ready at the pin, or publish a request with supersedes",
@@ -918,6 +925,30 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
+def check_pr_review(world, number, sha):
+    """The review of a row that names none: the PR's reviews at exactly `sha` hold one that is
+    APPROVED or COMMENTED with a body, by someone other than the PR's author, and none at `sha`
+    requests changes. Returns the id of the newest such review (recorded on the receipt)."""
+    reviews = world.reviews(number)
+    if len(reviews) >= 100:
+        raise Refused("100 or more reviews: not all could be read")
+    at = [r for r in reviews if r.get("commit_id") == sha]
+    if any(r.get("state") == "CHANGES_REQUESTED" for r in at):
+        raise Refused(f"a review at {sha[:12]} requests changes")
+    author = ((world.pr(number).get("user") or {}).get("login") or "").lower()
+    if not author:
+        raise Refused(f"PR #{number}'s author is unknown, so no review can be shown independent")
+    good = [
+        r for r in at
+        if r.get("state") in ("APPROVED", "COMMENTED")
+        and (r.get("body") or "").strip()
+        and ((r.get("user") or {}).get("login") or "").lower() not in ("", author)
+    ]
+    if not good:
+        raise Refused(f"PR #{number} has no independent review at {sha[:12]}")
+    return max(r.get("id") or 0 for r in good)
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -996,9 +1027,11 @@ def parse_row(line, number=0):
     """A queue line carrying `pin=` as a Row (possibly with `missing` set), else None.
 
     The row's leading key=value columns are read until the free description; claim=, pr= and
-    review= name the request. A row written before those columns may name them in its
-    description, in exactly one of the two shapes LEGACY_ROW and LEGACY_HAND match (the hand
-    shape's commit prefix must be the pin's); anything else, partial or ambiguous, is missing."""
+    review= name the request; review= may be left out (review 0: the reviewer is looked up on
+    the PR, see check_pr_review). A row written before those columns may name them in its
+    description, in exactly one of the shapes LEGACY_ROW, LEGACY_HAND and LEGACY_NOREVIEW match
+    (the prefix of the last two must be the pin's); anything else, partial or ambiguous, is
+    missing."""
     if line.lstrip().startswith("#"):
         return None
     parts = line.split()
@@ -1029,11 +1062,15 @@ def parse_row(line, number=0):
     if not BRANCH.fullmatch(branch) or ".." in branch or branch.endswith((".lock", "/")):
         return missing("bad branch")
     named = [k for k in ("claim", "pr", "review") if k in cols]
-    if named and len(named) < 3:
-        return missing(f"only {', '.join(named)} of claim=, pr=, review=")
+    if named and not {"claim", "pr"} <= set(named):
+        return missing(f"only {', '.join(named)} of claim=, pr= (review= is optional)")
     if named:
-        claim, pr, review = cols["claim"], cols["pr"], cols["review"]
-        if not CLAIM.fullmatch(claim) or not POSITIVE.fullmatch(pr) or not POSITIVE.fullmatch(review):
+        claim, pr, review = cols["claim"], cols["pr"], cols.get("review", "0")
+        if (
+            not CLAIM.fullmatch(claim)
+            or not POSITIVE.fullmatch(pr)
+            or ("review" in cols and not POSITIVE.fullmatch(review))
+        ):
             return missing("claim=, pr= or review= is malformed")
         return dataclasses.replace(base, claim=claim, pr=int(pr), review=int(review))
     text = " ".join(parts[i:])
@@ -1044,9 +1081,12 @@ def parse_row(line, number=0):
     for m in LEGACY_HAND.finditer(text):
         if pin.startswith(m.group(3)):
             found.add((m.group(1), int(m.group(2)), int(m.group(4))))
+    for m in LEGACY_NOREVIEW.finditer(text):
+        if pin.startswith(m.group(3)):
+            found.add((m.group(1), int(m.group(2)), 0))
     if len(found) != 1:
         return missing(
-            "no claim=, pr=, review= columns"
+            "no claim=, pr= columns"
             + (" and the description names several" if found else "")
         )
     claim, pr, review = found.pop()
@@ -1148,7 +1188,11 @@ def evaluate_row(world, row, rows, now):
     if not world.on_branch(sha, row.branch):
         raise Gate("branch", f"{sha[:12]} is not on {row.branch}")
     _gated("pr", check_pr, world, row.pr, sha, row.branch)
-    _gated("review", check_review, world, row.pr, row.review, sha)
+    if row.review:
+        _gated("review", check_review, world, row.pr, row.review, sha)
+    else:
+        found = _gated("review", check_pr_review, world, row.pr, sha)
+        world.row_reviews = {**getattr(world, "row_reviews", {}), (recipe, sha): found}
     _gated("ci", check_ci, world, sha)
     current = tags.get(f"ready/{recipe}")
     if current is not None:
@@ -1168,7 +1212,8 @@ def _row_receipt(world, row, now, observed=False):
             "branch": row.branch,
             "claim": row.claim,
             "pr": row.pr,
-            "review": row.review,
+            "review": row.review or getattr(world, "row_reviews", {}).get((row.recipe, row.pin), 0),
+            "review_source": "row" if row.review else "pr",
             "previous": None,
             "at": now.isoformat(),
         },
