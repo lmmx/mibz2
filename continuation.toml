@@ -9,6 +9,3 @@ key = "v6-in-context--readback"
 next = "Read back the bundle (tar's verdict.txt, stages.md, layout.tsv, additivity lines) under the frozen rule in research/explorations/v6-in-context/README.md section 3; fill sections 4-5 of docs/journal/2026-12-19-v6-in-context.md; update needs_louis on v6-in-context with the i9 intervals and recommendation (V6b if KEEP; else V6/V6b parked); a second delta; release."
 priority = 1
 state = "waiting"
-waiter_holder = "claude-code"
-waiter_session = "366749da4439"
-waiter_until = 1797710865
