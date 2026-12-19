@@ -1,0 +1,24 @@
+id = "elimination-in-situ-cost"
+title = "Why a 27% Open elimination cut buys under 1% of i9 decode: in-place cycles around the elimination, base against the register-chain port"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 3
+status = "idea"
+owned_paths = ["research/explorations/elimination-in-situ-cost/"]
+mechanisms = []
+needs_louis = ""
+question = """
+elimination-chain-production stopped on the i9 (Wikidata 1T 0.9928/0.9960) although the port removed 61% of ld_blocks.store_forward, 37-47M instructions, and the copied kernel ran 27-29% faster on the i9; total cycles fell only 0.2-0.5%. Measure on the i9, 1T, base (master) against cand (research/explorations/elimination-chain-production/port.patch applied): cycles in place around the elimination and around the rest of each Open block (rdtsc or perf --control spans), 233 Wikidata Open blocks. Is the elimination's in-place share about 2% (the copied-kernel bench overstates its stake) or do its cycles reappear downstream?
+"""
+why = """
+Every hot-loop-chain screen projects decode gains from copied-kernel ns/step times decode share; this run says that projection can be 3-5x too high on the i9. Knowing which explanation holds decides how the next screens are registered.
+"""
+stop_test = """
+Freeze before data: the in-place elimination share of base 1T cycles, and cand-minus-base cycles split into elimination and rest, medians over at least 7 paired repetitions, both builds. Diagnostic only; decides nothing in production.
+"""
+done_when = """
+A delta with the split, and a method note for the copied-kernel screens.
+"""
+premises = ["frontier/deltas/2026-12-19-elimination-chain-production-verdict.md"]
+links = ["research/explorations/elimination-chain-production/README.md", "docs/journal/2026-12-19-elimination-chain.md"]
