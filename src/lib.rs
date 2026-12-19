@@ -1252,16 +1252,16 @@ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
     decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
 }
 
-/// On the measured cell only (`parallel::pool_workers_here`: the i9 unpinned from ten
-/// threads), one guarded attempt decodes straight into one contiguous destination
-/// (`placed::contiguous::budget`, #3486). Admission is only the eligibility test: the
-/// attempt asks for the `threads` requested, as the measured adapter did (its own cap of
-/// ten includes the caller), not the count the old pool takes (nine on the service
-/// topology). Any refusal drops the attempt whole and production decides the result or
-/// the exact error. Returns the output and the workers the attempt used.
+/// Where the general dispatch admits the whole-block routes (`parallel::whole_output_workers`:
+/// a shared affinity of at least `parallel::DIRECT_FROM_CORES` physical cores, at least as
+/// many threads asked as cores, the AVX2 and CLMUL kernels and no CPU quota), one guarded
+/// attempt decodes straight into one contiguous destination (`placed::contiguous::budget`,
+/// #3486) on one worker a core, at most the threads asked. Any refusal drops the attempt
+/// whole and production decides the result or the exact error. Returns the output and the
+/// workers the attempt used.
 pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
-    parallel::pool_workers_here(threads, Kernels::detect())?;
-    placed::contiguous::budget::attempt_budget(data, threads, placed::contiguous::MAX_OUTPUT)
+    let workers = parallel::whole_output_workers_here(threads, Kernels::detect())?;
+    placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
 }
 
 /// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny

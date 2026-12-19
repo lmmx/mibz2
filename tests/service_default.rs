@@ -138,7 +138,7 @@ fn the_entry_points_reach_the_service_core() {
         let blocks = block_starts(z).len() as u64;
         assert!(blocks >= 3, "{name}: {blocks} blocks");
         for e in ENTRIES {
-            let ((got, res), b) = on(Machine::service_target(), e, z, 10);
+            let ((got, res), b) = on(Machine::of(10, 2, 20 << 20), e, z, 10);
             res.unwrap_or_else(|err| panic!("{name}: {e:?}: {err}"));
             assert!(got == *data, "{name}: {e:?}: the bytes");
             let Some(b) = b else { continue };
@@ -164,7 +164,7 @@ fn custom_windows_scale_to_the_teams() {
     let z = compress(&data, 5);
     for (slots, want) in [(1, 2), (10, 2), (20, 4), (40, 8), (80, 16), (200, 40)] {
         for e in [Entry::New { slots }, Entry::ParallelWith { slots }] {
-            let ((got, res), b) = on(Machine::service_target(), e, &z, 10);
+            let ((got, res), b) = on(Machine::of(10, 2, 20 << 20), e, &z, 10);
             res.unwrap();
             assert!(got == data, "{e:?}");
             let b = b.expect("a decoder is built");
@@ -191,10 +191,11 @@ fn the_existing_plan_otherwise() {
     let corp = corpora(1);
     let data = corp[0].1[..2_000_000].to_vec();
     let z = compress(&data, 9);
-    let i9 = Machine::service_target();
-    let mut same_shape = i9.clone();
-    same_shape.target.as_mut().unwrap().cpu = ("GenuineIntel".into(), 6, 151);
-    same_shape.machine.as_mut().unwrap().cpu = ("GenuineIntel".into(), 6, 151);
+    let i9 = Machine::of(10, 2, 20 << 20);
+    // no CPU identity is read: a machine of nine cores is below the shared trim's cores; on
+    // twelve the plan is teams from 12 threads (`Plan::for_threads`), which is not trimmed
+    let nine = Machine::of(9, 2, 20 << 20);
+    let twelve = Machine::of(12, 2, 30 << 20);
     let small = Machine {
         phys: Some(4),
         target: None,
@@ -207,7 +208,7 @@ fn the_existing_plan_otherwise() {
     };
     // CPUs 0 to n-1 and their SMT siblings: n cores, 2n CPUs
     let two_a_core = |n: usize| {
-        let mut m = Machine::pinned_i9(n);
+        let mut m = Machine::of(10, 2, 20 << 20).pinned(n);
         m.target.as_mut().unwrap().logical = 2 * n;
         m
     };
@@ -236,30 +237,38 @@ fn the_existing_plan_otherwise() {
         (limited.clone(), 8, false, 8, false),
         (limited.clone(), 10, false, 10, false),
         (limited, 20, false, 10, false),
-        (same_shape.clone(), 6, false, 6, false),
-        (same_shape.clone(), 8, false, 8, false),
-        (same_shape.clone(), 10, false, 10, false),
-        (same_shape, 20, false, 10, false),
+        (nine.clone(), 6, false, 6, false),
+        (nine.clone(), 8, false, 8, false),
+        (nine.clone(), 9, false, 9, false),
+        (nine, 20, false, 9, false),
+        // (twelve cores from 12 threads: the plan's teams, untrimmed, `the_shared_trim`)
+        (twelve, 8, false, 8, false),
         (unknown_quota.clone(), 10, false, 10, false),
         (unknown_quota, 20, false, 10, false),
         (small, 10, false, 10, false),
         // pinned one CPU a core on exactly the threads asked, as the sweeps measured: the
         // machine is the i9's whatever the mask, so the cells trim (lazy 3/12 at 4 from 0.5.26,
         // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
-        (Machine::pinned_i9(4), 4, false, 3, true),
-        (Machine::pinned_i9(6), 6, false, 5, true),
+        (Machine::of(10, 2, 20 << 20).pinned(4), 4, false, 3, true),
+        (Machine::of(10, 2, 20 << 20).pinned(6), 6, false, 5, true),
         // one CPU a core on more cores than the threads asked: never trimmed
-        (Machine::pinned_i9(8), 4, false, 4, false),
-        (Machine::pinned_i9(8), 6, false, 6, false),
-        (Machine::pinned_i9(10), 8, false, 8, false),
-        (Machine::pinned_i9(8), 8, false, 6, true),
-        (Machine::pinned_i9(10), 10, false, 7, true),
-        (Machine::pinned_i9(7), 7, false, 6, true),
-        (Machine::pinned_i9(9), 9, false, 7, true),
+        (Machine::of(10, 2, 20 << 20).pinned(8), 4, false, 4, false),
+        (Machine::of(10, 2, 20 << 20).pinned(8), 6, false, 6, false),
+        (Machine::of(10, 2, 20 << 20).pinned(10), 8, false, 8, false),
+        (Machine::of(10, 2, 20 << 20).pinned(8), 8, false, 6, true),
+        (Machine::of(10, 2, 20 << 20).pinned(10), 10, false, 7, true),
+        (Machine::of(10, 2, 20 << 20).pinned(7), 7, false, 6, true),
+        (Machine::of(10, 2, 20 << 20).pinned(9), 9, false, 7, true),
         // fewer cores than the threads asked: never trimmed
-        (Machine::pinned_i9(4), 6, false, 6, false),
-        (Machine::pinned_i9(4), 8, false, 8, false),
-        (Machine::pinned_i9(10), 12, false, 10, false),
+        (Machine::of(10, 2, 20 << 20).pinned(4), 6, false, 6, false),
+        (Machine::of(10, 2, 20 << 20).pinned(4), 8, false, 8, false),
+        (
+            Machine::of(10, 2, 20 << 20).pinned(10),
+            12,
+            false,
+            10,
+            false,
+        ),
         // two CPUs of a core ({0,10,1,11}; {0-3,10-13}; {0-4,10-14}): never trimmed
         (two_a_core(2), 4, false, 4, false),
         (two_a_core(4), 8, false, 8, false),
@@ -292,7 +301,7 @@ fn the_existing_plan_otherwise() {
         let z = z.clone();
         let (_, b) = watchdog("forced", move || {
             observe_builds(|| {
-                with_machine(Machine::service_target(), || {
+                with_machine(Machine::of(10, 2, 20 << 20), || {
                     with_plan(PIPELINED_PLAN, || entry(e, &z, 10))
                 })
             })
@@ -327,7 +336,7 @@ fn errors_through_the_entry_points() {
         let (want, want_res) = plain_parallel(bad);
         assert!(want_res.is_err(), "{what}");
         for e in ENTRIES {
-            let ((got, res), b) = on(Machine::service_target(), e, bad, 10);
+            let ((got, res), b) = on(Machine::of(10, 2, 20 << 20), e, bad, 10);
             // (a refused direct attempt falls back to the one decoder production builds)
             let b = b.expect("an error leaves the production decoder built");
             assert!(!b.service, "{what}: {e:?}");

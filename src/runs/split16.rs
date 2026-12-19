@@ -562,16 +562,18 @@ mod tests {
         // Simulate a thick strip of byte 7 (length 200) split at orig_ptr = 10 + 55:
         // left strip [10..65) len 55, singleton thin (7, 1), right strip [66..210) len 144,
         // framed by thin runs of byte 3 (len 10) and byte 9 (len 4).
-        let mut sr = SplitRuns::default();
-        sr.thin_runs = vec![(3u16 << 8) | 10, (7u16 << 8) | 1, (9u16 << 8) | 4];
-        sr.strips = vec![10, 0, (55u32 << 8) | 7, 66, 56, (144u32 << 8) | 7];
-        sr.ns = 2;
+        let mut sr = SplitRuns {
+            thin_runs: vec![(3u16 << 8) | 10, (7u16 << 8) | 1, (9u16 << 8) | 4],
+            strips: vec![10, 0, (55u32 << 8) | 7, 66, 56, (144u32 << 8) | 7],
+            ns: 2,
+            m: 15,
+            n: 214,
+            ..Default::default()
+        };
         sr.thin_cnt[3] = 10;
         sr.thin_cnt[7] = 1;
         sr.thin_cnt[9] = 4;
         sr.thick_rows[7] = 199;
-        sr.m = 15;
-        sr.n = 214;
 
         let mut out_runs = Vec::new();
         let mut counts = [0u32; 256];

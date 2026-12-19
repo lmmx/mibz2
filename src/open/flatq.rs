@@ -452,8 +452,8 @@ mod tests {
             let mut cursors = [0usize; 256];
             let mut dst = 0u32;
             let mut k = 0u32;
-            for a in 0..256 {
-                cursors[a] = bands.len();
+            for (a, cursor) in cursors.iter_mut().enumerate() {
+                *cursor = bands.len();
                 let cnt = sr.thin_cnt[a];
                 if cnt > 0 {
                     k += cnt;
@@ -479,8 +479,8 @@ mod tests {
                 );
             }
             let mut cursor = 0usize;
-            for a in 0..256 {
-                for &expected_rank in &want[a] {
+            for (a, expected_ranks) in want.iter().enumerate() {
+                for &expected_rank in expected_ranks {
                     assert_eq!(edges[cursor], expected_rank, "mismatch for byte {a}");
                     cursor += 1;
                 }

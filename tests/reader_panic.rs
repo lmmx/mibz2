@@ -76,8 +76,9 @@ fn a_panicking_source() {
                     }
                     "service" => BzReader::parallel_service(src, 2, 3, 2, 8, k),
                     _ => {
-                        let r =
-                            with_machine(Machine::service_target(), || BzReader::parallel(src, 10));
+                        let r = with_machine(Machine::of(10, 2, 20 << 20), || {
+                            BzReader::parallel(src, 10)
+                        });
                         let dec = r.parallel_decoder().unwrap();
                         // (lazy workers, not the service core, at 10 threads on the target)
                         let _ = k;
