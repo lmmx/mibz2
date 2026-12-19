@@ -1,0 +1,15 @@
+blocks 233; rows n 209,697,662; runs r 15,141,602
+checks: Horn verdict = wake-rule verdict in 233; residual rows identical in 233; released atoms = wake-rule free moves in 233
+U_min = 0 in 0 blocks
+footprint |F| 18,477,934 = 1.2203 r; atoms 18,477,701; facts (|T∩B| + 2) 11,805,736; pairs 3,336,099 = 0.2203 r
+released atoms 13,584,524 = 0.7352 of atoms (0.5898 of rows); per block atoms min 0.6122, median 0.7339, max 0.8775
+  per block rows min 0.4817, median 0.5924, max 0.7001
+  released with both boundaries facts (no propagation) 9,608,611 = 0.7073 of released; by propagation 3,975,913
+wake rule: free moves 13,584,524 = 0.8972 r (ties 12,373,393); re-tests 29,591,310 (2.178 per move); pops 41,396,813 = 2.734 r; bands left 2,768,209 = 0.1828 r
+program: interior gaps 191,219,961 = 12.629 r; Σ_e |B_e| 154,806,877 = 10.224 r = 0.7382 n; distinct body points 294,247,608 = 19.433 r; max |B_e| 8,221
+  Σ|B_e| / r per block min 3.4006, median 11.8520, max 13.6276
+  Σ|B_e| / n per block min 0.6033, median 0.7431, max 0.7826
+propagation: marked 14,227,998, unmarked 4,249,936; clause firings 1,211,131 (0.3630 of pairs)
+least-fixed-point rounds: min 17, quartiles 30 40 59, p95 111, max 223
+  Pearson r(rounds, r) 0.569; r(rounds, log r) 0.582
+single-thread development-host seconds (indicative only): build program 8.60, Dowling–Gallier 0.44, wake rule 1.38
