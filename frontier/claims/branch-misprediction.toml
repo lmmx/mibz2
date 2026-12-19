@@ -1,0 +1,45 @@
+id = "branch-misprediction"
+title = "Reduce branch misprediction in induction (28% BadSpec) and spelling (35% BadSpec): branchless and better-predicted variants on copied-kernel harnesses, confirmed via i9-kernel-bench"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust"]
+priority = 1
+status = "open"
+owned_paths = [
+    "research/explorations/branch-misprediction/",
+    "docs/journal/2026-12-19-branch-misprediction.md",
+]
+mechanisms = ["branch-misprediction"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (from the i9 stage counters, #3718, `research/explorations/stage-counters-i9/readback`): `induction` loses 28% of slots (27.9% at 1T, 27.4% at 10T stream; 14.43 BrMiss/kB) and `spelling` loses 35% of slots (35.0% at 1T, 25.8% at 10T stream; 15.63 BrMiss/kB, 5.72% BrMiss%) to bad speculation.
+
+1. Attribute the mispredicting branches in `induction` (Open Narrow elimination and induction loop) and `spelling` (`Program::spell` and `out_tail_tour`) using the i9 stage-counter readback, branch-frequency instrumentation on all 233 Open Wikidata blocks, and the copied-kernel harnesses (`elim-screen`, `spell-screen`).
+2. Build branchless or better-predicted variants — data-dependent selects (`cmov`), side-symmetric branch collapse, table lookups, sorted or batched dispatch, branch-reduced `LONG` copy — strictly layered on top of (and coordinated with, never duplicating) `elimination-chain-production` (V6, PR #3724) and the hot-loop sweep's spelling keepers (`P6`/`P7`/`T5`, #3721).
+3. Screen locally in both `default` and `jcc32` builds with 100% exactness on all 233 Open Wikidata blocks, then confirm keepers on the i9 via `i9-kernel-bench` (`bench/cooperative/bench-i9-kernel-bench.json`, merged in #3729), and advance i9-confirmed keepers to production track.
+"""
+why = """
+In `bench-stage-counters-i9` (`research/explorations/stage-counters-i9/readback/report-smt.md`), `induction` and `spelling` together account for 28.3% of 1T cycles and 50.4% of 10T-stream worker cycles, and are the two largest bad-speculation stages (28% and 35% of slots lost to mispredicted branches, while retiring-capable at IPC 2.67 and 2.19). `elimination-chain-production` (V6) and `hot-loop-chain-spelling` (`P6`/`P7`/`T5`) addressed spills, STLF stalls, and outer loop overhead, leaving data-dependent branch mispredictions as the primary remaining headroom.
+"""
+stop_test = """
+Research first: zero production `src/` changes during exploration (B5 and production acceptance gates apply when an i9-confirmed keeper advances to a production claim/PR). Every variant must pass 100% byte/state exactness on all 233 Open Wikidata blocks in both `default` and `jcc32` builds before timing.
+
+Paired-median screen (15+ interleaved rotated rounds in both `default` and `jcc32` builds) must compare every variant against BOTH the verbatim baseline (`A` / `P0` / `T0`) AND the existing keeper baseline (`V6` / `P6` / `T5`) so any gain is strictly additive and does not duplicate #3721 or #3724.
+- KEEP for `i9-kernel-bench` confirmation if additive paired median ratio vs `V6` or `P6`/`T5` is `<= 0.97` (>= 3% gain) in both `default` and `jcc32` builds, OR if a structurally distinct branchless mechanism cuts measured branch misses >= 25% with wall ratio `<= 1.00` on VM (since Skylake-SP VM and i9-10900K misprediction penalties can differ).
+- Record all measured kills in `frontier/dead-ends.tsv`.
+No CPU-model-name gating. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+"""
+done_when = "Per-branch misprediction attribution for induction and spelling, standalone copied-kernel harness in `research/explorations/branch-misprediction/` screening additive variants on top of V6 and P6/T5 across all 233 Open Wikidata blocks (default + jcc32), journal entry `docs/journal/2026-12-19-branch-misprediction.md`, i9 confirmation via `i9-kernel-bench` for keepers (or clean scoped STOP with dead-ends recorded), and production follow-up for i9-confirmed keepers."
+premises = [
+    "research/explorations/stage-counters-i9/README.md",
+    "research/explorations/stage-counters-i9/readback/report-smt.md",
+    "docs/journal/2026-12-19-elimination-chain.md",
+    "docs/journal/2026-12-19-hot-loop-chain-spelling.md",
+    "research/explorations/i9-kernel-bench/README.md",
+]
+links = [
+    "https://github.com/lmmx/mibz2/pull/3718",
+    "https://github.com/lmmx/mibz2/pull/3721",
+    "https://github.com/lmmx/mibz2/pull/3724",
+    "https://github.com/lmmx/mibz2/pull/3729",
+]
