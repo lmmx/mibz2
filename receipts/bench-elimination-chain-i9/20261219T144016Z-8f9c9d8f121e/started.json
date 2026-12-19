@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-elimination-chain-i9/20261219T144016Z-8f9c9d8f121e",
+ "branch": "claude/eloquent-turing-wspham",
+ "eta": "2026-12-19T15:20:16Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-elimination-chain-i9-20261219T144005Z.log",
+ "overdue_at": "2026-12-19T16:00:16Z",
+ "overrun_factor": 2,
+ "pin": "8f9c9d8f121e16413e061a2158d819262ca5394a",
+ "recipe": "bench-elimination-chain-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-19T14:40:16Z"
+}
