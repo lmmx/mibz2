@@ -758,3 +758,30 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** neither option of the `needs_louis` as written: #3714 merges only on the frozen verdict of a new i9 check, `bench-general-dispatch-x4-i9` (registration `research/composition-probes/general-dispatch-x4-i9/README.md`), in which every arm reads one prepared x4 file. MERGE needs no cell of either build with its lower bound above 1.00, and 16 threads on 8 cores with its upper bound below 1.00 in both builds. On HOLD, #3714 waits until the 4- and 6-core difference is explained. The run is queued under the standing authorisation.
 - **Applies:** the `cpu-identity-free-dispatch` claim and #3714 only. Its other gates (independent review of the rule-1 constant `DIRECT_FROM_CORES` 8 and of the new registration, exact-head CI, B5 if `unsafe` changes) are unchanged. The CPU-name check is not restored on either verdict.
+
+## 2026-12-19: a merged workstation queue row is its own run request
+
+- **Source:** Louis, in his own Claude Code session on 19 December 2026 (claim `queue-row-signal`).
+- **Observed:** 2026-12-19, about 18:15 UTC.
+- **Owner's words:**
+
+> Owner direction: close the gap between a merged workstation queue row and its ready tag, so queued tests never wait on a manual signal again.
+>
+> Today bench/run_requests.py (run every 15 minutes by .github/workflows/run-signal.yml) turns explicit run-request refs into ready/<recipe> tags under strict gates, but merging a queue row creates no request: queue_rows.py --before-signal only reports eligibility. On 19 December the V6b row (#3752) merged at 17:49 and sat unsignalled while two manual dispatches signalled a different recipe.
+>
+> 1. Row as request: extend the reconciler so that each row in master's bench/workstation-queue.txt that carries a pin (pin=<sha>), a claim, a PR and a review ID is treated as a run request, with exactly the existing gates:
+>    - the pin is on the row's branch;
+>    - PR head and review are at the pin, with no changes requested;
+>    - green CI as CLAUDE.md defines it;
+>    - a live claim hold;
+>    - no hold/<recipe>;
+>    - no existing run-receipt/<recipe>/<pin>.
+>    Use the same atomic, leased activation and receipt tombstone. Explicit requests and manual dispatch keep working. Where a row lacks a field the reconciler needs, make queue_rows.py require it when the row is written.
+> 2. Watchdog: when a row has been on master for more than 20 minutes without ready/<recipe>, have the reconciler record which gate is failing and for which recipe. Surface it in frontier.py brief as a blocker naming the recipe, the gate and the fix.
+> 3. Trigger the reconciler on pushes to master that touch bench/workstation-queue.txt, so rows are picked up within minutes rather than at the next 15-minute sweep.
+> 4. Test: two eligible rows merged with no manual signal must each get exactly one ready tag at their pins. A row with a failing gate must get no tag, and must show in brief with the right gate.
+>
+> Keep the security model: rows are master-trusted data, never executed. This is a change to signal and gate code, so get independent scrutiny before merging. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Decision:** a pinned row on master (`pin=`, `claim=`, `pr=`, `review=` columns, or one of the two exact older description shapes) is a run request decided by the request gates; the gates the request path already had beyond the six listed (claim card open or review without needing Louis, open flags, investigation budget where a plan exists, release-reference pins) are kept, and one is added for rows (no attempt of the recipe at the pin on the evidence branch). A row never moves a ready tag at another commit. The watchdog's record lives on `refs/heads/queue-watch`.
+- **Applies:** `bench/run_requests.py`, `run-signal.yml`, `queue_rows.py` and the brief; the 9 November standing authorisation is unchanged (a row is signalled only when it is frozen, reviewed and green), no gate is relaxed, and manual dispatch and explicit requests are unchanged.

@@ -48,6 +48,14 @@ only a queued recipe (it can only stop work) and leaves run-receipt/<recipe>/hol
 commit>, so a manual clear is never undone by the same request. Withdrawal only stops a
 request not yet acted on; an activated run is stopped by a hold. Nothing here executes request
 content, checks out a candidate or interpolates request text into a shell.
+
+Queue rows (claim queue-row-signal): each row of the default branch's queue that carries
+pin=, claim=, pr= and review= columns is also a run request, decided after the explicit
+requests by the same gates and the same leased activation and receipt ("Queue rows" below;
+docs/ops/run-requests.md). A pinned row left more than 20 minutes without ready/<recipe> at its
+pin is recorded, with its failing gate and the fix, on refs/heads/queue-watch for
+`frontier.py brief`. run-signal.yml also runs the reconciler on pushes to the default branch
+that change the queue.
 """
 
 from __future__ import annotations
@@ -78,6 +86,23 @@ REQUEST_REF = re.compile(r"^refs/heads/run-request/([a-z0-9][a-z0-9-]{0,63})/([0
 RELEASE_REF = re.compile(r"^(?:[a-z]+-)?v?\d+\.\d+\.\d+(?:[-.][0-9A-Za-z.]+)*$")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 REF_PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]{0,63})@([0-9a-f]{40})$")
+# a queue row on the default branch that names its pin, claim, pull request and review as
+# columns (queue_rows.py writes them) is itself a run request: see "Queue rows" below
+ROW_COLUMN = re.compile(r"^([a-z]+)=(\S*)$")
+POSITIVE = re.compile(r"^[1-9][0-9]{0,14}$")
+# rows written before the columns: queue_rows.py's `CID (#N, review M)` right after the
+# columns, and the hand-written `(claim C, #N at <pin prefix>, review M)`
+LEGACY_ROW = re.compile(
+    r"^([a-z0-9][a-z0-9-]*--[a-z0-9][a-z0-9-]*) \(#([1-9][0-9]{0,8}), review ([1-9][0-9]{0,14})\)"
+)
+LEGACY_HAND = re.compile(
+    r"\(claim ([a-z0-9][a-z0-9-]{0,79}), #([1-9][0-9]{0,8}) at ([0-9a-f]{7,40}), "
+    r"review ([1-9][0-9]{0,14})[;)]"
+)
+WATCH_REF = "refs/heads/queue-watch"
+WATCH_FILE = "watch.json"
+WATCH_AFTER = dt.timedelta(minutes=20)
+BLAME_WINDOW = dt.timedelta(days=3)
 MAX_BYTES = 4096
 MAX_AGE = dt.timedelta(hours=72)
 MAX_SKEW = dt.timedelta(minutes=10)
@@ -130,12 +155,54 @@ class Refused(Exception):
     pass
 
 
+# the fix the watchdog names for each gate a queue row can fail
+FIXES = {
+    "row-fields": "give the row pin=<40 hex> claim=<id> pr=<n> review=<id> columns "
+    "(queue_rows.py writes them) in a queue-only PR",
+    "duplicate-row": "leave one row for the recipe on master",
+    "hold": "hold/<recipe> is deliberate: clear it with run-signal.yml signal=clear only once "
+    "the run should go ahead",
+    "release-refs": "publish the release tag at the commit refs= pins, or correct refs=",
+    "claim": "reopen the claim card or settle its needs_louis; a done claim queues nothing",
+    "flag": "resolve the open flag that names the claim, recipe or its paths",
+    "budget": "the investigation's registered budget does not cover this plan: register a "
+    "distinct plan or settle the spend",
+    "lease": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
+    "branch": "push the pin to the row's branch, or correct the row's branch or pin",
+    "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
+    "review": "post an exact-head review at the pin and address any changes requested",
+    "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
+    "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
+    "run-signal.yml ready at the pin, or publish a request with supersedes",
+    "unavailable": "a read failed; the next pass retries (check the Run signal workflow if it "
+    "persists)",
+}
+
+
+class Gate(Refused):
+    """A queue row's refusal, named by the gate that failed, for the watchdog."""
+
+    def __init__(self, gate, reason):
+        super().__init__(reason)
+        self.gate = gate
+
+
+def _gated(gate, fn, *args):
+    try:
+        return fn(*args)
+    except Gate:
+        raise
+    except Refused as e:
+        raise Gate(gate, str(e)) from None
+
+
 @dataclasses.dataclass
 class Decision:
     ref: str
     recipe: str
     outcome: str  # activated | eligible | done | withdrawn | refused
     reason: str = ""
+    gate: str = ""  # a queue row's failing gate (refused rows only)
 
     def line(self):
         return f"{self.outcome:<9} {self.ref}{': ' + self.reason if self.reason else ''}"
@@ -273,6 +340,51 @@ class World:
             rows.append((parts[1], col.get("args", []), col.get("refs", [])))
         return rows
 
+    def queue_text(self):
+        return self._show("refs/reconcile/default", "bench/workstation-queue.txt") or ""
+
+    def row_times(self, now):
+        """{queue line number (1-based): when that line reached the default branch}, from blame
+        over a bounded window; a line older than the window maps to None (known to be old)."""
+        return blame_times(self.cwd, "refs/reconcile/default", now)
+
+    def watch_record(self):
+        """(tip, record) of origin's queue watch, ('', None) when there is none yet."""
+        p = _git(
+            self.cwd, "fetch", "-q", "--no-tags", self.remote,
+            f"+{WATCH_REF}:refs/reconcile/watch", check=False,
+        )
+        if p.returncode:
+            if "couldn't find remote ref" in p.stderr:
+                return "", None
+            raise Unavailable(f"queue watch: {p.stderr.strip()[:200]}")
+        tip = _git(self.cwd, "rev-parse", "refs/reconcile/watch").stdout.strip()
+        text = self._show("refs/reconcile/watch", WATCH_FILE, 1 << 16)
+        try:
+            return tip, json.loads(text) if text else None
+        except ValueError:
+            return tip, None
+
+    def write_watch(self, record, tip, now):
+        """Append one commit holding the record to origin's queue watch (a fast-forward, never
+        forced; a lost race leaves the newer record and is reported, not retried)."""
+        text = json.dumps(record, indent=1, sort_keys=True) + "\n"
+        env = {
+            "GIT_AUTHOR_DATE": now.isoformat(), "GIT_COMMITTER_DATE": now.isoformat(),
+            "GIT_AUTHOR_NAME": "run-requests", "GIT_AUTHOR_EMAIL": "run-requests@users.noreply.github.com",
+            "GIT_COMMITTER_NAME": "run-requests",
+            "GIT_COMMITTER_EMAIL": "run-requests@users.noreply.github.com",
+        }
+        blob = _git(self.cwd, "hash-object", "-w", "--stdin", input=text).stdout.strip()
+        tree = _git(self.cwd, "mktree", input=f"100644 blob {blob}\t{WATCH_FILE}\n").stdout.strip()
+        parent = ["-p", tip] if tip else []
+        commit = _git(
+            self.cwd, "commit-tree", tree, *parent, "-m", "queue watch", env=env
+        ).stdout.strip()
+        _git(self.cwd, "push", "-q", f"--force-with-lease={WATCH_REF}:{tip}", self.remote,
+             f"{commit}:{WATCH_REF}")
+        return commit
+
     def resolve_tag(self, name):
         """The commit an origin tag peels to, '' when it is absent. A failed read is Unavailable,
         never absent, so the gate cannot pass on an origin it could not read."""
@@ -354,7 +466,14 @@ class World:
 
     def on_branch(self, sha, branch):
         local = f"refs/reconcile/branch/{branch}"
-        self._fetch(f"+refs/heads/{branch}:{local}")
+        p = _git(
+            self.cwd, "fetch", "-q", "--no-tags", self.remote,
+            f"+refs/heads/{branch}:{local}", check=False,
+        )
+        if p.returncode:
+            if "couldn't find remote ref" in p.stderr:
+                return False  # no such branch on origin: the pin is not on it
+            raise Unavailable(f"branch {branch}: {p.stderr.strip()[:200]}")
         return (
             _git(self.cwd, "merge-base", "--is-ancestor", sha, local, check=False).returncode == 0
         )
@@ -425,7 +544,12 @@ class World:
             raise Refused(f"bench/cooperative/{recipe}.json at {sha[:12]} is not JSON") from None
 
     def attempts(self):
-        """{attempt: {event: receipt}} from origin's evidence branch receipts."""
+        """{attempt: {event: receipt}} from origin's evidence branch receipts (read once)."""
+        if getattr(self, "_attempts", None) is None:
+            self._attempts = self._read_attempts()
+        return self._attempts
+
+    def _read_attempts(self):
         p = _git(
             self.cwd, "fetch", "-q", "--no-tags", self.remote,
             "+refs/heads/evidence:refs/reconcile/evidence", check=False,
@@ -732,6 +856,64 @@ def check_release_refs(world, recipe):
                 )
 
 
+def check_lease(world, claim, now, session=None):
+    """hold/<claim> is live: unreleased, not parked, for this claim and unexpired; with
+    `session`, held by that session (a request names its session; a queue row does not)."""
+    lease = world.lease(claim)
+    if (
+        not lease
+        or lease.get("released") is not False
+        or lease.get("phase") not in (None, "integration")
+        or lease.get("id") != claim
+        or (session is not None and lease.get("session") != session)
+    ):
+        who = f" for session {session}" if session is not None else ""
+        raise Refused(f"no live lease on hold/{claim}{who}")
+    try:
+        if dt.datetime.fromisoformat(lease["expires"]) <= now:
+            raise Refused(f"the lease on hold/{claim} expired")
+    except (KeyError, TypeError, ValueError):
+        raise Refused("the lease has no valid expiry") from None
+
+
+def check_pr(world, number, sha, branch):
+    """PR `number` is open or merged, not draft, targets the default branch, and its head is
+    exactly `sha` on this repository's `branch`."""
+    pr = world.pr(number)
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    if (
+        head.get("sha") != sha
+        or head.get("ref") != branch
+        or (head.get("repo") or {}).get("full_name") != world.repo
+    ):
+        raise Refused(f"PR #{number}'s head is not {sha[:12]} on {world.repo}'s {branch}")
+    if base.get("ref") != world.default:
+        raise Refused(f"PR #{number} targets {base.get('ref')!r}, not {world.default!r}")
+    if pr.get("draft") is not False:
+        raise Refused(f"PR #{number} is draft or draft status is unknown")
+    if not (pr.get("state") == "open" or pr.get("merged") is True):
+        raise Refused(f"PR #{number} is closed without merging")
+
+
+def check_review(world, number, review, sha):
+    """Review `review` of PR `number` is at `sha` with a body, and no review at `sha` requests
+    changes."""
+    reviews = world.reviews(number)
+    if len(reviews) >= 100:
+        raise Refused("100 or more reviews: not all could be read")
+    named = [r for r in reviews if r.get("id") == review]
+    if (
+        not named
+        or named[0].get("commit_id") != sha
+        or named[0].get("state") not in ("APPROVED", "COMMENTED")
+        or not (named[0].get("body") or "").strip()
+    ):
+        raise Refused(f"review {review} is not a review at {sha[:12]}")
+    if any(r.get("commit_id") == sha and r.get("state") == "CHANGES_REQUESTED" for r in reviews):
+        raise Refused(f"a review at {sha[:12]} requests changes")
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -764,50 +946,11 @@ def evaluate_ready(world, req, now, when):
     )
     if open_flag:
         raise Refused(f"open flag {open_flag} blocks {req['claim']}/{recipe}")
-    lease = world.lease(req["claim"])
-    if (
-        not lease
-        or lease.get("released") is not False
-        or lease.get("phase") not in (None, "integration")
-        or lease.get("id") != req["claim"]
-        or lease.get("session") != req["session"]
-    ):
-        raise Refused(f"no live lease on hold/{req['claim']} for session {req['session']}")
-    try:
-        if dt.datetime.fromisoformat(lease["expires"]) <= now:
-            raise Refused(f"the lease on hold/{req['claim']} expired")
-    except (KeyError, TypeError, ValueError):
-        raise Refused("the lease has no valid expiry") from None
+    check_lease(world, req["claim"], now, req["session"])
     if not world.on_branch(sha, req["branch"]):
         raise Refused(f"{sha[:12]} is not on {req['branch']}")
-    pr = world.pr(req["pr"])
-    head = pr.get("head") or {}
-    base = pr.get("base") or {}
-    if (
-        head.get("sha") != sha
-        or head.get("ref") != req["branch"]
-        or (head.get("repo") or {}).get("full_name") != world.repo
-    ):
-        raise Refused(f"PR #{req['pr']}'s head is not {sha[:12]} on {world.repo}'s {req['branch']}")
-    if base.get("ref") != world.default:
-        raise Refused(f"PR #{req['pr']} targets {base.get('ref')!r}, not {world.default!r}")
-    if pr.get("draft") is not False:
-        raise Refused(f"PR #{req['pr']} is draft or draft status is unknown")
-    if not (pr.get("state") == "open" or pr.get("merged") is True):
-        raise Refused(f"PR #{req['pr']} is closed without merging")
-    reviews = world.reviews(req["pr"])
-    if len(reviews) >= 100:
-        raise Refused("100 or more reviews: not all could be read")
-    named = [r for r in reviews if r.get("id") == req["review"]]
-    if (
-        not named
-        or named[0].get("commit_id") != sha
-        or named[0].get("state") not in ("APPROVED", "COMMENTED")
-        or not (named[0].get("body") or "").strip()
-    ):
-        raise Refused(f"review {req['review']} is not a review at {sha[:12]}")
-    if any(r.get("commit_id") == sha and r.get("state") == "CHANGES_REQUESTED" for r in reviews):
-        raise Refused(f"a review at {sha[:12]} requests changes")
+    check_pr(world, req["pr"], sha, req["branch"])
+    check_review(world, req["pr"], req["review"], sha)
     check_ci(world, sha)
     current = tags.get(f"ready/{recipe}")
     if current not in (None, sha) and req.get("supersedes") != current:
@@ -815,6 +958,368 @@ def evaluate_ready(world, req, now, when):
     if current is None and "supersedes" in req:
         raise Refused(f"supersedes is set but ready/{recipe} is not")
     return "eligible", ""
+
+
+# ---------------------------------------------------------------- queue rows as requests
+#
+# A row of the default branch's bench/workstation-queue.txt that carries pin=<40 hex> is a run
+# request in itself: the row was reviewed and merged, so it is master-trusted data (parsed,
+# never executed or interpolated). It is decided by the same gates as a request, read from the
+# row's columns instead of a request.toml: the pin on the row's branch; the PR open or merged,
+# not draft, its head exactly the pin; the named review at the pin with no review there
+# requesting changes; green CI; the claim's card open or review without needing Louis and no
+# open flag on it; for an investigation with a plan at the pin, its budget; a live,
+# unexpired, unreleased hold/<claim> (any session: a row names none); release references at
+# their pins; no hold/<recipe>; no run-receipt/<recipe>/<pin>; no earlier attempt of the
+# recipe at the pin on the evidence branch; and ready/<recipe> unset (a row never moves a tag
+# that names another commit). Activation is the same leased atomic push of ready/<recipe> and
+# the receipt run-receipt/<recipe>/<pin>, so a row signals at most once per pin.
+
+
+@dataclasses.dataclass(frozen=True)
+class Row:
+    line: int  # 1-based line number in the queue file
+    recipe: str
+    branch: str
+    pin: str
+    claim: str = ""
+    pr: int = 0
+    review: int = 0
+    missing: str = ""  # why the row cannot be read as a request, if it cannot
+
+
+def parse_row(line, number=0):
+    """A queue line carrying `pin=` as a Row (possibly with `missing` set), else None.
+
+    The row's leading key=value columns are read until the free description; claim=, pr= and
+    review= name the request. A row written before those columns may name them in its
+    description, in exactly one of the two shapes LEGACY_ROW and LEGACY_HAND match (the hand
+    shape's commit prefix must be the pin's); anything else, partial or ambiguous, is missing."""
+    if line.lstrip().startswith("#"):
+        return None
+    parts = line.split()
+    if len(parts) < 2 or not RECIPE.fullmatch(parts[0]):
+        return None
+    cols, dup, i = {}, set(), 2
+    while i < len(parts):
+        m = ROW_COLUMN.match(parts[i])
+        if not m:
+            break
+        if m.group(1) in cols:
+            dup.add(m.group(1))
+        else:
+            cols[m.group(1)] = m.group(2)
+        i += 1
+    if "pin" not in cols:
+        return None
+    recipe, branch, pin = parts[0], parts[1], cols["pin"]
+    base = Row(number, recipe, branch, pin)
+
+    def missing(why):
+        return dataclasses.replace(base, missing=why)
+
+    if dup:
+        return missing(f"repeated column(s) {', '.join(sorted(dup))}")
+    if not SHA.fullmatch(pin):
+        return missing("pin= is not a full 40-character commit")
+    if not BRANCH.fullmatch(branch) or ".." in branch or branch.endswith((".lock", "/")):
+        return missing("bad branch")
+    named = [k for k in ("claim", "pr", "review") if k in cols]
+    if named and len(named) < 3:
+        return missing(f"only {', '.join(named)} of claim=, pr=, review=")
+    if named:
+        claim, pr, review = cols["claim"], cols["pr"], cols["review"]
+        if not CLAIM.fullmatch(claim) or not POSITIVE.fullmatch(pr) or not POSITIVE.fullmatch(review):
+            return missing("claim=, pr= or review= is malformed")
+        return dataclasses.replace(base, claim=claim, pr=int(pr), review=int(review))
+    text = " ".join(parts[i:])
+    found = set()
+    m = LEGACY_ROW.match(text)
+    if m:
+        found.add((m.group(1), int(m.group(2)), int(m.group(3))))
+    for m in LEGACY_HAND.finditer(text):
+        if pin.startswith(m.group(3)):
+            found.add((m.group(1), int(m.group(2)), int(m.group(4))))
+    if len(found) != 1:
+        return missing(
+            "no claim=, pr=, review= columns"
+            + (" and the description names several" if found else "")
+        )
+    claim, pr, review = found.pop()
+    return dataclasses.replace(base, claim=claim, pr=pr, review=review)
+
+
+def queue_rows_of(text):
+    """Every pin-bearing row of a queue file's text, in queue order."""
+    rows = []
+    for n, line in enumerate(text.splitlines(), 1):
+        r = parse_row(line, n)
+        if r is not None:
+            rows.append(r)
+    return rows
+
+
+def blame_times(cwd, rev, now=None):
+    """{line number: when the line reached `rev`} for the queue file (committer time of the
+    commit that introduced it). A line older than BLAME_WINDOW maps to None: known to be old."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = (now - BLAME_WINDOW).isoformat()
+    p = _git(
+        cwd, "blame", "--line-porcelain", f"--since={since}", rev, "--",
+        "bench/workstation-queue.txt", check=False,
+    )
+    if p.returncode:
+        raise Unavailable(f"cannot blame the queue: {p.stderr.strip()[:200]}")
+    times, current, boundary, stamp = {}, None, False, None
+    for line in p.stdout.splitlines():
+        if line.startswith("\t"):
+            if current is not None:
+                times[current] = None if boundary or stamp is None else stamp
+            current, boundary, stamp = None, False, None
+            continue
+        head = line.split(" ")
+        if current is None and len(head) >= 3 and re.fullmatch(r"\^?[0-9a-f]{40}", head[0]):
+            current, boundary = int(head[2]), head[0].startswith("^")
+        elif head[0] == "boundary":
+            boundary = True
+        elif head[0] == "committer-time" and len(head) == 2 and head[1].isdigit():
+            stamp = dt.datetime.fromtimestamp(int(head[1]), dt.timezone.utc)
+    return times
+
+
+def evaluate_row(world, row, rows, now):
+    """("done" | "eligible", reason) for one pin-bearing queue row, or raise Gate."""
+    recipe, sha, tags = row.recipe, row.pin, world.tags()
+    if f"run-receipt/{recipe}/{sha}" in tags:
+        return "done", "already signalled (receipt exists)"
+    if tags.get(f"ready/{recipe}") == sha:
+        return "observed", f"ready/{recipe} is already at the pin"
+    if row.missing:
+        raise Gate("row-fields", f"the row is not a run request: {row.missing}")
+    if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
+        raise Gate("duplicate-row", f"{recipe} has more than one queue row")
+    if f"hold/{recipe}" in tags:
+        raise Gate("hold", f"hold/{recipe} is set")
+    try:
+        attempts = world.attempts()
+    except Unavailable as e:
+        raise Gate("unavailable", str(e)) from None
+    if any(a.split("/", 1)[0] == recipe and a.endswith(f"-{sha[:12]}") for a in attempts):
+        return "done", f"an attempt of {recipe} at {sha[:12]} is on the evidence branch"
+    _gated("release-refs", check_release_refs, world, recipe)
+    programme, sep, _slug = row.claim.partition("--")
+    claim = world.claim(programme)
+    if not claim:
+        raise Gate("claim", f"no claim {programme} on the default branch")
+    if claim.get("needs_louis") or claim.get("status") not in CLAIM_OK:
+        raise Gate("claim", f"claim {programme} is {claim.get('status')} or needs Louis")
+    if sep and world.plan(sha, recipe) is not None:
+        req = {"claim": row.claim, "recipe": recipe, "sha": sha}
+        _gated("budget", evaluate_investigation, world, req, claim)
+    open_flag = _matching_open_flag(world, row.claim, recipe, claim) or (
+        _matching_open_flag(world, programme, recipe, claim) if sep else None
+    )
+    if open_flag:
+        raise Gate("flag", f"open flag {open_flag} blocks {row.claim}/{recipe}")
+    _gated("lease", check_lease, world, row.claim, now)
+    if not world.on_branch(sha, row.branch):
+        raise Gate("branch", f"{sha[:12]} is not on {row.branch}")
+    _gated("pr", check_pr, world, row.pr, sha, row.branch)
+    _gated("review", check_review, world, row.pr, row.review, sha)
+    _gated("ci", check_ci, world, sha)
+    current = tags.get(f"ready/{recipe}")
+    if current is not None:
+        raise Gate("ready-moved", f"ready/{recipe} is at {current[:12]}, not the row's pin")
+    return "eligible", ""
+
+
+def _row_receipt(world, row, now, observed=False):
+    return json.dumps(
+        {
+            "source": "queue-row",
+            "queue_commit": world.default_head(),
+            "queue_line": row.line,
+            "recipe": row.recipe,
+            "action": "observed" if observed else "ready",
+            "sha": row.pin,
+            "branch": row.branch,
+            "claim": row.claim,
+            "pr": row.pr,
+            "review": row.review,
+            "previous": None,
+            "at": now.isoformat(),
+        },
+        indent=1,
+    )
+
+
+def reconcile_rows(world, now, apply=False):
+    """Decide every pin-bearing queue row on the default branch (after the explicit requests,
+    so a request that already signalled a row's pin leaves the row done)."""
+    rows = queue_rows_of(world.queue_text())
+    decisions = []
+    for row in rows:
+        ref = f"queue-row:{row.recipe}@{row.pin[:12] if SHA.fullmatch(row.pin) else row.pin[:40]}"
+        d = Decision(ref, row.recipe, "refused")
+        try:
+            d.outcome, d.reason = evaluate_row(world, row, rows, now)
+            if d.outcome == "observed":
+                # signalled by hand at this pin: record the tombstone too, so that clearing the
+                # tag later is not undone by this row (a row signals a pin at most once)
+                d.outcome = "done"
+                if apply:
+                    world.push_tags(
+                        [(f"run-receipt/{row.recipe}/{row.pin}", row.pin,
+                          _row_receipt(world, row, now, observed=True), "")],
+                        now,
+                    )
+                    d.reason += "; receipt recorded"
+            if d.outcome == "eligible" and apply:
+                receipt = _row_receipt(world, row, now)
+                world.push_tags(
+                    [
+                        (f"ready/{row.recipe}", row.pin, None, world.raw(f"ready/{row.recipe}")),
+                        (f"run-receipt/{row.recipe}/{row.pin}", row.pin, receipt, ""),
+                    ],
+                    now,
+                )
+                d.outcome = "activated"
+        except Gate as e:
+            d.outcome, d.reason, d.gate = "refused", str(e), e.gate
+        except Refused as e:
+            d.outcome, d.reason, d.gate = "refused", str(e), "unavailable"
+        except Unavailable as e:
+            d.outcome, d.reason, d.gate = "refused", f"unavailable (retried next time): {e}", "unavailable"
+        decisions.append((row, d))
+    return decisions
+
+
+def watch_entries(row_decisions, times, now):
+    """The watchdog: every pin-bearing row on the default branch for more than WATCH_AFTER
+    whose decision is a refusal, with its failing gate and the fix."""
+    out = []
+    for row, d in row_decisions:
+        if d.outcome != "refused":
+            continue
+        since = times.get(row.line, "unknown")
+        if isinstance(since, dt.datetime) and now - since <= WATCH_AFTER:
+            continue
+        out.append(
+            {
+                "recipe": row.recipe,
+                "pin": row.pin,
+                "gate": d.gate or "unavailable",
+                "reason": d.reason[:300],
+                "fix": FIXES.get(d.gate or "unavailable", ""),
+                "since": since.isoformat() if isinstance(since, dt.datetime) else None,
+            }
+        )
+    return out
+
+
+def record_watch(world, row_decisions, now, apply=False):
+    """Compute the watchdog's entries; with `apply`, append them to origin's queue watch when
+    they differ from the last record. Returns (entries, note)."""
+    try:
+        times = world.row_times(now)
+    except Unavailable as e:
+        times, note = {}, f"row ages unknown: {e}"
+    else:
+        note = ""
+    entries = watch_entries(row_decisions, times, now)
+    if not apply:
+        return entries, note
+    try:
+        tip, last = world.watch_record()
+        record = {
+            "version": 1,
+            "rows": [
+                # an activation is recorded as done: the next pass reads it so
+                {"recipe": r.recipe, "pin": r.pin,
+                 "outcome": "done" if d.outcome == "activated" else d.outcome, "gate": d.gate}
+                for r, d in row_decisions
+            ],
+            "blocked": entries,
+        }
+        # appended only when the decisions change, not on every pass or master commit
+        same = last is not None and {
+            k: v for k, v in last.items() if k not in ("at", "default_head")
+        } == record
+        if not same:
+            world.write_watch(
+                {**record, "at": now.isoformat(), "default_head": world.default_head()}, tip, now
+            )
+    except Unavailable as e:
+        note = (note + "; " if note else "") + f"queue watch not written: {e}"
+    return entries, note
+
+
+def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None):
+    """The brief's watchdog lines: each pin-bearing row on `ref` for more than WATCH_AFTER
+    with neither ready/<recipe> at its pin nor its receipt, with the gate the reconciler last
+    recorded for it and the fix. Read-only (one ls-remote, one fetch of the watch ref)."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    p = _git(cwd, "show", f"{ref}:bench/workstation-queue.txt", check=False)
+    if p.returncode:
+        return [f"- unknown: cannot read {ref}'s queue"]
+    rows = queue_rows_of(p.stdout)
+    if not rows:
+        return []
+    pats = sorted({f"refs/tags/ready/{r.recipe}" for r in rows}
+                  | {f"refs/tags/run-receipt/{r.recipe}/{r.pin}" for r in rows})
+    ls = _git(cwd, "ls-remote", "--tags", remote, *pats, check=False)
+    if ls.returncode:
+        return ["- unknown: origin's ready tags are unreadable"]
+    tags = {}
+    for line in ls.stdout.splitlines():
+        sha, _, name = line.partition("\t")
+        name = name.removeprefix("refs/tags/")
+        if name.endswith("^{}"):
+            tags[name[:-3]] = sha
+        else:
+            tags.setdefault(name, sha)
+    try:
+        times = blame_times(cwd, ref, now)
+    except Unavailable:
+        times = {}
+    record, at = None, None
+    f = _git(cwd, "fetch", "-q", "--no-tags", remote, f"+{WATCH_REF}:refs/frontier/queue-watch",
+             check=False)
+    if f.returncode == 0:
+        body = _git(cwd, "show", f"refs/frontier/queue-watch:{WATCH_FILE}", check=False)
+        try:
+            record = json.loads(body.stdout) if body.returncode == 0 else None
+            at = record.get("at") if isinstance(record, dict) else None
+        except ValueError:
+            record = None
+    blocked = {(b.get("recipe"), b.get("pin")): b for b in (record or {}).get("blocked", [])
+               if isinstance(b, dict)}
+    decided = {(r.get("recipe"), r.get("pin")): r for r in (record or {}).get("rows", [])
+               if isinstance(r, dict)}
+    out = []
+    for row in rows:
+        if tags.get(f"ready/{row.recipe}") == row.pin or f"run-receipt/{row.recipe}/{row.pin}" in tags:
+            continue
+        since = times.get(row.line, "unknown")
+        if isinstance(since, dt.datetime) and now - since <= WATCH_AFTER:
+            continue
+        age = (f"{int((now - since).total_seconds() // 60)} min" if isinstance(since, dt.datetime)
+               else "over 3 days" if since is None else "unknown time")
+        b = blocked.get((row.recipe, row.pin))
+        if b:
+            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                       f"{b.get('gate')}: {b.get('reason')}; fix: {b.get('fix')}")
+        elif decided.get((row.recipe, row.pin), {}).get("outcome") == "done":
+            continue  # e.g. its attempt is already on the evidence branch
+        elif row.missing:
+            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                       f"row-fields: {row.missing}; fix: {FIXES['row-fields']}")
+        else:
+            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate unknown: "
+                       f"no reconciler decision recorded{' since ' + at if at else ''}; fix: check "
+                       "the Run signal workflow's reconcile job (it runs on queue pushes and "
+                       "every 15 minutes)")
+    return out
 
 
 def _is_hold(text):
@@ -904,6 +1409,13 @@ def reconcile(world, now, apply=False):
         except Unavailable as e:
             d.outcome, d.reason = "refused", f"unavailable (retried next time): {e}"
         decisions.append(d)
+    # then every pin-bearing queue row on the default branch, as a request in itself
+    try:
+        world.row_decisions = reconcile_rows(world, now, apply=apply)
+    except Unavailable as e:
+        world.row_decisions = []
+        decisions.append(Decision("queue-rows", "", "refused", f"unavailable: {e}", "unavailable"))
+    decisions += [d for _, d in world.row_decisions]
     return decisions
 
 
@@ -1043,9 +1555,22 @@ def main(argv=None):
     decisions = reconcile(world, now, apply=a.apply)
     lines = [d.line() for d in decisions] or ["no run requests"]
     print("\n".join(lines))
+    blocked, note = record_watch(world, getattr(world, "row_decisions", []), now, apply=a.apply)
+    watch = [
+        f"BLOCKED {b['recipe']} at {b['pin'][:12]}: gate {b['gate']} ({b['reason']}); "
+        f"fix: {b['fix']}"
+        for b in blocked
+    ] + ([note] if note else [])
+    for w in watch:
+        print(f"::warning::{w}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write("## Run requests\n\n```\n" + "\n".join(lines) + "\n```\n")
+            if watch:
+                f.write(
+                    "\n## Queue rows unsignalled for over 20 minutes\n\n```\n"
+                    + "\n".join(watch) + "\n```\n"
+                )
     return 0
 
 

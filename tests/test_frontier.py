@@ -10399,6 +10399,42 @@ class TestQueueReconciliation(unittest.TestCase):
         with self.assertRaises(SystemExit):
             verify(refs)
 
+    def test_landed_row_signalled_by_the_reconciler_is_confirmed_not_refused(self):
+        cid, recipe, branch, _, pin, _, _ = self.row
+        receipt = f"refs/tags/run-receipt/{recipe}/{pin}"
+        refs = {self.rows.f.ADMISSION_REF: "a", "refs/heads/master": "m", "refs/heads/evidence": "e",
+                "refs/heads/" + branch: pin, "refs/heads/hold/" + cid: "h",
+                "refs/tags/ready/" + recipe: pin, receipt: "t"}
+        def verify(snapshot, confirm, landed=True):
+            self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm, "a", landed)
+        for confirm in (False, True):  # --before-signal and --confirm after the reconciler
+            verify(refs, confirm)
+        with self.assertRaises(SystemExit):  # a write mode still refuses a signalled recipe
+            verify(refs, False, landed=False)
+        with self.assertRaises(SystemExit):  # a hold still refuses
+            verify({**refs, "refs/tags/hold/" + recipe: pin}, True)
+        with self.assertRaises(SystemExit):  # a receipt without the tag at the pin refuses
+            verify({**refs, "refs/tags/ready/" + recipe: "c" * 40}, True)
+
+    def test_written_row_is_a_run_request_the_reconciler_reads(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "run_requests_contract", REPO_ROOT / "bench" / "run_requests.py")
+        rr = importlib.util.module_from_spec(spec)
+        with mock.patch.dict(sys.modules, {"run_requests_contract": rr}):
+            spec.loader.exec_module(rr)
+        landed = self.rows.render(self.base, [self.row])
+        rows = rr.queue_rows_of(landed.decode())
+        self.assertEqual(len(rows), 1)
+        cid, recipe, branch, _, pin, pr, review = self.row
+        got = rows[0]
+        self.assertEqual((got.recipe, got.branch, got.pin, got.claim, got.pr, got.review, got.missing),
+                         (recipe, branch, pin, cid, pr, review, ""))
+        # a row landed before the columns still verifies and still reads as a request
+        legacy = self.base + self.rows.legacy_row(self.row) + b"\n"
+        self.rows.verify_landed(legacy, self.row)
+        self.assertEqual(rr.queue_rows_of(legacy.decode())[0].claim, cid)
+
 
     def test_budget_rejects_exhaustion_wrong_owner_or_unknown_spend(self):
         q = self.rows

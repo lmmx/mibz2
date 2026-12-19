@@ -9,6 +9,11 @@ A workstation run starts when `ready/<recipe>` is on origin at the exact commit 
 - **Run requests**, reconciled on a schedule (every 15 minutes, and `signal: reconcile` on
   demand): for an agent that can push a branch but not dispatch a workflow (#1086). This needs
   no pull request, master commit or review of its own.
+- **Queue rows** (owner direction, 19 December 2026): a merged row of
+  `bench/workstation-queue.txt` that carries `pin=`, `claim=`, `pr=` and `review=` is itself a
+  run request. A push to master that changes the queue runs the reconciler at once, so the
+  row's ready tag follows its merge within minutes, with no further signal
+  ([below](#queue-rows-are-requests)).
 
 Both act only under the 9 November standing authorisation: a frozen, reviewed, green recipe.
 The runner is unchanged; it still reads only the tags.
@@ -108,3 +113,40 @@ for that recipe.
   a cancelled job is excused when a job with the same name passed anywhere on the commit.
 - **Cleanup:** nothing deletes request refs, since some proxies refuse deletions. A request
   older than 72 hours is ignored, and a received one is reported `done`.
+
+## Queue rows are requests
+
+A row such as
+
+```
+bench-x-i9    research/x    expect=40m    pin=<40 hex>    claim=<claim>    pr=<n>    review=<id>    what it measures
+```
+
+is decided on every reconcile pass (each push to master that touches the queue, and the
+15-minute schedule) by the same gates as a request, with its fields read from the row's
+columns: the pin is on the row's branch; the PR is open or merged, not draft, targets master
+and its head is exactly the pin; the named review is at the pin and no review there requests
+changes; CI is green as above; the claim's card is open or review and needs nothing from
+Louis, no open flag names it, the recipe or its paths, and an investigation with
+`bench/cooperative/<recipe>.json` at the pin fits its budget; `hold/<claim>` is live,
+unreleased and unexpired (any session: a row names none); release references are on origin at
+their `refs=` pins; `hold/<recipe>` is not set; `run-receipt/<recipe>/<pin>` does not exist; the
+evidence branch has no attempt of the recipe at the pin; and `ready/<recipe>` is unset. A row
+never moves a ready tag that names another commit: use manual dispatch, or a request with
+`supersedes`, for that. Activation is the same leased atomic push of the tag and the receipt.
+When a row's tag was set by hand, the reconciler records the receipt as well, so a later
+`clear` is never undone by the row. To stop a queued pinned row before it runs, set
+`hold/<recipe>` (a `clear` also removes a hold) or remove the row.
+
+The row is master-trusted data, reviewed when it merged: it is parsed, never executed, checked
+out or put into a shell. `queue_rows.py` writes the four columns; a row written by hand needs
+them too. Rows landed before the columns are read in exactly two description shapes,
+`PROGRAMME--SLUG (#N, review M)` right after the columns and
+`(claim C, #N at <pin prefix>, review M)`; anything partial or ambiguous is not a request.
+
+**Watchdog.** A pinned row on master for more than 20 minutes (by `git blame` of the queue)
+without `ready/<recipe>` at its pin is recorded with its failing gate and the fix on
+`refs/heads/queue-watch` (`watch.json`, appended only when the decisions change), shown in the
+workflow summary and in `frontier.py brief` under "Queue rows without their ready tag after 20
+minutes": recipe, pin, gate, reason and fix. A row the reconciler has not decided is shown with
+gate `unknown`, pointing at the Run signal workflow.

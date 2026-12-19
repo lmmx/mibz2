@@ -1,0 +1,11 @@
+claim: queue-row-signal
+by: claude-code
+outcome: partial
+evidence: bench/test_run_requests.py QueueRows (13 tests, 5 gate subtests); tests/test_frontier.py TestQueueReconciliation; dry run of the new row path against origin at de164b90 (all 12 pinned rows already signalled; with their tags and attempts masked, the gates named PR #3714's and #3747's moved heads and a failed `check` job at 30136eac)
+
+**What was asked:** close the gap between a merged workstation queue row and its ready tag (owner direction, 19 December 2026), after the V6b row (#3752) merged at 17:49 and sat unsignalled.
+**What I found:** the reconciler acted only on explicit run-request refs, and `queue_rows.py --before-signal` only reported eligibility. Every pinned row on master already names its claim, PR and review, in one of two description shapes.
+**What changed:** `bench/run_requests.py` reads each pinned master row as a run request after the explicit requests, under the same gates (pin on branch, exact-head PR and review with no changes requested, green CI, claim card and flags, investigation budget where a plan exists, live `hold/<claim>`, release-ref pins, no `hold/<recipe>`, no receipt, no attempt on the evidence branch, `ready/<recipe>` unset) and the same leased atomic tag-and-receipt push; a hand-set tag at the pin gets its receipt, so a later clear sticks. Refusals carry a named gate; a pinned row older than 20 minutes (git blame) without its tag is recorded on `refs/heads/queue-watch` and shown by `frontier.py brief` as a blocker with recipe, gate, reason and fix. `queue_rows.py` writes `claim=`, `pr=`, `review=` columns and accepts a reconciler receipt at `--before-signal`/`--confirm`. `run-signal.yml` reconciles on master pushes touching the queue. Docs: run-requests.md, OPERATIONS step 4, queue header.
+**What's next:** independent review of the gate change, then merge; the merge itself touches the queue file and so is the first live push-triggered reconcile, whose summary should list every row `done`.
+**Caveats:** a row never moves a ready tag at another commit (manual dispatch or `supersedes` request); `signal=clear` also deletes `hold/<recipe>`, after which an unsignalled row proceeds; to stop one, hold it or remove the row (documented). A row's lease is checked live, without a session (a row names none).
+**Incidents:** none

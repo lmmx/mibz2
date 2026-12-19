@@ -10,6 +10,9 @@
 # A row whose args= names a release reference (a tag such as v0.5.28 or py-0.5.27) must pin each
 # one as refs=<tag>@<40-hex commit it peels to>[,...] (claim release-ready-ref-gate): no ready/<recipe>
 # tag is issued, by run-signal.yml or the reconciler, until each such tag is on origin at that commit.
+# A row carrying pin=<40 hex> claim=<id> pr=<n> review=<id> (after expect=; queue_rows.py writes
+# them) is its own run request: once merged, the run-signal reconciler sets ready/<recipe> at the
+# pin under the request gates, with no manual signal (docs/ops/run-requests.md, "Queue rows").
 #
 # Where this repository's runs report (read by bench/submit.sh, bench/await-submit.sh and
 # bench/receipt.sh, so that those scripts name no repository; keep these two lines). Runs publish
