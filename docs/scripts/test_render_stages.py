@@ -22,9 +22,11 @@ class RenderStagesTests(unittest.TestCase):
         self.assertEqual(errors, [], f"unexpected data/source errors: {errors}")
         self.assertIn("overview-stacked-svg", blocks)
         self.assertIn("overview-stage-table", blocks)
+        self.assertIn("overview-headroom-table", blocks)
         self.assertIn("overview-counts-table", blocks)
 
         meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        lean_base = meta["lean_docs_base"]
         self.assertEqual(len(meta["stages"]), 8)
         for st in meta["stages"]:
             slug = st["slug"]
@@ -37,6 +39,8 @@ class RenderStagesTests(unittest.TestCase):
                 "levers-table",
             ):
                 self.assertIn(f"{slug}-{suffix}", blocks)
+            self.assertIn(lean_base, blocks[f"{slug}-lean-table"])
+            self.assertIn("i9 planner headroom", blocks[f"{slug}-summary"])
 
     def test_drift_detection(self) -> None:
         """Mutating a rendered block is detected when re-applying fresh data."""
@@ -112,6 +116,35 @@ class RenderStagesTests(unittest.TestCase):
         errors: list[str] = []
         rs.verify_source_lines(bad_meta, errors)
         self.assertTrue(any("Lean theorem LeanBwt.lf" in e for e in errors), errors)
+
+    def test_verify_source_lines_checks_namespace(self) -> None:
+        """Lean source verification rejects a wrong namespace qualification on a cited line."""
+        meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        bad_meta = {
+            "stages": [
+                {
+                    "id": "induction",
+                    "lean_symbols": [
+                        {
+                            "name": "LeanBwt.WordIET.elimToWidth",  # actual namespace is LeanBwt
+                            "kind": "def",
+                            "file": "research/lean-bwt/LeanBwt/Cost.lean",
+                            "line": next(
+                                s["line"]
+                                for st in meta["stages"]
+                                if st["id"] == "induction"
+                                for s in st["lean_symbols"]
+                                if s["name"] == "LeanBwt.elimToWidth"
+                            ),
+                        }
+                    ],
+                    "rust_functions": [],
+                }
+            ]
+        }
+        errors: list[str] = []
+        rs.verify_source_lines(bad_meta, errors)
+        self.assertTrue(any("Lean namespace mismatch" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ With the run records of the Burrows–Wheeler last column $L$ in hand, the decod
 | **i9 cycle share (1T)** | **10.6%** (637.0 M cycles, 0.759 cyc/B, IPC 2.66) |
 | **i9 cycle share (10T stream / direct)** | **11.9%** / **9.4%** |
 | **i9 Top-Down L1 (1T default)** | Ret 64.4% · BadSpec 17.6% · FE 2.7% · BE 15.3% |
+| **i9 planner headroom** | **54.5 ms** 1T (1.82→0.98 ns/mtf_run) / **52.7 ms** 10T CPU (1.87→1.07 ns/mtf_run; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Edge (defines the permutation implicitly)** |
 <!-- stages:end pass-1-summary -->
 
@@ -56,11 +57,11 @@ Grouping $L$ into its maximal equal-byte runs therefore expresses $\mathrm{LF}_L
 <!-- stages:begin pass-1-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.lf`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L56) | `abbrev` | [BWT.lean:56](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L56) | Defines the Last-to-First permutation `LF = (Tuple.sort L).symm`. |
-| [`LeanBwt.lf_val_eq_count`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L85) | `theorem` | [BWT.lean:85](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L85) | Proves `LF(i)` equals count of smaller bytes plus earlier occurrences of `L[i]` — the bucket-offset rule Pass 1 accumulates. |
-| [`LeanBwt.lf_const_run_translate`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140) | `theorem` | [BWT.lean:140](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140) | Proves every equal-byte run translates rigidly under `LF`, justifying strip compression. |
-| [`LeanBwt.WordIET.ofColumn`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Builds the initial discrete interval exchange from maximal equal-byte runs of L. |
-| [`LeanBwt.WordIET.ofColumn_eval_eq_lf`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533) | `theorem` | [IET.lean:533](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533) | Proves evaluating `ofColumn L` reproduces `lf L` at every row. |
+| [`LeanBwt.lf`](https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf) | `abbrev` | [BWT.lean:56](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L56) | Defines the Last-to-First permutation `LF = (Tuple.sort L).symm`. |
+| [`LeanBwt.lf_val_eq_count`](https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf_val_eq_count) | `theorem` | [BWT.lean:85](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L85) | Proves `LF(i)` equals count of smaller bytes plus earlier occurrences of `L[i]` — the bucket-offset rule Pass 1 accumulates. |
+| [`LeanBwt.lf_const_run_translate`](https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf_const_run_translate) | `theorem` | [BWT.lean:140](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140) | Proves every equal-byte run translates rigidly under `LF`, justifying strip compression. |
+| [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Builds the initial discrete interval exchange from maximal equal-byte runs of L. |
+| [`LeanBwt.WordIET.ofColumn_eval_eq_lf`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_eval_eq_lf) | `theorem` | [IET.lean:533](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533) | Proves evaluating `ofColumn L` reproduces `lf L` at every row. |
 <!-- stages:end pass-1-lean-table -->
 
 ## Rust implementation
@@ -134,8 +135,8 @@ Sixteen-at-a-stroke AVX2 stores and in-output-buffer `OutQ16` queues are kept. T
 ## Open questions
 
 1. **Breaking the per-record iteration cost on width-1 runs.** Three quarters of all thin runs in Pass 1 have width 1, yet each pays a full ~18-µop loop iteration. Only a representation change—either grouping thin runs by byte earlier or encoding singleton runs in a denser form that [wiring](wiring.md) can still drain cheaply—can cut iterations substantially.
-2. **Eliminating the constant buffer-zeroing floor.** The $+23.4\%$ intercept in Pass 1's cost-map regression points directly at `out.resize(n + 16, 0)`. An earlier un-zeroed prototype failed the 8.5% whole-decode bar on VM, leaving open whether recycled block buffers can avoid touching untouched regions on the i9.
-3. **Choosing the thick/thin threshold dynamically.** Open fixes the thin-run threshold at $w \le 16$ globally; whether per-block or paper-priced thresholds lower total constructor-plus-consumer cost across skewed blocks is a question for the paper-priced permutation atlas.
+2. **Eliminating the constant buffer-zeroing floor.** The $+23.4\%$ intercept in Pass 1's cost-map regression points directly at `out.resize(n + 16, 0)` (~28 ms of 10T CPU; `pass1` carries `52.7 ms` 10T / `54.5 ms` 1T total headroom in [#3759](https://github.com/lmmx/mibz2/pull/3759), Rank 6). An earlier un-zeroed prototype failed the 8.5% whole-decode bar on VM, leaving open whether recycled block buffers can avoid touching untouched regions on the i9.
+3. **Thick/thin threshold (`LIMIT = 16` confirmed by [#3759](https://github.com/lmmx/mibz2/pull/3759)).** The `#3759` 233-block parameter sweep (`LIMIT ∈ {2..64}`) puts the continuous trough at `LIMIT = 16..24` (`L = 20` saves only `0.57%` 10T / `0.69%` 1T on paper before breaking `process_chunk_slot8_avx2`'s single-YMM `w <= 16` store), while lowering `LIMIT < 16` regresses steeply (`L = 8`: `+7.2%`, `L = 4`: `+18.9%`). Choosing `LIMIT` per block adds $< 1\%$ net headroom (`0.78%` 1T / `0.96%` 10T zero-cost oracle over best fixed setting), ruling out dynamic per-block `LIMIT` tuning.
 
 ---
 

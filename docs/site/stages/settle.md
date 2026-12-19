@@ -14,6 +14,7 @@ Before the bzip2 encoder applies the Burrows–Wheeler transform, it applies a s
 | **i9 cycle share (1T)** | **20.5%** (1231.8 M cycles, 1.468 cyc/B, IPC 1.37) |
 | **i9 cycle share (10T stream / direct)** | **0.1% separate + inside 22.4% fused `spell_settle`** / **4.5%** |
 | **i9 Top-Down L1 (1T default)** | Ret 39.0% · BadSpec 4.8% · FE 13.4% · BE 42.8% |
+| **i9 planner headroom** | **265.7 ms** 1T / **106.5 ms** 10T CPU (combined `spell_settle_bundle`: 3.59→1.09 ns/row 1T, 2.19→1.18 ns/row 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **None** |
 <!-- stages:end settle-summary -->
 
@@ -65,8 +66,8 @@ $$
 <!-- stages:begin settle-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.invertBWT_bwt`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478) | `theorem` | [Inversion.lean:478](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478) | Formal boundary: Lean proves recovery of the pre-RLE1 block `t`; RLE1 decoding and CRC-32 compose strictly outside it. |
-| [`LeanBwt.WordIET.spelledLength_bwt`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Fixes the input byte count `n` entering RLE1 expansion. |
+| [`LeanBwt.invertBWT_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.invertBWT_bwt) | `theorem` | [Inversion.lean:478](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478) | Formal boundary: Lean proves recovery of the pre-RLE1 block `t`; RLE1 decoding and CRC-32 compose strictly outside it. |
+| [`LeanBwt.spelledLength_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength_bwt) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Fixes the input byte count `n` entering RLE1 expansion. |
 <!-- stages:end settle-lean-table -->
 
 ## Rust implementation
@@ -143,7 +144,7 @@ The 2-load AVX2 RLE1 expander (`unrle_avx2_2load`) and L1-hot fused `PageSettlem
 
 ## Open questions
 
-1. **Porting fused `spell_settle` to single-thread `decode_block_compact`.** This is the single largest pure-machine gain visible in the `#3718` stage counters (~0.9 G cycles, ~12–15% of 1T decode) and touches no abstract algorithm or parallel path.
+1. **Porting fused `spell_settle` to single-thread `decode_block_compact` (Rank 2 in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** This is the single largest pure-machine 1T gain visible in the `#3718` stage counters (~0.9 G cycles) and touches no abstract algorithm or parallel path: the `#3759` planner predicts **−169 ms (−15.1%, 0.75 → 0.88 GB/s)** (`0.8502×`, matching `m3`-anchored `0.8473×` within `0.29 pp`).
 2. **256-bit `VPCLMULQDQ` on newer CPUs.** Arm `V5` cut fused settle time by 21.4% (and plain 64 KiB CRC by 9–11%) by halving port-5 work per 64 bytes from 14 to ~6 µops. The i9-10900K (Comet Lake) lacks `VPCLMULQDQ`, so it was excluded for the i9 target, but runtime dispatch for Ice Lake / Zen 4+ hosts remains an easy portable follow-on.
 3. **Composable RLE1/CRC summaries on repeated words.** An open encounter conjecture (`2026-12-02-adaptive-assemblage`) asks whether repeated long words on the flat tape can carry precomputed CRC and RLE1 boundary summaries that compose algebraically across spelling, avoiding re-folding the same long bytes on repetitive inputs.
 
