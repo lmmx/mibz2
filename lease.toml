@@ -7,4 +7,4 @@ expires = "2026-12-20T00:01:22+00:00"
 owned_paths = ["research/explorations/v6-in-context/", "docs/journal/2026-12-19-v6-in-context.md", ".just/v6-in-context-i9.just"]
 mechanisms = ["in-context-attribution"]
 base = "86bc86b6ee85ddfa111def559e8f1c2f2730be0e"
-released = false
+released = true
