@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-211 works cited and 528 screened, from 60 journal entries.
+215 works cited and 528 screened, from 61 journal entries.
 
 ## What the research used
 
@@ -77,6 +77,14 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-20-run-network](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-20-run-network.md>).
 - **Toggle Tree: A New Data Structure for Efficient Parallel Graph Processing**. Xinjian Jiang, Youzhe Liu, Yan Gu, Yihan Sun (2026). arXiv preprint. [arXiv:2611.33738](<https://arxiv.org/abs/2611.33738>)  
   Cited in [2026-11-30-permutation-arxiv-leads](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-30-permutation-arxiv-leads>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2605.10379](<https://arxiv.org/abs/2605.10379>)  
+  Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2606.05632](<https://arxiv.org/abs/2606.05632>)  
+  Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2606.13925](<https://arxiv.org/abs/2606.13925>)  
+  Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2608.20432](<https://arxiv.org/abs/2608.20432>)  
+  Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
 - **A bijection for descent sets of permutations with only even and only odd cycles**. Sergi Elizalde (2025). arXiv preprint. [arXiv:2503.09972](<https://arxiv.org/abs/2503.09972>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
 - **A Survey of the Bijective Burrows-Wheeler Transform**. Hideo Bannai, Dominik Köppl, Zsuzsanna Lipták (2025). OASIcs 131, Manzini's Festschrift, 2:1–2:26. [doi:10.4230/oasics.manzini.2](<https://doi.org/10.4230/oasics.manzini.2>)  
