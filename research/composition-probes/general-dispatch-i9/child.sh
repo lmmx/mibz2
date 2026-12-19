@@ -8,12 +8,13 @@
 # on 6, 16 on 8, 10 and 20 on all 10.
 #
 # Arms: general-* and older-* are the pin's ab under `ARM+general` / `ARM+older`
-# (with_general_from 1 / usize::MAX); master-* are the frozen 0.5.33 candidate's own ab
-# (c85b6d2c), built once into a cache keyed by both commits and the compiler, its inputs
+# (with_general_from 1 / usize::MAX); master-* are master's own ab at the commit the
+# candidate merges onto (d9b58c32, its first parent: the only difference is the general
+# dispatch), built once into a cache keyed by both commits and the compiler, its inputs
 # given a materialised copy of a .concat corpus (that ab predates .concat). -stream is the
 # streaming reader (ab's `mibz2`), -whole the whole-output decode_parallel (`mibz2-whole`).
 set -euo pipefail
-BASE=c85b6d2c5c5f5e6e7720d2f20b9782c45a4c2f7b
+BASE=d9b58c32f7b83c00d20814b2463ab7287ab866e0
 case ${1:-} in
     validate) [[ $# == 3 && $2 == --arms ]] || exit 2; name=$3 ;;
     child) [[ $# == 4 ]] || exit 2; name=$2; t=$3; file=$4 ;;
