@@ -1,0 +1,13 @@
+id = "decoder-composition--worker-kernel-stack"
+holder = "antigravity"
+instance = "21c1c30170c6d56f"
+session = "7aa3b7c46b56"
+claimed_at = "2026-12-19T20:21:41+00:00"
+expires = "2026-12-20T02:21:41+00:00"
+owned_paths = ["research/composition-probes/worker-kernel-stack/"]
+mechanisms = ["worker-kernel-stack"]
+programmes = ["decoder-composition"]
+question = "Prepare and validate the cost planner worker-side levers (ranks 4-7: P6/T5 + literal-storm reduction in fused spell_settle with fixed loop alignment, pass1 zero-fill audit, wiring BadSpec fix, and wider chase MLP / L2 links) behind features so they stack onto 10t_par_fused; measure 1T against plan.py and queue one combined i9 recipe."
+draws_on = ["docs/journal/2026-12-19-cost-planner.md@7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed", "hot-loop-chain-spelling-production@7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed"]
+base = "7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed"
+released = false
