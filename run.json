@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "11:41Z sweep: unchanged; three peers await CI on their own no-keeper PRs (#3719, #3722 rust running, #3723); holds live. native archives=4; verified terminal retirements=4; outstanding custody=3",
+  "reason": "11:49Z sweep: unchanged; #3719, #3722, #3723 all CI pending at their heads; holds live. native archives=4; verified terminal retirements=4; outstanding custody=3",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-19T11:42:12Z"
+  "updated_at": "2026-12-19T11:49:49Z"
 }
