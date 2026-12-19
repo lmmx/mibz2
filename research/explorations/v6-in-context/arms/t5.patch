@@ -1,0 +1,251 @@
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 749c120636..e34fc61fa1 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -260,6 +260,7 @@ pub(super) enum ChunkHit {
+ ///   `(w as usize) < widths.len()`, and every non-`LONG` entry `widths[w]` satisfies
+ ///   `usize::from(widths[w]) <= INLINE` (hence `(len & 0x80) == 0`).
+ #[inline(always)]
++#[cfg_attr(not(test), allow(dead_code))]
+ pub(super) unsafe fn spell_codes_until_long(
+     page_bytes: &[u8],
+     start_wi: usize,
+@@ -335,6 +336,164 @@ pub(super) unsafe fn spell_codes_until_long(
+     ChunkHit::Done(dst.offset_from(out_ptr) as usize)
+ }
+ 
++/// Research arm `t5` (claim v6-in-context, composite): `spell_codes_until_long` with `LONG`
++/// words copied in the loop (the hot-loop-chain-spelling `T5` shape) instead of returning to the
++/// caller for each, stopping with `ChunkHit::Long` only where the caller's own checks would
++/// leave the fast path: the word would end past `end_max`, or the page's remaining codes could
++/// then write past `limit`. The caller handles that hit exactly as before.
++///
++/// # Safety
++/// `spell_codes_until_long`'s, with `d + (cnt - start_wi) * INLINE <= limit` and `out_ptr`
++/// writable for `limit` bytes, disjoint from `page_bytes` and `long`.
++#[inline(always)]
++#[allow(clippy::too_many_arguments)]
++unsafe fn spell_inline_long_body<const AVX2: bool>(
++    page_bytes: &[u8],
++    start_wi: usize,
++    cnt: usize,
++    out_ptr: *mut u8,
++    d: usize,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    end_max: usize,
++    limit: usize,
++) -> ChunkHit {
++    debug_assert!(start_wi <= cnt);
++    debug_assert_eq!(page_bytes.len(), cnt * 2);
++    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
++    let p_base = page_bytes.as_ptr();
++    let mut p_cur = p_base.add(start_wi * 2);
++    let p_end = p_base.add(cnt * 2);
++    let w_ptr = widths.as_ptr();
++    let s_ptr = slots.as_ptr();
++    let mut dst = out_ptr.add(d);
++    loop {
++        let left = p_end.offset_from(p_cur) as usize;
++        if left >= 4 {
++            let pair = u32::from_le((p_cur as *const u32).read_unaligned());
++            let w0 = (pair & 0xFFFF) as usize;
++            let w1 = (pair >> 16) as usize;
++            let l0 = *w_ptr.add(w0);
++            let l1 = *w_ptr.add(w1);
++            if ((l0 | l1) & 0x80) == 0 {
++                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
++                dst = dst.add(usize::from(l0));
++                std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
++                dst = dst.add(usize::from(l1));
++                p_cur = p_cur.add(4);
++                continue;
++            }
++            if l0 != LONG {
++                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
++                dst = dst.add(usize::from(l0));
++                p_cur = p_cur.add(2);
++            }
++        } else if left == 0 {
++            return ChunkHit::Done(dst.offset_from(out_ptr) as usize);
++        }
++        // One code at p_cur: short (the odd last code) or LONG
++        let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
++        let len = *w_ptr.add(w);
++        if len != LONG {
++            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
++            dst = dst.add(usize::from(len));
++            p_cur = p_cur.add(2);
++            continue;
++        }
++        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
++        let ld = dst.offset_from(out_ptr) as usize;
++        let value = long_word(&*s_ptr.add(w), long);
++        let end = ld + value.len();
++        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
++            return ChunkHit::Long { wi, w, d: ld };
++        }
++        if AVX2 {
++            #[cfg(target_arch = "x86_64")]
++            copy_long_avx2(dst, value.as_ptr(), value.len());
++        } else {
++            copy_long_slice(std::slice::from_raw_parts_mut(dst, value.len()), value);
++        }
++        dst = out_ptr.add(end);
++        p_cur = p_cur.add(2);
++    }
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "avx2")]
++#[inline]
++unsafe fn copy_long_avx2(dst: *mut u8, src: *const u8, len: usize) {
++    use std::arch::x86_64::*;
++    if len >= 32 {
++        let mut i = 0usize;
++        while i + 64 <= len {
++            let v0 = _mm256_loadu_si256(src.add(i) as *const __m256i);
++            let v1 = _mm256_loadu_si256(src.add(i + 32) as *const __m256i);
++            _mm256_storeu_si256(dst.add(i) as *mut __m256i, v0);
++            _mm256_storeu_si256(dst.add(i + 32) as *mut __m256i, v1);
++            i += 64;
++        }
++        if i + 32 <= len {
++            let v0 = _mm256_loadu_si256(src.add(i) as *const __m256i);
++            _mm256_storeu_si256(dst.add(i) as *mut __m256i, v0);
++        }
++        let v = _mm256_loadu_si256(src.add(len - 32) as *const __m256i);
++        _mm256_storeu_si256(dst.add(len - 32) as *mut __m256i, v);
++    } else if len >= 16 {
++        let v0 = _mm_loadu_si128(src as *const __m128i);
++        let v1 = _mm_loadu_si128(src.add(len - 16) as *const __m128i);
++        _mm_storeu_si128(dst as *mut __m128i, v0);
++        _mm_storeu_si128(dst.add(len - 16) as *mut __m128i, v1);
++    } else {
++        std::ptr::copy_nonoverlapping(src, dst, len);
++    }
++}
++
++#[cfg(target_arch = "x86_64")]
++#[target_feature(enable = "avx2")]
++#[allow(clippy::too_many_arguments)]
++unsafe fn spell_inline_long_avx2(
++    page_bytes: &[u8],
++    start_wi: usize,
++    cnt: usize,
++    out_ptr: *mut u8,
++    d: usize,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    end_max: usize,
++    limit: usize,
++) -> ChunkHit {
++    spell_inline_long_body::<true>(page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit)
++}
++
++/// Dispatch for the research arm `t5`: the AVX2 instance where the CPU has it.
++///
++/// # Safety
++/// `spell_inline_long_body`'s.
++#[inline(always)]
++#[allow(clippy::too_many_arguments)]
++unsafe fn spell_codes_inline_long(
++    avx2: bool,
++    page_bytes: &[u8],
++    start_wi: usize,
++    cnt: usize,
++    out_ptr: *mut u8,
++    d: usize,
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    end_max: usize,
++    limit: usize,
++) -> ChunkHit {
++    #[cfg(target_arch = "x86_64")]
++    if avx2 {
++        return spell_inline_long_avx2(page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit);
++    }
++    let _ = avx2;
++    spell_inline_long_body::<false>(page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit)
++}
++
+ impl Arena {
+     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
+     /// caller then walks it the stock way, rewriting `out`).
+@@ -611,6 +770,7 @@ impl Arena {
+         out: &mut Vec<u8>,
+         links: &mut [u32],
+     ) -> bool {
++        let avx2 = Kernels::detect().avx2;
+         let mut d = 0usize;
+         for (idx, &seg) in path.iter().enumerate() {
+             let mut p = seg_head[seg];
+@@ -653,7 +813,8 @@ impl Arena {
+                         // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                         // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                         unsafe {
+-                            spell_codes_until_long(
++                            spell_codes_inline_long(
++                                avx2,
+                                 page_bytes,
+                                 wi,
+                                 cnt,
+@@ -661,6 +822,9 @@ impl Arena {
+                                 d,
+                                 slots,
+                                 widths,
++                                long,
++                                n,
++                                safe_top,
+                             )
+                         }
+                     };
+@@ -772,7 +936,8 @@ impl Arena {
+                         // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                         // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                         unsafe {
+-                            spell_codes_until_long(
++                            spell_codes_inline_long(
++                                st.k.avx2,
+                                 page_bytes,
+                                 wi,
+                                 cnt,
+@@ -780,6 +945,9 @@ impl Arena {
+                                 d,
+                                 slots,
+                                 widths,
++                                long,
++                                st.ceiling(n),
++                                safe_top,
+                             )
+                         }
+                     };
+@@ -974,6 +1142,7 @@ fn spell_evac_u16_no_settle(
+     n: usize,
+     out: &mut Vec<u8>,
+ ) -> bool {
++    let avx2 = Kernels::detect().avx2;
+     for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
+         let cnt = chunk.len() / 2;
+         if d + cnt * INLINE <= n {
+@@ -982,7 +1151,7 @@ fn spell_evac_u16_no_settle(
+                 // SAFETY: `d + (cnt - wi) * INLINE <= n < out.len()`, `evac_bytes` lives in
+                 // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                 let hit = unsafe {
+-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
++                    spell_codes_inline_long(avx2, chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths, long, n, n)
+                 };
+                 match hit {
+                     ChunkHit::Done(new_d) => {
+@@ -1081,7 +1250,7 @@ fn spell_evac_u16_settle<const FUSED: bool>(
+                 // SAFETY: `d + (cnt - wi) * INLINE <= ceiling < out.len()`, `evac_bytes` lives in
+                 // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                 let hit = unsafe {
+-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
++                    spell_codes_inline_long(st.k.avx2, chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths, long, ceiling, ceiling)
+                 };
+                 match hit {
+                     ChunkHit::Done(new_d) => {
