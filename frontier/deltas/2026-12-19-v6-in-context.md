@@ -24,9 +24,9 @@ evidence: elimination-chain-i9/run-20261219T144021Z.tar.gz on origin/evidence (s
 - `elimination-in-situ-cost` (an idea claim #3724 added at 16:25, asking this claim's question) is marked dropped as covered here.
 
 **What's next:**
-1. An independent review of PR #3747 at its exact head (fitness to run).
-2. Then the queue row `bench-v6-in-context-i9 claude/determined-turing-y6c1ve expect=180m` through a queue-only PR, and `run-signal.yml` `signal=ready` at the reviewed head.
-3. Then read back the verdict, the explanation terms and the additivity into the journal, and update `needs_louis` with the intervals.
+- An independent review (6425053739, instance 68f0291da99cabaa) found #3747's head 65c6354c FIT TO QUEUE.
+- The queue row `bench-v6-in-context-i9 claude/determined-turing-y6c1ve expect=180m pin=65c6354c…` lands with this PR, and `run-signal.yml` `signal=ready` follows at 65c6354c. **Do not rewrite branch `claude/determined-turing-y6c1ve` before the run:** the runner needs the pin on it.
+- When the bundle returns, read back the verdict, the explanation terms, `layout.tsv` and the additivity into the journal, and update `needs_louis` with the i9 intervals.
 
 **Caveats:** all timing here is VM and indicative. T5 is not B5-reviewed and is not a merge candidate here; its production form belongs to `hot-loop-chain-spelling-production`. V6b changes code that #3741's B5 argument relies on (invariant I), so merging it needs a B5 re-check of that delta.
 **Incidents:** #3724 merged a `dead-ends.tsv` row for V6 at 16:25, after this direction was recorded in #3744 but probably without its producer seeing it. The file is append-only, so the row stands until Louis decides (in `needs_louis`). the claim's first mechanism collided with `elimination-chain-production` (fixed in #3745). An amendment to the frozen `stop_test`'s RSS wording was refused by C2 and reverted, so the scorer keeps the frozen median form.

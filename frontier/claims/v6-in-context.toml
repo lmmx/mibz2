@@ -14,7 +14,7 @@ Merge decision for V6 (#3724). Provisional until bench-v6-in-context-i9 (PR #374
 - Unsafe surface: V6 adds eliminate_narrow and put_cold (B5 ACCEPT, #3741, at 8f9c9d8f). V6b changes only node()'s zeroing (the B5 argument's invariant I), so it needs a B5 re-check of that delta.
 - Recommendation: merge V6b, not V6, if the i9 run keeps it (1T interval below 1.000 in both builds, no regression). Hoisting the construction asserts is the next lever (about 2.3 ms on the VM).
 - The composite's spelling half (t5) is a research port, placement-sensitive on the VM. It belongs to hot-loop-chain-spelling-production, not this merge.
-- To release the run: #3747 needs an independent review at its exact head. Its producer cannot self-review; any independent participant may take it.
+- The run: #3747's head 65c6354c was independently reviewed FIT TO QUEUE (review 6425053739) and is queued. No decision is needed from you to run it.
 - Conflicting record: #3724 (merged 16:25, before this direction reached it) added V6 to frontier/dead-ends.tsv (the row beginning "Open Narrow elimination with its loop state in registers"). dead-ends.tsv is append-only (`check` refuses removing or rewriting a row), so undoing it is yours. Either authorise removing that row, or let it stand as the record of the frozen STOP, with the disposition "parked: composable candidate" carried by this claim, its delta and the journal. Its duplicate idea claim, elimination-in-situ-cost, is dropped as covered here.
 """
 question = """

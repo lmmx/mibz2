@@ -135,8 +135,8 @@ by aligning its hot loop. The i9 run records every hot function's offset (`layou
 tell layout from mechanism there.
 
 **Status:** frozen, smoke-tested end to end with all five arms (40/40 decodes byte-exact),
-waiting on an independent review before its ready signal. Results will be added here when the
-bundle returns.
+independently reviewed FIT TO QUEUE at 65c6354c (review 6425053739), and queued behind the
+general-dispatch runs. Results will be added here when the bundle returns.
 
 ## 5. Recommendation
 
