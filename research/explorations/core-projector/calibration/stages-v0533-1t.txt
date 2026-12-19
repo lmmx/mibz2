@@ -17,3 +17,4 @@ spelling	<mibz2::open::out_tail_tour::Arena>::evacuate_to_edges_u16
 rle1	mibz2::rle::unrle_avx2_2load
 rle1	mibz2::rle::unrle_scalar
 crc	mibz2::crc::clmul_update
+wiring	mibz2::open::outq::wire_fwd_slow::<1008, 1024>
