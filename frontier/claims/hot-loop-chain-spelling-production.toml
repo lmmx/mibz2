@@ -1,0 +1,27 @@
+id = "hot-loop-chain-spelling-production"
+title = "Production port and i9 confirmation of unified 2x in-loop LONG + AVX2 32B/64B spelling kernel (P6/P7/T5 from hot-loop-chain-spelling)"
+kind = "build"
+zone = "smooth"
+needs = ["shell", "rust", "i9"]
+priority = 2
+status = "open"
+owned_paths = ["src/open/out_tail_tour.rs", "src/open/out_tail_tour/program.rs"]
+mechanisms = ["hot-loop-chain-spelling-production"]
+needs_louis = ""
+question = """
+Does porting the unified spill-minimal 2x in-loop LONG + AVX2 32B/64B spelling leaf (`P6`/`T5`, with portable SSE2 `P7`/`T6` fallback on `!k.avx2`, B5-verified `unsafe`) from `docs/journal/2026-12-19-hot-loop-chain-spelling.md` into `src/open/out_tail_tour.rs` and `src/open/out_tail_tour/program.rs` confirm >= 1.5% whole-decode speedup on physical i9-10900K Wikidata x4 (`1T` or `10T`) in both default and JCC-32B builds without regressing `6T` or `text.bz2` guards?
+
+Protocol (elimination-chain section 5):
+1. Prototype: port unified `spell_page_2x_avx2` (runtime-dispatched on `k.avx2`, portable `spell_page_2x_sse2` fallback) behind B5-verified `unsafe` into `out_tail_tour.rs` (replacing `spell_codes_until_long` + `ChunkHit::Long` re-entry) and `out_tail_tour/program.rs` (replacing `Program::spell`, passing `k.avx2` from `Program::emit`). Verify with Miri (portable path), `cargo test --release`, malformed parity, and 431/431 Wikidata + `text_x4` SHA-256 parity against `libbzip2`.
+2. Builds: two distinct release binaries (`base` at `master`, `cand` with unified `P6`/`T5`), in both default and `-C llvm-args=-x86-branches-within-32B-boundaries` (JCC-32B) builds.
+3. Cells (`examples/ab.rs`): `wikidata.bz2` at `1T` (pinned), `6T` (pinned), `10T` (unpinned), 16 order-balanced paired rounds per cell, `--settle 0`; guard corpus `text.bz2` at `1T` and `10T` (12 paired rounds). Record `perf stat` (`cycles`, `instructions`, `ld_blocks.store_forward`, `branch-misses`, `L1-dcache-load-misses`) at `1T` and `10T`.
+"""
+why = """
+In `hot-loop-chain-spelling` (`docs/journal/2026-12-19-hot-loop-chain-spelling.md`), `P6` cut `Program::spell` wall time by 18.6% default / 14.3% 32B-aligned (`P7` portable SSE2: 16.9% / 12.2%) and `T5` cut `out_tail_tour` spelling+evacuation by 14.5% default / 11.7% 32B-aligned across 15/15 interleaved rotated rounds on all 233 Open Wikidata blocks, shrinking stack frames by 53-63% and eliminating 4.56M `low` partial STLF stalls, 1.17M `while mask != 0` trip-count mispredicts, and 1.44M `ChunkHit::Long` exit/re-entry cycles. On the 17% spelling share of i9 decode time, this projects ~2.0-3.2% whole-decode gain.
+"""
+stop_test = """
+Confirm if `cand/base` paired median wall time is <= 0.985 (>= 1.5% whole-decode gain) at `wikidata/1T` or `wikidata/10T` in both default and JCC-32B builds, <= 1.005 on all other `wikidata` (`1T`/`6T`/`10T`) and `text` guard cells, with 100% SHA-256 parity, Miri/B5 independent review pass, and zero RSS increase. Stop if neither `wikidata/1T` nor `wikidata/10T` clears 0.988 in both builds or if any guard cell exceeds 1.005. No gating by CPU model name (runtime ISA feature check `k.avx2` only).
+"""
+done_when = "B5-reviewed prototype in `src/open/out_tail_tour.rs` and `src/open/out_tail_tour/program.rs` (or scoped STOP), dual-build i9 confirmation evidence archived on `origin/evidence` and read back under the frozen confirm/stop rule, merged or stopped with a delta."
+premises = ["docs/journal/2026-12-19-hot-loop-chain-spelling.md", "docs/journal/2026-12-19-elimination-chain.md", "src/open/out_tail_tour.rs", "src/open/out_tail_tour/program.rs"]
+links = ["docs/journal/2026-12-19-hot-loop-chain-spelling.md"]

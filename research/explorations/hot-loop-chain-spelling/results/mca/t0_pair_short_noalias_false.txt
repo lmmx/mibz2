@@ -1,0 +1,144 @@
+.intel_syntax noprefix
+mov    ecx,DWORD PTR [r13+r12*1+0x0]
+movzx  edi,cx
+shr    ecx,0x10
+movzx  r9d,BYTE PTR [rbp+rdi*1+0x0]
+movzx  r14d,BYTE PTR [rbp+rcx*1+0x0]
+mov    esi,r14d
+or     sil,r9b
+shl    edi,0x4
+movups xmm0,XMMWORD PTR [rbx+rdi*1]
+movups XMMWORD PTR [r15],xmm0
+lea    rsi,[r15+r9*1]
+shl    ecx,0x4
+movups xmm0,XMMWORD PTR [rbx+rcx*1]
+movups XMMWORD PTR [r15+r9*1],xmm0
+add    r14,rsi
+lea    rcx,[r12+r13*1]
+add    rcx,0x4
+add    r12,0x4
+mov    r15,r14
+cmp    rcx,rax
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      2000
+Total Cycles:      2103
+Total uOps:        2200
+
+Dispatch Width:    6
+uOps Per Cycle:    1.05
+IPC:               0.95
+Block RThroughput: 3.7
+
+
+Cycles with backend pressure increase [ 96.15% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 0.00% ]
+  Data Dependencies:      [ 96.15% ]
+  - Register Dependencies [ 87.02% ]
+  - Memory Dependencies   [ 63.91% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 13.   movups	xmmword ptr [r15 + r9], xmm0
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    mov	ecx, dword ptr [r13 + r12]        ## MEMORY dependency.
+ +----> 1.    movzx	edi, cx                           ## REGISTER dependency:  ecx
+ |      2.    shr	ecx, 16
+ |      3.    movzx	r9d, byte ptr [rbp + rdi]
+ |      4.    movzx	r14d, byte ptr [rbp + rcx]
+ |      5.    mov	esi, r14d
+ |      6.    or	sil, r9b
+ +----> 7.    shl	edi, 4                            ## REGISTER dependency:  edi
+ +----> 8.    movups	xmm0, xmmword ptr [rbx + rdi]     ## REGISTER dependency:  edi
+ +----> 9.    movups	xmmword ptr [r15], xmm0           ## REGISTER dependency:  xmm0
+ |      10.   lea	rsi, [r15 + r9]
+ |      11.   shl	ecx, 4
+ +----> 12.   movups	xmm0, xmmword ptr [rbx + rcx]     ## MEMORY dependency.
+ +----> 13.   movups	xmmword ptr [r15 + r9], xmm0      ## REGISTER dependency:  xmm0
+ |      14.   add	r14, rsi
+ |      15.   lea	rcx, [r12 + r13]
+ |      16.   add	rcx, 4
+ |      17.   add	r12, 4
+ |      18.   mov	r15, r14
+ |      19.   cmp	rcx, rax
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    mov	ecx, dword ptr [r13 + r12]        ## MEMORY dependency.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.50    *                   mov	ecx, dword ptr [r13 + r12]
+ 1      1     0.25                        movzx	edi, cx
+ 1      1     0.50                        shr	ecx, 16
+ 1      5     0.50    *                   movzx	r9d, byte ptr [rbp + rdi]
+ 1      5     0.50    *                   movzx	r14d, byte ptr [rbp + rcx]
+ 1      1     0.25                        mov	esi, r14d
+ 1      1     0.25                        or	sil, r9b
+ 1      1     0.50                        shl	edi, 4
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rbx + rdi]
+ 2      1     1.00           *            movups	xmmword ptr [r15], xmm0
+ 1      1     0.50                        lea	rsi, [r15 + r9]
+ 1      1     0.50                        shl	ecx, 4
+ 1      6     0.50    *                   movups	xmm0, xmmword ptr [rbx + rcx]
+ 2      1     1.00           *            movups	xmmword ptr [r15 + r9], xmm0
+ 1      1     0.25                        add	r14, rsi
+ 1      1     0.50                        lea	rcx, [r12 + r13]
+ 1      1     0.25                        add	rcx, 4
+ 1      1     0.25                        add	r12, 4
+ 1      1     0.25                        mov	r15, r14
+ 1      1     0.25                        cmp	rcx, rax
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     4.00   3.00   2.50   2.50   2.00   3.00   3.00   2.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.50   0.50    -      -      -      -     mov	ecx, dword ptr [r13 + r12]
+ -      -      -      -      -      -      -      -     1.00    -     movzx	edi, cx
+ -      -     1.00    -      -      -      -      -      -      -     shr	ecx, 16
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r9d, byte ptr [rbp + rdi]
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r14d, byte ptr [rbp + rcx]
+ -      -     0.96    -      -      -      -     0.03   0.01    -     mov	esi, r14d
+ -      -      -      -      -      -      -     0.03   0.97    -     or	sil, r9b
+ -      -      -      -      -      -      -      -     1.00    -     shl	edi, 4
+ -      -      -      -     0.50   0.50    -      -      -      -     movups	xmm0, xmmword ptr [rbx + rdi]
+ -      -      -      -      -      -     1.00    -      -     1.00   movups	xmmword ptr [r15], xmm0
+ -      -      -     0.04    -      -      -     0.96    -      -     lea	rsi, [r15 + r9]
+ -      -     1.00    -      -      -      -      -      -      -     shl	ecx, 4
+ -      -      -      -     0.50   0.50    -      -      -      -     movups	xmm0, xmmword ptr [rbx + rcx]
+ -      -      -      -      -      -     1.00    -      -     1.00   movups	xmmword ptr [r15 + r9], xmm0
+ -      -      -     0.99    -      -      -     0.01    -      -     add	r14, rsi
+ -      -      -      -      -      -      -     1.00    -      -     lea	rcx, [r12 + r13]
+ -      -     0.01   0.01    -      -      -     0.97   0.01    -     add	rcx, 4
+ -      -     0.01   0.98    -      -      -      -     0.01    -     add	r12, 4
+ -      -     1.00    -      -      -      -      -      -      -     mov	r15, r14
+ -      -     0.02   0.98    -      -      -      -      -      -     cmp	rcx, rax
