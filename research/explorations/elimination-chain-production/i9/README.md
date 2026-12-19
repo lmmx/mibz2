@@ -40,8 +40,9 @@ Peak RSS: per cell, cand's median `rss_kb` against base's.
 2. **INCONCLUSIVE** if wikidata/1T is above 0.980 (and at most 0.985) in either build:
    recorded, not rerun.
 3. **GUARD FAILED** if wikidata/1T is at most 0.980 in both builds but any other cell's ratio
-   exceeds 1.005, or any cell's cand median peak RSS exceeds base's by more than 1% (page
-   granularity; the port allocates nothing).
+   exceeds 1.005, or any cell's cand median peak RSS exceeds base's by more than 1% at one
+   thread (page granularity; the port allocates nothing) or 5% at 6 and 10 threads, where the
+   blocks in flight move peak RSS run to run (114-135 MB at text/10T in one VM smoke).
 4. **CONFIRMED** otherwise: at most 0.980 at wikidata/1T in both builds, every guard at most
    1.005, no peak-RSS increase.
 

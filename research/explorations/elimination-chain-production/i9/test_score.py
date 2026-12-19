@@ -69,9 +69,12 @@ class Rule(unittest.TestCase):
         v = self.verdict(ratio={("jcc32", "text-10t"): 1.006})
         self.assertTrue(v.startswith("GUARD FAILED") and "jcc32 text-10t" in v, v)
         self.assertTrue(self.verdict(ratio={("default", "wikidata-6t"): 1.005}).startswith("CONFIRMED"))
-        v = self.verdict(rss={("default", "wikidata-10t"): 1.02})
+        v = self.verdict(rss={("default", "wikidata-1t"): 1.02})
         self.assertTrue(v.startswith("GUARD FAILED") and "peak RSS" in v, v)
-        self.assertTrue(self.verdict(rss={("default", "wikidata-10t"): 1.01}).startswith("CONFIRMED"))
+        self.assertTrue(self.verdict(rss={("default", "text-1t"): 1.01}).startswith("CONFIRMED"))
+        v = self.verdict(rss={("jcc32", "wikidata-10t"): 1.06})
+        self.assertTrue(v.startswith("GUARD FAILED") and "peak RSS" in v, v)
+        self.assertTrue(self.verdict(rss={("default", "wikidata-6t"): 1.05}).startswith("CONFIRMED"))
 
     def test_void(self):
         self.assertTrue(self.verdict(drop=("default", "text-1t")).startswith("VOID"))

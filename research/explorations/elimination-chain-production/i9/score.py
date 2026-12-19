@@ -17,8 +17,10 @@ FLAVOURS = ("default", "jcc32")
 # (corpus, threads, rounds): the decision cell first, then the guards
 CELLS = (("wikidata", 1, 16), ("wikidata", 6, 16), ("wikidata", 10, 16), ("text", 1, 12), ("text", 10, 12))
 CONFIRM, STOP, GUARD = 0.980, 0.985, 1.005
-# peak RSS: a cell's cand median may exceed base's by no more than this (page granularity)
-RSS_SLACK = 0.01
+# peak RSS: a cell's cand median may exceed base's by no more than this: page granularity at
+# one thread; at more, the blocks in flight move peak RSS run to run (114-135 MB at text/10T
+# in one VM smoke), so a median wanders by a few percent with no change in what is allocated
+RSS_SLACK_1T, RSS_SLACK_MT = 0.01, 0.05
 STORE_FORWARD = "ld_blocks.store_forward"
 
 
@@ -35,7 +37,7 @@ def arm_of(rec: dict) -> str:
     raise Void(f"unexpected arm {arm!r}")
 
 
-def cell(path: Path, rounds: int) -> dict:
+def cell(path: Path, rounds: int, threads: int) -> dict:
     """One cell's paired figures, or Void if it is incomplete or its outputs disagree"""
     if not path.is_file():
         raise Void(f"{path.name} is missing")
@@ -70,7 +72,7 @@ def cell(path: Path, rounds: int) -> dict:
         "base_wall": statistics.median(by_round[k]["base"]["wall"] for k in complete),
         "cand_wall": statistics.median(by_round[k]["cand"]["wall"] for k in complete),
         "rss_kb": rss,
-        "rss_ok": rss["cand"] <= rss["base"] * (1 + RSS_SLACK),
+        "rss_ok": rss["cand"] <= rss["base"] * (1 + (RSS_SLACK_1T if threads == 1 else RSS_SLACK_MT)),
     }
 
 
@@ -144,7 +146,7 @@ def score(run: Path, smoke: bool = False) -> tuple[dict, str]:
         for f in FLAVOURS:
             for corpus, t, rounds in CELLS:
                 report["cells"].setdefault(f, {})[f"{corpus}-{t}t"] = cell(
-                    run / f"runs-{f}-{corpus}-{t}t.jsonl", 2 if smoke else rounds
+                    run / f"runs-{f}-{corpus}-{t}t.jsonl", 2 if smoke else rounds, t
                 )
         report["counters"] = counters(run)
         line = verdict(report["cells"], report["counters"])
