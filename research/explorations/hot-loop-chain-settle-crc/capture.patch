@@ -1,0 +1,51 @@
+diff --git a/examples/settle_capture.rs b/examples/settle_capture.rs
+new file mode 100644
+index 0000000000..ca3a456c85
+--- /dev/null
++++ b/examples/settle_capture.rs
+@@ -0,0 +1,6 @@
++fn main() {
++    let a: Vec<String> = std::env::args().collect();
++    let data = std::fs::read(&a[1]).unwrap();
++    let out = mibz2::decode_parallel(&data, a[2].parse().unwrap()).unwrap();
++    eprintln!("decoded {} bytes", out.len());
++}
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 749c120636..472d2a4af4 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -156,6 +156,7 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
+         raw_n: usize,
+         last: bool,
+     ) -> bool {
++        settle_dump::dump(self.crc, self.raw, self.dest, self.at, *d, top, raw_n, last, FUSED, out);
+         let raw = self.raw + (*d - self.dest);
+         if raw > raw_n {
+             return false;
+@@ -1172,3 +1173,26 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
+ }
+ 
+ pub(crate) mod program;
++
++mod settle_dump {
++    use std::io::Write;
++    use std::sync::Mutex;
++    static F: Mutex<Option<std::fs::File>> = Mutex::new(None);
++    #[allow(clippy::too_many_arguments)]
++    pub(super) fn dump(crc: u32, raw: usize, dest: usize, at: usize, d: usize, top: Option<usize>, raw_n: usize, last: bool, fused: bool, out: &[u8]) {
++        let Ok(path) = std::env::var("SETTLE_DUMP") else { return };
++        let mut g = F.lock().unwrap();
++        if g.is_none() {
++            *g = Some(std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap());
++        }
++        let f = g.as_mut().unwrap();
++        // header: 10 x u64 then data out[at..d] then the out tail beyond d (headroom), capped
++        let head = (out.len() - d).min(1 << 20);
++        let hdr: [u64; 10] = [crc as u64, raw as u64, (dest - at) as u64, (d - at) as u64,
++            top.map_or(u64::MAX, |t| (t - d) as u64), raw_n as u64, last as u64, fused as u64, head as u64, at as u64];
++        let mut b = Vec::with_capacity(80 + d - at);
++        for h in hdr { b.extend_from_slice(&h.to_le_bytes()); }
++        b.extend_from_slice(&out[at..d]);
++        f.write_all(&b).unwrap();
++    }
++}

@@ -1,0 +1,8 @@
+exact A: 243 tiles
+exact V2: 243 tiles
+exact V0: 243 tiles
+exact V5: 243 tiles
+crc A	0.674 ms	23.54 GB/s	paired vs A 1.0000
+crc V2	0.677 ms	23.45 GB/s	paired vs A 1.0045
+crc V0	0.676 ms	23.48 GB/s	paired vs A 1.0060
+crc V5	0.603 ms	26.31 GB/s	paired vs A 0.8923

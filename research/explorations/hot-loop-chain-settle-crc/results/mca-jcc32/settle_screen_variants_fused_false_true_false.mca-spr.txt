@@ -1,0 +1,213 @@
+Iterations:        100
+Instructions:      4800
+Total Cycles:      1068
+Total uOps:        4500
+
+Dispatch Width:    6
+uOps Per Cycle:    4.21
+IPC:               4.49
+Block RThroughput: 10.0
+
+
+Cycles with backend pressure increase [ 88.95% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 88.67% ]
+  - SPRPort00  [ 51.59% ]
+  - SPRPort01  [ 50.28% ]
+  - SPRPort05  [ 88.67% ]
+  - SPRPort06  [ 31.46% ]
+  - SPRPort10  [ 1.59% ]
+  Data Dependencies:      [ 74.34% ]
+  - Register Dependencies [ 74.34% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 42.   vpclmulqdq	xmm0, xmm0, xmm6, 0
+ |
+ |    < loop carried > 
+ |
+ |      0.    mov	rbx, r9
+ |      1.    vmovdqu	ymm8, ymmword ptr [rdx + r11 + 64]
+ |      2.    vpcmpeqb	ymm9, ymm8, ymmword ptr [rdx + r11 + 65]
+ |      3.    vmovdqu	ymm7, ymmword ptr [rdx + r11 + 96]
+ |      4.    vpmovmskb	r14d, ymm9
+ |      5.    vpcmpeqb	ymm9, ymm7, ymmword ptr [rdx + r11 + 97]
+ |      6.    shr	rbx, 30
+ |      7.    vpmovmskb	r9d, ymm9
+ |      8.    mov	r15, r9
+ |      9.    shl	r15, 32
+ |      10.   or	r15, r14
+ |      11.   lea	r12, [rbx + 4*r14]
+ |      12.   mov	r13, r15
+ |      13.   shr	r13
+ |      14.   mov	rbp, r15
+ |      15.   shr	rbp, 2
+ |      16.   and	rbp, r13
+ |      17.   and	rbp, r15
+ |      18.   shr	r12
+ |      19.   and	ebx, r14d
+ |      20.   and	ebx, r12d
+ |      21.   or	rbx, rbp
+ |      22.   jne	L0
+ |      23.   vpshufb	xmm9, xmm8, xmm4
+ +----> 24.   vextracti128	xmm8, ymm8, 1             ## RESOURCE interference:  SPRPort05 [ probability: 95% ]
+ |      25.   vpshufb	xmm8, xmm8, xmm4
+ |      26.   vpshufb	xmm10, xmm7, xmm4
+ +----> 27.   vextracti128	xmm7, ymm7, 1             ## RESOURCE interference:  SPRPort05 [ probability: 96% ]
+ |      28.   vpshufb	xmm7, xmm7, xmm4
+ +----> 29.   vpclmulqdq	xmm11, xmm2, xmm5, 17             ## RESOURCE interference:  SPRPort05 [ probability: 94% ]
+ +----> 30.   vpclmulqdq	xmm2, xmm2, xmm6, 0               ## RESOURCE interference:  SPRPort05 [ probability: 49% ]
+ |      31.   vpxor	xmm2, xmm9, xmm2
+ |      32.   vpxor	xmm2, xmm11, xmm2
+ +----> 33.   vpclmulqdq	xmm9, xmm3, xmm5, 17              ## RESOURCE interference:  SPRPort05 [ probability: 97% ]
+ +----> 34.   vpclmulqdq	xmm3, xmm3, xmm6, 0               ## RESOURCE interference:  SPRPort05 [ probability: 97% ]
+ |      35.   vpxor	xmm3, xmm8, xmm3
+ |      36.   vpxor	xmm3, xmm9, xmm3
+ +----> 37.   vpclmulqdq	xmm8, xmm1, xmm5, 17              ## RESOURCE interference:  SPRPort05 [ probability: 93% ]
+ +----> 38.   vpclmulqdq	xmm1, xmm1, xmm6, 0               ## RESOURCE interference:  SPRPort05 [ probability: 95% ]
+ |      39.   vpxor	xmm1, xmm10, xmm1
+ |      40.   vpxor	xmm1, xmm8, xmm1
+ +----> 41.   vpclmulqdq	xmm8, xmm0, xmm5, 17              ## RESOURCE interference:  SPRPort05 [ probability: 94% ]
+ +----> 42.   vpclmulqdq	xmm0, xmm0, xmm6, 0               ## RESOURCE interference:  SPRPort05 [ probability: 95% ]
+ |      43.   vpxor	xmm0, xmm7, xmm0
+ |      44.   vpxor	xmm0, xmm8, xmm0
+ |      45.   add	r11, 64
+ |      46.   cmp	r10, r11
+ |      47.   jne	L0
+ |
+ |    < loop carried > 
+ |
+ +----> 24.   vextracti128	xmm8, ymm8, 1             ## RESOURCE interference:  SPRPort05 [ probability: 95% ]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 0      1     0.00                        mov	rbx, r9
+ 1      8     0.33    *                   vmovdqu	ymm8, ymmword ptr [rdx + r11 + 64]
+ 2      9     0.50    *                   vpcmpeqb	ymm9, ymm8, ymmword ptr [rdx + r11 + 65]
+ 1      8     0.33    *                   vmovdqu	ymm7, ymmword ptr [rdx + r11 + 96]
+ 1      4     1.00                        vpmovmskb	r14d, ymm9
+ 2      9     0.50    *                   vpcmpeqb	ymm9, ymm7, ymmword ptr [rdx + r11 + 97]
+ 1      1     0.50                        shr	rbx, 30
+ 1      4     1.00                        vpmovmskb	r9d, ymm9
+ 0      1     0.00                        mov	r15, r9
+ 1      1     0.50                        shl	r15, 32
+ 1      2     0.20                        or	r15, r14
+ 1      1     1.00                        lea	r12, [rbx + 4*r14]
+ 0      1     0.00                        mov	r13, r15
+ 1      1     0.50                        shr	r13
+ 0      1     0.00                        mov	rbp, r15
+ 1      1     0.50                        shr	rbp, 2
+ 1      2     0.20                        and	rbp, r13
+ 1      2     0.20                        and	rbp, r15
+ 1      1     0.50                        shr	r12
+ 1      2     0.20                        and	ebx, r14d
+ 1      2     0.20                        and	ebx, r12d
+ 1      2     0.20                        or	rbx, rbp
+ 1      1     0.50                        jne	L0
+ 1      1     0.50                        vpshufb	xmm9, xmm8, xmm4
+ 1      3     1.00                        vextracti128	xmm8, ymm8, 1
+ 1      1     0.50                        vpshufb	xmm8, xmm8, xmm4
+ 1      1     0.50                        vpshufb	xmm10, xmm7, xmm4
+ 1      3     1.00                        vextracti128	xmm7, ymm7, 1
+ 1      1     0.50                        vpshufb	xmm7, xmm7, xmm4
+ 1      3     1.00                        vpclmulqdq	xmm11, xmm2, xmm5, 17
+ 1      3     1.00                        vpclmulqdq	xmm2, xmm2, xmm6, 0
+ 1      1     0.33                        vpxor	xmm2, xmm9, xmm2
+ 1      1     0.33                        vpxor	xmm2, xmm11, xmm2
+ 1      3     1.00                        vpclmulqdq	xmm9, xmm3, xmm5, 17
+ 1      3     1.00                        vpclmulqdq	xmm3, xmm3, xmm6, 0
+ 1      1     0.33                        vpxor	xmm3, xmm8, xmm3
+ 1      1     0.33                        vpxor	xmm3, xmm9, xmm3
+ 1      3     1.00                        vpclmulqdq	xmm8, xmm1, xmm5, 17
+ 1      3     1.00                        vpclmulqdq	xmm1, xmm1, xmm6, 0
+ 1      1     0.33                        vpxor	xmm1, xmm10, xmm1
+ 1      1     0.33                        vpxor	xmm1, xmm8, xmm1
+ 1      3     1.00                        vpclmulqdq	xmm8, xmm0, xmm5, 17
+ 1      3     1.00                        vpclmulqdq	xmm0, xmm0, xmm6, 0
+ 1      1     0.33                        vpxor	xmm0, xmm7, xmm0
+ 1      1     0.33                        vpxor	xmm0, xmm8, xmm0
+ 0      1     0.00                        add	r11, 64
+ 1      1     0.20                        cmp	r10, r11
+ 1      1     0.50                        jne	L0
+
+
+Resources:
+[0]   - SPRPort00
+[1]   - SPRPort01
+[2]   - SPRPort02
+[3]   - SPRPort03
+[4]   - SPRPort04
+[5]   - SPRPort05
+[6]   - SPRPort06
+[7]   - SPRPort07
+[8]   - SPRPort08
+[9]   - SPRPort09
+[10]  - SPRPort10
+[11]  - SPRPort11
+[12]  - SPRPortInvalid
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   
+8.98   9.00   1.33   1.33    -     10.57  7.14    -      -      -     5.31   1.34    -     
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    [10]   [11]   [12]   Instructions:
+ -      -      -      -      -      -      -      -      -      -      -      -      -     mov	rbx, r9
+ -      -     0.33   0.33    -      -      -      -      -      -      -     0.34    -     vmovdqu	ymm8, ymmword ptr [rdx + r11 + 64]
+0.04   0.96   0.34   0.33    -      -      -      -      -      -      -     0.33    -     vpcmpeqb	ymm9, ymm8, ymmword ptr [rdx + r11 + 65]
+ -      -     0.33   0.34    -      -      -      -      -      -      -     0.33    -     vmovdqu	ymm7, ymmword ptr [rdx + r11 + 96]
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vpmovmskb	r14d, ymm9
+0.04   0.96   0.33   0.33    -      -      -      -      -      -      -     0.34    -     vpcmpeqb	ymm9, ymm7, ymmword ptr [rdx + r11 + 97]
+0.31    -      -      -      -      -     0.69    -      -      -      -      -      -     shr	rbx, 30
+1.00    -      -      -      -      -      -      -      -      -      -      -      -     vpmovmskb	r9d, ymm9
+ -      -      -      -      -      -      -      -      -      -      -      -      -     mov	r15, r9
+ -      -      -      -      -      -     1.00    -      -      -      -      -      -     shl	r15, 32
+ -      -      -      -      -      -     0.32    -      -      -     0.68    -      -     or	r15, r14
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     lea	r12, [rbx + 4*r14]
+ -      -      -      -      -      -      -      -      -      -      -      -      -     mov	r13, r15
+0.02    -      -      -      -      -     0.98    -      -      -      -      -      -     shr	r13
+ -      -      -      -      -      -      -      -      -      -      -      -      -     mov	rbp, r15
+0.66    -      -      -      -      -     0.34    -      -      -      -      -      -     shr	rbp, 2
+ -      -      -      -      -      -     0.01    -      -      -     0.99    -      -     and	rbp, r13
+ -      -      -      -      -      -     0.14    -      -      -     0.86    -      -     and	rbp, r15
+0.18    -      -      -      -      -     0.82    -      -      -      -      -      -     shr	r12
+ -      -      -      -      -      -     0.47    -      -      -     0.53    -      -     and	ebx, r14d
+0.14   0.01    -      -      -      -     0.34    -      -      -     0.51    -      -     and	ebx, r12d
+ -      -      -      -      -     0.01   0.17    -      -      -     0.82    -      -     or	rbx, rbp
+0.03    -      -      -      -      -     0.97    -      -      -      -      -      -     jne	L0
+ -     1.00    -      -      -      -      -      -      -      -      -      -      -     vpshufb	xmm9, xmm8, xmm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	xmm8, ymm8, 1
+ -     0.52    -      -      -     0.48    -      -      -      -      -      -      -     vpshufb	xmm8, xmm8, xmm4
+ -     0.99    -      -      -     0.01    -      -      -      -      -      -      -     vpshufb	xmm10, xmm7, xmm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vextracti128	xmm7, ymm7, 1
+ -     0.99    -      -      -     0.01    -      -      -      -      -      -      -     vpshufb	xmm7, xmm7, xmm4
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm11, xmm2, xmm5, 17
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm2, xmm2, xmm6, 0
+0.67   0.31    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	xmm2, xmm9, xmm2
+0.94   0.04    -      -      -     0.02    -      -      -      -      -      -      -     vpxor	xmm2, xmm11, xmm2
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm9, xmm3, xmm5, 17
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm3, xmm3, xmm6, 0
+0.22   0.77    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	xmm3, xmm8, xmm3
+0.65   0.35    -      -      -      -      -      -      -      -      -      -      -     vpxor	xmm3, xmm9, xmm3
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm8, xmm1, xmm5, 17
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm1, xmm1, xmm6, 0
+0.79   0.20    -      -      -     0.01    -      -      -      -      -      -      -     vpxor	xmm1, xmm10, xmm1
+0.80   0.20    -      -      -      -      -      -      -      -      -      -      -     vpxor	xmm1, xmm8, xmm1
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm8, xmm0, xmm5, 17
+ -      -      -      -      -     1.00    -      -      -      -      -      -      -     vpclmulqdq	xmm0, xmm0, xmm6, 0
+0.78   0.22    -      -      -      -      -      -      -      -      -      -      -     vpxor	xmm0, xmm7, xmm0
+0.52   0.48    -      -      -      -      -      -      -      -      -      -      -     vpxor	xmm0, xmm8, xmm0
+ -      -      -      -      -      -      -      -      -      -      -      -      -     add	r11, 64
+0.02    -      -      -      -      -     0.06    -      -      -     0.92    -      -     cmp	r10, r11
+0.17    -      -      -      -      -     0.83    -      -      -      -      -      -     jne	L0
