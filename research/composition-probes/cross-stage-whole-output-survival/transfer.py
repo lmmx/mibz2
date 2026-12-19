@@ -29,6 +29,11 @@ WS_B3MOVUPS_REL = Path("research/composition-probes/width-stratified-swar-osf-sp
 # Pinned 0.5.30 master baseline (src/ tree cc0a5166d95e35bfe32f4796361e71a1a8c2c2f5).
 BASELINE = "000b09a1a5fc816284ee3a19eee502b195338b5e"
 SRC_TREE = "cc0a5166d95e35bfe32f4796361e71a1a8c2c2f5"
+# The registered run's exact pin (bench/workstation-queue.txt, ready/bench-cross-stage-spell-direct-i9).
+# Everything but the baseline `src/` is staged from it, not from the working tree: the run at the pin
+# stages the same bytes as before, and a later `examples/ab.rs` (a dry run on a later master) can
+# neither move the transfer's insertion points nor reach for library API the baseline lacks.
+PIN = "00c6424c7273da38a392b0f978c2fa28a205ba0c"
 
 FILES = (
     "Cargo.toml",
@@ -110,6 +115,13 @@ def _archive_baseline_src() -> bytes:
     return _git("archive", BASELINE, "src")
 
 
+def _pin() -> str:
+    """The registered pin, fetched once if this checkout lacks it (a shallow CI clone)."""
+    if sp.run(["git", "cat-file", "-e", f"{PIN}^{{commit}}"], cwd=ROOT).returncode:
+        sp.run(["git", "fetch", "--no-tags", "--depth=1", "origin", PIN], cwd=ROOT, check=True)
+    return PIN
+
+
 def stage(dest: Path, variant: str) -> None:
     if variant not in ("stock", "spell"):
         raise ValueError(f"unknown variant {variant!r}")
@@ -121,7 +133,7 @@ def stage(dest: Path, variant: str) -> None:
     placement_files = [PLACEMENT_PROBE / name for name in PLACEMENT_DIGESTS]
     archive = _git(
         "archive",
-        "HEAD",
+        _pin(),
         *FILES,
         *placement_files,
         PROBE / "x4.rs",
