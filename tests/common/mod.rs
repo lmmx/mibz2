@@ -985,7 +985,7 @@ impl Serviced {
     pub fn run(&self, data: &[u8]) -> SvcRun {
         use mibz2::parallel::{observe_builds, with_machine, Machine, SERVICE_PLAN};
         use std::io::Read;
-        let target = Machine::service_target;
+        let target = || Machine::of(10, 2, 20 << 20);
         let (teams, services) = match self.shape {
             SvcShape::Explicit {
                 teams, services, ..

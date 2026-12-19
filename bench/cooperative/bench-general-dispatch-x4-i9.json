@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "cpu-identity-free-dispatch",
+  "investigation_budget_seconds": 7200,
+  "roles": {
+    "candidate": "44366a1ee860eef95c0ab7f6e1cdb1369f0501dc",
+    "baseline": "d9b58c32f7b83c00d20814b2463ab7287ab866e0"
+  },
+  "note": "Registered, frozen before data, 19 December 2026: research/composition-probes/general-dispatch-x4-i9/README.md (owner direction of 19 December 2026; claim cpu-identity-free-dispatch, #3714). Settles bench-general-dispatch-i9's three 4- and 6-core whole-output Wikidata x4 losses against master (#3746): the candidate's shipped dispatch (DIRECT_FROM_CORES 8, 44366a1e) against master d9b58c32 with every arm reading one prepared x4 file joined before any timing, default and jcc32 builds, 4/6/8/10 whole cores. Scored by that directory's score.py: MERGE when no cell's lower bound is above 1.00 and 16 threads on 8 cores has its upper bound below 1.00 in both builds; otherwise HOLD. Dispatch only at a pin where git diff --quiet 44366a1ee860eef95c0ab7f6e1cdb1369f0501dc <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 1200,
+  "budget_seconds": 2400,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "cand-default@research/composition-probes/general-dispatch-x4-i9/child.sh",
+      "master-default@research/composition-probes/general-dispatch-x4-i9/child.sh",
+      "cand-jcc32@research/composition-probes/general-dispatch-x4-i9/child.sh",
+      "master-jcc32@research/composition-probes/general-dispatch-x4-i9/child.sh"
+    ],
+    "threads": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20
+    ],
+    "files": {
+      "research/composition-probes/general-dispatch-x4-i9/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
