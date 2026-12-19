@@ -51,7 +51,7 @@ content, checks out a candidate or interpolates request text into a shell.
 
 Queue rows (claim queue-row-signal): each row of the default branch's queue that carries
 pin=, claim= and pr= columns is also a run request (review= is optional: without it the review
-is looked up on the named PR, any independent review at the exact pin), decided after the explicit
+is looked up on the named PR by LIFECYCLE.md's independence rule, never by GitHub login), decided after the explicit
 requests by the same gates and the same leased activation and receipt ("Queue rows" below;
 docs/ops/run-requests.md). A pinned row left more than 20 minutes without ready/<recipe> at its
 pin is recorded, with its failing gate and the fix, on refs/heads/queue-watch for
@@ -180,8 +180,9 @@ FIXES = {
     "lease": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
     "branch": "push the pin to the row's branch, or correct the row's branch or pin",
     "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
-    "review": "post an independent (not the PR author's) review with a body at the pin on the row's "
-    "PR and address any changes requested",
+    "review": "post a review at the pin on the row's PR with `Verdict: FIT TO ...` and a `Reviewer "
+    "instance: <16 hex>` (frontier.py instance) that is not the claim's producer, or name review=<id> "
+    "in the row; address any changes requested",
     "ci": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
     "ready-moved": "ready/<recipe> is at another commit: after checking that run, dispatch "
     "run-signal.yml ready at the pin, or publish a request with supersedes",
@@ -474,6 +475,25 @@ class World:
             raise Unavailable(f"hold/{claim_id}: {p.stderr.strip()[:200]}")
         text = self._show(f"refs/reconcile/hold/{claim_id}", "lease.toml", MAX_BYTES)
         return _toml(text, f"hold/{claim_id}'s lease") if text else None
+
+    def hold_instances(self, claim_id):
+        """Every `instance` / `producer_instance` on hold/<claim>'s lease history (the
+        claim's producers), as a set; Unavailable when the history cannot be read."""
+        self.lease(claim_id)  # fetches refs/reconcile/hold/<claim>
+        ref = f"refs/reconcile/hold/{claim_id}"
+        p = _git(self.cwd, "log", "--format=%H", "-n", "500", ref, "--", "lease.toml", check=False)
+        if p.returncode:
+            return set()
+        found = set()
+        for sha in p.stdout.split():
+            q = _git(self.cwd, "show", f"{sha}:lease.toml", check=False)
+            if q.returncode:
+                raise Unavailable(f"hold/{claim_id}'s history is unreadable")
+            lease = _toml(q.stdout, f"hold/{claim_id}'s lease history")
+            for key in ("instance", "producer_instance"):
+                if isinstance(lease.get(key), str):
+                    found.add(lease[key])
+        return found
 
     def on_branch(self, sha, branch):
         local = f"refs/reconcile/branch/{branch}"
@@ -925,35 +945,47 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
-# a review nobody named in the row must come from someone with a role on the repository: the
-# explicit review= path is trusted because a reviewed row names the id, the lookup has no such act
-TRUSTED_REVIEWERS = ("OWNER", "MEMBER", "COLLABORATOR")
+REVIEWER_INSTANCE = re.compile(r"(?im)^[\s>*_]*reviewer instance:[\s*_`]*([0-9a-f]{16})\b")
+VERDICT = re.compile(r"(?im)^[\s>*_#]*verdict:[\s*_]*(not\s+)?(fit|unfit)\b")
 
 
-def check_pr_review(world, number, sha):
-    """The review of a row that names none: the PR's reviews at exactly `sha` hold one that is
-    APPROVED or COMMENTED with a body, by a non-bot OWNER/MEMBER/COLLABORATOR other than the PR's
-    author, and none at `sha` requests changes. Returns the id of the newest such review (the
-    only one the receipt records)."""
+def check_pr_review(world, number, sha, claim):
+    """The review of a row that names none, by the rule of bench/cooperative/LIFECYCLE.md: a
+    review of PR `number` at exactly `sha` (APPROVED or COMMENTED) whose body has a `Verdict: FIT
+    TO ...` line and one `Reviewer instance: <16 hex>` line (frontier.py instance) naming no
+    instance recorded on hold/<claim>'s history. GitHub logins prove nothing (agents share one
+    account), so none is read. No review at `sha` may request changes or say NOT FIT. An
+    unreadable or empty hold history cannot identify the producer: refused, and the row must
+    then name its review= explicitly. Returns the id of the newest qualifying review."""
     reviews = world.reviews(number)
     if len(reviews) >= 100:
         raise Refused("100 or more reviews: not all could be read")
     at = [r for r in reviews if r.get("commit_id") == sha]
     if any(r.get("state") == "CHANGES_REQUESTED" for r in at):
         raise Refused(f"a review at {sha[:12]} requests changes")
-    author = ((world.pr(number).get("user") or {}).get("login") or "").lower()
-    if not author:
-        raise Refused(f"PR #{number}'s author is unknown, so no review can be shown independent")
-    good = [
-        r for r in at
-        if r.get("state") in ("APPROVED", "COMMENTED")
-        and (r.get("body") or "").strip()
-        and ((r.get("user") or {}).get("login") or "").lower() not in ("", author)
-        and r.get("author_association") in TRUSTED_REVIEWERS
-        and (r.get("user") or {}).get("type") != "Bot"
-    ]
+    producers = world.hold_instances(claim)
+    if not producers:
+        raise Refused(
+            f"hold/{claim}'s history names no producer instance, so review independence cannot "
+            "be shown: name review=<id> in the row"
+        )
+    producers = {x.lower() for x in producers}
+    good = []
+    for r in at:
+        if r.get("state") not in ("APPROVED", "COMMENTED"):
+            continue
+        body = r.get("body") or ""
+        verdicts = VERDICT.findall(body)
+        if any(neg or word.lower() != "fit" for neg, word in verdicts):
+            raise Refused(f"review {r.get('id')} at {sha[:12]} does not say FIT")
+        attested = {x.lower() for x in REVIEWER_INSTANCE.findall(body)}
+        if verdicts and len(attested) == 1 and not attested & producers:
+            good.append(r)
     if not good:
-        raise Refused(f"PR #{number} has no independent review at {sha[:12]}")
+        raise Refused(
+            f"PR #{number} has no review at {sha[:12]} with `Verdict: FIT TO ...` and a "
+            "`Reviewer instance:` other than the claim's producers"
+        )
     return max(r.get("id") or 0 for r in good)
 
 
@@ -1199,7 +1231,7 @@ def evaluate_row(world, row, rows, now):
     if row.review:
         _gated("review", check_review, world, row.pr, row.review, sha)
     else:
-        found = _gated("review", check_pr_review, world, row.pr, sha)
+        found = _gated("review", check_pr_review, world, row.pr, sha, row.claim)
         world.row_reviews = {**getattr(world, "row_reviews", {}), (recipe, sha): found}
     _gated("ci", check_ci, world, sha)
     current = tags.get(f"ready/{recipe}")
