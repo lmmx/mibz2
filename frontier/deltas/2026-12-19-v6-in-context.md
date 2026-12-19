@@ -3,7 +3,7 @@ by: claude-code
 outcome: partial
 evidence: elimination-chain-i9/run-20261219T144021Z.tar.gz on origin/evidence (sha256 4ea3dc59…); VM records in research/explorations/v6-in-context/{readback,vm}/; recipe bench-v6-in-context-i9 on PR #3747
 
-**What was asked:** owner direction, 19 December 2026. V6 (#3724) must not be discarded for missing a 2% bar: find out whether its gain is real, why it shrank from loop to whole decode, and what sets the pace. Then build and test a composite of the current keepers, and put the merge decision in `needs_louis`. V6's disposition is **parked: composable candidate**. The frozen STOP of `bench-elimination-chain-i9` stands, and V6 is not added to `frontier/dead-ends.tsv`.
+**What was asked:** owner direction, 19 December 2026. V6 (#3724) must not be discarded for missing a 2% bar: find out whether its gain is real, why it shrank from loop to whole decode, and what sets the pace. Then build and test a composite of the current keepers, and put the merge decision in `needs_louis`. V6's disposition is **parked: composable candidate**. The frozen STOP of `bench-elimination-chain-i9` stands, and the owner directed that V6 not be added to `frontier/dead-ends.tsv`.
 
 **What I found:**
 - **Readback.** Neither 1T interval of run-20261219T144021Z excludes zero: default 0.9939 [0.9842, 1.0036], jcc32 0.9981 [0.9927, 1.0035]. perf stat cycles do fall, by 0.26% [0.06, 0.45] and 0.52% [0.28, 0.76].

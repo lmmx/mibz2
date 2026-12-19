@@ -5,7 +5,7 @@ elimination-chain register-chain kernel (`docs/journal/2026-12-19-elimination-ch
 the Narrow elimination loop 27-29% on the i9 kernel bench (#3733) but moved 1T Wikidata decode
 only 0.4-0.7% in `bench-elimination-chain-i9` (run-20261219T144021Z). Its frozen verdict there
 (STOP against a 2% bar) stands. Its disposition is **parked: composable candidate**. It is not a
-dead end and is not added to `frontier/dead-ends.tsv`. This directory asks whether the gain is
+dead end. (#3724 added a `frontier/dead-ends.tsv` row anyway, and Louis decides whether it stays.) This directory asks whether the gain is
 real, why it shrank from loop to decode, and what sets the pace instead.
 
 ## 1. Interval readback of run-20261219T144021Z
