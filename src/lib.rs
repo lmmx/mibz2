@@ -789,6 +789,78 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         take.expect("not taken: the fold handed nothing over")
     };
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+    #[cfg(all(
+        feature = "split-flatq",
+        feature = "out-scratch-flat",
+        not(feature = "ideal-mtf"),
+        not(feature = "ideal-rle1")
+    ))]
+    if s.inverse.supports_split_flatq() && runs::takes_runs_compact(b) {
+        if let Some(n) = runs::split16::try_front_split16_compact(b, &mut s.runs, k)? {
+            let mut out = take(n, std::mem::take(&mut b.syms));
+            #[cfg(feature = "trace")]
+            trace::mark_sized(
+                trace::Kind::InvertStart,
+                trace::NONE,
+                n as u64,
+                trace::UNREAD,
+            );
+            let res = s.inverse.invert_and_unrle_split(
+                &s.runs,
+                n,
+                orig_ptr,
+                &mut out,
+                &mut s.rle_runs,
+                k,
+            );
+            match res {
+                bwt::RunsInvertResult::FinishedCrc(computed) => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::Inverted => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::NotHandled => {
+                    // Rare fallback (tiny <8 KiB block, short cycle, >2n RLE1, or terminal quartet):
+                    // materialize standard CAP=127 records from `s.runs.split` and run shipped `invert_runs`.
+                    s.runs.materialize_split_to_cap127();
+                    let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if !done {
+                        return Err(ErrorKind::Internal(
+                            "the split run records don't tile the block".into(),
+                        ));
+                    }
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+            }
+        }
+    }
     #[cfg(feature = "ideal-mtf")]
     let replayed_mtf = if ideal::mtf::mode() == ideal::Mode::Replay {
         ideal::current_block().map(|idx| {

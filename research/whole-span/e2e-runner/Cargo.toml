@@ -1,0 +1,15 @@
+[package]
+name = "split-flatq-e2e"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["par-fused"] }
+
+[features]
+default = []
+split-flatq = ["mibz2/split-flatq"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"

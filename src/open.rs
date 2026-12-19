@@ -119,6 +119,8 @@ pub struct Kernel {
     /// the out-tail tour's page list (`out_tail_tour`)
     #[cfg(feature = "out-scratch-flat")]
     tour: out_tail_tour::Arena,
+    #[cfg(feature = "split-flatq")]
+    flatq: flatq::FlatQ16,
     rle_meta: interval_rle::RleMeta,
 }
 
@@ -1288,6 +1290,156 @@ impl Kernel {
         }
     }
 
+    /// Research (`split-flatq`): construct directly from `Runs::split` via zero-branch AVX2
+    /// `FlatQ16` inside `out`, run unchanged `induced_out_scratch_flat` on the larger dead tail,
+    /// wire via contiguous AVX2 `FlatQ16`, and run unchanged `out_tail_tour::try_walk_settle`.
+    #[cfg(all(feature = "split-flatq", feature = "out-scratch-flat"))]
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn try_run_split_with_settle(
+        &mut self,
+        sr: &crate::runs::split16::SplitRuns,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> Option<Result<u32, ()>> {
+        #[cfg(not(target_arch = "x86_64"))]
+        {
+            let _ = (sr, n, p, out, rle_runs, k);
+            return None;
+        }
+        #[cfg(target_arch = "x86_64")]
+        {
+            if !k.avx2 || n == 0 || n > 900_000 || (p as usize) >= n {
+                return None;
+            }
+            out.resize(n + INLINE, 0);
+            // SAFETY: `k.avx2` verified above; `pass1_branchless_u16_avx2` checks `used_bytes <= out.len()`.
+            if !unsafe { flatq::pass1_branchless_u16_avx2(sr, &mut out[..], &mut self.flatq) } {
+                return None;
+            }
+            #[cfg(feature = "trace")]
+            crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
+
+            let m = sr.m;
+            let ns = sr.ns;
+            let mut stats = Counts {
+                n,
+                runs: sr.runs,
+                retained: m as usize,
+                thick: ns,
+                ..Counts::default()
+            };
+            let all = std::array::from_fn(|a| sr.thin_cnt[a] + sr.thick_rows[a]);
+            debug_assert!(m > 0 && all.iter().sum::<u32>() == n as u32);
+            let first = starts(all);
+            let mut write = starts(sr.thick);
+            let need = self.arena_words(ns, m as usize);
+            if self.edges.len() < need {
+                let add = need - self.edges.len();
+                self.edges.reserve_exact(add);
+                self.edges.resize(need, 0);
+            }
+            self.tiles.clear();
+            {
+                let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
+                let image_order = &mut rest_edges[..ns];
+                let src = &sr.strips[..3 * ns];
+                for i in 0..ns {
+                    let s0 = src[3 * i];
+                    let s1 = src[3 * i + 1];
+                    let s2 = src[3 * i + 2];
+                    let a = (s2 & 0xFF) as usize;
+                    strips_raw[3 * i] = s0;
+                    strips_raw[3 * i + 1] = s1 + first[a];
+                    strips_raw[3 * i + 2] = s2;
+                    image_order[write[a] as usize] = i as u32;
+                    write[a] += 1;
+                }
+            }
+            self.bands.clear();
+            self.spelling.clear();
+            if n >= 65_536 {
+                self.spelling.reserve_exact(48 * 1024);
+            }
+            self.offsets.clear();
+            self.rle_meta.reset();
+            if self.rle_meta.enabled {
+                self.rle_meta.first = first;
+            }
+            let cursors = self.induced_out_scratch_flat(
+                ns,
+                n as u32,
+                &sr.thin_cnt,
+                &mut stats,
+                &mut out[self.flatq.used_bytes..],
+            );
+            let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+            let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
+            if self.edges.len() < m as usize {
+                self.edges.resize(m as usize, 0);
+            }
+            self.extra.clear();
+            if wide {
+                self.extra.resize(m as usize, 0);
+            }
+            self.predecessor = None;
+            let mark = sr.mark;
+            let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+            if !wide && m >= 65_536 && xor {
+                let mark_byte = sr.resolve_mark_byte();
+                self.predecessor = Some(flatq::wire_xor_flatq_u16(
+                    out,
+                    &self.flatq,
+                    &self.bands,
+                    &cursors,
+                    m as usize,
+                    mark,
+                    mark_byte,
+                    bits,
+                    &mut self.edges,
+                ));
+            } else {
+                // SAFETY: `k.avx2` verified above; bands partition `[0..m)` and each byte's bands
+                // sum to `sr.thin_cnt[a]`, staying within `FlatQ16`'s slice inside `out`.
+                unsafe {
+                    flatq::wire_fwd_flatq_u16_avx2(
+                        out,
+                        &self.flatq,
+                        &self.bands,
+                        &cursors,
+                        bits,
+                        wide,
+                        &mut self.edges,
+                        &mut self.extra,
+                        &mut self.rle_meta,
+                    );
+                }
+            }
+            match self.tour.try_walk_settle(
+                &mut self.edges[..m as usize],
+                self.predecessor.is_none() && self.extra.is_empty(),
+                mark,
+                bits,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+                n,
+                out,
+                rle_runs,
+                k,
+            ) {
+                out_tail_tour::SettleOutcome::Finished(crc) => Some(Ok(crc)),
+                out_tail_tour::SettleOutcome::RetryFromRuns => None,
+                out_tail_tour::SettleOutcome::NotApplied => {
+                    self.walk(n, m as usize, mark, bits, out);
+                    Some(Err(()))
+                }
+            }
+        }
+    }
+
     /// Runs `construct_capped` and, under `ideal-construction`, counts and times the real
     /// construction and records Open's built structures (with the 256 literal slots
     /// pre-populated) in `Mode::Record`.
@@ -2113,6 +2265,63 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     ) {
         self.fallback.invert_checkpointed(l, c, checkpoints, p, out);
     }
+
+    #[cfg(feature = "split-flatq")]
+    fn supports_split_flatq(&self) -> bool {
+        cfg!(feature = "out-scratch-flat")
+    }
+
+    #[cfg(feature = "split-flatq")]
+    fn invert_and_unrle_split(
+        &mut self,
+        r: &Runs,
+        n: usize,
+        p: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: Kernels,
+    ) -> crate::bwt::RunsInvertResult {
+        #[cfg(not(feature = "out-scratch-flat"))]
+        {
+            let _ = (r, n, p, out, rle_runs, k);
+            crate::bwt::RunsInvertResult::NotHandled
+        }
+        #[cfg(feature = "out-scratch-flat")]
+        {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.took = false;
+            }
+            match self
+                .open
+                .try_run_split_with_settle(&r.split, n, p, out, rle_runs, k)
+            {
+                Some(Ok(crc)) => {
+                    #[cfg(any(test, feature = "trace"))]
+                    {
+                        self.took = true;
+                    }
+                    #[cfg(test)]
+                    {
+                        self.opened += 1;
+                    }
+                    crate::bwt::RunsInvertResult::FinishedCrc(crc)
+                }
+                Some(Err(())) => {
+                    #[cfg(any(test, feature = "trace"))]
+                    {
+                        self.took = true;
+                    }
+                    #[cfg(test)]
+                    {
+                        self.opened += 1;
+                    }
+                    crate::bwt::RunsInvertResult::Inverted
+                }
+                None => crate::bwt::RunsInvertResult::NotHandled,
+            }
+        }
+    }
 }
 
 /// Fast header rule on the block's exact symbol count: a block whose MTF/RLE2 symbols are under
@@ -2553,6 +2762,8 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 }
 
 mod endpoint;
+#[cfg(feature = "split-flatq")]
+mod flatq;
 pub(crate) mod interval_rle;
 mod lanes;
 #[cfg(feature = "out-scratch-flat")]
