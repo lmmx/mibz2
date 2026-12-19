@@ -1,0 +1,11 @@
+action = "integrate-3709"
+by = "claude-code"
+claim = "whole-output-provisioning"
+critical = false
+declared_at = 1797674661
+dep = "hold-free:contiguous-large-output"
+independent = false
+key = "whole-output-provisioning--integrate-3709"
+next = "take-review --recover #3709 at b670927f2e035b00e21bf86bd1e46c2d02cbe002 (its .just/bench.just diff overlaps #3628's live integration hold; hunks merge clean), merge under ordinary gates, then renew with --queue-row bench-direct-prefault-i9 --pin b670927f2e035b00e21bf86bd1e46c2d02cbe002 --pr 3709 --review 6422759041 and queue_rows.py --write whole-output-provisioning=15m"
+priority = 1
+state = "waiting"
