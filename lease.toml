@@ -1,7 +1,7 @@
 id = "contiguous-large-output"
 holder = "claude-code"
 instance = "5701887ec0d9fafc"
-session = "5b978ce237dd"
+session = "44e1f73c83d4"
 claimed_at = "2026-12-17T16:51:30+00:00"
 expires = "2026-12-19T17:17:29+00:00"
 owned_paths = ["src/placed/contiguous/budget.rs", "src/placed/contiguous/budget/", "src/demand_zero.rs", ".just/bench.just", "CHANGELOG.md", "bench/cooperative/bench-contiguous-large-output-i9.json", "examples/large_output.rs", "research/composition-probes/contiguous-large-output/README.md", "research/composition-probes/contiguous-large-output/child.sh", "research/composition-probes/contiguous-large-output/score.py", "research/composition-probes/contiguous-large-output/vm/wikidata-x4-t4.jsonl", "research/composition-probes/contiguous-large-output/vm/wikidata-x8-t4.jsonl", "research/composition-probes/contiguous-large-output/wikidata-x4.concat", "research/composition-probes/contiguous-large-output/wikidata-x8.concat", "src/placed/contiguous.rs", "src/placed/contiguous/budget/pooled_budget_tests.rs"]
@@ -9,7 +9,7 @@ mechanisms = ["contiguous-large-output"]
 base = "f49c30fab1ecfbb9b30e69b96be99b070da2b29d"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 3628
 pr_head = "affaaef20817c767074797bcd9ca4573b9631c7b"
 provenance = "unattested"
