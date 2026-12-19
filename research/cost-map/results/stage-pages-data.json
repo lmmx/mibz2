@@ -502,28 +502,28 @@
           "role": "Main correctness theorem: every `WordIET.step` preserves `Represents π L`."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth",
+          "name": "LeanBwt.elimToWidth",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 219,
           "role": "Runs `WordIET.step` to target width while accumulating exact `ElimCost` counts."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth_removed_sum",
+          "name": "LeanBwt.elimToWidth_removed_sum",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 313,
           "role": "Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET)."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth_piece_count",
+          "name": "LeanBwt.elimToWidth_piece_count",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 350,
           "role": "Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`."
         },
         {
-          "name": "LeanBwt.WordIET.zorichBatches",
+          "name": "LeanBwt.zorichBatches",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 392,
@@ -813,14 +813,14 @@
           "role": "Exact byte offset of `origPtr` inside `startRow`'s return word."
         },
         {
-          "name": "LeanBwt.WordIET.tourLength",
+          "name": "LeanBwt.tourLength",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 451,
           "role": "Minimum number of `Ψ_m` tour hops required to spell all `n` bytes."
         },
         {
-          "name": "LeanBwt.WordIET.tourLength_eq_totalWidth_of_singleCycle",
+          "name": "LeanBwt.tourLength_eq_totalWidth_of_singleCycle",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 791,
@@ -975,14 +975,14 @@
           "role": "Proves `tourReadout` recovers the original block `t` byte for byte for every non-empty block."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength",
+          "name": "LeanBwt.spelledLength",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 471,
           "role": "Abstract output byte count emitted by `tourReadout`."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength_bwt",
+          "name": "LeanBwt.spelledLength_bwt",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 546,
@@ -1115,7 +1115,7 @@
           "role": "Formal boundary: Lean proves recovery of the pre-RLE1 block `t`; RLE1 decoding and CRC-32 compose strictly outside it."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength_bwt",
+          "name": "LeanBwt.spelledLength_bwt",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 546,

@@ -117,6 +117,35 @@ class RenderStagesTests(unittest.TestCase):
         rs.verify_source_lines(bad_meta, errors)
         self.assertTrue(any("Lean theorem LeanBwt.lf" in e for e in errors), errors)
 
+    def test_verify_source_lines_checks_namespace(self) -> None:
+        """Lean source verification rejects a wrong namespace qualification on a cited line."""
+        meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        bad_meta = {
+            "stages": [
+                {
+                    "id": "induction",
+                    "lean_symbols": [
+                        {
+                            "name": "LeanBwt.WordIET.elimToWidth",  # actual namespace is LeanBwt
+                            "kind": "def",
+                            "file": "research/lean-bwt/LeanBwt/Cost.lean",
+                            "line": next(
+                                s["line"]
+                                for st in meta["stages"]
+                                if st["id"] == "induction"
+                                for s in st["lean_symbols"]
+                                if s["name"] == "LeanBwt.elimToWidth"
+                            ),
+                        }
+                    ],
+                    "rust_functions": [],
+                }
+            ]
+        }
+        errors: list[str] = []
+        rs.verify_source_lines(bad_meta, errors)
+        self.assertTrue(any("Lean namespace mismatch" in e for e in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -218,6 +218,23 @@ def verify_source_lines(meta: dict, errors: list[str]) -> None:
                     f"{st['id']}: Lean {kind} {sym['name']} not found at {sym['file']}:{ln} "
                     f"(line is: {lines[ln - 1].strip()!r})"
                 )
+            else:
+                stack: list[str] = []
+                for idx in range(ln - 1):
+                    m_ns = re.match(r"^\s*namespace\s+([\w.]+)", lines[idx])
+                    m_end = re.match(r"^\s*end\s+([\w.]+)", lines[idx])
+                    if m_ns:
+                        stack.extend(m_ns.group(1).split("."))
+                    elif m_end:
+                        parts = m_end.group(1).split(".")
+                        if stack[-len(parts) :] == parts:
+                            del stack[-len(parts) :]
+                expected_fqn = ".".join([*stack, short])
+                if expected_fqn != sym["name"]:
+                    errors.append(
+                        f"{st['id']}: Lean namespace mismatch at {sym['file']}:{ln}: "
+                        f"stage-pages-data.json has {sym['name']!r}, actual is {expected_fqn!r}"
+                    )
         for fn in st["rust_functions"]:
             p = ROOT / fn["file"]
             if not p.exists():

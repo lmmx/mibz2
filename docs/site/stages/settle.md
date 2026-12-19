@@ -67,7 +67,7 @@ $$
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
 | [`LeanBwt.invertBWT_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.invertBWT_bwt) | `theorem` | [Inversion.lean:478](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478) | Formal boundary: Lean proves recovery of the pre-RLE1 block `t`; RLE1 decoding and CRC-32 compose strictly outside it. |
-| [`LeanBwt.WordIET.spelledLength_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.WordIET.spelledLength_bwt) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Fixes the input byte count `n` entering RLE1 expansion. |
+| [`LeanBwt.spelledLength_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength_bwt) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Fixes the input byte count `n` entering RLE1 expansion. |
 <!-- stages:end settle-lean-table -->
 
 ## Rust implementation
