@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "12:17Z sweep: peer 4 running; huffman PR #3723 rust passed, python/typing/submit pending at dc6f0603, hold live. native archives=6; verified terminal retirements=6; outstanding custody=1",
+  "reason": "Custody deadline 12:27:23Z reached (final sweep 12:25Z). Owner-directed hot-loop swarm after #3715; 7 started, 0 refused. Native archives 6 (peers 7 settle-crc #3720; 6 review of #3703 + #3717; 1 #3703 integration + #3716; 3 stage-counters-i9 readback #3718; 2 pass1 #3719; 5 mtf-front #3722; all holds released, unpushed_work false). Outstanding custody 1: peer 4 still running (not terminal), huffman PR #3723 (no keeper) open at dc6f0603, rust green, python matrix queued; hold hot-loop-chain-huffman live to 18:31Z. Left unarchived; PR and hold on origin, independently takeable if the peer fails. Unclaimed: hot-loop-chain-wiring, hot-loop-chain-induction-setup. No refill, successor or further wakeup. native archives=6; verified terminal retirements=6; outstanding custody=1",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 1,
-  "updated_at": "2026-12-19T12:17:37Z"
+  "updated_at": "2026-12-19T12:25:44Z"
 }
