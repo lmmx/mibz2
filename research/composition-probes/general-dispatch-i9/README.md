@@ -19,19 +19,19 @@ The general rule has two thresholds, registered at ten cores in `src/parallel.rs
 Two questions:
 1. At 4, 6 and 8 whole cores of the i9, does either rule beat the older route (the plan's
    decoder, the stream route)?
-2. Does the branch's shipped dispatch lose anything to master (the frozen 0.5.33 candidate
-   `c85b6d2c`) at any of these placements?
+2. Does the branch's shipped dispatch lose anything to master (`d9b58c32`, the commit the
+   candidate merges onto) at any of these placements?
 
 ## Contract
 
 | | |
 |---|---|
-| pin | `5004c300` (the code) or a later pin of this PR where `git diff --quiet 5004c300821d1a9c8e9669aa0821a709b1da9089 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/general-dispatch-i9/child.sh research/composition-probes/general-dispatch-i9/score.py research/composition-probes/general-dispatch-i9/wikidata-x4.concat` must hold (this README may change) |
-| arms | `child.sh`: `general-stream` / `older-stream` (the pin's `mibz2+general` / `mibz2+older`), `general-whole` / `older-whole` (`mibz2-whole+general` / `+older`), `master-stream` / `master-whole` (c85b6d2c's own `ab`, `mibz2` / `mibz2-whole`, built once by `child.sh` into a cache keyed by both commits and the compiler) |
+| pin | `1fba9400` (the code) or a later pin of this PR where `git diff --quiet 1fba94007ba9d6ca61fd6513939b5365070767f0 <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs research/composition-probes/general-dispatch-i9/child.sh research/composition-probes/general-dispatch-i9/score.py research/composition-probes/general-dispatch-i9/wikidata-x4.concat` must hold (this README may change) |
+| arms | `child.sh`: `general-stream` / `older-stream` (the pin's `mibz2+general` / `mibz2+older`), `general-whole` / `older-whole` (`mibz2-whole+general` / `+older`), `master-stream` / `master-whole` (d9b58c32's own `ab`, `mibz2` / `mibz2-whole`, built once by `child.sh` into a cache keyed by both commits and the compiler) |
 | placement | each run on every CPU of the first N cores (`ab cores-list N`, set by `child.sh` with `taskset`): 4 and 8 threads on 4 cores, 6 and 12 on 6, 16 on 8, 10 and 20 on all 10 (the whole machine) |
 | files | `corpora/wikidata.bz2` (82f65ace…), `wikidata-x4.concat` (its four copies, c98e9a39…; the base reads a materialised copy of the same bytes), text (ef63d469…), random (69a37c69…) |
 | harness | `ab run`, fresh process a run, `--settle 2 --prespin-ms 100 --sysfs-state`, outputs hashed; the arms' order rotated and reversed (`arm_order`) |
-| batches | 2 batches × 4 rounds, 1 warmup round each, ≤ 3000 s a batch, 6000 s in all |
+| batches | 4 batches × 2 rounds, 1 warmup round each, ≤ 1800 s a batch, 7200 s in all |
 
 ## Decision rule (frozen)
 
@@ -60,4 +60,26 @@ its own review; rule 2 is reported.
 ## Budget
 
 168 runs a round (6 arms × 7 placements × 4 corpora), about 3 s each with the settle, so
-about 8–9 minutes a round; 10 rounds with the warmups, about 85 minutes. Queue with `expect=90m`.
+about 8–9 minutes a round; 12 rounds with the warmups (three a batch, about 26 minutes), about
+105 minutes. Queue with `expect=110m`.
+
+## Correction before data (19 December 2026)
+
+No run of this registration had started (no `ready/bench-general-dispatch-i9` tag, no queue
+row, no receipt). Reconciling #3635 with master (claim `cpu-identity-free-dispatch`) changed
+three things, all before data, none of them the question or the decision rule:
+
+- **Pin.** The code is now #3635 merged onto master `d9b58c32` (0.5.33 tagged, and the 91
+  commits since), so the candidate is `{C[:8]}`, the merge plus this correction's `child.sh`.
+  Measuring `5004c300` would have measured code that does not merge.
+- **Master.** The master arms build `d9b58c32`, the candidate's first parent, in place of the
+  0.5.33 candidate `c85b6d2c`: rule 2 then compares the dispatch change alone, not the dispatch
+  plus everything master gained after 0.5.33.
+- **Batches.** The plan as first frozen failed the cooperative lifecycle's own validation
+  (`validate_registration`: `batch_seconds` above its 1800 s bound, and a role named `base`
+  where the roles are `candidate`, `baseline`, `reference` and `recovery_base`). The same eight
+  measured rounds now run as four batches of two, each with its warmup round, ≤ 1800 s a
+  batch; the baseline role is `baseline`. Score and decision rule are unchanged: `score.py`
+  pairs by global round across batches as before.
+
+The independent review this registration needs (claim `stop_test`) reads this corrected form.
