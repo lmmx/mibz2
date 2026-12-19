@@ -552,6 +552,13 @@
     "section": " · Research blog",
     "title": "What a performance interface has done for idea generation"
   },
+  "assets/social/blog-2026-12-19-from-cache-traces-to-compiled-loops.png": {
+    "description": "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core.",
+    "foot": "lmmx.github.io/mibz2 · 19 December 2026",
+    "kind": "synthesis",
+    "section": " · Research blog",
+    "title": "From cache traces to compiled loops: looking inside the CPU core"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
