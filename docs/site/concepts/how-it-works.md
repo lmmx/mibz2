@@ -1,79 +1,53 @@
 ---
-description: "mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT."
+description: "How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together."
 ---
 
 # How it works
 
+*Updated for v0.5.33 and the [stage-by-stage cost map](../stages/index.md) (previously synced at v0.5.18).*
+
+mibz2 decodes bzip2 streams byte for byte as libbzip2 1.0.8 defines them, checking every block CRC and stream CRC while running blocks in parallel across CPU cores and exploiting memory-level parallelism within each block. For the full mathematical, hardware-counter, and proof-anchored breakdown of each phase, start at [Decoder stages](../stages/index.md).
+
+## The eight-stage Open pipeline
+
+On compressible blocks—such as structured text and JSON dumps, which make up the primary Wikidata workload—mibz2 runs [Open](../blog/2026-11-19-open-returns.md) (`bwt::OpenCells`), avoiding a full per-row T-vector altogether. Each block passes through eight stages:
+
+1. **[Huffman decoding](../stages/huffman.md)** unpacks canonical Huffman codes from the bit stream via a 10-bit $K \le 3$ root table and hands downstream workers a compact one-byte-per-symbol buffer (`SymBuf`) with a sparse escape list for symbol `256` (shipped in v0.5.29).
+2. **[MTF and runs](../stages/mtf-and-runs.md)** undoes move-to-front (keeping the top 32 symbols in two vector registers) and bijective base-2 RLE2, emitting compact two-byte `(byte, run_len)` records directly without materialising the 900 KiB column $L$.
+3. **[Pass 1](../stages/pass-1.md)** sweeps those run records once: short ("thin") runs of width $\le 16$ are stored sixteen-at-a-stroke via AVX2 into per-byte `OutQ16` rank queues carved out of the block's own output buffer, while long ("thick") runs become strips for induction.
+4. **[Induction and elimination](../stages/induction.md)** builds an open-complement discrete interval exchange and repeatedly eliminates thick strips from the right end (`WordIET.step`), replacing the full $n$-row permutation by its first-return map onto the $m$ retained thin rows while collecting skipped bytes into return words on a flat tape.
+5. **[Wiring](../stages/wiring.md)** pairs the sealed bands from induction with Pass 1's per-byte rank queues to write out the navigable `4 B × m` links array (forward or bidirectional XOR edges).
+6. **[The tour's chase](../stages/chase.md)** plants anchor flags in the links array and runs eight interleaved pointer-chasing lanes in lockstep (`run_out_u16_v2_fast`), hiding L2/L3 cache latency while recording the cycle's 16-bit word codes into tour pages.
+7. **[Spelling](../stages/spelling.md)** walks the chased tour pages linearly, expanding literals, inline words ($\le 16$ B), and `LONG` flat-tape slices into the decoded pre-RLE1 bytes (evacuating remaining tour pages into `edges` when in-place output catches up).
+8. **[Settle](../stages/settle.md)** expands any four-byte RLE1 quartets and verifies the MSB-first IEEE CRC-32. On ten-thread streaming workers (`StreamDecoder`), settlement is fused into 8 KiB L1-hot chunks during spelling (`PageSettlement::settle`), cutting the combined cycle cost of spelling, RLE1, and CRC by 44% compared with the separate passes still used by single-thread `mibz2::decode`.
+
 ## Threads
 
-- **The scanner.** One thread reads each block's header and Huffman-coded symbols in
-  order. This is the one sequential phase: a block's end is known only once its symbols
-  are read. It finds blocks exactly, not by searching for the block magic, so a magic
-  inside a block's data is never taken for a block. It is roughly a tenth of a decode on
-  well-compressed text, more on poorly compressible data.
-- **The workers.** Each worker finishes a block: move-to-front (emitting run records on
-  compressible blocks), the inverse BWT, RLE1 (undone in place on the worker's output
-  buffer) and the block CRC.
-- **The reader** takes the blocks in order. A block's error reaches the reader only once
-  every block before it has been read.
-- **Memory is bounded:** at most `slots` blocks are in flight (`SLOTS_PER_THREAD = 4`
-  per thread by default in `decode_parallel` and `BzReader::parallel`, scaled to the
-  active teams or trimmed workers when a plan uses fewer), and buffers are reused from
-  block to block. Plain workers also cap decoded bytes waiting unread for the reader at
-  `READY_BYTES` (12 MiB), holding the scanner and workers within `threads + 2` blocks
-  ahead of the reader past that cap and bounding the recycled output pool in bytes so
-  high-expansion run-only blocks cannot inflate peak memory.
+How those eight stages are scheduled across cores depends on the entry point and thread count:
 
-With one thread, the same phases run in order on the calling thread. With multiple
-threads, `Plan::for_threads` decides whether to run independent workers (a block each) or
-cooperative teams sharing a block's table on larger machines where independent tables
-would spill out of L3 cache.
+- **Single-threaded (`decode`, `BzReader::new`, `decode_blocks`).** All eight stages run sequentially on the calling thread through `decode_block_compact`. Open runs `try_run` → `try_walk_direct` (`spell_direct_no_settle`), followed by separate `rle::unrle` and `crc::crc32` passes (`finish`).
+- **Streaming parallel (`StreamDecoder`, `BzReader::parallel`).** One dedicated **scanner** thread decodes each block's header and compact Huffman stream in order—finding block boundaries exactly without searching for block magic, so an accidental magic inside payload data is never mistaken for a block—and hands `SymBuf` items to a pool of independent **workers** (eight workers plus one scanner on a ten-core i9-10900K, chosen by `Plan::for_threads` from live topology and L3 cache size). Each worker runs stages 2 through 8 with fused L1-hot `spell_settle`, and the **reader** consumes finished blocks in order, surfacing any block error only once every earlier block has been read. Memory stays bounded by `SLOTS_PER_THREAD = 4` in-flight slots, recycled output pools, and a `READY_BYTES` (12 MiB) unread cap.
+- **Direct whole-output parallel (`decode_parallel` on high thread counts, v0.5.31–v0.5.33).** When decoding an entire in-memory `.bz2` slice with ten or more unpinned threads on desktop hardware (outputs up to 1 GiB), `placed::contiguous::budget::attempt_budget` locates candidate 48-bit block magics in parallel (`magic_scan`), letting every worker decode Huffman streams concurrently. For admissible Open blocks, workers run the **deferred interval tour** (`Program::record` → `interval_rle::edited_length` → `Program::emit`, v0.5.33) to learn each block's exact post-RLE1 length early and spell directly into the caller's contiguous output slice with CRC folded in 32 KiB tiles. Any speculative mismatch or refusal falls back seamlessly to the verified streaming path.
 
-## The walk
+## Fallback BWT walks
 
-The inverse BWT is a chain of dependent loads: each step's row is the previous step's
-load. A plain walk keeps one load in flight. mibz2 uses two complementary routes behind
-`bwt::InverseBwt`, chosen per block:
+Not every bzip2 block benefits from Open's thick-strip elimination. mibz2 routes every block behind `bwt::InverseBwt`, preserving exact parity on arbitrary and multi-cycle inputs:
 
-**Run-compressed inversion (the default on compressible blocks).** On blocks with few
-distinct symbols, move-to-front emits compact run records directly instead of expanding a
-full per-row T-vector:
+- **`bwt::Cells` and `bwt::LazyCells`** handle moderately compressible blocks (such as ordinary source code and prose) that fall outside Open's admission cap, running Rauzy–Veech induction over run records directly (switching to lazy letter slots at higher worker counts to reduce cache pressure).
+- **`bwt::Segmented`** handles dense binary and random blocks that no run-compressed route admits. It builds a full T-vector and walks it with 32 interleaved chains ([Why 32 couriers beat one](couriers.md)): 512 pseudo-random rows (including the block's start) are flagged as segment starts, 32 lanes walk segments in lockstep with software prefetching in branchless `room`-length passes (after libsais's chain decode, [#37](https://github.com/lmmx/mibz2/pull/37)), and segments are joined in order. Blocks under 64 KiB use a plain walk.
 
-- On the calling thread (`decode`, `BzReader::new`, `decode_blocks`) and on parallel
-  workers below 8 threads, mibz2 uses `bwt::Cells` (Rauzy–Veech induction over run
-  records under a bounded admission gate).
-- From 8 workers (`LAZY_FROM_THREADS`), workers switch to `bwt::OpenCells`: the
-  open-return kernel eliminates thick whole-strip runs as an interval exchange and walks
-  the smaller retained permutation (from both ends on large blocks via XOR links), falling
-  back to `bwt::LazyCells` (lazy letter slots) on denser run blocks.
+## Proofs and the cost map
 
-**Multi-chain T-vector fallback (`bwt::Segmented`).** Every block that `Cells` or
-`OpenCells` does not admit — such as random bytes or dense binary records — falls back to
-a full T-vector walked with memory-level parallelism
-([Why 32 couriers beat one](couriers.md) explains why, and where it stops paying).
-`Segmented` uses a backward LF pass (`walk_back_room`) where it fits and
-`walk_segments_room` otherwise:
+Open's core inversion algorithm is backed by two separate machine-checked [Lean 4](https://lean-lang.org/){ .il-ref } developments ([Proving what unsafe Rust takes on trust](../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md)) and an empirical cost model ([Costs defined by the proof](../blog/2026-12-19-costs-defined-by-the-proof.md)):
 
-- 512 pseudo-random rows, the walk's first among them, are segment starts;
-- each start is flagged in its own T-vector entry, which ends the segment before it;
-- 32 lanes walk segments in lockstep, each taking the next segment when its own ends,
-  and each lane's next entry is prefetched as soon as its row is known;
-- the lanes step in passes of `room` rounds, `room` the fewest bytes any lane's buffer has
-  spare, each byte written at its lane's base plus the pass's offset, so a step has no
-  pointer store or buffer-end test (after libsais's chain decode,
-  [#37](https://github.com/lmmx/mibz2/pull/37));
-- the segments are joined in order.
+- **Mathematical correctness & abstract costs (`research/lean-bwt/`):** Six zero-`sorry` modules over [Mathlib](https://github.com/leanprover-community/mathlib4) prove that `WordIET.ofColumn` equals $\mathrm{LF}_L$, that right-end `WordIET.step` preserves the discrete [Poincaré](https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem){ .il-ref } first-return map and return words across all four cases, that `tourReadout` recovers every non-empty block (including periodic and malformed columns), and that exact conservation laws link steps, removed rows, interval drops, tour length, and spelled bytes.
+- **Unsafe helper memory safety (Anneal):** Eleven extracted Rust helpers of the rewritten Narrow elimination kernel are verified against Rust MIR for bounds safety, alignment, panic freedom, and arena invariants.
+- **Hardware cost map (`research/cost-map/results/`):** Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage—see [Decoder stages](../stages/index.md) for the live tables.
 
-Both routes match the plain walk on every block, lists of several cycles included. Flags
-are cleared before a segmented walk returns, and blocks under 64 KiB are walked plainly.
-Every kernel sits behind `bwt::InverseBwt` (`Cells`, `OpenCells`, `LazyCells`,
-`Segmented`, `Plain`, and `Cooperative<K>` for multi-thread teams), so any walk can be
-swapped and timed as part of the whole decoder.
+## SIMD kernels and portability
 
-## Kernels
+`Kernels::detect()` selects SIMD implementations at run time with portable scalar twins on every architecture (`Kernels::scalar()`), and `Kernels::restrict` safely disables individual instruction sets for testing:
 
-`Kernels::detect()` chooses at run time: AVX2 (with BMI1) for move-to-front, RLE1 and
-run-record generation, and PCLMULQDQ (with SSE4.1 and SSSE3) for the CRC. Each has a
-scalar twin, used on any other CPU and on aarch64 (`Kernels::scalar()`), and
-`Kernels::restrict` safely disables individual features. Both run-compressed inversion and
-the multi-chain walk are portable scalar Rust, so their gains hold on any CPU.
+- **x86-64:** BMI2 (`shlx`/`shrx`/`bzhi`) for Huffman decoding and MTF bitmask walks; AVX2 for MTF run-record generation (`front_avx2_u8`), Pass 1 sixteen-at-a-stroke queue stores (`process_chunk_slot8_avx2`), 2-load RLE1 expansion (`unrle_avx2_2load`), and fused clean-RLE1+CRC scanning; PCLMULQDQ (SSE4.1/SSSE3) for four-lane CRC-32 folding.
+- **aarch64:** NEON twins for MTF and RLE1, and PMULL for hardware CRC-32 folding.
+- **Portable core:** Induction, wiring, the tour's chase, spelling, and the 32-chain segmented walk are portable Rust (with optional AVX2 fast paths under investigation for `LONG` copies), so their algorithmic gains hold across both x86-64 and aarch64.
