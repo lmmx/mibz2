@@ -20,6 +20,10 @@
 //! patterns, and confirming all 48 bits, therefore finds every magic exactly once.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "par-fused")]
+#[doc(hidden)]
+pub mod par_fused;
+
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
@@ -605,11 +609,15 @@ fn pooled(
     }
 }
 
+#[cfg(feature = "par-fused")]
+pub(crate) use par_fused::Lent;
+
 /// The pool over owned input, driven by its consumer a block at a time (`BzReader::
 /// parallel_slice`): `workers` threads decode whole blocks ahead of the chain, as `pooled`'s
 /// do, and the caller's thread follows the chain, in `next`, as it reads. A block is lent
 /// until the next one is asked for, then its buffer goes back to the workers. Dropping it
 /// stops the workers and waits for them (each finishes at most the block it is on).
+#[cfg(not(feature = "par-fused"))]
 pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     pool: std::sync::Arc<Pool<D>>,
     workers: Vec<std::thread::JoinHandle<()>>,
@@ -622,6 +630,7 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     fell_back: bool,
 }
 
+#[cfg(not(feature = "par-fused"))]
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     /// The pool on `workers` workers (at least one) over `data`, started
     pub(crate) fn new(data: D, workers: usize) -> Self {
@@ -698,6 +707,7 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
     }
 }
 
+#[cfg(not(feature = "par-fused"))]
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Drop for Lent<D> {
     fn drop(&mut self) {
         self.stop();
