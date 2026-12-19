@@ -1,0 +1,10 @@
+id = "core-projector"
+holder = "claude-code"
+instance = "b61afcac8f64b9d6"
+session = "481a2642d09f"
+claimed_at = "2026-12-19T11:46:48+00:00"
+expires = "2026-12-19T19:46:48+00:00"
+owned_paths = ["research/projectors/", "research/explorations/core-projector/", "docs/journal/2026-12-19-core-projector.md"]
+mechanisms = ["core-projector"]
+base = "47b4dd2d91f85780c16e4b7a7cd4d4f1c147a1b3"
+released = false
