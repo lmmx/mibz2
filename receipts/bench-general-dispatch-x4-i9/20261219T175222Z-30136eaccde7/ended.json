@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7",
+ "ended_at": "2026-12-19T20:47:45Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-general-dispatch-x4-i9-20261219T203549Z.log",
+ "outcome": "passed",
+ "pin": "30136eaccde7646a3f9410d0d0eafad3936e3a7b",
+ "recipe": "bench-general-dispatch-x4-i9",
+ "schema": 1,
+ "started_at": "2026-12-19T17:52:22Z"
+}
