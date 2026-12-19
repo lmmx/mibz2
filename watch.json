@@ -1,7 +1,7 @@
 {
- "at": "2026-12-19T20:58:43+00:00",
+ "at": "2026-12-19T21:44:09+00:00",
  "blocked": [],
- "default_head": "db1204f5731001fdbe2be1d152a77f45d03e264c",
+ "default_head": "1bc7994bbf8d980a720881b25e911754998373e9",
  "rows": [
   {
    "gate": "",
@@ -68,18 +68,6 @@
    "outcome": "done",
    "pin": "30136eaccde7646a3f9410d0d0eafad3936e3a7b",
    "recipe": "bench-general-dispatch-x4-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
-   "pin": "65c6354c7317c8170c40306a6439dc8e992c4582",
-   "recipe": "bench-v6-in-context-i9"
-  },
-  {
-   "gate": "row-fields",
-   "outcome": "refused",
-   "pin": "a736fc3105f045d0b902542cc90d775846b7c2d4",
-   "recipe": "bench-par-fused-i9"
   }
  ],
  "version": 1
