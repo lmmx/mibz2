@@ -70,7 +70,7 @@ row, no receipt). Reconciling #3635 with master (claim `cpu-identity-free-dispat
 three things, all before data, none of them the question or the decision rule:
 
 - **Pin.** The code is now #3635 merged onto master `d9b58c32` (0.5.33 tagged, and the 91
-  commits since), so the candidate is `{C[:8]}`, the merge plus this correction's `child.sh`.
+  commits since), so the candidate is `1fba9400`, the merge plus this correction's `child.sh`.
   Measuring `5004c300` would have measured code that does not merge.
 - **Master.** The master arms build `d9b58c32`, the candidate's first parent, in place of the
   0.5.33 candidate `c85b6d2c`: rule 2 then compares the dispatch change alone, not the dispatch

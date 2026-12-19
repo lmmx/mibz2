@@ -1,5 +1,5 @@
 //! No production decision in the library may depend on the CPU's vendor, family, model or
-//! name (owner direction, 17 December 2026; docs/team/decisions.md). The dispatch reads
+//! name (owner direction, 17 December 2026; docs/journal/decisions.md). The dispatch reads
 //! general properties alone: the instruction sets, physical cores, cache size, affinity,
 //! quota and the input. These tests fail if identity returns: a read of `/proc/cpuinfo` or
 //! of the CPUID leaves outside the instruction-set checks, a vendor, family, model or name
