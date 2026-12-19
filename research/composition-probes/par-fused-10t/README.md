@@ -76,3 +76,63 @@ On bundle return:
    - `P6` and `T5` inside `spell_settle`;
    - `pass1` zero-fill removal (`−23%` of `pass1`);
    - Combined stack (`V6b + P6 + pass1 zero-fill removal`).
+
+## 5. Formal i9 Readback (`run-20261219T211146Z`)
+
+- **Attempt:** `bench-par-fused-i9/20261219T211141Z-a736fc3105f0` (pin `a736fc3105f045d0b902542cc90d775846b7c2d4`, baseline `7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed`, PR `#3762`, i9-10900K `powersave`, `Cpus_allowed_list: 0-19`).
+- **Evidence bundle:** `origin/evidence` commit `fb1a3524d573d11164a16eabcf87e7c077841068`, `par-fused-i9/run-20261219T211146Z.tar.gz`, SHA-256 `a444164d1f63ccce8b68364a63d384d548bb9f1b29d30cffa5352bc143bb567e` (verified against `.sha256` sidecar and receipt `evidence.json`).
+- **Offline `readback_plan.py` reproduction:** `python3 research/composition-probes/par-fused-10t/readback_plan.py <bundle>` reproduces `report.md`, `summary.tsv`, and `outcome.txt` byte-for-byte.
+- **Exactness:** 10/10 build × mode pre-timing exactness checks plus reference `10t_stream` base produce identical 838,800,784-byte output SHA-256 `02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`; all 120 timed A/B rows (`12 rounds × 5 modes × 2 builds`) emit `838,800,784` bytes.
+- **Stage accounting (`stage_cyc / decode_only_perf_stat`):**
+  - `default`: `10t_par_fused` `1.0236` (`5.294B / 5.172B`), `10t_stream` `1.0074`, `10t_direct` `1.0449`.
+  - `jcc32`: `10t_par_fused` `1.0077` (`5.288B / 5.248B`), `10t_stream` `0.9604`, `10t_direct` `1.0406`.
+
+### Paired A/B Results on Wikidata ×4 (10T unpinned, 12 interleaved rounds)
+
+| Build | Mode | Wall med (ms) | Wall min (ms) | GB/s (med) | CPU (ms) | Sys (ms) | minflt | RSS (MiB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `default` | `10t_stream` | 150.13 | 149.39 | 5.59 | 1040.0 | 30.0 | 13,205 | 98.8 |
+| `default` | `10t_direct` | 182.53 | 178.63 | 4.60 | 1410.0 | 280.0 | 218,351 | 899.8 |
+| `default` | `10t_inmem` | 124.45 | 123.05 | 6.74 | 1060.0 | 20.0 | 12,331 | 140.3 |
+| `default` | **`10t_par_fused`** | **109.08** | **108.52** | **7.69** | 1050.0 | 20.0 | 10,003 | **86.2** |
+| `default` | **`10t_par_fused_inmem`** | **113.03** | **112.48** | **7.42** | 1060.0 | 20.0 | 10,143 | 131.7 |
+| `jcc32` | `10t_stream` | 150.83 | 149.91 | 5.56 | 1040.0 | 25.0 | 13,179 | 98.1 |
+| `jcc32` | `10t_direct` | 181.80 | 175.52 | 4.61 | 1420.0 | 270.0 | 218,501 | 900.5 |
+| `jcc32` | `10t_inmem` | 124.21 | 123.20 | 6.75 | 1060.0 | 30.0 | 12,327 | 140.2 |
+| `jcc32` | **`10t_par_fused`** | **109.46** | **108.95** | **7.66** | 1060.0 | 20.0 | 9,896 | **85.4** |
+| `jcc32` | **`10t_par_fused_inmem`** | **113.71** | **112.95** | **7.38** | 1065.0 | 20.0 | 9,969 | 131.2 |
+
+### Paired Geometric-Mean Ratios (`[95% t-CI]`, `N = 12`)
+
+| Comparison | `default` wall ratio | `default` CPU / RSS | `jcc32` wall ratio | `jcc32` CPU / RSS |
+|---|---|---|---|---|
+| `10t_par_fused` vs `10t_stream` | **0.7232** `[0.7164, 0.7301]` | 1.0096 / **0.8716** | **0.7264** `[0.7204, 0.7325]` | 1.0096 / **0.8675** |
+| `10t_par_fused` vs `10t_direct` | **0.5966** `[0.5912, 0.6021]` | 0.7447 / **0.0958** | **0.6065** `[0.5997, 0.6134]` | 0.7456 / **0.0949** |
+| `10t_par_fused` vs `10t_inmem` | **0.8790** `[0.8754, 0.8827]` | 0.9906 / **0.6156** | **0.8838** `[0.8764, 0.8913]` | 0.9953 / **0.6099** |
+| `10t_par_fused_inmem` vs `10t_stream` | **0.7542** `[0.7413, 0.7673]` | 1.0192 / 1.3276 | **0.7588** `[0.7509, 0.7668]` | 1.0192 / 1.3368 |
+| `10t_par_fused_inmem` vs `10t_inmem` | **0.9167** `[0.9036, 0.9300]` | 1.0000 / **0.9393** | **0.9232** `[0.9117, 0.9349]` | 1.0047 / **0.9365** |
+
+### Verdict vs Frozen Prediction (`plan.py`)
+
+- **`default`:** predicted `105.81–110.04 ms` (`7.62–7.93 GB/s`, ratio `0.7382×`); measured **`109.08 ms`** (**`7.69 GB/s`**, ratio **`0.7266×`**, `eff = 1.0088`, `κ = 0.1009`). Error `-0.87%` vs 1.04× wall (`-1.16 pp` on ratio) → **`MATCH_WITHIN_2PP`**.
+- **`jcc32`:** predicted `106.06–110.30 ms` (`7.60–7.91 GB/s`, ratio `0.7384×`); measured **`109.46 ms`** (**`7.66 GB/s`**, ratio **`0.7257×`**, `eff = 1.0134`, `κ = 0.1013`). Error `-0.76%` vs 1.04× wall (`-1.27 pp` on ratio) → **`MATCH_WITHIN_2PP`**.
+- **Top stage residuals (`default`, measured − predicted CPU):** `other_overhead` `-15.81 ms`, `pass1` `+11.34 ms`, `spell_settle` `+10.05 ms`, `wiring` `+7.23 ms`, `mtf_rle2` `+6.31 ms`, `chase_or_walk` `+4.55 ms`, offset by tighter tail/sync factor (`eff = 1.009` vs `1.040`, `-3.37 ms` wall). `jcc32` shows the same pattern (`other_overhead` `-15.88 ms`, `pass1` `+12.86 ms`, `spell_settle` `+10.38 ms`, `eff = 1.013`).
+
+### Re-Predicted Worker Levers Under Measured `10t_par_fused` (`κ = 0.101`)
+
+Because `10t_par_fused` removes the serial scanner bottleneck (`κ` moves from `0` in `10t_stream` to `0.101`), worker-side improvements now translate directly into 10-core wall time:
+
+| Lever | `default` Pred (ms / GB/s) | `default` Δ wall | `jcc32` Pred (ms / GB/s) | `jcc32` Δ wall |
+|---|---|---|---|---|
+| `V6b` (direct link stores) | 107.40 ms / **7.81 GB/s** | -1.68 ms (-1.54%) | 107.77 ms / **7.78 GB/s** | -1.69 ms (-1.55%) |
+| `V6c` (V6b + hoisted asserts ceiling) | 106.55 ms / **7.87 GB/s** | -2.53 ms (-2.32%) | 106.91 ms / **7.85 GB/s** | -2.55 ms (-2.33%) |
+| `P6` (2× in-loop + AVX2 LONG in `spell_settle`) | 106.53 ms / **7.87 GB/s** | -2.56 ms (-2.34%) | 107.58 ms / **7.80 GB/s** | -1.88 ms (-1.72%) |
+| `T5` (outlined LONG + AVX2 in `spell_settle`) | 107.46 ms / **7.81 GB/s** | -1.62 ms (-1.49%) | 107.70 ms / **7.79 GB/s** | -1.76 ms (-1.61%) |
+| `pass1` zero-fill removal (-23% `pass1`) | 105.98 ms / **7.91 GB/s** | -3.10 ms (-2.84%) | 106.28 ms / **7.89 GB/s** | -3.18 ms (-2.90%) |
+| Combined `V6b + P6 + pass1 zero-fill` | 101.74 ms / **8.24 GB/s** | -7.34 ms (-6.73%) | 102.71 ms / **8.17 GB/s** | -6.75 ms (-6.17%) |
+| Combined `V6c + P6 + pass1 zero-fill` | 100.90 ms / **8.31 GB/s** | -8.18 ms (-7.50%) | 101.86 ms / **8.24 GB/s** | -7.60 ms (-6.95%) |
+
+### Next Step
+
+Establish production breadth per `docs/team/PERFORMANCE-POLICY.md` across `text`, `runs`, `pattern`, `wikidata` (×1 and ×4), and thread counts (including 4 and 6 cores and low-thread paths), verifying RSS, exact output, and malformed-input error parity before switching the production default parallel in-memory and `decode_into` paths.
+
