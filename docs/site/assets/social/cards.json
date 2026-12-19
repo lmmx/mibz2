@@ -552,6 +552,13 @@
     "section": " · Research blog",
     "title": "What a performance interface has done for idea generation"
   },
+  "assets/social/blog-2026-12-19-proving-what-unsafe-rust-takes-on-trust.png": {
+    "description": "A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable.",
+    "foot": "lmmx.github.io/mibz2 · 19 December 2026",
+    "kind": "progress",
+    "section": " · Research blog",
+    "title": "Proving what unsafe Rust takes on trust"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
