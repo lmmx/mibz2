@@ -1,0 +1,20 @@
+/tmp/hlc/wikidata.dump: 431 blocks, 24978868 symbols; exact: A,V1,V2,V3,V4,V5,V6
+/tmp/hlc/text.dump: 52 blocks, 18443704 symbols; exact: A,V1,V2,V3,V4,V5,V6
+## /tmp/hlc/wikidata.dump (431 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	50.458	1.0000	1.000	1.000
+V1	50.480	0.9976	0.928	1.030
+V2	49.965	0.9876	0.877	1.049
+V3	50.103	0.9917	0.901	1.069
+V4	49.453	0.9871	0.899	1.044
+V5	50.673	0.9895	0.874	1.072
+V6	50.641	0.9868	0.882	1.082
+## /tmp/hlc/text.dump (52 blocks, 15 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	36.325	1.0000	1.000	1.000
+V1	35.885	0.9889	0.945	1.005
+V2	36.003	0.9948	0.962	1.007
+V3	35.660	0.9815	0.931	1.049
+V4	35.821	0.9835	0.926	1.021
+V5	36.184	0.9980	0.939	1.102
+V6	36.094	0.9962	0.942	1.036

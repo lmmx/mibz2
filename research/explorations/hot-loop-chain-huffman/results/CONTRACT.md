@@ -16,3 +16,13 @@
   (0.970: the 5-round pilots showed per-round arm/A ranges of about +-3-5%.)
 - Whole-decode translation for a keeper: Huffman is 12% of i9 single-thread decode
   (17 December profile); a step gain g translates to about 0.12 g at 1T.
+
+## Addendum (written after the V1-V6 15-round runs, before V7-V9's)
+
+V7-V9 were written after the cost model (`cost-model-wikidata.txt`) priced each coalesced run
+at about 43-59 ns on Wikidata. They are judged by the same rule as V1-V6 (15 rounds, both
+builds, KEEP iff Wikidata <= 0.970 and text <= 1.000 in both), with one exactness change:
+their refill schedule differs from A's, so the end reader state is compared as bit position
+plus the live bits both hold (`same_bits`), not `pos`/`live`; symbols, `256` positions and
+result are compared exactly as before. Their batch stack references are reported from the
+dynamic audit; the spill clause applies to their fast batch.

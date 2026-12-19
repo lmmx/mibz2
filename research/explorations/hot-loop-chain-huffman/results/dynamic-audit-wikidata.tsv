@@ -1,0 +1,8 @@
+arm	Ir_per_sym	rsp_refs_per_sym	rsp_stores_per_sym	hot_batch_iters_per_pass	hot_batch_insns	hot_batch_rsp_refs	hot_batch_rsp_instrs
+A	10.613	0.6563	0.2234	2800312	80	3	mov    QWORD PTR [rsp+0x70],r15; mov    rax,QWORD PTR [rsp+0x70]; cmp    rbx,QWORD PTR [rsp+0x90]
+V1	10.583	0.8834	0.3377	2800312	80	5	mov    rsi,QWORD PTR [rsp+0x50]; mov    QWORD PTR [rsp+0x60],r12; mov    QWORD PTR [rsp+0x50],rsi; add    rbx,QWORD PTR [rsp+0x60]; cmp    rbx,QWORD PTR [rsp+0x80]
+V2	11.653	1.3767	0.3431	2800312	89	9	mov    QWORD PTR [rsp+0x8],rdi; mov    eax,DWORD PTR [rsp+0x5c]; mov    rcx,QWORD PTR [rsp+0x50]; mov    rsi,QWORD PTR [rsp+0x50]; mov    QWORD PTR [rsp+0x78],r14; mov    rax,QWORD PTR [rsp+0x50]; mov    rdi,QWORD PTR [rsp+0x8]; add    rbx,QWORD PTR [rsp+0x78]; cmp    rbx,QWORD PTR [rsp+0x98]
+V3	11.537	0.7696	0.2234	2800312	88	4	mov    QWORD PTR [rsp+0x70],r13; mov    rax,QWORD PTR [rsp+0x70]; mov    r11,QWORD PTR [rsp+0x50]; cmp    r15,QWORD PTR [rsp+0x98]
+V4	11.512	0.9143	0.1127	2800312	88	5	mov    eax,DWORD PTR [rsp+0x4c]; cmp    r8,QWORD PTR [rsp+0x80]; mov    rax,QWORD PTR [rsp+0x40]; mov    r13,QWORD PTR [rsp+0x50]; cmp    r15,QWORD PTR [rsp+0x60]
+V5	11.485	0.7678	0.1226	2800312	87	4	mov    eax,DWORD PTR [rsp+0x64]; cmp    r11,QWORD PTR [rsp+0x98]; mov    r13,QWORD PTR [rsp+0x78]; cmp    r15,QWORD PTR [rsp+0x90]
+V6	10.226	0.4527	0.1119	2800312	76	1	cmp    rbx,QWORD PTR [rsp+0x80]

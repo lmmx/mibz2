@@ -1,0 +1,14 @@
+Arm A, Wikidata x4 (431 blocks, 24,978,868 symbols), per pass, from Callgrind --dump-instr
+decode_run root-LUT lookups (all paths): 12013766
+  in the 4-step multi-symbol batch: 11200925 (93.2%)
+  elsewhere (single-symbol 5-step batch, run tails, slow entries): 812841 (6.8%)
+batches per pass: 2800312  symbols per root lookup: 2.08
+kernel Ir per pass: 265097963  in the hot batch: 223002277 (84.1%)
+  lookup site 0x1fbd0 2800312 hot
+  lookup site 0x1fbfc 2800263 hot
+  lookup site 0x1fc29 2800210 hot
+  lookup site 0x1fc5a 2800140 hot
+  lookup site 0x20b07 545752 
+  lookup site 0x20217 163321 
+  lookup site 0x219cb 95366 
+  lookup site 0x2035c 1723 

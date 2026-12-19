@@ -1,0 +1,5 @@
+Per-block minimum of 9 repetitions, Wikidata x4 431 blocks; least squares t = a*symbols + b*runs + c
+A: 1.054 ns/symbol, 59.1 ns/run, -1021 ns/block, R2 0.995; sum of block minima 37.05 ms; runs share 30.1%
+V6: 1.132 ns/symbol, 50.5 ns/run, -819 ns/block, R2 0.995; sum of block minima 37.46 ms; runs share 25.5%
+V7: 1.385 ns/symbol, 33.7 ns/run, -748 ns/block, R2 0.996; sum of block minima 40.65 ms; runs share 15.7%
+V8: 1.337 ns/symbol, 33.4 ns/run, -775 ns/block, R2 0.995; sum of block minima 39.38 ms; runs share 16.0%

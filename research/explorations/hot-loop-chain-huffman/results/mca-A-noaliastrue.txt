@@ -1,0 +1,277 @@
+Iterations:        100
+Instructions:      7200
+Total Cycles:      3261
+Total uOps:        7400
+
+Dispatch Width:    6
+uOps Per Cycle:    2.27
+IPC:               2.21
+Block RThroughput: 12.3
+
+
+Cycles with backend pressure increase [ 98.74% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 18.22% ]
+  - SKLPort0  [ 15.21% ]
+  - SKLPort1  [ 10.64% ]
+  - SKLPort5  [ 10.64% ]
+  - SKLPort6  [ 15.21% ]
+  Data Dependencies:      [ 95.65% ]
+  - Register Dependencies [ 95.65% ]
+  - Memory Dependencies   [ 0.00% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 61.   shlx	r14, rax, r15
+ |
+ |    < loop carried > 
+ |
+ |      0.    mov	rcx, rsi
+ |      1.    lea	rsi, [r12 + 20]
+ |      2.    cmp	rsi, 1043
+ |      3.    lea	r15, [r8 + r12]
+ +----> 4.    mov	rax, r14                          ## REGISTER dependency:  r14
+ +----> 5.    shr	rax, 54                           ## REGISTER dependency:  rax
+ +----> 6.    mov	edx, dword ptr [r11 + 4*rax]      ## REGISTER dependency:  rax
+ |      7.    mov	ebx, edx
+ |      8.    shr	ebx, 30
+ +----> 9.    shlx	rbp, r14, rdx                     ## REGISTER dependency:  edx
+ |      10.   mov	eax, edx
+ |      11.   and	eax, 15
+ |      12.   sub	r13d, eax
+ |      13.   shr	edx, 6
+ |      14.   mov	dword ptr [r15], edx
+ |      15.   mov	rsi, rcx
+ +----> 16.   mov	rax, rbp                          ## REGISTER dependency:  rbp
+ +----> 17.   shr	rax, 54                           ## REGISTER dependency:  rax
+ +----> 18.   mov	edx, dword ptr [r11 + 4*rax]      ## REGISTER dependency:  rax
+ |      19.   mov	eax, edx
+ |      20.   shr	eax, 30
+ +----> 21.   shlx	rbp, rbp, rdx                     ## REGISTER dependency:  edx
+ |      22.   mov	ecx, edx
+ |      23.   and	ecx, 15
+ |      24.   sub	r13d, ecx
+ |      25.   shr	edx, 6
+ |      26.   mov	dword ptr [r15 + rbx], edx
+ |      27.   add	rbx, rax
+ +----> 28.   mov	rax, rbp                          ## REGISTER dependency:  rbp
+ +----> 29.   shr	rax, 54                           ## REGISTER dependency:  rax
+ +----> 30.   mov	edx, dword ptr [r11 + 4*rax]      ## REGISTER dependency:  rax
+ |      31.   mov	r14d, edx
+ |      32.   shr	r14d, 30
+ |      33.   mov	qword ptr [rsp + 112], r15
+ +----> 34.   shlx	rbp, rbp, rdx                     ## REGISTER dependency:  edx
+ |      35.   mov	eax, edx
+ |      36.   and	eax, 15
+ |      37.   sub	r13d, eax
+ |      38.   shr	edx, 6
+ |      39.   mov	dword ptr [r15 + rbx], edx
+ +----> 40.   mov	rax, rbp                          ## REGISTER dependency:  rbp
+ +----> 41.   shr	rax, 54                           ## REGISTER dependency:  rax
+ +----> 42.   mov	r15d, dword ptr [r11 + 4*rax]     ## REGISTER dependency:  rax
+ |      43.   cmp	rsi, -9
+ |      44.   lea	rax, [rsi + 8]
+ |      45.   cmp	rax, r10
+ |      46.   mov	rax, qword ptr [r9 + rsi]
+ |      47.   bswap	rax
+ |      48.   shrx	rax, rax, r13
+ |      49.   or	rax, rbp
+ |      50.   mov	ecx, 63
+ |      51.   sub	ecx, r13d
+ |      52.   mov	edx, ecx
+ |      53.   shr	edx, 3
+ |      54.   add	rsi, rdx
+ |      55.   and	ecx, 4294967288
+ |      56.   add	ecx, r13d
+ |      57.   mov	r13d, ecx
+ |      58.   add	rbx, r14
+ |      59.   mov	ecx, r15d
+ |      60.   shr	ecx, 30
+ |      61.   shlx	r14, rax, r15
+ +----> 62.   mov	eax, r15d                         ## REGISTER dependency:  r15d
+ +----> 63.   and	eax, 15                           ## REGISTER dependency:  eax
+ +----> 64.   sub	r13d, eax                         ## REGISTER dependency:  eax
+ +----> 65.   shr	r15d, 6                           ## RESOURCE interference:  SKLPort0 [ probability: 50% ]
+ |      66.   mov	rax, qword ptr [rsp + 112]
+ +----> 67.   mov	dword ptr [rax + rbx], r15d       ## REGISTER dependency:  r15d
+        68.   add	rbx, r12
+        69.   add	rbx, rcx
+        70.   mov	r12, rbx
+        71.   cmp	rbx, qword ptr [rsp + 144]
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.25                        mov	rcx, rsi
+ 1      1     0.50                        lea	rsi, [r12 + 20]
+ 1      1     0.25                        cmp	rsi, 1043
+ 1      1     0.50                        lea	r15, [r8 + r12]
+ 1      1     0.25                        mov	rax, r14
+ 1      1     0.50                        shr	rax, 54
+ 1      5     0.50    *                   mov	edx, dword ptr [r11 + 4*rax]
+ 1      1     0.25                        mov	ebx, edx
+ 1      1     0.50                        shr	ebx, 30
+ 1      1     0.50                        shlx	rbp, r14, rdx
+ 1      1     0.25                        mov	eax, edx
+ 1      1     0.25                        and	eax, 15
+ 1      1     0.25                        sub	r13d, eax
+ 1      1     0.50                        shr	edx, 6
+ 1      1     1.00           *            mov	dword ptr [r15], edx
+ 1      1     0.25                        mov	rsi, rcx
+ 1      1     0.25                        mov	rax, rbp
+ 1      1     0.50                        shr	rax, 54
+ 1      5     0.50    *                   mov	edx, dword ptr [r11 + 4*rax]
+ 1      1     0.25                        mov	eax, edx
+ 1      1     0.50                        shr	eax, 30
+ 1      1     0.50                        shlx	rbp, rbp, rdx
+ 1      1     0.25                        mov	ecx, edx
+ 1      1     0.25                        and	ecx, 15
+ 1      1     0.25                        sub	r13d, ecx
+ 1      1     0.50                        shr	edx, 6
+ 1      1     1.00           *            mov	dword ptr [r15 + rbx], edx
+ 1      1     0.25                        add	rbx, rax
+ 1      1     0.25                        mov	rax, rbp
+ 1      1     0.50                        shr	rax, 54
+ 1      5     0.50    *                   mov	edx, dword ptr [r11 + 4*rax]
+ 1      1     0.25                        mov	r14d, edx
+ 1      1     0.50                        shr	r14d, 30
+ 1      1     1.00           *            mov	qword ptr [rsp + 112], r15
+ 1      1     0.50                        shlx	rbp, rbp, rdx
+ 1      1     0.25                        mov	eax, edx
+ 1      1     0.25                        and	eax, 15
+ 1      1     0.25                        sub	r13d, eax
+ 1      1     0.50                        shr	edx, 6
+ 1      1     1.00           *            mov	dword ptr [r15 + rbx], edx
+ 1      1     0.25                        mov	rax, rbp
+ 1      1     0.50                        shr	rax, 54
+ 1      5     0.50    *                   mov	r15d, dword ptr [r11 + 4*rax]
+ 1      1     0.25                        cmp	rsi, -9
+ 1      1     0.50                        lea	rax, [rsi + 8]
+ 1      1     0.25                        cmp	rax, r10
+ 1      5     0.50    *                   mov	rax, qword ptr [r9 + rsi]
+ 2      2     0.50                        bswap	rax
+ 1      1     0.50                        shrx	rax, rax, r13
+ 1      1     0.25                        or	rax, rbp
+ 1      1     0.25                        mov	ecx, 63
+ 1      1     0.25                        sub	ecx, r13d
+ 1      1     0.25                        mov	edx, ecx
+ 1      1     0.50                        shr	edx, 3
+ 1      1     0.25                        add	rsi, rdx
+ 1      1     0.25                        and	ecx, 4294967288
+ 1      1     0.25                        add	ecx, r13d
+ 1      1     0.25                        mov	r13d, ecx
+ 1      1     0.25                        add	rbx, r14
+ 1      1     0.25                        mov	ecx, r15d
+ 1      1     0.50                        shr	ecx, 30
+ 1      1     0.50                        shlx	r14, rax, r15
+ 1      1     0.25                        mov	eax, r15d
+ 1      1     0.25                        and	eax, 15
+ 1      1     0.25                        sub	r13d, eax
+ 1      1     0.50                        shr	r15d, 6
+ 1      5     0.50    *                   mov	rax, qword ptr [rsp + 112]
+ 1      1     1.00           *            mov	dword ptr [rax + rbx], r15d
+ 1      1     0.25                        add	rbx, r12
+ 1      1     0.25                        add	rbx, rcx
+ 1      1     0.25                        mov	r12, rbx
+ 2      6     0.50    *                   cmp	rbx, qword ptr [rsp + 144]
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     15.50  15.49  4.00   4.00   5.00   15.50  15.51  4.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -     0.50    -      -      -      -     0.50    -     mov	rcx, rsi
+ -      -      -     0.99    -      -      -     0.01    -      -     lea	rsi, [r12 + 20]
+ -      -      -      -      -      -      -      -     1.00    -     cmp	rsi, 1043
+ -      -      -     0.01    -      -      -     0.99    -      -     lea	r15, [r8 + r12]
+ -      -     0.01   0.49    -      -      -     0.50    -      -     mov	rax, r14
+ -      -     0.01    -      -      -      -      -     0.99    -     shr	rax, 54
+ -      -      -      -     0.99   0.01    -      -      -      -     mov	edx, dword ptr [r11 + 4*rax]
+ -      -     0.49   0.01    -      -      -      -     0.50    -     mov	ebx, edx
+ -      -     0.49    -      -      -      -      -     0.51    -     shr	ebx, 30
+ -      -     0.50    -      -      -      -      -     0.50    -     shlx	rbp, r14, rdx
+ -      -      -     0.50    -      -      -     0.50    -      -     mov	eax, edx
+ -      -      -     0.50    -      -      -     0.50    -      -     and	eax, 15
+ -      -      -     0.49    -      -      -      -     0.51    -     sub	r13d, eax
+ -      -     0.51    -      -      -      -      -     0.49    -     shr	edx, 6
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	dword ptr [r15], edx
+ -      -      -     0.50    -      -      -     0.01   0.49    -     mov	rsi, rcx
+ -      -      -     0.50    -      -      -     0.50    -      -     mov	rax, rbp
+ -      -     1.00    -      -      -      -      -      -      -     shr	rax, 54
+ -      -      -      -     0.99   0.01    -      -      -      -     mov	edx, dword ptr [r11 + 4*rax]
+ -      -      -      -      -      -      -     0.51   0.49    -     mov	eax, edx
+ -      -      -      -      -      -      -      -     1.00    -     shr	eax, 30
+ -      -     0.49    -      -      -      -      -     0.51    -     shlx	rbp, rbp, rdx
+ -      -      -     0.51    -      -      -     0.49    -      -     mov	ecx, edx
+ -      -      -     0.49    -      -      -     0.51    -      -     and	ecx, 15
+ -      -     0.01   0.49    -      -      -     0.50    -      -     sub	r13d, ecx
+ -      -     1.00    -      -      -      -      -      -      -     shr	edx, 6
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	dword ptr [r15 + rbx], edx
+ -      -      -     0.50    -      -      -      -     0.50    -     add	rbx, rax
+ -      -      -     0.51    -      -      -     0.49    -      -     mov	rax, rbp
+ -      -     1.00    -      -      -      -      -      -      -     shr	rax, 54
+ -      -      -      -      -     1.00    -      -      -      -     mov	edx, dword ptr [r11 + 4*rax]
+ -      -      -      -      -      -      -     0.50   0.50    -     mov	r14d, edx
+ -      -      -      -      -      -      -      -     1.00    -     shr	r14d, 30
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	qword ptr [rsp + 112], r15
+ -      -     0.50    -      -      -      -      -     0.50    -     shlx	rbp, rbp, rdx
+ -      -      -     0.50    -      -      -     0.50    -      -     mov	eax, edx
+ -      -      -     0.50    -      -      -     0.50    -      -     and	eax, 15
+ -      -      -     0.50    -      -      -     0.50    -      -     sub	r13d, eax
+ -      -     1.00    -      -      -      -      -      -      -     shr	edx, 6
+ -      -      -      -     0.01   0.99   1.00    -      -      -     mov	dword ptr [r15 + rbx], edx
+ -      -      -     0.50    -      -      -     0.50    -      -     mov	rax, rbp
+ -      -     0.50    -      -      -      -      -     0.50    -     shr	rax, 54
+ -      -      -      -     0.99   0.01    -      -      -      -     mov	r15d, dword ptr [r11 + 4*rax]
+ -      -     0.01   0.99    -      -      -      -      -      -     cmp	rsi, -9
+ -      -      -     0.01    -      -      -     0.99    -      -     lea	rax, [rsi + 8]
+ -      -     0.99    -      -      -      -      -     0.01    -     cmp	rax, r10
+ -      -      -      -     0.51   0.49    -      -      -      -     mov	rax, qword ptr [r9 + rsi]
+ -      -     0.51   0.50    -      -      -     0.50   0.49    -     bswap	rax
+ -      -     0.50    -      -      -      -      -     0.50    -     shrx	rax, rax, r13
+ -      -     0.50    -      -      -      -     0.50    -      -     or	rax, rbp
+ -      -     0.49   0.50    -      -      -     0.01    -      -     mov	ecx, 63
+ -      -      -     0.50    -      -      -     0.50    -      -     sub	ecx, r13d
+ -      -      -     0.50    -      -      -      -     0.50    -     mov	edx, ecx
+ -      -     0.50    -      -      -      -      -     0.50    -     shr	edx, 3
+ -      -      -     0.50    -      -      -      -     0.50    -     add	rsi, rdx
+ -      -     0.50    -      -      -      -     0.50    -      -     and	ecx, 4294967288
+ -      -      -     0.50    -      -      -     0.50    -      -     add	ecx, r13d
+ -      -     0.50    -      -      -      -     0.50    -      -     mov	r13d, ecx
+ -      -      -     0.50    -      -      -     0.50    -      -     add	rbx, r14
+ -      -     0.50    -      -      -      -     0.49   0.01    -     mov	ecx, r15d
+ -      -     0.99    -      -      -      -      -     0.01    -     shr	ecx, 30
+ -      -     0.50    -      -      -      -      -     0.50    -     shlx	r14, rax, r15
+ -      -      -     0.49    -      -      -     0.51    -      -     mov	eax, r15d
+ -      -      -     0.01    -      -      -     0.49   0.50    -     and	eax, 15
+ -      -     0.50    -      -      -      -     0.50    -      -     sub	r13d, eax
+ -      -     0.01    -      -      -      -      -     0.99    -     shr	r15d, 6
+ -      -      -      -     0.01   0.99    -      -      -      -     mov	rax, qword ptr [rsp + 112]
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	dword ptr [rax + rbx], r15d
+ -      -      -     0.50    -      -      -      -     0.50    -     add	rbx, r12
+ -      -      -     0.50    -      -      -     0.50    -      -     add	rbx, rcx
+ -      -     0.50    -      -      -      -     0.50    -      -     mov	r12, rbx
+ -      -     0.49   0.50   0.50   0.50    -      -     0.01    -     cmp	rbx, qword ptr [rsp + 144]

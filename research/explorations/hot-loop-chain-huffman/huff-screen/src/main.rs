@@ -171,8 +171,8 @@ macro_rules! arms {
                 }
             )*
         }
-        pub(crate) const ARMS: &[&str] = &[$($label),*];
-        fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
+        pub(crate) const ARMS: &[&str] = &[$($label,)* "V7", "V8", "V9"];
+        fn run_arm_gen(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
             match arm {
                 $($label => unsafe { drivers::$modname::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) },)*
                 _ => panic!("unknown arm {arm}"),
@@ -189,6 +189,71 @@ arms! {
     "V4" => v4::kernel,
     "V5" => v5::kernel,
     "V6" => v6::kernel,
+}
+
+/// V7: the whole-block pipeline, A's driver where it declines (overrun reachable)
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn v7_run(
+    b: &Block,
+    chunk: &mut [u8; CHUNK_LEN],
+    patches: &mut Patches,
+    syms: &mut SymBuf,
+) -> (Result<(), ErrorKind>, Reg) {
+    match variants::v7::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
+        Some(out) => out,
+        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
+    }
+}
+
+/// V8: as V7, boundary inline
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn v8_run(
+    b: &Block,
+    chunk: &mut [u8; CHUNK_LEN],
+    patches: &mut Patches,
+    syms: &mut SymBuf,
+) -> (Result<(), ErrorKind>, Reg) {
+    match variants::v8::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
+        Some(out) => out,
+        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
+    }
+}
+
+/// V9: as V8, boundary test per batch
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn v9_run(
+    b: &Block,
+    chunk: &mut [u8; CHUNK_LEN],
+    patches: &mut Patches,
+    syms: &mut SymBuf,
+) -> (Result<(), ErrorKind>, Reg) {
+    match variants::v9::run_block(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms) {
+        Some(out) => out,
+        None => drivers::a::run(&b.tables, &b.runs, b.r0, &b.data, chunk, patches, syms),
+    }
+}
+
+fn run_arm(arm: &str, b: &Block, chunk: &mut [u8; CHUNK_LEN], patches: &mut Patches, syms: &mut SymBuf) -> (Result<(), ErrorKind>, Reg) {
+    if arm == "V9" {
+        return unsafe { v9_run(b, chunk, patches, syms) };
+    }
+    if arm == "V8" {
+        return unsafe { v8_run(b, chunk, patches, syms) };
+    }
+    if arm == "V7" {
+        return unsafe { v7_run(b, chunk, patches, syms) };
+    }
+    run_arm_gen(arm, b, chunk, patches, syms)
+}
+
+/// Same bit position and the same next bits (the live bits both hold), whatever the refill
+/// schedule (V7's exactness test)
+fn same_bits(x: &Reg, y: &Reg) -> bool {
+    let n = x.live.min(y.live);
+    x.bit_pos() == y.bit_pos() && (n == 0 || (x.buf >> (64 - n)) == (y.buf >> (64 - n)))
 }
 
 fn same_reg(x: &Reg, y: &Reg) -> bool {
@@ -231,13 +296,37 @@ fn main() {
                 syms.bytes.clear();
                 syms.pos256.clear();
                 let (res, r) = run_arm(arm, b, &mut chunk, &mut patches, &mut syms);
+                let reg_ok = if matches!(*arm, "V7" | "V8" | "V9") { same_bits(&r, rr) } else { same_reg(&r, rr) };
                 assert!(
-                    syms == *rs && res == *rres && same_reg(&r, rr),
+                    syms == *rs && res == *rres && reg_ok,
                     "{name}: arm {arm} NOT EXACT"
                 );
             }
         }
         eprintln!("{name}: {} blocks, {n_syms} symbols; exact: {}", blocks.len(), arms.join(","));
+    }
+
+    // HLC_PERBLOCK=ARM: per-block minimum of 9 repetitions, for the cost model
+    if let Ok(arm) = std::env::var("HLC_PERBLOCK") {
+        println!("corpus\tblock\truns\tcalls_ge\tsymbols\tmin_ns");
+        for (name, blocks) in &corpora {
+            for (bi, b) in blocks.iter().enumerate() {
+                let mut best = f64::INFINITY;
+                let mut n = 0;
+                for _ in 0..9 {
+                    syms.bytes.clear();
+                    syms.pos256.clear();
+                    let t0 = Instant::now();
+                    let out = run_arm(&arm, b, &mut chunk, &mut patches, &mut syms);
+                    let dt = t0.elapsed().as_nanos() as f64;
+                    std::hint::black_box(&out);
+                    best = best.min(dt);
+                    n = syms.bytes.len();
+                }
+                println!("{name}\t{bi}\t{}\t{}\t{n}\t{best:.0}", b.runs.len(), b.runs.iter().map(|r| r.1 as usize).sum::<usize>());
+            }
+        }
+        return;
     }
 
     // paired timing: each round runs every arm once over every block of a corpus, in an order
