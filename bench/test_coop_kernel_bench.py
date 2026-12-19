@@ -1,0 +1,210 @@
+"""Hermetic unit and integration tests for bench/coop_kernel_bench.py and bench/kernel_bench/."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+
+import coop_kernel_bench as ckb  # noqa: E402
+import cooperative  # noqa: E402
+from kernel_bench import counters as kb_counters  # noqa: E402
+from kernel_bench import score as kb_score  # noqa: E402
+
+PLAN_PATH = ROOT / "bench" / "cooperative" / "bench-i9-kernel-bench.json"
+
+
+class TestValidation(unittest.TestCase):
+    def test_standing_recipe_is_valid(self):
+        plan = json.loads(PLAN_PATH.read_text())
+        self.assertEqual(ckb.validate_kernel_bench(plan), [])
+        cooperative.validate(plan)
+
+    def test_requires_frozen_question_and_decision_rule(self):
+        plan = json.loads(PLAN_PATH.read_text())
+        p1 = dict(plan)
+        del p1["question"]
+        errs = ckb.validate_kernel_bench(p1)
+        self.assertTrue(any("question" in e for e in errs))
+
+        p2 = dict(plan)
+        p2["decision_rule"] = "short"
+        errs2 = ckb.validate_kernel_bench(p2)
+        self.assertTrue(any("decision_rule" in e for e in errs2))
+
+    def test_baseline_must_be_in_variants(self):
+        plan = json.loads(PLAN_PATH.read_text())
+        plan["kernel_bench"]["targets"][0]["variants"] = ["B", "V1", "V6"]
+        errs = ckb.validate_kernel_bench(plan)
+        self.assertTrue(any("baseline" in e for e in errs))
+
+    def test_rejects_bad_build(self):
+        plan = json.loads(PLAN_PATH.read_text())
+        plan["kernel_bench"]["builds"] = ["default", "avx512"]
+        errs = ckb.validate_kernel_bench(plan)
+        self.assertTrue(any("builds" in e for e in errs))
+
+
+class TestParsers(unittest.TestCase):
+    def test_parse_elim_output(self):
+        stderr = "exact: 233 blocks, arms A/B/V1/V3/V6 equal (steps 2668970, final lists, words, tape bytes)\n"
+        stdout = (
+            "arm\tmedian_ms\tmin_ms\tmax_ms\tratio_median_vs_A\tns_per_step\n"
+            "A\t59.186\t58.625\t66.077\t1.0000\t22.18\n"
+            "V6\t41.660\t41.057\t45.196\t0.7039\t15.61\n"
+            "paired V6/A: min 0.6817 median 0.7011 max 0.7517\n"
+        )
+        parsed = ckb.parse_elim_output(stdout, stderr, 233)
+        self.assertEqual(parsed["exact_blocks"], 233)
+        self.assertAlmostEqual(parsed["arms"]["V6"]["median_ms"], 41.660)
+        self.assertAlmostEqual(parsed["paired"]["V6"]["A"]["median"], 0.7011)
+
+    def test_parse_elim_rejects_wrong_blocks(self):
+        with self.assertRaises(ckb.KernelBenchError):
+            ckb.parse_elim_output("", "exact: 232 blocks\n", 233)
+
+    def test_parse_spell_output(self):
+        stdout = (
+            "Track P exactness: ALL 8 arms byte-exact on 233/233 blocks (209691304 bytes)\n"
+            "Track T exactness: ALL 7 arms byte-exact on 233/233 blocks (209697662 bytes)\n"
+            "\n"
+            "=== Track P Paired Medians (15 interleaved rotated rounds, 233 Open Wikidata blocks) ===\n"
+            "arm\tmed_ms\tGB_s\tpaired_vs_P0\tmin\tmax\n"
+            "P0\t98.45\t2.13\t1.0000\t1.0000\t1.0000\n"
+            "P6\t80.10\t2.62\t0.8139\t0.7769\t0.8507\n"
+            "\n"
+            "=== Track T Paired Medians (15 interleaved rotated rounds, 233 Open Wikidata blocks) ===\n"
+            "arm\tmed_ms\tGB_s\tpaired_vs_T0\tmin\tmax\n"
+            "T0\t92.61\t2.26\t1.0000\t1.0000\t1.0000\n"
+            "T5\t79.16\t2.65\t0.8550\t0.8111\t0.8662\n"
+        )
+        parsed = ckb.parse_spell_output(stdout, "", 233)
+        self.assertEqual(parsed["exact_blocks"], {"P": 233, "T": 233})
+        self.assertAlmostEqual(parsed["tracks"]["P"]["P6"]["paired_median"], 0.8139)
+        self.assertAlmostEqual(parsed["tracks"]["T"]["T5"]["paired_median"], 0.8550)
+
+
+class TestCounters(unittest.TestCase):
+    def test_parse_perf_csv_and_skl_topdown(self):
+        csv_text = (
+            "1000000000,,cpu/cycles/,1000000,100.00,,\n"
+            "2500000000,,cpu/instructions/,1000000,100.00,,\n"
+            "200000000,,cpu/branches/,1000000,100.00,,\n"
+            "4000000,,cpu/branch-misses/,1000000,100.00,,\n"
+        )
+        mapping = [
+            ("cpu/cycles/", "cycles"),
+            ("cpu/instructions/", "instructions"),
+            ("cpu/branches/", "branches"),
+            ("cpu/branch-misses/", "branch_misses"),
+        ]
+        parsed = kb_counters.parse_perf_csv(csv_text, mapping)
+        self.assertEqual(parsed["cycles"], 1e9)
+        self.assertEqual(parsed["instructions"], 2.5e9)
+
+        raw = {
+            **parsed,
+            "td_l1a.clk_thread": 1e9,
+            "td_l1b.clk_thread": 1e9,
+            "uops_retire_slots": 2.0e9,  # 50% of 4e9 slots
+            "uops_issued": 2.4e9,
+            "recovery_cycles": 0.1e9,  # bad_spec = (0.4e9 + 0.4e9) / 4e9 = 20%
+            "fe_not_delivered": 0.4e9,  # 10% -> backend = 20%
+        }
+        m = kb_counters.compute_metrics(raw, inner_rounds=5, topdown_mode="sysfs_skl")
+        self.assertAlmostEqual(m["cycles"], 2e8)
+        self.assertAlmostEqual(m["instructions"], 5e8)
+        self.assertAlmostEqual(m["ipc"], 2.5)
+        self.assertAlmostEqual(m["branch_miss_pct"], 2.0)
+        td = m["topdown"]
+        self.assertAlmostEqual(td["retiring_pct"], 50.0)
+        self.assertAlmostEqual(td["bad_spec_pct"], 20.0)
+        self.assertAlmostEqual(td["frontend_pct"], 10.0)
+        self.assertAlmostEqual(td["backend_pct"], 20.0)
+
+
+class TestCooperativeEndToEnd(unittest.TestCase):
+    def test_step_verify_and_score_with_fixture(self):
+        plan = json.loads(PLAN_PATH.read_text())
+        with tempfile.TemporaryDirectory() as tmp_s:
+            tmp = Path(tmp_s)
+            plan_file = tmp / "bench-i9-kernel-bench.json"
+            plan_file.write_text(json.dumps(plan, indent=2))
+            fixture = tmp / "fake_kb.py"
+            fixture.write_text(
+                f"""
+import importlib.util, sys
+sys.path.insert(0, {str(ROOT / "bench")!r})
+_spec = importlib.util.spec_from_file_location("_real_ckb", {str(ROOT / "bench" / "coop_kernel_bench.py")!r})
+real = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(real)
+
+validate_kernel_bench = real.validate_kernel_bench
+verify_grid = real.verify_grid
+
+def prepare_batch(plan):
+    return {{}}
+
+def measure_batch(plan, index, remaining):
+    kb = plan["kernel_bench"]
+    samples = []
+    for t in kb["targets"]:
+        for b in kb["builds"]:
+            for tr in real._target_tracks(t):
+                for arm in tr["variants"]:
+                    samples.append({{
+                        "batch": index,
+                        "target": t["id"],
+                        "track": tr["id"],
+                        "branch": t["branch"],
+                        "pin": t["pin"],
+                        "build": b,
+                        "variant": arm,
+                        "baseline": tr["baseline"],
+                        "exact_blocks": kb["expected_open_blocks"],
+                        "rounds": plan["rounds_per_batch"],
+                        "median_ms": 40.0 if arm != tr["baseline"] else 50.0,
+                        "paired_vs_baseline": {{"median": 0.8 if arm != tr["baseline"] else 1.0, "min": 0.79, "max": 0.81}},
+                        "counters": {{
+                            "available": True,
+                            "cycles": 100000000.0,
+                            "instructions": 250000000.0,
+                            "ipc": 2.5,
+                            "branch_miss_pct": 1.2,
+                            "topdown": {{"mode": "sysfs_skl", "retiring_pct": 50.0, "bad_spec_pct": 15.0, "frontend_pct": 10.0, "backend_pct": 25.0}},
+                        }},
+                    }})
+    return {{"samples": samples, "machine": {{"host": "fake", "kernel": "6.8", "machine": "x86_64", "executables": {{}}, "corpus": kb["corpus"], "pmu": {{"available": True, "passes": ["core", "td_l1a", "td_l1b"]}}}}}}
+"""
+            )
+            pin = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            old_env = os.environ.get("COOP_KERNEL_BENCH_MODULE")
+            os.environ["COOP_KERNEL_BENCH_MODULE"] = str(fixture)
+            sys.modules.pop("coop_kernel_bench", None)
+            try:
+                state = tmp / "state" / "batches"
+                rc = cooperative.step(plan_file, state, pin, publish=False)
+                self.assertEqual(rc, 0)
+                self.assertTrue((state / "complete").is_file())
+                md = kb_score.render(plan, [json.loads((state / "batch-0000.json").read_text())])
+                self.assertIn("`V6`", md)
+                self.assertIn("`P6`", md)
+                self.assertIn("`T5`", md)
+                self.assertIn("2.500", md)
+            finally:
+                sys.modules.pop("coop_kernel_bench", None)
+                if old_env is None:
+                    os.environ.pop("COOP_KERNEL_BENCH_MODULE", None)
+                else:
+                    os.environ["COOP_KERNEL_BENCH_MODULE"] = old_env
+
+
+if __name__ == "__main__":
+    unittest.main()
