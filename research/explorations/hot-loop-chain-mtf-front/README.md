@@ -2,8 +2,8 @@
 
 Claim `hot-loop-chain-mtf-front` (research only; no `src/` change). Write-up:
 [docs/journal/2026-12-19-hot-loop-chain-mtf-front.md](../../../docs/journal/2026-12-19-hot-loop-chain-mtf-front.md).
-Rule frozen in [PLAN.md](PLAN.md) at `e0892a96` before any timing (addenda at `6218ec48` and
-the V1f commit, each before that arm's timing).
+Rule frozen in [PLAN.md](PLAN.md) at `b5cd3c64` before any timing (addenda at `29610bf8` and
+`ebb5af8d`, each before that arm's timing).
 
 **Verdict: zero keepers.** Ten exact arms of eight mechanisms; none beats the verbatim copy on
 this host. The audit finds no spill, partial store-forwarding stall or reloaded loop state on

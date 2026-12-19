@@ -1,7 +1,7 @@
 claim: hot-loop-chain-mtf-front
 by: claude-code
 outcome: done
-evidence: docs/journal/2026-12-19-hot-loop-chain-mtf-front.md; research/explorations/hot-loop-chain-mtf-front/ (PLAN.md frozen at e0892a96 before timing, addenda before V5 and V1f; results/time-*, diag-*, spill-audit-*, mca/summary.tsv); kernel pin a3dff72abe; five frontier/dead-ends.tsv rows hot-loop-chain-mtf-front V1/V1f, V2, V3/V3b, V4, V5/V5w
+evidence: docs/journal/2026-12-19-hot-loop-chain-mtf-front.md; research/explorations/hot-loop-chain-mtf-front/ (PLAN.md frozen at b5cd3c64 before timing, addenda before V5 and V1f; results/time-*, diag-*, spill-audit-*, mca/summary.tsv); kernel pin a3dff72abe; five frontier/dead-ends.tsv rows hot-loop-chain-mtf-front V1/V1f, V2, V3/V3b, V4, V5/V5w
 
 **What was asked:** apply the elimination-chain method (copied kernel, compiled-loop audit, at least four variants against a verbatim copy in two builds) to `runs::front_avx2_u8`, the MTF/RLE2 front of every records-route block.
 

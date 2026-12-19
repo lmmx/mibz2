@@ -4,7 +4,7 @@
 `docs/journal/2026-12-19-elimination-chain.md` (copied kernel, compiled-loop audit, variants
 against a verbatim copy in two builds) applied to `runs::front_avx2_u8`, the MTF/RLE2 front of
 every records-route block. Harness, arms and raw outputs:
-`research/explorations/hot-loop-chain-mtf-front/` (rule frozen in its `PLAN.md` at `e0892a96`
+`research/explorations/hot-loop-chain-mtf-front/` (rule frozen in its `PLAN.md` at `b5cd3c64`
 before timing). Kernel pin: `src/runs.rs` at master `a3dff72abe`. Host: 4-vCPU Intel Xeon
 (family 6 model 207, Emerald Rapids, Golden Cove-class cores, about 3.0 GHz), not the i9's
 Skylake core. `llvm-mca 18.1.3 -mcpu=skylake` carries the i9 reading, as a model.*
