@@ -16,7 +16,7 @@ description: "A machine-checked proof that every unchecked access stays in bound
 A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable.
 {: .post-dek }
 
-19 December 2026 · 13 min read · [Research in progress](#6-what-the-trial-showed)
+19 December 2026 · 13 min read · [Research in progress](#6-the-anneal-trial)
 {: .post-meta }
 
 </div>
@@ -25,18 +25,13 @@ A machine-checked proof that every unchecked access stays in bounds is the licen
 
 </div>
 
-<!-- DRAFT, NOT FOR PUBLICATION. Section 6 waits for docs/journal/2026-12-19-anneal-trial.md
-(the Anneal trial on the elimination step). The dek, the opening's last takeaway and section 7
-are provisional and must be brought into line with what the trial found. See
-frontier/blog/formal-proof-unsafe-kernels.toml and docs/journal/2026-12-19-formal-proof-post-arc.md. -->
-
 Safe Rust checks every array index as the program runs. An index out of range stops the program with a panic instead of reading memory that belongs to something else. A library that needs its innermost loops to run as fast as the hardware allows can give up that check, one access at a time, by writing *unsafe* code: a block in which the compiler accepts the programmer's word that each pointer is valid. mibz2, a bzip2 decoder written in Rust, does this in several of its fastest kernels. The latest is a rewrite of the step at the centre of [Open](2026-11-19-open-returns.md), its main kernel for inverting the [Burrows–Wheeler transform](2026-12-08-taking-a-bwt-apart.md). It keeps the step's working state in registers and reaches a table of linked nodes through raw pointers. Timed on its own, the rewritten step takes about a quarter less time than the original. The rewrite has passed its safety review and is awaiting its hardware confirmation before it ships.
 
 What stands behind each unchecked access today is a written argument, a battery of tests and a second reader who re-derives the argument. This post is about replacing part of that reading with a proof checked by machine: a theorem, stated in the [Lean](https://lean-lang.org/){ .il-ref } proof assistant, that every access the loop makes is in bounds, together with a proof whose every step Lean verifies.
 
-Three observations make the case. First, proofs have become cheap to write. Over the last few weeks a mathematician formalised about forty of his own papers in Lean with coding agents, most of them in a matter of days, and found small slips in more than half of them. Second, cheap proofs come out bloated unless their structure is decided first: a small shared core that everything else applies, and human review spent on the theorem statements rather than on the proofs, which the machine checks anyway. Third, for a performance-driven library the payoff is particular. A proof that an index is always in bounds is exactly the justification an unchecked access needs, so the proof does more than confirm that fast code is correct: it is what entitles the code to run without the check. The first attempt to produce one, with a new verifier for unsafe Rust called Anneal, targets that rewritten step, and [section 6](#6-what-the-trial-showed) reports what it established.
+Three observations make the case. First, proofs have become cheap to write. Over the last few weeks a mathematician formalised about forty of his own papers in Lean with coding agents, most of them in a matter of days, and found small slips in more than half of them. Second, cheap proofs come out bloated unless their structure is decided first: a small shared core that everything else applies, and human review spent on the theorem statements rather than on the proofs, which the machine checks anyway. Third, for a performance-driven library the payoff is particular. A proof that an index is always in bounds is exactly the justification an unchecked access needs, so the proof does more than confirm that fast code is correct: it is what entitles the code to run without the check. The first attempt to produce one, with a new verifier for unsafe Rust called Anneal, is now being made on that rewritten step, and [section 6](#6-the-anneal-trial) says what it has to establish.
 
-The route is as follows. Sections [1](#1-what-did-formalising-forty-papers-find) and [2](#2-why-cheap-proofs-come-out-bloated-and-how-they-stay-small) describe the mathematician's experience and what it teaches about keeping proofs small. [Section 3](#3-what-does-mibz2-take-on-trust) shows what mibz2's fastest code currently takes on trust, using the rewritten step. [Section 4](#4-prove-the-algorithm-or-prove-the-code) compares proving the algorithm with proving the code, and [section 5](#5-why-a-proof-licenses-an-unchecked-access) explains why a proved bound licenses an unchecked access, and what it does not buy. [Section 6](#6-what-the-trial-showed) is the trial, and [section 7](#7-a-proof-receipt-beside-every-safety-review) the practice it suggests and its limits.
+The route is as follows. Sections [1](#1-what-did-formalising-forty-papers-find) and [2](#2-why-cheap-proofs-come-out-bloated-and-how-they-stay-small) describe the mathematician's experience and what it teaches about keeping proofs small. [Section 3](#3-what-does-mibz2-take-on-trust) shows what mibz2's fastest code currently takes on trust, using the rewritten step. [Section 4](#4-prove-the-algorithm-or-prove-the-code) compares proving the algorithm with proving the code, and [section 5](#5-why-a-proof-licenses-an-unchecked-access) explains why a proved bound licenses an unchecked access, and what it does not buy. [Section 6](#6-the-anneal-trial) describes the trial, and [section 7](#7-a-proof-receipt-beside-every-safety-review) the practice it suggests and its limits.
 
 <aside class="il-gloss" markdown>**[Lean](https://lean-lang.org/)** is a programming language in which a theorem is a type and a proof is a program of that type, much as a function's type promises what it returns, so checking a proof is type-checking it. The checking is done by a small trusted core, Lean's *kernel*, and anything that passes it proves its statement, whoever or whatever wrote it. Whether the statement is the right one is another matter. **[Mathlib](https://github.com/leanprover-community/mathlib4)** is Lean's community library of formalised mathematics, from which new work imports its definitions and lemmas.</aside>
 
@@ -110,29 +105,13 @@ Removing the checks bought nothing on the first machine and 11% to 15% on the se
 
 So the payoff of a proof is not speed for free. It is safety for the speedups that do arrive. The rewrite's register-resident state and 16-bit links are written as unsafe code, and so need the argument. So will future unchecked accesses in loops limited by throughput rather than by a dependency chain, where removing checks may pay directly. A proof makes each of those changes verified rather than merely reviewed.
 
-## 6. What the trial showed
+## 6. The Anneal trial
 
-<!-- PLACEHOLDER: this section is written from docs/journal/2026-12-19-anneal-trial.md once it
-exists. Report what actually happened, including failure. Cover, from the record:
-- the Anneal version and toolchain used;
-- what was proved: which accesses, which properties (no undefined behaviour; no panic, if the
-  tool claims it; preservation of invariant I; any functional specification);
-- what was taken as axioms, each with its justification (expected candidates: the 16-byte
-  unaligned tape copies, the cold put path, anything in the raw-pointer profile that Anneal
-  cannot yet bridge);
-- the size of the specifications and of the proofs, and how much of it is a shared core;
-- the time taken, in hours of agent work and in verification time;
-- what Anneal could not handle, and why;
-- whether the receipt could stand in for part of the B5 review: which of the reviewer's
-  re-derivations it replaces, and which it does not;
-- a short excerpt of the receipt, as a figure.
-Then revise the dek, the opening's third observation and section 7 to match. -->
+The trial is under way. An agent session is writing Anneal specifications and proofs for the rewritten step on a research branch, with no change to the decoder itself. Its record will say what was proved, what had to be assumed and why, how large the specifications and proofs are, how long they took, what Anneal could not handle, and whether the receipt could stand in for part of the safety review. This section will report that record when it is complete, including any failure.
 
-**Draft: this section waits for the Anneal trial's record.**
+The first question it has to answer is the one [section 4](#4-prove-the-algorithm-or-prove-the-code) raised. The step reaches its table and its tape through raw pointers into borrowed slices, exactly the kind of code Anneal's general proofs do not yet cover. If the verifier cannot reason about them directly, the trial will show whether they can be described by axioms narrow enough that the receipt still says something useful about the loop.
 
 ## 7. A proof receipt beside every safety review
-
-<!-- PROVISIONAL: keep the recommendation only if the trial supports it. -->
 
 If the trial bears it out, the practice it suggests is simple to state. Every new unsafe kernel in mibz2 would ship with a proof receipt beside its written safety argument: the invariant stated in Lean, a machine-checked proof that each access is in bounds under it and that the loop preserves it, and a list of every axiom with its justification. The independent review would remain, but its object would change. Instead of re-deriving each access, the reviewer would read the statements and the axioms and confirm that they say what the safety argument means. That is the review Lean's checker cannot do, and it is a much shorter read.
 
@@ -153,4 +132,4 @@ None of this has been tried. It is recorded as a direction in the [research jour
 - [Aeneas](https://github.com/AeneasVerif/aeneas); Microsoft Research, ["Verifying Rust cryptography in SymCrypt, from standards to code"](https://www.microsoft.com/en-us/research/blog/verifying-rust-cryptography-in-symcrypt-from-standards-to-code/); [Anneal](https://github.com/google/anneal).
 - The case for Lean in mibz2 and the trial's brief: [research journal, 19 December 2026](https://github.com/lmmx/mibz2/blob/74847df71c7dd13dbe95be14a5c3c5f2883de340/docs/journal/2026-12-19-lean-formalisation-and-anneal.md).
 - The elimination step: the [critical-path screen](https://github.com/lmmx/mibz2/blob/74847df71c7dd13dbe95be14a5c3c5f2883de340/docs/journal/2026-12-19-elimination-chain.md), the [unchecked-indexing screen](https://github.com/lmmx/mibz2/blob/74847df71c7dd13dbe95be14a5c3c5f2883de340/docs/journal/2026-12-18-instruction-count-ideation-round3.md), the production port ([#3724](https://github.com/lmmx/mibz2/pull/3724), awaiting its hardware confirmation) and its [independent safety review](https://github.com/lmmx/mibz2/blob/74847df71c7dd13dbe95be14a5c3c5f2883de340/frontier/deltas/2026-12-19-review-3724-elimination-chain-b5.md).
-- The Anneal trial: docs/journal/2026-12-19-anneal-trial.md (pending).
+- The Anneal trial's record will be added here when it is complete.

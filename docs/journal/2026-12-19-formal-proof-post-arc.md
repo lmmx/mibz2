@@ -93,6 +93,9 @@ core first, and review spent on statements rather than proofs.
 
 ## Status
 
-The draft is on branch `claude/wonderful-archimedes-912vdk`, with sections 1–5, 7 and 8 written
-and section 6 held as a marked placeholder. It waits for `docs/journal/2026-12-19-anneal-trial.md`.
-The blog card `frontier/blog/formal-proof-unsafe-kernels.toml` records the same dependency.
+Shipped on 19 December 2026 at owner direction ("ship the post, I will re-edit it after the
+antigravity results land"), as `docs/site/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md`.
+Sections 1–5, 7 and the coda are as agreed; section 6 describes the Anneal trial as under way and
+names its first question (whether Anneal can reason about the step's raw pointers into borrowed
+slices). The owner will re-edit section 6, the dek and section 7 once
+`docs/journal/2026-12-19-anneal-trial.md` is on master.
