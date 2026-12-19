@@ -1,0 +1,10 @@
+id = "queue-row-signal"
+holder = "claude-code"
+instance = "655f9a70e5c1bed1"
+session = "96d3efcedace"
+claimed_at = "2026-12-19T18:16:30+00:00"
+expires = "2026-12-20T00:16:30+00:00"
+owned_paths = [".github/workflows/run-signal.yml", "bench/run_requests.py", "bench/test_run_requests.py", "frontier/tools/queue_rows.py", "frontier/tools/frontier.py", "tests/test_frontier.py", "docs/ops/run-requests.md"]
+mechanisms = ["workstation-ready-signal", "workstation-signal-backlog"]
+base = "de164b90c9ef0bcf689b444966916211c3779351"
+released = false
