@@ -1,0 +1,11 @@
+action = "readback"
+by = "claude-code"
+claim = "v6-in-context"
+critical = false
+declared_at = 1797703285
+dep = "evidence:bench-v6-in-context-i9@65c6354c7317c8170c40306a6439dc8e992c4582"
+independent = false
+key = "v6-in-context--readback"
+next = "Read back the bundle (tar's verdict.txt, stages.md, layout.tsv, additivity lines) under the frozen rule in research/explorations/v6-in-context/README.md section 3; fill sections 4-5 of docs/journal/2026-12-19-v6-in-context.md; update needs_louis on v6-in-context with the i9 intervals and recommendation (V6b if KEEP; else V6/V6b parked); a second delta; release."
+priority = 1
+state = "waiting"
