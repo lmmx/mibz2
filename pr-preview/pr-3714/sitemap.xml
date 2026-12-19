@@ -286,6 +286,12 @@
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/blog/2026-12-18-performance-interface-and-ideation/</loc>
       </url>
       <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/blog/2026-12-19-costs-defined-by-the-proof/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/blog/2026-12-19-from-cache-traces-to-compiled-loops/</loc>
+      </url>
+      <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/</loc>
       </url>
       <url>
@@ -332,5 +338,32 @@
       </url>
       <url>
         <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/reference/rust/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/chase/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/huffman/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/induction/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/mtf-and-runs/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/pass-1/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/settle/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/spelling/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/pr-preview/pr-3714/stages/wiring/</loc>
       </url>
 </urlset>
