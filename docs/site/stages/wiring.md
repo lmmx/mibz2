@@ -14,6 +14,7 @@ When [induction](induction.md) finishes, the compressed first-return permutation
 | **i9 cycle share (1T)** | **3.7%** (220.9 M cycles, 0.263 cyc/B, IPC 1.65) |
 | **i9 cycle share (10T stream / direct)** | **4.6%** / **5.5%** |
 | **i9 Top-Down L1 (1T default)** | Ret 39.7% · BadSpec 42.0% · FE 5.6% · BE 12.7% |
+| **i9 planner headroom** | **20.3 ms** 1T (0.39→0.20 ns/row) / **25.2 ms** 10T CPU (0.45→0.22 ns/row; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Constructor** |
 <!-- stages:end wiring-summary -->
 
@@ -56,10 +57,10 @@ Two Lean theorems certify that wiring is exact and bijective: `WordIET.eval_flip
 <!-- stages:begin wiring-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.WordIET.flip`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L204) | `def` | [IET.lean:204](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L204) | Swaps `top` and `bot` orders to form the forward first-return map `Ψ_m` from `LF_m`. |
-| [`LeanBwt.WordIET.eval`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L208) | `def` | [IET.lean:208](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L208) | Piecewise translation mapping each active row to its image coordinate in `[0, m)`. |
-| [`LeanBwt.WordIET.toPerm`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L263) | `def` | [IET.lean:263](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L263) | Certifies that the wired piecewise map is a bijection `Equiv.Perm (Fin m)`. |
-| [`LeanBwt.WordIET.eval_flip_eval`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L247) | `theorem` | [IET.lean:247](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L247) | Proves `S.eval (S.flip.eval k) = k`: forward and backward wired maps are exact inverses. |
+| [`LeanBwt.WordIET.flip`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.flip) | `def` | [IET.lean:204](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L204) | Swaps `top` and `bot` orders to form the forward first-return map `Ψ_m` from `LF_m`. |
+| [`LeanBwt.WordIET.eval`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.eval) | `def` | [IET.lean:208](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L208) | Piecewise translation mapping each active row to its image coordinate in `[0, m)`. |
+| [`LeanBwt.WordIET.toPerm`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.toPerm) | `def` | [IET.lean:263](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L263) | Certifies that the wired piecewise map is a bijection `Equiv.Perm (Fin m)`. |
+| [`LeanBwt.WordIET.eval_flip_eval`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.eval_flip_eval) | `theorem` | [IET.lean:247](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L247) | Proves `S.eval (S.flip.eval k) = k`: forward and backward wired maps are exact inverses. |
 <!-- stages:end wiring-lean-table -->
 
 ## Rust implementation

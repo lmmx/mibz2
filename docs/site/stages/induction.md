@@ -14,6 +14,7 @@ Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md)
 | **i9 cycle share (1T)** | **15.0%** (898.9 M cycles, 1.072 cyc/B, IPC 2.67) |
 | **i9 cycle share (10T stream / direct)** | **18.2%** / **14.4%** |
 | **i9 Top-Down L1 (1T default)** | Ret 56.7% · BadSpec 27.9% · FE 3.4% · BE 12.0% |
+| **i9 planner headroom** | **77.1 ms** 1T / **89.1 ms** 10T CPU total (`elimination`: 10.86 → 5.33 ns/step, 59.1 ms 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Constructor** |
 <!-- stages:end induction-summary -->
 
@@ -79,22 +80,33 @@ On Open's auxiliary open-complement IET ($M_0 = m + n$, stopping at $m$), row co
 
 ## Formal statements in Lean
 
-`LeanBwt/FirstReturn.lean`, `LeanBwt/Elimination.lean`, and `LeanBwt/Cost.lean` contain the full mathematical proof of induction, its preservation invariant, and its cost identities—zero `sorry`s and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`LeanBwt/FirstReturn.lean`, `LeanBwt/Elimination.lean`, and `LeanBwt/Cost.lean` contain the full mathematical proof of induction, its preservation invariant, and its cost identities—zero `sorry`s and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). Each declaration below links to its generated [`doc-gen4` entry](https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html) alongside its GitHub source line.
 
 <!-- stages:begin induction-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.firstReturn`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116) | `def` | [FirstReturn.lean:116](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116) | Discrete Poincaré first-return permutation on any subset S of a finite type. |
-| [`LeanBwt.returnWord`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126) | `def` | [FirstReturn.lean:126](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126) | Forward-order return word collected along an excursion before returning to S. |
-| [`LeanBwt.firstReturn_subset_two`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180) | `theorem` | [FirstReturn.lean:180](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180) | Two-step tower law: skipping an eliminated row concatenates `returnWord(y) ++ returnWord(x)`. |
-| [`LeanBwt.WordIET.step`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162) | `def` | [Elimination.lean:162](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162) | The four-case right-end elimination transition (`selfClose`, `botWins`, `topWins`, `equal`). |
-| [`LeanBwt.WordIET.Represents`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295) | `structure` | [Elimination.lean:295](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295) | Induction invariant: `S.eval = firstReturn π [0, m)` and `S.wordAt = returnWord π L [0, m)`. |
-| [`LeanBwt.WordIET.step_represents`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935) | `theorem` | [Elimination.lean:935](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935) | Main correctness theorem: every `WordIET.step` preserves `Represents π L`. |
-| [`LeanBwt.WordIET.elimToWidth`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219) | `def` | [Cost.lean:219](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219) | Runs `WordIET.step` to target width while accumulating exact `ElimCost` counts. |
-| [`LeanBwt.WordIET.elimToWidth_removed_sum`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313) | `theorem` | [Cost.lean:313](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313) | Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET). |
-| [`LeanBwt.WordIET.elimToWidth_piece_count`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350) | `theorem` | [Cost.lean:350](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350) | Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`. |
-| [`LeanBwt.WordIET.zorichBatches`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392) | `def` | [Cost.lean:392](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392) | Counts maximal consecutive same-winner strict runs as single Zorich batches. |
+| [`LeanBwt.firstReturn`](https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn) | `def` | [FirstReturn.lean:116](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116) | Discrete Poincaré first-return permutation on any subset S of a finite type. |
+| [`LeanBwt.returnWord`](https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.returnWord) | `def` | [FirstReturn.lean:126](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126) | Forward-order return word collected along an excursion before returning to S. |
+| [`LeanBwt.firstReturn_subset_two`](https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn_subset_two) | `theorem` | [FirstReturn.lean:180](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180) | Two-step tower law: skipping an eliminated row concatenates `returnWord(y) ++ returnWord(x)`. |
+| [`LeanBwt.WordIET.step`](https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step) | `def` | [Elimination.lean:162](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162) | The four-case right-end elimination transition (`selfClose`, `botWins`, `topWins`, `equal`). |
+| [`LeanBwt.WordIET.Represents`](https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.Represents) | `structure` | [Elimination.lean:295](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295) | Induction invariant: `S.eval = firstReturn π [0, m)` and `S.wordAt = returnWord π L [0, m)`. |
+| [`LeanBwt.WordIET.step_represents`](https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step_represents) | `theorem` | [Elimination.lean:935](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935) | Main correctness theorem: every `WordIET.step` preserves `Represents π L`. |
+| [`LeanBwt.elimToWidth`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth) | `def` | [Cost.lean:219](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219) | Runs `WordIET.step` to target width while accumulating exact `ElimCost` counts. |
+| [`LeanBwt.elimToWidth_removed_sum`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_removed_sum) | `theorem` | [Cost.lean:313](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313) | Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET). |
+| [`LeanBwt.elimToWidth_piece_count`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_piece_count) | `theorem` | [Cost.lean:350](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350) | Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`. |
+| [`LeanBwt.zorichBatches`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.zorichBatches) | `def` | [Cost.lean:392](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392) | Counts maximal consecutive same-winner strict runs as single Zorich batches. |
 <!-- stages:end induction-lean-table -->
+
+### Full `eliminate_narrow` loop proof (Anneal Plans A–C)
+
+In [Section 9 of the Anneal trial journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement) (research branch `research/anneal-elimination-chain-v6` at `ad6bd04c0`), Anneal extended verification from the eleven helper functions to all **18/18** callable bodies (`body_0`–`body_17`) of the `#![no_std]` raw-pointer extraction `elim_narrow_anneal` across **16,327 lines** of zero-`sorry` Lean (`maxHeartbeats 200000`, untainted receipt `9cc652ba…`, independent `con-ron` kernel replay of 7,890 declarations):
+
+- **Plan A (coupled loop invariant & panic unreachability):** `CoupledInv` and `ElimListsInv` couple the disjoint arena and tape allocations (`limit < FLAT_SPACE`), proving **`0 < w ∧ w ≤ left`** at every loop head with `left > 0`, strong-induction termination on `left`, and that the post-loop `step_out_of_range()` (`panicAbort`) branch is **unreachable** on valid inputs.
+- **Plan B (`join_word` discharging `inline_join`):** proves `stop + m + n` cannot wrap `usize` on the inline fast path, discharges `inline_join`'s `CallSiteSafetyV2` precondition, and frames existing tape bytes (`TapeOnlyAfterStop`).
+- **Plan C (`put_cold_raw`):** verifies the straight-line raw-pointer rewrite of `FlatSlice::put` (`read_unaligned`, `write_unaligned`, `copy`) for UB-freedom, non-panic, and `WordInTape` across both overflow and write paths.
+- **Statement-only `WordIET` bridge (`proof/Bridge.lean`, excluded from `request.json`):** 301 lines defining `ArenaRepresentsWordIET` and stating `eliminate_narrow_iter_refines_wordIET_step` across all four cases (`3` `sorry`s remaining, kept outside `Proof.lean` so the verified receipt stays untainted).
+
+*Scope note:* elimination-chain V6 is not yet in `master`'s `src/` (PR #3724 received a `STOP` verdict on the i9 before `V6b`), so this proof covers shipped code only if V6/V6b merges.
 
 ## Rust implementation
 
@@ -113,6 +125,8 @@ The shipped Narrow and Wide flat-tape elimination constructor lives in `src/open
 ## Cost decomposition
 
 Across the 233 Open Wikidata blocks, `steps` alone explains $96.2\%$ of elimination-loop time, and splitting steps into the three occurring `StepKind` branches (`bot_wins`, `top_wins`, `equal`, since `self_close = 0` on Wikidata) raises explained variance to **$98.6\%$** with a near-zero intercept. Notice why `top_wins` is five times cheaper per step than `bot_wins` or `equal`: in Open's auxiliary layout, `top_wins` skips empty-word concatenations (`FlatTape::put`) far more often than the other two branches. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.
+
+<aside class="il-gloss" markdown>**Why worker-side induction gains do not reach the wall in `10t_stream`.** Even though induction is the largest worker stage on the ten-thread streaming path (18.2% of total cycles), `StreamDecoder` runs a single serial scanner thread that takes **147.4 ms** out of **149.2 ms** median wall (`145.5 ms` in `huffman_scan` alone). Because that single scanner binds wall time, worker-side sensitivity is $\kappa = 0$: cutting induction cycles frees worker headroom without shortening `10t_stream` wall time (confirmed in `#3747`, where 10T stream measured `0.9958× [0.9577, 1.0353]` against the [#3759 cost planner's](https://github.com/lmmx/mibz2/pull/3759) `1.0000×` prediction). Induction's `89.0 ms` of 10T CPU headroom (`59.1 ms` `elimination` + `18.6 ms` `elim_seal` + `11.3 ms` `elim_construct`) translates to 10T wall savings only once scanning is parallelised (`10t_par_fused`, where $\kappa \approx 0.104$).</aside>
 
 <!-- stages:begin induction-cost-table -->
 ### Hardware counters on Intel Core i9-10900K
@@ -166,7 +180,7 @@ Decomposed into three measured sub-stages from `research/cost-map/results/analys
 
 ## Levers tried
 
-The elimination lineage provides both a textbook machine-level victory (`V6` / `V6b` + `BM8`) and the canonical algorithmic cautionary tale ([Zorich batching](../blog/2026-12-19-costs-defined-by-the-proof.md), which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase `prev` reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged).
+The elimination lineage provides both a textbook machine-level victory (`V6` / `V6b` + `BM8`) and the canonical algorithmic cautionary tale ([Zorich batching](../blog/2026-12-19-costs-defined-by-the-proof.md), which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase `prev` reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged). In the [#3759 cost planner's](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-planner.md) 233-block `LIMIT` sweep, lowering elimination depth below `LIMIT = 16` loses steeply (`L=8`: `+7.2%`, `L=4`: `+18.9%`), while raising `LIMIT` to 20 saves only `0.57–0.69%` on paper before breaking Pass 1's single-YMM `w <= 16` AVX2 store.
 
 <!-- stages:begin induction-levers-table -->
 | Lever | Status | Change | Measured outcome | Record |
@@ -182,9 +196,9 @@ The elimination lineage provides both a textbook machine-level victory (`V6` / `
 
 ## Open questions
 
-1. **Confirming `V6b` and `BM8` in full context on the i9.** `V6b` rescues `V6`'s `memset` regression (`bench-v6-in-context-i9` queued), and `BM8` layers AVX2 32-byte inline joins and inline non-overlapping `put_slow` on top of `V6` to eliminate 1.15M indirect `memmove` jumps (−21.5% Callgrind branch mispredicts). Whether `V6b + BM8` delivers its projected ~4.5–5.0% 1T whole-decode gain on real silicon awaits i9 confirmation.
+1. **Confirming `V6b` and `BM8` in full context on the i9—and unlocking 10T wall via `10t_par_fused`.** `V6b` rescues `V6`'s `memset` regression (`bench-v6-in-context-i9`), and `BM8` layers AVX2 32-byte inline joins and inline non-overlapping `put_slow` on top of `V6` to eliminate 1.15M indirect `memmove` jumps (−21.5% Callgrind branch mispredicts). In the `#3759` planner, `V6b` + hoisted construction asserts rank #5 (`+0.2 to +0.4 GB/s` on `10t_par_fused`), but only reach 10T wall once parallel scanning removes `10t_stream`'s single-scanner bottleneck.
 2. **Hoisting construction asserts while keeping B5/Anneal safety.** Even after replacing `fill(0)` with direct stores in `V6b`, construction asserts account for +2.3 ms on the VM (`V6b` vs `V6c`). Proving stronger invariants at arena entry could remove per-node asserts without weakening memory safety.
-3. **Layer-2 refinement proof.** Anneal verifies memory safety for eleven extracted helpers of `eliminate_narrow`, while `research/lean-bwt/` proves mathematical correctness of `WordIET.step`. Proving refinement between the linked-list Rust loop and `WordIET.step`—and adding a spiral-contraction lemma equating `power` to `WordIET.step^[q]`—would close the bridge between the two proofs.
+3. **Proving the `WordIET` refinement bridge (`proof/Bridge.lean`).** Anneal now verifies memory safety and `step_out_of_range()` unreachability for all 18/18 callable bodies of `eliminate_narrow_raw`, while `research/lean-bwt/` proves mathematical correctness of `WordIET.step`. Discharging the 3 `sorry`s in `proof/Bridge.lean` (`eliminate_narrow_iter_refines_wordIET_step`)—and adding a spiral-contraction lemma equating `power` to `WordIET.step^[q]`—would close the bridge between the two proofs end to end.
 
 ---
 
