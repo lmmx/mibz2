@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "11:04Z: peer 6 archived (independent FIT TO QUEUE review of #3703; delta #3717 merged fc217226; no hold; unpushed_work false). Peer 1 reports #3703 integrated and #3716 merged, still running at check. native archives=2; verified terminal retirements=2; outstanding custody=5",
+  "reason": "11:04Z sweep: peer 1 archived (#3703 integrated ae21c76e, handoff #3716 merged; hold released; unpushed_work false). Remaining: peer 5 idle awaiting own PR #3722 with hold; peers 2, 3, 4 running. native archives=3; verified terminal retirements=3; outstanding custody=4",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-19T11:03:56Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-19T11:04:40Z"
 }
