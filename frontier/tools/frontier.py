@@ -6823,6 +6823,25 @@ def programme_lines(claims, all_holds, can, flags, *, details=True):
     return out
 
 
+def _review_card_merged_on_master(c):
+    """True only when a review card's stored PR reads closed and merged and its merge commit
+    is an ancestor of origin/master; anything unreadable or unverifiable fails closed."""
+    number = c.get("pr")
+    if type(number) is not int or number < 1:
+        return False
+    try:
+        pr = read_pr(number)
+    except (Exception, SystemExit):
+        return False
+    if not (isinstance(pr, dict) and pr.get("number") == number
+            and pr.get("state") == "closed" and pr.get("merged") is True):
+        return False
+    merge = pr.get("merge_commit_sha")
+    if not re.fullmatch(r"[0-9a-f]{40}", merge or ""):
+        return False
+    return git("merge-base", "--is-ancestor", merge, "origin/master")[0] == 0
+
+
 def claim(cid, by, hours, consolidate=False):
     """Acquire a hold on `cid`, atomically, on origin.
 
@@ -6840,6 +6859,11 @@ def claim(cid, by, hours, consolidate=False):
                  f"Acquire a distinct bounded investigation in it: `claim {cid} --investigation SLUG "
                  "--mechanism NARROW-ID --question '...'` (frontier/CAPABILITIES.md)")
     allowed = ("open", "idea", "blocked") if consolidate else ("open",)
+    if consolidate and c.get("status") == "review" and _review_card_merged_on_master(c):
+        # A review card whose stored PR is verified merged, with its merge commit on
+        # origin/master, has no other acquisition route (take-review refuses a closed PR):
+        # one bounded disposition (done with the merged evidence, or retain/narrow).
+        allowed = allowed + ("review",)
     if c.get("status") not in allowed:
         sys.exit(f"{cid} is {c.get('status')}, not {' or '.join(allowed)}"
                  + ("" if consolidate else " (a consolidation decision takes --consolidate)"))

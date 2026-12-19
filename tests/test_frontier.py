@@ -8653,6 +8653,36 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         self.assertIn("pending consolidation PR #81", str(cm.exception))
 
 
+class TestReviewCardMergedOnMaster(unittest.TestCase):
+    """A review card is consolidation-takeable only when its stored PR is verified merged on master."""
+
+    MERGE = "a" * 40
+
+    def _verdict(self, card, pr, ancestor_rc=0):
+        mod = _load_frontier_module(REPO_ROOT)
+        mod.read_pr = lambda number: pr if not isinstance(pr, Exception) else (_ for _ in ()).throw(pr)
+        mod.git = lambda *a, **k: (ancestor_rc, "")
+        return mod._review_card_merged_on_master(card)
+
+    def _merged(self, **over):
+        pr = {"number": 7, "state": "closed", "merged": True, "merge_commit_sha": self.MERGE}
+        pr.update(over)
+        return pr
+
+    def test_verified_merge_on_master_is_takeable(self) -> None:
+        self.assertTrue(self._verdict({"pr": 7}, self._merged()))
+
+    def test_every_other_case_fails_closed(self) -> None:
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(state="open", merged=False)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(state="closed", merged=False)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(merge_commit_sha="short")))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(number=8)))
+        self.assertFalse(self._verdict({"pr": 7}, self._merged(), ancestor_rc=1))
+        self.assertFalse(self._verdict({"pr": 7}, SystemExit("unreadable")))
+        for card in ({}, {"pr": 0}, {"pr": "7"}, {"pr": True}):
+            self.assertFalse(self._verdict(card, self._merged()), card)
+
+
 class TestConfigValidation(unittest.TestCase):
     """`check` names a hand-edited `config.toml` setting instead of crashing or passing it (C14, C16, C17)."""
 
