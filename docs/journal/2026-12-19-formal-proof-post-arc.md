@@ -72,6 +72,21 @@ core first, and review spent on statements rather than proofs.
   NeurIPS 2026 paper, ran to about 17,000 lines and was correct but, in his word, "terrible"; it
   was later streamlined. The post therefore says "in weeks, the bulk of it in days", not "in
   days" alone.
+- Anneal's README (github.com/google/anneal, read 19 December 2026) differs from the advisory
+  account in the Lean journal entry in four ways the post must follow. It states the guarantee as
+  "Verified code is UB-free and obeys its stated specifications" and does not list panics. It
+  says specifications currently live out of line in Lean modules (with an untrusted Rust-syntax
+  lowering tool) and that inline Rust specification syntax is roadmap work; it does not describe
+  doc-comment spec blocks or `unsafe(axiom)`. It does not name the zerocopy team. And its
+  refinement proofs cover only a pointer-free scalar profile so far: borrowed slices, arrays and
+  raw pointers are "not yet universally bridged", which bears directly on V6's raw-pointer arena.
+  It confirms MIR capture, the receipt of what is proven, assumed and not correct, axiomatised
+  code outside the Rust abstract machine, alpha status ("Proceed with cautious excitement") and
+  the command `cargo anneal verify`.
+- Aeneas's README: it "functionalizes a subset of safe Rust", reading Rust through Charon's LLBC
+  into a pure lambda calculus with Lean as one backend; unsafe code is a stated limitation.
+  Microsoft Research's SymCrypt post (13 July 2026) confirms complete proofs for its Rust ML-KEM
+  and SHA-3 code via Aeneas.
 - PR #3724 (the V6 production port) passed its independent B5 review on 19 December 2026
   (`frontier/deltas/2026-12-19-review-3724-elimination-chain-b5.md`, ACCEPT, no flag); its merge
   still waits on the frozen i9 confirmation.

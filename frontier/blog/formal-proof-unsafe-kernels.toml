@@ -6,10 +6,10 @@ needs = ["long-context"]
 priority = 2
 status = "blocked"
 pr = 0
-owned_paths = ["docs/site/blog/2026-12-19-proofs-for-unchecked-code.md"]
+owned_paths = ["docs/site/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md"]
 needs_louis = ""
 stage = "idea"
-post = "docs/site/blog/2026-12-19-proofs-for-unchecked-code.md"
+post = "docs/site/blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md"
 drafted_by = "claude"
 reviewed_by = ""
 question = """
@@ -27,7 +27,7 @@ recommendation are provisional. To finish: read the trial record; write section 
 could not handle, whether it can stand in for part of a B5 review), including failure; bring the
 dek, the opening's takeaways and section 7 into line with what actually happened; set this card
 to stage draft or later with news_kind methodology, evidence and use naming the trial record;
-then the write-blog-post, register, link-and-gloss and publish-page passes and integration.
+re-date the post to its publication day; then the write-blog-post, register, link-and-gloss and publish-page passes and integration.
 """
 why = "A materially new research practice for a performance-driven Rust library: machine-checked bounds as the justification for unchecked accesses, structured so that agent-written formalisation stays small."
 stop_test = "The trial record exists; section 6 reports it faithfully, failure included; strict build, check_render.py and check_prose.py pass; no model or product names for agents; every figure traced to its source."
