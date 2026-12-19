@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stage-counters-i9/20261219T092746Z-3c8918fa25d4",
+ "bundle": "stage-counters-i9/run-20261219T092751Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a036f02dbf5de0aa8a7da96981cd0fb539fb4a5f",
+ "head": "",
+ "outcome": "RECORDED: cells=6 passes=3 pmus=cpu hybrid=False unavailable=6 errors=0",
+ "repo": "lmmx/mibz2",
+ "run": "stage-counters-i9/run-20261219T092751Z",
+ "schema": 1,
+ "sha256": "4577168d1fb0ba427a527c4dd491bf61e6a1be7771332537c1bdc1f4fef92333",
+ "size": 155107
+}
