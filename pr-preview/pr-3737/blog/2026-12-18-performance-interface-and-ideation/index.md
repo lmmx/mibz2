@@ -125,3 +125,5 @@ It also identified the exact gaps the next tools have to close:
 - **Explicit blind-spot checks.** Every survivor must state and pass direct checks for the properties the memory model cannot observe: emission order, register pressure and the exactness of any changed deliverable.
 
 Those strengths and limits define an asymmetric working method: **trust the tool's rejections, and test its acceptances.** When an idea fails to clear the 8.5% noise floor even under assumptions that favour it, the rejection stands without building code. When an idea survives, treat that survival as a hypothesis about what the screen cannot see, and test that property directly.
+
+Update, 19 December 2026: what happened next is in [From cache traces to compiled loops](<https://lmmx.github.io/mibz2/pr-preview/pr-3737/blog/2026-12-19-from-cache-traces-to-compiled-loops/index.md>).
