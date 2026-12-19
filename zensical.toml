@@ -65,7 +65,6 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
-    { "Costs defined by the proof" = "blog/2026-12-19-costs-defined-by-the-proof.md" },
     { "From cache traces to compiled loops" = "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" },
     { "Proving what unsafe Rust takes on trust" = "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" },
     { "A performance interface and ideation" = "blog/2026-12-18-performance-interface-and-ideation.md" },
@@ -338,7 +337,6 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
-  { "blog/2026-12-19-costs-defined-by-the-proof.md" = "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds." },
   { "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" = "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core." },
   { "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" = "A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable." },
   { "blog/2026-12-18-performance-interface-and-ideation.md" = "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost." },

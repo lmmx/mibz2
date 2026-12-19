@@ -1,0 +1,248 @@
+================================================================================
+1. SUMMARY OF LEAN ABSTRACT COSTS ACROSS 233 OPEN WIKIDATA BLOCKS
+================================================================================
+  n (spelled_len)            sum=  209,697,662  mean= 899989.97  med= 900000.00  min=899809.00  max= 900000.00  cv=0.000
+  out_bytes (post-RLE1)      sum=  209,691,304  mean= 899962.68  med= 899985.00  min=898817.00  max= 900000.00  cv=0.000
+  m (tour_len = retained)    sum=   26,567,581  mean= 114023.95  med= 101980.00  min= 65112.00  max= 231600.00  cv=0.287
+  n/m (mean word len)        sum=        1,955  mean=      8.39  med=      8.83  min=     3.89  max=     13.82  cv=0.216
+  steps                      sum=    2,668,970  mean=  11454.81  med=  11636.00  min=  3557.00  max=  21295.00  cv=0.213
+    self_close (x==y)        sum=            0  mean=      0.00  med=      0.00  min=     0.00  max=      0.00  cv=0.000
+    bot_wins (aw<bw, T0)     sum=      632,144  mean=   2713.06  med=   2632.00  min=   865.00  max=   5932.00  cv=0.258
+    top_wins (bw<aw, T1)     sum=    1,049,954  mean=   4506.24  med=   4419.00  min=  1519.00  max=   9240.00  cv=0.236
+    equal (aw==bw)           sum=      986,872  mean=   4235.50  med=   4590.00  min=   401.00  max=   7045.00  cv=0.264
+  removed_mean (n/steps)     sum=       19,390  mean=     83.22  med=     77.35  min=    42.26  max=    253.02  cv=0.295
+  zorich_batches             sum=    1,644,697  mean=   7058.79  med=   7395.00  min=   954.00  max=  11807.00  cv=0.227
+  init_nodes                 sum=    1,802,974  mean=   7738.09  med=   7995.00  min=  1426.00  max=  12835.00  cv=0.214
+  final_nodes                sum=      816,102  mean=   3502.58  med=   3492.00  min=  1025.00  max=   6712.00  cv=0.215
+  puts (non-empty concats)   sum=    1,647,746  mean=   7071.87  med=   7363.00  min=  2366.00  max=  12619.00  cv=0.223
+  put_bytes                  sum=   32,908,218  mean= 141236.99  med= 144893.00  min= 44566.00  max= 313142.00  cv=0.214
+  bands                      sum=      827,858  mean=   3553.04  med=   3540.00  min=  1072.00  max=   6788.00  cv=0.213
+  bands_long                 sum=      106,866  mean=    458.65  med=    468.00  min=   130.00  max=    885.00  cv=0.231
+  long_spells                sum=    1,707,792  mean=   7329.58  med=   7107.00  min=  3774.00  max=  12763.00  cv=0.187
+  evac_codes                 sum=    8,143,545  mean=  34950.84  med=  26969.00  min= 10989.00  max= 130359.00  cv=0.635
+  huff_syms                  sum=   24,970,771  mean= 107170.69  med=  96414.00  min= 70294.00  max= 199769.00  cv=0.251
+  mtf_runs                   sum=   16,320,934  mean=  70046.93  med=  61108.00  min= 53132.00  max= 185251.00  cv=0.305
+  strips                     sum=      755,021  mean=   3240.43  med=   3433.00  min=   568.00  max=   5264.00  cv=0.233
+  rle1_runs                  sum=       12,026  mean=     51.61  med=     29.00  min=     1.00  max=   1234.00  cv=1.783
+
+EXACT IDENTITY CHECKS (233/233 Open blocks):
+  max |steps - (sc+bw+tw+eq)|: 0.0
+  max |removed_sum - n|:       0.0
+  max |(sc+eq) - (init-fin)|:  0.0
+  max |tour_len - m|:          0.0
+  max |spelled_len - n|:       0.0
+
+================================================================================
+2. STAGE-BY-STAGE FITS: ABSTRACT COSTS vs MEASURED PER-BLOCK TIME (233 OPEN BLOCKS)
+================================================================================
+
+--- huffman_scan (VM 1T) | mean=277.60 us, sd=71.51 us, cv=0.258, total=64.68 ms ---
+  [huff_syms                           ] R2=0.9778 adjR2=0.9777 RMSE= 10.66us (CV= 3.8%) int%= -1.6% | intercept=-4.3963, huff_syms=0.0026313
+      resid top corrs: bands_long:+0.327, bands:+0.226, chase_miss32:-0.206
+  [huff_syms + mtf_runs                ] R2=0.9783 adjR2=0.9782 RMSE= 10.52us (CV= 3.8%) int%= -3.0% | intercept=-8.3911, huff_syms=0.0028795, mtf_runs=-0.00032271
+      resid top corrs: bands_long:+0.245, chase_miss32:-0.191, long_kib:-0.144
+  [Lean core (m, steps, n)             ] R2=0.9274 adjR2=0.9265 RMSE= 19.26us (CV= 6.9%) int%=+2209.5% | intercept=6133.7, m=0.002013, steps=0.0042183, n=-0.0068155
+      resid top corrs: mtf_runs:+0.337, huff_syms:+0.209, put_bytes:+0.189
+
+--- mtf_rle2 (VM 1T) | mean=316.48 us, sd=99.69 us, cv=0.315, total=73.74 ms ---
+  [mtf_runs                            ] R2=0.9780 adjR2=0.9779 RMSE= 14.78us (CV= 4.7%) int%= -2.3% | intercept=-7.2702, mtf_runs=0.0046219
+      resid top corrs: removed_mean:-0.348, bands:+0.333, steps:+0.325
+  [huff_syms                           ] R2=0.9491 adjR2=0.9488 RMSE= 22.50us (CV= 7.1%) int%=-22.4% | intercept=-70.848, huff_syms=0.0036141
+      resid top corrs: bands:-0.586, removed_mean:+0.580, steps:-0.561
+  [huff_syms + mtf_runs                ] R2=0.9822 adjR2=0.9820 RMSE= 13.30us (CV= 4.2%) int%= -8.9% | intercept=-28.285, huff_syms=0.00096969, mtf_runs=0.0034383
+      resid top corrs: chase_miss256:-0.095, rle1_runs:-0.088, put_bytes:+0.084
+  [Lean core (m, steps, n)             ] R2=0.8461 adjR2=0.8441 RMSE= 39.11us (CV=12.4%) int%=-8312.4% | intercept=-26307, m=0.0028161, steps=-0.00044473, n=0.029231
+      resid top corrs: mtf_runs:+0.379, huff_syms:+0.233, rle1_runs:-0.217
+
+--- pass1 (VM 1T) | mean=258.25 us, sd=43.93 us, cv=0.170, total=60.17 ms ---
+  [mtf_runs                            ] R2=0.5726 adjR2=0.5707 RMSE= 28.72us (CV=11.1%) int%=+57.7% | intercept=149.1, mtf_runs=0.0015583
+      resid top corrs: init_nodes:+0.560, strips:+0.553, puts:+0.542
+  [m (retained rows)                   ] R2=0.4956 adjR2=0.4934 RMSE= 31.20us (CV=12.1%) int%=+58.3% | intercept=150.58, m=0.00094429
+      resid top corrs: strips:+0.487, puts:+0.478, init_nodes:+0.460
+  [mtf_runs + m + strips               ] R2=0.7137 adjR2=0.7100 RMSE= 23.50us (CV= 9.1%) int%=+23.4% | intercept=60.351, mtf_runs=0.0015276, m=0.00015883, strips=0.022462
+      resid top corrs: n:-0.110, rle1_runs:-0.095, rle1_extra:+0.091
+  [Lean core (m, steps, n)             ] R2=0.5930 adjR2=0.5877 RMSE= 28.02us (CV=10.9%) int%=+35097.9% | intercept=90641, m=0.00082752, steps=0.0054589, n=-0.1006
+      resid top corrs: mtf_runs:+0.207, rle1_runs:-0.184, huff_syms:+0.129
+
+--- elim_construct (VM 1T) | mean=95.65 us, sd=22.68 us, cv=0.237, total=22.29 ms ---
+  [init_nodes                          ] R2=0.9421 adjR2=0.9418 RMSE=  5.46us (CV= 5.7%) int%= -7.7% | intercept=-7.3532, init_nodes=0.013312
+      resid top corrs: long_kib:+0.728, chase_kib:-0.711, m:-0.711
+  [strips                              ] R2=0.9930 adjR2=0.9930 RMSE=  1.89us (CV= 2.0%) int%= -1.4% | intercept=-1.3718, strips=0.029942
+      resid top corrs: long_spells:-0.242, huff_syms:-0.228, chase_kib:-0.224
+  [steps                               ] R2=0.7268 adjR2=0.7257 RMSE= 11.86us (CV=12.4%) int%= +5.1% | intercept=4.9034, steps=0.0079225
+      resid top corrs: chase_kib:-0.824, m:-0.824, long_kib:+0.802
+  [equal (= init - final)              ] R2=0.9633 adjR2=0.9631 RMSE=  4.35us (CV= 4.5%) int%=+12.0% | intercept=11.472, equal=0.019875
+      resid top corrs: spell_miss256:+0.811, long_spells:+0.785, chase_kib:+0.761
+
+--- elimination (VM 1T in-ctx) | mean=247.11 us, sd=53.39 us, cv=0.216, total=57.58 ms ---
+  [steps                               ] R2=0.9623 adjR2=0.9622 RMSE= 10.36us (CV= 4.2%) int%= +0.5% | intercept=1.3572, steps=0.021454
+      resid top corrs: long_kib:+0.803, chase_kib:-0.767, m:-0.767
+  [3 cases (bw, tw, eq)                ] R2=0.9862 adjR2=0.9860 RMSE=  6.27us (CV= 2.5%) int%= -0.6% | intercept=-1.5521, bot_wins=0.034063, top_wins=0.0061706, equal=0.030325
+      resid top corrs: put_bytes:+0.224, long_kib:+0.198, spell_miss256:-0.127
+  [steps + puts                        ] R2=0.9824 adjR2=0.9823 RMSE=  7.08us (CV= 2.9%) int%= +1.6% | intercept=3.8571, steps=0.0087252, puts=0.020265
+      resid top corrs: mtf_runs:-0.472, huff_syms:-0.424, chase_p90:-0.392
+  [steps + puts + put_bytes            ] R2=0.9854 adjR2=0.9852 RMSE=  6.44us (CV= 2.6%) int%= -2.8% | intercept=-6.9787, steps=0.012765, puts=0.011512, put_bytes=0.00018734
+      resid top corrs: mtf_runs:-0.364, huff_syms:-0.310, chase_p90:-0.298
+
+--- elim_seal (VM 1T) | mean=85.16 us, sd=18.91 us, cv=0.222, total=19.84 ms ---
+  [bands                               ] R2=0.9713 adjR2=0.9711 RMSE=  3.21us (CV= 3.8%) int%= -2.6% | intercept=-2.1971, bands=0.024585
+      resid top corrs: bands_long:+0.398, rle1_extra:+0.303, n:-0.276
+  [bands + bands_long                  ] R2=0.9863 adjR2=0.9861 RMSE=  2.22us (CV= 2.6%) int%= -4.6% | intercept=-3.9164, bands=0.019953, bands_long=0.039633
+      resid top corrs: strips:-0.236, init_nodes:-0.188, removed_mean:+0.187
+  [bands + bands_long + final_nodes    ] R2=0.9878 adjR2=0.9877 RMSE=  2.09us (CV= 2.5%) int%= -7.2% | intercept=-6.1089, bands=0.09464, bands_long=0.033952, final_nodes=-0.074393
+      resid top corrs: put_bytes:+0.162, long_spells:-0.117, mtf_runs:-0.099
+  [steps                               ] R2=0.8519 adjR2=0.8513 RMSE=  7.28us (CV= 8.5%) int%= +3.8% | intercept=3.2581, steps=0.0071496
+      resid top corrs: long_kib:-0.755, m:+0.696, chase_kib:+0.696
+
+--- induction total (VM 1T) | mean=441.56 us, sd=95.30 us, cv=0.216, total=102.88 ms ---
+  [steps                               ] R2=0.9586 adjR2=0.9584 RMSE= 19.40us (CV= 4.4%) int%= +0.8% | intercept=3.7101, steps=0.038224
+      resid top corrs: chase_kib:-0.750, m:-0.750, long_kib:+0.728
+  [3 cases (bw, tw, eq)                ] R2=0.9846 adjR2=0.9844 RMSE= 11.82us (CV= 2.7%) int%= -0.4% | intercept=-1.7278, bot_wins=0.050952, top_wins=0.017045, equal=0.053888
+      resid top corrs: mtf_runs:-0.151, chase_miss32:+0.125, huff_syms:-0.123
+  [steps + init_nodes + bands          ] R2=0.9840 adjR2=0.9838 RMSE= 12.04us (CV= 2.7%) int%= -0.6% | intercept=-2.475, steps=0.028488, init_nodes=0.022389, bands=-0.015631
+      resid top corrs: mtf_runs:-0.199, huff_syms:-0.170, long_kib:+0.121
+  [steps + bands + bands_long + put_bytes] R2=0.9760 adjR2=0.9756 RMSE= 14.76us (CV= 3.3%) int%= -0.2% | intercept=-0.70562, steps=0.044955, bands=-0.022599, bands_long=-0.057674, put_bytes=0.00024115
+      resid top corrs: mtf_runs:-0.416, huff_syms:-0.374, evac_codes:-0.314
+
+--- wiring (VM 1T) | mean=93.75 us, sd=21.76 us, cv=0.232, total=21.84 ms ---
+  [m (tour_len)                        ] R2=0.6977 adjR2=0.6964 RMSE= 11.97us (CV=12.8%) int%=+32.5% | intercept=30.457, m=0.00055509
+      resid top corrs: steps:+0.933, init_nodes:+0.931, puts:+0.906
+  [m + bands                           ] R2=0.9843 adjR2=0.9841 RMSE=  2.73us (CV= 2.9%) int%=-11.5% | intercept=-10.814, m=0.00038773, bands=0.016987
+      resid top corrs: n:-0.194, rle1_extra:+0.191, mtf_runs:+0.123
+  [m + mtf_runs                        ] R2=0.7119 adjR2=0.7094 RMSE= 11.68us (CV=12.5%) int%=+33.2% | intercept=31.129, m=0.00073222, mtf_runs=-0.00029793
+      resid top corrs: steps:+0.925, init_nodes:+0.924, puts:+0.918
+  [m + bands + strips                  ] R2=0.9848 adjR2=0.9846 RMSE=  2.68us (CV= 2.9%) int%=-13.9% | intercept=-13.069, m=0.00040849, bands=0.015664, strips=0.0014152
+      resid top corrs: rle1_extra:+0.186, n:-0.185, removed_mean:+0.109
+
+--- chase_or_walk (VM 1T direct) | mean=184.68 us, sd=76.82 us, cv=0.416, total=43.03 ms ---
+  [m (tour_len)                        ] R2=0.9627 adjR2=0.9626 RMSE= 14.83us (CV= 8.0%) int%=-42.1% | intercept=-77.768, m=0.0023017
+      resid top corrs: chase_miss32:-0.632, chase_miss256:-0.274, bands_long:+0.210
+  [m + num_pages                       ] R2=0.9630 adjR2=0.9627 RMSE= 14.78us (CV= 8.0%) int%=-53.4% | intercept=-98.649, m=0.00066632, num_pages=0.41873
+      resid top corrs: chase_miss32:-0.634, chase_miss256:-0.275, bands_long:+0.221
+  [m + m*miss256 (machine)             ] R2=0.9650 adjR2=0.9647 RMSE= 14.38us (CV= 7.8%) int%=-57.5% | intercept=-106.17, m=0.0027798, m*miss256=-0.0015204
+      resid top corrs: chase_miss32:-0.543, puts:+0.220, bands_long:+0.215
+
+--- spelling (VM 1T direct) | mean=339.99 us, sd=73.98 us, cv=0.218, total=79.22 ms ---
+  [m (tour_len)                        ] R2=0.8763 adjR2=0.8758 RMSE= 26.01us (CV= 7.7%) int%=+29.1% | intercept=98.87, m=0.0021146
+      resid top corrs: removed_mean:-0.779, puts:+0.761, init_nodes:+0.750
+  [n (spelled_len)                     ] R2=0.1529 adjR2=0.1493 RMSE= 68.08us (CV=20.0%) int%=+263362.9% | intercept=8.954e+05, n=-0.99452
+      resid top corrs: long_spells:+0.873, chase_kib:+0.861, m:+0.861
+  [m + n                               ] R2=0.8789 adjR2=0.8778 RMSE= 25.74us (CV= 7.6%) int%=+36661.8% | intercept=1.2464e+05, m=0.0020694, n=-0.13838
+      resid top corrs: removed_mean:-0.770, puts:+0.745, init_nodes:+0.741
+  [m + long_spells                     ] R2=0.9626 adjR2=0.9623 RMSE= 14.30us (CV= 4.2%) int%= -0.4% | intercept=-1.2637, m=0.0009831, long_spells=0.031264
+      resid top corrs: removed_mean:-0.416, bands:+0.363, steps:+0.353
+  [m + long_spells + evac_codes        ] R2=0.9628 adjR2=0.9623 RMSE= 14.27us (CV= 4.2%) int%= +1.8% | intercept=6.0011, m=0.00087541, long_spells=0.031128, evac_codes=0.00017203
+      resid top corrs: removed_mean:-0.421, bands:+0.369, steps:+0.354
+
+--- settled_walk (VM 1T min, walktime) | mean=354.63 us, sd=85.91 us, cv=0.242, total=82.63 ms ---
+  [m (tour_len)                        ] R2=0.8977 adjR2=0.8973 RMSE= 27.47us (CV= 7.7%) int%=+20.1% | intercept=71.23, m=0.0024854
+      resid top corrs: rle1_runs:+0.294, rle1_extra:+0.228, chase_miss256:-0.171
+  [m + long_spells + rle1_runs         ] R2=0.9150 adjR2=0.9138 RMSE= 25.05us (CV= 7.1%) int%= +9.1% | intercept=32.383, m=0.0020519, long_spells=0.011358, rle1_runs=0.097374
+      resid top corrs: chase_miss256:-0.171, spell_miss256:-0.163, rle1_extra:+0.156
+  [m + m*miss256 (machine)             ] R2=0.9057 adjR2=0.9048 RMSE= 26.39us (CV= 7.4%) int%= +3.2% | intercept=11.255, m=0.0034948, m*miss256=-0.0032101
+      resid top corrs: rle1_runs:+0.250, rle1_extra:+0.221, bands_long:+0.163
+
+--- settled_walk (i9 1T min, #m3) | mean=358.10 us, sd=89.15 us, cv=0.249, total=83.44 ms ---
+  [m (tour_len)                        ] R2=0.9732 adjR2=0.9730 RMSE= 14.60us (CV= 4.1%) int%=+14.5% | intercept=51.896, m=0.0026854
+      resid top corrs: puts:+0.707, steps:+0.691, init_nodes:+0.687
+  [m + n                               ] R2=0.9740 adjR2=0.9738 RMSE= 14.37us (CV= 4.0%) int%=+24180.6% | intercept=86591, m=0.002654, n=-0.096151
+      resid top corrs: puts:+0.689, init_nodes:+0.677, steps:+0.676
+  [m + long_spells                     ] R2=0.9873 adjR2=0.9871 RMSE= 10.06us (CV= 2.8%) int%= +0.9% | intercept=3.1228, m=0.0021343, long_spells=0.015228
+      resid top corrs: chase_miss32:-0.489, bands:+0.314, steps:+0.313
+  [m + long_spells + rle1_runs         ] R2=0.9883 adjR2=0.9882 RMSE=  9.64us (CV= 2.7%) int%= +0.2% | intercept=0.8912, m=0.0021109, long_spells=0.015674, rle1_runs=0.031694
+      resid top corrs: chase_miss32:-0.525, steps:+0.343, bands:+0.339
+  [m + m*miss256 (machine)             ] R2=0.9736 adjR2=0.9734 RMSE= 14.49us (CV= 4.0%) int%=+10.4% | intercept=37.419, m=0.0029291, m*miss256=-0.00077486
+      resid top corrs: puts:+0.714, steps:+0.692, init_nodes:+0.691
+
+--- settled_walk (i9 1T med, #m3) | mean=368.98 us, sd=88.64 us, cv=0.240, total=85.97 ms ---
+  [m (tour_len)                        ] R2=0.9726 adjR2=0.9725 RMSE= 14.66us (CV= 4.0%) int%=+17.5% | intercept=64.624, m=0.0026693
+      resid top corrs: puts:+0.679, steps:+0.666, init_nodes:+0.643
+  [m + long_spells + rle1_runs         ] R2=0.9857 adjR2=0.9855 RMSE= 10.61us (CV= 2.9%) int%= +4.8% | intercept=17.673, m=0.0021405, long_spells=0.014409, rle1_runs=0.031497
+      resid top corrs: chase_miss32:-0.565, steps:+0.335, bands:+0.324
+
+--- settled_walk (i9 1T jcc32 min) | mean=356.97 us, sd=88.08 us, cv=0.247, total=83.17 ms ---
+  [m (tour_len)                        ] R2=0.9744 adjR2=0.9742 RMSE= 14.10us (CV= 4.0%) int%=+15.2% | intercept=54.261, m=0.0026548
+      resid top corrs: puts:+0.713, steps:+0.698, init_nodes:+0.693
+  [m + long_spells + rle1_runs         ] R2=0.9889 adjR2=0.9887 RMSE=  9.30us (CV= 2.6%) int%= +1.4% | intercept=4.9797, m=0.0020997, long_spells=0.015138, rle1_runs=0.031351
+      resid top corrs: chase_miss32:-0.551, steps:+0.355, bands:+0.350
+
+--- settled_walk (i9 10T min, #m3) | mean=404.25 us, sd=102.61 us, cv=0.254, total=94.19 ms ---
+  [m (tour_len)                        ] R2=0.9746 adjR2=0.9745 RMSE= 16.36us (CV= 4.0%) int%=+12.8% | intercept=51.542, m=0.0030933
+      resid top corrs: puts:+0.610, steps:+0.587, init_nodes:+0.581
+  [m + long_spells + rle1_runs         ] R2=0.9838 adjR2=0.9836 RMSE= 13.06us (CV= 3.2%) int%= +1.4% | intercept=5.6884, m=0.0025766, long_spells=0.014106, rle1_runs=0.026622
+      resid top corrs: chase_miss32:-0.365, put_bytes:+0.284, steps:+0.266
+  [m + m*miss256 (machine)             ] R2=0.9746 adjR2=0.9744 RMSE= 16.35us (CV= 4.0%) int%=+11.7% | intercept=47.361, m=0.0031636, m*miss256=-0.0002238
+      resid top corrs: puts:+0.610, steps:+0.586, init_nodes:+0.581
+
+--- rle1 (VM 1T direct) | mean=745.05 us, sd=106.82 us, cv=0.143, total=173.60 ms ---
+  [out_bytes                           ] R2=0.0002 adjR2=-0.0041 RMSE=106.80us (CV=14.3%) int%=-2058.8% | intercept=-15339, out_bytes=0.017872
+      resid top corrs: init_nodes:+0.218, steps:+0.203, puts:+0.198
+  [rle1_runs                           ] R2=0.0001 adjR2=-0.0042 RMSE=106.81us (CV=14.3%) int%=+100.1% | intercept=745.67, rle1_runs=-0.012028
+      resid top corrs: init_nodes:+0.219, steps:+0.205, puts:+0.199
+  [n + rle1_runs + rle1_extra          ] R2=0.0202 adjR2=0.0074 RMSE=105.73us (CV=14.2%) int%=-125587.2% | intercept=-9.3568e+05, n=1.0405, rle1_runs=-0.044753, rle1_extra=0.43233
+      resid top corrs: init_nodes:+0.224, steps:+0.217, puts:+0.209
+
+--- crc (VM 1T direct) | mean=89.08 us, sd=4.51 us, cv=0.051, total=20.76 ms ---
+  [out_bytes                           ] R2=0.0047 adjR2=0.0004 RMSE=  4.50us (CV= 5.1%) int%=-3418.2% | intercept=-3045, out_bytes=0.0034825
+      resid top corrs: init_nodes:+0.231, strips:+0.211, put_bytes:+0.205
+  [n (spelled_len)                     ] R2=0.0104 adjR2=0.0061 RMSE=  4.49us (CV= 5.0%) int%=-15876.8% | intercept=-14144, n=0.015814
+      resid top corrs: init_nodes:+0.250, strips:+0.225, removed_mean:-0.219
+
+--- TOTAL Open decode (VM 1T) | mean=2746.44 us, sd=412.38 us, cv=0.150, total=639.92 ms ---
+  [m + steps                           ] R2=0.9019 adjR2=0.9010 RMSE=129.19us (CV= 4.7%) int%=+29.6% | intercept=814.01, m=0.0095544, steps=0.073594
+      resid top corrs: mtf_runs:+0.188, huff_syms:+0.119, rle1_runs:-0.110
+  [m + steps + n                       ] R2=0.9026 adjR2=0.9013 RMSE=128.71us (CV= 4.7%) int%=-13560.3% | intercept=-3.7243e+05, m=0.009679, steps=0.074294, n=0.41469
+      resid top corrs: mtf_runs:+0.189, huff_syms:+0.120, rle1_runs:-0.110
+  [m + steps + huff_syms + mtf_runs    ] R2=0.9244 adjR2=0.9231 RMSE=113.37us (CV= 4.1%) int%=+28.2% | intercept=774.35, m=0.0021155, steps=0.059549, huff_syms=0.010334, mtf_runs=-0.00083848
+      resid top corrs: n:+0.094, bands_long:+0.062, chase_miss32:-0.054
+
+================================================================================
+3. ELIMINATION LINEAGE (A, B, V6, Z) — PER-BLOCK FITS & CROSS-ARM ANALYSIS
+================================================================================
+  Total steps (A=B=V6):    2,668,970
+  Total Z batches:         1,644,702 (61.62% of steps; pure trace zb=1,644,697, spirals=9)
+  Total Z splices:         1,644,693 (61.62% of A/B/V6 steps)
+  Total puts (A=B=V6=Z):   1,647,746 (unchanged)
+  Total prev reads:  B=9,980,654 (3.74/step), V6=4,643,180 (1.74/step), Z=9,614,216 (3.60/step)
+  Total Z run exits:       657,821 (0.246/step)
+
+  Arm A (verbatim)        : total= 60.83 ms (22.79 ns/step)
+    ~ steps:               R2=0.9547 RMSE=12.51us (CV=4.8%) slope=23.53 ns/step, int=-8.52us
+    ~ bw+tw+eq:            R2=0.9700 RMSE=10.18us (CV=3.9%) bw=37.94 tw=7.86 eq=31.58 ns
+    ~ steps+puts+putbytes: R2=0.9731 RMSE=9.65us (CV=3.7%)
+
+  Arm B (unchecked)       : total= 46.20 ms (17.31 ns/step)
+    ~ steps:               R2=0.9550 RMSE=9.53us (CV=4.8%) slope=17.97 ns/step, int=-7.60us
+    ~ bw+tw+eq:            R2=0.9746 RMSE=7.16us (CV=3.6%) bw=24.93 tw=8.13 eq=24.52 ns
+    ~ steps+puts+putbytes: R2=0.9767 RMSE=6.86us (CV=3.5%)
+
+  Arm V6 (reg-hoist 16b)  : total= 38.86 ms (14.56 ns/step)
+    ~ steps:               R2=0.9565 RMSE=7.73us (CV=4.6%) slope=14.85 ns/step, int=-3.31us
+    ~ bw+tw+eq:            R2=0.9763 RMSE=5.71us (CV=3.4%) bw=30.54 tw=0.07 eq=20.94 ns
+    ~ steps+puts+putbytes: R2=0.9797 RMSE=5.28us (CV=3.2%)
+
+  Arm Z (Zorich)          : total= 57.55 ms (21.56 ns/step)
+    ~ steps:               R2=0.9638 RMSE=10.51us (CV=4.3%) slope=22.22 ns/step, int=-7.55us
+    ~ bw+tw+eq:            R2=0.9712 RMSE=9.37us (CV=3.8%) bw=42.50 tw=4.92 eq=28.00 ns
+    ~ steps+puts+putbytes: R2=0.9707 RMSE=9.46us (CV=3.8%)
+    ~ z_batches:           R2=0.8840 RMSE=18.82us (CV=7.6%) slope=32.40 ns/batch
+    ~ z_batches+puts:      R2=0.9401 RMSE=13.52us (CV=5.5%)
+    ~ zb+zprev+puts:       R2=0.9666 RMSE=10.10us (CV=4.1%)
+    Z/B per-block ratio: median=1.2470, IQR=[1.2144, 1.2709]
+    corr(Z/B, z_batches/steps)=-0.222, corr(Z/B, z_prev_reads/steps)=-0.248, corr(Z/B, z_run_exits/steps)=+0.369
+
+================================================================================
+4. CROSS-CHECK: i9 vs VM PER-BLOCK SETTLED WALK
+================================================================================
+  corr(i9 1T min, VM 1T min) = 0.9517
+  corr(i9 1T min, m)         = 0.9865 (R2 = 0.9732)
+  corr(VM 1T min, m)         = 0.9475 (R2 = 0.8977)
+  ratio mean(VM) / mean(i9)  = 0.990x (354.6 vs 358.1 us)
+  corr(i9_resid_after_m, VM_resid_after_m) = +0.3256
+  i9 resid after m top corrs: [('puts', 0.7068977933720894), ('steps', 0.6907204107272795), ('init_nodes', 0.6871409258034641), ('removed_mean', -0.6740810708404533), ('strips', 0.6694110611120135), ('bands_long', 0.6090107022101663)]
+  VM resid after m top corrs: [('rle1_runs', 0.29351955626784687), ('rle1_extra', 0.22766664637263678), ('chase_miss256', -0.17139199300692584), ('n', -0.16437910313608473), ('bands_long', 0.15903897997041336), ('long_spells', 0.12783758953795044)]
+
+  corr(VM in-ctx elimination, standalone A) = 0.9860
+  sum(VM in-ctx elim) = 57.58 ms vs standalone A = 60.83 ms (ratio 0.947x)
+
+Saved analysis-summary.json
