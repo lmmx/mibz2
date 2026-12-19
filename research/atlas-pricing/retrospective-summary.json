@@ -1,0 +1,63 @@
+{
+  "vm_to_i9_scale": 0.43,
+  "prod_open_116_paper_i9_1t_ms": {
+    "C0": 42.48,
+    "E0": 36.76,
+    "C0_plus_E0": 79.24
+  },
+  "prod_open_233_paper_i9_1t_ms": {
+    "C0": 83.73,
+    "E0": 71.78,
+    "C0_plus_E0": 155.51
+  },
+  "disagreements_diagnosed": [
+    {
+      "case": "top-3gram-edge-4lane vs 1lane",
+      "naive_prediction": "faster (4-lane MLP)",
+      "measured": "+48% slower (49.03 vs 33.14 ms VM)",
+      "missing_count_or_price": "L1d (32 KiB) thrashing + register spills across 4 concurrent 37B word copies when 98 KiB edges already fit in L2 (2.27 ns)"
+    },
+    {
+      "case": "top-3gram-direct64 vs flat-c32 (cold)",
+      "naive_prediction": "ties or wins (-1 hop/visit)",
+      "measured": "ties warm (21.14 vs 21.10 ms), loses cold (+10.35 ms = +29% VM)",
+      "missing_count_or_price": "Cold DRAM line fills on +7.94 MB (+124k cache lines) doubled edge table (~35 ns/cold line = +4.34 ms i9)"
+    },
+    {
+      "case": "top-3gram v2_back_trie_mlp4",
+      "naive_prediction": "~117 ms i9 from 12.03M singleton steps alone",
+      "measured": "758 ms VM (~326 ms i9)",
+      "missing_count_or_price": "2,915,453 multi-row internal DFS nodes x ~69 ns/node i9 (~201 ms = 62% of C)"
+    },
+    {
+      "case": "top-3gram v5b/c/d multi-sentinel K=2,4,8",
+      "naive_prediction": "-2.7% steps / -5.6% rules faster",
+      "measured": "+6% to +27.5% slower",
+      "missing_count_or_price": "Loss of register-hoisted (x,y,aw,bw,wx,wy) across K cursors + Kx L1d working-set pressure"
+    },
+    {
+      "case": "top-3gram v5f 15B u128 inline handles",
+      "naive_prediction": "-31.3% arena rule writes faster",
+      "measured": "+8.5% slower",
+      "missing_count_or_price": "2x bytes/node traffic (8->16B words, 16->32B rules) exceeding saved rule-write latency"
+    },
+    {
+      "case": "BandBipartite v9 baseline vs native",
+      "naive_prediction": "-10% C in both builds",
+      "measured": "passes native (-10..12%), fails baseline (-1..6%)",
+      "missing_count_or_price": "Missing BMI2 (shlx/bzhi) forces 3 variable shifts contending on x86 %cl + JCC-32B branch alignment (+10.9 ms)"
+    },
+    {
+      "case": "wf1 wavefront baseline vs native on i9",
+      "naive_prediction": "same count of 44.6M rank+LF ops",
+      "measured": "270.0 ms base vs 221.5 ms native (+48.6 ms = +22% on i9)",
+      "missing_count_or_price": "Software popcount surcharge (+1.35 ns/rank op without hardware POPCNT)"
+    },
+    {
+      "case": "Zorich batching Z",
+      "naive_prediction": "-38.4% faster (1.64M vs 2.67M batches)",
+      "measured": "+25..27% slower than B",
+      "missing_count_or_price": "Unchanged 1.65M tape puts + 9.61M serial prev-pointer reads (2.07x V6) + 1.04M extra branch mispredicts (+3.5 ms i9)"
+    }
+  ]
+}
