@@ -1,0 +1,151 @@
+# 4\. Induction and elimination
+
+Induction is the algorithmic heart of [Open](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/blog/2026-11-19-open-returns/index.md>) and the single heaviest worker stage on the ten-thread streaming path. Rather than chasing the Burrows–Wheeler permutation across all \\(n \\approx 900{,}000\\) rows of a block, Open eliminates the thick strips gathered in [Pass 1](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/stages/pass-1/index.md>) from the right end of an interval exchange, replacing the full permutation by its **first-return map** onto the roughly one tenth of rows (\\(m \\approx 114{,}000\\)) that remain. Every thick strip removed along the way contributes its skipped symbols into concatenated return words stored on a flat byte tape, shrinking an \\(n\\)-step random walk into an \\(m\\)-step tour at roughly one elimination step for every 79 removed rows overall (mean 83 per block).
+
+| Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
+| --- | --- |
+| **Abstract count** | `steps` — 2,668,970 total (mean 11,455/block, CV 0.214) |
+| **Fitted unit price** | 38.2 ns/step total; 21.5 elim (\\(R^2=0.959\\)) |
+| **i9 cycle share (1T)** | **15.0%** (898.9 M cycles, 1.072 cyc/B, IPC 2.67) |
+| **i9 cycle share (10T stream / direct)** | **18.2%** / **14.4%** |
+| **i9 Top-Down L1 (1T default)** | Ret 56.7% · BadSpec 27.9% · FE 3.4% · BE 12.0% |
+| **Atlas role** | **Constructor** |
+
+## What the stage does
+
+Induction runs in three consecutive sub-stages inside `induced_out_scratch_flat_with`:
+
+1. **Arena construction (`elim_construct`):** builds the doubly linked *open-complement* auxiliary interval exchange. Each thick strip becomes a piece carrying its single byte `[c]` on both the domain list (`top`) and the image list (`bot`), while each gap of retained thin rows becomes a zero-word terminal piece placed at the left end of the active prefix. Total initial width is \\(m + n\\).
+2. **Right-end elimination (`elimination`):** repeatedly inspects the rightmost piece \\(x\\) of `top` (width \\(w\_x\\)) and the rightmost piece \\(y\\) of `bot` (width \\(w\_y\\)). Because both pieces end at the same right boundary \\(M\\), the shorter piece sits entirely inside the suffix \\(\[M - \\min(w\_x, w\_y), M)\\) being removed. The loop cuts that suffix away, updates at most two doubly linked list pointers, concatenates the composed return word \\(\\mathrm{word}(x) \\mathbin{\\Vert} \\mathrm{word}(y)\\) onto the flat tape (`FlatTape::put`), and repeats until the active prefix reaches total width \\(m\\). Repeated same-winner strict steps with a large width ratio are contracted algebraically via `power` (Euclidean spirals).
+3. **Sealing (`elim_seal`):** walks the surviving bottom list (`assign_bottom`), deduplicates short inline return words (up to 16 bytes) and long flat-tape words into the block's word dictionary, and emits the sealed *bands* that [wiring](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/stages/wiring/index.md>) connects to Pass 1's per-byte queues.
+
+**Why identical abstract counts can move hardware time by 62%.** Herein lies the sharpest lesson of [Costs defined by the proof](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/blog/2026-12-19-costs-defined-by-the-proof/index.md>). Across variants `A` (verbatim), `B` (unchecked), `V6` (register-hoisted 16-bit links), and `V6b` (direct link stores), every single elimination step, branch choice, and tape write is bit-for-bit identical—yet kernel time drops nearly 30% from removing partial store-to-load forwarding and stack spills, while an un-folded `fill(0)` in `V6`'s arena construction emits 1.8 million `memset` calls and cancels 85% of that loop win in full context.
+
+## The mathematics
+
+Let \\(\\pi \\in \\mathrm{Perm}(X)\\) be a permutation on a finite set \\(X\\) (for BWT inversion, \\(X = \\mathrm{Fin}\\,n\\) and \\(\\pi = \\mathrm{LF}\_L\\)) and let \\(S \\subseteq X\\) be any subset. By the pigeonhole principle (`exists_return`), every \\(x \\in S\\) returns to \\(S\\) after a least positive **first-return time**
+
+\\\[ \\tau\_S(x) := \\min\\{\\, k \\ge 1 : \\pi^k(x) \\in S \\,\\}. \\\]
+
+The **discrete [Poincaré](<https://en.wikipedia.org/wiki/Poincaré_recurrence_theorem>) first-return map** (`firstReturn`) and its **forward-order [return word](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/blog/2026-11-12-rauzy-technical-companion/index.md>)** (`returnWord`) are
+
+\\\[ \\pi\_S(x) := \\pi^{\\tau\_S(x)}(x) \\in S, \\qquad W\_S(x) := \\bigl\[\\, L(\\pi^{\\tau\_S(x)-1}(x)),\\; \\dots,\\; L(\\pi^0(x)) \\,\\bigr\]. \\\]
+
+Notice the reversal in \\(W\_S(x)\\): because \\(\\pi = \\mathrm{LF}\\) steps *backwards* in the original text while \\(\\Psi = \\mathrm{LF}^{-1}\\) steps *forwards*, reversing the excursion order ensures that concatenating \\(W\_S\\) along \\(\\pi\_S^{-1} = \\Psi\_S\\) emits the original block in forward order. When shrinking \\(S\\) to a smaller subset \\(T \\subseteq S\\), the two-step tower law (`firstReturn_subset_two`) governs every row whose successor leaves \\(T\\) and immediately returns:
+
+\\\[ x \\in T,\\; y = \\pi\_S(x) \\notin T,\\; \\pi\_S(y) \\in T \\implies \\pi\_T(x) = \\pi\_S(y), \\quad W\_T(x) = W\_S(y) \\mathbin{\\Vert} W\_S(x). \\\]
+
+A **weighted discrete interval exchange** (`WordIET`) consists of duplicate-free domain and image piece lists `top`, `bot` over an active piece set, strictly positive piece widths \\(w : \\iota \\to \\mathbb{N}\_{\>0}\\), and piece words \\(\\mathrm{word} : \\iota \\to \\Sigma^\*\\), with total width \\(M = \\sum\_{a \\in \\text{top}} w(a)\\). It **represents** \\((\\pi, L)\\) (`WordIET.Represents`) when its piecewise translation `eval` agrees with \\(\\pi\_{\[0, M)}\\) and `wordAt` agrees with \\(W\_{\[0, M)}\\) on every active row \\(k \< M\\).
+
+One right-end elimination step (`WordIET.step`) compares the rightmost `top` piece \\(x\\) (width \\(w\_x\\)) and rightmost `bot` piece \\(y\\) (width \\(w\_y\\)), setting \\(w' = \\mathrm{word}(x) \\mathbin{\\Vert} \\mathrm{word}(y)\\) and dropping \\(\\Delta M = \\min(w\_x, w\_y)\\) rows from the right end in four mutually exclusive cases:
+
+\\\[ \\begin{aligned} \\textbf{selfClose}\\;(x = y): &amp;\\quad \\text{pop } x \\text{ from top and bot}, \\\\ \\textbf{botWins}\\;(w\_x \< w\_y): &amp;\\quad \\text{move } x \\text{ after } y \\text{ in top},\\; w(y) \\leftarrow w\_y - w\_x,\\; \\mathrm{word}(x) \\leftarrow w', \\\\ \\textbf{topWins}\\;(w\_y \< w\_x): &amp;\\quad \\text{move } y \\text{ after } x \\text{ in bot},\\; w(x) \\leftarrow w\_x - w\_y,\\; \\mathrm{word}(y) \\leftarrow w', \\\\ \\textbf{equal}\\;(x \\ne y,\\, w\_x = w\_y): &amp;\\quad \\text{replace } y \\text{ with } x \\text{ in top, pop } y \\text{ from bot},\\; \\mathrm{word}(x) \\leftarrow w'. \\end{aligned} \\\]
+
+The main theorem `WordIET.step_represents` proves that all four branches preserve `Represents π L`. Iterating `step` down to target width \\(m\\) (`elimToWidth`) obeys three exact conservation laws proved in `LeanBwt/Cost.lean`:
+
+\\\[ \\begin{aligned} N\_{\\text{steps}} &amp;= N\_{\\text{self}} + N\_{\\text{bot}} + N\_{\\text{top}} + N\_{\\text{eq}}, \\\\ \\sum\_{t=1}^{N\_{\\text{steps}}} \\Delta M\_t &amp;= M\_0 - m, \\qquad N\_{\\text{self}} + N\_{\\text{eq}} = |\\mathrm{top}\_0| - |\\mathrm{top}\_{\\text{final}}|. \\end{aligned} \\\]
+
+On Open's auxiliary open-complement IET (\\(M\_0 = m + n\\), stopping at \\(m\\)), row conservation specialises to \\(\\sum \\Delta M\_t = n\\) and interval conservation specialises to \\(N\_{\\text{self}} + N\_{\\text{eq}} = \\text{init\\\_nodes} - \\text{final\\\_nodes}\\).
+
+## Formal statements in Lean
+
+`LeanBwt/FirstReturn.lean`, `LeanBwt/Elimination.lean`, and `LeanBwt/Cost.lean` contain the full mathematical proof of induction, its preservation invariant, and its cost identities—zero `sorry`s and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+| Declaration | Kind | Source | Role |
+| --- | --- | --- | --- |
+| [`LeanBwt.firstReturn`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116>) | `def` | [FirstReturn.lean:116](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116>) | Discrete Poincaré first-return permutation on any subset S of a finite type. |
+| [`LeanBwt.returnWord`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126>) | `def` | [FirstReturn.lean:126](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126>) | Forward-order return word collected along an excursion before returning to S. |
+| [`LeanBwt.firstReturn_subset_two`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180>) | `theorem` | [FirstReturn.lean:180](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180>) | Two-step tower law: skipping an eliminated row concatenates `returnWord(y) ++ returnWord(x)`. |
+| [`LeanBwt.WordIET.step`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162>) | `def` | [Elimination.lean:162](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162>) | The four-case right-end elimination transition (`selfClose`, `botWins`, `topWins`, `equal`). |
+| [`LeanBwt.WordIET.Represents`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295>) | `structure` | [Elimination.lean:295](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295>) | Induction invariant: `S.eval = firstReturn π [0, m)` and `S.wordAt = returnWord π L [0, m)`. |
+| [`LeanBwt.WordIET.step_represents`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935>) | `theorem` | [Elimination.lean:935](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935>) | Main correctness theorem: every `WordIET.step` preserves `Represents π L`. |
+| [`LeanBwt.WordIET.elimToWidth`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219>) | `def` | [Cost.lean:219](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219>) | Runs `WordIET.step` to target width while accumulating exact `ElimCost` counts. |
+| [`LeanBwt.WordIET.elimToWidth_removed_sum`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313>) | `theorem` | [Cost.lean:313](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313>) | Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET). |
+| [`LeanBwt.WordIET.elimToWidth_piece_count`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350>) | `theorem` | [Cost.lean:350](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350>) | Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`. |
+| [`LeanBwt.WordIET.zorichBatches`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392>) | `def` | [Cost.lean:392](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392>) | Counts maximal consecutive same-winner strict runs as single Zorich batches. |
+
+## Rust implementation
+
+The shipped Narrow and Wide flat-tape elimination constructor lives in `src/open/endpoint/out_scratch_flat.rs`, invoked from `Kernel::induced_shipped` in `src/open.rs`.
+
+| Function | Source | Role |
+| --- | --- | --- |
+| [`Kernel::induced_shipped`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L577>) | [src/open.rs:577](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L577>) | Dispatches into the flat-tape elimination constructor (`Narrow` ≤ 65,535 nodes, else `Wide`). |
+| [`induced_out_scratch_flat_with`](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L406>) | [src/open/endpoint/out\_scratch\_flat.rs:406](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L406>) | Builds the open-complement auxiliary arena, executes elimination, and seals final bands. |
+| [`FlatSliceElim::eliminate`](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L824>) | [src/open/endpoint/out\_scratch\_flat.rs:824](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L824>) | Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins. |
+| [`FlatTape::put`](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L82>) | [src/open/endpoint/out\_scratch\_flat.rs:82](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L82>) | Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`). |
+| [`FlatSliceElim::assign_bottom`](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L724>) | [src/open/endpoint/out\_scratch\_flat.rs:724](<https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L724>) | Walks the surviving bottom list after elimination to assign sealed band coordinates. |
+
+## Cost decomposition
+
+Across the 233 Open Wikidata blocks, `steps` alone explains \\(96.2\\%\\) of elimination-loop time, and splitting steps into the three occurring `StepKind` branches (`bot_wins`, `top_wins`, `equal`, since `self_close = 0` on Wikidata) raises explained variance to **\\(98.6\\%\\)** with a near-zero intercept. Notice why `top_wins` is five times cheaper per step than `bot_wins` or `equal`: in Open's auxiliary layout, `top_wins` skips empty-word concatenations (`FlatTape::put`) far more often than the other two branches. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.
+
+### Hardware counters on Intel Core i9-10900K
+
+| Mode (build) | Cycles (share) | Insns/B | IPC | BrMiss/kB | TD-L1 Ret / BS / FE / BE |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1T `decode` (default) | 898.9 M (15.0%) | 2.86 | 2.67 | 14.43 | 56.7 / 27.9 / 3.4 / 12.0% |
+| 1T `decode` (`jcc32`) | 900.9 M (15.2%) | 2.98 | 2.78 | 14.42 | 58.6 / 26.7 / 3.3 / 11.4% |
+| 10T stream (default) | 926.9 M (18.2%) | 2.86 | 2.59 | 14.54 | 54.8 / 27.4 / 3.6 / 14.2% |
+| 10T direct (default) | 1042.1 M (14.4%) | 3.06 | 2.46 | 15.41 | 52.8 / 25.1 / 3.2 / 18.9% |
+
+### Cost-map regression fits (233 Open Wikidata blocks)
+
+| Timing (mean) | Predictors | \\(R^2\\) | RMSE / Int | Fitted slopes |
+| --- | --- | ---: | --- | --- |
+| elim\_construct (VM 1T) (95.7 µs) | `strips` | **0.9930** | 1.9 µs (2.0%) · -1.4% | `strips` 29.9 ns |
+| elimination (VM 1T in-ctx) (247.1 µs) | `steps` | **0.9623** | 10.4 µs (4.2%) · +0.5% | `steps` 21.5 ns |
+| elimination (VM 1T in-ctx) (247.1 µs) | `3 cases (bw, tw, eq)` | **0.9862** | 6.3 µs (2.5%) · -0.6% | `bot_wins` 34.1 ns, `top_wins` 6.17 ns, `equal` 30.3 ns |
+| elimination (VM 1T in-ctx) (247.1 µs) | `steps + puts + put_bytes` | **0.9854** | 6.4 µs (2.6%) · -2.8% | `steps` 12.8 ns, `puts` 11.5 ns, `put_bytes` 0.19 ns |
+| elim\_seal (VM 1T) (85.2 µs) | `bands + bands_long` | **0.9863** | 2.2 µs (2.6%) · -4.6% | `bands` 20.0 ns, `bands_long` 39.6 ns |
+| induction total (VM 1T) (441.6 µs) | `steps` | **0.9586** | 19.4 µs (4.4%) · +0.8% | `steps` 38.2 ns |
+| induction total (VM 1T) (441.6 µs) | `3 cases (bw, tw, eq)` | **0.9846** | 11.8 µs (2.7%) · -0.4% | `bot_wins` 51.0 ns, `top_wins` 17.0 ns, `equal` 53.9 ns |
+
+### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)
+
+| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |
+| --- | --- | ---: | ---: | ---: | --- |
+| **A (verbatim)** | 2,668,970 steps (exact match) | 60.83 ms | 1.000× | 22.79 | Bounds-checked slices, 32-bit link loads, inlined `put`. |
+| **B (unchecked)** | 2,668,970 steps (exact match) | 46.20 ms | 0.760× | 17.31 | Unchecked indexing; exact same 2,668,970-step trace; exposes 16b/32b STLF on i9. |
+| **V6 (reg-hoist 16-bit)** | 2,668,970 steps (exact match) | 38.86 ms | 0.639× | 14.56 | 16-bit link loads + register-hoisted tails/widths + outlined `put_slow`; identical trace. |
+| **Z (Zorich batch)** | 1,644,702 batches (2,668,970 inner) | 57.55 ms | 0.946× | 21.56 | Zorich batching: −38.4% batches/splices (`1,644,702`), same `1,647,746` puts, +24.6% slower vs `B`. |
+
+### Inside the stage
+
+Splitting induction into its three measured sub-stages (`elim_construct`, `elimination`, and `elim_seal`) explains both where the time sits and why isolated loop screens must be checked in full context.
+
+Decomposed into three measured sub-stages from `research/cost-map/results/analysis-summary.json` (VM 1T, 233 Open Wikidata blocks) and the V6 in-context stage-bracket readback (`#3747`).
+
+| Sub-stage / component | Count or share | Measured cost / mechanism |
+| --- | --- | --- |
+| Arena construction (`elim_construct`: `node`, `append_to`, `close`) | 95.7 µs/block mean (21.7% of VM induction); 1,802,974 initial nodes, 755,021 strips | 29.9 ns/strip (R² = 0.9930); V6 `fill(0)` → 1.80M `memset` calls (+62% in `#3747`) |
+| Elimination loop (`elimination`: `WordIET.step` / `FlatSliceElim::eliminate`) | 247.1 µs/block mean (56.0% of VM induction; \~9.6% of 1T decode in `#3747`); 2,668,970 steps | 21.5 ns/step (R² = 0.9623); 3-case fit: 34.1 `bw` / 6.2 `tw` / 30.3 `eq` ns (R² = 0.9862) |
+| Sealing (`elim_seal`: `assign_bottom`, inline dictionary &amp; band emission) | 85.2 µs/block mean (19.3% of VM induction); 827,858 bands (106,866 long \> 16 B) | 20.0 ns/band + 39.6 ns/long band (R² = 0.9863) |
+
+## Permutation atlas role
+
+**Atlas role: Constructor.** Induction is the primary constructor of the permutation atlas. Starting from the implicit BWT permutation over \\(n\\) rows, it constructs the compressed first-return permutation onto the \\(m\\) retained rows together with the flat-tape dictionary of return words that every retained edge carries.
+
+## Levers tried
+
+The elimination lineage provides both a textbook machine-level victory (`V6` / `V6b` + `BM8`) and the canonical algorithmic cautionary tale ([Zorich batching](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/blog/2026-12-19-costs-defined-by-the-proof/index.md>), which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase `prev` reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged).
+
+| Lever | Status | Change | Measured outcome | Record |
+| --- | --- | --- | --- | --- |
+| Open-complement flat-tape Narrow elimination (`out_scratch_flat.rs`) | **Kept** | Eliminates thick strips down to retained thin rows in a 16 B/node arena with 16-byte inline flat-tape words. | Up to −11% Wikidata 10T wall (v0.5.7); 2.67M steps replace 183M individual BWT hops. | [Open Returns](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/blog/2026-11-19-open-returns/index.md>) |
+| V6 register-hoisted 16-bit links + outlined `put_slow` | **Parked** | Replaced 32-bit `prev` loads with 16-bit loads (killing STLF), hoisted tails/widths, outlined `put_slow` (spills 54→26). | −27.0% default / −28.9% JCC-32B on i9 kernel bench (`#3733`), but `fill(0)` → 1.80M `memset` calls (+62% `elim_construct`) cancelled 85% in context (`#3747`). | [V6 in-context journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-v6-in-context.md>) |
+| V6b direct-store link zeroing (rescue of V6) | **Candidate** | Replaces `fill(0)` slice call with direct zero stores to link words; preserves Anneal/B5 invariant. | Cuts `elim_construct` overhead +6.41→+2.66 ms; 0.970x paired 1T VM wall; queued on i9 (`bench-v6-in-context-i9`). | [V6 in-context journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-v6-in-context.md>) |
+| BM8: AVX2 32B inline `put` + inline AVX2 `put_slow` + sentinel store elim | **Candidate** | Layered on V6: widens inline join 16→32 B (−41% `put_slow` calls), removes 1.15M indirect `memmove` jumps. | −13.7% default / −10.5% JCC-32B on top of V6 (−21.5% Callgrind mispredicts); awaiting i9 kernel bench. | [Branch misprediction journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md>) |
+| Zorich batching (`Z`, `#3696`) | **Killed** | Collapsed maximal same-winner strict runs into single batches and list splices. | Cut outer batches &amp; splices −38.4% and insns −33.1%, yet ran +24.6% to +27.3% SLOWER (+50.6% branch misses, same 1.65M `puts`, 3.60 `prev` reads/step). | [Cost map journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-map.md>) |
+| Branchless `cmov` on `aw.cmp(bw)` (BM1–BM6) &amp; speculative empty stores (BM7/9/10) | **Killed** | Replaced sticky 3-way width branches with `cmov` or unconditional 32B stores. | BM1–BM6 +4.6% to +33.5% slower (serialised next-node address chain); BM7/9/10 saturated Port 4. | [Branch misprediction journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md>) |
+| Residual thin-run elimination (`LIMIT 1 -> 0`) | **Killed** | Promoted width-1 runs into strips to shrink `m` further. | \+13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM. | [frontier/dead-ends.tsv](<https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv>) |
+
+## Open questions
+
+1. **Confirming `V6b` and `BM8` in full context on the i9.** `V6b` rescues `V6`'s `memset` regression (`bench-v6-in-context-i9` queued), and `BM8` layers AVX2 32-byte inline joins and inline non-overlapping `put_slow` on top of `V6` to eliminate 1.15M indirect `memmove` jumps (−21.5% Callgrind branch mispredicts). Whether `V6b + BM8` delivers its projected \~4.5–5.0% 1T whole-decode gain on real silicon awaits i9 confirmation.
+2. **Hoisting construction asserts while keeping B5/Anneal safety.** Even after replacing `fill(0)` with direct stores in `V6b`, construction asserts account for +2.3 ms on the VM (`V6b` vs `V6c`). Proving stronger invariants at arena entry could remove per-node asserts without weakening memory safety.
+3. **Layer-2 refinement proof.** Anneal verifies memory safety for eleven extracted helpers of `eliminate_narrow`, while `research/lean-bwt/` proves mathematical correctness of `WordIET.step`. Proving refinement between the linked-list Rust loop and `WordIET.step`—and adding a spiral-contraction lemma equating `power` to `WordIET.step^[q]`—would close the bridge between the two proofs.
+
+---
+
+Previous: [3\. Pass 1](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/stages/pass-1/index.md>) · Next: [5\. Wiring](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/stages/wiring/index.md>) · Back to [Decoder stages](<https://lmmx.github.io/mibz2/pr-preview/pr-3760/stages/index.md>)
