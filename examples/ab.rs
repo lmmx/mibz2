@@ -56,6 +56,12 @@
 //!                      is spawned and after it exits, with their timestamps. The child is
 //!                      untouched: no counters, no CPU-set sampling, `AB_MACHINE_STATE`
 //!                      cleared (bench 3.5.0; recorded and never judged)
+//!     --cores T=N,..   pin a run of T threads to every CPU (every SMT sibling) of the
+//!                      first N cores (`cores_list`): `--cores 8=4,10=10` runs 8 threads on
+//!                      4 whole cores of the i9, 10 on all ten, so the affinity is whole
+//!                      cores, as an unpinned process's is; refused where the affinity has
+//!                      fewer than N cores, and beside --unpinned; other thread counts are
+//!                      placed as without it (--spread's, say)
 //!     --unpinned       run every run, whatever its threads (1 included), on every online
 //!                      CPU (`taskset -c` with the explicit list, recorded as the record's
 //!                      `cpus`), so an unpinned record names its CPUs rather than `all`
@@ -1189,7 +1195,7 @@ mod cycle_tape {
     use mibz2::{BzReader, Kernels};
 
     fn run<I: InverseBwt + 'static>(
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1204,7 +1210,7 @@ mod cycle_tape {
 
     pub(super) fn decode(
         arm: CycleWorkers,
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1238,7 +1244,7 @@ mod cycle_tape {
     /// own decoder, so such a cell compares nothing.
     pub(super) fn decode_default(
         arm: CycleDefault,
-        f: std::fs::File,
+        f: Box<dyn std::io::Read + Send>,
         threads: usize,
         h: &mut Hash,
         last: &dyn Fn(),
@@ -1331,6 +1337,49 @@ impl Marks {
             }
         }
         out
+    }
+}
+
+/// A `.concat` input: a descriptor whose lines each name a file (relative to the working
+/// directory), the input their bytes in order, so a multi-member corpus (Wikidata x4: four
+/// copies of `corpora/wikidata.bz2`) is pinned by its descriptor and its member's digest
+/// without a copy on disk. Any other path is the file itself. Only the streaming arms read
+/// one (`open_input`, members chained as the decoder reads). An arm that reads its input
+/// whole takes one prepared file, never a `.concat`: joining the members inside the timed
+/// region cost bench-general-dispatch-i9's candidate 2.4-4.1% at 4 and 6 cores against a
+/// baseline reading one file (bench-general-dispatch-x4-i9), so a recipe joins them before
+/// the run and gives every arm the joined file (`decode` fails on, and names, a `.concat` read whole).
+fn concat_members(path: &str) -> std::io::Result<Option<Vec<String>>> {
+    if !path.ends_with(".concat") {
+        return Ok(None);
+    }
+    let text = std::fs::read_to_string(path)?;
+    let members: Vec<String> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(String::from)
+        .collect();
+    if members.is_empty() || members.iter().any(|m| m.ends_with(".concat")) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!("{path}: a .concat names one or more files, none of them a .concat"),
+        ));
+    }
+    Ok(Some(members))
+}
+
+/// The input at `path`, streamed (`concat_members`)
+fn open_input(path: &str) -> std::io::Result<Box<dyn Read + Send>> {
+    match concat_members(path)? {
+        None => Ok(Box::new(std::fs::File::open(path)?)),
+        Some(members) => {
+            let mut r: Box<dyn Read + Send> = Box::new(std::io::empty());
+            for m in members {
+                r = Box::new(r.chain(std::fs::File::open(m)?));
+            }
+            Ok(r)
+        }
     }
 }
 
@@ -1616,10 +1665,41 @@ enum CycleDefault {
     CycletapePacked16,
 }
 
+/// `ARM+general` and `ARM+older`: an in-process arm decoded under
+/// `mibz2::parallel::with_general_from`, 1 (the general dispatch rule at every core count)
+/// or `usize::MAX` (the older route everywhere: the plan's decoder and the stream route),
+/// so one build measures the rule against the route it replaces at core counts below its
+/// thresholds. The arm without a suffix is the shipped dispatch.
+fn route_of(name: &str) -> (&str, Option<usize>) {
+    if let Some(base) = name.strip_suffix("+general") {
+        (base, Some(1))
+    } else if let Some(base) = name.strip_suffix("+older") {
+        (base, Some(usize::MAX))
+    } else {
+        (name, None)
+    }
+}
+
+/// This child's route (`route_of`), set once from its arm's name
+static ROUTE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+
 impl std::str::FromStr for Arm {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
+        let (base, route) = route_of(name);
+        let arm = Self::parse_base(base)?;
+        match (arm, route) {
+            (Self::Program(_), Some(_)) => Err(format!(
+                "{name:?}: a route suffix applies to in-process arms only"
+            )),
+            _ => Ok(arm),
+        }
+    }
+}
+
+impl Arm {
+    fn parse_base(name: &str) -> Result<Self, String> {
         let decoder = match name {
             "mibz2" => Decoder::Mibz2,
             "mibz2-scalar" => Decoder::Scalar,
@@ -1973,7 +2053,35 @@ fn decode(
     h: &mut Hash,
     last: &dyn Fn(),
 ) -> Result<(), String> {
-    let open = || std::fs::File::open(path).map_err(|e| e.to_string());
+    let run = match ROUTE.get() {
+        Some(&from) => {
+            mibz2::parallel::with_general_from(from, || decode_routed(arm, threads, path, h, last))
+        }
+        None => decode_routed(arm, threads, path, h, last),
+    };
+    // (an arm that reads its input whole read a `.concat`'s descriptor, not its members:
+    // `concat_members`)
+    run.map_err(|e| {
+        if path.ends_with(".concat") {
+            format!(
+                "{e} ({path}: only a streaming arm reads a .concat; an arm that reads its \
+                 input whole takes one prepared file, joined before the run)"
+            )
+        } else {
+            e
+        }
+    })
+}
+
+/// `decode`, under whatever route this child runs (`ROUTE`)
+fn decode_routed(
+    arm: Decoder,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
+    let open = || open_input(path).map_err(|e| e.to_string());
     match arm {
         Decoder::Mibz2 if threads == 1 => drain(mibz2::BzReader::new(open()?), h, last),
         Decoder::Mibz2 => drain(mibz2::BzReader::parallel(open()?, threads), h, last),
@@ -2809,6 +2917,38 @@ fn unpinned_refusal(
 
 /// `--spread`'s CPUs for `t` threads: the first CPU of each of the first `t` cores, where
 /// there are at least `t` (and `t` > 1); None runs unpinned
+/// `--cores`'s CPUs for a run on `n` cores: every CPU of the first `n` cores, None where
+/// there are fewer
+fn cores_list(cores: &[Vec<usize>], n: usize) -> Option<String> {
+    (n > 0 && n <= cores.len()).then(|| {
+        cores[..n]
+            .iter()
+            .flatten()
+            .map(|c| c.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
+    })
+}
+
+/// `--cores T=N,..`: each thread count's cores
+fn parse_cores(spec: &str) -> Result<std::collections::BTreeMap<usize, usize>, String> {
+    spec.split(',')
+        .map(|pair| {
+            let (t, n) = pair
+                .split_once('=')
+                .ok_or_else(|| format!("--cores {pair:?}: THREADS=CORES"))?;
+            let t: usize = t
+                .parse()
+                .map_err(|_| format!("--cores {pair:?}: THREADS"))?;
+            let n: usize = n.parse().map_err(|_| format!("--cores {pair:?}: CORES"))?;
+            if t == 0 || n == 0 {
+                return Err(format!("--cores {pair:?}: positive counts"));
+            }
+            Ok((t, n))
+        })
+        .collect()
+}
+
 fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
     (t > 1 && t <= cores.len()).then(|| {
         cores[..t]
@@ -3562,6 +3702,7 @@ fn run(args: &[String], validate_only: bool) {
     let mut settle_at: BTreeMap<usize, f64> = BTreeMap::new();
     let mut pin = "1".to_string();
     let mut spread = false;
+    let mut whole_cores = std::collections::BTreeMap::new();
     let mut unpinned = false;
     let mut pinned_to = false;
     let mut machine_state = false;
@@ -3596,6 +3737,11 @@ fn run(args: &[String], validate_only: bool) {
                 i += 1;
             }
             "--spread" => spread = true,
+            "--cores" => {
+                whole_cores = parse_cores(args.get(i + 1).map_or("", String::as_str))
+                    .unwrap_or_else(|e| configuration_error(command, e));
+                i += 1;
+            }
             "--unpinned" => unpinned = true,
             "--machine-state" => machine_state = true,
             "--sysfs-state" => sysfs_state = true,
@@ -3653,6 +3799,23 @@ fn run(args: &[String], validate_only: bool) {
     if let Some(e) = unpinned_refusal(unpinned, spread, pinned_to, hold.is_some()) {
         configuration_error(command, e.into());
     }
+    if !whole_cores.is_empty() && unpinned {
+        configuration_error(
+            command,
+            "--cores beside --unpinned: a run has one placement".into(),
+        );
+    }
+    {
+        let have = cores().len();
+        for (t, n) in &whole_cores {
+            if *n > have {
+                configuration_error(
+                    command,
+                    format!("--cores {t}={n}: the affinity has {have} cores"),
+                );
+            }
+        }
+    }
     if validate_only {
         println!(
             "ab validate: {} arm(s) for {threads:?}: {arm_spec}",
@@ -3677,7 +3840,10 @@ fn run(args: &[String], validate_only: bool) {
     // (--spread: a run of t threads, where there are t cores, on each core's first CPU)
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
-    let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
+    let spread_cpus = |t: usize| match whole_cores.get(&t) {
+        Some(&n) => cores_list(&cores, n),
+        None => spread.then(|| spread_list(&cores, t)).flatten(),
+    };
     // (--settle 0: the others measured over this invocation's own latest runs)
     let mut window = BusyWindow::default();
     for round in rounds_of(round_start, rounds) {
@@ -4138,12 +4304,27 @@ fn main() {
                 None => None,
             };
             let arm = args[1].parse().unwrap_or_else(|e| configuration_error("child", e));
+            if let (_, Some(from)) = route_of(&args[1]) {
+                ROUTE.set(from).unwrap();
+            }
             child(arm, args[2].parse().unwrap(), &args[3], hold)
         }
         Some("run") => run(&args[1..], false),
         Some("validate") => validate(&args[1..]),
         Some("summary") => summary(&args[1..]),
         Some("gen") => gen(&args[1..]),
+        // `ab cores-list N`: every CPU of the affinity's first N cores, as `--cores` takes
+        // them (a recipe's ARM@child.sh restricts its child with it); exit 2 if fewer
+        Some("cores-list") => {
+            let n: usize = args.get(1).and_then(|a| a.parse().ok()).unwrap_or(0);
+            match cores_list(&cores(), n) {
+                Some(list) => println!("{list}"),
+                None => {
+                    eprintln!("ab cores-list: the affinity has {} cores, not {n}", cores().len());
+                    std::process::exit(2)
+                }
+            }
+        }
         Some("env") => match args.get(1).map(String::as_str) {
             None => println!("{}", env_line()),
             Some("--facts") if args.len() == 2 => println!("{}", facts::live()),
@@ -7175,6 +7356,79 @@ mod tests {
         assert_eq!(cores, vec![vec![0], vec![2]]);
         // siblings unreadable: each CPU a core of its own
         assert_eq!(group(&[0, 1], |_| None), vec![vec![0], vec![1]]);
+    }
+
+    #[test]
+    fn cores_takes_every_cpu_of_the_first_cores() {
+        // the i9: 10 cores, siblings c and c + 10
+        let cores = group(&(0..20).collect::<Vec<_>>(), |c| {
+            Some(vec![c % 10, c % 10 + 10])
+        });
+        assert_eq!(
+            cores_list(&cores, 4).as_deref(),
+            Some("0,10,1,11,2,12,3,13")
+        );
+        assert_eq!(cpu_list(&cores_list(&cores, 10).unwrap()).len(), 20);
+        assert_eq!(cores_list(&cores, 11), None);
+        assert_eq!(cores_list(&cores, 0), None);
+        let map = parse_cores("4=4,8=4,10=10").unwrap();
+        assert_eq!(
+            map.into_iter().collect::<Vec<_>>(),
+            [(4, 4), (8, 4), (10, 10)]
+        );
+        for bad in ["", "4", "4=", "x=4", "0=4", "4=0"] {
+            assert!(parse_cores(bad).is_err(), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_concat_input_is_its_members_in_order() {
+        let dir = std::env::temp_dir().join(format!("ab-concat-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.bin"), dir.join("b.bin"));
+        std::fs::write(&a, b"one").unwrap();
+        std::fs::write(&b, b"two").unwrap();
+        let d = dir.join("x.concat");
+        let lines = format!("{}\n\n{}\n{}\n", a.display(), b.display(), a.display());
+        std::fs::write(&d, lines).unwrap();
+        let d = d.to_str().unwrap();
+        let streamed = |p: &str| -> std::io::Result<Vec<u8>> {
+            let mut out = Vec::new();
+            open_input(p)?.read_to_end(&mut out)?;
+            Ok(out)
+        };
+        assert_eq!(streamed(d).unwrap(), b"onetwoone");
+        // a plain file is itself, a .concat of nothing or of a .concat refused
+        assert_eq!(streamed(a.to_str().unwrap()).unwrap(), b"one");
+        let empty = dir.join("e.concat");
+        std::fs::write(&empty, "\n").unwrap();
+        assert!(streamed(empty.to_str().unwrap()).is_err());
+        let nested = dir.join("n.concat");
+        std::fs::write(&nested, format!("{d}\n")).unwrap();
+        assert!(streamed(nested.to_str().unwrap()).is_err());
+        // an arm that reads its input whole never joins one (inside its timed region): it
+        // fails, naming the .concat
+        let mut h = Hash::new();
+        let e = decode(Decoder::Whole, 2, d, &mut h, &|| ()).unwrap_err();
+        assert!(e.contains("one prepared file"), "{e}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_route_suffix_names_the_dispatch() {
+        assert_eq!(route_of("mibz2+general"), ("mibz2", Some(1)));
+        assert_eq!(
+            route_of("mibz2-whole+older"),
+            ("mibz2-whole", Some(usize::MAX))
+        );
+        assert_eq!(route_of("mibz2-whole"), ("mibz2-whole", None));
+        for name in ["mibz2+general", "mibz2-whole+older", "mibz2-inmem+general"] {
+            let arm: Arm = name.parse().unwrap();
+            let base: Arm = route_of(name).0.parse().unwrap();
+            assert_eq!(arm, base, "{name}");
+        }
+        assert!("lbzip2+general".parse::<Arm>().is_err());
+        assert!("mibz2+fast".parse::<Arm>().is_err());
     }
 
     #[test]

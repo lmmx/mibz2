@@ -13,6 +13,12 @@ PROBE = HERE.relative_to(ROOT)
 # `validate-bench-interval-rle1-tilecrc-i9` remain exact on post-#3577 `master`.
 BASELINE = "a264d6e965dd982982eafc67d75472ea60091b70"
 SRC_TREE = "e5899f22d6c01ed581c0dabf81cb70fa24aa944d"
+# The registered run's exact pin (its queue row, bench-interval-rle1-tilecrc-i9). Everything staged from the
+# checkout besides the baseline `src/` comes from it, not from the working tree: the run at
+# the pin stages the same bytes as before, and a later `examples/ab.rs` (a dry run on a later
+# master) can neither move the staging's insertion points nor reach for library API the
+# baseline lacks.
+PIN = "f7ade6543baff2a1d865cdfb5b79994a136ae425"
 
 INPUTS = (
     "Cargo.toml",
@@ -28,6 +34,13 @@ INPUTS = (
 sys.path.insert(0, str(HERE))
 import build_probe as bp  # noqa: E402
 
+
+
+def _pin():
+    """The registered pin, fetched once if this checkout lacks it (a shallow CI clone)."""
+    if subprocess.run(["git", "cat-file", "-e", f"{PIN}^{{commit}}"], cwd=ROOT).returncode:
+        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", PIN], cwd=ROOT, check=True)
+    return PIN
 
 def replace_once(text: str, old: str, new: str, label: str) -> str:
     cnt = text.count(old)
@@ -70,7 +83,7 @@ def stage(dest: Path, kind: str) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    archive = subprocess.check_output(["git", "archive", "HEAD", *INPUTS, str(PROBE)], cwd=ROOT)
+    archive = subprocess.check_output(["git", "archive", _pin(), *INPUTS, str(PROBE)], cwd=ROOT)
     subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=archive)
     subprocess.run(["tar", "-x", "-C", str(dest)], check=True, input=_archive_baseline_src())
     probe = dest / PROBE

@@ -528,6 +528,34 @@
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 392,
           "role": "Counts maximal consecutive same-winner strict runs as single Zorich batches."
+        },
+        {
+          "name": "LeanBwt.IsTwoStepLitElim",
+          "kind": "structure",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 142,
+          "role": "Independent literal-in/literal-out elimination set `E ⊆ S \\ {mark}` for two-step contraction."
+        },
+        {
+          "name": "LeanBwt.twoStepLitElim_valid",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 177,
+          "role": "Proves any `IsTwoStepLitElim` set yields a valid first-return representation with 1-step or 2-step literal-pair words."
+        },
+        {
+          "name": "LeanBwt.subsetTour_bwt",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 117,
+          "role": "Forward `firstReturn`-tour from `bwtOrigPtr` recovers exact `List.ofFn t` for any retained subset containing `mark`."
+        },
+        {
+          "name": "LeanBwt.oracleAltElim_not_local_LF",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 609,
+          "role": "Witness `t = \"$abxab\"` proving alternating 2-step oracle parity is not a local function of `(L, F)` or `L`-runs."
         }
       ],
       "rust_functions": [
@@ -618,6 +646,14 @@
           "outcome": "+13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Post-wiring two-step literal elimination (`D_alt_2step_lit_oracle` / De Bruijn, `#3768`)",
+          "status": "Killed",
+          "change": "Eliminates an independent set of literal rows outside `WordIET` (proved valid in `TwoStepSelection.lean`), cutting `m` by −19.3% (1-gram), −26.0% (2-gram De Bruijn), or −38.1% (oracle).",
+          "outcome": "Closed on `10t_par_fused` (`1.12–1.68 ns/elim` Rank-3 budget) by four walls—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection; `FULL_2GRAM_RUNSPACE` `4.59× S_m`).",
+          "record_label": "Atlas oracle journal",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
         }
       ]
     },
@@ -685,6 +721,20 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 247,
           "role": "Proves `S.eval (S.flip.eval k) = k`: forward and backward wired maps are exact inverses."
+        },
+        {
+          "name": "LeanBwt.bipartite1Elim_zero_hole_pred",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 682,
+          "role": "1-gram Zero-Hole Predecessor Theorem: disjoint `A ∩ B` keeps every predecessor `F`-bucket in `A` hole-free."
+        },
+        {
+          "name": "LeanBwt.debruijn2Elim_zero_hole_pred",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 713,
+          "role": "2-gram Zero-Hole Predecessor Theorem: disjoint `A₂ ∩ B₂` keeps predecessor sub-intervals hole-free for zero-`new_id` wiring."
         }
       ],
       "rust_functions": [
@@ -751,6 +801,14 @@
           "outcome": "Broke SIMD `Reader::wire` batching (`wire_dual_space` 2.20x slower, `fused_elim` +3.66 ms).",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Post-wiring / run-space `W3` two-step literal contraction (`#3768`)",
+          "status": "Killed",
+          "change": "Used Zero-Hole Predecessor addressing (`TwoStepSelection.lean`) to wire 2-byte contracted edges in `v`-order (`W3`) without `WordIET` strips or `new_id[]`.",
+          "outcome": "Closed by the irreducible `W3` scatter floor: thin `L`-runs shatter writes to `1.59–1.84` rows/run (vs `32.1` rows/band in shipped Open), costing `1.94 ns/elim` flat oracle (`0.58× S_m`) / `2.22 ns/row` streaming (`0.64–0.67× S_m`) even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) budget; byte-exact `FULL_1GRAM` `3.39×` / `FULL_2GRAM` `4.59× S_m`.",
+          "record_label": "Atlas oracle journal",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
         }
       ]
     },
