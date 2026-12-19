@@ -1,0 +1,24 @@
+id = "queue-row-signal"
+title = "Treat a merged workstation queue row as its own run request, with a watchdog for rows left unsignalled"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = [".github/workflows/run-signal.yml", "bench/run_requests.py", "bench/test_run_requests.py", "frontier/tools/queue_rows.py", "frontier/tools/frontier.py", "tests/test_frontier.py", "docs/ops/run-requests.md", "frontier/OPERATIONS.md", "bench/workstation-queue.txt"]
+mechanisms = ["workstation-ready-signal", "workstation-signal-backlog"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026: close the gap between a merged workstation queue row and its ready tag. The reconciler (bench/run_requests.py, run-signal.yml) treats each master queue row carrying pin=<sha>, a claim, a PR and a review ID as a run request under exactly the existing gates (pin on the row's branch; PR head and review at the pin with no changes requested; green CI; live claim hold; no hold/<recipe>; no run-receipt/<recipe>/<pin>), with the same leased atomic activation and receipt tombstone. queue_rows.py writes every field the reconciler needs. A row on master for more than 20 minutes without ready/<recipe> records the failing gate, surfaced in frontier.py brief as a blocker naming recipe, gate and fix. Pushes to master touching the queue trigger the reconciler.
+"""
+why = """
+On 19 December the V6b row (#3752) merged at 17:49 and sat unsignalled while two manual dispatches signalled a different recipe: queue_rows.py --before-signal only reports eligibility, and the reconciler acts only on explicit run-request refs.
+"""
+stop_test = """
+Refuse any change that executes or interpolates row text, weakens any existing gate (pin ancestry, exact-head PR and review, green CI, live lease, hold precedence, receipt tombstone, release-ref pins), lets a row signal twice at one pin, or breaks explicit requests or manual dispatch. Two eligible rows merged with no manual signal must each get exactly one ready tag at their pins; a row with a failing gate gets no tag and shows in brief with that gate.
+"""
+done_when = """
+Implementation, regression tests, documentation and the push trigger are on master after independent scrutiny of the gate change; explicit requests and manual dispatch still work.
+"""
+premises = ["frontier/claims/declarative-ready-signal.toml", "frontier/claims/queued-workstation-signals.toml", "frontier/claims/independent-queue-rows.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/3752", ".github/workflows/run-signal.yml", "bench/run_requests.py"]
