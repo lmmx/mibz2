@@ -61,7 +61,65 @@ every node's word starts at or below `limit`.
 | `miri_eliminate_narrow_matches_the_general_loop` | 4000 random eliminations (60 under Miri), up to 40 nodes, widths 1 to 2^20, words inline, long and escaped (`>= FLAT_ESC`), roomy, tight and minimal tapes (the tape-full path), stale arena words past `nodes`: rows left, steps, tape failure, `stop`, tape bytes and both live lists, both ways, with every live width and word |
 | `eliminate_narrow_matches_the_general_loop_at_block_sizes` | 400 eliminations of up to 9000 nodes |
 | `miri_eliminate_narrow_refuses_rows_the_lists_lack` | rows beyond the lists: both kernels panic |
-| `miri_narrow_sound_refuses_an_arena_outside_i` | a link half naming no node (either half, either side) or a word past `limit`: the check refuses |
+| `miri_narrow_sound_refuses_an_arena_outside_i` | a link half naming no node (either half, either side; the first id past the last node exactly), a word past `limit` (the first byte past exactly), or `stop` past `limit`: the check refuses |
+| `miri_eliminate_plain_takes_the_register_chain_kernel` | debug builds: the shipped dispatch reaches the register-chain kernel (its check refuses an arena outside I) |
 | `miri_construction_keeps_invariant_i` | over an arena of `u32::MAX`, `node` zeroes links; `node`, `append_to`, `close` refuse a bad id or word |
 
-RESULTS_PLACEHOLDER
+## Results
+
+All on this cloud VM (Linux x86-64, Skylake-family vCPU), toolchain 1.99.1 (Miri: nightly).
+
+- **Full suite:** `cargo test --release`, 0 failures (the library's 308 tests and every
+  integration suite).
+- **Miri:** the five `miri_` narrow tests pass (the dispatch test is debug-only and Miri builds
+  debug, so it runs there too), under stacked borrows and under
+  `-Zmiri-tree-borrows -Zmiri-strict-provenance`; `narrow_sound` is asserted on every
+  elimination there.
+- **Fuzz:** `examples/fuzz 900 20261219` under the `fuzz` profile (debug assertions, so
+  `narrow_sound` checks I before every register-chain elimination): 106,208 cases, 0
+  failures. The same profile's `bzcat` decodes `corpora/wikidata.bz2` (431 blocks, 233 of them
+  Open) at 1 and 4 threads to libbzip2's SHA-256 (`3f075e30…`).
+- **Mutation** ([mutate.py](mutate.py), log [mutants.txt](mutants.txt)): 57 hand mutants of
+  the kernel, `NarrowArena`, the check, the dispatch and the construction's asserts. The first
+  run caught 53 of 55; the two survivors were boundaries of `narrow_sound` (a `stop` past
+  `limit`; a link naming exactly `nodes`), now covered by exact boundary trials, and both are
+  caught, as is the step-count mutant (first written ambiguously). The dispatch mutant (`if false`) is caught by the debug-build dispatch test. Two
+  mutants were left out as equivalent: dropping the `nx != 0` guard of side 1's back link
+  (the write goes to `prev(0, 1)`, which the loop never reads and the exit overwrites) and
+  writing the sentinel's width at exit when a tail is node 0 (that width is the sentinel's
+  own, loaded from it).
+- **Clippy** (release and debug, all targets) and `cargo fmt --check`: clean.
+
+## Assembly audit (production caller)
+
+`target/release/examples/ab` (fat LTO, one codegen unit): `eliminate_narrow` stays out of
+line, defined once, called once (from `induced_out_scratch_flat_with`). 319 instructions, a
+104-byte frame (`sub rsp, 0x68`), 48 `rsp` references (most in the prologue, epilogue and the
+cold calls), 13 16-bit link loads (`movzx …, WORD PTR`), 23 16-bit link stores, and no 32-bit
+load of a link word; the inline join's 16-byte copies are `movups`. Calls: two entry-assert
+panics, `put_cold`, `step_out_of_range`. `narrow_sound` is absent. The research V6 compiled
+standalone has 253 instructions and a 72-byte frame; the difference is the entry asserts, the
+exit flush through `&mut self` and the panic path.
+
+## Copied-kernel harness
+
+The research screen (`research/elimination-chain` d06cfb99's `elim-screen`, 233 Open
+Wikidata blocks, 2,668,970 steps) with arm **P**: `narrow_sound`, `eliminate_narrow`,
+`NarrowArena` and `put_cold` extracted verbatim from this file ([harness/](harness/):
+`main.rs.patch`, `extract.py`, `mkp.sh`). P is exact against the verbatim safe arm A on every
+block (rows, steps, tape bytes, final lists). 41 rotated rounds, one pinned vCPU:
+
+| build | A median | V6/A paired | P/A paired | P/V6 paired |
+|---|---|---|---|---|
+| default | 39.09 ms | 0.740 | 0.746 | 1.008 |
+| jcc32 | 38.48 ms | 0.751 | 0.777 | 1.038 |
+
+([harness/screen-default.txt](harness/screen-default.txt),
+[harness/screen-jcc32.txt](harness/screen-jcc32.txt); the jcc32 run was noisier, A spanning
+29.7-50.5 ms, and an earlier jcc32 run of the same code gave P/V6 1.015.) The production
+kernel keeps 22-25% of the research kernel's 25-26% cut. With elimination about 10% of i9
+single-thread decode time, that projects 2.2-2.5% at one worker, the size the i9 rule asks
+about.
+
+An end-to-end VM pairing (16 rounds, Wikidata, 1 thread pinned) agreed byte for byte but
+was too noisy to read (paired ratios 0.75 to 1.50, equal minimum walls): the i9 decides.
