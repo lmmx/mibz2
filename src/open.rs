@@ -1311,7 +1311,13 @@ impl Kernel {
         }
         #[cfg(target_arch = "x86_64")]
         {
-            if !k.avx2 || n == 0 || n > 900_000 || (p as usize) >= n {
+            if !k.avx2
+                || n == 0
+                || n > 900_000
+                || (p as usize) >= n
+                || sr.m == 0
+                || sr.strips.len() < 3 * sr.ns
+            {
                 return None;
             }
             out.resize(n + INLINE, 0);

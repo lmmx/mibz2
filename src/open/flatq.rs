@@ -77,11 +77,20 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
         *base = acc;
         *c = acc;
         if tc > 0 {
-            acc += tc + 16;
+            let Some(next_acc) = acc.checked_add(tc).and_then(|v| v.checked_add(16)) else {
+                return false;
+            };
+            acc = next_acc;
         }
     }
-    let used_bytes = ((acc as usize).saturating_mul(2) + 63) & !63;
-    if used_bytes > out.len() || (sr.m as usize) > MAX_EPOCHS * (EPOCH as usize) {
+    let Some(used_raw) = (acc as usize)
+        .checked_mul(2)
+        .and_then(|v| v.checked_add(63))
+    else {
+        return false;
+    };
+    let used_bytes = used_raw & !63;
+    if used_bytes > out.len() || (sr.m as usize) >= MAX_EPOCHS * (EPOCH as usize) {
         return false;
     }
     fq.used_bytes = used_bytes;
@@ -93,7 +102,7 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
     let mut i = 0usize;
     let mut m = 0u32;
     let mut next_ep_m = EPOCH;
-    let base_ptr = out.as_mut_ptr() as *mut u16;
+    let base_u8 = out.as_mut_ptr();
 
     while i < total {
         let safe_recs = ((next_ep_m - m) / LIMIT) as usize;
@@ -105,7 +114,7 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
                 let a = usize::from(rec >> 8);
                 let c = *cur.get_unchecked(a);
                 let v = arch::_mm256_add_epi16(arch::_mm256_set1_epi16(m as i16), iota);
-                arch::_mm256_storeu_si256(base_ptr.add(c as usize) as *mut arch::__m256i, v);
+                arch::_mm256_storeu_si256(base_u8.add((c as usize) * 2) as *mut arch::__m256i, v);
                 *cur.get_unchecked_mut(a) = c + w;
                 m += w;
                 i += 1;
@@ -117,7 +126,7 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
             let c = *cur.get_unchecked(a);
             if m + w <= next_ep_m {
                 let v = arch::_mm256_add_epi16(arch::_mm256_set1_epi16(m as i16), iota);
-                arch::_mm256_storeu_si256(base_ptr.add(c as usize) as *mut arch::__m256i, v);
+                arch::_mm256_storeu_si256(base_u8.add((c as usize) * 2) as *mut arch::__m256i, v);
                 *cur.get_unchecked_mut(a) = c + w;
                 m += w;
                 if m == next_ep_m {
@@ -131,8 +140,7 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
             } else {
                 let pre = next_ep_m - m;
                 for d in 0..pre {
-                    base_ptr
-                        .add((c + d) as usize)
+                    (base_u8.add(((c + d) as usize) * 2) as *mut u16)
                         .write_unaligned((m + d) as u16);
                 }
                 *cur.get_unchecked_mut(a) = c + pre;
@@ -144,8 +152,7 @@ pub(super) unsafe fn pass1_branchless_u16_avx2(
                 next_ep_m += EPOCH;
                 let post = w - pre;
                 for d in 0..post {
-                    base_ptr
-                        .add((c + pre + d) as usize)
+                    (base_u8.add(((c + pre + d) as usize) * 2) as *mut u16)
                         .write_unaligned((m + pre + d) as u16);
                 }
                 *cur.get_unchecked_mut(a) = c + w;
@@ -171,18 +178,18 @@ unsafe fn fill_fwd_u16_avx2(dst: &mut [u32], src_bytes: &[u8], hi: u32) {
     let n = dst.len();
     debug_assert_eq!(src_bytes.len(), n * 2);
     let dp = dst.as_mut_ptr();
-    let sp = src_bytes.as_ptr() as *const u16;
+    let sp = src_bytes.as_ptr();
     if n >= 8 {
         let vhi = _mm256_set1_epi32(hi as i32);
         let mut i = 0usize;
         let limit = n - 8;
         while i < limit {
-            let v16 = _mm_loadu_si128(sp.add(i) as *const __m128i);
+            let v16 = _mm_loadu_si128(sp.add(i * 2) as *const __m128i);
             let v32 = _mm256_or_si256(_mm256_cvtepu16_epi32(v16), vhi);
             _mm256_storeu_si256(dp.add(i) as *mut __m256i, v32);
             i += 8;
         }
-        let v16 = _mm_loadu_si128(sp.add(limit) as *const __m128i);
+        let v16 = _mm_loadu_si128(sp.add(limit * 2) as *const __m128i);
         let v32 = _mm256_or_si256(_mm256_cvtepu16_epi32(v16), vhi);
         _mm256_storeu_si256(dp.add(limit) as *mut __m256i, v32);
     } else if n >= 4 {
@@ -194,13 +201,13 @@ unsafe fn fill_fwd_u16_avx2(dst: &mut [u32], src_bytes: &[u8], hi: u32) {
         _mm_storeu_si128(dp as *mut __m128i, v0);
         let tail = n - 4;
         let v1 = _mm_or_si128(
-            _mm_cvtepu16_epi32(_mm_loadl_epi64(sp.add(tail) as *const __m128i)),
+            _mm_cvtepu16_epi32(_mm_loadl_epi64(sp.add(tail * 2) as *const __m128i)),
             vhi,
         );
         _mm_storeu_si128(dp.add(tail) as *mut __m128i, v1);
     } else {
         for i in 0..n {
-            *dp.add(i) = hi | u32::from(sp.add(i).read_unaligned());
+            *dp.add(i) = hi | u32::from((sp.add(i * 2) as *const u16).read_unaligned());
         }
     }
 }
@@ -285,7 +292,7 @@ pub(super) unsafe fn wire_fwd_flatq_u16_avx2(
                     rem -= take;
                 }
             }
-            if collect_aa && lo1 < hi1 {
+            if collect_aa && lo1 < hi1 && span > 0 {
                 let y_first = edges[dst] & mask;
                 let y_last = edges[dst + span - 1] & mask;
                 if y_last >= lo1 && y_first < hi1 {
@@ -368,4 +375,133 @@ pub(super) fn wire_xor_flatq_u16(
         }
     }
     predecessor
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(target_arch = "x86_64")]
+    fn build_synthetic_split(thin_runs: Vec<u16>) -> SplitRuns {
+        let mut sr = SplitRuns::default();
+        let mut m = 0u32;
+        for &rec in &thin_runs {
+            let w = u32::from(rec & 0xFF);
+            let a = usize::from(rec >> 8);
+            sr.thin_cnt[a] += w;
+            m += w;
+        }
+        sr.thin_runs = thin_runs;
+        sr.m = m;
+        sr.n = m as usize;
+        sr
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn flatq_epoch_boundary_exact_and_straddling() {
+        if !crate::Kernels::detect().avx2 {
+            return;
+        }
+        // Test 1: fast-loop batch landing EXACTLY on EPOCH = 65536 (4096 records of w=16 = 65536),
+        // followed by 32 more records of w=16 (crossing into epoch 1).
+        let mut recs_exact = Vec::with_capacity(4128);
+        for i in 0..4128u32 {
+            let c = ((i % 4) + 1) as u16;
+            recs_exact.push((c << 8) | 16);
+        }
+        // Test 2: thin run straddling EPOCH = 65536 (65530 + w=12 -> 65542), plus odd-aligned slice.
+        let mut recs_straddle = Vec::new();
+        let mut rem = 65530u32;
+        let mut idx = 0u32;
+        while rem > 0 {
+            let w = rem.min(16);
+            let c = ((idx % 5) + 10) as u16;
+            recs_straddle.push((c << 8) | (w as u16));
+            rem -= w;
+            idx += 1;
+        }
+        recs_straddle.push((10u16 << 8) | 12); // straddles 65530..65542
+        recs_straddle.push((11u16 << 8) | 7); // 65542..65549
+
+        for recs in [recs_exact, recs_straddle] {
+            let sr = build_synthetic_split(recs);
+            // Compute ground-truth per-byte rank lists.
+            let mut want: [Vec<u32>; 256] = std::array::from_fn(|_| Vec::new());
+            let mut pos = 0u32;
+            for &rec in &sr.thin_runs {
+                let w = u32::from(rec & 0xFF);
+                let a = usize::from(rec >> 8);
+                for d in 0..w {
+                    want[a].push(pos + d);
+                }
+                pos += w;
+            }
+            assert_eq!(pos, sr.m);
+
+            // Use an intentionally odd-aligned subslice (`&mut buf[1..]`) to verify unaligned safety.
+            let mut buf = vec![0u8; (sr.m as usize) * 2 + 256 * 32 + 128];
+            let out = &mut buf[1..];
+            let mut fq = FlatQ16::default();
+            let ok = unsafe { pass1_branchless_u16_avx2(&sr, out, &mut fq) };
+            assert!(ok);
+            assert_eq!(fq.ep_count, 1);
+
+            // Build 1 band per active byte and verify wire_fwd_flatq_u16_avx2 recovers every rank.
+            let mut bands = Vec::new();
+            let mut cursors = [0usize; 256];
+            let mut dst = 0u32;
+            let mut k = 0u32;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let cnt = sr.thin_cnt[a];
+                if cnt > 0 {
+                    k += cnt;
+                    bands.push(Band::new(k, dst, 0));
+                    dst += cnt;
+                }
+            }
+            let bits = (u32::BITS - (sr.m - 1).leading_zeros()).max(1);
+            let mut edges = vec![0u32; sr.m as usize];
+            let mut extra = Vec::new();
+            let mut rle_meta = interval_rle::RleMeta::default();
+            unsafe {
+                wire_fwd_flatq_u16_avx2(
+                    out,
+                    &fq,
+                    &bands,
+                    &cursors,
+                    bits,
+                    false,
+                    &mut edges,
+                    &mut extra,
+                    &mut rle_meta,
+                );
+            }
+            let mut cursor = 0usize;
+            for a in 0..256 {
+                for &expected_rank in &want[a] {
+                    assert_eq!(edges[cursor], expected_rank, "mismatch for byte {a}");
+                    cursor += 1;
+                }
+            }
+        }
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[test]
+    fn flatq_rejects_short_buffer_and_overflow() {
+        if !crate::Kernels::detect().avx2 {
+            return;
+        }
+        let sr = build_synthetic_split(vec![(1u16 << 8) | 16]);
+        let mut fq = FlatQ16::default();
+        let mut tiny = vec![0u8; 32]; // needs at least 64 bytes
+        assert!(!unsafe { pass1_branchless_u16_avx2(&sr, &mut tiny, &mut fq) });
+
+        let mut sr_over = SplitRuns::default();
+        sr_over.thin_cnt[0] = u32::MAX;
+        let mut buf = vec![0u8; 1024];
+        assert!(!unsafe { pass1_branchless_u16_avx2(&sr_over, &mut buf, &mut fq) });
+    }
 }

@@ -11,6 +11,15 @@
 //! out-of-bound, or non-AVX2 block, returns `Ok(None)` without taking `b.syms`, so the caller
 //! falls back identically to the shipped `runs::front_compact` path.
 
+#![cfg_attr(
+    any(
+        feature = "ideal-mtf",
+        feature = "ideal-rle1",
+        not(feature = "out-scratch-flat")
+    ),
+    allow(dead_code)
+)]
+
 use super::{seq_is_injective, Runs, CAP, STEPS};
 use crate::open::{OpenCells, LIMIT};
 use crate::{ErrorKind, Kernels};
@@ -93,31 +102,43 @@ impl SplitRuns {
         {
             *dst = thin + thick;
         }
-        // Merge `thin_runs` (cumulative positions tracked by `pos`) with `strips` sorted by `from`.
+        // Merge `thin_runs` (cumulative positions tracked by `pos`) with `strips` sorted by `from`,
+        // coalescing adjacent same-byte runs (which arise when `orig_ptr` split a thick strip into
+        // `left`, singleton `1`, and `right`) before chunking by `CAP = 127` so the canonical
+        // `Runs::injective` invariant holds strictly.
         let mut ti = 0usize;
         let mut si = 0usize;
         let mut pos = 0u32;
-        while ti < self.thin_runs.len() || si < self.ns {
-            if si < self.ns {
-                let s_from = self.strips[3 * si];
-                if pos == s_from {
-                    let wb = self.strips[3 * si + 2];
-                    let c = (wb & 0xFF) as u16;
-                    let mut left = wb >> 8;
-                    pos += left;
-                    while left > 0 {
-                        let chunk = left.min(CAP);
-                        out_runs.push((c << 8) | (chunk as u16));
-                        left -= chunk;
-                    }
-                    si += 1;
-                    continue;
-                }
+        let mut pending: Option<(u16, u32)> = None;
+        let flush = |out_runs: &mut Vec<u16>, c: u16, mut left: u32| {
+            while left > 0 {
+                let chunk = left.min(CAP);
+                out_runs.push((c << 8) | (chunk as u16));
+                left -= chunk;
             }
-            let rec = self.thin_runs[ti];
-            out_runs.push(rec);
-            pos += u32::from(rec & 0xFF);
-            ti += 1;
+        };
+        while ti < self.thin_runs.len() || si < self.ns {
+            let (c, w) = if si < self.ns && pos == self.strips[3 * si] {
+                let wb = self.strips[3 * si + 2];
+                si += 1;
+                ((wb & 0xFF) as u16, wb >> 8)
+            } else {
+                let rec = self.thin_runs[ti];
+                ti += 1;
+                (rec >> 8, u32::from(rec & 0xFF))
+            };
+            pos += w;
+            match pending {
+                Some((pc, plen)) if pc == c => pending = Some((pc, plen + w)),
+                Some((pc, plen)) => {
+                    flush(out_runs, pc, plen);
+                    pending = Some((c, w));
+                }
+                None => pending = Some((c, w)),
+            }
+        }
+        if let Some((pc, plen)) = pending {
+            flush(out_runs, pc, plen);
         }
     }
 
@@ -301,7 +322,7 @@ unsafe fn front_split16_avx2(
         ($c:expr, $total:expr, $span:expr) => {{
             let (c, total): (u64, u64) = ($c, $total);
             if total > LIMIT as u64 {
-                if $span > 22 || total > max_len || sout == strip_end {
+                if $span > 22 || total > max_len.saturating_sub(pos) || sout == strip_end {
                     return None;
                 }
                 *sout = RawStrip {
@@ -491,4 +512,176 @@ unsafe fn front_split16_avx2(
     sr.n = n;
     sr.runs = n_thin_recs + n_raw_strips;
     Some((n, records_equiv))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::block::{CompactSymbols, SymBuf};
+
+    fn make_compact(bytes: Vec<u8>, orig_ptr: u32, max_len: usize) -> CompactSymbols {
+        let mut s2u = [0u8; 256];
+        for (i, slot) in s2u.iter_mut().enumerate() {
+            *slot = i as u8;
+        }
+        CompactSymbols {
+            syms: SymBuf {
+                bytes,
+                pos256: Vec::new(),
+            },
+            eob: 256,
+            seq_to_unseq: s2u,
+            orig_ptr,
+            crc: 0,
+            max_len,
+        }
+    }
+
+    fn is_canonical_injective(recs: &[u16]) -> bool {
+        for pair in recs.windows(2) {
+            let (a, b) = (pair[0], pair[1]);
+            if (a >> 8) == (b >> 8) && (a & 0xFF) != CAP as u16 {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn expand_records(recs: &[u16]) -> Vec<u8> {
+        let mut out = Vec::new();
+        for &rec in recs {
+            let byte = (rec >> 8) as u8;
+            let w = (rec & 0xFF) as usize;
+            out.extend(std::iter::repeat_n(byte, w));
+        }
+        out
+    }
+
+    #[test]
+    fn materialize_cap127_preserves_injectivity_across_orig_ptr_split() {
+        // Simulate a thick strip of byte 7 (length 200) split at orig_ptr = 10 + 55:
+        // left strip [10..65) len 55, singleton thin (7, 1), right strip [66..210) len 144,
+        // framed by thin runs of byte 3 (len 10) and byte 9 (len 4).
+        let mut sr = SplitRuns::default();
+        sr.thin_runs = vec![(3u16 << 8) | 10, (7u16 << 8) | 1, (9u16 << 8) | 4];
+        sr.strips = vec![10, 0, (55u32 << 8) | 7, 66, 56, (144u32 << 8) | 7];
+        sr.ns = 2;
+        sr.thin_cnt[3] = 10;
+        sr.thin_cnt[7] = 1;
+        sr.thin_cnt[9] = 4;
+        sr.thick_rows[7] = 199;
+        sr.m = 15;
+        sr.n = 214;
+
+        let mut out_runs = Vec::new();
+        let mut counts = [0u32; 256];
+        sr.materialize_cap127(&mut out_runs, &mut counts);
+
+        assert!(
+            is_canonical_injective(&out_runs),
+            "materialized records must be canonical CAP=127 injective: {:?}",
+            out_runs
+        );
+        assert_eq!(
+            out_runs,
+            vec![(3 << 8) | 10, (7 << 8) | 127, (7 << 8) | 73, (9 << 8) | 4]
+        );
+        assert_eq!(counts[3], 10);
+        assert_eq!(counts[7], 200);
+        assert_eq!(counts[9], 4);
+    }
+
+    #[test]
+    fn split16_isa_bounds_and_malformed_guards() {
+        // Build a valid compact symbol stream with one thick strip (length 40 of byte 0,
+        // via RUNA/RUNB prefix) + alternating literals so sym_open_compact admits it.
+        // 40 = 0b101000 -> RUNA/RUNB encoding of 40: 40 + 1 = 41 = 0b101001 => bits 0..5: 1,0,0,1,0 => RUNB,RUNA,RUNA,RUNB,RUNA (1+0+0+8+0? wait: use valid block).
+        let mut syms = vec![0u8; 6]; // RUNA x6 = 63 copies of byte 0
+        for i in 0..200u16 {
+            syms.push(((i % 5) + 2) as u8);
+        }
+
+        // Scalar kernel must cleanly return Ok(None) without modifying syms.
+        let b = make_compact(syms.clone(), 10, 100_000);
+        let mut r = Runs::default();
+        assert_eq!(
+            try_front_split16_compact(&b, &mut r, Kernels::scalar()),
+            Ok(None)
+        );
+
+        // max_len == 0 or > 900_000 cleanly falls back.
+        let b0 = make_compact(syms.clone(), 0, 0);
+        assert_eq!(
+            try_front_split16_compact(&b0, &mut r, Kernels::detect()),
+            Ok(None)
+        );
+        let bbig = make_compact(syms.clone(), 0, 900_001);
+        assert_eq!(
+            try_front_split16_compact(&bbig, &mut r, Kernels::detect()),
+            Ok(None)
+        );
+
+        // pos256 non-empty cleanly falls back.
+        let mut b256 = make_compact(syms.clone(), 0, 100_000);
+        b256.syms.pos256.push(0);
+        assert_eq!(
+            try_front_split16_compact(&b256, &mut r, Kernels::detect()),
+            Ok(None)
+        );
+
+        // Non-injective seq_to_unseq cleanly falls back.
+        let mut bnoninj = make_compact(syms.clone(), 0, 100_000);
+        bnoninj.seq_to_unseq[1] = bnoninj.seq_to_unseq[0];
+        assert_eq!(
+            try_front_split16_compact(&bnoninj, &mut r, Kernels::detect()),
+            Ok(None)
+        );
+
+        // Overflowing block (max_len < actual n) falls back cleanly to Ok(None) so front_compact
+        // produces the exact BlockOverflow error.
+        let bover = make_compact(syms.clone(), 0, 10);
+        assert_eq!(
+            try_front_split16_compact(&bover, &mut r, Kernels::detect()),
+            Ok(None)
+        );
+
+        // BadOrigPtr matches front_compact error when split16 runs (x86_64 AVX2).
+        let mut r_ref = Runs::default();
+        let b_ok = make_compact(syms.clone(), 0, 100_000);
+        let n_ref = crate::runs::front_compact(&b_ok, &mut r_ref, Kernels::detect()).unwrap();
+        let b_bad_p = make_compact(syms.clone(), n_ref as u32, 100_000);
+        let res_bad_p = try_front_split16_compact(&b_bad_p, &mut r, Kernels::detect());
+        if Kernels::detect().avx2 {
+            // Either BadOrigPtr (if sym_open_compact admitted) or Ok(None) (fallback catches it).
+            assert!(
+                matches!(res_bad_p, Err(ErrorKind::BadOrigPtr) | Ok(None)),
+                "unexpected result for bad orig_ptr: {:?}",
+                res_bad_p
+            );
+        }
+
+        // Verify front_split16_avx2 directly against front_compact for orig_ptr at strip start,
+        // middle, and end on x86_64 AVX2 hosts.
+        #[cfg(target_arch = "x86_64")]
+        if Kernels::detect().avx2
+            && std::is_x86_feature_detected!("bmi2")
+            && std::is_x86_feature_detected!("lzcnt")
+            && std::is_x86_feature_detected!("popcnt")
+        {
+            let expected_col = expand_records(r_ref.records());
+            for &p in &[0u32, 31, 62, 63, (n_ref - 1) as u32] {
+                let bp = make_compact(syms.clone(), p, 100_000);
+                let mut rs = Runs::default();
+                let (n_got, _) = unsafe { front_split16_avx2(&bp, &bp.syms.bytes, &mut rs) }
+                    .expect("valid block must succeed");
+                assert_eq!(n_got, n_ref);
+                let mut mat_runs = Vec::new();
+                let mut mat_counts = [0u32; 256];
+                rs.split.materialize_cap127(&mut mat_runs, &mut mat_counts);
+                assert!(is_canonical_injective(&mat_runs));
+                assert_eq!(expand_records(&mat_runs), expected_col);
+                assert_eq!(mat_runs, r_ref.records());
+            }
+        }
+    }
 }

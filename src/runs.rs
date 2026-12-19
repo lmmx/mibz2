@@ -2263,6 +2263,14 @@ pub(crate) mod split16;
 impl Runs {
     /// Materialise `self.split` into standard `CAP = 127` `Runs` records on the rare event that
     /// `out_tail_tour::try_walk_settle` returns `RetryFromRuns`.
+    #[cfg_attr(
+        any(
+            feature = "ideal-mtf",
+            feature = "ideal-rle1",
+            not(feature = "out-scratch-flat")
+        ),
+        allow(dead_code)
+    )]
     #[cold]
     #[inline(never)]
     pub(crate) fn materialize_split_to_cap127(&mut self) {
