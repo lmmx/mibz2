@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "12:10Z sweep: peer 4 still running; huffman PR #3723 CI pending at dc6f0603, hold live. native archives=6; verified terminal retirements=6; outstanding custody=1",
+  "reason": "12:17Z sweep: peer 4 running; huffman PR #3723 rust passed, python/typing/submit pending at dc6f0603, hold live. native archives=6; verified terminal retirements=6; outstanding custody=1",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-19T12:10:52Z"
+  "updated_at": "2026-12-19T12:17:37Z"
 }
