@@ -1,0 +1,601 @@
+A: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+A: # branch probabilities: 1977 from a profile, the rest static
+A: 
+A: function hlc_huff_screen::drivers::a::run
+A:   2784 insns, frame 200 B, rsp refs 886 (582 loads, 232 stores), calls 60, loops reported 2
+A:   predicted cycles in its loops (profile trips x estimate): 3.6171e8, 2.0981e5 a call over 1724 calls
+A: 
+A:   loop 0 header 1fbb0 [1fbb0..2019d], 339 body insns, 32 paths (39% of trips on paths with calls)
+A:     estimate 30.3 cycles/iter = max(llvm-mca 27.0 [alias 135.8], interval 30.3); recurrence 24.4, of which mispredicts 0.0 (0.135/iter); 89.6 insns/iter, IPC 3.31, Block RThroughput 488.7/32 trips
+A:     bottleneck: dependency chain (registers)
+A:     profile: 11201248 trips, so 3.398e8 cycles in this loop
+A:     llvm-mca pressure: resources 24.8%, data dependencies 81.2% (registers 81.2%, memory 0.0%); top resource SPRPort06
+A:     spills: 70 rsp loads [1fcb6 1fcc8 1fcea 1fd07 1fd0c 1fd14 1fd19 1fd21 1fd29 1fd2e 1fd33 1fd38 1fe65 1fe85 1fe8f 1fe94 1fe99 1fea1 1feac 1feb1 1fef7 1feff 1ff07 1ff0c 1ff14 1ff19 1ff32 1ff52 1ff5c 1ff61 1ff66 1ff6e 1ff79 1ff82 1ffc8 1ffd0 1ffd8 1ffdd 1ffe5 1ffea 20003 20023 2002d 20032 20037 2003f 2004a 20053 20090 2009e 200a6 200ae 200b3 200bb 200c0 200d9 200fc 20106 2010b 20110 20118 20123 2012c 20169 20176 2017e 20186 2018b 20193 20198], 30 rsp stores [1fc34 1fcdb 1fce0 1fce5 1fcee 1fd3c 1fe56 1fe5b 1fe60 1fe69 1fe8a 1fe9d 1ff23 1ff28 1ff2d 1ff36 1ff57 1ff6a 1fff4 1fff9 1fffe 20007 20028 2003b 200ca 200cf 200d4 200dd 20101 20114]
+A:     calls in loop: 1fd02 hlc_huff_screen::a::bits::Reg>::refill_slow; 1fe80 hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 1ff4d hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 2001e hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 200f7 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+A:     partial store forwarding (narrow store, wider load): 5
+A:       store 1fcee (4B) -> load 1fe8f (8B), next iteration, stack x30
+A:       store 1fcee (4B) -> load 1ff5c (8B), next iteration, stack x36
+A:       store 1fcee (4B) -> load 2002d (8B), next iteration, stack x31
+A:       store 1fcee (4B) -> load 20106 (8B), same iteration, stack x41
+A:       store 1fcee (4B) -> load 20106 (8B), next iteration, stack x10
+A:     stored and reloaded: 76
+A:       store 1fc34 (8B) -> load 1fcb6 (8B), same iteration, stack x138
+A:       store 1fc34 (8B) -> load 20090 (8B), same iteration, stack x34
+A:       store 1fc34 (8B) -> load 20169 (8B), same iteration, stack x54
+A:       store 1fcdb (8B) -> load 1fea1 (1B), next iteration, stack x30
+A:       store 1fcdb (8B) -> load 1feac (2B), next iteration, stack x30
+A:       store 1fcdb (8B) -> load 1ff6e (1B), next iteration, stack x36
+A:       store 1fcdb (8B) -> load 1ff79 (2B), next iteration, stack x36
+A:       store 1fcdb (8B) -> load 2003f (1B), next iteration, stack x31
+A:       store 1fcdb (8B) -> load 2004a (2B), next iteration, stack x31
+A:       store 1fcdb (8B) -> load 20118 (1B), same iteration, stack x41
+A:       store 1fcdb (8B) -> load 20118 (1B), next iteration, stack x10
+A:       store 1fcdb (8B) -> load 20123 (2B), same iteration, stack x41
+A:       store 1fcdb (8B) -> load 20123 (2B), next iteration, stack x10
+A:       store 1fce0 (8B) -> load 1fe85 (8B), next iteration, stack x30
+A:       store 1fce0 (8B) -> load 1ff52 (8B), next iteration, stack x36
+A:       store 1fce0 (8B) -> load 20023 (8B), next iteration, stack x31
+A:       store 1fce0 (8B) -> load 200fc (8B), same iteration, stack x41
+A:       store 1fce0 (8B) -> load 200fc (8B), next iteration, stack x10
+A:       store 1fd3c (4B) -> load 1fcea (4B), next iteration, stack x13
+A:       store 1fd3c (4B) -> load 1fe65 (4B), next iteration, stack x11
+A:       store 1fd3c (4B) -> load 1ff32 (4B), next iteration, stack x12
+A:       store 1fd3c (4B) -> load 20003 (4B), next iteration, stack x7
+A:       store 1fd3c (4B) -> load 200d9 (4B), same iteration, stack x41
+A:       store 1fe56 (8B) -> load 1fd29 (8B), same iteration, stack x12
+A:     possible partial forwarding (same field, unproven element): none
+A:     critical chain (last iterations, recurrence model):
+A:          1fc5a  load            + 5.0  mov r15d,DWORD PTR [r11+rax*4]
+A:          1fcb2  reg             + 1.0  shr r15d,0x6
+A:          1fcbb  reg             +12.0  mov DWORD PTR [rax+rbx*1],r15d
+A:     llvm-mca critical sequence (indices into the mixed region): 283:REGISTER dependency:  rax; 284:REGISTER dependency:  rax; 288:REGISTER dependency:  edx; 295:REGISTER dependency:  rbp; 296:REGISTER dependency:  rax; 297:REGISTER dependency:  rax; 301:REGISTER dependency:  edx; 308:REGISTER dependency:  rbp
+A: 
+A:   loop 1 header 20b8b [20a97..20c8a], 116 body insns, 24 paths (2% of trips on paths with calls)
+A:     estimate 10.1 cycles/iter = max(llvm-mca 8.4 [alias 21.6], interval 10.1); recurrence 4.5, of which mispredicts 0.6 (0.382/iter); 20.6 insns/iter, IPC 2.47, Block RThroughput 113.0/32 trips
+A:     bottleneck: front end / dispatch width (interval model)
+A:     profile: 2183008 trips, so 2.194e7 cycles in this loop
+A:     llvm-mca pressure: resources 13.5%, data dependencies 92.4% (registers 92.4%, memory 0.0%); top resource SPRPort06
+A:     spills: 23 rsp loads [20aa6 20ac3 20ac8 20ad0 20ad5 20add 20ae5 20aea 20aef 20af4 20be6 20c06 20c0b 20c10 20c15 20c1d 20c28 20c2d 20c32 20c49 20c78 20c7d 20c85], 10 rsp stores [20a97 20a9c 20aa1 20aaa 20af8 20bd7 20bdc 20be1 20bea 20c19]
+A:     calls in loop: 20abe hlc_huff_screen::a::bits::Reg>::refill_slow; 20c01 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+A:     partial store forwarding (narrow store, wider load): 2
+A:       store 20aaa (4B) -> load 20c0b (8B), same iteration, stack x18
+A:       store 20aaa (4B) -> load 20c0b (8B), next iteration, stack x15
+A:     stored and reloaded: 16
+A:       store 20a97 (8B) -> load 20c1d (1B), same iteration, stack x18
+A:       store 20a97 (8B) -> load 20c1d (1B), next iteration, stack x15
+A:       store 20a97 (8B) -> load 20c28 (2B), same iteration, stack x18
+A:       store 20a97 (8B) -> load 20c28 (2B), next iteration, stack x15
+A:       store 20a9c (8B) -> load 20c06 (8B), same iteration, stack x18
+A:       store 20a9c (8B) -> load 20c06 (8B), next iteration, stack x15
+A:       store 20af8 (4B) -> load 20aa6 (4B), next iteration, stack x16
+A:       store 20af8 (4B) -> load 20be6 (4B), same iteration, stack x18
+A:       store 20af8 (4B) -> load 20be6 (4B), next iteration, stack x2
+A:       store 20b60 (8B) -> load 20b4c (8B), next iteration x10
+A:       store 20bd7 (8B) -> load 20ae5 (8B), next iteration, stack x36
+A:       store 20bdc (8B) -> load 20aea (8B), next iteration, stack x36
+A:       store 20be1 (4B) -> load 20aef (4B), next iteration, stack x36
+A:       store 20bea (4B) -> load 20af4 (4B), next iteration, stack x36
+A:       store 20c19 (4B) -> load 20aa6 (4B), next iteration, stack x20
+A:       store 20c19 (4B) -> load 20be6 (4B), next iteration, stack x16
+A:     possible partial forwarding (same field, unproven element): none
+A:     critical chain (last iterations, recurrence model):
+A:          20b07  load            + 5.0  mov edx,DWORD PTR [r11+rax*4]
+A:          20b28  reg             + 1.0  shr edx,0x6
+A:          20b2b  reg             +12.0  mov DWORD PTR [r8+rcx*1],edx
+A:     llvm-mca critical sequence (indices into the mixed region): 2:REGISTER dependency:  r14; 3:REGISTER dependency:  rax; 4:REGISTER dependency:  rax; 8:REGISTER dependency:  edx; 22:REGISTER dependency:  r14; 23:REGISTER dependency:  rax; 24:REGISTER dependency:  rax; 28:REGISTER dependency:  edx
+V1: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V1: # branch probabilities: 1977 from a profile, the rest static
+V1: 
+V1: function hlc_huff_screen::drivers::v1::run
+V1:   2616 insns, frame 184 B, rsp refs 949 (643 loads, 234 stores), calls 60, loops reported 2
+V1:   predicted cycles in its loops (profile trips x estimate): 3.2703e8, 2.5292e5 a call over 1293 calls
+V1: 
+V1:   loop 0 header 22c50 [22c50..231c7], 303 body insns, 32 paths (39% of trips on paths with calls)
+V1:     estimate 37.0 cycles/iter = max(llvm-mca 33.5 [alias 136.9], interval 37.0); recurrence 37.0, of which mispredicts 0.0 (0.131/iter); 85.8 insns/iter, IPC 2.55, Block RThroughput 479.7/32 trips
+V1:     bottleneck: dependency chain (registers)
+V1:     profile: 8400936 trips, so 3.106e8 cycles in this loop
+V1:     llvm-mca pressure: resources 19.7%, data dependencies 90.6% (registers 90.6%, memory 0.0%); top resource SPRPort00
+V1:     spills: 92 rsp loads [22c8f 22d60 22d6b 22d8d 22da9 22dae 22db6 22dbb 22dc3 22dcb 22dd0 22dd5 22dd9 22dfd 22e1c 22e21 22e26 22e2b 22e2f 22e3d 22e4b 22e5e 22e72 22e7a 22e7f 22e87 22e91 22ea5 22ec1 22ec6 22ecb 22ed0 22ed4 22ee2 22ef6 22f01 22f09 22f11 22f16 22f1e 22f37 22f53 22f58 22f5d 22f62 22f66 22f74 22f88 22f9c 22fa4 22fac 22fb1 22fb9 22fd2 22fee 22ff3 22ff8 22ffd 23001 2300f 23023 2303b 23043 2304b 23050 23058 23062 23067 2306f 23077 2307c 23084 230be 230c3 230cb 230d3 230d8 230e0 2310b 2311e 23123 2312b 23133 23138 23140 2316f 23179 23182 23187 2318f 23194 2319c], 30 rsp stores [22cd3 22d43 22d7e 22d83 22d88 22d90 22ddd 22def 22df4 22df9 22e00 22e3a 22e53 22e96 22e9b 22ea0 22ea8 22edf 22f28 22f2d 22f32 22f3a 22f71 22fc3 22fc8 22fcd 22fd5 2300c 230b5 23115]
+V1:     calls in loop: 22da4 hlc_huff_screen::a::bits::Reg>::refill_slow; 22e17 hlc_huff_screen::variants::v1::slow_one; 22ebc hlc_huff_screen::variants::v1::slow_one; 22f4e hlc_huff_screen::variants::v1::slow_one; 22fe9 hlc_huff_screen::variants::v1::slow_one
+V1:     partial store forwarding (narrow store, wider load): 5
+V1:       store 22d90 (4B) -> load 22e21 (8B), same iteration, stack x24
+V1:       store 22d90 (4B) -> load 22e21 (8B), next iteration, stack x3
+V1:       store 22d90 (4B) -> load 22ec6 (8B), next iteration, stack x12
+V1:       store 22d90 (4B) -> load 22f58 (8B), next iteration, stack x21
+V1:       store 22d90 (4B) -> load 22ff3 (8B), next iteration, stack x15
+V1:     stored and reloaded: 62
+V1:       store 22cd3 (8B) -> load 22d60 (8B), same iteration, stack x192
+V1:       store 22cd3 (8B) -> load 23179 (8B), same iteration, stack x22
+V1:       store 22d43 (8B) -> load 22c8f (8B), next iteration, stack x142
+V1:       store 22d43 (8B) -> load 22e91 (8B), next iteration, stack x16
+V1:       store 22d7e (8B) -> load 22e2f (1B), same iteration, stack x24
+V1:       store 22d7e (8B) -> load 22e2f (1B), next iteration, stack x3
+V1:       store 22d7e (8B) -> load 22e3d (2B), same iteration, stack x24
+V1:       store 22d7e (8B) -> load 22e3d (2B), next iteration, stack x3
+V1:       store 22d7e (8B) -> load 22ed4 (1B), next iteration, stack x12
+V1:       store 22d7e (8B) -> load 22ee2 (2B), next iteration, stack x12
+V1:       store 22d7e (8B) -> load 22f66 (1B), next iteration, stack x21
+V1:       store 22d7e (8B) -> load 22f74 (2B), next iteration, stack x21
+V1:       store 22d7e (8B) -> load 23001 (1B), next iteration, stack x15
+V1:       store 22d7e (8B) -> load 2300f (2B), next iteration, stack x15
+V1:       store 22d83 (8B) -> load 22e1c (8B), same iteration, stack x24
+V1:       store 22d83 (8B) -> load 22e1c (8B), next iteration, stack x3
+V1:       store 22d83 (8B) -> load 22ec1 (8B), next iteration, stack x12
+V1:       store 22d83 (8B) -> load 22f53 (8B), next iteration, stack x21
+V1:       store 22d83 (8B) -> load 22fee (8B), next iteration, stack x15
+V1:       store 22ddd (4B) -> load 22d8d (4B), next iteration, stack x23
+V1:       store 22ddd (4B) -> load 22dfd (4B), same iteration, stack x24
+V1:       store 22ddd (4B) -> load 22ea5 (4B), next iteration, stack x9
+V1:       store 22ddd (4B) -> load 22f37 (4B), next iteration, stack x12
+V1:       store 22ddd (4B) -> load 22fd2 (4B), next iteration, stack x12
+V1:     possible partial forwarding (same field, unproven element): none
+V1:     critical chain (last iterations, recurrence model):
+V1:          22c6d  load            + 5.0  mov edx,DWORD PTR [r11+rax*4]
+V1:          22c71  reg             + 0.0  mov ebx,edx
+V1:          22c73  reg             + 1.0  shr ebx,0x1e
+V1:          22cbe  reg             + 1.0  add rbx,rax
+V1:          22d34  reg             + 1.0  add rbx,r14
+V1:          22d59  addr            +12.0  mov DWORD PTR [r12+rbx*1],r15d
+V1:     llvm-mca critical sequence (indices into the mixed region): 4:REGISTER dependency:  r14; 5:REGISTER dependency:  rax; 6:REGISTER dependency:  rax; 10:REGISTER dependency:  edx; 17:REGISTER dependency:  rbp; 18:REGISTER dependency:  rax; 19:REGISTER dependency:  rax; 23:REGISTER dependency:  edx
+V1: 
+V1:   loop 1 header 23c9f [23bf3..23df4], 119 body insns, 24 paths (2% of trips on paths with calls)
+V1:     estimate 10.1 cycles/iter = max(llvm-mca 8.4 [alias 21.6], interval 10.1); recurrence 4.5, of which mispredicts 0.6 (0.383/iter); 20.5 insns/iter, IPC 2.46, Block RThroughput 113.0/32 trips
+V1:     bottleneck: front end / dispatch width (interval model)
+V1:     profile: 1637256 trips, so 1.646e7 cycles in this loop
+V1:     llvm-mca pressure: resources 13.5%, data dependencies 92.4% (registers 92.4%, memory 0.0%); top resource SPRPort06
+V1:     spills: 23 rsp loads [23c02 23c1e 23c23 23c2b 23c30 23c38 23c40 23c45 23c4a 23c4f 23d4b 23d67 23d6c 23d71 23d76 23d7a 23d88 23d8d 23d92 23da9 23dd8 23ddd 23de5], 10 rsp stores [23bf3 23bf8 23bfd 23c05 23c53 23d3c 23d41 23d46 23d4e 23d85]
+V1:     calls in loop: 23c19 hlc_huff_screen::a::bits::Reg>::refill_slow; 23d62 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V1:     partial store forwarding (narrow store, wider load): 2
+V1:       store 23c05 (4B) -> load 23d6c (8B), same iteration, stack x18
+V1:       store 23c05 (4B) -> load 23d6c (8B), next iteration, stack x15
+V1:     stored and reloaded: 16
+V1:       store 23bf3 (8B) -> load 23d7a (1B), same iteration, stack x18
+V1:       store 23bf3 (8B) -> load 23d7a (1B), next iteration, stack x15
+V1:       store 23bf3 (8B) -> load 23d88 (2B), same iteration, stack x18
+V1:       store 23bf3 (8B) -> load 23d88 (2B), next iteration, stack x15
+V1:       store 23bf8 (8B) -> load 23d67 (8B), same iteration, stack x18
+V1:       store 23bf8 (8B) -> load 23d67 (8B), next iteration, stack x15
+V1:       store 23c53 (4B) -> load 23c02 (4B), next iteration, stack x16
+V1:       store 23c53 (4B) -> load 23d4b (4B), same iteration, stack x18
+V1:       store 23c53 (4B) -> load 23d4b (4B), next iteration, stack x2
+V1:       store 23d0c (8B) -> load 23cf8 (8B), next iteration x10
+V1:       store 23d3c (8B) -> load 23c40 (8B), next iteration, stack x36
+V1:       store 23d41 (8B) -> load 23c45 (8B), next iteration, stack x36
+V1:       store 23d46 (4B) -> load 23c4a (4B), next iteration, stack x36
+V1:       store 23d4e (4B) -> load 23c4f (4B), next iteration, stack x36
+V1:       store 23d85 (4B) -> load 23c02 (4B), next iteration, stack x20
+V1:       store 23d85 (4B) -> load 23d4b (4B), next iteration, stack x16
+V1:     possible partial forwarding (same field, unproven element): none
+V1:     critical chain (last iterations, recurrence model):
+V1:          23c67  load            + 5.0  mov edx,DWORD PTR [r11+rax*4]
+V1:          23c88  reg             + 1.0  shr edx,0x6
+V1:          23c8b  reg             +12.0  mov DWORD PTR [r8+rcx*1],edx
+V1:     llvm-mca critical sequence (indices into the mixed region): 2:REGISTER dependency:  r14; 3:REGISTER dependency:  rax; 4:REGISTER dependency:  rax; 8:REGISTER dependency:  edx; 22:REGISTER dependency:  r14; 23:REGISTER dependency:  rax; 24:REGISTER dependency:  rax; 28:REGISTER dependency:  edx
+V2: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V2: # branch probabilities: 1977 from a profile, the rest static
+V2: 
+V2: function hlc_huff_screen::drivers::v2::run
+V2:   2921 insns, frame 200 B, rsp refs 934 (621 loads, 239 stores), calls 72, loops reported 2
+V2:   predicted cycles in its loops (profile trips x estimate): 3.0510e8, 2.3597e5 a call over 1293 calls
+V2: 
+V2:   loop 0 header 25c60 [25c60..2629b], 347 body insns, 32 paths (39% of trips on paths with calls)
+V2:     estimate 34.3 cycles/iter = max(llvm-mca 31.3 [alias 179.5], interval 34.3); recurrence 26.8, of which mispredicts 0.2 (0.131/iter); 98.3 insns/iter, IPC 3.13, Block RThroughput 573.3/32 trips
+V2:     bottleneck: front end / dispatch width (interval model)
+V2:     profile: 8400936 trips, so 2.884e8 cycles in this loop
+V2:     llvm-mca pressure: resources 24.4%, data dependencies 76.3% (registers 76.3%, memory 0.0%); top resource SPRPort00
+V2:     spills: 76 rsp loads [25c76 25c93 25cc6 25d48 25d51 25db2 25dbd 25ddf 25dfc 25e04 25e09 25e11 25e19 25e1e 25e23 25e28 25f4b 25f5f 25f6c 25f81 25f8b 25f90 25f95 25f9d 25fa8 25fad 25fef 25ffb 26003 2600b 26010 2601d 26031 2604e 26058 2605d 26062 2606a 26075 2607e 260c0 260cc 260d4 260dc 260e1 260e9 260f3 26107 26114 26129 26133 26138 2613d 26145 26150 26159 2619b 261a8 261b0 261b8 261bd 261d9 261e6 261fe 26208 2620d 26212 2621a 26225 2622a 26233 26279 26281 26289 2628e 26296], 31 rsp stores [25c71 25d40 25dd0 25dd5 25dda 25de3 25e2c 25f50 25f55 25f5a 25f63 25f86 25f99 26022 26027 2602c 26035 26053 26066 260f8 260fd 26102 2610b 2612e 26141 261ca 261cf 261d4 261dd 26203 26216]
+V2:     calls in loop: 25df7 hlc_huff_screen::a::bits::Reg>::refill_slow; 25f7c hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 26049 hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 26124 hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 261f9 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V2:     partial store forwarding (narrow store, wider load): 5
+V2:       store 25de3 (4B) -> load 25f8b (8B), next iteration, stack x29
+V2:       store 25de3 (4B) -> load 26058 (8B), next iteration, stack x36
+V2:       store 25de3 (4B) -> load 26133 (8B), next iteration, stack x30
+V2:       store 25de3 (4B) -> load 26208 (8B), same iteration, stack x41
+V2:       store 25de3 (4B) -> load 26208 (8B), next iteration, stack x10
+V2:     stored and reloaded: 82
+V2:       store 25c71 (8B) -> load 25d51 (8B), same iteration, stack x111
+V2:       store 25c71 (8B) -> load 25f4b (8B), same iteration, stack x34
+V2:       store 25c71 (8B) -> load 2601d (8B), same iteration, stack x28
+V2:       store 25c71 (8B) -> load 260f3 (8B), same iteration, stack x19
+V2:       store 25d40 (8B) -> load 25db2 (8B), same iteration, stack x192
+V2:       store 25d40 (8B) -> load 2622a (8B), same iteration, stack x54
+V2:       store 25dd0 (8B) -> load 25f9d (1B), next iteration, stack x29
+V2:       store 25dd0 (8B) -> load 25fa8 (2B), next iteration, stack x29
+V2:       store 25dd0 (8B) -> load 2606a (1B), next iteration, stack x36
+V2:       store 25dd0 (8B) -> load 26075 (2B), next iteration, stack x36
+V2:       store 25dd0 (8B) -> load 26145 (1B), next iteration, stack x30
+V2:       store 25dd0 (8B) -> load 26150 (2B), next iteration, stack x30
+V2:       store 25dd0 (8B) -> load 2621a (1B), same iteration, stack x41
+V2:       store 25dd0 (8B) -> load 2621a (1B), next iteration, stack x10
+V2:       store 25dd0 (8B) -> load 26225 (2B), same iteration, stack x41
+V2:       store 25dd0 (8B) -> load 26225 (2B), next iteration, stack x10
+V2:       store 25dd5 (8B) -> load 25f81 (8B), next iteration, stack x29
+V2:       store 25dd5 (8B) -> load 2604e (8B), next iteration, stack x36
+V2:       store 25dd5 (8B) -> load 26129 (8B), next iteration, stack x30
+V2:       store 25dd5 (8B) -> load 261fe (8B), same iteration, stack x41
+V2:       store 25dd5 (8B) -> load 261fe (8B), next iteration, stack x10
+V2:       store 25e2c (4B) -> load 25ddf (4B), next iteration, stack x13
+V2:       store 25e2c (4B) -> load 25f5f (4B), next iteration, stack x11
+V2:       store 25e2c (4B) -> load 26031 (4B), next iteration, stack x12
+V2:     possible partial forwarding (same field, unproven element): none
+V2:     critical chain (last iterations, recurrence model):
+V2:          25d4d  load            + 5.0  mov r13d,DWORD PTR [rax+rdi*4]
+V2:          25daa  reg             + 1.0  shr r13d,0x6
+V2:          25dae  reg             +12.0  mov DWORD PTR [r14+rbx*1],r13d
+V2:     llvm-mca critical sequence (indices into the mixed region): 675:REGISTER dependency:  eax; 676:REGISTER dependency:  eax; 681:REGISTER dependency:  rdi; 685:REGISTER dependency:  edx; 691:REGISTER dependency:  rbp; 695:REGISTER dependency:  rdi; 699:REGISTER dependency:  edx; 703:RESOURCE interference:  SPRPort06 [ probability: 100% ]
+V2: 
+V2:   loop 1 header 26e03 [26d54..26f56], 119 body insns, 24 paths (2% of trips on paths with calls)
+V2:     estimate 10.2 cycles/iter = max(llvm-mca 8.4 [alias 26.4], interval 10.2); recurrence 4.4, of which mispredicts 0.6 (0.383/iter); 21.5 insns/iter, IPC 2.58, Block RThroughput 116.8/32 trips
+V2:     bottleneck: front end / dispatch width (interval model)
+V2:     profile: 1637256 trips, so 1.667e7 cycles in this loop
+V2:     llvm-mca pressure: resources 12.5%, data dependencies 91.3% (registers 91.3%, memory 0.0%); top resource SPRPort06
+V2:     spills: 23 rsp loads [26d63 26d80 26d88 26d8d 26d95 26d9d 26da2 26da7 26dac 26dc7 26eab 26eb8 26ecd 26ed2 26ed7 26edc 26ee4 26eef 26ef4 26f08 26f10 26f3f 26f44], 10 rsp stores [26d54 26d59 26d5e 26d67 26db0 26e9c 26ea1 26ea6 26eaf 26ee0]
+V2:     calls in loop: 26d7b hlc_huff_screen::a::bits::Reg>::refill_slow; 26ec8 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V2:     partial store forwarding (narrow store, wider load): 2
+V2:       store 26d67 (4B) -> load 26ed2 (8B), same iteration, stack x18
+V2:       store 26d67 (4B) -> load 26ed2 (8B), next iteration, stack x15
+V2:     stored and reloaded: 16
+V2:       store 26d54 (8B) -> load 26ee4 (1B), same iteration, stack x18
+V2:       store 26d54 (8B) -> load 26ee4 (1B), next iteration, stack x15
+V2:       store 26d54 (8B) -> load 26eef (2B), same iteration, stack x18
+V2:       store 26d54 (8B) -> load 26eef (2B), next iteration, stack x15
+V2:       store 26d59 (8B) -> load 26ecd (8B), same iteration, stack x18
+V2:       store 26d59 (8B) -> load 26ecd (8B), next iteration, stack x15
+V2:       store 26db0 (4B) -> load 26d63 (4B), next iteration, stack x16
+V2:       store 26db0 (4B) -> load 26eab (4B), same iteration, stack x18
+V2:       store 26db0 (4B) -> load 26eab (4B), next iteration, stack x2
+V2:       store 26e6c (8B) -> load 26e58 (8B), next iteration x10
+V2:       store 26e9c (8B) -> load 26d9d (8B), next iteration, stack x36
+V2:       store 26ea1 (8B) -> load 26da2 (8B), next iteration, stack x36
+V2:       store 26ea6 (4B) -> load 26da7 (4B), next iteration, stack x36
+V2:       store 26eaf (4B) -> load 26dac (4B), next iteration, stack x36
+V2:       store 26ee0 (4B) -> load 26d63 (4B), next iteration, stack x20
+V2:       store 26ee0 (4B) -> load 26eab (4B), next iteration, stack x16
+V2:     possible partial forwarding (same field, unproven element): none
+V2:     critical chain (last iterations, recurrence model):
+V2:          26dcc  load            + 5.0  mov edx,DWORD PTR [rcx+rax*4]
+V2:          26dec  reg             + 1.0  shr edx,0x6
+V2:          26def  reg             +12.0  mov DWORD PTR [r9+rcx*1],edx
+V2:     llvm-mca critical sequence (indices into the mixed region): 2:REGISTER dependency:  r12; 3:REGISTER dependency:  rax; 5:REGISTER dependency:  rax; 9:REGISTER dependency:  edx; 23:REGISTER dependency:  r12; 24:REGISTER dependency:  rax; 26:REGISTER dependency:  rax; 30:REGISTER dependency:  edx
+V3: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V3: # branch probabilities: 1977 from a profile, the rest static
+V3: 
+V3: function hlc_huff_screen::drivers::v3::run
+V3:   3005 insns, frame 200 B, rsp refs 928 (623 loads, 233 stores), calls 61, loops reported 2
+V3:   predicted cycles in its loops (profile trips x estimate): 2.4981e8, 1.9320e5 a call over 1293 calls
+V3: 
+V3:   loop 0 header 289b0 [289b0..29061], 389 body insns, 32 paths (37% of trips on paths with calls)
+V3:     estimate 27.8 cycles/iter = max(llvm-mca 27.8 [alias 130.6], interval 25.8); recurrence 8.4, of which mispredicts 0.1 (0.129/iter); 95.8 insns/iter, IPC 3.40, Block RThroughput 494.2/32 trips
+V3:     bottleneck: dependency chain (llvm-mca, registers)
+V3:     profile: 8400936 trips, so 2.333e8 cycles in this loop
+V3:     llvm-mca pressure: resources 25.3%, data dependencies 81.6% (registers 81.6%, memory 0.0%); top resource SPRPort00
+V3:     spills: 70 rsp loads [28b8c 28b95 28ba3 28ccc 28ce9 28cee 28cf3 28cfb 28d03 28d08 28d0d 28d11 28d3b 28d5b 28d65 28d6a 28d6e 28d76 28d81 28d86 28dcd 28dd5 28ddd 28de2 28de7 28dec 28e04 28e24 28e2e 28e33 28e37 28e3f 28e4a 28e53 28e9a 28ea2 28eaa 28eaf 28eb4 28eb9 28ed1 28ef1 28efb 28f00 28f04 28f0c 28f17 28f20 28f5d 28f6c 28f74 28f7c 28f81 28f86 28f8b 28fa3 28fb3 28fc8 28fd2 28fd7 28fdb 28fe3 28fee 28ff7 29034 29042 2904a 29052 29057 2905c], 30 rsp stores [28a35 28cbe 28cc3 28cc8 28cd0 28d15 28d2d 28d32 28d37 28d3f 28d60 28d72 28df6 28dfb 28e00 28e08 28e29 28e3b 28ec3 28ec8 28ecd 28ed5 28ef6 28f08 28f95 28f9a 28f9f 28fa7 28fcd 28fdf]
+V3:     calls in loop: 28ce4 hlc_huff_screen::a::bits::Reg>::refill_slow; 28d56 hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 28e1f hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 28eec hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 28fc3 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V3:     partial store forwarding (narrow store, wider load): 5
+V3:       store 28cd0 (4B) -> load 28d65 (8B), next iteration, stack x16
+V3:       store 28cd0 (4B) -> load 28e2e (8B), next iteration, stack x27
+V3:       store 28cd0 (4B) -> load 28efb (8B), next iteration, stack x22
+V3:       store 28cd0 (4B) -> load 28fd2 (8B), same iteration, stack x29
+V3:       store 28cd0 (4B) -> load 28fd2 (8B), next iteration, stack x25
+V3:     stored and reloaded: 66
+V3:       store 28a35 (8B) -> load 28b8c (8B), same iteration, stack x131
+V3:       store 28a35 (8B) -> load 28f5d (8B), same iteration, stack x28
+V3:       store 28a35 (8B) -> load 29034 (8B), same iteration, stack x61
+V3:       store 28cbe (8B) -> load 28d76 (1B), next iteration, stack x16
+V3:       store 28cbe (8B) -> load 28d81 (2B), next iteration, stack x16
+V3:       store 28cbe (8B) -> load 28e3f (1B), next iteration, stack x27
+V3:       store 28cbe (8B) -> load 28e4a (2B), next iteration, stack x27
+V3:       store 28cbe (8B) -> load 28f0c (1B), next iteration, stack x22
+V3:       store 28cbe (8B) -> load 28f17 (2B), next iteration, stack x22
+V3:       store 28cbe (8B) -> load 28fe3 (1B), same iteration, stack x29
+V3:       store 28cbe (8B) -> load 28fe3 (1B), next iteration, stack x25
+V3:       store 28cbe (8B) -> load 28fee (2B), same iteration, stack x29
+V3:       store 28cbe (8B) -> load 28fee (2B), next iteration, stack x25
+V3:       store 28cc3 (8B) -> load 28d5b (8B), next iteration, stack x16
+V3:       store 28cc3 (8B) -> load 28e24 (8B), next iteration, stack x27
+V3:       store 28cc3 (8B) -> load 28ef1 (8B), next iteration, stack x22
+V3:       store 28cc3 (8B) -> load 28fc8 (8B), same iteration, stack x29
+V3:       store 28cc3 (8B) -> load 28fc8 (8B), next iteration, stack x25
+V3:       store 28d15 (4B) -> load 28ccc (4B), next iteration, stack x8
+V3:       store 28d15 (4B) -> load 28d3b (4B), next iteration, stack x5
+V3:       store 28d15 (4B) -> load 28e04 (4B), next iteration, stack x8
+V3:       store 28d15 (4B) -> load 28ed1 (4B), next iteration, stack x6
+V3:       store 28d15 (4B) -> load 28fa3 (4B), same iteration, stack x29
+V3:       store 28d15 (4B) -> load 28fa3 (4B), next iteration, stack x2
+V3:     possible partial forwarding (same field, unproven element): none
+V3:     critical chain (last iterations, recurrence model):
+V3:          28b9a  reg             + 1.0  add r15,rbx
+V3:          28b9d  reg             + 1.0  add r15,rcx
+V3:          28ba0  reg             + 1.0  mov rbx,r15
+V3:          289c4  addr            + 1.0  lea r13,[r9+rbx*1]
+V3:          28a35  reg             +12.0  mov QWORD PTR [rsp+0x70],r13
+V3:          28b8c  store-forward   +-6.0  mov rax,QWORD PTR [rsp+0x70]
+V3:          28b91  addr            +12.0  mov DWORD PTR [rax+r15*1],r13d
+V3:     llvm-mca critical sequence (indices into the mixed region): 731:REGISTER dependency:  edx; 735:REGISTER dependency:  rdi; 755:REGISTER dependency:  rsi; 772:REGISTER dependency:  rcx; 809:REGISTER dependency:  rsi; 810:REGISTER dependency:  rax; 880:RESOURCE interference:  SPRPort06 [ probability: 100% ]; 887:REGISTER dependency:  r14
+V3: 
+V3:   loop 1 header 29bfe [29b51..29d43], 119 body insns, 24 paths (2% of trips on paths with calls)
+V3:     estimate 10.1 cycles/iter = max(llvm-mca 8.4 [alias 21.6], interval 10.1); recurrence 4.5, of which mispredicts 0.6 (0.386/iter); 20.5 insns/iter, IPC 2.46, Block RThroughput 113.0/32 trips
+V3:     bottleneck: front end / dispatch width (interval model)
+V3:     profile: 1637256 trips, so 1.646e7 cycles in this loop
+V3:     llvm-mca pressure: resources 13.5%, data dependencies 92.4% (registers 92.4%, memory 0.0%); top resource SPRPort06
+V3:     spills: 23 rsp loads [29b5f 29b7c 29b81 29b89 29b91 29b99 29b9e 29ba3 29ba8 29bac 29c99 29cb6 29cbb 29cc0 29cc4 29ccc 29cd7 29cdc 29ce1 29cf8 29d00 29d08 29d34], 10 rsp stores [29b51 29b56 29b5b 29b63 29bb0 29c8b 29c90 29c95 29c9d 29cc8]
+V3:     calls in loop: 29b77 hlc_huff_screen::a::bits::Reg>::refill_slow; 29cb1 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V3:     partial store forwarding (narrow store, wider load): 2
+V3:       store 29b63 (4B) -> load 29cbb (8B), same iteration, stack x18
+V3:       store 29b63 (4B) -> load 29cbb (8B), next iteration, stack x15
+V3:     stored and reloaded: 16
+V3:       store 29b51 (8B) -> load 29ccc (1B), same iteration, stack x18
+V3:       store 29b51 (8B) -> load 29ccc (1B), next iteration, stack x15
+V3:       store 29b51 (8B) -> load 29cd7 (2B), same iteration, stack x18
+V3:       store 29b51 (8B) -> load 29cd7 (2B), next iteration, stack x15
+V3:       store 29b56 (8B) -> load 29cb6 (8B), same iteration, stack x18
+V3:       store 29b56 (8B) -> load 29cb6 (8B), next iteration, stack x15
+V3:       store 29bb0 (4B) -> load 29b5f (4B), next iteration, stack x16
+V3:       store 29bb0 (4B) -> load 29c99 (4B), same iteration, stack x18
+V3:       store 29bb0 (4B) -> load 29c99 (4B), next iteration, stack x2
+V3:       store 29c5c (8B) -> load 29c48 (8B), next iteration x10
+V3:       store 29c8b (8B) -> load 29b9e (8B), next iteration, stack x36
+V3:       store 29c90 (8B) -> load 29ba3 (8B), next iteration, stack x36
+V3:       store 29c95 (4B) -> load 29ba8 (4B), next iteration, stack x36
+V3:       store 29c9d (4B) -> load 29bac (4B), next iteration, stack x36
+V3:       store 29cc8 (4B) -> load 29b5f (4B), next iteration, stack x20
+V3:       store 29cc8 (4B) -> load 29c99 (4B), next iteration, stack x16
+V3:     possible partial forwarding (same field, unproven element): none
+V3:     critical chain (last iterations, recurrence model):
+V3:          29bc7  load            + 5.0  mov edx,DWORD PTR [r11+rax*4]
+V3:          29be7  reg             + 1.0  shr edx,0x6
+V3:          29bea  reg             +12.0  mov DWORD PTR [r9+rcx*1],edx
+V3:     llvm-mca critical sequence (indices into the mixed region): 2:REGISTER dependency:  r12; 3:REGISTER dependency:  rax; 4:REGISTER dependency:  rax; 8:REGISTER dependency:  edx; 22:REGISTER dependency:  r12; 23:REGISTER dependency:  rax; 24:REGISTER dependency:  rax; 28:REGISTER dependency:  edx
+V4: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V4: # branch probabilities: 1977 from a profile, the rest static
+V4: 
+V4: function hlc_huff_screen::drivers::v4::run
+V4:   2797 insns, frame 184 B, rsp refs 911 (616 loads, 221 stores), calls 76, loops reported 2
+V4:   predicted cycles in its loops (profile trips x estimate): 3.7111e8, 2.8702e5 a call over 1293 calls
+V4: 
+V4:   loop 0 header 2c420 [2c420..2c9d8], 314 body insns, 32 paths (22% of trips on paths with calls)
+V4:     estimate 42.2 cycles/iter = max(llvm-mca 42.2 [alias 104.3], interval 41.0); recurrence 41.0, of which mispredicts 0.0 (0.134/iter); 91.9 insns/iter, IPC 2.15, Block RThroughput 498.3/32 trips
+V4:     bottleneck: dependency chain (llvm-mca, registers)
+V4:     profile: 8400936 trips, so 3.544e8 cycles in this loop
+V4:     llvm-mca pressure: resources 17.1%, data dependencies 87.6% (registers 87.6%, memory 0.0%); top resource SPRPort06
+V4:     spills: 82 rsp loads [2c435 2c502 2c537 2c585 2c593 2c5b4 2c5c8 2c5d5 2c5da 2c5df 2c5e3 2c5e7 2c5f5 2c609 2c617 2c61f 2c627 2c645 2c659 2c666 2c66b 2c670 2c674 2c678 2c686 2c694 2c6a2 2c6b4 2c6bc 2c6d7 2c6eb 2c6f8 2c6fd 2c702 2c706 2c70a 2c718 2c72c 2c73e 2c746 2c74e 2c769 2c77a 2c787 2c78f 2c797 2c79f 2c7a4 2c7a9 2c7ad 2c7d1 2c7dd 2c7ea 2c7f7 2c7fc 2c801 2c805 2c809 2c817 2c82b 2c83f 2c847 2c84f 2c85c 2c861 2c869 2c871 2c8a1 2c8c9 2c8ce 2c8d6 2c906 2c928 2c92d 2c935 2c93d 2c96d 2c98f 2c994 2c99c 2c9a4 2c9ac], 25 rsp stores [2c5a6 2c5ab 2c5b0 2c5b7 2c5f2 2c637 2c63c 2c641 2c648 2c683 2c6c9 2c6ce 2c6d3 2c6da 2c715 2c75b 2c760 2c765 2c76c 2c7b1 2c7c3 2c7c8 2c7cd 2c7d4 2c814]
+V4:     calls in loop: 2c5d0 hlc_huff_screen::variants::v1::slow_one; 2c661 hlc_huff_screen::variants::v1::slow_one; 2c6f3 hlc_huff_screen::variants::v1::slow_one; 2c782 hlc_huff_screen::a::bits::Reg>::refill_slow; 2c7f2 hlc_huff_screen::variants::v1::slow_one
+V4:     partial store forwarding (narrow store, wider load): 5
+V4:       store 2c76c (4B) -> load 2c5da (8B), next iteration, stack x6
+V4:       store 2c76c (4B) -> load 2c66b (8B), next iteration, stack x6
+V4:       store 2c76c (4B) -> load 2c6fd (8B), next iteration, stack x6
+V4:       store 2c76c (4B) -> load 2c7fc (8B), same iteration, stack x22
+V4:       store 2c76c (4B) -> load 2c7fc (8B), next iteration, stack x6
+V4:     stored and reloaded: 31
+V4:       store 2c5f2 (4B) -> load 2c5b4 (4B), next iteration, stack x9
+V4:       store 2c5f2 (4B) -> load 2c645 (4B), next iteration, stack x3
+V4:       store 2c683 (4B) -> load 2c645 (4B), next iteration, stack x14
+V4:       store 2c683 (4B) -> load 2c6d7 (4B), next iteration, stack x4
+V4:       store 2c715 (4B) -> load 2c6d7 (4B), next iteration, stack x14
+V4:       store 2c715 (4B) -> load 2c7d1 (4B), next iteration, stack x4
+V4:       store 2c75b (8B) -> load 2c5e7 (1B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c5f5 (2B), next iteration, stack x5
+V4:       store 2c75b (8B) -> load 2c678 (1B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c686 (2B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c70a (1B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c718 (2B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c809 (1B), same iteration, stack x22
+V4:       store 2c75b (8B) -> load 2c809 (1B), next iteration, stack x6
+V4:       store 2c75b (8B) -> load 2c817 (2B), same iteration, stack x22
+V4:       store 2c75b (8B) -> load 2c817 (2B), next iteration, stack x6
+V4:       store 2c760 (8B) -> load 2c5d5 (8B), next iteration, stack x6
+V4:       store 2c760 (8B) -> load 2c666 (8B), next iteration, stack x6
+V4:       store 2c760 (8B) -> load 2c6f8 (8B), next iteration, stack x6
+V4:       store 2c760 (8B) -> load 2c7f7 (8B), same iteration, stack x22
+V4:       store 2c760 (8B) -> load 2c7f7 (8B), next iteration, stack x6
+V4:       store 2c7b1 (4B) -> load 2c769 (4B), next iteration, stack x15
+V4:       store 2c7b1 (4B) -> load 2c7d1 (4B), same iteration, stack x22
+V4:       store 2c7c3 (8B) -> load 2c79f (8B), next iteration, stack x33
+V4:     possible partial forwarding (same field, unproven element): none
+V4:     critical chain (last iterations, recurrence model):
+V4:          2c4fa  load            + 5.0  mov r13d,DWORD PTR [r13+rdi*4+0x0]
+V4:          2c57b  reg             + 1.0  shr r13d,0x6
+V4:          2c57f  reg             +12.0  mov DWORD PTR [rbx+r15*1],r13d
+V4:     llvm-mca critical sequence (indices into the mixed region): 542:REGISTER dependency:  eax; 543:REGISTER dependency:  eax; 547:REGISTER dependency:  rdi; 551:REGISTER dependency:  edx; 558:REGISTER dependency:  rbx; 561:REGISTER dependency:  rdi; 565:REGISTER dependency:  edx; 572:REGISTER dependency:  rbx
+V4: 
+V4:   loop 1 header 2d462 [2d3c5..2d5ae], 118 body insns, 24 paths (2% of trips on paths with calls)
+V4:     estimate 10.2 cycles/iter = max(llvm-mca 8.4 [alias 26.5], interval 10.2); recurrence 4.4, of which mispredicts 0.6 (0.383/iter); 21.5 insns/iter, IPC 2.58, Block RThroughput 116.8/32 trips
+V4:     bottleneck: front end / dispatch width (interval model)
+V4:     profile: 1637256 trips, so 1.667e7 cycles in this loop
+V4:     llvm-mca pressure: resources 13.2%, data dependencies 91.3% (registers 91.3%, memory 0.0%); top resource SPRPort06
+V4:     spills: 24 rsp loads [2d3d3 2d3e4 2d3f1 2d3f9 2d401 2d409 2d40e 2d413 2d417 2d427 2d47e 2d509 2d515 2d51f 2d52c 2d531 2d536 2d53a 2d53e 2d54c 2d551 2d556 2d56d 2d575], 10 rsp stores [2d3c5 2d3ca 2d3cf 2d3d6 2d41b 2d4fb 2d500 2d505 2d50c 2d549]
+V4:     calls in loop: 2d3ec hlc_huff_screen::a::bits::Reg>::refill_slow; 2d527 hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V4:     partial store forwarding (narrow store, wider load): 2
+V4:       store 2d3d6 (4B) -> load 2d531 (8B), same iteration, stack x18
+V4:       store 2d3d6 (4B) -> load 2d531 (8B), next iteration, stack x15
+V4:     stored and reloaded: 16
+V4:       store 2d3c5 (8B) -> load 2d53e (1B), same iteration, stack x18
+V4:       store 2d3c5 (8B) -> load 2d53e (1B), next iteration, stack x15
+V4:       store 2d3c5 (8B) -> load 2d54c (2B), same iteration, stack x18
+V4:       store 2d3c5 (8B) -> load 2d54c (2B), next iteration, stack x15
+V4:       store 2d3ca (8B) -> load 2d52c (8B), same iteration, stack x18
+V4:       store 2d3ca (8B) -> load 2d52c (8B), next iteration, stack x15
+V4:       store 2d41b (4B) -> load 2d3d3 (4B), next iteration, stack x16
+V4:       store 2d41b (4B) -> load 2d509 (4B), same iteration, stack x18
+V4:       store 2d41b (4B) -> load 2d509 (4B), next iteration, stack x2
+V4:       store 2d4cc (8B) -> load 2d4b8 (8B), next iteration x10
+V4:       store 2d4fb (8B) -> load 2d409 (8B), next iteration, stack x36
+V4:       store 2d500 (8B) -> load 2d40e (8B), next iteration, stack x36
+V4:       store 2d505 (4B) -> load 2d413 (4B), next iteration, stack x36
+V4:       store 2d50c (4B) -> load 2d417 (4B), next iteration, stack x36
+V4:       store 2d549 (4B) -> load 2d3d3 (4B), next iteration, stack x20
+V4:       store 2d549 (4B) -> load 2d509 (4B), next iteration, stack x16
+V4:     possible partial forwarding (same field, unproven element): none
+V4:     critical chain (last iterations, recurrence model):
+V4:          2d42c  load            + 5.0  mov edx,DWORD PTR [rcx+rax*4]
+V4:          2d44b  reg             + 1.0  shr edx,0x6
+V4:          2d44e  reg             +12.0  mov DWORD PTR [r10+rcx*1],edx
+V4:     llvm-mca critical sequence (indices into the mixed region): 2:REGISTER dependency:  r14; 3:REGISTER dependency:  rax; 5:REGISTER dependency:  rax; 9:REGISTER dependency:  edx; 23:REGISTER dependency:  r14; 24:REGISTER dependency:  rax; 26:REGISTER dependency:  rax; 30:REGISTER dependency:  edx
+V5: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V5: # branch probabilities: 1977 from a profile, the rest static
+V5: 
+V5: function hlc_huff_screen::drivers::v5::run
+V5:   2288 insns, frame 216 B, rsp refs 762 (509 loads, 195 stores), calls 60, loops reported 2
+V5:   predicted cycles in its loops (profile trips x estimate): 3.7947e8, 2.9348e5 a call over 1293 calls
+V5: 
+V5:   loop 0 header 2f6b0 [2f6b0..2fc89], 312 body insns, 32 paths (22% of trips on paths with calls)
+V5:     estimate 42.2 cycles/iter = max(llvm-mca 42.2 [alias 102.7], interval 41.0); recurrence 41.0, of which mispredicts 0.0 (0.143/iter); 91.0 insns/iter, IPC 2.13, Block RThroughput 493.5/32 trips
+V5:     bottleneck: dependency chain (llvm-mca, registers)
+V5:     profile: 8400936 trips, so 3.542e8 cycles in this loop
+V5:     llvm-mca pressure: resources 17.2%, data dependencies 88.0% (registers 88.0%, memory 0.0%); top resource SPRPort06
+V5:     spills: 87 rsp loads [2f6c4 2f794 2f813 2f821 2f84b 2f868 2f86d 2f872 2f877 2f87b 2f88a 2f898 2f8a3 2f8ae 2f8b6 2f8be 2f8c3 2f8df 2f8fc 2f901 2f906 2f90b 2f90f 2f91e 2f92c 2f93a 2f949 2f951 2f96a 2f987 2f98c 2f991 2f996 2f99a 2f9a9 2f9bd 2f9cc 2f9d4 2f9dc 2f9f5 2fa12 2fa17 2fa1f 2fa27 2fa2c 2fa31 2fa35 2fa5a 2fa67 2fa7c 2fa81 2fa86 2fa8b 2fa8f 2fa9e 2fab2 2fac6 2face 2fad6 2fae0 2fae5 2faed 2faf5 2fafa 2fb08 2fb16 2fb34 2fb5c 2fb61 2fb69 2fb74 2fb82 2fba2 2fbc4 2fbc9 2fbd1 2fbd9 2fbe4 2fbf2 2fc12 2fc34 2fc39 2fc41 2fc49 2fc4e 2fc59 2fc67], 30 rsp stores [2f834 2f83c 2f841 2f846 2f84f 2f886 2f8d0 2f8d5 2f8da 2f8e3 2f91a 2f95b 2f960 2f965 2f96e 2f9a5 2f9e6 2f9eb 2f9f0 2f9f9 2fa39 2fa4c 2fa51 2fa56 2fa5e 2fa9a 2fb26 2fb92 2fc02 2fc77]
+V5:     calls in loop: 2f863 hlc_huff_screen::variants::v1::slow_one; 2f8f7 hlc_huff_screen::variants::v1::slow_one; 2f982 hlc_huff_screen::variants::v1::slow_one; 2fa0d hlc_huff_screen::a::bits::Reg>::refill_slow; 2fa77 hlc_huff_screen::variants::v1::slow_one
+V5:     partial store forwarding (narrow store, wider load): 5
+V5:       store 2f9f9 (4B) -> load 2f86d (8B), next iteration, stack x5
+V5:       store 2f9f9 (4B) -> load 2f901 (8B), next iteration, stack x6
+V5:       store 2f9f9 (4B) -> load 2f98c (8B), next iteration, stack x6
+V5:       store 2f9f9 (4B) -> load 2fa81 (8B), same iteration, stack x22
+V5:       store 2f9f9 (4B) -> load 2fa81 (8B), next iteration, stack x6
+V5:     stored and reloaded: 41
+V5:       store 2f834 (8B) -> load 2f8c3 (8B), same iteration, stack x6
+V5:       store 2f834 (8B) -> load 2fafa (8B), same iteration, stack x6
+V5:       store 2f886 (4B) -> load 2f84b (4B), next iteration, stack x9
+V5:       store 2f886 (4B) -> load 2f8df (4B), next iteration, stack x3
+V5:       store 2f91a (4B) -> load 2f8df (4B), next iteration, stack x14
+V5:       store 2f91a (4B) -> load 2f96a (4B), next iteration, stack x4
+V5:       store 2f9a5 (4B) -> load 2f96a (4B), next iteration, stack x14
+V5:       store 2f9a5 (4B) -> load 2fa5a (4B), next iteration, stack x4
+V5:       store 2f9e6 (8B) -> load 2f87b (1B), next iteration, stack x5
+V5:       store 2f9e6 (8B) -> load 2f88a (2B), next iteration, stack x5
+V5:       store 2f9e6 (8B) -> load 2f90f (1B), next iteration, stack x6
+V5:       store 2f9e6 (8B) -> load 2f91e (2B), next iteration, stack x6
+V5:       store 2f9e6 (8B) -> load 2f99a (1B), next iteration, stack x6
+V5:       store 2f9e6 (8B) -> load 2f9a9 (2B), next iteration, stack x6
+V5:       store 2f9e6 (8B) -> load 2fa8f (1B), same iteration, stack x22
+V5:       store 2f9e6 (8B) -> load 2fa8f (1B), next iteration, stack x6
+V5:       store 2f9e6 (8B) -> load 2fa9e (2B), same iteration, stack x22
+V5:       store 2f9e6 (8B) -> load 2fa9e (2B), next iteration, stack x6
+V5:       store 2f9eb (8B) -> load 2f868 (8B), next iteration, stack x5
+V5:       store 2f9eb (8B) -> load 2f8fc (8B), next iteration, stack x6
+V5:       store 2f9eb (8B) -> load 2f987 (8B), next iteration, stack x6
+V5:       store 2f9eb (8B) -> load 2fa7c (8B), same iteration, stack x22
+V5:       store 2f9eb (8B) -> load 2fa7c (8B), next iteration, stack x6
+V5:       store 2fa39 (4B) -> load 2f9f5 (4B), next iteration, stack x15
+V5:     possible partial forwarding (same field, unproven element): none
+V5:     critical chain (last iterations, recurrence model):
+V5:          2f78c  load            + 5.0  mov r13d,DWORD PTR [r13+rdi*4+0x0]
+V5:          2f808  reg             + 1.0  shr r13d,0x6
+V5:          2f80c  reg             +12.0  mov DWORD PTR [rbx+r15*1],r13d
+V5:     llvm-mca critical sequence (indices into the mixed region): 537:REGISTER dependency:  eax; 538:REGISTER dependency:  eax; 542:REGISTER dependency:  rdi; 546:REGISTER dependency:  edx; 553:REGISTER dependency:  rbx; 556:REGISTER dependency:  rdi; 560:REGISTER dependency:  edx; 567:REGISTER dependency:  rbx
+V5: 
+V5:   loop 1 header 2fd5b [2fd23..2ff5b], 129 body insns, 28 paths (2% of trips on paths with calls)
+V5:     estimate 11.1 cycles/iter = max(llvm-mca 9.9 [alias 22.2], interval 11.1); recurrence 8.5, of which mispredicts 0.0 (0.343/iter); 24.3 insns/iter, IPC 2.44, Block RThroughput 128.5/32 trips
+V5:     bottleneck: front end / dispatch width (interval model)
+V5:     profile: 2279430 trips, so 2.529e7 cycles in this loop
+V5:     llvm-mca pressure: resources 18.5%, data dependencies 85.8% (registers 85.8%, memory 0.0%); top resource SPRPort00
+V5:     spills: 23 rsp loads [2fe05 2fe58 2fe75 2fe7a 2fe82 2fe8a 2fe8f 2fe94 2fe99 2feb5 2fed2 2fed7 2fedc 2fee1 2fee5 2fef0 2fef5 2fefa 2ff1e 2ff26 2ff2d 2ff42 2ff4a], 10 rsp stores [2fe49 2fe4e 2fe53 2fe5c 2fe9d 2fea6 2feab 2feb0 2feb9 2ff02]
+V5:     calls in loop: 2fe70 hlc_huff_screen::a::bits::Reg>::refill_slow; 2fecd hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V5:     partial store forwarding (narrow store, wider load): 2
+V5:       store 2fe5c (4B) -> load 2fed7 (8B), same iteration, stack x18
+V5:       store 2fe5c (4B) -> load 2fed7 (8B), next iteration, stack x15
+V5:     stored and reloaded: 15
+V5:       store 2fe49 (8B) -> load 2fee5 (1B), same iteration, stack x18
+V5:       store 2fe49 (8B) -> load 2fee5 (1B), next iteration, stack x15
+V5:       store 2fe49 (8B) -> load 2fef0 (2B), same iteration, stack x18
+V5:       store 2fe49 (8B) -> load 2fef0 (2B), next iteration, stack x15
+V5:       store 2fe4e (8B) -> load 2fed2 (8B), same iteration, stack x18
+V5:       store 2fe4e (8B) -> load 2fed2 (8B), next iteration, stack x15
+V5:       store 2fe9d (4B) -> load 2fe58 (4B), next iteration, stack x23
+V5:       store 2fe9d (4B) -> load 2feb5 (4B), same iteration, stack x18
+V5:       store 2fe9d (4B) -> load 2feb5 (4B), next iteration, stack x1
+V5:       store 2fea6 (8B) -> load 2fe8a (8B), next iteration, stack x42
+V5:       store 2feab (8B) -> load 2fe8f (8B), next iteration, stack x42
+V5:       store 2feb0 (4B) -> load 2fe94 (4B), next iteration, stack x42
+V5:       store 2feb9 (4B) -> load 2fe99 (4B), next iteration, stack x42
+V5:       store 2ff02 (4B) -> load 2fe58 (4B), next iteration, stack x19
+V5:       store 2ff02 (4B) -> load 2feb5 (4B), next iteration, stack x17
+V5:     possible partial forwarding (same field, unproven element): none
+V5:     critical chain (last iterations, recurrence model):
+V5:          2fda5  load            + 5.0  mov edx,DWORD PTR [r13+rax*4+0x0]
+V5:          2fd45  reg             + 1.0  shr edx,0x6
+V5:          2fd48  reg             +12.0  mov DWORD PTR [r9+rsi*1],edx
+V5:     llvm-mca critical sequence (indices into the mixed region): 319:REGISTER dependency:  ecx; 333:REGISTER dependency:  r12; 334:REGISTER dependency:  rax; 335:REGISTER dependency:  rax; 342:REGISTER dependency:  edx; 356:REGISTER dependency:  r12; 357:REGISTER dependency:  rax; 358:REGISTER dependency:  rax
+V6: # core: cpu emeraldrapids, dispatch 6; llvm-mca -bottleneck-analysis (loads assumed L1 hits; memory aliasing ignored unless -noalias=false, shown as 'alias'); recurrence: unlimited resources, store forwarding 5 cycles, failed forwarding +11 cycles
+V6: # branch probabilities: 1977 from a profile, the rest static
+V6: 
+V6: function hlc_huff_screen::drivers::v6::run
+V6:   2312 insns, frame 184 B, rsp refs 723 (482 loads, 185 stores), calls 51, loops reported 2
+V6:   predicted cycles in its loops (profile trips x estimate): 2.7583e8, 2.1332e5 a call over 1293 calls
+V6: 
+V6:   loop 0 header 32090 [32090..32697], 349 body insns, 32 paths (39% of trips on paths with calls)
+V6:     estimate 29.8 cycles/iter = max(llvm-mca 26.8 [alias 124.9], interval 29.8); recurrence 24.1, of which mispredicts 0.0 (0.132/iter); 86.0 insns/iter, IPC 3.21, Block RThroughput 469.5/32 trips
+V6:     bottleneck: dependency chain (registers)
+V6:     profile: 8400936 trips, so 2.505e8 cycles in this loop
+V6:     llvm-mca pressure: resources 26.2%, data dependencies 84.8% (registers 84.8%, memory 0.0%); top resource SPRPort00
+V6:     spills: 62 rsp loads [32191 321b3 321d6 321db 321e3 321e8 321f0 321f5 321fa 321ff 32376 32396 323a0 323a5 323aa 323b2 323bd 323c2 3240a 32412 32417 3241f 32424 32440 32460 3246a 3246f 32474 3247c 32487 32490 324d9 324e1 324e6 324ee 324f3 3250f 3252f 32539 3253e 32543 3254b 32556 3255f 325a9 325b1 325b6 325be 325c3 325df 32602 3260c 32611 32616 3261e 32629 32632 32678 32680 32685 3268d 32692], 29 rsp stores [321a4 321a9 321ae 321b7 32203 32367 3236c 32371 3237a 3239b 323ae 32431 32436 3243b 32444 32465 32478 32500 32505 3250a 32513 32534 32547 325d0 325d5 325da 325e3 32607 3261a]
+V6:     calls in loop: 321ce hlc_huff_screen::a::bits::Reg>::refill_slow; 32391 hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 3245b hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 3252a hlc_huff_screen::a::huff::Huff>::decode_entry_slow; 325fd hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V6:     partial store forwarding (narrow store, wider load): 5
+V6:       store 321b7 (4B) -> load 323a0 (8B), next iteration, stack x31
+V6:       store 321b7 (4B) -> load 3246a (8B), next iteration, stack x36
+V6:       store 321b7 (4B) -> load 32539 (8B), next iteration, stack x32
+V6:       store 321b7 (4B) -> load 3260c (8B), same iteration, stack x41
+V6:       store 321b7 (4B) -> load 3260c (8B), next iteration, stack x10
+V6:     stored and reloaded: 73
+V6:       store 321a4 (8B) -> load 323b2 (1B), next iteration, stack x31
+V6:       store 321a4 (8B) -> load 323bd (2B), next iteration, stack x31
+V6:       store 321a4 (8B) -> load 3247c (1B), next iteration, stack x36
+V6:       store 321a4 (8B) -> load 32487 (2B), next iteration, stack x36
+V6:       store 321a4 (8B) -> load 3254b (1B), next iteration, stack x32
+V6:       store 321a4 (8B) -> load 32556 (2B), next iteration, stack x32
+V6:       store 321a4 (8B) -> load 3261e (1B), same iteration, stack x41
+V6:       store 321a4 (8B) -> load 3261e (1B), next iteration, stack x10
+V6:       store 321a4 (8B) -> load 32629 (2B), same iteration, stack x41
+V6:       store 321a4 (8B) -> load 32629 (2B), next iteration, stack x10
+V6:       store 321a9 (8B) -> load 32396 (8B), next iteration, stack x31
+V6:       store 321a9 (8B) -> load 32460 (8B), next iteration, stack x36
+V6:       store 321a9 (8B) -> load 3252f (8B), next iteration, stack x32
+V6:       store 321a9 (8B) -> load 32602 (8B), same iteration, stack x41
+V6:       store 321a9 (8B) -> load 32602 (8B), next iteration, stack x10
+V6:       store 32203 (4B) -> load 321b3 (4B), next iteration, stack x13
+V6:       store 32203 (4B) -> load 32376 (4B), next iteration, stack x11
+V6:       store 32203 (4B) -> load 32440 (4B), next iteration, stack x12
+V6:       store 32203 (4B) -> load 3250f (4B), next iteration, stack x7
+V6:       store 32203 (4B) -> load 325df (4B), same iteration, stack x41
+V6:       store 32367 (8B) -> load 321f0 (8B), same iteration, stack x12
+V6:       store 32367 (8B) -> load 321f0 (8B), next iteration, stack x1
+V6:       store 3236c (8B) -> load 321f5 (8B), same iteration, stack x12
+V6:       store 3236c (8B) -> load 321f5 (8B), next iteration, stack x1
+V6:     possible partial forwarding (same field, unproven element): none
+V6:     critical chain (last iterations, recurrence model):
+V6:          32128  load            + 5.0  mov r15d,DWORD PTR [rdi+rax*4]
+V6:          32180  reg             + 1.0  shr r15d,0x6
+V6:          32184  reg             +12.0  mov DWORD PTR [rsi+rbx*1],r15d
+V6:     llvm-mca critical sequence (indices into the mixed region): 782:REGISTER dependency:  r12; 783:REGISTER dependency:  rax; 784:REGISTER dependency:  rax; 788:REGISTER dependency:  edx; 794:REGISTER dependency:  rbp; 795:REGISTER dependency:  rax; 796:REGISTER dependency:  rax; 800:REGISTER dependency:  edx
+V6: 
+V6:   loop 1 header 3277a [3274a..32984], 134 body insns, 28 paths (2% of trips on paths with calls)
+V6:     estimate 11.1 cycles/iter = max(llvm-mca 10.0 [alias 27.5], interval 11.1); recurrence 8.4, of which mispredicts 0.0 (0.347/iter); 25.3 insns/iter, IPC 2.53, Block RThroughput 128.5/32 trips
+V6:     bottleneck: front end / dispatch width (interval model)
+V6:     profile: 2279430 trips, so 2.529e7 cycles in this loop
+V6:     llvm-mca pressure: resources 20.8%, data dependencies 85.0% (registers 85.0%, memory 0.0%); top resource SPRPort06
+V6:     spills: 22 rsp loads [327c4 327e1 3289c 328a4 328a9 328b4 328b9 328be 328c3 328ec 32901 32906 3290b 32910 32918 32923 32928 3292d 3296e 32973 3297b 3297f], 10 rsp stores [32871 32876 3287b 32880 328cc 328d4 328d9 328de 328e3 32914]
+V6:     calls in loop: 32897 hlc_huff_screen::a::bits::Reg>::refill_slow; 328fc hlc_huff_screen::a::huff::Huff>::decode_entry_slow
+V6:     partial store forwarding (narrow store, wider load): 2
+V6:       store 32880 (4B) -> load 32906 (8B), same iteration, stack x18
+V6:       store 32880 (4B) -> load 32906 (8B), next iteration, stack x15
+V6:     stored and reloaded: 16
+V6:       store 32834 (8B) -> load 3281c (8B), next iteration x22
+V6:       store 32834 (8B) -> load 32949 (8B), next iteration x2
+V6:       store 32871 (8B) -> load 32918 (1B), same iteration, stack x18
+V6:       store 32871 (8B) -> load 32918 (1B), next iteration, stack x15
+V6:       store 32871 (8B) -> load 32923 (2B), same iteration, stack x18
+V6:       store 32871 (8B) -> load 32923 (2B), next iteration, stack x15
+V6:       store 32876 (8B) -> load 32901 (8B), same iteration, stack x18
+V6:       store 32876 (8B) -> load 32901 (8B), next iteration, stack x15
+V6:       store 328cc (8B) -> load 3297f (8B), same iteration, stack x37
+V6:       store 328d4 (8B) -> load 328b4 (8B), next iteration, stack x42
+V6:       store 328d9 (8B) -> load 328b9 (8B), next iteration, stack x42
+V6:       store 328de (4B) -> load 328be (4B), next iteration, stack x42
+V6:       store 328e3 (4B) -> load 328c3 (4B), next iteration, stack x42
+V6:       store 32914 (4B) -> load 3297b (4B), same iteration, stack x37
+V6:       store 3295e (8B) -> load 3281c (8B), next iteration x2
+V6:       store 3295e (8B) -> load 32949 (8B), next iteration x21
+V6:     possible partial forwarding (same field, unproven element): none
+V6:     critical chain (last iterations, recurrence model):
+V6:          327c9  load            + 5.0  mov edx,DWORD PTR [rcx+rax*4]
+V6:          32856  reg             + 1.0  shr edx,0x6
+V6:          32859  reg             +12.0  mov DWORD PTR [r8+rsi*1],edx
+V6:     llvm-mca critical sequence (indices into the mixed region): 333:REGISTER dependency:  rcx; 334:REGISTER dependency:  ecx; 347:REGISTER dependency:  r12; 348:REGISTER dependency:  rax; 350:REGISTER dependency:  rax; 357:REGISTER dependency:  edx; 371:REGISTER dependency:  r12; 372:REGISTER dependency:  rax

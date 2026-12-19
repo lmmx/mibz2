@@ -1,0 +1,14 @@
+A	hlc_huff_screen::drivers::a::run	0	1fbb0	339	89.6	26.99	135.83	24.41	30.33	-	0.00	30.33	dependency chain (registers)	886	70	30	5	5	44	32	0	11201248	3.3977e8	1724
+A	hlc_huff_screen::drivers::a::run	1	20b8b	116	20.6	8.43	21.57	4.53	10.05	-	0.57	10.05	front end / dispatch width (interval model)	886	23	10	2	2	12	4	0	2183008	2.1944e7	1724
+V1	hlc_huff_screen::drivers::v1::run	0	22c50	303	85.8	33.49	136.93	36.97	36.97	-	0.00	36.97	dependency chain (registers)	949	92	30	5	5	39	23	0	8400936	3.1057e8	1293
+V1	hlc_huff_screen::drivers::v1::run	1	23c9f	119	20.5	8.43	21.60	4.53	10.05	-	0.58	10.05	front end / dispatch width (interval model)	949	23	10	2	2	12	4	0	1637256	1.6458e7	1293
+V2	hlc_huff_screen::drivers::v2::run	0	25c60	347	98.3	31.34	179.47	26.81	34.33	-	0.15	34.33	front end / dispatch width (interval model)	934	76	31	5	5	44	38	0	8400936	2.8843e8	1293
+V2	hlc_huff_screen::drivers::v2::run	1	26e03	119	21.5	8.44	26.41	4.44	10.18	-	0.56	10.18	front end / dispatch width (interval model)	934	23	10	2	2	12	4	0	1637256	1.6671e7	1293
+V3	hlc_huff_screen::drivers::v3::run	0	289b0	389	95.8	27.78	130.64	8.44	25.78	-	0.14	27.78	dependency chain (llvm-mca, registers)	928	70	30	5	5	36	30	0	8400936	2.3335e8	1293
+V3	hlc_huff_screen::drivers::v3::run	1	29bfe	119	20.5	8.43	21.57	4.53	10.05	-	0.58	10.05	front end / dispatch width (interval model)	928	23	10	2	2	12	4	0	1637256	1.6458e7	1293
+V4	hlc_huff_screen::drivers::v4::run	0	2c420	314	91.9	42.19	104.33	41.00	41.00	-	0.00	42.19	dependency chain (llvm-mca, registers)	911	82	25	5	5	27	4	0	8400936	3.5444e8	1293
+V4	hlc_huff_screen::drivers::v4::run	1	2d462	118	21.5	8.44	26.47	4.44	10.18	-	0.61	10.18	front end / dispatch width (interval model)	911	24	10	2	2	12	4	0	1637256	1.6671e7	1293
+V5	hlc_huff_screen::drivers::v5::run	0	2f6b0	312	91.0	42.16	102.67	41.00	41.00	-	0.00	42.16	dependency chain (llvm-mca, registers)	762	87	30	5	5	35	6	0	8400936	3.5418e8	1293
+V5	hlc_huff_screen::drivers::v5::run	1	2fd5b	129	24.3	9.90	22.23	8.47	11.09	-	0.00	11.09	front end / dispatch width (interval model)	762	23	10	2	2	11	4	0	2279430	2.5287e7	1293
+V6	hlc_huff_screen::drivers::v6::run	0	32090	349	86.0	26.76	124.89	24.09	29.82	-	0.00	29.82	dependency chain (registers)	723	62	29	5	5	44	29	0	8400936	2.5054e8	1293
+V6	hlc_huff_screen::drivers::v6::run	1	3277a	134	25.3	9.99	27.47	8.38	11.09	-	0.00	11.09	front end / dispatch width (interval model)	723	22	10	2	2	11	5	0	2279430	2.5287e7	1293

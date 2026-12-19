@@ -1,0 +1,31 @@
+id = "core-projector-inside-the-core"
+title = "Reading the compiled loop as a standing instrument: what a core model adds to memory projectors"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 4
+status = "idea"
+owned_paths = []
+needs_louis = ""
+stage = "idea"
+news_kind = "methodology"
+news = "The decoder's performance models now look inside the CPU core as well as at memory: from a compiled binary and a function name they find the hot loops, model them cycle by cycle with branch mispredicts from a profile, and flag spills and failed store-to-load forwards by address; on the elimination step this explained what memory models could not, while two frozen out-of-sample rankings missed under the host-matched model."
+evidence = [
+  "docs/journal/2026-12-19-core-projector.md",
+  "research/explorations/core-projector/oos/SCORE.md",
+  "research/explorations/core-projector/calibration/README.md",
+]
+use = ["research/projectors/README.md", "research/explorations/core-projector/combine/walk-block85.txt"]
+question = """
+Whether the core projector is news for an outside reader as a methodology: compiled-loop analysis made a standing, program-agnostic instrument beside the memory projectors, with its honest scorecard (in-sample fit, two out-of-sample misses for the pre-registered CPU model, i9 calibration that tracks the backend-bound share, and the walk's core-plus-stall estimate). Check existing coverage of the distillate/projector method first; it may belong as an update to that article rather than a new post.
+"""
+why = """
+The memory projectors were introduced to readers as the way this project models performance; this extends them to the core and reports, with a frozen test, where that extension does and does not predict.
+"""
+stop_test = """
+The ordinary blog board rules, strict build, render check and reader gate. The out-of-sample misses are stated as misses; nothing is presented as a production change.
+"""
+done_when = """
+Dispositioned on the board: a new post, an update to existing projector coverage, or a recorded reason for neither.
+"""
+premises = ["docs/journal/2026-12-19-core-projector.md"]

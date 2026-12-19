@@ -4,10 +4,12 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = ["research/projectors/", "research/explorations/core-projector/", "docs/journal/2026-12-19-core-projector.md"]
 mechanisms = ["core-projector"]
-needs_louis = ""
+needs_louis = """
+Proposal, not added: a non-gating CI job that runs research/projectors/tools/hot_loop_audit.py on PRs touching src/ and posts its per-function table (spills, calls in loops, partial store forwards, reloads; base vs head) as one updated PR comment. Cost: one extra release build of examples/bzcat at base and head plus llvm-mca and objdump (LLVM 18 on the runner), a few minutes; no timing, no gate, no failure status. Recommendation: adopt it as advisory and comment-only, posting only when a row changes between base and head, because the audit has no profile and counts cold-path findings fully (Huffman's 8 partial forwards are all on slow-path calls), so an unconditional table would be noise and a gate would be wrong. Decision needed: whether a bot comment on src/ PRs is wanted at all.
+"""
 question = """
 Owner direction, 19 December 2026: add a core projector to the performance interface, so it can see inside the CPU core as well as memory. Research tooling only: no src/ changes and no production gates.
 

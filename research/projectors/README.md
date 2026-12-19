@@ -17,6 +17,8 @@ cargo build --release
 ./target/release/projectors cache [OPTS] LOG...   # step 3
 ./target/release/projectors latency [OPTS] LOG... # step 4
 ./target/release/projectors compute [OPTS] LOG... # per-stage instruction counts + issue-rate vs memory bounds
+./target/release/projectors core [COPTS] BINARY SYMBOL...   # inside the core: hot loops, llvm-mca, assembly check
+./target/release/projectors combine --core STAGE=CYC:ITERS... [OPTS] LOG...  # core cycles joined with memory stalls
 ```
 
 ## Footprint (machine-independent)
@@ -108,6 +110,111 @@ dominant bound (`compute`, `mem`, or `port`). At the whole-log level it reports:
    memory-bound chase from compute-bound spelling via `t_phase_sum_us` at 4.0 IPC yields a 233-block
    mean `measured / predicted = 1.028` (range 0.85–1.26, zero fitted parameters); on block 85 at
    3.0 IPC, `t_phase_sum_us = 326.7 µs` vs `310.6 µs` measured (`0.951×`).
+
+## Core (claim `core-projector`)
+
+[`src/asm.rs`](src/asm.rs), [`src/hazard.rs`](src/hazard.rs), [`src/core_model.rs`](src/core_model.rs).
+The other projectors see memory and an instruction count. This one looks inside the core. Its inputs
+are **a compiled binary and a list of function symbols**, so it works on any x86-64 program and still
+imports nothing from mibz2. It needs `objdump` and `llvm-mca` (LLVM 18 here) on `PATH`. A branch
+profile is optional but, in practice, required (below).
+
+```sh
+# a profile: Callgrind's branch simulation, then one line a conditional branch
+valgrind --tool=callgrind --collect-jumps=yes --branch-sim=yes --dump-instr=yes --dump-line=no \
+  --compress-pos=no --compress-strings=no --callgrind-out-file=cg.out PROGRAM ARGS
+python3 tools/branch_profile.py cg.out PROGRAM > probs.txt     # ADDR P(taken) EXECS MISPREDICT_RATE; #calls lines
+./target/release/projectors core --branch-probs probs.txt PROGRAM 'crate::module::function' ...
+./target/release/projectors core --tsv ...                       # one row a loop, for scripts
+./target/release/projectors core --range 0x1234-0x1280 PROGRAM SYMBOL   # an explicit region instead
+```
+
+What it does, per function:
+
+1. **Loop extraction.** It disassembles the function (`objdump -d -M intel`), builds basic blocks, computes
+   dominators (Cooper, Harvey and Kennedy) and natural loops from back edges. With a profile it
+   reports the **hot** loops: those with at least 5% of the hottest loop's trips, minus an outer loop
+   whose inner loop carries half its trips. Without one it reports the innermost loops, and
+   `--all-loops` reports every loop. Each loop's paths from header to latch are enumerated by
+   probability (`--paths`, default 32). Branch probabilities come from the profile, or else from
+   static heuristics (a path that reaches the latch only through a call 20%, `je` after `cmp`/`test` 25%,
+   otherwise even). Each path becomes an llvm-mca region; branch and call targets are rewritten to a
+   local label.
+2. **Core model.** For each loop:
+   - **llvm-mca** (`-mcpu`, default `skylake`, which is the i9-10900K's Comet Lake core design;
+     `-dispatch`, default 4, the real allocation width, where LLVM's Skylake model says 6;
+     `-bottleneck-analysis`) runs on each path with `-noalias` true and false, and on a mixed sequence
+     of all paths at their profiled shares (`--seq`, default 32).
+   - **A recurrence model** runs a symbolic execution of the same mixed sequence with unlimited
+     resources: store-to-load forwarding costs `--load-latency` (5) cycles and a failed forward
+     costs `--stlf-penalty` (+11).
+   - **An interval model** (after Karkhanis and Smith, and Eyerman *et al.*) runs the same sequence
+     at 4-wide dispatch with a 224-entry reorder buffer. Each mispredicted branch (the profile's rate)
+     restarts the front end when it resolves, plus `--branch-penalty` (16) cycles.
+   - **uiCA** runs too if `--uica PATH` is given (`-arch SKL -TPonly`).
+
+   The **estimate** is the largest of these. The report gives cycles per iteration, the
+   **bottleneck** and the **critical chain**. The bottleneck is mispredicts and their resolution,
+   a dependency chain through registers or store forwarding, the front end or dispatch width, or
+   the ports. The critical chain is the recurrence model's last two iterations, instruction by
+   instruction, beside llvm-mca's own critical sequence.
+3. **Assembly check.** Each finding is given with its instruction addresses and how often it occurs
+   in the sequence:
+   - stack-pointer loads and stores in the loop (spills), and the function's `rsp` references
+     (`lea` included, which is the count the elimination-chain spill audit used);
+   - calls in the loop, which is how an inlined cold path shows (the share of trips on paths with
+     calls is printed);
+   - **partial store forwarding**: a narrow store followed, in the same or the next iteration, by a
+     wider or offset load that overlaps it. The symbolic execution tracks addresses as linear
+     expressions over the loop's registers, so it matches `[rsp+0x27]` stored as 2 bytes against
+     `[rsp+0x1d]` loaded as 4 bytes in the next iteration;
+   - **stored and reloaded**: a value stored and loaded back, in the same iteration or across
+     iterations (loop state kept in memory);
+   - **possible partial forwarding**: the same field of an array element whose index the check
+     cannot prove equal.
+
+   `tools/hot_loop_audit.py [--rev REV]` runs the check over the shipped decoder's hot loops
+   (`tools/hot_loops.txt`, built as `examples/bzcat`) and prints one row a stage: loops,
+   function `rsp` references, loop spills, calls, partial forwards, reloads and possible partials.
+   It runs without a profile, so it counts findings on cold paths as fully as on hot ones. The 8
+   partial forwards in the Huffman row, for example, are true hazards: a 16-byte reload of a
+   struct written as 8-, 4- and 4-byte fields, and an 8-byte store read back at an offset. All of
+   them sit on the `refill_slow` and `decode_entry_slow` call paths. Use `core` with a profile to
+   weigh them.
+4. **Combination.** `combine --core STAGE=CYC:ITERS` joins core cycles per iteration × iterations
+   (a number, `records`, `loads` or `records/K` of the stage in the log) with the latency
+   projector's replay of a distillate. The stall is the replay minus the same replay with every
+   access forced to L1. Per stage it prints the core time, the memory time, the stall, `overlap` =
+   max(core, memory), `serial` = core + stall, and which side dominates. The stage `all` uses the
+   whole log, which is what to use when stages interleave: their active spans then overlap and do
+   not add.
+
+**Assumptions and limits.**
+
+- llvm-mca assumes every load hits L1. It models memory aliasing only with `-noalias=false`, shown
+  as `alias`, which treats every load as dependent on every earlier store and is a bound, not an
+  estimate. Misses belong to the memory side, and `combine` adds them.
+- **The profile is required in practice.** Without one, the static heuristics put the elimination
+  loop at 14-21 cycles a step against 31-44 measured, and in V6 they choose a cold inner loop. The
+  mispredict term, from the profile, is most of the difference. Mispredict rates are those of
+  Callgrind's simulated predictor. On the i9's stages they are within 10% of the hardware's
+  `br_misses` on five of seven stages, and 35% low on Huffman.
+- **Callees are not modelled.** A call is an instruction, and the callee's time is not added. It is
+  assumed not to write memory that the loop reads. Shared-library code (libc's `memcpy`/`memset`)
+  is outside the binary and cannot be listed.
+- **There is no front-end model** of the decoded-µop cache, the loop stream detector or JCC-erratum
+  alignment. Dispatch width stands in for the front end. Neither model's port assignment knows
+  the hardware's move elimination or memory renaming.
+- **The host model matters, and the matched one is not reliably better.** On two out-of-sample
+  screens measured on Emerald Rapids, LLVM's Golden Cove model (`emeraldrapids`, dispatch 6)
+  missed both rankings. The Skylake model ranked the MTF arms in the measured classes
+  (research/explorations/core-projector/oos/SCORE.md).
+- The resolution is the projectors' 8.5%: predictions closer than that are a tie.
+- uiCA was not available on the research VM. Its installer was not run, so its hook is untested.
+
+Validation, out-of-sample scores and the i9 calibration are in
+[research/explorations/core-projector/](../explorations/core-projector/) and the journal
+(docs/journal/2026-12-19-core-projector.md).
 
 ## What-if transforms
 
