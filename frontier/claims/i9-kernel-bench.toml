@@ -4,7 +4,8 @@ kind = "build"
 zone = "smooth"
 needs = ["shell", "rust", "long-context"]
 priority = 1
-status = "open"
+status = "done"
+pr = 3729
 owned_paths = [
     "bench/coop_kernel_bench.py",
     "bench/test_coop_kernel_bench.py",
