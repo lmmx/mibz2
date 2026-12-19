@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=179e4f03a009">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=d5249f7263eb">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=179e4f03a009">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4444,7 +4444,7 @@
 </tr>
 <tr>
 <td><code>StreamDecoder::new</code>, <code>planned</code></td>
-<td>the push form: <code>write</code> compressed chunks from one thread (reusing buffers via <code>spare</code>), <code>read</code> or <code>read_block</code> decoded bytes from another, <code>close</code>, <code>cancel</code>; at most <code>slots</code> blocks in flight (<code>Plan::for_threads</code> chooses workers or cooperative teams)</td>
+<td>the push form: <code>write</code> compressed chunks from one thread (reusing buffers via <code>spare</code>), <code>read</code> decoded bytes from another, or borrow them a block at a time without a copy with <code>next_block</code> (a <code>BlockGuard</code> that returns its buffer to the decoder when dropped), <code>close</code>, <code>cancel</code>; at most <code>slots</code> blocks in flight (<code>Plan::for_threads</code> chooses workers or cooperative teams)</td>
 </tr>
 <tr>
 <td><code>scan</code> → <code>BlockSpan</code></td>
@@ -4640,23 +4640,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/bench.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/couriers.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/blog.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/announce.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/frontier.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/observatory.js?v=179e4f03a009"></script>
       
-        <script src="../../assets/javascripts/health.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/health.js?v=179e4f03a009"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=d5249f7263eb"></script>
+        <script src="../../assets/javascripts/katex.js?v=179e4f03a009"></script>
       
     
   </body>
