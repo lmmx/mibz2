@@ -1,0 +1,23 @@
+round	1	A=40.095ms	Dnocnt=37.759ms	Dnorec=38.405ms	Dnorec_nocnt=33.428ms	Dnomove=39.844ms	Dnomove_norec_nocnt=26.294ms	Dp1only=3.429ms
+round	2	A=40.999ms	Dnocnt=38.599ms	Dnorec=39.558ms	Dnorec_nocnt=33.871ms	Dnomove=39.812ms	Dnomove_norec_nocnt=26.447ms	Dp1only=3.686ms
+round	3	A=40.623ms	Dnocnt=38.816ms	Dnorec=38.518ms	Dnorec_nocnt=34.259ms	Dnomove=39.701ms	Dnomove_norec_nocnt=26.488ms	Dp1only=3.583ms
+round	4	A=40.847ms	Dnocnt=39.296ms	Dnorec=39.330ms	Dnorec_nocnt=34.939ms	Dnomove=41.571ms	Dnomove_norec_nocnt=26.625ms	Dp1only=3.528ms
+round	5	A=41.282ms	Dnocnt=38.632ms	Dnorec=38.268ms	Dnorec_nocnt=33.964ms	Dnomove=39.614ms	Dnomove_norec_nocnt=26.391ms	Dp1only=3.547ms
+round	6	A=40.668ms	Dnocnt=37.875ms	Dnorec=38.938ms	Dnorec_nocnt=34.353ms	Dnomove=41.498ms	Dnomove_norec_nocnt=26.289ms	Dp1only=3.549ms
+round	7	A=39.626ms	Dnocnt=38.735ms	Dnorec=39.635ms	Dnorec_nocnt=33.274ms	Dnomove=39.930ms	Dnomove_norec_nocnt=26.051ms	Dp1only=3.243ms
+round	8	A=39.595ms	Dnocnt=37.475ms	Dnorec=38.051ms	Dnorec_nocnt=33.279ms	Dnomove=39.251ms	Dnomove_norec_nocnt=25.812ms	Dp1only=3.309ms
+round	9	A=39.769ms	Dnocnt=37.404ms	Dnorec=38.362ms	Dnorec_nocnt=33.296ms	Dnomove=39.959ms	Dnomove_norec_nocnt=25.987ms	Dp1only=3.261ms
+round	10	A=39.755ms	Dnocnt=37.407ms	Dnorec=38.498ms	Dnorec_nocnt=33.242ms	Dnomove=39.786ms	Dnomove_norec_nocnt=25.782ms	Dp1only=3.182ms
+round	11	A=40.274ms	Dnocnt=37.721ms	Dnorec=37.956ms	Dnorec_nocnt=33.220ms	Dnomove=39.339ms	Dnomove_norec_nocnt=26.108ms	Dp1only=3.528ms
+round	12	A=39.697ms	Dnocnt=37.812ms	Dnorec=37.942ms	Dnorec_nocnt=33.547ms	Dnomove=39.681ms	Dnomove_norec_nocnt=25.722ms	Dp1only=3.272ms
+round	13	A=39.821ms	Dnocnt=38.078ms	Dnorec=38.134ms	Dnorec_nocnt=33.667ms	Dnomove=39.810ms	Dnomove_norec_nocnt=25.997ms	Dp1only=3.504ms
+round	14	A=39.941ms	Dnocnt=37.511ms	Dnorec=38.299ms	Dnorec_nocnt=33.476ms	Dnomove=38.995ms	Dnomove_norec_nocnt=26.001ms	Dp1only=3.300ms
+round	15	A=40.115ms	Dnocnt=37.690ms	Dnorec=38.092ms	Dnorec_nocnt=33.671ms	Dnomove=39.952ms	Dnomove_norec_nocnt=26.529ms	Dp1only=3.826ms
+arm	median_ms	ns_per_literal	paired_vs_A	min	max
+A	40.095	2.647	1.0000	1.0000	1.0000
+Dnocnt	37.812	2.496	0.9415	0.9313	0.9775
+Dnorec	38.362	2.533	0.9578	0.9270	1.0002
+Dnorec_nocnt	33.547	2.215	0.8394	0.8227	0.8554
+Dnomove	39.810	2.628	0.9959	0.9596	1.0204
+Dnomove_norec_nocnt	26.108	1.724	0.6518	0.6393	0.6613
+Dp1only	3.504	0.231	0.0859	0.0800	0.0954

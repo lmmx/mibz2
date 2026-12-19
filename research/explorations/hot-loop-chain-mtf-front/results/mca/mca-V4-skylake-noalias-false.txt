@@ -1,0 +1,131 @@
+Iterations:        100
+Instructions:      2200
+Total Cycles:      1803
+Total uOps:        2600
+
+Dispatch Width:    6
+uOps Per Cycle:    1.44
+IPC:               1.22
+Block RThroughput: 4.3
+
+
+Cycles with backend pressure increase [ 90.35% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 16.53% ]
+  - SKLPort0  [ 0.39% ]
+  - SKLPort1  [ 10.76% ]
+  - SKLPort5  [ 16.08% ]
+  - SKLPort6  [ 0.39% ]
+  Data Dependencies:      [ 85.02% ]
+  - Register Dependencies [ 79.70% ]
+  - Memory Dependencies   [ 42.37% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 19.   mov	byte ptr [r15 + 1], r10b
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    movzx	r9d, byte ptr [r11 + rcx]         ## MEMORY dependency.
+ |      1.    cmp	r9, 33
+ |      2.    jae	.Lt
+ +----> 3.    shl	r9d, 6                            ## REGISTER dependency:  r9d
+ +----> 4.    vpshufb	xmm7, xmm2, xmmword ptr [r9 + r8 - 64] ## REGISTER dependency:  r9d
+ +----> 5.    vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 48] ## RESOURCE interference:  SKLPort5 [ probability: 96% ]
+ +----> 6.    vpshufb	xmm9, xmm2, xmmword ptr [r9 + r8 - 16] ## RESOURCE interference:  SKLPort5 [ probability: 96% ]
+ |      7.    vpor	xmm2, xmm8, xmm7
+ +----> 8.    vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 32] ## RESOURCE interference:  SKLPort5 [ probability: 96% ]
+ |      9.    vpor	xmm1, xmm9, xmm8
+ |      10.   vmovd	r10d, xmm2
+ |      11.   test	rsi, rsi
+ |      12.   tzcnt	rcx, rsi
+ |      13.   blsr	rsi, rsi
+ |      14.   bzhi	rdx, rdi, rcx
+ |      15.   shrx	rdx, rdx, rax
+ |      16.   cmp	rdx, 127
+ |      17.   ja	.Lt
+ +----> 18.   mov	byte ptr [r15], dl                ## MEMORY dependency.
+ +----> 19.   mov	byte ptr [r15 + 1], r10b          ## MEMORY dependency.
+ |      20.   add	r15, 2
+ |      21.   jmp	.Lt
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    movzx	r9d, byte ptr [r11 + rcx]         ## MEMORY dependency.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.50    *                   movzx	r9d, byte ptr [r11 + rcx]
+ 1      1     0.25                        cmp	r9, 33
+ 1      1     0.50                        jae	.Lt
+ 1      1     0.50                        shl	r9d, 6
+ 2      7     1.00    *                   vpshufb	xmm7, xmm2, xmmword ptr [r9 + r8 - 64]
+ 2      7     1.00    *                   vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 48]
+ 2      7     1.00    *                   vpshufb	xmm9, xmm2, xmmword ptr [r9 + r8 - 16]
+ 1      1     0.33                        vpor	xmm2, xmm8, xmm7
+ 2      7     1.00    *                   vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 32]
+ 1      1     0.33                        vpor	xmm1, xmm9, xmm8
+ 1      2     1.00                        vmovd	r10d, xmm2
+ 1      1     0.25                        test	rsi, rsi
+ 1      3     1.00                        tzcnt	rcx, rsi
+ 1      1     0.50                        blsr	rsi, rsi
+ 1      1     0.50                        bzhi	rdx, rdi, rcx
+ 1      1     0.50                        shrx	rdx, rdx, rax
+ 1      1     0.25                        cmp	rdx, 127
+ 1      1     0.50                        ja	.Lt
+ 1      1     1.00           *            mov	byte ptr [r15], dl
+ 1      1     1.00           *            mov	byte ptr [r15 + 1], r10b
+ 1      1     0.25                        add	r15, 2
+ 1      1     0.50                        jmp	.Lt
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     4.03   4.95   2.50   2.50   2.00   5.99   4.03   2.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r9d, byte ptr [r11 + rcx]
+ -      -     0.03   0.01    -      -      -     0.96    -      -     cmp	r9, 33
+ -      -     0.02    -      -      -      -      -     0.98    -     jae	.Lt
+ -      -     0.03    -      -      -      -      -     0.97    -     shl	r9d, 6
+ -      -      -      -     0.50   0.50    -     1.00    -      -     vpshufb	xmm7, xmm2, xmmword ptr [r9 + r8 - 64]
+ -      -      -      -     0.50   0.50    -     1.00    -      -     vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 48]
+ -      -      -      -     0.50   0.50    -     1.00    -      -     vpshufb	xmm9, xmm2, xmmword ptr [r9 + r8 - 16]
+ -      -     0.02   0.04    -      -      -     0.94    -      -     vpor	xmm2, xmm8, xmm7
+ -      -      -      -     0.50   0.50    -     1.00    -      -     vpshufb	xmm8, xmm1, xmmword ptr [r9 + r8 - 32]
+ -      -      -     0.98    -      -      -     0.02    -      -     vpor	xmm1, xmm9, xmm8
+ -      -     1.00    -      -      -      -      -      -      -     vmovd	r10d, xmm2
+ -      -     0.01   0.96    -      -      -      -     0.03    -     test	rsi, rsi
+ -      -      -     1.00    -      -      -      -      -      -     tzcnt	rcx, rsi
+ -      -      -     0.96    -      -      -     0.04    -      -     blsr	rsi, rsi
+ -      -      -     0.98    -      -      -     0.02    -      -     bzhi	rdx, rdi, rcx
+ -      -     0.96    -      -      -      -      -     0.04    -     shrx	rdx, rdx, rax
+ -      -     0.96   0.02    -      -      -      -     0.02    -     cmp	rdx, 127
+ -      -     0.01    -      -      -      -      -     0.99    -     ja	.Lt
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	byte ptr [r15], dl
+ -      -      -      -      -      -     1.00    -      -     1.00   mov	byte ptr [r15 + 1], r10b
+ -      -     0.02    -      -      -      -     0.01   0.97    -     add	r15, 2
+ -      -     0.97    -      -      -      -      -     0.03    -     jmp	.Lt
