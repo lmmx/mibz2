@@ -31,7 +31,7 @@ That left computation inside the CPU core. Over 18 and 19 December, our screenin
 
 First, cutting instructions did not cut time. Removing bounds checks from mibz2's main elimination loop dropped instructions by 35.6% while wall time stayed flat. Second, reading the compiled assembly alongside hardware counters uncovered the real bottlenecks: register spills forced by an inlined cold path, a store-forwarding stall on overlapping link accesses, heavy mispredicted branches in induction and spelling, and a missing fused settlement pass on the single-thread route. Third, sweeping every hot loop separated loops leaking cycles to core hazards from loops already running at the processor's issue or port limit. Fourth, a standing i9 kernel bench cut physical confirmation from hours to minutes. On the i9 it confirmed 27–29% on the elimination loop and 10–14% on parallel spelling, exact in both builds. Finally, a standing core projector automated that assembly audit, proving itself a sharp diagnostic but an unreliable judge of new candidates.
 
-One distinction governs every figure below: **loop-level gains are not whole-decode gains.** Because no single stage of mibz2 exceeds roughly a sixth of a decode, a 28% speedup inside one loop projects to only a few percent of full decompression. The closing section turns to full-decode i9 confirmation of the production elimination port and what it means for the distance to 10 GB/s.
+One distinction governs every figure below: **loop-level gains are not whole-decode gains.** Because no single stage of mibz2 exceeds roughly a sixth of a decode, a 28% speedup inside one loop projects to only a few percent of full decompression. Even when a loop speeds up by 27–29% on the i9, extra setup outside the loop can still eat the whole-decode gain, as the closing section shows.
 
 ## 1. When cutting instructions stops cutting time
 
@@ -168,21 +168,25 @@ That settles the division of labour. The core projector is a *diagnostic* for ex
 
 ## 7. Full-decode confirmation and the distance to 10 GB/s
 
-Confirming an isolated kernel proves the mechanism; it does not guarantee that the speedup survives full-decoder code generation, surrounding register pressure and multi-core cache sharing.
+Confirming an isolated kernel proves the mechanism; it does not guarantee that the speedup survives full-decoder code generation and surrounding setup work.
 
-The production port of V6 moves the register-hoisted elimination loop into Open's default flat-scratch endpoint path behind a formally argued unsafe boundary. It is checked by differential testing against the general loop, Miri under stacked and tree borrows, over 106,000 fuzz cases and 57 hand-injected mutations. Extracted back into the copied-kernel harness on the VM, the production code retained a 22–25% step cut (0.746× default, 0.777× aligned). That projects 2.2–2.5% on a full single-thread decode. Its frozen i9 confirmation tests the branch against its merge base on Wikidata (1, 6 and 10 threads) and ordinary text (1 and 10 threads) in both builds. The rule confirms only at 0.980× or better on single-thread Wikidata in both builds, with every guard at 1.005× or better and no RSS growth.
+Moving V6 into Open's default flat-scratch decoder kept the microarchitectural fix working in place. On single-thread Wikidata on the i9-10900K, store-forwarding stalls dropped by 60–61%: from 2.60 million to 1.01 million in the default build, and from 2.50 million to 0.99 million when 32-byte-aligned. Total instructions fell by 1.3–1.6% (37–47 million per decode), output stayed byte-exact and peak memory was flat.
 
-> **[DRAFT HELD PENDING FULL-DECODE i9 READBACK]**
->
-> Publish only after PR `#3724`'s `bench-elimination-chain-i9` bundle is read back from `origin/evidence`. Replace this block with:
->
-> 1. The plain verdict (confirm or stop) and exact paired-median ratios (with ranges) on Wikidata 1T, 6T, 10T and text 1T/10T in both default and 32-byte-aligned builds, plus whether `ld_blocks.store_forward` dropped as predicted.
-> 2. Concrete interpretation for the distance from 5.8 GB/s to 10 GB/s given that exact outcome.
-> 3. After publishing this post, append one final line to `docs/site/blog/2026-12-18-performance-interface-and-ideation.md`: `Update, <date>: what happened next is in [From cache traces to compiled loops](2026-12-19-from-cache-traces-to-compiled-loops.md).`
+Whole-decode wall time, however, did not move reliably. On single-thread Wikidata, the default build's paired median was 0.993× (geometric mean 0.994×, 95% confidence interval 0.984–1.004×). The 32-byte-aligned build's paired median was 0.996× (geometric mean 0.998×, 95% confidence interval 0.993–1.004×). Neither interval excluded no change, and total CPU cycles fell only 0.26% and 0.52%. Multi-thread Wikidata and ordinary text were likewise flat, so the port was not merged.
 
-Even before that final number arrives, the arithmetic toward 10 GB/s is plain. Release 0.5.33 sits at 5.8 GB/s on ten cores, and the flat stage profile enforces Amdahl's law: a 27–29% cut in a 10% loop buys a few percent of full decompression, never a factor of two. Reaching 10 GB/s requires compounding verified wins across the remaining costs the counters now name. Those are the core hazards in induction and spelling, the 28% and 35% branch-misprediction losses in those same two stages, the demand-zero page-fault wall on direct parallel output, and the 20.5% unfused settlement cost on single-thread decoding.
+| Workload and threads | Default vs base (min–max) | 32B vs base (min–max) |
+|---|--:|--:|
+| Wikidata, 1 thread | 0.993 (0.943–1.018) | 0.996 (0.982–1.014) |
+| Wikidata, 6 threads | 0.986 (0.932–1.121) | 0.998 (0.910–1.084) |
+| Wikidata, 10 threads | 0.998 (0.811–1.188) | 0.991 (0.803–1.028) |
+| Ordinary text, 1 thread | 0.999 (0.971–1.013) | 0.989 (0.958–1.033) |
+| Ordinary text, 10 threads | 1.012 (0.887–1.127) | 1.006 (0.898–1.100) |
 
-What changed across 18 and 19 December is the loop by which mibz2 attacks those costs. Memory traces kill dead memory ideas before code is written. The core projector diagnoses spills, calls and forwarding stalls straight from compiled binaries. And the standing i9 kernel bench confirms surviving kernels on physical hardware in under two minutes before anyone pays for a full-decoder port.
+Timing the elimination loop and its arena construction separately inside a full single-thread decode on the VM explained where the saving went. The loop itself stayed 22% faster in context (34.1 to 26.6 ms, saving 7.5 ms on a stage that takes 9.6% of decode time), and no other stage moved. Instead, extra setup added to arena construction to enforce the unsafe loop's invariants grew construction time by 62% (+6.4 ms, from 10.3 to 16.7 ms), eating about 85% of the loop's saving. Most of that overhead came from zeroing each new node's link words with a slice fill that LLVM did not fold, compiling into 1.8 million libc `memset` calls per decode (up from 466), alongside new construction bounds checks. Because the isolated kernel benchmark timed only the loop over pre-built arenas, it never saw that setup cost. In a full decode, −2.1% from the faster loop plus +1.8% from the slower construction left roughly −0.3%, matching the i9's −0.26% cycle drop.
+
+The broader arithmetic toward 10 GB/s is just as plain. Release 0.5.33 sits at 5.8 GB/s on ten cores, and the flat stage profile enforces Amdahl's law: even a clean 27–29% cut in a 10% loop buys a few percent of full decompression, never a factor of two. Reaching 10 GB/s requires compounding verified wins across the remaining costs the counters now name: the core hazards in induction and spelling, the 28% and 35% branch-misprediction losses in those same two stages, the demand-zero page-fault wall on direct parallel output, and the 20.5% unfused settlement cost on single-thread decoding.
+
+On the elimination loop, the result is clear: the loop itself got 27–29% faster on the i9, extra setup ate about 85% of that saving on the VM in a full decode, and whole-decode gain was not reliable. A direct-store revision (V6b) replaces the `memset` fill without relaxing the safety invariant, cutting the construction overhead on the VM from 6.4 ms to 2.7 ms. V6b is queued for the i9.
 
 ---
 
@@ -197,4 +201,5 @@ What changed across 18 and 19 December is the loop by which mibz2 attacks those 
 - [Hot-loop settle/CRC screen](https://github.com/lmmx/mibz2/blob/b8ae006e02693455217351ec6f4ad969fac43800/docs/journal/2026-12-19-hot-loop-chain-settle-crc.md) ([PR #3720](https://github.com/lmmx/mibz2/pull/3720))
 - [Standing i9 kernel bench](https://github.com/lmmx/mibz2/blob/556d696a1db1de342293d845e1337f470206439c/research/explorations/i9-kernel-bench/README.md) ([PR #3729](https://github.com/lmmx/mibz2/pull/3729), [PR #3733](https://github.com/lmmx/mibz2/pull/3733))
 - [Core projector](https://github.com/lmmx/mibz2/blob/612a7c88e04a08e1b4b56529ef9c8ee3bcb2fc83/docs/journal/2026-12-19-core-projector.md) ([PR #3730](https://github.com/lmmx/mibz2/pull/3730))
-- [Elimination-chain production port](https://github.com/lmmx/mibz2/pull/3724) ([PR #3724](https://github.com/lmmx/mibz2/pull/3724))
+- [Elimination-chain production port and full-decode i9 result](https://github.com/lmmx/mibz2/blob/275d0a58d03cfdae028764daf4da7e6af723ed05/research/explorations/elimination-chain-production/README.md) ([PR #3724](https://github.com/lmmx/mibz2/pull/3724))
+- [V6 in-context setup diagnosis and V6b queue recipe](https://github.com/lmmx/mibz2/pull/3747)
