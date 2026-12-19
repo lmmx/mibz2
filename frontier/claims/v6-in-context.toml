@@ -1,0 +1,33 @@
+id = "v6-in-context"
+title = "V6 in context: is #3724's whole-decode gain real, why it shrank from loop to decode, what sets the pace, and the composite of current keepers"
+kind = "probe"
+zone = "striated"
+needs = ["shell", "rust", "repo-write", "long-context"]
+priority = 1
+status = "open"
+owned_paths = ["research/explorations/v6-in-context/", "docs/journal/2026-12-19-v6-in-context.md", ".just/v6-in-context-i9.just"]
+mechanisms = ["narrow-elimination-register-chain", "in-context-share"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (direct session): V6 (#3724, claim elimination-chain-production) must not be discarded for missing a 2% bar. Its frozen i9 verdict (bench-elimination-chain-i9, run-20261219T144021Z: STOP, wikidata/1T 0.9928 default and 0.9960 jcc32 against 0.980; ld_blocks.store_forward 0.386/0.396) stands as recorded; its disposition is "parked: composable candidate", not a dead end, and it is not added to frontier/dead-ends.tsv.
+1. Is the gain real? Read back the paired 95% intervals at 1T for both builds; if they do not exclude zero, run a powered i9 measurement of V6 alone (interleaved paired rounds, enough to resolve 0.5%, 1T and 10T, default and jcc32) under the rule frozen below.
+2. Why did a 27-29% loop cut (i9 kernel bench, #3733) become <1% of whole decode, and what sets the pace? i9 stage counters (#3718's harness) at 1T on master and on #3724, bracketing the Narrow elimination step, cycles, instructions and Top-Down per stage. Decide between (1) small in-context time share, (2) stalls overlapped / another stage sets the pace, (3) the harness misrepresents context, or what the data shows instead; act on it (correct the projection method; register the limiter's claim with V6 kept on a composite branch; or fix the kernel bench).
+3. Composite: every current keeper (V6; P6 and the other #3721 keepers once ported; single-thread-fused-settle if landed) against master under the same powered rule: do the gains add, exceed the sum or interfere?
+4. Merge decision for Louis in needs_louis: V6 alone if its gain is real, or the composite, with gains, intervals, the unsafe surface (B5 accepted at #3741) and a recommendation.
+"""
+why = """
+The copied-kernel harness and the i9 kernel bench agree (V6 0.730x/0.711x of the verbatim loop) and the projection was 2.8-3.4% at 1T, yet the whole decoder moved 0.4-0.7%. Either the projection method (instruction share for time share), the decoder's pace-setting stage, or the harness's fidelity to context is wrong, and every future isolated-loop screen inherits whichever it is.
+"""
+stop_test = """
+Frozen before any new data (research/explorations/v6-in-context/README.md, section "Frozen rule"):
+- Arms: base = master's decoder (src identical to f529dc4b); V6 = base + #3724's src/open/endpoint/out_scratch_flat.rs at 8f9c9d8f; further arms (composite, rescue) declared in the README before their run.
+- Cells: wikidata 1T pinned and 10T unpinned, text 1T and 10T guards, default and jcc32 builds, interleaved paired rounds with order alternating each round; 120 rounds per wikidata cell, 60 per text cell (80% power for a 0.5% 1T difference at the run-20261219T144021Z per-pair sd up to 1.95%; 10T resolution is stated, not assumed).
+- Statistic: geometric mean of paired cand/base wall ratios with its 95% t-interval (bench/report.py's convention).
+- KEEP iff wikidata/1T's ratio is below 1 with its interval's upper bound below 1.000 in both builds, and no guard or 10T cell regresses beyond its interval (no cell's lower bound above 1.000), exact output on every decode and no peak-RSS increase beyond 1% at 1T / 5% at 10T. Otherwise NOT SHOWN (recorded, not rerun at the pin).
+- The stage counters are diagnosis, not acceptance. Local VM timing is indicative only.
+"""
+done_when = """
+The journal entry docs/journal/2026-12-19-v6-in-context.md records the interval readback, the powered verdict, which explanation holds (with numbers), the composite result, and the merge decision is in needs_louis; integrated through the normal route with a delta.
+"""
+premises = ["docs/journal/2026-12-19-elimination-chain.md", "frontier/claims/elimination-chain-production.toml", "research/explorations/i9-kernel-bench/README.md", "research/explorations/stage-counters-i9/readback/report-smt.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3724", "https://github.com/lmmx/mibz2/pull/3733", "https://github.com/lmmx/mibz2/pull/3741", "https://github.com/lmmx/mibz2/pull/3718", "https://github.com/lmmx/mibz2/pull/3721"]
