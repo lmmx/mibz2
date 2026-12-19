@@ -175,11 +175,14 @@ jobs:
        || inputs.signal == 'reconcile')
       && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    # one reconcile at a time; a newer pending one replacing an older is harmless (each is a
-    # full idempotent pass). Manual signals are not in this group, so none is ever cancelled:
-    # the reconciler's leased atomic push refuses a tag that moved under it.
+    # one reconcile at a time, in a group of its own: a newer pending reconcile replacing an
+    # older one is harmless (each is a full idempotent pass), and since queue pushes now also
+    # start one, sharing the manual writers' group would let a queued reconcile displace a
+    # pending manual hold, ready or retire. Racing them is safe: the reconciler's leased atomic
+    # push refuses a tag that moved under it, and retire deletes only an unqueued recipe's tag
+    # by exact value.
     concurrency:
-      group: run-requests
+      group: run-requests-reconcile
       cancel-in-progress: false
     permissions:
       contents: write

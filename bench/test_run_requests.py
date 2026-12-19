@@ -1234,16 +1234,13 @@ class ReleaseRefGate(Fixture):
             os.chdir(cwd)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class QueueRows(Fixture):
     """Owner direction 19 December 2026 (claim queue-row-signal): a merged queue row carrying
     pin=, claim=, pr= and review= is itself a run request, under the same gates, with no
     manual signal; a row failing a gate for over 20 minutes is recorded with that gate."""
 
-    OTHER, OTHER_BRANCH = "bench-second", "bench/second"
+    OTHER, OTHER_BRANCH = "bench-other", "bench/second"
 
     def setUp(self):
         super().setUp()
@@ -1314,13 +1311,15 @@ class QueueRows(Fixture):
         self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
         self.assertEqual(self.brief(), [])
 
-    def test_a_cleared_row_signal_is_not_reissued(self):
+    def test_a_cleared_row_signal_is_not_reissued_and_says_why(self):
         self.both()
         self.rows_report()
         git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
         report = self.rows_report()
-        self.assertEqual(report[0].outcome, "done", report)
+        self.assertEqual((report[0].outcome, report[0].gate), ("refused", "receipt"), report)
         self.assertNotIn(RECIPE, self.ready_tags())
+        self.watch()
+        self.assertIn("gate receipt:", " ".join(self.brief()))
 
     def test_a_hand_signalled_row_gets_its_tombstone(self):
         self.both()
@@ -1329,7 +1328,7 @@ class QueueRows(Fixture):
         self.assertEqual(report[0].outcome, "done", report)
         self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{self.sha}"), self.sha)
         git(self.work, "push", "-q", "origin", f":refs/tags/ready/{RECIPE}")
-        self.rows_report()
+        self.assertEqual(self.rows_report()[0].gate, "receipt")
         self.assertNotIn(RECIPE, self.ready_tags())
 
     def test_an_explicit_request_and_its_row_signal_once(self):
@@ -1385,6 +1384,73 @@ class QueueRows(Fixture):
                 self.assertEqual((second.outcome, second.gate), ("refused", gate), second)
                 self.assertNotEqual(self.ready_tags().get(self.OTHER), self.sha2)
                 self.assertIn(f"gate {gate}:", " ".join(self.brief()))
+
+    # the claim-to-recipe gates of a request apply to a row too (review 6425657977, finding 1)
+    def test_a_queue_claim_that_does_not_name_the_recipe_is_refused(self):
+        self.write_claim(stop_test="Queue something else entirely.")
+        git(self.work, "commit", "-qam", "claim")
+        git(self.work, "push", "-q", "origin", "master")
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([(d.outcome, d.gate) for d in report], [("refused", "claim")] * 2, report)
+        self.assertEqual(self.ready_tags(), {})
+
+    def test_a_claim_that_is_not_a_queue_claim_is_refused(self):
+        self.write_claim(mechanisms=[], owned_paths=["src/x.rs"])
+        git(self.work, "commit", "-qam", "claim")
+        git(self.work, "push", "-q", "origin", "master")
+        self.both()
+        report = self.rows_report()
+        self.assertEqual([(d.outcome, d.gate) for d in report], [("refused", "claim")] * 2, report)
+        self.assertEqual(self.ready_tags(), {})
+        self.watch()
+        self.assertIn("gate claim:", " ".join(self.brief()))
+
+    def test_an_investigation_needs_its_programme_and_registered_plan(self):
+        inv = f"{CLAIM}--side"
+        self.set_lease(claim=inv)
+        self.merge(self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199, claim=inv))
+        d = self.rows_report()[0]  # demo-queue is not a programme, and no plan at the pin
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+        self.write_claim(programme=True)
+        git(self.work, "commit", "-qam", "programme")
+        git(self.work, "push", "-q", "origin", "master")
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+        self.assertIn("no bench/cooperative", d.reason)
+        self.assertEqual(self.ready_tags(), {})
+
+    def test_a_malformed_plan_is_a_registration_gate_not_unavailable(self):
+        inv = f"{CLAIM}--side"
+        self.write_claim(programme=True)
+        git(self.work, "commit", "-qam", "programme")
+        git(self.work, "push", "-q", "origin", "master")
+        self.set_lease(claim=inv)
+        w = self.work
+        git(w, "checkout", "-q", self.OTHER_BRANCH)
+        (w / "bench" / "cooperative").mkdir(parents=True, exist_ok=True)
+        (w / "bench" / "cooperative" / f"{self.OTHER}.json").write_text("{not json")
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "bad plan")
+        bad = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", self.OTHER_BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[8]["head"]["sha"] = bad
+        self.api.reviews[8][0]["commit_id"] = bad
+        self.make_green(bad)
+        self.merge(self.row(self.OTHER, self.OTHER_BRANCH, bad, 8, 199, claim=inv))
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "registration"), d)
+
+    def test_a_young_refusal_shows_its_recorded_gate_once_old(self):
+        self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
+        self.both(minutes_ago=10)
+        self.watch()  # recorded while young: in rows, not yet in blocked
+        later = NOW + dt.timedelta(minutes=15)
+        git(self.work, "fetch", "-q", "origin", "+refs/heads/master:refs/remotes/origin/master")
+        lines = rr.watch_lines(self.work, remote=str(self.origin), now=later)
+        self.assertEqual(len(lines), 1, lines)
+        self.assertIn("gate ci;", lines[0])
 
     def test_pin_not_on_the_rows_branch(self):
         self.merge(self.row(self.OTHER, BRANCH, self.sha2, 8, 199))
@@ -1450,3 +1516,7 @@ class QueueRows(Fixture):
         self.assertNotEqual(new, tip)
         self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
         self.assertEqual(self.brief(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

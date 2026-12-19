@@ -163,10 +163,14 @@ FIXES = {
     "hold": "hold/<recipe> is deliberate: clear it with run-signal.yml signal=clear only once "
     "the run should go ahead",
     "release-refs": "publish the release tag at the commit refs= pins, or correct refs=",
-    "claim": "reopen the claim card or settle its needs_louis; a done claim queues nothing",
+    "claim": "name in claim= a workstation queue claim (a run card with mechanism "
+    "workstation-queue or owning the queue file) whose text names the recipe, or an investigation "
+    "PROGRAMME--SLUG; reopen the claim or settle its needs_louis",
+    "registration": "register bench/cooperative/<recipe>.json for the investigation at the pin, "
+    "within its remaining budget",
+    "receipt": "the pin was signalled before and cleared: a deliberate repeat is a manual "
+    "run-signal.yml ready dispatch with a delta saying why; otherwise re-pin or remove the row",
     "flag": "resolve the open flag that names the claim, recipe or its paths",
-    "budget": "the investigation's registered budget does not cover this plan: register a "
-    "distinct plan or settle the spend",
     "lease": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
     "branch": "push the pin to the row's branch, or correct the row's branch or pin",
     "pr": "re-pin the row at the PR's current head with a fresh review, or reopen the PR",
@@ -1061,7 +1065,12 @@ def queue_rows_of(text):
 
 def blame_times(cwd, rev, now=None):
     """{line number: when the line reached `rev`} for the queue file (committer time of the
-    commit that introduced it). A line older than BLAME_WINDOW maps to None: known to be old."""
+    commit that introduced it). A line older than BLAME_WINDOW maps to None: known to be old.
+
+    PRs land as squash merges here, so the introducing commit's committer time is the time the
+    row reached the default branch; a merge commit or rebase would keep the branch commit's
+    time and make a row look older (reported sooner, never later). When blame fails the caller
+    has no ages and reports every refused row: louder, not silent."""
     now = now or dt.datetime.now(dt.timezone.utc)
     since = (now - BLAME_WINDOW).isoformat()
     p = _git(
@@ -1090,14 +1099,11 @@ def blame_times(cwd, rev, now=None):
 def evaluate_row(world, row, rows, now):
     """("done" | "eligible", reason) for one pin-bearing queue row, or raise Gate."""
     recipe, sha, tags = row.recipe, row.pin, world.tags()
-    if f"run-receipt/{recipe}/{sha}" in tags:
-        return "done", "already signalled (receipt exists)"
+    receipt = f"run-receipt/{recipe}/{sha}" in tags
     if tags.get(f"ready/{recipe}") == sha:
+        if receipt:
+            return "done", "already signalled (receipt exists)"
         return "observed", f"ready/{recipe} is already at the pin"
-    if row.missing:
-        raise Gate("row-fields", f"the row is not a run request: {row.missing}")
-    if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
-        raise Gate("duplicate-row", f"{recipe} has more than one queue row")
     if f"hold/{recipe}" in tags:
         raise Gate("hold", f"hold/{recipe} is set")
     try:
@@ -1106,6 +1112,13 @@ def evaluate_row(world, row, rows, now):
         raise Gate("unavailable", str(e)) from None
     if any(a.split("/", 1)[0] == recipe and a.endswith(f"-{sha[:12]}") for a in attempts):
         return "done", f"an attempt of {recipe} at {sha[:12]} is on the evidence branch"
+    if receipt:
+        # signalled once at this pin and since cleared, with no attempt: never again from a row
+        raise Gate("receipt", f"run-receipt/{recipe}/{sha[:12]} exists: this pin was signalled before")
+    if row.missing:
+        raise Gate("row-fields", f"the row is not a run request: {row.missing}")
+    if sum(r.recipe == recipe for r in rows) > 1 or world.queue().get(recipe) != row.branch:
+        raise Gate("duplicate-row", f"{recipe} has more than one queue row")
     _gated("release-refs", check_release_refs, world, recipe)
     programme, sep, _slug = row.claim.partition("--")
     claim = world.claim(programme)
@@ -1113,9 +1126,19 @@ def evaluate_row(world, row, rows, now):
         raise Gate("claim", f"no claim {programme} on the default branch")
     if claim.get("needs_louis") or claim.get("status") not in CLAIM_OK:
         raise Gate("claim", f"claim {programme} is {claim.get('status')} or needs Louis")
-    if sep and world.plan(sha, recipe) is not None:
+    # the same claim-to-recipe gates as a request (evaluate_ready): an investigation needs its
+    # registered plan at the pin within its budget; any other claim must be a workstation
+    # queue claim whose text names the recipe
+    if sep:
         req = {"claim": row.claim, "recipe": recipe, "sha": sha}
-        _gated("budget", evaluate_investigation, world, req, claim)
+        _gated("registration", evaluate_investigation, world, req, claim)
+    else:
+        if "workstation-queue" not in claim.get(
+            "mechanisms", []
+        ) and "bench/workstation-queue.txt" not in claim.get("owned_paths", []):
+            raise Gate("claim", f"claim {row.claim} is not a workstation queue claim")
+        if not names_recipe(claim, recipe):
+            raise Gate("claim", f"claim {row.claim} does not name {recipe}")
     open_flag = _matching_open_flag(world, row.claim, recipe, claim) or (
         _matching_open_flag(world, programme, recipe, claim) if sep else None
     )
@@ -1298,7 +1321,7 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
                if isinstance(r, dict)}
     out = []
     for row in rows:
-        if tags.get(f"ready/{row.recipe}") == row.pin or f"run-receipt/{row.recipe}/{row.pin}" in tags:
+        if tags.get(f"ready/{row.recipe}") == row.pin:
             continue
         since = times.get(row.line, "unknown")
         if isinstance(since, dt.datetime) and now - since <= WATCH_AFTER:
@@ -1306,11 +1329,20 @@ def watch_lines(cwd, remote="origin", ref="refs/remotes/origin/master", now=None
         age = (f"{int((now - since).total_seconds() // 60)} min" if isinstance(since, dt.datetime)
                else "over 3 days" if since is None else "unknown time")
         b = blocked.get((row.recipe, row.pin))
+        d = decided.get((row.recipe, row.pin), {})
         if b:
             out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
                        f"{b.get('gate')}: {b.get('reason')}; fix: {b.get('fix')}")
-        elif decided.get((row.recipe, row.pin), {}).get("outcome") == "done":
+        elif d.get("outcome") == "done":
             continue  # e.g. its attempt is already on the evidence branch
+        elif d.get("outcome") == "refused" and d.get("gate"):
+            # refused while younger than 20 minutes: the gate is recorded, the reason follows
+            # on the next pass
+            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                       f"{d['gate']}; fix: {FIXES.get(d['gate'], '')}")
+        elif f"run-receipt/{row.recipe}/{row.pin}" in tags:
+            out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
+                       f"receipt: this pin was signalled before; fix: {FIXES['receipt']}")
         elif row.missing:
             out.append(f"- BLOCKED {row.recipe} at {row.pin[:12]} (on master {age}): gate "
                        f"row-fields: {row.missing}; fix: {FIXES['row-fields']}")

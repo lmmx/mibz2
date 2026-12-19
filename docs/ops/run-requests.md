@@ -127,16 +127,22 @@ is decided on every reconcile pass (each push to master that touches the queue, 
 columns: the pin is on the row's branch; the PR is open or merged, not draft, targets master
 and its head is exactly the pin; the named review is at the pin and no review there requests
 changes; CI is green as above; the claim's card is open or review and needs nothing from
-Louis, no open flag names it, the recipe or its paths, and an investigation with
-`bench/cooperative/<recipe>.json` at the pin fits its budget; `hold/<claim>` is live,
-unreleased and unexpired (any session: a row names none); release references are on origin at
-their `refs=` pins; `hold/<recipe>` is not set; `run-receipt/<recipe>/<pin>` does not exist; the
-evidence branch has no attempt of the recipe at the pin; and `ready/<recipe>` is unset. A row
-never moves a ready tag that names another commit: use manual dispatch, or a request with
-`supersedes`, for that. Activation is the same leased atomic push of the tag and the receipt.
-When a row's tag was set by hand, the reconciler records the receipt as well, so a later
-`clear` is never undone by the row. To stop a queued pinned row before it runs, set
-`hold/<recipe>` (a `clear` also removes a hold) or remove the row.
+Louis, and no open flag names it, the recipe or its paths; the claim is a workstation queue
+claim whose text names the recipe, or an investigation `PROGRAMME--SLUG` whose
+`bench/cooperative/<recipe>.json` at the pin registers it within its remaining budget (exactly
+as for a request); `hold/<claim>` is live, unreleased and unexpired (any session: a row names
+none); release references are on origin at their `refs=` pins; `hold/<recipe>` is not set;
+`run-receipt/<recipe>/<pin>` does not exist; the evidence branch has no attempt of the recipe
+at the pin; and `ready/<recipe>` is unset. A row never moves a ready tag that names another
+commit: use manual dispatch, or a request with `supersedes`, for that. Activation is the same
+leased atomic push of the tag and the receipt. When a row's tag was set by hand, the first
+pass that sees it records the receipt as well, so a later `clear` is not undone by the row; a
+hand-set tag cleared before any pass has seen it is re-signalled. To stop a queued pinned row,
+set `hold/<recipe>` (a `clear` also removes a hold) or remove the row.
+
+A row whose claim is a probe or build card rather than a queue claim is refused at gate
+`claim`, as a request would be: name the recipe's run card (the `<slug>-queue` claims) or the
+registered investigation in `claim=`.
 
 The row is master-trusted data, reviewed when it merged: it is parsed, never executed, checked
 out or put into a shell. `queue_rows.py` writes the four columns; a row written by hand needs
