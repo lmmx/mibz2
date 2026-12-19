@@ -6762,6 +6762,12 @@ def brief(can, rules=False, full=False):
         print(
             f"\n## Or synthesise (about one session in five; explore is a programme above): {', '.join(c['id'] for c in other)}"
         )
+    print(
+        "\n## Stage pages: docs/site/stages/index.md "
+        "(huffman, mtf-and-runs, pass-1, induction, wiring, chase, spelling, settle). "
+        "Read the matching stage page before working on a stage; its numbers render from "
+        "research/cost-map/results/ (`python3 docs/scripts/render_stages.py --check`)."
+    )
     n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
         f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Search relevant attempts with "

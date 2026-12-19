@@ -18,6 +18,7 @@ docs-build: docs-bench
 
 # The build, the site checks and the examples in the pages
 docs-check: docs-build
+   python3 docs/scripts/render_stages.py --check
    uv run --no-project -p 3.13 python docs/scripts/check_site.py
    uv run --no-project -p 3.13 python docs/scripts/check_render.py
    uv run pytest docs/site

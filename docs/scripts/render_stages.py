@@ -1,0 +1,882 @@
+#!/usr/bin/env python3
+"""Render data-backed tables and figures into the decoder stage pages, and check sync.
+
+    python3 docs/scripts/render_stages.py           # update docs/site/stages/*.md in place
+    python3 docs/scripts/render_stages.py --check   # fail with exit 1 if pages or data disagree
+
+Data sources (all under research/cost-map/results/):
+- i9-stage-counters.json  (verified against research/explorations/stage-counters-i9/readback/summary-smt.tsv)
+- analysis-summary.json   (233-block regression fits and i9 m3 settled-walk fits)
+- block-costs.tsv         (233 Open Wikidata blocks' Lean abstract counts & conservation checks)
+- lineage-233.tsv         (A, B, V6, Z elimination lineage audit & timings)
+- stage-pages-data.json   (sub-stage splits, Lean symbols, Rust functions, levers, atlas roles)
+
+Every generated region in docs/site/stages/*.md is bounded by:
+    <!-- stages:begin BLOCK_ID -->
+    ...
+    <!-- stages:end BLOCK_ID -->
+
+Running with --check also validates every linked Lean declaration and Rust function line
+number against the working tree, so source links cannot silently drift.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import difflib
+import json
+import re
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS_DIR = ROOT / "research" / "cost-map" / "results"
+STAGES_DIR = ROOT / "docs" / "site" / "stages"
+I9_TSV = ROOT / "research" / "explorations" / "stage-counters-i9" / "readback" / "summary-smt.tsv"
+
+BLOCK_RE = re.compile(
+    r"(<!-- stages:begin ([a-z0-9_-]+) -->\n)(.*?)(<!-- stages:end \2 -->)",
+    re.S,
+)
+
+
+def fmt_int(n: float | int) -> str:
+    """Format a number as a comma-separated rounded integer."""
+    return f"{int(round(n)):,}"
+
+
+def fmt_pct(v: float, digits: int = 1) -> str:
+    """Format a percentage value with fixed decimal places."""
+    return f"{v:.{digits}f}%"
+
+
+def fmt_gcyc(cycles: float) -> str:
+    """Format a cycle count in gigacycles."""
+    return f"{cycles / 1e9:.3f}"
+
+
+def fmt_mcyc(cycles: float) -> str:
+    """Format a cycle count in megacycles."""
+    return f"{cycles / 1e6:.1f}"
+
+
+def fmt_ns(us_per_unit: float) -> str:
+    """Convert microseconds per unit to a formatted nanosecond string."""
+    ns = us_per_unit * 1000.0
+    if abs(ns) >= 10.0:
+        return f"{ns:.1f}"
+    return f"{ns:.2f}"
+
+
+def load_block_costs() -> tuple[list[dict[str, float]], dict[str, dict[str, float]]]:
+    """Load the 233 Open Wikidata blocks from block-costs.tsv and summarise each column."""
+    path = RESULTS_DIR / "block-costs.tsv"
+    rows: list[dict[str, float]] = []
+    with path.open() as fh:
+        for raw in csv.DictReader(fh, delimiter="\t"):
+            if int(raw["is_open"]) != 1:
+                continue
+            row = {k: float(v) for k, v in raw.items()}
+            row["n_over_m"] = row["n"] / row["m"]
+            row["removed_mean"] = row["removed_sum"] / row["steps"]
+            rows.append(row)
+
+    stats: dict[str, dict[str, float]] = {}
+    keys = [
+        "n",
+        "out_bytes",
+        "m",
+        "n_over_m",
+        "steps",
+        "self_close",
+        "bot_wins",
+        "top_wins",
+        "equal",
+        "removed_mean",
+        "zorich_batches",
+        "init_nodes",
+        "final_nodes",
+        "puts",
+        "put_bytes",
+        "strips",
+        "bands",
+        "bands_long",
+        "long_spells",
+        "evac_codes",
+        "huff_syms",
+        "mtf_runs",
+        "rle1_runs",
+    ]
+    for k in keys:
+        vals = [r[k] for r in rows]
+        mean = statistics.fmean(vals)
+        sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
+        stats[k] = {
+            "sum": sum(vals),
+            "mean": mean,
+            "med": statistics.median(vals),
+            "min": min(vals),
+            "max": max(vals),
+            "cv": (sd / mean) if mean else 0.0,
+        }
+    return rows, stats
+
+
+def load_lineage() -> dict[str, dict[str, float]]:
+    """Load per-arm elimination lineage totals and slopes from lineage-233.tsv."""
+    path = RESULTS_DIR / "lineage-233.tsv"
+    with path.open() as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    arms = {
+        "A": ("a_med_us", "A (verbatim)"),
+        "B": ("b_med_us", "B (unchecked)"),
+        "V6": ("v6_med_us", "V6 (reg-hoist 16-bit)"),
+        "Z": ("z_med_us", "Z (Zorich batch)"),
+    }
+    steps = sum(int(r["steps"]) for r in rows)
+    puts = sum(int(r["puts"]) for r in rows)
+    z_batches = sum(int(r["z_batches"]) for r in rows)
+    z_splices = sum(int(r["z_splices"]) for r in rows)
+    out: dict[str, dict[str, float]] = {}
+    base_ms = sum(float(r["a_med_us"]) for r in rows) / 1000.0
+    for code, (col, label) in arms.items():
+        tot_ms = sum(float(r[col]) for r in rows) / 1000.0
+        out[code] = {
+            "label": label,
+            "total_ms": tot_ms,
+            "vs_a": tot_ms / base_ms,
+            "ns_per_step": (tot_ms * 1e6) / steps,
+            "steps": steps,
+            "puts": puts,
+            "z_batches": z_batches,
+            "z_splices": z_splices,
+        }
+    return out
+
+
+def verify_i9_json(i9: dict, errors: list[str]) -> None:
+    """Check that i9-stage-counters.json agrees with the SMT-corrected readback TSV."""
+    if not I9_TSV.exists():
+        errors.append(f"missing source TSV: {I9_TSV.relative_to(ROOT)}")
+        return
+    with I9_TSV.open() as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    grouped: dict[tuple[str, str, str], list[dict[str, str]]] = {}
+    for r in rows:
+        grouped.setdefault((r["build"], r["mode"], r["role_group"]), []).append(r)
+
+    for (build, mode, role), srows in grouped.items():
+        node = i9["builds"].get(build, {}).get(mode, {}).get("roles", {}).get(role)
+        if node is None:
+            errors.append(f"i9-stage-counters.json missing {build}/{mode}/{role}")
+            continue
+        tot_cyc = sum(float(r["cycles_med"]) for r in srows)
+        if abs(node["total_cycles"] - round(tot_cyc)) > 2:
+            errors.append(
+                f"i9-stage-counters.json total_cycles mismatch for {build}/{mode}/{role}: "
+                f"{node['total_cycles']} vs {round(tot_cyc)}"
+            )
+        for r in srows:
+            st = node["stages"].get(r["stage"])
+            if st is None:
+                errors.append(f"i9-stage-counters.json missing stage {build}/{mode}/{role}/{r['stage']}")
+                continue
+            expected_cyc = int(round(float(r["cycles_med"])))
+            if abs(st["cycles_med"] - expected_cyc) > 1:
+                errors.append(
+                    f"i9-stage-counters.json cycles mismatch {build}/{mode}/{role}/{r['stage']}: "
+                    f"{st['cycles_med']} vs {expected_cyc}"
+                )
+            expected_share = round(100.0 * float(r["cycles_med"]) / tot_cyc, 3)
+            if abs(st["cycle_share_pct"] - expected_share) > 0.002:
+                errors.append(
+                    f"i9-stage-counters.json share mismatch {build}/{mode}/{role}/{r['stage']}: "
+                    f"{st['cycle_share_pct']} vs {expected_share}"
+                )
+
+
+def verify_source_lines(meta: dict, errors: list[str]) -> None:
+    """Verify that every linked Lean declaration and Rust function exists at its cited line."""
+    for st in meta["stages"]:
+        for sym in st["lean_symbols"]:
+            p = ROOT / sym["file"]
+            if not p.exists():
+                errors.append(f"{st['id']}: missing Lean file {sym['file']}")
+                continue
+            lines = p.read_text().splitlines()
+            ln = sym["line"]
+            if ln < 1 or ln > len(lines):
+                errors.append(f"{st['id']}: Lean line out of range {sym['file']}:{ln}")
+                continue
+            short = sym["name"].split(".")[-1]
+            if short not in lines[ln - 1]:
+                errors.append(
+                    f"{st['id']}: Lean symbol {sym['name']} not found at {sym['file']}:{ln} "
+                    f"(line is: {lines[ln - 1].strip()!r})"
+                )
+        for fn in st["rust_functions"]:
+            p = ROOT / fn["file"]
+            if not p.exists():
+                errors.append(f"{st['id']}: missing Rust file {fn['file']}")
+                continue
+            lines = p.read_text().splitlines()
+            ln = fn["line"]
+            if ln < 1 or ln > len(lines):
+                errors.append(f"{st['id']}: Rust line out of range {fn['file']}:{ln}")
+                continue
+            short = fn["name"].split("::")[-1]
+            if f"fn {short}" not in lines[ln - 1]:
+                errors.append(
+                    f"{st['id']}: Rust fn {fn['name']} not found at {fn['file']}:{ln} "
+                    f"(line is: {lines[ln - 1].strip()!r})"
+                )
+
+
+def stage_i9_entry(i9: dict, build: str, mode: str, i9_stage: str) -> dict[str, float]:
+    """Return one stage row from i9-stage-counters.json, combining rle1+crc when requested."""
+    stages = i9["builds"][build][mode]["roles"]["all"]["stages"]
+    if i9_stage == "rle1+crc":
+        r = stages["rle1"]
+        c = stages["crc"]
+        tot_cyc = i9["builds"][build][mode]["roles"]["all"]["total_cycles"]
+        cyc = r["cycles_med"] + c["cycles_med"]
+        insns = r["insns_med"] + c["insns_med"]
+        return {
+            "cycles_med": cyc,
+            "cycle_share_pct": 100.0 * cyc / tot_cyc,
+            "cycles_per_byte": r["cycles_per_byte"] + c["cycles_per_byte"],
+            "insns_per_byte": r["insns_per_byte"] + c["insns_per_byte"],
+            "ipc": insns / cyc if cyc else 0.0,
+            "br_misses_per_kb": r["br_misses_per_kb"] + c["br_misses_per_kb"],
+            "retiring_pct": (r["retiring_pct"] * r["cycles_med"] + c["retiring_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
+            "bad_spec_pct": (r["bad_spec_pct"] * r["cycles_med"] + c["bad_spec_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
+            "fe_bound_pct": (r["fe_bound_pct"] * r["cycles_med"] + c["fe_bound_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
+            "be_bound_pct": (r["be_bound_pct"] * r["cycles_med"] + c["be_bound_pct"] * c["cycles_med"]) / cyc if cyc else 0.0,
+        }
+    return stages[i9_stage]
+
+
+def render_overview_stacked_svg(i9: dict) -> str:
+    """Render a stacked horizontal bar chart of i9 cycle shares (1T, 10T stream, 10T direct)."""
+    d = i9["builds"]["default"]
+
+    def segs_for(mode: str) -> list[tuple[str, str, float, str, str]]:
+        st = d[mode]["roles"]["all"]["stages"]
+        other_pct = (
+            st.get("fallback_bwt", {}).get("cycle_share_pct", 0.0)
+            + st.get("magic_scan", {}).get("cycle_share_pct", 0.0)
+            + st.get("other_overhead", {}).get("cycle_share_pct", 0.0)
+        )
+        if mode == "10t_stream":
+            spell_settle_pct = (
+                st["spell_settle"]["cycle_share_pct"]
+                + st["rle1"]["cycle_share_pct"]
+                + st["crc"]["cycle_share_pct"]
+            )
+            return [
+                ("huffman", "Huffman", st["huffman_scan"]["cycle_share_pct"], "var(--bf-vz-f2)", "var(--bf-vz-f2-ink)"),
+                ("mtf", "MTF", st["mtf_rle2"]["cycle_share_pct"], "var(--bf-vz-f3)", "var(--bf-vz-f3-ink)"),
+                ("pass1", "Pass 1", st["pass1"]["cycle_share_pct"], "var(--bf-steel)", "#ffffff"),
+                ("induction", "Induction", st["induction"]["cycle_share_pct"], "var(--bf-green)", "#ffffff"),
+                ("wiring", "Wiring", st["wiring"]["cycle_share_pct"], "var(--bf-vz-q3)", "var(--bf-vz-q3-ink)"),
+                ("chase", "Chase", st["chase_or_walk"]["cycle_share_pct"], "var(--bf-ultra)", "var(--bf-vz-4-ink)"),
+                ("spell_settle", "Spell + settle (fused)", spell_settle_pct, "var(--bf-amber)", "var(--bf-vz-2-ink)"),
+                ("other", "Other", other_pct, "var(--bf-track)", "var(--bf-ink)"),
+            ]
+        settle_pct = st["rle1"]["cycle_share_pct"] + st["crc"]["cycle_share_pct"]
+        return [
+            ("huffman", "Huffman", st["huffman_scan"]["cycle_share_pct"], "var(--bf-vz-f2)", "var(--bf-vz-f2-ink)"),
+            ("mtf", "MTF", st["mtf_rle2"]["cycle_share_pct"], "var(--bf-vz-f3)", "var(--bf-vz-f3-ink)"),
+            ("pass1", "Pass 1", st["pass1"]["cycle_share_pct"], "var(--bf-steel)", "#ffffff"),
+            ("induction", "Induction", st["induction"]["cycle_share_pct"], "var(--bf-green)", "#ffffff"),
+            ("wiring", "Wiring", st["wiring"]["cycle_share_pct"], "var(--bf-vz-q3)", "var(--bf-vz-q3-ink)"),
+            ("chase", "Chase", st["chase_or_walk"]["cycle_share_pct"], "var(--bf-ultra)", "var(--bf-vz-4-ink)"),
+            ("spelling", "Spelling", st["spelling"]["cycle_share_pct"], "var(--bf-claude)", "#ffffff"),
+            ("settle", "RLE1 + CRC", settle_pct, "var(--bf-vz-s4)", "var(--bf-vz-s4-ink)"),
+            ("other", "Other", other_pct, "var(--bf-track)", "var(--bf-ink)"),
+        ]
+
+    modes = [
+        ("1t", "1T (decode)", f"{d['1t']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['1t']['overall']['wall_ms_med']:.0f} ms · {d['1t']['overall']['gb_s_med']:.2f} GB/s"),
+        ("10t_stream", "10T stream", f"{d['10t_stream']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['10t_stream']['overall']['wall_ms_med']:.0f} ms · {d['10t_stream']['overall']['gb_s_med']:.2f} GB/s"),
+        ("10t_direct", "10T direct", f"{d['10t_direct']['roles']['all']['total_cycles']/1e9:.2f} G cyc · {d['10t_direct']['overall']['wall_ms_med']:.0f} ms · {d['10t_direct']['overall']['gb_s_med']:.2f} GB/s"),
+    ]
+
+    bar_x = 12
+    bar_w = 696.0
+    bar_h = 34
+    parts = [
+        '<figure class="bf-fig">',
+        '<p class="bf-title">Full-decode cycle decomposition on Intel Core i9-10900K (Wikidata x4, 838.8 MB, v0.5.33 default build)</p>',
+        '<svg viewBox="0 0 720 318" role="img" aria-label="Stacked horizontal bar chart comparing full-decode CPU cycle shares across the eight pipeline stages on Intel Core i9-10900K at 1 thread, 10 threads streaming, and 10 threads direct.">',
+    ]
+
+    y = 22
+    for mode, label, sub in modes:
+        parts.append(f'<text x="{bar_x}" y="{y}" class="bf-ts">{label}</text>')
+        parts.append(f'<text x="{bar_x + bar_w:.0f}" y="{y}" text-anchor="end" class="bf-tm">{sub}</text>')
+        by = y + 8
+        cur_x = float(bar_x)
+        segs = segs_for(mode)
+        total_pct = sum(s[2] for s in segs)
+        for idx, (_key, _name, pct, fill, ink) in enumerate(segs):
+            w = (pct / total_pct) * bar_w
+            if idx == len(segs) - 1:
+                w = (bar_x + bar_w) - cur_x
+            rx = 3 if idx in (0, len(segs) - 1) else 0
+            parts.append(
+                f'<rect x="{cur_x:.1f}" y="{by}" width="{max(w, 0.5):.1f}" height="{bar_h}" '
+                f'rx="{rx}" fill="{fill}" stroke="var(--bf-surface)" stroke-width="1"/>'
+            )
+            if w >= 36:
+                cx = cur_x + w / 2.0
+                parts.append(
+                    f'<text x="{cx:.1f}" y="{by + 21}" text-anchor="middle" '
+                    f'fill="{ink}" font-size="11" font-weight="600">{pct:.0f}%</text>'
+                )
+            cur_x += w
+        y += 74
+
+    # Legend (two compact rows inside viewBox)
+    legend = [
+        ("Huffman", "var(--bf-vz-f2)"),
+        ("MTF & runs", "var(--bf-vz-f3)"),
+        ("Pass 1", "var(--bf-steel)"),
+        ("Induction", "var(--bf-green)"),
+        ("Wiring", "var(--bf-vz-q3)"),
+        ("Chase", "var(--bf-ultra)"),
+        ("Spelling", "var(--bf-claude)"),
+        ("Settle (RLE1+CRC)", "var(--bf-vz-s4)"),
+        ("Fused spell+settle", "var(--bf-amber)"),
+        ("Other / overhead", "var(--bf-track)"),
+    ]
+    ly = 258
+    col_w = 140
+    for i, (lname, lfill) in enumerate(legend):
+        row = i // 5
+        col = i % 5
+        lx = 12 + col * col_w
+        cy = ly + row * 22
+        parts.append(
+            f'<rect x="{lx}" y="{cy - 10}" width="11" height="11" rx="2" fill="{lfill}" '
+            f'stroke="var(--bf-frame)" stroke-width="0.6"/>'
+        )
+        parts.append(f'<text x="{lx + 16}" y="{cy}" class="bf-tm">{lname}</text>')
+
+    parts.append("</svg>")
+    parts.append(
+        "<figcaption>Cycle shares summed across all threads from <code>bench-stage-counters-i9</code> "
+        "(PR #3718, SMT-corrected Top-Down L1, median of 7 runs on <code>wikidata-x4.bz2</code>). "
+        "At 10T streaming, L1-tiled fused <code>spell_settle</code> drops spelling + RLE1 + CRC "
+        f"from {fmt_gcyc(d['1t']['roles']['all']['stages']['spelling']['cycles_med'] + d['1t']['roles']['all']['stages']['rle1']['cycles_med'] + d['1t']['roles']['all']['stages']['crc']['cycles_med'])} G cycles "
+        f"to {fmt_gcyc(d['10t_stream']['roles']['all']['stages']['spell_settle']['cycles_med'])} G cycles (−44%).</figcaption>"
+    )
+    parts.append("</figure>")
+    return "\n".join(parts)
+
+
+def render_overview_stage_table(i9: dict, summary: dict, meta: dict) -> str:
+    """Render the master eight-stage overview table from i9 counters and cost-map fits."""
+    d = i9["builds"]["default"]
+    lines = [
+        "| # | Stage | Abstract count | Fitted price (VM / i9) | i9 1T share | i9 10T stream | i9 10T direct | Dominant bound (1T) | Atlas role |",
+        "|---:|---|---|---|---:|---:|---:|---|---|",
+    ]
+    for st in meta["stages"]:
+        s1 = stage_i9_entry(i9, "default", "1t", st["i9_stage"])
+        if st["id"] == "spelling":
+            s10s_str = f"*{fmt_pct(d['10t_stream']['roles']['all']['stages']['spell_settle']['cycle_share_pct'])} fused*"
+            s10d = d["10t_direct"]["roles"]["all"]["stages"]["spelling"]
+            s10d_str = fmt_pct(s10d["cycle_share_pct"])
+        elif st["id"] == "settle":
+            s10s_str = f"*{fmt_pct(d['10t_stream']['roles']['all']['stages']['rle1']['cycle_share_pct'] + d['10t_stream']['roles']['all']['stages']['crc']['cycle_share_pct'])} sep (+fused)*"
+            s10d = stage_i9_entry(i9, "default", "10t_direct", "rle1+crc")
+            s10d_str = fmt_pct(s10d["cycle_share_pct"])
+        else:
+            s10s = stage_i9_entry(i9, "default", "10t_stream", st["i9_stage"])
+            s10d = stage_i9_entry(i9, "default", "10t_direct", st["i9_stage"])
+            s10s_str = fmt_pct(s10s["cycle_share_pct"])
+            s10d_str = fmt_pct(s10d["cycle_share_pct"])
+
+        price = format_primary_price(st, summary)
+        bound = dominant_bound(s1)
+        lines.append(
+            f"| {st['order']} | [{st['short_title']}]({st['slug']}.md) | `{st['primary_count']}` | {price} | "
+            f"{fmt_pct(s1['cycle_share_pct'])} | {s10s_str} | {s10d_str} | {bound} | {st['atlas']['role']} |"
+        )
+
+    # Overhead row
+    o1 = (
+        d["1t"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
+        + d["1t"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
+    )
+    o10s = (
+        d["10t_stream"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
+        + d["10t_stream"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
+    )
+    o10d = (
+        d["10t_direct"]["roles"]["all"]["stages"]["fallback_bwt"]["cycle_share_pct"]
+        + d["10t_direct"]["roles"]["all"]["stages"]["magic_scan"]["cycle_share_pct"]
+        + d["10t_direct"]["roles"]["all"]["stages"]["other_overhead"]["cycle_share_pct"]
+    )
+    lines.append(
+        f"| — | Fallback BWT, magic scan & overhead | — | — | "
+        f"{fmt_pct(o1)} | {fmt_pct(o10s)} | {fmt_pct(o10d)} | BE-bound | None |"
+    )
+    lines.append(
+        f"| **Total** | **Full Wikidata x4 decode (838.8 MB)** | **`n` = 838.8M B** | — | "
+        f"**{fmt_gcyc(d['1t']['roles']['all']['total_cycles'])} G cyc** | "
+        f"**{fmt_gcyc(d['10t_stream']['roles']['all']['total_cycles'])} G cyc** | "
+        f"**{fmt_gcyc(d['10t_direct']['roles']['all']['total_cycles'])} G cyc** | "
+        f"**{d['1t']['overall']['gb_s_med']:.2f} / {d['10t_stream']['overall']['gb_s_med']:.2f} GB/s** | — |"
+    )
+    return "\n".join(lines)
+
+
+def dominant_bound(s: dict[str, float]) -> str:
+    """Label the dominant Top-Down Level 1 bottleneck for a stage."""
+    pairs = [
+        ("Ret", s["retiring_pct"]),
+        ("BadSpec", s["bad_spec_pct"]),
+        ("FE", s["fe_bound_pct"]),
+        ("BE", s["be_bound_pct"]),
+    ]
+    # Highlight primary non-retiring bottleneck unless retiring >= 65%
+    if s["retiring_pct"] >= 65.0:
+        return f"Retiring ({s['retiring_pct']:.0f}%)"
+    non_ret = [p for p in pairs if p[0] != "Ret"]
+    top_name, top_val = max(non_ret, key=lambda x: x[1])
+    if top_name == "BE":
+        return f"Backend ({top_val:.0f}%)"
+    if top_name == "BadSpec":
+        return f"BadSpec ({top_val:.0f}%)"
+    return f"Frontend ({top_val:.0f}%)"
+
+
+def format_primary_price(st: dict, summary: dict) -> str:
+    """Format a stage primary abstract-count slope and R-squared string."""
+    cm = summary["stages"][st["cost_map_stage"]]
+    sid = st["id"]
+    if sid == "huffman":
+        m = cm["models"]["huff_syms"]
+        return f"{fmt_ns(m['beta']['huff_syms'])} ns/sym ($R^2={m['r2']:.3f}$)"
+    if sid == "mtf-and-runs":
+        m = cm["models"]["mtf_runs"]
+        return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run ($R^2={m['r2']:.3f}$)"
+    if sid == "pass-1":
+        m = cm["models"]["mtf_runs + m + strips"]
+        return f"{fmt_ns(m['beta']['mtf_runs'])} ns/run + {fmt_ns(m['beta']['strips'])} ns/strip ($R^2={m['r2']:.3f}$)"
+    if sid == "induction":
+        m = cm["models"]["steps"]
+        return f"{fmt_ns(m['beta']['steps'])} ns/step total; 21.5 elim ($R^2={m['r2']:.3f}$)"
+    if sid == "wiring":
+        m = cm["models"]["m + bands"]
+        return f"{fmt_ns(m['beta']['m'])} ns/row + {fmt_ns(m['beta']['bands'])} ns/band ($R^2={m['r2']:.3f}$)"
+    if sid == "chase":
+        i9_1t = summary["stages"]["settled_walk (i9 1T min, #m3)"]["models"]["m (tour_len)"]
+        i9_10t = summary["stages"]["settled_walk (i9 10T min, #m3)"]["models"]["m (tour_len)"]
+        return f"i9 {fmt_ns(i9_1t['beta']['m'])} (1T) / {fmt_ns(i9_10t['beta']['m'])} (10T) ns/row ($R^2={i9_1t['r2']:.3f}$)"
+    if sid == "spelling":
+        m = cm["models"]["m + long_spells"]
+        i9_1t = summary["stages"]["settled_walk (i9 1T min, #m3)"]["models"]["m + long_spells"]
+        return f"VM {fmt_ns(m['beta']['m'])}/row + {fmt_ns(m['beta']['long_spells'])}/long; i9 +{fmt_ns(i9_1t['beta']['long_spells'])}/long ($R^2={m['r2']:.3f}$)"
+    if sid == "settle":
+        rle_mean = summary["stages"]["rle1 (VM 1T direct)"]["mean_us"] / 900.0
+        crc_mean = summary["stages"]["crc (VM 1T direct)"]["mean_us"] / 900.0
+        return f"VM {rle_mean:.2f} RLE1 + {crc_mean:.2f} CRC ns/B (constant $n$)"
+    return "—"
+
+
+def render_overview_counts_table(rows: list[dict[str, float]], stats: dict[str, dict[str, float]]) -> str:
+    """Render the 233-block abstract counts summary table and check Lean conservation laws."""
+    spec = [
+        ("`n` (`spelled_len`)", "n", "Lean `Cost`", False),
+        ("`out_bytes` (post-RLE1)", "out_bytes", "bzip2 outer", False),
+        ("`m` (`tour_len`, retained rows)", "m", "Lean `Cost`", False),
+        ("`n / m` (mean word length, B)", "n_over_m", "derived", True),
+        ("`steps` (elimination steps)", "steps", "Lean `Cost`", False),
+        ("`self_close` (`x = y`)", "self_close", "Lean `Cost`", False),
+        ("`bot_wins` (`aw < bw`, Type 0)", "bot_wins", "Lean `Cost`", False),
+        ("`top_wins` (`bw < aw`, Type 1)", "top_wins", "Lean `Cost`", False),
+        ("`equal` (`aw = bw`)", "equal", "Lean `Cost`", False),
+        ("`zorich_batches`", "zorich_batches", "Lean `Cost`", False),
+        ("`strips` (thick runs > 16)", "strips", "Pass 1 / aux", False),
+        ("`bands` (`bands_long` > 16 B)", "bands", "Seal / wiring", False),
+        ("`long_spells` (> 16 B words)", "long_spells", "Spelling", False),
+        ("`huff_syms` (Huffman symbols)", "huff_syms", "Front-end", False),
+        ("`mtf_runs` (MTF run records)", "mtf_runs", "Front-end", False),
+        ("`rle1_runs` (RLE1 quartets)", "rle1_runs", "Settle", False),
+    ]
+    lines = [
+        "| Quantity | Origin | Sum (233 blocks) | Mean | Median | Min – Max | CV |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for label, key, origin, is_ratio in spec:
+        s = stats[key]
+        if is_ratio:
+            lines.append(
+                f"| {label} | {origin} | — | {s['mean']:.2f} | {s['med']:.2f} | "
+                f"{s['min']:.2f} – {s['max']:.2f} | {s['cv']:.3f} |"
+            )
+        else:
+            lines.append(
+                f"| {label} | {origin} | {fmt_int(s['sum'])} | {fmt_int(s['mean'])} | "
+                f"{fmt_int(s['med'])} | {fmt_int(s['min'])} – {fmt_int(s['max'])} | {s['cv']:.3f} |"
+            )
+
+    # Verify Lean exact conservation identities on all 233 blocks
+    max_step_err = max(
+        abs(r["steps"] - (r["self_close"] + r["bot_wins"] + r["top_wins"] + r["equal"])) for r in rows
+    )
+    max_rem_err = max(abs(r["removed_sum"] - r["n"]) for r in rows)
+    max_node_err = max(abs((r["self_close"] + r["equal"]) - (r["init_nodes"] - r["final_nodes"])) for r in rows)
+    max_tour_err = max(abs(r["tour_len"] - r["m"]) for r in rows)
+    max_spell_err = max(abs(r["spelled_len"] - r["n"]) for r in rows)
+    assert max(max_step_err, max_rem_err, max_node_err, max_tour_err, max_spell_err) == 0.0
+
+    lines.append("")
+    lines.append(
+        f"Across all {len(rows)} Open Wikidata blocks, every proved conservation identity holds with "
+        f"maximum absolute residual **0**: `steps = self_close + bot_wins + top_wins + equal`, "
+        f"`removed_sum = n` ({fmt_int(stats['n']['sum'])}), "
+        f"`self_close + equal = init_nodes - final_nodes` ({fmt_int(stats['equal']['sum'])}), "
+        f"`tour_len = m` ({fmt_int(stats['m']['sum'])}), and `spelled_len = n`."
+    )
+    return "\n".join(lines)
+
+
+def render_stage_summary(st: dict, i9: dict, summary: dict, stats: dict[str, dict[str, float]]) -> str:
+    """Render a stage page top summary table."""
+    d = i9["builds"]["default"]
+    s1 = stage_i9_entry(i9, "default", "1t", st["i9_stage"])
+    c_key = st["primary_count"]
+    c_stat = stats[c_key]
+    if st["id"] == "spelling":
+        share_10s = f"{fmt_pct(d['10t_stream']['roles']['all']['stages']['spell_settle']['cycle_share_pct'])} (fused `spell_settle`)"
+        share_10d = fmt_pct(d["10t_direct"]["roles"]["all"]["stages"]["spelling"]["cycle_share_pct"])
+    elif st["id"] == "settle":
+        sep = (
+            d["10t_stream"]["roles"]["all"]["stages"]["rle1"]["cycle_share_pct"]
+            + d["10t_stream"]["roles"]["all"]["stages"]["crc"]["cycle_share_pct"]
+        )
+        fused = d["10t_stream"]["roles"]["all"]["stages"]["spell_settle"]["cycle_share_pct"]
+        share_10s = f"{fmt_pct(sep)} separate + inside {fmt_pct(fused)} fused `spell_settle`"
+        share_10d = fmt_pct(stage_i9_entry(i9, "default", "10t_direct", "rle1+crc")["cycle_share_pct"])
+    else:
+        share_10s = fmt_pct(stage_i9_entry(i9, "default", "10t_stream", st["i9_stage"])["cycle_share_pct"])
+        share_10d = fmt_pct(stage_i9_entry(i9, "default", "10t_direct", st["i9_stage"])["cycle_share_pct"])
+
+    lines = [
+        "| Dimension | Measured value (Wikidata x4 / 233 Open blocks) |",
+        "|---|---|",
+        f"| **Abstract count** | `{c_key}` — {fmt_int(c_stat['sum'])} total (mean {fmt_int(c_stat['mean'])}/block, CV {c_stat['cv']:.3f}) |",
+        f"| **Fitted unit price** | {format_primary_price(st, summary)} |",
+        f"| **i9 cycle share (1T)** | **{fmt_pct(s1['cycle_share_pct'])}** ({fmt_mcyc(s1['cycles_med'])} M cycles, {s1['cycles_per_byte']:.3f} cyc/B, IPC {s1['ipc']:.2f}) |",
+        f"| **i9 cycle share (10T stream / direct)** | **{share_10s}** / **{share_10d}** |",
+        f"| **i9 Top-Down L1 (1T default)** | Ret {s1['retiring_pct']:.1f}% · BadSpec {s1['bad_spec_pct']:.1f}% · FE {s1['fe_bound_pct']:.1f}% · BE {s1['be_bound_pct']:.1f}% |",
+        f"| **Atlas role** | **{st['atlas']['role']}** |",
+    ]
+    return "\n".join(lines)
+
+
+def render_stage_cost_table(
+    st: dict,
+    i9: dict,
+    summary: dict,
+    lineage: dict[str, dict[str, float]],
+) -> str:
+    """Render a stage page i9 hardware counters, cost-map fits, and optional lineage table."""
+    lines: list[str] = []
+    # Part A: i9 hardware stage counters across modes (6 compact columns fit desktop cleanly)
+    lines.append("### Hardware counters on Intel Core i9-10900K")
+    lines.append("")
+    lines.append(
+        "| Mode (build) | Cycles (share) | Insns/B | IPC | BrMiss/kB | TD-L1 Ret / BS / FE / BE |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---|")
+
+    def row_for(label: str, build: str, mode: str, key: str) -> str:
+        s = stage_i9_entry(i9, build, mode, key)
+        td = (
+            f"{s['retiring_pct']:.1f} / {s['bad_spec_pct']:.1f} / "
+            f"{s['fe_bound_pct']:.1f} / {s['be_bound_pct']:.1f}%"
+        )
+        return (
+            f"| {label} | {fmt_mcyc(s['cycles_med'])} M ({fmt_pct(s['cycle_share_pct'])}) | "
+            f"{s['insns_per_byte']:.2f} | {s['ipc']:.2f} | "
+            f"{s['br_misses_per_kb']:.2f} | {td} |"
+        )
+
+    if st["id"] == "spelling":
+        lines.append(row_for("1T `decode` (default)", "default", "1t", "spelling"))
+        lines.append(row_for("1T `decode` (`jcc32`)", "jcc32", "1t", "spelling"))
+        lines.append(row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle"))
+        lines.append(row_for("10T direct (`spelling`)", "default", "10t_direct", "spelling"))
+    elif st["id"] == "settle":
+        lines.append(row_for("1T `decode`: `rle1`", "default", "1t", "rle1"))
+        lines.append(row_for("1T `decode`: `crc`", "default", "1t", "crc"))
+        lines.append(row_for("1T `decode`: `rle1 + crc`", "default", "1t", "rle1+crc"))
+        lines.append(row_for("10T stream (fused `spell_settle`)", "default", "10t_stream", "spell_settle"))
+        lines.append(row_for("10T direct (`rle1 + crc`)", "default", "10t_direct", "rle1+crc"))
+    else:
+        key = st["i9_stage"]
+        lines.append(row_for("1T `decode` (default)", "default", "1t", key))
+        lines.append(row_for("1T `decode` (`jcc32`)", "jcc32", "1t", key))
+        lines.append(row_for("10T stream (default)", "default", "10t_stream", key))
+        lines.append(row_for("10T direct (default)", "default", "10t_direct", key))
+
+    # Part B: Per-block cost-map regression fits (5 compact columns)
+    lines.append("")
+    lines.append("### Cost-map regression fits (233 Open Wikidata blocks)")
+    lines.append("")
+    lines.append("| Timing (mean) | Predictors | $R^2$ | RMSE / Int | Fitted slopes |")
+    lines.append("|---|---|---:|---|---|")
+
+    stage_fit_specs: dict[str, list[tuple[str, str]]] = {
+        "huffman": [
+            ("huffman_scan (VM 1T)", "huff_syms"),
+            ("huffman_scan (VM 1T)", "huff_syms + mtf_runs"),
+        ],
+        "mtf-and-runs": [
+            ("mtf_rle2 (VM 1T)", "mtf_runs"),
+            ("mtf_rle2 (VM 1T)", "huff_syms + mtf_runs"),
+        ],
+        "pass-1": [
+            ("pass1 (VM 1T)", "mtf_runs"),
+            ("pass1 (VM 1T)", "mtf_runs + m + strips"),
+        ],
+        "induction": [
+            ("elim_construct (VM 1T)", "strips"),
+            ("elimination (VM 1T in-ctx)", "steps"),
+            ("elimination (VM 1T in-ctx)", "3 cases (bw, tw, eq)"),
+            ("elimination (VM 1T in-ctx)", "steps + puts + put_bytes"),
+            ("elim_seal (VM 1T)", "bands + bands_long"),
+            ("induction total (VM 1T)", "steps"),
+            ("induction total (VM 1T)", "3 cases (bw, tw, eq)"),
+        ],
+        "wiring": [
+            ("wiring (VM 1T)", "m (tour_len)"),
+            ("wiring (VM 1T)", "m + bands"),
+        ],
+        "chase": [
+            ("chase_or_walk (VM 1T direct)", "m (tour_len)"),
+            ("settled_walk (i9 1T min, #m3)", "m (tour_len)"),
+            ("settled_walk (i9 1T jcc32 min)", "m (tour_len)"),
+            ("settled_walk (i9 10T min, #m3)", "m (tour_len)"),
+        ],
+        "spelling": [
+            ("spelling (VM 1T direct)", "m (tour_len)"),
+            ("spelling (VM 1T direct)", "m + long_spells"),
+            ("settled_walk (i9 1T min, #m3)", "m + long_spells"),
+            ("settled_walk (i9 1T min, #m3)", "m + long_spells + rle1_runs"),
+            ("settled_walk (i9 10T min, #m3)", "m + long_spells + rle1_runs"),
+        ],
+        "settle": [
+            ("rle1 (VM 1T direct)", "out_bytes"),
+            ("crc (VM 1T direct)", "out_bytes"),
+            ("settled_walk (i9 1T min, #m3)", "m + long_spells + rle1_runs"),
+            ("settled_walk (i9 10T min, #m3)", "m + long_spells + rle1_runs"),
+        ],
+    }
+
+    for cm_key, model_name in stage_fit_specs[st["id"]]:
+        cm = summary["stages"][cm_key]
+        m = cm["models"][model_name]
+        slopes = ", ".join(
+            f"`{k}` {fmt_ns(v)} ns" for k, v in m["beta"].items() if k != "intercept"
+        )
+        lines.append(
+            f"| {cm_key} ({cm['mean_us']:.1f} µs) | `{model_name}` | **{m['r2']:.4f}** | "
+            f"{m['rmse_us']:.1f} µs ({m['cv_rmse']*100:.1f}%) · {m['intercept_share']*100:+.1f}% | {slopes} |"
+        )
+
+    # Part C: For induction, add the A / B / V6 / Z lineage table from lineage-233.tsv
+    if st["id"] == "induction":
+        lines.append("")
+        lines.append("### Elimination lineage: fixed algorithm (`A`, `B`, `V6`) vs algorithmic batching (`Z`)")
+        lines.append("")
+        lines.append("| Arm | Abstract steps / batches | VM 233-block total | VM vs `A` | VM ns/step | Mechanism |")
+        lines.append("|---|---|---:|---:|---:|---|")
+        mechs = {
+            "A": "Bounds-checked slices, 32-bit link loads, inlined `put`.",
+            "B": "Unchecked indexing; exact same 2,668,970-step trace; exposes 16b/32b STLF on i9.",
+            "V6": "16-bit link loads + register-hoisted tails/widths + outlined `put_slow`; identical trace.",
+            "Z": "Zorich batching: −38.4% batches/splices (`1,644,702`), same `1,647,746` puts, +24.6% slower vs `B`.",
+        }
+        for code in ("A", "B", "V6", "Z"):
+            arm = lineage[code]
+            cnt = (
+                f"{fmt_int(arm['z_batches'])} batches ({fmt_int(arm['steps'])} inner)"
+                if code == "Z"
+                else f"{fmt_int(arm['steps'])} steps (exact match)"
+            )
+            lines.append(
+                f"| **{arm['label']}** | {cnt} | {arm['total_ms']:.2f} ms | "
+                f"{arm['vs_a']:.3f}× | {arm['ns_per_step']:.2f} | {mechs[code]} |"
+            )
+
+    return "\n".join(lines)
+
+
+def render_substage_table(st: dict) -> str:
+    """Render a stage page sub-stage decomposition table."""
+    lines = [
+        st["substage_note"],
+        "",
+        "| Sub-stage / component | Count or share | Measured cost / mechanism |",
+        "|---|---|---|",
+    ]
+    for r in st["substage_rows"]:
+        lines.append(f"| {r['part']} | {r['share_or_count']} | {r['price_or_metric']} |")
+    return "\n".join(lines)
+
+
+def render_lean_table(st: dict, blob_base: str) -> str:
+    """Render a stage page Lean declarations table with GitHub line links."""
+    lines = [
+        "| Declaration | Kind | Source | Role |",
+        "|---|---|---|---|",
+    ]
+    for sym in st["lean_symbols"]:
+        url = f"{blob_base}/{sym['file']}#L{sym['line']}"
+        short_file = Path(sym["file"]).name
+        lines.append(
+            f"| [`{sym['name']}`]({url}) | `{sym['kind']}` | "
+            f"[{short_file}:{sym['line']}]({url}) | {sym['role']} |"
+        )
+    return "\n".join(lines)
+
+
+def render_rust_table(st: dict, blob_base: str) -> str:
+    """Render a stage page Rust functions table with GitHub line links."""
+    lines = [
+        "| Function | Source | Role |",
+        "|---|---|---|",
+    ]
+    for fn in st["rust_functions"]:
+        url = f"{blob_base}/{fn['file']}#L{fn['line']}"
+        rel = fn["file"]
+        lines.append(
+            f"| [`{fn['name']}`]({url}) | [{rel}:{fn['line']}]({url}) | {fn['role']} |"
+        )
+    return "\n".join(lines)
+
+
+def render_levers_table(st: dict) -> str:
+    """Render a stage page levers tried (kept/killed/candidate) table."""
+    lines = [
+        "| Lever | Status | Change | Measured outcome | Record |",
+        "|---|---|---|---|---|",
+    ]
+    for lv in st["levers"]:
+        lines.append(
+            f"| {lv['lever']} | **{lv['status']}** | {lv['change']} | {lv['outcome']} | "
+            f"[{lv['record_label']}]({lv['record_url']}) |"
+        )
+    return "\n".join(lines)
+
+
+def build_blocks() -> tuple[dict[str, str], list[str]]:
+    """Build all rendered Markdown/SVG blocks and collect any data or source-line errors."""
+    errors: list[str] = []
+    i9 = json.loads((RESULTS_DIR / "i9-stage-counters.json").read_text())
+    summary = json.loads((RESULTS_DIR / "analysis-summary.json").read_text())
+    meta = json.loads((RESULTS_DIR / "stage-pages-data.json").read_text())
+    rows, stats = load_block_costs()
+    lineage = load_lineage()
+
+    verify_i9_json(i9, errors)
+    verify_source_lines(meta, errors)
+
+    blob_base = meta["repo_blob_base"]
+    blocks: dict[str, str] = {
+        "overview-stacked-svg": render_overview_stacked_svg(i9),
+        "overview-stage-table": render_overview_stage_table(i9, summary, meta),
+        "overview-counts-table": render_overview_counts_table(rows, stats),
+    }
+
+    for st in meta["stages"]:
+        slug = st["slug"]
+        blocks[f"{slug}-summary"] = render_stage_summary(st, i9, summary, stats)
+        blocks[f"{slug}-cost-table"] = render_stage_cost_table(st, i9, summary, lineage)
+        blocks[f"{slug}-substage-table"] = render_substage_table(st)
+        blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base)
+        blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base)
+        blocks[f"{slug}-levers-table"] = render_levers_table(st)
+
+    return blocks, errors
+
+
+def apply_blocks(text: str, blocks: dict[str, str], page_name: str, errors: list[str]) -> str:
+    """Replace every stages:begin/end marker block in text with its freshly rendered content."""
+    def repl(match: re.Match[str]) -> str:
+        prefix, block_id, _old, suffix = match.groups()
+        if block_id not in blocks:
+            errors.append(f"{page_name}: unknown block id {block_id!r}")
+            return match.group(0)
+        return f"{prefix}{blocks[block_id]}\n{suffix}"
+
+    return BLOCK_RE.sub(repl, text)
+
+
+def main() -> int:
+    """CLI entry point: render stage pages or fail if any page disagrees with data."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Exit non-zero if any stage page or data file is out of sync.",
+    )
+    args = parser.parse_args()
+
+    blocks, errors = build_blocks()
+    pages = sorted(STAGES_DIR.glob("*.md"))
+    if not pages:
+        errors.append(f"no stage pages found under {STAGES_DIR.relative_to(ROOT)}")
+
+    changed: list[Path] = []
+    for page in pages:
+        old = page.read_text()
+        if not BLOCK_RE.search(old):
+            errors.append(f"{page.relative_to(ROOT)}: contains no <!-- stages:begin ... --> markers")
+            continue
+        new = apply_blocks(old, blocks, str(page.relative_to(ROOT)), errors)
+        if new != old:
+            changed.append(page)
+            if args.check:
+                diff = "".join(
+                    difflib.unified_diff(
+                        old.splitlines(keepends=True),
+                        new.splitlines(keepends=True),
+                        fromfile=str(page.relative_to(ROOT)),
+                        tofile=f"{page.relative_to(ROOT)} (expected)",
+                        n=2,
+                    )
+                )
+                sys.stderr.write(diff)
+            else:
+                page.write_text(new)
+
+    if errors:
+        for e in errors:
+            sys.stderr.write(f"error: {e}\n")
+        return 1
+
+    if args.check and changed:
+        sys.stderr.write(
+            f"\n{len(changed)} stage page(s) disagree with research/cost-map/results/. "
+            "Run: python3 docs/scripts/render_stages.py\n"
+        )
+        return 1
+
+    if args.check:
+        print(f"OK: {len(pages)} stage pages match research/cost-map/results/ and source lines.")
+    else:
+        print(f"Rendered {len(pages)} stage pages ({len(changed)} updated).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
