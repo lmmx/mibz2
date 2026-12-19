@@ -38,7 +38,8 @@ Reading:
 - **rle1 is mostly invisible.** Its time is in libc's `memset`/`memcpy`, which are in a shared library,
   not in the binary given. Shared-library code is out of reach of a symbol list on the
   binary alone.
-- Mispredicts come from Callgrind's simulated predictor, not the i9's. The i9's bad-speculation
-  share (15-42% of slots on huffman, induction, wiring and spelling) says the real predictor misses
-  more than Callgrind's on those stages. That is one source of the core side's
-  low numbers there.
+- **Callgrind's simulated predictor is close to the i9's on most stages** (`mispredicts.py`,
+  `i9-1t-mispredicts.txt`, mispredicts per KB of output in the stages' functions against the i9's
+  `br_misses`). It is within 10% on MTF, pass1, induction, wiring and the chase. It sees 35% fewer
+  on Huffman, which is part of that stage's shortfall, and 39% more on spelling. Those are the
+  covered functions only, so stages with low coverage undercount.
