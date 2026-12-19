@@ -789,6 +789,78 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         take.expect("not taken: the fold handed nothing over")
     };
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+    #[cfg(all(
+        feature = "split-flatq",
+        feature = "out-scratch-flat",
+        not(feature = "ideal-mtf"),
+        not(feature = "ideal-rle1")
+    ))]
+    if s.inverse.supports_split_flatq() && runs::takes_runs_compact(b) {
+        if let Some(n) = runs::split16::try_front_split16_compact(b, &mut s.runs, k)? {
+            let mut out = take(n, std::mem::take(&mut b.syms));
+            #[cfg(feature = "trace")]
+            trace::mark_sized(
+                trace::Kind::InvertStart,
+                trace::NONE,
+                n as u64,
+                trace::UNREAD,
+            );
+            let res = s.inverse.invert_and_unrle_split(
+                &s.runs,
+                n,
+                orig_ptr,
+                &mut out,
+                &mut s.rle_runs,
+                k,
+            );
+            match res {
+                bwt::RunsInvertResult::FinishedCrc(computed) => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::Inverted => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+                bwt::RunsInvertResult::NotHandled => {
+                    // Rare fallback (tiny <8 KiB block, short cycle, >2n RLE1, or terminal quartet):
+                    // materialize standard CAP=127 records from `s.runs.split` and run shipped `invert_runs`.
+                    s.runs.materialize_split_to_cap127();
+                    let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    if !done {
+                        return Err(ErrorKind::Internal(
+                            "the split run records don't tile the block".into(),
+                        ));
+                    }
+                    let computed = rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k)?;
+                    if computed != crc {
+                        return Err(ErrorKind::BlockCrc {
+                            stored: crc,
+                            computed,
+                        });
+                    }
+                    return Ok(out);
+                }
+            }
+        }
+    }
     #[cfg(feature = "ideal-mtf")]
     let replayed_mtf = if ideal::mtf::mode() == ideal::Mode::Replay {
         ideal::current_block().map(|idx| {
@@ -1368,4 +1440,103 @@ impl Scratch<open::SeqRouted> {
     pub(crate) fn open_capped(&self) -> usize {
         self.inverse.open_capped()
     }
+}
+
+/// Research (`split-flatq`): per-block queue footprint & 256 KiB L2 residency census.
+#[cfg(all(feature = "split-flatq", feature = "out-scratch-flat"))]
+#[doc(hidden)]
+#[derive(Debug, Clone, Copy)]
+pub struct SplitFlatqBlockCensus {
+    pub block_idx: u64,
+    pub admitted: bool,
+    pub n: usize,
+    pub m: u32,
+    pub ns: usize,
+    pub active_bytes: u16,
+    pub flatq_bytes: usize,
+    pub outq_bytes: usize,
+}
+
+/// Research (`split-flatq`): measure exact `FlatQ16` vs `OutQ16` queue footprint on every block
+/// of a `.bz2` stream using the live `runs::split16::try_front_split16_compact` admission path.
+#[cfg(all(feature = "split-flatq", feature = "out-scratch-flat"))]
+#[doc(hidden)]
+pub fn split_flatq_queue_census(data: &[u8]) -> Result<Vec<SplitFlatqBlockCensus>, Error> {
+    const OUTQ_CHUNK_U16: u32 = 1008;
+    const OUTQ_STRIDE_BYTES: usize = 2048;
+
+    let k = Kernels::detect();
+    let mut scan = stream::Scanner::new(stream::SliceSource(data));
+    let mut syms = block::SymBuf::default();
+    let mut runs_buf = runs::Runs::default();
+    let mut out = Vec::new();
+
+    loop {
+        match scan.next_compact(syms)? {
+            stream::CompactEvent::Done => break,
+            stream::CompactEvent::Block {
+                index,
+                bit,
+                symbols,
+                ..
+            } => {
+                let err_at = |kind| Error {
+                    kind,
+                    block: Some(index),
+                    bit: Some(bit),
+                };
+                if runs::takes_runs_compact(&symbols) {
+                    if let Some(n) =
+                        runs::split16::try_front_split16_compact(&symbols, &mut runs_buf, k)
+                            .map_err(err_at)?
+                    {
+                        let sr = &runs_buf.split;
+                        let mut active = 0u16;
+                        let mut flat_u16 = 0usize;
+                        for &tc in &sr.thin_cnt {
+                            if tc > 0 {
+                                active += 1;
+                                flat_u16 += (tc as usize) + 16;
+                            }
+                        }
+                        let flatq_bytes = (flat_u16 * 2 + 63) & !63;
+
+                        // Exact OutQ16 chunk count matching `src/open/outq.rs`:
+                        // CHUNK = 1008 u16s per 2048-byte chunk; 64k epochs record `cuts` without
+                        // opening new chunks.
+                        let chunks: usize = sr
+                            .thin_cnt
+                            .iter()
+                            .filter(|&&tc| tc > 0)
+                            .map(|&tc| (tc as usize).div_ceil(OUTQ_CHUNK_U16 as usize))
+                            .sum();
+                        out.push(SplitFlatqBlockCensus {
+                            block_idx: index,
+                            admitted: true,
+                            n,
+                            m: sr.m,
+                            ns: sr.ns,
+                            active_bytes: active,
+                            flatq_bytes,
+                            outq_bytes: chunks * OUTQ_STRIDE_BYTES,
+                        });
+                        syms = symbols.syms;
+                        continue;
+                    }
+                }
+                out.push(SplitFlatqBlockCensus {
+                    block_idx: index,
+                    admitted: false,
+                    n: 0,
+                    m: 0,
+                    ns: 0,
+                    active_bytes: 0,
+                    flatq_bytes: 0,
+                    outq_bytes: 0,
+                });
+                syms = symbols.syms;
+            }
+        }
+    }
+    Ok(out)
 }

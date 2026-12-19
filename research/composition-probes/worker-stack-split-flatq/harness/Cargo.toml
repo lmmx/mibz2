@@ -1,0 +1,17 @@
+[package]
+name = "worker-stack-split-flatq-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../..", default-features = false, features = ["out-scratch-flat", "par-fused", "worker-kernel-stack"] }
+
+[features]
+default = []
+split-flatq = ["mibz2/split-flatq"]
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

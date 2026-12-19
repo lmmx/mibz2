@@ -1,0 +1,66 @@
+{
+  "recipe": "bench-worker-stack-split-flatq-i9",
+  "investigation": "decoder-composition--worker-kernel-stack-split-flatq",
+  "baseline_arm": "stack",
+  "candidate_arm": "stack_sf",
+  "baseline_features": "par-fused,worker-kernel-stack",
+  "candidate_features": "par-fused,worker-kernel-stack,split-flatq",
+  "predecessor_readback": {
+    "recipe": "bench-worker-kernel-stack-i9",
+    "evidence_commit": "05a14bed0747f99e2df081ec563a7417646b6642",
+    "bundle_sha256": "ad3175cab36d9871edaff31cc8f60699010bb28887d5a28c702a1916dbc4df09",
+    "pf_stack_10t_par_fused_default_ms": 101.13,
+    "pf_stack_10t_par_fused_default_gb_s": 8.29,
+    "pf_stack_10t_par_fused_jcc32_ms": 102.13,
+    "pf_stack_10t_par_fused_jcc32_gb_s": 8.21,
+    "pf_stack_10t_inmem_default_ms": 105.66,
+    "pf_stack_10t_inmem_jcc32_ms": 106.71
+  },
+  "corpus_x4_out_bytes": 838800784,
+  "predictions": {
+    "wikidata_x4_10t_par_fused": {
+      "conservative_default_ms": 95.79,
+      "conservative_default_gb_s": 8.76,
+      "conservative_default_ratio": 0.9472,
+      "conservative_jcc32_ms": 96.79,
+      "conservative_jcc32_gb_s": 8.67,
+      "conservative_jcc32_ratio": 0.9477,
+      "with_l2_bonus_default_ms_range": [93.5, 95.5],
+      "with_l2_bonus_default_gb_s_range": [8.78, 8.97],
+      "with_l2_bonus_jcc32_ms_range": [94.5, 96.5],
+      "with_l2_bonus_jcc32_gb_s_range": [8.69, 8.88],
+      "notes": "MTF (+18.88 ms x4 CPU) + Pass 1 (-72.28 ms x4 CPU) = -53.40 ms x4 CPU (-5.34 ms 10T wall) transfers intact; wiring bonus over wire-branchless conservatively set to 0 ms x4 CPU."
+    },
+    "wikidata_x4_10t_inmem": {
+      "default_ratio": 0.946,
+      "jcc32_ratio": 0.946
+    },
+    "breadth_corpora": {
+      "text": "neutral (~1.00x; mostly non-Open Cells blocks)",
+      "runs": "neutral to faster (<= 1.02x)",
+      "pattern": "neutral to faster (<= 1.02x)",
+      "records": "neutral to faster (<= 1.02x)",
+      "random": "neutral (~1.00x; non-Open blocks)"
+    },
+    "l2_residency": {
+      "l2_limit_kib": 256,
+      "wikidata_open_blocks": 233,
+      "flatq_predicted_fit_blocks": 185,
+      "outq_predicted_fit_blocks": 1,
+      "flatq_predicted_mean_kib": 230.7,
+      "outq_predicted_mean_kib": 346.0,
+      "hardware_l2_miss_ratio_direction": "< 0.98 on wikidata_x4_10t and wikidata_x1_1t"
+    },
+    "peak_rss_ratio": "<= 1.05x"
+  },
+  "frozen_decision_rule": {
+    "keep_max_ci95_hi_wikidata_x4_10t_both_builds": 0.985,
+    "keep_max_gmean_wikidata_x4_10t_both_builds": 0.970,
+    "keep_max_primary_text_gmean": 1.020,
+    "keep_max_secondary_gmean": 1.050,
+    "keep_max_rss_ratio": 1.050,
+    "stop_min_gmean_wikidata_x4_10t_either_build": 0.990,
+    "stop_max_primary_text_gmean": 1.050,
+    "stop_max_secondary_gmean": 1.100
+  }
+}

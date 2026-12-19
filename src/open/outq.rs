@@ -672,6 +672,44 @@ fn fill_fwd_4(dst: &mut [u32], src: &[u8], hi: u32) {
 /// 4-wide vector handles any tail without a scalar loop.
 #[inline(always)]
 fn fill_fwd_overlap(dst: &mut [u32], src: &[u8], hi: u32) {
+    #[cfg(feature = "wire-branchless")]
+    {
+        fill_fwd_overlap_branchless(dst, src, hi);
+    }
+    #[cfg(not(feature = "wire-branchless"))]
+    {
+        let n = dst.len();
+        if n >= 8 {
+            let mut i = 0;
+            let limit = n - 8;
+            while i < limit {
+                fill_fwd_8(&mut dst[i..i + 8], &src[2 * i..2 * i + 16], hi);
+                i += 8;
+            }
+            fill_fwd_8(&mut dst[limit..n], &src[2 * limit..2 * n], hi);
+        } else if n >= 4 {
+            fill_fwd_4(&mut dst[0..4], &src[0..8], hi);
+            let tail = n - 4;
+            fill_fwd_4(&mut dst[tail..n], &src[2 * tail..2 * n], hi);
+        } else if n >= 2 {
+            let v0 = hi | u32::from(u16::from_le_bytes([src[0], src[1]]));
+            let v1 = hi | u32::from(u16::from_le_bytes([src[2], src[3]]));
+            dst[0] = v0;
+            dst[1] = v1;
+            if n == 3 {
+                dst[2] = hi | u32::from(u16::from_le_bytes([src[4], src[5]]));
+            }
+        } else if n == 1 {
+            dst[0] = hi | u32::from(u16::from_le_bytes([src[0], src[1]]));
+        }
+    }
+}
+
+/// Safe branch-minimized `>=8 / 4..=7 / 1..=3` forward filler (Rank 7a portable path).
+/// Eliminates the 3 inner branches (`n >= 2`, `n == 3`, `n == 1`) with 3 clamped-index stores.
+#[cfg(feature = "wire-branchless")]
+#[inline(always)]
+pub(super) fn fill_fwd_overlap_branchless(dst: &mut [u32], src: &[u8], hi: u32) {
     let n = dst.len();
     if n >= 8 {
         let mut i = 0;
@@ -685,16 +723,17 @@ fn fill_fwd_overlap(dst: &mut [u32], src: &[u8], hi: u32) {
         fill_fwd_4(&mut dst[0..4], &src[0..8], hi);
         let tail = n - 4;
         fill_fwd_4(&mut dst[tail..n], &src[2 * tail..2 * n], hi);
-    } else if n >= 2 {
+    } else if n != 0 {
+        // n in 1..=3: zero branches on 1 vs 2 vs 3; reads all 3 before writing so overlapping
+        // stores (when n < 3) remain exact and idempotent.
+        let i1 = usize::from(n >= 2);
+        let i2 = n - 1;
         let v0 = hi | u32::from(u16::from_le_bytes([src[0], src[1]]));
-        let v1 = hi | u32::from(u16::from_le_bytes([src[2], src[3]]));
+        let v1 = hi | u32::from(u16::from_le_bytes([src[2 * i1], src[2 * i1 + 1]]));
+        let v2 = hi | u32::from(u16::from_le_bytes([src[2 * i2], src[2 * i2 + 1]]));
         dst[0] = v0;
-        dst[1] = v1;
-        if n == 3 {
-            dst[2] = hi | u32::from(u16::from_le_bytes([src[4], src[5]]));
-        }
-    } else if n == 1 {
-        dst[0] = hi | u32::from(u16::from_le_bytes([src[0], src[1]]));
+        dst[i1] = v1;
+        dst[i2] = v2;
     }
 }
 
@@ -1086,6 +1125,37 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
                 self.a,
                 self.st,
                 dst,
+                pack,
+            );
+        }
+    }
+
+    /// Safe fast-path hook for `wire-branchless`: hands the caller the full remaining chunk slice
+    /// `cur` (with `cur.len() >= 2 * span`) and `hi = pack | (epoch << 16)` when the band lies
+    /// within the current chunk, otherwise delegates to `wire_fwd_slow`.
+    #[cfg(feature = "wire-branchless")]
+    #[inline(always)]
+    pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
+        &mut self,
+        edges: &mut [u32],
+        dst: usize,
+        span: usize,
+        pack: u32,
+        fast: F,
+    ) {
+        let bytes_need = span * 2;
+        if bytes_need <= self.st.cur.len() {
+            let cur = self.st.cur;
+            self.st.cur = &cur[bytes_need..];
+            fast(edges, cur, pack | (self.st.epoch << 16));
+        } else {
+            self.st = wire_fwd_slow::<C, STRIDE>(
+                self.out,
+                self.spill,
+                self.in_out,
+                self.a,
+                self.st,
+                &mut edges[dst..dst + span],
                 pack,
             );
         }
