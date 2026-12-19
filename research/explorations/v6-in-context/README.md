@@ -143,6 +143,27 @@ cut × E/T) and ΔT:
 More than one may hold. `i9/stage_score.py` prints these terms per build and arm. The VM points
 to (4).
 
+## V6b against #3741's B5 argument
+
+V6b changes one statement of #3724's port, in `node()`:
+`self.a[at..at + L::STRIDE - 2].fill(0)` becomes direct stores to `self.a[at]` and `self.a[at + 1]`,
+plus `self.a[at + 2]` and `self.a[at + 3]` when `L::STRIDE == 6`.
+
+- **Same writes.** A `const` assert pins `L::STRIDE` to 4 or 6, so the build fails for any other
+  layout. For those two strides, the stores zero exactly the indices the slice did, `at` to
+  `at + STRIDE - 3` inclusive. Invariant I (a fresh node's link words are zero, so every link
+  names a node or none) is established by the same values at the same indices.
+- **Same safety.** All are safe, bounds-checked indexings, with no `unsafe`. The one difference is
+  the order of failure: the slice checks its whole range before writing, while the stores check
+  each index in turn. An out-of-range `at` would panic either way, before `node()` returns and
+  before any elimination runs. #3741's argument relies on `node()` returning only with I
+  established, which holds for both forms.
+- **Checked.** V6b's lib tests pass (308), including #3724's
+  `narrow_sound` tests (I checked before every register-chain run in debug builds). It is
+  byte-exact on Wikidata and text at 1T and 10T in both builds.
+
+A reviewer re-checking B5 for V6b needs only this delta against #3741's ACCEPT at `8f9c9d8f`.
+
 ## 4. Composite
 
 The owner listed V6, the spelling keeper P6 (and the other #3721 keepers), and
