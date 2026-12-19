@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "Owner-directed swarm after #3715 (seven hot-loop critical-path claims); 7 requested, 7 started, 0 refused; each told only take one. Custody deadline 12:27:23Z. native archives=0; verified terminal retirements=0; outstanding custody=7",
+  "reason": "10:34Z sweep: all 7 running, none terminal. native archives=0; verified terminal retirements=0; outstanding custody=7",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
   "unarchived": 7,
-  "updated_at": "2026-12-19T10:27:58Z"
+  "updated_at": "2026-12-19T10:34:40Z"
 }
