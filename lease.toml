@@ -1,0 +1,10 @@
+id = "hot-loop-chain-settle-crc"
+holder = "claude-code"
+instance = "48db8be7cf5265a0"
+session = "823996280875"
+claimed_at = "2026-12-19T10:31:32+00:00"
+expires = "2026-12-19T18:31:32+00:00"
+owned_paths = ["research/explorations/hot-loop-chain-settle-crc/"]
+mechanisms = ["hot-loop-chain-settle-crc"]
+base = "a3dff72abe127c436fc76ea98800d30b4261ccb4"
+released = false
