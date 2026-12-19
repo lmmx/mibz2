@@ -4,7 +4,7 @@
   "investigation": "decoder-composition--whole-output-page-provisioning",
   "investigation_budget_seconds": 1800,
   "roles": {
-    "candidate": "a2c12475245ddabc5017908da6a24d3f56816aff",
+    "candidate": "2ac49c502a0573e7c5ee7aee9084af4e14ade387",
     "baseline": "10ad154a8970007c8805469679ef1410080c724f"
   },
   "note": "Controlled physical i9 comparison of allocator-only huge-page advice (GLIBC_TUNABLES=glibc.malloc.hugetlb=1) against ordinary allocation on the shipped decode_parallel direct contiguous route (0.5.31+, demand-zero fixed-capacity destination). Unpinned i9, 10T, Wikidata repeated 4x in-memory (838,800,784 B) plus text-x8, text and random guards. One staged release ab binary from the exact pin, SHA-256 checked on every call, running production decode_parallel with its route traced; arms differ only in the tunable. Records API latency, consumed wall, user_s, sys_s, minflt, majflt, RSS/VmHWM, VmPeak, live AnonHugePages, THP policy, tunable and used_direct (required true on the primary cell). Supersedes the withdrawn bench-whole-output-hugetlb-i9 (0.5.29 routes). Frozen rule in research/composition-probes/whole-output-page-provisioning/README.md Part 5. Verify direct/score.py --carry PIN before dispatch and direct/score.py BUNDLE PIN after final receipt. Mechanism diagnostic only; no adoption authority.",
@@ -63,7 +63,7 @@
       ]
     },
     "builds": {
-      "research/composition-probes/whole-output-page-provisioning/direct/child.sh": "75b272be8257eb45dba92099627b50510be3ee74848a7daf62abed7da5ec18a0"
+      "research/composition-probes/whole-output-page-provisioning/direct/child.sh": "1517a2ea72f3d49d1b7dbf9cd0ef72596df39f1d6632d0197966e53b43810d3e"
     }
   }
 }
