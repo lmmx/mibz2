@@ -91,6 +91,23 @@ def test_cli_smoke() -> None:
     assert d["predicted"]["gb_s"] > d["baseline"]["gb_s"]
 
 
+def test_atlas_primitives_and_rank3_gate() -> None:
+    p = CostPlanner(build="default")
+    assert "rand_hop_l2_128k" in p.atlas_primitives
+    assert "conjugate_row_4b_l3" in p.atlas_primitives
+    ms1, brk = p.price_ops_ms_x1({"rand_hop_l2_128k": 1_000_000.0}, mode="1t")
+    assert abs(ms1 - 2.27) < 0.05 and "rand_hop_l2_128k" in brk
+
+    # A hypothetical Rank-3 winner (-30% m, small extra_ops) vs baseline vs bad conjugation
+    good = IdeaSpec(name="good_m30", count_deltas={"m": "-30%"}, extra_ops_x1={"seq_read_l1l2_byte": 209_697_662.0})
+    base = IdeaSpec(name="baseline")
+    bad = IdeaSpec(name="bad_conj", extra_ops_x1={"conjugate_row_4b_l3": p.c1["m"]})
+    ranked = p.rank_atlas([bad, base, good], mode="10t_par_fused")
+    assert [r["idea"] for r in ranked] == ["good_m30", "baseline", "bad_conj"]
+    assert ranked[0]["rank3"]["clears_035_gate"] is True
+    assert ranked[2]["predicted"]["wall_ms"] > ranked[1]["predicted"]["wall_ms"] + 50.0
+
+
 if __name__ == "__main__":
     test_baseline_modes_reconcile()
     test_scanner_bound_kappa_zero()
@@ -98,4 +115,5 @@ if __name__ == "__main__":
     test_counts_tsv_and_lean_json_inputs()
     test_retrospective_validation_matches_key_cases()
     test_cli_smoke()
+    test_atlas_primitives_and_rank3_gate()
     print("All plan.py tests passed.")

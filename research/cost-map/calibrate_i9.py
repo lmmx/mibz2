@@ -844,6 +844,374 @@ def build_floors_and_headroom(
     }
 
 
+def extract_atlas_primitives(
+    c1: dict[str, float],
+    sc: dict[str, Any],
+    kb: dict[str, Any],
+    m3: dict[str, Any],
+    floors: dict[str, Any],
+) -> dict[str, dict[str, Any]]:
+    """Extend the calibrated i9 stage table with primitive-level operations needed by the permutation atlas.
+
+    Every entry records 1T and 10T (core-ns) prices, unit, physical i9 source, and confidence (HIGH/MEDIUM/LOW).
+    """
+    ghz_1t = floors["machine"]["ghz_1t"]
+    ghz_10t = floors["machine"]["ghz_10t"]
+    l3 = floors["machine"]["l3_curve"]
+    s1 = sc["default"]["1t"]["stages"]
+    s10s = sc["default"]["10t_stream"]["stages"]
+    s10d = sc["default"]["10t_direct"]["stages"]
+    m3_1t_long = m3["default-w1"]["ols_3term_min"]["coeffs"]["long_spells"]["est"]
+    m3_10t_long = m3["default-w10"]["ols_3term_min"]["coeffs"]["long_spells"]["est"]
+
+    # Helper for L3-curve entry (default build; keys are int 1/10 in memory)
+    def l3_ns(threads: int, col: str) -> float:
+        entry = l3[threads] if threads in l3 else l3[str(threads)]
+        return float(entry[col])
+
+    # Open 8-lane chase 3-tier L1/L2/L3 decomposition anchored to #3759 21-run chase_or_walk medians
+    # (62.2% L1 <=32KiB, 22.7% L2 32..256KiB, 15.1% L3 >256KiB from footprint-233.tsv):
+    #   1T:  0.622*0.60 + 0.227*1.15 + 0.151*4.05 = 1.246 ns/hop (vs 1.2512 [1.2409, 1.3294] ns/hop)
+    #   10T: 0.622*0.67 + 0.227*1.33 + 0.151*4.45 = 1.390 ns/hop (vs 1.3903 [1.3831, 1.3939] ns/hop)
+    return {
+        "seq_read_l1l2_byte": {
+            "unit": "byte (L1/L2 scan)",
+            "ns_1t": 0.005,
+            "ns_10t": 0.006,
+            "source": "Skylake 2x32 B/cyc L1/L2 load ports; cross-checked by settle-crc & i9 CRC 0.0481 ns/B",
+            "confidence": "MEDIUM",
+        },
+        "seq_read_dram_byte": {
+            "unit": "byte (DRAM stream)",
+            "ns_1t": 0.0475,
+            "ns_10t": 0.3035,
+            "ns_10t_wall": 0.0303,
+            "source": "origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T read 21.07 GB/s, 10T 32.95 GB/s",
+            "confidence": "HIGH",
+        },
+        "seq_write_dram_byte": {
+            "unit": "byte (DRAM store)",
+            "ns_1t": 0.0596,
+            "ns_10t": 0.6196,
+            "ns_10t_wall": 0.0620,
+            "source": "origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T write 16.79 GB/s, 10T 16.14 GB/s",
+            "confidence": "HIGH",
+        },
+        "seq_memcpy_dram_byte": {
+            "unit": "byte (DRAM memcpy)",
+            "ns_1t": 0.0282,
+            "ns_10t": 0.3069,
+            "ns_10t_wall": 0.0307,
+            "source": "origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T memcpy 35.42 GB/s, 10T 32.58 GB/s",
+            "confidence": "HIGH",
+        },
+        "rand_hop_l1_32k": {
+            "unit": "1-lane dependent load (W <= 32 KiB L1d)",
+            "ns_1t": round(5.0 / ghz_1t, 3),
+            "ns_10t": round(5.0 / ghz_10t, 3),
+            "source": "Skylake 5-cycle L1d load-to-use (bench/moonshot/calibration.json) at 5.294/4.881 GHz",
+            "confidence": "MEDIUM",
+        },
+        "rand_hop_l2_128k": {
+            "unit": "1-lane dependent load (W = 128 KiB L2)",
+            "ns_1t": round(l3_ns(1, "ns_128k"), 3),
+            "ns_10t": round(l3_ns(10, "ns_128k"), 3),
+            "source": "origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 128 KiB, k=1 and k=10)",
+            "confidence": "HIGH",
+        },
+        "rand_hop_l3_1m": {
+            "unit": "1-lane dependent load (W = 1 MiB L3)",
+            "ns_1t": round(l3_ns(1, "ns_1m"), 3),
+            "ns_10t": round(l3_ns(10, "ns_1m"), 3),
+            "source": "origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 1 MiB, k=1 and k=10)",
+            "confidence": "HIGH",
+        },
+        "rand_hop_l3_2m": {
+            "unit": "1-lane dependent load (W = 2 MiB L3)",
+            "ns_1t": round(l3_ns(1, "ns_2m"), 3),
+            "ns_10t": round(l3_ns(10, "ns_2m"), 3),
+            "source": "origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 2 MiB, k=1 and k=10)",
+            "confidence": "HIGH",
+        },
+        "rand_hop_l3_4m": {
+            "unit": "1-lane dependent load (W = 4 MiB L3)",
+            "ns_1t": round(l3_ns(1, "ns_4m"), 3),
+            "ns_10t": round(l3_ns(10, "ns_4m"), 3),
+            "source": "origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 4 MiB, k=1 and k=10)",
+            "confidence": "HIGH",
+        },
+        "rand_hop_dram_64m": {
+            "unit": "1-lane dependent load (W = 64 MiB DRAM)",
+            "ns_1t": round(l3_ns(1, "ns_64m"), 3),
+            "ns_10t": round(l3_ns(10, "ns_64m"), 3),
+            "source": "origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 64 MiB); i9-bw-budget chase1 81.0 ns",
+            "confidence": "HIGH",
+        },
+        "rand_hop_dram_4lane": {
+            "unit": "4-lane DRAM line chase (64 B)",
+            "ns_1t": 21.55,
+            "ns_10t": 46.55,
+            "source": "origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: chase4 2.97 GB/s 1T, 13.75 GB/s 10T",
+            "confidence": "HIGH",
+        },
+        "rand_hop_mlp_open_l1": {
+            "unit": "Open 8-lane interleaved hop (L1 hit <= 32 KiB)",
+            "ns_1t": 0.60,
+            "ns_10t": 0.67,
+            "source": "Decomposed from stage-counters-i9 chase_or_walk 21-run median + footprint-233.tsv L1/L2/L3 split",
+            "confidence": "HIGH",
+        },
+        "rand_hop_mlp_open_l2": {
+            "unit": "Open 8-lane interleaved hop (L2 hit 32..256 KiB)",
+            "ns_1t": 1.15,
+            "ns_10t": 1.33,
+            "source": "Decomposed from stage-counters-i9 chase_or_walk + m2 L2 latency / ~3.15 effective MLP lanes",
+            "confidence": "HIGH",
+        },
+        "rand_hop_mlp_open_l3": {
+            "unit": "Open 8-lane interleaved hop (L2 miss -> L3 > 256 KiB)",
+            "ns_1t": 4.05,
+            "ns_10t": 4.45,
+            "source": "Decomposed from stage-counters-i9 chase_or_walk + m2 L3 latency / ~3.15 effective MLP lanes",
+            "confidence": "HIGH",
+        },
+        "word_copy_le16": {
+            "unit": "short word emission (<= 16 B inline copy + slot lookup)",
+            "ns_1t": 0.48,
+            "ns_10t": 0.52,
+            "source": "Decomposed from stage-counters-i9 spelling & #3733 T0/T5 minus long_spells; llvm-mca 1.85 cyc RThroughput",
+            "confidence": "HIGH",
+        },
+        "word_copy_long_exit": {
+            "unit": "LONG word emission (> 16 B branch/lookup + copy, mean 99.8 B)",
+            "ns_1t": round(m3_1t_long, 2),
+            "ns_10t": round(m3_10t_long, 2),
+            "source": "distillate-i9 m3 3-term OLS (R2=0.9883 1T, R2=0.9838 10T) in i9-prices.json",
+            "confidence": "HIGH",
+        },
+        "word_copy_chunk32_byte": {
+            "unit": "byte (32B AVX2 unaligned chunk copy in hot L1/L2 spelling)",
+            "ns_1t": 0.015,
+            "ns_10t": 0.017,
+            "source": "llvm-mca copy_long_avx2 + L2/L3 latency; cross-checked by v4d/top-3gram i9 E (11.14 ms / 104.4 MB)",
+            "confidence": "MEDIUM",
+        },
+        "word_copy_le32_avx2": {
+            "unit": "32B inline slot copy (1x AVX2 vmovdqu; SSE2=0.85 ns 1T)",
+            "ns_1t": 0.66,
+            "ns_1t_sse2": 0.85,
+            "ns_10t": 0.72,
+            "source": "Measured in research/atlas-pricing/search-harness inline_width_kernel (233 blocks, 15 rounds): +0.18 ns/word over le16 in AVX2 (50% 64B store splits + 2.15x dict L1d misses)",
+            "confidence": "MEDIUM",
+        },
+        "word_copy_le64_avx2": {
+            "unit": "64B inline slot copy (2x AVX2 vmovdqu; SSE2=1.35 ns 1T)",
+            "ns_1t": 0.90,
+            "ns_1t_sse2": 1.35,
+            "ns_10t": 1.02,
+            "source": "Measured in research/atlas-pricing/search-harness inline_width_kernel (233 blocks, 15 rounds): +0.42 ns/word over le16 in AVX2 (100% 64B store splits + 9.4x dict L1d misses)",
+            "confidence": "MEDIUM",
+        },
+        "elim_step_l2_prod": {
+            "unit": "L2 WordIET.step link update + branch (excl. put)",
+            "ns_1t": round(kb["default:elim-chain:A"]["ns_per_unit"]["median"] * 0.593, 2),
+            "ns_10t": round(kb["default:elim-chain:A"]["ns_per_unit"]["median"] * 0.593 * (ghz_1t / ghz_10t), 2),
+            "source": "#3733 kernel bench A (9.617 ns/step total) decomposed via cost-map steps/puts split (59.3% step, 40.7% put)",
+            "confidence": "HIGH",
+        },
+        "elim_step_l2_v6": {
+            "unit": "L2 WordIET.step reg-hoist V6 (excl. put)",
+            "ns_1t": round(kb["default:elim-chain:V6"]["ns_per_unit"]["median"] * 0.591, 2),
+            "ns_10t": round(kb["default:elim-chain:V6"]["ns_per_unit"]["median"] * 0.591 * (ghz_1t / ghz_10t), 2),
+            "source": "#3733 kernel bench V6 (7.026 ns/step total; BM11 reaches 6.36 ns/step)",
+            "confidence": "HIGH",
+        },
+        "elim_step_l3_v4d": {
+            "unit": "L3 WordIET.step in 24B/node 1.56 MiB arena (top-3gram v4d)",
+            "ns_1t": 9.39,
+            "ns_10t": 18.00,
+            "source": "wavefront-column-runs/run-20261207T015325Z (data/i9/): v4d prop 160.89 ms x 70% / 12.00M steps (1T); 10T scaled by m2 2 MiB L3 contention",
+            "confidence": "HIGH",
+        },
+        "put_inline_le16": {
+            "unit": "non-empty FlatSlice::put concat (<= 16 B inline)",
+            "ns_1t": 5.13,
+            "ns_10t": 5.55,
+            "source": "#3733 kernel bench A + cost-map VM regression (11.5 ns/put x 0.446 i9/VM)",
+            "confidence": "HIGH",
+        },
+        "put_cold_gt16": {
+            "unit": "cold FlatSlice::put (> 16 B out-of-line tape concat)",
+            "ns_1t": 12.50,
+            "ns_10t": 13.80,
+            "source": "#3733 B->V1 cold-outlining delta (-3.27 ms) + cost-map put_bytes slope",
+            "confidence": "MEDIUM",
+        },
+        "put_byte": {
+            "unit": "byte copied to flat word tape during elimination",
+            "ns_1t": 0.085,
+            "ns_10t": 0.095,
+            "source": "cost-map VM elimination regression (0.187 ns/put_byte) x 0.446 i9/VM ratio",
+            "confidence": "MEDIUM",
+        },
+        "elim_construct_strip": {
+            "unit": "thick strip arena init",
+            "ns_1t": round(s1["induction"]["ms_x4"]["median"] * 0.1844 * 1e6 / (c1["strips"] * 4.0), 3),
+            "ns_10t": round(s10s["induction"]["ms_x4"]["median"] * 0.1844 * 1e6 / (c1["strips"] * 4.0), 3),
+            "source": "stage-counters-i9 induction x 18.44% elim_construct share / strips (#3759 Table 1.1)",
+            "confidence": "HIGH",
+        },
+        "elim_seal_band": {
+            "unit": "surviving band sealed out of elimination arena",
+            "ns_1t": 8.60,
+            "ns_10t": 9.30,
+            "source": "cost-map VM elim_seal regression (20.0 ns/band, R2=0.986) x 0.43 i9/VM, cross-checked against #3759 elim_seal",
+            "confidence": "MEDIUM",
+        },
+        "elim_seal_long_band": {
+            "unit": "long band (> 16 B) copy surcharge in elim_seal",
+            "ns_1t": 17.00,
+            "ns_10t": 18.50,
+            "source": "cost-map VM elim_seal regression (39.6 ns/long_band, R2=0.986) x 0.43 i9/VM",
+            "confidence": "MEDIUM",
+        },
+        "wire_row": {
+            "unit": "retained row wired into links/codes table",
+            "ns_1t": 0.185,
+            "ns_10t": 0.214,
+            "source": "stage-counters-i9 wiring decomposed via cost-map m+bands OLS (R2=0.9843)",
+            "confidence": "HIGH",
+        },
+        "wire_band": {
+            "unit": "band dispatch + branch misprediction in wiring",
+            "ns_1t": 7.50,
+            "ns_10t": 8.65,
+            "source": "stage-counters-i9 wiring (42% BadSpec, 12.5% BrMiss) decomposed via cost-map m+bands OLS",
+            "confidence": "HIGH",
+        },
+        "interval_isect": {
+            "unit": "L-order thin-run vs dst-band interval intersection + pair count",
+            "ns_1t": 6.40,
+            "ns_10t": 7.40,
+            "source": "BandBipartite v2_B2/v2_B4 (7.184M isect, 100-133 ms Haswell VM) x 0.417 i9/Haswell-VM",
+            "confidence": "MEDIUM",
+        },
+        "rank_wavefront_op": {
+            "unit": "BWT wavelet/bitvector rank + F-band shift (native POPCNT; base=5.05 ns 1T)",
+            "ns_1t": 3.70,
+            "ns_1t_no_popcnt": 5.05,
+            "ns_10t": 5.20,
+            "source": "wavefront-column-runs/run-20261207T015325Z (data/i9/): wf1 166.5 ms nat / 214.2 ms base / 44.6M ops",
+            "confidence": "HIGH",
+        },
+        "hash_intern_word": {
+            "unit": "word DAG materialisation + hash-table interning",
+            "ns_1t": 65.00,
+            "ns_10t": 75.00,
+            "source": "wavefront-column-runs/run-20261207T015325Z (data/i9/): v4d mat (~48.3 ms / 741.5k bands)",
+            "confidence": "MEDIUM",
+        },
+        "radix_pass_4b": {
+            "unit": "one 8-to-11-bit counting/radix scatter pass over 4B records (L2/L3)",
+            "ns_1t": 2.10,
+            "ns_10t": 2.90,
+            "source": "sort-gather-vs-chase sort-floor + BandBipartite bsort scaled to i9",
+            "confidence": "MEDIUM",
+        },
+        "radix_pass_8b": {
+            "unit": "one 8-to-11-bit counting/radix scatter pass over 8B records (L2/L3)",
+            "ns_1t": 2.85,
+            "ns_10t": 4.10,
+            "source": "sort-gather-vs-chase sort-floor (12.19 ns/elem at m=116k) scaled to i9 / 2 passes",
+            "confidence": "MEDIUM",
+        },
+        "conjugate_row_4b_l3": {
+            "unit": "row conjugation new_edges[sigma[i]] = code | sigma[next[i]] (456 KiB gather+scatter)",
+            "ns_1t": 4.20,
+            "ns_10t": 6.10,
+            "source": "Measured in research/atlas-pricing/search-harness across 233 Open blocks (247-348 ms VM x 0.45 i9/VM)",
+            "confidence": "MEDIUM",
+        },
+        "direct_bigram_contract_row": {
+            "unit": "post-wiring direct literal-bigram contract+compact pass per retained row (is_elim + new_id + compact)",
+            "ns_1t": 4.01,
+            "ns_10t": 4.46,
+            "source": "Measured in rank3_row_search.rs across 233 Open blocks (277.6 ms VM for Max-Cut A->B, scaled via matched 8L-chase VM/i9 ratio 0.384x 1T / 0.427x 10T)",
+            "confidence": "MEDIUM",
+        },
+        "fbucket_1hop_wire_row_k10": {
+            "unit": "extra scalar super-interval F-bucket 1-hop skip wiring surcharge per retained row (K=10 peak -12.5% m)",
+            "ns_1t": 3.49,
+            "ns_10t": 4.05,
+            "source": "Measured in fbucket_1hop_kernel.rs across 233 Open blocks (+316.4 ms VM over 35.3 ms AVX2 wire_baseline, scaled via matched wire VM/i9 ratio 0.293x 1T / 0.340x 10T)",
+            "confidence": "MEDIUM",
+        },
+        "branch_miss": {
+            "unit": "one mispredicted branch pipeline flush",
+            "ns_1t": 3.36,
+            "ns_10t": 3.65,
+            "source": "origin/evidence:bench-branch-misprediction-i9 (P6->PB6: -726.7k misses saved -2.44 ms)",
+            "confidence": "HIGH",
+        },
+        "huff_sym": {
+            "unit": "Huffman symbol decoded",
+            "ns_1t": round(s1["huffman_scan"]["ns_per_unit"]["median"], 4),
+            "ns_10t": round(s10s["huffman_scan"]["ns_per_unit"]["median"], 4),
+            "source": "stage-counters-i9 huffman_scan 21-run median (#3759 Table 1.1)",
+            "confidence": "HIGH",
+        },
+        "mtf_run": {
+            "unit": "MTF+RLE2 run decoded",
+            "ns_1t": round(s1["mtf_rle2"]["ns_per_unit"]["median"], 4),
+            "ns_10t": round(s10s["mtf_rle2"]["ns_per_unit"]["median"], 4),
+            "source": "stage-counters-i9 mtf_rle2 21-run median (#3759 Table 1.1)",
+            "confidence": "HIGH",
+        },
+        "pass1_thin_run": {
+            "unit": "thin run processed in pass1 (AVX2 Slot8 OutQ push)",
+            "ns_1t": 0.80,
+            "ns_10t": 0.86,
+            "source": "hot-loop-chain-pass1 (4.2 cyc/iter = 0.793 ns at 5.294 GHz) + stage-counters-i9 pass1",
+            "confidence": "HIGH",
+        },
+        "pass1_thick_strip": {
+            "unit": "thick strip call boundary + recording in pass1",
+            "ns_1t": 11.20,
+            "ns_10t": 12.10,
+            "source": "stage-counters-i9 pass1 minus thin runs & out.resize floor / 755k strips",
+            "confidence": "MEDIUM",
+        },
+        "pass1_out_zero_byte": {
+            "unit": "byte zeroed in pass1 out.resize(n+16, 0)",
+            "ns_1t": 0.045,
+            "ns_10t": 0.045,
+            "source": "cost-map pass1 constant floor (~40 us/blk i9 = 9.4 ms / 209.7 MB)",
+            "confidence": "MEDIUM",
+        },
+        "settle_l1_byte": {
+            "unit": "byte settled by L1-tiled fused RLE1+CRC (spell_settle)",
+            "ns_1t": 0.088,
+            "ns_10t": 0.095,
+            "source": "stage-counters-i9 10t_stream spell_settle minus spelling / 209.7 MB",
+            "confidence": "HIGH",
+        },
+        "rle1_unfused_byte": {
+            "unit": "byte expanded by separate L3/DRAM RLE1 pass (1T direct)",
+            "ns_1t": round(s1["rle1"]["ns_per_unit"]["median"], 4),
+            "ns_10t": 0.250,
+            "source": "stage-counters-i9 1t rle1 21-run median (#3759 Table 1.1)",
+            "confidence": "HIGH",
+        },
+        "crc_unfused_byte": {
+            "unit": "byte checksummed by separate L3/DRAM CRC-32 pass (1T direct)",
+            "ns_1t": round(s1["crc"]["ns_per_unit"]["median"], 4),
+            "ns_10t": round(s10d["crc"]["ns_per_unit"]["median"], 4),
+            "source": "stage-counters-i9 1t / 10t_direct crc 21-run median (#3759 Table 1.1)",
+            "confidence": "HIGH",
+        },
+    }
+
+
 def main() -> None:
     c1, c4, open_rows = load_counts()
     sc = extract_stage_counters(c4)
@@ -851,6 +1219,7 @@ def main() -> None:
     m3 = extract_m3(c1, open_rows)
     v6 = extract_v6_in_context(c1)
     floors = build_floors_and_headroom(c1, c4, sc, kb, v6)
+    atlas_prims = extract_atlas_primitives(c1, sc, kb, m3, floors)
 
     prices_doc = {
         "counts_x1": c1,
@@ -859,6 +1228,7 @@ def main() -> None:
         "kernel_bench_i9": kb,
         "distillate_m3_i9": m3,
         "v6_in_context": v6,
+        "atlas_primitives": atlas_prims,
     }
     (RES / "i9-prices.json").write_text(json.dumps(prices_doc, indent=2) + "\n")
     (RES / "i9-floors.json").write_text(json.dumps(floors, indent=2) + "\n")
