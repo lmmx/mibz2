@@ -86,28 +86,26 @@ def discover_pmu(repo_root: Path) -> dict:
 
 
 def _perf_event_spec(pdef: dict) -> tuple[str, list[tuple[str, str]]]:
-    """Build perf stat -e spec and ordered (pmu_name, logical_name, perf_event) mapping."""
+    """Build perf stat -e spec and ordered (perf_event, logical_label) mapping."""
     specs = []
     mapping = []
-    for pmu_name, evs in pdef.get("per_pmu", {}).items():
+    for _pmu_name, evs in pdef.get("per_pmu", {}).items():
         ev_list = [e["perf_event"] for e in evs]
         if ev_list and ev_list[0].endswith("/slots/"):
             specs.append("{" + ",".join(ev_list) + "}")
         else:
             specs.extend(ev_list)
         for e in evs:
-            mapping.append((e["perf_event"], e["name"]))
+            mapping.append((e["perf_event"], e.get("label") or e["name"]))
     return ",".join(specs), mapping
 
 
 def parse_perf_csv(csv_text: str, mapping: list[tuple[str, str]]) -> dict[str, float]:
-    """Parse `perf stat -x,` output into {logical_event_name: value}."""
-    # Map perf event names (both exact and stripped of modifiers) to logical names.
+    """Parse `perf stat -x,` output into {logical_event_label: value}."""
     by_event: dict[str, str] = {}
     for perf_ev, logical in mapping:
         by_event[perf_ev] = logical
         by_event[perf_ev.rstrip(":u").rstrip(":k")] = logical
-        # e.g. cpu/cycles/ -> cycles
         if "/" in perf_ev:
             inner = perf_ev.split("/", 1)[1].rsplit("/", 1)[0]
             by_event.setdefault(inner, logical)
@@ -129,7 +127,6 @@ def parse_perf_csv(csv_text: str, mapping: list[tuple[str, str]]) -> dict[str, f
             continue
         logical = by_event.get(ev_name)
         if logical is None:
-            # Strip :u / :k suffix
             base = ev_name.split(":", 1)[0]
             logical = by_event.get(base)
         if logical is None and "/" in ev_name:
@@ -162,25 +159,24 @@ def compute_metrics(
         "backend_pct": None,
     }
     if topdown_mode == "sysfs_skl":
-        clk_a = raw_medians.get("td_l1a.clk_thread") or raw_medians.get("clk_thread") or 0.0
-        clk_b = raw_medians.get("td_l1b.clk_thread") or clk_a
-        ret_uops = raw_medians.get("uops_retire_slots")
-        iss_uops = raw_medians.get("uops_issued")
-        rec_cyc = raw_medians.get("recovery_cycles")
-        fe_uops = raw_medians.get("fe_not_delivered")
-        if clk_a > 0 and ret_uops is not None and iss_uops is not None and rec_cyc is not None:
-            slots_a = 4.0 * clk_a
-            ret = ret_uops / slots_a
-            bad = (iss_uops - ret_uops + 4.0 * rec_cyc) / slots_a
+        # Single active thread with idle SMT sibling (stage-counters-i9/readback/rescore_smt.py):
+        # perf stat applies the kernel's sysfs scale=2.0 to topdown-total-slots and
+        # topdown-recovery-bubbles, so sa = 2 * THREAD_ANY and true single-thread slots = 2 * sa.
+        sa = raw_medians.get("td_l1a:topdown_total_slots", 0.0)
+        sb = raw_medians.get("td_l1b:topdown_total_slots", 0.0)
+        if sa > 0 and sb > 0:
+            ret = raw_medians.get("td_l1a:topdown_slots_retired", 0.0) / (2.0 * sa)
+            fe = raw_medians.get("td_l1a:topdown_fetch_bubbles", 0.0) / (2.0 * sa)
+            iss = raw_medians.get("td_l1b:topdown_slots_issued", 0.0) / (2.0 * sb)
+            rec = raw_medians.get("td_l1b:topdown_recovery_bubbles", 0.0) / sb
+            bs = iss - ret + rec
+            be = 1.0 - ret - fe - bs
             topdown["retiring_pct"] = round(100.0 * ret, 2)
-            topdown["bad_spec_pct"] = round(100.0 * bad, 2)
-            if clk_b > 0 and fe_uops is not None:
-                fe = fe_uops / (4.0 * clk_b)
-                be = 1.0 - (ret + bad + fe)
-                topdown["frontend_pct"] = round(100.0 * fe, 2)
-                topdown["backend_pct"] = round(100.0 * be, 2)
+            topdown["bad_spec_pct"] = round(100.0 * bs, 2)
+            topdown["frontend_pct"] = round(100.0 * fe, 2)
+            topdown["backend_pct"] = round(100.0 * be, 2)
     elif topdown_mode == "topdown_slots":
-        slots = raw_medians.get("slots", 0.0)
+        slots = raw_medians.get("td_l1:slots") or raw_medians.get("slots", 0.0)
         if slots > 0:
             for key, ev in (
                 ("retiring_pct", "topdown_retiring"),
@@ -188,8 +184,9 @@ def compute_metrics(
                 ("frontend_pct", "topdown_fe_bound"),
                 ("backend_pct", "topdown_be_bound"),
             ):
-                if ev in raw_medians:
-                    topdown[key] = round(100.0 * raw_medians[ev] / slots, 2)
+                val = raw_medians.get(f"td_l1:{ev}", raw_medians.get(ev))
+                if val is not None:
+                    topdown[key] = round(100.0 * val / slots, 2)
 
     return {
         "cycles": round(cycles, 1) if cycles > 0 else None,
@@ -226,8 +223,9 @@ def measure_variant_counters(
 
     topdown_mode = "none"
     for pmu in pmu_plan.get("pmus", []):
-        if pmu.get("topdown") and pmu["topdown"] != "none":
-            topdown_mode = pmu["topdown"]
+        mode = pmu.get("topdown_mode") or pmu.get("topdown")
+        if mode and mode != "none":
+            topdown_mode = mode
             break
 
     pin = _pin_prefix(pin_cpu)
@@ -291,8 +289,7 @@ def measure_variant_counters(
             for k, vals in per_ev_samples.items():
                 med = statistics.median(vals)
                 raw_medians[k] = med
-                if k == "clk_thread":
-                    raw_medians[f"{pname}.clk_thread"] = med
+                raw_medians[f"{pname}:{k}"] = med
 
     metrics = compute_metrics(raw_medians, inner_rounds, topdown_mode)
     metrics["available"] = True

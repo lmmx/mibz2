@@ -93,30 +93,38 @@ class TestParsers(unittest.TestCase):
 
 class TestCounters(unittest.TestCase):
     def test_parse_perf_csv_and_skl_topdown(self):
+        pdef = {
+            "name": "core",
+            "per_pmu": {
+                "cpu": [
+                    {"label": "cycles", "perf_event": "cpu/cpu-cycles/"},
+                    {"label": "instructions", "perf_event": "cpu/instructions/"},
+                    {"label": "branches", "perf_event": "cpu/branch-instructions/"},
+                    {"label": "branch_misses", "perf_event": "cpu/branch-misses/"},
+                ]
+            },
+        }
+        spec, mapping = kb_counters._perf_event_spec(pdef)
+        self.assertIn("cpu/cpu-cycles/", spec)
         csv_text = (
-            "1000000000,,cpu/cycles/,1000000,100.00,,\n"
+            "1000000000,,cpu/cpu-cycles/,1000000,100.00,,\n"
             "2500000000,,cpu/instructions/,1000000,100.00,,\n"
-            "200000000,,cpu/branches/,1000000,100.00,,\n"
+            "200000000,,cpu/branch-instructions/,1000000,100.00,,\n"
             "4000000,,cpu/branch-misses/,1000000,100.00,,\n"
         )
-        mapping = [
-            ("cpu/cycles/", "cycles"),
-            ("cpu/instructions/", "instructions"),
-            ("cpu/branches/", "branches"),
-            ("cpu/branch-misses/", "branch_misses"),
-        ]
         parsed = kb_counters.parse_perf_csv(csv_text, mapping)
         self.assertEqual(parsed["cycles"], 1e9)
         self.assertEqual(parsed["instructions"], 2.5e9)
 
+        # Single active thread with idle SMT sibling (sysfs scale=2.0 -> 2*sa = 4e9 total slots)
         raw = {
             **parsed,
-            "td_l1a.clk_thread": 1e9,
-            "td_l1b.clk_thread": 1e9,
-            "uops_retire_slots": 2.0e9,  # 50% of 4e9 slots
-            "uops_issued": 2.4e9,
-            "recovery_cycles": 0.1e9,  # bad_spec = (0.4e9 + 0.4e9) / 4e9 = 20%
-            "fe_not_delivered": 0.4e9,  # 10% -> backend = 20%
+            "td_l1a:topdown_total_slots": 2.0e9,
+            "td_l1b:topdown_total_slots": 2.0e9,
+            "td_l1a:topdown_slots_retired": 2.0e9,  # 2e9 / 4e9 = 50%
+            "td_l1a:topdown_fetch_bubbles": 0.4e9,  # 0.4e9 / 4e9 = 10%
+            "td_l1b:topdown_slots_issued": 2.4e9,   # 2.4e9 / 4e9 = 60%
+            "td_l1b:topdown_recovery_bubbles": 0.2e9,  # 0.2e9 / 2e9 = 10% -> bs = 60-50+10 = 20%, be = 20%
         }
         m = kb_counters.compute_metrics(raw, inner_rounds=5, topdown_mode="sysfs_skl")
         self.assertAlmostEqual(m["cycles"], 2e8)
