@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "whole-output-provisioning",
+  "investigation_budget_seconds": 1800,
+  "roles": {
+    "candidate": "1f2f51c8a3055626c91875cf3338474e0a86cfe6",
+    "baseline": "19dc3bc561695b0b277dd36375bcac97c47a300a"
+  },
+  "note": "Controlled physical i9 comparison of worker-side batched 4 KiB MADV_POPULATE_WRITE inside Work::Finish (gated at shape.capacity >= 16 MiB, zero extra threads, zero over-faulting, zero THP compaction hazard) against unmodified shipped decode_parallel on the direct contiguous route (0.5.33). Unpinned i9, 10T, Wikidata repeated 4x in-memory (838,800,784 B) plus text-x8, text and random guards. One staged release ab binary from the exact pin, SHA-256 checked on every call. Records API latency, consumed wall, CPU, user_s, sys_s, minflt, majflt, RSS/VmHWM, VmPeak, live AnonHugePages, THP policy, mpw_min_cap and used_direct (required true on the primary cell). Frozen rule in research/whole-output-provisioning/README.md. Verify i9/score.py --carry PIN before dispatch and i9/score.py BUNDLE PIN after final receipt. Mechanism diagnostic only; no adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "direct-plain@research/whole-output-provisioning/i9/child.sh",
+      "direct-worker-mpw@research/whole-output-provisioning/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/whole-output-provisioning/i9/child.sh": "cb01b15cf567cb46171b6ffa4b31a14d5d4addc08a684627fc54ab6357fa28bc"
+    }
+  }
+}

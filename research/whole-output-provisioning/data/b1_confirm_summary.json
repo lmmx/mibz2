@@ -1,0 +1,306 @@
+{
+  "default/W4/wikidata-x4": {
+    "b0_api_ms_med": 1015.53,
+    "b1_api_ms_med": 966.4,
+    "b0_sys_ms_med": 468.0,
+    "b1_sys_ms_med": 332.0,
+    "b0_user_ms_med": 2683.2,
+    "b1_user_ms_med": 2661.7,
+    "b0_hwm_mib_med": 870.9,
+    "b1_hwm_mib_med": 870.9,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 0.9553,
+      "ci_lo": 0.9214,
+      "ci_hi": 0.9904,
+      "wins": 6
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 0.9666,
+      "ci_lo": 0.9391,
+      "ci_hi": 0.9949,
+      "wins": 6
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9447,
+      "ci_lo": 0.922,
+      "ci_hi": 0.9679,
+      "wins": 7
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.6733,
+      "ci_lo": 0.5602,
+      "ci_hi": 0.8092,
+      "wins": 7
+    }
+  },
+  "default/W2/wikidata-x4": {
+    "b0_api_ms_med": 1441.48,
+    "b1_api_ms_med": 1341.73,
+    "b0_sys_ms_med": 565.3,
+    "b1_sys_ms_med": 449.8,
+    "b0_user_ms_med": 2457.9,
+    "b1_user_ms_med": 2355.4,
+    "b0_hwm_mib_med": 858.2,
+    "b1_hwm_mib_med": 858.0,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 0.917,
+      "ci_lo": 0.8903,
+      "ci_hi": 0.9446,
+      "wins": 7
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 0.9209,
+      "ci_lo": 0.9015,
+      "ci_hi": 0.9408,
+      "wins": 7
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9321,
+      "ci_lo": 0.9183,
+      "ci_hi": 0.9462,
+      "wins": 7
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.8117,
+      "ci_lo": 0.7604,
+      "ci_hi": 0.8664,
+      "wins": 7
+    }
+  },
+  "default/W4/text-x8": {
+    "b0_api_ms_med": 206.35,
+    "b1_api_ms_med": 217.61,
+    "b0_sys_ms_med": 83.1,
+    "b1_sys_ms_med": 74.7,
+    "b0_user_ms_med": 510.7,
+    "b1_user_ms_med": 518.3,
+    "b0_hwm_mib_med": 112.6,
+    "b1_hwm_mib_med": 111.8,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 1.0293,
+      "ci_lo": 0.9379,
+      "ci_hi": 1.1297,
+      "wins": 3
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 1.0282,
+      "ci_lo": 0.9426,
+      "ci_hi": 1.1216,
+      "wins": 2
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 1.0084,
+      "ci_lo": 0.9515,
+      "ci_hi": 1.0687,
+      "wins": 3
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.9553,
+      "ci_lo": 0.7622,
+      "ci_hi": 1.1974,
+      "wins": 4
+    }
+  },
+  "default/W4/random": {
+    "b0_api_ms_med": 32.69,
+    "b1_api_ms_med": 32.4,
+    "b0_sys_ms_med": 13.7,
+    "b1_sys_ms_med": 16.9,
+    "b0_user_ms_med": 56.2,
+    "b1_user_ms_med": 49.3,
+    "b0_hwm_mib_med": 22.2,
+    "b1_hwm_mib_med": 22.2,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 1.0073,
+      "ci_lo": 0.9245,
+      "ci_hi": 1.0974,
+      "wins": 3
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 1.007,
+      "ci_lo": 0.9251,
+      "ci_hi": 1.0962,
+      "wins": 3
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9935,
+      "ci_lo": 0.9618,
+      "ci_hi": 1.0263,
+      "wins": 4
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 1.1541,
+      "ci_lo": 0.6283,
+      "ci_hi": 2.1198,
+      "wins": 2
+    }
+  },
+  "jcc32/W4/wikidata-x4": {
+    "b0_api_ms_med": 985.55,
+    "b1_api_ms_med": 926.41,
+    "b0_sys_ms_med": 476.3,
+    "b1_sys_ms_med": 305.3,
+    "b0_user_ms_med": 2582.4,
+    "b1_user_ms_med": 2504.2,
+    "b0_hwm_mib_med": 871.0,
+    "b1_hwm_mib_med": 871.0,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 0.8931,
+      "ci_lo": 0.8225,
+      "ci_hi": 0.9698,
+      "wins": 7
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 0.9147,
+      "ci_lo": 0.8507,
+      "ci_hi": 0.9834,
+      "wins": 7
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9181,
+      "ci_lo": 0.8926,
+      "ci_hi": 0.9443,
+      "wins": 7
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.6858,
+      "ci_lo": 0.5642,
+      "ci_hi": 0.8337,
+      "wins": 7
+    }
+  },
+  "jcc32/W2/wikidata-x4": {
+    "b0_api_ms_med": 1358.38,
+    "b1_api_ms_med": 1280.36,
+    "b0_sys_ms_med": 547.0,
+    "b1_sys_ms_med": 450.0,
+    "b0_user_ms_med": 2347.1,
+    "b1_user_ms_med": 2251.0,
+    "b0_hwm_mib_med": 858.0,
+    "b1_hwm_mib_med": 858.7,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 0.9362,
+      "ci_lo": 0.9063,
+      "ci_hi": 0.9671,
+      "wins": 7
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 0.941,
+      "ci_lo": 0.9134,
+      "ci_hi": 0.9694,
+      "wins": 7
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9329,
+      "ci_lo": 0.908,
+      "ci_hi": 0.9586,
+      "wins": 7
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.8129,
+      "ci_lo": 0.7345,
+      "ci_hi": 0.8998,
+      "wins": 7
+    }
+  },
+  "jcc32/W4/text-x8": {
+    "b0_api_ms_med": 193.57,
+    "b1_api_ms_med": 196.51,
+    "b0_sys_ms_med": 67.9,
+    "b1_sys_ms_med": 82.5,
+    "b0_user_ms_med": 491.3,
+    "b1_user_ms_med": 477.9,
+    "b0_hwm_mib_med": 112.8,
+    "b1_hwm_mib_med": 113.2,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 1.0078,
+      "ci_lo": 0.9442,
+      "ci_hi": 1.0757,
+      "wins": 4
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 1.0069,
+      "ci_lo": 0.9486,
+      "ci_hi": 1.0688,
+      "wins": 4
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 0.9949,
+      "ci_lo": 0.9441,
+      "ci_hi": 1.0485,
+      "wins": 6
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 1.1051,
+      "ci_lo": 0.8713,
+      "ci_hi": 1.4017,
+      "wins": 3
+    }
+  },
+  "jcc32/W4/random": {
+    "b0_api_ms_med": 35.15,
+    "b1_api_ms_med": 35.37,
+    "b0_sys_ms_med": 21.2,
+    "b1_sys_ms_med": 19.9,
+    "b0_user_ms_med": 42.4,
+    "b1_user_ms_med": 46.8,
+    "b0_hwm_mib_med": 22.3,
+    "b1_hwm_mib_med": 22.3,
+    "api_ratio": {
+      "n": 7,
+      "gmean": 1.018,
+      "ci_lo": 0.9859,
+      "ci_hi": 1.0512,
+      "wins": 3
+    },
+    "wall_ratio": {
+      "n": 7,
+      "gmean": 1.0172,
+      "ci_lo": 0.9885,
+      "ci_hi": 1.0467,
+      "wins": 3
+    },
+    "cpu_ratio": {
+      "n": 7,
+      "gmean": 1.0234,
+      "ci_lo": 0.9917,
+      "ci_hi": 1.0561,
+      "wins": 1
+    },
+    "sys_ratio": {
+      "n": 7,
+      "gmean": 0.9674,
+      "ci_lo": 0.6667,
+      "ci_hi": 1.4036,
+      "wins": 4
+    }
+  }
+}
