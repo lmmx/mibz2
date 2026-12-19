@@ -7,4 +7,4 @@ expires = "2026-12-19T17:26:38+00:00"
 owned_paths = ["bench/coop_kernel_bench.py", "bench/test_coop_kernel_bench.py", "bench/cooperative/bench-i9-kernel-bench.json", "bench/kernel_bench/", "research/explorations/i9-kernel-bench/"]
 mechanisms = ["i9-kernel-bench"]
 base = "daf830c3d5a93fcfc34bc9b4cc82e18c3c0e54e6"
-released = false
+released = true
