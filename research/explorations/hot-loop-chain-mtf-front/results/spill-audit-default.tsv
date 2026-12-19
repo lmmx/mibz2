@@ -1,0 +1,12 @@
+arm	symbol	insns	frame	rsp_refs	calls	vpshufb	indexed_vpshufb
+A	front_screen::a::front_avx2_u8	798	1600	163	5	4	4
+V0	front_screen::variants::v::front::<0>	799	1600	163	5	4	4
+V1	front_screen::variants::v::front::<1>	791	1536	155	5	4	3
+V2	front_screen::variants::v::front::<2>	merged (identical body to another arm)
+V3	front_screen::variants::v::front::<4>	803	1600	157	5	2	2
+V3b	front_screen::variants::v::front::<8>	801	1600	157	5	2	2
+V4	front_screen::variants::v::front::<16>	917	2560	257	6	4	4
+V12	front_screen::variants::v::front::<3>	merged (identical body to another arm)
+V13	front_screen::variants::v::front::<5>	793	1536	155	5	2	1
+V123	front_screen::variants::v::front::<7>	merged (identical body to another arm)
+V1234	front_screen::variants::v::front::<23>	914	2560	256	6	2	1

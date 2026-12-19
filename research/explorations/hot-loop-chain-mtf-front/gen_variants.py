@@ -35,6 +35,13 @@ pub const BLENDV: u32 = 8;
 /// interleaved tables (a long run's 127-row records repeat a byte back to back)
 pub const DEFER: u32 = 16;
 
+/// Diagnostics, not candidates (not exact; attribution only): no count update; no record
+/// store; no list move (the symbol stands for the byte); return after Pass 1
+pub const D_NOCNT: u32 = 32;
+pub const D_NOREC: u32 = 64;
+pub const D_NOMOVE: u32 = 128;
+pub const D_P1ONLY: u32 = 256;
+
 /// An address the compiler cannot fold into an indexed operand
 #[inline(always)]
 fn opaque<T>(mut p: *const T) -> *const T {
@@ -75,9 +82,9 @@ static BSTEPS: [BStep; 32] = bsteps();
 
 # V4: count updates (emit and long) only without DEFER
 sub("\n                cnt[c as usize] += total as u32;\n",
-    "\n                if F & DEFER == 0 {\n                    cnt[c as usize] += total as u32;\n                }\n")
+    "\n                if F & (DEFER | D_NOCNT) == 0 {\n                    cnt[c as usize] += total as u32;\n                }\n")
 sub("\n            cnt[c as usize] += total as u32;\n",
-    "\n            if F & DEFER == 0 {\n                cnt[c as usize] += total as u32;\n            }\n")
+    "\n            if F & (DEFER | D_NOCNT) == 0 {\n                cnt[c as usize] += total as u32;\n            }\n")
 sub("    let n: u64 = cnt.iter().map(|&x| x as u64).sum();\n", """    if F & DEFER != 0 {
         // SAFETY: `out0..out` were all written above
         let recs = std::slice::from_raw_parts(out0, out.offset_from(out0) as usize);
@@ -152,6 +159,27 @@ sub("""                let t = steps.add(s - 1);
                 f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
                 f0 = nf0;
                 }
+""")
+sub("""                *(out as *mut u8) = total as u8;
+                *(out as *mut u8).add(1) = c as u8;
+                out = out.add(1);
+""", """                if F & D_NOREC == 0 {
+                    *(out as *mut u8) = total as u8;
+                    *(out as *mut u8).add(1) = c as u8;
+                    out = out.add(1);
+                }
+""")
+sub("""                if F & (BLEND | BLENDV) != 0 {
+                    // SAFETY: as STEPS""", """                if F & D_NOMOVE != 0 {
+                    f0 = _mm_cvtsi32_si128(s as i32);
+                } else if F & (BLEND | BLENDV) != 0 {
+                    // SAFETY: as STEPS""")
+sub("""    let end = m;
+""", """    let end = m;
+    if F & D_P1ONLY != 0 {
+        f.runs.clear();
+        return Some(0);
+    }
 """)
 open("front-screen/src/v.rs", "w").write(src)
 print("wrote front-screen/src/v.rs")

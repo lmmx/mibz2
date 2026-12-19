@@ -8,6 +8,8 @@
 //!   front-screen census DUMP
 //!   front-screen check DUMP ARMS
 //!   front-screen time DUMP ROUNDS ARMS      (A is always timed and is the ratio's base)
+//!   front-screen fuzz SEED ARMS N            (synthetic blocks, refusals included)
+//!   front-screen diag DUMP ROUNDS ARMS      (as time, without the exactness check: D* arms)
 use common::block::CompactSymbols;
 use common::Runs;
 use std::time::Instant;
@@ -103,6 +105,32 @@ fn census(blocks: &[Blk]) {
             prev = Some(i);
         }
     }
+    // runs (literal or opening) by total rows: consecutive records of one byte are one run
+    let (mut le127, mut le254, mut gt254, mut nruns) = (0u64, 0u64, 0u64, 0u64);
+    for blk in blocks {
+        unsafe { a::front_avx2_u8(&blk.b, &blk.bytes, &mut r) }.unwrap();
+        let mut i = 0;
+        while i < r.runs.len() {
+            let c = r.runs[i] >> 8;
+            let mut tot = 0u32;
+            while i < r.runs.len() && r.runs[i] >> 8 == c {
+                tot += (r.runs[i] & 0xff) as u32;
+                i += 1;
+            }
+            nruns += 1;
+            match tot {
+                0..=127 => le127 += 1,
+                128..=254 => le254 += 1,
+                _ => gt254 += 1,
+            }
+        }
+    }
+    println!(
+        "runs\t{nruns}\nruns_le127\t{le127}\t{:.4}\nruns_128_254\t{le254}\t{:.4}\nruns_gt254\t{gt254}\t{:.4}",
+        le127 as f64 / nruns as f64,
+        le254 as f64 / nruns as f64,
+        gt254 as f64 / nruns as f64
+    );
     println!("blocks\t{}", blocks.len());
     println!("symbols\t{syms}\nrun_symbols\t{runsyms}\nliterals\t{lits}\nrows\t{rows}");
     println!(
@@ -148,7 +176,7 @@ fn check(blocks: &[Blk], arms: &[(&'static str, Front)]) -> bool {
             rv.runs.extend((0..64).map(|x| x as u16 * 997));
             rv.counts = [0xdead; 256];
             let nv = unsafe { f(&blk.b, &blk.bytes, &mut rv) };
-            if na != nv || !ra.same(&rv) {
+            if na != nv || (na.is_some() && !ra.same(&rv)) {
                 if bad < 3 {
                     eprintln!("{name}: block {i} differs (A {na:?}, arm {nv:?})");
                 }
@@ -182,10 +210,10 @@ fn median(v: &mut [f64]) -> f64 {
     }
 }
 
-fn time(blocks: &[Blk], rounds: usize, arms: &[(&'static str, Front)]) {
+fn time(blocks: &[Blk], rounds: usize, arms: &[(&'static str, Front)], diag: bool) {
     let mut set: Vec<(&'static str, Front)> = vec![("A", a::front_avx2_u8 as Front)];
     set.extend(arms.iter().filter(|(n, _)| *n != "A").copied());
-    if !check(blocks, &set) {
+    if !diag && !check(blocks, &set) {
         panic!("an arm is not exact: no timing");
     }
     let lits: u64 = blocks
@@ -251,15 +279,71 @@ fn main() {
             && std::is_x86_feature_detected!("lzcnt")
             && std::is_x86_feature_detected!("popcnt")
     );
-    let blocks = load(&args[2]);
+    let blocks = if args[1] == "fuzz" { Vec::new() } else { load(&args[2]) };
     match args[1].as_str() {
         "census" => census(&blocks),
+        "fuzz" => {
+            // ARG2 is a seed, not a dump: synthetic blocks that exercise the refusals (long
+            // counts, max_len), far moves, long runs and word and tile edges
+            let mut x: u64 = args[2].parse().unwrap();
+            let mut rnd = move || {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                x
+            };
+            let n: usize = args[4].parse().unwrap();
+            let mut bl = Vec::new();
+            for _ in 0..n {
+                let m = 1 + (rnd() % 9000) as usize;
+                let mode = rnd() % 4;
+                let mut bytes = Vec::with_capacity(m);
+                while bytes.len() < m {
+                    let r = rnd() % 100;
+                    if r < 40 {
+                        // a count: 1..k run symbols, k rarely past 21
+                        let k = if rnd() % 4000 == 0 { 1 + rnd() % 26 } else if rnd() % 64 == 0 { 7 + rnd() % 4 } else { 1 + rnd() % 4 };
+                        for _ in 0..k {
+                            bytes.push((rnd() & 1) as u8);
+                        }
+                        // a literal after it (two counts in a row are one longer count)
+                        bytes.push(2 + (rnd() % 31) as u8);
+                    } else if r < 90 || mode == 0 {
+                        bytes.push(2 + (rnd() % 31) as u8);
+                    } else {
+                        bytes.push(33 + (rnd() % 223) as u8);
+                    }
+                }
+                bytes.truncate(m);
+                let mut s2u: [u8; 256] = std::array::from_fn(|i| i as u8);
+                for i in (1..256).rev() {
+                    s2u.swap(i, (rnd() % (i as u64 + 1)) as usize);
+                }
+                if mode == 3 {
+                    s2u[(rnd() % 256) as usize] = s2u[(rnd() % 256) as usize];
+                }
+                let max_len = if mode == 2 { (rnd() % (8 * m as u64 + 1)) as usize } else { 900_000 };
+                let eob = (2 + rnd() % 256) as u16;
+                bl.push(Blk { b: CompactSymbols { seq_to_unseq: s2u, eob, max_len }, bytes });
+            }
+            let mut none = 0;
+            let mut r = Runs::default();
+            for b in &bl {
+                none += unsafe { a::front_avx2_u8(&b.b, &b.bytes, &mut r) }.is_none() as usize;
+            }
+            println!("fuzz: {n} synthetic blocks, {none} refused by A");
+            if !check(&bl, &pick(&args[3])) {
+                std::process::exit(1)
+            }
+        }
         "check" => {
             if !check(&blocks, &pick(&args[3])) {
                 std::process::exit(1)
             }
         }
-        "time" => time(&blocks, args[3].parse().unwrap(), &pick(&args[4])),
+        "time" => time(&blocks, args[3].parse().unwrap(), &pick(&args[4]), false),
+        // attribution: arms that are not exact (D*) timed without the check
+        "diag" => time(&blocks, args[3].parse().unwrap(), &pick(&args[4]), true),
         _ => panic!("census|check|time"),
     }
 }

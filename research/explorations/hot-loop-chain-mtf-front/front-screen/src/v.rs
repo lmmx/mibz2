@@ -18,6 +18,13 @@ pub const BLENDV: u32 = 8;
 /// interleaved tables (a long run's 127-row records repeat a byte back to back)
 pub const DEFER: u32 = 16;
 
+/// Diagnostics, not candidates (not exact; attribution only): no count update; no record
+/// store; no list move (the symbol stands for the byte); return after Pass 1
+pub const D_NOCNT: u32 = 32;
+pub const D_NOREC: u32 = 64;
+pub const D_NOMOVE: u32 = 128;
+pub const D_P1ONLY: u32 = 256;
+
 /// An address the compiler cannot fold into an indexed operand
 #[inline(always)]
 fn opaque<T>(mut p: *const T) -> *const T {
@@ -267,6 +274,10 @@ pub unsafe fn front<const F: u32>(
     f.lit.set_len(wi + 2);
     f.one.set_len(wi + 2);
     let end = m;
+    if F & D_P1ONLY != 0 {
+        f.runs.clear();
+        return Some(0);
+    }
 
     // ---- Pass 2: 2-cycle 128-bit `(f0, f1)` `STEPS` and stack `[u32; 256]` counts ----
     let s2u = &b.seq_to_unseq;
@@ -306,7 +317,7 @@ pub unsafe fn front<const F: u32>(
                 return None;
             }
             slack -= more;
-            if F & DEFER == 0 {
+            if F & (DEFER | D_NOCNT) == 0 {
                 cnt[c as usize] += total as u32;
             }
             let mut left = total;
@@ -335,10 +346,12 @@ pub unsafe fn front<const F: u32>(
             } else {
                 // SAFETY: the literal's own record, within the `m` reserved for literals. Writing
                 // the two bytes separately avoids lengthening `c`'s register chain before store.
-                *(out as *mut u8) = total as u8;
-                *(out as *mut u8).add(1) = c as u8;
-                out = out.add(1);
-                if F & DEFER == 0 {
+                if F & D_NOREC == 0 {
+                    *(out as *mut u8) = total as u8;
+                    *(out as *mut u8).add(1) = c as u8;
+                    out = out.add(1);
+                }
+                if F & (DEFER | D_NOCNT) == 0 {
                     cnt[c as usize] += total as u32;
                 }
             }
@@ -394,7 +407,9 @@ pub unsafe fn front<const F: u32>(
                 // SAFETY: `2 <= s <= 32`, so `s - 1 < 32` is within `STEPS: [Step; 32]`;
                 // `Step` is `#[repr(C, align(64))]`, so `a` (+0), `b` (+16), `c` (+32), and
                 // `d` (+48) are 16-byte aligned for `_mm_load_si128`.
-                if F & (BLEND | BLENDV) != 0 {
+                if F & D_NOMOVE != 0 {
+                    f0 = _mm_cvtsi32_si128(s as i32);
+                } else if F & (BLEND | BLENDV) != 0 {
                     // SAFETY: as STEPS: `s - 1 < 32`, rows 64-aligned
                     let t = BSTEPS.as_ptr().add(s - 1);
                     let t = if F & NOIDX != 0 { opaque(t) } else { t };

@@ -62,3 +62,17 @@ not the i9's Skylake core; `llvm-mca -mcpu=skylake` carries the i9-side reading.
 ## Budget
 
 At most about ten arms; VM time only; no i9 spend under this claim.
+
+## Addendum 1 (frozen before V5 timing; first batch already measured)
+
+The first batch (V1–V4 and combinations) was timed under the rule above; diagnostics (`diag`, not
+exact, attribution only: no count update, no record store, no list move, Pass 1 only) then put
+65% of the front on the bit walk itself on this host. Added under the same contract and rule:
+
+| arm | change from A | nearest dead-end row, and what is new |
+|---|---|---|
+| V5 | the literal walk replaced: positions expanded branch-free a tile of 16 words at a time (byte LUT, 8 u32 lanes stored, popcnt advance), one counted loop a literal reading its successor; move, emit, long, count and checks A's | row 58 (5) "tight while w!=0" kept the per-word bit loop; this removes the per-word loop and `seek` from the literal loop |
+| V5w | V5 with 64-word tiles | as V5 |
+
+Also added: `fuzz SEED ARMS N`, synthetic blocks with refusals (about 20%), long runs, far moves
+and tile edges; every exact arm must match A on them (refusals included) before timing.
