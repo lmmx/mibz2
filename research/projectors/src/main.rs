@@ -494,7 +494,7 @@ fn main() {
             }
         }
         Some("combine") => {
-            // --core STAGE=CYC:ITERS, the rest as for latency
+            // --core STAGE=CYC:ITERS (STAGE `all`: the whole log), the rest as for latency
             let mut cores: Vec<(String, f64, String)> = vec![];
             let mut rest: Vec<String> = vec![];
             let mut i = 2;

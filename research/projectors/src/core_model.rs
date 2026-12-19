@@ -674,22 +674,27 @@ pub fn combine(log: &crate::log::Log, lat: &crate::latency::Latency, lat_l1: &cr
     let _ = writeln!(s, "# combine: core cycles/iter x iterations against the memory replay; stall = replay - all-L1 replay; at {ghz} GHz");
     let _ = writeln!(s, "stage\titers\tcore_cyc_iter\tcore_us\tmem_us\tstall_us\toverlap_us\tserial_us\tmem_cyc_iter\tdominant");
     for (st, cpi, n) in cores {
-        let Some(si) = log.stages.iter().position(|x| x == st) else {
-            let _ = writeln!(s, "{st}\t-\t{cpi}\t-\t-\t-\t-\t-\t-\tstage not in log");
-            continue;
+        // `all`: the whole log, for stages that interleave (their active spans overlap, so
+        // per-stage times do not add)
+        let (mem, mem1, recs, loads) = if st == "all" {
+            (lat.cycles, lat_l1.cycles, log.recs.len() as f64, lat.stages.iter().map(|x| x.1.loads).sum::<u64>() as f64)
+        } else {
+            let Some(si) = log.stages.iter().position(|x| x == st) else {
+                let _ = writeln!(s, "{st}\t-\t{cpi}\t-\t-\t-\t-\t-\t-\tstage not in log");
+                continue;
+            };
+            let x = &lat.stages[si].1;
+            let recs = log.recs.iter().filter(|r| usize::from(r.stage) == si).count() as f64;
+            (x.cycles, lat_l1.stages[si].1.cycles, recs, x.loads as f64)
         };
-        let x = &lat.stages[si].1;
-        let x1 = &lat_l1.stages[si].1;
-        let recs = log.recs.iter().filter(|r| usize::from(r.stage) == si).count() as f64;
         let iters: f64 = match n.as_str() {
             "records" => recs,
-            "loads" => x.loads as f64,
+            "loads" => loads,
             t if t.starts_with("records/") => recs / t[8..].parse::<f64>().unwrap(),
             t => t.parse().unwrap_or_else(|_| panic!("ITERS {t}: a number, records, loads or records/K")),
         };
         let core = cpi * iters;
-        let mem = x.cycles;
-        let stall = (x.cycles - x1.cycles).max(0.0);
+        let stall = (mem - mem1).max(0.0);
         let overlap = core.max(mem);
         let serial = core + stall;
         let dom = if core >= mem { if stall > 0.25 * core { "core (misses not hidden would add >25%)" } else { "core" } } else { "memory" };
