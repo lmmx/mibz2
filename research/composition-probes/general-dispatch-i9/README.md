@@ -83,3 +83,19 @@ three things, all before data, none of them the question or the decision rule:
   pairs by global round across batches as before.
 
 The independent review this registration needs (claim `stop_test`) reads this corrected form.
+
+## Harness fault (after data, 19 December 2026)
+
+Rule 2 of attempt `20261219T135934Z-00b78383de72` reported three whole-output Wikidata x4
+cells slower than master at 4 and 6 cores (1.0238, 1.0405, 1.0270), where both builds take
+the same route. The arms did not read x4 the same way. `ab child` times from `t0`, set just
+before `decode`, and `mibz2-whole` reads its input inside that region. The pin's arms read
+`wikidata-x4.concat` through `read_input`, which reads each member and copies it into a `Vec`
+grown from empty. `child.sh` gave master's arms a materialised single file, read with one
+`fs::read`. Whole x4 on the pin's arms carried about 40 MB more RSS in every cell.
+
+`bench-general-dispatch-x4-i9` measured the same placements with every arm reading one
+prepared file, joined before any timing (attempt `20261219T175222Z-30136eaccde7`): no cell
+of either build was slower (4 and 6 cores 0.994–1.008, every interval spanning 1.00), and
+RSS was equal. The three losses were the harness. `child.sh` now gives every arm the
+materialised file. The attempt's evidence and its rule-1 thresholds stand unchanged.

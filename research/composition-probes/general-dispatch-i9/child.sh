@@ -10,8 +10,8 @@
 # Arms: general-* and older-* are the pin's ab under `ARM+general` / `ARM+older`
 # (with_general_from 1 / usize::MAX); master-* are master's own ab at the commit the
 # candidate merges onto (d9b58c32, its first parent: the only difference is the general
-# dispatch), built once into a cache keyed by both commits and the compiler, its inputs
-# given a materialised copy of a .concat corpus (that ab predates .concat). -stream is the
+# dispatch), built once into a cache keyed by both commits and the compiler. Every arm is
+# given one materialised copy of a .concat corpus (master's ab predates .concat). -stream is the
 # streaming reader (ab's `mibz2`), -whole the whole-output decode_parallel (`mibz2-whole`).
 set -euo pipefail
 BASE=d9b58c32f7b83c00d20814b2463ab7287ab866e0
@@ -73,12 +73,18 @@ case $t in
 esac
 mask="$("$ab" cores-list "$n")"
 input=$file
-if [[ $who == base && $file == *.concat ]]; then
-    # (the base's ab reads one file: the members' bytes in order, once a cache)
-    flat="$cache/$(basename "${file%.concat}").bz2"
+if [[ $file == *.concat ]]; then
+    # Every arm reads the same one file: the members' bytes in order, joined once into a
+    # cache before this run's ab starts. (Corrected after the attempt
+    # 20261219T135934Z-00b78383de72: there only the base's arms read a joined file, while the
+    # pin's ab joined the members itself inside its timed region, which cost its whole-output
+    # x4 cells 2-4% and about 40 MB; README.md, "Harness fault". bench-general-dispatch-x4-i9
+    # measured the same cells on one prepared file.)
+    flat="$root/target/general-dispatch-input/$(basename "${file%.concat}").bz2"
     if [[ ! -f $flat ]]; then
-        (cd "$root" && while IFS= read -r m; do [[ -n $m ]] && cat "$m"; done < "$file") > "$flat.part"
-        mv "$flat.part" "$flat"
+        mkdir -p "$(dirname "$flat")"
+        (cd "$root" && while IFS= read -r m; do [[ -n $m ]] && cat "$m"; done < "$file") > "$flat.$$"
+        mv "$flat.$$" "$flat"
     fi
     input=$flat
 fi
