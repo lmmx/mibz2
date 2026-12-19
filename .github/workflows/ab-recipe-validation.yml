@@ -1,0 +1,38 @@
+name: AB recipe validation
+
+# The check a ready signal needs (bench/ab_recipe_ci.py): `ab-recipe-validation` must have
+# succeeded on the exact commit signalled, and that commit must carry the default branch's queue
+# rows. It used to be a job of Test, whose runs on the default branch cancel one another, so an
+# unrelated push cancelled the validation of the queue-row commit a release's History signal was
+# waiting for (0.5.33: #3641's 80ea38b2 lost it to #3640 38 s later), and the wait restarted on
+# the next commit. Here each default-branch commit is its own group and runs to the end; a pull
+# request still cancels its superseded heads. Nothing borrows another commit's result: the
+# signal reads only the check whose head_sha is the pin.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ab-recipe-validation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
+        with:
+          tool: just
+      - name: Validate the workstation recipe plans
+        run: python3 bench/ab_recipe_ci.py
