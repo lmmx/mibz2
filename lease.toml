@@ -1,0 +1,10 @@
+id = "big-leap"
+holder = "antigravity"
+instance = "5ac3a70609f8168f"
+session = "26db5435bf7d"
+claimed_at = "2026-12-19T11:18:28+00:00"
+expires = "2026-12-19T17:18:28+00:00"
+owned_paths = ["research/explorations/big-leap/"]
+mechanisms = ["big-leap"]
+base = "6282379f327a7ef7aba7373d58b919c8e4dd9eaa"
+released = false
