@@ -7,4 +7,4 @@ expires = "2026-12-20T14:25:50+00:00"
 owned_paths = ["src/open/endpoint/out_scratch_flat.rs", "src/open/endpoint/narrow_elim.rs", "research/explorations/elimination-chain-production/", ".just/elimination-chain-i9.just", "bench/cooperative/bench-elimination-chain-i9.json"]
 mechanisms = ["narrow-elimination-register-chain"]
 base = "f529dc4bcb0ff211596a4dd5388b74844feedcf9"
-released = false
+released = true
