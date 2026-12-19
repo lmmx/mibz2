@@ -155,8 +155,34 @@ So the composite is `v6b` plus a research port of T5, measured in the same run (
 `t5` is not B5-reviewed and is not a merge candidate here. A KEEP for it or the composite says
 the composite's gain is real and shows how much the spelling port is worth to
 `hot-loop-chain-spelling-production`, which owns its production form. On the VM, `t5` is
-byte-exact on Wikidata and on all six `ab gen` corpora at 1T and 10T, and passes the 308 lib
+byte-exact on Wikidata and on all six `ab gen` corpora at 1T and 10T, and passes its 303 lib
 tests.
+
+**VM indication (not evidence; `vm/stage_wall_composite.sh`).** Default build, 8 rotated rounds,
+median ms per decode:
+
+| stage | base | v6b | t5 | v6b_t5 |
+|---|--:|--:|--:|--:|
+| `elimination` | 34.25 | 26.34 | 33.77 | 26.60 |
+| `elim_construct` | 10.29 | 12.79 | 10.28 | 12.75 |
+| `spelling` | 44.29 | 44.48 | **40.32** | **43.77** |
+| sum of stages | 350.21 | 342.77 | 344.36 | 342.66 |
+
+The paired wall ratios against base, with 95% t-intervals, are:
+- v6b 0.970 [0.951, 0.991];
+- t5 0.979 [0.957, 1.001];
+- v6b_t5 0.968 [0.945, 0.992].
+
+The interaction is 1.019 [0.991, 1.049]. The elimination gains add, but T5's spelling gain
+(−4.0 ms, every round) almost vanishes in the composite (−0.5 ms, every round).
+
+The two patches touch disjoint files, and the composite's spelling functions are byte-for-byte
+the same size. What differs is placement: the hot `spell_inline_long_avx2` starts at 0 mod 64
+in `t5` and at 16 mod 64 in `v6b_t5`. In jcc32 builds both start at 32 mod 64, and spelling is
+43.2 (`t5`) against 44.1 ms (`v6b_t5`), so T5's default-build gain is itself placement-dependent.
+So on the VM the apparent interference is code layout, not a mechanistic interaction.
+`run.sh` records every hot function's address and offset mod 64 (`layout.tsv`) so the i9
+readback can tell the two apart.
 
 ## Files
 

@@ -136,6 +136,19 @@ done
 for k in "${!AB[@]}"; do printf '%s  ab-%s\n' "$(sha256sum < "${AB[$k]}" | cut -d' ' -f1)" "$k"; done | sort -k2 > "$O/binaries.sha256"
 for k in "${!ST[@]}"; do printf '%s  stage-%s\n' "$(sha256sum < "${ST[$k]}" | cut -d' ' -f1)" "$k"; done | sort -k2 >> "$O/binaries.sha256"
 cat "$O/binaries.sha256"
+# Code placement of the hot functions (diagnosis: the VM showed T5's spelling gain depends on
+# where its kernel lands, so an apparent interaction can be layout, not mechanism)
+for k in $(printf '%s\n' "${!AB[@]}" | sort); do
+  nm -S --demangle "${AB[$k]}" 2>/dev/null | sed "s|^|ab-$k |" || true
+done | python3 -c '
+import re, sys
+print("binary\tfunction\taddress\tmod64\tsize")
+hot = re.compile(r"spell_inline_long_avx2|spell_direct_settle|spell_direct_no_settle|spell_evac_u16|eliminate_narrow|induced_out_scratch_flat_with")
+for line in sys.stdin:
+    f = line.split(None, 4)
+    if len(f) == 5 and hot.search(f[4]):
+        print("\t".join([f[0], f[4].strip(), f[1], str(int(f[1], 16) % 64), f[2]]))
+' > "$O/layout.tsv" || echo "warn: no layout record"
 for f in "${FLAVOURS[@]}"; do
   for a in "${POWERED[@]}"; do
     cmp -s "${AB[base-$f]}" "${AB[$a-$f]}" && void "base and $a $f binaries are identical"

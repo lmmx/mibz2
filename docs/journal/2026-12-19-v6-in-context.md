@@ -119,8 +119,23 @@ parts' ratios. On composite membership:
 - P6 lives in `Program::spell`, which only `decode_parallel` uses and no cell runs;
 - so the composite is V6b plus T5.
 
-**Status:** frozen, smoke-tested end to end, waiting on an independent review before its ready
-signal. Results will be added here when the bundle returns.
+**A VM indication**, not evidence, from 8 rotated rounds of stage brackets in the default build:
+- the paired wall ratios are V6b 0.970 [0.951, 0.991], `t5` 0.979 [0.957, 1.001] and the
+  composite 0.968 [0.945, 0.992];
+- the elimination gains carry into the composite intact;
+- T5's spelling gain (−4.0 ms, or −9%) almost disappears there (−0.5 ms).
+
+The patches touch disjoint files, and the composite's spelling code is the same size. Only its
+placement differs: the hot kernel starts at 0 mod 64 alone and at 16 mod 64 in the composite.
+In jcc32 builds, where both start at 32 mod 64, alone and composite spell alike (43.2 against
+44.1 ms), and T5's default-build gain is gone. So on the VM the apparent interference is
+layout. T5's in-context gain is placement-sensitive, which a port must address, for example
+by aligning its hot loop. The i9 run records every hot function's offset (`layout.tsv`) to
+tell layout from mechanism there.
+
+**Status:** frozen, smoke-tested end to end with all five arms (40/40 decodes byte-exact),
+waiting on an independent review before its ready signal. Results will be added here when the
+bundle returns.
 
 ## 5. Recommendation
 
