@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7",
+ "batches": 2,
+ "bundle": "bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "d2a0627976eec7136cb1148a7a289a1540e9e14a",
+ "head": "30136eaccde7646a3f9410d0d0eafad3936e3a7b",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-19T20:47:32Z",
+ "registration": "d500963d58579463a964e2cefed1920ce720c65da89e09bafbc3985c6a6dd76c",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "d9b58c32f7b83c00d20814b2463ab7287ab866e0",
+  "candidate": "44366a1ee860eef95c0ab7f6e1cdb1369f0501dc"
+ },
+ "run": "bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7-batch-0001",
+ "schema": 1,
+ "sha256": "c53ee6ef37531ef3d5bcdf76a00f9bd48b683f2e9c0c725aab3df08b49d03a92",
+ "size": 18249
+}
