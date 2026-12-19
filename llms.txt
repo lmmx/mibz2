@@ -20,8 +20,20 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [Concepts](<https://lmmx.github.io/mibz2/concepts/index.md>): What mibz2 decodes, what it checks, and how it decodes in parallel.
 - [Why 32 couriers beat one](<https://lmmx.github.io/mibz2/concepts/couriers/index.md>): mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements.
 - [What is checked, and when](<https://lmmx.github.io/mibz2/concepts/checks/index.md>): Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses.
-- [How it works](<https://lmmx.github.io/mibz2/concepts/how-it-works/index.md>): mibz2's scanner thread, its workers, run-compressed inversion, and the multi-chain inverse BWT.
+- [How it works](<https://lmmx.github.io/mibz2/concepts/how-it-works/index.md>): How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together.
 - [Prior work](<https://lmmx.github.io/mibz2/concepts/prior-work/index.md>): The work mibz2 builds on: libbzip2's format and checks, Kärkkäinen, Kempa and Puglisi's interleaved BWT inversion, and lbzip2's and pbzip2's block parallelism.
+
+## Stages
+
+- [Decoder stages](<https://lmmx.github.io/mibz2/stages/index.md>): How a bzip2 block travels through mibz2's eight decoding stages, where every cycle goes on an Intel Core i9-10900K at one and ten threads, and where permutations and proofs meet.
+- [1\. Huffman](<https://lmmx.github.io/mibz2/stages/huffman/index.md>): Stage 1 of mibz2: canonical Huffman decoding, its bit-buffer dependency chain, Rust implementation, i9 cost decomposition, levers tried, and open questions.
+- [2\. MTF and runs](<https://lmmx.github.io/mibz2/stages/mtf-and-runs/index.md>): Stage 2 of mibz2: move-to-front decoding and RLE2 run expansion, its dynamic symbol-list permutation, Rust AVX2 hot loop, i9 cost decomposition, and levers tried.
+- [3\. Pass 1](<https://lmmx.github.io/mibz2/stages/pass-1/index.md>): Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick-vs-thin run splitting, per-byte rank queues, Lean LF theorems, i9 cost decomposition, and levers tried.
+- [4\. Induction and elimination](<https://lmmx.github.io/mibz2/stages/induction/index.md>): Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried.
+- [5\. Wiring](<https://lmmx.github.io/mibz2/stages/wiring/index.md>): Stage 5 of mibz2: wiring the compressed permutation into navigable links, Lean flip/toPerm theorems, Rust OutQ16 batch writers, i9 cost decomposition, and levers tried.
+- [6\. The tour's chase](<https://lmmx.github.io/mibz2/stages/chase/index.md>): Stage 6 of mibz2: the tour's chase across the compressed permutation, multi-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried.
+- [7\. Spelling](<https://lmmx.github.io/mibz2/stages/spelling/index.md>): Stage 7 of mibz2: spelling return words along the chased tour, evacuation, Lean tourReadout and spelledLength theorems, i9 cost decomposition, and levers tried.
+- [8\. Settle](<https://lmmx.github.io/mibz2/stages/settle/index.md>): Stage 8 of mibz2: settle — bzip2 initial run-length expansion (RLE1) and IEEE CRC-32 verification, fused L1-hot settlement vs separate passes, i9 cost decomposition, and levers tried.
 
 ## Get started
 

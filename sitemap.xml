@@ -339,4 +339,31 @@
       <url>
         <loc>https://lmmx.github.io/mibz2/reference/rust/</loc>
       </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/chase/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/huffman/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/induction/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/mtf-and-runs/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/pass-1/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/settle/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/spelling/</loc>
+      </url>
+      <url>
+        <loc>https://lmmx.github.io/mibz2/stages/wiring/</loc>
+      </url>
 </urlset>
