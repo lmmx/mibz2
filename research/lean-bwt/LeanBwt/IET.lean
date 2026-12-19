@@ -6,12 +6,31 @@ public import LeanBwt.BWT
 /-!
 # Discrete Interval Exchange with Words and LF as an IET
 
-A discrete interval exchange transformation (IET) on `[0, m)` partitions the rows into
-labelled pieces placed in a `top` (domain) order and a `bot` (image) order, each piece
-carrying a positive `width` and a symbolic `word : List α`.
+## Role in the proof
 
-We construct `WordIET.ofColumn L` from the maximal equal-symbol runs of `L` (via Mathlib's
-`List.splitBy` and `Tuple.sort`) and prove that its induced permutation is identically `lf L`.
+The reference algorithm in `LeanBwt.BWT` acts row-by-row on `Fin n`. To operate on runs rather than
+individual rows, this module lifts `LF` to a discrete interval exchange transformation carrying
+return words (`WordIET`).
+
+1. **Piecewise tilings (`locate`, `startOf`)**: an ordered list of distinct pieces with positive
+   widths tiles `[0, m)` into contiguous intervals `[startOf a, startOf a + width a)`.
+2. **Word-carrying interval exchanges (`WordIET`, `WordIET.eval`, `WordIET.wordAt`, `WordIET.flip`)**:
+   a `WordIET` pairs a domain order `top` with an image order `bot` (a permutation of the same
+   active pieces), mapping each row at offset `off` inside piece `a` in `top` to the same offset
+   `off` inside `a` in `bot`, while carrying a forward-order excursion word `word a`. Swapping
+   `top` and `bot` (`flip`) gives the exact inverse exchange (`eval_flip_eval`), mirroring the
+   paired top/bottom piece layout of `FlatSliceElim` (`src/open/endpoint/out_scratch_flat.rs`) and
+   `Elim` (`src/open/endpoint.rs`).
+3. **Initial run construction (`WordIET.ofColumn`)**: splitting `L` into maximal equal-symbol runs
+   (`List.splitBy`) gives `top = [0, …, r - 1]`, stably sorting the runs by symbol (`Tuple.sort`)
+   gives `bot`, and each run carries its run length and singleton word `[sym]`. This corresponds
+   to run extraction (`maximal` / `each_run` in `src/open.rs`) and initial bottom-order placement
+   (`assign_bottom` in `src/open/endpoint/out_scratch_flat.rs`).
+4. **LF is the interval exchange over runs (`ofColumn_eval_eq_lf`)**: for any row `i` at offset
+   `off` inside run `k`, `startOf bot k` counts all rows in runs preceding `k` in symbol-sorted
+   order (`ofColumn_startOf_bot_eq_card_precedes`), and adding `off` counts the earlier rows in
+   run `k` itself. By `ofColumn_lf_predecessors_partition` these two disjoint sets equal the exact
+   counting-sort predecessor set of `lf_val_eq_count`, proving `(ofColumn L).eval i = (lf L i).val`.
 -/
 
 @[expose] public section
@@ -176,7 +195,8 @@ theorem startOf_eq_sum_take [DecidableEq ι] (width : ι → ℕ) {l : List ι} 
 end Tiling
 
 /-- A discrete weighted interval exchange on rows whose pieces carry symbolic return words
-in forward text order. -/
+in forward text order. Models the live top/bottom piece layout maintained by `FlatSliceElim`
+(`src/open/endpoint/out_scratch_flat.rs`) and `Elim` (`src/open/endpoint.rs`). -/
 structure WordIET (α ι : Type*) where
   /-- Domain tiling order of active pieces. -/
   top : List ι
@@ -200,7 +220,7 @@ def WellFormed (S : WordIET α ι) : Prop :=
 def totalWidth (S : WordIET α ι) : ℕ :=
   (S.top.map S.width).sum
 
-/-- Swap domain and image orders; this represents the inverse interval exchange. -/
+/-- Swap domain and image orders; this represents the inverse interval exchange (`Ψ_m`). -/
 def flip (S : WordIET α ι) : WordIET α ι :=
   { S with top := S.bot, bot := S.top }
 
@@ -276,7 +296,10 @@ def toPerm [DecidableEq ι] (S : WordIET α ι) (hS : S.WellFormed) :
 - pieces `0, …, r - 1` are the maximal equal-symbol runs of `L` (`List.splitBy`),
 - `top` is `[0, …, r - 1]` (column order),
 - `bot` is the runs stably sorted by their symbol (`Tuple.sort`),
-- each piece carries its run length and singleton word `[sym]`. -/
+- each piece carries its run length and singleton word `[sym]`.
+
+Corresponds to maximal-run extraction (`maximal` / `each_run` in `src/open.rs`) together with
+initial bottom-order construction (`assign_bottom` in `src/open/endpoint/out_scratch_flat.rs`). -/
 noncomputable def ofColumn {n : ℕ} [LinearOrder α] (L : Fin n → α) : WordIET α ℕ :=
   let runs := (List.ofFn L).splitBy fun a b => decide (a = b)
   let r := runs.length
@@ -396,24 +419,31 @@ theorem ofColumn_word_pos {n : ℕ} [LinearOrder α] (L : Fin n → α)
   change 0 < (if hk : a < runs.length then [_] else []).length
   simp [har]
 
-/-- Helper: every row `j` in run `k` of `ofColumn L` has `L j = sym k`. -/
+/-- The maximal equal-symbol runs of a column `L : Fin n → α`. -/
+private abbrev columnRuns {n : ℕ} [LinearOrder α] (L : Fin n → α) : List (List α) :=
+  (List.ofFn L).splitBy fun a b => decide (a = b)
+
+/-- The constant symbol carried by run `u` of `L`. -/
+private abbrev columnRunSym {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    (u : Fin (columnRuns L).length) : α :=
+  (columnRuns L)[u].head (List.ne_nil_of_mem_splitBy (List.getElem_mem u.isLt))
+
+/-- Helper: every row `j` in run `k` of `ofColumn L` has `L j = columnRunSym L ⟨k, hk⟩`. -/
 private theorem ofColumn_locate_sym {n : ℕ} [LinearOrder α] (L : Fin n → α) (j : Fin n)
     {k off : ℕ} (hloc : locate (ofColumn L).width (ofColumn L).top j.val = some (k, off)) :
-    let runs := (List.ofFn L).splitBy fun a b => decide (a = b)
-    ∃ (hk : k < runs.length), off < runs[k].length ∧
-      L j = runs[k].head (List.ne_nil_of_mem_splitBy (List.getElem_mem hk)) := by
-  intro runs
-  obtain ⟨hk, hoff, hj_flat, hget⟩ := getElem_flatten_of_locate (l := runs) hloc
-  have hflat : runs.flatten = List.ofFn L := List.flatten_splitBy _ _
-  have hLj : L j = runs.flatten[j.val]'hj_flat := by
+    ∃ (hk : k < (columnRuns L).length), off < (columnRuns L)[k].length ∧
+      L j = columnRunSym L ⟨k, hk⟩ := by
+  obtain ⟨hk, hoff, hj_flat, hget⟩ := getElem_flatten_of_locate (l := columnRuns L) hloc
+  have hflat : (columnRuns L).flatten = List.ofFn L := List.flatten_splitBy _ _
+  have hLj : L j = (columnRuns L).flatten[j.val]'hj_flat := by
     have h1 : (List.ofFn L)[j.val]'(by simp) = L j := List.getElem_ofFn _
-    have h2 : runs.flatten[j.val]'hj_flat = (List.ofFn L)[j.val]'(by simp) := by
+    have h2 : (columnRuns L).flatten[j.val]'hj_flat = (List.ofFn L)[j.val]'(by simp) := by
       congr 1
     exact (h2.trans h1).symm
-  have hmem : runs[k][off] ∈ runs[k] := List.getElem_mem hoff
+  have hmem : (columnRuns L)[k][off] ∈ (columnRuns L)[k] := List.getElem_mem hoff
   have heq := mem_splitBy_eq_head (List.getElem_mem hk)
     (List.ne_nil_of_mem_splitBy (List.getElem_mem hk)) _ hmem
-  exact ⟨hk, hoff, by rw [hLj, hget, heq]⟩
+  exact ⟨hk, hoff, by rw [hLj, hget, heq]; rfl⟩
 
 /-- Every row `i` of `ofColumn L` carries the singleton word `[L i]`. -/
 theorem ofColumn_wordAt {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
@@ -427,17 +457,91 @@ theorem ofColumn_wordAt {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n
   | some p =>
     obtain ⟨k, off⟩ := p
     obtain ⟨hk, _, hsym⟩ := ofColumn_locate_sym L i hloc
-    change (if h : k < _ then [_] else []) = [L i]
+    change (if h : k < _ then [columnRunSym L ⟨k, h⟩] else []) = [L i]
     simp [hk, hsym]
 
-/-- Sum of `f` over a duplicate-free list equals the `Finset.sum` over `l.toFinset`. -/
-private theorem list_map_sum_eq_toFinset_sum [DecidableEq ι] {l : List ι} (hnd : l.Nodup)
-    (f : ι → ℕ) : (l.map f).sum = ∑ k ∈ l.toFinset, f k := by
-  induction l with
-  | nil => simp
-  | cons a as ih =>
-    have ⟨ha_notMem, hnd_as⟩ := List.nodup_cons.mp hnd
-    simp [List.toFinset_cons, Finset.sum_insert, List.mem_toFinset, ha_notMem, ih hnd_as]
+/-- The set of rows `j : Fin n` lying inside run `k` of `ofColumn L`. -/
+private noncomputable abbrev runRows {n : ℕ} [LinearOrder α] (L : Fin n → α) (k : ℕ) :
+    Finset (Fin n) :=
+  Finset.univ.filter fun j : Fin n =>
+    (locate (ofColumn L).width (ofColumn L).top j.val).map Prod.fst = some k
+
+/-- Run `m` precedes run `k` in `(ofColumn L).bot`: either its symbol is strictly smaller, or
+it carries the same symbol and occurs earlier in the column. -/
+private abbrev precedesRun {n : ℕ} [LinearOrder α] (L : Fin n → α) (k : ℕ)
+    (hk : k < (columnRuns L).length) (m : ℕ) : Prop :=
+  if hm : m < (columnRuns L).length then
+    columnRunSym L ⟨m, hm⟩ < columnRunSym L ⟨k, hk⟩ ∨
+    (columnRunSym L ⟨m, hm⟩ = columnRunSym L ⟨k, hk⟩ ∧ m < k)
+  else False
+
+/-- The number of indices `j : Fin n` in a contiguous half-open interval `[lo, lo + len)` is `len`. -/
+private theorem card_filter_interval {n lo len : ℕ} (hle : lo + len ≤ n) :
+    (Finset.univ.filter fun j : Fin n => lo ≤ j.val ∧ j.val < lo + len).card = len := by
+  have hbij :
+      (Finset.univ.filter fun j : Fin n => lo ≤ j.val ∧ j.val < lo + len).card =
+      (Finset.range len).card := by
+    refine Finset.card_bij (fun j _ => j.val - lo)
+      (fun j hj => ?_) (fun j₁ hj₁ j₂ hj₂ hEq => ?_) (fun d hd => ?_)
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      rw [Finset.mem_range]; omega
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj₁ hj₂
+      exact Fin.ext (by omega)
+    · rw [Finset.mem_range] at hd
+      refine ⟨⟨lo + d, by omega⟩, ?_, by simp⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      omega
+  rw [hbij, Finset.card_range]
+
+/-- Run `k` contains exactly `(ofColumn L).width k` rows. -/
+private theorem card_runRows {n : ℕ} [LinearOrder α] (L : Fin n → α) {k : ℕ}
+    (hk : k ∈ (ofColumn L).top) : (runRows L k).card = (ofColumn L).width k := by
+  let S := ofColumn L
+  have hnd : S.top.Nodup := (ofColumn_wellFormed L).1
+  have hle : startOf S.top S.width k + S.width k ≤ n :=
+    ofColumn_totalWidth L ▸ startOf_add_width_le S.width hnd hk
+  have hset : runRows L k =
+      Finset.univ.filter fun j : Fin n =>
+        startOf S.top S.width k ≤ j.val ∧ j.val < startOf S.top S.width k + S.width k := by
+    ext j
+    simp only [runRows, Finset.mem_filter, Finset.mem_univ, true_and, Option.map_eq_some_iff,
+      Prod.exists]
+    constructor
+    · rintro ⟨a, off, hloc, rfl⟩
+      obtain ⟨_, hoff, hj⟩ := (locate_eq_some_iff S.width hnd j.val a off).mp hloc
+      omega
+    · rintro ⟨hlo, hhi⟩
+      exact ⟨k, j.val - startOf S.top S.width k,
+        (locate_eq_some_iff S.width hnd j.val k _).mpr ⟨hk, by omega, by omega⟩, rfl⟩
+  rw [hset]
+  exact card_filter_interval hle
+
+/-- Distinct runs cover disjoint sets of rows. -/
+private theorem pairwiseDisjoint_runRows {n : ℕ} [LinearOrder α] (L : Fin n → α) (s : Set ℕ) :
+    s.PairwiseDisjoint (runRows L) := by
+  intro k₁ _ k₂ _ hne
+  dsimp [Function.onFun]
+  rw [Finset.disjoint_left]
+  intro j hj₁ hj₂
+  simp only [runRows, Finset.mem_filter, Finset.mem_univ, true_and] at hj₁ hj₂
+  exact hne (Option.some.inj (hj₁.symm.trans hj₂))
+
+/-- Rows whose run satisfies `P` are the disjoint union of `runRows L k` over runs `k` satisfying `P`. -/
+private theorem filter_locate_eq_biUnion_runRows {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    (P : ℕ → Prop) [DecidablePred P] :
+    (Finset.univ.filter fun j : Fin n =>
+      ((locate (ofColumn L).width (ofColumn L).top j.val).map (fun p => decide (P p.1))).getD false = true) =
+    ((ofColumn L).top.filter (fun k => decide (P k))).toFinset.biUnion (runRows L) := by
+  ext j
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, runRows,
+    List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
+  cases hloc : locate (ofColumn L).width (ofColumn L).top j.val with
+  | none => simp
+  | some p =>
+    obtain ⟨k, off⟩ := p
+    obtain ⟨hk_mem, _, _⟩ := (locate_eq_some_iff _ (ofColumn_wellFormed L).1 j.val k off).mp hloc
+    simp only [Option.map_some, Option.getD_some, decide_eq_true_eq, Option.some.injEq]
+    exact ⟨fun hPk => ⟨k, ⟨hk_mem, hPk⟩, rfl⟩, fun ⟨_, ⟨_, hPk'⟩, hEq⟩ => hEq ▸ hPk'⟩
 
 /-- Sum of widths of a filtered subset of runs equals the number of rows landing in those runs. -/
 private theorem card_filter_locate_eq_sum {n : ℕ} [LinearOrder α] (L : Fin n → α)
@@ -445,73 +549,10 @@ private theorem card_filter_locate_eq_sum {n : ℕ} [LinearOrder α] (L : Fin n 
     (Finset.univ.filter fun j : Fin n =>
       ((locate (ofColumn L).width (ofColumn L).top j.val).map (fun p => decide (P p.1))).getD false = true).card =
     (((ofColumn L).top.filter (fun k => decide (P k))).map (ofColumn L).width).sum := by
-  classical
-  let S := ofColumn L
-  have hwf := ofColumn_wellFormed L
-  have htw := ofColumn_totalWidth L
-  have hnd : S.top.Nodup := hwf.1
-  let fl := S.top.filter fun k => decide (P k)
-  let filt := fl.toFinset
-  rw [list_map_sum_eq_toFinset_sum (hnd.filter _) S.width]
-  let block : ℕ → Finset (Fin n) := fun k =>
-    Finset.univ.filter fun j : Fin n =>
-      ∃ off, locate S.width S.top j.val = some (k, off)
-  have hdisj : (filt : Set ℕ).PairwiseDisjoint block := by
-    intro k₁ _ k₂ _ hne
-    dsimp [Function.onFun]
-    rw [Finset.disjoint_left]
-    intro j hj₁ hj₂
-    simp only [block, Finset.mem_filter, Finset.mem_univ, true_and] at hj₁ hj₂
-    obtain ⟨o₁, h₁⟩ := hj₁
-    obtain ⟨o₂, h₂⟩ := hj₂
-    rw [h₁] at h₂
-    exact hne (congrArg Prod.fst (Option.some.inj h₂))
-  have hunion :
-      (Finset.univ.filter fun j : Fin n =>
-        ((locate S.width S.top j.val).map (fun p => decide (P p.1))).getD false = true) =
-      filt.biUnion block := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, block, filt, fl,
-      List.mem_toFinset, List.mem_filter, decide_eq_true_eq]
-    cases hloc : locate S.width S.top j.val with
-    | none => simp
-    | some p =>
-      obtain ⟨k, off⟩ := p
-      obtain ⟨hk_mem, _, _⟩ := (locate_eq_some_iff S.width hnd j.val k off).mp hloc
-      simp only [Option.map_some, Option.getD_some, decide_eq_true_eq]
-      constructor
-      · intro hPk
-        exact ⟨k, ⟨hk_mem, hPk⟩, off, rfl⟩
-      · rintro ⟨k', ⟨_, hPk'⟩, off', hEq⟩
-        have hkEq : k = k' := congrArg Prod.fst (Option.some.inj hEq)
-        exact hkEq ▸ hPk'
-  rw [hunion, Finset.card_biUnion hdisj]
-  refine Finset.sum_congr rfl fun k hk => ?_
-  have hk_top : k ∈ S.top := (List.mem_filter.mp (List.mem_toFinset.mp hk)).1
-  have hle := startOf_add_width_le S.width hnd hk_top
-  change (block k).card = S.width k
-  have hcard : (block k).card = (Finset.range (S.width k)).card := by
-    refine Finset.card_bij
-      (fun j _ => j.val - startOf S.top S.width k)
-      (fun j hj => ?_) (fun j₁ hj₁ j₂ hj₂ hEq => ?_) (fun off hoff => ?_)
-    · simp only [block, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-      obtain ⟨off, hloc⟩ := hj
-      obtain ⟨_, hoff, hj_eq⟩ := (locate_eq_some_iff S.width hnd j.val k off).mp hloc
-      rw [Finset.mem_range]; omega
-    · simp only [block, Finset.mem_filter, Finset.mem_univ, true_and] at hj₁ hj₂
-      obtain ⟨o₁, h₁⟩ := hj₁
-      obtain ⟨o₂, h₂⟩ := hj₂
-      obtain ⟨_, _, hj₁_eq⟩ := (locate_eq_some_iff S.width hnd j₁.val k o₁).mp h₁
-      obtain ⟨_, _, hj₂_eq⟩ := (locate_eq_some_iff S.width hnd j₂.val k o₂).mp h₂
-      exact Fin.ext (by omega)
-    · rw [Finset.mem_range] at hoff
-      have hlt : startOf S.top S.width k + off < n := by
-        have htw' : (S.top.map S.width).sum = n := htw
-        omega
-      refine ⟨⟨startOf S.top S.width k + off, hlt⟩, ?_, by simp⟩
-      simp only [block, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨off, locate_startOf_add S.width hnd hk_top hoff⟩
-  rw [hcard, Finset.card_range]
+  rw [filter_locate_eq_biUnion_runRows, Finset.card_biUnion (pairwiseDisjoint_runRows L _),
+    ← List.sum_toFinset _ ((ofColumn_wellFormed L).1.filter _)]
+  exact Finset.sum_congr rfl fun k hk =>
+    card_runRows L (List.mem_filter.mp (List.mem_toFinset.mp hk)).1
 
 /-- Helper: in `List.range r`, earlier pieces start strictly before later pieces. -/
 private theorem startOf_range_add_width_le (w : ℕ → ℕ) {r a b : ℕ} (hab : a < b) (hbr : b < r) :
@@ -529,169 +570,198 @@ private theorem startOf_range_add_width_le (w : ℕ → ℕ) {r a b : ℕ} (hab 
     List.map_singleton, List.sum_singleton]
   omega
 
-/-- LF as an interval exchange on rows: evaluating `ofColumn L` agrees with `lf L` on every row. -/
+/-- In top (column) order, a row `j` in run `m` lies strictly before run `k`'s start iff `m < k`. -/
+private theorem ofColumn_run_lt_iff {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    {j : Fin n} {m off_j k : ℕ}
+    (hlj : locate (ofColumn L).width (ofColumn L).top j.val = some (m, off_j))
+    (hk : k < (columnRuns L).length) :
+    m < k ↔ j.val < startOf (ofColumn L).top (ofColumn L).width k := by
+  have hwf := ofColumn_wellFormed L
+  obtain ⟨hm_top, hoff_j, hj_eq⟩ := (locate_eq_some_iff _ hwf.1 j.val m off_j).mp hlj
+  have hm_r : m < (columnRuns L).length := List.mem_range.mp hm_top
+  constructor
+  · intro hmk
+    have := startOf_range_add_width_le (ofColumn L).width hmk hk
+    change startOf (ofColumn L).top (ofColumn L).width m + (ofColumn L).width m ≤
+      startOf (ofColumn L).top (ofColumn L).width k at this
+    omega
+  · intro hjlt
+    by_contra hge
+    rcases lt_or_eq_of_le (not_lt.mp hge) with hkm | rfl
+    · have := startOf_range_add_width_le (ofColumn L).width hkm hm_r
+      change startOf (ofColumn L).top (ofColumn L).width k + (ofColumn L).width k ≤
+        startOf (ofColumn L).top (ofColumn L).width m at this
+      omega
+    · omega
+
+/-- The runs placed before run `k` in `(ofColumn L).bot` are precisely those satisfying
+`precedesRun L k hk` (strictly smaller symbol, or equal symbol and earlier run index). -/
+private theorem ofColumn_bot_take_perm_precedes {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    {k : ℕ} (hk : k < (columnRuns L).length) :
+    ((ofColumn L).bot.take (lf (columnRunSym L) ⟨k, hk⟩).val).Perm
+      ((ofColumn L).top.filter fun m => decide (precedesRun L k hk m)) := by
+  let sym := columnRunSym L
+  let r := (columnRuns L).length
+  let pos : Fin r := lf sym ⟨k, hk⟩
+  have hwf := ofColumn_wellFormed L
+  have hbot_eq : (ofColumn L).bot = (List.finRange r).map fun u => (Tuple.sort sym u).val := rfl
+  have hbot_len : (ofColumn L).bot.length = r := by rw [hbot_eq]; simp
+  refine (List.perm_ext_iff_of_nodup hwf.2.1.take (hwf.1.filter _)).mpr fun m => ?_
+  simp only [List.mem_filter, decide_eq_true_eq]
+  constructor
+  · intro hm_take
+    obtain ⟨u, hu_len, hu_eq⟩ := List.getElem_of_mem hm_take
+    have hu_lt : u < pos.val := by
+      rw [List.length_take, hbot_len] at hu_len
+      exact lt_of_lt_of_le hu_len (Nat.min_le_left _ _)
+    have hu_r : u < r := lt_trans hu_lt pos.isLt
+    have hm_eq : (Tuple.sort sym ⟨u, hu_r⟩).val = m := by
+      rw [List.getElem_take] at hu_eq
+      simpa [hbot_eq] using hu_eq
+    have hm_r : m < r := hm_eq ▸ (Tuple.sort sym ⟨u, hu_r⟩).isLt
+    have hlf_m : lf sym ⟨m, hm_r⟩ = ⟨u, hu_r⟩ := by
+      have hsort : Tuple.sort sym ⟨u, hu_r⟩ = ⟨m, hm_r⟩ := Fin.ext hm_eq
+      rw [← hsort]; simp [lf]
+    have hord := (lf_lt_lf_iff sym ⟨m, hm_r⟩ ⟨k, hk⟩).mp (hlf_m ▸ Fin.mk_lt_mk.mpr hu_lt)
+    exact ⟨List.mem_range.mpr hm_r, by
+      rw [precedesRun, dite_eq_left_of_eq_true (eq_true hm_r)]
+      simpa [Fin.lt_def] using hord⟩
+  · rintro ⟨hm_top, hprec⟩
+    have hm_r : m < r := List.mem_range.mp hm_top
+    rw [precedesRun, dite_eq_left_of_eq_true (eq_true hm_r)] at hprec
+    have hlt_lf : lf sym ⟨m, hm_r⟩ < pos :=
+      (lf_lt_lf_iff sym ⟨m, hm_r⟩ ⟨k, hk⟩).mpr (by simpa [Fin.lt_def] using hprec)
+    have hu_len : (lf sym ⟨m, hm_r⟩).val < ((ofColumn L).bot.take pos.val).length := by
+      rw [List.length_take, hbot_len]
+      exact Nat.lt_min.mpr ⟨hlt_lf, (lf sym ⟨m, hm_r⟩).isLt⟩
+    have hget : ((ofColumn L).bot.take pos.val)[(lf sym ⟨m, hm_r⟩).val]'hu_len = m := by
+      rw [List.getElem_take]; simp [hbot_eq, lf]
+    exact hget ▸ List.getElem_mem hu_len
+
+/-- The starting coordinate of run `k` in `(ofColumn L).bot` equals the number of rows of `L`
+lying in runs that strictly precede `k` in symbol-sorted order. -/
+private theorem ofColumn_startOf_bot_eq_card_precedes {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    {k : ℕ} (hk : k < (columnRuns L).length) :
+    startOf (ofColumn L).bot (ofColumn L).width k =
+      (Finset.univ.filter fun j : Fin n =>
+        ((locate (ofColumn L).width (ofColumn L).top j.val).map
+          (fun q => decide (precedesRun L k hk q.1))).getD false = true).card := by
+  let sym := columnRunSym L
+  let r := (columnRuns L).length
+  let pos : Fin r := lf sym ⟨k, hk⟩
+  have hbot_eq : (ofColumn L).bot = (List.finRange r).map fun u => (Tuple.sort sym u).val := rfl
+  have hpos_len : pos.val < (ofColumn L).bot.length := by rw [hbot_eq]; simp [pos.isLt]
+  have hbot_get : (ofColumn L).bot[pos.val]'hpos_len = k := by simp [hbot_eq, pos, lf]
+  calc
+    startOf (ofColumn L).bot (ofColumn L).width k
+        = (((ofColumn L).bot.take pos.val).map (ofColumn L).width).sum := by
+          have h := startOf_eq_sum_take (ofColumn L).width (ofColumn_wellFormed L).2.1 hpos_len
+          rwa [hbot_get] at h
+    _ = (((ofColumn L).top.filter fun m => decide (precedesRun L k hk m)).map
+          (ofColumn L).width).sum :=
+          ((ofColumn_bot_take_perm_precedes L hk).map (ofColumn L).width).sum_eq
+    _ = _ := (card_filter_locate_eq_sum L (precedesRun L k hk)).symm
+
+/-- The LF predecessors of row `i` (located in run `k` at offset `off`) partition disjointly into:
+1. all rows lying in runs strictly preceding `k` in `(ofColumn L).bot`, and
+2. the `off` earlier rows inside run `k` itself (`startOf k ≤ j < i`). -/
+private theorem ofColumn_lf_predecessors_partition {n : ℕ} [LinearOrder α] (L : Fin n → α)
+    {i : Fin n} {k off : ℕ}
+    (hloc : locate (ofColumn L).width (ofColumn L).top i.val = some (k, off))
+    (hk : k < (columnRuns L).length) :
+    let precRows := Finset.univ.filter fun j : Fin n =>
+      ((locate (ofColumn L).width (ofColumn L).top j.val).map
+        (fun q => decide (precedesRun L k hk q.1))).getD false = true
+    let sameRunBefore := Finset.univ.filter fun j : Fin n =>
+      startOf (ofColumn L).top (ofColumn L).width k ≤ j.val ∧ j.val < i.val
+    Disjoint precRows sameRunBefore ∧
+    precRows ∪ sameRunBefore =
+      (Finset.univ.filter fun j : Fin n => L j < L i) ∪
+      (Finset.univ.filter fun j : Fin n => L j = L i ∧ j < i) := by
+  have hwf := ofColumn_wellFormed L
+  have htw : ((ofColumn L).top.map (ofColumn L).width).sum = n := ofColumn_totalWidth L
+  obtain ⟨hk_top, hoff, hi_eq⟩ := (locate_eq_some_iff _ hwf.1 i.val k off).mp hloc
+  obtain ⟨_, _, hLi⟩ := ofColumn_locate_sym L i hloc
+  have hloc_same : ∀ {j : Fin n},
+      startOf (ofColumn L).top (ofColumn L).width k ≤ j.val → j.val < i.val →
+      locate (ofColumn L).width (ofColumn L).top j.val =
+        some (k, j.val - startOf (ofColumn L).top (ofColumn L).width k) := fun {j} hlo hhi => by
+    have h := locate_startOf_add (ofColumn L).width hwf.1 hk_top
+      (off := j.val - startOf (ofColumn L).top (ofColumn L).width k) (by omega)
+    rwa [Nat.add_sub_of_le hlo] at h
+  refine ⟨?_, ?_⟩
+  · rw [Finset.disjoint_filter]
+    intro j _ hlocP ⟨hlo, hhi⟩
+    rw [hloc_same hlo hhi] at hlocP
+    simp only [Option.map_some, Option.getD_some, decide_eq_true_eq, precedesRun] at hlocP
+    rw [dite_eq_left_of_eq_true (eq_true hk)] at hlocP
+    rcases hlocP with hlt | ⟨_, hkk⟩ <;> exact lt_irrefl _ ‹_›
+  · ext j
+    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
+    cases hlj : locate (ofColumn L).width (ofColumn L).top j.val with
+    | none => exact absurd ((locate_eq_none_iff _ _ _).mp hlj) (by omega)
+    | some q =>
+      obtain ⟨m, off_j⟩ := q
+      obtain ⟨hm_r, _, hLj⟩ := ofColumn_locate_sym L j hlj
+      have hord_mk := ofColumn_run_lt_iff L hlj hk
+      simp only [Option.map_some, Option.getD_some, decide_eq_true_eq, precedesRun]
+      rw [dite_eq_left_of_eq_true (eq_true hm_r)]
+      constructor
+      · rintro ((hlt | ⟨heq, hmk⟩) | ⟨hlo, hhi⟩)
+        · exact Or.inl (by rw [hLj, hLi]; exact hlt)
+        · exact Or.inr ⟨by rw [hLj, hLi]; exact heq, lt_of_lt_of_le (hord_mk.mp hmk) (by omega)⟩
+        · have hmk : m = k := congrArg Prod.fst (Option.some.inj (hlj.symm.trans (hloc_same hlo hhi)))
+          subst hmk
+          exact Or.inr ⟨by rw [hLj, hLi], hhi⟩
+      · rintro (hlt | ⟨heq, hji⟩)
+        · exact Or.inl (Or.inl (by rwa [← hLj, ← hLi]))
+        · by_cases hlt_s : j.val < startOf (ofColumn L).top (ofColumn L).width k
+          · exact Or.inl (Or.inr ⟨by rwa [← hLj, ← hLi], hord_mk.mpr hlt_s⟩)
+          · exact Or.inr ⟨not_lt.mp hlt_s, hji⟩
+
+/-- LF is the interval exchange over maximal runs: evaluating `WordIET.ofColumn L` agrees with
+`lf L` on every row `i : Fin n`.
+
+Justifies initialising the run-level eliminator (`induced_out_scratch_flat_with` / `assign_bottom`
+in `src/open/endpoint/out_scratch_flat.rs`, and `induced_with` in `src/open/endpoint.rs`) from the
+maximal equal-symbol runs produced by `maximal` / `each_run` (`src/open.rs`) without ever
+materialising a row-level LF table. -/
 theorem ofColumn_eval_eq_lf {n : ℕ} [LinearOrder α] (L : Fin n → α) (i : Fin n) :
     (ofColumn L).eval i.val = (lf L i).val := by
-  classical
-  let runs := (List.ofFn L).splitBy fun a b => decide (a = b)
-  let r := runs.length
-  let sym : Fin r → α := fun u =>
-    runs[u].head (List.ne_nil_of_mem_splitBy (List.getElem_mem u.isLt))
-  set S := ofColumn L
-  have htop_eq : S.top = List.range r := rfl
-  have hbot_eq : S.bot = (List.finRange r).map fun u => (Tuple.sort sym u).val := rfl
-  have hbot_len : S.bot.length = r := by rw [hbot_eq]; simp
-  have hwf : S.WellFormed := ofColumn_wellFormed L
-  have htw : (S.top.map S.width).sum = n := ofColumn_totalWidth L
-  cases hloc : locate S.width S.top i.val with
-  | none =>
-    have hge := (locate_eq_none_iff _ _ _).mp hloc
-    omega
+  have hwf := ofColumn_wellFormed L
+  have htw : ((ofColumn L).top.map (ofColumn L).width).sum = n := ofColumn_totalWidth L
+  cases hloc : locate (ofColumn L).width (ofColumn L).top i.val with
+  | none => exact absurd ((locate_eq_none_iff _ _ _).mp hloc) (by omega)
   | some p =>
     obtain ⟨k, off⟩ := p
-    obtain ⟨hk_top, hoff, hi_eq⟩ := (locate_eq_some_iff S.width hwf.1 i.val k off).mp hloc
-    obtain ⟨hk_r, _, hLi⟩ := ofColumn_locate_sym L i hloc
-    have hLi' : L i = sym ⟨k, hk_r⟩ := hLi
-    have heval : S.eval i.val = startOf S.bot S.width k + off := by
-      simp [eval, hloc]
-    rw [heval, lf_val_eq_count]
-    let pos : Fin r := (Tuple.sort sym).symm ⟨k, hk_r⟩
-    have hpos_len : pos.val < S.bot.length := by rw [hbot_len]; exact pos.isLt
-    have hbot_get : S.bot[pos.val]'hpos_len = k := by
-      simp [hbot_eq, pos]
-    have hstart_bot : startOf S.bot S.width k = ((S.bot.take pos.val).map S.width).sum := by
-      have h1 := startOf_eq_sum_take S.width hwf.2.1 hpos_len
-      rwa [hbot_get] at h1
-    let P : ℕ → Prop := fun m =>
-      ∃ hm : m < r, sym ⟨m, hm⟩ < sym ⟨k, hk_r⟩ ∨ (sym ⟨m, hm⟩ = sym ⟨k, hk_r⟩ ∧ m < k)
-    have hperm_prec : (S.bot.take pos.val).Perm (S.top.filter fun m => decide (P m)) := by
-      refine (List.perm_ext_iff_of_nodup hwf.2.1.take (hwf.1.filter _)).mpr fun m => ?_
-      simp only [List.mem_filter, decide_eq_true_eq]
-      constructor
-      · intro hm_take
-        obtain ⟨u, hu_len, hu_eq⟩ := List.getElem_of_mem hm_take
-        have hu_lt : u < pos.val := by
-          rw [List.length_take, hbot_len] at hu_len
-          exact lt_of_lt_of_le hu_len (Nat.min_le_left _ _)
-        have hu_r : u < r := lt_trans hu_lt pos.isLt
-        have hm_eq : (Tuple.sort sym ⟨u, hu_r⟩).val = m := by
-          rw [List.getElem_take] at hu_eq
-          simp only [hbot_eq, List.getElem_map, List.getElem_finRange] at hu_eq
-          exact hu_eq
-        have hm_r : m < r := hm_eq ▸ (Tuple.sort sym ⟨u, hu_r⟩).isLt
-        have hm_top : m ∈ S.top := List.mem_range.mpr hm_r
-        have hlt_lf : lf sym ⟨m, hm_r⟩ < lf sym ⟨k, hk_r⟩ := by
-          have h1 : lf sym ⟨m, hm_r⟩ = ⟨u, hu_r⟩ := by
-            have : Tuple.sort sym ⟨u, hu_r⟩ = ⟨m, hm_r⟩ := Fin.ext hm_eq
-            rw [← this]; simp [lf]
-          rw [h1]
-          exact Fin.mk_lt_mk.mpr hu_lt
-        have hord := (lf_lt_lf_iff sym ⟨m, hm_r⟩ ⟨k, hk_r⟩).mp hlt_lf
-        exact ⟨hm_top, ⟨hm_r, by simpa [Fin.lt_def] using hord⟩⟩
-      · rintro ⟨_, ⟨hm_r, hord⟩⟩
-        have hlt_lf : lf sym ⟨m, hm_r⟩ < lf sym ⟨k, hk_r⟩ :=
-          (lf_lt_lf_iff sym ⟨m, hm_r⟩ ⟨k, hk_r⟩).mpr (by simpa [Fin.lt_def] using hord)
-        have hu_lt : (lf sym ⟨m, hm_r⟩).val < pos.val := hlt_lf
-        have hu_len : (lf sym ⟨m, hm_r⟩).val < (S.bot.take pos.val).length := by
-          rw [List.length_take, hbot_len]
-          exact Nat.lt_min.mpr ⟨hu_lt, (lf sym ⟨m, hm_r⟩).isLt⟩
-        have hget : (S.bot.take pos.val)[(lf sym ⟨m, hm_r⟩).val]'hu_len = m := by
-          rw [List.getElem_take]
-          simp [hbot_eq, lf]
-        exact hget ▸ List.getElem_mem hu_len
-    have hstart_sum : startOf S.bot S.width k =
-        ((S.top.filter fun m => decide (P m)).map S.width).sum := by
-      rw [hstart_bot]
-      exact (hperm_prec.map S.width).sum_eq
-    have hcard_P := card_filter_locate_eq_sum L P
-    rw [hstart_sum, ← hcard_P]
-    have hdisj_all : Disjoint
+    obtain ⟨_, hoff, hi_eq⟩ := (locate_eq_some_iff _ hwf.1 i.val k off).mp hloc
+    obtain ⟨hk, _, _⟩ := ofColumn_locate_sym L i hloc
+    set precRows : Finset (Fin n) := Finset.univ.filter fun j : Fin n =>
+      ((locate (ofColumn L).width (ofColumn L).top j.val).map
+        (fun q => decide (precedesRun L k hk q.1))).getD false = true
+    set sameRunBefore : Finset (Fin n) := Finset.univ.filter fun j : Fin n =>
+      startOf (ofColumn L).top (ofColumn L).width k ≤ j.val ∧ j.val < i.val
+    have ⟨hdisj_parts, hunion_eq⟩ := ofColumn_lf_predecessors_partition L hloc hk
+    have hsame_card : sameRunBefore.card = off := by
+      simpa [sameRunBefore, hi_eq] using card_filter_interval (n := n)
+        (lo := startOf (ofColumn L).top (ofColumn L).width k) (len := off) (by omega)
+    have hdisj_lf : Disjoint
         (Finset.univ.filter fun j : Fin n => L j < L i)
         (Finset.univ.filter fun j : Fin n => L j = L i ∧ j < i) := by
       rw [Finset.disjoint_filter]
       intro j _ hlt ⟨heq, _⟩; exact hlt.ne heq
-    rw [← Finset.card_union_of_disjoint hdisj_all]
-    let precSet : Finset (Fin n) := Finset.univ.filter fun j : Fin n =>
-      ((locate S.width S.top j.val).map (fun q => decide (P q.1))).getD false = true
-    let tail : Finset (Fin n) := Finset.univ.filter fun j : Fin n =>
-      startOf S.top S.width k ≤ j.val ∧ j.val < i.val
-    have htail_card : tail.card = off := by
-      have hcard : tail.card = (Finset.range off).card := by
-        refine Finset.card_bij (fun j _ => j.val - startOf S.top S.width k)
-          (fun j hj => ?_) (fun j₁ hj₁ j₂ hj₂ hEq => ?_) (fun d hd => ?_)
-        · simp only [tail, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-          rw [Finset.mem_range]; omega
-        · simp only [tail, Finset.mem_filter, Finset.mem_univ, true_and] at hj₁ hj₂
-          exact Fin.ext (by omega)
-        · rw [Finset.mem_range] at hd
-          refine ⟨⟨startOf S.top S.width k + d, by omega⟩, ?_, by simp⟩
-          simp only [tail, Finset.mem_filter, Finset.mem_univ, true_and]
-          omega
-      rw [hcard, Finset.card_range]
-    have hdisj_tail : Disjoint precSet tail := by
-      rw [Finset.disjoint_filter]
-      intro j _ hlocP ⟨hlo, hhi⟩
-      have hloc_j := locate_startOf_add S.width hwf.1 hk_top
-        (off := j.val - startOf S.top S.width k) (by omega)
-      rw [Nat.add_sub_of_le hlo] at hloc_j
-      rw [hloc_j] at hlocP
-      simp only [Option.map_some, Option.getD_some, decide_eq_true_eq] at hlocP
-      rcases hlocP with ⟨_, hlt | ⟨_, hmk⟩⟩
-      · exact lt_irrefl _ hlt
-      · exact lt_irrefl _ hmk
-    have hunion_eq :
-        precSet ∪ tail =
-        (Finset.univ.filter fun j : Fin n => L j < L i) ∪
-        (Finset.univ.filter fun j : Fin n => L j = L i ∧ j < i) := by
-      ext j
-      simp only [precSet, tail, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-        Fin.lt_def]
-      cases hlj : locate S.width S.top j.val with
-      | none =>
-        have hge := (locate_eq_none_iff _ _ _).mp hlj
-        omega
-      | some q =>
-        obtain ⟨m, off_j⟩ := q
-        obtain ⟨_, hoff_j, hj_eq⟩ := (locate_eq_some_iff S.width hwf.1 j.val m off_j).mp hlj
-        obtain ⟨hm_r, _, hLj⟩ := ofColumn_locate_sym L j hlj
-        have hLj' : L j = sym ⟨m, hm_r⟩ := hLj
-        simp only [Option.map_some, Option.getD_some, decide_eq_true_eq]
-        have hord_mk : m < k ↔ j.val < startOf S.top S.width k := by
-          constructor
-          · intro hmk
-            have := startOf_range_add_width_le S.width hmk hk_r
-            rw [← htop_eq] at this
-            omega
-          · intro hjlt
-            by_contra hge
-            rcases lt_or_eq_of_le (not_lt.mp hge) with hkm | rfl
-            · have := startOf_range_add_width_le S.width hkm hm_r
-              rw [← htop_eq] at this
-              omega
-            · omega
-        constructor
-        · rintro (⟨_, hlt | ⟨heq, hmk⟩⟩ | ⟨hlo, hhi⟩)
-          · exact Or.inl (by rw [hLj', hLi']; exact hlt)
-          · exact Or.inr ⟨by rw [hLj', hLi']; exact heq, lt_of_lt_of_le (hord_mk.mp hmk) (by omega)⟩
-          · have hm_eq_k : m = k := by
-              have h1 : ¬ m < k := fun h => by have := hord_mk.mp h; omega
-              have h2 : ¬ k < m := by
-                intro hkm
-                have hloc_j' := locate_startOf_add S.width hwf.1 hk_top
-                  (off := j.val - startOf S.top S.width k) (by omega)
-                rw [Nat.add_sub_of_le hlo] at hloc_j'
-                rw [hlj] at hloc_j'
-                exact hkm.ne (congrArg Prod.fst (Option.some.inj hloc_j')).symm
-              omega
-            subst hm_eq_k
-            exact Or.inr ⟨by rw [hLj', hLi'], hhi⟩
-        · rintro (hlt | ⟨heq, hji⟩)
-          · exact Or.inl ⟨hm_r, Or.inl (by rwa [← hLj', ← hLi'])⟩
-          · by_cases hlt_s : j.val < startOf S.top S.width k
-            · exact Or.inl ⟨hm_r, Or.inr ⟨by rwa [← hLj', ← hLi'], hord_mk.mpr hlt_s⟩⟩
-            · exact Or.inr ⟨not_lt.mp hlt_s, hji⟩
-    change precSet.card + off = _
-    rw [← htail_card, ← Finset.card_union_of_disjoint hdisj_tail, hunion_eq]
+    calc
+      (ofColumn L).eval i.val
+          = startOf (ofColumn L).bot (ofColumn L).width k + off := by simp [eval, hloc]
+      _ = precRows.card + sameRunBefore.card := by
+          rw [ofColumn_startOf_bot_eq_card_precedes L hk, hsame_card]
+      _ = (precRows ∪ sameRunBefore).card := (Finset.card_union_of_disjoint hdisj_parts).symm
+      _ = ((Finset.univ.filter fun j : Fin n => L j < L i) ∪
+            (Finset.univ.filter fun j : Fin n => L j = L i ∧ j < i)).card := by rw [hunion_eq]
+      _ = (Finset.univ.filter fun j : Fin n => L j < L i).card +
+          (Finset.univ.filter fun j : Fin n => L j = L i ∧ j < i).card :=
+          Finset.card_union_of_disjoint hdisj_lf
+      _ = (lf L i).val := (lf_val_eq_count L i).symm
 
 end WordIET
 

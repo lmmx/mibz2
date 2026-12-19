@@ -9,12 +9,31 @@ public import Mathlib.GroupTheory.Perm.Basic
 /-!
 # First-Return Maps and Orbit Return Words
 
-General discrete Poincaré first-return machinery for any permutation `π : Equiv.Perm α`
-on a finite type `α` and any subset `S : Set α`, together with the forward-order word
-collected along each excursion before returning to `S`.
+## Role in the proof
 
-This module is independent of interval exchanges and BWT, so it can be reused by both
-right-end Rauzy–Veech induction and delimiter-based first-return constructions.
+mibz2 speeds up BWT inversion by repeatedly shrinking the active row interval `[0, m)` while
+preserving the exact orbit structure of `LF`. This module develops the abstract dynamical-systems
+backbone for that reduction, independent of both BWT and interval exchanges.
+
+Given any permutation `π` on a finite type `α`, any label map `L : α → β`, and any subset `S ⊆ α`:
+
+1. **First-return time and bijection (`exists_return`, `firstReturnTime`, `firstReturn`)**: by the
+   pigeonhole principle every `x ∈ S` returns to `S` under positive iterates of `π`; taking the
+   least positive return time `r_S(x)` yields a bijection `π_S : Equiv.Perm S`, whose inverse is
+   the first-return map of `π⁻¹` to `S`.
+2. **Forward-order return words (`returnWord`)**: along each excursion `x, π(x), …, π^{r-1}(x)`
+   we collect the labels `L(π^j(x))` in reverse order, so that walking forwards along `π⁻¹ = Ψ`
+   emits each return word left-to-right.
+3. **One- and two-step tower laws (`firstReturn_subset_one`, `firstReturn_subset_two`)**: when
+   shrinking `S` to a subset `T ⊆ S`, any point `x ∈ T` whose `π_S`-image stays in `T` keeps the
+   same image and word, while any point whose `π_S`-image leaves `T` and returns in one further
+   `π_S`-step composes its image to `π_S(π_S(x))` and concatenates its word as
+   `returnWord(π_S(x)) ++ returnWord(x)`. This exact concatenation order is what
+   `FlatSliceElim::eliminate` (`src/open/endpoint/out_scratch_flat.rs`) and `Elim::eliminate`
+   (`src/open/endpoint.rs`) maintain when composing pieces.
+4. **Closed-orbit readout (`firstReturnTime_eq_minimalPeriod_of_fixed`, `returnWord_fixed_getElem`)**:
+   if `x ∈ S` is fixed by `π_S`, its return time is its full orbit length `minimalPeriod π x` and
+   its return word spells out the entire `π⁻¹`-orbit cyclically.
 -/
 
 @[expose] public section
@@ -72,18 +91,14 @@ theorem firstReturnTime_eq_of_spec (π : Equiv.Perm α) (S : Set α) [DecidableP
 omit [Fintype α] in
 /-- Cancelling `j` forward and backward iterates of a permutation. -/
 theorem perm_iterate_symm_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
-    π^[j] (π.symm^[j] x) = x := by
-  induction j with
-  | zero => rfl
-  | succ m ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply']
-    simpa [Equiv.apply_symm_apply] using ih
+    π^[j] (π.symm^[j] x) = x :=
+  π.right_inv.iterate j x
 
 omit [Fintype α] in
 /-- Cancelling `j` backward and forward iterates of a permutation. -/
 theorem perm_symm_iterate_iterate (π : Equiv.Perm α) (j : ℕ) (x : α) :
-    π.symm^[j] (π^[j] x) = x := by
-  simpa using perm_iterate_symm_iterate π.symm j x
+    π.symm^[j] (π^[j] x) = x :=
+  π.left_inv.iterate j x
 
 omit [Fintype α] in
 /-- `π.symm^[j] (π^[k] x) = π^[k - j] x` whenever `j ≤ k`. -/
@@ -157,7 +172,8 @@ theorem returnWord_univ (π : Equiv.Perm α) (L : α → β) (x : α) :
 
 /-- Tower property (one-step case): if `T ⊆ S`, `x ∈ T`, and the first return of `x` to `S`
 already lies in `T`, then the first-return time, destination, and return word to `T` are
-unchanged from `S`. -/
+unchanged from `S`. Justifies leaving unaffected intervals untouched in `FlatSliceElim::eliminate`
+(`src/open/endpoint/out_scratch_flat.rs`) and `Elim::eliminate` (`src/open/endpoint.rs`). -/
 theorem firstReturn_subset_one (π : Equiv.Perm α) (L : α → β) {S T : Set α}
     [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (hTS : T ⊆ S) {x : α} (hx : x ∈ T)
     (h1 : (firstReturn π S ⟨x, hTS hx⟩).val ∈ T) :
@@ -176,7 +192,9 @@ theorem firstReturn_subset_one (π : Equiv.Perm α) (L : α → β) {S T : Set �
 
 /-- Tower property (two-step case): if `T ⊆ S`, `x ∈ T`, `y = π_S(x) ∉ T`, and `π_S(y) ∈ T`,
 then `π_T(x) = π_S(π_S(x))`, return times add, and the forward-order return word concatenates
-as `returnWord(y) ++ returnWord(x)`. -/
+as `returnWord(y) ++ returnWord(x)`. Justifies the word-concatenation order (`word x ++ word y`)
+in `FlatSlice::put` / `FlatSliceElim::eliminate` (`src/open/endpoint/out_scratch_flat.rs`) and
+`Elim::eliminate` (`src/open/endpoint.rs`). -/
 theorem firstReturn_subset_two (π : Equiv.Perm α) (L : α → β) {S T : Set α}
     [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] (hTS : T ⊆ S) {x : α} (hx : x ∈ T)
     (h1 : (firstReturn π S ⟨x, hTS hx⟩).val ∉ T)

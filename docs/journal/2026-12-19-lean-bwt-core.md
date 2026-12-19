@@ -118,3 +118,93 @@ Build verification (`lake build` inside `research/lean-bwt/`): all 1,845 jobs su
 4. **Spiral contraction (Euclidean acceleration)**: mibz2's Narrow step accelerates repeated `aw < bw` / `bw < aw` steps into a quotient-and-remainder spiral (`q = (bw - 1) / aw`, doubling/repeating words). Because `step_represents` holds for every single step, an accelerated spiral step only needs a lemma showing it equals `WordIET.step^[q]` on the active prefix.
 5. **Open-complement terminal prefix (`out_scratch_flat.rs`)**: mibz2's production endpoint kernel stops elimination at a small retained prefix (typically the first symbol's bucket or a small piece budget) and runs the tour-and-spelling pass over a flat tape. `tourReadout_bwt` and `elimToPrefix_spec` already give the mathematical specification for that stopping boundary; an additional lemma connecting a piece-count/symbol-bucket stopping predicate to `hmeet` (guaranteeing `origPtr`'s orbit meets `[0, m)`, or handling the self-closed early-exit case) completes the bridge.
 6. **Layer 2 (Anneal proof on Rust)**: proves memory safety and refinement of PR #3724's `eliminate_narrow` (linked-list piece representation, flat word tape, and unchecked indexing) against `WordIET.step` and `tourReadout`.
+
+---
+
+## 5. Proof-quality and readability pass
+
+A dedicated readability and proof-factoring pass kept **every public definition and theorem statement completely unchanged** (verified against commit `59981656`), while restructuring the longest proofs into named mathematical steps, adding module- and theorem-level documentation linking each result to the mibz2 Rust implementation, and auditing API hygiene and Mathlib reuse.
+
+### 5.1 Before and after metrics
+
+Clean `LeanBwt` rebuilds were timed on the same machine with warm Mathlib oleans (`rm -rf .lake/build/lib/lean/LeanBwt* && time lake build`). All 1,845 jobs build cleanly with zero `sorry`, zero warnings, `maxHeartbeats = 200000` (no local overrides), and `#print axioms` reporting only `[propext, Classical.choice, Quot.sound]` on every main theorem.
+
+| File | Total lines (before → after) | Code lines (before → after) | Doc/comment lines (before → after) | `have` count (before → after) | Build time (before → after) |
+|---|---:|---:|---:|---:|---:|
+| `LeanBwt.lean` | 7 → 34 (+27) | 6 → 6 (0) | 0 → 24 (+24) | 0 → 0 | 1.1s → 0.8s |
+| `LeanBwt/BWT.lean` | 286 → 291 (+5) | 221 → 198 (−23) | 39 → 63 (+24) | 47 → 39 (−8) | 2.2s → 2.4s |
+| `LeanBwt/FirstReturn.lean` | 277 → 295 (+18) | 204 → 200 (−4) | 42 → 62 (+20) | 23 → 23 (0) | 2.1s → 2.3s |
+| `LeanBwt/IET.lean` | 698 → 768 (+70) | 596 → 610 (+14) | 54 → 96 (+42) | 113 → 94 (−19) | 3.2s → 2.8s |
+| `LeanBwt/Elimination.lean` | 1,075 → 1,107 (+32) | 971 → 916 (−55) | 49 → 115 (+66) | 248 → 170 (−78) | 7.6s → 5.4s |
+| `LeanBwt/Inversion.lean` | 483 → 507 (+24) | 388 → 389 (+1) | 66 → 86 (+20) | 67 → 66 (−1) | 2.5s → 2.6s |
+| **Total** | **2,826 → 3,002 (+176)** | **2,386 → 2,319 (−67)** | **250 → 446 (+196)** | **498 → 392 (−106, −21.3%)** | **18.3s → 15.9s (−13%)** |
+
+Total line count increased by **+176 lines** even though non-comment code lines **decreased by 67 lines** (`Elimination.lean` code dropped by 55 lines and `BWT.lean` by 23 lines). The net growth comes entirely from **+196 lines of prose docstrings** (plain-prose module docstrings for all six files, Rust-code cross-references on the main theorems, and docstrings on the newly extracted private lemmas) plus the signatures of the factored helper lemmas in `IET.lean`. Build time improved from **18.3s to 15.9s** (with `Elimination.lean` dropping from 7.6s to 5.4s) because smaller, modular lemmas reduce per-proof elaboration work.
+
+**Five longest proofs (code lines from header to proof end):**
+
+| Rank | Before | Lines | After | Lines |
+|---:|---|---:|---|---:|
+| 1 | `IET.lean :: ofColumn_eval_eq_lf` | 162 | `Elimination.lean :: stepSpec_of_top_splice` (private) | 63 |
+| 2 | `Elimination.lean :: step_spec_botWins` (private) | 143 | `IET.lean :: ofColumn_lf_predecessors_partition` (private) | 53 |
+| 3 | `Elimination.lean :: step_spec_equal` (private) | 118 | `Elimination.lean :: step_wellFormed` | 53 |
+| 4 | `Elimination.lean :: step_spec_topWins` (private) | 116 | `Elimination.lean :: step_spec_topWins` (private) | 53 |
+| 5 | `Elimination.lean :: step_wellFormed` | 74 | `Elimination.lean :: step_totalWidth` | 48 |
+
+Target proof reductions:
+- `IET.lean :: ofColumn_eval_eq_lf`: **162 → 36 lines** (now a single 6-step `calc` chain).
+- `IET.lean :: card_filter_locate_eq_sum`: **72 → 9 lines**.
+- `Elimination.lean :: step_spec_botWins`: **143 → 46 lines**.
+- `Elimination.lean :: step_spec_equal`: **118 → 27 lines**.
+- `Elimination.lean :: step_spec_topWins`: **116 → 53 lines**.
+- `Elimination.lean :: step_wellFormed`: **74 → 53 lines**.
+- `Inversion.lean :: elimToPrefix_spec`: **66 → 42 lines**.
+
+### 5.2 What was factored
+
+- **`LeanBwt/Elimination.lean`**:
+  - Extracted list-splicing and coordinate lemmas: `locate_dropLast`, `locate_getLast`, `nodup_perm_insertAfter_of_mem`, `nodup_perm_replace_of_mem`, and `startOf_insertAfter_shrink` (the dual bottom-order invariance needed by `topWins`), plus shared boundary helpers (`top_dropLast_sum_eq`, `bot_dropLast_sum_eq`, `startOf_bot_getLast`, `mem_top_dropLast_of_ne_last`, `mem_bot_dropLast_of_ne_last`, `startOf_bot_eq_dropLast`, `startOf_bot_update_of_mem_dropLast`, `topWins_startOf_bot`).
+  - Introduced a private `abbrev StepSpec` capturing the two-branch postcondition of `step_eval_wordAt`, and factored the shared skeleton across all four branches into four lemmas:
+    - `startOf_add_lt_step_totalWidth` and `stepSpec_of_botDropLast` (every row landing in `S.bot.dropLast` stays inside `[0, m')` unchanged);
+    - `stepSpec_of_sublist` (shared by `selfClose` and the outer windows of `botWins`/`equal`);
+    - `stepSpec_of_composed` (the unified two-step composition branch for all three non-closing cases);
+    - `stepSpec_of_top_splice` (the unified `t₁ ++ mid ++ t₂` split shared by `botWins` and `equal`, leaving each case proof to check only the spliced `y`-window).
+- **`LeanBwt/IET.lean`**:
+  - Introduced private `abbrev`s `columnRuns`, `columnRunSym`, `runRows` (decidable via `Option.map Prod.fst = some k`, eliminating `classical` throughout the file), and `precedesRun` (decidable via `dite`).
+  - Split `card_filter_locate_eq_sum` and `ofColumn_eval_eq_lf` into the exact steps of the prose proof that LF is the interval exchange over runs:
+    1. `card_filter_interval` (interval cardinality, reused by both `card_runRows` and the intra-run count `sameRunBefore`);
+    2. `card_runRows`, `pairwiseDisjoint_runRows`, and `filter_locate_eq_biUnion_runRows` (partitioning filtered rows into disjoint run intervals);
+    3. `ofColumn_run_lt_iff` and `ofColumn_bot_take_perm_precedes` (characterising runs before `k` in `bot` as those with smaller symbol or equal symbol and earlier index);
+    4. `ofColumn_startOf_bot_eq_card_precedes` (`calc` proof that `startOf bot k` counts all rows in preceding runs);
+    5. `ofColumn_lf_predecessors_partition` (disjoint union of preceding-run rows and earlier same-run rows equals the LF counting-sort predecessor set);
+    6. `ofColumn_eval_eq_lf` (6-line `calc` chain combining the above with `lf_val_eq_count`).
+- **`LeanBwt/BWT.lean`**: rewrote `lf_val_eq_count` as a 4-step `calc` block and derived `bwtLast_iterate_psi_origPtr` directly from `rotation_bwtPerm_iterate_lf` using `(Tuple.sort (bwtLast t)).left_inv.iterate`, removing a duplicate 19-line induction.
+- **`LeanBwt/FirstReturn.lean`**: replaced custom inductions in `perm_iterate_symm_iterate` and `perm_symm_iterate_iterate` with Mathlib's `Function.RightInverse.iterate` / `Function.LeftInverse.iterate`.
+- **`LeanBwt/Inversion.lean`**: extracted `tracked_removed_suffix_step` from `elimToPrefix_spec` and removed the private `flatten_replicate_length` helper in favour of Mathlib list lemmas.
+- **Documentation**: added plain-prose module docstrings to all six files (`LeanBwt.lean` and the five submodules) and enriched main theorem docstrings with explicit cross-references to the mibz2 Rust functions they specify (`walk`/`TVector`/`Bwt::invert` in `src/bwt.rs`, `maximal`/`each_run`/`split`/`Kernel::walk`/`lanes::walk`/`walk_slices` in `src/open.rs`, `FlatSliceElim::eliminate`/`eliminate_narrow`/`FlatSlice::put`/`assign_bottom`/`induced_out_scratch_flat_with` in `src/open/endpoint/out_scratch_flat.rs`, `Elim::eliminate`/`induced_with` in `src/open/endpoint.rs`, and `Arena::try_walk`/`spell_direct_no_settle` in `src/open/out_tail_tour.rs`).
+
+### 5.3 Mathlib reuse audit
+
+Searching Mathlib (`v4.37.1`) for existing notions covering the three main concepts:
+
+- **Splitting lists into runs**: `List.splitBy` (`Mathlib.Data.List.SplitBy`) is already used by `WordIET.ofColumn` and provides `List.flatten_splitBy`, `List.ne_nil_of_mem_splitBy`, and `List.isChain_of_mem_splitBy`.
+- **First-return maps**: Mathlib has no discrete Poincaré first-return permutation `Equiv.Perm S` with excursion words. (`Mathlib.Dynamics.HittingTime` provides `Function.hittingAfter`/`hittingBtwn` returning `WithTop ι`, and `Mathlib.Dynamics.Ergodic.Conservative` treats measure-theoretic recurrence; neither yields the finite-permutation induced bijection or forward-order return words.) `Function.minimalPeriod` and `Function.IsPeriodicPt` are already used; this pass additionally reused:
+  - `Function.LeftInverse.iterate` and `Function.RightInverse.iterate` (`Logic.Function.Iterate`) in `FirstReturn.lean` and `BWT.lean`.
+- **Interval exchanges**: Mathlib has no interval exchange transformation or Rauzy–Veech induction library.
+- **List/Finset helpers newly reused**:
+  - `List.sum_toFinset` (`Algebra.BigOperators.Group.Finset.Basic`) replaced the custom private helper `list_map_sum_eq_toFinset_sum` in `IET.lean`.
+  - `List.length_flatten`, `List.map_replicate`, and `List.sum_replicate` replaced the custom private helper `flatten_replicate_length` in `Inversion.lean`.
+
+### 5.4 API hygiene findings and proposed statement changes (not edited)
+
+Per the constraint not to alter any public definition or theorem statement in this pass, the following findings are recorded as proposals for a follow-up API cleanup:
+
+1. **`WordIET.toPerm` (`IET.lean`) is unused**: `toPerm` is defined in `IET.lean` but never referenced anywhere in `Elimination.lean` or `Inversion.lean` (both work directly with `eval : ℕ → ℕ` and `flip.eval` to avoid dependent `Fin S.totalWidth` casts across steps where `totalWidth` shrinks). Proposal: either delete `WordIET.toPerm` as an unused wrapper, or keep it only if Layer 2 / downstream clients want a bundled `Equiv.Perm (Fin S.totalWidth)` view.
+2. **`locate` and `startOf` (`IET.lean`) are both essential**: both are used throughout `IET.lean` and `Elimination.lean` (and `eval`/`wordAt` depend on them directly). Neither is redundant.
+3. **Prefer `abbrev` for thin transparent definitions**:
+   - `WordIET.totalWidth` and `WordIET.flip` are one-line transparent definitions; making them `abbrev` (instead of `def`) would eliminate repeated `change (S.top.map S.width).sum = ...` and `simpa [WordIET.flip]` boilerplate across `IET.lean`, `Elimination.lean`, and `Inversion.lean`.
+   - `WordIET.WellFormed` is also a candidate for `abbrev` (or a `structure` with named fields `top_nodup`, `bot_nodup`, `perm`, `width_pos` instead of nested `.2.2.1` / `.2.2.2` projections).
+   - Keep `startOf` and `locate` as `def` so `simp` does not unfold `List.takeWhile` prematurely.
+4. **Unused `hw` hypothesis in `Inversion.lean`**: `tourReadout_eq_walk` takes `(hw : ∀ a ∈ S.top, 0 < (S.word a).length)` which is not used in its proof—`S.Represents π L` already implies `(S.wordAt x).length = firstReturnTime π _ x hx > 0` via `firstReturnTime_pos`. That unused parameter propagates into `tourReadout_startRow_eq_walk` and `tourReadout_bwt`. Proposal: drop `hw` from all three theorems (and drop the second conjunct from `elimToPrefix_spec` if nothing downstream requires it).
+5. **Expose `StepSpec` publicly (optional)**: promoting the private `abbrev StepSpec` in `Elimination.lean` to a public `abbrev` would make `step_eval_wordAt`'s statement more concise and reusable if spiral-contraction lemmas later consume it.
+

@@ -5,24 +5,33 @@ public import LeanBwt.Elimination
 /-!
 # Prefix Tour Readout, Running to Completion, and BWT Inversion
 
-mibz2 does not run elimination all the way to a single cycle: it stops at a retained prefix
-`[0, m)` (`S.totalWidth = m`), finds the starting row `(p₀, r₀)` in `[0, m)` representing
-`origPtr` (either tracked during partial elimination or intrinsically as the first hit of
-`origPtr` under `Ψ = LF⁻¹` into `[0, m)`), walks the forward first-return map `S.flip.eval`
-(`Ψ_m = (S.toPerm hS).symm`) from `p₀`, concatenates each visited row's forward-order return
-word (`tourReadout`), and takes `n` symbols.
+## Role in the proof
 
-We prove:
-1. **Prefix tour readout (`tourReadout_eq_walk`, `tourReadout_bwt`)**: for any `S` representing
-   `(lf L, L)` on `[0, m)` whose prefix meets `origPtr`'s orbit, `tourReadout` from the
-   starting row `(p₀, r₀)` equals the reference forward `Ψ`-walk for any column `L`, and
-   recovers `List.ofFn t` when `L = bwtLast t` and `origPtr = bwtOrigPtr t`.
-2. **Partial elimination (`elimToPrefix`)**: running `WordIET.step` down to any target prefix
-   size `target` while tracking `(origPtr, 0)` maintains `Represents (lf L) L` and produces a
-   valid starting pair `(p₀, r₀)` (stopping early if `origPtr`'s orbit closes first).
-3. **Full elimination (`invertBWT_eq_walk`, `invertBWT_bwt`)**: the special case of retaining
-   nothing (`target = 0`), where `p₀` is a fixed point of `S.flip.eval` and `tourReadout`
-   reduces to cyclic `readout` of the single closed orbit word.
+This module closes the proof chain from `LeanBwt.BWT` through `LeanBwt.Elimination` to recover the
+original block `t`. In mibz2's open-complement pipeline (`src/open.rs`,
+`src/open/endpoint/out_scratch_flat.rs`, `src/open/out_tail_tour.rs`), elimination does not have
+to run all the way to a single cycle: it stops at a retained prefix `[0, m)` (`S.totalWidth = m`),
+locates the starting row `(p₀, r₀)` in `[0, m)` representing `orig_ptr`, walks the forward
+first-return map `S.flip.eval` (`Ψ_m`) from `p₀`, and concatenates each visited row's forward-order
+return word to length `n`.
+
+1. **Prefix tour readout (`tourWords`, `tourReadout`, `tourReadout_eq_walk`, `tourReadout_bwt`)**:
+   for *any* state `S` representing `(lf L, L)` on `[0, m)` whose active prefix meets `orig_ptr`'s
+   orbit (located intrinsically by `startRow` / `startOffset`), `tourReadout` reproduces the
+   reference forward `Ψ`-walk (`walk` in `src/bwt.rs`) for every column `L`, and recovers
+   `List.ofFn t` when `L = bwtLast t` and `origPtr = bwtOrigPtr t`. This matches the prefix tour
+   and spelling stage (`Kernel::walk` / `lanes::walk` / `walk_slices` in `src/open.rs`, and
+   `Arena::try_walk` / `spell_direct_no_settle` in `src/open/out_tail_tour.rs`).
+2. **Partial elimination (`elimToPrefix`, `elimToPrefix_spec`)**: iterating `WordIET.step` down to
+   any target prefix size `target` while tracking `(origPtr, 0)` across removed suffixes maintains
+   `Represents (lf L) L` and returns a valid starting pair `(p', r')` (stopping early if
+   `origPtr`'s orbit self-closes first). Models the elimination loop in
+   `induced_out_scratch_flat_with` (`src/open/endpoint/out_scratch_flat.rs`) and `split`
+   (`src/open.rs`).
+3. **Full elimination (`elimToPrefix_zero_fixed`, `tourReadout_of_fixed`, `invertBWT`,
+   `invertBWT_eq_walk`, `invertBWT_bwt`)**: setting `target = 0` stops only when `p'` is fixed by
+   `S'.flip.eval`, so `tourReadout` collapses to cyclic `readout` of the single closed orbit word
+   and recovers `t` for every non-empty block (primitive or periodic).
 -/
 
 @[expose] public section
@@ -161,7 +170,11 @@ private theorem tourWords_spec {n : ℕ} {α ι : Type*} [DecidableEq ι]
 
 /-- Prefix tour-readout theorem (arbitrary column): if `S` represents `(π, L)` on `[0, m)`
 with non-empty piece words, and `(p, r)` tracks `q` (`p < m`, `r < (S.wordAt p).length`,
-`π^[r] p = q`), then `tourReadout S p r n` equals the `n`-symbol forward `π.symm`-walk from `q`. -/
+`π^[r] p = q`), then `tourReadout S p r n` equals the `n`-symbol forward `π.symm`-walk from `q`.
+
+Justifies the prefix tour-and-spelling phase (`Kernel::walk` / `lanes::walk` / `walk_slices` in
+`src/open.rs`, and `Arena::try_walk` / `spell_direct_no_settle` in `src/open/out_tail_tour.rs`)
+against the reference walk (`walk` in `src/bwt.rs`). -/
 theorem tourReadout_eq_walk {n : ℕ} {α ι : Type*} [DecidableEq ι]
     {π : Equiv.Perm (Fin n)} {L : Fin n → α} {S : WordIET α ι}
     (h : S.Represents π L) (_hw : ∀ a ∈ S.top, 0 < (S.word a).length)
@@ -225,7 +238,11 @@ theorem tourReadout_startRow_eq_walk {n : ℕ} {α ι : Type*} [LinearOrder α] 
 /-- Prefix tour-readout BWT inversion theorem: for any non-empty block `t : Fin n → α` and any
 state `S` representing `(lf (bwtLast t), bwtLast t)` on a retained prefix `[0, m)` that meets
 `bwtOrigPtr t`'s orbit, walking `S.flip.eval` from `(startRow, startOffset)` and concatenating
-return words to length `n` recovers `List.ofFn t`. -/
+return words to length `n` recovers `List.ofFn t`.
+
+This is the top-level specification of mibz2's partial-elimination + prefix-tour inversion pipeline
+(`split` / `Kernel::walk` in `src/open.rs`, `induced_out_scratch_flat_with` in
+`src/open/endpoint/out_scratch_flat.rs`, and `Arena::try_walk` in `src/open/out_tail_tour.rs`). -/
 theorem tourReadout_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [DecidableEq ι]
     {t : Fin n → α} {S : WordIET α ι}
     (h : S.Represents (lf (bwtLast t)) (bwtLast t))
@@ -241,7 +258,9 @@ theorem tourReadout_bwt {n : ℕ} [NeZero n] {α ι : Type*} [LinearOrder α] [D
 
 /-- Run right-end elimination steps until `S.totalWidth ≤ target` or the tracked row `p` falls
 into a self-closing piece `x = y`, returning the stopped state together with the updated
-starting pair `(p', r')`. Setting `target = 0` runs elimination to completion for `p`'s orbit. -/
+starting pair `(p', r')`. Setting `target = 0` runs elimination to completion for `p`'s orbit.
+Models the elimination driver loop in `induced_out_scratch_flat_with`
+(`src/open/endpoint/out_scratch_flat.rs`) and `induced_with` (`src/open/endpoint.rs`). -/
 def elimToPrefix {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α ι) (hS : S.WellFormed)
     (p r : ℕ) (hp : p < S.totalWidth) : WordIET α ι × ℕ × ℕ :=
   if S.totalWidth ≤ target then
@@ -264,6 +283,39 @@ def elimToPrefix {α ι : Type*} [DecidableEq ι] (target : ℕ) (S : WordIET α
 termination_by S.totalWidth
 decreasing_by
   all_goals exact (WordIET.step_totalWidth hS htop hbot).2
+
+/-- Lifting a tracked origin `(p, r)` across a non-closing removed suffix: when `p` falls in
+`[S.step.totalWidth, S.totalWidth)` and `x ≠ y`, its `Ψ`-preimage `p₁ = S.flip.eval p` survives
+in `[0, S.step.totalWidth)` and `(p₁, r + (S.word y).length)` continues to track `q`. -/
+private theorem tracked_removed_suffix_step {n : ℕ} {α ι : Type*} [DecidableEq ι]
+    {π : Equiv.Perm (Fin n)} {L : Fin n → α} {S : WordIET α ι}
+    (h : S.Represents π L) (htop : S.top ≠ []) (hbot : S.bot ≠ [])
+    (hxy : S.top.getLast htop ≠ S.bot.getLast hbot)
+    {p q : Fin n} {r : ℕ} (hp : p.val < S.totalWidth) (hge : S.step.totalWidth ≤ p.val)
+    (hr : r < (S.wordAt p.val).length) (hq : π^[r] p = q) :
+    let hrep' := WordIET.step_represents h
+    let hpre := WordIET.preimage_in_removed_suffix h.wf htop hbot hxy hge hp
+    let p₁ : Fin n := ⟨S.flip.eval p.val, lt_of_lt_of_le hpre.1 hrep'.width_le⟩
+    r + (S.word (S.bot.getLast hbot)).length < (S.step.wordAt p₁.val).length ∧
+    π^[r + (S.word (S.bot.getLast hbot)).length] p₁ = q := by
+  intro hrep' hpre p₁
+  have hdec : S.step.totalWidth < S.totalWidth := (WordIET.step_totalWidth h.wf htop hbot).2
+  have hp₁_m : p₁.val < S.totalWidth := lt_trans hpre.1 hdec
+  have hev : S.eval p₁.val = p.val := by
+    simpa [WordIET.flip, p₁] using
+      WordIET.eval_flip_eval h.wf.flip (k := p.val) (by rw [WordIET.totalWidth_flip h.wf]; exact hp)
+  have hwd_step : S.step.wordAt p₁.val = S.wordAt p.val ++ S.word (S.bot.getLast hbot) := by
+    have h2 := ((WordIET.step_eval_wordAt h.wf hpre.1).2 (by rw [hev]; exact hge)).2.2
+    rwa [hev, hpre.2.1] at h2
+  have hfr : firstReturn π (WordIET.activePrefix n S.totalWidth) ⟨p₁, hp₁_m⟩ = ⟨p, hp⟩ :=
+    Subtype.ext (Fin.ext (by rw [← h.eval_eq p₁ hp₁_m, hev]))
+  have hlen_y : (S.word (S.bot.getLast hbot)).length =
+      firstReturnTime π (WordIET.activePrefix n S.totalWidth) p₁ hp₁_m := by
+    rw [← hpre.2.1, h.wordAt_eq p₁ hp₁_m, returnWord_length]
+  refine ⟨by rw [hwd_step, List.length_append]; omega, ?_⟩
+  rw [Function.iterate_add_apply, hlen_y]
+  change π^[r] (firstReturn π (WordIET.activePrefix n S.totalWidth) ⟨p₁, hp₁_m⟩).val = q
+  rw [hfr]; exact hq
 
 /-- `elimToPrefix` preserves the `Represents` invariant, non-empty piece words, and the tracked
 origin relation `π^[r'] p' = q`. -/
@@ -302,36 +354,12 @@ theorem elimToPrefix_spec {n : ℕ} {α ι : Type*} [DecidableEq ι] (target : �
           (lt_of_lt_of_le hr (WordIET.wordAt_length_le_step h.wf hlt)) hq rfl
       · simp only [hlt]
         by_cases hxy : S.top.getLast htop_ne = S.bot.getLast hbot_ne
-        · simp only [hxy]
-          exact ⟨h, hw, hp, hr, hq⟩
+        · simp only [hxy]; exact ⟨h, hw, hp, hr, hq⟩
         · simp only [hxy]
           have hpre := WordIET.preimage_in_removed_suffix h.wf htop_ne hbot_ne hxy
             (Nat.le_of_not_lt hlt) hp
-          let p₁ : Fin n := ⟨S.flip.eval p.val, lt_of_lt_of_le hpre.1 hrep'.width_le⟩
-          have hp₁_m : p₁.val < S.totalWidth := lt_trans hpre.1 hdec
-          have hev : S.eval p₁.val = p.val := by
-            have := WordIET.eval_flip_eval h.wf.flip (k := p.val)
-              (by rw [WordIET.totalWidth_flip h.wf]; exact hp)
-            simpa [WordIET.flip, p₁] using this
-          have hwd_step : S.step.wordAt p₁.val =
-              S.wordAt p.val ++ S.word (S.bot.getLast hbot_ne) := by
-            have h2 := ((WordIET.step_eval_wordAt h.wf hpre.1).2
-              (by rw [hev]; exact Nat.le_of_not_lt hlt)).2.2
-            rwa [hev, hpre.2.1] at h2
-          have hr₁ : r + (S.word (S.bot.getLast hbot_ne)).length <
-              (S.step.wordAt p₁.val).length := by
-            rw [hwd_step, List.length_append]; omega
-          have hfr :
-              firstReturn π (WordIET.activePrefix n S.totalWidth) ⟨p₁, hp₁_m⟩ = ⟨p, hp⟩ := by
-            apply Subtype.ext; apply Fin.ext
-            rw [← h.eval_eq p₁ hp₁_m, hev]
-          have hlen_y : (S.word (S.bot.getLast hbot_ne)).length =
-              firstReturnTime π (WordIET.activePrefix n S.totalWidth) p₁ hp₁_m := by
-            rw [← hpre.2.1, h.wordAt_eq p₁ hp₁_m, returnWord_length]
-          have hq₁ : π^[r + (S.word (S.bot.getLast hbot_ne)).length] p₁ = q := by
-            rw [Function.iterate_add_apply, hlen_y]
-            change π^[r] (firstReturn π (WordIET.activePrefix n S.totalWidth) ⟨p₁, hp₁_m⟩).val = q
-            rw [hfr]; exact hq
+          have ⟨hr₁, hq₁⟩ := tracked_removed_suffix_step h htop_ne hbot_ne hxy hp
+            (Nat.le_of_not_lt hlt) hr hq
           exact ih S.step.totalWidth hdec hrep' hw' hpre.1 hr₁ hq₁ rfl
 
 /-- When `target = 0`, `elimToPrefix` stops at a self-closing state where `p'` is a fixed point
@@ -377,12 +405,6 @@ private theorem tourWords_of_fixed {α ι : Type*} [DecidableEq ι]
   | zero => rfl
   | succ k ih => simp [tourWords, hfix, List.replicate_succ, ih]
 
-private theorem flatten_replicate_length {α : Type*} (k : ℕ) (w : List α) :
-    (List.replicate k w).flatten.length = k * w.length := by
-  induction k with
-  | zero => simp
-  | succ k ih => simp [List.replicate_succ, ih, Nat.succ_mul, Nat.add_comm]
-
 private theorem flatten_replicate_getElem {α : Type*} (k : ℕ) (w : List α) (hw : 0 < w.length)
     (m : ℕ) (hm : m < (List.replicate k w).flatten.length) :
     (List.replicate k w).flatten[m] = w[m % w.length]'(Nat.mod_lt _ hw) := by
@@ -410,7 +432,8 @@ theorem tourReadout_of_fixed {α ι : Type*} [DecidableEq ι]
   have hw : 0 < (S.wordAt p).length := Nat.lt_of_le_of_lt (Nat.zero_le r) hr
   have hlen_drop : ((S.wordAt p).drop ((S.wordAt p).length - r)).length = r := by
     rw [List.length_drop]; omega
-  have hlen_rep := flatten_replicate_length n (S.wordAt p)
+  have hlen_rep : (List.replicate n (S.wordAt p)).flatten.length = n * (S.wordAt p).length := by
+    simp [List.length_flatten, List.map_replicate, List.sum_replicate]
   have hn_le : n ≤ n * (S.wordAt p).length := Nat.le_mul_of_pos_right n hw
   apply List.ext_getElem
   · simp only [List.length_take, List.length_append, hlen_drop, hlen_rep, List.length_ofFn]; omega
@@ -458,8 +481,8 @@ noncomputable def invertBWT {n : ℕ} {α : Type*} [LinearOrder α]
   readout n (res.1.wordAt res.2.1) res.2.2 hw
 
 /-- Arbitrary-column theorem: for any column `L : Fin n → α` and origin row `origPtr`,
-`invertBWT L origPtr` reproduces the forward `Ψ`-walk (special case of `tourReadout_eq_walk`
-with `target = 0`). -/
+`invertBWT L origPtr` reproduces the forward `Ψ`-walk (`walk` in `src/bwt.rs`), as the `target = 0`
+special case of `tourReadout_eq_walk`. -/
 theorem invertBWT_eq_walk {n : ℕ} {α : Type*} [LinearOrder α]
     (L : Fin n → α) (origPtr : Fin n) (j : Fin n) :
     invertBWT L origPtr j = L ((Tuple.sort L)^[j.val + 1] origPtr) := by
@@ -474,7 +497,8 @@ theorem invertBWT_eq_walk {n : ℕ} {α : Type*} [LinearOrder α]
 
 /-- Main BWT inversion theorem: for any non-empty block `t : Fin n → α` (primitive or
 periodic), running right-end elimination to completion (`target = 0`) on `bwtLast t` from
-`bwtOrigPtr t` and reading out yields `t` (special case of `tourReadout_bwt`). -/
+`bwtOrigPtr t` and reading out yields `t` (special case of `tourReadout_bwt`), proving end-to-end
+equivalence with `Bwt::invert` (`src/bwt.rs`). -/
 theorem invertBWT_bwt {n : ℕ} [NeZero n] {α : Type*} [LinearOrder α] (t : Fin n → α) :
     invertBWT (bwtLast t) (bwtOrigPtr t) = t := by
   funext j
