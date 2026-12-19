@@ -1,14 +1,6 @@
 {
- "at": "2026-12-19T19:47:20+00:00",
+ "at": "2026-12-19T20:22:58+00:00",
  "blocked": [
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-middle-workers-open-i9/45b48404ee0f001ba0eab43696e24b0461bfdb50 -> run-receipt/bench-middle-workers-open-i9/45b48404ee0f001ba0eab43696e24b0461bfdb50 (Unable to determine if wor",
-   "recipe": "bench-middle-workers-open-i9",
-   "since": null
-  },
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
    "gate": "unavailable",
@@ -52,33 +44,17 @@
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
    "gate": "unavailable",
-   "pin": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-prefix-budget-placement-i9/efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96 -> run-receipt/bench-prefix-budget-placement-i9/efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96 (Unable to determin",
-   "recipe": "bench-prefix-budget-placement-i9",
-   "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
    "pin": "00c6424c7273da38a392b0f978c2fa28a205ba0c",
    "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-cross-stage-spell-direct-i9/00c6424c7273da38a392b0f978c2fa28a205ba0c -> run-receipt/bench-cross-stage-spell-direct-i9/00c6424c7273da38a392b0f978c2fa28a205ba0c (Unable to determ",
    "recipe": "bench-cross-stage-spell-direct-i9",
    "since": null
-  },
-  {
-   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
-   "gate": "unavailable",
-   "pin": "1f18fc89adcf3d89f707ed898dc933c28f30ecd0",
-   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-direct-spell-fused-clmul-i9/1f18fc89adcf3d89f707ed898dc933c28f30ecd0 -> run-receipt/bench-direct-spell-fused-clmul-i9/1f18fc89adcf3d89f707ed898dc933c28f30ecd0 (Unable to determ",
-   "recipe": "bench-direct-spell-fused-clmul-i9",
-   "since": null
   }
  ],
- "default_head": "4717944a99f09201ef3568aa9b71ea2e00977f52",
+ "default_head": "7d1b5da3a4ac40c2c67e3f6b7d0bd2705d2891ed",
  "rows": [
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "45b48404ee0f001ba0eab43696e24b0461bfdb50",
    "recipe": "bench-middle-workers-open-i9"
   },
@@ -113,8 +89,8 @@
    "recipe": "bench-osf-page-settlement-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96",
    "recipe": "bench-prefix-budget-placement-i9"
   },
@@ -125,8 +101,8 @@
    "recipe": "bench-cross-stage-spell-direct-i9"
   },
   {
-   "gate": "unavailable",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "1f18fc89adcf3d89f707ed898dc933c28f30ecd0",
    "recipe": "bench-direct-spell-fused-clmul-i9"
   },
