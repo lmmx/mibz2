@@ -1,0 +1,166 @@
+.intel_syntax noprefix
+lea    rcx,[r12+0x1]
+lea    eax,[rbx-0x1]
+and    eax,ebx
+mov    ebx,eax
+lea    rsi,[r15+0x10]
+cmp    r15,0xffffffffffffffef
+cmp    rsi,r8
+tzcnt  r12d,ebx
+movdqu xmm0,XMMWORD PTR [rsp+rcx*1+0x30]
+movdqu XMMWORD PTR [r9+r15*1],xmm0
+movzx  eax,WORD PTR [rsp+r12*2+0x50]
+cmp    QWORD PTR [rsp+0x8],rax
+mov    rdi,r12
+sub    rdi,rcx
+add    rdi,r15
+movzx  r15d,BYTE PTR [r14+rax*1]
+cmp    r15,0xff
+lea    rsi,[rdi+0x10]
+cmp    rdi,0xffffffffffffffef
+cmp    rsi,r8
+cmp    rbp,rax
+shl    eax,0x4
+movdqu xmm0,XMMWORD PTR [r13+rax*1+0x0]
+movdqu XMMWORD PTR [r9+rdi*1],xmm0
+add    r15,rdi
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      2500
+Total Cycles:      2004
+Total uOps:        2800
+
+Dispatch Width:    6
+uOps Per Cycle:    1.40
+IPC:               1.25
+Block RThroughput: 4.7
+
+
+Cycles with backend pressure increase [ 96.41% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 6.09% ]
+  - SKLPort1  [ 6.09% ]
+  - SKLPort5  [ 0.10% ]
+  Data Dependencies:      [ 96.41% ]
+  - Register Dependencies [ 90.47% ]
+  - Memory Dependencies   [ 67.37% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 23.   movdqu	xmmword ptr [r9 + rdi], xmm0
+ |
+ |    < loop carried > 
+ |
+ |      0.    lea	rcx, [r12 + 1]
+ |      1.    lea	eax, [rbx - 1]
+ |      2.    and	eax, ebx
+ |      3.    mov	ebx, eax
+ |      4.    lea	rsi, [r15 + 16]
+ |      5.    cmp	r15, -17
+ |      6.    cmp	rsi, r8
+ |      7.    tzcnt	r12d, ebx
+ +----> 8.    movdqu	xmm0, xmmword ptr [rsp + rcx + 48] ## MEMORY dependency.
+ +----> 9.    movdqu	xmmword ptr [r9 + r15], xmm0      ## REGISTER dependency:  xmm0
+ +----> 10.   movzx	eax, word ptr [rsp + 2*r12 + 80]  ## MEMORY dependency.
+ |      11.   cmp	qword ptr [rsp + 8], rax
+ |      12.   mov	rdi, r12
+ |      13.   sub	rdi, rcx
+ |      14.   add	rdi, r15
+ |      15.   movzx	r15d, byte ptr [r14 + rax]
+ |      16.   cmp	r15, 255
+ |      17.   lea	rsi, [rdi + 16]
+ |      18.   cmp	rdi, -17
+ |      19.   cmp	rsi, r8
+ |      20.   cmp	rbp, rax
+ +----> 21.   shl	eax, 4                            ## REGISTER dependency:  eax
+ +----> 22.   movdqu	xmm0, xmmword ptr [r13 + rax]     ## REGISTER dependency:  eax
+ +----> 23.   movdqu	xmmword ptr [r9 + rdi], xmm0      ## REGISTER dependency:  xmm0
+ |      24.   add	r15, rdi
+ |
+ |    < loop carried > 
+ |
+ +----> 8.    movdqu	xmm0, xmmword ptr [rsp + rcx + 48] ## MEMORY dependency.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.50                        lea	rcx, [r12 + 1]
+ 1      1     0.50                        lea	eax, [rbx - 1]
+ 1      1     0.25                        and	eax, ebx
+ 1      1     0.25                        mov	ebx, eax
+ 1      1     0.50                        lea	rsi, [r15 + 16]
+ 1      1     0.25                        cmp	r15, -17
+ 1      1     0.25                        cmp	rsi, r8
+ 1      3     1.00                        tzcnt	r12d, ebx
+ 1      6     0.50    *                   movdqu	xmm0, xmmword ptr [rsp + rcx + 48]
+ 2      1     1.00           *            movdqu	xmmword ptr [r9 + r15], xmm0
+ 1      5     0.50    *                   movzx	eax, word ptr [rsp + 2*r12 + 80]
+ 2      6     0.50    *                   cmp	qword ptr [rsp + 8], rax
+ 1      1     0.25                        mov	rdi, r12
+ 1      1     0.25                        sub	rdi, rcx
+ 1      1     0.25                        add	rdi, r15
+ 1      5     0.50    *                   movzx	r15d, byte ptr [r14 + rax]
+ 1      1     0.25                        cmp	r15, 255
+ 1      1     0.50                        lea	rsi, [rdi + 16]
+ 1      1     0.25                        cmp	rdi, -17
+ 1      1     0.25                        cmp	rsi, r8
+ 1      1     0.25                        cmp	rbp, rax
+ 1      1     0.50                        shl	eax, 4
+ 1      6     0.50    *                   movdqu	xmm0, xmmword ptr [r13 + rax]
+ 2      1     1.00           *            movdqu	xmmword ptr [r9 + rdi], xmm0
+ 1      1     0.25                        add	r15, rdi
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     4.75   4.75   2.50   2.50   2.00   4.75   4.75   2.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -     0.24    -      -      -     0.76    -      -     lea	rcx, [r12 + 1]
+ -      -      -     0.73    -      -      -     0.27    -      -     lea	eax, [rbx - 1]
+ -      -     0.26    -      -      -      -      -     0.74    -     and	eax, ebx
+ -      -     0.26   0.25    -      -      -     0.24   0.25    -     mov	ebx, eax
+ -      -      -     0.25    -      -      -     0.75    -      -     lea	rsi, [r15 + 16]
+ -      -     0.49   0.24    -      -      -      -     0.27    -     cmp	r15, -17
+ -      -     0.50   0.02    -      -      -     0.24   0.24    -     cmp	rsi, r8
+ -      -      -     1.00    -      -      -      -      -      -     tzcnt	r12d, ebx
+ -      -      -      -     0.50   0.50    -      -      -      -     movdqu	xmm0, xmmword ptr [rsp + rcx + 48]
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqu	xmmword ptr [r9 + r15], xmm0
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	eax, word ptr [rsp + 2*r12 + 80]
+ -      -     0.27   0.23   0.50   0.50    -     0.25   0.25    -     cmp	qword ptr [rsp + 8], rax
+ -      -     0.25    -      -      -      -     0.24   0.51    -     mov	rdi, r12
+ -      -     0.26    -      -      -      -     0.48   0.26    -     sub	rdi, rcx
+ -      -     0.25   0.26    -      -      -      -     0.49    -     add	rdi, r15
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r15d, byte ptr [r14 + rax]
+ -      -     0.25   0.23    -      -      -     0.28   0.24    -     cmp	r15, 255
+ -      -      -     0.24    -      -      -     0.76    -      -     lea	rsi, [rdi + 16]
+ -      -     0.25   0.25    -      -      -      -     0.50    -     cmp	rdi, -17
+ -      -     0.48   0.28    -      -      -      -     0.24    -     cmp	rsi, r8
+ -      -     0.24   0.25    -      -      -     0.24   0.27    -     cmp	rbp, rax
+ -      -     0.76    -      -      -      -      -     0.24    -     shl	eax, 4
+ -      -      -      -     0.50   0.50    -      -      -      -     movdqu	xmm0, xmmword ptr [r13 + rax]
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqu	xmmword ptr [r9 + rdi], xmm0
+ -      -     0.23   0.28    -      -      -     0.24   0.25    -     add	r15, rdi

@@ -1,0 +1,212 @@
+.intel_syntax noprefix
+mov    rax,QWORD PTR [rsp+0xb0]
+
+movdqu xmm0,XMMWORD PTR [rax+rdx*1]
+movdqu xmm1,XMMWORD PTR [rax+rdx*1+0x10]
+movdqa XMMWORD PTR [rsp+0x60],xmm1
+movdqa XMMWORD PTR [rsp+0x50],xmm0
+movdqa xmm3,XMMWORD PTR [rip]
+
+movdqa xmm2,xmm3
+psubusw xmm2,xmm1
+pxor   xmm4,xmm4
+pcmpeqw xmm2,xmm4
+psubusw xmm3,xmm0
+pcmpeqw xmm3,xmm4
+packsswb xmm3,xmm2
+pmovmskb eax,xmm3
+movdqa xmm2,XMMWORD PTR [rip]
+
+pand   xmm1,xmm2
+pand   xmm0,xmm2
+packuswb xmm0,xmm1
+movdqa XMMWORD PTR [rsp+0x30],xmm0
+test   eax,eax
+xor    ecx,ecx
+
+cmp    r12d,0xf
+mov    rdi,QWORD PTR [rsp+0x10]
+lea    rsi,[r15+0x10]
+cmp    r15,0xffffffffffffffef
+cmp    rsi,r8
+movdqu xmm0,XMMWORD PTR [rsp+rcx*1+0x30]
+movdqu XMMWORD PTR [r9+r15*1],xmm0
+sub    r15,rcx
+add    r15,0x10
+lea    rax,[rdi+0x20]
+cmp    rax,QWORD PTR [rsp+0xb8]
+
+lea    rcx,[r15+0x100]
+mov    rdx,rdi
+cmp    rcx,r8
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      3500
+Total Cycles:      3009
+Total uOps:        4000
+
+Dispatch Width:    6
+uOps Per Cycle:    1.33
+IPC:               1.16
+Block RThroughput: 6.7
+
+
+Cycles with backend pressure increase [ 84.55% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 6.51% ]
+  - SKLPort0  [ 3.26% ]
+  - SKLPort1  [ 6.51% ]
+  - SKLPort5  [ 6.51% ]
+  Data Dependencies:      [ 81.29% ]
+  - Register Dependencies [ 74.84% ]
+  - Memory Dependencies   [ 45.40% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 33.   mov	rdx, rdi
+ |
+ |    < loop carried > 
+ |
+ |      0.    mov	rax, qword ptr [rsp + 176]
+ +----> 1.    movdqu	xmm0, xmmword ptr [rax + rdx]     ## REGISTER dependency:  rdx
+ |      2.    movdqu	xmm1, xmmword ptr [rax + rdx + 16]
+ +----> 3.    movdqa	xmmword ptr [rsp + 96], xmm1      ## MEMORY dependency.
+ +----> 4.    movdqa	xmmword ptr [rsp + 80], xmm0      ## MEMORY dependency.
+ |      5.    movdqa	xmm3, xmmword ptr [rip]
+ |      6.    movdqa	xmm2, xmm3
+ |      7.    psubusw	xmm2, xmm1
+ |      8.    pxor	xmm4, xmm4
+ |      9.    pcmpeqw	xmm2, xmm4
+ |      10.   psubusw	xmm3, xmm0
+ |      11.   pcmpeqw	xmm3, xmm4
+ |      12.   packsswb	xmm3, xmm2
+ |      13.   pmovmskb	eax, xmm3
+ +----> 14.   movdqa	xmm2, xmmword ptr [rip]           ## MEMORY dependency.
+ +----> 15.   pand	xmm1, xmm2                        ## REGISTER dependency:  xmm2
+ |      16.   pand	xmm0, xmm2
+ +----> 17.   packuswb	xmm0, xmm1                        ## REGISTER dependency:  xmm1
+ +----> 18.   movdqa	xmmword ptr [rsp + 48], xmm0      ## REGISTER dependency:  xmm0
+ |      19.   test	eax, eax
+ |      20.   xor	ecx, ecx
+ |      21.   cmp	r12d, 15
+ +----> 22.   mov	rdi, qword ptr [rsp + 16]         ## MEMORY dependency.
+ |      23.   lea	rsi, [r15 + 16]
+ |      24.   cmp	r15, -17
+ |      25.   cmp	rsi, r8
+ |      26.   movdqu	xmm0, xmmword ptr [rsp + rcx + 48]
+ |      27.   movdqu	xmmword ptr [r9 + r15], xmm0
+ |      28.   sub	r15, rcx
+ |      29.   add	r15, 16
+ |      30.   lea	rax, [rdi + 32]
+ |      31.   cmp	rax, qword ptr [rsp + 184]
+ |      32.   lea	rcx, [r15 + 256]
+ +----> 33.   mov	rdx, rdi                          ## REGISTER dependency:  rdi
+ |      34.   cmp	rcx, r8
+ |
+ |    < loop carried > 
+ |
+ +----> 1.    movdqu	xmm0, xmmword ptr [rax + rdx]     ## REGISTER dependency:  rdx
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      5     0.50    *                   mov	rax, qword ptr [rsp + 176]
+ 1      6     0.50    *                   movdqu	xmm0, xmmword ptr [rax + rdx]
+ 1      6     0.50    *                   movdqu	xmm1, xmmword ptr [rax + rdx + 16]
+ 2      1     1.00           *            movdqa	xmmword ptr [rsp + 96], xmm1
+ 2      1     1.00           *            movdqa	xmmword ptr [rsp + 80], xmm0
+ 1      6     0.50    *                   movdqa	xmm3, xmmword ptr [rip]
+ 1      1     0.33                        movdqa	xmm2, xmm3
+ 1      1     0.50                        psubusw	xmm2, xmm1
+ 1      0     0.17                        pxor	xmm4, xmm4
+ 1      1     0.50                        pcmpeqw	xmm2, xmm4
+ 1      1     0.50                        psubusw	xmm3, xmm0
+ 1      1     0.50                        pcmpeqw	xmm3, xmm4
+ 1      1     1.00                        packsswb	xmm3, xmm2
+ 1      2     1.00                        pmovmskb	eax, xmm3
+ 1      6     0.50    *                   movdqa	xmm2, xmmword ptr [rip]
+ 1      1     0.33                        pand	xmm1, xmm2
+ 1      1     0.33                        pand	xmm0, xmm2
+ 1      1     1.00                        packuswb	xmm0, xmm1
+ 2      1     1.00           *            movdqa	xmmword ptr [rsp + 48], xmm0
+ 1      1     0.25                        test	eax, eax
+ 1      0     0.17                        xor	ecx, ecx
+ 1      1     0.25                        cmp	r12d, 15
+ 1      5     0.50    *                   mov	rdi, qword ptr [rsp + 16]
+ 1      1     0.50                        lea	rsi, [r15 + 16]
+ 1      1     0.25                        cmp	r15, -17
+ 1      1     0.25                        cmp	rsi, r8
+ 1      6     0.50    *                   movdqu	xmm0, xmmword ptr [rsp + rcx + 48]
+ 2      1     1.00           *            movdqu	xmmword ptr [r9 + r15], xmm0
+ 1      1     0.25                        sub	r15, rcx
+ 1      1     0.25                        add	r15, 16
+ 1      1     0.50                        lea	rax, [rdi + 32]
+ 2      6     0.50    *                   cmp	rax, qword ptr [rsp + 184]
+ 1      1     0.50                        lea	rcx, [r15 + 256]
+ 1      1     0.25                        mov	rdx, rdi
+ 1      1     0.25                        cmp	rcx, r8
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     5.99   5.99   4.00   4.00   4.00   6.02   4.00   4.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -      -      -      -     1.00    -      -      -      -     mov	rax, qword ptr [rsp + 176]
+ -      -      -      -     1.00    -      -      -      -      -     movdqu	xmm0, xmmword ptr [rax + rdx]
+ -      -      -      -      -     1.00    -      -      -      -     movdqu	xmm1, xmmword ptr [rax + rdx + 16]
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqa	xmmword ptr [rsp + 96], xmm1
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqa	xmmword ptr [rsp + 80], xmm0
+ -      -      -      -     1.00    -      -      -      -      -     movdqa	xmm3, xmmword ptr [rip]
+ -      -     0.01    -      -      -      -     0.99    -      -     movdqa	xmm2, xmm3
+ -      -     0.01   0.99    -      -      -      -      -      -     psubusw	xmm2, xmm1
+ -      -      -      -      -      -      -      -      -      -     pxor	xmm4, xmm4
+ -      -     0.01   0.99    -      -      -      -      -      -     pcmpeqw	xmm2, xmm4
+ -      -      -     1.00    -      -      -      -      -      -     psubusw	xmm3, xmm0
+ -      -     0.99   0.01    -      -      -      -      -      -     pcmpeqw	xmm3, xmm4
+ -      -      -      -      -      -      -     1.00    -      -     packsswb	xmm3, xmm2
+ -      -     1.00    -      -      -      -      -      -      -     pmovmskb	eax, xmm3
+ -      -      -      -      -     1.00    -      -      -      -     movdqa	xmm2, xmmword ptr [rip]
+ -      -     0.99    -      -      -      -     0.01    -      -     pand	xmm1, xmm2
+ -      -      -      -      -      -      -     1.00    -      -     pand	xmm0, xmm2
+ -      -      -      -      -      -      -     1.00    -      -     packuswb	xmm0, xmm1
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqa	xmmword ptr [rsp + 48], xmm0
+ -      -     0.98    -      -      -      -      -     0.02    -     test	eax, eax
+ -      -      -      -      -      -      -      -      -      -     xor	ecx, ecx
+ -      -      -      -      -      -      -      -     1.00    -     cmp	r12d, 15
+ -      -      -      -     1.00    -      -      -      -      -     mov	rdi, qword ptr [rsp + 16]
+ -      -      -     0.98    -      -      -     0.02    -      -     lea	rsi, [r15 + 16]
+ -      -      -     0.02    -      -      -      -     0.98    -     cmp	r15, -17
+ -      -     0.02    -      -      -      -      -     0.98    -     cmp	rsi, r8
+ -      -      -      -      -     1.00    -      -      -      -     movdqu	xmm0, xmmword ptr [rsp + rcx + 48]
+ -      -      -      -      -      -     1.00    -      -     1.00   movdqu	xmmword ptr [r9 + r15], xmm0
+ -      -     0.98    -      -      -      -      -     0.02    -     sub	r15, rcx
+ -      -      -      -      -      -      -     1.00    -      -     add	r15, 16
+ -      -      -     0.02    -      -      -     0.98    -      -     lea	rax, [rdi + 32]
+ -      -     0.98    -     1.00    -      -     0.02    -      -     cmp	rax, qword ptr [rsp + 184]
+ -      -      -     1.00    -      -      -      -      -      -     lea	rcx, [r15 + 256]
+ -      -      -     0.98    -      -      -      -     0.02    -     mov	rdx, rdi
+ -      -     0.02    -      -      -      -      -     0.98    -     cmp	rcx, r8

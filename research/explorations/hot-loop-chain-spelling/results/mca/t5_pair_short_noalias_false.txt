@@ -1,0 +1,140 @@
+.intel_syntax noprefix
+shl    r11d,0x4
+vmovups xmm0,XMMWORD PTR [r15+r11*1]
+vmovups XMMWORD PTR [rcx],xmm0
+lea    r11,[rcx+r10*1]
+shl    eax,0x4
+vmovups xmm0,XMMWORD PTR [r15+rax*1]
+vmovups XMMWORD PTR [rcx+r10*1],xmm0
+add    r14,r11
+add    rsi,0x4
+mov    rcx,r14
+mov    r14,rsi
+mov    rsi,r14
+cmp    r14,rbp
+mov    eax,DWORD PTR [rsi]
+movzx  r11d,ax
+shr    eax,0x10
+movzx  r10d,BYTE PTR [r12+r11*1]
+movzx  r14d,BYTE PTR [r12+rax*1]
+mov    ebx,r14d
+or     bl,r10b
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      2000
+Total Cycles:      2110
+Total uOps:        2200
+
+Dispatch Width:    6
+uOps Per Cycle:    1.04
+IPC:               0.95
+Block RThroughput: 3.7
+
+
+Cycles with backend pressure increase [ 95.83% ]
+Throughput Bottlenecks: 
+  Resource Pressure       [ 0.00% ]
+  Data Dependencies:      [ 95.83% ]
+  - Register Dependencies [ 86.78% ]
+  - Memory Dependencies   [ 63.93% ]
+
+Critical sequence based on the simulation:
+
+              Instruction                                 Dependency Information
+ +----< 14.   movzx	r11d, ax
+ |
+ |    < loop carried > 
+ |
+ +----> 0.    shl	r11d, 4                           ## REGISTER dependency:  r11d
+ +----> 1.    vmovups	xmm0, xmmword ptr [r15 + r11]     ## REGISTER dependency:  r11d
+ +----> 2.    vmovups	xmmword ptr [rcx], xmm0           ## REGISTER dependency:  xmm0
+ |      3.    lea	r11, [rcx + r10]
+ |      4.    shl	eax, 4
+ +----> 5.    vmovups	xmm0, xmmword ptr [r15 + rax]     ## MEMORY dependency.
+ +----> 6.    vmovups	xmmword ptr [rcx + r10], xmm0     ## REGISTER dependency:  xmm0
+ |      7.    add	r14, r11
+ |      8.    add	rsi, 4
+ |      9.    mov	rcx, r14
+ |      10.   mov	r14, rsi
+ |      11.   mov	rsi, r14
+ |      12.   cmp	r14, rbp
+ +----> 13.   mov	eax, dword ptr [rsi]              ## MEMORY dependency.
+ |      14.   movzx	r11d, ax
+ +----> 15.   shr	eax, 16                           ## REGISTER dependency:  eax
+ |      16.   movzx	r10d, byte ptr [r12 + r11]
+ +----> 17.   movzx	r14d, byte ptr [r12 + rax]        ## REGISTER dependency:  eax
+ +----> 18.   mov	ebx, r14d                         ## REGISTER dependency:  r14d
+        19.   or	bl, r10b
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.50                        shl	r11d, 4
+ 1      6     0.50    *                   vmovups	xmm0, xmmword ptr [r15 + r11]
+ 2      1     1.00           *            vmovups	xmmword ptr [rcx], xmm0
+ 1      1     0.50                        lea	r11, [rcx + r10]
+ 1      1     0.50                        shl	eax, 4
+ 1      6     0.50    *                   vmovups	xmm0, xmmword ptr [r15 + rax]
+ 2      1     1.00           *            vmovups	xmmword ptr [rcx + r10], xmm0
+ 1      1     0.25                        add	r14, r11
+ 1      1     0.25                        add	rsi, 4
+ 1      1     0.25                        mov	rcx, r14
+ 1      1     0.25                        mov	r14, rsi
+ 1      1     0.25                        mov	rsi, r14
+ 1      1     0.25                        cmp	r14, rbp
+ 1      5     0.50    *                   mov	eax, dword ptr [rsi]
+ 1      1     0.25                        movzx	r11d, ax
+ 1      1     0.50                        shr	eax, 16
+ 1      5     0.50    *                   movzx	r10d, byte ptr [r12 + r11]
+ 1      5     0.50    *                   movzx	r14d, byte ptr [r12 + rax]
+ 1      1     0.25                        mov	ebx, r14d
+ 1      1     0.25                        or	bl, r10b
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     3.50   3.00   2.50   2.50   2.00   3.00   3.50   2.00   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -     0.49    -      -      -      -      -     0.51    -     shl	r11d, 4
+ -      -      -      -     0.50   0.50    -      -      -      -     vmovups	xmm0, xmmword ptr [r15 + r11]
+ -      -      -      -      -      -     1.00    -      -     1.00   vmovups	xmmword ptr [rcx], xmm0
+ -      -      -      -      -      -      -     1.00    -      -     lea	r11, [rcx + r10]
+ -      -     0.51    -      -      -      -      -     0.49    -     shl	eax, 4
+ -      -      -      -     0.50   0.50    -      -      -      -     vmovups	xmm0, xmmword ptr [r15 + rax]
+ -      -      -      -      -      -     1.00    -      -     1.00   vmovups	xmmword ptr [rcx + r10], xmm0
+ -      -     0.99   0.01    -      -      -      -      -      -     add	r14, r11
+ -      -      -     0.96    -      -      -     0.03   0.01    -     add	rsi, 4
+ -      -      -     0.01    -      -      -      -     0.99    -     mov	rcx, r14
+ -      -      -     0.03    -      -      -     0.97    -      -     mov	r14, rsi
+ -      -     0.04   0.96    -      -      -      -      -      -     mov	rsi, r14
+ -      -     0.96    -      -      -      -      -     0.04    -     cmp	r14, rbp
+ -      -      -      -     0.50   0.50    -      -      -      -     mov	eax, dword ptr [rsi]
+ -      -      -      -      -      -      -     1.00    -      -     movzx	r11d, ax
+ -      -     0.50    -      -      -      -      -     0.50    -     shr	eax, 16
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r10d, byte ptr [r12 + r11]
+ -      -      -      -     0.50   0.50    -      -      -      -     movzx	r14d, byte ptr [r12 + rax]
+ -      -      -     0.04    -      -      -      -     0.96    -     mov	ebx, r14d
+ -      -     0.01   0.99    -      -      -      -      -      -     or	bl, r10b

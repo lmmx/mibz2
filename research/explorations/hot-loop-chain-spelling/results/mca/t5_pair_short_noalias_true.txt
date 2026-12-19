@@ -1,0 +1,107 @@
+.intel_syntax noprefix
+shl    r11d,0x4
+vmovups xmm0,XMMWORD PTR [r15+r11*1]
+vmovups XMMWORD PTR [rcx],xmm0
+lea    r11,[rcx+r10*1]
+shl    eax,0x4
+vmovups xmm0,XMMWORD PTR [r15+rax*1]
+vmovups XMMWORD PTR [rcx+r10*1],xmm0
+add    r14,r11
+add    rsi,0x4
+mov    rcx,r14
+mov    r14,rsi
+mov    rsi,r14
+cmp    r14,rbp
+mov    eax,DWORD PTR [rsi]
+movzx  r11d,ax
+shr    eax,0x10
+movzx  r10d,BYTE PTR [r12+r11*1]
+movzx  r14d,BYTE PTR [r12+rax*1]
+mov    ebx,r14d
+or     bl,r10b
+
+--- llvm-mca ---
+Iterations:        100
+Instructions:      2000
+Total Cycles:      417
+Total uOps:        2200
+
+Dispatch Width:    6
+uOps Per Cycle:    5.28
+IPC:               4.80
+Block RThroughput: 3.7
+
+
+No resource or data dependency bottlenecks discovered.
+
+
+Instruction Info:
+[1]: #uOps
+[2]: Latency
+[3]: RThroughput
+[4]: MayLoad
+[5]: MayStore
+[6]: HasSideEffects (U)
+
+[1]    [2]    [3]    [4]    [5]    [6]    Instructions:
+ 1      1     0.50                        shl	r11d, 4
+ 1      6     0.50    *                   vmovups	xmm0, xmmword ptr [r15 + r11]
+ 2      1     1.00           *            vmovups	xmmword ptr [rcx], xmm0
+ 1      1     0.50                        lea	r11, [rcx + r10]
+ 1      1     0.50                        shl	eax, 4
+ 1      6     0.50    *                   vmovups	xmm0, xmmword ptr [r15 + rax]
+ 2      1     1.00           *            vmovups	xmmword ptr [rcx + r10], xmm0
+ 1      1     0.25                        add	r14, r11
+ 1      1     0.25                        add	rsi, 4
+ 1      1     0.25                        mov	rcx, r14
+ 1      1     0.25                        mov	r14, rsi
+ 1      1     0.25                        mov	rsi, r14
+ 1      1     0.25                        cmp	r14, rbp
+ 1      5     0.50    *                   mov	eax, dword ptr [rsi]
+ 1      1     0.25                        movzx	r11d, ax
+ 1      1     0.50                        shr	eax, 16
+ 1      5     0.50    *                   movzx	r10d, byte ptr [r12 + r11]
+ 1      5     0.50    *                   movzx	r14d, byte ptr [r12 + rax]
+ 1      1     0.25                        mov	ebx, r14d
+ 1      1     0.25                        or	bl, r10b
+
+
+Resources:
+[0]   - SKLDivider
+[1]   - SKLFPDivider
+[2]   - SKLPort0
+[3]   - SKLPort1
+[4]   - SKLPort2
+[5]   - SKLPort3
+[6]   - SKLPort4
+[7]   - SKLPort5
+[8]   - SKLPort6
+[9]   - SKLPort7
+
+
+Resource pressure per iteration:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    
+ -      -     3.25   3.24   2.50   2.51   2.00   3.25   3.26   1.99   
+
+Resource pressure by instruction:
+[0]    [1]    [2]    [3]    [4]    [5]    [6]    [7]    [8]    [9]    Instructions:
+ -      -     0.71    -      -      -      -      -     0.29    -     shl	r11d, 4
+ -      -      -      -     0.49   0.51    -      -      -      -     vmovups	xmm0, xmmword ptr [r15 + r11]
+ -      -      -      -      -      -     1.00    -      -     1.00   vmovups	xmmword ptr [rcx], xmm0
+ -      -      -     0.28    -      -      -     0.72    -      -     lea	r11, [rcx + r10]
+ -      -     0.52    -      -      -      -      -     0.48    -     shl	eax, 4
+ -      -      -      -     0.74   0.26    -      -      -      -     vmovups	xmm0, xmmword ptr [r15 + rax]
+ -      -      -      -      -     0.01   1.00    -      -     0.99   vmovups	xmmword ptr [rcx + r10], xmm0
+ -      -     0.25   0.04    -      -      -     0.48   0.23    -     add	r14, r11
+ -      -      -     0.49    -      -      -     0.27   0.24    -     add	rsi, 4
+ -      -     0.48   0.27    -      -      -     0.01   0.24    -     mov	rcx, r14
+ -      -      -     0.49    -      -      -     0.50   0.01    -     mov	r14, rsi
+ -      -     0.04   0.69    -      -      -      -     0.27    -     mov	rsi, r14
+ -      -     0.24   0.23    -      -      -     0.25   0.28    -     cmp	r14, rbp
+ -      -      -      -     0.27   0.73    -      -      -      -     mov	eax, dword ptr [rsi]
+ -      -     0.25   0.01    -      -      -     0.72   0.02    -     movzx	r11d, ax
+ -      -     0.52    -      -      -      -      -     0.48    -     shr	eax, 16
+ -      -      -      -     0.49   0.51    -      -      -      -     movzx	r10d, byte ptr [r12 + r11]
+ -      -      -      -     0.51   0.49    -      -      -      -     movzx	r14d, byte ptr [r12 + rax]
+ -      -     0.01   0.27    -      -      -     0.27   0.45    -     mov	ebx, r14d
+ -      -     0.23   0.47    -      -      -     0.03   0.27    -     or	bl, r10b
