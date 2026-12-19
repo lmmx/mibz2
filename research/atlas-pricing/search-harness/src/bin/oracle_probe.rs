@@ -396,6 +396,7 @@ fn main() {
                 verts.push(u);
             }
         }
+        verts.sort_unstable();
         let mut side2 = vec![false; 65536];
         // Initialize deterministically by hash parity
         for &v in &verts {
@@ -459,6 +460,7 @@ fn main() {
             g_verts.push(u);
         }
     }
+    g_verts.sort_unstable();
     let mut g_side2 = vec![false; 65536];
     for &v in &g_verts {
         g_side2[v as usize] = ((v.wrapping_mul(0x9E37) >> 8) & 1) == 1;

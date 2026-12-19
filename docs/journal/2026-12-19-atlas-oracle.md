@@ -10,20 +10,22 @@
 2. **Part 2a — Exact Characterisation & Lean 4 Formalisation (`LeanBwt.TwoStepSelection`):**
    - `D_alt_2step_lit_oracle` partitions the forward first-return cycle `(S, Ψ_S)` from `mark` into maximal contiguous literal tour-runs separated by non-literal rows (`4,894,668` = `18.42%` of `m = 26,567,581`) and eliminates every odd-indexed literal in each run (`10,127,972` rows = **`-38.122%` of `m`**, `46.73%` of `21,672,913` literals, losing `1,416,969 / 2 = 708,484` rows to odd-length tour-runs).
    - **Non-locality proved formally and empirically:** On the 6-symbol BWT `t = "$abxab"` (all rows literal, `S = Set.univ`, `mark = 0`), adjacent rows `3` (`b$abxa`, cycle step `5`, odd -> eliminated) and `4` (`bxab$a`, cycle step `2`, even -> kept) share the **same maximal `L`-run** (`L[2] ≠ L[3] = L[4] ≠ L[5]`) and the **same `F`-bucket** (`F[3] = F[4]`). On all 233 Open Wikidata blocks, base oracle entropy is `H(E) = 0.9969 bits`; conditioning on `(L, F)` recovers only `0.0379 bits` (`54.82%` Bayes accuracy), `(L, F, F_2)` recovers `0.0660 bits` (`57.95%` across `71,542` 3-grams), and `(run_width, run_offset)` recovers `0.0030 bits` (`53.27%`).
-   - **Lean 4 proofs (`research/lean-bwt/LeanBwt/TwoStepSelection.lean`):** Compiled cleanly (`lake build`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`, axioms `[propext, Classical.choice, Quot.sound]` only):
+   - **Lean 4 proofs (`research/lean-bwt/LeanBwt/TwoStepSelection.lean`):** Compiled cleanly (`lake build`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`, axioms `[propext, Classical.choice, Quot.sound]` only across all 17 public theorems):
      - `twoStepLitElim_valid` and `subsetTour_bwt`: any `IsTwoStepLitElim` subset `E ⊆ S \ {mark}` yields a valid first-return representation on `R = S \ E` where surviving rows either keep their exact word or jump 2 steps with concatenated literal word `[L y, L z]`, recovering exact `List.ofFn t`.
      - `oracleAltElim_isTwoStepLitElim`: the greedy alternating oracle unconditionally satisfies `IsTwoStepLitElim`.
      - `oracleAltElim_not_local_LF` and `oracleAltElim_ne_any_LF_pred`: formal proof on `t = "$abxab"` that no predicate of `(L, F)` or `L`-runs equals `oracleAltElim`.
      - `bipartite1Elim_isTwoStepLitElim`, `debruijn2Elim_isTwoStepLitElim`, and the **Zero-Hole Predecessor Theorems** (`bipartite1Elim_zero_hole_pred`, `debruijn2Elim_zero_hole_pred`): disjoint 1-gram (`A ∩ B = ∅`) and 2-gram De Bruijn (`A_2 ∩ B_2 = ∅`) cuts are unconditionally valid and guarantee every predecessor sub-interval in `A` / `A_2` is 100% hole-free, enabling direct zero-`new_id` run-space wiring.
 3. **Part 2b — Streaming Run-Space Construction, `plan.py` Pricing, and 233-Block Micro-Kernels:**
-   - **Local independent-set ceilings:** Any zero-chain 1-gram cut (`L ∈ A, F ∈ B`) caps at **`-19.32% m`** (`-19.20%` held-out; per-block Max-Cut `-19.88%`) — below Rank 3's `-25%` gate. Crossing `-25%` locally requires 2-gram De Bruijn (`(L, F) ∈ A_2, (F, F_2) ∈ B_2`), which cuts **`-26.11% m`** (`-25.87%` held-out on `blocks[117..233]`, `6,937,935` elim, `L1 = 80.86%`, `L2 = 18.97%`, `wide = 0`, `233/233` byte-exact FNV-1a).
-   - **`plan.py` budget (`price_oracle_attack.py`):** Break-even (`1.00× S_m`) on `10t_par_fused` is **`3.19 ns/elim`** (oracle) / **`3.32 ns/elim`** (2-gram De Bruijn) / **`3.36 ns/elim`** (1-gram bipartite); Rank 3's `0.35–0.50× S_m` gate allows **`1.12–1.66 ns/elim`** total added construction + wiring CPU.
-   - **Isolated micro-kernel floors (`selection_microbench`, 9-round median, anchored to production `OutQ` `0.219×` Pass-1 / `0.354×` wire):**
-     - Bare `F_2` acquisition alone (`cnt_lf[F][L]` `+18.01 ms` VM + `f2_end[256^2]` transpose/prefix `+13.73 ms` VM) already costs **`+9.10 ms` i9 10T = `1.31 ns/elim`** (`0.37× S_m` net) *before* evaluating a single predicate, checking thick-run boundaries (`C2`/`C3`), or wiring any edge.
-     - Bare 1-gram `C1` predicate alone (`+22.62 ms` VM over `40.91 ms` bare `maximal()`) costs **`+6.49 ms` i9 10T = `1.26 ns/elim`** (`0.35× S_m` net) *before* `C2`/`C3` or wiring.
-     - **The irreducible `W3` scatter floor** (zero selection, zero `C2`/`C3`, zero descriptors, static `bg_pack`, purely scattering the `3,664,488` thin `L`-runs / `6,725,282` rows inside `53,409` contiguous `F`-intervals) measures **`43.99 ms` VM -> `+15.58 ms` i9 10T = `3.03 ns/elim`** (`0.88–0.92× S_m` net). **Even with a free 0.00 ns oracle, wiring the contracted 2-byte edges alone misses the Rank-3 `0.50×` gate by nearly `2×` (`109.03 ms` wall, `7.69 GB/s` vs `110.04 ms` baseline).**
-     - **Full byte-exact 233/233 run-space kernels (`streaming_select_kernel`):** `FULL_1GRAM_RUNSPACE` adds `+11.10 ns/elim` (`3.30× S_m`, `126.58 ms` wall = `6.63 GB/s`); `FULL_2GRAM_RUNSPACE` adds `+15.48 ns/elim` (`4.66× S_m`, `145.13 ms` wall = `5.78 GB/s`), with `W3` wiring delta alone at `+5.49 ns/elim` (`1.65× S_m`).
-4. **Part 2c — Stop Verdict:** **Do not build a `src/` prototype and do not queue an i9 run.** Four independent walls — (1) global cycle-parity non-locality, (2) `F_2` acquisition cost vs the 1-gram `-19.9%` ceiling, (3) thick-run boundary interaction (`C2`/`C3`) on `22.3%` of candidate thin rows, and (4) the irreducible `W3` thin-run bigram-shattering duality (`>= 3.03 ns/elim` even with a 0.00 ns oracle) — close the entire zero-`WordIET` 2-step literal-pair contraction space on `10t_par_fused`.
+   - **Local independent-set ceilings:** Any zero-chain 1-gram cut (`L ∈ A, F ∈ B`) caps at **`-19.32% m`** (`-19.20%` held-out; per-block Max-Cut `-19.88%`) — below Rank 3's `-25%` gate. Crossing `-25%` locally requires 2-gram De Bruijn (`(L, F) ∈ A_2, (F, F_2) ∈ B_2`), which cuts **`-26.02% m`** (`-25.81%` held-out on `blocks[117..233]`, `6,913,765` elim, `L1 = 80.90%`, `L2 = 19.01%`, `wide = 0`, `233/233` byte-exact FNV-1a).
+   - **`plan.py` budget (`price_oracle_attack.py`):** Break-even (`1.00× S_m`) on `10t_par_fused` is **`3.19 ns/elim`** (oracle) / **`3.32 ns/elim`** (2-gram De Bruijn) / **`3.36 ns/elim`** (1-gram bipartite); Rank 3's `0.35–0.50× S_m` gate allows **`1.12–1.68 ns/elim`** total added construction + wiring CPU (`1.12–1.60 ns/elim` on the oracle, `1.16–1.66 ns/elim` on 2-gram).
+   - **Isolated micro-kernel floors (`selection_microbench`, 9-round median with `#[inline(never)]` kernels, anchored to production `OutQ` `0.211×` Pass-1 / `0.342×` wire):**
+     - Bare `F_2` acquisition alone (`cnt_lf[F][L]` `+20.39 ms` VM + `f2_end[256^2]` transpose/prefix `14.19 ms` VM) already costs **`+9.56 ms` i9 10T = `1.38 ns/elim`** (`0.39× S_m` net) *before* evaluating a single predicate, checking thick-run boundaries (`C2`/`C3`), or wiring any edge.
+     - Bare 1-gram `C1` predicate alone (`+16.62 ms` VM over `40.41 ms` bare `maximal()`) costs **`+4.60 ms` i9 10T = `0.90 ns/elim`** (`0.24× S_m` net) *before* `C2`/`C3` or wiring.
+     - **The irreducible `W3` scatter floor** (zero selection, zero `C2`/`C3`, zero descriptors, static `bg_pack`):
+       - **Pre-extracted flat 256-stream scatter on the exact `D_alt_2step_lit_oracle` eliminated set** (`6,352,988` thin runs, `10,127,972` rows, mean `w = 1.59`, zero record decoding) measures **`57.41 ms` VM -> `+19.66 ms` i9 10T = `1.94 ns/elim`** (`1.86 ns/elim` net = **`0.58× S_m`**) — failing Rank 3 (`<= 0.50×`, `1.12–1.60 ns/elim`) even with a `0.00 ns` oracle.
+       - **Streaming `W3` directly from `blk.records`** over the `53,409` contiguous `B1 -> B2` `F`-intervals (`3,664,488` maximal thin `L`-runs, `6,725,282` scattered rows, mean `w = 1.84`) measures **`43.51 ms` VM -> `+14.90 ms` i9 10T = `2.22 ns/row`** (`2.14 ns/elim` net = **`0.64–0.67× S_m`**); combined with bare `F_2` acquisition (`+9.56 ms`) on 2-gram De Bruijn, `+F2 + stream W3` reaches **`1.06× S_m`** (`110.61 ms` wall, slower than shipped Open `110.04 ms`).
+     - **Full byte-exact 233/233 run-space kernels (`streaming_select_kernel`):** `FULL_1GRAM_RUNSPACE` adds `+11.38 ns/elim` (`3.39× S_m`, `127.17 ms` wall = `6.60 GB/s`); `FULL_2GRAM_RUNSPACE` adds `+15.24 ns/elim` (`4.59× S_m`, `144.33 ms` wall = `5.81 GB/s`), with `W3` wiring delta alone at `+5.02 ns/elim` (`1.51× S_m`).
+4. **Part 2c — Stop Verdict:** **Do not build a `src/` prototype and do not queue an i9 run.** Four independent walls — (1) global cycle-parity non-locality, (2) `F_2` acquisition cost vs the 1-gram `-19.9%` ceiling, (3) thick-run boundary interaction (`C2`/`C3`) on `22.3%` of candidate thin rows, and (4) the irreducible `W3` thin-run bigram-shattering duality (`>= 1.94 ns/elim` flat / `2.22 ns/row` streaming even with a 0.00 ns oracle) — close the entire zero-`WordIET` 2-step literal-pair contraction space on `10t_par_fused`.
 
 ---
 
@@ -93,7 +95,7 @@ Adjacent literal rows inside the same thin `L`-run agree `92.92%` (`8,619,594 / 
 
 ### 2.3 Lean 4 formalisation (`research/lean-bwt/LeanBwt/TwoStepSelection.lean`)
 
-All structural results are machine-checked in [`research/lean-bwt/LeanBwt/TwoStepSelection.lean`](../../research/lean-bwt/LeanBwt/TwoStepSelection.lean) (exported by `LeanBwt.lean`), built with Lean `v4.37.1` (`lake build`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`; `#print axioms` verified `[propext, Classical.choice, Quot.sound]` only on all nine exported theorems):
+All structural results are machine-checked in [`research/lean-bwt/LeanBwt/TwoStepSelection.lean`](../../research/lean-bwt/LeanBwt/TwoStepSelection.lean) (exported by `LeanBwt.lean`), built with Lean `v4.37.1` (`lake build`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`; `#print axioms` verified `[propext, Classical.choice, Quot.sound]` only on all 9 main theorems below and all 17 public theorems in the module):
 
 | Theorem | Statement proved |
 |---|---|
@@ -110,10 +112,10 @@ All structural results are machine-checked in [`research/lean-bwt/LeanBwt/TwoSte
 
 ### 3.1 Local zero-chain ceilings and zero-`new_id` run-space designs
 
-Without walking the cycle, any zero-chain 2-step elimination must enforce independence via a disjoint cut on local context (`oracle_probe`, 233 Open Wikidata blocks):
+Without walking the cycle, any zero-chain 2-step elimination must enforce independence via a disjoint cut on local context (`oracle_probe`, deterministic sorted vertex order, 233 Open Wikidata blocks):
 
 - **1-gram bipartite (`L ∈ A, F ∈ B`, `A ∩ B = ∅`):** Static train/test cut (`blocks[0..117]` -> `blocks[117..233]`) eliminates `5,134,133` rows = **`-19.32% m`** (`-19.20%` held-out; per-block Max-Cut `-19.88%`) — **below Rank 3's `-25%` gate even at zero cost.**
-- **2-gram De Bruijn bipartite (`(L, F) ∈ A_2, (F, F_2) ∈ B_2`, `A_2 ∩ B_2 = ∅`):** Static train/test cut eliminates `6,937,935` rows = **`-26.11% m`** (`-25.87%` held-out; per-block Max-Cut `-26.54%`) — the **cheapest local independent-set rule that clears `-25% m`**, with `L1 = 80.86%`, `L2 = 18.97%`, `wide = 0`, `max_codes = 2655`, and **233/233 byte-exact FNV-1a** (`streaming_select_kernel.rs`).
+- **2-gram De Bruijn bipartite (`(L, F) ∈ A_2, (F, F_2) ∈ B_2`, `A_2 ∩ B_2 = ∅`):** Static train/test cut eliminates `6,913,765` rows = **`-26.02% m`** (`-25.81%` held-out on `blocks[117..233]`; global static Max-Cut `-26.04%`, per-block Max-Cut `-26.58%`) — the **cheapest local independent-set rule that clears `-25% m`**, with `L1 = 80.90%`, `L2 = 19.01%`, `wide = 0`, `max_codes = 2685`, and **233/233 byte-exact FNV-1a** (`streaming_select_kernel.rs`).
 
 Both run-space designs eliminate `WordIET` strips, random `next`/`new_id` lookups, and post-wiring compaction by exploiting the **Zero-Hole Predecessor Theorem** (`debruijn2Elim_zero_hole_pred`):
 
@@ -123,61 +125,64 @@ Both run-space designs eliminate `WordIET` strips, random `next`/`new_id` lookup
 
 ### 3.2 `plan.py` pricing on `10t_par_fused` (`price_oracle_attack.py`)
 
-Before building any `src/` prototype, all theoretical ceilings, isolated micro-kernel lower bounds (`selection_microbench.rs`, 9-round median anchored to production `OutQ` Pass-1 `139.47 ms` VM -> `30.57 ms` i9 10T = `0.219×` and `wire_outq` `33.94 ms` VM -> `12.02 ms` i9 10T = `0.354×`, avg `0.287×`), and 233/233 byte-exact end-to-end kernels (`streaming_select_kernel.rs`) were priced directly through `research/cost-map/plan.py atlas-rank --mode 10t_par_fused` (`results/oracle-attack-10t-par-fused.json`):
+Before building any `src/` prototype, all theoretical ceilings, isolated micro-kernel lower bounds (`selection_microbench.rs`, 9-round median with `#[inline(never)]` kernels, anchored to production `OutQ` Pass-1 `145.11 ms` VM -> `30.57 ms` i9 10T = `0.211×` and `wire_outq` `35.10 ms` VM -> `12.02 ms` i9 10T = `0.342×`, avg `0.277×`), and 233/233 byte-exact end-to-end kernels (`streaming_select_kernel.rs`) were priced directly through `research/cost-map/plan.py atlas-rank --mode 10t_par_fused` (`results/oracle-attack-10t-par-fused.json`):
 
 | Candidate (`10t_par_fused`, Wikidata ×4 = `838.80 MB`) | `Δm%` | `S_m` (1× ms) | `C_add` (1× ms) | `C_add / S_m` | Break-even `ns/elim` | `C_add` `ns/elim` | Wall ms | GB/s | Rank-3 gate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | `Oracle: D_alt_2step_lit` (0-cost ceiling) | `-38.1%` | `32.36` | `-0.82` | `-0.03×` | `3.19` | `-0.08` | `96.24` | `8.72` | PASS (`<=0.35`) |
-| `2-gram De Bruijn`: 0-cost ceiling | `-26.1%` | `23.02` | `-0.56` | `-0.02×` | `3.32` | `-0.08` | `100.23` | `8.37` | PASS (`<=0.35`) |
+| `2-gram De Bruijn`: 0-cost ceiling | `-26.0%` | `22.95` | `-0.56` | `-0.02×` | `3.32` | `-0.08` | `100.26` | `8.37` | PASS (`<=0.35`) |
 | `1-gram Bipartite`: 0-cost ceiling | `-19.3%` | `17.26` | `-0.41` | `-0.02×` | `3.36` | `-0.08` | `102.69` | `8.17` | FAIL (`Δm < 25%`) |
-| `2-gram De Bruijn`: `+F2 acquisition floor only` | `-26.1%` | `23.02` | `+8.54` | **`0.37×`** | `3.32` | `1.23` | `104.02` | `8.06` | Burns `0.35×` before pred/C2/C3/wire |
-| `1-gram Bipartite`: `+C1 pred floor only` | `-19.3%` | `17.26` | `+6.07` | **`0.35×`** | `3.36` | `1.18` | `105.38` | `7.96` | Burns `0.35×` before C2/C3/wire |
-| **`Oracle: D_alt_2step_lit + W3 floor only`** | `-38.1%` | `32.36` | **`+29.92`** | **`0.92×`** | `3.19` | **`2.95`** | `109.03` | `7.69` | **FAIL (`>0.50×`)** |
-| **`1-gram Bipartite: +W3 scatter floor only`** | `-19.3%` | `17.26` | **`+15.17`** | **`0.88×`** | `3.36` | **`2.95`** | `109.17` | `7.68` | **FAIL (`>0.50×`)** |
+| `2-gram De Bruijn`: `+F2 acquisition floor only` | `-26.0%` | `22.95` | `+9.01` | **`0.39×`** | `3.32` | `1.30` | `104.24` | `8.05` | Burns `0.35×` before pred/C2/C3/wire |
+| **`Oracle: D_alt_2step_lit + flat W3 floor`** | `-38.1%` | `32.36` | **`+18.85`** | **`0.58×`** | `3.19` | **`1.86`** | `104.42` | `8.03` | **FAIL (`>0.50×`)** |
+| `1-gram Bipartite`: `+C1 pred floor only` | `-19.3%` | `17.26` | `+4.18` | `0.24×` | `3.36` | `0.81` | `104.60` | `8.02` | FAIL (`Δm < 25%`) |
+| **`Oracle: D_alt_2step_lit + stream W3 floor`** | `-38.1%` | `32.36` | **`+21.63`** | **`0.67×`** | `3.19` | **`2.14`** | `105.58` | `7.94` | **FAIL (`>0.50×`)** |
+| **`1-gram Bipartite: +stream W3 floor only`** | `-19.3%` | `17.26` | **`+10.96`** | **`0.64×`** | `3.36` | **`2.14`** | `107.42` | `7.81` | **FAIL (`>0.50×`)** |
+| `1-gram Bipartite`: `+C1 pred + stream W3 floor` | `-19.3%` | `17.26` | `+15.56` | **`0.90×`** | `3.36` | `3.03` | `109.33` | `7.67` | **FAIL (`>0.50×`)** |
+| `2-gram De Bruijn`: `+F2 + flat W3 floor` | `-26.0%` | `22.95` | `+21.79` | **`0.95×`** | `3.32` | `3.15` | `109.56` | `7.66` | **FAIL (burns 95% before pred/C2/C3)** |
 | **`BASE: Open (LIMIT=16, shipped)`** | `0.0%` | `0.00` | `0.00` | `—` | `—` | `—` | **`110.04`** | **`7.62`** | Baseline |
-| `2-gram De Bruijn`: `+F2 floor + W3 floor` | `-26.1%` | `23.02` | `+24.12` | **`1.05×`** | `3.32` | `3.48` | **`110.50`** | `7.59` | **SLOWER than Open** |
-| `1-gram Bipartite`: `+C1 pred + W3 floor` | `-19.3%` | `17.26` | `+21.65` | **`1.25×`** | `3.36` | `4.22` | **`111.87`** | `7.50` | **SLOWER than Open** |
-| `2-gram De Bruijn`: `+measured W3 wire delta only` | `-26.1%` | `23.02` | `+38.10` | **`1.65×`** | `3.32` | `5.49` | **`116.31`** | `7.21` | **SLOWER than Open** |
-| `1-gram Bipartite`: `FULL_1GRAM_RUNSPACE` (233/233) | `-19.3%` | `17.26` | `+57.01` | **`3.30×`** | `3.36` | `11.10` | **`126.58`** | `6.63` | **SLOWER than Open** |
-| `2-gram De Bruijn`: `FULL_2GRAM_RUNSPACE` (233/233) | `-26.1%` | `23.02` | `+107.38` | **`4.66×`** | `3.32` | `15.48` | **`145.13`** | `5.78` | **SLOWER than Open** |
+| `2-gram De Bruijn`: `+F2 + stream W3 floor` | `-26.0%` | `22.95` | `+24.33` | **`1.06×`** | `3.32` | `3.52` | **`110.61`** | `7.58` | **SLOWER than Open** |
+| `2-gram De Bruijn`: `+measured W3 wire delta only` | `-26.0%` | `22.95` | `+34.68` | **`1.51×`** | `3.32` | `5.02` | **`114.92`** | `7.30` | **SLOWER than Open** |
+| `1-gram Bipartite`: `FULL_1GRAM_RUNSPACE` (233/233) | `-19.3%` | `17.26` | `+58.44` | **`3.39×`** | `3.36` | `11.38` | **`127.17`** | `6.60` | **SLOWER than Open** |
+| `2-gram De Bruijn`: `FULL_2GRAM_RUNSPACE` (233/233) | `-26.0%` | `22.95` | `+105.38` | **`4.59×`** | `3.32` | `15.24` | **`144.33`** | `5.81` | **SLOWER than Open** |
 
-*(Note: `plan.py` credits `-0.08 ns/elim` in `pass1` when `m` drops, so gross `F_2` acquisition `+1.31 ns/elim` appears as `+1.23 ns/elim` net `C_add`, and gross `W3` scatter floor `+3.03 ns/elim` appears as `+2.95 ns/elim` net `C_add`.)*
+*(Note: `plan.py` credits `-0.08 ns/elim` in `pass1` when `m` drops, so gross `F_2` acquisition `+1.38 ns/elim` appears as `+1.30 ns/elim` net `C_add`, gross flat oracle `W3` scatter `+1.94 ns/elim` appears as `+1.86 ns/elim` net, and gross streaming `W3` scatter `+2.22 ns/row` appears as `+2.14 ns/elim` net.)*
 
 ### 3.3 Isolated selection & wiring micro-kernel receipts (`selection_microbench`)
 
-Median of 9 rotated rounds across all 233 Open Wikidata blocks (`corpora/wikidata.bz2`):
+Median of 9 rounds across all 233 Open Wikidata blocks (`corpora/wikidata.bz2`), with each micro-kernel isolated as `#[inline(never)]` and exact row counts assert-checked:
 
-| Isolated kernel | Structural count | VM median (ms) | i9 10T est (ms) | Gross `ns/elim` |
+| Isolated kernel | Structural count | VM median (ms) | i9 10T est (ms) | Gross `ns/row` or `ns/elim` |
 |---|---|---:|---:|---:|
-| Anchor: production `OutQ` Pass 1 | `14,387,749` thin runs | `139.47` | `30.57` (`0.219×`) | — |
-| Anchor: production `wire_outq` | `26,567,581` rows | `33.94` | `12.02` (`0.354×`) | — |
-| Bare `maximal()` scan | `14,387,749` thin runs | `40.91` | `11.73` (`0.287×`) | — |
-| `Δ`: fuse 1-gram `C1` predicate into `maximal()` | `4,319,310` `A->B` thin runs | `+22.62` | `+6.49` | **`1.26`** (on `5.13M`) |
-| `Δ`: fuse `cnt_lf[F][L]` histogram into `maximal()` | `14,387,749` thin runs | `+18.01` | `+5.16` | **`0.74`** (on `6.94M`) |
-| Standalone `f2_end[256^2]` transpose + prefix sum | `233 × 65,536` entries | `13.73` | `+3.94` | **`0.57`** (on `6.94M`) |
-| **Bare `F_2` acquisition (`cnt_lf` + `f2_end`)** | before pred / `C2` / `C3` / wire | `+31.74` | **`+9.10`** | **`1.31`** (on `6.94M`) |
-| **Tight `W3` scatter floor (`B1 -> B2`)** | `53,409` `F`-spans -> **`3,664,488` thin `L`-runs** (mean `w = 1.84`) | **`43.99`** | **`+15.58`** | **`3.03`** (on `5.13M`) |
-| Pure 256-stream direct scatter floor (256 hot cursors) | `6,725,282` rows scattered | `124.90` | `+44.24` | `8.62` |
+| Anchor: production `OutQ` Pass 1 | `14,387,749` thin runs | `145.11` | `30.57` (`0.211×`) | — |
+| Anchor: production `wire_outq` | `26,567,581` rows | `35.10` | `12.02` (`0.342×`) | — |
+| Bare `maximal()` scan | `14,387,749` thin runs | `40.41` | `11.18` (`0.277×`) | — |
+| `Δ`: fuse 1-gram `C1` predicate into `maximal()` | `4,319,310` `A->B` thin runs | `+16.62` | `+4.60` | **`0.90`** (on `5,134,133`) |
+| `Δ`: fuse `cnt_lf[F][L]` histogram into `maximal()` | `14,387,749` thin runs | `+20.39` | `+5.64` | **`0.82`** (on `6,913,765`) |
+| Standalone `f2_end[256^2]` transpose + prefix sum | `233 × 65,536` entries | `14.19` | `+3.92` | **`0.57`** (on `6,913,765`) |
+| **Bare `F_2` acquisition (`cnt_lf` + `f2_end`)** | before pred / `C2` / `C3` / wire | `+34.58` | **`+9.56`** | **`1.38`** (on `6,913,765`) |
+| **Flat `W3` floor (`B1 -> B2`, pre-extracted)** | `3,664,488` maximal thin runs (`6,725,282` rows, mean `w = 1.84`) | `36.31` | `+12.44` | **`1.85`** (on `6,725,282` rows) |
+| **Flat `W3` floor (exact `Oracle`, pre-extracted)** | `6,352,988` thin runs (`10,127,972` rows, mean `w = 1.59`) | **`57.41`** | **`+19.66`** | **`1.94`** (on `10,127,972` rows) |
+| **Streaming `W3` floor (`B1 -> B2` records)** | `53,409` `F`-spans -> `3,664,488` maximal thin runs (`6,725,282` rows) | **`43.51`** | **`+14.90`** | **`2.22`** (on `6,725,282` rows) |
 
 ---
 
 ## 4. Part 2c — Exact Four-Wall Obstruction (Why It Cannot Be Had for `1–2 ns/elim`)
 
-The Rank-3 gate requires total added construction + wiring CPU of at most **`1.12–1.66 ns/elim`** (`0.35–0.50× S_m`). The investigation proves this is blocked by **four separate walls**, the fourth of which kills even a hypothetical **0.00 ns** oracle:
+The Rank-3 gate requires total added construction + wiring CPU of at most **`1.12–1.68 ns/elim`** (`0.35–0.50× S_m`; `1.12–1.60 ns/elim` on the oracle, `1.16–1.66 ns/elim` on 2-gram De Bruijn). The investigation proves this is blocked by **four separate walls**, the fourth of which kills even a hypothetical **0.00 ns** oracle:
 
 1. **Wall 1 — Global Cycle-Parity Information Barrier:**
    The oracle's eliminated set is the odd-index parity along the global forward permutation cycle `(S, Ψ_S)` anchored at non-literal rows and `mark`. As proved formally in `oracleAltElim_not_local_LF` (`t = "$abxab"`) and measured on 233 blocks (`I(E; L, F, F_2) = 0.0660 bits`, `I(E; run_w, run_off) = 0.0030 bits`), this bit is not a local function of `L`-runs, `(L, F)` bigrams, or `(L, F, F_2)` trigrams. Computing the true parity requires chasing `(S, Ψ_S)`, which is the exact `L2`/`L3` pointer-chase we are trying to shrink.
 2. **Wall 2 — Local Independent-Set Ceiling vs `F_2` Acquisition Cost:**
-   Without cycle chasing, a zero-chain local selection must cut the De Bruijn graph cleanly. A 1-gram cut `(L ∈ A, F ∈ B)` uses only information already live in Pass 1 (`L` and `F`), but caps at `-19.32% m` (`-19.88%` per-block Max-Cut) — missing Rank 3's `-25%` gate. Crossing `-25%` requires 2-gram De Bruijn (`-26.11% m`), which needs `F_2(v)` — the second column of the BWT matrix. Because `F_2` boundaries are the row-major prefix sums of the transposed `(L, F)` frequency matrix `cnt_lf[F][L]`, merely acquiring `F_2` (`+18.01 ms` VM histogram + `13.73 ms` VM transpose/prefix = **`+9.10 ms` i9 10T = `1.31 ns/elim`**) consumes the entire `0.35×` ideal budget before a single predicate, thick-run boundary check, or edge write executes.
+   Without cycle chasing, a zero-chain local selection must cut the De Bruijn graph cleanly. A 1-gram cut `(L ∈ A, F ∈ B)` uses only information already live in Pass 1 (`L` and `F`), but caps at `-19.32% m` (`-19.88%` per-block Max-Cut) — missing Rank 3's `-25%` gate. Crossing `-25%` requires 2-gram De Bruijn (`-26.02% m`), which needs `F_2(v)` — the second column of the BWT matrix. Because `F_2` boundaries are the row-major prefix sums of the transposed `(L, F)` frequency matrix `cnt_lf[F][L]`, merely acquiring `F_2` (`+20.39 ms` VM histogram + `14.19 ms` VM transpose/prefix = **`+9.56 ms` i9 10T = `1.38 ns/elim`**, `0.39× S_m` net) consumes the entire `0.35×` ideal budget before a single predicate, thick-run boundary check, or edge write executes.
 3. **Wall 3 — Thick-Run Boundary Interaction (`C2`/`C3`) and Run-to-Elim Ratio (`2.80×`):**
    Every literal-pair contraction $u \to v \to w$ requires both `v` (`C2`) and its predecessor `u = LF(v)` (`C3`) to be literal (non-thick) rows; otherwise a thick run bridges two eliminated rows or forces multi-byte word concatenation. On the 233 Open Wikidata blocks, **`1,519,837` candidate `A -> B` thin rows (`22.3%`)** fail `C2` or `C3`. Testing `C3` requires tracking whether `u = LF(v)` falls inside a thick run of `L`, which is only known *after* Pass 1 has classified all `14.39M` thin runs (`2.80` runs per eliminated row), adding an extra run-space pass or per-run interval check on top of `C1`.
-4. **Wall 4 — The Irreducible Run-Space Wiring / Bigram-Code Shattering Duality (`>= 3.03 ns/elim` even with a 0.00 ns oracle):**
+4. **Wall 4 — The Irreducible Run-Space Wiring / Bigram-Code Shattering Duality (`>= 1.94 ns/elim` flat, `2.22 ns/row` streaming even with a 0.00 ns oracle):**
    This is the decisive barrier. Contracting $u \xrightarrow{F(u)} v \xrightarrow{F(v)} w$ into a single 2-byte edge $u \xrightarrow{(L(v), F(v))} w$ must join two orthogonal orders:
    - **`u`-order (`FBucket1Hop`, `#3763`):** Writing `edges_new[rho(u)]` is sequential, but reading $w$ from `q_ranks[F(v)]` is a non-contiguous gather plus scalar branch break (`4.05 ns/row`, `9.51× S_m`).
-   - **`v`-order (`W3`, this study):** Reading $w$ from `q_ranks[F(v)]` is sequential, **but** $u = \mathrm{LF}(v)$ lies in `F`-bucket $a = L(v)$ and emits bigram code `(L(v), F(v))`. Both the destination stream `u_cursor[L(v)]` and the bigram code change on **every thin `L`-run**! Even if selection were completely `L`-independent — just `53,409` contiguous `F`-intervals (`229/block`) for `F ∈ B_1, F_2 ∈ B_2` — those intervals shatter into **`3,664,488` thin `L`-runs** of mean width **`1.84` rows** (a **`17×` fragmentation** relative to production Open's `32.1`-row AVX2 `WordIET` bands, which wire at `0.214 ns/row`!).
-   - Scattering those `3.66M` width-`1.84` thin runs into `256` active `edges_new` write cursors (`selection_microbench` Tight `W3` floor: zero selection, zero `C2`/`C3`, zero descriptors, static `bg_pack`) costs **`43.99 ms` VM -> `+15.58 ms` i9 10T = `3.03 ns/elim`** (`2.95 ns/elim` net = `0.88–0.92× S_m`) — **exceeding the entire `1.12–1.66 ns/elim` Rank-3 budget even if the oracle selection itself were handed over for `0.00 ns`!**
+   - **`v`-order (`W3`, this study):** Reading $w$ from `q_ranks[F(v)]` is sequential, **but** $u = \mathrm{LF}(v)$ lies in `F`-bucket $a = L(v)$ and emits bigram code `(L(v), F(v))`. Both the destination stream `u_cursor[L(v)]` and the bigram code change on **every thin `L`-run**! On the exact `D_alt_2step_lit_oracle` eliminated set (`10,127,972` rows), those rows shatter into **`6,352,988` thin `L`-runs** of mean width **`1.59` rows**; even if selection were completely `L`-independent — just `53,409` contiguous `F`-intervals (`229/block`) for `F ∈ B_1, F_2 ∈ B_2` — those intervals shatter into **`3,664,488` thin `L`-runs** of mean width **`1.84` rows** (a **`17–20×` fragmentation** relative to production Open's `32.1`-row AVX2 `WordIET` bands, which wire at `0.214 ns/row`!).
+   - Scattering even a **pre-extracted flat list** of the exact `10.13M` oracle-eliminated thin runs into `256` active `edges_new` write cursors (`selection_microbench` Flat `W3` oracle floor: zero record decoding, zero selection, zero `C2`/`C3`, zero descriptors, static `bg_pack`) costs **`57.41 ms` VM -> `+19.66 ms` i9 10T = `1.94 ns/elim`** (`1.86 ns/elim` net = **`0.58× S_m`**); streaming directly from `blk.records` over the `53,409` `B1 -> B2` spans costs **`43.51 ms` VM -> `+14.90 ms` i9 10T = `2.22 ns/row`** (`2.14 ns/elim` net = **`0.64–0.67× S_m`**) — **exceeding the entire `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) Rank-3 budget even if the oracle selection itself were handed over for `0.00 ns`!** On 2-gram De Bruijn, combining bare `F_2` acquisition with streaming `W3` reaches `1.06× S_m` (`110.61 ms` vs `110.04 ms` baseline), and the measured byte-exact `W3` wiring delta alone is `+5.02 ns/elim` (`1.51× S_m`).
 
-**Decision (Part 2c):** Stop here. No `src/` prototype is built and no i9 benchmark run is queued. Any future `m`-cutting mechanism that clears `10t_par_fused` (`< 110.04 ms`, `> 7.62 GB/s`) cannot rely on thin-run literal-pair contractions (whose `1.84`-row run width destroys `WordIET`'s SIMD band amortisation) or `WordIET` strips (`~60 ns` per strip): it would have to contract rows *in bulk* at band/interval granularity without fragmenting writes by `L(v)`.
+**Decision (Part 2c):** Stop here. No `src/` prototype is built and no i9 benchmark run is queued. Any future `m`-cutting mechanism that clears `10t_par_fused` (`< 110.04 ms`, `> 7.62 GB/s`) cannot rely on thin-run literal-pair contractions (whose `1.59–1.84`-row run width destroys `WordIET`'s SIMD band amortisation) or `WordIET` strips (`~60 ns` per strip): it would have to contract rows *in bulk* at band/interval granularity without fragmenting writes by `L(v)`.
 
 ---
 
@@ -185,9 +190,14 @@ The Rank-3 gate requires total added construction + wiring CPU of at most **`1.1
 
 All artifacts live on branch `research/atlas-oracle` (base `origin/master` = `c3816feea`):
 
+- **Independent review audit fixes on PR `#3768`:**
+  - Verified `research/lean-bwt/LeanBwt/TwoStepSelection.lean` with Lean `v4.37.1` (`lake build`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`, `[propext, Classical.choice, Quot.sound]` only on all 17 public theorems).
+  - Sorted `HashMap` vertex lists before greedy 2-gram De Bruijn Max-Cut in `oracle_probe.rs` and `streaming_select_kernel.rs` so all counts are 100% deterministic across runs.
+  - Fixed `selection_microbench.rs` to isolate each micro-kernel as `#[inline(never)]`, merge maximal runs inside `B1 -> B2` spans (eliminating `164,765` 127-capped thick-tail records and asserting exact `6,725,282` scattered rows), divide every `ns/row` rate by its actual scattered/eliminated row count (correcting an earlier `1.40×` denominator mismatch that divided `7.17M`-row scatter time by `5.13M` rows to give `3.03 ns/elim`), and replace a broken `Pure 256-stream floor` loop with clean pre-extracted flat 256-stream scatter floors on both `B1 -> B2` (`1.85 ns/row`) and the exact `D_alt_2step_lit_oracle` eliminated set (`1.94 ns/elim`).
+  - Re-ran all three harness binaries and `price_oracle_attack.py` and reconciled `oracle-attack-candidates.json`, `oracle-attack-10t-par-fused.json`, and this journal.
 - **Lean 4 formalisation:** `research/lean-bwt/LeanBwt/TwoStepSelection.lean` (exported from `research/lean-bwt/LeanBwt.lean`):
   - `lake build` in `research/lean-bwt`: `1,849` jobs, `0` errors, `0` warnings, `0` `sorry`.
-  - `#print axioms` on all 9 exported theorems: `[propext, Classical.choice, Quot.sound]` only.
+  - `#print axioms` on all 9 main theorems (and all 17 public theorems in the module): `[propext, Classical.choice, Quot.sound]` only.
 - **233-block probes & micro-kernels (`#![forbid(unsafe_code)]`, `0` warnings under `cargo check`):**
   - `cargo run --release --manifest-path research/atlas-pricing/search-harness/Cargo.toml --bin oracle_probe -- corpora/wikidata.bz2`
   - `cargo run --release --manifest-path research/atlas-pricing/search-harness/Cargo.toml --bin selection_microbench -- corpora/wikidata.bz2 9`

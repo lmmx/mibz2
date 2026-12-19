@@ -3,7 +3,7 @@
 
 Evaluates every theoretical ceiling, isolated micro-kernel lower bound (`selection_microbench`),
 and byte-exact 233/233 end-to-end run-space kernel (`streaming_select_kernel`) against
-shipped Open (`LIMIT = 16`) and the Rank-3 budget (`C_add / S_m <= 0.35-0.50x`, `1.0-1.9 ns/elim`).
+shipped Open (`LIMIT = 16`) and the Rank-3 budget (`C_add / S_m <= 0.35-0.50x`, `1.12-1.68 ns/elim`).
 
 Writes:
   - `results/oracle-attack-candidates.json`
@@ -24,42 +24,49 @@ from plan import CostPlanner  # noqa: E402
 
 
 def main() -> None:
+    """Price oracle-attack ceilings, isolated floors, and full run-space kernels."""
     planner = CostPlanner(build="default")
     m_base = planner.c1["m"]  # 26,567,581
     sc10 = planner.sc["10t_stream"]["stages"]
     p1_10t_x1 = sc10["pass1"]["ms_x4"]["median"] / 4.0               # 30.57 ms
     wire_10t_x1 = sc10["wiring"]["ms_x4"]["median"] / 4.0            # 12.02 ms
 
-    # Verified `selection_microbench` (9-round median, 233 Open Wikidata blocks):
-    #   OutQ pass1 = 139.47 ms VM -> 30.57 ms i9 10T (0.2192x)
-    #   wire_outq  =  33.94 ms VM -> 12.02 ms i9 10T (0.3542x)
-    #   avg scale  = 0.2867x (for pure CPU fused-scan deltas)
-    scale_p1 = p1_10t_x1 / 139.47
-    scale_wire = wire_10t_x1 / 33.94
+    # Verified `selection_microbench` (9-round median, 233 Open Wikidata blocks, #[inline(never)] kernels):
+    #   OutQ pass1 = 145.11 ms VM -> 30.57 ms i9 10T (0.2107x)
+    #   wire_outq  =  35.10 ms VM -> 12.02 ms i9 10T (0.3425x)
+    #   avg scale  = 0.2766x (for pure CPU fused-scan deltas)
+    scale_p1 = p1_10t_x1 / 145.11
+    scale_wire = wire_10t_x1 / 35.10
     scale_avg = 0.5 * (scale_p1 + scale_wire)
 
-    # Verified isolated micro-kernel lower bounds (1x = 233 Open blocks, ms on i9 10T):
-    c1_pred_10t = 22.62 * scale_avg          # 6.49 ms (1-gram C1 predicate fused into maximal)
-    f2_hist_10t = 18.01 * scale_avg          # 5.16 ms (cnt_lf[F][L] fused into maximal)
-    f2_pref_10t = 13.73 * scale_avg          # 3.94 ms (f2_end[256^2] transpose + prefix sum)
-    f2_acq_10t = f2_hist_10t + f2_pref_10t   # 9.10 ms (bare F_2 acquisition floor, before pred/C2/C3/wire)
-    w3_floor_10t = 43.99 * scale_wire        # 15.58 ms (irreducible W3 scatter floor on B1->B2 thin runs)
-
-    # Verified byte-exact 233/233 `streaming_select_kernel` end-to-end deltas (1x, i9 10T):
-    # Conservative Pass-1 scaling via flat_q ratio (21.17 / 217.76 = 0.0972x) and wire via wire_outq (0.3542x)
-    sc_flatq_p1 = 21.17 / 217.76
-    full1g_wire_only_10t = 62.62 * scale_wire
-    full1g_total_10t = 362.52 * sc_flatq_p1 + full1g_wire_only_10t
-    full2g_wire_only_10t = 109.13 * scale_wire
-    full2g_total_10t = 712.68 * sc_flatq_p1 + full2g_wire_only_10t
-
-    # Exact 233-block counts & 8-lane set-associative L1/L2 miss rates:
-    #   Oracle (`rank3-direct-233.tsv`): m=16,439,609, L1=0.765593, L2=0.131681
+    # Exact 233-block counts & 8-lane set-associative L1/L2 miss rates (deterministic sorted Max-Cut):
+    #   Oracle (`rank3-direct-233.tsv`): m=16,439,609, L1=0.765593, L2=0.131681 (elim=10,127,972)
     #   1-gram (`streaming_select_kernel`): m=21,433,448, L1=0.8290, L2=0.2261 (elim=5,134,133)
-    #   2-gram (`streaming_select_kernel`): m=19,629,646, L1=0.8086, L2=0.1897 (elim=6,937,935)
+    #   2-gram (`streaming_select_kernel`): m=19,653,816, L1=0.8090, L2=0.1901 (elim=6,913,765)
     m_ora, l1_ora, l2_ora = 16_439_609.0, 0.765593, 0.131681
     m_1g, l1_1g, l2_1g = 21_433_448.0, 0.8290, 0.2261
-    m_2g, l1_2g, l2_2g = 19_629_646.0, 0.8086, 0.1897
+    m_2g, l1_2g, l2_2g = 19_653_816.0, 0.8090, 0.1901
+    elim_ora = m_base - m_ora
+    elim_1g = m_base - m_1g
+    elim_2g = m_base - m_2g
+    b1b2_rows = 6_725_282.0  # exact maximal thin rows inside 53,409 B1->B2 spans
+
+    # Verified isolated micro-kernel lower bounds (1x = 233 Open blocks, ms on i9 10T):
+    c1_pred_10t = 16.62 * scale_avg          # 4.60 ms (1-gram C1 predicate fused into maximal)
+    f2_hist_10t = 20.39 * scale_avg          # 5.64 ms (cnt_lf[F][L] fused into maximal)
+    f2_pref_10t = 14.19 * scale_avg          # 3.92 ms (f2_end[256^2] transpose + prefix sum)
+    f2_acq_10t = f2_hist_10t + f2_pref_10t   # 9.56 ms (bare F_2 acquisition floor, before pred/C2/C3/wire)
+    w3_flat_ora_10t = 57.41 * scale_wire     # 19.66 ms directly on exact 10,127,972 oracle rows (1.94 ns/elim)
+    w3_flat_b1b2_10t = 36.31 * scale_wire    # 12.44 ms directly on exact 6,725,282 B1->B2 rows (1.85 ns/row)
+    w3_stream_b1b2_10t = 43.51 * scale_wire  # 14.90 ms directly on exact 6,725,282 B1->B2 rows (2.22 ns/row)
+
+    # Verified byte-exact 233/233 `streaming_select_kernel` end-to-end deltas (1x, i9 10T):
+    # Conservative Pass-1 scaling via flat_q ratio (21.17 / 210.01 = 0.1008x) and wire via wire_outq (0.3425x)
+    sc_flatq_p1 = 21.17 / 210.01
+    full1g_wire_only_10t = 62.54 * scale_wire
+    full1g_total_10t = 371.37 * sc_flatq_p1 + full1g_wire_only_10t
+    full2g_wire_only_10t = 102.88 * scale_wire
+    full2g_total_10t = 701.30 * sc_flatq_p1 + full2g_wire_only_10t
 
     candidates = [
         {
@@ -75,13 +82,22 @@ def main() -> None:
             "extra_ms_x1": 0.0,
         },
         {
-            "name": "Oracle: D_alt_2step_lit + W3 floor only",
-            "category": "oracle_plus_w3_floor",
+            "name": "Oracle: D_alt_2step_lit + flat W3 floor",
+            "category": "oracle_plus_w3_flat_floor",
             "counts_override_x1": {"m": m_ora},
             "chase_l1_miss_override": l1_ora,
             "chase_l2_miss_override": l2_ora,
-            # Scale bare W3 scatter floor linearly from 5.13M -> 10.13M elim
-            "extra_ms_x1": round(w3_floor_10t * ((m_base - m_ora) / (m_base - m_1g)), 3),
+            # Measured directly on all 10,127,972 exact oracle rows (6,352,988 thin runs, mean w=1.59)
+            "extra_ms_x1": round(w3_flat_ora_10t, 3),
+        },
+        {
+            "name": "Oracle: D_alt_2step_lit + stream W3 floor",
+            "category": "oracle_plus_w3_stream_floor",
+            "counts_override_x1": {"m": m_ora},
+            "chase_l1_miss_override": l1_ora,
+            "chase_l2_miss_override": l2_ora,
+            # Scale exact B1->B2 streaming W3 rate (2.22 ns/row on 6.73M rows) to 10.13M oracle rows
+            "extra_ms_x1": round(w3_stream_b1b2_10t * (elim_ora / b1b2_rows), 3),
         },
         {
             "name": "2-gram De Bruijn: 0-cost ceiling",
@@ -100,12 +116,20 @@ def main() -> None:
             "extra_ms_x1": round(f2_acq_10t, 3),
         },
         {
-            "name": "2-gram De Bruijn: +F2 floor + W3 floor",
-            "category": "combined_floor",
+            "name": "2-gram De Bruijn: +F2 + flat W3 floor",
+            "category": "combined_flat_floor",
             "counts_override_x1": {"m": m_2g},
             "chase_l1_miss_override": l1_2g,
             "chase_l2_miss_override": l2_2g,
-            "extra_ms_x1": round(f2_acq_10t + w3_floor_10t, 3),
+            "extra_ms_x1": round(f2_acq_10t + w3_flat_b1b2_10t * (elim_2g / b1b2_rows), 3),
+        },
+        {
+            "name": "2-gram De Bruijn: +F2 + stream W3 floor",
+            "category": "combined_stream_floor",
+            "counts_override_x1": {"m": m_2g},
+            "chase_l1_miss_override": l1_2g,
+            "chase_l2_miss_override": l2_2g,
+            "extra_ms_x1": round(f2_acq_10t + w3_stream_b1b2_10t * (elim_2g / b1b2_rows), 3),
         },
         {
             "name": "2-gram De Bruijn: +measured W3 wire delta only",
@@ -140,20 +164,20 @@ def main() -> None:
             "extra_ms_x1": round(c1_pred_10t, 3),
         },
         {
-            "name": "1-gram Bipartite: +W3 scatter floor only",
+            "name": "1-gram Bipartite: +stream W3 floor only",
             "category": "wiring_floor",
             "counts_override_x1": {"m": m_1g},
             "chase_l1_miss_override": l1_1g,
             "chase_l2_miss_override": l2_1g,
-            "extra_ms_x1": round(w3_floor_10t, 3),
+            "extra_ms_x1": round(w3_stream_b1b2_10t * (elim_1g / b1b2_rows), 3),
         },
         {
-            "name": "1-gram Bipartite: +C1 pred + W3 floor",
+            "name": "1-gram Bipartite: +C1 pred + stream W3 floor",
             "category": "combined_floor",
             "counts_override_x1": {"m": m_1g},
             "chase_l1_miss_override": l1_1g,
             "chase_l2_miss_override": l2_1g,
-            "extra_ms_x1": round(c1_pred_10t + w3_floor_10t, 3),
+            "extra_ms_x1": round(c1_pred_10t + w3_stream_b1b2_10t * (elim_1g / b1b2_rows), 3),
         },
         {
             "name": "1-gram Bipartite: FULL_1GRAM_RUNSPACE (233/233)",

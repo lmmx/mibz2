@@ -283,6 +283,7 @@ fn train_static_bipartitions(train_blocks: &[BlockData]) -> ([bool; 256], Vec<u8
             verts.push(u);
         }
     }
+    verts.sort_unstable();
     let mut side2 = vec![0u8; 65536];
     for &v in &verts {
         side2[v as usize] = ((v.wrapping_mul(0x9E37) >> 8) & 1) as u8;
@@ -1745,7 +1746,7 @@ fn main() {
     let s2f = median(&mut t_sel_2g_full);
 
     // Note: `run_a6a_flat_q_a6b` is a two-pass unbuffered harness; use `selection_microbench`
-    // for production OutQ Pass-1 anchored scaling (0.258x Pass-1, 0.352x wire).
+    // for production OutQ Pass-1 anchored scaling (~0.219x Pass-1, ~0.354x wire).
     // Here `sc_w` matches i9 10T wiring (12.02 ms), while `sc_p1` is the flat_q harness ratio.
     let sc_p1 = 21.17 / bp1;
     let sc_w = 12.02 / bw;
@@ -1753,7 +1754,7 @@ fn main() {
     println!("\n=== TIMING RESULTS (median of {rounds} rounds, 233 Open Wikidata blocks) ===");
     println!("VM anchors: BASE pass1(flat_q)={bp1:.2} ms (i9 10T scale={sc_p1:.3}x), wire={bw:.2} ms (i9 10T scale={sc_w:.3}x), chase+spell={bcs:.2} ms");
     println!("\n--- A. Selection ALONE (VM ms -> i9 10T est ms, ns/elim) ---");
-    println!("  SEL_1GRAM_PRED (C1 only)  : VM={s1p:6.2} ms -> i9_10T={:5.2} ms ({:.2} ns/elim on 5.2M)", s1p * sc_p1, s1p * sc_p1 * 1e6 / elim_1g as f64);
+    println!("  SEL_1GRAM_PRED (C1 only)  : VM={s1p:6.2} ms -> i9_10T={:5.2} ms ({:.2} ns/elim on {elim_1g})", s1p * sc_p1, s1p * sc_p1 * 1e6 / elim_1g as f64);
     println!("  SEL_1GRAM_FULL (C1+C2+C3) : VM={s1f:6.2} ms -> i9_10T={:5.2} ms ({:.2} ns/elim on {elim_1g})", s1f * sc_p1, s1f * sc_p1 * 1e6 / elim_1g as f64);
     println!("  SEL_2GRAM_FULL (hist+C123): VM={s2f:6.2} ms -> i9_10T={:5.2} ms ({:.2} ns/elim on {elim_2g})", s2f * sc_p1, s2f * sc_p1 * 1e6 / elim_2g as f64);
 
