@@ -1,10 +1,10 @@
 # Worker-Side Kernel Stack on `10t_par_fused`: Predictions vs Results
 
-**Date:** 2026-12-19  
-**Investigations / claims:** `decoder-composition--worker-kernel-stack`, `hot-loop-chain-spelling-production`  
-**Base:** `research/par-fused-10t` (`a736fc3105f045d0b902542cc90d775846b7c2d4`, PR `#3762`, confirmed on physical i9-10900K at **`109.08 ms`, `7.69 GB/s`** default / **`109.46 ms`, `7.66 GB/s`** `jcc32`)  
-**Source planner:** `docs/journal/2026-12-19-cost-planner.md` (`research/cost-map/plan.py`), owner direction + amendment (19 December 2026)  
-**Combined i9 recipe:** `bench-worker-kernel-stack-i9` (`.just/worker-kernel-stack-i9.just`, `research/composition-probes/worker-kernel-stack/i9/`)
+- **Date:** 2026-12-19
+- **Investigations / claims:** `decoder-composition--worker-kernel-stack`, `hot-loop-chain-spelling-production`
+- **Base:** `research/par-fused-10t` (`a736fc3105f045d0b902542cc90d775846b7c2d4`, PR `#3762`, confirmed on physical i9-10900K at **`109.08 ms`, `7.69 GB/s`** default / **`109.46 ms`, `7.66 GB/s`** `jcc32`)
+- **Source planner:** `docs/journal/2026-12-19-cost-planner.md` (`research/cost-map/plan.py`), owner direction + amendment (19 December 2026)
+- **Combined i9 recipe:** `bench-worker-kernel-stack-i9` (`.just/worker-kernel-stack-i9.just`, `research/composition-probes/worker-kernel-stack/i9/`)
 
 ---
 

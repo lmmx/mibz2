@@ -217,10 +217,10 @@ chase-wide-const-bits = []
 # directly onto 10t_par_fused (`--features par-fused,worker-kernel-stack`). Excludes
 # spell-literal-prefix (measured negative on VM). Never a default. Retain until i9 run is read.
 worker-kernel-stack = [
+  "chase-wide-const-bits",
   "elim-v6b",
   "spell-inline-long",
   "wire-branchless",
-  "chase-wide-const-bits",
 ]
 
 [dev-dependencies]
