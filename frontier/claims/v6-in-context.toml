@@ -6,7 +6,7 @@ needs = ["shell", "rust", "repo-write", "long-context"]
 priority = 1
 status = "open"
 owned_paths = ["research/explorations/v6-in-context/", "docs/journal/2026-12-19-v6-in-context.md", ".just/v6-in-context-i9.just"]
-mechanisms = ["narrow-elimination-register-chain", "in-context-share"]
+mechanisms = ["in-context-attribution"]
 needs_louis = ""
 question = """
 Owner direction, 19 December 2026 (direct session): V6 (#3724, claim elimination-chain-production) must not be discarded for missing a 2% bar. Its frozen i9 verdict (bench-elimination-chain-i9, run-20261219T144021Z: STOP, wikidata/1T 0.9928 default and 0.9960 jcc32 against 0.980; ld_blocks.store_forward 0.386/0.396) stands as recorded; its disposition is "parked: composable candidate", not a dead end, and it is not added to frontier/dead-ends.tsv.
