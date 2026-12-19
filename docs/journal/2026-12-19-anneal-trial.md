@@ -139,3 +139,66 @@ For Anneal to meaningfully offload B5 review across `mibz2`'s unsafe kernels, fo
 2. **A verified aliasing model** (Profile v3 Tree Borrows) and locked Pass-2 correspondence for Profile v2/v3.
 3. **Reusable MIR symbolic-execution tactics and loop-invariant automation** to bring the proof-to-code ratio down from ~46x toward ~2–5x and make multi-block hot loops tractable.
 4. **In-source specification ergonomics** (including struct invariants) that track refactoring without manual AST index chasing.
+
+## 8. Receipt coverage, `Expected.claim`, and parked loop-proof plan
+
+*Scope settled: the outer `eliminate_narrow` loop proof is parked here as a starting specification for a future attempt.*
+
+### Receipt coverage (`receipt.json`, `5507ed396`)
+
+- **Verdict and scope**: `selected_unit_verified [QUALIFIED]` (`correspondence=inapplicable`), `scope.kind = "selected_unit"`, `taint_reasons = []`, sandbox `linux_bwrap` (`ExecSeal` Tier 1), multi-kernel replay `passed=con-ron` (`6,950` declarations, `0` `sorry`, axioms `[Classical.choice, Quot.sound, propext]`).
+- **Crate census (`31` items in `elim_narrow_anneal`)**:
+  - **11 / 20 required bodies verified (`selected: true`)**:
+    - `body_0` (`def_id: 8`): `NarrowArena::half`
+    - `body_1` (`def_id: 9`): `NarrowArena::prev`
+    - `body_2` (`def_id: 10`): `NarrowArena::next`
+    - `body_3` (`def_id: 11`): `NarrowArena::set_prev`
+    - `body_4` (`def_id: 12`): `NarrowArena::set_next`
+    - `body_5` (`def_id: 13`): `NarrowArena::width`
+    - `body_6` (`def_id: 14`): `NarrowArena::set_width`
+    - `body_7` (`def_id: 15`): `NarrowArena::word`
+    - `body_8` (`def_id: 16`): `NarrowArena::set_word`
+    - `body_9` (`def_id: 17`): `inline_join`
+    - `body_10` (`def_id: 22`): `flush_exit`
+  - **9 required bodies unverified (`selected: false`)**: 4 module constants (`INLINE`, `NARROW_NODES`, `FLAT_SPACE`, `FLAT_MASK`), 4 anonymous array-length constants (`inline_join::{constant#0..3}`), and `<NarrowArena as core::clone::Clone>::clone` (omitted because `&NarrowArena` is refused by Profile v2).
+  - **5 required owners unverified (`selected: false`)**: `NarrowArena` struct, inherent `impl NarrowArena`, `impl TrivialClone for NarrowArena`, `impl Clone for NarrowArena`, `impl Copy for NarrowArena`.
+  - **6 non-required items**: root mod, `extern crate core`, `{use#0}`, etc.
+- **Deferred**: `["complete review-surface reporting", "source-to-deployed-binary correspondence"]`.
+
+### Exact `Expected.claim`
+
+Generated verbatim in `Expected.lean`:
+
+```lean
+namespace Expected
+def claim : Prop :=
+  _root_.Trusted.MirSemantics.UnitTheoremV2
+    (_root_.Trusted.MirSemantics.CrateV2.mk _root_.Captured.program _root_.Spec.specs)
+end Expected
+```
+
+Unfolding `UnitTheoremV2` and `Spec.specs = ⟨Spec.safetyPre, Spec.property⟩`, `Expected.claim` asserts:
+
+1. `Captured.program.scope = .unit`;
+2. static admissibility and `BodyVerifiedWithCallSafetyV2` for each of the 11 bodies (`body_0`–`body_10`) under `Spec.safetyPre` (UB-freedom, non-panic, and `CallSiteSafetyV2` for `flush_exit`'s internal calls to `set_prev` and `set_width`); and
+3. `Spec.property Captured.program`, the 11-way conjunction `halfPost ∧ linkReadPost 1 ∧ linkReadPost 2 ∧ linkWritePost 3 ∧ linkWritePost 4 ∧ widthPost ∧ setWidthPost ∧ wordPost ∧ setWordPost ∧ inlineJoinPost ∧ flushExitPost`.
+
+This covers **only the eleven helpers**: `NarrowArenaInv` and `TapeInv` each quantify over `limit` independently per helper, and `eliminate_narrow` is outside the verified unit.
+
+### Parked loop-proof plan for `eliminate_narrow`
+
+A future attempt to prove `eliminate_narrow`'s `while left != 0 && !failed` loop end-to-end needs three components on top of the 11 helpers:
+
+- **A. Coupled loop invariant with disjoint allocations and one shared `limit`**:
+  - Two distinct live mutable allocations (`a.allocId ≠ v.allocId`), providing the frame property that arena stores preserve `TapeInv` and tape writes preserve `NarrowArenaInv`.
+  - One shared `limit` (with `limit < FLAT_SPACE = 2^19`, `1 <= nodes <= 65536`, `4 * nodes <= a_len`, `limit + 32 <= len`) carried across both `NarrowArenaInv mem a nodes limit` and `TapeInv mem v len limit stop`. (If ruling out panics inside `put_cold` on long/`FLAT_ESC` words rather than only UB-freedom, strengthen the arena-word invariant so every non-zero word's payload—and 4-byte length prefix at `p - 4..p` for `FLAT_ESC`—lies inside `v[..stop]`.)
+  - Loop-carried register invariants: `x < nodes`, `y < nodes`, `wx & FLAT_MASK <= limit`, and `wy & FLAT_MASK <= limit` (seeded from `a.prev(0, _)` and `a.word(_)` at entry and maintained across all four step branches `x == y`, `aw < bw`, `aw > bw`, `aw == bw`).
+  - Termination and exit: `w = aw.min(bw)` with `if w.wrapping_sub(1) >= left { break; }` implies `1 <= w <= left`, so `left -= w` strictly decreases `left` without underflow; on exit the invariant directly discharges `flush_exit(a, x, y, aw, bw)`, while the post-loop `step_out_of_range()` branch requires either `EffectMaskV2` permitting unwind or a stronger well-formed-list invariant proving `left == 0 || failed`.
+- **B. Inline branch (`m <= INLINE && n <= INLINE && end <= limit`) discharging `inline_join`'s preconditions**:
+  - From `wx, wy : u32`, `m = wx >> 19 <= 8191` and `n = wy >> 19 <= 8191`; together with `p = stop <= limit < 2^19`, `end = p + m + n` cannot wrap `usize`, so `end <= limit` gives the mathematical bound `stop + m + n <= limit`.
+  - `m <= INLINE` and `n <= INLINE` give the two length bounds directly; `wx & FLAT_MASK <= limit` and `wy & FLAT_MASK <= limit` come from the coupled shared-`limit` loop invariant; `TapeInv mem v len limit stop` comes from the loop invariant.
+  - `inlineJoinPost` returns `(word, end)` with `end <= limit`, `TapeInv mem' v len limit end`, and (since `stop <= limit < FLAT_SPACE`) `word & FLAT_MASK = p = stop <= limit`. Together with `a.allocId ≠ v.allocId` framing `NarrowArenaInv`, this re-establishes the preconditions of `a.set_word` and the loop invariant for the next iteration.
+- **C. Handling `put_cold` separately**:
+  - `put_cold` reconstructs `FlatSlice { v: slice::from_raw_parts_mut(v, len), ... }` and calls `FlatSlice::put`, both refused by Profile v2 (`from_raw_parts_mut`, `&mut FlatSlice`), while bare `--assume-stub` faults with `.unsupported` inside `UnitTheoremV2`.
+  - Two routes exist: (1) verify `put_cold` as a separate compositional contract via Anneal's `MirEnvelope`/`Link` mechanism (assuming `TapeInv mem v len limit stop` and `a.allocId ≠ v.allocId`, guaranteeing `TapeInv mem' v len limit s`, `a` untouched, and `word & FLAT_MASK <= limit`), or (2) rewrite `FlatSlice::put`'s slice operations into raw-pointer byte copies in the `#![no_std]` crate so `put_cold` is verified inside the same Profile v2 unit. In either case, the non-aliasing obligation of `from_raw_parts_mut(v, len)` stays outside Profile v2 until an aliasing model (Tree Borrows / Profile v3) is supported.
+
