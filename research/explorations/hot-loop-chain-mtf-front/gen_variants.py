@@ -34,6 +34,9 @@ pub const BLENDV: u32 = 8;
 /// V4: no count read-modify-write in the loop; the counts from the records after it, in two
 /// interleaved tables (a long run's 127-row records repeat a byte back to back)
 pub const DEFER: u32 = 16;
+/// V1f: as V1 with the row offset folded into the displacement (`[reg - 64]`): one `lea` a
+/// near move, not V1's `lea` and `add`
+pub const NOIDX2: u32 = 512;
 
 /// Diagnostics, not candidates (not exact; attribution only): no count update; no record
 /// store; no list move (the symbol stands for the byte); return after Pass 1
@@ -150,7 +153,13 @@ sub("""                let t = steps.add(s - 1);
                     f0 = nf0;
                 } else {
                 let t = steps.add(s - 1);
-                let t = if F & NOIDX != 0 { opaque(t) } else { t };
+                let t = if F & NOIDX != 0 {
+                    opaque(t)
+                } else if F & NOIDX2 != 0 {
+                    opaque(steps.add(s)).sub(1)
+                } else {
+                    t
+                };
                 let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
                 let b = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
                 let c = _mm_load_si128((*t).c.as_ptr() as *const __m128i);

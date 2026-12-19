@@ -9,7 +9,7 @@ mod v5;
 mod v5w;
 #[path = "v.rs"]
 mod v;
-use v::{BLEND, BLENDV, DEFER, D_NOCNT, D_NOMOVE, D_NOREC, D_P1ONLY, LAYOUT, NOIDX};
+use v::{BLEND, BLENDV, DEFER, D_NOCNT, D_NOMOVE, D_NOREC, D_P1ONLY, LAYOUT, NOIDX, NOIDX2};
 
 pub fn arms() -> Vec<(&'static str, Front)> {
     vec![
@@ -24,6 +24,7 @@ pub fn arms() -> Vec<(&'static str, Front)> {
         ("V13", v::front::<{ NOIDX | BLEND }> as Front),
         ("V123", v::front::<{ NOIDX | LAYOUT | BLEND }> as Front),
         ("V1234", v::front::<{ NOIDX | LAYOUT | BLEND | DEFER }> as Front),
+        ("V1f", v::front::<NOIDX2> as Front),
         ("V5", v5::front as Front),
         ("V5w", v5w::front as Front),
         // diagnostics: not exact, timed only by `diag`

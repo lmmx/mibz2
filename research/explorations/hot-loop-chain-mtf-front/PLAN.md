@@ -76,3 +76,9 @@ exact, attribution only: no count update, no record store, no list move, Pass 1 
 
 Also added: `fuzz SEED ARMS N`, synthetic blocks with refusals (about 20%), long runs, far moves
 and tile edges; every exact arm must match A on them (refusals included) before timing.
+
+## Addendum 2 (frozen before V1f timing; V5 and V5w already measured)
+
+| arm | change from A | nearest dead-end row, and what is new |
+|---|---|---|
+| V1f | V1 with the row offset folded into the displacement: `lea` then `[reg - 64]`, one added uop a near move instead of V1's two | V1 (this investigation) left an unfolded `add reg, -64` |
