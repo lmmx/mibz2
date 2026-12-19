@@ -5,11 +5,11 @@
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "11:17Z sweep: no change; peer 2 pass1 writing, peer 4 huffman PR #3723 CI, peer 5 mtf-front PR #3722 open with hold and own check. native archives=4; verified terminal retirements=4; outstanding custody=3",
+  "reason": "11:23Z sweep: no terminal change; huffman #3723 (no keeper) and mtf-front #3722 (no keeper) open in CI with holds; pass1 writing. native archives=4; verified terminal retirements=4; outstanding custody=3",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-19T11:17:50Z"
+  "updated_at": "2026-12-19T11:23:51Z"
 }
