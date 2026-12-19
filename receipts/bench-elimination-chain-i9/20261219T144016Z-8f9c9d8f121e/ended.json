@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-elimination-chain-i9/20261219T144016Z-8f9c9d8f121e",
+ "ended_at": "2026-12-19T14:54:07Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-elimination-chain-i9-20261219T144005Z.log",
+ "outcome": "passed",
+ "pin": "8f9c9d8f121e16413e061a2158d819262ca5394a",
+ "recipe": "bench-elimination-chain-i9",
+ "schema": 1,
+ "started_at": "2026-12-19T14:40:16Z"
+}
