@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-v6-in-context-i9/20261219T180702Z-65c6354c7317",
+ "bundle": "v6-in-context-i9/run-20261219T180707Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "867786a1d4222cc541a444c8bfcf2dbbc5256476",
+ "head": "",
+ "outcome": "v6: NOT SHOWN (jcc32 text/1T regresses [1.0004, 1.0090]) | v6b: KEEP | t5: NOT SHOWN (default text/1T regresses [1.0014, 1.0109]) | v6b_t5: NOT SHOWN (default text/1T regresses [1.0026, 1.0145])",
+ "repo": "lmmx/mibz2",
+ "run": "v6-in-context-i9/run-20261219T180707Z",
+ "schema": 1,
+ "sha256": "93bf1d029abf330ef4808996c9f308432910182616209d10d7c33bc00ccc54c4",
+ "size": 366928
+}
