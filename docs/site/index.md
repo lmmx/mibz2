@@ -65,8 +65,11 @@ nothing of Wikidata ([history](background/history.md)).
   returned, each stream's at its end, and what an error reports.
 - [Why 32 couriers beat one](concepts/couriers.md): memory-level parallelism, the idea
   the decoder is built on.
-- [How it works](concepts/how-it-works.md): the scanner, the workers and the multi-chain
-  walk.
+- [Decoder stages](stages/index.md): the eight pipeline stages from Huffman to settle,
+  with i9 cycle shares at one and ten threads, KaTeX mathematics, Lean proofs, Rust
+  functions, and levers tried.
+- [How it works](concepts/how-it-works.md): threads, Open's eight-stage pipeline,
+  deferred direct placement, fallback walks, and SIMD kernels.
 - [Benchmarks](benchmarks/index.md): master's figures over its commits, and mibz2 against
   the other bzip2 decoders.
 - [Reference](reference/index.md): the Python API, and the Rust API on docs.rs.

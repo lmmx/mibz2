@@ -72,6 +72,14 @@ class IdeaSpec:
     impls: dict[str, str] = field(default_factory=dict)
     # Optional additive fixed ms per 1x decode (e.g. a new pre-filter charged per byte)
     extra_ms_x1: float = 0.0
+    # Optional atlas primitive operation counts (1x Wikidata), priced via i9-prices.json["atlas_primitives"]
+    extra_ops_x1: dict[str, float] = field(default_factory=dict)
+    # Optional exact 8-lane chase L1/L2 miss overrides (set-associative simulation on 233 blocks)
+    chase_l1_miss_override: float | None = None
+    chase_l2_miss_override: float | None = None
+    # Optional direct override for atlas constructor C (replaces pass1..wiring) or consumer E (replaces chase+spell) in 1x ms
+    constructor_override_x1_ms: float | None = None
+    consumer_override_x1_ms: float | None = None
     # Optional L2/L3 cache-curvature model for chase_or_walk when m changes
     chase_l2_curvature: bool = True
     # Optional spelling long-word model when long_spells changes independently of m
@@ -79,7 +87,7 @@ class IdeaSpec:
 
 
 class CostPlanner:
-    """Stage-by-stage i9-10900K decoder cost planner."""
+    """Stage-by-stage i9-10900K decoder cost planner (with permutation-atlas primitive extensions)."""
 
     def __init__(self, build: str = "default") -> None:
         self.prices_doc, self.floors_doc = load_calibrated()
@@ -90,6 +98,7 @@ class CostPlanner:
         self.kb = self.prices_doc["kernel_bench_i9"]
         self.m3 = self.prices_doc["distillate_m3_i9"]
         self.v6 = self.prices_doc["v6_in_context"]
+        self.atlas_primitives: dict[str, dict[str, Any]] = self.prices_doc.get("atlas_primitives", {})
         self.shares = self.v6["vm_induction_shares"]
         self.ghz_1t = self.floors_doc["machine"]["ghz_1t"]
         self.ghz_10t = self.floors_doc["machine"]["ghz_10t"]
@@ -100,6 +109,20 @@ class CostPlanner:
             for r in csv.DictReader(f, delimiter="\t"):
                 if r["is_open"] == "1":
                     self.block_rows.append({k: float(v) for k, v in r.items() if k != "is_open"})
+
+    def price_ops_ms_x1(self, ops_x1: dict[str, float], mode: str = "10t_par_fused") -> tuple[float, dict[str, float]]:
+        """Price a dict of {atlas_primitive_name: count_x1} into (total_ms_x1, per_op_ms_x1)."""
+        key = "ns_1t" if mode in ("1t", "1t_fused") else "ns_10t"
+        breakdown: dict[str, float] = {}
+        total = 0.0
+        for op, cnt in ops_x1.items():
+            if op not in self.atlas_primitives:
+                raise ValueError(f"Unknown atlas primitive {op!r}; available: {sorted(self.atlas_primitives)}")
+            ns = float(self.atlas_primitives[op][key])
+            ms = (float(cnt) * ns) / 1e6
+            breakdown[op] = ms
+            total += ms
+        return total, breakdown
 
     def _base_stage_table(self, mode: str) -> dict[str, dict[str, Any]]:
         """Return baseline stage table for a given execution mode on Wikidata x4.
@@ -344,6 +367,17 @@ class CostPlanner:
             if st == "wiring":
                 # 0.36 * m_ratio + 0.64 * bands_ratio (from cost-map m + bands OLS)
                 eff_scale = 0.36 * m_ratio + 0.64 * bands_ratio
+            elif st == "chase_or_walk" and idea.chase_l1_miss_override is not None and idea.chase_l2_miss_override is not None:
+                # Exact 8-lane set-associative cache simulation override anchored to baseline R0 (L1=0.870, L2=0.320)
+                k_mode = "ns_1t" if info["role"] == "main" else "ns_10t"
+                p_l1 = float(self.atlas_primitives.get("rand_hop_mlp_open_l1", {}).get(k_mode, 0.60))
+                p_l2 = float(self.atlas_primitives.get("rand_hop_mlp_open_l2", {}).get(k_mode, 1.15))
+                p_l3 = float(self.atlas_primitives.get("rand_hop_mlp_open_l3", {}).get(k_mode, 4.05))
+                def raw_hop(l1m: float, l2m: float) -> float:
+                    return max(0.0, 1.0 - l1m) * p_l1 + max(0.0, l1m - l2m) * p_l2 + l2m * p_l3
+                base_raw = raw_hop(0.870, 0.320)
+                cand_raw = raw_hop(idea.chase_l1_miss_override, idea.chase_l2_miss_override)
+                eff_scale = m_ratio * (cand_raw / base_raw) if base_raw > 0 else m_ratio
             elif st == "chase_or_walk" and idea.chase_l2_curvature and abs(m_ratio - 1.0) > 1e-6:
                 # L2/L3 working-set curvature: 4B * m averages 446 KiB vs 256 KiB L2.
                 # On cost-map i9 m3, per-row chase latency rises mildly with m (exponent ~1.18
@@ -515,12 +549,45 @@ class CostPlanner:
         base_stages = self._compute_stage_ms(base_tbl, self.c4, self.c4, base_idea)
         cand_stages = self._compute_stage_ms(cand_tbl, c4_cand, self.c4, idea)
 
+        # Optional direct constructor / consumer overrides for external atlas products (e.g. top-3gram, BandBipartite)
+        if idea.constructor_override_x1_ms is not None:
+            ctor_stages = [s for s in ("pass1", "elim_construct", "elimination", "elim_seal", "wiring") if s in cand_stages]
+            cur_ctor_x4 = sum(cand_stages[s]["ms"] for s in ctor_stages)
+            tgt_ctor_x4 = idea.constructor_override_x1_ms * 4.0
+            scale = tgt_ctor_x4 / max(cur_ctor_x4, 1e-9)
+            for s in ctor_stages:
+                for mk in ("ms", "ms_lo", "ms_hi"):
+                    cand_stages[s][mk] *= scale
+        if idea.consumer_override_x1_ms is not None:
+            # Replace chase + spelling (keeping the 0.24 * base_spell_settle L1 settle-CRC bytes portion intact!)
+            tgt_e_x4 = idea.consumer_override_x1_ms * 4.0
+            if "spell_settle" in cand_stages:
+                settle_ms = 0.24 * base_stages["spell_settle"]["ms"]
+                settle_lo = 0.24 * base_stages["spell_settle"]["ms_lo"]
+                settle_hi = 0.24 * base_stages["spell_settle"]["ms_hi"]
+                cand_stages["chase_or_walk"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_hi"] = tgt_e_x4 * 0.50
+                cand_stages["spell_settle"]["ms"] = tgt_e_x4 * 0.50 + settle_ms
+                cand_stages["spell_settle"]["ms_lo"] = tgt_e_x4 * 0.50 + settle_lo
+                cand_stages["spell_settle"]["ms_hi"] = tgt_e_x4 * 0.50 + settle_hi
+            elif "spelling" in cand_stages:
+                cand_stages["chase_or_walk"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["chase_or_walk"]["ms_hi"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms_lo"] = tgt_e_x4 * 0.50
+                cand_stages["spelling"]["ms_hi"] = tgt_e_x4 * 0.50
+
+        ops_ms_x1, ops_breakdown_x1 = self.price_ops_ms_x1(idea.extra_ops_x1, mode) if idea.extra_ops_x1 else (0.0, {})
+        total_extra_ms_x4 = (idea.extra_ms_x1 + ops_ms_x1) * 4.0
+
         base_wall = self._combine_wall(mode, base_stages, 0.0)
-        cand_wall = self._combine_wall(mode, cand_stages, idea.extra_ms_x1 * 4.0)
+        cand_wall = self._combine_wall(mode, cand_stages, total_extra_ms_x4)
 
         # Break-even analysis for count-changing ideas (on total active CPU)
         gross_saved_ms = 0.0
-        gross_added_ms = idea.extra_ms_x4 if hasattr(idea, "extra_ms_x4") else idea.extra_ms_x1 * 4.0
+        gross_added_ms = total_extra_ms_x4
         saved_stages = []
         added_stages = []
         changed_counts = {
@@ -571,6 +638,26 @@ class CostPlanner:
                 breakeven["breakeven_added_price_ratio"] = 0.0
                 breakeven["interpretation"] = "Counts only increase; requires price cut elsewhere to break even"
 
+        # Rank-3 m-reduction gate evaluation (m cut 25-40% & C_added <= 0.35-0.50x S_m)
+        m_cut_pct = 100.0 * (1.0 - c1_cand["m"] / self.c1["m"])
+        consumer_stages = [s for s in ("chase_or_walk", "spelling", "spell_settle") if s in cand_stages]
+        ctor_stages_all = [s for s in ("pass1", "elim_construct", "elimination", "elim_seal", "wiring") if s in cand_stages]
+        m_side_saving_x4 = sum(base_stages[s]["ms"] - cand_stages[s]["ms"] for s in consumer_stages)
+        wire_delta_x4 = cand_stages["wiring"]["ms"] - base_stages["wiring"]["ms"] if "wiring" in cand_stages else 0.0
+        if wire_delta_x4 < 0:
+            m_side_saving_x4 += -wire_delta_x4
+        ctor_delta_x4 = sum(cand_stages[s]["ms"] - base_stages[s]["ms"] for s in ctor_stages_all if s != "wiring") + max(0.0, wire_delta_x4) + total_extra_ms_x4
+        c_over_sm = (ctor_delta_x4 / m_side_saving_x4) if m_side_saving_x4 > 1e-6 else None
+        rank3 = {
+            "m_x1": c1_cand["m"],
+            "m_cut_pct": m_cut_pct,
+            "m_side_saving_cpu_ms_x4": m_side_saving_x4,
+            "added_construction_cpu_ms_x4": ctor_delta_x4,
+            "c_add_over_s_m": c_over_sm,
+            "clears_050_gate": bool(m_cut_pct >= 25.0 and c_over_sm is not None and c_over_sm <= 0.50),
+            "clears_035_gate": bool(m_cut_pct >= 25.0 and c_over_sm is not None and c_over_sm <= 0.35),
+        }
+
         # Per-stage diff table
         stage_diffs = {}
         for st in cand_stages:
@@ -616,9 +703,17 @@ class CostPlanner:
                 "cpu_ratio": cand_wall["total_cpu_ms"] / base_wall["total_cpu_ms"],
                 "gb_s": gb / (cand_wall["wall_ms"] / 1e3) - gb / (base_wall["wall_ms"] / 1e3),
             },
+            "extra_ops_ms_x1": ops_breakdown_x1,
             "breakeven": breakeven,
+            "rank3": rank3,
             "stages": stage_diffs,
         }
+
+    def rank_atlas(self, specs: list[IdeaSpec], mode: str = "10t_par_fused") -> list[dict[str, Any]]:
+        """Evaluate a list of atlas products/candidates and rank strictly by predicted wall_ms ascending."""
+        results = [self.predict(spec, mode=mode) for spec in specs]
+        results.sort(key=lambda r: r["predicted"]["wall_ms"])
+        return results
 
 
 def load_counts_tsv(path: Path) -> dict[str, float]:
@@ -954,7 +1049,7 @@ def run_retrospective_validation(planner: CostPlanner) -> list[dict[str, Any]]:
     return cases
 
 
-def cmd_prices(planner: CostPlanner) -> None:
+def cmd_prices(planner: CostPlanner, show_primitives: bool = False) -> None:
     print(f"=== i9-10900K CALIBRATED PRICE TABLE (build={planner.build}, Wikidata x4 = 838.80 MB) ===")
     for mode in ("1t", "10t_stream", "10t_direct"):
         m = planner.sc[mode]
@@ -996,6 +1091,56 @@ def cmd_prices(planner: CostPlanner) -> None:
             f"OLS R2={v['ols_3term_min']['r2']:.4f}: "
             f"m={c3['m']['est']:.3f}±{c3['m']['hi']-c3['m']['est']:.3f} ns/row, "
             f"long={c3['long_spells']['est']:.2f}±{c3['long_spells']['hi']-c3['long_spells']['est']:.2f} ns/long"
+        )
+    if show_primitives and planner.atlas_primitives:
+        print("\n--- Permutation Atlas Primitive Operation Extensions (1T / 10T core-ns) ---")
+        print(f"  {'Primitive':24s} {'1T ns':>8s} {'10T ns':>8s} {'Conf':6s}  {'Unit'}")
+        for name, pv in planner.atlas_primitives.items():
+            print(
+                f"  {name:24s} {pv['ns_1t']:8.4f} {pv['ns_10t']:8.4f} {pv['confidence']:6s}  {pv['unit']}"
+            )
+
+
+def cmd_atlas_rank(planner: CostPlanner, args: argparse.Namespace) -> None:
+    raw = json.loads(Path(args.candidates_json).read_text())
+    items = raw["candidates"] if isinstance(raw, dict) and "candidates" in raw else raw
+    specs: list[IdeaSpec] = []
+    for item in items:
+        specs.append(
+            IdeaSpec(
+                name=item["name"],
+                count_deltas=item.get("count_deltas", {}),
+                counts_override_x1=item.get("counts_override_x1", {}),
+                price_deltas=item.get("price_deltas", {}),
+                price_abs_ns=item.get("price_abs_ns", {}),
+                impls=item.get("impls", {}),
+                extra_ms_x1=float(item.get("extra_ms_x1", 0.0)),
+                extra_ops_x1=item.get("extra_ops_x1", {}),
+                chase_l1_miss_override=item.get("chase_l1_miss_override"),
+                chase_l2_miss_override=item.get("chase_l2_miss_override"),
+                constructor_override_x1_ms=item.get("constructor_override_x1_ms"),
+                consumer_override_x1_ms=item.get("consumer_override_x1_ms"),
+            )
+        )
+    ranked = planner.rank_atlas(specs, mode=args.mode)
+    if args.json:
+        print(json.dumps(ranked, indent=2))
+        return
+    print(f"=== ATLAS CANDIDATE RANKING (mode={args.mode}, build={planner.build}, Wikidata x4 = 838.80 MB) ===")
+    print(
+        f"{'Rank':>4s} {'Candidate':32s} {'Δm%':>7s} {'S_m(ms)':>8s} {'C_add':>8s} "
+        f"{'C/S_m':>7s} {'Wall ms':>8s} {'ΔWall':>7s} {'GB/s':>6s} {'Gate'}"
+    )
+    print("-" * 108)
+    for idx, r in enumerate(ranked, 1):
+        r3 = r["rank3"]
+        ratio_s = f"{r3['c_add_over_s_m']:6.2f}x" if r3["c_add_over_s_m"] is not None else "    —  "
+        gate = "PASS(<=0.35)" if r3["clears_035_gate"] else ("PASS(<=0.50)" if r3["clears_050_gate"] else "—")
+        print(
+            f"{idx:4d} {r['idea'][:32]:32s} {-r3['m_cut_pct']:+6.1f}% "
+            f"{r3['m_side_saving_cpu_ms_x4']:+7.1f} {r3['added_construction_cpu_ms_x4']:+7.1f} "
+            f"{ratio_s:>7s} {r['predicted']['wall_ms']:8.2f} {r['delta']['wall_ms']:+6.2f} "
+            f"{r['predicted']['gb_s']:6.2f} {gate}"
         )
 
 
@@ -1047,6 +1192,7 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
             price_abs_ns=raw.get("price_abs_ns", {}),
             impls=raw.get("impls", {}),
             extra_ms_x1=float(raw.get("extra_ms_x1", 0.0)),
+            extra_ops_x1=raw.get("extra_ops_x1", {}),
         )
     if args.counts_tsv:
         idea.counts_override_x1.update(load_counts_tsv(Path(args.counts_tsv)))
@@ -1066,6 +1212,9 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
         idea.impls[k.strip()] = v.strip()
     if args.extra_ms_x1:
         idea.extra_ms_x1 += args.extra_ms_x1
+    for item in getattr(args, "extra_op", None) or []:
+        k, v = item.split("=", 1)
+        idea.extra_ops_x1[k.strip()] = float(v.strip())
 
     modes = ["1t", "1t_fused", "10t_stream", "10t_par_fused"] if args.all_modes else [args.mode]
     results = [planner.predict(idea, mode=m) for m in modes]
@@ -1105,9 +1254,15 @@ def main() -> None:
     ap.add_argument("--build", choices=["default", "jcc32"], default="default")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    p_prices = sub.add_parser("prices", help="Print calibrated i9 price table with 95% CIs")
+    p_prices.add_argument("--primitives", action="store_true", help="Also print permutation-atlas primitive operation extensions")
     sub.add_parser("headroom", help="Print floor prices and headroom table")
     sub.add_parser("validate", help="Run retrospective validation against measured changes")
+
+    pa = sub.add_parser("atlas-rank", help="Rank atlas products/candidates by predicted 10t_par_fused wall time")
+    pa.add_argument("candidates_json", help="JSON file containing candidate IdeaSpec list")
+    pa.add_argument("--mode", choices=["1t", "1t_fused", "10t_stream", "10t_direct", "10t_par_fused"], default="10t_par_fused")
+    pa.add_argument("--json", action="store_true")
 
     pp = sub.add_parser("predict", help="Predict full-decode time, GB/s, and break-even for an idea")
     pp.add_argument("--name", default=None)
@@ -1121,17 +1276,20 @@ def main() -> None:
     pp.add_argument("--price-abs", action="append", help="Absolute stage price: STAGE=NS_PER_UNIT")
     pp.add_argument("--impl", action="append", help="Named calibrated implementation: STAGE=IMPL")
     pp.add_argument("--extra-ms-x1", type=float, default=0.0, help="Extra fixed ms per 1x Wikidata decode")
+    pp.add_argument("--extra-op", action="append", help="Extra atlas primitive op: OP=COUNT_X1 (e.g. conjugate_row_4b_l3=26567581)")
     pp.add_argument("--verbose", "-v", action="store_true")
     pp.add_argument("--json", action="store_true")
 
     args = ap.parse_args()
     planner = CostPlanner(build=args.build)
     if args.cmd == "prices":
-        cmd_prices(planner)
+        cmd_prices(planner, show_primitives=args.primitives)
     elif args.cmd == "headroom":
         cmd_headroom(planner)
     elif args.cmd == "validate":
         cmd_validate(planner)
+    elif args.cmd == "atlas-rank":
+        cmd_atlas_rank(planner, args)
     elif args.cmd == "predict":
         cmd_predict(planner, args)
 
