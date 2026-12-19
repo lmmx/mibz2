@@ -1499,7 +1499,8 @@ class QueueRows(Fixture):
     def lookup_row(self, author="author", reviewer="reviewer"):
         self.api.prs[8]["user"] = {"login": author}
         self.api.reviews[8] = [{"id": 301, "commit_id": self.sha2, "state": "APPROVED",
-                                "body": "Independent review: fit.", "user": {"login": reviewer}}]
+                                "body": "Independent review: fit.", "user": {"login": reviewer},
+                                "author_association": "MEMBER"}]
         self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
         return self.rows_report()[0]
 
@@ -1523,8 +1524,10 @@ class QueueRows(Fixture):
 
     def test_lookup_ignores_stale_self_empty_and_changes_requested_reviews(self):
         base = {"id": 301, "commit_id": self.sha2, "state": "APPROVED",
-                "body": "ok", "user": {"login": "reviewer"}}
+                "body": "ok", "user": {"login": "reviewer"}, "author_association": "MEMBER"}
         bad = {
+            "outside account": {**base, "author_association": "NONE"},
+            "bot": {**base, "user": {"login": "b[bot]", "type": "Bot"}},
             "stale head": {**base, "commit_id": "e" * 40},
             "self review": {**base, "user": {"login": "author"}},
             "no reviewer": {k: v for k, v in base.items() if k != "user"},
@@ -1573,6 +1576,8 @@ class QueueRows(Fixture):
         self.assertEqual((row.claim, row.pr, row.review, row.missing), ("prog--slug", 8, 0, ""))
         col = rr.parse_row(f"{self.OTHER} b pin={self.sha2} claim=prog--slug pr=8 desc")
         self.assertEqual((col.claim, col.pr, col.review, col.missing), ("prog--slug", 8, 0, ""))
+        named = rr.parse_row(f"{self.OTHER} b pin={self.sha2} (claim c, #8 at {self.sha2[:8]} review 7)")
+        self.assertTrue(named.missing, named)  # a named review is never silently dropped
         wrong = rr.parse_row(f"{self.OTHER} b pin={self.sha2} (claim c, #8 at {'0' * 8})")
         self.assertTrue(wrong.missing)
 

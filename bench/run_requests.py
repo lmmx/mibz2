@@ -99,7 +99,7 @@ LEGACY_ROW = re.compile(
 # a row naming claim and PR with no review at all: `(claim|investigation) C, [PR ]#N at <pin prefix>`
 LEGACY_NOREVIEW = re.compile(
     r"\b(?:claim|investigation) ([a-z0-9][a-z0-9-]{0,79}), (?:PR )?#([1-9][0-9]{0,8}) at "
-    r"([0-9a-f]{7,40})\b(?!, review)"
+    r"([0-9a-f]{7,40})\b(?!\W*review)"
 )
 LEGACY_HAND = re.compile(
     r"\(claim ([a-z0-9][a-z0-9-]{0,79}), #([1-9][0-9]{0,8}) at ([0-9a-f]{7,40}), "
@@ -925,10 +925,16 @@ def check_review(world, number, review, sha):
         raise Refused(f"a review at {sha[:12]} requests changes")
 
 
+# a review nobody named in the row must come from someone with a role on the repository: the
+# explicit review= path is trusted because a reviewed row names the id, the lookup has no such act
+TRUSTED_REVIEWERS = ("OWNER", "MEMBER", "COLLABORATOR")
+
+
 def check_pr_review(world, number, sha):
     """The review of a row that names none: the PR's reviews at exactly `sha` hold one that is
-    APPROVED or COMMENTED with a body, by someone other than the PR's author, and none at `sha`
-    requests changes. Returns the id of the newest such review (recorded on the receipt)."""
+    APPROVED or COMMENTED with a body, by a non-bot OWNER/MEMBER/COLLABORATOR other than the PR's
+    author, and none at `sha` requests changes. Returns the id of the newest such review (the
+    only one the receipt records)."""
     reviews = world.reviews(number)
     if len(reviews) >= 100:
         raise Refused("100 or more reviews: not all could be read")
@@ -943,6 +949,8 @@ def check_pr_review(world, number, sha):
         if r.get("state") in ("APPROVED", "COMMENTED")
         and (r.get("body") or "").strip()
         and ((r.get("user") or {}).get("login") or "").lower() not in ("", author)
+        and r.get("author_association") in TRUSTED_REVIEWERS
+        and (r.get("user") or {}).get("type") != "Bot"
     ]
     if not good:
         raise Refused(f"PR #{number} has no independent review at {sha[:12]}")
@@ -1213,7 +1221,7 @@ def _row_receipt(world, row, now, observed=False):
             "claim": row.claim,
             "pr": row.pr,
             "review": row.review or getattr(world, "row_reviews", {}).get((row.recipe, row.pin), 0),
-            "review_source": "row" if row.review else "pr",
+            "review_source": "row" if row.review else ("pr" if not observed else "unverified"),
             "previous": None,
             "at": now.isoformat(),
         },
