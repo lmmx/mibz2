@@ -7,6 +7,7 @@
 Data sources (all under research/cost-map/results/):
 - i9-stage-counters.json  (verified against research/explorations/stage-counters-i9/readback/summary-smt.tsv)
 - analysis-summary.json   (233-block regression fits and i9 m3 settled-walk fits)
+- i9-floors.json          (PR #3759 i9 cost-planner floor prices and stage headroom)
 - block-costs.tsv         (233 Open Wikidata blocks' Lean abstract counts & conservation checks)
 - lineage-233.tsv         (A, B, V6, Z elimination lineage audit & timings)
 - stage-pages-data.json   (sub-stage splits, Lean symbols, Rust functions, levers, atlas roles)
@@ -560,7 +561,99 @@ def render_overview_counts_table(rows: list[dict[str, float]], stats: dict[str, 
     return "\n".join(lines)
 
 
-def render_stage_summary(st: dict, i9: dict, summary: dict, stats: dict[str, dict[str, float]]) -> str:
+def render_overview_headroom_table(floors: dict) -> str:
+    """Render the #3759 i9 cost-planner headroom table from i9-floors.json."""
+    base = floors["baseline_x4"]
+    tot = floors["totals"]
+    labels = {
+        "spell_settle_bundle": "[Spelling](spelling.md) + [Settle](settle.md)",
+        "elimination": "[Induction](induction.md): `elimination`",
+        "pass1": "[Pass 1](pass-1.md)",
+        "huffman_scan": "[Huffman](huffman.md)",
+        "chase_or_walk": "[Chase](chase.md)",
+        "mtf_rle2": "[MTF & runs](mtf-and-runs.md)",
+        "wiring": "[Wiring](wiring.md)",
+        "elim_seal": "[Induction](induction.md): `elim_seal`",
+        "elim_construct": "[Induction](induction.md): `elim_construct`",
+    }
+    rows = sorted(floors["headroom"], key=lambda r: r["headroom_10t_cpu_ms"], reverse=True)
+    lines = [
+        "| Stage | Unit | 1T price / floor | 1T headroom | 10T price / floor | 10T CPU headroom |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        name = labels.get(r["stage"], f"`{r['stage']}`")
+        lines.append(
+            f"| {name} | `{r['unit']}` | "
+            f"{r['price_1t_ns']:.2f} / {r['floor_1t_ns']:.2f} ns | "
+            f"**{r['headroom_1t_ms']:.1f} ms** ({r['headroom_1t_share']*100:.1f}%) | "
+            f"{r['price_10t_ns']:.2f} / {r['floor_10t_ns']:.2f} ns | "
+            f"**{r['headroom_10t_cpu_ms']:.1f} ms** ({r['headroom_10t_cpu_share']*100:.1f}%) |"
+        )
+    lines.append(
+        f"| **Total (fixed counts)** | — | "
+        f"Floor: **{tot['1t_floor_ms']:.1f} ms** ({tot['1t_floor_gb_s']:.2f} GB/s) | "
+        f"**{tot['1t_headroom_ms']:.1f} ms** ({tot['1t_headroom_share']*100:.1f}%) | "
+        f"Floor: **{tot['10t_floor_cpu_ms_with_magic']:.1f} ms** CPU ({tot['10t_floor_gb_s_ideal']:.2f} GB/s ideal) | "
+        f"**{tot['10t_headroom_cpu_ms']:.1f} ms** ({tot['10t_headroom_cpu_share']*100:.1f}%) |"
+    )
+    lines.append("")
+    lines.append(
+        f"Calibrated to `i9-floors.json` (PR #3759, Wikidata x4 = {base['out_bytes']/1e6:.2f} MB; "
+        f"10 GB/s target = {base['10gbs_target_wall_ms']:.2f} ms wall). "
+        f"In shipped `10t_stream` ({base['10t_stream_wall_ms']:.1f} ms, {base['10t_stream_gb_s']:.2f} GB/s), "
+        f"the single scanner takes {base['10t_stream_scanner_ms']:.1f} ms wall; composing parallel scanning "
+        f"with fused `spell_settle` (`10t_par_fused`) drops base active CPU to "
+        f"{base['10t_parallel_fused_base_cpu_ms']:.1f} ms ({base['10t_parallel_fused_base_wall_ideal_ms']:.1f} ms "
+        f"ideal / {base['10t_parallel_fused_base_gb_s_ideal']:.2f} GB/s) before any new per-stage kernels, "
+        f"leaving {base['cpu_cut_needed_ideal_ms']:.0f}–{base['cpu_cut_needed_realistic_ms']:.0f} ms of CPU to cut."
+    )
+    return "\n".join(lines)
+
+
+def format_stage_headroom(st: dict, floors: dict) -> str:
+    """Format the #3759 i9 cost-planner headroom summary line for a single stage page."""
+    by_stage = {r["stage"]: r for r in floors["headroom"]}
+    sid = st["id"]
+    if sid == "induction":
+        parts = [by_stage["elim_construct"], by_stage["elimination"], by_stage["elim_seal"]]
+        h1 = sum(p["headroom_1t_ms"] for p in parts)
+        h10 = sum(p["headroom_10t_cpu_ms"] for p in parts)
+        el = by_stage["elimination"]
+        return (
+            f"**{h1:.1f} ms** 1T / **{h10:.1f} ms** 10T CPU total "
+            f"(`elimination`: {el['price_10t_ns']:.2f} → {el['floor_10t_ns']:.2f} ns/step, "
+            f"{el['headroom_10t_cpu_ms']:.1f} ms 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759))"
+        )
+    if sid in ("spelling", "settle"):
+        r = by_stage["spell_settle_bundle"]
+        return (
+            f"**{r['headroom_1t_ms']:.1f} ms** 1T / **{r['headroom_10t_cpu_ms']:.1f} ms** 10T CPU "
+            f"(combined `spell_settle_bundle`: {r['price_1t_ns']:.2f}→{r['floor_1t_ns']:.2f} ns/row 1T, "
+            f"{r['price_10t_ns']:.2f}→{r['floor_10t_ns']:.2f} ns/row 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759))"
+        )
+    key_map = {
+        "huffman": "huffman_scan",
+        "mtf-and-runs": "mtf_rle2",
+        "pass-1": "pass1",
+        "wiring": "wiring",
+        "chase": "chase_or_walk",
+    }
+    r = by_stage[key_map[sid]]
+    return (
+        f"**{r['headroom_1t_ms']:.1f} ms** 1T ({r['price_1t_ns']:.2f}→{r['floor_1t_ns']:.2f} ns/{r['unit']}) / "
+        f"**{r['headroom_10t_cpu_ms']:.1f} ms** 10T CPU ({r['price_10t_ns']:.2f}→{r['floor_10t_ns']:.2f} ns/{r['unit']}; "
+        f"[#3759](https://github.com/lmmx/mibz2/pull/3759))"
+    )
+
+
+def render_stage_summary(
+    st: dict,
+    i9: dict,
+    summary: dict,
+    stats: dict[str, dict[str, float]],
+    floors: dict,
+) -> str:
     """Render a stage page top summary table."""
     d = i9["builds"]["default"]
     s1 = stage_i9_entry(i9, "default", "1t", st["i9_stage"])
@@ -589,6 +682,7 @@ def render_stage_summary(st: dict, i9: dict, summary: dict, stats: dict[str, dic
         f"| **i9 cycle share (1T)** | **{fmt_pct(s1['cycle_share_pct'])}** ({fmt_mcyc(s1['cycles_med'])} M cycles, {s1['cycles_per_byte']:.3f} cyc/B, IPC {s1['ipc']:.2f}) |",
         f"| **i9 cycle share (10T stream / direct)** | **{share_10s}** / **{share_10d}** |",
         f"| **i9 Top-Down L1 (1T default)** | Ret {s1['retiring_pct']:.1f}% · BadSpec {s1['bad_spec_pct']:.1f}% · FE {s1['fe_bound_pct']:.1f}% · BE {s1['be_bound_pct']:.1f}% |",
+        f"| **i9 planner headroom** | {format_stage_headroom(st, floors)} |",
         f"| **Atlas role** | **{st['atlas']['role']}** |",
     ]
     return "\n".join(lines)
@@ -746,18 +840,25 @@ def render_substage_table(st: dict) -> str:
     return "\n".join(lines)
 
 
-def render_lean_table(st: dict, blob_base: str) -> str:
-    """Render a stage page Lean declarations table with GitHub line links."""
+def lean_doc_url(sym: dict, lean_docs_base: str) -> str:
+    """Return the doc-gen4 HTML entry URL for a Lean declaration in research/lean-bwt/."""
+    rel = Path(sym["file"].removeprefix("research/lean-bwt/")).with_suffix(".html").as_posix()
+    return f"{lean_docs_base.rstrip('/')}/{rel}#{sym['name']}"
+
+
+def render_lean_table(st: dict, blob_base: str, lean_docs_base: str) -> str:
+    """Render a stage page Lean declarations table with doc-gen4 and GitHub line links."""
     lines = [
         "| Declaration | Kind | Source | Role |",
         "|---|---|---|---|",
     ]
     for sym in st["lean_symbols"]:
-        url = f"{blob_base}/{sym['file']}#L{sym['line']}"
+        doc_url = lean_doc_url(sym, lean_docs_base)
+        src_url = f"{blob_base}/{sym['file']}#L{sym['line']}"
         short_file = Path(sym["file"]).name
         lines.append(
-            f"| [`{sym['name']}`]({url}) | `{sym['kind']}` | "
-            f"[{short_file}:{sym['line']}]({url}) | {sym['role']} |"
+            f"| [`{sym['name']}`]({doc_url}) | `{sym['kind']}` | "
+            f"[{short_file}:{sym['line']}]({src_url}) | {sym['role']} |"
         )
     return "\n".join(lines)
 
@@ -796,6 +897,7 @@ def build_blocks() -> tuple[dict[str, str], list[str]]:
     errors: list[str] = []
     i9 = json.loads((RESULTS_DIR / "i9-stage-counters.json").read_text())
     summary = json.loads((RESULTS_DIR / "analysis-summary.json").read_text())
+    floors = json.loads((RESULTS_DIR / "i9-floors.json").read_text())
     meta = json.loads((RESULTS_DIR / "stage-pages-data.json").read_text())
     rows, stats = load_block_costs()
     lineage = load_lineage()
@@ -804,18 +906,20 @@ def build_blocks() -> tuple[dict[str, str], list[str]]:
     verify_source_lines(meta, errors)
 
     blob_base = meta["repo_blob_base"]
+    lean_docs_base = meta["lean_docs_base"]
     blocks: dict[str, str] = {
         "overview-stacked-svg": render_overview_stacked_svg(i9),
         "overview-stage-table": render_overview_stage_table(i9, summary, meta),
+        "overview-headroom-table": render_overview_headroom_table(floors),
         "overview-counts-table": render_overview_counts_table(rows, stats),
     }
 
     for st in meta["stages"]:
         slug = st["slug"]
-        blocks[f"{slug}-summary"] = render_stage_summary(st, i9, summary, stats)
+        blocks[f"{slug}-summary"] = render_stage_summary(st, i9, summary, stats, floors)
         blocks[f"{slug}-cost-table"] = render_stage_cost_table(st, i9, summary, lineage)
         blocks[f"{slug}-substage-table"] = render_substage_table(st)
-        blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base)
+        blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base, lean_docs_base)
         blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base)
         blocks[f"{slug}-levers-table"] = render_levers_table(st)
 

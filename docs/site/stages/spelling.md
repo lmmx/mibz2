@@ -14,6 +14,7 @@ description: "Stage 7 of mibz2: spelling return words along the chased tour, eva
 | **i9 cycle share (1T)** | **13.3%** (800.5 M cycles, 0.954 cyc/B, IPC 2.19) |
 | **i9 cycle share (10T stream / direct)** | **22.4% (fused `spell_settle`)** / **30.0%** |
 | **i9 Top-Down L1 (1T default)** | Ret 50.8% · BadSpec 35.0% · FE 4.0% · BE 10.2% |
+| **i9 planner headroom** | **265.7 ms** 1T / **106.5 ms** 10T CPU (combined `spell_settle_bundle`: 3.59→1.09 ns/row 1T, 2.19→1.18 ns/row 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Edge (consumer output)** |
 <!-- stages:end spelling-summary -->
 
@@ -60,11 +61,11 @@ Because $n$ is essentially constant across full Wikidata blocks ($\text{CV} = 0.
 <!-- stages:begin spelling-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.tourReadout`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L43) | `def` | [Inversion.lean:43](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L43) | Emits the tail of `S.wordAt p` past `origPtr`, appends `tourWords`, and takes `n` symbols. |
-| [`LeanBwt.tourReadout_eq_walk`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L165) | `theorem` | [Inversion.lean:165](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L165) | Proves spelling along the compressed tour reproduces the reference `Ψ`-walk on any column L (corrupt inputs included). |
-| [`LeanBwt.tourReadout_bwt`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L229) | `theorem` | [Inversion.lean:229](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L229) | Proves `tourReadout` recovers the original block `t` byte for byte for every non-empty block. |
-| [`LeanBwt.WordIET.spelledLength`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L471) | `def` | [Cost.lean:471](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L471) | Abstract output byte count emitted by `tourReadout`. |
-| [`LeanBwt.WordIET.spelledLength_bwt`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Output conservation law: `spelledLength S p r n = n` for every valid BWT block. |
+| [`LeanBwt.tourReadout`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout) | `def` | [Inversion.lean:43](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L43) | Emits the tail of `S.wordAt p` past `origPtr`, appends `tourWords`, and takes `n` symbols. |
+| [`LeanBwt.tourReadout_eq_walk`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout_eq_walk) | `theorem` | [Inversion.lean:165](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L165) | Proves spelling along the compressed tour reproduces the reference `Ψ`-walk on any column L (corrupt inputs included). |
+| [`LeanBwt.tourReadout_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout_bwt) | `theorem` | [Inversion.lean:229](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L229) | Proves `tourReadout` recovers the original block `t` byte for byte for every non-empty block. |
+| [`LeanBwt.WordIET.spelledLength`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.WordIET.spelledLength) | `def` | [Cost.lean:471](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L471) | Abstract output byte count emitted by `tourReadout`. |
+| [`LeanBwt.WordIET.spelledLength_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.WordIET.spelledLength_bwt) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Output conservation law: `spelledLength S p r n = n` for every valid BWT block. |
 <!-- stages:end spelling-lean-table -->
 
 ## Rust implementation
@@ -140,9 +141,9 @@ Fusing 8 KiB L1-hot settlement into streaming spelling (`v0.5.32`) cut the combi
 
 ## Open questions
 
-1. **Landing `P6`/`T5` + `PB6` with placement-stable alignment on the i9.** In `v6-in-context` VM brackets, `T5` alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the `v6b_t5` composite and lost most of that default-build gain until aligned. Confirming `P6`/`T5` and `PB6`/`PB8` on the i9 (recording function offsets in `layout.tsv`) is the immediate next step.
-2. **Eliminating `10t_direct`'s demand-zero page-fault tax.** Direct `spelling` spends 2.17 G cycles against streaming `spell_settle`'s 1.14 G cycles—an excess of over a billion backend-bound cycles caused by kernel first-touch zero-page faults on fresh 838.8 MB outputs. Transparent huge pages (`bench-direct-output-hugetlb-i9`) and pre-faulting / buffer-reuse policies directly target this gap.
-3. **Capping or reshaping `LONG` words in the atlas.** Each `long_spell` costs 15.2 ns on the i9 and accounts for the bulk of spelling's 35% Bad Speculation. Could an atlas constructor keep slightly more short words or align `LONG` word storage to cut both `long_spells` and copy mispredictions?
+1. **Landing `P6`/`T5` + `PB6` with placement-stable alignment on the i9 (Rank 4 in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** `spell_settle_bundle` has the largest per-stage fixed-count headroom in the `#3759` planner (`106.5 ms` 10T CPU / `265.7 ms` 1T). In `v6-in-context` VM brackets, `T5` alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the `v6b_t5` composite and lost most of that default-build gain until aligned. Confirming `P6`/`T5` and `PB6`/`PB8` on the i9 (recording function offsets in `layout.tsv`) is the immediate next step.
+2. **Eliminating `10t_direct`'s demand-zero page-fault tax.** Direct `spelling` spends 2.17 G cycles against streaming `spell_settle`'s 1.14 G cycles—an excess of over a billion backend-bound cycles caused by kernel first-touch zero-page faults on fresh 838.8 MB outputs. Transparent huge pages (`bench-direct-output-hugetlb-i9`) and recycled-buffer `10t_par_fused` (Rank 1 in `#3759`) directly target this gap.
+3. **Inline word width (`INLINE = 16` confirmed 10T optimum in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** A pure-count model mis-picks `INLINE = 64` (`−5.1%`), but once Skylake's 32 KiB L1d and SIMD copy width are priced, the `#3759` sweep (`INLINE ∈ {4..64}`) puts the exact 10T optimum back at shipped **`INLINE = 16`** (`inline+lens` mean `27.5 KiB` / median `18.0 KiB`, fitting beside the 8 KiB settle tile, vs `53.4 KiB` spilling L1d at `INLINE = 32`). Per-block 2D `(LIMIT, INLINE)` switching adds only `~0.8–1.2%` before dispatch tax.
 
 ---
 

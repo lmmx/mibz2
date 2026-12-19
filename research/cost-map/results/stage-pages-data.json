@@ -2,6 +2,7 @@
   "schema_version": 1,
   "corpus_label": "Wikidata x4 (838,800,784 B, 1,724 blocks; 233 Open blocks per 1x copy)",
   "repo_blob_base": "https://github.com/lmmx/mibz2/blob/master",
+  "lean_docs_base": "https://lmmx.github.io/mibz2/lean",
   "repo_pr_base": "https://github.com/lmmx/mibz2/pull",
   "stages": [
     {

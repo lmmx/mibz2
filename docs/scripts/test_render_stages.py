@@ -22,9 +22,11 @@ class RenderStagesTests(unittest.TestCase):
         self.assertEqual(errors, [], f"unexpected data/source errors: {errors}")
         self.assertIn("overview-stacked-svg", blocks)
         self.assertIn("overview-stage-table", blocks)
+        self.assertIn("overview-headroom-table", blocks)
         self.assertIn("overview-counts-table", blocks)
 
         meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        lean_base = meta["lean_docs_base"]
         self.assertEqual(len(meta["stages"]), 8)
         for st in meta["stages"]:
             slug = st["slug"]
@@ -37,6 +39,8 @@ class RenderStagesTests(unittest.TestCase):
                 "levers-table",
             ):
                 self.assertIn(f"{slug}-{suffix}", blocks)
+            self.assertIn(lean_base, blocks[f"{slug}-lean-table"])
+            self.assertIn("i9 planner headroom", blocks[f"{slug}-summary"])
 
     def test_drift_detection(self) -> None:
         """Mutating a rendered block is detected when re-applying fresh data."""
