@@ -3570,9 +3570,12 @@ pub const SHARED_FROM_CORES: usize = 10;
 /// `decode_parallel`, the pool of `BzReader::parallel_in_memory`), at least as many
 /// threads asked as cores. Measured on ten cores (#3296, `bench-pool-osf-vs-shipped`:
 /// 0.8445 [0.8316, 0.8577] of the stream decoder's wall on Wikidata x4 at 10 threads; the
-/// direct route, #3486 and the 0.5.31-0.5.33 release runs); fewer cores keep the stream
-/// decoder until measured. More cores are unmeasured.
-pub const DIRECT_FROM_CORES: usize = 10;
+/// direct route, #3486 and the 0.5.31-0.5.33 release runs) and moved to eight by the frozen
+/// rule 1 of `bench-general-dispatch-i9` (research/composition-probes/general-dispatch-i9;
+/// eight whole cores of the i9 at 16 threads: 0.9478 [0.9239, 0.9723] of the stream
+/// decoder's wall on Wikidata x4, no corpus a confirmed loss; four and six cores not
+/// supported). Fewer cores keep the stream decoder. More cores are unmeasured.
+pub const DIRECT_FROM_CORES: usize = 8;
 
 thread_local! {
     /// `with_general_from`'s cores, while it runs on this thread
@@ -5032,13 +5035,26 @@ mod plan_tests {
                     .flatten()
                     .filter(|_| on);
                 assert_eq!(trimmed(t, plan, both, &m), want, "{what} at {t}");
-                assert_eq!(whole_output_workers(t, both, &m), None, "{what} at {t}");
+                // the whole-output routes hold from `DIRECT_FROM_CORES` (eight) shared cores
+                let whole = match what {
+                    "nine cores" | "ten cores of twenty" => Some(9),
+                    "eight cores" => Some(8),
+                    _ => None,
+                };
+                assert_eq!(
+                    whole_output_workers(t, both, &m),
+                    whole.filter(|_| on),
+                    "{what} at {t}"
+                );
             }
         }
         // below the thresholds, the older route; `with_general_from` moves them (bench arms)
         let eight = Machine::of(8, 2, 16 << 20);
         assert_eq!(trimmed(16, w(8), both, &eight), None);
-        assert_eq!(whole_output_workers(8, both, &eight), None);
+        assert_eq!(whole_output_workers(8, both, &eight), on.then_some(8));
+        assert_eq!(whole_output_workers(7, both, &eight), None);
+        let six = Machine::of(6, 2, 12 << 20);
+        assert_eq!(whole_output_workers(12, both, &six), None);
         with_general_from(1, || {
             assert_eq!(trimmed(16, w(8), both, &eight), on.then_some((6, true)));
             assert_eq!(whole_output_workers(8, both, &eight), on.then_some(8));
@@ -5083,9 +5099,9 @@ mod plan_tests {
         ]
     }
 
-    /// Shared affinities where the shared cell and the whole-output routes do not hold at 10
-    /// to 20 threads: fewer cores than `SHARED_FROM_CORES` and `DIRECT_FROM_CORES`, no SMT
-    /// sibling in the affinity, a sibling short
+    /// Shared affinities where the shared cell does not hold at 10 to 20 threads: fewer cores
+    /// than `SHARED_FROM_CORES` (eight and nine take the whole-output routes, from
+    /// `DIRECT_FROM_CORES`), no SMT sibling in the affinity, a sibling short
     fn shared_misses() -> Vec<(&'static str, Machine)> {
         let mut short = Machine::of(10, 2, 20 << 20);
         short.target.as_mut().unwrap().logical = 19;
