@@ -1,3684 +1,2200 @@
 module
+
 prelude
-import Init.Data.BitVec.Lemmas
-import Init.Data.Nat.Lemmas
-import Init.Omega
-import Spec
+public import Init.Data.BitVec.Lemmas
+public import Init.Data.Nat.Lemmas
+public import Init.Omega
+public import Spec
+public import Expected
 import ElimCore
+import ElimLoop
+import ElimHelpers
+import ElimSteps
 import Anneal.MirWp.V2StepShield
 import Anneal.MirWp.V2ReturnMem
 import Anneal.CallSummaryV2
-public import Expected
+
+/-!
+  Anneal Profile v2 end-to-end safety and coupled-invariant proof for `elim_narrow_anneal`
+  (all 18 captured bodies):
+
+  - `ElimHelpers`: `body_0..body_10` (`NarrowArena` helpers, `inline_join`, `flush_exit`).
+  - `ElimSteps`: `body_11..body_16` (`put_cold_raw`, `join_word`, `step_same_node`,
+    `step_aw_lt_bw`, `step_aw_gt_bw`, `step_aw_eq_bw`).
+  - `Proof` (this file): `body_17` (`eliminate_narrow_raw`, Plan A coupled loop invariant,
+    list-width `0 < w <= left` / `step_out_of_range()` unreachability theorem, termination by
+    strong induction on `left`), `all_bodies_verified`, `spec_property_ok`, and `Proof.verify`.
+-/
 
 set_option maxHeartbeats 200000
 
+open Trusted.MirAst Trusted.MirSemantics Anneal.MirWp Anneal.CallSummaryV2
+open ElimCore ElimLoop ElimHelpers ElimSteps
+
 namespace Proof
 
-open Trusted.MirAst Trusted.MirSemantics Anneal.MirWp Anneal.CallSummaryV2 ElimCore
-
-/-! ## Common Stepping & Validation Helpers -/
-
-noncomputable abbrev prog (entryId : DefId) : Program := entryProgForBody Captured.program entryId
-
-private theorem step_live {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals l1 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m : MemoryState}
-    {lid : LocalId} {ty : MirTy} {old : LocalSlot} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = some (.storageLive lid))
-    (hTy : Trusted.MirSemantics.getElem? body.locals lid = some ty)
-    (hOld : Trusted.MirSemantics.getElem? locals lid = some old)
-    (hSet : setElem? locals lid (liveUninitSlot ty) = some l1)
-    (hDealloc : deallocateLocal m old = .ok m)
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i + 1, l1, sys, rd, rt⟩ :: callers) cm m) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hEv : evalStatementV2 body ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm (.storageLive lid) =
-      .step (stateV2 ⟨defId, blk, i + 1, l1, sys, rd, rt⟩ cm m) := by
-    unfold evalStatementV2; dsimp only
-    rw [hTy, hOld]; dsimp only; rw [hSet]; dsimp only; rw [hDealloc]
-  exact SafeTraceTo.same_depth (evalStepV2_stmt_callers hBody hBB hStmt hEv) (Nat.le_refl _) hRest
-
-private theorem step_dead {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals l1 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m : MemoryState}
-    {lid : LocalId} {old : LocalSlot} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = some (.storageDead lid))
-    (hNz : Nat.beq lid 0 = false)
-    (hOld : Trusted.MirSemantics.getElem? locals lid = some old)
-    (hSet : setElem? locals lid .dead = some l1)
-    (hDealloc : deallocateLocal m old = .ok m)
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i + 1, l1, sys, rd, rt⟩ :: callers) cm m) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hEv : evalStatementV2 body ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm (.storageDead lid) =
-      .step (stateV2 ⟨defId, blk, i + 1, l1, sys, rd, rt⟩ cm m) := by
-    unfold evalStatementV2; dsimp only
-    rw [hNz]; simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [hOld]; dsimp only; rw [hSet]; dsimp only; rw [hDealloc]
-  exact SafeTraceTo.same_depth (evalStepV2_stmt_callers hBody hBB hStmt hEv) (Nat.le_refl _) hRest
-
-private theorem writePlaceDestV2_imm_ok {locals locals' : List LocalSlot} {m : MemoryState}
-    {lid : LocalId} {ty : MirTy} {v : Val} {old : Option Val}
-    (hChk : checkValV2 v ty = true)
-    (hSlot : Trusted.MirSemantics.getElem? locals lid = some (.immediate old))
-    (hSet : Trusted.MirSemantics.setElem? locals lid (.immediate (some v)) = some locals') :
-    writePlaceDestV2 locals m (.local lid) ty v = .ok (locals', m) := by
-  unfold writePlaceDestV2
-  rw [hChk]
-  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-  rw [hSlot]
-  dsimp only
-  rw [hSet]
-
-private theorem writePlaceV2_imm_ok {bodyLocals : List MirTy} {locals locals' : List LocalSlot}
-    {m : MemoryState} {lid : LocalId} {ty : MirTy} {v : Val} {old : Option Val}
-    (hChk : checkValV2 v ty = true)
-    (hSlot : Trusted.MirSemantics.getElem? locals lid = some (.immediate old))
-    (hSet : Trusted.MirSemantics.setElem? locals lid (.immediate (some v)) = some locals') :
-    writePlaceV2 bodyLocals locals m ⟨lid, []⟩ ty v = .ok (locals', m) := by
-  unfold writePlaceV2
-  change (match Except.ok (PlaceDestV2.local lid) with
-    | Except.error k => Except.error k
-    | Except.ok dest => writePlaceDestV2 locals m dest ty v) = _
-  exact writePlaceDestV2_imm_ok hChk hSlot hSet
-
-private theorem step_assign {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals l1 l2 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m m1 : MemoryState}
-    {lid : LocalId} {rv : Rvalue} {ty : MirTy} {v : Val} {old : Option Val} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = some (.assign ⟨lid, []⟩ rv))
-    (hTy : placeStaticTyV2 body.locals ⟨lid, []⟩ = some ty)
-    (hRv : evalRvalueV2 body.locals locals m ty rv body.vtables = .ok (v, l1, m1))
-    (hChk : checkValV2 v ty = true)
-    (hSlot : Trusted.MirSemantics.getElem? l1 lid = some (.immediate old))
-    (hSet : Trusted.MirSemantics.setElem? l1 lid (.immediate (some v)) = some l2)
-    (hHaz : checkAssignCopyHazardV2 body.locals locals m (.local lid) ty rv = .ok ())
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i + 1, l2, sys, rd, rt⟩ :: callers) cm m1) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ :=
-  SafeTraceTo.same_depth
-    (evalStepV2_assign_local_callers hBody hBB hStmt hTy hRv
-      (writePlaceDestV2_imm_ok hChk hSlot hSet) hHaz)
-    (Nat.le_refl _) hRest
-
-private theorem step_core_ok {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals locals1 locals2 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m m1 m2 : MemoryState}
-    {op : CoreCallOp} {args : List Operand} {dst : Place} {target : BasicBlockId}
-    {uw : UnwindAction} {dstTy : MirTy} {typedArgs : List (MirTy × Val)}
-    {resVal : Val} {old : Option Val} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = none)
-    (hLen : Nat.beq i bb.statements.length = true)
-    (hTerm : bb.terminator = .coreCall op args dst (some target) uw)
-    (hEmp : dst.projection.isEmpty = true)
-    (hDstTy : Trusted.MirSemantics.getElem? body.locals dst.localId = some dstTy)
-    (hArgs : evalArgOperandsV2 body.locals locals m args = .ok (typedArgs, locals1, m1))
-    (hCall : execCoreCallWithMemOutcome m1 op typedArgs dstTy = .ok resVal m2)
-    (hChk : checkValV2 resVal dstTy = true)
-    (hSlot : Trusted.MirSemantics.getElem? locals1 dst.localId = some (.immediate old))
-    (hSet : Trusted.MirSemantics.setElem? locals1 dst.localId (.immediate (some resVal)) = some locals2)
-    (hAllocNone : execAllocCoreCallOutcome m1 op typedArgs dstTy = none)
-    (hAdm : coreCallOperandsAdmittedV2 locals op args dst = true)
-    (hVTab : execCoreCallOpWithVTablesOutcome body.vtables m1 op typedArgs dstTy =
-      execCoreCallOpWithMemOutcome m1 op typedArgs dstTy)
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, target, 0, locals2, sys, rd, rt⟩ :: callers) cm m2) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hWr : writePlaceV2 body.locals locals1 m2 dst dstTy resVal = .ok (locals2, m2) := by
-    cases dst with
-    | mk lid projs =>
-      cases projs with
-      | nil => exact writePlaceV2_imm_ok hChk hSlot hSet
-      | cons _ _ => cases hEmp
-  exact SafeTraceTo.same_depth
-    (evalStepV2_coreCall_contract_ok hBody hBB hStmt hLen hTerm hEmp hDstTy hArgs hCall hWr
-      hAllocNone hAdm hVTab)
-    (Nat.le_refl _) hRest
-
-private theorem evalRvalueV2_cast_move {bodyLocals : List MirTy} {locals l1 : List LocalSlot}
-    {m : MemoryState} {srcLid : LocalId} {srcTy dstTy : MirTy} {srcV resV : Val}
-    {vtables : List VTableDesc}
-    (hOp : evalOperandToSlotV2 bodyLocals locals m (.move ⟨srcLid, []⟩) = .ok (srcTy, some srcV, l1, m))
-    (hInt : isIntLikeTy srcTy = true)
-    (hTyEq : MirTy.beq dstTy dstTy = true)
-    (hCast : evalIntToIntCast srcV dstTy = .ok resV) :
-    evalRvalueV2 bodyLocals locals m dstTy (.cast .intToInt (.move ⟨srcLid, []⟩) dstTy) vtables =
-      .ok (resV, l1, m) := by
-  unfold evalRvalueV2
-  dsimp only
-  rw [hOp]
-  dsimp only
-  rw [hInt, hTyEq]
-  simp only [Bool.not_true, Bool.or_self, Bool.false_eq_true, ↓reduceIte]
-  rw [hCast]
-
-private theorem evalRvalueV2_binop_ok {bodyLocals : List MirTy} {locals l1 l2 : List LocalSlot}
-    {m : MemoryState} {op : BinOp} {op1 op2 : Operand} {dstTy : MirTy} {v1 v2 resV : Val}
-    {vtables : List VTableDesc}
-    (hNe : op ≠ .offset)
-    (h1 : evalPrimitiveOperandV2 bodyLocals locals m op1 = .ok (v1, l1, m))
-    (h2 : evalPrimitiveOperandV2 bodyLocals l1 m op2 = .ok (v2, l2, m))
-    (hBin : evalBinOp op v1 v2 = .ok resV) :
-    evalRvalueV2 bodyLocals locals m dstTy (.binaryOp op op1 op2) vtables = .ok (resV, l2, m) := by
-  cases op with
-  | offset => exact False.elim (hNe rfl)
-  | _ => unfold evalRvalueV2; dsimp only; rw [h1]; dsimp only; rw [h2]; dsimp only; rw [hBin]
-
-private theorem evalRvalueV2_deref_load {bodyLocals : List MirTy} {locals : List LocalSlot}
-    {m : MemoryState} {ptrLid : LocalId} {w : IntWidth} {lay : LayoutData}
-    {pv : PtrVal} {aid : AllocId} {v : Val} {vtables : List VTableDesc}
-    (hPtrTy : Trusted.MirSemantics.getElem? bodyLocals ptrLid = some (.rawPtr .mut (.int w false)))
-    (hPtrSlot : Trusted.MirSemantics.getElem? locals ptrLid = some (.immediate (some (.ptr pv))))
-    (hLay : layoutOfTyV2 (.int w false) = some lay)
-    (hAid : pv.allocId = some aid)
-    (hLoad : loadIndirectV2 m (.int w false) ⟨aid, pv.offsetBytes.toNat⟩ = .ok (some v)) :
-    evalRvalueV2 bodyLocals locals m (.int w false) (.use (.copy ⟨ptrLid, [.deref]⟩)) vtables =
-      .ok (v, locals, m) := by
-  unfold evalRvalueV2 evalOperandToSlotV2 readPlaceV2
-  dsimp only
-  rw [hPtrTy, hPtrSlot]
-  dsimp only
-  have hUnsized : isUnsizedTy (.int w false) = false := by cases w <;> rfl
-  have hTyEq : MirTy.beq (.int w false) (.int w false) = true := by cases w <;> rfl
-  rw [hUnsized]
-  rw [hLay]; dsimp only
-  rw [hAid]; dsimp only
-  rw [hLoad]; dsimp only
-  simp only [List.isEmpty, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-  rw [hTyEq]; rfl
-
-private theorem step_deref_store {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals l1 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m m1 : MemoryState}
-    {ptrLid : LocalId} {rv : Rvalue} {w : IntWidth} {lay : LayoutData}
-    {pv : PtrVal} {aid : AllocId} {a : Allocation} {v : Val} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = some (.assign ⟨ptrLid, [.deref]⟩ rv))
-    (hTy : placeStaticTyV2 body.locals ⟨ptrLid, [.deref]⟩ = some (.int w false))
-    (hPtrTy : Trusted.MirSemantics.getElem? body.locals ptrLid = some (.rawPtr .mut (.int w false)))
-    (hPtrSlot : Trusted.MirSemantics.getElem? locals ptrLid = some (.immediate (some (.ptr pv))))
-    (hLay : layoutOfTyV2 (.int w false) = some lay)
-    (hRv : evalRvalueV2 body.locals locals m (.int w false) rv body.vtables = .ok (v, l1, m))
-    (hChk : checkValV2 v (.int w false) = true)
-    (hAid : pv.allocId = some aid)
-    (hFind : findAllocation aid m.allocations = some a)
-    (hLive : a.live = true) (hMut : a.mutability = .mut)
-    (hStore : storeIndirectV2 m (.int w false) ⟨aid, pv.offsetBytes.toNat⟩ v = .ok m1)
-    (hHaz : checkAssignCopyHazardV2 body.locals locals m (.deref (.int w false) lay pv) (.int w false) rv = .ok ())
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i + 1, l1, sys, rd, rt⟩ :: callers) cm m1) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hRes : resolvePlaceDestV2 body.locals locals m ⟨ptrLid, [.deref]⟩ (.int w false) =
-      .ok (.deref (.int w false) lay pv) := by
-    unfold resolvePlaceDestV2 resolveIndexProjsV2
-    dsimp only
-    rw [hPtrTy, hPtrSlot]; dsimp only
-    have hG : (isUnsizedTy (.int w false) || !MirTy.beq (.int w false) (.int w false)) = false := by
-      cases w <;> rfl
-    rw [hG]; simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [hLay]; rfl
-  have hWr : writePlaceDestV2 l1 m (.deref (.int w false) lay pv) (.int w false) v = .ok (l1, m1) := by
-    unfold writePlaceDestV2
-    rw [hChk]; simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    rw [hAid]; dsimp only
-    rw [hFind]; dsimp only
-    rw [hLive, hMut]
-    have hM : (Nat.blt 0 lay.size && (!true || !Mutability.beq .mut .mut)) = false := by
-      cases Nat.blt 0 lay.size <;> rfl
-    rw [hM]; simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [hStore]
-  have hEv : evalStatementV2 body ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm (.assign ⟨ptrLid, [.deref]⟩ rv) =
-      .step (stateV2 ⟨defId, blk, i + 1, l1, sys, rd, rt⟩ cm m1) := by
-    unfold evalStatementV2; dsimp only
-    rw [hTy]; dsimp only; rw [hRes]; dsimp only; rw [hRv]; dsimp only
-    rw [hWr]; dsimp only; rw [hHaz]
-  exact SafeTraceTo.same_depth (evalStepV2_stmt_callers hBody hBB hStmt hEv) (Nat.le_refl _) hRest
-
-private theorem evalRvalueV2_agg_struct2 {bodyLocals : List MirTy} {locals l1 : List LocalSlot}
-    {m : MemoryState} {lid1 lid2 : LocalId} {v1 v2 : Val} {vtables : List VTableDesc}
-    (hArgs : evalArgOperandsV2 bodyLocals locals m [.move ⟨lid1, []⟩, .move ⟨lid2, []⟩] =
-      .ok ([(.int .i32 false, v1), (.int .isize false, v2)], l1, m))
-    (hChk1 : checkValV2 v1 (.int .i32 false) = true)
-    (hChk2 : checkValV2 v2 (.int .isize false) = true) :
-    evalRvalueV2 bodyLocals locals m Captured.ty_1
-      (.aggregateStruct Captured.ty_1 [.move ⟨lid1, []⟩, .move ⟨lid2, []⟩]) vtables =
-      .ok (.tuple [v1, v2], l1, m) := by
-  unfold evalRvalueV2
-  dsimp only
-  rw [show (!MirTy.beq Captured.ty_1 Captured.ty_1) = false from rfl]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  rw [hArgs]; dsimp only
-  have hChkL : checkValV2List [v1, v2] [.int .i32 false, .int .isize false] = true := by
-    change (checkValV2 v1 (.int .i32 false) && (checkValV2 v2 (.int .isize false) && true)) = true
-    rw [hChk1, hChk2]; rfl
-  have hTM : typedArgsMatchV2 [(.int .i32 false, v1), (.int .isize false, v2)]
-      [.int .i32 false, .int .isize false] = true := rfl
-  change (if (!typedArgsMatchV2 [(.int .i32 false, v1), (.int .isize false, v2)]
-        [.int .i32 false, .int .isize false] ||
-      !checkValV2List [v1, v2] [.int .i32 false, .int .isize false]) = true then
-    Except.error FaultKind.unsupported else Except.ok (Val.tuple [v1, v2], l1, m)) = _
-  rw [hTM, hChkL]; rfl
-
-private theorem step_goto {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m : MemoryState}
-    {target : BasicBlockId} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = none)
-    (hLen : Nat.beq i bb.statements.length = true)
-    (hTerm : bb.terminator = .goto target)
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, target, 0, locals, sys, rd, rt⟩ :: callers) cm m) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hEv : evalTerminatorV2 body bb ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm
-      (prog entryId).panicStrategy (prog entryId).hasLocalPanicHandler (prog entryId).overflowChecks =
-      .step (stateV2 ⟨defId, target, 0, locals, sys, rd, rt⟩ cm m) := by
-    unfold evalTerminatorV2; rw [hTerm]; rfl
-  exact SafeTraceTo.same_depth
-    (evalStepV2_term_callers hBody hBB hStmt hLen (.inl ⟨target, hTerm⟩) hEv)
-    (Nat.le_refl _) hRest
-
-private theorem step_switch_bool {entryId defId : DefId} {blk i : Nat}
-    {body : Body} {bb : BasicBlock} {locals l1 : List LocalSlot}
-    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
-    {callers : List FrameState} {cm : CallerMemory} {m : MemoryState}
-    {lid : LocalId} {b : Bool} {falseBlk trueBlk : BasicBlockId} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements i = none)
-    (hLen : Nat.beq i bb.statements.length = true)
-    (hTerm : bb.terminator = .switchInt (.move ⟨lid, []⟩) ⟨[(BitVec.ofNat 128 0, falseBlk)], trueBlk⟩)
-    (hOp : evalPrimitiveOperandV2 body.locals locals m (.move ⟨lid, []⟩) = .ok (.bool b, l1, m))
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, if b then trueBlk else falseBlk, 0, l1, sys, rd, rt⟩ :: callers) cm m) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
-  have hEv : evalTerminatorV2 body bb ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm
-      (prog entryId).panicStrategy (prog entryId).hasLocalPanicHandler (prog entryId).overflowChecks =
-      .step (stateV2 ⟨defId, if b then trueBlk else falseBlk, 0, l1, sys, rd, rt⟩ cm m) := by
-    unfold evalTerminatorV2; rw [hTerm]; dsimp only
-    rw [hOp]; dsimp only
-    cases b <;> rfl
-  exact SafeTraceTo.same_depth
-    (evalStepV2_term_callers hBody hBB hStmt hLen (.inr ⟨_, _, hTerm⟩) hEv)
-    (Nat.le_refl _) hRest
-
-private theorem step_call_exec {entryId callee : DefId} {body calleeBody : Body}
-    {bb calleeEndBb : BasicBlock} {f : FrameState} {callers : List FrameState}
-    {cm : CallerMemory} {m m1 : MemoryState}
-    {args : List Operand} {dst : Place} {target : BasicBlockId} {uw : UnwindAction}
-    {dstTy retTy : MirTy} {typedArgs : List (MirTy × Val)} {vals : List Val}
-    {locals1 calleeLocals calleeEndLocals locals2 : List LocalSlot}
-    {old : Option Val} {retVal : Val} {endBlk endStmt : Nat} {s₂ : State}
-    (hBody : activeFrameBody (prog entryId) f = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks f.blockIdx = some bb)
-    (hStmt : Trusted.MirSemantics.getElem? bb.statements f.stmtIdx = none)
-    (hLen : Nat.beq f.stmtIdx bb.statements.length = true)
-    (hTerm : bb.terminator = .call callee args dst (some target) uw)
-    (hDst : Trusted.MirSemantics.getElem? body.locals dst.localId = some dstTy)
-    (hCallee : Trusted.MirSemantics.getElem? (prog entryId).bodies callee = some calleeBody)
-    (hAdm : bodyCallAdmittedV2 calleeBody = true)
-    (hRetTy : Trusted.MirSemantics.getElem? calleeBody.locals 0 = some retTy)
-    (hBeq : MirTy.beq retTy dstTy = true)
-    (hEval : evalArgOperandsV2 body.locals f.locals m args = .ok (typedArgs, locals1, m))
-    (hVals : argValues typedArgs = vals)
-    (hTyped : typedArgsMatchV2 typedArgs ((calleeBody.locals.drop 1).take calleeBody.argumentCount) = true)
-    (hChkArgs : checkArgsMatchV2 vals ((calleeBody.locals.drop 1).take calleeBody.argumentCount) = true)
-    (hRefsArgs : refsValidInMemList m ((calleeBody.locals.drop 1).take calleeBody.argumentCount) vals = true)
-    (hDisjArgs : spansPairwiseDisjoint (valueAccessSpansList m ((calleeBody.locals.drop 1).take calleeBody.argumentCount) vals) = true)
-    (hLocs : initLocalsLoop calleeBody vals 0 calleeBody.locals = calleeLocals)
-    (hU : (fun | .cleanup _ => false | .continue_ | .unreachable | .terminate => true) uw = true)
-    (hMv : moveDefinitelyDisjoint args dst = true)
-    (hLive : Trusted.MirSemantics.getElem? locals1 dst.localId = some (.immediate old))
-    (hInPlace : callInPlaceArgsV2 f.locals args = false)
-    (hDstMem : localIsIndirectV2 f.locals dst.localId = false)
-    (hNoDynArgs : tyListHasDynV2 ((calleeBody.locals.drop 1).take calleeBody.argumentCount) = false)
-    (hVt : (((prog entryId).vtables.isEmpty && calleeBody.vtables.isEmpty) ||
-      vtableDescListBeq calleeBody.vtables (prog entryId).vtables) = true)
-    (hGuard : CallGuard (prog entryId) Spec.safetyPre
-      (stackStateV2 ({ frameV2 callee 0 0 calleeLocals with
-        retDst? := some dst, retTarget? := some target } :: { f with locals := locals1 } :: callers) cm m))
-    (hCalleeTrace : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 ({ frameV2 callee 0 0 calleeLocals with
-        retDst? := some dst, retTarget? := some target } :: { f with locals := locals1 } :: callers) cm m)
-      (stackStateV2 ({ frameV2 callee endBlk endStmt calleeEndLocals with
-        retDst? := some dst, retTarget? := some target } :: { f with locals := locals1 } :: callers) cm m1))
-    (hEndBB : Trusted.MirSemantics.getElem? calleeBody.basicBlocks endBlk = some calleeEndBb)
-    (hEndStmt : Trusted.MirSemantics.getElem? calleeEndBb.statements endStmt = none)
-    (hEndLen : Nat.beq endStmt calleeEndBb.statements.length = true)
-    (hEndTerm : calleeEndBb.terminator = .return_)
-    (hEndClean : calleeEndBb.cleanup = false)
-    (hRetSlot : Trusted.MirSemantics.getElem? calleeEndLocals 0 = some (.immediate (some retVal)))
-    (hDealloc : deallocateFrameLocalsV2 m1 calleeEndLocals = .ok m1)
-    (hRetRefs : refsValidInMem m1 retTy retVal = true)
-    (hRetDisj : spansPairwiseDisjoint (valueAccessSpans m1 retTy retVal) = true)
-    (hDstEmp : dst.projection.isEmpty = true)
-    (hRetChk : checkValV2 retVal dstTy = true)
-    (hSetRet : Trusted.MirSemantics.setElem? locals1 dst.localId (.immediate (some retVal)) = some locals2)
-    (hNoDynRet : tyHasDynV2 retTy = false)
-    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
-      (stackStateV2 ({ f with blockIdx := target, stmtIdx := 0, locals := locals2 } :: callers) cm m1) s₂) :
-    SafeTraceTo (prog entryId) Spec.safetyPre (stackStateV2 (f :: callers) cm m) s₂ := by
-  have hPush := evalStepV2_call_ok_imm (callers := callers) (cm := cm)
-    hBody hBB hStmt hLen hTerm hDst hCallee hAdm hRetTy hBeq
-    hEval hVals hTyped hChkArgs hRefsArgs hDisjArgs hLocs hU hMv hLive hInPlace hDstMem hNoDynArgs hVt
-  have hWr : writePlaceV2 body.locals locals1 m1 dst dstTy retVal = .ok (locals2, m1) := by
-    cases dst with
-    | mk lid projs =>
-      cases projs with
-      | nil => exact writePlaceV2_imm_ok hRetChk hLive hSetRet
-      | cons _ _ => cases hDstEmp
-  have hRetStep := evalStepV2_return_call_ok (p := prog entryId)
-    (body := calleeBody) (callerBody := body) (bb := calleeEndBb) (callerBb := bb)
-    (f := { frameV2 callee endBlk endStmt calleeEndLocals with retDst? := some dst, retTarget? := some target })
-    (caller := { f with locals := locals1 }) (rest := callers) (cm := cm)
-    hCallee hEndBB hEndStmt hEndLen hEndTerm hEndClean hRetTy hRetSlot hDealloc
-    hRetRefs hRetDisj rfl rfl hBody hBB hTerm hDst hLen hDstEmp hWr hNoDynRet
-  exact SafeTraceTo.step hPush (fun _ => hGuard)
-    (hCalleeTrace.trans (SafeTraceTo.same_depth hRetStep (by dsimp only [stackStateV2, List.length]; omega) hRest))
+/-! ## Section 1: Stepping Macros, Sysroot `wrapping_sub`, and Helper Lemmas -/
 
 local macro "s_live" : tactic =>
   `(tactic| (apply step_live; rfl; rfl; rfl; rfl; rfl; rfl; rfl))
 local macro "s_dead" : tactic =>
   `(tactic| (apply step_dead; rfl; rfl; rfl; rfl; rfl; rfl; rfl))
-local macro "s_copy" chk:term : tactic =>
-  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; rfl; exact ($chk); rfl; rfl; rfl))
-local macro "s_cast" hc:term "," chk:term : tactic =>
-  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_cast_move rfl rfl rfl ($hc)); exact ($chk); rfl; rfl; rfl))
-local macro "s_binop" hb:term "," chk:term : tactic =>
-  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_ok (fun h => by cases h) rfl rfl ($hb)); exact ($chk); rfl; rfl; rfl))
-local macro "s_core" call:term "," chk:term : tactic =>
-  `(tactic| (apply step_core_ok; rfl; rfl; rfl; rfl; rfl; rfl; rfl; rfl; exact ($call); exact ($chk); rfl; rfl; rfl; rfl; rfl))
-local macro "s_dload" hAid:term "," hLoad:term "," chk:term : tactic =>
-  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_deref_load rfl rfl rfl ($hAid) ($hLoad)); exact ($chk); rfl; rfl; rfl))
+local macro "s_nop" : tactic =>
+  `(tactic| (apply step_nop; rfl; rfl; rfl))
+local macro "s_copy" hChk:term : tactic =>
+  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; rfl; exact ($hChk); rfl; rfl; rfl))
+local macro "s_binop" hOp:term "," hChk:term : tactic =>
+  `(tactic| (apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_ok (fun h => by cases h) rfl rfl ($hOp)); exact ($hChk); rfl; rfl; rfl))
 local macro "s_goto" : tactic =>
   `(tactic| (apply step_goto; rfl; rfl; rfl; rfl; rfl))
+local macro "s_call" cid:term "," cbody:term "," eb:term "," es:term "," rv:term ","
+    vs:term "," cel:term "," hAdm:term "," hEval:term "," hChkA:term ","
+    hG:term "," hTr:term "," hSlot:term "," hDe:term "," hChkR:term : tactic =>
+  `(tactic| apply step_call_exec (callee := $cid) (calleeBody := $cbody)
+      (endBlk := $eb) (endStmt := $es) (retVal := $rv) (vals := $vs) (calleeEndLocals := $cel)
+      rfl rfl rfl rfl rfl rfl rfl $hAdm rfl rfl $hEval rfl rfl $hChkA
+      rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl $hG $hTr
+      rfl rfl rfl rfl rfl $hSlot $hDe rfl rfl rfl $hChkR rfl rfl)
 
-private theorem checkValV2_ptr_mut_u32 {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.ptr p) (.rawPtr .mut (.int .i32 false)) = true := by
-  unfold checkValV2; dsimp only [isUnsizedTy]; rw [hW]; rfl
+/-- Atomic Profile v2 step for `.sysrootCall` (used by `u32::wrapping_sub` in `body_17` `bb12`). -/
+theorem evalStepV2_sysroot_callers {p : Program} {f f' : FrameState}
+    {callers : List FrameState} {cm cm' : CallerMemory} {m m' : MemoryState}
+    {body : Body} {bb : BasicBlock}
+    {op : SysrootNumOp} {args : List Operand} {dst : Place}
+    {target : BasicBlockId} {unwind : UnwindAction}
+    (hBody : activeFrameBody p f = some body)
+    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks f.blockIdx = some bb)
+    (hStmt : Trusted.MirSemantics.getElem? bb.statements f.stmtIdx = none)
+    (hLen : Nat.beq f.stmtIdx bb.statements.length = true)
+    (hT : bb.terminator = .sysrootCall op args dst (some target) unwind)
+    (hEval : evalTerminatorV2 body bb f m cm p.panicStrategy
+      p.hasLocalPanicHandler p.overflowChecks = .step (stateV2 f' cm' m')) :
+    evalStepV2 p (stackStateV2 (f :: callers) cm m) =
+      .step (stackStateV2 (f' :: callers) cm' m') := by
+  unfold evalStepV2
+  dsimp only
+  rw [hBody]; dsimp only; rw [hBB]; dsimp only; rw [hStmt]; dsimp only
+  rw [ite_bool_true hLen, hT]; dsimp only; rw [hEval]
+  cases callers with
+  | nil => rfl
+  | cons _ _ => rfl
 
-private theorem checkValV2_ptr_mut_u16 {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.ptr p) (.rawPtr .mut (.int .i16 false)) = true := by
-  unfold checkValV2; dsimp only [isUnsizedTy]; rw [hW]; rfl
-
-private theorem checkValV2_ptr_mut_u8 {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.ptr p) (.rawPtr .mut (.int .i8 false)) = true := by
-  unfold checkValV2; dsimp only [isUnsizedTy]; rw [hW]; rfl
-
-private theorem checkValV2_ptr_mut_arr16 {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.ptr p) (.rawPtr .mut (.array (.int .i8 false) 16)) = true := by
-  unfold checkValV2; dsimp only [isUnsizedTy]; rw [hW]; rfl
-
-private theorem checkValV2_ptr_shared_arr16 {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.ptr p) (.rawPtr .shared (.array (.int .i8 false) 16)) = true := by
-  unfold checkValV2; dsimp only [isUnsizedTy]; rw [hW]; rfl
-
-private theorem checkValV2_arena {p : PtrVal} (hW : p.width = .isize) :
-    checkValV2 (.tuple [.ptr p]) Captured.ty_0 = true := by
-  unfold checkValV2
-  change checkValV2 (.ptr p) (.rawPtr .mut (.int .i32 false)) && true = true
-  rw [checkValV2_ptr_mut_u32 hW]; rfl
-
-private theorem ptr_width_of_check_arena {p : PtrVal}
-    (h : checkValV2 (.tuple [.ptr p]) Captured.ty_0 = true) : p.width = .isize := by
-  change (IntWidth.beq p.width .isize && true) = true at h
-  cases hW : p.width <;> rw [hW] at h <;> cases h <;> rfl
-
-private theorem ptr_width_of_check_u8 {p : PtrVal}
-    (h : checkValV2 (.ptr p) (.rawPtr .mut (.int .i8 false)) = true) : p.width = .isize := by
-  change IntWidth.beq p.width .isize = true at h
-  cases hW : p.width <;> rw [hW] at h <;> cases h <;> rfl
-
-private theorem scalar_fields_of_check {sv : ScalarVal} {w : IntWidth} {s : Bool}
-    (h : checkValV2 (.scalar sv) (.int w s) = true) :
-    sv.width = w ∧ sv.signed = s ∧ sv.wf = true := by
-  cases sv with
-  | mk w' s' bits =>
-    unfold checkValV2 checkVal Val.ty? at h
-    dsimp only at h
-    cases hWf : ({ width := w', signed := s', bits := bits } : ScalarVal).wf with
-    | false => rw [hWf] at h; cases h
-    | true =>
-      rw [hWf] at h
-      unfold MirTy.beq at h
-      have h1 := Bool.and_eq_true_iff.mp h
-      exact ⟨by cases w' <;> cases w <;> cases h1.1 <;> rfl,
-             by cases s' <;> cases s <;> cases h1.2 <;> rfl, rfl⟩
-
-private theorem scalar_wf_ofNat_lt {w : IntWidth} {n : Nat} (hLt : n < intWidthModulus w) :
-    ({ width := w, signed := false, bits := BitVec.ofNat 128 n } : ScalarVal).wf = true := by
-  show (truncateBits w (BitVec.ofNat 128 n) == BitVec.ofNat 128 n) = true
-  rw [truncateBits_ofNat_of_lt w hLt]
-  exact beq_self_eq_true _
-
-private theorem toNat_bitvec128_of_lt64 {n : Nat} (h : n < Nat.pow 2 64) :
-    (BitVec.ofNat 128 n).toNat = n :=
-  Nat.mod_eq_of_lt (Nat.lt_trans h (Nat.pow_lt_pow_right (by decide) (by decide)))
-
-private theorem eval_arena_idx {id : ScalarVal} {lane : Nat}
-    (hIdW : id.width = .i32) (hIdS : id.signed = false) (hIdWf : id.wf = true)
-    (hIdLt : id.bits.toNat < 65536) (hLaneLt : lane < 4) :
-    let idUsize : ScalarVal := ⟨.isize, false, id.bits⟩
-    let mul4 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4)⟩
-    let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + lane)⟩
-    evalIntToIntCast (.scalar id) (.int .isize false) = .ok (.scalar idUsize) ∧
-    evalBinOp .mul (.scalar idUsize) (.scalar ⟨.isize, false, BitVec.ofNat 128 4⟩) = .ok (.scalar mul4) ∧
-    evalBinOp .add (.scalar mul4) (.scalar ⟨.isize, false, BitVec.ofNat 128 lane⟩) = .ok (.scalar sum) ∧
-    checkValV2 (.scalar idUsize) (.int .isize false) = true ∧
-    checkValV2 (.scalar mul4) (.int .isize false) = true ∧
-    checkValV2 (.scalar sum) (.int .isize false) = true ∧
-    sum.bits.toNat = id.bits.toNat * 4 + lane := by
-  have hPow64 : Nat.pow 2 64 = 18446744073709551616 := rfl
-  have hModIsize : intWidthModulus .isize = Nat.pow 2 64 := rfl
-  cases id with | mk idW idS idB =>
-  dsimp only at hIdW hIdS hIdWf hIdLt
-  subst hIdW; subst hIdS
-  have hIdLt64 : idB.toNat < Nat.pow 2 64 := by rw [hPow64]; omega
-  have hMul4Lt : idB.toNat * 4 < Nat.pow 2 64 := by rw [hPow64]; omega
-  have hLaneLt64 : lane < Nat.pow 2 64 := by rw [hPow64]; omega
-  have hSumLt : idB.toNat * 4 + lane < Nat.pow 2 64 := by rw [hPow64]; omega
-  have hIdUsizeWf : ({ width := .isize, signed := false, bits := idB } : ScalarVal).wf = true := by
-    rw [← bv128_ofNat_toNat idB]
-    exact scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hIdLt64)
-  have hMul4Wf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (idB.toNat * 4) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hMul4Lt)
-  have hSumWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (idB.toNat * 4 + lane) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hSumLt)
-  have hFourWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 4 } : ScalarVal).wf = true := by decide
-  have hLaneWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 lane } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hLaneLt64)
-  have h4Nat : (BitVec.ofNat 128 4).toNat = 4 := by decide
-  have hMul4Nat : (BitVec.ofNat 128 (idB.toNat * 4)).toNat = idB.toNat * 4 := toNat_bitvec128_of_lt64 hMul4Lt
-  have hLaneNat : (BitVec.ofNat 128 lane).toNat = lane := toNat_bitvec128_of_lt64 hLaneLt64
-  refine ⟨evalIntToIntCast_unsigned (w1 := .i32) (w2 := .isize) hIdWf (by rw [hModIsize]; exact hIdLt64),
-    ?_, ?_,
-    checkValV2_scalar_ok rfl rfl hIdUsizeWf,
-    checkValV2_scalar_ok rfl rfl hMul4Wf,
-    checkValV2_scalar_ok rfl rfl hSumWf,
-    toNat_bitvec128_of_lt64 hSumLt⟩
-  · have h := evalBinOp_usize_mul hIdUsizeWf hFourWf (by rw [h4Nat]; exact hMul4Lt)
-    rw [h4Nat] at h; exact h
-  · have h := evalBinOp_usize_add hMul4Wf hLaneWf (by rw [hMul4Nat, hLaneNat]; exact hSumLt)
-    rw [hMul4Nat, hLaneNat] at h; exact h
-
-/-! ## Body 0: `NarrowArena::half` -/
-
-/-- Stack-polymorphic execution of `body_0` (`NarrowArena::half`) up to its `return_` terminator. -/
-private theorem half_exec {entryId : DefId} {callers : List FrameState}
-    {cm : CallerMemory} {m : MemoryState}
-    {ptr : PtrVal} {id side high : ScalarVal} {nodes limit : Nat}
-    {retDst? : Option Place} {retTarget? : Option BasicBlockId}
-    (hPtrW : ptr.width = .isize)
-    (hIdW : id.width = .i32) (hIdS : id.signed = false) (hIdWf : id.wf = true)
-    (hSideW : side.width = .isize) (hSideS : side.signed = false) (hSideWf : side.wf = true)
-    (hHighW : high.width = .isize) (hHighS : high.signed = false) (hHighWf : high.wf = true)
-    (hBound64 : ptr.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
-    (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
-    (hIdLt : id.bits.toNat < nodes) (hSideLt : side.bits.toNat < 2) (hHighLt : high.bits.toNat < 2) :
-    let expected : PtrVal :=
-      { ptr with
-        offsetBytes := UInt64.ofNat
-          (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * high.bits.toNat) }
-    ∃ retLocals : List LocalSlot,
-      Trusted.MirSemantics.getElem? retLocals 0 = some (.immediate (some (.ptr expected))) ∧
-      deallocateFrameLocalsV2 m retLocals = .ok m ∧
-      SafeTraceTo (prog entryId) Spec.safetyPre
-        (stackStateV2
-          ({ frameV2 0 0 0 (initLocalsLoop Captured.body_0
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high] 0 Captured.body_0.locals) with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m)
-        (stackStateV2
-          ({ frameV2 0 2 2 retLocals with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m) := by
-  rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-  cases hAid : ptr.allocId with
-  | none => rw [hAid] at hRest; exact False.elim hRest
-  | some aid =>
-    rw [hAid] at hRest
-    rcases hRest with ⟨a, hFind, hLive, _, hBounds, _, _, _, _⟩
-    have hLenGe : ptr.offsetBytes.toNat + 16 * nodes ≤ a.bytes.length := Nat.le_of_ble_eq_true hBounds
-    have hIdLt65 : id.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-    have hSideEq : side = ⟨.isize, false, BitVec.ofNat 128 side.bits.toNat⟩ := by
-      cases side with | mk w s b =>
-      dsimp only at hSideW hSideS; subst hSideW; subst hSideS
-      rw [bv128_ofNat_toNat]
-    rcases eval_arena_idx hIdW hIdS hIdWf hIdLt65 (by omega : side.bits.toNat < 4) with
-      ⟨hCast, hMul, hAdd0, hChkU, hChkM, hChkS, hSumNat⟩
-    have hAdd : evalBinOp .add (.scalar ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4)⟩)
-        (.scalar side) = .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + side.bits.toNat)⟩) := by
-      have h := hAdd0; rw [← hSideEq] at h; exact h
-    have hChkPtr32 := checkValV2_ptr_mut_u32 hPtrW
-    have hChkId := checkValV2_scalar_ok hIdW hIdS hIdWf
-    have hChkSide := checkValV2_scalar_ok hSideW hSideS hSideWf
-    have hChkHigh := checkValV2_scalar_ok hHighW hHighS hHighWf
-    let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + side.bits.toNat)⟩
-    let p1 : PtrVal := { ptr with offsetBytes := UInt64.ofNat (ptr.offsetBytes.toNat + sum.bits.toNat * 4) }
-    have hChkP1_32 := checkValV2_ptr_mut_u32 (p := p1) hPtrW
-    have hChkP1_16 := checkValV2_ptr_mut_u16 (p := p1) hPtrW
-    have hP1Off : p1.offsetBytes.toNat = ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat := by
-      dsimp only [p1]; rw [hSumNat]
-      have hEq := toNat_uint64_ofNat_lt (n := ptr.offsetBytes.toNat + (id.bits.toNat * 4 + side.bits.toNat) * 4) (by omega)
-      omega
-    let expected : PtrVal :=
-      { ptr with
-        offsetBytes := UInt64.ofNat
-          (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * high.bits.toNat) }
-    have hP2Eq : { p1 with offsetBytes := UInt64.ofNat (p1.offsetBytes.toNat + high.bits.toNat * 2) } = expected := by
-      dsimp only [p1, expected]; rw [hP1Off]
-      have hArith : ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + high.bits.toNat * 2 =
-          ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * high.bits.toNat := by omega
-      rw [hArith]
-    have hChkExp := checkValV2_ptr_mut_u16 (p := expected) hPtrW
-    have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-    refine ⟨[.immediate (some (.ptr expected)), .immediate (some (.tuple [.ptr ptr])),
-      .immediate (some (.scalar id)), .immediate (some (.scalar side)), .immediate (some (.scalar high)),
-      .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead],
-      by dsimp only [expected]; rw [hAid]; rfl, rfl, ?_⟩
-    -- Reduce initLocalsLoop to a flat 14-element list once
-    have hInitLoc : initLocalsLoop Captured.body_0
-        [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high] 0 Captured.body_0.locals =
-        [.immediate none, .immediate (some (.tuple [.ptr ptr])), .immediate (some (.scalar id)),
-         .immediate (some (.scalar side)), .immediate (some (.scalar high)),
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-    rw [hInitLoc]
-    -- bb0 (18 stmts + ptrAdd u32)
-    s_live; s_live; s_live
-    s_copy hChkPtr32
-    s_live; s_live; s_live; s_live
-    s_copy hChkId
-    s_cast hCast, hChkU
-    s_dead
-    s_binop hMul, hChkM
-    s_dead; s_live
-    s_copy hChkSide
-    s_binop hAdd, hChkS
-    s_dead; s_dead
-    s_core (execCoreCall_ptrAdd_ok (w := .i32) (lay := ⟨4, 2⟩) rfl hAid hFind hLive
-        (by dsimp only; rw [hSumNat, hIsizeMax]; omega)
-        (by dsimp only; rw [hSumNat]; omega)), hChkP1_32
-    -- bb1 (6 stmts + ptrAdd u16)
-    s_dead; s_dead
-    s_copy hChkP1_16
-    s_dead; s_live
-    s_copy hChkHigh
-    s_core (by
-        have h := execCoreCall_ptrAdd_ok (w := .i16) (lay := ⟨2, 1⟩) (p := p1) (countSv := high) rfl hAid hFind hLive
-          (by dsimp only; rw [hIsizeMax]; omega)
-          (by dsimp only; rw [hP1Off]; omega)
-        dsimp only at h; rw [hP2Eq] at h; exact h), hChkExp
-    -- bb2 (2 storageDeads)
-    s_dead; s_dead
-    exact .refl _
-
-private theorem body0_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_0 q)
-    (hSafe : Spec.halfSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high] =>
-      let expected : PtrVal :=
-        { ptr with
-          offsetBytes := UInt64.ofNat
-            (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * high.bits.toNat) }
-      WellFormedV2 (prog 0) q ∧
-      BehaviorV2 (prog 0) q (.returned ⟨.ptr expected, q.callerMem⟩) ∧
-      CallSiteSafetyV2 (prog 0) Spec.safetyPre q
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.halfSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high], hSafe =>
-    rcases hSafe with ⟨nodes, limit, hInv, hIdLt, hSideLt, hHighLt⟩
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hD := Bool.and_eq_true_iff.mp hC.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hSideW, hSideS, hSideWf⟩
-    rcases scalar_fields_of_check hD.1 with ⟨hHighW, hHighS, hHighWf⟩
-    have hBound64 := arena_offset_bound64 hCM hInv
-    rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-    cases hAid : ptr.allocId with
-    | none => rw [hAid] at hRest; exact False.elim hRest
-    | some aid =>
-      rw [hAid] at hRest
-      rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-      have hInvFull : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-        refine ⟨hPos, hNodes, hLim, ?_⟩
-        rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-      have hEntryMem : entryMemoryForArgsV2 cm
-          ((Captured.body_0.locals.drop 1).take Captured.body_0.argumentCount)
-          [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high] = entryMemoryWithCaller cm :=
-        entryMemoryForArgsV2_of_arena_find (rest := [id, side, high]) hAid hFind
-      have hInit : initStateV2 (prog 0) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high], cm⟩ =
-          .ok (stateV2 (frameV2 0 0 0 (initLocalsLoop Captured.body_0
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high] 0 Captured.body_0.locals))
-            cm (entryMemoryWithCaller cm)) := by
-        have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 0, Captured.body_0⟩ rfl
-          rfl hValid
-        rw [hEntryMem] at h; exact h
-      rcases half_exec (entryId := 0) (callers := []) (cm := cm) (m := entryMemoryWithCaller cm)
-          (retDst? := none) (retTarget? := none)
-          hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf hHighW hHighS hHighWf
-          hBound64 hInvFull hIdLt hSideLt hHighLt with ⟨retLocals, hRetSlot, _, hTrace⟩
-      let expected : PtrVal :=
-        { ptr with
-          offsetBytes := UInt64.ofNat
-            (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * high.bits.toNat) }
-      have hNoRodata : hasEscapingRodataPtr cm (entryMemoryWithCaller cm)
-          (.rawPtr .mut (.int .i16 false)) (.ptr expected) = false := by
-        unfold hasEscapingRodataPtr ptrOrRefAllocIds
-        dsimp only [expected]
-        rw [hAid]
-        unfold anyRodataAllocId isRodataAllocId
-        rw [hFind]; rfl
-      have hDone0 : evalStepV2 (prog 0) (stateV2 (frameV2 0 2 2 retLocals) cm (entryMemoryWithCaller cm)) =
-          .done (.returned ⟨.ptr expected, extractReturnMemoryV2 cm (entryMemoryWithCaller cm) retLocals⟩) :=
-        evalStepV2_return_ok_of_noRodata rfl rfl rfl rfl rfl rfl rfl hRetSlot hNoRodata rfl rfl rfl
-      rw [extractReturnMemoryV2_entry_eq retLocals hCM] at hDone0
-      exact (hTrace.to_safeTraceV2 (.done (post := fun o => o = _) hDone0 rfl)).to_summary hInit
-
-/-! ## Shared Call-Guard & Return Helpers -/
-
-private theorem return_sub_done {entryId : DefId} {body : Body} {bb : BasicBlock}
-    {b i : Nat} {l : List LocalSlot} {cm : CallerMemory} {m : MemoryState}
-    {retTy : MirTy} {retVal : Val}
-    (hBody : Trusted.MirSemantics.getElem? (prog entryId).bodies entryId = some body)
-    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks b = some bb)
+theorem step_sysroot_wrappingSub_u32 {entryId defId : DefId} {blk i target : Nat}
+    {body : Body} {bb : BasicBlock} {locals l1 l2 : List LocalSlot}
+    {args : List Operand} {dst : Place} {unwind : UnwindAction}
+    {sys : Option SysrootNumOp} {rd : Option Place} {rt : Option BasicBlockId}
+    {callers : List FrameState} {cm : CallerMemory} {m : MemoryState} {s₂ : State}
+    {v1 v2 resV : Val}
+    (hBody : activeFrameBody (prog entryId) ⟨defId, blk, i, locals, sys, rd, rt⟩ = some body)
+    (hBB : Trusted.MirSemantics.getElem? body.basicBlocks blk = some bb)
     (hStmt : Trusted.MirSemantics.getElem? bb.statements i = none)
-    (hEnd : Nat.beq i bb.statements.length = true)
-    (hTerm : bb.terminator = .return_)
-    (hClean : bb.cleanup = false)
-    (hRetTy : Trusted.MirSemantics.getElem? body.locals 0 = some retTy)
-    (hRetSlot : Trusted.MirSemantics.getElem? l 0 = some (.immediate (some retVal)))
-    (hNoRodata : hasEscapingRodataPtr cm m retTy retVal = false)
-    (hStay : refsStayInCallerMem cm retTy retVal = true)
-    (hValid : refsValidInMem m retTy retVal = true)
-    (hDisj : spansPairwiseDisjoint (valueAccessSpans m retTy retVal) = true)
-    (hIds : ∀ a, a ∈ m.allocations → a.allocId ∈ allocIdsOf cm.allocations)
-    (hNoDyn : tyHasDynV2 retTy = false) :
-    evalStepV2 (prog entryId) (stateV2 (frameV2 entryId b i l) cm m) =
-      .done (.returned ⟨retVal, extractCallerMemory cm m⟩) :=
-  (evalStepV2_term hBody hBB hStmt hEnd (by rw [hTerm]; rfl)).trans
-    (evalTerminatorV2_return_ok_of_sub hTerm hClean hRetTy hRetSlot hNoRodata
-      hStay hValid hDisj hIds hNoDyn)
+    (hLen : Nat.beq i bb.statements.length = true)
+    (hT : bb.terminator = .sysrootCall ⟨.wrappingSub, .i32, false⟩ args dst (some target) unwind)
+    (hAdm : sysrootCallTargetAdmittedV2 body (sysrootNumBody ⟨.wrappingSub, .i32, false⟩)
+      args dst (some target) unwind (prog entryId).panicStrategy = true)
+    (hArgs : evalArgOperandsV2 body.locals locals m args = .ok ([(.int .i32 false, v1), (.int .i32 false, v2)], l1, m))
+    (hBin : evalBinOp .sub v1 v2 = .ok resV)
+    (hWrite : writePlaceV2 body.locals l1 m dst (.int .i32 false) resV = .ok (l2, m))
+    (hRest : SafeTraceTo (prog entryId) Spec.safetyPre
+      (stackStateV2 (⟨defId, target, 0, l2, sys, rd, rt⟩ :: callers) cm m) s₂) :
+    SafeTraceTo (prog entryId) Spec.safetyPre
+      (stackStateV2 (⟨defId, blk, i, locals, sys, rd, rt⟩ :: callers) cm m) s₂ := by
+  have hEv : evalTerminatorV2 body bb ⟨defId, blk, i, locals, sys, rd, rt⟩ m cm
+      (prog entryId).panicStrategy (prog entryId).hasLocalPanicHandler (prog entryId).overflowChecks =
+      .step (stateV2 ⟨defId, target, 0, l2, sys, rd, rt⟩ cm m) := by
+    unfold evalTerminatorV2
+    rw [hT]; dsimp only
+    rw [ite_bool_false (by rw [hAdm]; rfl), hArgs]; dsimp only
+    change (match evalBinOp .sub v1 v2 with
+      | .error k => StepResult.fault k
+      | .ok r => match writePlaceV2 body.locals l1 m dst (.int .i32 false) r with
+        | .error k => StepResult.fault k
+        | .ok (ls, m2) => jumpToBlock ⟨defId, blk, i, ls, sys, rd, rt⟩ m2 cm target) = _
+    rw [hBin]; dsimp only; rw [hWrite]; rfl
+  exact SafeTraceTo.same_depth
+    (evalStepV2_sysroot_callers hBody hBB hStmt hLen hT hEv) (Nat.le_refl _) hRest
 
-private theorem bodyCallAdmitted_0 : bodyCallAdmittedV2 Captured.body_0 = true := rfl
-private theorem bodyCallAdmitted_3 : bodyCallAdmittedV2 Captured.body_3 = true := rfl
-private theorem bodyCallAdmitted_6 : bodyCallAdmittedV2 Captured.body_6 = true := rfl
+theorem evalBinOp_u32_eq_sv {a b : ScalarVal}
+    (hAW : a.width = .i32) (hAS : a.signed = false) (hAWf : a.wf = true)
+    (hBW : b.width = .i32) (hBS : b.signed = false) (hBWf : b.wf = true) :
+    evalBinOp .eq (.scalar a) (.scalar b) = .ok (.bool (decide (a.bits.toNat = b.bits.toNat))) := by
+  cases a with | mk w1 s1 b1 => cases b with | mk w2 s2 b2 =>
+  dsimp only at hAW hAS hAWf hBW hBS hBWf; subst hAW hAS hBW hBS
+  exact evalBinOp_unsigned_eq (w := .i32) hAWf hBWf
 
-private theorem truncateBits_isize_0 :
-    truncateBits .isize (BitVec.ofNat 128 0) = BitVec.ofNat 128 0 :=
-  truncateBits_ofNat_of_lt .isize (by decide)
-private theorem truncateBits_isize_1 :
-    truncateBits .isize (BitVec.ofNat 128 1) = BitVec.ofNat 128 1 :=
-  truncateBits_ofNat_of_lt .isize (by decide)
-private theorem truncateBits_u32_0 :
-    truncateBits .i32 (BitVec.ofNat 128 0) = BitVec.ofNat 128 0 :=
-  truncateBits_ofNat_of_lt .i32 (by decide)
+theorem evalBinOp_u32_lt_sv {a b : ScalarVal}
+    (hAW : a.width = .i32) (hAS : a.signed = false) (hAWf : a.wf = true)
+    (hBW : b.width = .i32) (hBS : b.signed = false) (hBWf : b.wf = true) :
+    evalBinOp .lt (.scalar a) (.scalar b) = .ok (.bool (decide (a.bits.toNat < b.bits.toNat))) := by
+  cases a with | mk w1 s1 b1 => cases b with | mk w2 s2 b2 =>
+  dsimp only at hAW hAS hAWf hBW hBS hBWf; subst hAW hAS hBW hBS
+  exact evalBinOp_unsigned_lt (w := .i32) hAWf hBWf
 
-private theorem isize_const_wf_0 :
-    ({ width := .isize, signed := false, bits := BitVec.ofNat 128 0 } : ScalarVal).wf = true :=
-  scalar_wf_ofNat_lt (w := .isize) (by decide)
-private theorem isize_const_wf_1 :
-    ({ width := .isize, signed := false, bits := BitVec.ofNat 128 1 } : ScalarVal).wf = true :=
-  scalar_wf_ofNat_lt (w := .isize) (by decide)
-private theorem u32_const_wf_0 :
-    ({ width := .i32, signed := false, bits := BitVec.ofNat 128 0 } : ScalarVal).wf = true :=
-  scalar_wf_ofNat_lt (w := .i32) (by decide)
+theorem evalBinOp_u32_gt_sv {a b : ScalarVal}
+    (hAW : a.width = .i32) (hAS : a.signed = false) (hAWf : a.wf = true)
+    (hBW : b.width = .i32) (hBS : b.signed = false) (hBWf : b.wf = true) :
+    evalBinOp .gt (.scalar a) (.scalar b) = .ok (.bool (decide (b.bits.toNat < a.bits.toNat))) := by
+  cases a with | mk w1 s1 b1 => cases b with | mk w2 s2 b2 =>
+  dsimp only at hAW hAS hAWf hBW hBS hBWf; subst hAW hAS hBW hBS
+  exact evalBinOp_unsigned_gt (w := .i32) hAWf hBWf
 
-private theorem checkValV2_isize_0 :
-    checkValV2 (.scalar ⟨.isize, false, BitVec.ofNat 128 0⟩) (.int .isize false) = true :=
-  checkValV2_scalar_ok rfl rfl isize_const_wf_0
-private theorem checkValV2_isize_1 :
-    checkValV2 (.scalar ⟨.isize, false, BitVec.ofNat 128 1⟩) (.int .isize false) = true :=
-  checkValV2_scalar_ok rfl rfl isize_const_wf_1
-private theorem checkValV2_u32_0 :
-    checkValV2 (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) (.int .i32 false) = true :=
-  checkValV2_scalar_ok rfl rfl u32_const_wf_0
+theorem evalBinOp_u32_ge_sv {a b : ScalarVal}
+    (hAW : a.width = .i32) (hAS : a.signed = false) (hAWf : a.wf = true)
+    (hBW : b.width = .i32) (hBS : b.signed = false) (hBWf : b.wf = true) :
+    evalBinOp .ge (.scalar a) (.scalar b) = .ok (.bool (decide (b.bits.toNat ≤ a.bits.toNat))) := by
+  cases a with | mk w1 s1 b1 => cases b with | mk w2 s2 b2 =>
+  dsimp only at hAW hAS hAWf hBW hBS hBWf; subst hAW hAS hBW hBS
+  exact evalBinOp_unsigned_ge (w := .i32) hAWf hBWf
 
-private theorem safetyPre_body_0 (q : Query) :
-    Spec.safetyPre Captured.body_0.identity q = Spec.halfSafety q := by
-  unfold Spec.safetyPre
-  rw [show Captured.body_0.identity = Spec.halfId from rfl]
-  simp only [↓reduceIte]
+theorem evalBinOp_u32_sub_exact_sv {a b : ScalarVal}
+    (hAW : a.width = .i32) (hAS : a.signed = false) (hAWf : a.wf = true)
+    (hBW : b.width = .i32) (hBS : b.signed = false) (hBWf : b.wf = true)
+    (hLe : b.bits.toNat ≤ a.bits.toNat) :
+    ∃ r : ScalarVal,
+      r.width = .i32 ∧ r.signed = false ∧ r.wf = true ∧
+      r.bits.toNat = a.bits.toNat - b.bits.toNat ∧
+      evalBinOp .sub (.scalar a) (.scalar b) = .ok (.scalar r) := by
+  cases a with | mk w1 s1 b1 => cases b with | mk w2 s2 b2 =>
+  dsimp only at hAW hAS hAWf hBW hBS hBWf hLe; subst hAW hAS hBW hBS
+  have hALt : b1.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt (sv := ⟨.i32, false, b1⟩) rfl hAWf
+  have hRLt : b1.toNat - b2.toNat < Nat.pow 2 32 := by omega
+  exact ⟨⟨.i32, false, BitVec.ofNat 128 (b1.toNat - b2.toNat)⟩, rfl, rfl,
+    scalar_wf_ofNat_lt (w := .i32) (by change _ < Nat.pow 2 32; exact hRLt),
+    toNat_bitvec128_of_lt64 (Nat.lt_trans hRLt (by decide)),
+    evalBinOp_u32_sub hAWf hBWf hLe hALt⟩
 
-private theorem safetyPre_body_3 (q : Query) :
-    Spec.safetyPre Captured.body_3.identity q = Spec.linkWriteSafety q := by
-  unfold Spec.safetyPre
-  rw [show Captured.body_3.identity = Spec.setPrevId from rfl]
-  have h0 : Spec.setPrevId ≠ Spec.halfId := by decide
-  have h1 : Spec.setPrevId ≠ Spec.prevId := by decide
-  have h2 : Spec.setPrevId ≠ Spec.nextId := by decide
-  simp only [h0, h1, h2, ↓reduceIte]
+theorem scalar_isize_toNat_lt {sv : ScalarVal} (hW : sv.width = .isize) (hWf : sv.wf = true) :
+    sv.bits.toNat < Nat.pow 2 64 := by
+  cases sv with | mk w s bits =>
+  dsimp only at hW hWf; subst hW
+  have hEq : truncateBits .isize bits = bits := eq_of_beq hWf
+  have hLt : (truncateBits .isize bits).toNat < Nat.pow 2 64 := by
+    unfold truncateBits bvZeroExtend bvExtractLsb
+    have hExt : (bits.extractLsb 63 0).toNat < 2 ^ 64 := (bits.extractLsb 63 0).isLt
+    have hMod : (BitVec.ofNat 128 (bits.extractLsb 63 0).toNat).toNat = (bits.extractLsb 63 0).toNat :=
+      Nat.mod_eq_of_lt (Nat.lt_trans hExt (by decide))
+    change (BitVec.ofNat 128 (bits.extractLsb 63 0).toNat).toNat < 2 ^ 64
+    rw [hMod]; exact hExt
+  rw [← hEq]; exact hLt
 
-private theorem safetyPre_body_6 (q : Query) :
-    Spec.safetyPre Captured.body_6.identity q = Spec.setWidthSafety q := by
-  unfold Spec.safetyPre
-  rw [show Captured.body_6.identity = Spec.setWidthId from rfl]
-  have h0 : Spec.setWidthId ≠ Spec.halfId := by decide
-  have h1 : Spec.setWidthId ≠ Spec.prevId := by decide
-  have h2 : Spec.setWidthId ≠ Spec.nextId := by decide
-  have h3 : Spec.setWidthId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.setWidthId ≠ Spec.setNextId := by decide
-  have h5 : Spec.setWidthId ≠ Spec.widthId := by decide
-  simp only [h0, h1, h2, h3, h4, h5, ↓reduceIte]
+theorem evalBinOp_usize_add_1_sv {a : ScalarVal}
+    (hAW : a.width = .isize) (hAS : a.signed = false) (hAWf : a.wf = true) :
+    ∃ r : ScalarVal,
+      r.width = .isize ∧ r.signed = false ∧ r.wf = true ∧
+      evalBinOp .add (.scalar a) (.scalar ⟨.isize, false, BitVec.ofNat 128 1⟩) = .ok (.scalar r) := by
+  cases a with | mk w s b =>
+  dsimp only at hAW hAS hAWf; subst hAW hAS
+  have hALt : b.toNat < Nat.pow 2 64 := scalar_isize_toNat_lt (sv := ⟨.isize, false, b⟩) rfl hAWf
+  rcases evalBinOp_usize_add_wrap hAWf isize_const_wf_1 hALt (by decide) with ⟨r, hRWf, _, hOp⟩
+  exact ⟨⟨.isize, false, r⟩, rfl, rfl, hRWf, hOp⟩
 
-private theorem checkValV2_u16_to_u32 {sv : ScalarVal}
-    (hW : sv.width = .i16) (hS : sv.signed = false) (hWf : sv.wf = true) :
-    evalIntToIntCast (.scalar sv) (.int .i32 false) = .ok (.scalar ⟨.i32, false, sv.bits⟩) ∧
-    checkValV2 (.scalar ⟨.i32, false, sv.bits⟩) (.int .i32 false) = true := by
-  cases sv with | mk w s b =>
-  dsimp only at hW hS hWf; subst hW; subst hS
-  have hLt16 : b.toNat < Nat.pow 2 16 := by
-    have hEq : truncateBits .i16 b = b := eq_of_beq hWf
-    have hLt : (truncateBits .i16 b).toNat < Nat.pow 2 16 := by
-      unfold truncateBits bvZeroExtend bvExtractLsb
-      have hExt : (b.extractLsb 15 0).toNat < 2 ^ 16 := (b.extractLsb 15 0).isLt
-      have hMod : (BitVec.ofNat 128 (b.extractLsb 15 0).toNat).toNat = (b.extractLsb 15 0).toNat :=
-        Nat.mod_eq_of_lt (Nat.lt_trans hExt (Nat.pow_lt_pow_right (by decide) (by decide)))
-      change (BitVec.ofNat 128 (b.extractLsb 15 0).toNat).toNat < 2 ^ 16
-      rw [hMod]; exact hExt
-    rw [← hEq]; exact hLt
-  have hLt32 : b.toNat < intWidthModulus .i32 := by
-    change b.toNat < Nat.pow 2 32
-    exact Nat.lt_trans hLt16 (by decide)
-  have hWf32 : ({ width := .i32, signed := false, bits := b } : ScalarVal).wf = true := by
-    rw [← bv128_ofNat_toNat b]
-    exact scalar_wf_ofNat_lt (w := .i32) hLt32
-  exact ⟨evalIntToIntCast_unsigned (w1 := .i16) (w2 := .i32) hWf hLt32,
-         checkValV2_scalar_ok rfl rfl hWf32⟩
+theorem checkArgsMatch_b12 {v : PtrVal} {lim st wx wy : ScalarVal}
+    (h1 : checkValV2 (.ptr v) (.rawPtr .mut (.int .i8 false)) = true)
+    (h2 : checkValV2 (.scalar lim) (.int .isize false) = true)
+    (h3 : checkValV2 (.scalar st) (.int .isize false) = true)
+    (h4 : checkValV2 (.scalar wx) (.int .i32 false) = true)
+    (h5 : checkValV2 (.scalar wy) (.int .i32 false) = true) :
+    checkArgsMatchV2 [.ptr v, .scalar lim, .scalar st, .scalar wx, .scalar wy]
+      [.rawPtr .mut (.int .i8 false), .int .isize false, .int .isize false,
+       .int .i32 false, .int .i32 false] = true := by
+  change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ &&
+    (checkValV2 _ _ && (checkValV2 _ _ && true))))) = true
+  rw [h1, h2, h3, h4, h5]; rfl
 
-/-! ## Bodies 1 & 2: `NarrowArena::prev` and `NarrowArena::next` -/
+theorem checkArgsMatch_b14 {a : PtrVal} {x y aw bw w : ScalarVal}
+    (h1 : checkValV2 (.tuple [.ptr a]) Captured.ty_0 = true)
+    (h2 : checkValV2 (.scalar x) (.int .i32 false) = true)
+    (h3 : checkValV2 (.scalar y) (.int .i32 false) = true)
+    (h4 : checkValV2 (.scalar aw) (.int .i32 false) = true)
+    (h5 : checkValV2 (.scalar bw) (.int .i32 false) = true)
+    (h6 : checkValV2 (.scalar w) (.int .i32 false) = true) :
+    checkArgsMatchV2 [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar bw, .scalar w]
+      [Captured.ty_0, .int .i32 false, .int .i32 false, .int .i32 false,
+       .int .i32 false, .int .i32 false] = true := by
+  change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ &&
+    (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))))) = true
+  rw [h1, h2, h3, h4, h5, h6]; rfl
 
-private theorem body1_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_1 q)
-    (hSafe : Spec.linkReadSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar side] =>
-      WellFormedV2 (prog 1) q ∧
-      CallSiteSafetyV2 (prog 1) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 →
-        ∃ sv : ScalarVal,
-          sv.bits.toNat < nodes ∧
-          BehaviorV2 (prog 1) q (.returned ⟨.scalar sv, q.callerMem⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.linkReadSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar side], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hSideW, hSideS, hSideWf⟩
-    have hChkArena := checkValV2_arena hPtrW
-    have hChkId := checkValV2_scalar_ok hIdW hIdS hIdWf
-    have hChkSide := checkValV2_scalar_ok hSideW hSideS hSideWf
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 →
-        ∃ sv : ScalarVal,
-          sv.bits.toNat < nodes ∧
-          WellFormedV2 (prog 1) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ ∧
-          BehaviorV2 (prog 1) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩
-            (.returned ⟨.scalar sv, cm⟩) ∧
-          CallSiteSafetyV2 (prog 1) Spec.safetyPre
-            ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ := by
-      intro nodes limit hInv hIdLt hSideLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_1.locals.drop 1).take Captured.body_1.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar side] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, side]) hAid hFind
-        have hInit : initStateV2 (prog 1) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ =
-            .ok (stateV2 (frameV2 1 0 0 (initLocalsLoop Captured.body_1
-              [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_1.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 1, Captured.body_1⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        let high0 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 0⟩
-        rcases half_exec (entryId := 1) (callers := _) (cm := cm) (m := entryMemoryWithCaller cm)
-            (high := high0) (retDst? := some ⟨5, []⟩) (retTarget? := some 1)
-            hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf rfl rfl isize_const_wf_0
-            hBound64 hInvM hIdLt hSideLt (by decide) with ⟨halfRetLoc, hHalfRetSlot, hHalfDealloc, hHalfTrace⟩
-        let pHalf : PtrVal :=
-          { ptr with
-            offsetBytes := UInt64.ofNat
-              (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 0) }
-        have hPHalfOff : pHalf.offsetBytes.toNat =
-            ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 0 :=
-          toNat_uint64_ofNat_lt (by omega)
-        rcases arena_load_u16_ok hInvM hIdLt hSideLt (by decide : 0 < 2) with
-          ⟨aid', sv16, hAid', hSv16W, hSv16S, hSv16Wf, hSv16Lt, hLoad16, hChkSv16⟩
-        have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-        subst aid'
-        have hLoadP : loadIndirectV2 (entryMemoryWithCaller cm) (.int .i16 false)
-            ⟨aid, pHalf.offsetBytes.toNat⟩ = .ok (some (.scalar sv16)) := by
-          rw [hPHalfOff]; exact hLoad16
-        rcases checkValV2_u16_to_u32 hSv16W hSv16S hSv16Wf with ⟨hCast32, hChkSv32⟩
-        let sv32 : ScalarVal := ⟨.i32, false, sv16.bits⟩
-        have hChkArgsHalf : checkArgsMatchV2
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high0]
-            ((Captured.body_0.locals.drop 1).take Captured.body_0.argumentCount) = true := by
-          change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-          rw [hChkArena, hChkId, hChkSide, checkValV2_isize_0]; rfl
-        have hTrace : SafeTraceV2 (prog 1) Spec.safetyPre
-            (fun o => o = .returned ⟨.scalar sv32, cm⟩)
-            (stateV2 (frameV2 1 0 0 (initLocalsLoop Captured.body_1
-              [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_1.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have hTo : SafeTraceTo (prog 1) Spec.safetyPre
-              (stateV2 (frameV2 1 0 0 (initLocalsLoop Captured.body_1
-                [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_1.locals))
-                cm (entryMemoryWithCaller cm))
-              (stateV2 (frameV2 1 1 7
-                [.immediate (some (.scalar sv32)), .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead]) cm (entryMemoryWithCaller cm)) := by
-            have hInitLoc : initLocalsLoop Captured.body_1
-                [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_1.locals =
-                [.immediate none, .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead] := rfl
-            rw [hInitLoc]
-            -- bb0 (8 stmts + call half)
-            s_live; s_live; s_live
-            s_copy hChkArena
-            s_live; s_copy hChkId
-            s_live; s_copy hChkSide
-            apply step_call_exec (callee := 0) (calleeBody := Captured.body_0)
-              (endBlk := 2) (endStmt := 2) (retVal := .ptr pHalf)
-              (vals := [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high0])
-              (calleeEndLocals := halfRetLoc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_0
-            · rfl
-            · rfl
-            · dsimp only [high0]; rw [← truncateBits_isize_0]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsHalf
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_0]; exact ⟨nodes, limit, hInvM, hIdLt, hSideLt, by decide⟩)
-            · exact hHalfTrace
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hHalfRetSlot
-            · exact hHalfDealloc
-            · rfl
-            · rfl
-            · rfl
-            · exact checkValV2_ptr_mut_u16 hPtrW
-            · rfl
-            · rfl
-            -- bb1 (7 stmts)
-            s_dead; s_dead; s_dead
-            s_dload hAid, hLoadP, hChkSv16
-            s_cast hCast32, hChkSv32
-            s_dead; s_dead
-            exact .refl _
-          have hDone : evalStepV2 (prog 1)
-              (stateV2 (frameV2 1 1 7
-                [.immediate (some (.scalar sv32)), .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead]) cm (entryMemoryWithCaller cm)) =
-              .done (.returned ⟨.scalar sv32, cm⟩) :=
-            evalStepV2_return_entry_ok hCM rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-          exact hTo.to_safeTraceV2 (.done hDone rfl)
-        rcases hTrace.to_summary hInit with ⟨hWF, hBeh, hCS⟩
-        exact ⟨sv32, hSv16Lt, hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0, hSide0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 hSide0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId hSide =>
-      let ⟨sv, hLt, _, hBeh, _⟩ := hRun nodes limit hInv hId hSide
-      ⟨sv, hLt, hBeh⟩⟩
+theorem checkArgsMatch_b16 {a : PtrVal} {x y aw w : ScalarVal}
+    (h1 : checkValV2 (.tuple [.ptr a]) Captured.ty_0 = true)
+    (h2 : checkValV2 (.scalar x) (.int .i32 false) = true)
+    (h3 : checkValV2 (.scalar y) (.int .i32 false) = true)
+    (h4 : checkValV2 (.scalar aw) (.int .i32 false) = true)
+    (h5 : checkValV2 (.scalar w) (.int .i32 false) = true) :
+    checkArgsMatchV2 [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar w]
+      [Captured.ty_0, .int .i32 false, .int .i32 false, .int .i32 false, .int .i32 false] = true := by
+  change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ &&
+    (checkValV2 _ _ && (checkValV2 _ _ && true))))) = true
+  rw [h1, h2, h3, h4, h5]; rfl
 
-private theorem body2_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_2 q)
-    (hSafe : Spec.linkReadSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar side] =>
-      WellFormedV2 (prog 2) q ∧
-      CallSiteSafetyV2 (prog 2) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 →
-        ∃ sv : ScalarVal,
-          sv.bits.toNat < nodes ∧
-          BehaviorV2 (prog 2) q (.returned ⟨.scalar sv, q.callerMem⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.linkReadSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar side], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hSideW, hSideS, hSideWf⟩
-    have hChkArena := checkValV2_arena hPtrW
-    have hChkId := checkValV2_scalar_ok hIdW hIdS hIdWf
-    have hChkSide := checkValV2_scalar_ok hSideW hSideS hSideWf
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 →
-        ∃ sv : ScalarVal,
-          sv.bits.toNat < nodes ∧
-          WellFormedV2 (prog 2) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ ∧
-          BehaviorV2 (prog 2) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩
-            (.returned ⟨.scalar sv, cm⟩) ∧
-          CallSiteSafetyV2 (prog 2) Spec.safetyPre
-            ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ := by
-      intro nodes limit hInv hIdLt hSideLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_2.locals.drop 1).take Captured.body_2.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar side] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, side]) hAid hFind
-        have hInit : initStateV2 (prog 2) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side], cm⟩ =
-            .ok (stateV2 (frameV2 2 0 0 (initLocalsLoop Captured.body_2
-              [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_2.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 2, Captured.body_2⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        let high1 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 1⟩
-        rcases half_exec (entryId := 2) (callers := _) (cm := cm) (m := entryMemoryWithCaller cm)
-            (high := high1) (retDst? := some ⟨5, []⟩) (retTarget? := some 1)
-            hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf rfl rfl isize_const_wf_1
-            hBound64 hInvM hIdLt hSideLt (by decide) with ⟨halfRetLoc, hHalfRetSlot, hHalfDealloc, hHalfTrace⟩
-        let pHalf : PtrVal :=
-          { ptr with
-            offsetBytes := UInt64.ofNat
-              (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 1) }
-        have hPHalfOff : pHalf.offsetBytes.toNat =
-            ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 1 :=
-          toNat_uint64_ofNat_lt (by omega)
-        rcases arena_load_u16_ok hInvM hIdLt hSideLt (by decide : 1 < 2) with
-          ⟨aid', sv16, hAid', hSv16W, hSv16S, hSv16Wf, hSv16Lt, hLoad16, hChkSv16⟩
-        have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-        subst aid'
-        have hLoadP : loadIndirectV2 (entryMemoryWithCaller cm) (.int .i16 false)
-            ⟨aid, pHalf.offsetBytes.toNat⟩ = .ok (some (.scalar sv16)) := by
-          rw [hPHalfOff]; exact hLoad16
-        rcases checkValV2_u16_to_u32 hSv16W hSv16S hSv16Wf with ⟨hCast32, hChkSv32⟩
-        let sv32 : ScalarVal := ⟨.i32, false, sv16.bits⟩
-        have hChkArgsHalf : checkArgsMatchV2
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high1]
-            ((Captured.body_0.locals.drop 1).take Captured.body_0.argumentCount) = true := by
-          change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-          rw [hChkArena, hChkId, hChkSide, checkValV2_isize_1]; rfl
-        have hTrace : SafeTraceV2 (prog 2) Spec.safetyPre
-            (fun o => o = .returned ⟨.scalar sv32, cm⟩)
-            (stateV2 (frameV2 2 0 0 (initLocalsLoop Captured.body_2
-              [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_2.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have hTo : SafeTraceTo (prog 2) Spec.safetyPre
-              (stateV2 (frameV2 2 0 0 (initLocalsLoop Captured.body_2
-                [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_2.locals))
-                cm (entryMemoryWithCaller cm))
-              (stateV2 (frameV2 2 1 7
-                [.immediate (some (.scalar sv32)), .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead]) cm (entryMemoryWithCaller cm)) := by
-            have hInitLoc : initLocalsLoop Captured.body_2
-                [.tuple [.ptr ptr], .scalar id, .scalar side] 0 Captured.body_2.locals =
-                [.immediate none, .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead] := rfl
-            rw [hInitLoc]
-            s_live; s_live; s_live
-            s_copy hChkArena
-            s_live; s_copy hChkId
-            s_live; s_copy hChkSide
-            apply step_call_exec (callee := 0) (calleeBody := Captured.body_0)
-              (endBlk := 2) (endStmt := 2) (retVal := .ptr pHalf)
-              (vals := [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high1])
-              (calleeEndLocals := halfRetLoc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_0
-            · rfl
-            · rfl
-            · dsimp only [high1]; rw [← truncateBits_isize_1]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsHalf
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_0]; exact ⟨nodes, limit, hInvM, hIdLt, hSideLt, by decide⟩)
-            · exact hHalfTrace
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hHalfRetSlot
-            · exact hHalfDealloc
-            · rfl
-            · rfl
-            · rfl
-            · exact checkValV2_ptr_mut_u16 hPtrW
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead
-            s_dload hAid, hLoadP, hChkSv16
-            s_cast hCast32, hChkSv32
-            s_dead; s_dead
-            exact .refl _
-          have hDone : evalStepV2 (prog 2)
-              (stateV2 (frameV2 2 1 7
-                [.immediate (some (.scalar sv32)), .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-                 .dead, .dead, .dead, .dead, .dead]) cm (entryMemoryWithCaller cm)) =
-              .done (.returned ⟨.scalar sv32, cm⟩) :=
-            evalStepV2_return_entry_ok hCM rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-          exact hTo.to_safeTraceV2 (.done hDone rfl)
-        rcases hTrace.to_summary hInit with ⟨hWF, hBeh, hCS⟩
-        exact ⟨sv32, hSv16Lt, hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0, hSide0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 hSide0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId hSide =>
-      let ⟨sv, hLt, _, hBeh, _⟩ := hRun nodes limit hInv hId hSide
-      ⟨sv, hLt, hBeh⟩⟩
+theorem entryMemoryForArgsV2_of_b17 {cm : CallerMemory} {paramTys : List MirTy}
+    {a v : PtrVal} {aid vid : AllocId} {aa av : Allocation}
+    {lim st left taken : ScalarVal} {failed : Bool}
+    (hAid : a.allocId = some aid) (hFindA : findAllocation aid cm.allocations = some aa)
+    (hVid : v.allocId = some vid) (hFindV : findAllocation vid cm.allocations = some av) :
+    entryMemoryForArgsV2 cm paramTys
+      [.tuple [.ptr a], .ptr v, .scalar lim, .scalar st, .bool failed, .scalar left, .scalar taken] =
+      entryMemoryWithCaller cm := by
+  apply entryMemoryForArgsV2_eq_entryMemoryWithCaller
+  have hGeA := entryMemoryWithCaller_nextAllocId_ge_succ hFindA
+  have hGeV := entryMemoryWithCaller_nextAllocId_ge_succ hFindV
+  have hMax : maxValPtrAllocIdList
+      [.tuple [.ptr a], .ptr v, .scalar lim, .scalar st, .bool failed, .scalar left, .scalar taken] =
+      Nat.max aid vid := by
+    change Nat.max (Nat.max (a.allocId.getD 0) 0)
+      (Nat.max (v.allocId.getD 0) (Nat.max 0 (Nat.max 0 (Nat.max 0 (Nat.max 0 (Nat.max 0 0)))))) = _
+    rw [hAid, hVid]
+    change Nat.max (Nat.max aid 0) (Nat.max vid 0) = Nat.max aid vid
+    have h0 : ∀ n, Nat.max n 0 = n := fun n => by cases n <;> rfl
+    rw [h0, h0]
+  rw [hMax]
+  change (if aid ≤ vid then vid else aid) < _
+  split
+  · exact hGeV
+  · exact hGeA
 
-/-! ## Bodies 3 & 4: `NarrowArena::set_prev` and `NarrowArena::set_next` -/
-
-/-- Stack-polymorphic execution of `body_3` (`NarrowArena::set_prev`), reused by `body_10`. -/
-private theorem set_prev_exec {entryId : DefId} {callers : List FrameState}
-    {cm : CallerMemory} {m : MemoryState}
-    {ptr : PtrVal} {id side to : ScalarVal} {nodes limit : Nat}
-    {retDst? : Option Place} {retTarget? : Option BasicBlockId}
-    (hPtrW : ptr.width = .isize)
-    (hIdW : id.width = .i32) (hIdS : id.signed = false) (hIdWf : id.wf = true)
-    (hSideW : side.width = .isize) (hSideS : side.signed = false) (hSideWf : side.wf = true)
-    (hToW : to.width = .i32) (hToS : to.signed = false) (hToWf : to.wf = true)
-    (hBound64 : ptr.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
-    (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
-    (hIdLt : id.bits.toNat < nodes) (hSideLt : side.bits.toNat < 2) (hToLt : to.bits.toNat < nodes) :
-    ∃ (m' : MemoryState) (retLocals : List LocalSlot),
-      Trusted.MirSemantics.getElem? retLocals 0 = some (.immediate (some .unit)) ∧
-      deallocateFrameLocalsV2 m' retLocals = .ok m' ∧
-      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
-      SafeTraceTo (prog entryId) Spec.safetyPre
-        (stackStateV2
-          ({ frameV2 3 0 0 (initLocalsLoop Captured.body_3
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_3.locals) with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m)
-        (stackStateV2
-          ({ frameV2 3 1 7 retLocals with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m') := by
-  have hInvCopy := hInv
-  rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-  cases hAid : ptr.allocId with
-  | none => rw [hAid] at hRest; exact False.elim hRest
+theorem arenaWordsValid_extractCaller {cm : CallerMemory} {m : MemoryState}
+    {a v : PtrVal} {nodes len limit stop stop' : Nat}
+    (hOldA : Spec.NarrowArenaInv cm a nodes limit)
+    (hOldV : Spec.TapeInv cm v len limit stop)
+    (hNewA : Spec.NarrowArenaInv ⟨m.allocations⟩ a nodes limit)
+    (hNewV : Spec.TapeInv ⟨m.allocations⟩ v len limit stop')
+    (hAW : Spec.ArenaWordsValid m.allocations a v nodes limit stop') :
+    Spec.ArenaWordsValid (extractCallerMemory cm m).allocations a v nodes limit stop' := by
+  rcases hOldA with ⟨_, _, _, hRA0⟩; rcases hNewA with ⟨_, _, _, hRA1⟩
+  rcases hOldV with ⟨_, _, _, hRV0⟩; rcases hNewV with ⟨_, _, _, hRV1⟩
+  cases hAid : a.allocId with
+  | none => rw [hAid] at hRA0; exact False.elim hRA0
   | some aid =>
-    rw [hAid] at hRest
-    rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, _, _, _, _⟩
-    have hToLt16 : to.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-    have hChkArena := checkValV2_arena hPtrW
-    have hChkId := checkValV2_scalar_ok hIdW hIdS hIdWf
-    have hChkSide := checkValV2_scalar_ok hSideW hSideS hSideWf
-    have hChkTo := checkValV2_scalar_ok hToW hToS hToWf
-    let high0 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 0⟩
-    have hChkArgsHalf : checkArgsMatchV2
-        [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high0]
-        ((Captured.body_0.locals.drop 1).take Captured.body_0.argumentCount) = true := by
-      change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-      rw [hChkArena, hChkId, hChkSide, checkValV2_isize_0]; rfl
-    let to16 : ScalarVal := ⟨.i16, false, to.bits⟩
-    have hTo16Wf : to16.wf = true := by
-      dsimp only [to16]
-      rw [← bv128_ofNat_toNat to.bits]
-      exact scalar_wf_ofNat_lt (w := .i16) hToLt16
-    have hCast16 : evalIntToIntCast (.scalar to) (.int .i16 false) = .ok (.scalar to16) := by
-      cases to with | mk w s b =>
-      dsimp only at hToW hToS hToWf hToLt16; subst hToW; subst hToS
-      exact evalIntToIntCast_u32_to_u16 hToWf hToLt16
-    have hChkTo16 : checkValV2 (.scalar to16) (.int .i16 false) = true :=
-      checkValV2_scalar_ok rfl rfl hTo16Wf
-    rcases arena_store_u16_preserves hInvCopy hIdLt hSideLt (by decide : 0 < 2)
-        rfl rfl hTo16Wf hToLt with ⟨aid', m', hAid', hStore, hAllocIds, hInv'⟩
-    have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-    subst aid'
-    let pHalf : PtrVal :=
-      { ptr with
-        offsetBytes := UInt64.ofNat
-          (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 0) }
-    have hPHalfOff : pHalf.offsetBytes.toNat =
-        ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 0 :=
-      toNat_uint64_ofNat_lt (by omega)
-    have hStoreP : storeIndirectV2 m (.int .i16 false) ⟨aid, pHalf.offsetBytes.toNat⟩ (.scalar to16) = .ok m' := by
-      rw [hPHalfOff]; exact hStore
-    rcases half_exec (entryId := entryId) (callers := _) (cm := cm) (m := m)
-        (high := high0) (retDst? := some ⟨6, []⟩) (retTarget? := some 1)
-        hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf rfl rfl isize_const_wf_0
-        hBound64 hInvCopy hIdLt hSideLt (by decide) with ⟨halfRetLoc, hHalfRetSlot, hHalfDealloc, hHalfTrace⟩
-    refine ⟨m',
-      [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-       .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-       .immediate (some (.scalar to)), .dead, .dead, .dead, .dead, .dead],
-      rfl, rfl, hAllocIds, hInv', ?_⟩
-    have hInitLoc : initLocalsLoop Captured.body_3
-        [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_3.locals =
-        [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-         .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-         .immediate (some (.scalar to)), .dead, .dead, .dead, .dead, .dead] := rfl
-    rw [hInitLoc]
-    -- bb0 (9 stmts + call half)
-    s_live; s_copy hChkTo
-    s_live; s_live; s_copy hChkArena
-    s_live; s_copy hChkId
-    s_live; s_copy hChkSide
-    apply step_call_exec (callee := 0) (calleeBody := Captured.body_0)
-      (endBlk := 2) (endStmt := 2) (retVal := .ptr pHalf)
-      (vals := [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high0])
-      (calleeEndLocals := halfRetLoc)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact bodyCallAdmitted_0
-    · rfl
-    · rfl
-    · dsimp only [high0]; rw [← truncateBits_isize_0]; rfl
-    · rfl
-    · rfl
-    · exact hChkArgsHalf
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact callGuard_single rfl rfl rfl
-        (by rw [safetyPre_body_0]; exact ⟨nodes, limit, hInvCopy, hIdLt, hSideLt, by decide⟩)
-    · exact hHalfTrace
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact hHalfRetSlot
-    · exact hHalfDealloc
-    · rfl
-    · rfl
-    · rfl
-    · exact checkValV2_ptr_mut_u16 hPtrW
-    · rfl
-    · rfl
-    -- bb1 (7 stmts)
-    s_dead; s_dead; s_dead
-    apply step_deref_store (lay := ⟨2, 1⟩) (pv := pHalf) (aid := aid) (a := a)
-      rfl rfl rfl rfl rfl rfl rfl
-      (evalRvalueV2_cast_move rfl rfl rfl hCast16)
-      hChkTo16 hAid hFind hLive hMut hStoreP rfl
-    s_dead; s_dead
-    s_copy rfl
-    exact .refl _
+    cases hVid : v.allocId with
+    | none => rw [hVid] at hRV0; exact False.elim hRV0
+    | some vid =>
+      rw [hAid] at hRA0 hRA1; rw [hVid] at hRV0 hRV1
+      rcases hRA0 with ⟨aa0, hFA0, _⟩; rcases hRA1 with ⟨aa1, hFA1, _⟩
+      rcases hRV0 with ⟨av0, hFV0, _⟩; rcases hRV1 with ⟨av1, hFV1, _⟩
+      have hFA := findAllocation_extractCallerAllocations m aid cm.allocations aa0 aa1 hFA0 hFA1
+      have hFV := findAllocation_extractCallerAllocations m vid cm.allocations av0 av1 hFV0 hFV1
+      have hRdA : ∀ id, Spec.arenaReadWord (extractCallerMemory cm m).allocations a id =
+          Spec.arenaReadWord m.allocations a id := by
+        intro id; unfold Spec.arenaReadWord Spec.readU32At extractCallerMemory
+        rw [hAid]; dsimp only; rw [hFA, hFA1]
+      have hRdV : ∀ off, Spec.readU32At (extractCallerMemory cm m).allocations v off =
+          Spec.readU32At m.allocations v off := by
+        intro off; unfold Spec.readU32At extractCallerMemory
+        rw [hVid]; dsimp only; rw [hFV, hFV1]
+      intro id hId
+      rw [hRdA id]
+      rcases hAW id hId with h0 | ⟨hP, hI, hC⟩
+      · exact .inl h0
+      · refine .inr ⟨hP, hI, fun hGe => ?_⟩
+        rw [hRdV]; exact hC hGe
 
-private theorem body3_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_3 q)
-    (hSafe : Spec.linkWriteSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] =>
-      WellFormedV2 (prog 3) q ∧
-      CallSiteSafetyV2 (prog 3) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 → to.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          BehaviorV2 (prog 3) q (.returned ⟨.unit, cm'⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.linkWriteSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hD := Bool.and_eq_true_iff.mp hC.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hSideW, hSideS, hSideWf⟩
-    rcases scalar_fields_of_check hD.1 with ⟨hToW, hToS, hToWf⟩
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 → to.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          WellFormedV2 (prog 3) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ ∧
-          BehaviorV2 (prog 3) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩
-            (.returned ⟨.unit, cm'⟩) ∧
-          CallSiteSafetyV2 (prog 3) Spec.safetyPre
-            ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ := by
-      intro nodes limit hInv hIdLt hSideLt hToLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_3.locals.drop 1).take Captured.body_3.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, side, to]) hAid hFind
-        have hInit : initStateV2 (prog 3) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ =
-            .ok (stateV2 (frameV2 3 0 0 (initLocalsLoop Captured.body_3
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_3.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 3, Captured.body_3⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        rcases set_prev_exec (entryId := 3) (callers := []) (cm := cm) (m := entryMemoryWithCaller cm)
-            (retDst? := none) (retTarget? := none)
-            hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf hToW hToS hToWf
-            hBound64 hInvM hIdLt hSideLt hToLt with ⟨m', retLoc, hRetSlot, _, hAllocIds, hInv', hTo⟩
-        have hDone : evalStepV2 (prog 3) (stateV2 (frameV2 3 1 7 retLoc) cm m') =
-            .done (.returned ⟨.unit, extractCallerMemory cm m'⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl hRetSlot rfl rfl rfl rfl hAllocIds rfl
-        rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-          ⟨hWF, hBeh, hCS⟩
-        exact ⟨extractCallerMemory cm m', narrowArenaInv_extractCaller hInvOrig hInv', hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0, hSide0, hTo0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 hSide0 hTo0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId hSide hTo =>
-      let ⟨cm', hInv', _, hBeh, _⟩ := hRun nodes limit hInv hId hSide hTo
-      ⟨cm', hInv', hBeh⟩⟩
+theorem wordInTape_mod_le {allocs : List Allocation} {v : PtrVal} {limit stop w : Nat}
+    (hW : Spec.WordInTape allocs v limit stop w) :
+    Nat.mod w Spec.flatSpace ≤ limit := by
+  rcases hW with h0 | ⟨hLe, _, _⟩
+  · rw [h0]; exact Nat.zero_le _
+  · exact hLe
 
-private theorem body4_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_4 q)
-    (hSafe : Spec.linkWriteSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] =>
-      WellFormedV2 (prog 4) q ∧
-      CallSiteSafetyV2 (prog 4) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 → to.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          BehaviorV2 (prog 4) q (.returned ⟨.unit, cm'⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.linkWriteSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hD := Bool.and_eq_true_iff.mp hC.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hSideW, hSideS, hSideWf⟩
-    rcases scalar_fields_of_check hD.1 with ⟨hToW, hToS, hToWf⟩
-    have hChkArena := checkValV2_arena hPtrW
-    have hChkId := checkValV2_scalar_ok hIdW hIdS hIdWf
-    have hChkSide := checkValV2_scalar_ok hSideW hSideS hSideWf
-    have hChkTo := checkValV2_scalar_ok hToW hToS hToWf
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes → side.bits.toNat < 2 → to.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          WellFormedV2 (prog 4) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ ∧
-          BehaviorV2 (prog 4) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩
-            (.returned ⟨.unit, cm'⟩) ∧
-          CallSiteSafetyV2 (prog 4) Spec.safetyPre
-            ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ := by
-      intro nodes limit hInv hIdLt hSideLt hToLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_4.locals.drop 1).take Captured.body_4.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, side, to]) hAid hFind
-        have hInit : initStateV2 (prog 4) ⟨[.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to], cm⟩ =
-            .ok (stateV2 (frameV2 4 0 0 (initLocalsLoop Captured.body_4
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_4.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 4, Captured.body_4⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        have hToLt16 : to.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-        let high1 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 1⟩
-        have hChkArgsHalf : checkArgsMatchV2
-            [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high1]
-            ((Captured.body_0.locals.drop 1).take Captured.body_0.argumentCount) = true := by
-          change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-          rw [hChkArena, hChkId, hChkSide, checkValV2_isize_1]; rfl
-        let to16 : ScalarVal := ⟨.i16, false, to.bits⟩
-        have hTo16Wf : to16.wf = true := by
-          dsimp only [to16]; rw [← bv128_ofNat_toNat to.bits]
-          exact scalar_wf_ofNat_lt (w := .i16) hToLt16
-        have hCast16 : evalIntToIntCast (.scalar to) (.int .i16 false) = .ok (.scalar to16) := by
-          cases to with | mk w s b =>
-          dsimp only at hToW hToS hToWf hToLt16; subst hToW; subst hToS
-          exact evalIntToIntCast_u32_to_u16 hToWf hToLt16
-        have hChkTo16 : checkValV2 (.scalar to16) (.int .i16 false) = true :=
-          checkValV2_scalar_ok rfl rfl hTo16Wf
-        rcases arena_store_u16_preserves hInvM hIdLt hSideLt (by decide : 1 < 2)
-            rfl rfl hTo16Wf hToLt with ⟨aid', m', hAid', hStore, hAllocIds, hInv'⟩
-        have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-        subst aid'
-        let pHalf : PtrVal :=
-          { ptr with
-            offsetBytes := UInt64.ofNat
-              (ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 1) }
-        have hPHalfOff : pHalf.offsetBytes.toNat =
-            ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * side.bits.toNat + 2 * 1 :=
-          toNat_uint64_ofNat_lt (by omega)
-        have hStoreP : storeIndirectV2 (entryMemoryWithCaller cm) (.int .i16 false)
-            ⟨aid, pHalf.offsetBytes.toNat⟩ (.scalar to16) = .ok m' := by
-          rw [hPHalfOff]; exact hStore
-        rcases half_exec (entryId := 4) (callers := _) (cm := cm) (m := entryMemoryWithCaller cm)
-            (high := high1) (retDst? := some ⟨6, []⟩) (retTarget? := some 1)
-            hPtrW hIdW hIdS hIdWf hSideW hSideS hSideWf rfl rfl isize_const_wf_1
-            hBound64 hInvM hIdLt hSideLt (by decide) with ⟨halfRetLoc, hHalfRetSlot, hHalfDealloc, hHalfTrace⟩
-        have hTo : SafeTraceTo (prog 4) Spec.safetyPre
-            (stateV2 (frameV2 4 0 0 (initLocalsLoop Captured.body_4
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_4.locals))
-              cm (entryMemoryWithCaller cm))
-            (stateV2 (frameV2 4 1 7
-              [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-               .immediate (some (.scalar to)), .dead, .dead, .dead, .dead, .dead]) cm m') := by
-          have hInitLoc : initLocalsLoop Captured.body_4
-              [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] 0 Captured.body_4.locals =
-              [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-               .immediate (some (.scalar to)), .dead, .dead, .dead, .dead, .dead] := rfl
-          rw [hInitLoc]
-          s_live; s_copy hChkTo
-          s_live; s_live; s_copy hChkArena
-          s_live; s_copy hChkId
-          s_live; s_copy hChkSide
-          apply step_call_exec (callee := 0) (calleeBody := Captured.body_0)
-            (endBlk := 2) (endStmt := 2) (retVal := .ptr pHalf)
-            (vals := [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar high1])
-            (calleeEndLocals := halfRetLoc)
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · exact bodyCallAdmitted_0
-          · rfl
-          · rfl
-          · dsimp only [high1]; rw [← truncateBits_isize_1]; rfl
-          · rfl
-          · rfl
-          · exact hChkArgsHalf
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · exact callGuard_single rfl rfl rfl
-              (by rw [safetyPre_body_0]; exact ⟨nodes, limit, hInvM, hIdLt, hSideLt, by decide⟩)
-          · exact hHalfTrace
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · rfl
-          · exact hHalfRetSlot
-          · exact hHalfDealloc
-          · rfl
-          · rfl
-          · rfl
-          · exact checkValV2_ptr_mut_u16 hPtrW
-          · rfl
-          · rfl
-          s_dead; s_dead; s_dead
-          apply step_deref_store (lay := ⟨2, 1⟩) (pv := pHalf) (aid := aid) (a := a)
-            rfl rfl rfl rfl rfl rfl rfl
-            (evalRvalueV2_cast_move rfl rfl rfl hCast16)
-            hChkTo16 hAid hFind hLive hMut hStoreP rfl
-          s_dead; s_dead
-          s_copy rfl
-          exact .refl _
-        have hDone : evalStepV2 (prog 4) (stateV2 (frameV2 4 1 7
-            [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-             .immediate (some (.scalar id)), .immediate (some (.scalar side)),
-             .immediate (some (.scalar to)), .dead, .dead, .dead, .dead, .dead]) cm m') =
-            .done (.returned ⟨.unit, extractCallerMemory cm m'⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hAllocIds rfl
-        rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-          ⟨hWF, hBeh, hCS⟩
-        exact ⟨extractCallerMemory cm m', narrowArenaInv_extractCaller hInvOrig hInv', hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0, hSide0, hTo0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 hSide0 hTo0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId hSide hTo =>
-      let ⟨cm', hInv', _, hBeh, _⟩ := hRun nodes limit hInv hId hSide hTo
-      ⟨cm', hInv', hBeh⟩⟩
+theorem wordInTape_of_arena_read {allocs : List Allocation} {a v : PtrVal}
+    {nodes limit stop id : Nat}
+    (hAW : Spec.ArenaWordsValid allocs a v nodes limit stop) (hId : id < nodes) :
+    Spec.WordInTape allocs v limit stop (Spec.arenaReadWord allocs a id) :=
+  hAW id hId
 
-/-! ## Bodies 5 & 7: `NarrowArena::width` and `NarrowArena::word` -/
+/-! ## Section 2: Named Coupled-Invariant Preservation Lemmas (Plan A) -/
 
-private theorem body5_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_5 q)
-    (hSafe : Spec.nodeReadSafety q) :
-    WellFormedV2 (prog 5) q ∧
-    CallSiteSafetyV2 (prog 5) Spec.safetyPre q ∧
-    ∃ sv : ScalarVal,
-      BehaviorV2 (prog 5) q (.returned ⟨.scalar sv, q.callerMem⟩) := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.nodeReadSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id], hSafe =>
-    rcases hSafe with ⟨nodes, limit, hInv, hIdLt⟩
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    have hBound64 := arena_offset_bound64 hCM hInv
-    rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-    cases hAid : ptr.allocId with
-    | none => rw [hAid] at hRest; exact False.elim hRest
-    | some aid =>
-      rw [hAid] at hRest
-      rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-      have hLenGe : ptr.offsetBytes.toNat + 16 * nodes ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-      have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-        refine ⟨hPos, hNodes, hLim, ?_⟩
-        rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-      have hEntryMem : entryMemoryForArgsV2 cm
-          ((Captured.body_5.locals.drop 1).take Captured.body_5.argumentCount)
-          [.tuple [.ptr ptr], .scalar id] = entryMemoryWithCaller cm :=
-        entryMemoryForArgsV2_of_arena_find (rest := [id]) hAid hFind
-      have hInit : initStateV2 (prog 5) ⟨[.tuple [.ptr ptr], .scalar id], cm⟩ =
-          .ok (stateV2 (frameV2 5 0 0 (initLocalsLoop Captured.body_5
-            [.tuple [.ptr ptr], .scalar id] 0 Captured.body_5.locals))
-            cm (entryMemoryWithCaller cm)) := by
-        have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 5, Captured.body_5⟩ rfl rfl hValid
-        rw [hEntryMem] at h; exact h
-      have hIdLt65 : id.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-      rcases eval_arena_idx (lane := 2) hIdW hIdS hIdWf hIdLt65 (by decide) with
-        ⟨hCast, hMul, hAdd, hChkU, hChkM, hChkS, hSumNat⟩
-      let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + 2)⟩
-      let pW : PtrVal := { ptr with offsetBytes := UInt64.ofNat (ptr.offsetBytes.toNat + sum.bits.toNat * 4) }
-      have hPWOff : pW.offsetBytes.toNat = ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * 2 := by
-        dsimp only [pW]; rw [hSumNat]
-        have hEq := toNat_uint64_ofNat_lt (n := ptr.offsetBytes.toNat + (id.bits.toNat * 4 + 2) * 4) (by omega)
-        omega
-      rcases arena_load_u32_ok (lane := 2) hInvM hIdLt (.inl rfl) with
-        ⟨aid', sv, hAid', _, _, _, _, hLoad, hChkSv⟩
-      have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-      subst aid'
-      have hLoadP : loadIndirectV2 (entryMemoryWithCaller cm) (.int .i32 false)
-          ⟨aid, pW.offsetBytes.toNat⟩ = .ok (some (.scalar sv)) := by
-        rw [hPWOff]; exact hLoad
-      have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-      have hTo : SafeTraceTo (prog 5) Spec.safetyPre
-          (stateV2 (frameV2 5 0 0 (initLocalsLoop Captured.body_5
-            [.tuple [.ptr ptr], .scalar id] 0 Captured.body_5.locals)) cm (entryMemoryWithCaller cm))
-          (stateV2 (frameV2 5 1 4
-            [.immediate (some (.scalar sv)), .immediate (some (.tuple [.ptr ptr])),
-             .immediate (some (.scalar id)), .dead, .dead, .dead, .dead, .dead, .dead])
-            cm (entryMemoryWithCaller cm)) := by
-        have hInitLoc : initLocalsLoop Captured.body_5
-            [.tuple [.ptr ptr], .scalar id] 0 Captured.body_5.locals =
-            [.immediate none, .immediate (some (.tuple [.ptr ptr])), .immediate (some (.scalar id)),
-             .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-        rw [hInitLoc]
-        s_live; s_live
-        s_copy (checkValV2_ptr_mut_u32 hPtrW)
-        s_live; s_live; s_live; s_live
-        s_copy (checkValV2_scalar_ok hIdW hIdS hIdWf)
-        s_cast hCast, hChkU
-        s_dead
-        s_binop hMul, hChkM
-        s_dead
-        s_binop hAdd, hChkS
-        s_dead
-        s_core (execCoreCall_ptrAdd_ok (w := .i32) (lay := ⟨4, 2⟩) rfl hAid hFind hLive
-            (by dsimp only; rw [hSumNat, hIsizeMax]; omega)
-            (by dsimp only; rw [hSumNat]; omega)), (checkValV2_ptr_mut_u32 hPtrW)
-        s_dead; s_dead
-        s_dload hAid, hLoadP, hChkSv
-        s_dead
-        exact .refl _
-      have hDone : evalStepV2 (prog 5)
-          (stateV2 (frameV2 5 1 4
-            [.immediate (some (.scalar sv)), .immediate (some (.tuple [.ptr ptr])),
-             .immediate (some (.scalar id)), .dead, .dead, .dead, .dead, .dead, .dead])
-            cm (entryMemoryWithCaller cm)) = .done (.returned ⟨.scalar sv, cm⟩) :=
-        evalStepV2_return_entry_ok hCM rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-      rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-        ⟨hWF, hBeh, hCS⟩
-      exact ⟨hWF, hCS, sv, hBeh⟩
+/-- Branch 1 (`x = y`): `step_same_node`'s two link writes preserve `CoupledInv` with `left - aw`. -/
+theorem coupled_preserve_same_node {a0 a1 a2 : List Allocation} {a v : PtrVal}
+    {nodes len limit stop x aw bw wx wy m left : Nat}
+    (hC : Spec.CoupledInv ⟨a0⟩ a v nodes len limit stop x x aw bw wx wy m left)
+    (hLeftPos : 0 < left)
+    (hInv2 : Spec.NarrowArenaInv ⟨a2⟩ a nodes limit)
+    (hUp1 : ArenaLinkUpdated a0 a1 a (Spec.arenaReadLink a0 a x 0 0) 0 1 0)
+    (hUp2 : ArenaLinkUpdated a1 a2 a (Spec.arenaReadLink a0 a x 1 0) 1 1 0)
+    (hPxLt : Spec.arenaReadLink a0 a x 0 0 < nodes)
+    (hPyLt : Spec.arenaReadLink a0 a x 1 0 < nodes) :
+    let px := Spec.arenaReadLink a0 a x 0 0
+    let py := Spec.arenaReadLink a0 a x 1 0
+    Spec.CoupledInv ⟨a2⟩ a v nodes len limit stop px py
+      (Spec.arenaReadWidth a2 a px) (Spec.arenaReadWidth a2 a py)
+      (Spec.arenaReadWord a2 a px) (Spec.arenaReadWord a2 a py) m (left - aw) := by
+  rcases hC with ⟨hDisj, hLimLt, _, hT0, hAW0, _, _, _, _, hEL0⟩
+  have hT2 := arenaLinkUpdated_preserves_TapeInv hDisj hUp2
+    (arenaLinkUpdated_preserves_TapeInv hDisj hUp1 hT0)
+  have hAW2 := arenaLinkUpdated_preserves_ArenaWordsValid hDisj hUp2
+    (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hUp1 hAW0)
+  have hEL2 := elimLists_preserve_same_node hEL0 hLeftPos hUp1 hUp2
+  exact ⟨hDisj, hLimLt, hInv2, hT2, hAW2, hAW2 _ hPxLt, hAW2 _ hPyLt, hPxLt, hPyLt, hEL2⟩
 
-private theorem body7_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_7 q)
-    (hSafe : Spec.nodeReadSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id] =>
-      WellFormedV2 (prog 7) q ∧
-      CallSiteSafetyV2 (prog 7) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes →
-        ∃ sv : ScalarVal,
-          Nat.mod sv.bits.toNat Spec.flatSpace ≤ limit ∧
-          BehaviorV2 (prog 7) q (.returned ⟨.scalar sv, q.callerMem⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.nodeReadSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes →
-        ∃ sv : ScalarVal,
-          Nat.mod sv.bits.toNat Spec.flatSpace ≤ limit ∧
-          WellFormedV2 (prog 7) ⟨[.tuple [.ptr ptr], .scalar id], cm⟩ ∧
-          BehaviorV2 (prog 7) ⟨[.tuple [.ptr ptr], .scalar id], cm⟩ (.returned ⟨.scalar sv, cm⟩) ∧
-          CallSiteSafetyV2 (prog 7) Spec.safetyPre ⟨[.tuple [.ptr ptr], .scalar id], cm⟩ := by
-      intro nodes limit hInv hIdLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hLenGe : ptr.offsetBytes.toNat + 16 * nodes ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_7.locals.drop 1).take Captured.body_7.argumentCount)
-            [.tuple [.ptr ptr], .scalar id] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id]) hAid hFind
-        have hInit : initStateV2 (prog 7) ⟨[.tuple [.ptr ptr], .scalar id], cm⟩ =
-            .ok (stateV2 (frameV2 7 0 0 (initLocalsLoop Captured.body_7
-              [.tuple [.ptr ptr], .scalar id] 0 Captured.body_7.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 7, Captured.body_7⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        have hIdLt65 : id.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-        rcases eval_arena_idx (lane := 3) hIdW hIdS hIdWf hIdLt65 (by decide) with
-          ⟨hCast, hMul, hAdd, hChkU, hChkM, hChkS, hSumNat⟩
-        let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + 3)⟩
-        let pW : PtrVal := { ptr with offsetBytes := UInt64.ofNat (ptr.offsetBytes.toNat + sum.bits.toNat * 4) }
-        have hPWOff : pW.offsetBytes.toNat = ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * 3 := by
-          dsimp only [pW]; rw [hSumNat]
-          have hEq := toNat_uint64_ofNat_lt (n := ptr.offsetBytes.toNat + (id.bits.toNat * 4 + 3) * 4) (by omega)
-          omega
-        rcases arena_load_u32_ok (lane := 3) hInvM hIdLt (.inr rfl) with
-          ⟨aid', sv, hAid', _, _, _, hModLe, hLoad, hChkSv⟩
-        have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-        subst aid'
-        have hLoadP : loadIndirectV2 (entryMemoryWithCaller cm) (.int .i32 false)
-            ⟨aid, pW.offsetBytes.toNat⟩ = .ok (some (.scalar sv)) := by
-          rw [hPWOff]; exact hLoad
-        have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-        have hTo : SafeTraceTo (prog 7) Spec.safetyPre
-            (stateV2 (frameV2 7 0 0 (initLocalsLoop Captured.body_7
-              [.tuple [.ptr ptr], .scalar id] 0 Captured.body_7.locals)) cm (entryMemoryWithCaller cm))
-            (stateV2 (frameV2 7 1 4
-              [.immediate (some (.scalar sv)), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .dead, .dead, .dead, .dead, .dead, .dead])
-              cm (entryMemoryWithCaller cm)) := by
-          have hInitLoc : initLocalsLoop Captured.body_7
-              [.tuple [.ptr ptr], .scalar id] 0 Captured.body_7.locals =
-              [.immediate none, .immediate (some (.tuple [.ptr ptr])), .immediate (some (.scalar id)),
-               .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-          rw [hInitLoc]
-          s_live; s_live
-          s_copy (checkValV2_ptr_mut_u32 hPtrW)
-          s_live; s_live; s_live; s_live
-          s_copy (checkValV2_scalar_ok hIdW hIdS hIdWf)
-          s_cast hCast, hChkU
-          s_dead
-          s_binop hMul, hChkM
-          s_dead
-          s_binop hAdd, hChkS
-          s_dead
-          s_core (execCoreCall_ptrAdd_ok (w := .i32) (lay := ⟨4, 2⟩) rfl hAid hFind hLive
-              (by dsimp only; rw [hSumNat, hIsizeMax]; omega)
-              (by dsimp only; rw [hSumNat]; omega)), (checkValV2_ptr_mut_u32 hPtrW)
-          s_dead; s_dead
-          s_dload hAid, hLoadP, hChkSv
-          s_dead
-          exact .refl _
-        have hDone : evalStepV2 (prog 7)
-            (stateV2 (frameV2 7 1 4
-              [.immediate (some (.scalar sv)), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .dead, .dead, .dead, .dead, .dead, .dead])
-              cm (entryMemoryWithCaller cm)) = .done (.returned ⟨.scalar sv, cm⟩) :=
-          evalStepV2_return_entry_ok hCM rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
-        rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-          ⟨hWF, hBeh, hCS⟩
-        exact ⟨sv, hModLe rfl, hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId =>
-      let ⟨sv, hMod, _, hBeh, _⟩ := hRun nodes limit hInv hId
-      ⟨sv, hMod, hBeh⟩⟩
+/-- Framing `CoupledInv` across `join_word` (which writes only to `v[stop..]`). -/
+theorem coupled_frame_join_word {a0 a1 : List Allocation} {a v : PtrVal}
+    {nodes len limit stop stop' x y aw bw wx wy word m left : Nat}
+    (hC : Spec.CoupledInv ⟨a0⟩ a v nodes len limit stop x y aw bw wx wy m left)
+    (hLe : stop ≤ stop')
+    (hT1 : Spec.TapeInv ⟨a1⟩ v len limit stop')
+    (hFrame : Spec.TapeOnlyAfterStop a0 a1 v stop)
+    (hWord : Spec.WordInTape a1 v limit stop' word) :
+    Spec.CoupledInv ⟨a1⟩ a v nodes len limit stop' x y aw bw wx wy m left ∧
+    Spec.WordInTape a1 v limit stop' word := by
+  rcases hC with ⟨hDisj, hLimLt, hA0, hT0, hAW0, hWx0, hWy0, hXLt, hYLt, hEL0⟩
+  exact ⟨⟨hDisj, hLimLt,
+    tapeOnlyAfterStop_preserves_NarrowArenaInv hDisj hFrame hA0,
+    hT1,
+    tapeOnlyAfterStop_preserves_ArenaWordsValid hDisj hT0 hT1 hLe hFrame hAW0,
+    tapeOnlyAfterStop_preserves_WordInTape hT0 hT1 hLe hFrame hWx0,
+    tapeOnlyAfterStop_preserves_WordInTape hT0 hT1 hLe hFrame hWy0,
+    hXLt, hYLt,
+    tapeOnlyAfterStop_preserves_ElimListsInv hDisj hFrame hEL0⟩, hWord⟩
 
-/-! ## Bodies 6 & 8: `NarrowArena::set_width` and `NarrowArena::set_word` -/
+/-- Branch 2 (`x ≠ y`, `aw < bw`): `step_aw_lt_bw` preserves `CoupledInv` with `left - aw`. -/
+theorem coupled_preserve_aw_lt_bw {a0 a1 a2 a3 a4 a5 a6 a7 : List Allocation} {a v : PtrVal}
+    {nodes len limit stop x y aw bw wx wy word m left : Nat}
+    (hC : Spec.CoupledInv ⟨a0⟩ a v nodes len limit stop x y aw bw wx wy m left)
+    (hWord : Spec.WordInTape a0 v limit stop word)
+    (hLeftPos : 0 < left) (hNe : x ≠ y) (hLt : aw < bw)
+    (hInv7 : Spec.NarrowArenaInv ⟨a7⟩ a nodes limit)
+    (hPxLt : Spec.arenaReadLink a0 a x 0 0 < nodes)
+    (hW0 : ArenaLinkUpdated a0 a1 a (Spec.arenaReadLink a0 a x 0 0) 0 1 0)
+    (hW1 : ArenaLinkUpdated a1 a2 a x 0 0 y)
+    (hW2 : ArenaLinkUpdated a2 a3 a x 0 1 (Spec.arenaReadLink a1 a y 0 1))
+    (hW3 : ArenaLinkUpdated a3 a4 a y 0 1 x)
+    (hW4 : (Spec.arenaReadLink a1 a y 0 1 = 0 ∧ a5 = a4) ∨
+           (Spec.arenaReadLink a1 a y 0 1 ≠ 0 ∧ ArenaLinkUpdated a4 a5 a (Spec.arenaReadLink a1 a y 0 1) 0 0 x))
+    (hW5 : ArenaU32Updated a5 a6 a x 2 aw)
+    (hW6 : ArenaU32Updated a6 a7 a x 3 word) :
+    let px := Spec.arenaReadLink a0 a x 0 0
+    let ny := Spec.arenaReadLink a1 a y 0 1
+    let nx := if ny = 0 then x else px
+    let naw := if ny = 0 then aw else Spec.arenaReadWidth a7 a px
+    let nwx := if ny = 0 then word else Spec.arenaReadWord a7 a px
+    Spec.CoupledInv ⟨a7⟩ a v nodes len limit stop nx y naw (bw - aw) nwx wy m (left - aw) := by
+  rcases hC with ⟨hDisj, hLimLt, _, hT0, hAW0, _, hWy0, hXLt, hYLt, hEL0⟩
+  have hT4 := arenaLinkUpdated_preserves_TapeInv hDisj hW3
+    (arenaLinkUpdated_preserves_TapeInv hDisj hW2
+      (arenaLinkUpdated_preserves_TapeInv hDisj hW1
+        (arenaLinkUpdated_preserves_TapeInv hDisj hW0 hT0)))
+  have hAW4 := arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW3
+    (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW2
+      (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW1
+        (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW0 hAW0)))
+  have hWrd4 := arenaLinkUpdated_preserves_WordInTape hDisj hW3
+    (arenaLinkUpdated_preserves_WordInTape hDisj hW2
+      (arenaLinkUpdated_preserves_WordInTape hDisj hW1
+        (arenaLinkUpdated_preserves_WordInTape hDisj hW0 hWord)))
+  have hWy4 := arenaLinkUpdated_preserves_WordInTape hDisj hW3
+    (arenaLinkUpdated_preserves_WordInTape hDisj hW2
+      (arenaLinkUpdated_preserves_WordInTape hDisj hW1
+        (arenaLinkUpdated_preserves_WordInTape hDisj hW0 hWy0)))
+  have ⟨hT5, hAW5, hWrd5, hWy5⟩ :
+      Spec.TapeInv ⟨a5⟩ v len limit stop ∧ Spec.ArenaWordsValid a5 a v nodes limit stop ∧
+      Spec.WordInTape a5 v limit stop word ∧ Spec.WordInTape a5 v limit stop wy := by
+    rcases hW4 with ⟨_, rfl⟩ | ⟨_, hUp⟩
+    · exact ⟨hT4, hAW4, hWrd4, hWy4⟩
+    · exact ⟨arenaLinkUpdated_preserves_TapeInv hDisj hUp hT4,
+             arenaLinkUpdated_preserves_ArenaWordsValid hDisj hUp hAW4,
+             arenaLinkUpdated_preserves_WordInTape hDisj hUp hWrd4,
+             arenaLinkUpdated_preserves_WordInTape hDisj hUp hWy4⟩
+  have hT7 := arenaU32Updated_preserves_TapeInv hDisj hW6
+    (arenaU32Updated_preserves_TapeInv hDisj hW5 hT5)
+  have hWrd6 := arenaU32Updated_preserves_WordInTape hDisj hW5 hWrd5
+  have hAW7 := arenaU32Updated_word_preserves_ArenaWordsValid hDisj hW6 hWrd6
+    (arenaU32Updated_width_preserves_ArenaWordsValid hDisj hW5 hAW5)
+  have hWrd7 := arenaU32Updated_preserves_WordInTape hDisj hW6 hWrd6
+  have hWy7 := arenaU32Updated_preserves_WordInTape hDisj hW6
+    (arenaU32Updated_preserves_WordInTape hDisj hW5 hWy5)
+  have hEL7 := elimLists_preserve_aw_lt_bw hEL0 hLeftPos hNe hLt hW0 hW1 hW2 hW3 hW4 hW5 hW6
+  dsimp only
+  refine ⟨hDisj, hLimLt, hInv7, hT7, hAW7, ?_, hWy7, ?_, hYLt, hEL7⟩
+  · split
+    · exact hWrd7
+    · exact hAW7 _ hPxLt
+  · split
+    · exact hXLt
+    · exact hPxLt
 
-/-- Stack-polymorphic execution of `body_6` (`NarrowArena::set_width`), reused by `body_10`. -/
-private theorem set_width_exec {entryId : DefId} {callers : List FrameState}
-    {cm : CallerMemory} {m : MemoryState}
-    {ptr : PtrVal} {id v : ScalarVal} {nodes limit : Nat}
-    {retDst? : Option Place} {retTarget? : Option BasicBlockId}
-    (hPtrW : ptr.width = .isize)
-    (hIdW : id.width = .i32) (hIdS : id.signed = false) (hIdWf : id.wf = true)
-    (hVW : v.width = .i32) (hVS : v.signed = false) (hVWf : v.wf = true)
-    (hBound64 : ptr.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
-    (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
-    (hIdLt : id.bits.toNat < nodes) :
-    ∃ (m' : MemoryState) (retLocals : List LocalSlot),
-      Trusted.MirSemantics.getElem? retLocals 0 = some (.immediate (some .unit)) ∧
-      deallocateFrameLocalsV2 m' retLocals = .ok m' ∧
-      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
-      SafeTraceTo (prog entryId) Spec.safetyPre
-        (stackStateV2
-          ({ frameV2 6 0 0 (initLocalsLoop Captured.body_6
-              [.tuple [.ptr ptr], .scalar id, .scalar v] 0 Captured.body_6.locals) with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m)
-        (stackStateV2
-          ({ frameV2 6 1 6 retLocals with
-             retDst? := retDst?, retTarget? := retTarget? } :: callers) cm m') := by
-  have hInvCopy := hInv
-  rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-  cases hAid : ptr.allocId with
-  | none => rw [hAid] at hRest; exact False.elim hRest
-  | some aid =>
-    rw [hAid] at hRest
-    rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, _, _, _, _⟩
-    have hLenGe : ptr.offsetBytes.toNat + 16 * nodes ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-    have hIdLt65 : id.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-    rcases eval_arena_idx (lane := 2) hIdW hIdS hIdWf hIdLt65 (by decide) with
-      ⟨hCast, hMul, hAdd, hChkU, hChkM, hChkS, hSumNat⟩
-    let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + 2)⟩
-    let pW : PtrVal := { ptr with offsetBytes := UInt64.ofNat (ptr.offsetBytes.toNat + sum.bits.toNat * 4) }
-    have hPWOff : pW.offsetBytes.toNat = ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * 2 := by
-      dsimp only [pW]; rw [hSumNat]
-      have hEq := toNat_uint64_ofNat_lt (n := ptr.offsetBytes.toNat + (id.bits.toNat * 4 + 2) * 4) (by omega)
-      omega
-    rcases arena_store_u32_preserves (lane := 2) hInvCopy hIdLt (.inl rfl)
-        hVW hVS hVWf (fun h => by cases h) with ⟨aid', m', hAid', hStore, hAllocIds, hInv'⟩
-    have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-    subst aid'
-    have hStoreP : storeIndirectV2 m (.int .i32 false) ⟨aid, pW.offsetBytes.toNat⟩ (.scalar v) = .ok m' := by
-      rw [hPWOff]; exact hStore
-    have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-    refine ⟨m',
-      [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-       .immediate (some (.scalar id)), .immediate (some (.scalar v)),
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead],
-      rfl, rfl, hAllocIds, hInv', ?_⟩
-    have hInitLoc : initLocalsLoop Captured.body_6
-        [.tuple [.ptr ptr], .scalar id, .scalar v] 0 Captured.body_6.locals =
-        [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-         .immediate (some (.scalar id)), .immediate (some (.scalar v)),
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-    rw [hInitLoc]
-    s_live; s_copy (checkValV2_scalar_ok hVW hVS hVWf)
-    s_live; s_live
-    s_copy (checkValV2_ptr_mut_u32 hPtrW)
-    s_live; s_live; s_live; s_live
-    s_copy (checkValV2_scalar_ok hIdW hIdS hIdWf)
-    s_cast hCast, hChkU
-    s_dead
-    s_binop hMul, hChkM
-    s_dead
-    s_binop hAdd, hChkS
-    s_dead
-    s_core (execCoreCall_ptrAdd_ok (w := .i32) (lay := ⟨4, 2⟩) rfl hAid hFind hLive
-        (by dsimp only; rw [hSumNat, hIsizeMax]; omega)
-        (by dsimp only; rw [hSumNat]; omega)), (checkValV2_ptr_mut_u32 hPtrW)
-    s_dead; s_dead
-    apply step_deref_store (lay := ⟨4, 2⟩) (pv := pW) (aid := aid) (a := a)
-      rfl rfl rfl rfl rfl rfl rfl rfl
-      (checkValV2_scalar_ok hVW hVS hVWf) hAid hFind hLive hMut hStoreP rfl
-    s_dead; s_dead
-    s_copy rfl
-    exact .refl _
+/-- Branch 3 (`x ≠ y`, `bw < aw`): `step_aw_gt_bw` preserves `CoupledInv` with `left - bw`. -/
+theorem coupled_preserve_aw_gt_bw {a0 a1 a2 a3 a4 a5 a6 a7 : List Allocation} {a v : PtrVal}
+    {nodes len limit stop x y aw bw wx wy word m left : Nat}
+    (hC : Spec.CoupledInv ⟨a0⟩ a v nodes len limit stop x y aw bw wx wy m left)
+    (hWord : Spec.WordInTape a0 v limit stop word)
+    (hLeftPos : 0 < left) (hNe : x ≠ y) (hGt : bw < aw)
+    (hInv7 : Spec.NarrowArenaInv ⟨a7⟩ a nodes limit)
+    (hPyLt : Spec.arenaReadLink a0 a y 1 0 < nodes)
+    (hW0 : ArenaLinkUpdated a0 a1 a (Spec.arenaReadLink a0 a y 1 0) 1 1 0)
+    (hW1 : ArenaLinkUpdated a1 a2 a y 1 0 x)
+    (hW2 : ArenaLinkUpdated a2 a3 a y 1 1 (Spec.arenaReadLink a1 a x 1 1))
+    (hW3 : ArenaLinkUpdated a3 a4 a x 1 1 y)
+    (hW4 : (Spec.arenaReadLink a1 a x 1 1 = 0 ∧ a5 = a4) ∨
+           (Spec.arenaReadLink a1 a x 1 1 ≠ 0 ∧ ArenaLinkUpdated a4 a5 a (Spec.arenaReadLink a1 a x 1 1) 1 0 y))
+    (hW5 : ArenaU32Updated a5 a6 a y 2 bw)
+    (hW6 : ArenaU32Updated a6 a7 a y 3 word) :
+    let py := Spec.arenaReadLink a0 a y 1 0
+    let nx := Spec.arenaReadLink a1 a x 1 1
+    let ny := if nx = 0 then y else py
+    let nbw := if nx = 0 then bw else Spec.arenaReadWidth a7 a py
+    let nwy := if nx = 0 then word else Spec.arenaReadWord a7 a py
+    Spec.CoupledInv ⟨a7⟩ a v nodes len limit stop x ny (aw - bw) nbw wx nwy m (left - bw) := by
+  rcases hC with ⟨hDisj, hLimLt, _, hT0, hAW0, hWx0, _, hXLt, hYLt, hEL0⟩
+  have hT4 := arenaLinkUpdated_preserves_TapeInv hDisj hW3
+    (arenaLinkUpdated_preserves_TapeInv hDisj hW2
+      (arenaLinkUpdated_preserves_TapeInv hDisj hW1
+        (arenaLinkUpdated_preserves_TapeInv hDisj hW0 hT0)))
+  have hAW4 := arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW3
+    (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW2
+      (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW1
+        (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW0 hAW0)))
+  have hWrd4 := arenaLinkUpdated_preserves_WordInTape hDisj hW3
+    (arenaLinkUpdated_preserves_WordInTape hDisj hW2
+      (arenaLinkUpdated_preserves_WordInTape hDisj hW1
+        (arenaLinkUpdated_preserves_WordInTape hDisj hW0 hWord)))
+  have hWx4 := arenaLinkUpdated_preserves_WordInTape hDisj hW3
+    (arenaLinkUpdated_preserves_WordInTape hDisj hW2
+      (arenaLinkUpdated_preserves_WordInTape hDisj hW1
+        (arenaLinkUpdated_preserves_WordInTape hDisj hW0 hWx0)))
+  have ⟨hT5, hAW5, hWrd5, hWx5⟩ :
+      Spec.TapeInv ⟨a5⟩ v len limit stop ∧ Spec.ArenaWordsValid a5 a v nodes limit stop ∧
+      Spec.WordInTape a5 v limit stop word ∧ Spec.WordInTape a5 v limit stop wx := by
+    rcases hW4 with ⟨_, rfl⟩ | ⟨_, hUp⟩
+    · exact ⟨hT4, hAW4, hWrd4, hWx4⟩
+    · exact ⟨arenaLinkUpdated_preserves_TapeInv hDisj hUp hT4,
+             arenaLinkUpdated_preserves_ArenaWordsValid hDisj hUp hAW4,
+             arenaLinkUpdated_preserves_WordInTape hDisj hUp hWrd4,
+             arenaLinkUpdated_preserves_WordInTape hDisj hUp hWx4⟩
+  have hT7 := arenaU32Updated_preserves_TapeInv hDisj hW6
+    (arenaU32Updated_preserves_TapeInv hDisj hW5 hT5)
+  have hWrd6 := arenaU32Updated_preserves_WordInTape hDisj hW5 hWrd5
+  have hAW7 := arenaU32Updated_word_preserves_ArenaWordsValid hDisj hW6 hWrd6
+    (arenaU32Updated_width_preserves_ArenaWordsValid hDisj hW5 hAW5)
+  have hWrd7 := arenaU32Updated_preserves_WordInTape hDisj hW6 hWrd6
+  have hWx7 := arenaU32Updated_preserves_WordInTape hDisj hW6
+    (arenaU32Updated_preserves_WordInTape hDisj hW5 hWx5)
+  have hEL7 := elimLists_preserve_aw_gt_bw hEL0 hLeftPos hNe hGt hW0 hW1 hW2 hW3 hW4 hW5 hW6
+  dsimp only
+  refine ⟨hDisj, hLimLt, hInv7, hT7, hAW7, hWx7, ?_, hXLt, ?_, hEL7⟩
+  · split
+    · exact hWrd7
+    · exact hAW7 _ hPyLt
+  · split
+    · exact hYLt
+    · exact hPyLt
 
-private theorem body6_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_6 q)
-    (hSafe : Spec.setWidthSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar _] =>
-      WellFormedV2 (prog 6) q ∧
-      CallSiteSafetyV2 (prog 6) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          BehaviorV2 (prog 6) q (.returned ⟨.unit, cm'⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.setWidthSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar v], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hVW, hVS, hVWf⟩
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          WellFormedV2 (prog 6) ⟨[.tuple [.ptr ptr], .scalar id, .scalar v], cm⟩ ∧
-          BehaviorV2 (prog 6) ⟨[.tuple [.ptr ptr], .scalar id, .scalar v], cm⟩ (.returned ⟨.unit, cm'⟩) ∧
-          CallSiteSafetyV2 (prog 6) Spec.safetyPre ⟨[.tuple [.ptr ptr], .scalar id, .scalar v], cm⟩ := by
-      intro nodes limit hInv hIdLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_6.locals.drop 1).take Captured.body_6.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar v] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, v]) hAid hFind
-        have hInit : initStateV2 (prog 6) ⟨[.tuple [.ptr ptr], .scalar id, .scalar v], cm⟩ =
-            .ok (stateV2 (frameV2 6 0 0 (initLocalsLoop Captured.body_6
-              [.tuple [.ptr ptr], .scalar id, .scalar v] 0 Captured.body_6.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 6, Captured.body_6⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        rcases set_width_exec (entryId := 6) (callers := []) (cm := cm) (m := entryMemoryWithCaller cm)
-            (retDst? := none) (retTarget? := none)
-            hPtrW hIdW hIdS hIdWf hVW hVS hVWf hBound64 hInvM hIdLt with
-          ⟨m', retLoc, hRetSlot, _, hAllocIds, hInv', hTo⟩
-        have hDone : evalStepV2 (prog 6) (stateV2 (frameV2 6 1 6 retLoc) cm m') =
-            .done (.returned ⟨.unit, extractCallerMemory cm m'⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl hRetSlot rfl rfl rfl rfl hAllocIds rfl
-        rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-          ⟨hWF, hBeh, hCS⟩
-        exact ⟨extractCallerMemory cm m', narrowArenaInv_extractCaller hInvOrig hInv', hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId =>
-      let ⟨cm', hInv', _, hBeh, _⟩ := hRun nodes limit hInv hId
-      ⟨cm', hInv', hBeh⟩⟩
+/-- Branch 4 (`x ≠ y`, `aw = bw`): `step_aw_eq_bw` preserves `CoupledInv` with `left - aw`. -/
+theorem coupled_preserve_aw_eq_bw {a0 a1 a2 a3 a4 a5 a6 a7 a8 : List Allocation} {a v : PtrVal}
+    {nodes len limit stop x y aw bw wx wy word m left : Nat}
+    (hC : Spec.CoupledInv ⟨a0⟩ a v nodes len limit stop x y aw bw wx wy m left)
+    (hWord : Spec.WordInTape a0 v limit stop word)
+    (hLeftPos : 0 < left) (hNe : x ≠ y) (hEq : aw = bw)
+    (hInv8 : Spec.NarrowArenaInv ⟨a8⟩ a nodes limit)
+    (hPxLt : Spec.arenaReadLink a0 a x 0 0 < nodes)
+    (hPy1Lt : Spec.arenaReadLink a5 a y 1 0 < nodes)
+    (hW0 : ArenaLinkUpdated a0 a1 a (Spec.arenaReadLink a0 a x 0 0) 0 1 0)
+    (hW1 : ArenaLinkUpdated a1 a2 a x 0 0 (Spec.arenaReadLink a1 a y 0 0))
+    (hW2 : ArenaLinkUpdated a2 a3 a x 0 1 (Spec.arenaReadLink a1 a y 0 1))
+    (hW3 : ArenaLinkUpdated a3 a4 a (Spec.arenaReadLink a1 a y 0 0) 0 1 x)
+    (hW4 : (Spec.arenaReadLink a1 a y 0 1 = 0 ∧ a5 = a4) ∨
+           (Spec.arenaReadLink a1 a y 0 1 ≠ 0 ∧ ArenaLinkUpdated a4 a5 a (Spec.arenaReadLink a1 a y 0 1) 0 0 x))
+    (hW5 : ArenaLinkUpdated a5 a6 a (Spec.arenaReadLink a5 a y 1 0) 1 1 0)
+    (hW6 : ArenaU32Updated a6 a7 a x 2 aw)
+    (hW7 : ArenaU32Updated a7 a8 a x 3 word) :
+    let px := Spec.arenaReadLink a0 a x 0 0
+    let ny0 := Spec.arenaReadLink a1 a y 0 1
+    let py1 := Spec.arenaReadLink a5 a y 1 0
+    let nx := if ny0 = 0 then x else px
+    let naw := if ny0 = 0 then aw else Spec.arenaReadWidth a8 a px
+    let nbw := Spec.arenaReadWidth a8 a py1
+    let nwx := if ny0 = 0 then word else Spec.arenaReadWord a8 a px
+    let nwy := Spec.arenaReadWord a8 a py1
+    Spec.CoupledInv ⟨a8⟩ a v nodes len limit stop nx py1 naw nbw nwx nwy m (left - aw) := by
+  rcases hC with ⟨hDisj, hLimLt, _, hT0, hAW0, _, _, hXLt, _, hEL0⟩
+  have hT4 := arenaLinkUpdated_preserves_TapeInv hDisj hW3
+    (arenaLinkUpdated_preserves_TapeInv hDisj hW2
+      (arenaLinkUpdated_preserves_TapeInv hDisj hW1
+        (arenaLinkUpdated_preserves_TapeInv hDisj hW0 hT0)))
+  have hAW4 := arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW3
+    (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW2
+      (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW1
+        (arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW0 hAW0)))
+  have hWrd4 := arenaLinkUpdated_preserves_WordInTape hDisj hW3
+    (arenaLinkUpdated_preserves_WordInTape hDisj hW2
+      (arenaLinkUpdated_preserves_WordInTape hDisj hW1
+        (arenaLinkUpdated_preserves_WordInTape hDisj hW0 hWord)))
+  have ⟨hT5, hAW5, hWrd5⟩ :
+      Spec.TapeInv ⟨a5⟩ v len limit stop ∧ Spec.ArenaWordsValid a5 a v nodes limit stop ∧
+      Spec.WordInTape a5 v limit stop word := by
+    rcases hW4 with ⟨_, rfl⟩ | ⟨_, hUp⟩
+    · exact ⟨hT4, hAW4, hWrd4⟩
+    · exact ⟨arenaLinkUpdated_preserves_TapeInv hDisj hUp hT4,
+             arenaLinkUpdated_preserves_ArenaWordsValid hDisj hUp hAW4,
+             arenaLinkUpdated_preserves_WordInTape hDisj hUp hWrd4⟩
+  have hT6 := arenaLinkUpdated_preserves_TapeInv hDisj hW5 hT5
+  have hAW6 := arenaLinkUpdated_preserves_ArenaWordsValid hDisj hW5 hAW5
+  have hWrd6 := arenaLinkUpdated_preserves_WordInTape hDisj hW5 hWrd5
+  have hT8 := arenaU32Updated_preserves_TapeInv hDisj hW7
+    (arenaU32Updated_preserves_TapeInv hDisj hW6 hT6)
+  have hWrd7 := arenaU32Updated_preserves_WordInTape hDisj hW6 hWrd6
+  have hAW8 := arenaU32Updated_word_preserves_ArenaWordsValid hDisj hW7 hWrd7
+    (arenaU32Updated_width_preserves_ArenaWordsValid hDisj hW6 hAW6)
+  have hWrd8 := arenaU32Updated_preserves_WordInTape hDisj hW7 hWrd7
+  have hEL8 := elimLists_preserve_aw_eq_bw hEL0 hLeftPos hNe hEq hW0 hW1 hW2 hW3 hW4 hW5 hW6 hW7
+  dsimp only
+  refine ⟨hDisj, hLimLt, hInv8, hT8, hAW8, ?_, hAW8 _ hPy1Lt, ?_, hPy1Lt, hEL8⟩
+  · split
+    · exact hWrd8
+    · exact hAW8 _ hPxLt
+  · split
+    · exact hXLt
+    · exact hPxLt
 
-private theorem body8_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_8 q)
-    (hSafe : Spec.setWordSafety q) :
-    match q.args with
-    | [.tuple [.ptr ptr], .scalar id, .scalar w] =>
-      WellFormedV2 (prog 8) q ∧
-      CallSiteSafetyV2 (prog 8) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        id.bits.toNat < nodes →
-        Nat.mod w.bits.toNat Spec.flatSpace ≤ limit →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          BehaviorV2 (prog 8) q (.returned ⟨.unit, cm'⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.setWordSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar id, .scalar w], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hIdW, hIdS, hIdWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hWW, hWS, hWWf⟩
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        id.bits.toNat < nodes →
-        Nat.mod w.bits.toNat Spec.flatSpace ≤ limit →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          WellFormedV2 (prog 8) ⟨[.tuple [.ptr ptr], .scalar id, .scalar w], cm⟩ ∧
-          BehaviorV2 (prog 8) ⟨[.tuple [.ptr ptr], .scalar id, .scalar w], cm⟩ (.returned ⟨.unit, cm'⟩) ∧
-          CallSiteSafetyV2 (prog 8) Spec.safetyPre ⟨[.tuple [.ptr ptr], .scalar id, .scalar w], cm⟩ := by
-      intro nodes limit hInv hIdLt hWMod
-      have hBound64 := arena_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hLenGe : ptr.offsetBytes.toNat + 16 * nodes ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_8.locals.drop 1).take Captured.body_8.argumentCount)
-            [.tuple [.ptr ptr], .scalar id, .scalar w] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [id, w]) hAid hFind
-        have hInit : initStateV2 (prog 8) ⟨[.tuple [.ptr ptr], .scalar id, .scalar w], cm⟩ =
-            .ok (stateV2 (frameV2 8 0 0 (initLocalsLoop Captured.body_8
-              [.tuple [.ptr ptr], .scalar id, .scalar w] 0 Captured.body_8.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 8, Captured.body_8⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        have hIdLt65 : id.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
-        rcases eval_arena_idx (lane := 3) hIdW hIdS hIdWf hIdLt65 (by decide) with
-          ⟨hCast, hMul, hAdd, hChkU, hChkM, hChkS, hSumNat⟩
-        let sum : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (id.bits.toNat * 4 + 3)⟩
-        let pW : PtrVal := { ptr with offsetBytes := UInt64.ofNat (ptr.offsetBytes.toNat + sum.bits.toNat * 4) }
-        have hPWOff : pW.offsetBytes.toNat = ptr.offsetBytes.toNat + 16 * id.bits.toNat + 4 * 3 := by
-          dsimp only [pW]; rw [hSumNat]
-          have hEq := toNat_uint64_ofNat_lt (n := ptr.offsetBytes.toNat + (id.bits.toNat * 4 + 3) * 4) (by omega)
-          omega
-        rcases arena_store_u32_preserves (lane := 3) hInvM hIdLt (.inr rfl)
-            hWW hWS hWWf (fun _ => hWMod) with ⟨aid', m', hAid', hStore, hAllocIds, hInv'⟩
-        have hAidEq : aid' = aid := by rw [hAid] at hAid'; injection hAid' with h; exact h.symm
-        subst aid'
-        have hStoreP : storeIndirectV2 (entryMemoryWithCaller cm) (.int .i32 false)
-            ⟨aid, pW.offsetBytes.toNat⟩ (.scalar w) = .ok m' := by
-          rw [hPWOff]; exact hStore
-        have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-        have hTo : SafeTraceTo (prog 8) Spec.safetyPre
-            (stateV2 (frameV2 8 0 0 (initLocalsLoop Captured.body_8
-              [.tuple [.ptr ptr], .scalar id, .scalar w] 0 Captured.body_8.locals))
-              cm (entryMemoryWithCaller cm))
-            (stateV2 (frameV2 8 1 6
-              [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .immediate (some (.scalar w)),
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m') := by
-          have hInitLoc : initLocalsLoop Captured.body_8
-              [.tuple [.ptr ptr], .scalar id, .scalar w] 0 Captured.body_8.locals =
-              [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar id)), .immediate (some (.scalar w)),
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-          rw [hInitLoc]
-          s_live; s_copy (checkValV2_scalar_ok hWW hWS hWWf)
-          s_live; s_live
-          s_copy (checkValV2_ptr_mut_u32 hPtrW)
-          s_live; s_live; s_live; s_live
-          s_copy (checkValV2_scalar_ok hIdW hIdS hIdWf)
-          s_cast hCast, hChkU
-          s_dead
-          s_binop hMul, hChkM
-          s_dead
-          s_binop hAdd, hChkS
-          s_dead
-          s_core (execCoreCall_ptrAdd_ok (w := .i32) (lay := ⟨4, 2⟩) rfl hAid hFind hLive
-              (by dsimp only; rw [hSumNat, hIsizeMax]; omega)
-              (by dsimp only; rw [hSumNat]; omega)), (checkValV2_ptr_mut_u32 hPtrW)
-          s_dead; s_dead
-          apply step_deref_store (lay := ⟨4, 2⟩) (pv := pW) (aid := aid) (a := a)
-            rfl rfl rfl rfl rfl rfl rfl rfl
-            (checkValV2_scalar_ok hWW hWS hWWf) hAid hFind hLive hMut hStoreP rfl
-          s_dead; s_dead
-          s_copy rfl
-          exact .refl _
-        have hDone : evalStepV2 (prog 8) (stateV2 (frameV2 8 1 6
-            [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-             .immediate (some (.scalar id)), .immediate (some (.scalar w)),
-             .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m') =
-            .done (.returned ⟨.unit, extractCallerMemory cm m'⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hAllocIds rfl
-        rcases (hTo.to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
-          ⟨hWF, hBeh, hCS⟩
-        exact ⟨extractCallerMemory cm m', narrowArenaInv_extractCaller hInvOrig hInv', hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hId0, hW0⟩
-    rcases hRun nodes0 limit0 hInv0 hId0 hW0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hId hWMod =>
-      let ⟨cm', hInv', _, hBeh, _⟩ := hRun nodes limit hInv hId hWMod
-      ⟨cm', hInv', hBeh⟩⟩
+/-! ## Section 3: Factored MIR Execution of `body_17` (`eliminate_narrow_raw`) -/
 
-/-! ## Body 9: `inline_join` -/
+/-- Loop-body prefix `bb7 → bb15` (stmt 17, before `switchInt` on `x == y`):
+uses `elimLists_step_bounds` to prove `0 < w ∧ w ≤ left ∧ w - 1 < left` so the
+`w.wrapping_sub(1) >= left` break guard (`bb13 → bb14`) NEVER trips! -/
+theorem b17_iter_prefix {cm : CallerMemory} {m0 : MemoryState}
+    {a v : PtrVal} {limitSv stopSv leftSv takenSv x y aw bw wx wy : ScalarVal}
+    {nodes m : Nat}
+    (hLeftW : leftSv.width = .i32) (hLeftS : leftSv.signed = false) (hLeftWf : leftSv.wf = true)
+    (hTakW : takenSv.width = .isize) (hTakS : takenSv.signed = false) (hTakWf : takenSv.wf = true)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hBwW : bw.width = .i32) (hBwS : bw.signed = false) (hBwWf : bw.wf = true)
+    (hLeftPos : 0 < leftSv.bits.toNat)
+    (hEL : Spec.ElimListsInv m0.allocations a nodes x.bits.toNat y.bits.toNat
+      aw.bits.toNat bw.bits.toNat m leftSv.bits.toNat) :
+    ∃ (wSv left' taken' : ScalarVal),
+      wSv.width = .i32 ∧ wSv.signed = false ∧ wSv.wf = true ∧
+      wSv.bits.toNat = (if aw.bits.toNat < bw.bits.toNat then aw.bits.toNat else bw.bits.toNat) ∧
+      0 < wSv.bits.toNat ∧ wSv.bits.toNat ≤ leftSv.bits.toNat ∧
+      left'.width = .i32 ∧ left'.signed = false ∧ left'.wf = true ∧
+      left'.bits.toNat = leftSv.bits.toNat - wSv.bits.toNat ∧
+      left'.bits.toNat < leftSv.bits.toNat ∧
+      taken'.width = .isize ∧ taken'.signed = false ∧ taken'.wf = true ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+        (stateV2 (frameV2 17 15 17 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate (some .unit), .immediate (some (.bool (decide (x.bits.toNat = y.bits.toNat)))), .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0) := by
+  have hBnd := elimLists_step_bounds hEL hLeftPos
+  rcases hBnd with ⟨_, _, _, _, hAwPos, hAwLe, hBwPos, hBwLe, hWPos, hWLe, hWm1Lt⟩
+  have hChkLeft := checkValV2_scalar_ok hLeftW hLeftS hLeftWf
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
+  have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+  have hChkBw := checkValV2_scalar_ok hBwW hBwS hBwWf
+  have hNe0 : evalBinOp .ne (.scalar leftSv) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) = .ok (.bool true) := by
+    rw [evalBinOp_u32_ne_zero_sv hLeftW hLeftS hLeftWf]
+    have : decide (leftSv.bits.toNat ≠ 0) = true := decide_eq_true (by omega)
+    rw [this]
+  have hLtAB := evalBinOp_u32_lt_sv hAwW hAwS hAwWf hBwW hBwS hBwWf
+  have hEqXY := evalBinOp_u32_eq_sv hXW hXS hXWf hYW hYS hYWf
+  rcases evalBinOp_usize_add_1_sv hTakW hTakS hTakWf with ⟨taken', hTakW', hTakS', hTakWf', hOpTak⟩
+  have hChkTak' := checkValV2_scalar_ok hTakW' hTakS' hTakWf'
+  let wSv : ScalarVal := if aw.bits.toNat < bw.bits.toNat then aw else bw
+  have hWW : wSv.width = .i32 := by dsimp only [wSv]; split <;> assumption
+  have hWS : wSv.signed = false := by dsimp only [wSv]; split <;> assumption
+  have hWWf : wSv.wf = true := by dsimp only [wSv]; split <;> assumption
+  have hWNat : wSv.bits.toNat = (if aw.bits.toNat < bw.bits.toNat then aw.bits.toNat else bw.bits.toNat) := by
+    dsimp only [wSv]; split <;> rfl
+  have hChkW := checkValV2_scalar_ok hWW hWS hWWf
+  have hWPos' : 0 < wSv.bits.toNat := by rw [hWNat]; exact hWPos
+  have hWLe' : wSv.bits.toNat ≤ leftSv.bits.toNat := by rw [hWNat]; exact hWLe
+  have hWm1Lt' : wSv.bits.toNat - 1 < leftSv.bits.toNat := by rw [hWNat]; exact hWm1Lt
+  -- bb7 -> bb12 (computes w = min(aw, bw) into _29)
+  have hTo12 : SafeTraceTo (prog 17) Spec.safetyPre
+      (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+      (stateV2 (frameV2 17 12 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0) := by
+    s_live; s_live; s_copy hChkLeft
+    apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNe0); exact (checkValV2_bool true); rfl; rfl; rfl
+    apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+    s_dead; s_live; s_copy rfl
+    apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+    s_live; s_live; s_live; s_copy hChkAw; s_live; s_copy hChkBw
+    s_binop hLtAB, (checkValV2_bool _)
+    cases hCmp : decide (aw.bits.toNat < bw.bits.toNat) with
+    | true =>
+      have hLt : aw.bits.toNat < bw.bits.toNat := by simpa using hCmp
+      have hWEq : wSv = aw := by dsimp only [wSv]; rw [ite_eq_left hLt]
+      rw [hWEq]
+      apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+      s_dead; s_dead; s_copy hChkAw; s_goto; exact .refl _
+    | false =>
+      have hGe : ¬(aw.bits.toNat < bw.bits.toNat) := by simpa using hCmp
+      have hWEq : wSv = bw := by dsimp only [wSv]; rw [ite_eq_right hGe]
+      rw [hWEq]
+      apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+      s_dead; s_dead; s_copy hChkBw; s_goto; exact .refl _
+  -- bb12 -> bb13 -> bb15 (wrapping_sub(w, 1) < left -> branch to bb15, never bb14!)
+  rcases evalBinOp_u32_sub_exact_sv hWW hWS hWWf (b := ⟨.i32, false, BitVec.ofNat 128 1⟩) rfl rfl u32_const_wf_1 (by change 1 ≤ _; omega) with
+    ⟨wm1, hM1W, hM1S, hM1Wf, hM1Nat, hOpM1⟩
+  have hM1Nat' : wm1.bits.toNat = wSv.bits.toNat - 1 := hM1Nat
+  have hGeFalse : evalBinOp .ge (.scalar wm1) (.scalar leftSv) = .ok (.bool false) := by
+    rw [evalBinOp_u32_ge_sv hM1W hM1S hM1Wf hLeftW hLeftS hLeftWf, hM1Nat']
+    have : decide (leftSv.bits.toNat ≤ wSv.bits.toNat - 1) = false := decide_eq_false (by omega)
+    rw [this]
+  rcases evalBinOp_u32_sub_exact_sv hLeftW hLeftS hLeftWf hWW hWS hWWf hWLe' with
+    ⟨left', hLW', hLS', hLWf', hLNat', hOpL⟩
+  have hChkLeft' := checkValV2_scalar_ok hLW' hLS' hLWf'
+  have hChkM1 := checkValV2_scalar_ok hM1W hM1S hM1Wf
+  refine ⟨wSv, left', taken', hWW, hWS, hWWf, hWNat, hWPos', hWLe',
+    hLW', hLS', hLWf', hLNat', by omega, hTakW', hTakS', hTakWf', hTo12.trans ?_⟩
+  -- bb12
+  s_dead; s_live; s_live; s_live; s_live; s_copy hChkW
+  apply step_sysroot_wrappingSub_u32 (v1 := .scalar wSv) (v2 := .scalar ⟨.i32, false, BitVec.ofNat 128 1⟩)
+    (resV := .scalar wm1) rfl rfl rfl rfl rfl rfl
+    (by rw [← truncateBits_u32_1]; rfl) hOpM1 (by unfold writePlaceV2 writePlaceDestV2; dsimp only; rw [hChkM1]; rfl)
+  -- bb13 (ge is false -> bb15!)
+  s_dead; s_live; s_copy hChkLeft
+  s_binop hGeFalse, (checkValV2_bool false)
+  apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+  -- bb15 (17 statements)
+  s_dead; s_dead; s_copy rfl; s_dead; s_dead
+  s_live; s_copy hChkW
+  s_binop hOpL, hChkLeft'
+  s_dead
+  apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_isize_1]; rfl) hOpTak); exact hChkTak'; rfl; rfl; rfl
+  s_live; s_live; s_live; s_copy hChkX; s_live; s_copy hChkY
+  s_binop hEqXY, (checkValV2_bool _)
+  exact .refl _
 
-private theorem truncateBits_i32_19 :
-    truncateBits .i32 (BitVec.ofNat 128 19) = BitVec.ofNat 128 19 :=
-  truncateBits_ofNat_of_lt .i32 (by decide)
+/-- Branch `x == y` (`bb16 → bb18 → bb7`): invokes `step_same_node_exec` and preserves `CoupledInv`. -/
+theorem b17_branch_same {cm : CallerMemory} {m0 : MemoryState}
+    {a v : PtrVal} {limitSv stopSv left' taken' x aw bw wx wy wSv : ScalarVal}
+    {nodes len m left0 : Nat}
+    (hAW : a.width = .isize)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hLeftPos : 0 < left0)
+    (hLeftEq : left'.bits.toNat = left0 - aw.bits.toNat)
+    (hC0 : Spec.CoupledInv ⟨m0.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+      x.bits.toNat x.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat m left0) :
+    ∃ (m2 : MemoryState) (nx ny naw nbw nwx nwy : ScalarVal),
+      nx.width = .i32 ∧ nx.signed = false ∧ nx.wf = true ∧
+      ny.width = .i32 ∧ ny.signed = false ∧ ny.wf = true ∧
+      naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+      nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+      nwx.width = .i32 ∧ nwx.signed = false ∧ nwx.wf = true ∧
+      nwy.width = .i32 ∧ nwy.signed = false ∧ nwy.wf = true ∧
+      Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+        nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+        m left'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m0.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 16 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate (some .unit), .immediate none, .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar nx)), LocalSlot.dead, .immediate (some (.scalar ny)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+  have hC0C := hC0
+  rcases hC0 with ⟨_, _, hInv0, _, _, _, _, hXLt, _, _⟩
+  have hChkA := checkValV2_arena hAW
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  rcases step_same_node_exec (entryId := 17) (callers := _) (retDst? := some ⟨51, []⟩) (retTarget? := some 18)
+      (cm := cm) (m0 := m0) hAW hXW hXS hXWf hBoundA hInv0 hXLt with
+    ⟨nx, ny, naw, nbw, nwx, nwy, m1, m2, l13,
+     hNxW, hNxS, hNxWf, hNxLt, hNyW, hNyS, hNyWf, hNyLt,
+     hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+     hNwxW, hNwxS, hNwxWf, _, hNwyW, hNwyS, hNwyWf, _,
+     hPxRd, hPyRd, hAwRd, hBwRd, hWxRd, hWyRd, hUp1, hUp2, hInv2, hIds, hSl, hDe, hChkR, hTr13⟩
+  have hChkNx := checkValV2_scalar_ok hNxW hNxS hNxWf
+  have hChkNy := checkValV2_scalar_ok hNyW hNyS hNyWf
+  have hChkNaw := checkValV2_scalar_ok hNawW hNawS hNawWf
+  have hChkNbw := checkValV2_scalar_ok hNbwW hNbwS hNbwWf
+  have hChkNwx := checkValV2_scalar_ok hNwxW hNwxS hNwxWf
+  have hChkNwy := checkValV2_scalar_ok hNwyW hNwyS hNwyWf
+  have hC2 : Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+      nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+      m left'.bits.toNat := by
+    rw [hLeftEq, hAwRd, hBwRd, hWxRd, hWyRd, hPxRd, hPyRd]
+    exact coupled_preserve_same_node hC0C hLeftPos hInv2
+      (by rw [← hPxRd]; exact hUp1) (by rw [← hPyRd]; exact hUp2)
+      (by rw [← hPxRd]; exact hNxLt) (by rw [← hPyRd]; exact hNyLt)
+  refine ⟨m2, nx, ny, naw, nbw, nwx, nwy,
+    hNxW, hNxS, hNxWf, hNyW, hNyS, hNyWf, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+    hNwxW, hNwxS, hNwxWf, hNwyW, hNwyS, hNwyWf, hC2, hIds, ?_⟩
+  -- bb16
+  s_dead; s_dead; s_live; s_live; s_copy hChkA; s_live; s_copy hChkX
+  s_call 13, Captured.body_13, 8, 27,
+    (.tuple [.scalar nx, .scalar ny, .scalar naw, .scalar nbw, .scalar nwx, .scalar nwy]),
+    [.tuple [.ptr a], .scalar x], l13,
+    bodyCallAdmitted_13, rfl, (checkArgsMatch_arena_u32 hChkA hChkX),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_13]; exact ⟨nodes, limitSv.bits.toNat, hInv0, hXLt⟩)),
+    hTr13, hSl, hDe, hChkR
+  -- bb18 -> bb7
+  s_dead; s_dead; s_nop
+  s_live; s_copy hChkNx; s_live; s_copy hChkNy; s_live; s_copy hChkNaw
+  s_live; s_copy hChkNbw; s_live; s_copy hChkNwx; s_live; s_copy hChkNwy; s_dead
+  s_live; s_copy hChkNx; s_copy hChkNx; s_dead
+  s_live; s_copy hChkNy; s_copy hChkNy; s_dead
+  s_live; s_copy hChkNaw; s_copy hChkNaw; s_dead
+  s_live; s_copy hChkNbw; s_copy hChkNbw; s_dead
+  s_live; s_copy hChkNwx; s_copy hChkNwx; s_dead
+  s_live; s_copy hChkNwy; s_copy hChkNwy; s_dead
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead
+  s_goto; exact .refl _
 
-private theorem truncateBits_i32_flatMask :
-    truncateBits .i32 (BitVec.ofNat 128 524287) = BitVec.ofNat 128 524287 :=
-  truncateBits_ofNat_of_lt .i32 (by decide)
+/-- Branch `x ≠ y`, `aw < bw` (`bb20 → bb21 → bb28 → bb7`). -/
+theorem b17_branch_lt {cm : CallerMemory} {m1 : MemoryState}
+    {a v : PtrVal} {limitSv stop' left' taken' x y aw bw wx wy wSv wordSv : ScalarVal}
+    {failed' : Bool} {nodes len m left0 : Nat}
+    (hAW : a.width = .isize)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hBwW : bw.width = .i32) (hBwS : bw.signed = false) (hBwWf : bw.wf = true)
+    (hWrdW : wordSv.width = .i32) (hWrdS : wordSv.signed = false) (hWrdWf : wordSv.wf = true)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hLeftPos : 0 < left0) (hNe : x.bits.toNat ≠ y.bits.toNat) (hLt : aw.bits.toNat < bw.bits.toNat)
+    (hLeftEq : left'.bits.toNat = left0 - aw.bits.toNat)
+    (hC1 : Spec.CoupledInv ⟨m1.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat m left0)
+    (hWord : Spec.WordInTape m1.allocations v limitSv.bits.toNat stop'.bits.toNat wordSv.bits.toNat) :
+    ∃ (m2 : MemoryState) (nx naw nbw nwx : ScalarVal),
+      nx.width = .i32 ∧ nx.signed = false ∧ nx.wf = true ∧
+      naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+      nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+      nwx.width = .i32 ∧ nwx.signed = false ∧ nwx.wf = true ∧
+      Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+        nx.bits.toNat y.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat wy.bits.toNat
+        m left'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m1.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 20 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wordSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m1)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar nx)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+  have hC1C := hC1
+  rcases hC1 with ⟨_, _, hInv1, _, _, _, _, hXLt, hYLt, _⟩
+  have hWMod := wordInTape_mod_le hWord
+  have hChkA := checkValV2_arena hAW
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
+  have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+  have hChkBw := checkValV2_scalar_ok hBwW hBwS hBwWf
+  have hChkWrd := checkValV2_scalar_ok hWrdW hWrdS hWrdWf
+  rcases step_aw_lt_bw_exec (entryId := 17) (callers := _) (retDst? := some ⟨78, []⟩) (retTarget? := some 21)
+      (cm := cm) (m0 := m1) hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf
+      hWrdW hWrdS hWrdWf hBoundA hInv1 hXLt hYLt hWMod with
+    ⟨nx, naw, nbw, nwx, _, _, _, _, _, _, m2, l14,
+     hNxW, hNxS, hNxWf, hNxLt, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+     hNwxW, hNwxS, hNwxWf, _, hNbwSub, hData, hInv2, hIds, hSl, hDe, hChkR, hTr14⟩
+  rcases hData with ⟨hNxE, hNawE, hNwxE, hW0, hW1, hW2, hW3, hW4, hW5, hW6⟩
+  have hPxLt : Spec.arenaReadLink m1.allocations a x.bits.toNat 0 0 < nodes := by
+    rcases prev_exec (entryId := 17) (callers := []) (cm := cm) (m := m1)
+        (id := x) (side := ⟨.isize, false, BitVec.ofNat 128 0⟩) (retDst? := none) (retTarget? := none)
+        hAW hXW hXS hXWf rfl rfl isize_const_wf_0 hBoundA hInv1 hXLt (by decide) with
+      ⟨p, _, _, _, _, hLt, hRd, _⟩
+    exact (show p.bits.toNat = Spec.arenaReadLink m1.allocations a x.bits.toNat 0 0 from hRd) ▸ hLt
+  have hC2 : Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      nx.bits.toNat y.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat wy.bits.toNat
+      m left'.bits.toNat := by
+    rw [hLeftEq, hNxE, hNawE, hNwxE, hNbwSub (by omega)]
+    exact coupled_preserve_aw_lt_bw hC1C hWord hLeftPos hNe hLt hInv2 hPxLt hW0 hW1 hW2 hW3 hW4 hW5 hW6
+  have hChkNx := checkValV2_scalar_ok hNxW hNxS hNxWf
+  have hChkNaw := checkValV2_scalar_ok hNawW hNawS hNawWf
+  have hChkNbw := checkValV2_scalar_ok hNbwW hNbwS hNbwWf
+  have hChkNwx := checkValV2_scalar_ok hNwxW hNwxS hNwxWf
+  refine ⟨m2, nx, naw, nbw, nwx, hNxW, hNxS, hNxWf, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+    hNwxW, hNwxS, hNwxWf, hC2, hIds, ?_⟩
+  -- bb20
+  s_dead; s_dead; s_live
+  s_live; s_copy hChkA; s_live; s_copy hChkX; s_live; s_copy hChkY
+  s_live; s_copy hChkAw; s_live; s_copy hChkBw; s_live; s_copy hChkWrd
+  s_call 14, Captured.body_14, 17, 4,
+    (.tuple [.scalar nx, .scalar naw, .scalar nbw, .scalar nwx]),
+    [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar bw, .scalar wordSv], l14,
+    bodyCallAdmitted_14, rfl, (checkArgsMatch_b14 hChkA hChkX hChkY hChkAw hChkBw hChkWrd),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_14]; exact ⟨nodes, limitSv.bits.toNat, hInv1, hXLt, hYLt, hWMod⟩)),
+    hTr14, hSl, hDe, hChkR
+  -- bb21 -> bb28 -> bb7
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_nop
+  s_live; s_copy hChkNx; s_live; s_copy hChkNaw; s_live; s_copy hChkNbw; s_live; s_copy hChkNwx; s_dead
+  s_live; s_copy hChkNx; s_copy hChkNx; s_dead
+  s_live; s_copy hChkNaw; s_copy hChkNaw; s_dead
+  s_live; s_copy hChkNbw; s_copy hChkNbw; s_dead
+  s_live; s_copy hChkNwx; s_copy hChkNwx; s_dead
+  s_copy rfl
+  s_dead; s_dead; s_dead; s_dead; s_goto
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_goto
+  exact .refl _
 
-private theorem checkValV2_ty1 {v1 v2 : Val}
-    (h1 : checkValV2 v1 (.int .i32 false) = true)
-    (h2 : checkValV2 v2 (.int .isize false) = true) :
-    checkValV2 (.tuple [v1, v2]) Captured.ty_1 = true := by
-  change (checkValV2 v1 (.int .i32 false) && (checkValV2 v2 (.int .isize false) && true)) = true
-  rw [h1, h2]; rfl
+/-- Branch `x ≠ y`, `aw > bw` (`bb23 → bb24 → bb27 → bb28 → bb7`). -/
+theorem b17_branch_gt {cm : CallerMemory} {m1 : MemoryState}
+    {a v : PtrVal} {limitSv stop' left' taken' x y aw bw wx wy wSv wordSv : ScalarVal}
+    {failed' : Bool} {nodes len m left0 : Nat}
+    (hAW : a.width = .isize)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hBwW : bw.width = .i32) (hBwS : bw.signed = false) (hBwWf : bw.wf = true)
+    (hWrdW : wordSv.width = .i32) (hWrdS : wordSv.signed = false) (hWrdWf : wordSv.wf = true)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hLeftPos : 0 < left0) (hNe : x.bits.toNat ≠ y.bits.toNat) (hGt : bw.bits.toNat < aw.bits.toNat)
+    (hLeftEq : left'.bits.toNat = left0 - bw.bits.toNat)
+    (hC1 : Spec.CoupledInv ⟨m1.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat m left0)
+    (hWord : Spec.WordInTape m1.allocations v limitSv.bits.toNat stop'.bits.toNat wordSv.bits.toNat) :
+    ∃ (m2 : MemoryState) (ny naw nbw nwy : ScalarVal),
+      ny.width = .i32 ∧ ny.signed = false ∧ ny.wf = true ∧
+      naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+      nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+      nwy.width = .i32 ∧ nwy.signed = false ∧ nwy.wf = true ∧
+      Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+        x.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat wx.bits.toNat nwy.bits.toNat
+        m left'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m1.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 23 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wordSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m1)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar ny)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+  have hC1C := hC1
+  rcases hC1 with ⟨_, _, hInv1, _, _, _, _, hXLt, hYLt, _⟩
+  have hWMod := wordInTape_mod_le hWord
+  have hChkA := checkValV2_arena hAW
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
+  have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+  have hChkBw := checkValV2_scalar_ok hBwW hBwS hBwWf
+  have hChkWrd := checkValV2_scalar_ok hWrdW hWrdS hWrdWf
+  rcases step_aw_gt_bw_exec (entryId := 17) (callers := _) (retDst? := some ⟨96, []⟩) (retTarget? := some 24)
+      (cm := cm) (m0 := m1) hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf
+      hWrdW hWrdS hWrdWf hBoundA hInv1 hXLt hYLt hWMod with
+    ⟨ny, naw, nbw, nwy, _, _, _, _, _, _, m2, l15,
+     hNyW, hNyS, hNyWf, hNyLt, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+     hNwyW, hNwyS, hNwyWf, _, hNawSub, hData, hInv2, hIds, hSl, hDe, hChkR, hTr15⟩
+  rcases hData with ⟨hNyE, hNbwE, hNwyE, hW0, hW1, hW2, hW3, hW4, hW5, hW6⟩
+  have hPyLt : Spec.arenaReadLink m1.allocations a y.bits.toNat 1 0 < nodes := by
+    rcases prev_exec (entryId := 17) (callers := []) (cm := cm) (m := m1)
+        (id := y) (side := ⟨.isize, false, BitVec.ofNat 128 1⟩) (retDst? := none) (retTarget? := none)
+        hAW hYW hYS hYWf rfl rfl isize_const_wf_1 hBoundA hInv1 hYLt (by decide) with
+      ⟨p, _, _, _, _, hLt, hRd, _⟩
+    exact (show p.bits.toNat = Spec.arenaReadLink m1.allocations a y.bits.toNat 1 0 from hRd) ▸ hLt
+  have hC2 : Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      x.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat wx.bits.toNat nwy.bits.toNat
+      m left'.bits.toNat := by
+    rw [hLeftEq, hNyE, hNbwE, hNwyE, hNawSub (by omega)]
+    exact coupled_preserve_aw_gt_bw hC1C hWord hLeftPos hNe hGt hInv2 hPyLt hW0 hW1 hW2 hW3 hW4 hW5 hW6
+  have hChkNy := checkValV2_scalar_ok hNyW hNyS hNyWf
+  have hChkNaw := checkValV2_scalar_ok hNawW hNawS hNawWf
+  have hChkNbw := checkValV2_scalar_ok hNbwW hNbwS hNbwWf
+  have hChkNwy := checkValV2_scalar_ok hNwyW hNwyS hNwyWf
+  refine ⟨m2, ny, naw, nbw, nwy, hNyW, hNyS, hNyWf, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+    hNwyW, hNwyS, hNwyWf, hC2, hIds, ?_⟩
+  -- bb23
+  s_dead; s_dead; s_live
+  s_live; s_copy hChkA; s_live; s_copy hChkX; s_live; s_copy hChkY
+  s_live; s_copy hChkAw; s_live; s_copy hChkBw; s_live; s_copy hChkWrd
+  s_call 15, Captured.body_15, 17, 4,
+    (.tuple [.scalar ny, .scalar naw, .scalar nbw, .scalar nwy]),
+    [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar bw, .scalar wordSv], l15,
+    bodyCallAdmitted_15, rfl, (checkArgsMatch_b14 hChkA hChkX hChkY hChkAw hChkBw hChkWrd),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_15]; exact ⟨nodes, limitSv.bits.toNat, hInv1, hXLt, hYLt, hWMod⟩)),
+    hTr15, hSl, hDe, hChkR
+  -- bb24 -> bb27 -> bb28 -> bb7
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_nop
+  s_live; s_copy hChkNy; s_live; s_copy hChkNaw; s_live; s_copy hChkNbw; s_live; s_copy hChkNwy; s_dead
+  s_live; s_copy hChkNy; s_copy hChkNy; s_dead
+  s_live; s_copy hChkNaw; s_copy hChkNaw; s_dead
+  s_live; s_copy hChkNbw; s_copy hChkNbw; s_dead
+  s_live; s_copy hChkNwy; s_copy hChkNwy; s_dead
+  s_copy rfl
+  s_dead; s_dead; s_dead; s_dead; s_goto
+  s_dead; s_goto
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_goto
+  exact .refl _
 
-private theorem evalRvalueV2_binop_const_ok {bodyLocals : List MirTy} {locals l1 : List LocalSlot}
-    {m : MemoryState} {op : BinOp} {op1 : Operand} {cTy dstTy : MirTy} {cVal : BitVec 128}
-    {v1 v2 resV : Val} {vtables : List VTableDesc}
-    (hNe : op ≠ .offset)
-    (h1 : evalPrimitiveOperandV2 bodyLocals locals m op1 = .ok (v1, l1, m))
-    (h2 : evalPrimitiveOperandV2 bodyLocals l1 m (.constant ⟨cTy, .scalar cVal⟩) = .ok (v2, l1, m))
-    (hBin : evalBinOp op v1 v2 = .ok resV) :
-    evalRvalueV2 bodyLocals locals m dstTy (.binaryOp op op1 (.constant ⟨cTy, .scalar cVal⟩)) vtables =
-      .ok (resV, l1, m) :=
-  evalRvalueV2_binop_ok hNe h1 h2 hBin
+/-- Branch `x ≠ y`, `aw == bw` (`bb25 → bb26 → bb27 → bb28 → bb7`). -/
+theorem b17_branch_eq {cm : CallerMemory} {m1 : MemoryState}
+    {a v : PtrVal} {limitSv stop' left' taken' x y aw bw wx wy wSv wordSv : ScalarVal}
+    {failed' : Bool} {nodes len m left0 : Nat}
+    (hAW : a.width = .isize)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hWrdW : wordSv.width = .i32) (hWrdS : wordSv.signed = false) (hWrdWf : wordSv.wf = true)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hLeftPos : 0 < left0) (hNe : x.bits.toNat ≠ y.bits.toNat) (hEq : aw.bits.toNat = bw.bits.toNat)
+    (hLeftEq : left'.bits.toNat = left0 - aw.bits.toNat)
+    (hC1 : Spec.CoupledInv ⟨m1.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat m left0)
+    (hWord : Spec.WordInTape m1.allocations v limitSv.bits.toNat stop'.bits.toNat wordSv.bits.toNat) :
+    ∃ (m2 : MemoryState) (nx ny naw nbw nwx nwy : ScalarVal),
+      nx.width = .i32 ∧ nx.signed = false ∧ nx.wf = true ∧
+      ny.width = .i32 ∧ ny.signed = false ∧ ny.wf = true ∧
+      naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+      nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+      nwx.width = .i32 ∧ nwx.signed = false ∧ nwx.wf = true ∧
+      nwy.width = .i32 ∧ nwy.signed = false ∧ nwy.wf = true ∧
+      Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+        nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+        m left'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m1.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 25 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wordSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m1)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar nx)), LocalSlot.dead, .immediate (some (.scalar ny)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+  have hC1C := hC1
+  rcases hC1 with ⟨_, _, hInv1, _, _, _, _, hXLt, hYLt, _⟩
+  have hWMod := wordInTape_mod_le hWord
+  have hChkA := checkValV2_arena hAW
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
+  have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+  have hChkWrd := checkValV2_scalar_ok hWrdW hWrdS hWrdWf
+  rcases step_aw_eq_bw_exec (entryId := 17) (callers := _) (retDst? := some ⟨113, []⟩) (retTarget? := some 26)
+      (cm := cm) (m0 := m1) hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf
+      hWrdW hWrdS hWrdWf hBoundA hInv1 hXLt hYLt hWMod with
+    ⟨nx, ny, naw, nbw, nwx, nwy, _, _, _, _, _, _, _, m2, l16,
+     hNxW, hNxS, hNxWf, hNxLt, hNyW, hNyS, hNyWf, hNyLt,
+     hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+     hNwxW, hNwxS, hNwxWf, _, hNwyW, hNwyS, hNwyWf, _,
+     hData, hInv2, hIds, hSl, hDe, hChkR, hTr16⟩
+  rcases hData with ⟨hNxE, hNyE, hNawE, hNbwE, hNwxE, hNwyE, hW0, hW1, hW2, hW3, hW4, hW5, hW6, hW7⟩
+  have hPxLt : Spec.arenaReadLink m1.allocations a x.bits.toNat 0 0 < nodes := by
+    rcases prev_exec (entryId := 17) (callers := []) (cm := cm) (m := m1)
+        (id := x) (side := ⟨.isize, false, BitVec.ofNat 128 0⟩) (retDst? := none) (retTarget? := none)
+        hAW hXW hXS hXWf rfl rfl isize_const_wf_0 hBoundA hInv1 hXLt (by decide) with
+      ⟨p, _, _, _, _, hLt, hRd, _⟩
+    exact (show p.bits.toNat = Spec.arenaReadLink m1.allocations a x.bits.toNat 0 0 from hRd) ▸ hLt
+  have hC2 : Spec.CoupledInv ⟨m2.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+      m left'.bits.toNat := by
+    rw [hLeftEq, hNxE, hNyE, hNawE, hNbwE, hNwxE, hNwyE]
+    exact coupled_preserve_aw_eq_bw hC1C hWord hLeftPos hNe hEq hInv2 hPxLt (by rw [← hNyE]; exact hNyLt)
+      hW0 hW1 hW2 hW3 hW4 hW5 hW6 hW7
+  have hChkNx := checkValV2_scalar_ok hNxW hNxS hNxWf
+  have hChkNy := checkValV2_scalar_ok hNyW hNyS hNyWf
+  have hChkNaw := checkValV2_scalar_ok hNawW hNawS hNawWf
+  have hChkNbw := checkValV2_scalar_ok hNbwW hNbwS hNbwWf
+  have hChkNwx := checkValV2_scalar_ok hNwxW hNwxS hNwxWf
+  have hChkNwy := checkValV2_scalar_ok hNwyW hNwyS hNwyWf
+  refine ⟨m2, nx, ny, naw, nbw, nwx, nwy,
+    hNxW, hNxS, hNxWf, hNyW, hNyS, hNyWf, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+    hNwxW, hNwxS, hNwxWf, hNwyW, hNwyS, hNwyWf, hC2, hIds, ?_⟩
+  -- bb25
+  s_dead; s_dead; s_live
+  s_live; s_copy hChkA; s_live; s_copy hChkX; s_live; s_copy hChkY
+  s_live; s_copy hChkAw; s_live; s_copy hChkWrd
+  s_call 16, Captured.body_16, 22, 30,
+    (.tuple [.scalar nx, .scalar ny, .scalar naw, .scalar nbw, .scalar nwx, .scalar nwy]),
+    [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar wordSv], l16,
+    bodyCallAdmitted_16, rfl, (checkArgsMatch_b16 hChkA hChkX hChkY hChkAw hChkWrd),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_16]; exact ⟨nodes, limitSv.bits.toNat, hInv1, hXLt, hYLt, hWMod⟩)),
+    hTr16, hSl, hDe, hChkR
+  -- bb26 -> bb27 -> bb28 -> bb7
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_nop
+  s_live; s_copy hChkNx; s_live; s_copy hChkNy; s_live; s_copy hChkNaw
+  s_live; s_copy hChkNbw; s_live; s_copy hChkNwx; s_live; s_copy hChkNwy; s_dead
+  s_live; s_copy hChkNx; s_copy hChkNx; s_dead
+  s_live; s_copy hChkNy; s_copy hChkNy; s_dead
+  s_live; s_copy hChkNaw; s_copy hChkNaw; s_dead
+  s_live; s_copy hChkNbw; s_copy hChkNbw; s_dead
+  s_live; s_copy hChkNwx; s_copy hChkNwx; s_dead
+  s_live; s_copy hChkNwy; s_copy hChkNwy; s_dead
+  s_copy rfl
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_goto
+  s_dead; s_goto
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_goto
+  exact .refl _
 
-private theorem allocIds_trans {m0 m1 m2 : MemoryState}
-    (h1 : ∀ a, a ∈ m1.allocations → a.allocId ∈ allocIdsOf m0.allocations)
-    (h2 : ∀ a, a ∈ m2.allocations → a.allocId ∈ allocIdsOf m1.allocations) :
-    ∀ a, a ∈ m2.allocations → a.allocId ∈ allocIdsOf m0.allocations := by
-  intro a hMem
-  have hIn1 := h2 a hMem
-  have hSub : ∀ (xs : List Allocation), a.allocId ∈ allocIdsOf xs →
-      (∀ y, y ∈ xs → y.allocId ∈ allocIdsOf m0.allocations) →
-      a.allocId ∈ allocIdsOf m0.allocations := by
-    intro xs hM hAll
-    induction xs with
-    | nil => cases hM
-    | cons x rest ih =>
-      change a.allocId ∈ x.allocId :: allocIdsOf rest at hM
-      cases List.mem_cons.mp hM with
-      | inl hEq => rw [hEq]; exact hAll x (.head _)
-      | inr hT => exact ih hT (fun y hy => hAll y (.tail _ hy))
-  exact hSub m1.allocations hIn1 h1
-
-private theorem inline_join_bb0 {cm : CallerMemory} {m : MemoryState}
-    {v : PtrVal} {stop wx wy : ScalarVal} {len limit : Nat} {aid : AllocId} {a : Allocation}
-    (hVW : v.width = .isize)
-    (hStopW : stop.width = .isize) (hStopS : stop.signed = false) (hStopWf : stop.wf = true)
+/-- One full iteration of `eliminate_narrow_raw` (`bb7 → bb7`) under `left > 0`, `failed = false`,
+and `CoupledInv`: strictly decreases `left`, monotonically advances `stop`, and preserves `CoupledInv`. -/
+theorem elim_loop_iter {cm : CallerMemory} {m0 : MemoryState}
+    {a v : PtrVal} {limitSv stopSv leftSv takenSv x y aw bw wx wy : ScalarVal}
+    {nodes len m : Nat}
+    (hAW : a.width = .isize) (hVW : v.width = .isize)
+    (hLimW : limitSv.width = .isize) (hLimS : limitSv.signed = false) (hLimWf : limitSv.wf = true)
+    (hStopW : stopSv.width = .isize) (hStopS : stopSv.signed = false) (hStopWf : stopSv.wf = true)
+    (hLeftW : leftSv.width = .i32) (hLeftS : leftSv.signed = false) (hLeftWf : leftSv.wf = true)
+    (hTakW : takenSv.width = .isize) (hTakS : takenSv.signed = false) (hTakWf : takenSv.wf = true)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hBwW : bw.width = .i32) (hBwS : bw.signed = false) (hBwWf : bw.wf = true)
     (hWxW : wx.width = .i32) (hWxS : wx.signed = false) (hWxWf : wx.wf = true)
     (hWyW : wy.width = .i32) (hWyS : wy.signed = false) (hWyWf : wy.wf = true)
-    (hAid : v.allocId = some aid) (hFind : findAllocation aid m.allocations = some a)
-    (hLive : a.live = true)
-    (hLenGe : v.offsetBytes.toNat + len ≤ a.bytes.length)
-    (hLim : limit ≤ Spec.flatSpace) (hLen : limit + 32 ≤ len)
-    (hMx : wx.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (hMy : wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (hEndLe : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ≤ limit)
-    (hPxLe : wx.bits.toNat % Spec.flatSpace ≤ limit)
-    (hPyLe : wy.bits.toNat % Spec.flatSpace ≤ limit) :
-    let mx : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)⟩
-    let my : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace)⟩
-    let endSv : ScalarVal := ⟨.isize, false, BitVec.ofNat 128
-      (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace)⟩
-    let px : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat % Spec.flatSpace)⟩
-    let py : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace)⟩
-    let vPx : PtrVal := { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + px.bits.toNat * 1) }
-    SafeTraceTo (prog 9) Spec.safetyPre
-      (stateV2 (frameV2 9 0 0 (initLocalsLoop Captured.body_9
-        [.ptr v, .scalar stop, .scalar wx, .scalar wy] 0 Captured.body_9.locals)) cm m)
-      (stateV2 (frameV2 9 1 0
-        [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-         .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-         .immediate (some (.scalar mx)), .dead, .dead,
-         .immediate (some (.scalar my)), .dead, .dead,
-         .immediate (some (.scalar stop)), .immediate (some (.scalar endSv)),
-         .dead, .dead, .dead, .dead,
-         .immediate (some (.scalar px)), .dead, .dead,
-         .immediate (some (.scalar py)), .dead, .dead,
-         .immediate none, .immediate none, .immediate none,
-         .immediate (some (.ptr vPx)), .immediate none, .immediate none,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m) := by
-  have hPow64 : Nat.pow 2 64 = 18446744073709551616 := rfl
-  have hPow32 : Nat.pow 2 32 = 4294967296 := rfl
-  have hModIsize : intWidthModulus .isize = Nat.pow 2 64 := rfl
-  have hModI32 : intWidthModulus .i32 = Nat.pow 2 32 := rfl
-  have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-  cases wx with | mk wxW wxS wxB =>
-  cases wy with | mk wyW wyS wyB =>
-  cases stop with | mk stW stS stB =>
-  dsimp only at hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf hMx hMy hEndLe hPxLe hPyLe ⊢
-  subst hStopW; subst hStopS; subst hWxW; subst hWxS; subst hWyW; subst hWyS
-  have hWxLt32 : wxB.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt rfl hWxWf
-  have hWyLt32 : wyB.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt rfl hWyWf
-  have hMxNat : (BitVec.ofNat 128 (wxB.toNat / Spec.flatSpace)).toNat = wxB.toNat / Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.inlineLimit at *; rw [hPow64] at *; omega)
-  have hMyNat : (BitVec.ofNat 128 (wyB.toNat / Spec.flatSpace)).toNat = wyB.toNat / Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.inlineLimit at *; rw [hPow64] at *; omega)
-  have hPxNat : (BitVec.ofNat 128 (wxB.toNat % Spec.flatSpace)).toNat = wxB.toNat % Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.flatSpace at *; rw [hPow64] at *; omega)
-  have hPyNat : (BitVec.ofNat 128 (wyB.toNat % Spec.flatSpace)).toNat = wyB.toNat % Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.flatSpace at *; rw [hPow64] at *; omega)
-  have hMx32Wf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (wxB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by unfold Spec.inlineLimit at *; rw [hModI32, hPow32] at *; omega)
-  have hMy32Wf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (wyB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by unfold Spec.inlineLimit at *; rw [hModI32, hPow32] at *; omega)
-  have hMxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wxB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64] at *; omega)
-  have hMyWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wyB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64] at *; omega)
-  have hStMxLt64 : stB.toNat + wxB.toNat / Spec.flatSpace < Nat.pow 2 64 := by
-    unfold Spec.flatSpace at *; rw [hPow64] at *; omega
-  have hEndLt64 : stB.toNat + wxB.toNat / Spec.flatSpace + wyB.toNat / Spec.flatSpace < Nat.pow 2 64 := by
-    unfold Spec.flatSpace at *; rw [hPow64] at *; omega
-  have hStMxNat : (BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace)).toNat =
-      stB.toNat + wxB.toNat / Spec.flatSpace := toNat_bitvec128_of_lt64 hStMxLt64
-  have hStMxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hStMxLt64)
-  have hEndWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace + wyB.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hEndLt64)
-  have hPx32Wf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (wxB.toNat % Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by unfold Spec.flatSpace at *; rw [hModI32, hPow32] at *; omega)
-  have hPy32Wf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (wyB.toNat % Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by unfold Spec.flatSpace at *; rw [hModI32, hPow32] at *; omega)
-  have hPxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wxB.toNat % Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64] at *; omega)
-  have hPyWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wyB.toNat % Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64] at *; omega)
-  have hShrX := evalBinOp_u32_shr19 hWxWf hWxLt32
-  have hShrY := evalBinOp_u32_shr19 hWyWf hWyLt32
-  have hCastMx := evalIntToIntCast_unsigned (w1 := .i32) (w2 := .isize) hMx32Wf
-    (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64, hMxNat] at *; omega)
-  have hCastMy := evalIntToIntCast_unsigned (w1 := .i32) (w2 := .isize) hMy32Wf
-    (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64, hMyNat] at *; omega)
-  have hAdd1 : evalBinOp .add (.scalar ⟨.isize, false, stB⟩)
-      (.scalar ⟨.isize, false, BitVec.ofNat 128 (wxB.toNat / Spec.flatSpace)⟩) =
-      .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace)⟩) := by
-    have h := evalBinOp_usize_add hStopWf hMxWf (by rw [hMxNat]; exact hStMxLt64)
-    rw [hMxNat] at h; exact h
-  have hAdd2 : evalBinOp .add
-      (.scalar ⟨.isize, false, BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace)⟩)
-      (.scalar ⟨.isize, false, BitVec.ofNat 128 (wyB.toNat / Spec.flatSpace)⟩) =
-      .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 (stB.toNat + wxB.toNat / Spec.flatSpace + wyB.toNat / Spec.flatSpace)⟩) := by
-    have h := evalBinOp_usize_add hStMxWf hMyWf (by rw [hStMxNat, hMyNat]; exact hEndLt64)
-    rw [hStMxNat, hMyNat] at h; exact h
-  have hAndX := evalBinOp_u32_and_flatMask hWxWf
-  have hAndY := evalBinOp_u32_and_flatMask hWyWf
-  have hCastPx := evalIntToIntCast_unsigned (w1 := .i32) (w2 := .isize) hPx32Wf
-    (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64, hPxNat] at *; omega)
-  have hCastPy := evalIntToIntCast_unsigned (w1 := .i32) (w2 := .isize) hPy32Wf
-    (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64, hPyNat] at *; omega)
-  have hChkV := checkValV2_ptr_mut_u8 hVW
-  have hChkSt := checkValV2_scalar_ok (sv := ⟨.isize, false, stB⟩) rfl rfl hStopWf
-  have hChkWx := checkValV2_scalar_ok (sv := ⟨.i32, false, wxB⟩) rfl rfl hWxWf
-  have hChkWy := checkValV2_scalar_ok (sv := ⟨.i32, false, wyB⟩) rfl rfl hWyWf
-  have hInitLoc : initLocalsLoop Captured.body_9
-      [.ptr v, .scalar ⟨.isize, false, stB⟩, .scalar ⟨.i32, false, wxB⟩, .scalar ⟨.i32, false, wyB⟩]
-      0 Captured.body_9.locals =
-      [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar ⟨.isize, false, stB⟩)),
-       .immediate (some (.scalar ⟨.i32, false, wxB⟩)), .immediate (some (.scalar ⟨.i32, false, wyB⟩)),
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-       .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-       .dead, .dead, .dead, .dead, .dead] := rfl
-  rw [hInitLoc]
-  -- mx = (wx >> 19) as usize
-  s_live; s_live; s_live; s_copy hChkWx
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_19]; rfl) hShrX
-  · exact checkValV2_scalar_ok rfl rfl hMx32Wf
-  · rfl
-  · rfl
-  · rfl
-  s_dead; s_cast hCastMx, (checkValV2_scalar_ok rfl rfl hMxWf); s_dead
-  -- my = (wy >> 19) as usize
-  s_live; s_live; s_live; s_copy hChkWy
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_19]; rfl) hShrY
-  · exact checkValV2_scalar_ok rfl rfl hMy32Wf
-  · rfl
-  · rfl
-  · rfl
-  s_dead; s_cast hCastMy, (checkValV2_scalar_ok rfl rfl hMyWf); s_dead
-  -- p = stop; end = p + mx + my
-  s_live; s_copy hChkSt
-  s_live; s_live; s_live; s_copy hChkSt
-  s_live; s_copy (checkValV2_scalar_ok rfl rfl hMxWf)
-  s_binop hAdd1, (checkValV2_scalar_ok rfl rfl hStMxWf)
-  s_dead; s_dead; s_live; s_copy (checkValV2_scalar_ok rfl rfl hMyWf)
-  s_binop hAdd2, (checkValV2_scalar_ok rfl rfl hEndWf)
-  s_dead; s_dead
-  -- px = (wx & 524287) as usize
-  s_live; s_live; s_live; s_copy hChkWx
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAndX
-  · exact checkValV2_scalar_ok rfl rfl hPx32Wf
-  · rfl
-  · rfl
-  · rfl
-  s_dead; s_cast hCastPx, (checkValV2_scalar_ok rfl rfl hPxWf); s_dead
-  -- py = (wy & 524287) as usize
-  s_live; s_live; s_live; s_copy hChkWy
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_flatMask]; rfl) hAndY
-  · exact checkValV2_scalar_ok rfl rfl hPy32Wf
-  · rfl
-  · rfl
-  · rfl
-  s_dead; s_cast hCastPy, (checkValV2_scalar_ok rfl rfl hPyWf); s_dead
-  -- v.add(px)
-  s_live; s_live; s_live; s_live; s_live; s_copy hChkV
-  s_live; s_copy (checkValV2_scalar_ok rfl rfl hPxWf)
-  s_core (execCoreCall_ptrAdd_ok (w := .i8) (lay := ⟨1, 0⟩) rfl hAid hFind hLive
-      (by dsimp only; unfold Spec.flatSpace at *; rw [hPxNat, hIsizeMax] at *; omega)
-      (by dsimp only; rw [hPxNat]; omega)), hChkV
-  exact .refl _
-
-private theorem inline_join_bb1_bb7 {cm : CallerMemory} {m : MemoryState}
-    {v : PtrVal} {stop wx wy : ScalarVal} {len limit : Nat}
-    (hVW : v.width = .isize)
-    (hStopW : stop.width = .isize) (hStopS : stop.signed = false) (hStopWf : stop.wf = true)
-    (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
-    (hInv : Spec.TapeInv ⟨m.allocations⟩ v len limit stop.bits.toNat)
-    (hMx : wx.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (_hMy : wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (hEndLe : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ≤ limit)
-    (hPxLe : wx.bits.toNat % Spec.flatSpace ≤ limit)
-    (hPyLe : wy.bits.toNat % Spec.flatSpace ≤ limit) :
-    let mx : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)⟩
-    let my : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace)⟩
-    let endSv : ScalarVal := ⟨.isize, false, BitVec.ofNat 128
-      (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace)⟩
-    let px : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat % Spec.flatSpace)⟩
-    let py : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace)⟩
-    let vPx : PtrVal := { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + px.bits.toNat * 1) }
-    ∃ (m2 : MemoryState) (arrX arrY : Val) (vStopMx : PtrVal),
-      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.TapeInv ⟨m2.allocations⟩ v len limit
-        (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) ∧
-      SafeTraceTo (prog 9) Spec.safetyPre
-        (stateV2 (frameV2 9 1 0
-          [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-           .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-           .immediate (some (.scalar mx)), .dead, .dead,
-           .immediate (some (.scalar my)), .dead, .dead,
-           .immediate (some (.scalar stop)), .immediate (some (.scalar endSv)),
-           .dead, .dead, .dead, .dead,
-           .immediate (some (.scalar px)), .dead, .dead,
-           .immediate (some (.scalar py)), .dead, .dead,
-           .immediate none, .immediate none, .immediate none,
-           .immediate (some (.ptr vPx)), .immediate none, .immediate none,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m)
-        (stateV2 (frameV2 9 8 0
-          [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-           .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-           .immediate (some (.scalar mx)), .dead, .dead,
-           .immediate (some (.scalar my)), .dead, .dead,
-           .immediate (some (.scalar stop)), .immediate (some (.scalar endSv)),
-           .dead, .dead, .dead, .dead,
-           .immediate (some (.scalar px)), .dead, .dead,
-           .immediate (some (.scalar py)), .dead, .dead,
-           .immediate (some arrX), .dead, .dead, .dead, .dead, .dead,
-           .immediate (some arrY), .dead, .dead, .dead, .dead, .dead, .dead,
-           .dead, .dead, .dead, .dead, .dead, .dead,
-           .immediate (some .unit), .immediate none, .immediate (some (.ptr vStopMx)),
-           .dead, .dead, .dead, .dead, .dead, .immediate none,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m2) := by
-  have hPow64 : Nat.pow 2 64 = 18446744073709551616 := rfl
-  have hModIsize : intWidthModulus .isize = Nat.pow 2 64 := rfl
-  have hIsizeMax : isizeMaxBytes = 9223372036854775808 := rfl
-  have hInvCopy := hInv
-  rcases hInv with ⟨hLim, hStopLe, hLen, hRest⟩
-  cases hAid : v.allocId with
-  | none => rw [hAid] at hRest; exact False.elim hRest
-  | some aid =>
-    rw [hAid] at hRest
-    rcases hRest with ⟨a, hFind, hLive, _, hBnd, _, _⟩
-    have hLenGe : v.offsetBytes.toNat + len ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-    have hMxNat : (BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)).toNat = wx.bits.toNat / Spec.flatSpace :=
-      toNat_bitvec128_of_lt64 (by unfold Spec.inlineLimit at *; rw [hPow64] at *; omega)
-    have hPxNat : (BitVec.ofNat 128 (wx.bits.toNat % Spec.flatSpace)).toNat = wx.bits.toNat % Spec.flatSpace :=
-      toNat_bitvec128_of_lt64 (by unfold Spec.flatSpace at *; rw [hPow64] at *; omega)
-    have hPyNat : (BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace)).toNat = wy.bits.toNat % Spec.flatSpace :=
-      toNat_bitvec128_of_lt64 (by unfold Spec.flatSpace at *; rw [hPow64] at *; omega)
-    have hStMxLt64 : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace < Nat.pow 2 64 := by
-      unfold Spec.flatSpace at *; rw [hPow64] at *; omega
-    have hStMxNat : (BitVec.ofNat 128 (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace)).toNat =
-        stop.bits.toNat + wx.bits.toNat / Spec.flatSpace := toNat_bitvec128_of_lt64 hStMxLt64
-    have hMxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-      scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64] at *; omega)
-    have hPyWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace) } : ScalarVal).wf = true :=
-      scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64] at *; omega)
-    have hStMxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-      scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize]; exact hStMxLt64)
-    have hAddStMx : evalBinOp .add (.scalar stop)
-        (.scalar ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)⟩) =
-        .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace)⟩) := by
-      cases stop with | mk sw ss sb =>
-      dsimp only at hStopW hStopS hStopWf hStMxLt64; subst hStopW; subst hStopS
-      have h := evalBinOp_usize_add hStopWf hMxWf (by rw [hMxNat]; exact hStMxLt64)
-      rw [hMxNat] at h; exact h
-    rcases tape_read16_ok hVW hBound64 hInvCopy (by omega : wx.bits.toNat % Spec.flatSpace + 16 ≤ len) with
-      ⟨_, arrX, encX, _, hChkArrX, hEncXLen, hEncXInit, hEncXNoP, hEncX, hReadX⟩
-    rcases tape_read16_ok hVW hBound64 hInvCopy (by omega : wy.bits.toNat % Spec.flatSpace + 16 ≤ len) with
-      ⟨_, arrY, encY, _, hChkArrY, hEncYLen, hEncYInit, hEncYNoP, hEncY, hReadY⟩
-    rcases tape_write16_preserves hVW hBound64 hInvCopy hStopLe
-        (by omega : stop.bits.toNat + 16 ≤ len) hChkArrX hEncXLen hEncXInit hEncXNoP hEncX with
-      ⟨_, m1, _, hWriteX, hIds1, hInv1⟩
-    have hInv1Copy := hInv1
-    rcases hInv1 with ⟨_, _, _, hRest1⟩
-    rw [hAid] at hRest1
-    rcases hRest1 with ⟨a1, hFind1, hLive1, _, hBnd1, _, _⟩
-    have hLenGe1 : v.offsetBytes.toNat + len ≤ a1.bytes.length := Nat.le_of_ble_eq_true hBnd1
-    have hStMx16 : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + 16 ≤ len :=
-      Nat.le_trans (Nat.add_le_add_right (Nat.le_trans (Nat.le_add_right _ _) hEndLe) 16) (by omega)
-    rcases tape_write16_preserves hVW hBound64 hInv1Copy hEndLe hStMx16
-        hChkArrY hEncYLen hEncYInit hEncYNoP hEncY with
-      ⟨_, m2, _, hWriteY, hIds2, hInv2⟩
-    have hIds12 := allocIds_trans hIds1 hIds2
-    let stMx : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace)⟩
-    let vStopMx : PtrVal := { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + stMx.bits.toNat * 1) }
-    have hChkV := checkValV2_ptr_mut_u8 hVW
-    have hChkSt := checkValV2_scalar_ok hStopW hStopS hStopWf
-    refine ⟨m2, arrX, arrY, vStopMx, hIds12, hInv2, ?_⟩
-    -- bb1: ptrReadUnaligned arrX
-    s_dead; s_dead
-    s_copy (checkValV2_ptr_shared_arr16 hVW)
-    s_copy (checkValV2_ptr_shared_arr16 hVW)
-    s_dead
-    s_core (by
-      have h := execCoreCall_ptrReadUnaligned16_ok hReadX
-      have hEq : (BitVec.ofNat 128 (wx.bits.toNat % Spec.flatSpace)).toNat * 1 = wx.bits.toNat % Spec.flatSpace := by
-        rw [hPxNat]; omega
-      rw [hAid] at h; rw [hEq]; exact h), hChkArrX
-    -- bb2: v.add(py)
-    s_dead; s_dead
-    s_live; s_live; s_live; s_live; s_live; s_copy hChkV
-    s_live; s_copy (checkValV2_scalar_ok rfl rfl hPyWf)
-    s_core (execCoreCall_ptrAdd_ok (w := .i8) (lay := ⟨1, 0⟩) rfl hAid hFind hLive
-        (by dsimp only; unfold Spec.flatSpace at *; rw [hPyNat, hIsizeMax] at *; omega)
-        (by dsimp only; rw [hPyNat]; omega)), hChkV
-    -- bb3: ptrReadUnaligned arrY
-    s_dead; s_dead
-    s_copy (checkValV2_ptr_shared_arr16 hVW)
-    s_copy (checkValV2_ptr_shared_arr16 hVW)
-    s_dead
-    s_core (by
-      have h := execCoreCall_ptrReadUnaligned16_ok hReadY
-      have hEq : (BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace)).toNat * 1 = wy.bits.toNat % Spec.flatSpace := by
-        rw [hPyNat]; omega
-      rw [hEq]; exact h), hChkArrY
-    -- bb4: v.add(p)
-    s_dead; s_dead
-    s_live; s_live; s_live; s_live; s_live; s_copy hChkV
-    s_live; s_copy hChkSt
-    s_core (execCoreCall_ptrAdd_ok (w := .i8) (lay := ⟨1, 0⟩) rfl hAid hFind hLive
-        (by dsimp only; unfold Spec.flatSpace at *; rw [hIsizeMax] at *; omega)
-        (by dsimp only; omega)), hChkV
-    -- bb5: ptrWriteUnaligned arrX at v.add(p)
-    s_dead; s_dead
-    s_copy (checkValV2_ptr_mut_arr16 hVW)
-    s_copy (checkValV2_ptr_mut_arr16 hVW)
-    s_dead; s_live; s_copy hChkArrX
-    s_core (by
-      have h := execCoreCall_ptrWriteUnaligned16_ok hWriteX
-      have hEq : stop.bits.toNat * 1 = stop.bits.toNat := by omega
-      rw [hEq]; exact h), rfl
-    -- bb6: v.add(p + mx)
-    s_dead; s_dead; s_dead; s_dead
-    s_live; s_live; s_live; s_live; s_live; s_copy hChkV
-    s_live; s_live; s_copy hChkSt
-    s_live; s_copy (checkValV2_scalar_ok rfl rfl hMxWf)
-    s_binop hAddStMx, (checkValV2_scalar_ok rfl rfl hStMxWf)
-    s_dead; s_dead
-    s_core (execCoreCall_ptrAdd_ok (w := .i8) (lay := ⟨1, 0⟩) rfl hAid hFind1 hLive1
-        (by dsimp only; unfold Spec.flatSpace at *; rw [hStMxNat, hIsizeMax] at *; omega)
-        (by dsimp only; rw [hStMxNat]; omega)), hChkV
-    -- bb7: ptrWriteUnaligned arrY at v.add(p + mx)
-    s_dead; s_dead
-    s_copy (checkValV2_ptr_mut_arr16 hVW)
-    s_copy (checkValV2_ptr_mut_arr16 hVW)
-    s_dead; s_live; s_copy hChkArrY
-    s_core (by
-      have h := execCoreCall_ptrWriteUnaligned16_ok hWriteY
-      have hEq : stMx.bits.toNat * 1 = stop.bits.toNat + wx.bits.toNat / Spec.flatSpace := by
-        dsimp only [stMx]; rw [hStMxNat]; omega
-      rw [hEq]; exact h), rfl
-    exact .refl _
-
-private theorem inline_join_bb8 {cm : CallerMemory} {m2 : MemoryState}
-    {v : PtrVal} {stop wx wy : ScalarVal} {arrX arrY : Val} {vStopMx : PtrVal} {limit : Nat}
-    (hStopW : stop.width = .isize) (hStopS : stop.signed = false) (hStopWf : stop.wf = true)
-    (hLim : limit ≤ Spec.flatSpace) (hStopLe : stop.bits.toNat ≤ limit)
-    (hMx : wx.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (hMy : wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit)
-    (hEndLe : stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ≤ limit) :
-    let mx : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)⟩
-    let my : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace)⟩
-    let endSv : ScalarVal := ⟨.isize, false, BitVec.ofNat 128
-      (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace)⟩
-    let px : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat % Spec.flatSpace)⟩
-    let py : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat % Spec.flatSpace)⟩
-    let wordSv : ScalarVal := ⟨.i32, false, BitVec.ofNat 128
-      (((wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) * Spec.flatSpace) |||
-        stop.bits.toNat)⟩
-    Nat.mod wordSv.bits.toNat Spec.flatSpace ≤ limit ∧
-    (stop.bits.toNat < Spec.flatSpace → Nat.mod wordSv.bits.toNat Spec.flatSpace = stop.bits.toNat) ∧
-    SafeTraceTo (prog 9) Spec.safetyPre
-      (stateV2 (frameV2 9 8 0
-        [.immediate none, .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-         .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-         .immediate (some (.scalar mx)), .dead, .dead,
-         .immediate (some (.scalar my)), .dead, .dead,
-         .immediate (some (.scalar stop)), .immediate (some (.scalar endSv)),
-         .dead, .dead, .dead, .dead,
-         .immediate (some (.scalar px)), .dead, .dead,
-         .immediate (some (.scalar py)), .dead, .dead,
-         .immediate (some arrX), .dead, .dead, .dead, .dead, .dead,
-         .immediate (some arrY), .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead,
-         .immediate (some .unit), .immediate none, .immediate (some (.ptr vStopMx)),
-         .dead, .dead, .dead, .dead, .dead, .immediate none,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m2)
-      (stateV2 (frameV2 9 8 40
-        [.immediate (some (.tuple [.scalar wordSv, .scalar endSv])),
-         .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-         .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-         .dead, .dead, .dead, .dead, .dead]) cm m2) := by
-  have hPow64 : Nat.pow 2 64 = 18446744073709551616 := rfl
-  have hPow32 : Nat.pow 2 32 = 4294967296 := rfl
-  have hModIsize : intWidthModulus .isize = Nat.pow 2 64 := rfl
-  have hModI32 : intWidthModulus .i32 = Nat.pow 2 32 := rfl
-  cases stop with | mk stW stS stB =>
-  dsimp only at hStopW hStopS hStopWf hStopLe hEndLe ⊢
-  subst hStopW; subst hStopS
-  let mn := wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace
-  have hMnLe : mn ≤ 32 := by dsimp only [mn]; unfold Spec.inlineLimit at *; omega
-  have hMxNat : (BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)).toNat = wx.bits.toNat / Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.inlineLimit at *; rw [hPow64] at *; omega)
-  have hMyNat : (BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace)).toNat = wy.bits.toNat / Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by unfold Spec.inlineLimit at *; rw [hPow64] at *; omega)
-  have hMnNat : (BitVec.ofNat 128 mn).toNat = mn :=
-    toNat_bitvec128_of_lt64 (by rw [hPow64]; omega)
-  have hShlLt32 : mn * Spec.flatSpace < Nat.pow 2 32 := by unfold Spec.flatSpace at *; rw [hPow32]; omega
-  have hStLt32 : stB.toNat < Nat.pow 2 32 := by unfold Spec.flatSpace at *; rw [hPow32] at *; omega
-  have hOrLt32 : (mn * Spec.flatSpace ||| stB.toNat) < Nat.pow 2 32 := Nat.or_lt_two_pow hShlLt32 hStLt32
-  have hShlNat : (BitVec.ofNat 128 (mn * Spec.flatSpace)).toNat = mn * Spec.flatSpace :=
-    toNat_bitvec128_of_lt64 (by rw [hPow64, hPow32] at *; omega)
-  have hWordNat : (BitVec.ofNat 128 (mn * Spec.flatSpace ||| stB.toNat)).toNat =
-      (mn * Spec.flatSpace ||| stB.toNat) :=
-    toNat_bitvec128_of_lt64 (by rw [hPow64, hPow32] at *; omega)
-  have hMxWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64] at *; omega)
-  have hMyWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.inlineLimit at *; rw [hModIsize, hPow64] at *; omega)
-  have hMnWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 mn } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by rw [hModIsize, hPow64]; omega)
-  have hMn32Wf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 mn } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by rw [hModI32, hPow32]; omega)
-  have hShlWf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (mn * Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by rw [hModI32]; exact hShlLt32)
-  have hSt32Wf : ({ width := .i32, signed := false, bits := stB } : ScalarVal).wf = true := by
-    rw [← bv128_ofNat_toNat stB]
-    exact scalar_wf_ofNat_lt (w := .i32) (by rw [hModI32]; exact hStLt32)
-  have hWordWf : ({ width := .i32, signed := false, bits := BitVec.ofNat 128 (mn * Spec.flatSpace ||| stB.toNat) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .i32) (by rw [hModI32]; exact hOrLt32)
-  have hEndWf : ({ width := .isize, signed := false, bits := BitVec.ofNat 128 (stB.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) } : ScalarVal).wf = true :=
-    scalar_wf_ofNat_lt (w := .isize) (by unfold Spec.flatSpace at *; rw [hModIsize, hPow64] at *; omega)
-  have hAddMn : evalBinOp .add
-      (.scalar ⟨.isize, false, BitVec.ofNat 128 (wx.bits.toNat / Spec.flatSpace)⟩)
-      (.scalar ⟨.isize, false, BitVec.ofNat 128 (wy.bits.toNat / Spec.flatSpace)⟩) =
-      .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 mn⟩) := by
-    have h := evalBinOp_usize_add hMxWf hMyWf (by rw [hMxNat, hMyNat, hPow64]; omega)
-    rw [hMxNat, hMyNat] at h; exact h
-  have hCastMn := evalIntToIntCast_unsigned (w1 := .isize) (w2 := .i32) hMnWf
-    (by rw [hModI32, hPow32, hMnNat]; omega)
-  have hShlMn : evalBinOp .shl (.scalar ⟨.i32, false, BitVec.ofNat 128 mn⟩)
-      (.scalar ⟨.i32, true, BitVec.ofNat 128 19⟩) =
-      .ok (.scalar ⟨.i32, false, BitVec.ofNat 128 (mn * Spec.flatSpace)⟩) := by
-    have h := evalBinOp_u32_shl19 hMn32Wf (by rw [hMnNat]; exact hShlLt32)
-    rw [hMnNat] at h; exact h
-  have hCastSt := evalIntToIntCast_unsigned (w1 := .isize) (w2 := .i32) hStopWf
-    (by rw [hModI32]; exact hStLt32)
-  have hOrWord : evalBinOp .bitOr (.scalar ⟨.i32, false, BitVec.ofNat 128 (mn * Spec.flatSpace)⟩)
-      (.scalar ⟨.i32, false, stB⟩) =
-      .ok (.scalar ⟨.i32, false, BitVec.ofNat 128 (mn * Spec.flatSpace ||| stB.toNat)⟩) := by
-    have h := evalBinOp_u32_or hShlWf hSt32Wf (by rw [hShlNat]; exact hShlLt32) hStLt32
-    rw [hShlNat] at h; exact h
-  have hPack := bitvec_pack_mod_flatSpace (mn := mn) (p := stB.toNat) hMnLe (by omega)
-  have hHiMod : (mn * Spec.flatSpace) % Nat.pow 2 32 = mn * Spec.flatSpace := Nat.mod_eq_of_lt hShlLt32
-  have hLoMod : stB.toNat % Nat.pow 2 32 = stB.toNat := Nat.mod_eq_of_lt hStLt32
-  dsimp only at hPack
-  rw [hHiMod, hLoMod] at hPack
-  have hChkWord := checkValV2_scalar_ok (sv := ⟨.i32, false, BitVec.ofNat 128 (mn * Spec.flatSpace ||| stB.toNat)⟩) rfl rfl hWordWf
-  have hChkEnd := checkValV2_scalar_ok (sv := ⟨.isize, false, BitVec.ofNat 128 (stB.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace)⟩) rfl rfl hEndWf
-  refine ⟨by rw [hWordNat]; exact Nat.le_trans hPack.1 hStopLe,
-    fun hLt => by rw [hWordNat]; exact hPack.2 hLt, ?_⟩
-  s_dead; s_dead; s_dead; s_dead
-  s_live; s_live; s_live; s_live; s_live
-  s_copy (checkValV2_scalar_ok rfl rfl hMxWf)
-  s_live; s_copy (checkValV2_scalar_ok rfl rfl hMyWf)
-  s_binop hAddMn, (checkValV2_scalar_ok rfl rfl hMnWf)
-  s_dead; s_dead
-  s_cast hCastMn, (checkValV2_scalar_ok rfl rfl hMn32Wf)
-  s_dead
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_i32_19]; rfl) hShlMn
-  · exact checkValV2_scalar_ok rfl rfl hShlWf
-  · rfl
-  · rfl
-  · rfl
-  s_dead
-  s_live; s_live
-  s_copy (checkValV2_scalar_ok rfl rfl hStopWf)
-  s_cast hCastSt, (checkValV2_scalar_ok rfl rfl hSt32Wf)
-  s_dead
-  s_binop hOrWord, hChkWord
-  s_dead; s_dead
-  s_live; s_copy hChkEnd
-  apply step_assign; rfl; rfl; rfl; rfl
-  · exact evalRvalueV2_agg_struct2 rfl hChkWord hChkEnd
-  · exact checkValV2_ty1 hChkWord hChkEnd
-  · rfl
-  · rfl
-  · rfl
-  s_dead; s_dead
-  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead; s_dead
-  exact .refl _
-
-private theorem body9_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_9 q)
-    (hSafe : Spec.inlineJoinSafety q) :
-    match q.args with
-    | [.ptr v, .scalar stop, .scalar wx, .scalar wy] =>
-      WellFormedV2 (prog 9) q ∧
-      CallSiteSafetyV2 (prog 9) Spec.safetyPre q ∧
-      ∀ len limit,
-        Spec.TapeInv q.callerMem v len limit stop.bits.toNat →
-        Nat.div wx.bits.toNat Spec.flatSpace ≤ Spec.inlineLimit →
-        Nat.div wy.bits.toNat Spec.flatSpace ≤ Spec.inlineLimit →
-        stop.bits.toNat + Nat.div wx.bits.toNat Spec.flatSpace +
-          Nat.div wy.bits.toNat Spec.flatSpace ≤ limit →
-        Nat.mod wx.bits.toNat Spec.flatSpace ≤ limit →
-        Nat.mod wy.bits.toNat Spec.flatSpace ≤ limit →
-        ∃ (wordSv endSv : ScalarVal) (cm' : CallerMemory),
-          endSv.bits.toNat =
-            stop.bits.toNat + Nat.div wx.bits.toNat Spec.flatSpace +
-              Nat.div wy.bits.toNat Spec.flatSpace ∧
-          Nat.mod wordSv.bits.toNat Spec.flatSpace ≤ limit ∧
-          (stop.bits.toNat < Spec.flatSpace →
-            Nat.mod wordSv.bits.toNat Spec.flatSpace = stop.bits.toNat) ∧
-          Spec.TapeInv cm' v len limit endSv.bits.toNat ∧
-          BehaviorV2 (prog 9) q (.returned ⟨.tuple [.scalar wordSv, .scalar endSv], cm'⟩)
-    | _ => False := by
-  rcases q with ⟨args, cm⟩
-  unfold Spec.inlineJoinSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.ptr v, .scalar stop, .scalar wx, .scalar wy], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hD := Bool.and_eq_true_iff.mp hC.2
-    have hVW := ptr_width_of_check_u8 hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hStopW, hStopS, hStopWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hWxW, hWxS, hWxWf⟩
-    rcases scalar_fields_of_check hD.1 with ⟨hWyW, hWyS, hWyWf⟩
-    have hRun : ∀ len limit,
-        Spec.TapeInv cm v len limit stop.bits.toNat →
-        wx.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit →
-        wy.bits.toNat / Spec.flatSpace ≤ Spec.inlineLimit →
-        stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ≤ limit →
-        wx.bits.toNat % Spec.flatSpace ≤ limit →
-        wy.bits.toNat % Spec.flatSpace ≤ limit →
-        ∃ (wordSv endSv : ScalarVal) (cm' : CallerMemory),
-          endSv.bits.toNat =
-            stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace ∧
-          Nat.mod wordSv.bits.toNat Spec.flatSpace ≤ limit ∧
-          (stop.bits.toNat < Spec.flatSpace →
-            Nat.mod wordSv.bits.toNat Spec.flatSpace = stop.bits.toNat) ∧
-          Spec.TapeInv cm' v len limit endSv.bits.toNat ∧
-          WellFormedV2 (prog 9) ⟨[.ptr v, .scalar stop, .scalar wx, .scalar wy], cm⟩ ∧
-          BehaviorV2 (prog 9) ⟨[.ptr v, .scalar stop, .scalar wx, .scalar wy], cm⟩
-            (.returned ⟨.tuple [.scalar wordSv, .scalar endSv], cm'⟩) ∧
-          CallSiteSafetyV2 (prog 9) Spec.safetyPre
-            ⟨[.ptr v, .scalar stop, .scalar wx, .scalar wy], cm⟩ := by
-      intro len limit hInv hMx hMy hEndLe hPxLe hPyLe
-      have hBound64 := tape_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hLim, hStopLe, hLen, hRest⟩
-      cases hAid : v.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hInitB, hNoP⟩
-        have hLenGe : v.offsetBytes.toNat + len ≤ a.bytes.length := Nat.le_of_ble_eq_true hBnd
-        have hInvM : Spec.TapeInv ⟨(entryMemoryWithCaller cm).allocations⟩ v len limit stop.bits.toNat := by
-          refine ⟨hLim, hStopLe, hLen, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hInitB, hNoP⟩
-        have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_9.locals.drop 1).take Captured.body_9.argumentCount)
-            [.ptr v, .scalar stop, .scalar wx, .scalar wy] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_tape_find (rest := [stop, wx, wy]) hAid hFind
-        have hInit : initStateV2 (prog 9) ⟨[.ptr v, .scalar stop, .scalar wx, .scalar wy], cm⟩ =
-            .ok (stateV2 (frameV2 9 0 0 (initLocalsLoop Captured.body_9
-              [.ptr v, .scalar stop, .scalar wx, .scalar wy] 0 Captured.body_9.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 9, Captured.body_9⟩ rfl rfl hValid
-          rw [hEntryMem] at h; exact h
-        have hT0 := inline_join_bb0 (cm := cm) (m := entryMemoryWithCaller cm)
-          hVW hStopW hStopS hStopWf hWxW hWxS hWxWf hWyW hWyS hWyWf
-          hAid hFind hLive hLenGe hLim hLen hMx hMy hEndLe hPxLe hPyLe
-        rcases inline_join_bb1_bb7 (cm := cm) (m := entryMemoryWithCaller cm)
-          hVW hStopW hStopS hStopWf hBound64 hInvM hMx hMy hEndLe hPxLe hPyLe with
-          ⟨m2, arrX, arrY, vStopMx, hIds2, hInv2, hT17⟩
-        rcases inline_join_bb8 (cm := cm) (m2 := m2) (v := v) (arrX := arrX) (arrY := arrY)
-          (vStopMx := vStopMx) hStopW hStopS hStopWf hLim hStopLe hMx hMy hEndLe with
-          ⟨hWordLe, hWordEq, hT8⟩
-        let endSv : ScalarVal := ⟨.isize, false, BitVec.ofNat 128
-          (stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace)⟩
-        let wordSv : ScalarVal := ⟨.i32, false, BitVec.ofNat 128
-          (((wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace) * Spec.flatSpace) |||
-            stop.bits.toNat)⟩
-        have hEndEq : endSv.bits.toNat =
-            stop.bits.toNat + wx.bits.toNat / Spec.flatSpace + wy.bits.toNat / Spec.flatSpace := by
-          dsimp only [endSv]
-          have hPow64 : Nat.pow 2 64 = 18446744073709551616 := rfl
-          exact toNat_bitvec128_of_lt64 (by unfold Spec.flatSpace at *; rw [hPow64] at *; omega)
-        have hDone : evalStepV2 (prog 9)
-            (stateV2 (frameV2 9 8 40
-              [.immediate (some (.tuple [.scalar wordSv, .scalar endSv])),
-               .immediate (some (.ptr v)), .immediate (some (.scalar stop)),
-               .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead]) cm m2) =
-            .done (.returned ⟨.tuple [.scalar wordSv, .scalar endSv], extractCallerMemory cm m2⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hIds2 rfl
-        have hTrace := ((hT0.trans hT17).trans hT8).to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)
-        rcases hTrace.to_summary hInit with ⟨hWF, hBeh, hCS⟩
-        have hTapeOut : Spec.TapeInv (extractCallerMemory cm m2) v len limit endSv.bits.toNat := by
-          rw [hEndEq]; exact tapeInv_extractCaller hInvOrig hInv2
-        exact ⟨wordSv, endSv, extractCallerMemory cm m2, hEndEq, hWordLe, hWordEq, hTapeOut, hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨len0, limit0, hInv0, hMx0, hMy0, hEnd0, hPx0, hPy0⟩
-    rcases hRun len0 limit0 hInv0 hMx0 hMy0 hEnd0 hPx0 hPy0 with ⟨_, _, _, _, _, _, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun len limit hInv hMx hMy hEnd hPx hPy =>
-      let ⟨wSv, eSv, cm', hE, hWL, hWE, hT, _, hB, _⟩ := hRun len limit hInv hMx hMy hEnd hPx hPy
-      ⟨wSv, eSv, cm', hE, hWL, hWE, hT, hB⟩⟩
-
-/-! ## Body 10: `flush_exit` -/
-
-private theorem flush_exit_after_bb6 {cm : CallerMemory} {m : MemoryState}
-    {ptr : PtrVal} {x y wx wy : ScalarVal} {nodes limit : Nat}
-    (hPtrW : ptr.width = .isize)
-    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
-    (hWyW : wy.width = .i32) (hWyS : wy.signed = false) (hWyWf : wy.wf = true)
-    (hBound64 : ptr.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
-    (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
-    (hYLt : y.bits.toNat < nodes) :
-    ∃ m' : MemoryState,
-      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
-      SafeTraceTo (prog 10) Spec.safetyPre
-        (stateV2 (frameV2 10 6 0
-          [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-           .immediate (some (.scalar x)), .immediate (some (.scalar y)),
-           .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-           .dead, .dead, .dead, .dead, .dead, .dead,
-           .immediate (some .unit), .immediate none,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m)
-        (stateV2 (frameV2 10 10 1
-          [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-           .immediate (some (.scalar x)), .immediate (some (.scalar y)),
-           .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-           .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m') := by
-  have hChkArena := checkValV2_arena hPtrW
-  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
-  have hChkWy := checkValV2_scalar_ok hWyW hWyS hWyWf
-  have hNeY : evalBinOp .ne (.scalar y) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) =
-      .ok (.bool (y.bits.toNat != 0)) := by
-    cases y with | mk w s b =>
-    dsimp only at hYW hYS hYWf; subst hYW; subst hYS
-    exact evalBinOp_u32_ne_zero hYWf
-  cases hBY : (y.bits.toNat != 0) with
-  | false =>
-    rw [hBY] at hNeY
-    refine ⟨m, fun _ hm => mem_allocIdsOf hm, hInv, ?_⟩
-    s_dead; s_dead; s_live; s_live; s_copy hChkY
-    apply step_assign; rfl; rfl; rfl; rfl
-    · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeY
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
-    s_dead; s_copy rfl; s_goto
-    s_dead
-    exact .refl _
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hBoundV : v.offsetBytes.toNat + len < Nat.pow 2 64)
+    (hLeftPos : 0 < leftSv.bits.toNat)
+    (hC0 : Spec.CoupledInv ⟨m0.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat
+      m leftSv.bits.toNat) :
+    ∃ (m' : MemoryState) (stop' left' taken' nx ny naw nbw nwx nwy : ScalarVal) (failed' : Bool),
+      stop'.width = .isize ∧ stop'.signed = false ∧ stop'.wf = true ∧
+      left'.width = .i32 ∧ left'.signed = false ∧ left'.wf = true ∧
+      taken'.width = .isize ∧ taken'.signed = false ∧ taken'.wf = true ∧
+      nx.width = .i32 ∧ nx.signed = false ∧ nx.wf = true ∧
+      ny.width = .i32 ∧ ny.signed = false ∧ ny.wf = true ∧
+      naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+      nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+      nwx.width = .i32 ∧ nwx.signed = false ∧ nwx.wf = true ∧
+      nwy.width = .i32 ∧ nwy.signed = false ∧ nwy.wf = true ∧
+      stopSv.bits.toNat ≤ stop'.bits.toNat ∧
+      left'.bits.toNat < leftSv.bits.toNat ∧
+      Spec.CoupledInv ⟨m'.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+        nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+        m left'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m0.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar nx)), LocalSlot.dead, .immediate (some (.scalar ny)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m') := by
+  have hC0C := hC0
+  rcases hC0 with ⟨_, hLimLt, _, hT0, _, hWxIn, hWyIn, _, _, hEL0⟩
+  rcases b17_iter_prefix hLeftW hLeftS hLeftWf hTakW hTakS hTakWf hXW hXS hXWf hYW hYS hYWf
+      hAwW hAwS hAwWf hBwW hBwS hBwWf hLeftPos hEL0 with
+    ⟨wSv, left', taken', _, _, _, hWNat, _, _, hLW', hLS', hLWf', hLNat', hLLt,
+     hTakW', hTakS', hTakWf', hPre⟩
+  cases hXY : decide (x.bits.toNat = y.bits.toNat) with
   | true =>
-    rw [hBY] at hNeY
-    have hChkArgsSW : checkArgsMatchV2
-        [.tuple [.ptr ptr], .scalar y, .scalar wy]
-        ((Captured.body_6.locals.drop 1).take Captured.body_6.argumentCount) = true := by
-      change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true))) = true
-      rw [hChkArena, hChkY, hChkWy]; rfl
-    rcases set_width_exec (entryId := 10) (callers := _) (cm := cm) (m := m)
-        (retDst? := some ⟨21, []⟩) (retTarget? := some 8)
-        hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv hYLt with
-      ⟨m', swRetLoc, hSwRetSlot, hSwDealloc, hIds', hInv', hSwTrace⟩
-    refine ⟨m', hIds', hInv', ?_⟩
-    s_dead; s_dead; s_live; s_live; s_copy hChkY
-    apply step_assign; rfl; rfl; rfl; rfl
-    · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeY
-    · rfl
-    · rfl
-    · rfl
-    · rfl
+    have hEqXY : x.bits.toNat = y.bits.toNat := by simpa using hXY
+    have hXEqY : x = y := by
+      cases x with | mk w1 s1 b1 => cases y with | mk w2 s2 b2 =>
+      dsimp only at hXW hXS hYW hYS hEqXY; subst hXW hXS hYW hYS
+      congr 1; apply BitVec.eq_of_toFin_eq; exact Fin.ext hEqXY
+    subst hXEqY
+    rw [hXY] at hPre
+    have hAB : aw.bits.toNat = bw.bits.toNat := by
+      rcases hEL0 with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hEq⟩; exact hEq rfl
+    have hWEq : wSv.bits.toNat = aw.bits.toNat := by rw [hWNat, ite_eq_right (by omega)]; exact hAB.symm
+    rcases b17_branch_same hAW hXW hXS hXWf hBoundA hLeftPos (by rw [hLNat', hWEq]) hC0C with
+      ⟨m2, nx, ny, naw, nbw, nwx, nwy, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
+       h13, h14, h15, h16, h17, h18, hC2, hIds, hBr⟩
+    refine ⟨m2, stopSv, left', taken', nx, ny, naw, nbw, nwx, nwy, false,
+      hStopW, hStopS, hStopWf, hLW', hLS', hLWf', hTakW', hTakS', hTakWf',
+      h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+      Nat.le_refl _, hLLt, hC2, hIds, hPre.trans ?_⟩
     apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
-    s_dead; s_live; s_live; s_copy hChkArena
-    s_live; s_copy hChkY; s_live; s_copy hChkWy
-    apply step_call_exec (callee := 6) (calleeBody := Captured.body_6)
-      (endBlk := 1) (endStmt := 6) (retVal := .unit)
-      (vals := [.tuple [.ptr ptr], .scalar y, .scalar wy])
-      (calleeEndLocals := swRetLoc)
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact bodyCallAdmitted_6
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact hChkArgsSW
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact callGuard_single rfl rfl rfl
-        (by rw [safetyPre_body_6]; exact ⟨nodes, limit, hInv, hYLt⟩)
-    · exact hSwTrace
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · exact hSwRetSlot
-    · exact hSwDealloc
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    · rfl
-    s_dead; s_dead; s_dead; s_dead; s_copy rfl; s_goto
-    s_dead
-    exact .refl _
+    exact hBr
+  | false =>
+    have hNeXY : x.bits.toNat ≠ y.bits.toNat := by simpa using hXY
+    rw [hXY] at hPre
+    have hChkV := checkValV2_ptr_mut_u8 hVW
+    have hChkLim := checkValV2_scalar_ok hLimW hLimS hLimWf
+    have hChkStop := checkValV2_scalar_ok hStopW hStopS hStopWf
+    have hChkWx := checkValV2_scalar_ok hWxW hWxS hWxWf
+    have hChkWy := checkValV2_scalar_ok hWyW hWyS hWyWf
+    have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+    have hChkBw := checkValV2_scalar_ok hBwW hBwS hBwWf
+    rcases join_word_exec (entryId := 17) (callers := _) (retDst? := some ⟨63, []⟩) (retTarget? := some 19)
+        (cm := cm) (m := m0) hVW hLimW hLimS hLimWf hStopW hStopS hStopWf
+        hWxW hWxS hWxWf hWyW hWyS hWyWf hBoundV hLimLt hT0 hWxIn hWyIn with
+      ⟨wordSv, stop', failed', m1, l12, hWrdW, hWrdS, hWrdWf, hStW', hStS', hStWf',
+       hStLe, hT1, hWord1, hFrame, hIds01, hSl12, hDe12, hChkJ, hTr12⟩
+    have ⟨hC1, hWord1'⟩ := coupled_frame_join_word hC0C hStLe hT1 hFrame hWord1
+    have hChkWrd := checkValV2_scalar_ok hWrdW hWrdS hWrdWf
+    have hChkSt' := checkValV2_scalar_ok hStW' hStS' hStWf'
+    have hLtAB := evalBinOp_u32_lt_sv hAwW hAwS hAwWf hBwW hBwS hBwWf
+    have hGtAB := evalBinOp_u32_gt_sv hAwW hAwS hAwWf hBwW hBwS hBwWf
+    -- bb15(switch false) -> bb17 -> join_word -> bb19 (before switchInt on aw < bw)
+    have hTo19 : SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 15 17 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool false)), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate (some .unit), .immediate (some (.bool false)), .immediate none, .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+        (stateV2 (frameV2 17 19 27 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), .immediate none, LocalSlot.dead, .immediate none, .immediate (some (.scalar wSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wordSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some (.bool (decide (aw.bits.toNat < bw.bits.toNat)))), .immediate none, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m1) := by
+      apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+      -- bb17
+      s_dead; s_dead; s_copy rfl; s_dead; s_dead
+      s_live; s_live; s_copy hChkV; s_live; s_copy hChkLim; s_live; s_copy hChkStop
+      s_live; s_copy hChkWx; s_live; s_copy hChkWy
+      s_call 12, Captured.body_12, 16, 1,
+        (.tuple [.scalar wordSv, .scalar stop', .bool failed']),
+        [.ptr v, .scalar limitSv, .scalar stopSv, .scalar wx, .scalar wy], l12,
+        bodyCallAdmitted_12, rfl, (checkArgsMatch_b12 hChkV hChkLim hChkStop hChkWx hChkWy),
+        (callGuard_single rfl rfl rfl (by rw [safetyPre_body_12]; exact ⟨len, hLimLt, hT0, hWxIn, hWyIn⟩)),
+        hTr12, hSl12, hDe12, hChkJ
+      -- bb19
+      s_dead; s_dead; s_dead; s_dead; s_dead; s_nop
+      s_live; s_copy hChkWrd; s_live; s_copy hChkSt'; s_live; s_copy (checkValV2_bool failed'); s_dead
+      s_live; s_copy hChkSt'; s_copy hChkSt'; s_dead
+      s_live; s_copy (checkValV2_bool failed'); s_copy (checkValV2_bool failed'); s_dead
+      s_live; s_live; s_copy hChkAw; s_live; s_copy hChkBw
+      s_binop hLtAB, (checkValV2_bool _)
+      exact .refl _
+    cases hCmpLt : decide (aw.bits.toNat < bw.bits.toNat) with
+    | true =>
+      have hLt : aw.bits.toNat < bw.bits.toNat := by simpa using hCmpLt
+      rw [hCmpLt] at hTo19
+      have hWEq : wSv.bits.toNat = aw.bits.toNat := by rw [hWNat, ite_eq_left hLt]
+      rcases b17_branch_lt hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf
+          hWrdW hWrdS hWrdWf hBoundA hLeftPos hNeXY hLt (by rw [hLNat', hWEq]) hC1 hWord1' with
+        ⟨m2, nx, naw, nbw, nwx, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hC2, hIds12, hBr⟩
+      refine ⟨m2, stop', left', taken', nx, y, naw, nbw, nwx, wy, failed',
+        hStW', hStS', hStWf', hLW', hLS', hLWf', hTakW', hTakS', hTakWf',
+        h1, h2, h3, hYW, hYS, hYWf, h4, h5, h6, h7, h8, h9, h10, h11, h12, hWyW, hWyS, hWyWf,
+        hStLe, hLLt, hC2, allocIds_trans hIds01 hIds12, (hPre.trans hTo19).trans ?_⟩
+      apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+      exact hBr
+    | false =>
+      have hNotLt : ¬(aw.bits.toNat < bw.bits.toNat) := by simpa using hCmpLt
+      rw [hCmpLt] at hTo19
+      have hWEq : wSv.bits.toNat = bw.bits.toNat := by rw [hWNat, ite_eq_right hNotLt]
+      cases hCmpGt : decide (bw.bits.toNat < aw.bits.toNat) with
+      | true =>
+        have hGt : bw.bits.toNat < aw.bits.toNat := by simpa using hCmpGt
+        rw [hCmpGt] at hGtAB
+        rcases b17_branch_gt hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf
+            hWrdW hWrdS hWrdWf hBoundA hLeftPos hNeXY hGt (by rw [hLNat', hWEq]) hC1 hWord1' with
+          ⟨m2, ny, naw, nbw, nwy, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, hC2, hIds12, hBr⟩
+        refine ⟨m2, stop', left', taken', x, ny, naw, nbw, wx, nwy, failed',
+          hStW', hStS', hStWf', hLW', hLS', hLWf', hTakW', hTakS', hTakWf',
+          hXW, hXS, hXWf, h1, h2, h3, h4, h5, h6, h7, h8, h9, hWxW, hWxS, hWxWf, h10, h11, h12,
+          hStLe, hLLt, hC2, allocIds_trans hIds01 hIds12, (hPre.trans hTo19).trans ?_⟩
+        apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+        s_dead; s_dead; s_live; s_live; s_copy hChkAw; s_live; s_copy hChkBw
+        s_binop hGtAB, (checkValV2_bool true)
+        apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+        exact hBr
+      | false =>
+        have hNotGt : ¬(bw.bits.toNat < aw.bits.toNat) := by simpa using hCmpGt
+        have hEqAB : aw.bits.toNat = bw.bits.toNat := by omega
+        rw [hCmpGt] at hGtAB
+        rcases b17_branch_eq hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf
+            hWrdW hWrdS hWrdWf hBoundA hLeftPos hNeXY hEqAB (by rw [hLNat', hWEq, hEqAB]) hC1 hWord1' with
+          ⟨m2, nx, ny, naw, nbw, nwx, nwy, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12,
+           h13, h14, h15, h16, h17, h18, hC2, hIds12, hBr⟩
+        refine ⟨m2, stop', left', taken', nx, ny, naw, nbw, nwx, nwy, failed',
+          hStW', hStS', hStWf', hLW', hLS', hLWf', hTakW', hTakS', hTakWf',
+          h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+          hStLe, hLLt, hC2, allocIds_trans hIds01 hIds12, (hPre.trans hTo19).trans ?_⟩
+        apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+        s_dead; s_dead; s_live; s_live; s_copy hChkAw; s_live; s_copy hChkBw
+        s_binop hGtAB, (checkValV2_bool false)
+        apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+        exact hBr
 
-private theorem body10_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_10 q)
-    (hSafe : Spec.flushExitSafety q) :
+/-- Termination of the `while left != 0 && !failed` loop (`bb7 → bb31`, stmt 3) by strong
+induction on `left : Nat`, guaranteeing `left' = 0 ∨ failed' = true` at loop exit! -/
+theorem elim_loop_run (fuel : Nat) :
+    ∀ (cm : CallerMemory) (m0 : MemoryState)
+      (a v : PtrVal) (limitSv stopSv leftSv takenSv x y aw bw wx wy : ScalarVal)
+      (failed : Bool) (nodes len m : Nat),
+      leftSv.bits.toNat = fuel →
+      a.width = .isize → v.width = .isize →
+      limitSv.width = .isize → limitSv.signed = false → limitSv.wf = true →
+      stopSv.width = .isize → stopSv.signed = false → stopSv.wf = true →
+      leftSv.width = .i32 → leftSv.signed = false → leftSv.wf = true →
+      takenSv.width = .isize → takenSv.signed = false → takenSv.wf = true →
+      x.width = .i32 → x.signed = false → x.wf = true →
+      y.width = .i32 → y.signed = false → y.wf = true →
+      aw.width = .i32 → aw.signed = false → aw.wf = true →
+      bw.width = .i32 → bw.signed = false → bw.wf = true →
+      wx.width = .i32 → wx.signed = false → wx.wf = true →
+      wy.width = .i32 → wy.signed = false → wy.wf = true →
+      a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64 →
+      v.offsetBytes.toNat + len < Nat.pow 2 64 →
+      Spec.CoupledInv ⟨m0.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+        x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat
+        m leftSv.bits.toNat →
+      ∃ (m' : MemoryState) (stop' left' taken' nx ny naw nbw nwx nwy : ScalarVal) (failed' : Bool),
+        stop'.width = .isize ∧ stop'.signed = false ∧ stop'.wf = true ∧
+        left'.width = .i32 ∧ left'.signed = false ∧ left'.wf = true ∧
+        taken'.width = .isize ∧ taken'.signed = false ∧ taken'.wf = true ∧
+        nx.width = .i32 ∧ nx.signed = false ∧ nx.wf = true ∧
+        ny.width = .i32 ∧ ny.signed = false ∧ ny.wf = true ∧
+        naw.width = .i32 ∧ naw.signed = false ∧ naw.wf = true ∧
+        nbw.width = .i32 ∧ nbw.signed = false ∧ nbw.wf = true ∧
+        stopSv.bits.toNat ≤ stop'.bits.toNat ∧
+        (left'.bits.toNat = 0 ∨ failed' = true) ∧
+        Spec.CoupledInv ⟨m'.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+          nx.bits.toNat ny.bits.toNat naw.bits.toNat nbw.bits.toNat nwx.bits.toNat nwy.bits.toNat
+          m left'.bits.toNat ∧
+        (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m0.allocations) ∧
+        SafeTraceTo (prog 17) Spec.safetyPre
+          (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool failed)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0)
+          (stateV2 (frameV2 17 31 3 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar nx)), LocalSlot.dead, .immediate (some (.scalar ny)), LocalSlot.dead, .immediate (some (.scalar naw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nbw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar nwy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m') := by
+  refine Nat.strongRecOn fuel ?_
+  intro n ih cm m0 a v limitSv stopSv leftSv takenSv x y aw bw wx wy failed nodes len m
+    hFuel hAW hVW hLimW hLimS hLimWf hStopW hStopS hStopWf hLeftW hLeftS hLeftWf
+    hTakW hTakS hTakWf hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf
+    hWxW hWxS hWxWf hWyW hWyS hWyWf hBoundA hBoundV hC0
+  have hChkLeft := checkValV2_scalar_ok hLeftW hLeftS hLeftWf
+  cases n with
+  | zero =>
+    have hNeF : evalBinOp .ne (.scalar leftSv) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) = .ok (.bool false) := by
+      rw [evalBinOp_u32_ne_zero_sv hLeftW hLeftS hLeftWf, hFuel]; rfl
+    refine ⟨m0, stopSv, leftSv, takenSv, x, y, aw, bw, wx, wy, failed,
+      hStopW, hStopS, hStopWf, hLeftW, hLeftS, hLeftWf, hTakW, hTakS, hTakWf,
+      hXW, hXS, hXWf, hYW, hYS, hYWf, hAwW, hAwS, hAwWf, hBwW, hBwS, hBwWf,
+      Nat.le_refl _, .inl hFuel, hC0, fun _ hm => mem_allocIdsOf hm, ?_⟩
+    -- bb7 -> bb29 -> bb30 -> bb31 (stmt 3)
+    s_live; s_live; s_copy hChkLeft
+    apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeF); exact (checkValV2_bool false); rfl; rfl; rfl
+    apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+    s_dead; s_goto
+    s_live; s_copy rfl; s_dead; s_goto
+    s_dead; s_dead; s_dead; exact .refl _
+  | succ k =>
+    cases failed with
+    | true =>
+      have hNeT : evalBinOp .ne (.scalar leftSv) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) = .ok (.bool true) := by
+        rw [evalBinOp_u32_ne_zero_sv hLeftW hLeftS hLeftWf, hFuel]; rfl
+      refine ⟨m0, stopSv, leftSv, takenSv, x, y, aw, bw, wx, wy, true,
+        hStopW, hStopS, hStopWf, hLeftW, hLeftS, hLeftWf, hTakW, hTakS, hTakWf,
+        hXW, hXS, hXWf, hYW, hYS, hYWf, hAwW, hAwS, hAwWf, hBwW, hBwS, hBwWf,
+        Nat.le_refl _, .inr rfl, hC0, fun _ hm => mem_allocIdsOf hm, ?_⟩
+      -- bb7 -> bb8 -> bb30 -> bb31 (stmt 3)
+      s_live; s_live; s_copy hChkLeft
+      apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeT); exact (checkValV2_bool true); rfl; rfl; rfl
+      apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+      s_dead; s_live; s_copy rfl
+      apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+      s_live; s_copy rfl; s_dead; s_goto
+      s_dead; s_dead; s_dead; exact .refl _
+    | false =>
+      rcases elim_loop_iter hAW hVW hLimW hLimS hLimWf hStopW hStopS hStopWf
+          hLeftW hLeftS hLeftWf hTakW hTakS hTakWf hXW hXS hXWf hYW hYS hYWf
+          hAwW hAwS hAwWf hBwW hBwS hBwWf hWxW hWxS hWxWf hWyW hWyS hWyWf
+          hBoundA hBoundV (by omega) hC0 with
+        ⟨m1, st1, l1, t1, x1, y1, aw1, bw1, wx1, wy1, f1,
+         hSt1W, hSt1S, hSt1Wf, hL1W, hL1S, hL1Wf, hT1W, hT1S, hT1Wf,
+         hX1W, hX1S, hX1Wf, hY1W, hY1S, hY1Wf, hAw1W, hAw1S, hAw1Wf, hBw1W, hBw1S, hBw1Wf,
+         hWx1W, hWx1S, hWx1Wf, hWy1W, hWy1S, hWy1Wf, hStLe1, hL1Lt, hC1, hIds01, hStep1⟩
+      rcases ih l1.bits.toNat (by omega) cm m1 a v limitSv st1 l1 t1 x1 y1 aw1 bw1 wx1 wy1 f1 nodes len m
+          rfl hAW hVW hLimW hLimS hLimWf hSt1W hSt1S hSt1Wf
+          hL1W hL1S hL1Wf hT1W hT1S hT1Wf hX1W hX1S hX1Wf hY1W hY1S hY1Wf
+          hAw1W hAw1S hAw1Wf hBw1W hBw1S hBw1Wf hWx1W hWx1S hWx1Wf hWy1W hWy1S hWy1Wf
+          hBoundA hBoundV hC1 with
+        ⟨m2, st2, l2, t2, x2, y2, aw2, bw2, wx2, wy2, f2,
+         h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+         h19, h20, h21, hStLe2, hExit, hC2, hIds12, hRest⟩
+      exact ⟨m2, st2, l2, t2, x2, y2, aw2, bw2, wx2, wy2, f2,
+        h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
+        h19, h20, h21, Nat.le_trans hStLe1 hStLe2, hExit, hC2,
+        allocIds_trans hIds01 hIds12, hStep1.trans hRest⟩
+
+/-- Post-loop exit (`bb31` stmt 3 → `bb37` stmt 23): invokes `flush_exit_exec`, proves `bb34`/`bb35`
+(`panicAbort` / `step_out_of_range()`) UNREACHABLE from `left' = 0 ∨ failed' = true`, and packs the
+4-tuple return value while preserving `NarrowArenaInv`, `TapeInv`, and `ArenaWordsValid`. -/
+theorem elim_loop_exit {cm : CallerMemory} {m1 : MemoryState}
+    {a v : PtrVal} {limitSv stop' left' taken' x y aw bw wx wy : ScalarVal}
+    {failed' : Bool} {nodes len m : Nat}
+    (hAW : a.width = .isize)
+    (hStopW : stop'.width = .isize) (hStopS : stop'.signed = false) (hStopWf : stop'.wf = true)
+    (hLeftW : left'.width = .i32) (hLeftS : left'.signed = false) (hLeftWf : left'.wf = true)
+    (hTakW : taken'.width = .isize) (hTakS : taken'.signed = false) (hTakWf : taken'.wf = true)
+    (hXW : x.width = .i32) (hXS : x.signed = false) (hXWf : x.wf = true)
+    (hYW : y.width = .i32) (hYS : y.signed = false) (hYWf : y.wf = true)
+    (hAwW : aw.width = .i32) (hAwS : aw.signed = false) (hAwWf : aw.wf = true)
+    (hBwW : bw.width = .i32) (hBwS : bw.signed = false) (hBwWf : bw.wf = true)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hExit : left'.bits.toNat = 0 ∨ failed' = true)
+    (hC1 : Spec.CoupledInv ⟨m1.allocations⟩ a v nodes len limitSv.bits.toNat stop'.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat
+      m left'.bits.toNat) :
+    ∃ (m2 : MemoryState),
+      Spec.NarrowArenaInv ⟨m2.allocations⟩ a nodes limitSv.bits.toNat ∧
+      Spec.TapeInv ⟨m2.allocations⟩ v len limitSv.bits.toNat stop'.bits.toNat ∧
+      Spec.ArenaWordsValid m2.allocations a v nodes limitSv.bits.toNat stop'.bits.toNat ∧
+      (∀ alloc, alloc ∈ m2.allocations → alloc.allocId ∈ allocIdsOf m1.allocations) ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 31 3 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m1)
+        (stateV2 (frameV2 17 37 23 [.immediate (some (.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'])), .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+  rcases hC1 with ⟨hDisj, _, hInv1, hT1, hAW1, _, _, hXLt, hYLt, _⟩
+  have hChkA := checkValV2_arena hAW
+  have hChkX := checkValV2_scalar_ok hXW hXS hXWf
+  have hChkY := checkValV2_scalar_ok hYW hYS hYWf
+  have hChkAw := checkValV2_scalar_ok hAwW hAwS hAwWf
+  have hChkBw := checkValV2_scalar_ok hBwW hBwS hBwWf
+  have hChkSt := checkValV2_scalar_ok hStopW hStopS hStopWf
+  have hChkL := checkValV2_scalar_ok hLeftW hLeftS hLeftWf
+  have hChkT := checkValV2_scalar_ok hTakW hTakS hTakWf
+  have hChkRet := checkValV2_ty6 hChkSt hChkL hChkT (b := failed')
+  rcases flush_exit_exec (entryId := 17) (callers := _) (cm := cm) (m := m1)
+      (retDst? := some ⟨128, []⟩) (retTarget? := some 32)
+      hAW hXW hXS hXWf hYW hYS hYWf hAwW hAwS hAwWf hBwW hBwS hBwWf hBoundA hInv1 hXLt hYLt with
+    ⟨m2, l10, hSl10, hDe10, hIds12, hInv2, hOther, hWords, hTr10⟩
+  have hT2 : Spec.TapeInv ⟨m2.allocations⟩ v len limitSv.bits.toNat stop'.bits.toNat := by
+    rcases hT1 with ⟨h1, h2, h3, hR⟩
+    refine ⟨h1, h2, h3, ?_⟩
+    cases hVid : v.allocId with
+    | none => rw [hVid] at hR; exact False.elim hR
+    | some vid =>
+      rw [hVid] at hR; dsimp only at hR ⊢
+      rw [hOther vid (by rw [← hVid]; exact Ne.symm hDisj)]; exact hR
+  have hAW2 : Spec.ArenaWordsValid m2.allocations a v nodes limitSv.bits.toNat stop'.bits.toNat := by
+    intro id hId
+    rw [hWords id hId]
+    have hRdV : ∀ off, Spec.readU32At m2.allocations v off = Spec.readU32At m1.allocations v off := by
+      intro off; unfold Spec.readU32At
+      cases hVid : v.allocId with
+      | none => rfl
+      | some vid => dsimp only; rw [hOther vid (by rw [← hVid]; exact Ne.symm hDisj)]
+    rcases hAW1 id hId with h0 | ⟨hP, hI, hC⟩
+    · exact .inl h0
+    · refine .inr ⟨hP, hI, fun hGe => ?_⟩
+      rw [hRdV]; exact hC hGe
+  -- Shared epilogue bb37 stmt 2 -> stmt 23
+  have hEnd37 : SafeTraceTo (prog 17) Spec.safetyPre
+      (stateV2 (frameV2 17 37 2 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate none, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2)
+      (stateV2 (frameV2 17 37 23 [.immediate (some (.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'])), .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) := by
+    s_dead; s_dead
+    s_live; s_copy hChkSt; s_live; s_copy (checkValV2_bool failed')
+    s_live; s_copy hChkL; s_live; s_copy hChkT
+    apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_agg_struct rfl rfl rfl hChkRet); exact hChkRet; rfl; rfl; rfl
+    s_dead; s_dead; s_dead; s_dead
+    s_dead; s_dead; s_dead; s_dead; s_dead; s_dead
+    exact .refl _
+  refine ⟨m2, hInv2, hT2, hAW2, hIds12, ?_⟩
+  -- bb31 (stmt 3): call flush_exit
+  s_live; s_live; s_copy hChkA; s_live; s_copy hChkX; s_live; s_copy hChkY
+  s_live; s_copy hChkAw; s_live; s_copy hChkBw
+  s_call 10, Captured.body_10, 10, 1, .unit,
+    [.tuple [.ptr a], .scalar x, .scalar y, .scalar aw, .scalar bw], l10,
+    bodyCallAdmitted_10, rfl, (checkArgsMatch_b16 hChkA hChkX hChkY hChkAw hChkBw),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_10]; exact ⟨nodes, limitSv.bits.toNat, hInv1, hXLt, hYLt⟩)),
+    hTr10, hSl10, hDe10, rfl
+  -- bb32: check left' != 0
+  s_dead; s_dead; s_dead; s_dead; s_dead; s_dead
+  s_live; s_live; s_live; s_copy hChkL
+  have hNe0 := evalBinOp_u32_ne_zero_sv hLeftW hLeftS hLeftWf
+  apply step_assign; rfl; rfl; rfl; rfl; exact (evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNe0); exact (checkValV2_bool _); rfl; rfl; rfl
+  cases hLZ : decide (left'.bits.toNat ≠ 0) with
+  | false =>
+    -- left' == 0 -> bb36 -> bb37 (never touches bb33/bb34/bb35!)
+    apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
+    s_dead; s_goto
+    s_copy rfl; s_dead
+    exact hEnd37
+  | true =>
+    -- left' != 0 -> hExit forces failed' = true -> bb33 -> bb37 (never touches bb34/bb35!)
+    have hLNe : left'.bits.toNat ≠ 0 := by simpa using hLZ
+    have hFT : failed' = true := by rcases hExit with h0 | hT; exact False.elim (hLNe h0); exact hT
+    subst hFT
+    apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+    s_dead; s_live; s_copy rfl
+    apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
+    s_copy rfl; s_dead
+    exact hEnd37
+
+
+theorem initLocalsLoop_append (body : Body) (args : List Val) (idx : Nat) (xs ys : List MirTy) :
+    initLocalsLoop body args idx (List.append xs ys) =
+      initLocalsLoop body args idx xs ++ initLocalsLoop body args (idx + xs.length) ys := by
+  induction xs generalizing idx with
+  | nil => simp [initLocalsLoop]
+  | cons t ts ih =>
+    simp only [List.append_eq, List.cons_append, initLocalsLoop]
+    have hih := ih (idx + 1)
+    simp only [List.append_eq] at hih
+    rw [hih, List.length_cons, Nat.add_right_comm, Nat.add_assoc]
+
+theorem b17_init_c0 (a v : PtrVal) (limitSv stopSv leftSv takenSv : ScalarVal) (failed : Bool) :
+    initLocalsLoop Captured.body_17
+      [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv]
+      0 ([Captured.ty_6,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.rawPtr Trusted.MirAst.Mutability.mut (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i8 false)),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)]) = [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool failed)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c1 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 16 ([Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c2 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 32 ([(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c3 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 48 ([(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Captured.ty_3,
+              Captured.ty_0,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool,
+              Captured.ty_2]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c4 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 64 ([(Trusted.MirAst.MirTy.rawPtr Trusted.MirAst.Mutability.mut (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i8 false)),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool,
+              Trusted.MirAst.MirTy.bool,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Captured.ty_4,
+              Captured.ty_0]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c5 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 80 ([(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c6 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 96 ([Captured.ty_4,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c7 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 112 ([(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_3,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.never]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none] := rfl
+
+theorem b17_init_c8 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 128 ([Trusted.MirAst.MirTy.unit,
+              Captured.ty_0,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Trusted.MirAst.MirTy.unit,
+              Trusted.MirAst.MirTy.bool,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Trusted.MirAst.MirTy.bool,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.unit,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool]) = [LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_init_c9 (args : List Val) :
+    initLocalsLoop Captured.body_17 args 144 ([(Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false)]) = [LocalSlot.dead, LocalSlot.dead] := rfl
+
+theorem b17_locals_eq : Captured.body_17.locals = (_root_.List.append (_root_.List.append (_root_.List.append [
+            Captured.ty_6,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.rawPtr Trusted.MirAst.Mutability.mut (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i8 false)),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)
+          ]
+          [
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)
+          ])
+        (_root_.List.append [
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)
+          ]
+          (_root_.List.append [
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Captured.ty_3,
+              Captured.ty_0,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool,
+              Captured.ty_2
+            ]
+            [
+              (Trusted.MirAst.MirTy.rawPtr Trusted.MirAst.Mutability.mut (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i8 false)),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool,
+              Trusted.MirAst.MirTy.bool,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Captured.ty_4,
+              Captured.ty_0
+            ])))
+      (_root_.List.append (_root_.List.append [
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.bool,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)
+          ]
+          [
+            Captured.ty_4,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false)
+          ])
+        (_root_.List.append [
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Captured.ty_3,
+            Captured.ty_0,
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+            Trusted.MirAst.MirTy.never,
+            Trusted.MirAst.MirTy.unit,
+            Trusted.MirAst.MirTy.never
+          ]
+          (_root_.List.append [
+              Trusted.MirAst.MirTy.unit,
+              Captured.ty_0,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Trusted.MirAst.MirTy.unit,
+              Trusted.MirAst.MirTy.bool,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              Trusted.MirAst.MirTy.bool,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.never,
+              Trusted.MirAst.MirTy.unit,
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false),
+              Trusted.MirAst.MirTy.bool
+            ]
+            [
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.i32 false),
+              (Trusted.MirAst.MirTy.int Trusted.MirAst.IntWidth.isize false)
+            ])))) := rfl
+
+theorem b17_initLoc (a v : PtrVal) (limitSv stopSv leftSv takenSv : ScalarVal) (failed : Bool) :
+    initLocalsLoop Captured.body_17
+      [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv]
+      0 Captured.body_17.locals = [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool failed)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead] := by
+  rw [b17_locals_eq]
+  repeat rw [initLocalsLoop_append]
+  change ((((initLocalsLoop Captured.body_17 _ 0 _ ++ initLocalsLoop Captured.body_17 _ 16 _) ++
+      (initLocalsLoop Captured.body_17 _ 32 _ ++ (initLocalsLoop Captured.body_17 _ 48 _ ++ initLocalsLoop Captured.body_17 _ 64 _))) ++
+    ((initLocalsLoop Captured.body_17 _ 80 _ ++ initLocalsLoop Captured.body_17 _ 96 _) ++
+      (initLocalsLoop Captured.body_17 _ 112 _ ++ (initLocalsLoop Captured.body_17 _ 128 _ ++ initLocalsLoop Captured.body_17 _ 144 _))))) = _
+  rw [b17_init_c0, b17_init_c1, b17_init_c2, b17_init_c3, b17_init_c4,
+      b17_init_c5, b17_init_c6, b17_init_c7, b17_init_c8, b17_init_c9]
+  rfl
+
+/-- Prologue `bb0 → bb7` of `eliminate_narrow_raw`: loads initial `(x, y, aw, bw, wx, wy)` and
+establishes `CoupledInv` from `elimEntryListsInv`. -/
+theorem b17_prologue {cm : CallerMemory} {m0 : MemoryState}
+    {a v : PtrVal} {limitSv stopSv leftSv takenSv : ScalarVal} {failed : Bool}
+    {nodes len m : Nat}
+    (hAW : a.width = .isize)
+    (hBoundA : a.offsetBytes.toNat + 16 * nodes < Nat.pow 2 64)
+    (hDisj : a.allocId ≠ v.allocId) (hLimLt : limitSv.bits.toNat < Spec.flatSpace)
+    (hInvA : Spec.NarrowArenaInv ⟨m0.allocations⟩ a nodes limitSv.bits.toNat)
+    (hInvV : Spec.TapeInv ⟨m0.allocations⟩ v len limitSv.bits.toNat stopSv.bits.toNat)
+    (hAW0 : Spec.ArenaWordsValid m0.allocations a v nodes limitSv.bits.toNat stopSv.bits.toNat)
+    (hEntry : Spec.elimEntryListsInv m0.allocations a nodes m leftSv.bits.toNat) :
+    ∃ (x y aw bw wx wy : ScalarVal),
+      x.width = .i32 ∧ x.signed = false ∧ x.wf = true ∧
+      y.width = .i32 ∧ y.signed = false ∧ y.wf = true ∧
+      aw.width = .i32 ∧ aw.signed = false ∧ aw.wf = true ∧
+      bw.width = .i32 ∧ bw.signed = false ∧ bw.wf = true ∧
+      wx.width = .i32 ∧ wx.signed = false ∧ wx.wf = true ∧
+      wy.width = .i32 ∧ wy.signed = false ∧ wy.wf = true ∧
+      Spec.CoupledInv ⟨m0.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+        x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat
+        m leftSv.bits.toNat ∧
+      SafeTraceTo (prog 17) Spec.safetyPre
+        (stateV2 (frameV2 17 0 0 (initLocalsLoop Captured.body_17
+          [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv]
+          0 Captured.body_17.locals)) cm m0)
+        (stateV2 (frameV2 17 7 0 [.immediate none, .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stopSv)), .immediate (some (.bool failed)), .immediate (some (.scalar leftSv)), .immediate (some (.scalar takenSv)), .immediate (some (.scalar x)), LocalSlot.dead, .immediate (some (.scalar y)), LocalSlot.dead, .immediate (some (.scalar aw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar bw)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wx)), LocalSlot.dead, LocalSlot.dead, .immediate (some (.scalar wy)), LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m0) := by
+  have hInvAO := hInvA; rcases hInvA with ⟨hPos, _, _, _⟩
+  have hChkA := checkValV2_arena hAW
+  let z32 : ScalarVal := ⟨.i32, false, BitVec.ofNat 128 0⟩
+  let s0 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 0⟩
+  let s1 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 1⟩
+  have hZLt : z32.bits.toNat < nodes := by change 0 < nodes; omega
+  rcases prev_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := z32) (side := s0) (retDst? := some ⟨8, []⟩) (retTarget? := some 1)
+      hAW rfl rfl u32_const_wf_0 rfl rfl isize_const_wf_0 hBoundA hInvAO hZLt (by decide) with
+    ⟨x, lX, hXW, hXS, hXWf, hXLt, hXRd, hXSl, hXDe, hChkX, hXTr⟩
+  rcases prev_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := z32) (side := s1) (retDst? := some ⟨10, []⟩) (retTarget? := some 2)
+      hAW rfl rfl u32_const_wf_0 rfl rfl isize_const_wf_1 hBoundA hInvAO hZLt (by decide) with
+    ⟨y, lY, hYW, hYS, hYWf, hYLt, hYRd, hYSl, hYDe, hChkY, hYTr⟩
+  rcases width_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := x) (retDst? := some ⟨12, []⟩) (retTarget? := some 3)
+      hAW hXW hXS hXWf hBoundA hInvAO hXLt with
+    ⟨aw, lAw, hAwW, hAwS, hAwWf, hAwRd, hAwSl, hAwDe, hChkAw, hAwTr⟩
+  rcases width_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := y) (retDst? := some ⟨15, []⟩) (retTarget? := some 4)
+      hAW hYW hYS hYWf hBoundA hInvAO hYLt with
+    ⟨bw, lBw, hBwW, hBwS, hBwWf, hBwRd, hBwSl, hBwDe, hChkBw, hBwTr⟩
+  rcases word_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := x) (retDst? := some ⟨18, []⟩) (retTarget? := some 5)
+      hAW hXW hXS hXWf hBoundA hInvAO hXLt with
+    ⟨wx, lWx, hWxW, hWxS, hWxWf, _, hWxRd, hWxSl, hWxDe, hChkWx, hWxTr⟩
+  rcases word_exec (entryId := 17) (callers := _) (cm := cm) (m := m0)
+      (id := y) (retDst? := some ⟨21, []⟩) (retTarget? := some 6)
+      hAW hYW hYS hYWf hBoundA hInvAO hYLt with
+    ⟨wy, lWy, hWyW, hWyS, hWyWf, _, hWyRd, hWySl, hWyDe, hChkWy, hWyTr⟩
+  have hC0 : Spec.CoupledInv ⟨m0.allocations⟩ a v nodes len limitSv.bits.toNat stopSv.bits.toNat
+      x.bits.toNat y.bits.toNat aw.bits.toNat bw.bits.toNat wx.bits.toNat wy.bits.toNat
+      m leftSv.bits.toNat := by
+    have hX0 : x.bits.toNat = Spec.arenaReadLink m0.allocations a 0 0 0 := hXRd
+    have hY0 : y.bits.toNat = Spec.arenaReadLink m0.allocations a 0 1 0 := hYRd
+    refine ⟨hDisj, hLimLt, hInvAO, hInvV, hAW0, ?_, ?_, hXLt, hYLt, ?_⟩
+    · rw [hWxRd]; exact hAW0 _ hXLt
+    · rw [hWyRd]; exact hAW0 _ hYLt
+    · rw [hAwRd, hBwRd, hX0, hY0]; exact hEntry
+  have hInitLoc := b17_initLoc a v limitSv stopSv leftSv takenSv failed
+  refine ⟨x, y, aw, bw, wx, wy, hXW, hXS, hXWf, hYW, hYS, hYWf, hAwW, hAwS, hAwWf,
+    hBwW, hBwS, hBwWf, hWxW, hWxS, hWxWf, hWyW, hWyS, hWyWf, hC0, ?_⟩
+  rw [hInitLoc]
+  s_live; s_live; s_copy hChkA
+  s_call 1, Captured.body_1, 1, 7, (.scalar x), [.tuple [.ptr a], .scalar z32, .scalar s0], lX,
+    bodyCallAdmitted_1, (by dsimp only [z32, s0]; rw [← truncateBits_u32_0, ← truncateBits_isize_0]; rfl),
+    (checkArgsMatch_arena_u32_isize hChkA checkValV2_u32_0 checkValV2_isize_0),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_1]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hZLt, by decide⟩)),
+    hXTr, hXSl, hXDe, hChkX
+  s_dead; s_live; s_live; s_copy hChkA
+  s_call 1, Captured.body_1, 1, 7, (.scalar y), [.tuple [.ptr a], .scalar z32, .scalar s1], lY,
+    bodyCallAdmitted_1, (by dsimp only [z32, s1]; rw [← truncateBits_u32_0, ← truncateBits_isize_1]; rfl),
+    (checkArgsMatch_arena_u32_isize hChkA checkValV2_u32_0 checkValV2_isize_1),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_1]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hZLt, by decide⟩)),
+    hYTr, hYSl, hYDe, hChkY
+  s_dead; s_live; s_live; s_copy hChkA; s_live; s_copy hChkX
+  s_call 5, Captured.body_5, 1, 4, (.scalar aw), [.tuple [.ptr a], .scalar x], lAw,
+    bodyCallAdmitted_5, rfl, (checkArgsMatch_arena_u32 hChkA hChkX),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_5]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hXLt⟩)),
+    hAwTr, hAwSl, hAwDe, hChkAw
+  s_dead; s_dead; s_live; s_live; s_copy hChkA; s_live; s_copy hChkY
+  s_call 5, Captured.body_5, 1, 4, (.scalar bw), [.tuple [.ptr a], .scalar y], lBw,
+    bodyCallAdmitted_5, rfl, (checkArgsMatch_arena_u32 hChkA hChkY),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_5]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hYLt⟩)),
+    hBwTr, hBwSl, hBwDe, hChkBw
+  s_dead; s_dead; s_live; s_live; s_copy hChkA; s_live; s_copy hChkX
+  s_call 7, Captured.body_7, 1, 4, (.scalar wx), [.tuple [.ptr a], .scalar x], lWx,
+    bodyCallAdmitted_7, rfl, (checkArgsMatch_arena_u32 hChkA hChkX),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_7]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hXLt⟩)),
+    hWxTr, hWxSl, hWxDe, hChkWx
+  s_dead; s_dead; s_live; s_live; s_copy hChkA; s_live; s_copy hChkY
+  s_call 7, Captured.body_7, 1, 4, (.scalar wy), [.tuple [.ptr a], .scalar y], lWy,
+    bodyCallAdmitted_7, rfl, (checkArgsMatch_arena_u32 hChkA hChkY),
+    (callGuard_single rfl rfl rfl (by rw [safetyPre_body_7]; exact ⟨nodes, limitSv.bits.toNat, hInvAO, hYLt⟩)),
+    hWyTr, hWySl, hWyDe, hChkWy
+  s_dead; s_dead; s_live; s_goto; exact .refl _
+
+/-- End-to-end summary for `body_17` (`eliminate_narrow_raw`, Plan A). -/
+theorem body17_summary (q : Query) (hValid : ValidEntryArgsV2 Captured.body_17 q)
+    (hSafe : Spec.elimLoopSafety q) :
     match q.args with
-    | [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar _, .scalar _] =>
-      WellFormedV2 (prog 10) q ∧
-      CallSiteSafetyV2 (prog 10) Spec.safetyPre q ∧
-      ∀ nodes limit,
-        Spec.NarrowArenaInv q.callerMem ptr nodes limit →
-        x.bits.toNat < nodes → y.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          BehaviorV2 (prog 10) q (.returned ⟨.unit, cm'⟩)
+    | [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool _, .scalar leftSv, .scalar _] =>
+      WellFormedV2 (prog 17) q ∧ CallSiteSafetyV2 (prog 17) Spec.safetyPre q ∧
+      ∀ nodes len m,
+        a.allocId ≠ v.allocId →
+        limitSv.bits.toNat < Spec.flatSpace →
+        Spec.NarrowArenaInv q.callerMem a nodes limitSv.bits.toNat →
+        Spec.TapeInv q.callerMem v len limitSv.bits.toNat stopSv.bits.toNat →
+        Spec.ArenaWordsValid q.callerMem.allocations a v nodes limitSv.bits.toNat stopSv.bits.toNat →
+        Spec.elimEntryListsInv q.callerMem.allocations a nodes m leftSv.bits.toNat →
+        ∃ (stop' left' taken' : ScalarVal) (failed' : Bool) (cm' : CallerMemory),
+          stopSv.bits.toNat ≤ stop'.bits.toNat ∧
+          (left'.bits.toNat = 0 ∨ failed' = true) ∧
+          Spec.NarrowArenaInv cm' a nodes limitSv.bits.toNat ∧
+          Spec.TapeInv cm' v len limitSv.bits.toNat stop'.bits.toNat ∧
+          Spec.ArenaWordsValid cm'.allocations a v nodes limitSv.bits.toNat stop'.bits.toNat ∧
+          BehaviorV2 (prog 17) q
+            (.returned ⟨.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'], cm'⟩)
     | _ => False := by
   rcases q with ⟨args, cm⟩
-  unfold Spec.flushExitSafety at hSafe
-  dsimp only at hSafe ⊢
-  match args, hSafe with
-  | [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy], hSafe =>
-    have hCM : validCallerMemory cm = true := hValid.1
-    have hChk := hValid.2.1
-    unfold checkArgsMatchV2 at hChk
-    have hA := Bool.and_eq_true_iff.mp hChk
-    have hB := Bool.and_eq_true_iff.mp hA.2
-    have hC := Bool.and_eq_true_iff.mp hB.2
-    have hD := Bool.and_eq_true_iff.mp hC.2
-    have hE := Bool.and_eq_true_iff.mp hD.2
-    have hPtrW := ptr_width_of_check_arena hA.1
-    rcases scalar_fields_of_check hB.1 with ⟨hXW, hXS, hXWf⟩
-    rcases scalar_fields_of_check hC.1 with ⟨hYW, hYS, hYWf⟩
-    rcases scalar_fields_of_check hD.1 with ⟨hWxW, hWxS, hWxWf⟩
-    rcases scalar_fields_of_check hE.1 with ⟨hWyW, hWyS, hWyWf⟩
-    have hChkArena := checkValV2_arena hPtrW
-    have hChkX := checkValV2_scalar_ok hXW hXS hXWf
-    have hChkY := checkValV2_scalar_ok hYW hYS hYWf
-    have hChkWx := checkValV2_scalar_ok hWxW hWxS hWxWf
-    have hRun : ∀ nodes limit,
-        Spec.NarrowArenaInv cm ptr nodes limit →
-        x.bits.toNat < nodes → y.bits.toNat < nodes →
-        ∃ cm' : CallerMemory,
-          Spec.NarrowArenaInv cm' ptr nodes limit ∧
-          WellFormedV2 (prog 10) ⟨[.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy], cm⟩ ∧
-          BehaviorV2 (prog 10) ⟨[.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy], cm⟩
-            (.returned ⟨.unit, cm'⟩) ∧
-          CallSiteSafetyV2 (prog 10) Spec.safetyPre
-            ⟨[.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy], cm⟩ := by
-      intro nodes limit hInv hXLt hYLt
-      have hBound64 := arena_offset_bound64 hCM hInv
-      have hInvOrig := hInv
-      rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
-      cases hAid : ptr.allocId with
-      | none => rw [hAid] at hRest; exact False.elim hRest
-      | some aid =>
-        rw [hAid] at hRest
-        rcases hRest with ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
-        have hInvM : Spec.NarrowArenaInv ⟨(entryMemoryWithCaller cm).allocations⟩ ptr nodes limit := by
-          refine ⟨hPos, hNodes, hLim, ?_⟩
-          rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBnd, hAl, hInitB, hLinks, hWords⟩
+  rcases args_shape_elim_loop hValid.2.1 with ⟨a, v, limitSv, stopSv, failed, leftSv, takenSv, rfl⟩
+  unfold Spec.elimLoopSafety at hSafe; dsimp only at hSafe ⊢
+  have hCM : validCallerMemory cm = true := hValid.1
+  have hChk := hValid.2.1; unfold checkArgsMatchV2 at hChk
+  have h1 := Bool.and_eq_true_iff.mp hChk; have h2 := Bool.and_eq_true_iff.mp h1.2
+  have h3 := Bool.and_eq_true_iff.mp h2.2; have h4 := Bool.and_eq_true_iff.mp h3.2
+  have h5 := Bool.and_eq_true_iff.mp h4.2; have h6 := Bool.and_eq_true_iff.mp h5.2
+  have h7 := Bool.and_eq_true_iff.mp h6.2
+  have hAW := ptr_width_of_check_arena h1.1
+  have hVW := ptr_width_of_check_u8 h2.1
+  rcases scalar_fields_of_check h3.1 with ⟨hLimW, hLimS, hLimWf⟩
+  rcases scalar_fields_of_check h4.1 with ⟨hStopW, hStopS, hStopWf⟩
+  rcases scalar_fields_of_check h6.1 with ⟨hLeftW, hLeftS, hLeftWf⟩
+  rcases scalar_fields_of_check h7.1 with ⟨hTakW, hTakS, hTakWf⟩
+  have hRun : ∀ nodes len m,
+      a.allocId ≠ v.allocId →
+      limitSv.bits.toNat < Spec.flatSpace →
+      Spec.NarrowArenaInv cm a nodes limitSv.bits.toNat →
+      Spec.TapeInv cm v len limitSv.bits.toNat stopSv.bits.toNat →
+      Spec.ArenaWordsValid cm.allocations a v nodes limitSv.bits.toNat stopSv.bits.toNat →
+      Spec.elimEntryListsInv cm.allocations a nodes m leftSv.bits.toNat →
+      ∃ (stop' left' taken' : ScalarVal) (failed' : Bool) (cm' : CallerMemory),
+        stopSv.bits.toNat ≤ stop'.bits.toNat ∧
+        (left'.bits.toNat = 0 ∨ failed' = true) ∧
+        Spec.NarrowArenaInv cm' a nodes limitSv.bits.toNat ∧
+        Spec.TapeInv cm' v len limitSv.bits.toNat stop'.bits.toNat ∧
+        Spec.ArenaWordsValid cm'.allocations a v nodes limitSv.bits.toNat stop'.bits.toNat ∧
+        WellFormedV2 (prog 17) ⟨[.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv], cm⟩ ∧
+        BehaviorV2 (prog 17) ⟨[.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv], cm⟩
+          (.returned ⟨.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'], cm'⟩) ∧
+        CallSiteSafetyV2 (prog 17) Spec.safetyPre ⟨[.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv], cm⟩ := by
+    intro nodes len m hDisj hLimLt hInvA hInvV hAW0 hEntry
+    have hBoundA := arena_offset_bound64 hCM hInvA
+    have hBoundV := tape_offset_bound64 hCM hInvV
+    have hInvAO := hInvA; have hInvVO := hInvV
+    rcases hInvA with ⟨hPos, _, _, hRA⟩; rcases hInvV with ⟨_, _, _, hRV⟩
+    cases hAid : a.allocId with
+    | none => rw [hAid] at hRA; exact False.elim hRA
+    | some aid =>
+      cases hVid : v.allocId with
+      | none => rw [hVid] at hRV; exact False.elim hRV
+      | some vid =>
+        rw [hAid] at hRA; rw [hVid] at hRV
+        rcases hRA with ⟨aa, hFA, _⟩; rcases hRV with ⟨av, hFV, _⟩
         have hEntryMem : entryMemoryForArgsV2 cm
-            ((Captured.body_10.locals.drop 1).take Captured.body_10.argumentCount)
-            [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] = entryMemoryWithCaller cm :=
-          entryMemoryForArgsV2_of_arena_find (rest := [x, y, wx, wy]) hAid hFind
-        have hInit : initStateV2 (prog 10)
-            ⟨[.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy], cm⟩ =
-            .ok (stateV2 (frameV2 10 0 0 (initLocalsLoop Captured.body_10
-              [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] 0 Captured.body_10.locals))
-              cm (entryMemoryWithCaller cm)) := by
-          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 10, Captured.body_10⟩ rfl rfl hValid
+            ((Captured.body_17.locals.drop 1).take Captured.body_17.argumentCount)
+            [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv] =
+            entryMemoryWithCaller cm :=
+          entryMemoryForArgsV2_of_b17 hAid hFA hVid hFV
+        have hInit : initStateV2 (prog 17)
+            ⟨[.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv], cm⟩ =
+            .ok (stateV2 (frameV2 17 0 0 (initLocalsLoop Captured.body_17
+              [.tuple [.ptr a], .ptr v, .scalar limitSv, .scalar stopSv, .bool failed, .scalar leftSv, .scalar takenSv]
+              0 Captured.body_17.locals)) cm (entryMemoryWithCaller cm)) := by
+          have h := BodyCtx.initStateV2_ok_frameV2_forArgs ⟨Captured.program, 17, Captured.body_17⟩ rfl
+            (bodyStaticAdmittedV2_entryProg 17 body_adm_17) hValid
           rw [hEntryMem] at h; exact h
-        let z32 : ScalarVal := ⟨.i32, false, BitVec.ofNat 128 0⟩
-        let s0 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 0⟩
-        let s1 : ScalarVal := ⟨.isize, false, BitVec.ofNat 128 1⟩
-        have hZLt : z32.bits.toNat < nodes := by
-          rw [show z32.bits.toNat = 0 from rfl]; omega
-        have hChkArgsSP0 : checkArgsMatchV2
-            [.tuple [.ptr ptr], .scalar z32, .scalar s0, .scalar x]
-            ((Captured.body_3.locals.drop 1).take Captured.body_3.argumentCount) = true := by
-          change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-          rw [hChkArena, checkValV2_u32_0, checkValV2_isize_0, hChkX]; rfl
-        have hChkArgsSP1 : checkArgsMatchV2
-            [.tuple [.ptr ptr], .scalar z32, .scalar s1, .scalar y]
-            ((Captured.body_3.locals.drop 1).take Captured.body_3.argumentCount) = true := by
-          change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true)))) = true
-          rw [hChkArena, checkValV2_u32_0, checkValV2_isize_1, hChkY]; rfl
-        rcases set_prev_exec (entryId := 10) (callers := _) (cm := cm) (m := entryMemoryWithCaller cm)
-            (id := z32) (side := s0) (to := x) (retDst? := some ⟨6, []⟩) (retTarget? := some 1)
-            hPtrW rfl rfl u32_const_wf_0 rfl rfl isize_const_wf_0 hXW hXS hXWf
-            hBound64 hInvM hZLt (by decide) hXLt with ⟨m1, sp0Loc, hSp0Slot, hSp0Dealloc, hIds1, hInv1, hSp0Tr⟩
-        rcases set_prev_exec (entryId := 10) (callers := _) (cm := cm) (m := m1)
-            (id := z32) (side := s1) (to := y) (retDst? := some ⟨9, []⟩) (retTarget? := some 2)
-            hPtrW rfl rfl u32_const_wf_0 rfl rfl isize_const_wf_1 hYW hYS hYWf
-            hBound64 hInv1 hZLt (by decide) hYLt with ⟨m2, sp1Loc, hSp1Slot, hSp1Dealloc, hIds2, hInv2, hSp1Tr⟩
-        have hIds12 := allocIds_trans hIds1 hIds2
-        have hNeX : evalBinOp .ne (.scalar x) (.scalar ⟨.i32, false, BitVec.ofNat 128 0⟩) =
-            .ok (.bool (x.bits.toNat != 0)) := by
-          cases x with | mk w s b =>
-          dsimp only at hXW hXS hXWf; subst hXW; subst hXS
-          exact evalBinOp_u32_ne_zero hXWf
-        have hInitLoc : initLocalsLoop Captured.body_10
-            [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] 0 Captured.body_10.locals =
-            [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-             .immediate (some (.scalar x)), .immediate (some (.scalar y)),
-             .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-             .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-             .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead] := rfl
-        have hPre6 : ∃ m3 : MemoryState,
-            (∀ alloc, alloc ∈ m3.allocations → alloc.allocId ∈ allocIdsOf (entryMemoryWithCaller cm).allocations) ∧
-            Spec.NarrowArenaInv ⟨m3.allocations⟩ ptr nodes limit ∧
-            SafeTraceTo (prog 10) Spec.safetyPre
-              (stateV2 (frameV2 10 0 0 (initLocalsLoop Captured.body_10
-                [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] 0 Captured.body_10.locals))
-                cm (entryMemoryWithCaller cm))
-              (stateV2 (frameV2 10 6 0
-                [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-                 .immediate (some (.scalar x)), .immediate (some (.scalar y)),
-                 .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-                 .dead, .dead, .dead, .dead, .dead, .dead,
-                 .immediate (some .unit), .immediate none,
-                 .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m3) := by
-          cases hBX : (x.bits.toNat != 0) with
-          | false =>
-            rw [hBX] at hNeX
-            refine ⟨m2, hIds12, hInv2, ?_⟩
-            rw [hInitLoc]
-            s_live; s_live; s_copy hChkArena; s_live; s_copy hChkX
-            apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
-              (endBlk := 1) (endStmt := 7) (retVal := .unit)
-              (vals := [.tuple [.ptr ptr], .scalar z32, .scalar s0, .scalar x])
-              (calleeEndLocals := sp0Loc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_3
-            · rfl
-            · rfl
-            · dsimp only [z32, s0]; rw [← truncateBits_u32_0, ← truncateBits_isize_0]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsSP0
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_3]; exact ⟨nodes, limit, hInvM, hZLt, by decide, hXLt⟩)
-            · exact hSp0Tr
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hSp0Slot
-            · exact hSp0Dealloc
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead; s_live; s_live; s_copy hChkArena; s_live; s_copy hChkY
-            apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
-              (endBlk := 1) (endStmt := 7) (retVal := .unit)
-              (vals := [.tuple [.ptr ptr], .scalar z32, .scalar s1, .scalar y])
-              (calleeEndLocals := sp1Loc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_3
-            · rfl
-            · rfl
-            · dsimp only [z32, s1]; rw [← truncateBits_u32_0, ← truncateBits_isize_1]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsSP1
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_3]; exact ⟨nodes, limit, hInv1, hZLt, by decide, hYLt⟩)
-            · exact hSp1Tr
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hSp1Slot
-            · exact hSp1Dealloc
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead; s_live; s_live; s_live; s_copy hChkX
-            apply step_assign; rfl; rfl; rfl; rfl
-            · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeX
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            apply step_switch_bool (b := false) rfl rfl rfl rfl rfl rfl
-            s_dead; s_copy rfl; s_goto
-            exact .refl _
-          | true =>
-            rw [hBX] at hNeX
-            have hChkArgsSWX : checkArgsMatchV2
-                [.tuple [.ptr ptr], .scalar x, .scalar wx]
-                ((Captured.body_6.locals.drop 1).take Captured.body_6.argumentCount) = true := by
-              change (checkValV2 _ _ && (checkValV2 _ _ && (checkValV2 _ _ && true))) = true
-              rw [hChkArena, hChkX, hChkWx]; rfl
-            rcases set_width_exec (entryId := 10) (callers := _) (cm := cm) (m := m2)
-                (retDst? := some ⟨15, []⟩) (retTarget? := some 4)
-                hPtrW hXW hXS hXWf hWxW hWxS hWxWf hBound64 hInv2 hXLt with
-              ⟨m3, swxLoc, hSwxSlot, hSwxDealloc, hIds3, hInv3, hSwxTr⟩
-            refine ⟨m3, allocIds_trans hIds12 hIds3, hInv3, ?_⟩
-            rw [hInitLoc]
-            s_live; s_live; s_copy hChkArena; s_live; s_copy hChkX
-            apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
-              (endBlk := 1) (endStmt := 7) (retVal := .unit)
-              (vals := [.tuple [.ptr ptr], .scalar z32, .scalar s0, .scalar x])
-              (calleeEndLocals := sp0Loc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_3
-            · rfl
-            · rfl
-            · dsimp only [z32, s0]; rw [← truncateBits_u32_0, ← truncateBits_isize_0]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsSP0
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_3]; exact ⟨nodes, limit, hInvM, hZLt, by decide, hXLt⟩)
-            · exact hSp0Tr
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hSp0Slot
-            · exact hSp0Dealloc
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead; s_live; s_live; s_copy hChkArena; s_live; s_copy hChkY
-            apply step_call_exec (callee := 3) (calleeBody := Captured.body_3)
-              (endBlk := 1) (endStmt := 7) (retVal := .unit)
-              (vals := [.tuple [.ptr ptr], .scalar z32, .scalar s1, .scalar y])
-              (calleeEndLocals := sp1Loc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_3
-            · rfl
-            · rfl
-            · dsimp only [z32, s1]; rw [← truncateBits_u32_0, ← truncateBits_isize_1]; rfl
-            · rfl
-            · rfl
-            · exact hChkArgsSP1
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_3]; exact ⟨nodes, limit, hInv1, hZLt, by decide, hYLt⟩)
-            · exact hSp1Tr
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hSp1Slot
-            · exact hSp1Dealloc
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead; s_live; s_live; s_live; s_copy hChkX
-            apply step_assign; rfl; rfl; rfl; rfl
-            · exact evalRvalueV2_binop_const_ok (fun h => by cases h) rfl (by rw [← truncateBits_u32_0]; rfl) hNeX
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            apply step_switch_bool (b := true) rfl rfl rfl rfl rfl rfl
-            s_dead; s_live; s_live; s_copy hChkArena; s_live; s_copy hChkX; s_live; s_copy hChkWx
-            apply step_call_exec (callee := 6) (calleeBody := Captured.body_6)
-              (endBlk := 1) (endStmt := 6) (retVal := .unit)
-              (vals := [.tuple [.ptr ptr], .scalar x, .scalar wx])
-              (calleeEndLocals := swxLoc)
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact bodyCallAdmitted_6
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hChkArgsSWX
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact callGuard_single rfl rfl rfl
-                (by rw [safetyPre_body_6]; exact ⟨nodes, limit, hInv2, hXLt⟩)
-            · exact hSwxTr
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · exact hSwxSlot
-            · exact hSwxDealloc
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            · rfl
-            s_dead; s_dead; s_dead; s_dead; s_copy rfl; s_goto
-            exact .refl _
-        rcases hPre6 with ⟨m3, hIds3, hInv3, hTr06⟩
-        rcases flush_exit_after_bb6 (cm := cm) (m := m3) (x := x) (wx := wx)
-            hPtrW hYW hYS hYWf hWyW hWyS hWyWf hBound64 hInv3 hYLt with ⟨m4, hIds4, hInv4, hTr610⟩
-        have hIdsAll := allocIds_trans hIds3 hIds4
-        have hDone : evalStepV2 (prog 10)
-            (stateV2 (frameV2 10 10 1
-              [.immediate (some .unit), .immediate (some (.tuple [.ptr ptr])),
-               .immediate (some (.scalar x)), .immediate (some (.scalar y)),
-               .immediate (some (.scalar wx)), .immediate (some (.scalar wy)),
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead,
-               .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead, .dead]) cm m4) =
-            .done (.returned ⟨.unit, extractCallerMemory cm m4⟩) :=
-          return_sub_done rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hIdsAll rfl
-        rcases ((hTr06.trans hTr610).to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
+        let m0 := entryMemoryWithCaller cm
+        rcases b17_prologue (cm := cm) (m0 := m0) (a := a) (v := v)
+            (limitSv := limitSv) (stopSv := stopSv) (leftSv := leftSv) (takenSv := takenSv) (failed := failed)
+            hAW hBoundA hDisj hLimLt hInvAO hInvVO hAW0 hEntry with
+          ⟨x, y, aw, bw, wx, wy, hXW, hXS, hXWf, hYW, hYS, hYWf, hAwW, hAwS, hAwWf,
+           hBwW, hBwS, hBwWf, hWxW, hWxS, hWxWf, hWyW, hWyS, hWyWf, hC0, hTo7⟩
+        -- Loop bb7 -> bb31 (stmt 3)
+        rcases elim_loop_run leftSv.bits.toNat cm m0 a v limitSv stopSv leftSv takenSv x y aw bw wx wy failed nodes len m
+            rfl hAW hVW hLimW hLimS hLimWf hStopW hStopS hStopWf
+            hLeftW hLeftS hLeftWf hTakW hTakS hTakWf hXW hXS hXWf hYW hYS hYWf
+            hAwW hAwS hAwWf hBwW hBwS hBwWf hWxW hWxS hWxWf hWyW hWyS hWyWf
+            hBoundA hBoundV hC0 with
+          ⟨m1, stop', left', taken', nx, ny, naw, nbw, nwx, nwy, failed',
+           hStW', hStS', hStWf', hLW', hLS', hLWf', hTW', hTS', hTWf',
+           hNxW, hNxS, hNxWf, hNyW, hNyS, hNyWf, hNawW, hNawS, hNawWf, hNbwW, hNbwS, hNbwWf,
+           hStLe, hExit, hC1, hIds01, hLoop⟩
+        -- Exit bb31 (stmt 3) -> bb37 (stmt 23)
+        rcases elim_loop_exit hAW hStW' hStS' hStWf' hLW' hLS' hLWf' hTW' hTS' hTWf'
+            hNxW hNxS hNxWf hNyW hNyS hNyWf hNawW hNawS hNawWf hNbwW hNbwS hNbwWf
+            hBoundA hExit hC1 with
+          ⟨m2, hInvA2, hInvV2, hAW2, hIds12, hOut⟩
+        have hDone : evalStepV2 (prog 17) (stateV2 (frameV2 17 37 23 [.immediate (some (.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'])), .immediate (some (.tuple [.ptr a])), .immediate (some (.ptr v)), .immediate (some (.scalar limitSv)), .immediate (some (.scalar stop')), .immediate (some (.bool failed')), .immediate (some (.scalar left')), .immediate (some (.scalar taken')), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, LocalSlot.dead, .immediate none, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, .immediate none, .immediate none, .immediate none, .immediate (some .unit), LocalSlot.dead, LocalSlot.dead, LocalSlot.dead, LocalSlot.dead]) cm m2) =
+            .done (.returned ⟨.tuple [.scalar stop', .bool failed', .scalar left', .scalar taken'], extractCallerMemory cm m2⟩) :=
+          return_sub_done rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (allocIds_trans hIds01 hIds12) rfl
+        rcases (((hTo7.trans hLoop).trans hOut).to_safeTraceV2 (.done (post := fun o => o = _) hDone rfl)).to_summary hInit with
           ⟨hWF, hBeh, hCS⟩
-        exact ⟨extractCallerMemory cm m4, narrowArenaInv_extractCaller hInvOrig hInv4, hWF, hBeh, hCS⟩
-    rcases hSafe with ⟨nodes0, limit0, hInv0, hX0, hY0⟩
-    rcases hRun nodes0 limit0 hInv0 hX0 hY0 with ⟨_, _, hWF, _, hCS⟩
-    exact ⟨hWF, hCS, fun nodes limit hInv hX hY =>
-      let ⟨cm', hInv', _, hBeh, _⟩ := hRun nodes limit hInv hX hY
-      ⟨cm', hInv', hBeh⟩⟩
+        exact ⟨stop', left', taken', failed', extractCallerMemory cm m2, hStLe, hExit,
+          narrowArenaInv_extractCaller hInvAO hInvA2,
+          tapeInv_extractCaller hInvVO hInvV2,
+          arenaWordsValid_extractCaller hInvAO hInvVO hInvA2 hInvV2 hAW2,
+          hWF, hBeh, hCS⟩
+  rcases hSafe with ⟨n0, l0, m0, hD0, hL0, hA0, hV0, hW0, hE0⟩
+  rcases hRun n0 l0 m0 hD0 hL0 hA0 hV0 hW0 hE0 with ⟨_, _, _, _, _, _, _, _, _, _, hWF, _, hCS⟩
+  exact ⟨hWF, hCS, fun n l m hD hL hA hV hW hE =>
+    let ⟨st', l', t', f', cm', h1, h2, h3, h4, h5, _, hB, _⟩ := hRun n l m hD hL hA hV hW hE
+    ⟨st', l', t', f', cm', h1, h2, h3, h4, h5, hB⟩⟩
 
-/-! ## Top-Level Unit Verification Theorem (`Proof.verify`) -/
+/-! ## Section 4: Top-Level `UnitTheoremV2` Verification (`Proof.verify`) -/
 
-private theorem body_adm_0 : BodyStaticAdmittedV2 Captured.program Captured.body_0 = true := rfl
-private theorem body_adm_1 : BodyStaticAdmittedV2 Captured.program Captured.body_1 = true := rfl
-private theorem body_adm_2 : BodyStaticAdmittedV2 Captured.program Captured.body_2 = true := rfl
-private theorem body_adm_3 : BodyStaticAdmittedV2 Captured.program Captured.body_3 = true := rfl
-private theorem body_adm_4 : BodyStaticAdmittedV2 Captured.program Captured.body_4 = true := rfl
-private theorem body_adm_5 : BodyStaticAdmittedV2 Captured.program Captured.body_5 = true := rfl
-private theorem body_adm_6 : BodyStaticAdmittedV2 Captured.program Captured.body_6 = true := rfl
-private theorem body_adm_7 : BodyStaticAdmittedV2 Captured.program Captured.body_7 = true := rfl
-private theorem body_adm_8 : BodyStaticAdmittedV2 Captured.program Captured.body_8 = true := rfl
-private theorem body_adm_9 : BodyStaticAdmittedV2 Captured.program Captured.body_9 = true := rfl
-private theorem body_adm_10 : BodyStaticAdmittedV2 Captured.program Captured.body_10 = true := rfl
+theorem prog_has_unsafe_call : programHasUnsafeCallV2 Captured.program = true := by
+  unfold programHasUnsafeCallV2 Captured.program
+  dsimp only
+  change bodiesCallUnsafeV2 Captured.program (Captured.bodies_chunk_0 ++ Captured.bodies_chunk_1) = true
+  unfold Captured.bodies_chunk_0
+  dsimp only [List.cons_append]
+  unfold bodiesCallUnsafeV2
+  have h1 : bbsCallUnsafeV2 Captured.program Captured.body_1.basicBlocks = true := rfl
+  rw [Bool.or_eq_true]
+  right
+  unfold bodiesCallUnsafeV2
+  rw [h1]; rfl
 
-private theorem safetyPre_body_1 (q : Query) :
-    Spec.safetyPre Captured.body_1.identity q = Spec.linkReadSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_1.identity = Spec.prevId from rfl]
-  have h0 : Spec.prevId ≠ Spec.halfId := by decide
-  simp only [h0, ↓reduceIte]
+theorem mk_body_verified {defId : DefId} {body : Body}
+    (hAt : Trusted.MirSemantics.getElem? Captured.program.bodies defId = some body)
+    (hAdm : BodyStaticAdmittedV2 Captured.program body = true)
+    (hRun : ∀ q : Query, ValidEntryArgsV2 body q → Spec.safetyPre body.identity q →
+      WellFormedV2 (prog defId) q ∧ CallSiteSafetyV2 (prog defId) Spec.safetyPre q)
+    (hUnsafe : body.isUnsafe = true) :
+    BodyVerifiedWithCallSafetyV2 Captured.program defId body Spec.specs := by
+  unfold BodyVerifiedWithCallSafetyV2
+  rw [prog_has_unsafe_call]
+  refine ⟨⟨hAt, hAdm, fun q hV hS => (hRun q hV (hS hUnsafe)).1⟩,
+    fun q hV hS => (hRun q hV (hS hUnsafe)).2⟩
 
-private theorem safetyPre_body_2 (q : Query) :
-    Spec.safetyPre Captured.body_2.identity q = Spec.linkReadSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_2.identity = Spec.nextId from rfl]
-  have h0 : Spec.nextId ≠ Spec.halfId := by decide
-  have h1 : Spec.nextId ≠ Spec.prevId := by decide
-  simp only [h0, h1, ↓reduceIte]
+theorem body_at_0  : Trusted.MirSemantics.getElem? Captured.program.bodies 0  = some Captured.body_0  := rfl
+theorem body_at_1  : Trusted.MirSemantics.getElem? Captured.program.bodies 1  = some Captured.body_1  := rfl
+theorem body_at_2  : Trusted.MirSemantics.getElem? Captured.program.bodies 2  = some Captured.body_2  := rfl
+theorem body_at_3  : Trusted.MirSemantics.getElem? Captured.program.bodies 3  = some Captured.body_3  := rfl
+theorem body_at_4  : Trusted.MirSemantics.getElem? Captured.program.bodies 4  = some Captured.body_4  := rfl
+theorem body_at_5  : Trusted.MirSemantics.getElem? Captured.program.bodies 5  = some Captured.body_5  := rfl
+theorem body_at_6  : Trusted.MirSemantics.getElem? Captured.program.bodies 6  = some Captured.body_6  := rfl
+theorem body_at_7  : Trusted.MirSemantics.getElem? Captured.program.bodies 7  = some Captured.body_7  := rfl
+theorem body_at_8  : Trusted.MirSemantics.getElem? Captured.program.bodies 8  = some Captured.body_8  := rfl
+theorem body_at_9  : Trusted.MirSemantics.getElem? Captured.program.bodies 9  = some Captured.body_9  := rfl
+theorem body_at_10 : Trusted.MirSemantics.getElem? Captured.program.bodies 10 = some Captured.body_10 := rfl
+theorem body_at_11 : Trusted.MirSemantics.getElem? Captured.program.bodies 11 = some Captured.body_11 := rfl
+theorem body_at_12 : Trusted.MirSemantics.getElem? Captured.program.bodies 12 = some Captured.body_12 := rfl
+theorem body_at_13 : Trusted.MirSemantics.getElem? Captured.program.bodies 13 = some Captured.body_13 := rfl
+theorem body_at_14 : Trusted.MirSemantics.getElem? Captured.program.bodies 14 = some Captured.body_14 := rfl
+theorem body_at_15 : Trusted.MirSemantics.getElem? Captured.program.bodies 15 = some Captured.body_15 := rfl
+theorem body_at_16 : Trusted.MirSemantics.getElem? Captured.program.bodies 16 = some Captured.body_16 := rfl
+theorem body_at_17 : Trusted.MirSemantics.getElem? Captured.program.bodies 17 = some Captured.body_17 := rfl
 
-private theorem safetyPre_body_4 (q : Query) :
-    Spec.safetyPre Captured.body_4.identity q = Spec.linkWriteSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_4.identity = Spec.setNextId from rfl]
-  have h0 : Spec.setNextId ≠ Spec.halfId := by decide
-  have h1 : Spec.setNextId ≠ Spec.prevId := by decide
-  have h2 : Spec.setNextId ≠ Spec.nextId := by decide
-  have h3 : Spec.setNextId ≠ Spec.setPrevId := by decide
-  simp only [h0, h1, h2, h3, ↓reduceIte]
+theorem body_verified_0 : BodyVerifiedWithCallSafetyV2 Captured.program 0 Captured.body_0 Spec.specs := by
+  refine mk_body_verified body_at_0 body_adm_0 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+  rw [safetyPre_body_0] at hS; have hM := body0_summary _ hV hS; exact ⟨hM.1, hM.2.2⟩
 
-private theorem safetyPre_body_5 (q : Query) :
-    Spec.safetyPre Captured.body_5.identity q = Spec.nodeReadSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_5.identity = Spec.widthId from rfl]
-  have h0 : Spec.widthId ≠ Spec.halfId := by decide
-  have h1 : Spec.widthId ≠ Spec.prevId := by decide
-  have h2 : Spec.widthId ≠ Spec.nextId := by decide
-  have h3 : Spec.widthId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.widthId ≠ Spec.setNextId := by decide
-  simp only [h0, h1, h2, h3, h4, ↓reduceIte]
+theorem body_verified_1 : BodyVerifiedWithCallSafetyV2 Captured.program 1 Captured.body_1 Spec.specs := by
+  refine mk_body_verified body_at_1 body_adm_1 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+  rw [safetyPre_body_1] at hS; have hM := body1_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem safetyPre_body_7 (q : Query) :
-    Spec.safetyPre Captured.body_7.identity q = Spec.nodeReadSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_7.identity = Spec.wordId from rfl]
-  have h0 : Spec.wordId ≠ Spec.halfId := by decide
-  have h1 : Spec.wordId ≠ Spec.prevId := by decide
-  have h2 : Spec.wordId ≠ Spec.nextId := by decide
-  have h3 : Spec.wordId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.wordId ≠ Spec.setNextId := by decide
-  have h5 : Spec.wordId ≠ Spec.widthId := by decide
-  have h6 : Spec.wordId ≠ Spec.setWidthId := by decide
-  simp only [h0, h1, h2, h3, h4, h5, h6, ↓reduceIte]
+theorem body_verified_2 : BodyVerifiedWithCallSafetyV2 Captured.program 2 Captured.body_2 Spec.specs := by
+  refine mk_body_verified body_at_2 body_adm_2 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+  rw [safetyPre_body_2] at hS; have hM := body2_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem safetyPre_body_8 (q : Query) :
-    Spec.safetyPre Captured.body_8.identity q = Spec.setWordSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_8.identity = Spec.setWordId from rfl]
-  have h0 : Spec.setWordId ≠ Spec.halfId := by decide
-  have h1 : Spec.setWordId ≠ Spec.prevId := by decide
-  have h2 : Spec.setWordId ≠ Spec.nextId := by decide
-  have h3 : Spec.setWordId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.setWordId ≠ Spec.setNextId := by decide
-  have h5 : Spec.setWordId ≠ Spec.widthId := by decide
-  have h6 : Spec.setWordId ≠ Spec.setWidthId := by decide
-  have h7 : Spec.setWordId ≠ Spec.wordId := by decide
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, ↓reduceIte]
+theorem body_verified_3 : BodyVerifiedWithCallSafetyV2 Captured.program 3 Captured.body_3 Spec.specs := by
+  refine mk_body_verified body_at_3 body_adm_3 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+  rw [safetyPre_body_3] at hS; have hM := body3_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem safetyPre_body_9 (q : Query) :
-    Spec.safetyPre Captured.body_9.identity q = Spec.inlineJoinSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_9.identity = Spec.inlineJoinId from rfl]
-  have h0 : Spec.inlineJoinId ≠ Spec.halfId := by decide
-  have h1 : Spec.inlineJoinId ≠ Spec.prevId := by decide
-  have h2 : Spec.inlineJoinId ≠ Spec.nextId := by decide
-  have h3 : Spec.inlineJoinId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.inlineJoinId ≠ Spec.setNextId := by decide
-  have h5 : Spec.inlineJoinId ≠ Spec.widthId := by decide
-  have h6 : Spec.inlineJoinId ≠ Spec.setWidthId := by decide
-  have h7 : Spec.inlineJoinId ≠ Spec.wordId := by decide
-  have h8 : Spec.inlineJoinId ≠ Spec.setWordId := by decide
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, ↓reduceIte]
+theorem body_verified_4 : BodyVerifiedWithCallSafetyV2 Captured.program 4 Captured.body_4 Spec.specs := by
+  refine mk_body_verified body_at_4 body_adm_4 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+  rw [safetyPre_body_4] at hS; have hM := body4_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem safetyPre_body_10 (q : Query) :
-    Spec.safetyPre Captured.body_10.identity q = Spec.flushExitSafety q := by
-  unfold Spec.safetyPre; rw [show Captured.body_10.identity = Spec.flushExitId from rfl]
-  have h0 : Spec.flushExitId ≠ Spec.halfId := by decide
-  have h1 : Spec.flushExitId ≠ Spec.prevId := by decide
-  have h2 : Spec.flushExitId ≠ Spec.nextId := by decide
-  have h3 : Spec.flushExitId ≠ Spec.setPrevId := by decide
-  have h4 : Spec.flushExitId ≠ Spec.setNextId := by decide
-  have h5 : Spec.flushExitId ≠ Spec.widthId := by decide
-  have h6 : Spec.flushExitId ≠ Spec.setWidthId := by decide
-  have h7 : Spec.flushExitId ≠ Spec.wordId := by decide
-  have h8 : Spec.flushExitId ≠ Spec.setWordId := by decide
-  have h9 : Spec.flushExitId ≠ Spec.inlineJoinId := by decide
-  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, ↓reduceIte]
+theorem body_verified_5 : BodyVerifiedWithCallSafetyV2 Captured.program 5 Captured.body_5 Spec.specs := by
+  refine mk_body_verified body_at_5 body_adm_5 (fun q hV hS => ?_) rfl
+  rw [safetyPre_body_5] at hS; have hM := body5_summary q hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem checkValV2_arena_shape {v : Val} (h : checkValV2 v Captured.ty_0 = true) :
-    ∃ p : PtrVal, v = .tuple [.ptr p] := by
-  cases v with
-  | tuple vs =>
-    cases vs with
-    | nil => simp [checkValV2, checkValV2List] at h
-    | cons v0 vr =>
-      cases vr with
-      | cons _ _ =>
-        have h0 := Bool.and_eq_true_iff.mp h
-        simp [checkValV2List] at h0
-      | nil =>
-        have h0 := (Bool.and_eq_true_iff.mp h).1
-        cases v0 with
-        | ptr p => exact ⟨p, rfl⟩
-        | boxPtr _ o => cases o <;> simp [checkValV2] at h0
-        | optionVal o => cases o <;> simp [checkValV2] at h0
-        | _ => simp [checkValV2] at h0
-  | boxPtr _ o => cases o <;> simp [checkValV2] at h
-  | optionVal o => cases o <;> simp [checkValV2] at h
-  | _ => simp [checkValV2] at h
+theorem body_verified_6 : BodyVerifiedWithCallSafetyV2 Captured.program 6 Captured.body_6 Spec.specs := by
+  refine mk_body_verified body_at_6 body_adm_6 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+  rw [safetyPre_body_6] at hS; have hM := body6_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem checkValV2_u8ptr_shape {v : Val}
-    (h : checkValV2 v (.rawPtr .mut (.int .i8 false)) = true) :
-    ∃ p : PtrVal, v = .ptr p := by
-  cases v with
-  | ptr p => exact ⟨p, rfl⟩
-  | boxPtr _ o => cases o <;> simp [checkValV2] at h
-  | optionVal o => cases o <;> simp [checkValV2] at h
-  | _ => simp [checkValV2] at h
+theorem body_verified_7 : BodyVerifiedWithCallSafetyV2 Captured.program 7 Captured.body_7 Spec.specs := by
+  refine mk_body_verified body_at_7 body_adm_7 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena1 hV.2.1 with ⟨_, _, rfl⟩
+  rw [safetyPre_body_7] at hS; have hM := body7_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem checkValV2_scalar_shape {v : Val} {w : IntWidth} {s : Bool}
-    (h : checkValV2 v (.int w s) = true) :
-    ∃ sv : ScalarVal, v = .scalar sv := by
-  cases v with
-  | scalar sv => exact ⟨sv, rfl⟩
-  | boxPtr _ o => cases o <;> simp [checkValV2] at h
-  | optionVal o => cases o <;> simp [checkValV2] at h
-  | _ => simp [checkValV2] at h
+theorem body_verified_8 : BodyVerifiedWithCallSafetyV2 Captured.program 8 Captured.body_8 Spec.specs := by
+  refine mk_body_verified body_at_8 body_adm_8 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+  rw [safetyPre_body_8] at hS; have hM := body8_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem args_shape_arena2 {args : List Val} {t1 t2 : IntWidth}
-    (h : checkArgsMatchV2 args [Captured.ty_0, .int t1 false, .int t2 false] = true) :
-    ∃ ptr id side, args = [.tuple [.ptr ptr], .scalar id, .scalar side] := by
-  cases args with | nil => cases h | cons a0 r0 =>
-  have h0 := Bool.and_eq_true_iff.mp h
-  cases r0 with | nil => cases h0.2 | cons a1 r1 =>
-  have h1 := Bool.and_eq_true_iff.mp h0.2
-  cases r1 with | nil => cases h1.2 | cons a2 r2 =>
-  have h2 := Bool.and_eq_true_iff.mp h1.2
-  cases r2 with | cons _ _ => cases h2.2 | nil =>
-  rcases checkValV2_arena_shape h0.1 with ⟨p, rfl⟩
-  rcases checkValV2_scalar_shape h1.1 with ⟨id, rfl⟩
-  rcases checkValV2_scalar_shape h2.1 with ⟨side, rfl⟩
-  exact ⟨p, id, side, rfl⟩
+theorem body_verified_9 : BodyVerifiedWithCallSafetyV2 Captured.program 9 Captured.body_9 Spec.specs := by
+  refine mk_body_verified body_at_9 body_adm_9 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_tape3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+  rw [safetyPre_body_9] at hS; have hM := body9_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem args_shape_arena3 {args : List Val} {t1 t2 t3 : IntWidth}
-    (h : checkArgsMatchV2 args [Captured.ty_0, .int t1 false, .int t2 false, .int t3 false] = true) :
-    ∃ ptr id side to, args = [.tuple [.ptr ptr], .scalar id, .scalar side, .scalar to] := by
-  cases args with | nil => cases h | cons a0 r0 =>
-  have h0 := Bool.and_eq_true_iff.mp h
-  cases r0 with | nil => cases h0.2 | cons a1 r1 =>
-  have h1 := Bool.and_eq_true_iff.mp h0.2
-  cases r1 with | nil => cases h1.2 | cons a2 r2 =>
-  have h2 := Bool.and_eq_true_iff.mp h1.2
-  cases r2 with | nil => cases h2.2 | cons a3 r3 =>
-  have h3 := Bool.and_eq_true_iff.mp h2.2
-  cases r3 with | cons _ _ => cases h3.2 | nil =>
-  rcases checkValV2_arena_shape h0.1 with ⟨p, rfl⟩
-  rcases checkValV2_scalar_shape h1.1 with ⟨id, rfl⟩
-  rcases checkValV2_scalar_shape h2.1 with ⟨side, rfl⟩
-  rcases checkValV2_scalar_shape h3.1 with ⟨to, rfl⟩
-  exact ⟨p, id, side, to, rfl⟩
+theorem body_verified_10 : BodyVerifiedWithCallSafetyV2 Captured.program 10 Captured.body_10 Spec.specs := by
+  refine mk_body_verified body_at_10 body_adm_10 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+  rw [safetyPre_body_10] at hS; have hM := body10_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem args_shape_arena1 {args : List Val} {t1 : IntWidth}
-    (h : checkArgsMatchV2 args [Captured.ty_0, .int t1 false] = true) :
-    ∃ ptr id, args = [.tuple [.ptr ptr], .scalar id] := by
-  cases args with | nil => cases h | cons a0 r0 =>
-  have h0 := Bool.and_eq_true_iff.mp h
-  cases r0 with | nil => cases h0.2 | cons a1 r1 =>
-  have h1 := Bool.and_eq_true_iff.mp h0.2
-  cases r1 with | cons _ _ => cases h1.2 | nil =>
-  rcases checkValV2_arena_shape h0.1 with ⟨p, rfl⟩
-  rcases checkValV2_scalar_shape h1.1 with ⟨id, rfl⟩
-  exact ⟨p, id, rfl⟩
+theorem body_verified_11 : BodyVerifiedWithCallSafetyV2 Captured.program 11 Captured.body_11 Spec.specs := by
+  refine mk_body_verified body_at_11 body_adm_11 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_tape4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+  rw [safetyPre_body_11] at hS; have hM := body11_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem args_shape_tape3 {args : List Val}
-    (h : checkArgsMatchV2 args
-      [.rawPtr .mut (.int .i8 false), .int .isize false, .int .i32 false, .int .i32 false] = true) :
-    ∃ v stop wx wy, args = [.ptr v, .scalar stop, .scalar wx, .scalar wy] := by
-  cases args with | nil => cases h | cons a0 r0 =>
-  have h0 := Bool.and_eq_true_iff.mp h
-  cases r0 with | nil => cases h0.2 | cons a1 r1 =>
-  have h1 := Bool.and_eq_true_iff.mp h0.2
-  cases r1 with | nil => cases h1.2 | cons a2 r2 =>
-  have h2 := Bool.and_eq_true_iff.mp h1.2
-  cases r2 with | nil => cases h2.2 | cons a3 r3 =>
-  have h3 := Bool.and_eq_true_iff.mp h2.2
-  cases r3 with | cons _ _ => cases h3.2 | nil =>
-  rcases checkValV2_u8ptr_shape h0.1 with ⟨v, rfl⟩
-  rcases checkValV2_scalar_shape h1.1 with ⟨stop, rfl⟩
-  rcases checkValV2_scalar_shape h2.1 with ⟨wx, rfl⟩
-  rcases checkValV2_scalar_shape h3.1 with ⟨wy, rfl⟩
-  exact ⟨v, stop, wx, wy, rfl⟩
+theorem body_verified_12 : BodyVerifiedWithCallSafetyV2 Captured.program 12 Captured.body_12 Spec.specs := by
+  refine mk_body_verified body_at_12 body_adm_12 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_tape4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+  rw [safetyPre_body_12] at hS; have hM := body12_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem args_shape_arena4 {args : List Val}
-    (h : checkArgsMatchV2 args
-      [Captured.ty_0, .int .i32 false, .int .i32 false, .int .i32 false, .int .i32 false] = true) :
-    ∃ ptr x y wx wy, args = [.tuple [.ptr ptr], .scalar x, .scalar y, .scalar wx, .scalar wy] := by
-  cases args with | nil => cases h | cons a0 r0 =>
-  have h0 := Bool.and_eq_true_iff.mp h
-  cases r0 with | nil => cases h0.2 | cons a1 r1 =>
-  have h1 := Bool.and_eq_true_iff.mp h0.2
-  cases r1 with | nil => cases h1.2 | cons a2 r2 =>
-  have h2 := Bool.and_eq_true_iff.mp h1.2
-  cases r2 with | nil => cases h2.2 | cons a3 r3 =>
-  have h3 := Bool.and_eq_true_iff.mp h2.2
-  cases r3 with | nil => cases h3.2 | cons a4 r4 =>
-  have h4 := Bool.and_eq_true_iff.mp h3.2
-  cases r4 with | cons _ _ => cases h4.2 | nil =>
-  rcases checkValV2_arena_shape h0.1 with ⟨p, rfl⟩
-  rcases checkValV2_scalar_shape h1.1 with ⟨x, rfl⟩
-  rcases checkValV2_scalar_shape h2.1 with ⟨y, rfl⟩
-  rcases checkValV2_scalar_shape h3.1 with ⟨wx, rfl⟩
-  rcases checkValV2_scalar_shape h4.1 with ⟨wy, rfl⟩
-  exact ⟨p, x, y, wx, wy, rfl⟩
+theorem body_verified_13 : BodyVerifiedWithCallSafetyV2 Captured.program 13 Captured.body_13 Spec.specs := by
+  refine mk_body_verified body_at_13 body_adm_13 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena1 hV.2.1 with ⟨_, _, rfl⟩
+  rw [safetyPre_body_13] at hS; have hM := body13_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
 
-private theorem all_bodies_verified :
-    ∀ (defId : DefId) (body : Body),
+theorem body_verified_14 : BodyVerifiedWithCallSafetyV2 Captured.program 14 Captured.body_14 Spec.specs := by
+  refine mk_body_verified body_at_14 body_adm_14 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena5 hV.2.1 with ⟨_, _, _, _, _, _, rfl⟩
+  rw [safetyPre_body_14] at hS; have hM := body14_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
+
+theorem body_verified_15 : BodyVerifiedWithCallSafetyV2 Captured.program 15 Captured.body_15 Spec.specs := by
+  refine mk_body_verified body_at_15 body_adm_15 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena5 hV.2.1 with ⟨_, _, _, _, _, _, rfl⟩
+  rw [safetyPre_body_15] at hS; have hM := body15_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
+
+theorem body_verified_16 : BodyVerifiedWithCallSafetyV2 Captured.program 16 Captured.body_16 Spec.specs := by
+  refine mk_body_verified body_at_16 body_adm_16 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_arena4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+  rw [safetyPre_body_16] at hS; have hM := body16_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
+
+theorem body_verified_17 : BodyVerifiedWithCallSafetyV2 Captured.program 17 Captured.body_17 Spec.specs := by
+  refine mk_body_verified body_at_17 body_adm_17 (fun q hV hS => ?_) rfl
+  rcases q with ⟨args, cm⟩; rcases args_shape_elim_loop hV.2.1 with ⟨_, _, _, _, _, _, _, rfl⟩
+  rw [safetyPre_body_17] at hS; have hM := body17_summary _ hV hS; exact ⟨hM.1, hM.2.1⟩
+
+theorem all_bodies_verified :
+    ∀ defId body,
       Trusted.MirSemantics.getElem? Captured.program.bodies defId = some body →
-      BodyVerifiedWithCallSafetyV2 Captured.program defId body Spec.specs := by
-  intro defId body hGet
-  have hHasUnsafe : programHasUnsafeCallV2 Captured.program = true := rfl
-  match defId, body, hGet with
-  | 0, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_0, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body0_summary q hV (by rw [← safetyPre_body_0]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, high, rfl⟩
-      exact h.1
-    · have h := body0_summary q hV (by rw [← safetyPre_body_0]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, high, rfl⟩
-      exact h.2.2
-  | 1, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_1, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body1_summary q hV (by rw [← safetyPre_body_1]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-      exact h.1
-    · have h := body1_summary q hV (by rw [← safetyPre_body_1]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-      exact h.2.1
-  | 2, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_2, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body2_summary q hV (by rw [← safetyPre_body_2]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-      exact h.1
-    · have h := body2_summary q hV (by rw [← safetyPre_body_2]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-      exact h.2.1
-  | 3, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_3, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body3_summary q hV (by rw [← safetyPre_body_3]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-      exact h.1
-    · have h := body3_summary q hV (by rw [← safetyPre_body_3]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-      exact h.2.1
-  | 4, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_4, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body4_summary q hV (by rw [← safetyPre_body_4]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-      exact h.1
-    · have h := body4_summary q hV (by rw [← safetyPre_body_4]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-      exact h.2.1
-  | 5, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_5, fun q hV hS =>
-        (body5_summary q hV (by rw [← safetyPre_body_5]; exact hS rfl)).1⟩,
-      fun q hV hS =>
-        (body5_summary q hV (by rw [← safetyPre_body_5]; exact hS rfl)).2.1⟩
-  | 6, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_6, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body6_summary q hV (by rw [← safetyPre_body_6]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, v, rfl⟩
-      exact h.1
-    · have h := body6_summary q hV (by rw [← safetyPre_body_6]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, v, rfl⟩
-      exact h.2.1
-  | 7, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_7, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body7_summary q hV (by rw [← safetyPre_body_7]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena1 hV.2.1 with ⟨ptr, id, rfl⟩
-      exact h.1
-    · have h := body7_summary q hV (by rw [← safetyPre_body_7]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena1 hV.2.1 with ⟨ptr, id, rfl⟩
-      exact h.2.1
-  | 8, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_8, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body8_summary q hV (by rw [← safetyPre_body_8]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, w, rfl⟩
-      exact h.1
-    · have h := body8_summary q hV (by rw [← safetyPre_body_8]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, w, rfl⟩
-      exact h.2.1
-  | 9, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_9, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body9_summary q hV (by rw [← safetyPre_body_9]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_tape3 hV.2.1 with ⟨v, stop, wx, wy, rfl⟩
-      exact h.1
-    · have h := body9_summary q hV (by rw [← safetyPre_body_9]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_tape3 hV.2.1 with ⟨v, stop, wx, wy, rfl⟩
-      exact h.2.1
-  | 10, _, rfl =>
-    unfold BodyVerifiedWithCallSafetyV2; rw [hHasUnsafe]; dsimp only
-    refine ⟨⟨rfl, body_adm_10, fun q hV hS => ?_⟩, fun q hV hS => ?_⟩
-    · have h := body10_summary q hV (by rw [← safetyPre_body_10]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena4 hV.2.1 with ⟨ptr, x, y, wx, wy, rfl⟩
-      exact h.1
-    · have h := body10_summary q hV (by rw [← safetyPre_body_10]; exact hS rfl)
-      rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-      rcases args_shape_arena4 hV.2.1 with ⟨ptr, x, y, wx, wy, rfl⟩
-      exact h.2.1
-  | _ + 11, _, h => cases h
+      BodyVerifiedWithCallSafetyV2 Captured.program defId body Spec.specs
+  | 0,  _, h => by rw [body_at_0]  at h; injection h with e; subst e; exact body_verified_0
+  | 1,  _, h => by rw [body_at_1]  at h; injection h with e; subst e; exact body_verified_1
+  | 2,  _, h => by rw [body_at_2]  at h; injection h with e; subst e; exact body_verified_2
+  | 3,  _, h => by rw [body_at_3]  at h; injection h with e; subst e; exact body_verified_3
+  | 4,  _, h => by rw [body_at_4]  at h; injection h with e; subst e; exact body_verified_4
+  | 5,  _, h => by rw [body_at_5]  at h; injection h with e; subst e; exact body_verified_5
+  | 6,  _, h => by rw [body_at_6]  at h; injection h with e; subst e; exact body_verified_6
+  | 7,  _, h => by rw [body_at_7]  at h; injection h with e; subst e; exact body_verified_7
+  | 8,  _, h => by rw [body_at_8]  at h; injection h with e; subst e; exact body_verified_8
+  | 9,  _, h => by rw [body_at_9]  at h; injection h with e; subst e; exact body_verified_9
+  | 10, _, h => by rw [body_at_10] at h; injection h with e; subst e; exact body_verified_10
+  | 11, _, h => by rw [body_at_11] at h; injection h with e; subst e; exact body_verified_11
+  | 12, _, h => by rw [body_at_12] at h; injection h with e; subst e; exact body_verified_12
+  | 13, _, h => by rw [body_at_13] at h; injection h with e; subst e; exact body_verified_13
+  | 14, _, h => by rw [body_at_14] at h; injection h with e; subst e; exact body_verified_14
+  | 15, _, h => by rw [body_at_15] at h; injection h with e; subst e; exact body_verified_15
+  | 16, _, h => by rw [body_at_16] at h; injection h with e; subst e; exact body_verified_16
+  | 17, _, h => by rw [body_at_17] at h; injection h with e; subst e; exact body_verified_17
+  | k + 18, _, h => by
+    have hNone : Trusted.MirSemantics.getElem? Captured.program.bodies (k + 18) = none := by
+      change Trusted.MirSemantics.getElem? (Captured.bodies_chunk_0 ++ Captured.bodies_chunk_1) (k + 18) = none
+      rw [getElem?_append_right (by change 16 ≤ k + 18; omega)]
+      have hLen : Captured.bodies_chunk_0.length = 16 := rfl
+      have hSub : k + 18 - 16 = k + 2 := by omega
+      rw [hLen, hSub]; rfl
+    rw [hNone] at h; cases h
 
-private theorem spec_property_ok : Spec.property Captured.program := by
+theorem post_0_10 :
+    Spec.halfPost Captured.program ∧ Spec.linkReadPost Captured.program 1 ∧
+    Spec.linkReadPost Captured.program 2 ∧ Spec.linkWritePost Captured.program 3 ∧
+    Spec.linkWritePost Captured.program 4 ∧ Spec.widthPost Captured.program ∧
+    Spec.setWidthPost Captured.program ∧ Spec.wordPost Captured.program ∧
+    Spec.setWordPost Captured.program ∧ Spec.inlineJoinPost Captured.program ∧
+    Spec.flushExitPost Captured.program := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · -- halfPost
-    intro q hV hS
-    have h := body0_summary q hV hS
-    rcases q with ⟨args, cm⟩; dsimp only at h ⊢
-    rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, high, rfl⟩
-    exact h.2.1
-  · -- linkReadPost 1
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-    intro nodes limit hInv hId hSide
-    exact (body1_summary _ hV ⟨nodes, limit, hInv, hId, hSide⟩).2.2 nodes limit hInv hId hSide
-  · -- linkReadPost 2
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, side, rfl⟩
-    intro nodes limit hInv hId hSide
-    exact (body2_summary _ hV ⟨nodes, limit, hInv, hId, hSide⟩).2.2 nodes limit hInv hId hSide
-  · -- linkWritePost 3
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-    intro nodes limit hInv hId hSide hTo
-    exact (body3_summary _ hV ⟨nodes, limit, hInv, hId, hSide, hTo⟩).2.2 nodes limit hInv hId hSide hTo
-  · -- linkWritePost 4
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena3 hV.2.1 with ⟨ptr, id, side, to, rfl⟩
-    intro nodes limit hInv hId hSide hTo
-    exact (body4_summary _ hV ⟨nodes, limit, hInv, hId, hSide, hTo⟩).2.2 nodes limit hInv hId hSide hTo
-  · -- widthPost
-    intro q hV hS
-    exact (body5_summary q hV hS).2.2
-  · -- setWidthPost
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, v, rfl⟩
-    intro nodes limit hInv hId
-    exact (body6_summary _ hV ⟨nodes, limit, hInv, hId⟩).2.2 nodes limit hInv hId
-  · -- wordPost
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena1 hV.2.1 with ⟨ptr, id, rfl⟩
-    intro nodes limit hInv hId
-    exact (body7_summary _ hV ⟨nodes, limit, hInv, hId⟩).2.2 nodes limit hInv hId
-  · -- setWordPost
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena2 hV.2.1 with ⟨ptr, id, w, rfl⟩
-    intro nodes limit hInv hId hW
-    exact (body8_summary _ hV ⟨nodes, limit, hInv, hId, hW⟩).2.2 nodes limit hInv hId hW
-  · -- inlineJoinPost
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_tape3 hV.2.1 with ⟨v, stop, wx, wy, rfl⟩
-    intro len limit hInv hMx hMy hEnd hPx hPy
-    exact (body9_summary _ hV ⟨len, limit, hInv, hMx, hMy, hEnd, hPx, hPy⟩).2.2
-      len limit hInv hMx hMy hEnd hPx hPy
-  · -- flushExitPost
-    intro q hV
-    rcases q with ⟨args, cm⟩
-    rcases args_shape_arena4 hV.2.1 with ⟨ptr, x, y, wx, wy, rfl⟩
-    intro nodes limit hInv hX hY
-    exact (body10_summary _ hV ⟨nodes, limit, hInv, hX, hY⟩).2.2 nodes limit hInv hX hY
+  · unfold Spec.halfPost; rw [body_at_0]; dsimp only
+    intro q hV hS; rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+    exact (body0_summary _ hV hS).2.1
+  · unfold Spec.linkReadPost; rw [body_at_1]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+    dsimp only; intro n l hI hId hS
+    exact (body1_summary _ hV ⟨n, l, hI, hId, hS⟩).2.2 n l hI hId hS
+  · unfold Spec.linkReadPost; rw [body_at_2]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+    dsimp only; intro n l hI hId hS
+    exact (body2_summary _ hV ⟨n, l, hI, hId, hS⟩).2.2 n l hI hId hS
+  · unfold Spec.linkWritePost; rw [body_at_3]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+    dsimp only; intro n l hI hId hS hT
+    exact (body3_summary _ hV ⟨n, l, hI, hId, hS, hT⟩).2.2 n l hI hId hS hT
+  · unfold Spec.linkWritePost; rw [body_at_4]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+    dsimp only; intro n l hI hId hS hT
+    exact (body4_summary _ hV ⟨n, l, hI, hId, hS, hT⟩).2.2 n l hI hId hS hT
+  · unfold Spec.widthPost; rw [body_at_5]; dsimp only
+    intro q hV hS; exact (body5_summary q hV hS).2.2
+  · unfold Spec.setWidthPost; rw [body_at_6]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+    dsimp only; intro n l hI hId
+    exact (body6_summary _ hV ⟨n, l, hI, hId⟩).2.2 n l hI hId
+  · unfold Spec.wordPost; rw [body_at_7]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena1 hV.2.1 with ⟨_, _, rfl⟩
+    dsimp only; intro n l hI hId
+    exact (body7_summary _ hV ⟨n, l, hI, hId⟩).2.2 n l hI hId
+  · unfold Spec.setWordPost; rw [body_at_8]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena2 hV.2.1 with ⟨_, _, _, rfl⟩
+    dsimp only; intro n l hI hId hW
+    exact (body8_summary _ hV ⟨n, l, hI, hId, hW⟩).2.2 n l hI hId hW
+  · unfold Spec.inlineJoinPost; rw [body_at_9]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_tape3 hV.2.1 with ⟨_, _, _, _, rfl⟩
+    dsimp only; intro len lim hT h1 h2 h3 h4 h5
+    exact (body9_summary _ hV ⟨len, lim, hT, h1, h2, h3, h4, h5⟩).2.2 len lim hT h1 h2 h3 h4 h5
+  · unfold Spec.flushExitPost; rw [body_at_10]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+    dsimp only; intro n l hI hX hY
+    exact (body10_summary _ hV ⟨n, l, hI, hX, hY⟩).2.2 n l hI hX hY
 
+theorem post_11_17 :
+    Spec.tapeJoinPost Captured.program 11 ∧ Spec.tapeJoinPost Captured.program 12 ∧
+    Spec.stepSamePost Captured.program ∧ Spec.stepLtGtPost Captured.program 14 ∧
+    Spec.stepLtGtPost Captured.program 15 ∧ Spec.stepEqPost Captured.program ∧
+    Spec.elimLoopPost Captured.program := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold Spec.tapeJoinPost; rw [body_at_11]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_tape4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+    dsimp only; intro len hL hT hX hY
+    exact (body11_summary _ hV ⟨len, hL, hT, hX, hY⟩).2.2 len hL hT hX hY
+  · unfold Spec.tapeJoinPost; rw [body_at_12]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_tape4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+    dsimp only; intro len hL hT hX hY
+    exact (body12_summary _ hV ⟨len, hL, hT, hX, hY⟩).2.2 len hL hT hX hY
+  · unfold Spec.stepSamePost; rw [body_at_13]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena1 hV.2.1 with ⟨_, _, rfl⟩
+    dsimp only; intro n l hI hX
+    exact (body13_summary _ hV ⟨n, l, hI, hX⟩).2.2 n l hI hX
+  · unfold Spec.stepLtGtPost; rw [body_at_14]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena5 hV.2.1 with ⟨_, _, _, _, _, _, rfl⟩
+    dsimp only; intro n l hI hX hY hW
+    exact (body14_summary _ hV ⟨n, l, hI, hX, hY, hW⟩).2.2 n l hI hX hY hW
+  · unfold Spec.stepLtGtPost; rw [body_at_15]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena5 hV.2.1 with ⟨_, _, _, _, _, _, rfl⟩
+    dsimp only; intro n l hI hX hY hW
+    exact (body15_summary _ hV ⟨n, l, hI, hX, hY, hW⟩).2.2 n l hI hX hY hW
+  · unfold Spec.stepEqPost; rw [body_at_16]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_arena4 hV.2.1 with ⟨_, _, _, _, _, rfl⟩
+    dsimp only; intro n l hI hX hY hW
+    exact (body16_summary _ hV ⟨n, l, hI, hX, hY, hW⟩).2.2 n l hI hX hY hW
+  · unfold Spec.elimLoopPost; rw [body_at_17]; dsimp only
+    intro q hV; rcases q with ⟨args, cm⟩; rcases args_shape_elim_loop hV.2.1 with ⟨_, _, _, _, _, _, _, rfl⟩
+    dsimp only; intro n l m hD hL hA hV' hW hE
+    exact (body17_summary _ hV ⟨n, l, m, hD, hL, hA, hV', hW, hE⟩).2.2 n l m hD hL hA hV' hW hE
+
+theorem spec_property_ok : Spec.property Captured.program := by
+  rcases post_0_10 with ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
+  rcases post_11_17 with ⟨h11, h12, h13, h14, h15, h16, h17⟩
+  exact ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩
+
+/-- Top-level Anneal Profile v2 verification theorem covering all 18 captured bodies (`body_0..body_17`). -/
 public theorem verify : Expected.claim :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, all_bodies_verified, spec_property_ok⟩
 

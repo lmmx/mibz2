@@ -13,18 +13,18 @@
       "propext"
     ],
     "bindings": {
-      "captureSha256": "74acc52388666aa328d984ec0c773e3de4cecc2f06e04f7129cdbf85917a2316",
+      "captureSha256": "6ba40c08b516c57b4976476cfcf515655a9836e143393a5604d0d2a979a5dbf0",
       "modelManifestSha256": "b177c9e8b7f5a15bf7cbaa4dc18253e27f3b8486a2b2a48f87cae434517f1977",
-      "requestSha256": "e568f0c9fcc622d153835bb3010c7a3ee037a23dd429bc723e402d970c9247a9",
-      "specificationManifestSha256": "bb5573c23bec12d7da6ddce20ca6d71de49d4d52cf6cbb601ae0babfa775ccd4"
+      "requestSha256": "39a8d0a85987b5d7b4850cebe01fdddebe0433c26778b473d500ce888e3ba3b6",
+      "specificationManifestSha256": "debbe53cecc871e76c677e37975e3aad08fb0bad0e04e62bf20b344289718bd6"
     },
     "canonicalRoot": "Trusted.MirSemantics.UnitTheoremV2",
-    "checkedAlternateProofs": 2,
+    "checkedAlternateProofs": 4,
     "conRonSha256": "60f4ca9fb9436c323789fa49aae33af6dcd1b9b54b43a66b461779ce79fd8eec",
     "exactType": true,
     "expected": "Expected.claim",
-    "expectedConeDeclarations": 4351,
-    "expectedConeSha256": "24ff50b48f6bc57bffcb67c0f9731f4703c74bccf1ecaddc10e0df5c3e5c7624",
+    "expectedConeDeclarations": 4436,
+    "expectedConeSha256": "a4c26831cf13223c6959f60f89f316c917d1de0c234589337f0c73980a6e38c8",
     "graph": {
       "Anneal.CallSummaryV2": [
         {
@@ -1448,6 +1448,150 @@
           "isExported": true,
           "isMeta": false,
           "module": "Anneal.MirSymExec.V2.MemLawsCodec"
+        }
+      ],
+      "ElimHelpers": [
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.BitVec.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.Nat.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Omega"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Spec"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimCore"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimLoop"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2StepShield"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2ReturnMem"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.CallSummaryV2"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Expected"
+        }
+      ],
+      "ElimLoop": [
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Captured"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Spec"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimCore"
+        }
+      ],
+      "ElimSteps": [
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.BitVec.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Data.Nat.Lemmas"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Init.Omega"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Spec"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimCore"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimLoop"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "ElimHelpers"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2StepShield"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.MirWp.V2ReturnMem"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Anneal.CallSummaryV2"
         }
       ],
       "Expected": [
@@ -6384,33 +6528,57 @@
       "Proof": [
         {
           "importAll": false,
-          "isExported": false,
+          "isExported": true,
           "isMeta": false,
           "module": "Init.Data.BitVec.Lemmas"
         },
         {
           "importAll": false,
-          "isExported": false,
+          "isExported": true,
           "isMeta": false,
           "module": "Init.Data.Nat.Lemmas"
         },
         {
           "importAll": false,
-          "isExported": false,
+          "isExported": true,
           "isMeta": false,
           "module": "Init.Omega"
         },
         {
           "importAll": false,
-          "isExported": false,
+          "isExported": true,
           "isMeta": false,
           "module": "Spec"
+        },
+        {
+          "importAll": false,
+          "isExported": true,
+          "isMeta": false,
+          "module": "Expected"
         },
         {
           "importAll": false,
           "isExported": false,
           "isMeta": false,
           "module": "ElimCore"
+        },
+        {
+          "importAll": false,
+          "isExported": false,
+          "isMeta": false,
+          "module": "ElimLoop"
+        },
+        {
+          "importAll": false,
+          "isExported": false,
+          "isMeta": false,
+          "module": "ElimHelpers"
+        },
+        {
+          "importAll": false,
+          "isExported": false,
+          "isMeta": false,
+          "module": "ElimSteps"
         },
         {
           "importAll": false,
@@ -6429,12 +6597,6 @@
           "isExported": false,
           "isMeta": false,
           "module": "Anneal.CallSummaryV2"
-        },
-        {
-          "importAll": false,
-          "isExported": true,
-          "isMeta": false,
-          "module": "Expected"
         }
       ],
       "Spec": [
@@ -24374,18 +24536,18 @@
         "artifacts": [
           {
             "part": "Captured.olean",
-            "sha256": "4cee7984188ab1c543e9e09cafec5c972432a408dcf880be7c42a975e5a66502"
+            "sha256": "0bdab745afc57bfeb8832640d3d18968d5556626180ffedd9243bbfcbe18c54a"
           },
           {
             "part": "Captured.olean.server",
-            "sha256": "07993f84c0a9cf0d96a1f1d9c124430472621eea12535835c4843c3443882a8d"
+            "sha256": "8fdbce82bfb5521e17152adc65b1c8789bdcc26bd0668d3dcbf216cdcdcc9d51"
           },
           {
             "part": "Captured.olean.private",
-            "sha256": "ef4409593366545c5b84e9c3ac95178bf8d6922e2f4ad656f1a738b6e6489af5"
+            "sha256": "666883f40206d3961892d52cf80404a3ae63e7c15323e210c2ec500c4f9a4a2f"
           }
         ],
-        "sourceSha256": "052e97dbe61a00e3a4e0c79c097e5043b141071c3eea7c999138ddc5a9c40c9e"
+        "sourceSha256": "ecd8066f98eb206a329924bd68272e176d4b6688da6bd0506845e79e6e086dc4"
       },
       "Init.Core": {
         "artifacts": [
@@ -24766,18 +24928,18 @@
         "artifacts": [
           {
             "part": "Spec.olean",
-            "sha256": "fe5a1691ce9210f0199b3eda28179170099782a4a78767ed9ef8918aba36b504"
+            "sha256": "16ba0cf54ec2c7e652bac5de69cbcafba633ead488f02545d2d18a63c566d814"
           },
           {
             "part": "Spec.olean.server",
-            "sha256": "c8413499e51447ed0e8265c15df1159040cb8c1d0ab92adc56cc0572aad64678"
+            "sha256": "3db64b519f088973d79c5339c72366dc4d04f8ade4485f80ecc6dba94767bd8e"
           },
           {
             "part": "Spec.olean.private",
-            "sha256": "9a744e60961ec54b54171d04dc3f9fa4db6e6193e500ccf29a544b444ca70416"
+            "sha256": "a3dd2205c08778841cf8c5d03bab887fe447f74bfdfa91c839057e05e6cc8e7a"
           }
         ],
-        "sourceSha256": "0a170247f8b04263c74f347c342f8f067ecfdaffdc156d726358303e5a045d08"
+        "sourceSha256": "fcf1afe2c22bf7a753ef1056c5b5c1bf3196491e6a1ef84024aa6617fbc5de9c"
       },
       "Trusted.MirAst.Body": {
         "artifacts": [
@@ -25157,9 +25319,9 @@
     "nanodaBinSha256": "cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5",
     "paranoidQuorum": false,
     "pinnedPrimitivesCount": 39,
-    "proofNdjsonSha256": "5bd0afa9fab88e9bc34eb342b680ce5a2318b9d0ab53a59b30fe51bb32ff1a72",
+    "proofNdjsonSha256": "ccaaa1e69aa08bb54dfc5f66d1c91e753101d8683ff3d564e82c7891d85136cd",
     "replay": true,
-    "replayedDeclarations": 6950,
+    "replayedDeclarations": 7890,
     "sorryDeclarations": [],
     "sources": [
       {
@@ -26061,66 +26223,114 @@
       {
         "artifacts": [
           {
-            "sha256": "4cee7984188ab1c543e9e09cafec5c972432a408dcf880be7c42a975e5a66502"
+            "sha256": "0bdab745afc57bfeb8832640d3d18968d5556626180ffedd9243bbfcbe18c54a"
           },
           {
-            "sha256": "07993f84c0a9cf0d96a1f1d9c124430472621eea12535835c4843c3443882a8d"
+            "sha256": "8fdbce82bfb5521e17152adc65b1c8789bdcc26bd0668d3dcbf216cdcdcc9d51"
           },
           {
-            "sha256": "ef4409593366545c5b84e9c3ac95178bf8d6922e2f4ad656f1a738b6e6489af5"
+            "sha256": "666883f40206d3961892d52cf80404a3ae63e7c15323e210c2ec500c4f9a4a2f"
           }
         ],
         "module": "Captured",
         "role": "capture",
-        "sourceSha256": "052e97dbe61a00e3a4e0c79c097e5043b141071c3eea7c999138ddc5a9c40c9e"
+        "sourceSha256": "ecd8066f98eb206a329924bd68272e176d4b6688da6bd0506845e79e6e086dc4"
       },
       {
         "artifacts": [
           {
-            "sha256": "fe5a1691ce9210f0199b3eda28179170099782a4a78767ed9ef8918aba36b504"
+            "sha256": "16ba0cf54ec2c7e652bac5de69cbcafba633ead488f02545d2d18a63c566d814"
           },
           {
-            "sha256": "c8413499e51447ed0e8265c15df1159040cb8c1d0ab92adc56cc0572aad64678"
+            "sha256": "3db64b519f088973d79c5339c72366dc4d04f8ade4485f80ecc6dba94767bd8e"
           },
           {
-            "sha256": "9a744e60961ec54b54171d04dc3f9fa4db6e6193e500ccf29a544b444ca70416"
+            "sha256": "a3dd2205c08778841cf8c5d03bab887fe447f74bfdfa91c839057e05e6cc8e7a"
           }
         ],
         "module": "Spec",
         "role": "specification",
-        "sourceSha256": "0a170247f8b04263c74f347c342f8f067ecfdaffdc156d726358303e5a045d08"
+        "sourceSha256": "fcf1afe2c22bf7a753ef1056c5b5c1bf3196491e6a1ef84024aa6617fbc5de9c"
       },
       {
         "artifacts": [
           {
-            "sha256": "2f6d8d79dd607ab75f70fad828e1b23b3d5d136e8ab436792422e5291af3614c"
+            "sha256": "177a7bcb7d456bf0fdb0555db6176dfc53de7a6c7f2c3cefeab7f5dbf024f3f1"
           },
           {
-            "sha256": "b6dd0d6da9b090af6e6cf21ce7ca40c34ac78c00f7c4c4ed51184800454368fb"
+            "sha256": "bed67d6578ebe889e5ee9b0eb5b18d6d27cc87f2469370cf076e005623e20d26"
           },
           {
-            "sha256": "9b1ea814dec6af5e783cec7e35359456c3f3f98627fb60fd9b1aa71c8e4cbb81"
+            "sha256": "f2046e0dbe5d2d3b72b05b5dab30d1bb10748b70b8ea38f84ed4f8d3f956d9e0"
           }
         ],
         "module": "ElimCore",
         "role": "proof",
-        "sourceSha256": "f049a3d4c8029bac0d92ead7da9b8e39f42208182e538764cb2d79eae86860be"
+        "sourceSha256": "37f9986d37e4b29005782899cc6aa5c1b6c9526824383bda8aa52f671394844a"
       },
       {
         "artifacts": [
           {
-            "sha256": "c36806cda4c6249b24d8fa7e8005ea0327c7e4753afc3d5d461e9279449ddfa5"
+            "sha256": "9264079b3775c05e215352a371949e7528d49097e483350db347b762adf4332d"
           },
           {
-            "sha256": "ee039f0805ee4d9999752e7112d504974c36289dead3648c1f2239898500f7ed"
+            "sha256": "72fccccb99b82977daadad92991cae59d10c7c9fd0615941534b46b04e16f057"
           },
           {
-            "sha256": "903efb8eeafcff39f79ac0dd4d8504bb42337b714b9a765f46f03b16effe30c0"
+            "sha256": "07957cafcaab8aa1234b46f93394de7bf5f50112033e50a350c88bccd6ca80de"
+          }
+        ],
+        "module": "ElimLoop",
+        "role": "proof",
+        "sourceSha256": "e070ae4d62ecb5eec78157d0a93091e1bd3b86654bf8ffb0de3a8b775eb338fe"
+      },
+      {
+        "artifacts": [
+          {
+            "sha256": "5502a082a2fd06eae0128477aa5a00eacae3a29940af7012e6c49b27e3d9b4ec"
+          },
+          {
+            "sha256": "07904eef8020f03d9ea8817744a3b7945a842040085b3295f17964962f17ff8c"
+          },
+          {
+            "sha256": "069abe16fa39b260a1b3ac7a20539bde366772156057dd9e6583c9da86319951"
+          }
+        ],
+        "module": "ElimHelpers",
+        "role": "proof",
+        "sourceSha256": "0fd5dc0388225a4666bceb3e0637d26db0eccb50bd431fe6dafa7228308fb426"
+      },
+      {
+        "artifacts": [
+          {
+            "sha256": "b9fb0df0e00d94e733d8286f25104dea23f6e04a3a10eddd0ba54720b4d5de11"
+          },
+          {
+            "sha256": "86b0a9e3b33142a7db07fab2d18428b1b51042b2840d2dff29e7a53d4bb0e462"
+          },
+          {
+            "sha256": "026101552c1e294cd23b744eca2cfd8e32e7aef32044b06224fd671670e45a8a"
+          }
+        ],
+        "module": "ElimSteps",
+        "role": "proof",
+        "sourceSha256": "b0d88b7a3feace51381b77d6df994a08f275622a1fa8c1b7ef29b1eabf190d65"
+      },
+      {
+        "artifacts": [
+          {
+            "sha256": "5dcdf94a6f94d5f56075b808cb155efd35d8df849fa85a9bb6c2ab9bc1e079bb"
+          },
+          {
+            "sha256": "8466051ee57ea0e7dbc6ceb201029c288af06c2b815ca700d48c08519fafbb3b"
+          },
+          {
+            "sha256": "fd3cd0d274ae084b2564c1adaf1c6de65a1ab5924b623d8ed37cb7ec624e0162"
           }
         ],
         "module": "Proof",
         "role": "proof",
-        "sourceSha256": "53d1a3dc28c93c9ddaf38f57b96a9b18e02ccc7d2a8c146232e1374453408705"
+        "sourceSha256": "d97f4f833c2e75aaf9e5ace18ba1f77c099146363c30de1ba09845c74d5086cd"
       },
       {
         "artifacts": [
@@ -26992,6 +27202,18 @@
       },
       {
         "module": "Init.Data.List.Basic",
+        "name": "List.Mem"
+      },
+      {
+        "module": "Init.Data.List.Basic",
+        "name": "List.Mem.head"
+      },
+      {
+        "module": "Init.Data.List.Basic",
+        "name": "List.Mem.tail"
+      },
+      {
+        "module": "Init.Data.List.Basic",
         "name": "List.all"
       },
       {
@@ -27128,6 +27350,10 @@
       },
       {
         "module": "Init.Data.List.Basic",
+        "name": "List.instMembership"
+      },
+      {
+        "module": "Init.Data.List.Basic",
         "name": "List.isEmpty"
       },
       {
@@ -27233,6 +27459,18 @@
       {
         "module": "Init.Prelude",
         "name": "Max.mk"
+      },
+      {
+        "module": "Init.Prelude",
+        "name": "Membership"
+      },
+      {
+        "module": "Init.Prelude",
+        "name": "Membership.mem"
+      },
+      {
+        "module": "Init.Prelude",
+        "name": "Membership.mk"
       },
       {
         "module": "Init.Prelude",
@@ -28160,6 +28398,22 @@
       },
       {
         "module": "Spec",
+        "name": "Spec.ArenaWordsValid"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.DoublyLinkedSide"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.DoublyLinkedSide.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.ElimListsInv"
+      },
+      {
+        "module": "Spec",
         "name": "Spec.NarrowArenaInv"
       },
       {
@@ -28169,6 +28423,54 @@
       {
         "module": "Spec",
         "name": "Spec.TapeInv"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.TapeOnlyAfterStop"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.WordInTape"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.arenaReadLink"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.arenaReadWidth"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.arenaReadWord"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimEntryListsInv"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopPost"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopSafety._sparseCasesOn_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.elimLoopSafety.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.flatEsc"
       },
       {
         "module": "Spec",
@@ -28220,14 +28522,6 @@
       },
       {
         "module": "Spec",
-        "name": "Spec.halfSafety._sparseCasesOn_4"
-      },
-      {
-        "module": "Spec",
-        "name": "Spec.halfSafety._sparseCasesOn_5"
-      },
-      {
-        "module": "Spec",
         "name": "Spec.halfSafety.match_1"
       },
       {
@@ -28252,6 +28546,10 @@
       },
       {
         "module": "Spec",
+        "name": "Spec.joinWordId"
+      },
+      {
+        "module": "Spec",
         "name": "Spec.linkReadPost"
       },
       {
@@ -28269,6 +28567,26 @@
       {
         "module": "Spec",
         "name": "Spec.linkWriteSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.listNoDup"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.listTail"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.listTail.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.listTail.match_2"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.logWidth"
       },
       {
         "module": "Spec",
@@ -28293,6 +28611,42 @@
       {
         "module": "Spec",
         "name": "Spec.property"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.putColdId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At._sparseCasesOn_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At._sparseCasesOn_2"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At._sparseCasesOn_3"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU16At.match_3"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU32At"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.readU32At.match_1"
       },
       {
         "module": "Spec",
@@ -28333,6 +28687,74 @@
       {
         "module": "Spec",
         "name": "Spec.specs"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepEqId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepEqPost"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepEqSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepGtId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepLtGtPost"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepLtGtSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepLtGtSafety.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepLtId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepSameId"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepSamePost"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.stepSameSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.sumWidth"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.sumWidth._f"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.sumWidth.match_1"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.tapeJoinPost"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.tapeJoinSafety"
+      },
+      {
+        "module": "Spec",
+        "name": "Spec.tapeJoinSafety.match_1"
       },
       {
         "module": "Spec",
@@ -41935,6 +42357,14 @@
       },
       {
         "module": "Captured",
+        "name": "Captured.bodies_chunk_0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.bodies_chunk_1"
+      },
+      {
+        "module": "Captured",
         "name": "Captured.body_0"
       },
       {
@@ -41944,6 +42374,86 @@
       {
         "module": "Captured",
         "name": "Captured.body_10"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_11"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_11_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_11_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_12"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_12_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_12_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_13"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_14"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_14_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_14_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_15"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_15_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_15_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_16"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_16_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_16_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_17"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_17_blocks_c0"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_17_blocks_c1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.body_17_blocks_c2"
       },
       {
         "module": "Captured",
@@ -41988,6 +42498,26 @@
       {
         "module": "Captured",
         "name": "Captured.ty_1"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.ty_2"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.ty_3"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.ty_4"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.ty_5"
+      },
+      {
+        "module": "Captured",
+        "name": "Captured.ty_6"
       },
       {
         "module": "Init.Prelude",
@@ -44746,6 +45276,10 @@
         "name": "UInt8"
       },
       {
+        "module": "Init.Data.UInt.BasicAux",
+        "name": "UInt8.instOfNat"
+      },
+      {
         "module": "Init.Prelude",
         "name": "UInt8.ofBitVec"
       },
@@ -45098,20 +45632,20 @@
         "name": "trivial"
       }
     ],
-    "sysrootPinnedDeclarations": 2997,
-    "sysrootPinsSha256": "04473c9c5268994a93adfdcba8769a9f3c2b55e71080d2c5d37c6250c410ac31",
+    "sysrootPinnedDeclarations": 3124,
+    "sysrootPinsSha256": "4c9df67acf2bc7b6facf0561afa2307937acf930e652faed5c2d38a092c9829d",
     "theorem": "Proof.verify",
     "timingMs": {
-      "conRon": 26487,
-      "exportExpected": 6349,
-      "exportProof": 11142,
-      "initPrimitives": 2701,
+      "conRon": 61827,
+      "exportExpected": 7445,
+      "exportProof": 22191,
+      "initPrimitives": 2003,
       "nanoda": 0,
       "paranoidQuorum": 0,
-      "rustCompare": 3361,
-      "sysrootPins": 3944,
+      "rustCompare": 6370,
+      "sysrootPins": 4659,
       "targetConsts": 6,
-      "total": 42798
+      "total": 88555
     },
     "toolchain": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)"
   },
@@ -45120,7 +45654,7 @@
     "mir_semantics"
   ],
   "capture_binary_sha256": "b6142a33b781a28c4430fda9647bfaba2f2124b6d63607677071e891232068fe",
-  "capture_sha256": "74acc52388666aa328d984ec0c773e3de4cecc2f06e04f7129cdbf85917a2316",
+  "capture_sha256": "6ba40c08b516c57b4976476cfcf515655a9836e143393a5604d0d2a979a5dbf0",
   "census": [
     {
       "def_id": 0,
@@ -45308,6 +45842,70 @@
     },
     {
       "def_id": 23,
+      "has_body": true,
+      "kind": "Const { is_type_const: false }",
+      "path": "FLAT_ESC",
+      "required": true,
+      "selected": false
+    },
+    {
+      "def_id": 24,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "put_cold_raw",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 25,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "join_word",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 26,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "step_same_node",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 27,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "step_aw_lt_bw",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 28,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "step_aw_gt_bw",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 29,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "step_aw_eq_bw",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 30,
+      "has_body": true,
+      "kind": "Fn",
+      "path": "eliminate_narrow_raw",
+      "required": true,
+      "selected": true
+    },
+    {
+      "def_id": 31,
       "has_body": false,
       "kind": "Struct",
       "path": "NarrowArena",
@@ -45315,7 +45913,7 @@
       "selected": false
     },
     {
-      "def_id": 24,
+      "def_id": 32,
       "has_body": false,
       "kind": "Ctor(Struct, Fn)",
       "path": "NarrowArena",
@@ -45323,7 +45921,7 @@
       "selected": false
     },
     {
-      "def_id": 25,
+      "def_id": 33,
       "has_body": false,
       "kind": "Field",
       "path": "NarrowArena::0",
@@ -45331,7 +45929,7 @@
       "selected": false
     },
     {
-      "def_id": 26,
+      "def_id": 34,
       "has_body": false,
       "kind": "Impl { of_trait: true }",
       "path": "<NarrowArena as core::clone::TrivialClone>",
@@ -45339,7 +45937,7 @@
       "selected": false
     },
     {
-      "def_id": 27,
+      "def_id": 35,
       "has_body": false,
       "kind": "Impl { of_trait: true }",
       "path": "<NarrowArena as core::clone::Clone>",
@@ -45347,7 +45945,7 @@
       "selected": false
     },
     {
-      "def_id": 28,
+      "def_id": 36,
       "has_body": true,
       "kind": "AssocFn",
       "path": "<NarrowArena as core::clone::Clone>::clone",
@@ -45355,7 +45953,7 @@
       "selected": false
     },
     {
-      "def_id": 29,
+      "def_id": 37,
       "has_body": false,
       "kind": "Impl { of_trait: true }",
       "path": "<NarrowArena as core::marker::Copy>",
@@ -45363,7 +45961,7 @@
       "selected": false
     },
     {
-      "def_id": 30,
+      "def_id": 38,
       "has_body": false,
       "kind": "LifetimeParam",
       "path": "<NarrowArena as core::clone::Clone>::clone::'_",
@@ -45416,7 +46014,7 @@
       "source": "cartridge"
     }
   ],
-  "request_sha256": "e568f0c9fcc622d153835bb3010c7a3ee037a23dd429bc723e402d970c9247a9",
+  "request_sha256": "39a8d0a85987b5d7b4850cebe01fdddebe0433c26778b473d500ce888e3ba3b6",
   "schema_version": 3,
   "scope": {
     "kind": "selected_unit",
@@ -45430,8 +46028,15 @@
       "NarrowArena::set_word",
       "NarrowArena::width",
       "NarrowArena::word",
+      "eliminate_narrow_raw",
       "flush_exit",
-      "inline_join"
+      "inline_join",
+      "join_word",
+      "put_cold_raw",
+      "step_aw_eq_bw",
+      "step_aw_gt_bw",
+      "step_aw_lt_bw",
+      "step_same_node"
     ]
   },
   "selected": [
@@ -45489,23 +46094,58 @@
       "body_index": 10,
       "def_id": 22,
       "path": "flush_exit"
+    },
+    {
+      "body_index": 11,
+      "def_id": 24,
+      "path": "put_cold_raw"
+    },
+    {
+      "body_index": 12,
+      "def_id": 25,
+      "path": "join_word"
+    },
+    {
+      "body_index": 13,
+      "def_id": 26,
+      "path": "step_same_node"
+    },
+    {
+      "body_index": 14,
+      "def_id": 27,
+      "path": "step_aw_lt_bw"
+    },
+    {
+      "body_index": 15,
+      "def_id": 28,
+      "path": "step_aw_gt_bw"
+    },
+    {
+      "body_index": 16,
+      "def_id": 29,
+      "path": "step_aw_eq_bw"
+    },
+    {
+      "body_index": 17,
+      "def_id": 30,
+      "path": "eliminate_narrow_raw"
     }
   ],
   "sources": [
     {
       "relative_path": "lib.rs",
-      "sha256": "1ea08a0b67bff8fb2968440a2f463f7e366b88dd7455b7504e6bedecf03544e4"
+      "sha256": "14b74214875b7e4e9da677f0527df7c7ec1e75a74338ea39a993c46b0e3cab08"
     }
   ],
   "spec_warnings": [],
-  "specification_manifest_sha256": "bb5573c23bec12d7da6ddce20ca6d71de49d4d52cf6cbb601ae0babfa775ccd4",
+  "specification_manifest_sha256": "debbe53cecc871e76c677e37975e3aad08fb0bad0e04e62bf20b344289718bd6",
   "specification_manifest_version": 2,
   "status": "selected_unit_verified",
   "taint_reasons": [],
   "timing_ms": {
-    "capture": 2451,
-    "proof_and_audit": 551043,
-    "total": 553720
+    "capture": 2655,
+    "proof_and_audit": 1124649,
+    "total": 1127533
   },
   "toolchain_identity": {
     "sha256_locked": [

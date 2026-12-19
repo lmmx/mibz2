@@ -23,7 +23,14 @@
       "NarrowArena::word",
       "NarrowArena::set_word",
       "inline_join",
-      "flush_exit"
+      "flush_exit",
+      "put_cold_raw",
+      "join_word",
+      "step_same_node",
+      "step_aw_lt_bw",
+      "step_aw_gt_bw",
+      "step_aw_eq_bw",
+      "eliminate_narrow_raw"
     ]
   },
   "proof": {
@@ -33,6 +40,9 @@
     "sources": [
       { "module": "Spec", "path": "Spec.lean", "role": "specification" },
       { "module": "ElimCore", "path": "ElimCore.lean", "role": "proof" },
+      { "module": "ElimLoop", "path": "ElimLoop.lean", "role": "proof" },
+      { "module": "ElimHelpers", "path": "ElimHelpers.lean", "role": "proof" },
+      { "module": "ElimSteps", "path": "ElimSteps.lean", "role": "proof" },
       { "module": "Proof", "path": "Proof.lean", "role": "proof" }
     ]
   }

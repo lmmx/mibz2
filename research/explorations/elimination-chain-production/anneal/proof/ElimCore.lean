@@ -585,7 +585,31 @@ theorem encodeValV2_u32 (sv : ScalarVal) (hW : sv.width = .i32) (hS : sv.signed 
                       AllocByte.init (UInt8.ofNat ((bits.toNat / 256 / 256 / 256) % 256)) none] = _
     rw [h2, h3]
 
-/-- Loading a `u16` link half from a valid `NarrowArena` succeeds and returns a value `< nodes`. -/
+/-- Exact effect of a single 16-bit link write on arena memory and disjoint allocations. -/
+@[expose] def ArenaLinkUpdated (allocs allocs' : List Allocation) (ptr : PtrVal)
+    (id side high val : Nat) : Prop :=
+  (∀ aid, some aid ≠ ptr.allocId → findAllocation aid allocs' = findAllocation aid allocs) ∧
+  (∀ id' side' high', side' < 2 → high' < 2 →
+    Spec.arenaReadLink allocs' ptr id' side' high' =
+      if id' = id ∧ side' = side ∧ high' = high then val
+      else Spec.arenaReadLink allocs ptr id' side' high') ∧
+  (∀ id',
+    Spec.arenaReadWidth allocs' ptr id' = Spec.arenaReadWidth allocs ptr id' ∧
+    Spec.arenaReadWord allocs' ptr id' = Spec.arenaReadWord allocs ptr id')
+
+/-- Exact effect of a single 32-bit width (`lane = 2`) or word (`lane = 3`) write on arena memory
+and disjoint allocations. -/
+@[expose] def ArenaU32Updated (allocs allocs' : List Allocation) (ptr : PtrVal)
+    (id lane val : Nat) : Prop :=
+  (∀ aid, some aid ≠ ptr.allocId → findAllocation aid allocs' = findAllocation aid allocs) ∧
+  (∀ id' side' high', side' < 2 → high' < 2 →
+    Spec.arenaReadLink allocs' ptr id' side' high' = Spec.arenaReadLink allocs ptr id' side' high') ∧
+  (∀ id' lane', (lane' = 2 ∨ lane' = 3) →
+    Spec.readU32At allocs' ptr (16 * id' + 4 * lane') =
+      if id' = id ∧ lane' = lane then val
+      else Spec.readU32At allocs ptr (16 * id' + 4 * lane'))
+
+/-- Loading a `u16` link half from a valid `NarrowArena` succeeds and returns `arenaReadLink < nodes`. -/
 theorem arena_load_u16_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id side high : Nat}
     (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
     (hId : id < nodes) (hSide : side < 2) (hHigh : high < 2) :
@@ -593,6 +617,7 @@ theorem arena_load_u16_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id side 
       ptr.allocId = some aid ∧
       sv.width = .i16 ∧ sv.signed = false ∧ sv.wf = true ∧
       sv.bits.toNat < nodes ∧
+      sv.bits.toNat = Spec.arenaReadLink m.allocations ptr id side high ∧
       loadIndirectV2 m (.int .i16 false)
         ⟨aid, ptr.offsetBytes.toNat + 16 * id + 4 * side + 2 * high⟩ = .ok (some (.scalar sv)) ∧
       checkValV2 (.scalar sv) (.int .i16 false) = true := by
@@ -629,13 +654,17 @@ theorem arena_load_u16_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id side 
     let sv : ScalarVal := ⟨.i16, false, BitVec.ofNat 128 (decodeUInt .little [b0, b1])⟩
     have hToNat : sv.bits.toNat = decodeUInt .little [b0, b1] :=
       toNat_bvOfNat_128 (Nat.lt_trans hLt16 (by decide))
+    have hReadLinkEq : Spec.arenaReadLink m.allocations ptr id side high =
+        decodeUInt .little [b0, b1] := by
+      unfold Spec.arenaReadLink Spec.readU16At
+      rw [hAid]; dsimp only; rw [hFind]; dsimp only; rw [← hOff, hBytes]
     have hWfSv : sv.wf = true := by
       show (truncateBits .i16 _ == _) = true; rw [hTrunc]; exact beq_self_eq_true _
     have hBne : (truncateBits .i16 (BitVec.ofNat 128 (decodeUInt .little [b0, b1])) !=
         BitVec.ofNat 128 (decodeUInt .little [b0, b1])) = false := by
       rw [hTrunc]; exact bne_self_eq_false _
-    refine ⟨aid, sv, rfl, rfl, rfl, hWfSv, by rw [hToNat]; exact hValLt, ?_,
-      checkValV2_scalar_ok rfl rfl hWfSv⟩
+    refine ⟨aid, sv, rfl, rfl, rfl, hWfSv, by rw [hToNat]; exact hValLt,
+      by rw [hToNat, hReadLinkEq], ?_, checkValV2_scalar_ok rfl rfl hWfSv⟩
     unfold loadIndirectV2
     rw [show layoutOfTyV2 (.int .i16 false) = some ⟨2, 1⟩ from rfl]
     dsimp only
@@ -658,6 +687,7 @@ theorem arena_load_u32_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id lane 
       ptr.allocId = some aid ∧
       sv.width = .i32 ∧ sv.signed = false ∧ sv.wf = true ∧
       (lane = 3 → Nat.mod sv.bits.toNat Spec.flatSpace ≤ limit) ∧
+      sv.bits.toNat = Spec.readU32At m.allocations ptr (16 * id + 4 * lane) ∧
       loadIndirectV2 m (.int .i32 false)
         ⟨aid, ptr.offsetBytes.toNat + 16 * id + 4 * lane⟩ = .ok (some (.scalar sv)) ∧
       checkValV2 (.scalar sv) (.int .i32 false) = true := by
@@ -693,12 +723,17 @@ theorem arena_load_u32_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id lane 
     let sv : ScalarVal := ⟨.i32, false, BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])⟩
     have hToNat : sv.bits.toNat = decodeUInt .little [b0, b1, b2, b3] :=
       toNat_bvOfNat_128 (Nat.lt_trans hLt32 (by decide))
+    have hReadU32Eq : Spec.readU32At m.allocations ptr (16 * id + 4 * lane) =
+        decodeUInt .little [b0, b1, b2, b3] := by
+      unfold Spec.readU32At
+      rw [hAid]; dsimp only; rw [hFind]; dsimp only; rw [← hOff, hBytes]
     have hWfSv : sv.wf = true := by
       show (truncateBits .i32 _ == _) = true; rw [hTrunc]; exact beq_self_eq_true _
     have hBne : (truncateBits .i32 (BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])) !=
         BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])) = false := by
       rw [hTrunc]; exact bne_self_eq_false _
-    refine ⟨aid, sv, rfl, rfl, rfl, hWfSv, ?_, ?_, checkValV2_scalar_ok rfl rfl hWfSv⟩
+    refine ⟨aid, sv, rfl, rfl, rfl, hWfSv, ?_, by rw [hToNat, hReadU32Eq], ?_,
+      checkValV2_scalar_ok rfl rfl hWfSv⟩
     · intro hL3
       subst hL3
       rw [hToNat]
@@ -717,7 +752,8 @@ theorem arena_load_u32_ok {m : MemoryState} {ptr : PtrVal} {nodes limit id lane 
         | Except.error k => Except.error k) = _
       rw [ite_bool_false hBne, hTrunc]
 
-/-- Storing a `u16` link half `< nodes` succeeds and preserves `NarrowArenaInv`. -/
+/-- Storing a `u16` link half `< nodes` succeeds, preserves `NarrowArenaInv`, and satisfies
+`ArenaLinkUpdated`. -/
 theorem arena_store_u16_preserves {m : MemoryState} {ptr : PtrVal}
     {nodes limit id side high : Nat} {sv : ScalarVal}
     (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
@@ -729,7 +765,8 @@ theorem arena_store_u16_preserves {m : MemoryState} {ptr : PtrVal}
       storeIndirectV2 m (.int .i16 false)
         ⟨aid, ptr.offsetBytes.toNat + 16 * id + 4 * side + 2 * high⟩ (.scalar sv) = .ok m' ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit := by
+      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
+      ArenaLinkUpdated m.allocations m'.allocations ptr id side high sv.bits.toNat := by
   rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
   cases hAid : ptr.allocId with
   | none => rw [hAid] at hRest; exact False.elim hRest
@@ -765,8 +802,6 @@ theorem arena_store_u16_preserves {m : MemoryState} {ptr : PtrVal}
       rw [show layoutOfTyV2 (.int .i16 false) = some ⟨2, 1⟩ from rfl]
       dsimp only
       rw [hEnc]; dsimp only; exact hWB
-    refine ⟨aid, m', rfl, hStore, hAllocIds, hPos, hNodes, hLim, ?_⟩
-    rw [hAid]
     have hFind' : findAllocation aid m'.allocations = some a' := by
       have h := findAllocation_replaceAllocation_same m.allocations a a' (by simpa [a', hAidEq] using hFind)
       simpa [m', a', hAidEq] using h
@@ -776,40 +811,79 @@ theorem arena_store_u16_preserves {m : MemoryState} {ptr : PtrVal}
       unfold isInBounds at hBounds ⊢; rw [hLenA]; exact hBounds
     have hInit' : isSliceAllInit ((a'.bytes.drop ptr.offsetBytes.toNat).take (16 * nodes)) = true :=
       splice_sub_init hInit rfl (by omega) (by dsimp [bs]; omega) (Nat.le_of_ble_eq_true hBounds)
-    refine ⟨a', hFind', hLive, hMut, hBounds', hAlign, hInit', ?_, ?_⟩
-    · intro id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
-      let rOff := ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high'
+    have hSameBytes : (a'.bytes.drop wOff).take 2 = bs :=
+      listSplice_read_same (bs := bs) (by have h := Nat.le_of_ble_eq_true hSubB; omega)
+    have hToLt16 : sv.bits.toNat < 65536 := by unfold Spec.narrowNodes at hNodes; omega
+    refine ⟨aid, m', rfl, hStore, hAllocIds, ⟨hPos, hNodes, hLim, ?_⟩, ?_, ?_, ?_⟩
+    · rw [hAid]
+      refine ⟨a', hFind', hLive, hMut, hBounds', hAlign, hInit', ?_, ?_⟩
+      · intro id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
+        let rOff := ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high'
+        cases Nat.decEq rOff wOff with
+        | isTrue hEqOff =>
+          rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = wOff from hEqOff] at hRead'
+          rw [hSameBytes] at hRead'
+          injection hRead' with h0 h1
+          injection h0 with hb0 _
+          injection h1 with h1' _
+          injection h1' with hb1 _
+          subst hb0; subst hb1
+          rw [decodeUInt_little_encode_two hToLt16]; exact hTo
+        | isFalse hNeOff =>
+          have hDisj : rOff + 2 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
+          have hOld : (a'.bytes.drop rOff).take 2 = (a.bytes.drop rOff).take 2 :=
+            splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+          rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = rOff from rfl] at hRead'
+          rw [hOld] at hRead'
+          exact hLinks id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
+      · intro id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+        let rOff := ptr.offsetBytes.toNat + 16 * id' + 12
+        have hDisj : rOff + 4 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
+        have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
+          splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+        rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = rOff from rfl] at hRead'
+        rw [hOld] at hRead'
+        exact hWords id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+    · intro otherAid hNe
+      have hNeAid : a'.allocId ≠ otherAid := by
+        intro hEq; apply hNe; rw [← hEq, hAid]; exact congrArg some hAidEq
+      exact findAllocation_replaceAllocation_ne otherAid a' hNeAid m.allocations
+    · intro id' side' high' hSide' hHigh'
+      unfold Spec.arenaReadLink Spec.readU16At
+      rw [hAid]; dsimp only; rw [hFind', hFind]; dsimp only
+      let rOff := ptr.offsetBytes.toNat + (16 * id' + 4 * side' + 2 * high')
       cases Nat.decEq rOff wOff with
       | isTrue hEqOff =>
-        rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = wOff from hEqOff] at hRead'
-        have hSame : (a'.bytes.drop wOff).take 2 = bs :=
-          listSplice_read_same (bs := bs) (by have h := Nat.le_of_ble_eq_true hSubB; omega)
-        rw [hSame] at hRead'
-        injection hRead' with h0 h1
-        injection h0 with hb0 _
-        injection h1 with h1' _
-        injection h1' with hb1 _
-        subst hb0; subst hb1
-        rw [decodeUInt_little_encode_two (by unfold Spec.narrowNodes at hNodes; omega)]
-        exact hTo
+        have hEq3 : id' = id ∧ side' = side ∧ high' = high := by omega
+        rw [ite_eq_left hEq3, show ptr.offsetBytes.toNat + (16 * id' + 4 * side' + 2 * high') = wOff from hEqOff,
+            hSameBytes]
+        exact decodeUInt_little_encode_two hToLt16
       | isFalse hNeOff =>
+        have hNe3 : ¬(id' = id ∧ side' = side ∧ high' = high) := by omega
+        rw [ite_eq_right hNe3]
         have hDisj : rOff + 2 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
         have hOld : (a'.bytes.drop rOff).take 2 = (a.bytes.drop rOff).take 2 :=
           splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
-        rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = rOff from rfl] at hRead'
-        rw [hOld] at hRead'
-        exact hLinks id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
-    · intro id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
-      let rOff := ptr.offsetBytes.toNat + 16 * id' + 12
-      have hDisj : rOff + 4 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
-      have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
-        splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
-      rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = rOff from rfl] at hRead'
-      rw [hOld] at hRead'
-      exact hWords id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+        rw [show ptr.offsetBytes.toNat + (16 * id' + 4 * side' + 2 * high') = rOff from rfl, hOld]
+    · intro id'
+      constructor
+      · unfold Spec.arenaReadWidth Spec.readU32At
+        rw [hAid]; dsimp only; rw [hFind', hFind]; dsimp only
+        let rOff := ptr.offsetBytes.toNat + (16 * id' + 8)
+        have hDisj : rOff + 4 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
+        have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
+          splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+        rw [show ptr.offsetBytes.toNat + (16 * id' + 8) = rOff from rfl, hOld]
+      · unfold Spec.arenaReadWord Spec.readU32At
+        rw [hAid]; dsimp only; rw [hFind', hFind]; dsimp only
+        let rOff := ptr.offsetBytes.toNat + (16 * id' + 12)
+        have hDisj : rOff + 4 ≤ wOff ∨ wOff + 2 ≤ rOff := by omega
+        have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
+          splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+        rw [show ptr.offsetBytes.toNat + (16 * id' + 12) = rOff from rfl, hOld]
 
 /-- Storing a `u32` into lane 2 (`width`) or lane 3 (`word`, with `mod flatSpace ≤ limit`)
-succeeds and preserves `NarrowArenaInv`. -/
+succeeds, preserves `NarrowArenaInv`, and satisfies `ArenaU32Updated`. -/
 theorem arena_store_u32_preserves {m : MemoryState} {ptr : PtrVal}
     {nodes limit id lane : Nat} {sv : ScalarVal}
     (hInv : Spec.NarrowArenaInv ⟨m.allocations⟩ ptr nodes limit)
@@ -821,7 +895,8 @@ theorem arena_store_u32_preserves {m : MemoryState} {ptr : PtrVal}
       storeIndirectV2 m (.int .i32 false)
         ⟨aid, ptr.offsetBytes.toNat + 16 * id + 4 * lane⟩ (.scalar sv) = .ok m' ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit := by
+      Spec.NarrowArenaInv ⟨m'.allocations⟩ ptr nodes limit ∧
+      ArenaU32Updated m.allocations m'.allocations ptr id lane sv.bits.toNat := by
   rcases hInv with ⟨hPos, hNodes, hLim, hRest⟩
   cases hAid : ptr.allocId with
   | none => rw [hAid] at hRest; exact False.elim hRest
@@ -861,8 +936,6 @@ theorem arena_store_u32_preserves {m : MemoryState} {ptr : PtrVal}
       rw [show layoutOfTyV2 (.int .i32 false) = some ⟨4, 2⟩ from rfl]
       dsimp only
       rw [hEnc]; dsimp only; exact hWB
-    refine ⟨aid, m', rfl, hStore, hAllocIds, hPos, hNodes, hLim, ?_⟩
-    rw [hAid]
     have hFind' : findAllocation aid m'.allocations = some a' := by
       have h := findAllocation_replaceAllocation_same m.allocations a a' (by simpa [a', hAidEq] using hFind)
       simpa [m', a', hAidEq] using h
@@ -872,42 +945,73 @@ theorem arena_store_u32_preserves {m : MemoryState} {ptr : PtrVal}
       unfold isInBounds at hBounds ⊢; rw [hLenA]; exact hBounds
     have hInit' : isSliceAllInit ((a'.bytes.drop ptr.offsetBytes.toNat).take (16 * nodes)) = true :=
       splice_sub_init hInit rfl (by omega) (by dsimp [bs]; omega) (Nat.le_of_ble_eq_true hBounds)
-    refine ⟨a', hFind', hLive, hMut, hBounds', hAlign, hInit', ?_, ?_⟩
-    · intro id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
-      let rOff := ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high'
+    have hSameBytes : (a'.bytes.drop wOff).take 4 = bs :=
+      listSplice_read_same (bs := bs) (by have h := Nat.le_of_ble_eq_true hSubB; omega)
+    refine ⟨aid, m', rfl, hStore, hAllocIds, ⟨hPos, hNodes, hLim, ?_⟩, ?_, ?_, ?_⟩
+    · rw [hAid]
+      refine ⟨a', hFind', hLive, hMut, hBounds', hAlign, hInit', ?_, ?_⟩
+      · intro id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
+        let rOff := ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high'
+        have hDisj : rOff + 2 ≤ wOff ∨ wOff + 4 ≤ rOff := by omega
+        have hOld : (a'.bytes.drop rOff).take 2 = (a.bytes.drop rOff).take 2 :=
+          splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+        rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = rOff from rfl] at hRead'
+        rw [hOld] at hRead'
+        exact hLinks id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
+      · intro id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+        let rOff := ptr.offsetBytes.toNat + 16 * id' + 12
+        cases Nat.decEq rOff wOff with
+        | isTrue hEqOff =>
+          have hL3 : lane = 3 := by omega
+          rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = wOff from hEqOff] at hRead'
+          rw [hSameBytes] at hRead'
+          injection hRead' with h0 h1
+          injection h0 with hb0 _
+          injection h1 with h1' h2
+          injection h1' with hb1 _
+          injection h2 with h2' h3
+          injection h2' with hb2 _
+          injection h3 with h3' _
+          injection h3' with hb3 _
+          subst hb0; subst hb1; subst hb2; subst hb3
+          rw [decodeUInt_little_encode_four hVLt]
+          exact hWord hL3
+        | isFalse hNeOff =>
+          have hDisj : rOff + 4 ≤ wOff ∨ wOff + 4 ≤ rOff := by omega
+          have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
+            splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
+          rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = rOff from rfl] at hRead'
+          rw [hOld] at hRead'
+          exact hWords id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+    · intro otherAid hNe
+      have hNeAid : a'.allocId ≠ otherAid := by
+        intro hEq; apply hNe; rw [← hEq, hAid]; exact congrArg some hAidEq
+      exact findAllocation_replaceAllocation_ne otherAid a' hNeAid m.allocations
+    · intro id' side' high' hSide' hHigh'
+      unfold Spec.arenaReadLink Spec.readU16At
+      rw [hAid]; dsimp only; rw [hFind', hFind]; dsimp only
+      let rOff := ptr.offsetBytes.toNat + (16 * id' + 4 * side' + 2 * high')
       have hDisj : rOff + 2 ≤ wOff ∨ wOff + 4 ≤ rOff := by omega
       have hOld : (a'.bytes.drop rOff).take 2 = (a.bytes.drop rOff).take 2 :=
         splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
-      rw [show ptr.offsetBytes.toNat + 16 * id' + 4 * side' + 2 * high' = rOff from rfl] at hRead'
-      rw [hOld] at hRead'
-      exact hLinks id' side' high' b0 b1 p0 p1 hId' hSide' hHigh' hRead'
-    · intro id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
-      let rOff := ptr.offsetBytes.toNat + 16 * id' + 12
+      rw [show ptr.offsetBytes.toNat + (16 * id' + 4 * side' + 2 * high') = rOff from rfl, hOld]
+    · intro id' lane' hLane'
+      unfold Spec.readU32At
+      rw [hAid]; dsimp only; rw [hFind', hFind]; dsimp only
+      let rOff := ptr.offsetBytes.toNat + (16 * id' + 4 * lane')
       cases Nat.decEq rOff wOff with
       | isTrue hEqOff =>
-        have hL3 : lane = 3 := by omega
-        rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = wOff from hEqOff] at hRead'
-        have hSame : (a'.bytes.drop wOff).take 4 = bs :=
-          listSplice_read_same (bs := bs) (by have h := Nat.le_of_ble_eq_true hSubB; omega)
-        rw [hSame] at hRead'
-        injection hRead' with h0 h1
-        injection h0 with hb0 _
-        injection h1 with h1' h2
-        injection h1' with hb1 _
-        injection h2 with h2' h3
-        injection h2' with hb2 _
-        injection h3 with h3' _
-        injection h3' with hb3 _
-        subst hb0; subst hb1; subst hb2; subst hb3
-        rw [decodeUInt_little_encode_four hVLt]
-        exact hWord hL3
+        have hEq2 : id' = id ∧ lane' = lane := by omega
+        rw [ite_eq_left hEq2, show ptr.offsetBytes.toNat + (16 * id' + 4 * lane') = wOff from hEqOff,
+            hSameBytes]
+        exact decodeUInt_little_encode_four hVLt
       | isFalse hNeOff =>
+        have hNe2 : ¬(id' = id ∧ lane' = lane) := by omega
+        rw [ite_eq_right hNe2]
         have hDisj : rOff + 4 ≤ wOff ∨ wOff + 4 ≤ rOff := by omega
         have hOld : (a'.bytes.drop rOff).take 4 = (a.bytes.drop rOff).take 4 :=
           splice_read_disjoint (bs := bs) (Nat.le_of_ble_eq_true hSubB) hDisj
-        rw [show ptr.offsetBytes.toNat + 16 * id' + 12 = rOff from rfl] at hRead'
-        rw [hOld] at hRead'
-        exact hWords id' b0 b1 b2 b3 p0 p1 p2 p3 hId' hRead'
+        rw [show ptr.offsetBytes.toNat + (16 * id' + 4 * lane') = rOff from rfl, hOld]
 
 /-! ## Section 4: Tape 16-Byte Unaligned Load/Store Lemmas (`inline_join`) -/
 
@@ -1075,8 +1179,37 @@ theorem tape_read16_ok {m : MemoryState} {v : PtrVal} {len limit stop p : Nat}
       rw [hSliceLen]; rfl
     rw [ite_bool_false hBeqLen, hDecChunks]
 
-/-- Unaligned 16-byte array write into a valid tape allocation succeeds and preserves `TapeInv`
-(at any `stop' ≤ limit`). -/
+theorem getElem_splice_lt {α : Type} {xs bs : List α} {wOff idx : Nat}
+    (hWLe : wOff ≤ xs.length) (hLt : idx < wOff) :
+    Trusted.MirSemantics.getElem? (xs.take wOff ++ bs ++ xs.drop (wOff + bs.length)) idx =
+      Trusted.MirSemantics.getElem? xs idx := by
+  have h1 : ∀ (l1 l2 : List α) (i : Nat), i < l1.length →
+      Trusted.MirSemantics.getElem? (l1 ++ l2) i = Trusted.MirSemantics.getElem? l1 i := by
+    intro l1; induction l1 with
+    | nil => intro _ i h; cases h
+    | cons x t ih =>
+      intro l2 i h
+      cases i with
+      | zero => rfl
+      | succ k => exact ih l2 k (Nat.lt_of_succ_lt_succ h)
+  have h2 : ∀ (l : List α) (n i : Nat), i < n →
+      Trusted.MirSemantics.getElem? (l.take n) i = Trusted.MirSemantics.getElem? l i := by
+    intro l; induction l with
+    | nil => intro n i _; cases n <;> cases i <;> rfl
+    | cons x t ih =>
+      intro n i h
+      cases n with
+      | zero => cases h
+      | succ m =>
+        cases i with
+        | zero => rfl
+        | succ k => exact ih m k (Nat.lt_of_succ_lt_succ h)
+  have hTk : (xs.take wOff).length = wOff := len_take_of_le xs wOff hWLe
+  rw [List.append_assoc, h1 (xs.take wOff) (bs ++ xs.drop (wOff + bs.length)) idx (by omega)]
+  exact h2 xs wOff idx hLt
+
+/-- Unaligned 16-byte array write into a valid tape allocation succeeds, preserves `TapeInv`
+(at any `stop' ≤ limit`), and only touches bytes at offsets `≥ p`. -/
 theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
     {len limit stop stop' p : Nat} {arrVal : Val} {encBytes : List AllocByte}
     (hW : v.width = .isize)
@@ -1097,7 +1230,8 @@ theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
          (.array (.int .i8 false) 16, arrVal)]
         .unit = .ok (.unit, m') ∧
       (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
-      Spec.TapeInv ⟨m'.allocations⟩ v len limit stop' := by
+      Spec.TapeInv ⟨m'.allocations⟩ v len limit stop' ∧
+      Spec.TapeOnlyAfterStop m.allocations m'.allocations v p := by
   rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
   cases hAid : v.allocId with
   | none => rw [hAid] at hRest; exact False.elim hRest
@@ -1132,7 +1266,7 @@ theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
       splice_sub_init hInit hEncInit (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
     have hNoP' : anyByteHasProv ((a'.bytes.drop v.offsetBytes.toNat).take len) = false :=
       splice_sub_noProv hNoP hEncNoP (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
-    refine ⟨aid, m', rfl, ?_, hAllocIds, hLim, hStop', hLen, ?_⟩
+    refine ⟨aid, m', rfl, ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ?_, ?_⟩
     · unfold execCoreContractOpInfallible
       dsimp only
       rw [hW, hChk]
@@ -1154,6 +1288,17 @@ theorem tape_write16_preserves {m : MemoryState} {v : PtrVal}
       rw [ite_bool_false (show Nat.beq 16 0 = false from rfl)]
       rw [hWB]
     · rw [hAid]; exact ⟨a', hFind', hLive, hMut, hBounds', hInit', hNoP'⟩
+    · intro otherAid hNe
+      have hNeAid : a'.allocId ≠ otherAid := by
+        intro hEq; apply hNe; rw [← hEq, hAid]; exact congrArg some hAidEq
+      exact findAllocation_replaceAllocation_ne otherAid a' hNeAid m.allocations
+    · intro aid' a0 a1 hAid' hF0 hF1 j hJ
+      rw [hAid] at hAid'; injection hAid' with hEq; subst hEq
+      rw [hFind] at hF0; injection hF0 with h0; subst h0
+      rw [hFind'] at hF1; injection hF1 with h1; subst h1
+      have hWLe : wOff ≤ a.bytes.length := by
+        have hB := Nat.le_of_ble_eq_true hSubB; omega
+      exact getElem_splice_lt hWLe (by omega)
 
 /-! ## Section 5: Multi-Step Trace, Caller-Memory Extraction, and Arithmetic Helpers -/
 
@@ -1589,6 +1734,523 @@ theorem execCoreCall_ptrWriteUnaligned16_ok {m m' : MemoryState} {args : List (M
       args .unit = .ok .unit m' := by
   unfold execCoreCallWithMemOutcome execCoreContractOpOutcome
   rw [h]; rfl
+
+/-! ## Section 6: Tape `u32` / `ptr::copy` Lemmas and Unsigned Arithmetic/Comparison Helpers -/
+
+/-- Unaligned `u32` read from a valid tape allocation succeeds and returns `Spec.readU32At`. -/
+theorem tape_read_u32_ok {m : MemoryState} {v : PtrVal}
+    {len limit stop relOff : Nat}
+    (hW : v.width = .isize)
+    (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
+    (hInv : Spec.TapeInv ⟨m.allocations⟩ v len limit stop)
+    (hIn : relOff + 4 ≤ len) :
+    ∃ (sv : ScalarVal),
+      sv.width = .i32 ∧ sv.signed = false ∧ sv.wf = true ∧
+      sv.bits.toNat = Spec.readU32At m.allocations v relOff ∧
+      execCoreCallWithMemOutcome m (.ptrReadUnaligned .shared (.int .i32 false))
+        [(.rawPtr .shared (.int .i32 false),
+          .ptr { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + relOff) })]
+        (.int .i32 false) = .ok (.scalar sv) m ∧
+      checkValV2 (.scalar sv) (.int .i32 false) = true := by
+  rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
+  cases hAid : v.allocId with
+  | none => rw [hAid] at hRest; exact False.elim hRest
+  | some aid =>
+    rw [hAid] at hRest
+    rcases hRest with ⟨a, hFind, hLive, hMut, hBounds, hInit, hNoP⟩
+    have hOffToNat : (UInt64.ofNat (v.offsetBytes.toNat + relOff)).toNat =
+        v.offsetBytes.toNat + relOff := toNat_uint64_ofNat_lt (by omega)
+    have hSubB : isInBounds a (v.offsetBytes.toNat + relOff) 4 = true :=
+      isInBounds_sub hBounds hIn
+    have hSubInit : isSliceAllInit ((a.bytes.drop (v.offsetBytes.toNat + relOff)).take 4) = true :=
+      slice_sub_init hInit hIn
+    have hSubNoP : anyByteHasProv ((a.bytes.drop (v.offsetBytes.toNat + relOff)).take 4) = false :=
+      slice_sub_noProv hNoP hIn
+    have hRead : readBytes m ⟨aid, v.offsetBytes.toNat + relOff⟩ 4 0 =
+        .ok ((a.bytes.drop (v.offsetBytes.toNat + relOff)).take 4) :=
+      readBytes_ok_of_alloc hFind hLive hSubB (isAligned_zero a _)
+    have hLen4 : ((a.bytes.drop (v.offsetBytes.toNat + relOff)).take 4).length = 4 := by
+      have hLe := Nat.le_of_ble_eq_true hSubB
+      exact len_take_of_le _ 4 (by rw [len_drop]; omega)
+    rcases isSliceAllInit_take_four _ hLen4 hSubInit with ⟨b0, b1, b2, b3, p0, p1, p2, p3, hBytes⟩
+    have hLt32 : decodeUInt .little [b0, b1, b2, b3] < Nat.pow 2 32 :=
+      decodeUInt_little_four_lt b0 b1 b2 b3
+    have hTrunc : truncateBits .i32 (BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])) =
+        BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3]) :=
+      truncateBits_i32_of_lt hLt32
+    let sv : ScalarVal := ⟨.i32, false, BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])⟩
+    have hToNat : sv.bits.toNat = decodeUInt .little [b0, b1, b2, b3] :=
+      toNat_bvOfNat_128 (Nat.lt_trans hLt32 (by decide))
+    have hReadEq : Spec.readU32At m.allocations v relOff = decodeUInt .little [b0, b1, b2, b3] := by
+      unfold Spec.readU32At; rw [hAid]; dsimp only; rw [hFind]; dsimp only; rw [hBytes]
+    have hWfSv : sv.wf = true := by
+      show (truncateBits .i32 _ == _) = true; rw [hTrunc]; exact beq_self_eq_true _
+    have hBne : (truncateBits .i32 (BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])) !=
+        BitVec.ofNat 128 (decodeUInt .little [b0, b1, b2, b3])) = false := by
+      rw [hTrunc]; exact bne_self_eq_false _
+    refine ⟨sv, rfl, rfl, hWfSv, by rw [hToNat, hReadEq], ?_, checkValV2_scalar_ok rfl rfl hWfSv⟩
+    unfold execCoreCallWithMemOutcome execCoreCallOp
+    dsimp only
+    rw [hW]
+    have hGuard :
+        (!Mutability.beq .shared .shared ||
+          !MirTy.beq (.int .i32 false) (.int .i32 false) ||
+          !MirTy.beq (.int .i32 false) (.int .i32 false) ||
+          isUnsizedTy (.int .i32 false) ||
+          !isSupportedV2PointeeTy (.int .i32 false) ||
+          !IntWidth.beq .isize .isize) = false := by decide
+    rw [ite_bool_false hGuard]
+    rw [show layoutOfTyV2 (.int .i32 false) = some ⟨4, 2⟩ from rfl]
+    dsimp only
+    rw [ite_bool_false (show Nat.beq 4 0 = false from rfl)]
+    rw [hOffToNat, hRead]; dsimp only
+    rw [ite_bool_false hSubNoP, hBytes]
+    unfold profileV2TargetEndian decodeValV2 decodeVal
+    rw [show layoutOfTy (.int .i32 false) = some ⟨4, 2⟩ from rfl]
+    dsimp only [List.length]
+    rw [ite_bool_false (show (!Nat.beq 4 4) = false from rfl),
+        ite_bool_false (show Nat.beq 4 0 = false from rfl)]
+    rw [show initBytes? [AllocByte.init b0 p0, AllocByte.init b1 p1,
+        AllocByte.init b2 p2, AllocByte.init b3 p3] = some [b0, b1, b2, b3] from rfl]
+    unfold evalConstLit
+    dsimp only
+    rw [ite_bool_false hBne, hTrunc]
+
+/-- Unaligned `u32` write into a valid tape allocation succeeds, preserves `TapeInv`, only
+modifies offsets `≥ relOff`, and makes `Spec.readU32At` at `relOff` equal `sv.bits.toNat`. -/
+theorem tape_write_u32_preserves {m : MemoryState} {v : PtrVal}
+    {len limit stop relOff : Nat} {sv : ScalarVal}
+    (hW : v.width = .isize)
+    (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
+    (hInv : Spec.TapeInv ⟨m.allocations⟩ v len limit stop)
+    (hIn : relOff + 4 ≤ len)
+    (hSvW : sv.width = .i32) (hSvS : sv.signed = false) (hSvWf : sv.wf = true) :
+    ∃ (m' : MemoryState),
+      execCoreCallWithMemOutcome m (.ptrWriteUnaligned (.int .i32 false))
+        [(.rawPtr .mut (.int .i32 false),
+          .ptr { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + relOff) }),
+         (.int .i32 false, .scalar sv)]
+        .unit = .ok .unit m' ∧
+      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
+      Spec.TapeInv ⟨m'.allocations⟩ v len limit stop ∧
+      Spec.TapeOnlyAfterStop m.allocations m'.allocations v relOff ∧
+      Spec.readU32At m'.allocations v relOff = sv.bits.toNat := by
+  rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
+  cases hAid : v.allocId with
+  | none => rw [hAid] at hRest; exact False.elim hRest
+  | some aid =>
+    rw [hAid] at hRest
+    rcases hRest with ⟨a, hFind, hLive, hMut, hBounds, hInit, hNoP⟩
+    have hAidEq : a.allocId = aid := findAllocation_allocId hFind
+    have hOffToNat : (UInt64.ofNat (v.offsetBytes.toNat + relOff)).toNat =
+        v.offsetBytes.toNat + relOff := toNat_uint64_ofNat_lt (by omega)
+    have hVLt : sv.bits.toNat < Nat.pow 2 32 := scalar_u32_toNat_lt hSvW hSvWf
+    let val := sv.bits.toNat
+    let bs : List AllocByte :=
+      [.init (UInt8.ofNat (val % 256)) none,
+       .init (UInt8.ofNat ((val / 256) % 256)) none,
+       .init (UInt8.ofNat ((val / 65536) % 256)) none,
+       .init (UInt8.ofNat ((val / 16777216) % 256)) none]
+    have hEnc : encodeValV2 .little (.int .i32 false) (.scalar sv) = .ok bs :=
+      encodeValV2_u32 sv hSvW hSvS hSvWf
+    have hChk : checkValV2 (.scalar sv) (.int .i32 false) = true :=
+      checkValV2_scalar_ok hSvW hSvS hSvWf
+    let wOff := v.offsetBytes.toNat + relOff
+    have hSubB : isInBounds a wOff 4 = true := isInBounds_sub hBounds hIn
+    have hWB : writeBytes m ⟨aid, wOff⟩ 0 bs =
+        .ok { m with
+          allocations := replaceAllocation
+            { a with bytes := a.bytes.take wOff ++ bs ++ a.bytes.drop (wOff + 4) }
+            m.allocations } :=
+      writeBytes_ok_of_alloc hFind hLive hMut (Nat.succ_ne_zero 3) hSubB (isAligned_zero a _)
+    let a' : Allocation := { a with bytes := a.bytes.take wOff ++ bs ++ a.bytes.drop (wOff + 4) }
+    let m' : MemoryState := { m with allocations := replaceAllocation a' m.allocations }
+    have hAllocIds : ∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations :=
+      writeBytes_allocIds hWB (fun _ hb => mem_allocIdsOf hb)
+    have hFind' : findAllocation aid m'.allocations = some a' := by
+      have h := findAllocation_replaceAllocation_same m.allocations a a' (by simpa [a', hAidEq] using hFind)
+      simpa [m', a', hAidEq] using h
+    have hLenA : a'.bytes.length = a.bytes.length :=
+      listSplice_length (Nat.le_of_ble_eq_true hSubB)
+    have hBounds' : isInBounds a' v.offsetBytes.toNat len = true := by
+      unfold isInBounds at hBounds ⊢; rw [hLenA]; exact hBounds
+    have hInit' : isSliceAllInit ((a'.bytes.drop v.offsetBytes.toNat).take len) = true :=
+      splice_sub_init hInit rfl (by omega) (by dsimp [bs]; omega) (Nat.le_of_ble_eq_true hBounds)
+    have hNoP' : anyByteHasProv ((a'.bytes.drop v.offsetBytes.toNat).take len) = false :=
+      splice_sub_noProv hNoP rfl (by omega) (by dsimp [bs]; omega) (Nat.le_of_ble_eq_true hBounds)
+    refine ⟨m', ?_, hAllocIds, ⟨hLim, hStop, hLen, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+    · unfold execCoreCallWithMemOutcome execCoreContractOpOutcome execCoreContractOpInfallible
+      dsimp only
+      rw [hW, hChk]
+      have hGuard :
+          (!Mutability.beq .mut .mut ||
+            !MirTy.beq (.int .i32 false) (.int .i32 false) ||
+            !MirTy.beq (.int .i32 false) (.int .i32 false) ||
+            !MirTy.beq .unit .unit ||
+            isUnsizedTy (.int .i32 false) ||
+            !isSupportedV2PointeeTy (.int .i32 false) ||
+            !IntWidth.beq .isize .isize ||
+            !true) = false := by decide
+      rw [ite_bool_false hGuard]
+      rw [show layoutOfTyV2 (.int .i32 false) = some ⟨4, 2⟩ from rfl]
+      dsimp only
+      unfold profileV2TargetEndian
+      rw [hEnc]; dsimp only
+      rw [hOffToNat, ite_bool_false (show Nat.beq 4 0 = false from rfl), hWB]
+      rfl
+    · rw [hAid]; exact ⟨a', hFind', hLive, hMut, hBounds', hInit', hNoP'⟩
+    · intro otherAid hNe
+      have hNeAid : a'.allocId ≠ otherAid := by
+        intro hEq; apply hNe; rw [← hEq, hAid]; exact congrArg some hAidEq
+      exact findAllocation_replaceAllocation_ne otherAid a' hNeAid m.allocations
+    · intro aid' a0 a1 hAid' hF0 hF1 j hJ
+      rw [hAid] at hAid'; injection hAid' with hEq; subst hEq
+      rw [hFind] at hF0; injection hF0 with h0; subst h0
+      rw [hFind'] at hF1; injection hF1 with h1; subst h1
+      have hWLe : wOff ≤ a.bytes.length := by
+        have hB := Nat.le_of_ble_eq_true hSubB; omega
+      exact getElem_splice_lt hWLe (by omega)
+    · unfold Spec.readU32At
+      rw [hAid]; dsimp only; rw [hFind']; dsimp only
+      have hSame : (a'.bytes.drop wOff).take 4 = bs :=
+        listSplice_read_same (bs := bs) (by have h := Nat.le_of_ble_eq_true hSubB; omega)
+      rw [show v.offsetBytes.toNat + relOff = wOff from rfl, hSame]
+      exact decodeUInt_little_encode_four hVLt
+
+/-- `core::ptr::copy::<u8>` inside a valid tape allocation succeeds, preserves `TapeInv`
+(at any `stop' ≤ limit`), and only touches bytes at offsets `≥ dstOff`. -/
+theorem tape_copy_u8_preserves {m : MemoryState} {v : PtrVal}
+    {len limit stop stop' srcOff dstOff : Nat} {countSv : ScalarVal}
+    (hW : v.width = .isize)
+    (hBound64 : v.offsetBytes.toNat + len < Nat.pow 2 64)
+    (hInv : Spec.TapeInv ⟨m.allocations⟩ v len limit stop)
+    (hStop' : stop' ≤ limit)
+    (hCntW : countSv.width = .isize) (hCntS : countSv.signed = false) (hCntWf : countSv.wf = true)
+    (hSrcIn : srcOff + countSv.bits.toNat ≤ len)
+    (hDstIn : dstOff + countSv.bits.toNat ≤ len)
+    (hCntLt : countSv.bits.toNat < isizeMaxBytes) :
+    ∃ (m' : MemoryState),
+      execCoreCallWithMemOutcome m (.ptrCopy .shared (.int .i8 false))
+        [(.rawPtr .shared (.int .i8 false),
+          .ptr { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + srcOff) }),
+         (.rawPtr .mut (.int .i8 false),
+          .ptr { v with offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + dstOff) }),
+         (.int .isize false, .scalar countSv)]
+        .unit = .ok .unit m' ∧
+      (∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations) ∧
+      Spec.TapeInv ⟨m'.allocations⟩ v len limit stop' ∧
+      Spec.TapeOnlyAfterStop m.allocations m'.allocations v dstOff := by
+  rcases hInv with ⟨hLim, hStop, hLen, hRest⟩
+  cases hAid : v.allocId with
+  | none => rw [hAid] at hRest; exact False.elim hRest
+  | some aid =>
+    rw [hAid] at hRest
+    rcases hRest with ⟨a, hFind, hLive, hMut, hBounds, hInit, hNoP⟩
+    have hAidEq : a.allocId = aid := findAllocation_allocId hFind
+    have hSrcToNat : (UInt64.ofNat (v.offsetBytes.toNat + srcOff)).toNat =
+        v.offsetBytes.toNat + srcOff := toNat_uint64_ofNat_lt (by omega)
+    have hDstToNat : (UInt64.ofNat (v.offsetBytes.toNat + dstOff)).toNat =
+        v.offsetBytes.toNat + dstOff := toNat_uint64_ofNat_lt (by omega)
+    have hTruncCnt : (truncateBits .isize countSv.bits).toNat = countSv.bits.toNat := by
+      have hEq : truncateBits .isize countSv.bits = countSv.bits := by
+        cases countSv with | mk w s b =>
+        dsimp only at hCntW hCntWf; subst hCntW; exact eq_of_beq hCntWf
+      rw [hEq]
+    have hTotalEq : (truncateBits .isize countSv.bits).toNat * 1 = countSv.bits.toNat := by
+      rw [hTruncCnt, Nat.mul_one]
+    have hGuard :
+        (!Mutability.beq .shared .shared ||
+          !Mutability.beq .mut .mut ||
+          !MirTy.beq (.int .i8 false) (.int .i8 false) ||
+          !MirTy.beq (.int .i8 false) (.int .i8 false) ||
+          !MirTy.beq .unit .unit ||
+          false || !true || !IntWidth.beq .isize .isize) = false := by decide
+    have hGuard2 :
+        (isUnsizedTy (.int .i8 false) || !isSupportedV2PointeeTy (.int .i8 false) ||
+          !IntWidth.beq .isize .isize || !IntWidth.beq .isize .isize) = false := by decide
+    have hBlt : (!Nat.blt countSv.bits.toNat isizeMaxBytes) = false := by
+      rw [Nat.blt_eq.mpr hCntLt]; rfl
+    cases hCnt : countSv.bits.toNat with
+    | zero =>
+      refine ⟨m, ?_, fun _ hm => mem_allocIdsOf hm, ⟨hLim, hStop', hLen, ?_⟩,
+        ⟨fun _ _ => rfl, fun _ _ _ _ hF0 hF1 _ _ => by rw [hF0] at hF1; injection hF1 with h; rw [h]⟩⟩
+      · unfold execCoreCallWithMemOutcome execCoreContractOpOutcome execCoreContractOpInfallible
+        dsimp only
+        rw [hCntS, hCntWf, hCntW, ite_bool_false hGuard]
+        unfold execPtrCopy
+        rw [hW, ite_bool_false hGuard2]
+        rw [show layoutOfTyV2 (.int .i8 false) = some ⟨1, 0⟩ from rfl]
+        dsimp only
+        rw [hTotalEq, hCnt]
+        rw [ite_bool_false (show (!Nat.blt 0 isizeMaxBytes) = false from by decide)]
+        rw [show Nat.beq 0 0 = true from rfl]
+        have hZSrc : checkZeroByteCopyPtr m false 0
+            { allocId := some aid, offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + srcOff), width := .isize } = .ok () := by
+          unfold checkZeroByteCopyPtr
+          dsimp only; rw [hFind]; dsimp only
+          rw [hSrcToNat]
+          have hInZ : isInBounds a (v.offsetBytes.toNat + srcOff) 0 = true :=
+            isInBounds_sub hBounds (by omega)
+          have hBle : (!(v.offsetBytes.toNat + srcOff).ble a.bytes.length) = false := by
+            rw [Nat.ble_eq.mpr (by have := Nat.le_of_ble_eq_true hBounds; omega)]; rfl
+          rw [ite_bool_false hBle, ite_bool_false rfl]
+          rw [readBytes_ok_of_alloc hFind hLive hInZ (isAligned_zero a _)]
+        have hZDst : checkZeroByteCopyPtr m true 0
+            { allocId := some aid, offsetBytes := UInt64.ofNat (v.offsetBytes.toNat + dstOff), width := .isize } = .ok () := by
+          unfold checkZeroByteCopyPtr
+          dsimp only; rw [hFind]; dsimp only
+          rw [hDstToNat]
+          have hInZ : isInBounds a (v.offsetBytes.toNat + dstOff) 0 = true :=
+            isInBounds_sub hBounds (by omega)
+          have hBle : (!(v.offsetBytes.toNat + dstOff).ble a.bytes.length) = false := by
+            rw [Nat.ble_eq.mpr (by have := Nat.le_of_ble_eq_true hBounds; omega)]; rfl
+          rw [ite_bool_false hBle, ite_bool_true rfl]
+          have hW0 : writeBytes m ⟨aid, v.offsetBytes.toNat + dstOff⟩ 0 [] = .ok m := by
+            unfold writeBytes; rw [hFind]; dsimp only
+            rw [ite_bool_true (show [].length.beq 0 = true from rfl), isAligned_zero a _]; rfl
+          rw [hW0]
+        rw [hZSrc, hZDst]; rfl
+      · rw [hAid]; exact ⟨a, hFind, hLive, hMut, hBounds, hInit, hNoP⟩
+    | succ k =>
+      let cnt := k + 1
+      have hSrcB : isInBounds a (v.offsetBytes.toNat + srcOff) cnt = true :=
+        isInBounds_sub hBounds (by omega)
+      have hRead : readBytes m ⟨aid, v.offsetBytes.toNat + srcOff⟩ cnt 0 =
+          .ok ((a.bytes.drop (v.offsetBytes.toNat + srcOff)).take cnt) :=
+        readBytes_ok_of_alloc hFind hLive hSrcB (isAligned_zero a _)
+      let bs := (a.bytes.drop (v.offsetBytes.toNat + srcOff)).take cnt
+      have hBsLen : bs.length = cnt := by
+        have hLe := Nat.le_of_ble_eq_true hSrcB
+        exact len_take_of_le _ cnt (by rw [len_drop]; omega)
+      have hBsInit : isSliceAllInit bs = true := slice_sub_init hInit (by omega)
+      have hBsNoP : anyByteHasProv bs = false := slice_sub_noProv hNoP (by omega)
+      let wOff := v.offsetBytes.toNat + dstOff
+      have hDstB : isInBounds a wOff bs.length = true := by
+        rw [hBsLen]; exact isInBounds_sub hBounds (by omega)
+      have hWB : writeBytes m ⟨aid, wOff⟩ 0 bs =
+          .ok { m with
+            allocations := replaceAllocation
+              { a with bytes := a.bytes.take wOff ++ bs ++ a.bytes.drop (wOff + bs.length) }
+              m.allocations } :=
+        writeBytes_ok_of_alloc hFind hLive hMut (by omega) hDstB (isAligned_zero a _)
+      let a' : Allocation := { a with bytes := a.bytes.take wOff ++ bs ++ a.bytes.drop (wOff + bs.length) }
+      let m' : MemoryState := { m with allocations := replaceAllocation a' m.allocations }
+      have hAllocIds : ∀ alloc, alloc ∈ m'.allocations → alloc.allocId ∈ allocIdsOf m.allocations :=
+        writeBytes_allocIds hWB (fun _ hb => mem_allocIdsOf hb)
+      have hFind' : findAllocation aid m'.allocations = some a' := by
+        have h := findAllocation_replaceAllocation_same m.allocations a a' (by simpa [a', hAidEq] using hFind)
+        simpa [m', a', hAidEq] using h
+      have hLenA : a'.bytes.length = a.bytes.length :=
+        listSplice_length (Nat.le_of_ble_eq_true hDstB)
+      have hBounds' : isInBounds a' v.offsetBytes.toNat len = true := by
+        unfold isInBounds at hBounds ⊢; rw [hLenA]; exact hBounds
+      have hInit' : isSliceAllInit ((a'.bytes.drop v.offsetBytes.toNat).take len) = true :=
+        splice_sub_init hInit hBsInit (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
+      have hNoP' : anyByteHasProv ((a'.bytes.drop v.offsetBytes.toNat).take len) = false :=
+        splice_sub_noProv hNoP hBsNoP (by omega) (by omega) (Nat.le_of_ble_eq_true hBounds)
+      refine ⟨m', ?_, hAllocIds, ⟨hLim, hStop', hLen, ?_⟩, ⟨?_, ?_⟩⟩
+      · unfold execCoreCallWithMemOutcome execCoreContractOpOutcome execCoreContractOpInfallible
+        dsimp only
+        rw [hCntS, hCntWf, hCntW, ite_bool_false hGuard]
+        unfold execPtrCopy
+        rw [hW, ite_bool_false hGuard2]
+        rw [show layoutOfTyV2 (.int .i8 false) = some ⟨1, 0⟩ from rfl]
+        dsimp only
+        rw [hTotalEq]
+        rw [ite_bool_false hBlt, hCnt]
+        rw [ite_bool_false (show Nat.beq (k + 1) 0 = false from rfl)]
+        rw [hSrcToNat, hDstToNat, hRead]
+        dsimp only
+        rw [ite_bool_false hBsNoP, hWB]; rfl
+      · rw [hAid]; exact ⟨a', hFind', hLive, hMut, hBounds', hInit', hNoP'⟩
+      · intro otherAid hNe
+        have hNeAid : a'.allocId ≠ otherAid := by
+          intro hEq; apply hNe; rw [← hEq, hAid]; exact congrArg some hAidEq
+        exact findAllocation_replaceAllocation_ne otherAid a' hNeAid m.allocations
+      · intro aid' a0 a1 hAid' hF0 hF1 j hJ
+        rw [hAid] at hAid'; injection hAid' with hEq; subst hEq
+        rw [hFind] at hF0; injection hF0 with h0; subst h0
+        rw [hFind'] at hF1; injection hF1 with h1; subst h1
+        have hWLe : wOff ≤ a.bytes.length := by
+          have hB := Nat.le_of_ble_eq_true hDstB; omega
+        exact getElem_splice_lt hWLe (by omega)
+
+theorem evalBinOp_u32_sub {a b : BitVec 128}
+    (hAWf : ({ width := .i32, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := .i32, signed := false, bits := b } : ScalarVal).wf = true)
+    (hLe : b.toNat ≤ a.toNat)
+    (hALt : a.toNat < Nat.pow 2 32) :
+    evalBinOp .sub (.scalar ⟨.i32, false, a⟩) (.scalar ⟨.i32, false, b⟩) =
+      .ok (.scalar ⟨.i32, false, BitVec.ofNat 128 (a.toNat - b.toNat)⟩) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.sub.isShift = false from rfl),
+      ite_bool_false (show (!(IntWidth.beq .i32 .i32 && (false == false))) = false from rfl)]
+  rw [decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  unfold evalArithOp truncateScalar
+  simp only [BinOp.isUnchecked, BinOp.isOverflowing, Bool.and_false, Bool.false_and,
+    Bool.false_eq_true, ↓reduceIte]
+  have hSub : Int.ofNat a.toNat - Int.ofNat b.toNat = Int.ofNat (a.toNat - b.toNat) :=
+    (Int.ofNat_sub hLe).symm
+  rw [hSub]
+  have hLt : a.toNat - b.toNat < Nat.pow 2 32 := by omega
+  have hLt128 : a.toNat - b.toNat < Nat.pow 2 128 := Nat.lt_trans hLt (by decide)
+  change Except.ok (Val.scalar ⟨.i32, false,
+    truncateBits .i32 (bvOfInt 128 (Int.ofNat (a.toNat - b.toNat)))⟩) = _
+  rw [bvOfInt_ofNat_lt128 hLt128, truncateBits_ofNat_of_lt .i32 hLt]
+
+theorem evalBinOp_usize_sub {a b : BitVec 128}
+    (hAWf : ({ width := .isize, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := .isize, signed := false, bits := b } : ScalarVal).wf = true)
+    (hLe : b.toNat ≤ a.toNat)
+    (hALt : a.toNat < Nat.pow 2 64) :
+    evalBinOp .sub (.scalar ⟨.isize, false, a⟩) (.scalar ⟨.isize, false, b⟩) =
+      .ok (.scalar ⟨.isize, false, BitVec.ofNat 128 (a.toNat - b.toNat)⟩) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.sub.isShift = false from rfl),
+      ite_bool_false (show (!(IntWidth.beq .isize .isize && (false == false))) = false from rfl)]
+  rw [decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  unfold evalArithOp truncateScalar
+  simp only [BinOp.isUnchecked, BinOp.isOverflowing, Bool.and_false, Bool.false_and,
+    Bool.false_eq_true, ↓reduceIte]
+  have hSub : Int.ofNat a.toNat - Int.ofNat b.toNat = Int.ofNat (a.toNat - b.toNat) :=
+    (Int.ofNat_sub hLe).symm
+  rw [hSub]
+  have hLt : a.toNat - b.toNat < Nat.pow 2 64 := by omega
+  have hLt128 : a.toNat - b.toNat < Nat.pow 2 128 := Nat.lt_trans hLt (by decide)
+  change Except.ok (Val.scalar ⟨.isize, false,
+    truncateBits .isize (bvOfInt 128 (Int.ofNat (a.toNat - b.toNat)))⟩) = _
+  rw [bvOfInt_ofNat_lt128 hLt128, truncateBits_ofNat_of_lt .isize hLt]
+
+theorem evalBinOp_unsigned_eq {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .eq (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (a.toNat == b.toNat)) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.eq.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decEq a.toNat b.toNat with
+  | isTrue h => simp [h]
+  | isFalse h =>
+    have hNeI : Int.ofNat a.toNat ≠ Int.ofNat b.toNat := fun hI => h (Int.ofNat.inj hI)
+    have h1 : (Int.ofNat a.toNat == Int.ofNat b.toNat) = false := beq_false_of_ne hNeI
+    have h2 : (a.toNat == b.toNat) = false := beq_false_of_ne h
+    rw [h1, h2]
+
+theorem evalBinOp_unsigned_ne {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .ne (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (a.toNat != b.toNat)) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.ne.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decEq a.toNat b.toNat with
+  | isTrue h => simp [h]
+  | isFalse h =>
+    have hNeI : Int.ofNat a.toNat ≠ Int.ofNat b.toNat := fun hI => h (Int.ofNat.inj hI)
+    have h1 : (Int.ofNat a.toNat != Int.ofNat b.toNat) = true := bne_iff_ne.mpr hNeI
+    have h2 : (a.toNat != b.toNat) = true := bne_iff_ne.mpr h
+    rw [h1, h2]
+
+theorem evalBinOp_unsigned_lt {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .lt (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (decide (a.toNat < b.toNat))) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.lt.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decLt a.toNat b.toNat with
+  | isTrue h => simp [h]
+  | isFalse h => simp [h]
+
+theorem evalBinOp_unsigned_le {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .le (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (decide (a.toNat ≤ b.toNat))) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.le.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decLe a.toNat b.toNat with
+  | isTrue h => simp [h]
+  | isFalse h => simp [h]
+
+theorem evalBinOp_unsigned_gt {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .gt (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (decide (b.toNat < a.toNat))) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.gt.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decLt b.toNat a.toNat with
+  | isTrue h => simp [h]
+  | isFalse h => simp [h]
+
+theorem evalBinOp_unsigned_ge {w : IntWidth} {a b : BitVec 128}
+    (hAWf : ({ width := w, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := w, signed := false, bits := b } : ScalarVal).wf = true) :
+    evalBinOp .ge (.scalar ⟨w, false, a⟩) (.scalar ⟨w, false, b⟩) =
+      .ok (.bool (decide (b.toNat ≤ a.toNat))) := by
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.ge.isShift = false from rfl)]
+  have hSame : (!(IntWidth.beq w w && (false == false))) = false := by cases w <;> rfl
+  rw [ite_bool_false hSame, decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  cases Nat.decLe b.toNat a.toNat with
+  | isTrue h => simp [h]
+  | isFalse h => simp [h]
+
+theorem evalBinOp_usize_add_wrap {a b : BitVec 128}
+    (hAWf : ({ width := .isize, signed := false, bits := a } : ScalarVal).wf = true)
+    (hBWf : ({ width := .isize, signed := false, bits := b } : ScalarVal).wf = true)
+    (hALt : a.toNat < Nat.pow 2 64) (hBLt : b.toNat < Nat.pow 2 64) :
+    ∃ r : BitVec 128,
+      ({ width := .isize, signed := false, bits := r } : ScalarVal).wf = true ∧
+      r.toNat < Nat.pow 2 64 ∧
+      evalBinOp .add (.scalar ⟨.isize, false, a⟩) (.scalar ⟨.isize, false, b⟩) =
+        .ok (.scalar ⟨.isize, false, r⟩) := by
+  let s := (a.toNat + b.toNat) % Nat.pow 2 64
+  have hSLt : s < Nat.pow 2 64 := Nat.mod_lt _ (by decide)
+  have hSLt128 : s < Nat.pow 2 128 := Nat.lt_trans hSLt (by decide)
+  let r := BitVec.ofNat 128 s
+  have hRToNat : r.toNat = s := toNat_bvOfNat_128 hSLt128
+  have hTruncR : truncateBits .isize r = r := truncateBits_ofNat_of_lt .isize hSLt
+  have hRWf : ({ width := .isize, signed := false, bits := r } : ScalarVal).wf = true := by
+    show (truncateBits .isize r == r) = true; rw [hTruncR]; exact beq_self_eq_true _
+  refine ⟨r, hRWf, by rw [hRToNat]; exact hSLt, ?_⟩
+  unfold evalBinOp; dsimp only
+  rw [ite_bool_false (show BinOp.add.isShift = false from rfl),
+      ite_bool_false (show (!(IntWidth.beq .isize .isize && (false == false))) = false from rfl)]
+  rw [decodeScalar_unsigned hAWf, decodeScalar_unsigned hBWf]
+  unfold evalArithOp truncateScalar
+  simp only [BinOp.isUnchecked, BinOp.isOverflowing, Bool.and_false, Bool.false_and,
+    Bool.false_eq_true, ↓reduceIte]
+  have hSumLt128 : a.toNat + b.toNat < Nat.pow 2 128 :=
+    Nat.lt_trans (Nat.add_lt_add hALt hBLt) (by decide)
+  change Except.ok (Val.scalar ⟨.isize, false,
+    truncateBits .isize (bvOfInt 128 (Int.ofNat (a.toNat + b.toNat)))⟩) = _
+  rw [bvOfInt_ofNat_lt128 hSumLt128]
+  apply congrArg Except.ok
+  apply congrArg Val.scalar
+  apply congrArg (ScalarVal.mk .isize false)
+  apply BitVec.eq_of_toFin_eq
+  apply Fin.ext
+  change (truncateBits .isize (BitVec.ofNat 128 (a.toNat + b.toNat))).toNat = r.toNat
+  rw [hRToNat]
+  unfold truncateBits bvZeroExtend bvExtractLsb
+  have hExt : ((BitVec.ofNat 128 (a.toNat + b.toNat)).extractLsb 63 0).toNat = s := by
+    unfold BitVec.extractLsb BitVec.extractLsb'
+    change ((BitVec.ofNat 128 (a.toNat + b.toNat)).toNat >>> 0) % 2 ^ 64 = s
+    rw [toNat_bvOfNat_128 hSumLt128, Nat.shiftRight_zero]
+  change (BitVec.ofNat 128 ((BitVec.ofNat 128 (a.toNat + b.toNat)).extractLsb 63 0).toNat).toNat = s
+  rw [hExt, toNat_bvOfNat_128 hSLt128]
 
 end ElimCore
 
