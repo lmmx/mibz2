@@ -555,7 +555,7 @@
   "assets/social/blog-2026-12-19-costs-defined-by-the-proof.png": {
     "description": "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds.",
     "foot": "lmmx.github.io/mibz2 · 19 December 2026",
-    "kind": "progress",
+    "kind": "result",
     "section": " · Research blog",
     "title": "Costs defined by the proof: separating algorithm from machine"
   },
