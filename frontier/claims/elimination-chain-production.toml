@@ -1,0 +1,25 @@
+id = "elimination-chain-production"
+title = "Open's Narrow elimination with its loop state in registers (elimination-chain V6): production port, B5 and the i9 confirmation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write", "long-context"]
+priority = 2
+status = "open"
+owned_paths = ["src/open/endpoint/out_scratch_flat.rs", "research/explorations/elimination-chain-production/", ".just/elimination-chain-i9.just"]
+mechanisms = ["narrow-elimination-register-chain"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (direct session): take the elimination-chain result to production. Port variant V6 of research/elimination-chain (d06cfb99, docs/journal/2026-12-19-elimination-chain.md) into `FlatSliceElim::<Narrow>::eliminate::<false>` in src/open/endpoint/out_scratch_flat.rs: the step's two live tails, their widths and words held in registers across steps, the sentinel's tail links and the surviving tail's width written once at exit, direct equal-width replacement, true 16-bit link loads and stores (no 16-bit store / 32-bit load forwarding stall), and FlatSlice::put's long-word memmove path outlined to a cold by-value helper so the hot loop keeps its state out of the stack. Under the normal production gates: PERFORMANCE-POLICY §1-2, B5 for the new unsafe code (written safety argument, Miri, differential, fuzz and mutation testing, adversarial review by an independent agent), an assembly audit that the production caller keeps the kernel's codegen, then the copied-kernel harness on the production code, then the journal's section 5 i9 confirmation.
+Owner direction on the threshold: a confirmed 2-3% single-thread gain is worth shipping (the 8.5% floor of the research claims does not apply to this production port).
+"""
+why = """
+The copied-kernel screen cut the Narrow elimination step 28-31% against the verbatim copy on 233 Open Wikidata blocks in both default and 32-byte-aligned builds, exact on every block; elimination is about 10% of i9 single-thread decode time, projecting a 2.8-3.4% whole-decode gain at 1 worker and 1-2% at 10.
+"""
+stop_test = """
+Frozen before data (journal section 5): on the i9, two release binaries (base = merge base on master, cand = this port), default and JCC-32B builds, examples/ab.rs paired rounds. CONFIRM if cand/base paired median wall is <= 0.980 at wikidata/1T in both builds, <= 1.005 at wikidata/6T, wikidata/10T and the text 1T/10T guards, with byte-exact output and no peak-RSS increase (cell medians, 1% page slack). STOP if wikidata/1T does not clear 0.985 in either build, or if ld_blocks.store_forward at 1T does not fall where measured. Settle per bench/settle_policy.json (its settle-zero readback supersedes the journal's --settle 0); the full rule, cells and scorer are research/explorations/elimination-chain-production/i9/ (README.md, score.py), frozen with this claim. Between 0.980 and 0.985 the result is inconclusive and is recorded, not rerun. Exactness: byte-identical output on every bench corpus, the B5 differential against the safe kernel kept as an oracle in tests, Miri on small blocks, the malformed-input suite unchanged. Never rerun a frozen pin; record the frozen verdict either way.
+"""
+done_when = """
+Either the port is merged with its B5 record, independent review, assembly audit, copied-kernel harness result and i9 confirmation read back, or the frozen verdict is recorded with the configuration added to dead-ends. A delta is written either way.
+"""
+premises = ["docs/journal/2026-12-19-elimination-chain.md", "docs/team/PERFORMANCE-POLICY.md", "docs/team/RULES.md", "frontier/dead-ends.tsv"]
+links = ["docs/journal/2026-12-19-elimination-chain.md", "docs/journal/2026-12-18-instruction-count-ideation-round3.md"]
