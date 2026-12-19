@@ -13,6 +13,23 @@ One standing cooperative recipe (`bench/cooperative/bench-i9-kernel-bench.json`,
 
 Input dumps (`elim.dump`, `prog.dump`, `tour.dump`) are cached under `${XDG_CACHE_HOME:-~/.cache}/mibz2/kernel-bench/<corpus_sha12>/` so subsequent batches skip capture and complete in ~1–2 minutes.
 
+## Flag: a loop result is an upper bound, not a whole-decode prediction
+
+*Added by claim `v6-in-context`, 19 December 2026 (`docs/journal/2026-12-19-v6-in-context.md`).*
+
+A batch times a copied loop over pre-built inputs. It does not time the code that builds those
+inputs, or anything a production port adds outside the copied region. On the i9, V6 cut the
+Narrow elimination loop 27-29% here. In context the loop's cut held, at −22% on the VM, but
+#3724's port also added a `fill(0)` (a libc `memset` per arena node) and asserts to the arena's
+construction. Those added back 85% of the saving, and 1T decode moved 0.26% in cycles.
+
+Until a variant's construction and caller changes are timed with it, read a result here as an
+upper bound on the loop's own term. Do not project whole-decode gains as kernel cut × share.
+The in-context check is the stage-counter bracket recipe in
+`research/explorations/v6-in-context/`: arms are production patches, and the touched regions are
+bracketed by `i9/stage_patch.py`. Use it, or an equivalent that times every stage the port
+touches, before projecting.
+
 ## Running a new batch (one line per variant, no new recipe or review)
 
 1. Edit `bench/cooperative/bench-i9-kernel-bench.json`:

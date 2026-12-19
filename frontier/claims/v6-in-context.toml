@@ -7,7 +7,16 @@ priority = 1
 status = "open"
 owned_paths = ["research/explorations/v6-in-context/", "docs/journal/2026-12-19-v6-in-context.md", ".just/v6-in-context-i9.just"]
 mechanisms = ["in-context-attribution"]
-needs_louis = ""
+needs_louis = """
+Merge decision for V6 (#3724). Provisional until bench-v6-in-context-i9 (PR #3747) returns; this entry is then updated with its intervals.
+- Measured so far: run-20261219T144021Z 1T wall default 0.9939 [0.9842, 1.0036], jcc32 0.9981 [0.9927, 1.0035]. Zero is not excluded. perf stat cycles 0.9974 [0.9955, 0.9994] and 0.9948 [0.9924, 0.9972], so the gain is real but about 0.3-0.5%.
+- Why it shrank (VM stage brackets): the loop's cut survives in context (-22%). V6's node() fill(0) compiles to a libc memset per arena node (1.8M calls a decode), and with the new construction asserts it adds +62% to construction, cancelling 85% of the saving. V6b (direct stores, same invariant) keeps the loop gain at about a third of V6's construction cost. VM paired wall: v6b 0.970 [0.951, 0.991].
+- Unsafe surface: V6 adds eliminate_narrow and put_cold (B5 ACCEPT, #3741, at 8f9c9d8f). V6b changes only node()'s zeroing (the B5 argument's invariant I), so it needs a B5 re-check of that delta.
+- Recommendation: merge V6b, not V6, if the i9 run keeps it (1T interval below 1.000 in both builds, no regression). Hoisting the construction asserts is the next lever (about 2.3 ms on the VM).
+- The composite's spelling half (t5) is a research port, placement-sensitive on the VM. It belongs to hot-loop-chain-spelling-production, not this merge.
+- The run: #3747's head 65c6354c was independently reviewed FIT TO QUEUE (review 6425053739) and is queued. No decision is needed from you to run it.
+- Conflicting record: #3724 (merged 16:25, before this direction reached it) added V6 to frontier/dead-ends.tsv (the row beginning "Open Narrow elimination with its loop state in registers"). dead-ends.tsv is append-only (`check` refuses removing or rewriting a row), so undoing it is yours. Either authorise removing that row, or let it stand as the record of the frozen STOP, with the disposition "parked: composable candidate" carried by this claim, its delta and the journal. Its duplicate idea claim, elimination-in-situ-cost, is dropped as covered here.
+"""
 question = """
 Owner direction, 19 December 2026 (direct session): V6 (#3724, claim elimination-chain-production) must not be discarded for missing a 2% bar. Its frozen i9 verdict (bench-elimination-chain-i9, run-20261219T144021Z: STOP, wikidata/1T 0.9928 default and 0.9960 jcc32 against 0.980; ld_blocks.store_forward 0.386/0.396) stands as recorded; its disposition is "parked: composable candidate", not a dead end, and it is not added to frontier/dead-ends.tsv.
 1. Is the gain real? Read back the paired 95% intervals at 1T for both builds; if they do not exclude zero, run a powered i9 measurement of V6 alone (interleaved paired rounds, enough to resolve 0.5%, 1T and 10T, default and jcc32) under the rule frozen below.
