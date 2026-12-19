@@ -23,18 +23,18 @@ use std::sync::{Condvar, Mutex};
 /// calling thread. Doubling pool workers on SMT lost in #3296.
 const MAX_WORKERS: usize = 10;
 /// Bound the speculative metadata even for hostile dense false magics.
-const MAX_BLOCKS: usize = 16_384;
+pub(crate) const MAX_BLOCKS: usize = 16_384;
 /// Only the research arm estimates space. A caller with storage supplies its
 /// actual bound. The estimate is a capacity limit, never an output length.
 pub(crate) const MAX_OUTPUT: usize = 1 << 30;
 /// Budget one production assembly piece per block. The format's 900,000
 /// rows limit the inverted input to RLE1, not the number of output bytes.
-const PER_BLOCK: usize = 1 << 20;
+pub(crate) const PER_BLOCK: usize = 1 << 20;
 
 /// Same disjoint probe intervals as `pooled::block_magics`. Check the
 /// metadata limit every 64 KiB even inside an adversarial stripe, before a
 /// list proportional to the entire input can be built. Include the caller.
-fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+pub(crate) fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
     (data.len() as u64).checked_mul(8)?;
     let last = last_probe(data.len());
     let width = last.div_ceil(workers).div_ceil(4).max(1) * 4;
@@ -74,7 +74,7 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
 }
 
 #[derive(Default)]
-struct Buffer {
+pub(crate) struct Buffer {
     #[cfg(feature = "out-scratch-flat")]
     program: Option<Box<crate::open::Program>>,
     pre: Vec<u8>,
@@ -83,15 +83,15 @@ struct Buffer {
 }
 
 #[derive(Clone, Copy)]
-struct Plan {
-    end: u64,
-    level: u32,
-    len: usize,
-    crc: u32,
+pub(crate) struct Plan {
+    pub(crate) end: u64,
+    pub(crate) level: u32,
+    pub(crate) len: usize,
+    pub(crate) crc: u32,
 }
 
 #[derive(Default)]
-struct Decoder {
+pub(crate) struct Decoder {
     scratch: Scratch<OpenCells>,
     scan: ScanScratch,
     syms: SymBuf,
@@ -109,7 +109,7 @@ impl Decoder {
     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
     /// The column path transfers its scratch allocation to the same buffer.
-    fn plan(
+    pub(crate) fn plan(
         &mut self,
         data: &[u8],
         bit: u64,
@@ -212,8 +212,15 @@ impl Decoder {
     }
 }
 
+impl Decoder {
+    /// Release retained scratch allocations back to the allocator.
+    pub(crate) fn clear_scratch(&mut self) {
+        *self = Decoder::default();
+    }
+}
+
 impl Buffer {
-    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+    pub(crate) fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
         if let Some(sum) = self.settled_crc {
             if self.pre.len() != dst.len() {
                 return None;
@@ -366,7 +373,7 @@ impl<'a> Pool<'a> {
 
 /// Walk in bit order after joining. Even a valid-looking false magic or an
 /// extra candidate after the end must invalidate the speculative destination.
-fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
+pub(crate) fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
     let mut bit = 0u64;
     let mut next = 0;
     while bit / 8 < data.len() as u64 {
@@ -537,7 +544,7 @@ pub fn try_decode_into(data: &[u8], dst: &mut [u8], workers: usize) -> Option<us
 
 /// Cap explicit initialisation past the last assigned prefix. A single
 /// larger RLE1 block is admitted only when its exact size is known.
-const STEP: usize = 32 << 20;
+pub(crate) const STEP: usize = 32 << 20;
 
 /// The fallible reserve precedes all initialisation of the new epoch.
 /// Reuse the vector's spare capacity, but expose only initialised bytes.

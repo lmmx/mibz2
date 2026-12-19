@@ -1,0 +1,5 @@
+{"workload": "sysfs", "iters": 50, "cached_plan_cold_us": 241.92, "cached_plan_warm_med_us": 23.18, "uncached_sysfs_med_us": 99.32, "stream_decoder_new_med_us": 275.78, "parallel_decoder_new_med_us": 158.39, "round": 0}
+{"workload": "sysfs", "iters": 50, "cached_plan_cold_us": 230.27, "cached_plan_warm_med_us": 22.93, "uncached_sysfs_med_us": 100.87, "stream_decoder_new_med_us": 236.84, "parallel_decoder_new_med_us": 145.15, "round": 1}
+{"workload": "sysfs", "iters": 50, "cached_plan_cold_us": 230.15, "cached_plan_warm_med_us": 22.98, "uncached_sysfs_med_us": 99.89, "stream_decoder_new_med_us": 233.9, "parallel_decoder_new_med_us": 147.49, "round": 2}
+{"workload": "sysfs", "iters": 50, "cached_plan_cold_us": 232.25, "cached_plan_warm_med_us": 23.4, "uncached_sysfs_med_us": 100.39, "stream_decoder_new_med_us": 228.17, "parallel_decoder_new_med_us": 151.28, "round": 3}
+{"workload": "sysfs", "iters": 50, "cached_plan_cold_us": 222.94, "cached_plan_warm_med_us": 22.93, "uncached_sysfs_med_us": 101.25, "stream_decoder_new_med_us": 233.86, "parallel_decoder_new_med_us": 161.44, "round": 4}
