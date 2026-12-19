@@ -1,4 +1,4 @@
-000000000001dee0 <front_screen::variants::v::front::<4>>:
+0000000000021d20 <front_screen::variants::v::front::<4>>:
 push   rbp
 mov    rbp,rsp
 push   r15
@@ -18,9 +18,9 @@ mov    QWORD PTR [rcx+0x448],0x0
 cmp    rdx,0x1000000
 setae  cl
 or     cl,al
-je     1df39 <front_screen::variants::v::front::<4>+0x59>
+je     21d79 <front_screen::variants::v::front::<4>+0x59>
 xor    eax,eax
-jmp    1e2fd <front_screen::variants::v::front::<4>+0x41d>
+jmp    2213d <front_screen::variants::v::front::<4>+0x41d>
 mov    r14,rdx
 mov    r12,rsi
 mov    r15,rdx
@@ -30,17 +30,17 @@ mov    QWORD PTR [r11+0x28],0x0
 cmp    rbx,QWORD PTR [r11+0x18]
 mov    QWORD PTR [rsp+0x38],r11
 mov    QWORD PTR [rsp+0x48],rdx
-ja     1ee3d <front_screen::variants::v::front::<4>+0xf5d>
+ja     22c7d <front_screen::variants::v::front::<4>+0xf5d>
 mov    QWORD PTR [r11+0x40],0x0
 cmp    rbx,QWORD PTR [r11+0x30]
-ja     1ee81 <front_screen::variants::v::front::<4>+0xfa1>
+ja     22cc1 <front_screen::variants::v::front::<4>+0xfa1>
 mov    r13,QWORD PTR [r11+0x20]
 mov    r8,QWORD PTR [r11+0x38]
 test   r15,r15
-je     1dff8 <front_screen::variants::v::front::<4>+0x118>
+je     21e38 <front_screen::variants::v::front::<4>+0x118>
 lea    rax,[r15*8+0x0]
 xor    ecx,ecx
-vpbroadcastb ymm0,BYTE PTR [rip+0xfffffffffffe84dc]        # 6474 <__abi_tag+0x6178>
+vpbroadcastb ymm0,BYTE PTR [rip+0xfffffffffffe48a0]        # 6678 <__abi_tag+0x637c>
 vpxor  xmm1,xmm1,xmm1
 nop    DWORD PTR [rax+0x0]
 vmovdqu ymm2,YMMWORD PTR [r12+rcx*8]
@@ -64,35 +64,35 @@ not    rsi
 mov    QWORD PTR [r8+rcx*1],rsi
 add    rcx,0x8
 cmp    rax,rcx
-jne    1dfa0 <front_screen::variants::v::front::<4>+0xc0>
+jne    21de0 <front_screen::variants::v::front::<4>+0xc0>
 mov    rax,r14
 and    rax,0x3f
 mov    QWORD PTR [rsp+0x30],r8
-je     1e020 <front_screen::variants::v::front::<4>+0x140>
+je     21e60 <front_screen::variants::v::front::<4>+0x140>
 mov    ecx,r14d
 and    ecx,0xffffc0
 cmp    eax,0x8
-jae    1e02a <front_screen::variants::v::front::<4>+0x14a>
+jae    21e6a <front_screen::variants::v::front::<4>+0x14a>
 xor    esi,esi
 xor    r8d,r8d
 xor    edx,edx
-jmp    1e153 <front_screen::variants::v::front::<4>+0x273>
+jmp    21f93 <front_screen::variants::v::front::<4>+0x273>
 xor    r8d,r8d
 xor    esi,esi
-jmp    1e192 <front_screen::variants::v::front::<4>+0x2b2>
+jmp    21fd2 <front_screen::variants::v::front::<4>+0x2b2>
 mov    edx,r14d
 and    edx,0x38
 lea    rsi,[rcx+r12*1]
 add    rsi,0x4
-vmovdqa ymm1,YMMWORD PTR [rip+0xfffffffffffe7f60]        # 5fa0 <__abi_tag+0x5ca4>
+vmovdqa ymm1,YMMWORD PTR [rip+0xfffffffffffe4220]        # 60a0 <__abi_tag+0x5da4>
 vpxor  xmm0,xmm0,xmm0
 xor    r8d,r8d
-vpbroadcastq ymm2,QWORD PTR [rip+0xfffffffffffe8090]        # 60e0 <__abi_tag+0x5de4>
+vpbroadcastq ymm2,QWORD PTR [rip+0xfffffffffffe4350]        # 61e0 <__abi_tag+0x5ee4>
 vpxor  xmm3,xmm3,xmm3
 vpcmpeqd xmm5,xmm5,xmm5
-vpbroadcastq ymm7,QWORD PTR [rip+0xfffffffffffe8047]        # 60a8 <__abi_tag+0x5dac>
-vpbroadcastq ymm8,QWORD PTR [rip+0xfffffffffffe8016]        # 6080 <__abi_tag+0x5d84>
-vmovdqa xmm9,XMMWORD PTR [rip+0xfffffffffffe814e]        # 61c0 <__abi_tag+0x5ec4>
+vpbroadcastq ymm7,QWORD PTR [rip+0xfffffffffffe4307]        # 61a8 <__abi_tag+0x5eac>
+vpbroadcastq ymm8,QWORD PTR [rip+0xfffffffffffe42d6]        # 6180 <__abi_tag+0x5e84>
+vmovdqa xmm9,XMMWORD PTR [rip+0xfffffffffffe443e]        # 62f0 <__abi_tag+0x5ff4>
 vpxor  xmm10,xmm10,xmm10
 vpxor  xmm4,xmm4,xmm4
 vpxor  xmm6,xmm6,xmm6
@@ -129,7 +129,7 @@ vpor   ymm10,ymm11,ymm10
 add    r8,0x8
 vpaddq ymm1,ymm8,ymm1
 cmp    rdx,r8
-jne    1e080 <front_screen::variants::v::front::<4>+0x1a0>
+jne    21ec0 <front_screen::variants::v::front::<4>+0x1a0>
 vpor   ymm0,ymm10,ymm0
 vextracti128 xmm1,ymm0,0x1
 vpor   xmm0,xmm0,xmm1
@@ -143,7 +143,7 @@ vpshufd xmm1,xmm0,0xee
 vpor   xmm0,xmm0,xmm1
 vmovq  r8,xmm0
 cmp    eax,edx
-je     1e192 <front_screen::variants::v::front::<4>+0x2b2>
+je     21fd2 <front_screen::variants::v::front::<4>+0x2b2>
 add    rcx,r12
 cs nop WORD PTR [rax+rax*1+0x0]
 movzx  r9d,BYTE PTR [rcx+rdx*1]
@@ -159,7 +159,7 @@ shlx   r9,r10,rdx
 inc    rdx
 or     rsi,r9
 cmp    rax,rdx
-jne    1e160 <front_screen::variants::v::front::<4>+0x280>
+jne    21fa0 <front_screen::variants::v::front::<4>+0x280>
 bts    r8,rax
 mov    QWORD PTR [r13+r15*8+0x0],rsi
 mov    rcx,QWORD PTR [rsp+0x30]
@@ -196,7 +196,7 @@ mov    QWORD PTR [r11+0x10],0x0
 lea    rdx,[r14+rbx*1]
 add    rdx,0x3
 cmp    rdx,QWORD PTR [r11]
-ja     1eec9 <front_screen::variants::v::front::<4>+0xfe9>
+ja     22d09 <front_screen::variants::v::front::<4>+0xfe9>
 mov    QWORD PTR [rsp+0x30],rcx
 mov    QWORD PTR [rsp+0x78],r13
 mov    rax,QWORD PTR [r11+0x8]
@@ -206,11 +206,11 @@ xor    r13d,r13d
 mov    edx,0x400
 xor    esi,esi
 vzeroupper
-call   QWORD PTR [rip+0x4ec1f]        # 6ced8 <memset@GLIBC_2.2.5>
+call   QWORD PTR [rip+0x54b67]        # 76c60 <memset@GLIBC_2.2.5>
 mov    rdx,QWORD PTR [rsp+0x78]
 mov    rax,QWORD PTR [rdx]
 test   rax,rax
-je     1e3e0 <front_screen::variants::v::front::<4>+0x500>
+je     22220 <front_screen::variants::v::front::<4>+0x500>
 vmovdqa ymm1,YMMWORD PTR [rsp+0x80]
 vmovdqa xmm2,XMMWORD PTR [rsp+0x60]
 tzcnt  r11,rax
@@ -220,7 +220,7 @@ shl    rax,0x6
 or     rax,r11
 xor    r8d,r8d
 cmp    rax,0x15
-jbe    1e30f <front_screen::variants::v::front::<4>+0x42f>
+jbe    2214f <front_screen::variants::v::front::<4>+0x42f>
 xor    eax,eax
 mov    rdx,QWORD PTR [rsp+0x58]
 lea    rsp,[rbp-0x28]
@@ -238,7 +238,7 @@ mov    rcx,QWORD PTR [rsp+0x30]
 bzhi   rdx,QWORD PTR [rcx],rax
 dec    rdx
 mov    QWORD PTR [rsp+0x50],r15
-je     1e438 <front_screen::variants::v::front::<4>+0x558>
+je     22278 <front_screen::variants::v::front::<4>+0x558>
 movabs rax,0x204081020408103
 mulx   rax,rax,rax
 mov    r9,rdx
@@ -257,10 +257,10 @@ xor    eax,eax
 sub    rcx,0x1
 cmovb  rcx,rax
 cmp    rdx,QWORD PTR [rsp+0x28]
-ja     1e2f8 <front_screen::variants::v::front::<4>+0x418>
+ja     22138 <front_screen::variants::v::front::<4>+0x418>
 mov    r10,rdx
 sub    rbx,rcx
-jb     1e2f8 <front_screen::variants::v::front::<4>+0x418>
+jb     22138 <front_screen::variants::v::front::<4>+0x418>
 vmovd  eax,xmm2
 movzx  eax,al
 mov    rcx,r10
@@ -275,15 +275,15 @@ lea    r9d,[rdx+rax*1]
 mov    WORD PTR [rsi],r9w
 add    rsi,0x2
 sub    rcx,rdx
-jne    1e3b0 <front_screen::variants::v::front::<4>+0x4d0>
+jne    221f0 <front_screen::variants::v::front::<4>+0x4d0>
 mov    r15,QWORD PTR [rsp+0x50]
 mov    rdx,r10
 test   r8b,r8b
-jne    1e446 <front_screen::variants::v::front::<4>+0x566>
-jmp    1e8bb <front_screen::variants::v::front::<4>+0x9db>
+jne    22286 <front_screen::variants::v::front::<4>+0x566>
+jmp    226fb <front_screen::variants::v::front::<4>+0x9db>
 mov    r8b,0x1
 test   r15,r15
-je     1ee02 <front_screen::variants::v::front::<4>+0xf22>
+je     22c42 <front_screen::variants::v::front::<4>+0xf22>
 mov    rcx,r15
 neg    rcx
 mov    r13d,0x1
@@ -293,18 +293,18 @@ vmovdqa xmm2,XMMWORD PTR [rsp+0x60]
 nop    DWORD PTR [rax+0x0]
 mov    rax,QWORD PTR [rdx+r13*8]
 test   rax,rax
-jne    1e2d9 <front_screen::variants::v::front::<4>+0x3f9>
+jne    22119 <front_screen::variants::v::front::<4>+0x3f9>
 lea    rax,[rcx+r13*1]
 inc    rax
 inc    r13
 cmp    rax,0x1
-jne    1e410 <front_screen::variants::v::front::<4>+0x530>
+jne    22250 <front_screen::variants::v::front::<4>+0x530>
 mov    r13,r15
 mov    rax,r14
-jmp    1e2f0 <front_screen::variants::v::front::<4>+0x410>
+jmp    22130 <front_screen::variants::v::front::<4>+0x410>
 mov    rsi,QWORD PTR [rsp+0x40]
 test   r8b,r8b
-je     1e8bb <front_screen::variants::v::front::<4>+0x9db>
+je     226fb <front_screen::variants::v::front::<4>+0x9db>
 vpmovzxdq ymm0,XMMWORD PTR [rsp+0x200]
 vpmovzxdq ymm1,XMMWORD PTR [rsp+0x210]
 vpmovzxdq ymm2,XMMWORD PTR [rsp+0x220]
@@ -438,7 +438,7 @@ vpshufd xmm1,xmm0,0xee
 vpaddq xmm0,xmm0,xmm1
 vmovq  r14,xmm0
 cmp    r14,QWORD PTR [rsp+0x28]
-ja     1e2f6 <front_screen::variants::v::front::<4>+0x416>
+ja     22136 <front_screen::variants::v::front::<4>+0x416>
 sub    rsi,QWORD PTR [rsp+0x40]
 sar    rsi,1
 mov    rbx,QWORD PTR [rsp+0x38]
@@ -447,7 +447,7 @@ lea    rdi,[rbx+0x48]
 lea    rsi,[rsp+0x200]
 mov    edx,0x400
 vzeroupper
-call   QWORD PTR [rip+0x4e6d0]        # 6cee0 <memcpy@GLIBC_2.14>
+call   QWORD PTR [rip+0x54618]        # 76c68 <memcpy@GLIBC_2.14>
 mov    r11,rbx
 cmp    r14,0x1000000
 setb   BYTE PTR [rbx+0x450]
@@ -460,12 +460,12 @@ sub    rdi,0x1
 mov    edx,0x0
 cmovae rdx,rdi
 cmp    rdx,0x100
-ja     1ee27 <front_screen::variants::v::front::<4>+0xf47>
+ja     22c67 <front_screen::variants::v::front::<4>+0xf47>
 vpxor  xmm0,xmm0,xmm0
 vmovdqa YMMWORD PTR [rsp+0x1e0],ymm0
 mov    al,0x1
 cmp    si,0x2
-jb     1ee27 <front_screen::variants::v::front::<4>+0xf47>
+jb     22c67 <front_screen::variants::v::front::<4>+0xf47>
 xor    esi,esi
 mov    edi,0x1
 cs nop WORD PTR [rax+rax*1+0x0]
@@ -474,24 +474,24 @@ mov    r8d,r9d
 shr    r8d,0x6
 mov    r10,QWORD PTR [rsp+r8*8+0x1e0]
 bt     r10,r9
-jb     1ee25 <front_screen::variants::v::front::<4>+0xf45>
+jb     22c65 <front_screen::variants::v::front::<4>+0xf45>
 shlx   r9,rdi,r9
 or     r9,r10
 mov    QWORD PTR [rsp+r8*8+0x1e0],r9
 inc    rsi
 cmp    rdx,rsi
-jne    1e880 <front_screen::variants::v::front::<4>+0x9a0>
-jmp    1ee27 <front_screen::variants::v::front::<4>+0xf47>
+jne    226c0 <front_screen::variants::v::front::<4>+0x9a0>
+jmp    22c67 <front_screen::variants::v::front::<4>+0xf47>
 mov    QWORD PTR [rsp+0x80],rdx
 neg    r15
 mov    QWORD PTR [rsp+0xb0],r15
-lea    r9,[rip+0xfffffffffffe992b]        # 8200 <front_screen::variants::v::BSTEPS>
-vmovdqa ymm0,YMMWORD PTR [rip+0xfffffffffffe7783]        # 6060 <__abi_tag+0x5d64>
-vmovdqa ymm3,YMMWORD PTR [rip+0xfffffffffffe769b]        # 5f80 <__abi_tag+0x5c84>
-vmovdqa ymm4,YMMWORD PTR [rip+0xfffffffffffe7733]        # 6020 <__abi_tag+0x5d24>
-vmovdqa ymm5,YMMWORD PTR [rip+0xfffffffffffe764b]        # 5f40 <__abi_tag+0x5c44>
-vmovdqa ymm6,YMMWORD PTR [rip+0xfffffffffffe7703]        # 6000 <__abi_tag+0x5d04>
-jmp    1e927 <front_screen::variants::v::front::<4>+0xa47>
+lea    r9,[rip+0xfffffffffffe5dab]        # 84c0 <front_screen::variants::v::BSTEPS>
+vmovdqa ymm0,YMMWORD PTR [rip+0xfffffffffffe3a43]        # 6160 <__abi_tag+0x5e64>
+vmovdqa ymm3,YMMWORD PTR [rip+0xfffffffffffe395b]        # 6080 <__abi_tag+0x5d84>
+vmovdqa ymm4,YMMWORD PTR [rip+0xfffffffffffe39f3]        # 6120 <__abi_tag+0x5e24>
+vmovdqa ymm5,YMMWORD PTR [rip+0xfffffffffffe390b]        # 6040 <__abi_tag+0x5d44>
+vmovdqa ymm6,YMMWORD PTR [rip+0xfffffffffffe39c3]        # 6100 <__abi_tag+0x5e04>
+jmp    22767 <front_screen::variants::v::front::<4>+0xa47>
 nop
 mov    BYTE PTR [rsi],dl
 mov    BYTE PTR [rsi+0x1],cl
@@ -499,9 +499,9 @@ add    rsi,0x2
 add    DWORD PTR [rsp+r10*4+0x200],edx
 mov    rbx,r14
 mov    r14,r9
-lea    r9,[rip+0xfffffffffffe98e2]        # 8200 <front_screen::variants::v::BSTEPS>
+lea    r9,[rip+0xfffffffffffe5d62]        # 84c0 <front_screen::variants::v::BSTEPS>
 test   r8b,r8b
-jne    1e446 <front_screen::variants::v::front::<4>+0x566>
+jne    22286 <front_screen::variants::v::front::<4>+0x566>
 mov    rax,r13
 shl    rax,0x6
 mov    QWORD PTR [rsp+0x60],rax
@@ -513,7 +513,7 @@ data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
 mov    rax,r11
 movzx  edx,BYTE PTR [r15+r11*1]
 cmp    rdx,0x21
-jae    1e9b0 <front_screen::variants::v::front::<4>+0xad0>
+jae    227f0 <front_screen::variants::v::front::<4>+0xad0>
 shl    edx,0x6
 vmovdqa xmm7,XMMWORD PTR [rdx+r9*1-0x20]
 vpshufb xmm8,xmm2,XMMWORD PTR [rdx+r9*1-0x40]
@@ -526,15 +526,15 @@ vpor   xmm1,xmm9,xmm7
 vmovd  ecx,xmm2
 movzx  r10d,cl
 test   rdi,rdi
-jne    1eb79 <front_screen::variants::v::front::<4>+0xc99>
-jmp    1ec80 <front_screen::variants::v::front::<4>+0xda0>
+jne    229b9 <front_screen::variants::v::front::<4>+0xc99>
+jmp    22ac0 <front_screen::variants::v::front::<4>+0xda0>
 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
 mov    r10d,edx
 movzx  ecx,BYTE PTR [rsp+rdx*1+0x9f]
 add    rdx,0xffffffffffffffdf
 vinserti128 ymm9,ymm1,xmm1,0x1
 cmp    r10b,0x40
-ja     1ea10 <front_screen::variants::v::front::<4>+0xb30>
+ja     22850 <front_screen::variants::v::front::<4>+0xb30>
 vmovdqa ymm7,YMMWORD PTR [rsp+0xc0]
 inc    dl
 vmovd  xmm8,edx
@@ -544,7 +544,7 @@ vperm2i128 ymm9,ymm9,ymm7,0x21
 vpalignr ymm9,ymm7,ymm9,0xf
 vpblendvb ymm7,ymm7,ymm9,ymm8
 vmovdqa YMMWORD PTR [rsp+0xc0],ymm7
-jmp    1eb55 <front_screen::variants::v::front::<4>+0xc75>
+jmp    22995 <front_screen::variants::v::front::<4>+0xc75>
 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
 vmovd  xmm7,edx
 vpbroadcastb ymm7,xmm7
@@ -559,12 +559,12 @@ vpcmpeqb ymm15,ymm15,ymm7
 vperm2i128 ymm9,ymm9,ymm11,0x21
 vpalignr ymm9,ymm11,ymm9,0xf
 vpblendvb ymm9,ymm11,ymm9,ymm15
-vpminub ymm15,ymm7,YMMWORD PTR [rip+0xfffffffffffe74ef]        # 5f60 <__abi_tag+0x5c64>
+vpminub ymm15,ymm7,YMMWORD PTR [rip+0xfffffffffffe37af]        # 6060 <__abi_tag+0x5d64>
 vpcmpeqb ymm15,ymm15,ymm7
 vperm2i128 ymm11,ymm11,ymm12,0x21
 vpalignr ymm11,ymm12,ymm11,0xf
 vpblendvb ymm11,ymm11,ymm12,ymm15
-vpminub ymm15,ymm7,YMMWORD PTR [rip+0xfffffffffffe7551]        # 5fe0 <__abi_tag+0x5ce4>
+vpminub ymm15,ymm7,YMMWORD PTR [rip+0xfffffffffffe3811]        # 60e0 <__abi_tag+0x5de4>
 vpcmpeqb ymm15,ymm15,ymm7
 vperm2i128 ymm12,ymm12,ymm13,0x21
 vpalignr ymm12,ymm13,ymm12,0xf
@@ -604,22 +604,22 @@ vpor   xmm2,xmm8,xmm7
 vmovd  ecx,xmm2
 movzx  r10d,cl
 test   rdi,rdi
-je     1ec80 <front_screen::variants::v::front::<4>+0xda0>
+je     22ac0 <front_screen::variants::v::front::<4>+0xda0>
 tzcnt  r11,rdi
 blsr   rdi,rdi
 bzhi   rdx,r8,r11
 shrx   rdx,rdx,rax
 cmp    rdx,0x7f
-ja     1eba9 <front_screen::variants::v::front::<4>+0xcc9>
+ja     229e9 <front_screen::variants::v::front::<4>+0xcc9>
 mov    BYTE PTR [rsi],dl
 mov    BYTE PTR [rsi+0x1],cl
 add    rsi,0x2
 add    DWORD PTR [rsp+r10*4+0x200],edx
-jmp    1e950 <front_screen::variants::v::front::<4>+0xa70>
+jmp    22790 <front_screen::variants::v::front::<4>+0xa70>
 mov    rcx,r11
 sub    rcx,rax
 cmp    rcx,0x16
-ja     1ee1e <front_screen::variants::v::front::<4>+0xf3e>
+ja     22c5e <front_screen::variants::v::front::<4>+0xf3e>
 mov    r14,QWORD PTR [rsp+0x28]
 movabs rax,0x4081020408102041
 mulx   rax,rax,rax
@@ -636,15 +636,15 @@ add    rax,rbx
 dec    rax
 mov    rbx,QWORD PTR [rsp+0x58]
 sub    rbx,rax
-jb     1ee1e <front_screen::variants::v::front::<4>+0xf3e>
+jb     22c5e <front_screen::variants::v::front::<4>+0xf3e>
 mov    rcx,QWORD PTR [rsp+0x80]
 add    rcx,rdx
 mov    eax,0x0
 mov    QWORD PTR [rsp+0x80],rcx
 cmp    rcx,r14
 mov    r14,QWORD PTR [rsp+0x48]
-lea    r9,[rip+0xfffffffffffe95cc]        # 8200 <front_screen::variants::v::BSTEPS>
-ja     1e2f8 <front_screen::variants::v::front::<4>+0x418>
+lea    r9,[rip+0xfffffffffffe5a4c]        # 84c0 <front_screen::variants::v::BSTEPS>
+ja     22138 <front_screen::variants::v::front::<4>+0x418>
 add    DWORD PTR [rsp+r10*4+0x200],edx
 shl    r10d,0x8
 cs nop WORD PTR [rax+rax*1+0x0]
@@ -655,17 +655,17 @@ lea    ecx,[rax+r10*1]
 mov    WORD PTR [rsi],cx
 add    rsi,0x2
 sub    rdx,rax
-jne    1ec50 <front_screen::variants::v::front::<4>+0xd70>
-jmp    1e950 <front_screen::variants::v::front::<4>+0xa70>
+jne    22a90 <front_screen::variants::v::front::<4>+0xd70>
+jmp    22790 <front_screen::variants::v::front::<4>+0xa70>
 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
 mov    rdi,QWORD PTR [rsp+0x60]
 add    rax,rdi
 mov    r8b,0x1
 mov    rdx,QWORD PTR [rsp+0x50]
 cmp    r13,rdx
-jne    1eca0 <front_screen::variants::v::front::<4>+0xdc0>
+jne    22ae0 <front_screen::variants::v::front::<4>+0xdc0>
 mov    r13,rdx
-jmp    1ece7 <front_screen::variants::v::front::<4>+0xe07>
+jmp    22b27 <front_screen::variants::v::front::<4>+0xe07>
 nop    WORD PTR [rax+rax*1+0x0]
 inc    r13
 mov    r15,0xffffffffffffffc0
@@ -675,20 +675,20 @@ data16 cs nop WORD PTR [rax+rax*1+0x0]
 mov    rdx,QWORD PTR [rsp+0x78]
 mov    rdx,QWORD PTR [rdx+r13*8]
 test   rdx,rdx
-jne    1ecfa <front_screen::variants::v::front::<4>+0xe1a>
+jne    22b3a <front_screen::variants::v::front::<4>+0xe1a>
 add    r15,0xffffffffffffffc0
 lea    rdx,[rdi+r13*1]
 inc    rdx
 inc    r13
 cmp    rdx,0x1
-jne    1ecc0 <front_screen::variants::v::front::<4>+0xde0>
+jne    22b00 <front_screen::variants::v::front::<4>+0xde0>
 mov    r13,QWORD PTR [rsp+0x50]
 mov    rdx,r14
 xor    edi,edi
 sub    rdx,rax
 cmp    rdx,0x16
-jbe    1ed1a <front_screen::variants::v::front::<4>+0xe3a>
-jmp    1ee1e <front_screen::variants::v::front::<4>+0xf3e>
+jbe    22b5a <front_screen::variants::v::front::<4>+0xe3a>
+jmp    22c5e <front_screen::variants::v::front::<4>+0xf3e>
 tzcnt  r11,rdx
 blsr   rdi,rdx
 mov    rdx,r11
@@ -696,7 +696,7 @@ sub    rdx,r15
 xor    r8d,r8d
 sub    rdx,rax
 cmp    rdx,0x16
-ja     1ee1e <front_screen::variants::v::front::<4>+0xf3e>
+ja     22c5e <front_screen::variants::v::front::<4>+0xf3e>
 mov    r9,r14
 mov    r14,rbx
 inc    rax
@@ -707,7 +707,7 @@ mov    rbx,QWORD PTR [rsp+0x30]
 shrx   rax,QWORD PTR [rbx+r15*1],rax
 bzhi   rdx,rax,rdx
 cmp    rdx,0x7f
-jbe    1e900 <front_screen::variants::v::front::<4>+0xa20>
+jbe    22740 <front_screen::variants::v::front::<4>+0xa20>
 movabs rax,0x204081020408103
 mulx   rax,rax,rax
 mov    rcx,rdx
@@ -726,15 +726,15 @@ lea    rax,[rcx+r15*1]
 dec    rax
 mov    rbx,r14
 sub    rbx,rax
-jb     1ee1e <front_screen::variants::v::front::<4>+0xf3e>
+jb     22c5e <front_screen::variants::v::front::<4>+0xf3e>
 mov    rcx,QWORD PTR [rsp+0x80]
 add    rcx,rdx
 mov    eax,0x0
 mov    QWORD PTR [rsp+0x80],rcx
 cmp    rcx,QWORD PTR [rsp+0x28]
 mov    r14,r9
-lea    r9,[rip+0xfffffffffffe943c]        # 8200 <front_screen::variants::v::BSTEPS>
-ja     1e2f8 <front_screen::variants::v::front::<4>+0x418>
+lea    r9,[rip+0xfffffffffffe58bc]        # 84c0 <front_screen::variants::v::BSTEPS>
+ja     22138 <front_screen::variants::v::front::<4>+0x418>
 add    DWORD PTR [rsp+r10*4+0x200],edx
 shl    r10d,0x8
 cs nop WORD PTR [rax+rax*1+0x0]
@@ -745,21 +745,21 @@ lea    ecx,[rax+r10*1]
 mov    WORD PTR [rsi],cx
 add    rsi,0x2
 sub    rdx,rax
-jne    1ede0 <front_screen::variants::v::front::<4>+0xf00>
-jmp    1e91e <front_screen::variants::v::front::<4>+0xa3e>
+jne    22c20 <front_screen::variants::v::front::<4>+0xf00>
+jmp    2275e <front_screen::variants::v::front::<4>+0xa3e>
 xor    edi,edi
 mov    r13,r15
 mov    rax,r14
 vmovdqa ymm1,YMMWORD PTR [rsp+0x80]
 vmovdqa xmm2,XMMWORD PTR [rsp+0x60]
-jmp    1e2f0 <front_screen::variants::v::front::<4>+0x410>
+jmp    22130 <front_screen::variants::v::front::<4>+0x410>
 xor    eax,eax
-jmp    1e2f8 <front_screen::variants::v::front::<4>+0x418>
+jmp    22138 <front_screen::variants::v::front::<4>+0x418>
 xor    eax,eax
 mov    QWORD PTR [rsp+0x58],r14
 mov    BYTE PTR [r11+0x451],al
 mov    eax,0x1
-jmp    1e2f8 <front_screen::variants::v::front::<4>+0x418>
+jmp    22138 <front_screen::variants::v::front::<4>+0x418>
 lea    rax,[r11+0x18]
 mov    ecx,0x8
 mov    r8d,0x8
@@ -768,14 +768,14 @@ mov    rbx,rdi
 mov    rdi,rax
 xor    esi,esi
 mov    rdx,r14
-call   22630 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+call   28d40 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
 mov    r11,QWORD PTR [rsp+0x38]
 mov    rdi,rbx
 mov    rbx,r14
 mov    r14,QWORD PTR [rsp+0x48]
 mov    QWORD PTR [r11+0x40],0x0
 cmp    rbx,QWORD PTR [r11+0x30]
-jbe    1df78 <front_screen::variants::v::front::<4>+0x98>
+jbe    21db8 <front_screen::variants::v::front::<4>+0x98>
 lea    rax,[r11+0x30]
 mov    ecx,0x8
 mov    r8d,0x8
@@ -784,7 +784,7 @@ mov    rbx,rdi
 mov    rdi,rax
 xor    esi,esi
 mov    rdx,r14
-call   22630 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+call   28d40 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
 mov    r11,QWORD PTR [rsp+0x38]
 mov    rdi,rbx
 mov    rbx,r14
@@ -792,18 +792,18 @@ mov    r14,QWORD PTR [rsp+0x48]
 mov    r13,QWORD PTR [r11+0x20]
 mov    r8,QWORD PTR [r11+0x38]
 test   r15,r15
-jne    1df85 <front_screen::variants::v::front::<4>+0xa5>
-jmp    1dff8 <front_screen::variants::v::front::<4>+0x118>
+jne    21dc5 <front_screen::variants::v::front::<4>+0xa5>
+jmp    21e38 <front_screen::variants::v::front::<4>+0x118>
 mov    ecx,0x2
 mov    r8d,0x2
 mov    rdi,r11
 xor    esi,esi
 vzeroupper
-call   22630 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
+call   28d40 <<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>>
 mov    r11,QWORD PTR [rsp+0x38]
 mov    r13,QWORD PTR [r11+0x20]
 mov    rcx,QWORD PTR [r11+0x38]
-jmp    1e28b <front_screen::variants::v::front::<4>+0x3ab>
+jmp    220cb <front_screen::variants::v::front::<4>+0x3ab>
 int3
 int3
 int3

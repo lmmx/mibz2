@@ -7,7 +7,8 @@ syms=$(nm -C "$bin")
 dis=$(objdump -d --no-show-raw-insn -M intel -C "$bin")
 printf 'arm\tsymbol\tinsns\tframe\trsp_refs\tcalls\tvpshufb\tindexed_vpshufb\n'
 for pair in "A:front_screen::a::front_avx2_u8" "V0:front_screen::variants::v::front::<0>" \
-  "V1:front_screen::variants::v::front::<1>" "V2:front_screen::variants::v::front::<2>" \
+  "V1:front_screen::variants::v::front::<1>" "V1f:front_screen::variants::v::front::<512>" \
+  "V5:front_screen::variants::v5::front" "V5w:front_screen::variants::v5w::front" "V2:front_screen::variants::v::front::<2>" \
   "V3:front_screen::variants::v::front::<4>" "V3b:front_screen::variants::v::front::<8>" \
   "V4:front_screen::variants::v::front::<16>" "V12:front_screen::variants::v::front::<3>" \
   "V13:front_screen::variants::v::front::<5>" "V123:front_screen::variants::v::front::<7>" \
@@ -23,5 +24,5 @@ for pair in "A:front_screen::a::front_avx2_u8" "V0:front_screen::variants::v::fr
   frame=$(grep -oE 'sub +rsp,0x[0-9a-f]+' "$f" | head -1 | grep -oE '0x[0-9a-f]+' || echo 0)
   printf '%s\t%s\t%s\t%d\t%s\t%s\t%s\t%s\n' "$arm" "$sym" "$insns" "$((frame))" \
     "$(grep -c 'rsp' "$f")" "$(grep -c 'call' "$f")" "$(grep -c 'vpshufb' "$f")" \
-    "$(grep -cE 'vpshufb.*\[[a-z0-9]+\+[a-z0-9]+\*?[0-9]*' "$f")"
+    "$(grep -cE 'vpshufb.*\[[a-z0-9]+\+[a-z][a-z0-9]*(\*[0-9])?([+-]0x[0-9a-f]+)?\]' "$f")"
 done
