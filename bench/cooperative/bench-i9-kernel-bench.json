@@ -1,0 +1,77 @@
+{
+  "schema": 2,
+  "purpose": "mechanism",
+  "investigation": "i9-kernel-bench",
+  "investigation_budget_seconds": 7200,
+  "roles": {
+    "candidate": "d06cfb99a13c491d66232118abfe3638ce2a3734",
+    "baseline": "6282379f327a7ef7aba7373d58b919c8e4dd9eaa"
+  },
+  "question": "Do the VM copied-kernel wins on Open Narrow elimination (A, B, V1, V3, V6 from research/elimination-chain) and hot-loop-chain-spelling keepers (P6, P7 vs P0; T5 vs T0 from master) transfer to the i9-10900K in both default and jcc32 builds, and what do per-variant hardware counters (cycles, instructions, IPC, Top-Down L1) show on the i9?",
+  "decision_rule": "Validation batch for bench-i9-kernel-bench (research tooling only; no production acceptance verdict). Every variant must pass byte/state exactness on all 233 Open Wikidata blocks in both builds before timing. A variant confirms on i9 if its paired median ratio vs the verbatim baseline is <= 0.90 in both default and jcc32 builds and its cycles ratio tracks the wall gain; report all i9 medians and HW counters against the VM screen numbers.",
+  "batches": 1,
+  "rounds_per_batch": 15,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 600,
+  "kernel_bench": {
+    "builds": [
+      "default",
+      "jcc32"
+    ],
+    "corpus": {
+      "path": "corpora/wikidata.bz2",
+      "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "expected_open_blocks": 233,
+    "counters": {
+      "enabled": true,
+      "reps": 3,
+      "inner_rounds": 5,
+      "pin_cpu": true
+    },
+    "targets": [
+      {
+        "id": "elim-chain",
+        "branch": "research/elimination-chain",
+        "pin": "d06cfb99a13c491d66232118abfe3638ce2a3734",
+        "crate": "research/explorations/elimination-chain/elim-screen",
+        "kind": "elim-screen",
+        "baseline": "A",
+        "variants": [
+          "A",
+          "B",
+          "V1",
+          "V3",
+          "V6"
+        ]
+      },
+      {
+        "id": "spell-chain",
+        "branch": "master",
+        "pin": "6282379f327a7ef7aba7373d58b919c8e4dd9eaa",
+        "crate": "research/explorations/hot-loop-chain-spelling/spell-screen",
+        "kind": "spell-screen",
+        "tracks": [
+          {
+            "id": "P",
+            "baseline": "P0",
+            "variants": [
+              "P0",
+              "P6",
+              "P7"
+            ]
+          },
+          {
+            "id": "T",
+            "baseline": "T0",
+            "variants": [
+              "T0",
+              "T5"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
