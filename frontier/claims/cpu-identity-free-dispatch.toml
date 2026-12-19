@@ -7,9 +7,7 @@ priority = 1
 status = "open"
 owned_paths = ["src/parallel.rs", "src/read.rs", "src/lib.rs", "tests/service_default.rs", "tests/recalibrate_arms.rs", "tests/cpu_identity.rs", "examples/svc_target.rs", "docs/team/PERFORMANCE-POLICY.md"]
 mechanisms = ["cpu-identity-free-dispatch"]
-needs_louis = """
-Rule 2 of bench-general-dispatch-i9 (frozen; any i9 loss reported before merging): three confirmed losses against master, all whole-output Wikidata x4 on the older route, which at these placements makes master's own decision: 4 cores 8 threads 1.0238 [1.0161, 1.0316]; 6 cores 6 threads 1.0405 [1.0160, 1.0656]; 6 cores 12 threads 1.0270 [1.0067, 1.0476]. No other cell loses (frontier/deltas/2026-12-19-cpu-identity-free-dispatch-2.md). Likely cause is the bench harness: the pin's ab reads the .concat x4 (member reads copied into a growing Vec, timed) where master's ab reads a materialised single file; whole x4 older carries +37-45 MB RSS over master in every cell, x1 and stream none. Decision: (a) RECOMMENDED: accept these as harness cost and let #3714 merge once 44366a1e (DIRECT_FROM_CORES 8 by rule 1) has its independent review and CI; or (b) require a symmetric confirmation first (both arms reading the same materialised x4 at 4/6/8 cores, about 30 min of i9). The identity check is not restored either way.
-"""
+needs_louis = ""
 question = """
 Owner direction, 17 and 18 December 2026 (docs/journal/decisions.md; speedup swarm, item 3; production-track). Replace the CPU-model-name check in `src/parallel.rs` (and every other production decision in `src/`) with dispatch from measured general properties (core count, SMT/affinity topology, cache sizes, instruction sets, CPU quota, or a calibrated probe). No production decision in `src/` may read or match CPU vendor, family, model or name (`/proc/cpuinfo`, CPUID brand strings, SKU names). The i9 must not be disguised as an exact cores-plus-cache match. A test (`tests/cpu_identity.rs`) must fail if CPU identity returns.
 
