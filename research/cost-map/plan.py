@@ -1291,9 +1291,6 @@ def main() -> None:
     elif args.cmd == "atlas-rank":
         cmd_atlas_rank(planner, args)
     elif args.cmd == "predict":
-        if args.extra_op:
-            # Passed through args to cmd_predict via extra_ops_x1
-            pass
         cmd_predict(planner, args)
 
 

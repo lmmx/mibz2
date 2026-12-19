@@ -2,7 +2,7 @@
 """Step 4 candidate pricing & break-even analyzer.
 Reads the 233-block counts & cache-miss rates produced by atlas-search-harness
 (relabel-233.tsv, limit-sweep-233.tsv, wordcap-233.tsv, hotbyte-fold-233.tsv)
-and prices every candidate on i9-10900K (1T and 10T stream) using prices_i9.json,
+and prices every candidate on i9-10900K (1T and 10T stream) using i9-prices.json,
 computing exact break-even operation prices and net margins against production Open.
 """
 from __future__ import annotations

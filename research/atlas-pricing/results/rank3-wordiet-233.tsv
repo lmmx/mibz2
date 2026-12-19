@@ -1,4 +1,4 @@
-policy	m	strips	steps	puts	put_bytes	bands	bands_long	long_spells	l1_miss_8l	l2_miss_8l	vm_a6a_ms	vm_a6b_ms	vm_wire_ms	exact_ok
+policy	m	strips	steps	puts	spelling_bytes	bands	long_codes	long_spells	l1_miss_8l	l2_miss_8l	vm_a6a_ms	vm_a6b_ms	vm_wire_ms	exact_ok
 baseline_L16	26567581	755021	2668970	1647746	10125582	827858	64314	1708133	0.870533	0.320073	274.26	136.31	28.52	233
 ref_L12	24023630	931753	3255677	2066033	13632820	969950	79342	1624738	0.857256	0.282716	271.02	168.92	30.83	233
 ref_L8	20390399	1285937	4373604	2867380	20659016	1239982	104056	1472420	0.837225	0.228119	267.68	225.05	34.58	233

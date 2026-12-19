@@ -223,9 +223,9 @@ struct PolicyTotals {
     strips: u64,
     steps: u64,
     puts: u64,
-    put_bytes: u64,
+    spelling_bytes: u64,
     bands: u64,
-    bands_long: u64,
+    long_codes: u64,
     long_spells: u64,
     l1_miss: u64,
     l2_miss: u64,
@@ -301,16 +301,16 @@ where
         let (m1, m2) = sim_8lane_cache(&next_buf, f.mark, &mut l1, &mut l2);
         let strips: u64 = f.thick.iter().map(|&x| u64::from(x)).sum();
         let bands = core.bands.len() as u64;
-        let bands_long = core.lens.iter().skip(256).filter(|&&l| l == LONG).count() as u64;
-        let put_bytes = core.spelling.len() as u64;
+        let long_codes = core.lens.iter().skip(256).filter(|&&l| l == LONG).count() as u64;
+        let spelling_bytes = core.spelling.len() as u64;
 
         tot.m += m as u64;
         tot.strips += strips;
         tot.steps += steps;
         tot.puts += puts;
-        tot.put_bytes += put_bytes;
+        tot.spelling_bytes += spelling_bytes;
         tot.bands += bands;
-        tot.bands_long += bands_long;
+        tot.long_codes += long_codes;
         tot.long_spells += long_visits;
         tot.l1_miss += m1;
         tot.l2_miss += m2;
@@ -689,7 +689,7 @@ fn main() {
     let mut f_wiet = File::create(format!("{out_dir}/rank3-wordiet-233.tsv")).unwrap();
     writeln!(
         f_wiet,
-        "policy\tm\tstrips\tsteps\tputs\tput_bytes\tbands\tbands_long\tlong_spells\tl1_miss_8l\tl2_miss_8l\tvm_a6a_ms\tvm_a6b_ms\tvm_wire_ms\texact_ok"
+        "policy\tm\tstrips\tsteps\tputs\tspelling_bytes\tbands\tlong_codes\tlong_spells\tl1_miss_8l\tl2_miss_8l\tvm_a6a_ms\tvm_a6b_ms\tvm_wire_ms\texact_ok"
     )
     .unwrap();
 
@@ -745,9 +745,9 @@ fn main() {
             t.strips,
             t.steps,
             t.puts,
-            t.put_bytes,
+            t.spelling_bytes,
             t.bands,
-            t.bands_long,
+            t.long_codes,
             t.long_spells,
             l1r,
             l2r,
@@ -883,7 +883,7 @@ fn main() {
         writeln!(
             f_wiet,
             "{nm}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.6}\t{:.6}\t{:.2}\t{:.2}\t{:.2}\t{}",
-            t.m, t.strips, t.steps, t.puts, t.put_bytes, t.bands, t.bands_long, t.long_spells,
+            t.m, t.strips, t.steps, t.puts, t.spelling_bytes, t.bands, t.long_codes, t.long_spells,
             l1r, l2r, t.a6a_ns as f64 / 1e6, t.a6b_ns as f64 / 1e6, t.wire_ns as f64 / 1e6, t.exact_ok
         ).unwrap();
     }
@@ -907,7 +907,7 @@ fn main() {
         writeln!(
             f_wiet,
             "{nm}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.6}\t{:.6}\t{:.2}\t{:.2}\t{:.2}\t{}",
-            t.m, t.strips, t.steps, t.puts, t.put_bytes, t.bands, t.bands_long, t.long_spells,
+            t.m, t.strips, t.steps, t.puts, t.spelling_bytes, t.bands, t.long_codes, t.long_spells,
             l1r, l2r, t.a6a_ns as f64 / 1e6, t.a6b_ns as f64 / 1e6, t.wire_ns as f64 / 1e6, t.exact_ok
         ).unwrap();
     }

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Step 3 retrospective: reprice existing atlas products (13 prebuilt consumers) and
-constructor receipts (11 online constructors / sweeps) on paper using prices_i9.json,
+"""Step 3 retrospective: reprice existing atlas products (14 consumers incl. control) and
+constructor receipts (11 online constructors / sweeps) on paper using i9-prices.json,
 compare against measured physical i9 and VM outcomes, and diagnose every disagreement.
 """
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 
@@ -19,6 +20,51 @@ PLANNER = CostPlanner(build="default")
 PRICES = PLANNER.atlas_primitives
 P = lambda k, m="ns_1t": PRICES[k][m]
 
+
+def _compute_prod_open_1t() -> tuple[dict[str, float], dict[str, float]]:
+    """Compute exact 233-block and 116-held-out-block prod Open 1T paper C0/E0 from i9-prices.json."""
+    blocks = []
+    with (ROOT / "research/cost-map/results/block-costs.tsv").open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["is_open"] == "1":
+                blocks.append({k: float(v) for k, v in r.items()})
+    fp = {}
+    with (ROOT / "research/distillate/results/footprint-233.tsv").open() as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if r["stage"] == "chase":
+                fp[int(r["block"])] = (float(r["miss@32KiB"]), float(r["miss@256KiB"]))
+    mtf_all = sum(b["mtf_runs"] for b in blocks)
+    thin_all = 14_386_587.0
+
+    def eval_subset(sub: list[dict[str, float]]) -> dict[str, float]:
+        S = lambda k: sum(b[k] for b in sub)
+        m = S("m")
+        n = S("n")
+        l3 = sum(b["m"] * fp[int(b["block"])][1] for b in sub)
+        l2 = sum(b["m"] * (fp[int(b["block"])][0] - fp[int(b["block"])][1]) for b in sub)
+        l1 = m - l2 - l3
+        thin = thin_all * (S("mtf_runs") / mtf_all)
+        a6a = (thin * P("pass1_thin_run") + S("strips") * P("pass1_thick_strip") + n * P("pass1_out_zero_byte")) / 1e6
+        a6b = (
+            S("strips") * P("elim_construct_strip")
+            + S("steps") * P("elim_step_l2_prod")
+            + S("puts") * P("put_inline_le16")
+            + S("put_bytes") * P("put_byte")
+            + S("bands") * P("elim_seal_band")
+            + S("bands_long") * P("elim_seal_long_band")
+        ) / 1e6
+        wire = (m * P("wire_row") + S("bands") * P("wire_band")) / 1e6
+        chase = (l1 * P("rand_hop_mlp_open_l1") + l2 * P("rand_hop_mlp_open_l2") + l3 * P("rand_hop_mlp_open_l3")) / 1e6
+        spell = (m * P("word_copy_le16") + S("long_spells") * P("word_copy_long_exit")) / 1e6
+        c0 = a6a + a6b + wire
+        e0 = chase + spell
+        return {"C0": round(c0, 2), "E0": round(e0, 2), "C0_plus_E0": round(c0 + e0, 2), "chase": round(chase, 2), "spell": round(spell, 2)}
+
+    return eval_subset(blocks), eval_subset(blocks[117:])
+
+
+BASE_233, BASE_116 = _compute_prod_open_1t()
+
 # Matched Haswell-2vCPU-VM -> i9-10900K conversion factor from identical 116 held-out blocks:
 #   ctrl_open_fwd_4lane C: i9 58.81 ms / quiet-Haswell 141.1 ms = 0.417x
 #   ctrl_open_fwd_4lane E: i9 53.24 ms / quiet-Haswell 112.0 ms = 0.475x (overall C+E: 112.06 / 257.7 = 0.435x)
@@ -32,7 +78,7 @@ def price_products():
     n = 104_398_845.0
     print("=" * 110)
     print("RETROSPECTIVE PART A: ATLAS PRODUCTS (PREBUILT CONSUMERS, 116 HELD-OUT WIKIDATA BLOCKS, n = 104.40 MB)")
-    print("Current production Open 1T paper baseline (116 blks): C0 = 42.48 ms, E0 = 36.76 ms, C0+E0 = 79.24 ms")
+    print(f"Current production Open 1T paper baseline (116 blks): C0 = {BASE_116['C0']:.2f} ms, E0 = {BASE_116['E0']:.2f} ms, C0+E0 = {BASE_116['C0_plus_E0']:.2f} ms")
     print("=" * 110)
 
     # Helper: warm 1-lane consumer model for sparse-anchor return maps:
@@ -55,7 +101,7 @@ def price_products():
     products = [
         # Production Open (current Narrow 8-lane) for reference
         ("prod_open_narrow_8l", 13_525_480, 466.0, 49.0, 8, 16, 0.0, None, None, None,
-         "Calibrated prod Open 116-blk E0 = 36.76 ms (chase 17.01 + spell 19.75)"),
+         f"Calibrated prod Open 116-blk E0 = {BASE_116['E0']:.2f} ms (chase {BASE_116['chase']:.2f} + spell {BASE_116['spell']:.2f})"),
         # Historical catalog targets (116 held-out blocks)
         ("f1a (inl16, 1L)", 4_534_061, 156.0, 115.0, 1, 16, 0.35, None, 40.10, None,
          "Words <=16B; edges 156 KiB + dict 115 KiB = 271 KiB straddles 256 KiB L2"),
@@ -74,7 +120,7 @@ def price_products():
         ("top-3gram-flat-c16-1l", 2_832_044, 98.0, 212.0, 1, 16, 0.35, None, 24.77, 38.78,
          "Branchless 16B chunk loop, 8B packed spans, 310 KiB/blk"),
         ("top-3gram-flat-c32-1l", 2_832_044, 98.0, 212.0, 1, 32, 0.15, 11.14, 21.10, 35.24,
-         "DIRECT i9 MEAS (v4d E=11.14 nat / 11.50 base ms)! Paper matches i9 within 3%"),
+         "DIRECT i9 MEAS (v4d E=11.14 nat / 11.50 base ms)! Paper matches i9 within 9%"),
         ("top-3gram-direct64-c32", 2_832_044, 195.0, 182.0, 1, 32, -0.50, None, 21.14, 45.59,
          "2 hops/vis (no span table) ties warm, LOSES COLD (+10.4 ms) from 2x cold edge bytes"),
         ("top-3gram-csr32-c32", 2_832_044, 98.0, 198.0, 1, 32, 0.45, None, 23.35, 37.51,
@@ -88,14 +134,14 @@ def price_products():
     print(f"{'Product':23s} | {'Visits':>9s} | {'Rep KiB':>7s} | {'Paper E':>8s} | {'i9 Meas':>8s} | {'VM*0.43':>8s} | {'Cmax_i9':>8s} | {'Match / Diagnosis'}")
     print("-" * 110)
 
-    # Current prod Open 116-blk baseline: C0 + E0 = 79.24 ms (1T paper), required saving g = 2% of total 1T decode (~2.7 ms on 116 blks)
-    c0_plus_e0 = 79.24
+    # Current prod Open 116-blk baseline: C0 + E0 from BASE_116 (1T paper), required saving g = 2% of total 1T decode (~2.7 ms on 116 blks)
+    c0_plus_e0 = BASE_116["C0_plus_E0"]
     g_req = 2.70  # ~2% of 135 ms 1T 116-block decode
 
     rows_out = []
     for name, vis, ekib, dkib, lanes, chb, extra_ns, meas_i9, meas_vm_w, meas_vm_c, note in products:
         if name == "prod_open_narrow_8l":
-            paper_e = 36.76
+            paper_e = BASE_116["E0"]
         else:
             # Hop cost on edge table (L2-resident for <= 160 KiB)
             h_edge = hop_ns_1lane(ekib)
@@ -155,7 +201,7 @@ def price_constructors():
     """Reprice existing atlas constructor receipts on paper (116 held-out blocks unless noted)."""
     print("\n" + "=" * 110)
     print("RETROSPECTIVE PART B: ATLAS CONSTRUCTOR RECEIPTS (116 HELD-OUT BLOCKS, n = 104.40 MB; 233 BLOCKS WHERE NOTED)")
-    print("Current prod Open 116-blk i9 1T paper baseline: C0 = 42.48 ms, E0 = 36.76 ms, C0+E0 = 79.24 ms (Cmax for top-3gram ~ 65 ms)")
+    print(f"Current prod Open 116-blk i9 1T paper baseline: C0 = {BASE_116['C0']:.2f} ms, E0 = {BASE_116['E0']:.2f} ms, C0+E0 = {BASE_116['C0_plus_E0']:.2f} ms (Cmax for top-3gram ~ 65 ms)")
     print("=" * 110)
 
     # 116 held-out block counts
@@ -164,7 +210,7 @@ def price_constructors():
     steps_open = 1_369_711.0
     runs_116 = 7_509_132.0  # initial_nodes / maximal L-runs on 116 held-out blocks (from census4d)
     bands_open = 424_000.0
-    c0_prod = 42.48  # 116 blocks prod Open C
+    c0_prod = BASE_116["C0"]  # 116 blocks prod Open C
 
     # Each entry: (name, target, paper_C_ms, paper_E_ms, meas_i9_C_ms, meas_vm_C_ms, meas_vm_CE_over_ctrl4, breakdown, diagnosis)
     ctors = []
@@ -271,14 +317,14 @@ def price_constructors():
         if "233b" in name:
             rel = f"X={pc/max(-pe,1e-6):.2f}x" if pe < 0 else f"{pc/23.37:.2f}x B"
         else:
-            rel = f"{(pc+pe)/79.24:.2f}x prod"
+            rel = f"{(pc+pe)/BASE_116['C0_plus_E0']:.2f}x prod"
         print(f"{name:25s} | {pc:6.2f}ms | {pc+pe:7.2f}ms | {i9_s:>9s} | {vm_s:>9s} | {rel:>10s} | {diag[:65]}")
 
     # Write structured summary JSON
     out = {
         "vm_to_i9_scale": VM_TO_I9,
-        "prod_open_116_paper_i9_1t_ms": {"C0": 42.48, "E0": 36.76, "C0_plus_E0": 79.24},
-        "prod_open_233_paper_i9_1t_ms": {"C0": 83.73, "E0": 71.78, "C0_plus_E0": 155.51},
+        "prod_open_116_paper_i9_1t_ms": {k: BASE_116[k] for k in ("C0", "E0", "C0_plus_E0")},
+        "prod_open_233_paper_i9_1t_ms": {k: BASE_233[k] for k in ("C0", "E0", "C0_plus_E0")},
         "disagreements_diagnosed": [
             {
                 "case": "top-3gram-edge-4lane vs 1lane",

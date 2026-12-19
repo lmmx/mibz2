@@ -174,7 +174,7 @@ def main() -> None:
         ("Hist:top3gram-v4d (i9 meas)", 2_832_044, 236.21, 11.14),
         ("Hist:BandBipartite-v9 (nat)", 11_030_000, 104.33, 35.50),
         ("Hist:wf1-wavefront (i9 nat)", 2_832_044, 221.45, 13.04),
-        ("Hist:top3gram-Cmax-oracle",   2_832_044,  64.44, 11.14),
+        ("Hist:top3gram-Cmax-oracle",   2_832_044,  64.85, 11.14),
     ]
     for nm, m116, c116, e116 in hist_items:
         candidates.append({

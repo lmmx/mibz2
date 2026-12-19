@@ -2,13 +2,13 @@
   "vm_to_i9_scale": 0.43,
   "prod_open_116_paper_i9_1t_ms": {
     "C0": 42.48,
-    "E0": 36.76,
-    "C0_plus_E0": 79.24
+    "E0": 37.17,
+    "C0_plus_E0": 79.65
   },
   "prod_open_233_paper_i9_1t_ms": {
     "C0": 83.73,
-    "E0": 71.78,
-    "C0_plus_E0": 155.51
+    "E0": 72.58,
+    "C0_plus_E0": 156.31
   },
   "disagreements_diagnosed": [
     {
