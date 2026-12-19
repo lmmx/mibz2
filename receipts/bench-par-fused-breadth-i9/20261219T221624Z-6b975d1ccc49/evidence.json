@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-par-fused-breadth-i9/20261219T221624Z-6b975d1ccc49",
+ "bundle": "par-fused-breadth-i9/run-20261219T221629Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "fee76d7b167bb31f2eaeb5a6ab2081e103ccb0a6",
+ "head": "",
+ "outcome": "VERDICT=PROMOTE_SCOPED(6c_6t,all_8t,all_10t) hard_ok=True builds=default,jcc32",
+ "repo": "lmmx/mibz2",
+ "run": "par-fused-breadth-i9/run-20261219T221629Z",
+ "schema": 1,
+ "sha256": "83632eaa6f6a3805409633537c7a64c02302c5bc817b59b3335c1e5579298080",
+ "size": 100448
+}
