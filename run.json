@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fb276b313ff3ebf4",
   "custody_deadline": "2026-12-19T12:27:23Z",
   "mode": "swarm",
-  "reason": "11:04Z sweep: peer 1 archived (#3703 integrated ae21c76e, handoff #3716 merged; hold released; unpushed_work false). Remaining: peer 5 idle awaiting own PR #3722 with hold; peers 2, 3, 4 running. native archives=3; verified terminal retirements=3; outstanding custody=4",
+  "reason": "11:10Z sweep: peer 3 archived (stage-counters-i9 readback #3718 merged 6282379f; hold released; unpushed_work false). Remaining: peer 5 idle on own PR #3722 (mtf-front) with hold; peer 4 huffman PR #3723 CI; peer 2 pass1 writing. native archives=4; verified terminal retirements=4; outstanding custody=3",
   "requested": 7,
   "started": 7,
   "started_at": "2026-12-19T10:27:23Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-19T11:04:40Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-19T11:11:01Z"
 }
