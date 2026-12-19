@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-v6-in-context-i9/20261219T180702Z-65c6354c7317",
+ "branch": "claude/determined-turing-y6c1ve",
+ "eta": "2026-12-19T21:07:02Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 10800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-v6-in-context-i9-20261219T180652Z.log",
+ "overdue_at": "2026-12-20T00:07:02Z",
+ "overrun_factor": 2,
+ "pin": "65c6354c7317c8170c40306a6439dc8e992c4582",
+ "recipe": "bench-v6-in-context-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-19T18:07:02Z"
+}
