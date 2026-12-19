@@ -1,7 +1,7 @@
 claim: cpu-identity-free-dispatch
 by: claude-code
 outcome: partial
-evidence: PR #3714 (head carries #3635's commits merged onto master d9b58c32 at b0622379); registration corrected before data at 1fba9400 / 86df28b4 (research/composition-probes/general-dispatch-i9/README.md, bench/cooperative/bench-general-dispatch-i9.json); #3635 superseded, still open (closing it was refused to this session; anyone with that authority may close it, its branch stays at 0053fdb9)
+evidence: PR #3714 (head carries #3635's commits merged onto master d9b58c32 at b0622379); registration corrected before data at 1fba9400 / 86df28b4 (research/composition-probes/general-dispatch-i9/README.md, bench/cooperative/bench-general-dispatch-i9.json); #3635 closed as superseded (comment 7864881471; its branch stays at 0053fdb9)
 
 **What was asked:** reconcile #3635 (identity-free dispatch) with master, fix its `rust` and `ab-recipe-validation` failures, get the i9 registration and the PERFORMANCE-POLICY amendment reviewed, verify no i9 regression and integrate.
 **What I found:**
