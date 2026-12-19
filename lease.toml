@@ -1,0 +1,10 @@
+id = "hot-loop-chain-pass1"
+holder = "claude-code"
+instance = "bf05d198b8081ec7"
+session = "156964a6d786"
+claimed_at = "2026-12-19T10:32:23+00:00"
+expires = "2026-12-19T18:32:23+00:00"
+owned_paths = ["research/explorations/hot-loop-chain-pass1/"]
+mechanisms = ["hot-loop-chain-pass1"]
+base = "a3dff72abe127c436fc76ea98800d30b4261ccb4"
+released = false
