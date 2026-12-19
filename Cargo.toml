@@ -183,6 +183,26 @@ ideal-parts = [
   "ideal-mtf",
   "ideal-rle1",
 ]
+# Research only (claim big-leap): hot-loop keeper composition and cross-stage prototypes.
+# Off by default; never on a production path.
+big-leap-elim = []
+big-leap-spell = []
+big-leap-settle-1t = []
+big-leap-compose = [
+  "big-leap-elim",
+  "big-leap-spell",
+  "big-leap-settle-1t",
+]
+big-leap-wire = []
+big-leap-chase10 = []
+big-leap-all = [
+  "big-leap-elim",
+  "big-leap-spell",
+  "big-leap-settle-1t",
+  "big-leap-wire",
+  "big-leap-chase10",
+]
+big-leap-capture = []
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source

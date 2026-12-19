@@ -1,0 +1,27 @@
+id = "big-leap"
+title = "Big-leap full-decode throughput session: cross-stage dependent-chain restructuring, hot-loop keeper composition, and two-block overlap toward 10 GB/s on Wikidata x4"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "long-context"]
+priority = 2
+status = "done"
+owned_paths = ["research/explorations/big-leap/"]
+mechanisms = ["big-leap"]
+needs_louis = ""
+question = """
+Owner direction, 19 December 2026 (big-leap session for full-decode throughput on Wikidata x4 on the i9, toward 10 GB/s).
+Using the i9 stage-counters readback (`bench-stage-counters-i9`, `6282379f`), `docs/journal/2026-12-19-elimination-chain.md`, and the hot-loop sweep (`#3719`–`#3724`), build and measure step-change attempts that remove or restructure dependent chains across stages:
+1. Compose every hot-loop keeper (`elimination-chain` V6, `hot-loop-chain-spelling` P6/T5) and calling-thread fused `spell_settle` (`stage-counters-i9` lead 1) in the real decoder behind cargo features to test whether gains add up or collide.
+2. Overlap two blocks' chains on one core where the i9 stage counters show idle issue slots (`chase_or_walk` at IPC 1.21–1.27, 55–60% Backend Bound; `huffman_scan` at IPC 1.92–2.00, 32–36% Backend Bound).
+3. Restructure `wiring` (IPC 1.02–1.65, 10–12.6% BrMiss%, 25–42% BadSpec) or `induction` so the next step's inputs are known earlier.
+Name the nearest `frontier/dead-ends.tsv` row and what is new before building each attempt. Prototype behind cargo features in the real decoder or in a copied-kernel harness, verify byte-exactness on all 233 Open Wikidata blocks and `text_x4`, screen with paired medians in default and JCC-32B builds on the VM, and confirm winners on the i9.
+"""
+why = """
+Small per-loop fixes have been swept (`#3719`–`#3723`: only elimination V6 and spelling P6/T5 survived). Reaching 10 GB/s on Wikidata x4 requires step changes across stages: composing the surviving hot-loop keepers, exploiting idle issue slots in backend-bound stages (`chase_or_walk`, `huffman_scan`), and breaking high-mispredict/high-stall chains in `wiring` and `induction`.
+"""
+stop_test = """
+Research session on branch `research/big-leap` (no unreviewed production `src/` merge under this claim). Every attempt is recorded in `research/explorations/big-leap/` with frozen contract, nearest dead-end check, byte-exactness on all 233 Open Wikidata blocks and `text_x4`, and paired medians in default and JCC-32B builds. A failed attempt invites a distinct rescue, not a retry. For any confirmed i9 win, register a production-track claim. Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+"""
+done_when = "`docs/journal/2026-12-19-big-leap.md` with each attempt, its dead-end check, exactness, default + JCC-32B paired medians and verdict; `research/explorations/big-leap/` with reproducible harnesses/feature code and raw results; `frontier/dead-ends.tsv` rows for measured kills; production-track claim for any confirmed i9 win; a delta."
+premises = ["docs/journal/2026-12-18-performance-interface-and-ideation.md", "docs/journal/2026-12-19-elimination-chain.md", "docs/journal/2026-12-19-hot-loop-chain-spelling.md", "docs/journal/2026-12-19-hot-loop-chain-settle-crc.md", "research/explorations/stage-counters-i9/readback/report-smt.md", "frontier/dead-ends.tsv"]
+links = ["docs/journal/2026-12-19-big-leap.md", "research/explorations/big-leap/README.md"]

@@ -1,0 +1,12 @@
+Loaded 233 Open blocks from /tmp/big-leap-blocks.bin
+Verified baseline: 233 blocks, 26567581 codes, 209697662 output bytes (pairs: 232)
+EXACTNESS PASS: all 6 arms 100% byte-exact on all 232 block pairs!
+
+=== Paired medians (15 interleaved rotated rounds, 233 blocks L2-cold cycling) ===
+arm                 med_ms     vs_A0           min-max
+A0_seq_8_t5         172.37    1.0000 [1.0000, 1.0000]
+V1_ovl_8_1p         193.28    1.1185 [1.0730, 1.1391]
+V2_ovl_8_2p         200.20    1.1544 [1.1188, 1.2199]
+V3_ovl_6_2p         216.05    1.2486 [1.2206, 1.3177]
+V4_seq_10_t5        167.73    0.9703 [0.9516, 1.0513]
+V5_seq_12_t5        172.99    1.0101 [0.9822, 1.0307]

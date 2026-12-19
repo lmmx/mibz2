@@ -140,7 +140,14 @@ impl Program {
                 };
                 let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
                 let raw = scratch.get(start..start + words * 2)?;
-                d += self.spell(raw, dst.get_mut(d..)?)?;
+                #[cfg(feature = "big-leap-spell")]
+                {
+                    d += self.spell_big_leap(raw, dst.get_mut(d..)?, k.avx2)?;
+                }
+                #[cfg(not(feature = "big-leap-spell"))]
+                {
+                    d += self.spell(raw, dst.get_mut(d..)?)?;
+                }
                 if d - at >= TILE {
                     sum = crc::update_with(sum, &dst[at..d], k);
                     at = d;
@@ -155,10 +162,24 @@ impl Program {
         (d == self.len).then_some(!sum)
     }
 
+    #[cfg(feature = "big-leap-spell")]
+    #[inline(always)]
+    fn spell_big_leap(&self, page: &[u8], dst: &mut [u8], avx2: bool) -> Option<usize> {
+        super::big_leap_spell::p6_spell_page_dispatch(
+            avx2,
+            &self.slots,
+            &self.widths,
+            &self.long,
+            page,
+            dst,
+        )
+    }
+
     // Each vector store can overshoot the *committed* prefix only within
     // its own output slice. LONG releases its true length, then the check
     // on the next vector store applies afresh. The final partial group
     // uses exact copies, including a count-only code of length zero.
+    #[cfg(any(test, not(feature = "big-leap-spell")))]
     #[inline(never)]
     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
         let mut low = [0u8; 32];

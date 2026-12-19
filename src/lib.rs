@@ -644,6 +644,73 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
+        #[cfg(feature = "big-leap-settle-1t")]
+        {
+            let direct = out.is_empty();
+            let target = if direct { &mut *out } else { &mut s.ll };
+            match s.inverse.invert_and_unrle_runs(
+                &s.runs,
+                n,
+                b.orig_ptr,
+                target,
+                &mut s.rle_runs,
+                k,
+            ) {
+                bwt::RunsInvertResult::FinishedCrc(computed) => {
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    #[cfg(any(test, feature = "trace"))]
+                    s.record_allocation(
+                        if s.inverse.took_cells() {
+                            trace::OutputRoute::Cells
+                        } else {
+                            trace::OutputRoute::Runs
+                        },
+                        n,
+                        b.max_len,
+                        k,
+                    );
+                    if computed != b.crc {
+                        if direct {
+                            out.clear();
+                        }
+                        return Err(ErrorKind::BlockCrc {
+                            stored: b.crc,
+                            computed,
+                        });
+                    }
+                    if !direct {
+                        out.extend_from_slice(&s.ll);
+                    }
+                    return Ok(computed);
+                }
+                bwt::RunsInvertResult::Inverted => {
+                    if direct {
+                        std::mem::swap(&mut s.ll, out);
+                        out.clear();
+                    }
+                    #[cfg(feature = "trace")]
+                    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+                    #[cfg(any(test, feature = "trace"))]
+                    s.record_allocation(
+                        if s.inverse.took_cells() {
+                            trace::OutputRoute::Cells
+                        } else {
+                            trace::OutputRoute::Runs
+                        },
+                        n,
+                        b.max_len,
+                        k,
+                    );
+                    return finish(&s.ll, b.crc, k, out);
+                }
+                bwt::RunsInvertResult::NotHandled => {
+                    if direct {
+                        out.clear();
+                    }
+                }
+            }
+        }
         let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);

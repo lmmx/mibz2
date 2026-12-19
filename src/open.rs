@@ -2558,6 +2558,8 @@ mod lanes;
 #[cfg(feature = "out-scratch-flat")]
 pub mod out_tail_tour;
 mod outq;
+#[cfg(feature = "big-leap-wire")]
+mod outq_avx2;
 
 #[cfg(test)]
 mod checks;

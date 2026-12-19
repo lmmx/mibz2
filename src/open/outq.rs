@@ -1051,6 +1051,8 @@ pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
     in_out: u32,
     a: usize,
     st: CursorState<'a>,
+    #[cfg(feature = "big-leap-wire")]
+    avx2: bool,
 }
 
 /// Shipped reader (`CHUNK` usable ranks per `2 * STRIDE` byte chunk)
@@ -1067,6 +1069,17 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
             in_out: heads.in_out,
             a,
             st: cursor_init::<C, STRIDE>(out, spill, heads, a),
+            #[cfg(feature = "big-leap-wire")]
+            avx2: {
+                #[cfg(target_arch = "x86_64")]
+                {
+                    std::is_x86_feature_detected!("avx2")
+                }
+                #[cfg(not(target_arch = "x86_64"))]
+                {
+                    false
+                }
+            },
         }
     }
 
@@ -1075,6 +1088,17 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
     pub(super) fn wire(&mut self, dst: &mut [u32], pack: u32) {
         let bytes_need = dst.len() * 2;
         if bytes_need <= self.st.cur.len() {
+            #[cfg(feature = "big-leap-wire")]
+            if self.avx2
+                && super::outq_avx2::try_fill_fwd_short_avx2(
+                    dst,
+                    self.st.cur,
+                    pack | (self.st.epoch << 16),
+                )
+            {
+                self.st.cur = &self.st.cur[bytes_need..];
+                return;
+            }
             let (src, rest) = self.st.cur.split_at(bytes_need);
             self.st.cur = rest;
             fill_fwd_overlap(dst, src, pack | (self.st.epoch << 16));

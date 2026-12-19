@@ -11,6 +11,9 @@ use crate::Kernels;
 use super::{long_word, INLINE, LONG};
 
 const N: usize = 96;
+#[cfg(feature = "big-leap-chase10")]
+const LANES: usize = 10;
+#[cfg(not(feature = "big-leap-chase10"))]
 const LANES: usize = 8;
 const QUANTUM: usize = 32;
 /// Exactly eight quanta, so a quantum never straddles a page
@@ -413,6 +416,45 @@ impl Arena {
         self.chase_pages(links, root, bits, stop, n, max_pages, out)
     }
 
+    #[cfg(feature = "big-leap-capture")]
+    #[allow(clippy::too_many_arguments)]
+    fn capture_block(
+        links: &[u32],
+        root: u32,
+        bits: u32,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        n: usize,
+    ) {
+        if let Ok(path) = std::env::var("MIBZ2_BIG_LEAP_CAPTURE") {
+            use std::io::Write;
+            static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+            let _guard = LOCK.lock().unwrap();
+            let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+            if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+                let mut hdr = Vec::with_capacity(52);
+                hdr.extend_from_slice(&(links.len() as u64).to_le_bytes());
+                hdr.extend_from_slice(&root.to_le_bytes());
+                hdr.extend_from_slice(&bits.to_le_bytes());
+                hdr.extend_from_slice(&stop.to_le_bytes());
+                hdr.extend_from_slice(&(n as u64).to_le_bytes());
+                hdr.extend_from_slice(&(slots.len() as u64).to_le_bytes());
+                hdr.extend_from_slice(&(widths.len() as u64).to_le_bytes());
+                hdr.extend_from_slice(&(long.len() as u64).to_le_bytes());
+                let _ = f.write_all(&hdr);
+                for &x in links.iter() {
+                    let _ = f.write_all(&x.to_le_bytes());
+                }
+                for s in slots.iter() {
+                    let _ = f.write_all(s);
+                }
+                let _ = f.write_all(widths);
+                let _ = f.write_all(long);
+            }
+        }
+    }
+
     /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
     /// `out`, indexed backwards from `n`. `links` is restored before returning.
     ///
@@ -480,6 +522,8 @@ impl Arena {
         n: usize,
         out: &mut Vec<u8>,
     ) -> bool {
+        #[cfg(feature = "big-leap-capture")]
+        Self::capture_block(links, root, bits, slots, widths, long, n);
         let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
             self.phase1_setup(links, root, bits, slots, widths, n, out)
         else {
@@ -516,6 +560,8 @@ impl Arena {
         rle_runs: &mut Vec<Run>,
         k: Kernels,
     ) -> SettleOutcome {
+        #[cfg(feature = "big-leap-capture")]
+        Self::capture_block(links, root, bits, slots, widths, long, n);
         let Some((path, num_pages, seg_head, seg_tail, seg_tail_len)) =
             self.phase1_setup(links, root, bits, slots, widths, n, out)
         else {
@@ -645,64 +691,132 @@ impl Arena {
                         out,
                     );
                 }
-                let mut wi = 0usize;
-                while wi < cnt {
-                    let hit = {
+                #[cfg(feature = "big-leap-spell")]
+                {
+                    #[cfg(target_arch = "x86_64")]
+                    let avx2 = std::is_x86_feature_detected!("avx2");
+                    #[cfg(not(target_arch = "x86_64"))]
+                    let avx2 = false;
+                    let (nd, consumed) = {
                         let (head, tail) = out.split_at_mut(safe_top);
                         let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
-                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
-                        // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                        // SAFETY: `d + cnt * INLINE <= safe_top == head.len()`, `head` and `tail`
+                        // are disjoint, every code in `page_bytes` is `< widths.len() == slots.len()`,
+                        // and every LONG word lies in `long`.
                         unsafe {
-                            spell_codes_until_long(
-                                page_bytes,
-                                wi,
-                                cnt,
+                            big_leap_spell::t5_spell_page(
+                                avx2,
+                                page_bytes.as_ptr(),
+                                page_bytes.len(),
                                 head.as_mut_ptr(),
                                 d,
-                                slots,
-                                widths,
+                                safe_top,
+                                n,
+                                slots.as_ptr(),
+                                widths.as_ptr(),
+                                long.as_ptr(),
                             )
                         }
                     };
-                    match hit {
-                        ChunkHit::Done(new_d) => {
-                            d = new_d;
-                            break;
+                    if consumed == cnt * 2 {
+                        d = nd;
+                    } else {
+                        let lwi = consumed / 2;
+                        let w = usize::from(u16::from_le_bytes([
+                            out[base + consumed],
+                            out[base + consumed + 1],
+                        ]));
+                        let value = long_word(&slots[w], long);
+                        let end = nd + value.len();
+                        if end > n {
+                            out[nd..n].copy_from_slice(&value[..n - nd]);
+                            return finish(n, n, out);
                         }
-                        ChunkHit::Long { wi: lwi, w, d: ld } => {
-                            let value = long_word(&slots[w], long);
-                            let end = ld + value.len();
-                            if end > n {
-                                out[ld..n].copy_from_slice(&value[..n - ld]);
-                                return finish(n, n, out);
-                            }
-                            if end + (cnt - lwi - 1) * INLINE > safe_top {
-                                let evac_codes = self.evacuate_to_edges_u16(
-                                    &out[base + (lwi + 1) * 2..base + cnt * 2],
-                                    path,
-                                    idx,
-                                    next_p,
-                                    seg_head,
-                                    seg_tail,
-                                    seg_tail_len,
-                                    n,
-                                    out,
-                                    links,
-                                );
-                                copy_long_slice(&mut out[ld..end], value);
-                                return spell_evac_u16_no_settle(
-                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
-                                    end,
+                        let evac_codes = self.evacuate_to_edges_u16(
+                            &out[base + (lwi + 1) * 2..base + cnt * 2],
+                            path,
+                            idx,
+                            next_p,
+                            seg_head,
+                            seg_tail,
+                            seg_tail_len,
+                            n,
+                            out,
+                            links,
+                        );
+                        copy_long_slice(&mut out[nd..end], value);
+                        return spell_evac_u16_no_settle(
+                            &edges_as_bytes_mut(links)[..evac_codes * 2],
+                            end,
+                            slots,
+                            widths,
+                            long,
+                            n,
+                            out,
+                        );
+                    }
+                }
+                #[cfg(not(feature = "big-leap-spell"))]
+                {
+                    let mut wi = 0usize;
+                    while wi < cnt {
+                        let hit = {
+                            let (head, tail) = out.split_at_mut(safe_top);
+                            let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                            // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                            // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                            unsafe {
+                                spell_codes_until_long(
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
                                     slots,
                                     widths,
-                                    long,
-                                    n,
-                                    out,
-                                );
+                                )
                             }
-                            copy_long_slice(&mut out[ld..end], value);
-                            d = end;
-                            wi = lwi + 1;
+                        };
+                        match hit {
+                            ChunkHit::Done(new_d) => {
+                                d = new_d;
+                                break;
+                            }
+                            ChunkHit::Long { wi: lwi, w, d: ld } => {
+                                let value = long_word(&slots[w], long);
+                                let end = ld + value.len();
+                                if end > n {
+                                    out[ld..n].copy_from_slice(&value[..n - ld]);
+                                    return finish(n, n, out);
+                                }
+                                if end + (cnt - lwi - 1) * INLINE > safe_top {
+                                    let evac_codes = self.evacuate_to_edges_u16(
+                                        &out[base + (lwi + 1) * 2..base + cnt * 2],
+                                        path,
+                                        idx,
+                                        next_p,
+                                        seg_head,
+                                        seg_tail,
+                                        seg_tail_len,
+                                        n,
+                                        out,
+                                        links,
+                                    );
+                                    copy_long_slice(&mut out[ld..end], value);
+                                    return spell_evac_u16_no_settle(
+                                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                        end,
+                                        slots,
+                                        widths,
+                                        long,
+                                        n,
+                                        out,
+                                    );
+                                }
+                                copy_long_slice(&mut out[ld..end], value);
+                                d = end;
+                                wi = lwi + 1;
+                            }
                         }
                     }
                 }
@@ -764,70 +878,140 @@ impl Arena {
                         out,
                     );
                 }
-                let mut wi = 0usize;
-                while wi < cnt {
-                    let hit = {
+                #[cfg(feature = "big-leap-spell")]
+                {
+                    let ceiling = st.ceiling(n);
+                    let (nd, consumed) = {
                         let (head, tail) = out.split_at_mut(safe_top);
                         let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
-                        // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
-                        // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                        // SAFETY: `d + cnt * INLINE <= safe_top == head.len()`, `head` and `tail`
+                        // are disjoint, every code in `page_bytes` is `< widths.len() == slots.len()`,
+                        // and every LONG word lies in `long`.
                         unsafe {
-                            spell_codes_until_long(
-                                page_bytes,
-                                wi,
-                                cnt,
+                            big_leap_spell::t5_spell_page(
+                                st.k.avx2,
+                                page_bytes.as_ptr(),
+                                page_bytes.len(),
                                 head.as_mut_ptr(),
                                 d,
-                                slots,
-                                widths,
+                                safe_top,
+                                ceiling,
+                                slots.as_ptr(),
+                                widths.as_ptr(),
+                                long.as_ptr(),
                             )
                         }
                     };
-                    match hit {
-                        ChunkHit::Done(new_d) => {
-                            d = new_d;
-                            break;
+                    if consumed == cnt * 2 {
+                        d = nd;
+                    } else {
+                        let lwi = consumed / 2;
+                        let w = usize::from(u16::from_le_bytes([
+                            out[base + consumed],
+                            out[base + consumed + 1],
+                        ]));
+                        let value = long_word(&slots[w], long);
+                        let end = nd + value.len();
+                        if end > ceiling {
+                            return None;
                         }
-                        ChunkHit::Long { wi: lwi, w, d: ld } => {
-                            let value = long_word(&slots[w], long);
-                            let end = ld + value.len();
-                            let ceiling = st.ceiling(n);
-                            if end > ceiling {
-                                return None;
-                            }
-                            if end + (cnt - lwi - 1) * INLINE > safe_top {
-                                let evac_codes = self.evacuate_to_edges_u16(
-                                    &out[base + (lwi + 1) * 2..base + cnt * 2],
-                                    path,
-                                    idx,
-                                    next_p,
-                                    seg_head,
-                                    seg_tail,
-                                    seg_tail_len,
-                                    n,
-                                    out,
-                                    links,
-                                );
-                                if out.len() < end + INLINE {
-                                    let need = end + INLINE - out.len();
-                                    out.reserve_exact(need);
-                                    out.resize(end + INLINE, 0);
-                                }
-                                copy_long_slice(&mut out[ld..end], value);
-                                return spell_evac_u16_settle(
-                                    st,
-                                    &edges_as_bytes_mut(links)[..evac_codes * 2],
-                                    end,
+                        let evac_codes = self.evacuate_to_edges_u16(
+                            &out[base + (lwi + 1) * 2..base + cnt * 2],
+                            path,
+                            idx,
+                            next_p,
+                            seg_head,
+                            seg_tail,
+                            seg_tail_len,
+                            n,
+                            out,
+                            links,
+                        );
+                        if out.len() < end + INLINE {
+                            let need = end + INLINE - out.len();
+                            out.reserve_exact(need);
+                            out.resize(end + INLINE, 0);
+                        }
+                        copy_long_slice(&mut out[nd..end], value);
+                        return spell_evac_u16_settle(
+                            st,
+                            &edges_as_bytes_mut(links)[..evac_codes * 2],
+                            end,
+                            slots,
+                            widths,
+                            long,
+                            n,
+                            out,
+                        );
+                    }
+                }
+                #[cfg(not(feature = "big-leap-spell"))]
+                {
+                    let mut wi = 0usize;
+                    while wi < cnt {
+                        let hit = {
+                            let (head, tail) = out.split_at_mut(safe_top);
+                            let page_bytes = &tail[base - safe_top..base - safe_top + cnt * 2];
+                            // SAFETY: `d + (cnt - wi) * INLINE <= safe_top == head.len()`, `head` and
+                            // `tail` are disjoint, and every code in `page_bytes` is `< widths.len()`.
+                            unsafe {
+                                spell_codes_until_long(
+                                    page_bytes,
+                                    wi,
+                                    cnt,
+                                    head.as_mut_ptr(),
+                                    d,
                                     slots,
                                     widths,
-                                    long,
-                                    n,
-                                    out,
-                                );
+                                )
                             }
-                            copy_long_slice(&mut out[ld..end], value);
-                            d = end;
-                            wi = lwi + 1;
+                        };
+                        match hit {
+                            ChunkHit::Done(new_d) => {
+                                d = new_d;
+                                break;
+                            }
+                            ChunkHit::Long { wi: lwi, w, d: ld } => {
+                                let value = long_word(&slots[w], long);
+                                let end = ld + value.len();
+                                let ceiling = st.ceiling(n);
+                                if end > ceiling {
+                                    return None;
+                                }
+                                if end + (cnt - lwi - 1) * INLINE > safe_top {
+                                    let evac_codes = self.evacuate_to_edges_u16(
+                                        &out[base + (lwi + 1) * 2..base + cnt * 2],
+                                        path,
+                                        idx,
+                                        next_p,
+                                        seg_head,
+                                        seg_tail,
+                                        seg_tail_len,
+                                        n,
+                                        out,
+                                        links,
+                                    );
+                                    if out.len() < end + INLINE {
+                                        let need = end + INLINE - out.len();
+                                        out.reserve_exact(need);
+                                        out.resize(end + INLINE, 0);
+                                    }
+                                    copy_long_slice(&mut out[ld..end], value);
+                                    return spell_evac_u16_settle(
+                                        st,
+                                        &edges_as_bytes_mut(links)[..evac_codes * 2],
+                                        end,
+                                        slots,
+                                        widths,
+                                        long,
+                                        n,
+                                        out,
+                                    );
+                                }
+                                copy_long_slice(&mut out[ld..end], value);
+                                d = end;
+                                wi = lwi + 1;
+                            }
                         }
                     }
                 }
@@ -977,50 +1161,96 @@ fn spell_evac_u16_no_settle(
     for chunk in evac_bytes.chunks(U16_PAGE_BYTES) {
         let cnt = chunk.len() / 2;
         if d + cnt * INLINE <= n {
-            let mut wi = 0usize;
-            while wi < cnt {
-                // SAFETY: `d + (cnt - wi) * INLINE <= n < out.len()`, `evac_bytes` lives in
-                // `edges` (disjoint from `out`), and every code is `< widths.len()`.
-                let hit = unsafe {
-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+            #[cfg(feature = "big-leap-spell")]
+            {
+                #[cfg(target_arch = "x86_64")]
+                let avx2 = std::is_x86_feature_detected!("avx2");
+                #[cfg(not(target_arch = "x86_64"))]
+                let avx2 = false;
+                let (nd, consumed) = unsafe {
+                    big_leap_spell::t5_spell_page(
+                        avx2,
+                        chunk.as_ptr(),
+                        chunk.len(),
+                        out.as_mut_ptr(),
+                        d,
+                        n,
+                        n,
+                        slots.as_ptr(),
+                        widths.as_ptr(),
+                        long.as_ptr(),
+                    )
                 };
-                match hit {
-                    ChunkHit::Done(new_d) => {
-                        d = new_d;
-                        break;
-                    }
-                    ChunkHit::Long { wi: lwi, w, d: ld } => {
-                        let value = long_word(&slots[w], long);
-                        let end = ld + value.len();
-                        if end > n {
-                            out[ld..n].copy_from_slice(&value[..n - ld]);
-                            return finish(n, n, out);
+                d = nd;
+                if consumed < chunk.len() {
+                    for pair in chunk[consumed..].chunks_exact(2) {
+                        if d >= n {
+                            return finish(d, n, out);
                         }
-                        copy_long_slice(&mut out[ld..end], value);
-                        d = end;
-                        wi = lwi + 1;
-                        if d + (cnt - wi) * INLINE > n {
-                            // Remaining codes in this chunk could approach `n`: finish checked.
-                            for pair in chunk[wi * 2..].chunks_exact(2) {
-                                if d >= n {
-                                    return finish(d, n, out);
-                                }
-                                let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
-                                let len = widths[cw];
-                                if len == LONG {
-                                    let val = long_word(&slots[cw], long);
-                                    if d + val.len() > n {
-                                        out[d..n].copy_from_slice(&val[..n - d]);
-                                        return finish(n, n, out);
-                                    }
-                                    copy_long_slice(&mut out[d..d + val.len()], val);
-                                    d += val.len();
-                                } else {
-                                    out[d..d + INLINE].copy_from_slice(&slots[cw]);
-                                    d += usize::from(len);
-                                }
+                        let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                        let len = widths[cw];
+                        if len == LONG {
+                            let val = long_word(&slots[cw], long);
+                            if d + val.len() > n {
+                                out[d..n].copy_from_slice(&val[..n - d]);
+                                return finish(n, n, out);
                             }
+                            copy_long_slice(&mut out[d..d + val.len()], val);
+                            d += val.len();
+                        } else {
+                            out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                            d += usize::from(len);
+                        }
+                    }
+                }
+            }
+            #[cfg(not(feature = "big-leap-spell"))]
+            {
+                let mut wi = 0usize;
+                while wi < cnt {
+                    // SAFETY: `d + (cnt - wi) * INLINE <= n < out.len()`, `evac_bytes` lives in
+                    // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                    let hit = unsafe {
+                        spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            d = new_d;
                             break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let end = ld + value.len();
+                            if end > n {
+                                out[ld..n].copy_from_slice(&value[..n - ld]);
+                                return finish(n, n, out);
+                            }
+                            copy_long_slice(&mut out[ld..end], value);
+                            d = end;
+                            wi = lwi + 1;
+                            if d + (cnt - wi) * INLINE > n {
+                                // Remaining codes in this chunk could approach `n`: finish checked.
+                                for pair in chunk[wi * 2..].chunks_exact(2) {
+                                    if d >= n {
+                                        return finish(d, n, out);
+                                    }
+                                    let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                                    let len = widths[cw];
+                                    if len == LONG {
+                                        let val = long_word(&slots[cw], long);
+                                        if d + val.len() > n {
+                                            out[d..n].copy_from_slice(&val[..n - d]);
+                                            return finish(n, n, out);
+                                        }
+                                        copy_long_slice(&mut out[d..d + val.len()], val);
+                                        d += val.len();
+                                    } else {
+                                        out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                                        d += usize::from(len);
+                                    }
+                                }
+                                break;
+                            }
                         }
                     }
                 }
@@ -1076,47 +1306,88 @@ fn spell_evac_u16_settle<const FUSED: bool>(
         }
         let cnt = chunk.len() / 2;
         if d + cnt * INLINE <= ceiling {
-            let mut wi = 0usize;
-            while wi < cnt {
-                // SAFETY: `d + (cnt - wi) * INLINE <= ceiling < out.len()`, `evac_bytes` lives in
-                // `edges` (disjoint from `out`), and every code is `< widths.len()`.
-                let hit = unsafe {
-                    spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+            #[cfg(feature = "big-leap-spell")]
+            {
+                let (nd, consumed) = unsafe {
+                    big_leap_spell::t5_spell_page(
+                        st.k.avx2,
+                        chunk.as_ptr(),
+                        chunk.len(),
+                        out.as_mut_ptr(),
+                        d,
+                        ceiling,
+                        ceiling,
+                        slots.as_ptr(),
+                        widths.as_ptr(),
+                        long.as_ptr(),
+                    )
                 };
-                match hit {
-                    ChunkHit::Done(new_d) => {
-                        d = new_d;
-                        break;
-                    }
-                    ChunkHit::Long { wi: lwi, w, d: ld } => {
-                        let value = long_word(&slots[w], long);
-                        let end = ld + value.len();
-                        if end > ceiling {
+                d = nd;
+                if consumed < chunk.len() {
+                    for pair in chunk[consumed..].chunks_exact(2) {
+                        if d >= ceiling {
                             return None;
                         }
-                        copy_long_slice(&mut out[ld..end], value);
-                        d = end;
-                        wi = lwi + 1;
-                        if d + (cnt - wi) * INLINE > ceiling {
-                            for pair in chunk[wi * 2..].chunks_exact(2) {
-                                if d >= ceiling {
-                                    return None;
-                                }
-                                let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
-                                let len = widths[cw];
-                                if len == LONG {
-                                    let val = long_word(&slots[cw], long);
-                                    if d + val.len() > ceiling {
+                        let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                        let len = widths[cw];
+                        if len == LONG {
+                            let val = long_word(&slots[cw], long);
+                            if d + val.len() > ceiling {
+                                return None;
+                            }
+                            copy_long_slice(&mut out[d..d + val.len()], val);
+                            d += val.len();
+                        } else {
+                            out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                            d += usize::from(len);
+                        }
+                    }
+                }
+            }
+            #[cfg(not(feature = "big-leap-spell"))]
+            {
+                let mut wi = 0usize;
+                while wi < cnt {
+                    // SAFETY: `d + (cnt - wi) * INLINE <= ceiling < out.len()`, `evac_bytes` lives in
+                    // `edges` (disjoint from `out`), and every code is `< widths.len()`.
+                    let hit = unsafe {
+                        spell_codes_until_long(chunk, wi, cnt, out.as_mut_ptr(), d, slots, widths)
+                    };
+                    match hit {
+                        ChunkHit::Done(new_d) => {
+                            d = new_d;
+                            break;
+                        }
+                        ChunkHit::Long { wi: lwi, w, d: ld } => {
+                            let value = long_word(&slots[w], long);
+                            let end = ld + value.len();
+                            if end > ceiling {
+                                return None;
+                            }
+                            copy_long_slice(&mut out[ld..end], value);
+                            d = end;
+                            wi = lwi + 1;
+                            if d + (cnt - wi) * INLINE > ceiling {
+                                for pair in chunk[wi * 2..].chunks_exact(2) {
+                                    if d >= ceiling {
                                         return None;
                                     }
-                                    copy_long_slice(&mut out[d..d + val.len()], val);
-                                    d += val.len();
-                                } else {
-                                    out[d..d + INLINE].copy_from_slice(&slots[cw]);
-                                    d += usize::from(len);
+                                    let cw = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+                                    let len = widths[cw];
+                                    if len == LONG {
+                                        let val = long_word(&slots[cw], long);
+                                        if d + val.len() > ceiling {
+                                            return None;
+                                        }
+                                        copy_long_slice(&mut out[d..d + val.len()], val);
+                                        d += val.len();
+                                    } else {
+                                        out[d..d + INLINE].copy_from_slice(&slots[cw]);
+                                        d += usize::from(len);
+                                    }
                                 }
+                                break;
                             }
-                            break;
                         }
                     }
                 }
@@ -1172,3 +1443,413 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
 }
 
 pub(crate) mod program;
+
+#[cfg(feature = "big-leap-spell")]
+pub(super) mod big_leap_spell {
+    use super::{long_word, INLINE, LONG};
+
+    #[inline(always)]
+    unsafe fn long_word_unchecked(slot: *const [u8; INLINE], long: *const u8) -> (*const u8, usize) {
+        let p = slot as *const u32;
+        let start = u32::from_le(p.read_unaligned()) as usize;
+        let end = u32::from_le(p.add(1).read_unaligned()) as usize;
+        (long.add(start), end - start)
+    }
+
+    #[cold]
+    #[inline(never)]
+    unsafe fn copy_small_cold(dst: *mut u8, src: *const u8, len: usize) {
+        std::ptr::copy_nonoverlapping(src, dst, len);
+    }
+
+    #[inline(always)]
+    unsafe fn copy_long_portable(dst: *mut u8, src: *const u8, len: usize) {
+        if len >= 16 {
+            let mut i = 0usize;
+            while i + 32 <= len {
+                std::ptr::copy_nonoverlapping(src.add(i), dst.add(i), 32);
+                i += 32;
+            }
+            if i + 16 <= len {
+                std::ptr::copy_nonoverlapping(src.add(i), dst.add(i), 16);
+            }
+            std::ptr::copy_nonoverlapping(src.add(len - 16), dst.add(len - 16), 16);
+        } else {
+            copy_small_cold(dst, src, len);
+        }
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    #[inline]
+    unsafe fn copy_long_avx2_inline(dst: *mut u8, src: *const u8, len: usize) {
+        use std::arch::x86_64::*;
+        if len >= 32 {
+            let mut i = 0usize;
+            while i + 64 <= len {
+                let v0 = _mm256_loadu_si256(src.add(i) as *const __m256i);
+                let v1 = _mm256_loadu_si256(src.add(i + 32) as *const __m256i);
+                _mm256_storeu_si256(dst.add(i) as *mut __m256i, v0);
+                _mm256_storeu_si256(dst.add(i + 32) as *mut __m256i, v1);
+                i += 64;
+            }
+            if i + 32 <= len {
+                let v0 = _mm256_loadu_si256(src.add(i) as *const __m256i);
+                _mm256_storeu_si256(dst.add(i) as *mut __m256i, v0);
+            }
+            let vtail = _mm256_loadu_si256(src.add(len - 32) as *const __m256i);
+            _mm256_storeu_si256(dst.add(len - 32) as *mut __m256i, vtail);
+        } else if len >= 16 {
+            let v0 = _mm_loadu_si128(src as *const __m128i);
+            let v1 = _mm_loadu_si128(src.add(len - 16) as *const __m128i);
+            _mm_storeu_si128(dst as *mut __m128i, v0);
+            _mm_storeu_si128(dst.add(len - 16) as *mut __m128i, v1);
+        } else {
+            copy_small_cold(dst, src, len);
+        }
+    }
+
+    pub(crate) fn p6_spell_page_dispatch(
+        avx2: bool,
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        page: &[u8],
+        dst: &mut [u8],
+    ) -> Option<usize> {
+        #[cfg(target_arch = "x86_64")]
+        if avx2 {
+            // SAFETY: runtime-detected AVX2; caller guarantees codes < widths.len() == slots.len()
+            // and LONG word ranges lie in `long`.
+            return unsafe { p6_spell_page_avx2(slots, widths, long, page, dst) };
+        }
+        let _ = avx2;
+        p7_spell_page(slots, widths, long, page, dst)
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    #[inline(never)]
+    pub(crate) unsafe fn p6_spell_page_avx2(
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        page: &[u8],
+        dst: &mut [u8],
+    ) -> Option<usize> {
+        let p_base = page.as_ptr();
+        let p_len = page.len();
+        let p_end = p_base.add(p_len);
+        let pair_end = p_base.add(p_len.saturating_sub(3));
+        let d_base = dst.as_mut_ptr();
+        let dst_len = dst.len();
+        let w_ptr = widths.as_ptr();
+        let s_ptr = slots.as_ptr();
+        let l_ptr = long.as_ptr();
+
+        let mut p_cur = p_base;
+        let mut d = 0usize;
+
+        if p_len * (INLINE / 2) <= dst_len {
+            let mut dst_p = d_base;
+            while p_cur < pair_end {
+                let pair = u32::from_le((p_cur as *const u32).read_unaligned());
+                let w0 = (pair & 0xFFFF) as usize;
+                let w1 = (pair >> 16) as usize;
+                let l0 = *w_ptr.add(w0);
+                let l1 = *w_ptr.add(w1);
+                if ((l0 | l1) & 0x80) == 0 {
+                    std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst_p, INLINE);
+                    dst_p = dst_p.add(usize::from(l0));
+                    std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst_p, INLINE);
+                    dst_p = dst_p.add(usize::from(l1));
+                    p_cur = p_cur.add(4);
+                    continue;
+                }
+                let w = if l0 != LONG {
+                    std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst_p, INLINE);
+                    dst_p = dst_p.add(usize::from(l0));
+                    p_cur = p_cur.add(2);
+                    w1
+                } else {
+                    w0
+                };
+                let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+                let cur_d = dst_p.offset_from(d_base) as usize;
+                let end = cur_d + blen;
+                if end > dst_len {
+                    return None;
+                }
+                copy_long_avx2_inline(dst_p, src, blen);
+                dst_p = d_base.add(end);
+                p_cur = p_cur.add(2);
+                let rem_codes = (p_end.offset_from(p_cur) as usize) >> 1;
+                if end + rem_codes * INLINE > dst_len {
+                    break;
+                }
+            }
+            d = dst_p.offset_from(d_base) as usize;
+        }
+        let pos = p_cur.offset_from(p_base) as usize;
+        for pair in page[pos..].chunks_exact(2) {
+            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+            let len = widths[w];
+            let bytes = if len == LONG {
+                long_word(&slots[w], long)
+            } else {
+                &slots[w][..usize::from(len)]
+            };
+            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+            d += bytes.len();
+        }
+        Some(d)
+    }
+
+    #[inline(never)]
+    pub(crate) fn p7_spell_page(
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        page: &[u8],
+        dst: &mut [u8],
+    ) -> Option<usize> {
+        let p_base = page.as_ptr();
+        let p_len = page.len();
+        let d_base = dst.as_mut_ptr();
+        let dst_len = dst.len();
+        let w_ptr = widths.as_ptr();
+        let s_ptr = slots.as_ptr();
+        let l_ptr = long.as_ptr();
+
+        let mut p_cur = p_base;
+        let mut d = 0usize;
+
+        unsafe {
+            let p_end = p_base.add(p_len);
+            let pair_end = p_base.add(p_len.saturating_sub(3));
+            if p_len * (INLINE / 2) <= dst_len {
+                let mut dst_p = d_base;
+                while p_cur < pair_end {
+                    let pair = u32::from_le((p_cur as *const u32).read_unaligned());
+                    let w0 = (pair & 0xFFFF) as usize;
+                    let w1 = (pair >> 16) as usize;
+                    let l0 = *w_ptr.add(w0);
+                    let l1 = *w_ptr.add(w1);
+                    if ((l0 | l1) & 0x80) == 0 {
+                        std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst_p, INLINE);
+                        dst_p = dst_p.add(usize::from(l0));
+                        std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst_p, INLINE);
+                        dst_p = dst_p.add(usize::from(l1));
+                        p_cur = p_cur.add(4);
+                        continue;
+                    }
+                    let w = if l0 != LONG {
+                        std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst_p, INLINE);
+                        dst_p = dst_p.add(usize::from(l0));
+                        p_cur = p_cur.add(2);
+                        w1
+                    } else {
+                        w0
+                    };
+                    let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+                    let cur_d = dst_p.offset_from(d_base) as usize;
+                    let end = cur_d + blen;
+                    if end > dst_len {
+                        return None;
+                    }
+                    copy_long_portable(dst_p, src, blen);
+                    dst_p = d_base.add(end);
+                    p_cur = p_cur.add(2);
+                    let rem_codes = (p_end.offset_from(p_cur) as usize) >> 1;
+                    if end + rem_codes * INLINE > dst_len {
+                        break;
+                    }
+                }
+                d = dst_p.offset_from(d_base) as usize;
+            }
+        }
+        let pos = unsafe { p_cur.offset_from(p_base) as usize };
+        for pair in page[pos..].chunks_exact(2) {
+            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+            let len = widths[w];
+            let bytes = if len == LONG {
+                long_word(&slots[w], long)
+            } else {
+                &slots[w][..usize::from(len)]
+            };
+            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+            d += bytes.len();
+        }
+        Some(d)
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[target_feature(enable = "avx2")]
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) unsafe fn t5_spell_page_avx2(
+        p_base: *const u8,
+        p_len: usize,
+        out_ptr: *mut u8,
+        d: usize,
+        limit: usize,
+        ceiling: usize,
+        s_ptr: *const [u8; INLINE],
+        w_ptr: *const u8,
+        l_ptr: *const u8,
+    ) -> (usize, usize) {
+        let mut p_cur = p_base;
+        let p_end = p_base.add(p_len);
+        let pair_end = p_base.add(p_len.saturating_sub(3));
+        let mut dst = out_ptr.add(d);
+
+        while p_cur < pair_end {
+            let pair = u32::from_le((p_cur as *const u32).read_unaligned());
+            let w0 = (pair & 0xFFFF) as usize;
+            let w1 = (pair >> 16) as usize;
+            let l0 = *w_ptr.add(w0);
+            let l1 = *w_ptr.add(w1);
+            if ((l0 | l1) & 0x80) == 0 {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l0));
+                std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l1));
+                p_cur = p_cur.add(4);
+                continue;
+            }
+            let w = if l0 != LONG {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l0));
+                p_cur = p_cur.add(2);
+                w1
+            } else {
+                w0
+            };
+            let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+            let ld = dst.offset_from(out_ptr) as usize;
+            let end = ld + blen;
+            let next_p = p_cur.add(2);
+            let rem_codes = (p_end.offset_from(next_p) as usize) >> 1;
+            if end > ceiling || end + rem_codes * INLINE > limit {
+                return (ld, p_cur.offset_from(p_base) as usize);
+            }
+            copy_long_avx2_inline(dst, src, blen);
+            dst = out_ptr.add(end);
+            p_cur = next_p;
+        }
+        if p_cur < p_end {
+            let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
+            let len = *w_ptr.add(w);
+            if len == LONG {
+                let ld = dst.offset_from(out_ptr) as usize;
+                let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+                let end = ld + blen;
+                if end > ceiling || end > limit {
+                    return (ld, p_cur.offset_from(p_base) as usize);
+                }
+                copy_long_avx2_inline(dst, src, blen);
+                dst = out_ptr.add(end);
+            } else {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(len));
+            }
+        }
+        (dst.offset_from(out_ptr) as usize, p_len)
+    }
+
+    #[inline(never)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) unsafe fn t5_spell_page_portable(
+        p_base: *const u8,
+        p_len: usize,
+        out_ptr: *mut u8,
+        d: usize,
+        limit: usize,
+        ceiling: usize,
+        s_ptr: *const [u8; INLINE],
+        w_ptr: *const u8,
+        l_ptr: *const u8,
+    ) -> (usize, usize) {
+        let mut p_cur = p_base;
+        let p_end = p_base.add(p_len);
+        let pair_end = p_base.add(p_len.saturating_sub(3));
+        let mut dst = out_ptr.add(d);
+
+        while p_cur < pair_end {
+            let pair = u32::from_le((p_cur as *const u32).read_unaligned());
+            let w0 = (pair & 0xFFFF) as usize;
+            let w1 = (pair >> 16) as usize;
+            let l0 = *w_ptr.add(w0);
+            let l1 = *w_ptr.add(w1);
+            if ((l0 | l1) & 0x80) == 0 {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l0));
+                std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l1));
+                p_cur = p_cur.add(4);
+                continue;
+            }
+            let w = if l0 != LONG {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(l0));
+                p_cur = p_cur.add(2);
+                w1
+            } else {
+                w0
+            };
+            let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+            let ld = dst.offset_from(out_ptr) as usize;
+            let end = ld + blen;
+            let next_p = p_cur.add(2);
+            let rem_codes = (p_end.offset_from(next_p) as usize) >> 1;
+            if end > ceiling || end + rem_codes * INLINE > limit {
+                return (ld, p_cur.offset_from(p_base) as usize);
+            }
+            copy_long_portable(dst, src, blen);
+            dst = out_ptr.add(end);
+            p_cur = next_p;
+        }
+        if p_cur < p_end {
+            let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
+            let len = *w_ptr.add(w);
+            if len == LONG {
+                let ld = dst.offset_from(out_ptr) as usize;
+                let (src, blen) = long_word_unchecked(s_ptr.add(w), l_ptr);
+                let end = ld + blen;
+                if end > ceiling || end > limit {
+                    return (ld, p_cur.offset_from(p_base) as usize);
+                }
+                copy_long_portable(dst, src, blen);
+                dst = out_ptr.add(end);
+            } else {
+                std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+                dst = dst.add(usize::from(len));
+            }
+        }
+        (dst.offset_from(out_ptr) as usize, p_len)
+    }
+
+    #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
+    pub(super) unsafe fn t5_spell_page(
+        avx2: bool,
+        p_base: *const u8,
+        p_len: usize,
+        out_ptr: *mut u8,
+        d: usize,
+        limit: usize,
+        ceiling: usize,
+        s_ptr: *const [u8; INLINE],
+        w_ptr: *const u8,
+        l_ptr: *const u8,
+    ) -> (usize, usize) {
+        #[cfg(target_arch = "x86_64")]
+        if avx2 {
+            return t5_spell_page_avx2(
+                p_base, p_len, out_ptr, d, limit, ceiling, s_ptr, w_ptr, l_ptr,
+            );
+        }
+        let _ = avx2;
+        t5_spell_page_portable(p_base, p_len, out_ptr, d, limit, ceiling, s_ptr, w_ptr, l_ptr)
+    }
+}
