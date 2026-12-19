@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-par-fused-i9/20261219T211141Z-a736fc3105f0",
+ "bundle": "par-fused-i9/run-20261219T211146Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "fb1a3524d573d11164a16eabcf87e7c077841068",
+ "head": "",
+ "outcome": "RECORDED: par_fused=109.08ms (7.69GB/s) vs stream=150.13ms (ratio=0.7266x) eff=1.009 verdict=MATCH_WITHIN_2PP",
+ "repo": "lmmx/mibz2",
+ "run": "par-fused-i9/run-20261219T211146Z",
+ "schema": 1,
+ "sha256": "a444164d1f63ccce8b68364a63d384d548bb9f1b29d30cffa5352bc143bb567e",
+ "size": 150432
+}
