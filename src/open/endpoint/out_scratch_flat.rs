@@ -994,7 +994,7 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
         // I, rechecked where it costs nothing
         assert!(L::STRIDE == 4 && L::BOTTOM == 1);
         let nodes = self.nodes as usize;
-        assert!(nodes >= 1 && nodes <= NARROW_NODES && 4 * nodes <= self.a.len());
+        assert!((1..=NARROW_NODES).contains(&nodes) && 4 * nodes <= self.a.len());
         let len = self.tape.v.len();
         let limit = self.tape.limit;
         let mut stop = self.tape.stop;
@@ -1487,10 +1487,17 @@ mod narrow_tests {
             assert!(sound(&c));
             let id = g.below(u64::from(c.nodes)) as usize;
             if trial % 4 == 3 {
-                c.arena[id * 4 + 3] = (1 << 19) | (c.limit as u32 + 1 + g.below(64) as u32);
+                // the first just past the limit
+                let past = if trial == 3 { 0 } else { g.below(64) as u32 };
+                c.arena[id * 4 + 3] = (1 << 19) | (c.limit as u32 + 1 + past);
             } else {
                 let side = g.below(2) as usize;
-                let bad = c.nodes + g.below(u64::from(u16::MAX) - u64::from(c.nodes)) as u32;
+                // the first few name the first id past the last node
+                let bad = if trial < 8 {
+                    c.nodes
+                } else {
+                    c.nodes + g.below(u64::from(u16::MAX) - u64::from(c.nodes)) as u32
+                };
                 let w = &mut c.arena[id * 4 + side];
                 *w = if trial % 2 == 0 {
                     (*w & 0xFFFF_0000) | bad
@@ -1500,6 +1507,26 @@ mod narrow_tests {
             }
             assert!(!sound(&c), "trial {trial}");
         }
+        // and a tape whose stop is past its limit
+        let mut c = case(&mut g, 6, 3, 1 << 13, false);
+        assert!(sound(&c));
+        c.stop = c.limit + 1;
+        assert!(!sound(&c));
+    }
+
+    /// The shipped dispatch sends `Narrow` links to the register-chain kernel: in a debug
+    /// build its check refuses an arena outside I, which the general loop never checks
+    #[cfg(debug_assertions)]
+    #[test]
+    fn miri_eliminate_plain_takes_the_register_chain_kernel() {
+        let mut c = case(&mut Rng(5), 4, 3, 1 << 13, false);
+        c.arena[4 + 3] = (1 << 19) | (c.limit as u32 + 1);
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&c, c.rows, true)));
+        let msg = r
+            .expect_err("the check refuses")
+            .downcast::<&str>()
+            .map(|m| m.to_string());
+        assert!(msg.is_ok_and(|m| m.contains("narrow_sound")));
     }
 
     /// The construction cannot write a link naming no node, or a word past the tape, and a
