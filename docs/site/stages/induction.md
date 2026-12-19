@@ -79,7 +79,7 @@ On Open's auxiliary open-complement IET ($M_0 = m + n$, stopping at $m$), row co
 
 ## Formal statements in Lean
 
-`LeanBwt/FirstReturn.lean`, `LeanBwt/Elimination.lean`, and `LeanBwt/Cost.lean` contain the full mathematical proof of induction, its preservation invariant, and its cost identities—zero `sorry`s and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+`LeanBwt/FirstReturn.lean`, `LeanBwt/Elimination.lean`, `LeanBwt/Cost.lean`, and `LeanBwt/TwoStepSelection.lean` contain the full mathematical proof of induction, its preservation invariant, its cost identities, and the validity (and non-locality) of two-step literal elimination—zero `sorry`s and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 <!-- stages:begin induction-lean-table -->
 | Declaration | Kind | Source | Role |
@@ -94,6 +94,10 @@ On Open's auxiliary open-complement IET ($M_0 = m + n$, stopping at $m$), row co
 | [`LeanBwt.WordIET.elimToWidth_removed_sum`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313) | `theorem` | [Cost.lean:313](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313) | Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET). |
 | [`LeanBwt.WordIET.elimToWidth_piece_count`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350) | `theorem` | [Cost.lean:350](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350) | Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`. |
 | [`LeanBwt.WordIET.zorichBatches`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392) | `def` | [Cost.lean:392](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392) | Counts maximal consecutive same-winner strict runs as single Zorich batches. |
+| [`LeanBwt.IsTwoStepLitElim`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142) | `structure` | [TwoStepSelection.lean:142](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142) | Independent literal-in/literal-out elimination set `E ⊆ S \ {mark}` for two-step contraction. |
+| [`LeanBwt.twoStepLitElim_valid`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177) | `theorem` | [TwoStepSelection.lean:177](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177) | Proves any `IsTwoStepLitElim` set yields a valid first-return representation with 1-step or 2-step literal-pair words. |
+| [`LeanBwt.subsetTour_bwt`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117) | `theorem` | [TwoStepSelection.lean:117](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117) | Forward `firstReturn`-tour from `bwtOrigPtr` recovers exact `List.ofFn t` for any retained subset containing `mark`. |
+| [`LeanBwt.oracleAltElim_not_local_LF`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609) | `theorem` | [TwoStepSelection.lean:609](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609) | Witness `t = "$abxab"` proving alternating 2-step oracle parity is not a local function of `(L, F)` or `L`-runs. |
 <!-- stages:end induction-lean-table -->
 
 ## Rust implementation
@@ -166,7 +170,7 @@ Decomposed into three measured sub-stages from `research/cost-map/results/analys
 
 ## Levers tried
 
-The elimination lineage provides both a textbook machine-level victory (`V6` / `V6b` + `BM8`) and the canonical algorithmic cautionary tale ([Zorich batching](../blog/2026-12-19-costs-defined-by-the-proof.md), which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase `prev` reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged).
+The elimination lineage provides both a textbook machine-level victory (`V6` / `V6b` + `BM8`) and the canonical algorithmic cautionary tale ([Zorich batching](../blog/2026-12-19-costs-defined-by-the-proof.md), which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase `prev` reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged). Attempting to cut $m$ further *outside* `WordIET` via post-wiring two-step literal elimination (`#3768`) is proved mathematically valid in `LeanBwt/TwoStepSelection.lean`, yet closed on `10t_par_fused` by a four-wall obstruction—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection, against the `1.12–1.68 ns/elim` Rank-3 budget).
 
 <!-- stages:begin induction-levers-table -->
 | Lever | Status | Change | Measured outcome | Record |
@@ -178,6 +182,7 @@ The elimination lineage provides both a textbook machine-level victory (`V6` / `
 | Zorich batching (`Z`, `#3696`) | **Killed** | Collapsed maximal same-winner strict runs into single batches and list splices. | Cut outer batches & splices −38.4% and insns −33.1%, yet ran +24.6% to +27.3% SLOWER (+50.6% branch misses, same 1.65M `puts`, 3.60 `prev` reads/step). | [Cost map journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-map.md) |
 | Branchless `cmov` on `aw.cmp(bw)` (BM1–BM6) & speculative empty stores (BM7/9/10) | **Killed** | Replaced sticky 3-way width branches with `cmov` or unconditional 32B stores. | BM1–BM6 +4.6% to +33.5% slower (serialised next-node address chain); BM7/9/10 saturated Port 4. | [Branch misprediction journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md) |
 | Residual thin-run elimination (`LIMIT 1 -> 0`) | **Killed** | Promoted width-1 runs into strips to shrink `m` further. | +13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
+| Post-wiring two-step literal elimination (`D_alt_2step_lit_oracle` / De Bruijn, `#3768`) | **Killed** | Eliminates an independent set of literal rows outside `WordIET` (proved valid in `TwoStepSelection.lean`), cutting `m` by −19.3% (1-gram), −26.0% (2-gram De Bruijn), or −38.1% (oracle). | Closed on `10t_par_fused` (`1.12–1.68 ns/elim` Rank-3 budget) by four walls—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection; `FULL_2GRAM_RUNSPACE` `4.59× S_m`). | [Atlas oracle journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md) |
 <!-- stages:end induction-levers-table -->
 
 ## Open questions

@@ -51,7 +51,7 @@ Two Lean theorems certify that wiring is exact and bijective: `WordIET.eval_flip
 
 ## Formal statements in Lean
 
-`LeanBwt/IET.lean` proves well-formedness preservation under `flip`, exact two-sided inverse identity (`eval_flip_eval`), and bijectivity (`toPerm`).
+`LeanBwt/IET.lean` proves well-formedness preservation under `flip`, exact two-sided inverse identity (`eval_flip_eval`), and bijectivity (`toPerm`). `LeanBwt/TwoStepSelection.lean` adds the Zero-Hole Predecessor Theorems (`bipartite1Elim_zero_hole_pred`, `debruijn2Elim_zero_hole_pred`), formally justifying zero-`new_id` predecessor addressing for disjoint 1-gram and 2-gram De Bruijn cuts.
 
 <!-- stages:begin wiring-lean-table -->
 | Declaration | Kind | Source | Role |
@@ -60,6 +60,8 @@ Two Lean theorems certify that wiring is exact and bijective: `WordIET.eval_flip
 | [`LeanBwt.WordIET.eval`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L208) | `def` | [IET.lean:208](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L208) | Piecewise translation mapping each active row to its image coordinate in `[0, m)`. |
 | [`LeanBwt.WordIET.toPerm`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L263) | `def` | [IET.lean:263](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L263) | Certifies that the wired piecewise map is a bijection `Equiv.Perm (Fin m)`. |
 | [`LeanBwt.WordIET.eval_flip_eval`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L247) | `theorem` | [IET.lean:247](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L247) | Proves `S.eval (S.flip.eval k) = k`: forward and backward wired maps are exact inverses. |
+| [`LeanBwt.bipartite1Elim_zero_hole_pred`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L682) | `theorem` | [TwoStepSelection.lean:682](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L682) | 1-gram Zero-Hole Predecessor Theorem: disjoint `A ∩ B` keeps every predecessor `F`-bucket in `A` hole-free. |
+| [`LeanBwt.debruijn2Elim_zero_hole_pred`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L713) | `theorem` | [TwoStepSelection.lean:713](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L713) | 2-gram Zero-Hole Predecessor Theorem: disjoint `A₂ ∩ B₂` keeps predecessor sub-intervals hole-free for zero-`new_id` wiring. |
 <!-- stages:end wiring-lean-table -->
 
 ## Rust implementation
@@ -116,7 +118,7 @@ From the cost map (`m + bands` explains 98.43% of block-to-block variance) and i
 
 ## Levers tried
 
-Batched 8-row forward and 4-row XOR draining (`fill_fwd_8`, `cell_xor_4x`) keep wiring below 5% of total streaming cycles. Three ambitious constructor experiments that tried to move extra work into wiring—piecewise pair-doubling of $\Psi_m$, piggybacking rank-fold ruler offsets onto wiring, and fusing wiring directly into elimination (`A6c`)—were all killed because they either broke batched draining or fragmented pieces too finely to clear their break-even price.
+Batched 8-row forward and 4-row XOR draining (`fill_fwd_8`, `cell_xor_4x`) keep wiring below 5% of total streaming cycles. Four ambitious constructor experiments that tried to move extra work into wiring—piecewise pair-doubling of $\Psi_m$, piggybacking rank-fold ruler offsets onto wiring, fusing wiring directly into elimination (`A6c`), and post-wiring run-space `W3` two-step literal contraction (`#3768`)—were all killed because they broke batched draining or shattered writes across thin runs (`1.59–1.84` rows/run vs `32.1` rows/band in shipped Open), leaving `W3` scattering at `1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` Rank-3 budget.
 
 <!-- stages:begin wiring-levers-table -->
 | Lever | Status | Change | Measured outcome | Record |
@@ -125,6 +127,7 @@ Batched 8-row forward and 4-row XOR draining (`fill_fwd_8`, `cell_xor_4x`) keep 
 | Piecewise pair-doubled map inside Open wiring | **Killed** | Composed two steps of `Ψ_m` per affine piece during wiring to halve chase hops. | Piecewise composition fragmented to 1.90 rows/piece on 116 Wikidata blocks, exceeding the 0.75 ns/row break-even ceiling. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
 | Fused rank-fold ruler offsets inside wiring | **Killed** | Piggybacked ruler-offset calculation onto wiring to eliminate lane assembly. | 650.8M Ir (24.5 Ir/row; fused floor 385.1M) against smaller avoided assembly. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
 | Fused elimination + dual-space wiring (`A6c` fusion) | **Killed** | Tried writing links directly during elimination to skip the separate wiring pass. | Broke SIMD `Reader::wire` batching (`wire_dual_space` 2.20x slower, `fused_elim` +3.66 ms). | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
+| Post-wiring / run-space `W3` two-step literal contraction (`#3768`) | **Killed** | Used Zero-Hole Predecessor addressing (`TwoStepSelection.lean`) to wire 2-byte contracted edges in `v`-order (`W3`) without `WordIET` strips or `new_id[]`. | Closed by the irreducible `W3` scatter floor: thin `L`-runs shatter writes to `1.59–1.84` rows/run (vs `32.1` rows/band in shipped Open), costing `1.94 ns/elim` flat oracle (`0.58× S_m`) / `2.22 ns/row` streaming (`0.64–0.67× S_m`) even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) budget; byte-exact `FULL_1GRAM` `3.39×` / `FULL_2GRAM` `4.59× S_m`. | [Atlas oracle journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md) |
 <!-- stages:end wiring-levers-table -->
 
 ## Open questions
