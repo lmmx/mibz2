@@ -1,0 +1,10 @@
+id = "branch-misprediction"
+holder = "antigravity"
+instance = "62f661c0a1aaf765"
+session = "88ae05dd55f2"
+claimed_at = "2026-12-19T12:33:38+00:00"
+expires = "2026-12-19T18:33:38+00:00"
+owned_paths = ["research/explorations/branch-misprediction/", "docs/journal/2026-12-19-branch-misprediction.md"]
+mechanisms = ["branch-misprediction"]
+base = "f19d7b9fd508eddb7821e82a8c9dac3bf97f86d4"
+released = false
