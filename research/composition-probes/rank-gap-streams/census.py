@@ -62,4 +62,6 @@ def main(work):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 2:
+        RESULTS = Path(sys.argv[2]).resolve()
     main(Path(sys.argv[1]).resolve())

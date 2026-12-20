@@ -128,3 +128,26 @@ needs separate review of the changed inputs to existing unsafe code.
 full worker ratios 0.9293 and 0.9405. See the [notebook](../../../docs/journal/2026-12-20-astra-codesign.md)
 for the price comparison, noise and transfer limits. Local machine was a
 Xeon Platinum 8573C VM, four-core quota, CPU 2, Rust 1.90.0.
+
+## A1 replication with the repository compiler
+
+Before any physical transfer, repeat the original 11 training pairs
+and 15 worker pairs per build, with the same worker code, thread,
+pricing formula, holdout, oracle and two gates. Rust **1.99.1** with the
+pinned `rust-toolchain.toml` is the only compiler for the new comparison.
+Keep the first results under `results/` unchanged. Store the replication
+under `results/rust-1.99.1/`. The pinned estimates supersede the earlier
+estimates for the physical registration regardless of the direction of
+any shift. Report differences in percentage points separately for each
+arm pair and estimator. Do not tune a variant against either series.
+
+Use a new export as above on the pinned toolchain. Set `R` to a new
+results directory. `census.py "$W/stack" "$R"` writes the reference
+counts there. Save `rustc -vV` and `cargo -V`. For the two micro builds
+write stdout to `$R/micro-$b.tsv`, then freeze
+`python3 "$P/predict.py" "$R" > "$R/prediction.json"` before running
+`check` over all 233 blocks or timing either worker. Record the full
+checks in `arena-$b.txt`, worker stdout in `worker-$b.tsv`, and stderr
+in `worker-$b.txt` in that directory. Run
+`python3 "$P/score.py" "$R" > "$R/worker.json"`. The estimate uses
+only training prices. The paid held-out worker checks its transfer.

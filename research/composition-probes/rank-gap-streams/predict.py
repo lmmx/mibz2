@@ -57,4 +57,6 @@ def predict(build):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1:
+        DATA = Path(sys.argv[1]).resolve()
     print(json.dumps({build: predict(build) for build in ANCHORS}, indent=2))

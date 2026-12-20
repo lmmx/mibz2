@@ -190,3 +190,13 @@ and compares the live lists, sentinel, lengths and used tape. Rust
 to match this host's quota. An earlier five-CPU run on Rust 1.90.0
 failed the existing CPU-count assertion. Nothing about CPU selection
 changed. Independent safety review and measured i9 transfer remain open.
+
+### A1 replication protocol
+
+The owner requires Rust 1.99.1 for all further work. Repeat the exact
+A1 screen on that compiler before registration. Keep Rust 1.90.0 only
+as a labelled historical series. The 1.99.1 calibration will drive the
+i9 estimate, even if the earlier result was stronger. Keep every
+pair, include the full constructor, preserve the original 117/116 split
+and record differences exceeding two percentage points. The kernel code
+in both new exports is byte-identical to the first screen.

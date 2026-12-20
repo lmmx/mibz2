@@ -1,5 +1,6 @@
 """Apply the A1 rule to the frozen local worker pairs."""
 import csv
+import sys
 import json
 from pathlib import Path
 from statistics import median
@@ -40,5 +41,7 @@ def score(build, prediction):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        DATA = Path(sys.argv[1]).resolve()
     estimates = json.loads((DATA / "prediction.json").read_text())
     print(json.dumps({b: score(b, p) for b, p in estimates.items()}, indent=2))
