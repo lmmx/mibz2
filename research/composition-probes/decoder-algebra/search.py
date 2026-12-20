@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 import json
 import subprocess
 
+from egraph import discover
 from calibrate import HERE, MODE, RANK, RANKED, SPLIT, calibrate, plan, require
 
 
@@ -27,10 +28,13 @@ class Ground:
     """All contexts are instantiated by Lean. No unproved context closure."""
     def __init__(self, export):
         self.counts = {}
+        self.shapes = {}
         self.rules = defaultdict(list)
 
         def intern(text):
-            term, *numbers = text.split(",")
+            term, shape, *numbers = text.split(",")
+            ops = tuple(shape.split("."))
+            require(self.shapes.setdefault(term, ops) == ops, term)
             counts = Counts(*map(int, numbers))
             require(self.counts.setdefault(term, counts) == counts, term)
             return term
@@ -67,7 +71,7 @@ class Prices:
         self.wd = cal["splitMTF"]["calibrated_router"]["wikidata"]
         base = p.predict(plan.IdeaSpec(), MODE)["baseline"]
         self.scale = base["wall_ms"] / base["total_cpu_ms"]
-        rank = json.loads((RANK / "prediction.json").read_text())["default"]
+        rank = json.loads((RANK / "prediction.json").read_text())[p.build]
         prices = rank["local_train_ns_per_strip"]
         # A capped front never pays SplitMTF's post-loop finish. Credit only
         # index and build. This is an optimistic transfer, not a measured port.
@@ -124,13 +128,16 @@ class Prices:
 
 def extract(g, p, cal):
     prices = Prices(p, cal)
+    terms, stats = discover(g, "cap/buffer")
     paths = g.saturate("cap/buffer")
+    require(terms == paths.keys(), "e-graph disagrees with proof replay")
     require(paths.keys() == g.counts.keys(), "unreachable law")
     best = "rank/tile"
     parent = cal["retained"]["measured_ms"][1]
     against = g.saturate(best)
     records = []
-    for term, proof in paths.items():
+    for term in sorted(terms):
+        proof = paths[term]
         counts = g.counts[term]
         require((counts.steps, counts.visits, counts.spelled) ==
                 (prices.w["steps"], prices.w["tour_len"], prices.w["spelled_len"]), term)
@@ -155,7 +162,22 @@ def extract(g, p, cal):
                         "parent_ms": cap, "gate_ms": .97 * cap,
                         "ns_per_strip": prices.index_build,
                         "required_net_ns_per_strip": .03 * cap * 1e6 / (4*prices.w["strips"]*prices.scale)})
-    return {"base": best, "pin": RANKED, "parent_ms": parent, "gate_ms": .97 * parent,
+    # Recompute the known pair in the same multi-stage accounting, rather
+    # than silently folding the transfer into one fixed extra-ms charge.
+    replay = prices.compare(g.counts[best], g.counts["split/tile"], 98.614)
+    replay.update({"source": SPLIT, "destination": RANKED, "parent_ms": 98.614})
+    jcc = plan.CostPlanner("jcc32")
+    jcc_ms = jcc.prices_doc["non_open_model"]["reference_3800_cells"][
+        "jcc32:wikidata_x4_10t_par_fused"]["stack_med_ms"]
+    jcc_prices = Prices(jcc, cal)
+    jcc_alt = jcc_prices.compare(g.counts["capRank/tile"], g.counts["cap/tile"], jcc_ms)
+    jcc_alt.update({"parent_ms": jcc_ms, "gate_ms": .97*jcc_ms,
+                    "ns_per_strip": jcc_prices.index_build})
+    # No router is proposed. This is an upper bound on any gate that
+    # removes only the calibrated waste, even with perfect information.
+    free_gate = parent - prices.wd["non_open_waste_wall_ms"]
+    return {"overlap_replay": replay, "capRank_jcc32": jcc_alt,
+            "free_nonopen_gate_ms": free_gate, "egraph": stats, "base": best, "pin": RANKED, "parent_ms": parent, "gate_ms": .97 * parent,
             "alternative_capRank": alternative, "ranked": records}
 
 

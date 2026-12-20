@@ -107,3 +107,26 @@ capRank/tile is projected at 96.067 ms versus 94.494. On its direct
 non-split #3800 parent it is 99.736 versus 102.4245, short of 99.352 even
 granting the entire index and build transfer with no added cost. No gate
 crossing. Ground trace, forecast and evidence limitations to follow.
+
+## 4b. Search coverage and robustness
+
+The e-graph factors the twenty ground certificates into four local equations
+by removing unchanged contexts. Hash-consing and congruence closure yield
+17 enodes in 13 classes. Extraction from every seed gives the same 12
+members as proof replay. The Lean exhaustive theorem checks coverage of
+every typed front/back pair. Missing contexts and inconsistent counts fail
+closed. Six unit tests and all three cost-map suites passed. Stream.lean
+also checks a product fold with metered visits and ordered block splitting,
+including the combined CRC. Removing the pairing's second traversal still
+pays both updates.
+
+At the #3786 split parent, stage-separated retained construction with the
+overlap term predicts 95.646 ms (0.583 penalty). The 95.063 calibration
+above transports the original single fixed charge. The new capped variant
+also misses on JCC32, 100.534 vs 99.699 required. Even perfectly skipping
+all predicted non-Open split waste saves just 0.190 ms on Wikidata.
+
+Read the new big-leaps journal at 683681f10. Its L06 uses per-lane CRCs,
+which a serial fold cannot express. Read backward-observability at 58ec931e9.
+It has a census and proof plan, no importable Lean module at this pin. Keep
+the distinction between induction-only and joint wiring observations.

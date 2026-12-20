@@ -1,4 +1,4 @@
-import Program
+import Stream
 
 open Decoder
 
@@ -53,9 +53,25 @@ def tag (a : Term) : String :=
     | .streamed => "inline"
   p ++ "/" ++ c
 
+-- Prefixes are sorted by their interface. Non-Open always uses the same
+-- checked walk. The Open orbit guard and initial suffix are inside readout.
+def syntaxOf (a : Term) : String :=
+  let front := match a.1 with
+    | .capped | .cappedRanks => "mtf.cap127.merge.split16"
+    | .split16 | .ranks => "issue16"
+  let orders := match a.1 with
+    | .capped | .split16 => "absolute"
+    | .ranks | .cappedRanks => "retained"
+  let back := match a.2 with
+    | .buffered => "chase.spell.settle"
+    | .fused => "chase.tiledSettle"
+    | .streamed => "inlineSettle"
+  String.intercalate "." ["symbols", front, orders, "induce", "wire", back,
+    "checkCRC", "orCheckedWalk"]
+
 def render (w : Work) (a : Term) : String :=
   let x := traffic w a.1 a.2
-  String.intercalate "," [tag a, toString x.steps, toString x.visits, toString x.bytes,
+  String.intercalate "," [tag a, syntaxOf a, toString x.steps, toString x.visits, toString x.bytes,
     toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes]
 
 def main (args : List String) : IO Unit := do
@@ -65,5 +81,17 @@ def main (args : List String) : IO Unit := do
   for e in edges do
     IO.println (e.name ++ " " ++ render w e.src ++ " " ++ render w e.dst)
 
+-- Check finite coverage independently of the external extractor. There's
+-- a path of length at most four from the specification to each member.
+def grow (xs : List Term) := (xs ++ edges.filterMap fun e =>
+  if xs.contains e.src then some e.dst else none).eraseDups
+
+def closure := grow (grow (grow (grow [(.capped, .buffered)])))
+
+theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
+  cases d <;> cases c <;> decide
+
+#print axioms exhaustive
+#print axioms Decoder.stream_split
 #print axioms edges
 #print axioms Decoder.correct

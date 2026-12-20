@@ -13,7 +13,36 @@
     "wall_ms": 99.73616252356773
   },
   "base": "rank/tile",
+  "capRank_jcc32": {
+    "delta_cpu_ms": {
+      "elim_construct": -21.614463033582776
+    },
+    "gate_ms": 99.69854000000001,
+    "ns_per_strip": -7.156907898450102,
+    "overlap_ms": 0.0,
+    "parent_ms": 102.78200000000001,
+    "wall_ms": 100.5340958445074
+  },
+  "egraph": {
+    "classes": 13,
+    "enodes": 17,
+    "ground_equations": 20,
+    "local_equations": 4,
+    "terms": 12
+  },
+  "free_nonopen_gate_ms": 94.30429348076,
   "gate_ms": 91.65917999999999,
+  "overlap_replay": {
+    "delta_cpu_ms": {
+      "elim_construct": -25.849398811848662,
+      "pass1": -8.291152507992667
+    },
+    "destination": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+    "overlap_ms": 0.5826563050449385,
+    "parent_ms": 98.614,
+    "source": "6efb039ecb2ed8d5ecc57b51a078aac3f16a36de",
+    "wall_ms": 95.64603896778145
+  },
   "parent_ms": 94.494,
   "pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
   "ranked": [
