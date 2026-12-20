@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-spell-long-fresh-i9/20261220T221942Z-043e951af30b",
+ "bundle": "spell-long-fresh/run-20261220T221947Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "95bdf4fa21a5269adb8fccba2d1bd019fabad0e4",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "spell-long-fresh/run-20261220T221947Z",
+ "schema": 1,
+ "sha256": "2676acc973f7137713546ddc97f403cef75bce213000f4093d07981e42621036",
+ "size": 6818716
+}
