@@ -880,3 +880,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the release at `candidate_pin` 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b is versioned 0.5.34: Deploy Release runs with `bump=patch`. Its additive public API (`BlockGuard` and `StreamDecoder::next_block`, `Kernels::neon()`/`pmull()`, the new Cargo features) ships under 0.5, so every `mibz2 = "0.5"` dependent receives it on `cargo update`. `release-0-5-34-version` is done. Publication itself remains conditional on the 20 December release approval (the §3.5 preflight and the paired per-API run both passing).
 - **Applies:** `release-0-5-34-version` (closed), `release-0-5-34` (Deploy Release `bump`); RULES A4, C5, D, E2 unchanged.
+
+## 2026-12-20: the machine-code parity rule covers research comparisons, not release gates
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D), on #3820.
+- **Observed:** 2026-12-20, about 18:10 UTC.
+- **Owner's words, verbatim:**
+
+> On #3820: that rule was written for research kernels and hand-built comparison binaries, where one arm can silently lack a target feature. It does not apply to the release gates, which compare the published library versions built by the same harness with identical flags; a lost feature there would be a real regression the timing catches. Don't build the parity check for this release. Note the scope in the per-API registration in one line, and amend #3820's wording in the item-4 PR to say it covers research comparisons, not release gates. Priority is merging #3808 and signalling the i9.
+
+- **Decision:** the 20 December machine-code parity rule (PERFORMANCE-POLICY §1, §4, §5) applies to paired research comparisons: research kernels and hand-built comparison binaries. Release gates (the §3.5 preflight, the §5c sweep, owner-directed per-API release comparisons) are outside it. The 0.5.34 per-API registration records this in one line.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5 wording), `docs/journal/2026-12-20-release-0534-apis-registration.md`.
