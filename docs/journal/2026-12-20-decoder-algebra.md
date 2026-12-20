@@ -398,3 +398,17 @@ it adds 2.084 ms. CapRank, split and cap with lanes also lose at
 the lane law. No eligible full-decode prototype or bench action.
 Check whether smaller live storage changes this result and time the
 join in a separate local diagnostic. No selection on diagnostic timings.
+
+### 14. Diagnostic decision, before measurement
+
+Test whether the per-segment capacity high water is the main obstruction.
+F3 compares the same 96 summaries backed by append-only slices per
+physical lane to A1 b607368cb83d9449b9428da01ed86b6e6b2c4481 under
+the wide dispatch. Expect scratch under 4 MiB and paid ratio 1.30,
+or about 106.33 ms. Separately clock summary construction and ordered
+join, including clock overhead in the paid total. Expect placement
+plus CRC transport to consume at least 10 ms local x1. If even removing
+the entire join fails the 0.914052 ratio, the remaining schedule needs
+a different law or implementation. Eleven pairs as above, no additional
+prototype and no replacing the preregistered search price. This is a
+local mechanism check. Freeze source and binary pins before timing.
