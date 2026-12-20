@@ -132,6 +132,8 @@ pub mod placed;
 // The whole-block pool: an in-memory `BzReader`'s decoder at the measured i9's unpinned cell
 // from ten threads (`BzReader::parallel_slice`, `parallel::pool_workers`); its research probes
 // stay under `pooled-division`
+#[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+mod magic_avx2;
 #[doc(hidden)]
 pub mod pooled;
 // Research only: the pool's memory levers (decoder-composition--pshl-memory-relief)
