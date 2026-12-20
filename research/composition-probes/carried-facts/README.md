@@ -161,3 +161,12 @@ enables the dictionary, the markers and the conditional filter in
 turn. It compares the affected clock to that of the preceding arm.
 It has no influence on selection. The scalar tail, guard, early
 exits, CRC reductions, allocation and recycling remain in the decoder.
+
+The published R1 timings and ablation use the code at
+`724592ea3b0d970e4ebe6922ca9eb3ed7e350693`. The postmeasurement
+guard isolates the probe on a CAP=127 retry. Run
+`python3 -B "$dir/retry.py" "$work" --cpu 2` for the forced late
+refusals, in both layouts with no timing analysis. To verify the
+updated paper walls alongside the original ones, use
+`python3 -B research/composition-probes/carried-facts/anchor.py --check`.
+This uses the measured #3780 control in the retained-rank readback.

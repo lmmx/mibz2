@@ -752,3 +752,55 @@ zero-retry measurements. A fallback to ordinary flat induction could
 activate the marker state without entering the split-only guard. That
 could leave active marks for a later decode. Keep the original data
 and the STOP. Isolate and check the refusal path before archiving.
+
+#### Independent review and refusal check
+
+Independent reviewer instance `aafb9137bbfc1372` reconstructed the
+four kernel and worker trees at `2b8ded33`. With Rust 1.99.1 and
+overflow checks, 18,784,090 synthetic labels agreed across 160 W1
+cases with repeated and empty epochs. R1 agreed on 618,500 filter and
+CRC checks. Four targeted mutations failed. Independent compilation
+of all three Lean modules found only standard axioms in the key proofs.
+These are checks of the diagnostic builds. The reviewer identified
+the need to separate W1 feature gates for an isolated port, and the R1
+scope leak described above. In particular R1 control still pays the
+shared dispatch and the LONG lookup. Its ratio cannot be applied
+directly to an unmodified control.
+
+The revised R1 probe requires an active split scope to begin
+certification. It clears the scope before the old CAP=127 builder
+can run. The new untimed check forced a refusal *after* successful
+settlement on every admitted block, then decoded it again without
+refusal on the same worker. **233 forced retries, 233 normal finishes,
+all 431 outputs and CRCs exact in both layouts**, with no active
+marker state after each call. No retiming or reversal of the STOP.
+The [timed version](https://github.com/lmmx/mibz2/tree/724592ea3b0d970e4ebe6922ca9eb3ed7e350693/research/composition-probes/carried-facts)
+is preserved unchanged.
+
+### C.11 — Freeze W1 transfer before the isolated port
+
+The A1 readback measures the missing #3780 control. [Translate all 24](../../research/composition-probes/carried-facts/results/anchored.tsv)
+with [the same planner](../../research/composition-probes/carried-facts/anchor.py)
+using 98.6140915 ms default and 99.2949435 ms aligned. This changes no
+rank, event count, debit, credit or original decision. No gain from
+the A1 treatment is included.
+
+For the physical comparison replace just the combined seal and wire
+scope, 17.3692 / 17.4614 core-ms on one copy, at the matched Rust
+1.99.1 local kernel ratios. Keep the 0.416 conversion from the planner.
+The worker timings determine whether to run, without repricing the
+rest of the decoder. [Frozen figures](../../research/composition-probes/carried-facts/results/W1-forecast.json).
+
+| Build | Paper, original | Paper, new control | Kernel transfer ms | Ratio | GB/s |
+|---|---:|---:|---:|---:|---:|
+| Default | 95.019 | 97.843 | **97.849** | 0.992238 | 8.572 |
+| JCC32 | 96.173 | 98.678 | **97.982** | 0.986778 | 8.561 |
+
+The default presumption still misses the 1% gate by 0.224 points.
+Hold the bar. W1 concerns a separate handoff from A1. A comparison
+on its own is needed to establish whether the narrow gains survive
+shared-cache pressure. Run only the reviewed feature, on the exact
+split worker, with a 1,200-second budget for this investigation.
+Require verified grid, bytes and malformed behaviour. KEEP only
+for a paired ratio ≤0.99 default and <1 aligned. Report CPU and peak
+memory, including any ticket storage. No adoption from this gate.

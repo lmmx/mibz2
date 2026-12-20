@@ -304,11 +304,13 @@ def ablate(src):
     edit(src / "crc.rs", key, key + " && crate::panel::level()>=3")
 
 
-def run(work, key, mode, cpu, build_only):
+def run(work, key, mode, cpu, build_only, check=None):
     """Compile both layouts, then measure each with a serial, pinned harness."""
     work = work.resolve()
     cwd = work / key / mode
-    prepare(cwd, key, mode != "worker")
+    prepare(cwd, key, mode in ("kernel", "ablate"))
+    if check:
+        check(cwd / "src")
     if mode == "ablate":
         assert key == "R1"
         ablate(cwd / "src")
@@ -347,6 +349,9 @@ def run(work, key, mode, cpu, build_only):
         )
         print(res.stderr.decode(), flush=True)
         res.check_returncode()
+        if check:
+            assert not res.stdout
+            continue
         assert len(res.stdout.splitlines()) == (33 if mode == "ablate" else 91)
         prefix = OUT / f"{key}-{mode}-{build}"
         prefix.with_suffix(".tsv").write_bytes(res.stdout)

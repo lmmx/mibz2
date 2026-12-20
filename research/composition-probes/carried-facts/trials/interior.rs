@@ -14,6 +14,7 @@ struct Clean {
 }
 
 thread_local! {
+    static IN_SPLIT: Cell<bool> = const {Cell::new(false)};
     static ENABLED: Cell<bool> = const { Cell::new(false) };
     static DATA: RefCell<Clean> = RefCell::default();
     static TALLY: Cell<[usize;3]> = const { Cell::new([0;3]) };
@@ -23,6 +24,7 @@ pub(crate) struct Scope;
 
 impl Drop for Scope {
     fn drop(&mut self) {
+        IN_SPLIT.set(false);
         if ENABLED.replace(false) && panel::checking() {
             DATA.with_borrow(|s| panel::ledger(s.ledger));
         }
@@ -31,10 +33,12 @@ impl Drop for Scope {
 
 pub(crate) fn scope() -> Scope {
     assert!(!active());
+    assert!(!IN_SPLIT.replace(true));
     Scope
 }
 pub(crate) fn begin() {
-    if panel::selected() {
+    // This builder is also called during ordinary CAP=127 fallback.
+    if IN_SPLIT.get() && panel::selected() {
         DATA.with_borrow_mut(|s| {
             s.word.clear();
             s.groups.clear();
