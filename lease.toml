@@ -11,4 +11,4 @@ question = "Which paid whole-decoder compositions are reachable by proved progra
 draws_on = ["research/lean-bwt@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe", "research/cost-map@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"]
 checkpoint = "research/decoder-algebra"
 base = "0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"
-released = false
+released = true
