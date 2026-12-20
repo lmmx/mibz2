@@ -9,3 +9,6 @@ key = "decoder-composition--ordered-lane-settlement--integrate-b4"
 next = "Check the current PR gates, verify #3818 head before and after its merge, confirm the contributions and release the investigation."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "04342de01f21"
+waiter_until = 1797789936
