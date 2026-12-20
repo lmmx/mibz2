@@ -844,3 +844,34 @@ no placeholders. The old 20-term export, calibration and ranking
 reproduce unchanged. All 16 tests pass, including dropped certificates,
 misordered and incomplete rounds, incorrect traffic, parent separation
 and overlap. Machine-code checks reproduced after scoring.
+
+## 32. Reusing a resolved reference
+
+[Seal census, prices and derivation](../../research/composition-probes/seal-reference-census/README.md)
+on the same 233 Open blocks. **STOP for a reference memo.** The
+106,866 long bands split into 1,139 exact repeats including suffix,
+41,449 equal strings at different references and 64,278 first strings.
+A window of 13 preceding bands covers every exact repeat. Recursively
+interning ordered child handles would catch 41,447 more at the cost
+of issuing handles across 1,647,746 nonempty joins.
+
+For a fixed visit order let H contain exactly the hits whose final
+code is known before reading the word. If the gross CPU delta is D
+including all existing caches, the most a memo can deduct is the sum
+of the remaining resolution costs at H, less all probes, issues and
+maintenance. With parent wall P it needs at least
+D + 0.03 P / (0.104 f) active ms ×4, f = 1 for induction alone or
+0.8359 for a composed win. In particular a hit on a pair already
+materialized cannot refund its first copy. A price per distinct string
+has no duplicate charge to remove. A splice before seal remains paid.
+
+P33 has 215 exact code hits in 38,945 deferred requests after 38,730
+bottom copies. It needs 42.62 CPU ms off on #3812 and 47.20 on #3814.
+Even N2's 959 exact repeats among 91,008 roots avoid only 2,386 leaf
+visits. Its favorable default #3812 case needs 40.62 ms off, leaving
+7.03 ns/root under the generous DFS allocation. The
+[break-even table](../../research/composition-probes/seal-reference-census/prices.tsv)
+includes the original big-leaps and second-level dictionary bills,
+both parent transfers, overlap and free sharing. No memo earns a
+kernel or a factorial flag. A cheaper first resolution remains a
+different question. These are conditional prices, no hardware result.
