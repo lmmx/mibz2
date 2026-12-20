@@ -30,6 +30,7 @@ another's gain. Publication needs both this run and the preflight to pass.
 - **Placement.** Unrestricted (`--unpinned --sysfs-state`, every online CPU, nothing held), as a user's process runs and as `bench-release-decode-parallel-x4` measures. 10 threads, the owner's cell. The settle comes from `bench/settle_policy.json`'s unpinned family (RELEASING §5.5).
 - **Rounds.** 12 paired rounds, all sixteen arms in each round, in one `ab run`.
 - **Budget.** One attempt, about 75 minutes of i9 time (`expect=75m`): 1,536 runs, each after the policy's 2 s settle. It never interrupts another run. (Registered as queued behind `bench-retained-rank-breadth-i9`; that job overran at about 13:30 and was retired in #3819, so the i9 was idle when this was signalled. `bench-retained-rank-stack-i9`, queued at the same time, may run first. Scheduling only: no rule changes.)
+- **Machine-code parity (PERFORMANCE-POLICY §4, #3820).** Not applied: Louis, 20 December 2026, scoped that rule to research kernels and hand-built comparison binaries. This gate compares published library versions built by the same harness with identical flags, where a lost target feature would be a real regression the timing catches.
 
 ## Decision rule (frozen before data)
 
