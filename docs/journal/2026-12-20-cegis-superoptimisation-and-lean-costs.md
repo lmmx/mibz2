@@ -63,3 +63,15 @@ The fit is close, and it explains what the day's work was missing.
 - marcelwa/CEGIS — https://github.com/marcelwa/CEGIS
 - University of Wisconsin–Madison, CEGIS assignment — https://pages.cs.wisc.edu
 - Berkeley, a theory of formal synthesis via inductive learning — https://people.eecs.berkeley.edu
+
+## Addendum: Lean's own automation (about 22:57)
+
+Louis noted that the lean-egg repository, from Rossel et al.'s POPL 2026 paper on pen-and-paper-style equational reasoning by equality saturation, now marks itself deprecated in favour of Lean's `grind` tactic (from Lean 4.22). The Lean reference describes `grind` as automation inspired by SMT solvers: congruence closure, constraint propagation, E-matching, guided case analysis, and satellite theory solvers (linear integer arithmetic, commutative rings, associativity and commutativity). It produces ordinary Lean proof terms for every fact it derives. It is not designed for combinatorially explosive goals, and it does not optimise or extract cheapest terms. For bit-level and Boolean goals the reference points instead to `bv_decide`, which calls an external SAT solver and returns a certificate that Lean checks.
+
+That sharpens the architecture above into three tools with distinct jobs:
+
+- **Search and extraction stay outside Lean.** Choosing the cheapest of many equivalent pipelines is optimisation, which `grind` does not do. The decoder algebra's e-graph (the `egg` crate) and the cost map keep that role.
+- **`grind` certifies equational laws between pipelines.** Laws in the decoder algebra that are currently proved by hand (fusion, sharing, reordering, data refinement) are the kind of equational goal `grind` is built for, so new laws proposed by synthesis can be certified with far less manual proof work.
+- **`bv_decide` certifies loop-free bit-level rewrites.** Souper-style rewrites of a hot loop body are bit-vector equivalences, exactly what `bv_decide` checks with a SAT certificate that Lean verifies. That makes the "verify" step of the synthesis loop Lean-certified for those fragments, without a hand proof, though the inner search should still use a fast SMT solver and leave `bv_decide` for the final certificate.
+
+Sources: Lean reference, the `grind` tactic — https://lean-lang.org/doc/reference/latest/The--grind--tactic/ · Rossel et al., Towards Pen-and-Paper-Style Equational Reasoning in ITPs by Equality Saturation, POPL 2026 — https://dl.acm.org/doi/10.1145/3776667
