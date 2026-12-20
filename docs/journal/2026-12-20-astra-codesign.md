@@ -1217,3 +1217,9 @@ criterion is to eliminate a whole stream from an existing traversal
 while preserving the consumer's exact order. The successful retained
 ranks did that for position reconstruction. Adding an object on each
 visit or clip left too little room in these trials.
+
+The [source index](../../research/composition-probes/carried-facts/sources/precedents.md#from-each-obstruction-to-a-new-pairing)
+ties each of the 25 groups of earlier limits to a pairing with no
+matching precedent found. Its check covers every historical register
+line once and every one of the 17 operations at least once. This is
+a map of prompts and tests. A search can miss a precedent.

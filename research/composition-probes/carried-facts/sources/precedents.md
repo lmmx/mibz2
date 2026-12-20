@@ -172,3 +172,50 @@ The focused 24 therefore have **17 with no precedent found and seven
 related designs**. The complete 29 include these 17, nine related
 designs and three repeats. None of the five new paper tests changes
 the recorded order in which the two decoder trials were chosen.
+
+## From each obstruction to a new pairing
+
+Retrospective index into the [exclusion audit](stops.tsv), the
+[first designs](../designs.md), the [five additions](../extension/README.md)
+and their [measured counts and prices](../extension/results/ranking.tsv).
+The first column is the line **in the audit**, whose first field gives
+the original register lines. The third column asks which changed
+condition is worth testing on the full decoder. Each pairing is one of
+the 17 for which no matching mechanism was found. Several old limits
+motivate the same experiment. This mapping does not count them as
+additional proposals or reopen earlier verdicts.
+
+| Audit line | Pairing | Test enabled by the new control or the changed representation |
+|---:|---|---|
+| 2 | P2 | Split MTF can emit byte-only singleton spans with exception offsets. The first pass can drain an ordinary u16 queue after batching just the units. |
+| 3 | M2 | Four consecutive front swaps undo one another. Count those short packets directly in the emitted symbol stream and preserve the last width. |
+| 4 | I4 | Keep the V6b recurrence and encode both live lengths so an OR and one threshold test can guard a splice. |
+| 5 | V1 | Locate the possible cache win on low-to-high edges. Compare the cold extreme with mean hop prices and charge all destination probes. |
+| 6 | H4 | The pool can reuse the preceding complete decoding table if its signature matches. Test both sequential and ten-block handoff distances with no extra rendezvous. |
+| 7 | W4 | Avoid extra strips altogether. A full contiguous byte queue can be reconstructed from two endpoints, so count entire qualifying queues. |
+| 8 | P4 | The width limit still controls admission. Captures at thick emissions could extend the next safe burst through thin records without raising that limit. |
+| 9 | S2 | P6 already handles large copies. A dictionary tail guard can buy a forward final vector if the destination has enough room. |
+| 10 | H1 | Restrict a two-table root to one outgoing slot, then charge its construction for every distinct selector transition. |
+| 11 | R4 | Fused settlement still leaves a table tail. Preserve verified endpoints and ask whether two table updates can become one. |
+| 12 | V2 | Change the physical rank inside complete epochs as both endpoints are born. Charge cuts and inverse addresses and count conflict misses. |
+| 13 | H3 | Keep every input and output operation. The root can expose a sign mask in the existing byte tape while the worker still decodes each symbol. |
+| 14 | M1 | Only the split worker can spend a no-thick certificate here. Retain every other route at full price. |
+| 15 | P3 | Replace high bits by per-bucket page changes. Count the restored split points directly when the wire consumes that stream. |
+| 16 | H1 | A selector boundary certified by the scan fixes the incoming tree and the last outgoing symbol. No speculative starting state is needed. |
+| 17 | W1 | Make the three width dispatches separate loops and require the same sign in two builds. The target is work at seal and wire, with no CPU dispatch. |
+| 18 | S3 | Reuse the output buffer and accumulate a spelling bound while chasing. Count each page guard it could replace without credit for zeroing. |
+| 19 | M1 | The bitmap can rule out a thick interior for a complete word. Charge the mask on every word and retain the cross-word tail check. |
+| 20 | V1 | Preserve the number of live lanes. A low predecessor can provide a nearby slot to the writer of its high successor. |
+| 21 | W4 | Replace a directory with a certificate based on two endpoints and the already available per-byte count. |
+| 22 | R3 | Keep the bulk fold. Carry unreduced registers only across adjacent clean calls and count the reductions displaced at real seams. |
+| 23 | S2 | Use dictionary order to supply readable rounding slack. Charge the conflicting output edges on actual PB6 calls in visit order. |
+| 24 | I4 | Empty words retain their special code. A one-based atom table frees the biased length field for the common nonempty splice. |
+| 25 | S3 | Accumulate one local bound per chase page and charge all shadow length reads before crediting preflight. |
+| 26 | W1 | Exploit the stream of thin positions and saved per-byte epoch cursors. Resolve the high bits in the producer before splitting by width. |
+
+For induction in particular, the old terminal work in I1 and I3 is
+a poor guide to the hot branch price. I4 targets a fact the
+splice actually reads twice. It saves too little after paying for
+the new field convention. For the CRC questions, R3 carries vector
+state and R4 carries committed bytes. Their costs and failure modes
+are separate from R1's dictionary signal.
