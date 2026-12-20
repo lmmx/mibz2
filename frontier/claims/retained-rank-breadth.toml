@@ -4,16 +4,18 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "blocked"
+status = "open"
 owned_paths = [
   "research/retained-rank-breadth/",
   "bench/cooperative/bench-retained-rank-breadth-i9.json",
   ".just/retained-rank-breadth.just",
 ]
-mechanisms = ["retained-rank-source-transfer"]
+mechanisms = ["retained-rank-source-transfer", "workstation-queue"]
 needs_louis = ""
 question = """
-Can the direct constructor from retained-rank-transfer replace the two-order construction in the split worker within the performance policy? The comparison depends on the worker and route selected by the split-flatq integration (#3780 or its successor). Open once that input and scope are identified. If the route is retired, close with that evidence. Leave the upstream comparison to its holders.
+Can the direct constructor from retained-rank-transfer replace the two-order construction in the split worker within the performance policy? With #3778 (split-flatq), #3772 (worker-kernel-stack), #3781 (V6b), and #3801 (scoped par_fused default) landed on master at 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b, compare the rebased retained-ranks constructor (792b492424e7a0fdddfa8a9537839fb631deefc4, exact 6-file port of b607368c) against 7adb4a0d8 across Wikidata x4, text, runs, pattern, records and random at 1, 6, 8 and 10 threads in default and jcc32 builds.
+
+Recipes this claim runs on the workstation: bench-retained-rank-breadth-i9.
 """
 why = """
 On the i9-10900K, Wikidata ×4 at 10 threads took 98.614 → 94.494 ms in the default build. Paired wall was 0.962879 default and 0.955623 JCC32, with 14 and 15 wins in 16 pairs. The #3786 KEEP covers only this workload. Neither that screen nor #3780 compares retained ranks against the selected worker across the affected workloads and thread counts.
