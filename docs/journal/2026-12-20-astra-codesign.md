@@ -998,6 +998,14 @@ core-ms. Both predicted walls use **10t_par_fused**, Wikidata ×4 in
 ms. Each STOP is the paper gate from C.8. The diagnostic decisions
 are recorded separately. See the [named charges and credits](../../research/composition-probes/carried-facts/extension/results/ledger.json).
 
+![Default wall savings for 29 designs. The 0.771 ms gain for W1 and 0.697 ms for R1 are the largest paid estimates. Both fall short of 0.986 ms.](../../research/composition-probes/carried-facts/extension/results/savings.svg)
+
+The open circle is the free ceiling. The solid dot includes producer,
+consumer and guard costs, with the paid eligibility assumptions.
+A line crossing zero means the proposed replacement costs more than
+the work it displaces. For example V1 moves from 8.907 ms of possible
+saving to a 3.901 ms loss.
+
 | All / 24 | Design | History | Count ×1 | Free Δ ms | Removed / added core-ms | Default ms | JCC32 ms | Paper decision and reason |
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 1 / 1 | **W1** Width queues | New | 842,369 slices | 2.2258 | 5.3504 / 3.4972 | 97.8432 | 98.6782 | STOP · Variable exits still cost 2.07 core-ms. First diagnostic. |

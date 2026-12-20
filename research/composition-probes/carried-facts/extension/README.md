@@ -161,3 +161,10 @@ rates use the original dependency chain measurements, so the conversion
 is a scenario with cross-machine and layout uncertainty. No claim of
 a measured i9 table cost. A failed pair receives no credit for either
 table update. A successful pair still pays a reduction on both calls.
+
+[The savings figure](results/savings.svg) joins the free ceiling to
+the paid change in wall ms for the default build. Run
+`python3 -B "$dir/plot.py" --check` after checking the ledger.
+Without the switch it regenerates the file. The difference includes
+both the operation charges and any change from the optimistic to
+the paid credit. It is not a constructor measurement.
