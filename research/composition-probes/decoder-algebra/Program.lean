@@ -1,11 +1,12 @@
 import GraphView
+import Lanes
 namespace Decoder
 open LeanBwt RankGaps
 inductive Producer where
   | capped | split16 | ranks | cappedRanks
   deriving Repr, DecidableEq
 inductive Consumer where
-  | buffered | fused | streamed | permuted
+  | buffered | fused | streamed | permuted | lanes
   deriving Repr, DecidableEq
 
 -- The constructor interface exports BOTH labelled lists to any continuation.
@@ -70,6 +71,7 @@ def sink (c : Consumer) (s : State) (p r k n : ℕ) (crc : UInt32) : Result :=
   match c with
   | .buffered | .permuted => consume crc (read s p r k n)
   | .fused => finish crc (tiled s p r k n).2
+  | .lanes => Lane.sink s p r k n crc
   | .streamed => finish crc
       (inlineChase s p ((initial s p r).foldl limited (n,{})) k).2
 
@@ -78,6 +80,7 @@ theorem sink_eq (c : Consumer) (s : State) (p r k n : ℕ) (crc : UInt32) :
   cases c with
   | buffered | permuted => rfl
   | fused => exact (par_fused ..).symm
+  | lanes => exact Lane.sink_eq ..
   | streamed => simp only [sink, par_fused, tiled, inline_eq]
 
 -- A separate representation choice with a well-formedness guard.
@@ -154,6 +157,7 @@ structure Work where
   cap127 : ℕ
   strips : ℕ
   width : ℕ
+  openBlocks : ℕ
 
 def work {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
     (h : ∃ k : ℕ, ((lf L).symm^[k] q).val < (induce L t).1.totalWidth) : Work :=
@@ -165,7 +169,7 @@ def work {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
   let hp := (startRow_spec hs.1 q h).1
   let a := count 16 q.val (List.ofFn L)
   ⟨(induce L t).2.steps, readoutTourLength s hs.1.wf hs.2 p.val hp r n,
-    spelledLength s p.val r n, a.cap127, a.strips, s.totalWidth⟩
+    spelledLength s p.val r n, a.cap127, a.strips, s.totalWidth, 1⟩
 
 theorem work_spelled {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
     (h : ∃ k : ℕ, ((lf L).symm^[k] q).val < (induce L t).1.totalWidth) :
@@ -184,13 +188,14 @@ structure Traffic where
   rowCodes : ℕ
   stagedBytes : ℕ
   conjugated : ℕ
+  laneJoins : ℕ
   deriving DecidableEq, Repr
 
 def traffic (w : Work) (d : Producer) (c : Consumer) : Traffic :=
   ⟨w.steps, w.tour, w.spelled, if d == .capped || d == .cappedRanks then w.cap127 else 0,
    (match d with | .capped => w.strips | .split16 => 2*w.strips | _ => 0),
-   if c == .streamed then 0 else w.tour, if c == .buffered || c == .permuted then w.spelled else 0,
-   if c == .permuted then w.width else 0⟩
+   if c == .streamed || c == .lanes then 0 else w.tour, if c == .buffered || c == .permuted then w.spelled else 0,
+   if c == .permuted then w.width else 0, if c == .lanes then 96*w.openBlocks else 0⟩
 
 theorem cost_split (w : Work) (c : Consumer) :
     traffic w .capped c = {traffic w .split16 c with cappedRecords := w.cap127, stripPasses := w.strips} := rfl
@@ -206,6 +211,10 @@ theorem cost_fused (w : Work) (d : Producer) :
     traffic w d .buffered = {traffic w d .fused with stagedBytes := w.spelled} := rfl
 theorem cost_stream (w : Work) (d : Producer) :
     traffic w d .fused = {traffic w d .streamed with rowCodes := w.tour} := rfl
+
+theorem cost_lanes (w : Work) (d : Producer) :
+    traffic w d .lanes =
+      {traffic w d .fused with rowCodes := 0, laneJoins := 96*w.openBlocks} := rfl
 
 end
 end Decoder

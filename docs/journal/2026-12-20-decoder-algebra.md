@@ -295,3 +295,24 @@ consecutive changes x ≠ y and y ≠ z, the z step agrees exactly with
 a fresh start. Store the undecided prefix through y, independently
 settle from z. No reset point requires whole-prefix replay. No assumed
 finite lookahead and no restriction to a canonical encoder.
+
+### 9. Lane law in the grammar
+
+Lane.segment traverses and consumes return words without allocating
+a tour. Lane.lane_law permits every sequence of cut lengths summing to
+the prescribed chase count. Anchors and follower order form an itinerary
+witness, not an instruction to prewalk the graph. Slot renaming is legal
+when the order is restored. The implementation must check coverage.
+compose_offer carries remaining input, including the initial offset
+and a clipped last word. stitch_eq proves the incremental CRC and
+payload join for arbitrary summary lists.
+
+Added Consumer.lanes and a lane_law edge in each producer context.
+On the A1 context the checked export keeps 2,668,970 steps, 26,567,581
+visits and 209,697,662 spelled bytes x1, removes 26,567,581 persistent
+u16 row codes and adds 22,368 joins. Scratch, traffic and placement
+are charged inside the paired consumer price. Four ground edges checked
+with the full route, fallback and CRC result. No B3 rewrite added.
+Next use a private in-memory observation point in an exported A1 source
+tree to time its own Arena::try_walk_settle against independent lanes on
+the exact same packed links, root, slots and long words.

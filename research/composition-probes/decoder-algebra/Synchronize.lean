@@ -60,4 +60,22 @@ theorem glue_eq (a : Summary) (q : Phase) (r : UInt32) :
     simp only [List.foldl_append]
     rw [← shift_crc]
 
+-- Each head is joined with the true incoming phase. No call to finish
+-- between segments, even when the head ends on an unconsumed quartet.
+def stitch : List Summary → Phase → UInt32 → Effect × UInt32
+  | [], q, r => (empty q,r)
+  | a :: as, q, r =>
+    let (l,s) := glue a q r
+    let (t,u) := stitch as l.exit s
+    (⟨l.out ++ t.out,t.exit⟩,u)
+
+theorem stitch_eq (as : List Summary) (q : Phase) (r : UInt32) :
+    let e := (as.map Summary.use).foldr thenDo empty q
+    stitch as q r = (e,e.out.foldl crcByte r) := by
+  induction as generalizing q r with
+  | nil => rfl
+  | cons a as ih =>
+    simp only [stitch, glue_eq, ih, List.map_cons, List.foldr_cons, thenDo,
+      List.foldl_append]
+
 end Decoder.Lane
