@@ -11,4 +11,4 @@ question = "Which bit probes and output transfers does exact bzip2 decoding forc
 draws_on = ["research/lean-bwt@08237c70fc398153fa6dc902ada48f0a4d0239f5", "research/cost-map@08237c70fc398153fa6dc902ada48f0a4d0239f5"]
 checkpoint = "decoder-floor"
 base = "08237c70fc398153fa6dc902ada48f0a4d0239f5"
-released = false
+released = true
