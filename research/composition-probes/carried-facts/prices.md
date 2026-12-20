@@ -81,3 +81,54 @@ instructions per clip for the epoch cursor and packing, and padding.
 Do not grant either uniform writes or a new cache benefit for free.
 The sensitivity is especially important here because the old OutQ
 price regression concerns a different constructor.
+
+## Reproduction and accounting
+
+After the full census, run the following commands in the checkout root.
+Use an available isolated CPU in place of 2. The scripts time only the
+117 training blocks. `price.py` can also run directly from the published
+raw TSVs without redoing any timing.
+
+```sh
+dir=research/composition-probes/carried-facts
+python3 -B "$dir/units/run.py" "$work" --cpu 2
+python3 -B "$dir/units/control.py" "$work" --cpu 2
+python3 -B "$dir/units/exits.py" "$work" --cpu 2
+python3 -B "$dir/units/fit.py"
+python3 -B "$dir/price.py"
+python3 -B "$dir/table.py" --check
+```
+
+The final check is for the frozen TSVs. New timings may change the
+ranking and must be reported separately. The controller replays the
+unchanged source, timing only the FlatQ wire with retained rows and
+epoch-clipped intervals as predictors. Each measured set uses monotone
+file order for blocks with the arm order varied as documented. Both
+builds of the copy price cover every real training length up to 8,693
+bytes and the full tape limit. The first fixture failed on an
+8,192-byte assumption. No price from the failed run is included.
+
+See the named terms under each row of [priced.json](results/priced.json).
+The price ledger distinguishes a literal atlas operation, a fitted
+matched unit and an allowance. The simple operation allowance at
+4.89 GHz is one cycle for an indexed store or one quarter cycle for
+an independent instruction. These are issue scenarios. The relative
+exchange rate for other scalar work uses L1, for the final list walk
+L2. No loop counter measurement becomes a direct miss-rate claim.
+For H1 the two lookups per entry use the indexed-table unit. H2 and M1
+debit a switch miss for every exceptional taken group. P3's half-stage
+ceiling is deliberately generous. I3 allows a whole second list walk
+and charges one rank search and one counting scatter, optimistic
+for multiple byte cuts. V1's free case puts every crossing in L3 and
+makes the neighbour hot. Its paid case uses the mean scaled hop price.
+V4 bills an upper count of attempts by rounding across page boundaries.
+R1's difference of two byte rates is a proxy, and it leaves the bulk
+CRC untouched. R2/R3 use one 64-byte-equivalent finish. These are
+scenario prices, especially uncertain for control-dependent work.
+
+STOP scenarios can leave costs out in the proposal’s favour. Examples
+include error-path handling on inputs outside this corpus, extra misses
+from padding and live scratch management. For the two leading
+diagnostics, include the live scratch, exact guards and fallback in
+the real worker. No calibration here entitles their implementation
+to a favourable verdict.

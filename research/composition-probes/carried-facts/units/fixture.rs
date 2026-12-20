@@ -7,6 +7,7 @@ pub struct Input {
     pub thin: Vec<u16>,
     pub filled: Vec<u32>,
     pub clips: Vec<u32>,
+    pub sequence: Vec<(u32, u32)>,
     pub codes: Vec<u16>,
     pub marked: Vec<u16>,
     pub pairs: Vec<u32>,
@@ -45,8 +46,11 @@ fn load(v: &[u32]) -> Input {
                 }
             }
             7 => {
+                let mut d = entries[0];
                 for group in entries[2..].chunk_by(|a, b| a >> 17 == b >> 17) {
                     x.clips.push(group.len() as u32);
+                    x.sequence.push((d, group.len() as u32));
+                    d += group.len() as u32;
                 }
             }
             9 => {

@@ -512,3 +512,91 @@ through-origin fits have centred R² 0.929 and 0.913. Use the **shares**
 (68.47%/68.59% per-interval work) inside the existing #3772 budget.
 Measure the cost of remaining variable-length exits on their own before
 pricing W1/W2. Keep a sensitivity at the old atlas row price.
+
+### C.8. Frozen ranking before building either challenger
+
+Rust 1.99.1. Anchor at #3772's **101.13 ms**, then apply the conditional
+−5.34 ms for the split worker. Control **95.79 / 96.79 ms**. Conversion
+uses [plan.py](../../research/cost-map/plan.py) in `10t_par_fused`,
+0.416 ms wall per single-copy core-ms. [Reproducible pricing](../../research/composition-probes/carried-facts/price.py)
+and the [operation ledger](../../research/composition-probes/carried-facts/results/priced.json)
+separate every credited and charged cost. Counts cover the full 233.
+Times are conditional forecasts, excluding any A1 benefit.
+
+Free Δ is an optimistic **model ceiling on wall saving** if the
+opportunity were perfectly exploited and the replacement free. The
+two price columns inside the slash are the smaller paid-case removal
+where applicable and the new expense, in core-ms on one copy. Rank
+uses the unrounded paid default wall. Full x4 wall forecasts include
+the other routes, the producer and all remaining work. Precision here
+is for reproduction. No sub-millisecond confidence interval is implied.
+
+
+| Rank | Design | Events, x1 | Free Δ ms | Removed / added, x1 core-ms | Default ms | jcc32 ms | Screen and binding cost |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | **W1** Width queues | 842,369 slices | 2.226 | 5.350 / 3.497 | 95.019 | 96.173 | STOP · 0.805% paid. The variable exits alone cost 2.07 core-ms. First diagnostic. |
+| 2 | **R1** Clean interiors | 1,658,882 groups | 4.196 | 3.631 / 1.956 | 95.093 | 96.075 | STOP · 0.727% paid even with ideal alignment. Tickets and seams consume the rest. Second diagnostic. |
+| 3 | **I1** Tagged bottom | 271,490 splits | 1.180 | 1.782 / 0.312 | 95.178 | 96.221 | STOP · #3472 already did this. The two-ended walk costs only 1.98 ns per node. |
+| 4 | **R2** CRC prefix | 11,825,152 bytes | 0.467 | 1.123 / 0.019 | 95.330 | 96.330 | STOP · The 11.83 MB of reusable prefix is worth under 0.47 ms even free. |
+| 5 | **W2** Bottom-ordered stores | 842,369 slices | 2.226 | 5.350 / 4.365 | 95.380 | 96.543 | STOP · 3,478,547 padded rows, ordinal stores and reordering leave 0.43%. |
+| 6 | **S2** Guarded rounding | 2,987,967 moves saved | 2.047 | 4.922 / 4.879 | 95.772 | 96.604 | STOP · The matched 0.127 ns gain per PB6 call barely covers the guard. |
+| 7 | **R3** Deferred reduction | 16,760 seams | 0.027 | 0.065 / 0.050 | 95.784 | 96.784 | STOP · 16,760 adjacent clean calls have little reduction work to share. |
+| 8 | **H4** Last root reuse | 0 matches | 0.000 | 0.000 / 0.000 | 95.790 | 96.790 | STOP · Zero full signatures match at either stride. |
+| 9 | **V3** Unit translation | 3 pairs | <0.001 | 0.000 / 0.085 | 95.825 | 96.825 | STOP · Only three pairs before anchors. The exact ceiling is 0.000002 ms. |
+| 10 | **I2** Shared left extent | 21,092 joins | 0.121 | 0.015 / 0.253 | 95.889 | 96.889 | STOP · Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both. |
+| 11 | **M2** Four swaps | 36,819 packets | 0.143 | 0.311 / 0.817 | 96.000 | 97.006 | STOP · Even deleting four whole moves per packet buys only 0.14 ms. |
+| 12 | **H3** Signed literals | 390,056 words | 0.133 | 0.080 / 0.774 | 96.079 | 97.079 | STOP · The four removed logical operations per word cannot fund per-literal rebasing. |
+| 13 | **M1** Thin bitmap interior | 8,223,784 moves | 0.700 | 0.420 / 1.269 | 96.143 | 97.148 | STOP · The saved branch is usually predictable. The mask costs 1.75 ns per tested word. |
+| 14 | **V4** ASCII pairs | 9,602,844 pairs | 4.155 | 9.987 / 11.254 | 96.317 | 96.955 | STOP · 0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies. |
+| 15 | **V2** Epoch colouring | -6,148 misses saved | 0.000 | 0.000 / 2.398 | 96.787 | 97.787 | STOP · 6,148 additional model misses before reindexing and 6,167 cuts. |
+| 16 | **S1** LONG bit | 1,708,133 LONGs | 0.728 | 0.000 / 3.213 | 97.127 | 96.356 | STOP · Default dispatch slowed. Aligned improves but cannot remove the short width loads. |
+| 17 | **H2** Certified near pair | 1,710,112 pairs | 3.328 | 4.000 / 7.280 | 97.155 | 98.158 | STOP · One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move. |
+| 18 | **I3** Double contact | 816,102 contacts | 3.830 | 4.807 / 8.108 | 97.163 | 98.205 | STOP · Ordinal recovery and byte search cost more than two saved terminal walks. |
+| 19 | **P2** Singleton tape | 10,851,747 units | 3.923 | 9.430 / 12.925 | 97.244 | 98.665 | STOP · 0.444 ns of exception processing per thin record consumes the scalar-store saving. |
+| 20 | **H1** Crossover roots | 188,665 seams | 0.336 | 0.538 / 4.783 | 97.556 | 99.059 | STOP · 6,688 new roots cost more than the last three symbols at every boundary. |
+| 21 | **P1** Producer rank | 13,975,125 records | 2.051 | 4.931 / 9.898 | 97.856 | 99.039 | STOP · Both the extra write and base-plus-offset calculation lost in both builds. |
+| 22 | **S3** Page output bound | 115,382 pages | 0.290 | 0.696 / 6.680 | 98.279 | 100.255 | STOP · 26.57M shadow lookups to replace checks at 1.70M PB6 calls. |
+| 23 | **V1** Successor mailbox | 5,664,501 crossings | 8.907 | 2.505 / 11.881 | 99.691 | 101.438 | STOP · The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes. |
+| 24 | **P3** Bucket carries | 2,147,965 carries | 4.226 | 0.319 / 14.289 | 101.602 | 102.589 | STOP · 2,688,990 wire slices replace 842,369. The additional cuts dominate. |
+
+The [audited novelty classifications](../../research/composition-probes/carried-facts/sources/precedents.md)
+are independent of these ranks. No entry clears all three paper
+thresholds. W1 projects 8.83 GB/s and R1 8.82 GB/s. The fastest
+projection still needs 11.14 ms to reach 83.88 ms. Do not add their
+savings. Price caveats are material.
+
+* W1 uses 6.352 ns per clip and 0.0927 ns per row. With 0.214 ns
+  per row taken out of the same 0.65× wiring allowance first, the
+  forecast changes from −0.771 to **+0.569 ms**. With the full prior
+  OutQ allowance and the fitted shares it is −1.969 ms. The width
+  queue thus tests the attribution as well as the mechanism.
+* R1 has a deliberately loose free ceiling at 0.095 ns/B. Holding
+  the CRC at 0.0608 ns/B limits even ideal aligned comparison removal
+  to 1.510 ms before producer and seam work. Test alignment, control
+  and dirty-tile cost in the kernel.
+* On B's earlier padded scatter the matching change to the wire
+  **price and scatter exchange rate together** (0.65× to 1×) gives
+  0.760/0.749 ms for whole runs and 0.716/0.757 for pieces. Holding
+  the scatter exchange rate fixed instead gives 1.001/0.991 and
+  1.005/1.029. Even the latter leaves at most 0.029 ms for selection,
+  compacting successor ranks and repairing the holes. The corrected
+  W3 measurement remains 1.94 ns per eliminated row, 2.22 streaming.
+  B's STOP stands.
+
+#### Two diagnostics and a protocol clarification
+
+The original protocol imposed a 1% paid forecast for advancement.
+That is a research screen I chose. The owner explicitly asked for
+kernel and held-out tests of the top one or two after ranking. Treat
+these as a **separate falsification test**, beyond the original
+eligibility rule, with no retroactive KEEP. Freeze W1 and R1 now and
+test no others. For an exact cost-map comparison time the same scope
+in both arms. W1 pays assignment, sealing, ticket production and
+wiring. Predicted ratios are **0.89331 / 0.91509** on that scope.
+R1 pays assignment, sealing, spelling and settlement, including every
+certificate and guard. Predicted ratios **0.97272 / 0.97268**. Require
+233/233 exactness and the matched 431-worker panel including refusals
+before drawing a transfer conclusion. A correctness failure stops
+that build. No promotion from a kernel alone. A new physical request
+would need a fresh proposal, reproducible held-out gains, independent
+safety review and approved exact pins.
