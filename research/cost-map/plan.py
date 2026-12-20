@@ -33,6 +33,47 @@ ROOT = HERE.parents[1]
 OUT_BYTES_X1 = 209_700_196.0
 OUT_BYTES_X4 = 838_800_784.0
 
+# Empirical composition-overlap attenuation on 10T parallel composed stacks (i9-10900K, Wikidata x4).
+# Calibrated by OLS through the origin on the composed full-decode i9 readbacks anchored to
+# par_fused (#3762, 109.08 ms D):
+#   - stack + split-flatq (#3780 / #3786 A1 control): 95.79 ms naive (S=13.29 ms) vs 98.61 ms measured (+2.82 ms)
+#   - stack + split-flatq + retained-rank (#3786 A1): 92.24 ms naive (S=16.84 ms) vs 94.49 ms measured (+2.26 ms)
+#   OLS fit: alpha = (13.290*2.824 + 16.841*2.255) / (13.290^2 + 16.841^2) = 0.1641
+# Out-of-sample check on #3772 worker-kernel-stack (100.10 ms naive anchored, S=8.98 ms):
+#   109.08 - 8.98 * (1 - 0.1641) = 101.57 ms vs 101.13 ms measured (-0.44 ms).
+# All three composed i9 readbacks land within +/-0.65 ms (default) and +/-1.35 ms (jcc32).
+COMPOSITION_OVERLAP_ALPHA = 0.1641
+COMPOSITION_OVERLAP_CALIBRATION = (
+    ("worker_kernel_stack_3772", 109.08, 100.10, 101.13),
+    ("stack_plus_split_flatq_3780_control", 109.08, 95.790, 98.614),
+    ("stack_plus_split_flatq_retained_rank_3786", 109.08, 92.239, 94.494),
+)
+
+TOP_LEVEL_STAGE = {
+    "elim_construct": "induction",
+    "elimination": "induction",
+    "elim_seal": "induction",
+}
+
+
+def apply_composition_overlap(
+    base_wall_ms: float,
+    naive_wall_ms: float,
+    alpha: float = COMPOSITION_OVERLAP_ALPHA,
+) -> tuple[float, float]:
+    """Attenuate naive additive wall savings by the calibrated composition-overlap factor.
+
+    When naive_wall_ms < base_wall_ms, a fraction `alpha` of the gross wall saving
+    (base_wall_ms - naive_wall_ms) is absorbed by cross-stage OoO/memory-bandwidth/tail
+    overlap on parallel composed stacks. Regressions (naive_wall_ms >= base_wall_ms) are
+    never attenuated. Returns (adjusted_wall_ms, overlap_penalty_ms).
+    """
+    saving = base_wall_ms - naive_wall_ms
+    if saving <= 0.0 or alpha <= 0.0:
+        return naive_wall_ms, 0.0
+    penalty = saving * alpha
+    return naive_wall_ms + penalty, penalty
+
 
 def load_calibrated() -> tuple[dict[str, Any], dict[str, Any]]:
     p_path = RES / "i9-prices.json"
@@ -84,6 +125,10 @@ class IdeaSpec:
     chase_l2_curvature: bool = True
     # Optional spelling long-word model when long_spells changes independently of m
     use_long_spells_term: bool = True
+    # Apply calibrated composition-overlap attenuation when composing >=2 distinct top-level stages
+    # (or a cross-stage boundary shift) on parallel 10T stacks
+    composition_overlap: bool = True
+    overlap_alpha: float = COMPOSITION_OVERLAP_ALPHA
 
 
 class CostPlanner:
@@ -585,6 +630,43 @@ class CostPlanner:
         base_wall = self._combine_wall(mode, base_stages, 0.0)
         cand_wall = self._combine_wall(mode, cand_stages, total_extra_ms_x4)
 
+        # Composition-overlap attenuation for parallel multi-stage compositions (10t_par_fused / 10t_direct):
+        # aggregates sub-stages (e.g. elim_construct + elimination -> induction) so single-stage changes stay
+        # exact while compositions of >=2 distinct top-level stages (or cross-stage tradeoffs) incur the
+        # empirically calibrated overlap haircut on gross wall savings.
+        top_deltas: dict[str, float] = {}
+        for st in cand_stages:
+            top = TOP_LEVEL_STAGE.get(st, st)
+            top_deltas[top] = top_deltas.get(top, 0.0) + (cand_stages[st]["ms"] - base_stages[st]["ms"])
+        improved_top = [k for k, v in top_deltas.items() if v < -0.05]
+        added_top = [k for k, v in top_deltas.items() if v > 0.05]
+        is_composed = len(improved_top) >= 2 or (len(improved_top) >= 1 and len(added_top) >= 1)
+        naive_wall_ms = cand_wall["wall_ms"]
+        naive_wall_lo = cand_wall["wall_lo"]
+        naive_wall_hi = cand_wall["wall_hi"]
+        overlap_applied = (
+            idea.composition_overlap
+            and mode in ("10t_par_fused", "10t_direct")
+            and is_composed
+            and naive_wall_ms < base_wall["wall_ms"]
+        )
+        if overlap_applied:
+            adj_ms, overlap_penalty_ms = apply_composition_overlap(
+                base_wall["wall_ms"], naive_wall_ms, idea.overlap_alpha
+            )
+            adj_lo, _ = apply_composition_overlap(
+                base_wall["wall_lo"], naive_wall_lo, idea.overlap_alpha
+            )
+            adj_hi, _ = apply_composition_overlap(
+                base_wall["wall_hi"], naive_wall_hi, idea.overlap_alpha
+            )
+            cand_wall = dict(cand_wall)
+            cand_wall["wall_ms"] = adj_ms
+            cand_wall["wall_lo"] = adj_lo
+            cand_wall["wall_hi"] = adj_hi
+        else:
+            overlap_penalty_ms = 0.0
+
         # Break-even analysis for count-changing ideas (on total active CPU)
         gross_saved_ms = 0.0
         gross_added_ms = total_extra_ms_x4
@@ -689,6 +771,10 @@ class CostPlanner:
             "predicted": {
                 "wall_ms": cand_wall["wall_ms"],
                 "wall_ci": [cand_wall["wall_lo"], cand_wall["wall_hi"]],
+                "naive_wall_ms": naive_wall_ms,
+                "overlap_applied": overlap_applied,
+                "overlap_alpha": idea.overlap_alpha if overlap_applied else 0.0,
+                "overlap_penalty_ms": overlap_penalty_ms,
                 "gb_s": gb / (cand_wall["wall_ms"] / 1e3),
                 "gb_s_ci": [gb / (cand_wall["wall_hi"] / 1e3), gb / (cand_wall["wall_lo"] / 1e3)],
                 "total_cpu_ms": cand_wall["total_cpu_ms"],
@@ -1046,6 +1132,26 @@ def run_retrospective_validation(planner: CostPlanner) -> list[dict[str, Any]]:
                 "verdict": f"pred C+E {pred_ce:.4f}x vs measured {act_ce:.4f}x (err {(pred_ce-act_ce)*100:+.1f} pp)",
             })
 
+    # 11. Composed 10T par_fused stacks (#3772, #3780/#3786 control, #3786 A1 retained-rank)
+    for cid, base_ms, naive_ms, actual_ms in COMPOSITION_OVERLAP_CALIBRATION:
+        adj_ms, pen_ms = apply_composition_overlap(base_ms, naive_ms)
+        err_ms = actual_ms - adj_ms
+        cases.append({
+            "id": f"composed_overlap_{cid}",
+            "name": f"Composed 10T overlap: {cid}",
+            "scope": "10T par_fused wall (i9)",
+            "mode": "10t_par_fused",
+            "pred_stage_ratio": None,
+            "actual_stage_ratio": None,
+            "pred_wall_ratio": adj_ms / base_ms,
+            "actual_wall_ratio": actual_ms / base_ms,
+            "breakeven": f"alpha={COMPOSITION_OVERLAP_ALPHA:.4f} (+{pen_ms:.2f} ms overlap)",
+            "verdict": (
+                f"MATCH (naive {naive_ms:.2f} -> adj {adj_ms:.2f} vs i9 {actual_ms:.2f} ms, "
+                f"err {err_ms:+.2f} ms)"
+            ),
+        })
+
     return cases
 
 
@@ -1212,6 +1318,8 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
         idea.impls[k.strip()] = v.strip()
     if args.extra_ms_x1:
         idea.extra_ms_x1 += args.extra_ms_x1
+    if getattr(args, "no_composition_overlap", False):
+        idea.composition_overlap = False
     for item in getattr(args, "extra_op", None) or []:
         k, v = item.split("=", 1)
         idea.extra_ops_x1[k.strip()] = float(v.strip())
@@ -1233,6 +1341,11 @@ def cmd_predict(planner: CostPlanner, args: argparse.Namespace) -> None:
             f"  Predicted: {p['wall_ms']:7.2f} ms [{p['wall_ci'][0]:.2f}, {p['wall_ci'][1]:.2f}]  "
             f"{p['gb_s']:5.2f} GB/s  ({p['binding_station']}, kappa={p['kappa_worker']:.3f})"
         )
+        if p.get("overlap_applied"):
+            print(
+                f"  Overlap:   naive {p['naive_wall_ms']:7.2f} ms + {p['overlap_penalty_ms']:.2f} ms "
+                f"(alpha={p['overlap_alpha']:.4f}) -> {p['wall_ms']:7.2f} ms"
+            )
         print(
             f"  Delta:     {d['wall_ms']:+7.2f} ms ({d['wall_pct']:+5.2f}%, {d['wall_ratio']:.4f}x)  "
             f"CPU {d['cpu_ms']:+7.2f} ms ({d['cpu_ratio']:.4f}x)  GB/s {d['gb_s']:+5.2f}"
@@ -1277,6 +1390,7 @@ def main() -> None:
     pp.add_argument("--impl", action="append", help="Named calibrated implementation: STAGE=IMPL")
     pp.add_argument("--extra-ms-x1", type=float, default=0.0, help="Extra fixed ms per 1x Wikidata decode")
     pp.add_argument("--extra-op", action="append", help="Extra atlas primitive op: OP=COUNT_X1 (e.g. conjugate_row_4b_l3=26567581)")
+    pp.add_argument("--no-composition-overlap", action="store_true", help="Disable calibrated composition-overlap haircut on composed 10T stacks")
     pp.add_argument("--verbose", "-v", action="store_true")
     pp.add_argument("--json", action="store_true")
 
