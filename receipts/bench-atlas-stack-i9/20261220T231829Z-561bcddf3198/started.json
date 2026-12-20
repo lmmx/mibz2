@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-atlas-stack-i9/20261220T231829Z-561bcddf3198",
+ "branch": "master",
+ "eta": "2026-12-20T23:38:29Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-atlas-stack-i9-20261220T231819Z.log",
+ "overdue_at": "2026-12-20T23:58:29Z",
+ "overrun_factor": 2,
+ "pin": "561bcddf319890fee68233320693b4cee6bdb560",
+ "recipe": "bench-atlas-stack-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-20T23:18:29Z"
+}
