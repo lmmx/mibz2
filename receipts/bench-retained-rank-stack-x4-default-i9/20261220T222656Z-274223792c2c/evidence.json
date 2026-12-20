@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-retained-rank-stack-x4-default-i9/20261220T222656Z-274223792c2c",
+ "bundle": "retained-rank-stack-x4-default-i9/run-20261220T222701Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "35be692ebe4f064b70d6e808c0344b5665fcd16e",
+ "head": "",
+ "outcome": "PASS",
+ "repo": "lmmx/mibz2",
+ "run": "retained-rank-stack-x4-default-i9/run-20261220T222701Z",
+ "schema": 1,
+ "sha256": "6e6dc5567ba1c325afe3fd38fed8282f33c4169780b133202881d5f0fb2732c6",
+ "size": 6345
+}
