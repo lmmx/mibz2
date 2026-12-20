@@ -1,0 +1,7 @@
+[package]
+name = "atlas-hill-climb-census"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../../..", default-features = true }
