@@ -93,6 +93,91 @@ theorem image_rank (lower same : List Piece) :
     thin (lower ++ same) = thin lower + thin same := by
   simp [thin]
 
+private def leByte (p q : Piece) := decide (p.byte ≤ q.byte)
+
+private theorem leByte_trans : ∀ a b c, leByte a b → leByte b c → leByte a c := by
+  simp only [leByte, decide_eq_true_eq]
+  exact fun _ _ _ => Nat.le_trans
+
+private theorem leByte_total : ∀ a b, leByte a b || leByte b a := by
+  simp only [leByte, Bool.or_eq_true, decide_eq_true_eq]
+  exact fun a b => Nat.le_total a.byte b.byte
+
+private def below (c : ℕ) (p : Piece) := decide (p.byte < c)
+private def same (c : ℕ) (p : Piece) := decide (p.byte = c)
+private def above (c : ℕ) (p : Piece) := decide (c < p.byte)
+
+private theorem stable (ps : List Piece) (c : ℕ) :
+    (image ps).filter (same c) = ps.filter (same c) := by
+  have hp : (ps.filter (same c)).Pairwise (fun a b => leByte a b) := by
+    rw [List.pairwise_iff_forall_sublist]
+    intro a b hab
+    have ha := (List.mem_filter.mp (hab.subset (by simp : a ∈ [a, b]))).2
+    have hb := (List.mem_filter.mp (hab.subset (by simp : b ∈ [a, b]))).2
+    simp only [same, leByte, decide_eq_true_eq] at *
+    exact le_of_eq (ha.trans hb.symm)
+  have hs := (List.sublist_mergeSort leByte_trans leByte_total hp List.filter_sublist).filter
+    (same c)
+  rw [List.filter_filter] at hs
+  simp only [Bool.and_self] at hs
+  exact (hs.eq_of_length (((List.mergeSort_perm ps leByte).filter (same c)).length_eq.symm)).symm
+
+private theorem buckets (c : ℕ) (ps : List Piece)
+    (h : ps.Pairwise (fun a b => leByte a b)) :
+    ps = ps.filter (below c) ++ (ps.filter (same c) ++ ps.filter (above c)) := by
+  induction ps with
+  | nil => simp
+  | cons p ps ih =>
+    obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp h
+    have e := congrArg (List.cons p) (ih htail)
+    simp only [leByte, decide_eq_true_eq] at hhead
+    rcases Nat.lt_trichotomy p.byte c with lo | eq | hi
+    · simpa [below, same, above, lo, Nat.ne_of_lt lo, Nat.not_lt.mpr lo.le] using e
+    · have hn : ps.filter (below c) = [] :=
+        List.filter_eq_nil_iff.mpr fun a ha => by
+          simp [below, ← eq, Nat.not_lt.mpr (hhead a ha)]
+      simp only [hn, List.nil_append] at e
+      simp only [List.filter_cons, hn]
+      simpa [below, same, above, eq] using e
+    · have hn : ps.filter (below c) = [] :=
+        List.filter_eq_nil_iff.mpr fun a ha => by
+          simp [below, Nat.not_lt.mpr (hi.le.trans (hhead a ha))]
+      have hm : ps.filter (same c) = [] :=
+        List.filter_eq_nil_iff.mpr fun a ha => by
+          simp [same, Nat.ne_of_gt (hi.trans_le (hhead a ha))]
+      simp only [hn, hm, List.nil_append] at e
+      simp only [List.filter_cons, hn, hm]
+      simpa [below, same, above, hi, Nat.ne_of_gt hi, Nat.not_lt.mpr hi.le] using e
+
+/-- A stable scatter can emit the image coordinate without reconstructing
+a thick count. Its bucket base is the retained width of all smaller bytes,
+and its within-bucket rank is exactly the producer's same-byte counter
+before this occurrence. Pieces need not have distinct bytes or widths. -/
+theorem scatter_rank (pre post : List Piece) (p : Piece) :
+    let ps := pre ++ p :: post
+    ∃ left right, image ps = left ++ p :: right ∧
+      thin left = thin (ps.filter fun q => decide (q.byte < p.byte)) +
+        thin (pre.filter fun q => decide (q.byte = p.byte)) := by
+  let ps := pre ++ p :: post
+  let c := p.byte
+  let lo := (image ps).filter (below c)
+  let hi := (image ps).filter (above c)
+  refine ⟨lo ++ pre.filter (same c), post.filter (same c) ++ hi, ?_, ?_⟩
+  · have h := buckets c (image ps) (List.pairwise_mergeSort leByte_trans leByte_total ps)
+    rw [stable] at h
+    have k : ps.filter (same c) = pre.filter (same c) ++ p :: post.filter (same c) := by
+      simp [ps, same, c]
+    rw [k, List.append_assoc (pre.filter _), List.cons_append] at h
+    exact h.trans (List.append_assoc _ _ _).symm
+  · have h : thin lo = thin (ps.filter (below c)) :=
+      by
+        unfold thin
+        apply List.Perm.sum_eq
+        apply List.Perm.map
+        exact (List.mergeSort_perm ps leByte).filter (below c)
+    rw [image_rank, h]
+    rfl
+
 /-- Run lengths in input order. -/
 def runs (xs : List ℕ) : List (ℕ × ℕ) :=
   xs.foldr (fun c rs => match rs with

@@ -61,6 +61,8 @@ As with Huffman decoding, MTF and RLE2 sit immediately upstream of `research/lea
 |---|---|---|---|
 | [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Consumes maximal equal-symbol runs (`List.splitBy`) of L — the exact objects `front_compact` emits directly. |
 | [`LeanBwt.WordIET.ofColumn_totalWidth`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_totalWidth) | `theorem` | [IET.lean:377](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377) | Proves that summing run widths recovers block length n. |
+| [`LeanBwt.RankGaps.split`](https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.split) | `def` | [RankGaps.lean:190](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L190) | Retains the primary singleton without reclassifying shortened thick fragments. |
+| [`LeanBwt.RankGaps.scatter_rank`](https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.scatter_rank) | `theorem` | [RankGaps.lean:156](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L156) | A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order. |
 <!-- stages:end mtf-and-runs-lean-table -->
 
 ## Rust implementation
@@ -74,6 +76,7 @@ Compressible blocks pass through `runs::front_compact` into `runs::front_avx2_u8
 | [`runs::front_avx2_u8`](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116) | [src/runs.rs:1116](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116) | AVX2 hot loop: 2-register 32-byte MTF front, `RUNA`/`RUNB` decoding via 64-bit masks, and run-record emission. |
 | [`runs::front_scalar_compact_with_syms`](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993) | [src/runs.rs:993](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993) | Portable scalar twin for non-AVX2/NEON hosts and Miri verification. |
 | [`mtf::mtf_compact`](https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782) | [src/mtf.rs:782](https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782) | Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to `Segmented`. |
+| [`finish_rank`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4) | [research/composition-probes/rank-gap-streams/finish.rs:4](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4) | Research probe. Correct the split primary and retain the raw within-byte thin ranks. |
 <!-- stages:end mtf-and-runs-rust-table -->
 
 ## Cost decomposition
@@ -130,6 +133,7 @@ Direct run-record emission and the two-register `vpshufb` front are kept. Ten ex
 | Deferred count pass (V4) and tile-expanded literal walk (V5 / V5w) | **Killed** | Removed per-literal count RMW into a post-pass (V4) or expanded literal indices per 16/64-word tile (V5). | V4 slowed +10–17% (lost OoO overlap); V5 slowed +24–34% (added stores & shifted loads). | [MTF front hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md) |
 | Base+displacement `STEPS` loads (V1 / V1f) & `cold_path()` hints (V2) | **Killed** | Replaced indexed `vpshufb` loads to avoid Skylake un-lamination; added `cold_path()` hints. | V1/V1f +0.6% to +8.1% slower on VM; V2 emitted byte-identical assembly. | [MTF front hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md) |
 | L1d-batched MTF fold into Pass 1 | **Killed** | Fused MTF emission directly into Open construction queues. | Stopped under gate; `mtf-fold-batch-measure` could not overcome gating overhead. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
+| Retained ranks at the split front | **Candidate** | Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks. | On 233 Open blocks, 7 primary splits. Local default finalisation on 117 training blocks fell from 4.27 to 1.72 ns per strip. Joint worker result under induction. | [Retained ranks](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md) |
 <!-- stages:end mtf-and-runs-levers-table -->
 
 ## Open questions

@@ -195,6 +195,20 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 377,
           "role": "Proves that summing run widths recovers block length n."
+        },
+        {
+          "name": "LeanBwt.RankGaps.split",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 190,
+          "role": "Retains the primary singleton without reclassifying shortened thick fragments."
+        },
+        {
+          "name": "LeanBwt.RankGaps.scatter_rank",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 156,
+          "role": "A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order."
         }
       ],
       "rust_functions": [
@@ -221,6 +235,12 @@
           "file": "src/mtf.rs",
           "line": 782,
           "role": "Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to `Segmented`."
+        },
+        {
+          "name": "finish_rank",
+          "file": "research/composition-probes/rank-gap-streams/finish.rs",
+          "line": 4,
+          "role": "Research probe. Correct the split primary and retain the raw within-byte thin ranks."
         }
       ],
       "levers": [
@@ -271,6 +291,14 @@
           "outcome": "Stopped under gate; `mtf-fold-batch-measure` could not overcome gating overhead.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Retained ranks at the split front",
+          "status": "Candidate",
+          "change": "Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks.",
+          "outcome": "On 233 Open blocks, 7 primary splits. Local default finalisation on 117 training blocks fell from 4.27 to 1.72 ns per strip. Joint worker result under induction.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },
@@ -556,6 +584,20 @@
           "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
           "line": 609,
           "role": "Witness `t = \"$abxab\"` proving alternating 2-step oracle parity is not a local function of `(L, F)` or `L`-runs."
+        },
+        {
+          "name": "LeanBwt.RankGaps.arena_eq",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 80,
+          "role": "Both labelled orders agree in retained and full coordinates, including the terminal prefixes."
+        },
+        {
+          "name": "LeanBwt.RankGaps.count",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 225,
+          "role": "Counts initial strips, nonempty gaps on both axes, the retained mark and the widest node."
         }
       ],
       "rust_functions": [
@@ -588,6 +630,12 @@
           "file": "src/open/endpoint/out_scratch_flat.rs",
           "line": 724,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
+        },
+        {
+          "name": "rank_nodes",
+          "file": "research/composition-probes/rank-gap-streams/arena.rs",
+          "line": 6,
+          "role": "Research probe. Build the narrow lists directly while scattering retained ranks and node IDs."
         }
       ],
       "levers": [
@@ -654,6 +702,14 @@
           "outcome": "Closed on `10t_par_fused` (`1.12–1.68 ns/elim` Rank-3 budget) by four walls—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection; `FULL_2GRAM_RUNSPACE` `4.59× S_m`).",
           "record_label": "Atlas oracle journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Direct construction in retained coordinates",
+          "status": "Candidate",
+          "change": "Scatter two words per strip in stable byte order. Subtract thin ranks to recover terminal widths and close two contiguous ranges on top.",
+          "outcome": "233/233 identical labelled arenas. Local held-out paid worker ratios 0.950 and 0.952 (default and jcc32) against the #3780 source. The 2.81 ms default ×4 saving is a prediction.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },

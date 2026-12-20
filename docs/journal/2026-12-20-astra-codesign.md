@@ -140,3 +140,18 @@ verdict. Only the target machine can establish a wall saving.
 
 A1 earns an off-default source prototype. No second A variant was tuned
 on this evidence.
+
+### Stable scatter and space
+
+`RankGaps.scatter_rank` proves the producer side too. For every split
+piece, the retained width to its left in the stable image is the
+lower-byte prefix over the whole input plus the same-byte thin width in
+the domain prefix. Stability follows from preserving the same-byte
+sublist under merge sort. Repeated bytes and equal lengths are allowed.
+The expanded Lean audit covers 1,178 declarations without `sorryAx`.
+
+For the varying strip, header and live node arrays, peak live payload
+falls from 407,256 to 306,316 bytes (block 268). The largest eliminated
+final strip array contains 63,168 live bytes. The arena still reserves
+the original capacity for elimination and the long-word table. Live
+payload is distinct from allocator capacity and process peak RSS.
