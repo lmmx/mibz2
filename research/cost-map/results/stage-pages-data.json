@@ -294,7 +294,7 @@
         },
         {
           "lever": "Retained ranks at the split front",
-          "status": "Candidate",
+          "status": "Kept",
           "change": "Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks.",
           "outcome": "7 primary splits in 233 blocks. On the 117 training blocks with Rust 1.99.1 the default finalisation cost fell from 7.06 to 1.53 ns per strip. See induction for the paid worker.",
           "record_label": "Retained ranks",
@@ -705,9 +705,9 @@
         },
         {
           "lever": "Direct construction in retained coordinates",
-          "status": "Candidate",
+          "status": "Kept",
           "change": "Scatter two words per strip in stable byte order. Subtract thin ranks to recover terminal widths and close two contiguous ranges on top.",
-          "outcome": "233/233 identical labelled arenas. Rust 1.99.1 paid worker ratios on 116 held-out blocks were 0.950 and 0.922 (default and jcc32) against #3780. The projected ×4 saving is 3.55 ms by default. Full-file i9 transfer is pending.",
+          "outcome": "233/233 identical labelled arenas. Rust 1.99.1 paid worker ratios on 116 held-out blocks were 0.950 and 0.922 (default and jcc32) against #3780. Full-decode i9 ×4 measured 98.614 → 94.494 ms default and 99.295 → 94.980 aligned. Paired ratios 0.96288 and 0.95562. KEEP for integration study at #3786.",
           "record_label": "Retained ranks",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }

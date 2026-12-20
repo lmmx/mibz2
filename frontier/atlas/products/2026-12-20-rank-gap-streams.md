@@ -56,3 +56,11 @@ two-step hypothesis. This costs at most one guard per byte bucket in
 the padded writer. Target is a cheaper W3 sparse write. Exact cut counts
 and edge checks, no priced full constructor. The optimistic net gain
 already fails the gate.
+
+### Physical result for the unchanged labelled product
+
+The cheaper retained-rank construction passed the [paired transfer](../../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/i9.json)
+with 14/16 and 15/16 wall wins and the full output identity on every
+arm. The product still has the same retained rows, spelling and
+permutation. The 8.877 GB/s result is for A1 alone over the split
+worker. Neither two-letter cut participated.

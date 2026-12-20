@@ -94,3 +94,15 @@ ns/group was 12.11 vs 4.28 default, 11.55 vs 4.78 aligned. B2 was
 12.16 vs 4.82, 11.74 vs 5.04. The 9.15% and 9.74% reductions of m
 leave less than 1 ms even under the most favourable full estimate.
 STOP both cuts. No full consumer measured or price-linked entry proposed.
+
+### Physical constructor transfer, Rust 1.99.1
+
+[Matched readback](../../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/i9.json)
+on Wikidata ×4, 10-thread par_fused at #3780. Only the online
+constructor and its producer changed. Whole-decoder median paired
+wall ratios were 0.962879 and 0.955623 default and JCC32, CPU ratios
+0.963592 and 0.963756. Default 98.614 → 94.494 ms, peak RSS
+120,584 → 121,224 KiB. Independent B5 review and complete evidence
+at [#3786](https://github.com/lmmx/mibz2/pull/3786) and the
+[notebook](../../../docs/journal/2026-12-20-astra-codesign.md).
+KEEP for integration study only. No amortisation or stored index.

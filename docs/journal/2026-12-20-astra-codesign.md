@@ -372,3 +372,51 @@ preassigned destinations, dense consecutive input and no need to
 preserve other output slots during the write. The limiting count is
 how few groups survive predecessor conflicts. This result leaves
 producers with more coverage open.
+
+### A1. Physical readback, 20 December 02:52 UTC
+
+**KEEP for integration study.** On the i9-10900K the default split
+worker measured **98.614 → 94.494 ms**, or **8.506 → 8.877 GB/s**.
+Full decode of 838,800,784 bytes at 10 threads, including both CRCs.
+The saved time is 4.120 ms by the two arm medians. The decision
+statistic is a median *within* pairs. The two estimates need not
+coincide. The gain leaves **10.61 ms** to 83.88 ms. Against #3772's
+101.13 ms, the combined #3780 and A1 arm is 6.64 ms quicker across
+separate runs. Attribute only the matched comparison to A1.
+
+| Build | Wall ms, base → A1 | GB/s, base → A1 | Paired wall | Wins | Wall sum ratio | CPU ms, base → A1 | Paired CPU | Peak KiB, base → A1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Default | 98.614 → 94.494 | 8.506 → 8.877 | 0.962879 | 14/16 | 0.972159 | 960 → 925 | 0.963592 | 120,584 → 121,224 |
+| JCC32 | 99.295 → 94.980 | 8.448 → 8.831 | 0.955623 | 15/16 | 0.944046 | 970 → 930 | 0.963756 | 120,420 → 117,224 |
+
+Both eight-pair batches agree in direction. Default ratios by batch
+were 0.9518 and 0.9676, aligned 0.9551 and 0.9576. The default arm
+added 640 KiB at peak while its median RSS fell 1,508 KiB. Run to run
+RSS varies. See all [individual ratios and memory readings](../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/i9.json).
+
+The frozen **Rust 1.99.1** prediction gave 0.962933 and 0.968740,
+missing by **−0.0054** and **−1.3118** percentage points. The earlier
+1.90.0 screen has no weight here. Absolute default time was 2.255 ms
+above 92.239 ms predicted (+2.44%). First replace the assumed control
+of 95.79 with 98.614 at the forecast multiplier (+2.719 ms). Then
+replace that multiplier with the paired result (−0.005 ms), and
+finally change from a paired ratio times the control median to the
+actual candidate median (−0.459 ms). The same terms for aligned are
++2.427, −1.303 and +0.092 ms against 93.764. These are corrections
+to an anchor and an estimator. This run contains no stage counters
+that can identify a particular slowdown of #3780.
+
+[Registration #3786](https://github.com/lmmx/mibz2/pull/3786)
+at `2f939084a13dd0a2a54f767e7465065bff2cfdbf` included the
+[review](https://github.com/lmmx/mibz2/pull/3786#pullrequestreview-6427645150)
+of both [source pins](https://github.com/lmmx/mibz2/compare/6efb039ecb2ed8d5ecc57b51a078aac3f16a36de...b607368cb83d9449b9428da01ed86b6e6b2c4481).
+The ready tag and its receipt both resolved to that SHA after
+[queue #3787](https://github.com/lmmx/mibz2/pull/3787). Attempt
+`bench-retained-rank-i9/20261220T024603Z-2f939084a13d` spent
+287.437 of 1,200 seconds. Both archive digests verified. The
+[final bundle](https://github.com/lmmx/mibz2/blob/ae848ebc9b5a973536ec3a6bed29b25c0df615a2/bench-retained-rank-i9/20261220T024603Z-2f939084a13d-batch-0001.tar.gz)
+has SHA-256 `b96652b40291c688a56ccb4740d5f84c23775487fe99e980133d4c12403dabec`.
+`bench/cooperative.py --verify-bundle` accepted the exact two-batch
+registration. The pinned scorer verified the complete grid, 64
+measured samples and the common reference digest. No adoption or
+general-corpus claim follows from this comparative-development gate.
