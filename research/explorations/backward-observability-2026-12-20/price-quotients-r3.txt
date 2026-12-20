@@ -1,0 +1,43 @@
+PIN=311fc159b  OVERLAP_ALPHA=0.1641
+NON_OPEN: 198/431 blocks (8895 B = 0.00424%), unchanged fallback path
+
+PARENT 1: 10t_par_fused  plan.py=110.04 ms (meas #3762: 109.08 ms) | 3% gate <= 106.74 ms
+  stage CPU x4: mtf=122.78 p1=122.29 elim=115.97 seal=38.22 wire=48.09 chase=147.74 spell_settle=231.66
+PARENT 2: worker-kernel-stack  plan.py=102.47 ms (meas #3772: 101.13 ms) | 3% gate <= 99.39 ms
+PARENT 3: stack+split-flatq+A1 (meas #3786: 94.49 ms) | 3% gate <= 91.66 ms
+
+=== B2->B3: DIRECT MTF -> GAP_PROFILE + FLATQ FUSION (Pass1Induction.lean) ===
+B3-w127: merge 1.18M w127 (-7.23% p1)                | 109.12 ms ( -0.84% vs par_fused, 7.69 GB/s) | ov=0.00 | cpuΔ=  -8.84 | FAIL <3%
+B3-fuse (FREE pass1=0 ceiling!)                      |  97.32 ms (-11.56% vs par_fused, 8.62 GB/s) | ov=0.00 | cpuΔ=-122.29 | PASS >=3%
+B3-fuse (paid opt: +0.55 ns/thin -> mtf)             | 100.61 ms ( -8.57% vs par_fused, 8.34 GB/s) | ov=0.00 | cpuΔ= -90.64 | PASS >=3%
+B3-fuse (paid real: +0.90 ns/thin -> mtf)            | 102.71 ms ( -6.66% vs par_fused, 8.17 GB/s) | ov=0.00 | cpuΔ= -70.50 | PASS >=3%
+B3-fuse (paid pess: +1.30 ns/thin -> mtf)            | 105.10 ms ( -4.49% vs par_fused, 7.98 GB/s) | ov=0.00 | cpuΔ= -47.48 | PASS >=3%
+STACK + B3-fuse (FREE pass1=0 ceiling!)              |  91.84 ms (-10.38% vs stack, 9.13 GB/s) | ov=3.57 | cpuΔ=-209.41 | PASS >=3%
+STACK + B3-fuse (paid real: +0.90 ns/thin)           |  96.34 ms ( -5.98% vs stack, 8.71 GB/s) | ov=2.69 | cpuΔ=-157.62 | PASS >=3%
+  A1(#3786) + B3-fuse (opt +0.55 ns/thin )             |  89.20 ms ( -5.60% vs A1,    9.40 GB/s) | cpuΔ= -63.35 | PASS >=3%
+  A1(#3786) + B3-fuse (real +0.90 ns/thin)             |  90.88 ms ( -3.82% vs A1,    9.23 GB/s) | cpuΔ= -43.21 | PASS >=3%
+  A1(#3786) + B3-fuse (pess +1.30 ns/thin)             |  92.81 ms ( -1.79% vs A1,    9.04 GB/s) | cpuΔ= -20.19 | FAIL <3%
+  NOTE: Guardrail risk flagged — SplitMtf (#3800) regressed runs.bz2 +14.59% paired (0/1 Open)!
+
+=== B4: BAND MERGING (-27.26%) & DEAD-TAPE ELIMINATION (68.71%) (InductionWiring.lean) ===
+B4-band-merge (FREE check, 17ns/band)                | 108.47 ms ( -1.43% vs par_fused, 7.73 GB/s) | ov=0.00 | cpuΔ= -15.13 | FAIL <3%
+B4-band-merge (paid +2.0 ns/raw_band)                | 109.15 ms ( -0.81% vs par_fused, 7.69 GB/s) | ov=0.00 | cpuΔ=  -8.60 | FAIL <3%
+B4-dead-tape (FREE DAG, ~18% elim ceiling)           | 107.87 ms ( -1.97% vs par_fused, 7.78 GB/s) | ov=0.00 | cpuΔ= -20.87 | FAIL <3%
+B4-band+dead-tape (COMBINED FREE ceiling)            | 106.30 ms ( -3.40% vs par_fused, 7.89 GB/s) | ov=0.00 | cpuΔ= -36.00 | PASS >=3%
+B4-band+dead-tape (paid merge+DAG)                   | 109.75 ms ( -0.27% vs par_fused, 7.64 GB/s) | ov=0.00 | cpuΔ=  -2.81 | FAIL <3%
+
+=== B5: 2-STEP LIT CONTRACTION (-26.81% m) & S_m GAUGE (WiringChase.lean) ===
+B5-2step -26.81% m (FREE constructor ceiling!)       | 103.13 ms ( -6.28% vs par_fused, 8.13 GB/s) | ov=1.36 | cpuΔ= -79.44 | PASS >=3%
+B5-2step -26.81% m (paid +3.5 ns/row_elim)           | 112.15 ms ( +1.92% vs par_fused, 7.48 GB/s) | ov=0.00 | cpuΔ= +20.28 | FAIL <3%
+B5-2step -26.81% m (paid dead-end ctor 96ms x4)      | 111.76 ms ( +1.57% vs par_fused, 7.51 GB/s) | ov=0.00 | cpuΔ= +16.56 | FAIL <3%
+B5-2step -26.81% m (max ctor budget check: 4.5ns)    | 115.11 ms ( +4.61% vs par_fused, 7.29 GB/s) | ov=0.00 | cpuΔ= +48.77 | FAIL <3%
+STACK + B5-2step -26.81% m (FREE ctor ceiling!)      |  96.73 ms ( -5.60% vs stack, 8.67 GB/s) | ov=2.61 | cpuΔ=-153.10 | PASS >=3%
+STACK + B5-2step -26.81% m (paid +3.5ns/row_elim)    | 105.40 ms ( +2.86% vs stack, 7.96 GB/s) | ov=0.91 | cpuΔ= -53.38 | FAIL <3%
+B5-F_kept 3B LF_m (#3813 Bridge I FREE ceiling)      | 107.07 ms ( -2.70% vs par_fused, 7.83 GB/s) | ov=0.00 | cpuΔ= -28.60 | FAIL <3%
+  B5-2step gross m-side CPU saving (x4): 79.44 ms (2.79 ns/eliminated row)
+  3% wall gate budget vs par_fused (3.30 ms wall -> ~39.5 ms CPU x4 max net): max ctor = 39.94 ms x4 (1.40 ns/eliminated row)
+
+=== B6: TOUR-CODE LITERAL BYPASS (81.58% 2B->1B) & B7 SETTLE (ChaseSpelling.lean) ===
+B6-lit-bypass (FREE branchless 0.3ns/lit ceil)       | 107.34 ms ( -2.46% vs par_fused, 7.81 GB/s) | ov=0.00 | cpuΔ= -26.01 | FAIL <3%
+B6-lit-bypass (dead-ends#35 +10% A7 mispred)         | 112.45 ms ( +2.19% vs par_fused, 7.46 GB/s) | ov=0.00 | cpuΔ= +23.17 | FAIL <3%
+  B7 Settle: 86.19% clean 8KiB tiles already fused in spell_settle (-44% cycles); 0 non-canonical quartets.

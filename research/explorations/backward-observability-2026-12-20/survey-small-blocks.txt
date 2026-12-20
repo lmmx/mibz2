@@ -1,0 +1,80 @@
+# Round 1 Exhaustive Myhill-Nerode Observability Survey (B1-B8)
+
+## B1: Huffman -> MTF ((SymBuf, in_use, origPtr) -> downstream)
+  whole-block q=2 n=5 (post-RLE1)              |S|=      170  |Q|=      32  |S|/|Q|=   5.312x  gap=  2.41b  unused in_use + multi-cycle + RLE1
+  whole-block q=2 n=5 (pre-RLE1)               |S|=      170  |Q|=      32  |S|/|Q|=   5.312x  gap=  2.41b  unused in_use + multi-cycle
+  whole-block q=3 n=4 (post-RLE1)              |S|=      528  |Q|=      79  |S|/|Q|=   6.684x  gap=  2.74b  unused in_use + multi-cycle + RLE1
+  whole-block q=3 n=4 (pre-RLE1)               |S|=      528  |Q|=      81  |S|/|Q|=   6.519x  gap=  2.70b  unused in_use + multi-cycle
+  MTF cut state q=2 (|S_q|=2)                  |S|=        2  |Q|=       2  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: full perm S_q survives every cut
+  MTF cut state q=3 (|S_q|=6)                  |S|=        6  |Q|=       6  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: full perm S_q survives every cut
+
+## B2: MTF -> Pass 1 (run-record stream + counts + origPtr -> downstream)
+  valid BWT q=2 n=7 (pre-RLE1)                 |S|=      128  |Q|=     128  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: bijective on valid BWT
+  valid BWT q=2 n=7 (post-RLE1)                |S|=      128  |Q|=     128  |S|/|Q|=   1.000x  gap=  0.00b  RLE1 collapses collisions
+  valid BWT q=3 n=5 (pre-RLE1)                 |S|=      243  |Q|=     243  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: bijective on valid BWT
+  valid BWT q=3 n=5 (post-RLE1)                |S|=      243  |Q|=     240  |S|/|Q|=   1.012x  gap=  0.02b  RLE1 collapses collisions
+  arbitrary L (no splits) q=2 n=6 pre-RLE1     |S|=      384  |Q|=      64  |S|/|Q|=   6.000x  gap=  2.58b  off-orbit rows unobservable
+  arbitrary L (split runs) q=2 n=6 pre-RLE1    |S|=     2916  |Q|=      64  |S|/|Q|=  45.562x  gap=  5.51b  run-splits + off-orbit
+  arbitrary L (split runs) q=2 n=6 post-RLE1   |S|=     2916  |Q|=      64  |S|/|Q|=  45.562x  gap=  5.51b  + RLE1
+  arbitrary L (no splits) q=3 n=4 pre-RLE1     |S|=      324  |Q|=      81  |S|/|Q|=   4.000x  gap=  2.00b  off-orbit rows unobservable
+  arbitrary L (split runs) q=3 n=4 pre-RLE1    |S|=      768  |Q|=      81  |S|/|Q|=   9.481x  gap=  3.25b  run-splits + off-orbit
+  arbitrary L (split runs) q=3 n=4 post-RLE1   |S|=      768  |Q|=      79  |S|/|Q|=   9.722x  gap=  3.28b  + RLE1
+  prefix L[0..3] q=2 (with suffix len=1)       |S|=        8  |Q|=       8  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: every byte of L observed
+  prefix L[0..4] q=2 (with suffix len=1)       |S|=       16  |Q|=      16  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: every byte of L observed
+  prefix L[0..2] q=3 (with suffix len=1)       |S|=        9  |Q|=       9  |S|/|Q|=   1.000x  gap=  0.00b  RIGID: every byte of L observed
+
+## B3: Pass 1 -> Induction (+ Wiring) (thin runs vs gap widths)
+  B3a q=2 n=7 lim=1 (gap quotient)             |S|=      126  |Q|=     126  |S|/|Q|=   1.000x  gap=  0.00b  forgets ALL thin bytes/runs
+  B3a q=2 n=7 lim=1 (elim trace only)          |S|=      126  |Q|=     118  |S|/|Q|=   1.068x  gap=  0.09b  many quotients share trace
+  B3 q=2 n=7 lim=1 (full L obs)                |S|=      126  |Q|=     126  |S|/|Q|=   1.000x  gap=  0.00b  with Wiring: thin bytes return
+  B3a q=3 n=5 lim=1 (gap quotient)             |S|=      195  |Q|=      92  |S|/|Q|=   2.120x  gap=  1.08b  forgets ALL thin bytes/runs
+  B3a q=3 n=5 lim=1 (elim trace only)          |S|=      195  |Q|=      47  |S|/|Q|=   4.149x  gap=  2.05b  many quotients share trace
+  B3 q=3 n=5 lim=1 (full L obs)                |S|=      195  |Q|=     195  |S|/|Q|=   1.000x  gap=  0.00b  with Wiring: thin bytes return
+  B3a q=2 n=8 lim=2 (gap quotient)             |S|=      188  |Q|=     100  |S|/|Q|=   1.880x  gap=  0.91b  forgets ALL thin bytes/runs
+  B3a q=2 n=8 lim=2 (elim trace only)          |S|=      188  |Q|=      91  |S|/|Q|=   2.066x  gap=  1.05b  many quotients share trace
+  B3 q=2 n=8 lim=2 (full L obs)                |S|=      188  |Q|=     188  |S|/|Q|=   1.000x  gap=  0.00b  with Wiring: thin bytes return
+  B3a soundness check (q=2 n=8 lim=1, zero-gaps KEPT):    checked=254 distinct=254 collisions=0
+  B3a soundness check (q=2 n=8 lim=1, zero-gaps DROPPED): checked=254 distinct=210 collisions=44
+  B3a dropped-zero witness: (0, 0, 1, 0, 1, 1, 0, 0) (('eq', 'tw', 'eq', 'tw', 'eq', 'sc')) vs (0, 0, 1, 1, 0, 0, 1, 0) (('tw', 'bw', 'tw', 'eq', 'eq', 'eq', 'sc'))
+
+## B4: Induction -> Wiring (WordIET + bands + FlatTape -> functional map)
+  B4 q=2 n=7 lim=1 IET -> func(Psi,w)          |S|=      124  |Q|=      83  |S|/|Q|=   1.494x  gap=  0.58b  dead_tape=71.9%
+  B4 q=2 n=7 lim=1 raw -> merged bands         |S|=      210  |Q|=     208  |S|/|Q|=   1.010x  gap=  0.01b  mergeable=1.0%
+  B4 q=2 n=7 lim=1 merged_b -> func            |S|=       83  |Q|=      83  |S|/|Q|=   1.000x  gap=  0.00b  exact band-split invariance
+  B4 q=2 n=8 lim=2 IET -> func(Psi,w)          |S|=       98  |Q|=      75  |S|/|Q|=   1.307x  gap=  0.39b  dead_tape=68.7%
+  B4 q=2 n=8 lim=2 raw -> merged bands         |S|=      447  |Q|=     446  |S|/|Q|=   1.002x  gap=  0.00b  mergeable=0.2%
+  B4 q=2 n=8 lim=2 merged_b -> func            |S|=       75  |Q|=      75  |S|/|Q|=   1.000x  gap=  0.00b  exact band-split invariance
+  B4 q=3 n=5 lim=1 IET -> func(Psi,w)          |S|=       86  |Q|=      42  |S|/|Q|=   2.048x  gap=  1.03b  dead_tape=63.5%
+  B4 q=3 n=5 lim=1 raw -> merged bands         |S|=      346  |Q|=     336  |S|/|Q|=   1.030x  gap=  0.04b  mergeable=2.9%
+  B4 q=3 n=5 lim=1 merged_b -> func            |S|=       42  |Q|=      42  |S|/|Q|=   1.000x  gap=  0.00b  exact band-split invariance
+
+## B5: Wiring -> Chase (links[0..m] + dict + (p0,r0) -> periodic orbit word)
+  B5 all perms m=2 |Sigma|=2 -> orbit root     |S|=       16  |Q|=       4  |S|/|Q|=   4.000x  gap=  2.00b  m!=2 + off-orbit + period
+  B5 single-cycle m=2 -> orbit root            |S|=        8  |Q|=       4  |S|/|Q|=   2.000x  gap=  1.00b  m*1! conjugation + period
+  B5 all perms m=3 |Sigma|=2 -> orbit root     |S|=      144  |Q|=      10  |S|/|Q|=  14.400x  gap=  3.85b  m!=6 + off-orbit + period
+  B5 single-cycle m=3 -> orbit root            |S|=       48  |Q|=       8  |S|/|Q|=   6.000x  gap=  2.58b  m*2! conjugation + period
+  B5 all perms m=4 |Sigma|=2 -> orbit root     |S|=     1536  |Q|=      22  |S|/|Q|=  69.818x  gap=  6.13b  m!=24 + off-orbit + period
+  B5 single-cycle m=4 -> orbit root            |S|=      384  |Q|=      16  |S|/|Q|=  24.000x  gap=  4.58b  m*3! conjugation + period
+  B5 valid BWT q=2 n=7 lim=1 (unique pairs)    |S|=      128  |Q|=     128  |S|/|Q|=   1.000x  gap=  0.00b  0 unreachable on valid BWT; S_m gauge
+
+## B6: Chase -> Spelling (code sequence + dict + r0 + n -> pre-RLE1 bytes)
+  B6 binary segs n=4 -> pre-RLE1 bytes         |S|=      128  |Q|=      16  |S|/|Q|=   8.000x  gap=  3.00b  2^(n-1)=8 segmentations
+  B6 binary segs n=4 -> post-RLE1 obs          |S|=      128  |Q|=      15  |S|/|Q|=   8.533x  gap=  3.09b  segmentations + RLE1
+  B6 binary segs n=5 -> pre-RLE1 bytes         |S|=      512  |Q|=      32  |S|/|Q|=  16.000x  gap=  4.00b  2^(n-1)=16 segmentations
+  B6 binary segs n=5 -> post-RLE1 obs          |S|=      512  |Q|=      32  |S|/|Q|=  16.000x  gap=  4.00b  segmentations + RLE1
+  B6 binary segs n=6 -> pre-RLE1 bytes         |S|=     2048  |Q|=      64  |S|/|Q|=  32.000x  gap=  5.00b  2^(n-1)=32 segmentations
+  B6 binary segs n=6 -> post-RLE1 obs          |S|=     2048  |Q|=      64  |S|/|Q|=  32.000x  gap=  5.00b  segmentations + RLE1
+
+## B7: Spelling -> Settle (pre-RLE1 bytes -> unrle + crc32 + RunUnfinished)
+  [reusing research/synthesis/cut-cocycle-decoder/cutglue.py: cut monoid tag x Z^2 already proved]
+  B7 q=2 n=8 pre-RLE1 -> (err,out,crc)         |S|=      256  |Q|=     256  |S|/|Q|=   1.000x  gap=  0.00b  
+  B7 q=2 n=10 pre-RLE1 -> (err,out,crc)        |S|=     1024  |Q|=    1018  |S|/|Q|=   1.006x  gap=  0.01b  cols=6 e.g. (0, 0, 0, 0, 0, 0, 0, 0, 0, 1) ~ (0, 0, 0, 0, 1, 0, 0, 0, 0, 0) -> (0, 0, 0, 0, 0, 0).. len=9 OK
+  B7 q=3 n=5 pre-RLE1 -> (err,out,crc)         |S|=      243  |Q|=     240  |S|/|Q|=   1.012x  gap=  0.02b  cols=3 e.g. (0, 1, 1, 1, 1) ~ (0, 2, 2, 2, 2) -> (0,).. len=1 RunUnfinished
+  B7 q=3 n=6 pre-RLE1 -> (err,out,crc)         |S|=      729  |Q|=     720  |S|/|Q|=   1.012x  gap=  0.02b  cols=9 e.g. (0, 0, 1, 1, 1, 1) ~ (0, 0, 2, 2, 2, 2) -> (0, 0).. len=2 RunUnfinished
+  B7 fixed-n=10 collision verified: [a^4,0,a^4,1] ~ [a^4,1,a^4,0] -> a^9 CRC=0x20d8c8fc
+
+## B8: Non-Open Route (Column -> Segmented TVector -> 32-courier walk -> Settle)
+  B8 TVector(L,orig) q=2 n=7 -> pre-RLE1       |S|=      896  |Q|=     128  |S|/|Q|=   7.000x  gap=  2.81b  off-orbit rows unobservable
+  B8 TVector(L,orig) q=2 n=7 -> post-RLE1      |S|=      896  |Q|=     128  |S|/|Q|=   7.000x  gap=  2.81b  + RLE1
+  B8 TVector(L,orig) q=3 n=5 -> pre-RLE1       |S|=     1215  |Q|=     243  |S|/|Q|=   5.000x  gap=  2.32b  off-orbit rows unobservable
+  B8 TVector(L,orig) q=3 n=5 -> post-RLE1      |S|=     1215  |Q|=     240  |S|/|Q|=   5.062x  gap=  2.34b  + RLE1
