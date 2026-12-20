@@ -17,6 +17,3 @@ priority = 2
 ready_authoritative = 1797794113
 ready_observed = 1797794131
 state = "acquired"
-waiter_holder = "codex"
-waiter_session = "28ae2a4ecdeb"
-waiter_until = 1797794820
