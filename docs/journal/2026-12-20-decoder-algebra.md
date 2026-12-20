@@ -757,7 +757,7 @@ CPU x1. Both full-decode columns are model projections for x4.
 | flat | 84.693 / 88.175 | 1.0472 / 1.1639 | 99.291 / 101.314 | 95.233 / 97.648 |
 | D1_bm8 | 79.161 / 80.415 | 0.9767 / 1.0393 | 98.188 / 99.286 | 94.130 / 95.620 |
 | N1 | 84.596 / 85.189 | 1.0574 / 1.1001 | 99.449 / 100.276 | 95.391 / 96.610 |
-| N2 | 90.670 / 93.049 | 1.0811 / 1.2033 | 99.820 / 101.956 | 95.762 / 98.290 |
+| N2 | 90.670 / 93.049 | 1.0810 / 1.2033 | 99.820 / 101.956 | 95.762 / 98.290 |
 | P17 | 93.312 / 92.665 | 1.1369 / 1.2474 | 100.693 / 102.674 | 96.635 / 99.008 |
 | P33 | 87.663 / 89.567 | 1.0943 / 1.1697 | 100.027 / 101.408 | 95.969 / 97.742 |
 | P65 | 86.752 / 90.583 | 1.0819 / 1.1787 | 99.833 / 101.555 | 95.775 / 97.889 |
@@ -787,7 +787,7 @@ Next, charge the rule in all reachable contexts.
 
 `PaidPairs.lean` and the extended `FlatPairs.lean` check under Lean
 with warnings as errors. The blank-word scan carries the actual
-`Cost.ElimCost` trace, a label-to-handle map and a fresh pair table.
+`ElimCost` trace from `Cost.lean`, a label-to-handle map and a fresh pair table.
 `scan_ok` preserves the orders, widths, every branch and removed width,
 and the invariant that a positive handle names the correct entry.
 `seal_eq` relates cached dereference to the sibling observer and

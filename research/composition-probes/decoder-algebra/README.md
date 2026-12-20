@@ -1,9 +1,60 @@
 # Searching the checked decoder
 
-**No new program clears 3%.** On Wikidata ×4, default ten-thread i9-10900K,
-the cheapest of 20 terms is still the retained-rank, split-queue worker with
-tiled settlement. Its measured **94.494 ms** leaves 10.614 ms to 83.88 ms.
-This is an opt-in research result. No default-path performance claim follows.
+**Keep the #3812 worker without FlatQ.** Its Wikidata ×4 ten-thread
+i9-10900K forecast is **98.552 ms default / 98.646 ms jcc32**. The
+33-byte pair representation projects to **100.027 / 101.408 ms**.
+The best pair result under either copy loop in default is 98.529 ms.
+The fastest J pair projects to 99.752 ms. None clears 3%. The
+historical **94.494 ms** belongs to a stopped FlatQ stack.
+
+## Paid B4 search
+
+[The local probe](../flat-pair-price/README.md) charges construction
+through the entire seal. [PaidPairs.lean](PaidPairs.lean) proves the
+alternative implementation from an empty-labelled exchange and a
+table of bounded views. It retains every `ElimCost` branch and width from [Cost.lean](../../lean-bwt/LeanBwt/Cost.lean).
+The abstraction after cached sealing returns exactly the original
+exchange. Empty joins preserve aliases. Deferral writes a pair of
+flat handles, forcing any later nonempty use to emit at most four
+slices in order. The proof distinguishes physical handles from string
+contents. Two different descriptors may spell the same bytes. Only
+aliases of one handle share a resolution.
+
+[Export.lean](Export.lean) checks `twoFlat17`, `twoFlat33` and
+`twoFlat65` under each producer and consumer. The old laws also run
+in each tape context. [204 ground certificates](pair-equations.txt)
+generate 80 programs. Removing the three new equations from the
+local law set recovers the old 20. The additional five counts per
+program are payload bytes, table reads and writes, and node reads and
+writes. For 33 they are 26,502,834, 1,209,000, 1,289,312, 3,264,408
+and 155,780 bytes. The eager payload is 32,908,218. Scalar tests and
+vector overstores are included in the timed span.
+
+[Ranking](pair-ranking.tsv) gives the derivation from the specification
+and from each producer's own tiled parent. [Summary](pair-summary.json)
+gives the exact pins, features, gates and leaders. The `P33` suffix in
+a **term** identifies the combined-length rule. The **price** column
+selects the worker copy loop P or the BM8 plus tape-side hash context H.
+Each of the old 20 terms therefore gets seven prices including eager,
+140 rows per build. The two lazy DAG variants are comparison kernels
+only. They add no unproved equations to the graph.
+
+* The first pass uses the frozen traffic and operation prices. The
+  second replaces that entire induction estimate with the measured
+  candidate/ship ratio, and prices the readout changes with the
+  existing cache model or measured lane ratio. It sends the combined
+  change to plan.py once, with overlap enabled. The three induction
+  components count as one stage. All paid multi-stage changes lose,
+  so no net saving attracts an overlap penalty. The tests check
+  nonzero attenuation on a synthetic two-stage saving.
+* Use `capRank/tile` for decisions. Its 198 non-Open blocks do the
+  parent's original work. The pinned `cap/tile` control has absolute
+  gaps. The other two parents have FlatQ and remain STOP. For these
+  other three parents the same B4 delta is a sensitivity only. Similarly
+  the older wide-lane ratio is reused across layouts and producers.
+  No new timing on those contexts is implied. A changed producer resets
+  the intercept to that producer's tiled pin. This avoids applying the
+  earlier producer's forecast twice.
 
 ## Reproduce
 
@@ -13,11 +64,12 @@ From the repository root with the pinned Lean toolchain and Python 3.11+ availab
 (cd research/lean-bwt && lake exe cache get && lake build)
 cd research/composition-probes/decoder-algebra
 python3 search.py
+python3 pair_search.py
 python3 -m unittest -v
-git diff --exit-code -- calibration.json equations.txt ranking.json
+git diff --exit-code -- calibration.json equations.txt ranking.json pair-equations.txt pair-ranking.tsv pair-summary.json
 ```
 
-The command first reconciles both x1 censuses and replays the controls.
+The original search first reconciles both x1 censuses and replays the controls.
 It then builds the Lean library and checks the local modules with warnings
 fatal. Before the Observability library is on the base branch, check.sh
 reads its exact sibling commit (fetching the object if absent), extracts only
@@ -27,7 +79,10 @@ the checkout the modules are imported locally. Rust 1.99.1 was used for the
 underlying evidence. The search requires no Rust build, corpus download or
 workstation run.
 
-## Derivation and ranking
+## Original 20-term extraction on the historical FlatQ parent
+
+This section records the pre-#3812 comparison. Use the paid search
+above for the current worker decision.
 
 The common source is a checked block with explicit EOB. The seed is
 `cap/buffer`. Each row includes Pass 1, induction, wiring, chase, spelling,
@@ -190,14 +245,15 @@ ground traversal records shortest proof paths. Lean proves all typed pairs
 reachable. The tests remove laws, tamper with counts and delete a context.
 No unverified rule list is loaded by the production search.
 
-The bounded language has 36 certified ground equations. Disabling
+The earlier language had 36 certified ground equations. Disabling
 `lane_law` recovers the original 16 programs. All 20 keep 2,668,970
 elimination steps and 26,567,581 visits. The new law solves state
 composition. It leaves scattered spelling, destination order and
 placement to the implementation. A different way of producing ordered
 bytes would need a placement proof and a measured traffic price.
 The [B4 replay](../ordered-lane-settlement/README.md#how-much-can-be-bypassed-online)
-changes materialization without changing the step schedule. Its logical
-traffic has no measured price, so it stays out of scored extraction.
+changes materialization without changing the step schedule. The
+[through-seal price](../flat-pair-price/results/prices.json) now brings
+that previously unpriced rule into the 80-program search.
 Induction schedule changes and a joint queue-free constructor remain
 outside the language. The parallel B3 investigation retains that boundary.
