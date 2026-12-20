@@ -546,3 +546,23 @@ every new word against eager concatenation, every sealed successor and
 word against the unreduced LF and every count identity per block. The
 extra LF walk is validation only. The policy sees the current operands
 and the existing assign_bottom visit.
+
+### 23. Flat-pair readback
+
+The first run at 7eb0bccc8 matched every eager update and LF successor
+and word, over 26,567,581 retained rows and 209,697,662 visited bytes
+in 233 Open blocks. Unconditional deferral bypassed 8,447,605 B
+(38.73% of absent payload, 25.67% of all A1 put payload) including
+2,996,973 B paid back at seal. Both count forecasts passed. Descriptor
+traffic 16,209,704 B, plus 3,674,932 B of node checks and updates,
+exceeds the saved logical reads and writes by 2,989,426 B.
+
+At minimum length 33 the same one-pass policy avoids 6,405,384 B in
+83,704 puts after seal. Against twice the saved payload, 2,498,312 B
+of descriptor traffic and 3,420,188 B of node traffic leave a net
+6,892,268 B reduction, the largest of the five. This is a stronger
+constructive answer to B4 than the immediate rule. It does not skip
+all 21,812,236 B. See pairs.tsv. The counts ignore SIMD overstores,
+extra decisions, alignment, cache and dependency costs. No time
+credit. Next prove this refinement against the real IET update, then
+replay the audit and recheck integration on the updated PR head.
