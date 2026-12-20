@@ -87,3 +87,43 @@ Before the all-233 scatter, freeze the per-group projections for all four
 combinations per build. Time the same 11-pair test on all and held-out
 blocks for the transfer check. The 1.94 and 2.22 ns historical W3 rates
 are comparators only. A failure with free selection stops this form.
+
+### Reproduction and disposition
+
+Run from the repository root after A1's pinned stack export. `S` is the
+absolute path to that stack. `W` is a new disposable directory outside
+the checkout. Use the pinned toolchains. For fresh result files run in
+a disposable clone. The files here preserve all 11 observations in each
+cell.
+
+```sh
+P=research/composition-probes/rank-gap-streams/intervals
+R="$P/results"
+(cd research/lean-bwt && lake build)
+python3 -B "$P/check.py" "$S" "$R"
+python3 -B "$P/ceiling.py" > "$R/ceiling.json"
+python3 -B "$P/calibrate.py" "$W/calibration"
+bash "$P/build.sh" "$S" "$W"
+for b in default jcc32; do
+    flags=
+    if [ "$b" = jcc32 ]; then flags='-C llvm-args=-x86-branches-within-32B-boundaries'; fi
+    (cd "$W/calibration" && RUSTFLAGS="$flags" cargo build --target-dir "target/$b" \
+        --release --locked --features par-fused,worker-kernel-stack,split-flatq --bin rank_worker)
+    taskset -c 2 "$W/calibration/target/$b/release/rank_worker" > "$R/wire-$b.tsv"
+    taskset -c 2 "$W/interval-$b" training > "$R/training-$b.tsv"
+done
+python3 -B "$P/quote.py" training > "$R/training.json"
+# Freeze here before the second phase.
+for part in all held; do
+    for b in default jcc32; do
+        taskset -c 2 "$W/interval-$b" "$part" > "$R/$part-$b.tsv"
+    done
+    python3 -B "$P/quote.py" "$part" > "$R/$part.json"
+done
+```
+
+**STOP** on insufficient coverage. See [the notebook](../../../../docs/journal/2026-12-20-astra-codesign.md)
+for the price residual and the [matched cells](results/all.json). Payload
+of the ticket, queue and live destination slices peaks at 1,001,760
+bytes B1 or 1,006,464 B2. This excludes producer state, the per-test
+oracle and inactive capacity. Persistent decoder bytes are zero.

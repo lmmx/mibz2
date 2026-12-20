@@ -41,3 +41,18 @@ no claim to a new return-map catalogue cell.
 cache contention with all workers decoding Wikidata ×4. A different
 product would require changing the retained set or the labels it emits,
 and charging the producer of that change.
+
+### Width-constrained two-letter return map
+
+[Protocol B](../../../research/composition-probes/rank-gap-streams/intervals/README.md)
+uses the two-step literal contract of #3768. S is the usual split set.
+E consists of whole wide LF intervals (B1) or surviving fragments (B2),
+in either case excluding the mark, with both neighbours in S and the
+LF predecessor outside the wider candidate set. The product lives on
+S minus E. A bypass over v goes from LF(v) to FL(v), labelled L(v), F(v).
+All cycles retain at least one vertex by independence. Other edges keep
+their full words. `RankGapIntervals.intervalCut_valid` gives the required
+two-step hypothesis. This costs at most one guard per byte bucket in
+the padded writer. Target is a cheaper W3 sparse write. Exact cut counts
+and edge checks, no priced full constructor. The optimistic net gain
+already fails the gate.

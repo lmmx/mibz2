@@ -79,3 +79,18 @@ All 233 order pairs and 431 worker outputs match again. Default won
 The 116 held-out ratios were 0.9498 and 0.9220. Default all-worker
 elapsed sums instead give 1.0249. See the notebook for the median
 rounds and the limits of extrapolation.
+
+### Two-letter scatter subproblem, insufficient whole-span gain
+
+Same base, input, CPU and compiler as the pinned replication. Contract
+and counts at `ce0dc4e5c`, [scatter and prices](../../../research/composition-probes/rank-gap-streams/intervals/)
+at `16ddacb2e`. The comparison receives exact destination tickets and
+successors for free. Discovery, remapping and ordinary wiring repair
+are unpriced. Zero persistent bytes. Maximum live scatter payload is
+1,006,464 bytes at block 41. Both widths validated on the 233 blocks.
+Eleven pairs per build and form, medians over all groups, range and
+transfer in the linked notebook and raw files. B1 exact vs padded local
+ns/group was 12.11 vs 4.28 default, 11.55 vs 4.78 aligned. B2 was
+12.16 vs 4.82, 11.74 vs 5.04. The 9.15% and 9.74% reductions of m
+leave less than 1 ms even under the most favourable full estimate.
+STOP both cuts. No full consumer measured or price-linked entry proposed.

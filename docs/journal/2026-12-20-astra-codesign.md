@@ -334,3 +334,41 @@ The width-16 store is a promising primitive for a different producer.
 Only one arm clears 1 ms in training, and by 0.009 ms. Keep the
 whole-span rule unchanged. The next check recomputes all selected
 edges in predecessor order independently of the tickets.
+
+### B readback, stop these cuts
+
+On all 233 blocks, scanning from u and taking two original FL steps
+independently reproduced every selected destination and two-byte tag.
+The writer passed both the exact-width and padded tests, including
+the seven split primaries. This kernel only checks the live selected
+links. The rest of the work is deliberately free in the bound.
+
+| Cut and layout | Exact local ns/group | Padded local ns/group | Padded estimated i9 ns/row | Projected ×4 saved |
+|---|---:|---:|---:|---:|
+| B1 default | 12.11 | 4.28 | 0.443 | 0.943 ms |
+| B2 default | 12.16 | 4.82 | 0.498 | 0.944 ms |
+| B1 jcc32 | 11.55 | 4.78 | 0.446 | 0.934 ms |
+| B2 jcc32 | 11.74 | 5.04 | 0.469 | 0.968 ms |
+
+[All-block estimate](../../research/composition-probes/rank-gap-streams/intervals/results/all.json)
+and [held-out estimate](../../research/composition-probes/rank-gap-streams/intervals/results/held.json).
+Measured CPU shares of the available saving moved from training by
++7.15/−4.05, −4.16/−11.62, +12.86/+5.47 and +14.60/−21.47 points
+(exact/padded, in table order). These are extrapolations of a small
+isolated cost, with the same scale and group counts. The only varying
+price is time per group. The largest miss, aligned B2 padded, is 8.20 →
+5.04 local ns/group. The 11 training observations span 3.36–16.63,
+including a cluster of four below 4 ns and four above 9 ns. All eight
+full medians and every held-out median fall within their respective
+training ranges. Variation between repeated passes on identical tickets
+is large enough to explain the quoted misses. The samples cannot
+distinguish CPU scheduling from locality effects. No trimming or
+post-hoc recalibration. Held-out padded savings range 0.813–0.961 ms.
+
+**STOP B1 and B2.** The 1 ms floor fails on every full and held-out
+cell, even before charging either producer. The new scatter itself
+clears half the available CPU budget. Its useful conditions are
+preassigned destinations, dense consecutive input and no need to
+preserve other output slots during the write. The limiting count is
+how few groups survive predecessor conflicts. This result leaves
+producers with more coverage open.

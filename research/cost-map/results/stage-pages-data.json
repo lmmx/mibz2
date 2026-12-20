@@ -791,6 +791,13 @@
           "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
           "line": 713,
           "role": "2-gram Zero-Hole Predecessor Theorem: disjoint `A₂ ∩ B₂` keeps predecessor sub-intervals hole-free for zero-`new_id` wiring."
+        },
+        {
+          "name": "LeanBwt.RankGapIntervals.intervalCut_valid",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGapIntervals.lean",
+          "line": 29,
+          "role": "Eligible intervals whose LF predecessors lie outside the candidate set give an independent two-step cut."
         }
       ],
       "rust_functions": [
@@ -823,6 +830,12 @@
           "file": "src/open/outq.rs",
           "line": 651,
           "role": "Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches."
+        },
+        {
+          "name": "scatter",
+          "file": "research/composition-probes/rank-gap-streams/intervals/scatter.rs",
+          "line": 94,
+          "role": "Research kernel. Emit exact-width or padded two-letter links with one destination per interval."
         }
       ],
       "levers": [
@@ -865,6 +878,14 @@
           "outcome": "Closed by the irreducible `W3` scatter floor: thin `L`-runs shatter writes to `1.59–1.84` rows/run (vs `32.1` rows/band in shipped Open), costing `1.94 ns/elim` flat oracle (`0.58× S_m`) / `2.22 ns/row` streaming (`0.64–0.67× S_m`) even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) budget; byte-exact `FULL_1GRAM` `3.39×` / `FULL_2GRAM` `4.59× S_m`.",
           "record_label": "Atlas oracle journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Two-letter intervals from retained gaps",
+          "status": "Stopped",
+          "change": "Require two adjacent eligible rows with a common label and no predecessor conflict. Write 16 words into a padded bucket and repair later slots in increasing order.",
+          "outcome": "Mean width reached 3.14, but only 9.74% of retained rows could be cut. At most 0.968 ms projected savings on ×4 even with free tickets and remapping.",
+          "record_label": "Literal intervals",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },
