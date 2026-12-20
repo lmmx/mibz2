@@ -1,3 +1,4 @@
+import FlatPairs
 import TapeAudit
 import Refinements
 
@@ -115,6 +116,9 @@ theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
 #print axioms Decoder.Lane.stitch_eq
 #print axioms Decoder.Lane.glue_eq
 #print axioms Decoder.Lane.cut_sound
+#print axioms Decoder.FlatPairs.four
+#print axioms Decoder.FlatPairs.audit
+#print axioms Decoder.FlatPairs.seal_view
 #print axioms Decoder.TapeAudit.immediate
 #print axioms Decoder.TapeAudit.trace_bound
 #print axioms Decoder.TapeAudit.overwritten_live

@@ -566,3 +566,20 @@ all 21,812,236 B. See pairs.tsv. The counts ignore SIMD overstores,
 extra decisions, alignment, cache and dependency costs. No time
 credit. Next prove this refinement against the real IET update, then
 replay the audit and recheck integration on the updated PR head.
+
+### 24. The B4 count equation
+
+FlatPairs.audit relates the bounded tape to elimToWidth at any threshold
+on a well-formed initial exchange. Replay needs just the orders and
+widths after initialisation. The control exchange carries empty words.
+Every abstract word agrees pointwise, and emitted + deferred = eager,
+eager + forwarded = Observability.elimPutBytes. FlatPairs.seal_view
+uses a table keyed by handles rather than names. It preserves the
+sibling SameFuncView and charges the sum of lengths over distinct
+referenced pairs. It assumes each input handle resolves to the current
+word. The Rust replay checks that representation invariant separately.
+
+Rebuilt the proof export and reran calibration and all eight search tests.
+The 36 equations and ranking are byte-identical. This independent
+induction check has counts only and receives no automatic speed credit
+in the timed language. No speculative lane re-pricing.
