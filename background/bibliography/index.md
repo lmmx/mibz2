@@ -2,7 +2,7 @@
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-215 works cited and 528 screened, from 62 journal entries.
+220 works cited and 528 screened, from 63 journal entries.
 
 ## What the research used
 
@@ -79,6 +79,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-11-30-permutation-arxiv-leads](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-11-30-permutation-arxiv-leads>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2605.10379](<https://arxiv.org/abs/2605.10379>)  
   Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
+- *Title not recorded.* (2026). arXiv preprint. [arXiv:2605.16142](<https://arxiv.org/abs/2605.16142>)  
+  Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2606.05632](<https://arxiv.org/abs/2606.05632>)  
   Cited in [2026-12-19-lean-formalisation-and-anneal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-lean-formalisation-and-anneal.md>).
 - *Title not recorded.* (2026). arXiv preprint. [arXiv:2606.13925](<https://arxiv.org/abs/2606.13925>)  
@@ -176,6 +178,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **String Rearrangement Inequalities and a Total Order Between Primitive Words**. Ruixi Luo, Taikun Zhu, Kai Jin (2022). Frontiers of Algorithmic Wisdom (LNCS). [doi:10.1007/978-3-031-20796-9\_15](<https://doi.org/10.1007/978-3-031-20796-9_15>) · [arXiv:2204.11213](<https://arxiv.org/abs/2204.11213>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2022). arXiv preprint. [arXiv:2205.06152](<https://arxiv.org/abs/2205.06152>)  
+  Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - **Breaking the \\(O(n)\\)-Barrier in the Construction of Compressed Suffix Arrays and Suffix Trees**. Dominik Kempa, Tomasz Kociumaka (2021). arXiv preprint. [arXiv:2106.12725](<https://arxiv.org/abs/2106.12725>)  
   Cited in [2026-11-24-algorithm-level](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-11-24-algorithm-level.md>), [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>).
 - **Charakterisierung der inhibitorischen Wirkung von Ambroxol auf die Toxine TcdA, TcdB und CDT von C. difficile**. J. E. Baier (2021).  
@@ -306,6 +310,10 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Optimal-Time Text Indexing in BWT-runs Bounded Space**. Travis Gagie, Gonzalo Navarro, Nicola Prezza (2017). arXiv preprint. [arXiv:1705.10382](<https://arxiv.org/abs/1705.10382>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- *Title not recorded.* (2017). arXiv preprint. [arXiv:1704.03738](<https://arxiv.org/abs/1704.03738>)  
+  Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
+- *Title not recorded.* (2017). arXiv preprint. [arXiv:1711.04422](<https://arxiv.org/abs/1711.04422>)  
+  Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - **Binary Block Order Rouen Transform**. J. W. Daykin et al. (2016).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **Lazy Lempel-Ziv Factorization Algorithms**. J. Kärkkäinen, D. Kempa, S. J. Puglisi (2016).  
@@ -452,6 +460,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-02-pandedup-kmer-spectra-and-flat-spelling](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-02-pandedup-kmer-spectra-and-flat-spelling.md>).
 - **Publisher and contents**. (year unknown). [www.cambridge.org](<https://www.cambridge.org/core/books/algebraic-combinatorics-on-words/F0C477102253C41503EB7D6AE7C0F367>) · [www.cambridge.org](<https://www.cambridge.org/core/books/applied-combinatorics-on-words/C64AAEDFA9A2EFE97671453EADE29E6C>) · [www.cambridge.org](<https://www.cambridge.org/core/books/combinatorics-on-words/6FEBB4FCCB43895CCEFA8D69A0983374>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
+- *Title not recorded.* (year unknown). [doi:10.1145/3776667](<https://doi.org/10.1145/3776667>)  
+  Cited in [2026-12-20-cegis-superoptimisation-and-lean-costs](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md>).
 - *Title not recorded.* (year unknown). [ems.press](<https://ems.press/content/serial-article-files/29679>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - *Title not recorded.* (year unknown). [ems.press](<https://ems.press/content/serial-article-files/29742>)  
