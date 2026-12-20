@@ -56,6 +56,8 @@ Because $p_{t+1}$ depends directly on the bits consumed by the lookup at $p_t$, 
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
 | [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
+| [`LeanBwt.CarriedFacts.coissued`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.coissued) | `def` | [CarriedFacts.lean:40](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L40) | Count fast entries whose first two symbols could share one MTF action. |
+| [`LeanBwt.CarriedFacts.signatures`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.signatures) | `def` | [CarriedFacts.lean:30](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L30) | Compare all root inputs across adjacent blocks and at a ten-block stride. |
 <!-- stages:end huffman-lean-table -->
 
 ## Rust implementation
@@ -71,6 +73,7 @@ The hot path splits across four modules: stream-level orchestration in `src/stre
 | [`Huff::fill_lut`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | [src/huff.rs:521](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | Builds the 10-bit root lookup table packing up to K=3 symbols per entry. |
 | [`Huff::decode_run`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | [src/huff.rs:735](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | Hot loop executing the pipelined 4-lookup batch over the register-resident bit buffer. |
 | [`BitReader::refill`](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | [src/bits.rs:32](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | Refills the 64-bit MSB-first bit buffer from the compressed byte stream. |
+| [`facts::front`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | [research/composition-probes/carried-facts/collect.rs:68](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | Research census. Recover repaired symbols, actual table transitions and signatures before the worker. |
 <!-- stages:end huffman-rust-table -->
 
 ## Cost decomposition
@@ -126,6 +129,7 @@ The three kept levers established the register-resident bit buffer, compact one-
 | Wider root LUTs (>10-bit) and larger multi-symbol tables | **Killed** | Enlarged lookup width to cut lookup count. | Spilled L1d cache or failed whole-decoder gate. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
 | Off-chain spill & tail cleanups (V1–V6) | **Killed** | Outlined slow step, `shrx` index, hoisted refill limit, one-loop tail (cut batch `rsp` refs 3→1). | 0.986x–1.006x across default & JCC-32B; loop is pinned by the 7-cycle serial bit-buffer chain. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
 | Cross-run unified batch pipeline (V7–V9) | **Killed** | Merged selector-run boundaries into one loop with `c <= left` checks. | 1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
+| Crossover roots and shared symbols | **Stopped** | H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table. | On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end huffman-levers-table -->
 
 ## Open questions

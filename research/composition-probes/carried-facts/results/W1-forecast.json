@@ -1,0 +1,28 @@
+{
+  "default": {
+    "stack_measured_ms": 101.13,
+    "split_conditional_ms": 95.79,
+    "split_measured_ms": 98.6140915,
+    "paper_x4_ms": 95.01907399343436,
+    "anchored_paper_x4_ms": 97.84316549343436,
+    "covered_core_ms_x1": 17.36918940498488,
+    "kernel_ratio": 0.894068,
+    "planner_delta_wall_x4_ms": -0.7654204363723096,
+    "wall_x4_ms": 97.84867106362769,
+    "wall_ratio": 0.9922382245302913,
+    "gb_s": 8.572428985310962
+  },
+  "jcc32": {
+    "stack_measured_ms": 102.13,
+    "split_conditional_ms": 96.79,
+    "split_measured_ms": 99.2949435,
+    "paper_x4_ms": 96.17324029161428,
+    "anchored_paper_x4_ms": 98.67818379161427,
+    "covered_core_ms_x1": 17.46136681318396,
+    "kernel_ratio": 0.819262,
+    "planner_delta_wall_x4_ms": -1.3128679262737961,
+    "wall_x4_ms": 97.9820755737262,
+    "wall_ratio": 0.9867780988638782,
+    "gb_s": 8.560757455774121
+  }
+}

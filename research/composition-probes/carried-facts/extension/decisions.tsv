@@ -1,0 +1,6 @@
+id	mechanism	unit	reason
+P4	Thick checkpoints	tests saved	755,015 captures buy 506 jumps. Even a miss per avoided test buys under 0.08 ms.
+I4	Biased splice tape	tests	One OR replaces the first comparison. New length arithmetic and seal decoding eat the second.
+W4	Implicit byte ramps	rows	609 records qualify. Endpoint tracking still touches all 14.39M records.
+V5	Singleton windows	seeds	107,501 probes plus recovery. Overwriting every saved anchor from L3 would cost under 0.04 ms.
+R4	Table tail carry	pairs	4,223 extra vectors and 8,404 table updates remain after combining clean tails.
