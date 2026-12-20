@@ -98,3 +98,35 @@ the extra complete vector at the fused scan rate. Use the same L1
 dependency normalization as in the first screen. Pay for each offset
 and decision. A pair with no second clean path earns no prefix credit.
 Do not use any timing of the reserved decoder blocks for calibration.
+
+## Reproduce the counts and the new primitive
+
+Run from the checkout root with Lean built and the compiler selected
+by rust-toolchain.toml. Use a fresh work directory outside the checkout.
+
+```sh
+dir=research/composition-probes/carried-facts/extension
+python3 -B "$dir/observe.py" "$work/count" --full
+python3 -B "$dir/primitive.py" "$work/unit" --cpu 2
+```
+
+The small check spans six event families (tags 14–19), including
+insertions, exact and split fences, every remainder pair, escape
+words and boundary windows. For V5 the Rust multiplier
+ceil(96 × 2⁴⁰ / m) introduces less than m / 2⁴⁰ error before
+rounding down. Since m² < 2⁴⁰ this is less than 1/m, the smallest
+possible nonzero distance up to the next integer. Products fit u64.
+Lean uses the quotient directly. P4 reconstructs each sparse cut
+independently by merging the two streams. Skipping coincident cuts is
+safe because both ordinals are identical, but their production is
+still charged. Sixteen saved ordinals suffice under the existing
+900,000-row guard. A set bit represents a cut just *after* that thin
+record. No timing uses the trace collector.
+
+The [Lean definitions](../../../lean-bwt/LeanBwt/AdditionalFacts.lean)
+also prove the I4 field test, W4 ramp condition and R4 byte conservation.
+The first full extraction rejected a duplicate TSV name for tape bytes
+and CRC tails. The collector now checks name uniqueness and equality
+of all 91 original columns on every block. The successful rerun wrote
+[243 columns](results/counts.tsv) with SHA-256
+`e25cb89f5cd050298f873b19bb6f816eda5bdc05b12723176b6803ea47ce7dd2`.

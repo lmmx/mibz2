@@ -112,23 +112,23 @@ def generated():
     yield [8, *(i * 16384 + j for j in range(16384) for i in range(4)), *range(65536, 65664)]
 
 
-def check(work, additional=None):
+def check(work, additional=None, generate=generated, source=HERE):
     """Compare every integer on each identical event trace."""
     assert subprocess.check_output(["rustc", "-V"], text=True).startswith("rustc 1.99.1 ")
     work.mkdir(exist_ok=True, parents=True)
     cases = work / "cases.txt"
     with cases.open("w") as f:
-        for fields in generated():
+        for fields in generate():
             print(*fields, file=f)
         if additional:
             f.write(additional.read_text())
     subprocess.run(
-        ["rustc", "--edition=2021", "-O", HERE / "small.rs", "-o", work / "small"], check=True
+        ["rustc", "--edition=2021", "-O", source / "small.rs", "-o", work / "small"], check=True
     )
     with cases.open("rb") as f:
         rust = subprocess.check_output([work / "small"], stdin=f).splitlines()
     lean = subprocess.check_output(
-        ["lake", "env", "lean", "--run", HERE / "Verify.lean", cases], cwd=LEAN
+        ["lake", "env", "lean", "--run", source / "Verify.lean", cases], cwd=LEAN
     ).splitlines()
     inputs = cases.read_bytes().splitlines()
     lengths = Counter()

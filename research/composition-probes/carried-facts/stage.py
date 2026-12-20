@@ -52,7 +52,7 @@ def insert(path, key, payload, after="", times=1):
     path.write_text(s[:i] + s[i:].replace(key, payload + "\n" + key))
 
 
-def stage(work):
+def stage(work, prepare=None):
     """Instrument a disposable copy and compile the census executable."""
     src = export(work)
     (src / "facts").mkdir(exist_ok=True)
@@ -166,6 +166,8 @@ fn main() {
         "            {crate::facts::copied(value.len(),limit-end);}",
         after="unsafe fn spell_inline_long_body",
     )
+    if prepare:
+        prepare(src)
     version = subprocess.check_output(["rustc", "-V"], cwd=work, text=True)
     assert version.strip() == "rustc 1.99.1 (58cf8f9c3 2026-10-13)", version
     subprocess.run(

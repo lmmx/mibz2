@@ -889,3 +889,33 @@ each anchor window during wiring. R4 leaves a short, already committed
 CRC suffix in output until the following call. These cover the
 five predecessors identified in C.5 and C.13. Keep the original
 ranking and rank all 29. No change to the two-trial limit.
+
+### C.15 — Check the five additional counts
+
+[Historical audit](../../research/composition-probes/carried-facts/sources/precedents.md#replacements-after-searching-the-preserved-branches)
+on the same 41,182 versions. I found no earlier joint operation for
+P4, I4, W4 or R4. V5 overlaps #1057 enough to exclude it. The
+focused 24 have **17 without a match** and seven related. Across all
+29 there are also two more related and three repeats. A search cannot
+exclude a different vocabulary, deleted branch or undocumented trial.
+
+Rust 1.99.1 and [Lean](../../research/lean-bwt/LeanBwt/AdditionalFacts.lean)
+agreed on 5,965 traces including 489 from small members, **567,382**
+integer fields. Lean built all 1,865 jobs. No dependency on sorryAx
+in 1,388 project declarations. The six-event input digest was
+`f78cf657365e02b4762526177478cc01c5aa22d67c929c0c35e10e6cdba57c1f`.
+A reused column name conflated I2 tape bytes and R4 remainder bytes.
+After splitting the names and adding a uniqueness check, a fresh run
+matched all previous fields on all 431 blocks. All CRCs passed, all
+209,700,196 bytes agreed with Python bz2 and 233 used Open.
+
+| ID | Count on one file | What that permits before charging the producer |
+|---|---|---|
+| P4 | 755,015 thick captures, 729,395 usable, 506 jumps | Dispatches drop from 62,521 to 31,659, slow records from 46,056 to 29,178. Seven inserted primaries retain the original loop. |
+| I4 | 1,647,746 first and 1,419,036 second length tests | One combined condition accepts 1,361,125 pairs. The 286,621 other pairs still need the general path. |
+| W4 | 606 ramps in 20,024 queues | 609 of 14,386,594 records, 2,235 of 26,567,581 rows. |
+| V5 | 107,501 singleton writes, 17,561 anchors claimed | 4,574 non-primary windows still need old seeds. No block filled all 95. |
+| R4 | 11,147 pairs, 9,494 first tails, 8,404 eligible pairs | 4,223 extra complete vectors. Price every remaining table length, including exact multiples of 64. |
+
+[Reproduction and block ledger](../../research/composition-probes/carried-facts/extension/README.md).
+The only new timing fixture uses synthetic bytes for the existing portable table routine.

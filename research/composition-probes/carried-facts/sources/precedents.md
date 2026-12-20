@@ -148,3 +148,27 @@ assumes two cycles per run, one 13-cycle strip step, zero wiring and
 L1 hops. H3/P1 reuse producer facts, W2 tries to emit complete vectors
 in final order and V3 contracts only where no new lookup is owed. None
 of these individually implements all F1 assumptions.
+
+## Replacements after searching the preserved branches
+
+I searched the same 41,182 distinct versions for the five proposed
+operations in [the extension](../extension/README.md). The counts
+below are text matches in the leads files, including earlier revisions
+and incidental terms. They are not independent experiments. I also
+checked the stop register and frontier evidence for 23 additional
+phrases, including "thin ordinal", "length bias", "contiguous ranks",
+"plant anchor", "aligned commit" and "defer suffix".
+
+| ID | Leads | Status | Closest precedent and difference |
+|---|---:|---|---|
+| P4 | 26 | New | The December 8 exchange mentions retained-rank epoch checkpoints in a queue space budget. FlatQ saves 256 live cursors per crossed epoch. #3493 carries one ordinal per thin record. P4 instead samples a **record** count at each thick emission and reconstructs the last safe burst bound from those samples before scattering. |
+| I4 | 56 | New | The November 20 NSPC prototype already put a length minus one on a finished edge. Here it encodes an operand on the live splice tape so one OR and comparison accept exactly two inline lengths. Empty and escaped operands retain their special treatment. |
+| W4 | 81 | New | The sorted byte bucket is contiguous in F by definition. The test concerns the *values* written to its queue, in the retained L order. Two endpoints and the count jointly certify the implicit queue and remove all its positions. |
+| V5 | 162 | Related | [#1057](https://github.com/lmmx/mibz2/pull/1057) tagged regularly spaced anchors after normal wiring. Choosing during wiring from the first singleton in each window avoids the readback but still uses a similar sentinel representation. Excluded conservatively. |
+| R4 | 117 | New | The streaming entropy reader defers compressed input. December 19 V4/V6 salvage pre-hit state. R3 postpones a vector reduction. R4 finishes the reduction and leaves only the already committed table tail in place for a subsequent CRC call. |
+
+The five excluded historical controls are P1, I1, I2, I3 and R2.
+The focused 24 therefore have **17 with no precedent found and seven
+related designs**. The complete 29 include these 17, nine related
+designs and three repeats. None of the five new paper tests changes
+the recorded order in which the two decoder trials were chosen.

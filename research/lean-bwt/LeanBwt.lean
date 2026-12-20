@@ -12,5 +12,6 @@ public import LeanBwt.TwoStepSelection
 public import LeanBwt.RankGaps
 public import LeanBwt.RankGapIntervals
 public import LeanBwt.CarriedFacts
+public import LeanBwt.AdditionalFacts
 public import LeanBwt.CertifiedInterior
 public import LeanBwt.TicketWire
