@@ -1,0 +1,4 @@
+Loaded 24971004 real Wikidata MTF+RLE2 syms, chase steps=26567584 (8-lane)
+k_l14_r cold=2/8 (25.0% L3): chase=132.53 mtf=277.37 seq=409.90 inter=594.35 ms -> ratio=1.450x (hidden=-66.5% of MTF)
+k_l14_r cold=3/8 (37.5% L3): chase= 93.00 mtf=226.86 seq=319.86 inter=409.72 ms -> ratio=1.281x (hidden=-39.6% of MTF)
+k_l14_r cold=8/8 (100.0% L3): chase= 86.85 mtf=229.04 seq=315.90 inter=380.46 ms -> ratio=1.204x (hidden=-28.2% of MTF)

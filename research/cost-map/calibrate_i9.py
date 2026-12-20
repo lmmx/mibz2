@@ -1212,6 +1212,117 @@ def extract_atlas_primitives(
     }
 
 
+def build_non_open_model(
+    sc: dict[str, Any],
+    atlas_prims: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Build ONE shared machine-price vector for non-Open paths and speculative front costs.
+
+    Every price is a machine property shared across all corpora (zero per-corpus fitted prices).
+    Anchored to stage-counters-i9 (#3718), distillate-i9/atlas_primitives, and worker-stack-split-flatq-i9 (#3800).
+    """
+    s1 = sc["default"]["1t"]["stages"]
+    s10d = sc["default"]["10t_direct"]["stages"]
+    # Reference measured timings from origin/evidence:worker-stack-split-flatq-i9/run-20261220T065522Z.tar.gz (#3800)
+    raw = git_blob("origin/evidence:worker-stack-split-flatq-i9/run-20261220T065522Z.tar.gz")
+    ref_3800: dict[str, Any] = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+        s3800 = json.loads(tf.extractfile("run-20261220T065522Z/summary.json").read().decode())
+        for k, v in sorted(s3800["cells"].items()):
+            ref_3800[k] = {
+                "stack_med_ms": v["stack_med_ms"],
+                "stack_sf_med_ms": v["stack_sf_med_ms"],
+                "gmean": v["gmean"],
+                "ci95": v["ci95"],
+                "cpu_ratio": v["cpu_ratio"],
+                "rss_ratio": v["rss_ratio"],
+            }
+        perf_3800 = s3800.get("perf_stat", {})
+
+    return {
+        "schema": 1,
+        "shared_prices": {
+            "huff_sym_ns_1t": round(s1["huffman_scan"]["ns_per_unit"]["median"], 4),
+            "huff_sym_ns_10t": round(sc["default"]["10t_stream"]["stages"]["huffman_scan"]["ns_per_unit"]["median"], 4),
+            "clk_scale_10t_over_1t": round(5.294 / 4.881, 4),
+            # Split MTF runs front: AVX2 2x32B bitmap pass (per huff_sym) + STEPS loop (per mtf_run)
+            "mtf_runs_bitmap_ns_per_huff_1t": 0.20,
+            "mtf_runs_steps_ns_per_run_1t": 1.35,
+            # Column-route MTF (records, random): symbol read + per-row byte output
+            "mtf_col_ns_per_huff_1t": 0.30,
+            "mtf_col_ns_per_row_1t": 0.55,
+            # Segmented inverse build: runs::fill (AVX2 8-wide sequential fill) vs bwt::build_lf (256-bucket L1 ftab scatter)
+            "runs_fill_ns_per_rec_1t": 0.45,
+            "runs_fill_ns_per_row_1t": 0.55,
+            "bwt_build_lf_ns_per_row_1t": 2.15,
+            # Segmented walk (12-lane walk_back_room MLP vs 1-lane plain walk for n < 65536)
+            "seg_walk_seq_ns_per_row_1t": 0.20,
+            "seg_walk_thin_ns_per_row_1t": 0.42,
+            "seg_walk_mlp12_factor": 0.44,
+            "plain_walk_seq_ns_per_row_1t": 0.35,
+            # Shared L1/L2/L3/DRAM hop prices directly from atlas_primitives
+            "hop_l1_32k_ns_1t": atlas_prims["rand_hop_l1_32k"]["ns_1t"],
+            "hop_l2_128k_ns_1t": atlas_prims["rand_hop_l2_128k"]["ns_1t"],
+            "hop_l3_1m_ns_1t": atlas_prims["rand_hop_l3_1m"]["ns_1t"],
+            "hop_l3_2m_ns_1t": atlas_prims["rand_hop_l3_2m"]["ns_1t"],
+            "hop_l3_4m_ns_1t": atlas_prims["rand_hop_l3_4m"]["ns_1t"],
+            "l3_capacity_bytes": 20 * 1024 * 1024,
+            "l3_contend_slope_per_extra_worker": 0.16,
+            "l3_spill_dram_factor": 1.25,
+            # Dense-band within_cap pre-check scan
+            "within_cap_ns_per_rec_1t": 0.70,
+            # RLE1 (base scan per n + bulk repeat fill per rle1_extra_byte) & PCLMUL CRC-32 (shared with Open)
+            "rle1_ns_per_n_1t": round(s1["rle1"]["ns_per_unit"]["median"], 4),
+            "rle1_ns_per_extra_byte_1t": 0.085,
+            "crc_ns_per_out_byte_1t": round(s1["crc"]["ns_per_unit"]["median"], 4),
+            "crc_ns_per_out_byte_10t": round(s10d["crc"]["ns_per_unit"]["median"], 4),
+            # Fresh-decode pool/memory costs (amortized on large multi-block files, visible on small breadth files)
+            "fixed_decode_ms_1t": 0.05,
+            "pool_spawn_ms_10t": 0.80,
+            "cold_fault_ms_per_mib_1t": 0.055,
+            "cold_fault_ms_per_mib_10t": 0.105,
+            "par_balance_overhead": 1.04,
+            # Speculative split-flatq overhead when try_front_split16_compact enters and OpenCells::cap rejects
+            # (double MTF + SplitRuns cold reservation once per worker + FlatQ16 16 KiB init)
+            "split_flatq_waste_cold_alloc_us": 45.0,
+            "split_flatq_waste_hot_call_ns": 80.0,
+            "split_flatq_waste_ns_per_unit": 1.45,
+            "split_flatq_bitmap_waste_ns_per_huff": 0.25,
+            "split_flatq_steps_waste_ns_per_run": 1.40,
+            "split_flatq_open_saving_ms_x4_10t": 0.90,
+            "split_flatq_open_saving_ms_x1_1t": 4.75,
+        },
+        "reference_3800_cells": ref_3800,
+        "reference_3800_perf_stat": perf_3800,
+        "recorded_debt": [
+            {
+                "corpus": "text",
+                "mode": "1t / 10t",
+                "gap": "pred ~6-10% below measured wall (22.5-22.8 vs 24.3 ms 1T; 11.3 vs 12.6 ms 10T)",
+                "cause": "scalar p_jump = mtf_runs/n omits run-length variance / cache-line miss skew in 12-lane L3 walk_back_room",
+            },
+            {
+                "corpus": "records, random",
+                "mode": "10t",
+                "gap": "pred ~10-12% above measured wall (13.9 vs 12.4-12.6 ms)",
+                "cause": "linear L3 contention slope (0.16 per extra worker) slightly overstates 3-core contention vs concave L3 scaling curve",
+            },
+            {
+                "corpus": "pattern",
+                "mode": "10t",
+                "gap": "pred ~11% below measured wall (5.2 vs 5.8 ms)",
+                "cause": "cold 4K zero-page fault cost across 6 simultaneous workers allocating 3.6 MiB tt + 0.9 MiB out + seg scratch varies with mmap_sem serialization",
+            },
+            {
+                "corpus": "runs",
+                "mode": "10t (split-flatq STOP delta)",
+                "gap": "pred split-flatq 10T ratio 1.042x (+0.069 ms) vs measured 1.146x (+0.23 ms) in #3800",
+                "cause": "10T cold allocation and mmap_sem/page-fault overhead for SplitRuns + FlatQ16 16 KiB ep_pos init on a single-block 10-worker pool exceeds the single-worker 45 us cold-alloc constant; 1T matches closely (1.097x pred vs 1.095x meas)",
+            },
+        ],
+    }
+
+
 def main() -> None:
     c1, c4, open_rows = load_counts()
     sc = extract_stage_counters(c4)
@@ -1220,6 +1331,7 @@ def main() -> None:
     v6 = extract_v6_in_context(c1)
     floors = build_floors_and_headroom(c1, c4, sc, kb, v6)
     atlas_prims = extract_atlas_primitives(c1, sc, kb, m3, floors)
+    non_open_model = build_non_open_model(sc, atlas_prims)
 
     prices_doc = {
         "counts_x1": c1,
@@ -1229,6 +1341,7 @@ def main() -> None:
         "distillate_m3_i9": m3,
         "v6_in_context": v6,
         "atlas_primitives": atlas_prims,
+        "non_open_model": non_open_model,
     }
     (RES / "i9-prices.json").write_text(json.dumps(prices_doc, indent=2) + "\n")
     (RES / "i9-floors.json").write_text(json.dumps(floors, indent=2) + "\n")
