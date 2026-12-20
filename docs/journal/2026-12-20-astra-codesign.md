@@ -308,3 +308,29 @@ of retained rows. At larger minimum widths stop on insufficient mass.
 The historical W3 budget also shrinks to about **0.688 ns per removed
 row** at half the projected CPU benefit on this faster stack. Keeping
 at least 1 ms of the benefit is tighter still.
+
+### B training prices, frozen before the full kernel
+
+Assume an eight-byte ticket per accepted group plus packed successor
+ranks already in source order. The lower-cost writer uses a 16-word
+store even for groups as short as two. Increasing LF destinations within
+a byte repair prior overstores at live positions. Each byte has a 16-word
+guard. Other positions would need a separate fill. Credit the tickets,
+source compaction, rank changes, guards and repair for free to test
+whether the write itself fits.
+
+[Training price](../../research/composition-probes/rank-gap-streams/intervals/results/training.json)
+from the first 117 blocks, 11 pairs per cut. Ratios to the actual
+split worker's wire times scale local ns by 0.3250 default and 0.2926
+aligned. Each cell is estimated i9 ns per eliminated row, then projected
+whole-decoder wall ms saved at ×4 with every other extra cost set to zero.
+
+| Form | Exact default | Padded default | Exact jcc32 | Padded jcc32 |
+|---|---:|---:|---:|---:|
+| B1 whole | 1.156 / 0.223 | 0.498 / 0.887 | 0.901 / 0.474 | 0.371 / 1.009 |
+| B2 split | 1.314 / 0.066 | 0.658 / 0.772 | 0.893 / 0.513 | 0.763 / 0.652 |
+
+The width-16 store is a promising primitive for a different producer.
+Only one arm clears 1 ms in training, and by 0.009 ms. Keep the
+whole-span rule unchanged. The next check recomputes all selected
+edges in predecessor order independently of the tickets.
