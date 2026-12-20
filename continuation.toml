@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--flat-pair-price"
+critical = false
+declared_at = 1797792099
+dep = "pr:3823@d90e205a19150478bbd6670f7458e10cf912c958"
+independent = false
+key = "decoder-composition--flat-pair-price--integrate"
+next = "Check the exact PR head and applicable CI, merge the verified research PR, confirm origin/master and release."
+priority = 2
+state = "waiting"
