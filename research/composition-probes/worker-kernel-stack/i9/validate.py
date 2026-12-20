@@ -45,27 +45,38 @@ def main() -> None:
 
     # 2. Check prediction.json matches plan.py
     pred = json.loads((HERE / "prediction.json").read_text())
+    # prediction.json was frozen before #3799 added the composition-overlap term,
+    # so reproduce its additive planner baseline with composition_overlap=False.
     check_specs = {
-        "pf_base": IdeaSpec(name="pf_base"),
+        "pf_base": IdeaSpec(name="pf_base", composition_overlap=False),
         "pf_v6b": IdeaSpec(
-            name="pf_v6b", impls={"elimination": "V6_in_ctx", "elim_construct": "V6b"}
+            name="pf_v6b",
+            impls={"elimination": "V6_in_ctx", "elim_construct": "V6b"},
+            composition_overlap=False,
         ),
-        "pf_p6": IdeaSpec(name="pf_p6", impls={"spelling": "P6"}),
+        "pf_p6": IdeaSpec(name="pf_p6", impls={"spelling": "P6"}, composition_overlap=False),
         "pf_v6b_p6": IdeaSpec(
             name="pf_v6b_p6",
             impls={"elimination": "V6_in_ctx", "elim_construct": "V6b", "spelling": "P6"},
+            composition_overlap=False,
         ),
         "pf_v6b_p6_pass1_hyp": IdeaSpec(
             name="pf_v6b_p6_pass1_hyp",
             impls={"elimination": "V6_in_ctx", "elim_construct": "V6b", "spelling": "P6"},
             price_deltas={"pass1": "0.77x"},
+            composition_overlap=False,
         ),
-        "pf_r7a": IdeaSpec(name="pf_r7a", price_deltas={"wiring": "0.65x"}),
-        "pf_r7b": IdeaSpec(name="pf_r7b", price_deltas={"chase_or_walk": "0.80x"}),
+        "pf_r7a": IdeaSpec(
+            name="pf_r7a", price_deltas={"wiring": "0.65x"}, composition_overlap=False
+        ),
+        "pf_r7b": IdeaSpec(
+            name="pf_r7b", price_deltas={"chase_or_walk": "0.80x"}, composition_overlap=False
+        ),
         "pf_stack": IdeaSpec(
             name="pf_stack",
             impls={"elimination": "V6_in_ctx", "elim_construct": "V6b", "spelling": "P6"},
             price_deltas={"wiring": "0.65x", "chase_or_walk": "0.80x"},
+            composition_overlap=False,
         ),
     }
     for build in ("default", "jcc32"):
