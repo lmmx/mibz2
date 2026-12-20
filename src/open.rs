@@ -1059,11 +1059,11 @@ impl Kernel {
             }
             (first, write)
         };
-        let mut cursors = if let Some(c) = rank_cursors {
-            c
-        } else if INDUCE {
+        let mut cursors = if INDUCE {
             #[cfg(feature = "retained-ranks")]
-            if try_rank {
+            if let Some(c) = rank_cursors {
+                c
+            } else if try_rank {
                 self.induced_inline_short(ns, n, &thin, &mut stats)
             } else {
                 #[cfg(feature = "a6b-endpoint-redesign")]
