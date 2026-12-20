@@ -1062,3 +1062,52 @@ and [R1 annotation](../../frontier/atlas/products/2026-12-20-interior-certificat
 with separate online constructor and consumer clocks. Neither gives a
 price for a different, prebuilt product. The scripts keep all arm
 medians, paired medians, totals and order splits.
+
+### C.18 — Width queues on the i9
+
+**STOP W1.** [Registration #3791](https://github.com/lmmx/mibz2/pull/3791)
+compares the full decoder at ten threads on the i9-10900K, Wikidata
+×4 and Rust 1.99.1. It required a default median paired wall ratio
+≤0.99 and an aligned ratio <1. Neither passed. The aligned trial has
+a slightly lower standalone median. Its paired median is just above
+one. No attempt to distinguish such a small difference from noise.
+
+| Layout | Control → W1 ms | Control → W1 GB/s | Median ratio | Wins | Sum ratio | CPU ms | CPU ratio | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Default | 98.310 → 98.539 | 8.532 → 8.512 | 1.002927 | 6/16 | 1.023344 | 960 → 960 | 1.005208 | 120,560 → 124,096 |
+| JCC32 | 98.900 → 98.804 | 8.481 → 8.490 | 1.000015 | 8/16 | 0.999072 | 970 → 960 | 0.994845 | 120,736 → 121,376 |
+
+Default missed 0.992238 by **+1.069 points**, JCC32 missed 0.986778
+by **+1.324**. On default the difference from the 97.849 ms absolute
+forecast is −0.302 ms from the changed control, +1.051 from the
+paired miss and −0.059 from switching back to an arm median.
+The corresponding changes from 97.982 ms aligned are −0.390, +1.309
+and −0.098. The [time decomposition](../../research/composition-probes/carried-facts/results/W1-splits.json)
+checks the identity on unrounded values. This run measured no stage
+counters. It cannot show whether issue, later locality or another
+effect offset the diagnostic gain.
+
+| Layout | Batches 1 / 2 | W1 first / control first | Range of medians omitting one round at a time |
+|---|---:|---:|---:|
+| Default | 1.00753 / 1.00117 | 1.00293 / 1.00384 | 1.00269–1.00316 |
+| JCC32 | 0.99749 / 1.00148 | 1.00387 / 0.99786 | 0.99915–1.00088 |
+
+The default sum is particularly sensitive to rounds 5 and 10,
+numbered from zero. They account for 32.943 ms of the 37.172 ms
+extra time. Each put the trial fourth. Every arm ran fourth four
+times. The actual decision retains every round. Both orders and
+both batches missed in the default build. Even after omitting any
+one pair for sensitivity the default still loses. See the
+[32 paired observations](../../research/composition-probes/carried-facts/results/W1-pairs.tsv)
+and [unmodified registered score](../../research/composition-probes/carried-facts/results/W1-i9.json).
+
+Receipt `bench-width-queue-i9/20261220T040318Z-34437afd29b4`,
+[ended successfully](https://github.com/lmmx/mibz2/blob/277359cff2431a98992a9eff121b3756eeee315e/receipts/bench-width-queue-i9/20261220T040318Z-34437afd29b4/ended.json).
+Both SHA-256 checks passed. The verifier accepted the two-batch grid
+and all 64 identities on 838,800,784 output bytes. Charged 184.700
+and 100.898 seconds, **285.599 of 1,200 seconds** in total. The
+[final bundle](https://github.com/lmmx/mibz2/blob/a23046813fb8c4c80cf264d724e32cf6c2794c02/bench-width-queue-i9/20261220T040318Z-34437afd29b4-batch-0001.tar.gz)
+digest is `5e0945e536383f5fc0c634dcb4e33358668561d91e8eb97cc800b8c9c9f2a9f0`.
+[Scoped decision](https://github.com/lmmx/mibz2/pull/3793).
+The faster A1 result, 94.494 ms at 8.877 GB/s, remains a separate
+experimental arm. No evidence here for adding W1 to it.

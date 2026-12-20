@@ -1035,11 +1035,11 @@
         },
         {
           "lever": "Resolve epochs at seal",
-          "status": "Candidate",
+          "status": "Stopped",
           "change": "W1 issues 842,369 tickets in three width classes with the high field ready. Count both ticket production and wiring.",
-          "outcome": "Local paired kernel ratios were 0.8941 and 0.8193 with exact labels on 233 blocks. Held worker ratios were 0.9677 and 0.9944.",
+          "outcome": "Local paired kernel ratios were 0.8941 and 0.8193 with exact labels on 233 blocks. Held worker ratios were 0.9677 and 0.9944. On the i9 at ten threads, Wikidata ×4 measured 98.310 → 98.539 ms default and 98.900 → 98.804 ms aligned. Paired ratios 1.00293 and 1.00001. STOP at the registered transfer gate.",
           "record_label": "Width queues",
-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c9--w1-resolve-width-and-epoch-at-seal"
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c18--width-queues-on-the-i9"
         }
       ]
     },

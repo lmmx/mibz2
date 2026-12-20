@@ -182,3 +182,49 @@ to reproduce the [29 entries and focused 24](extension/results/ranking.tsv)
 at the matched control time. The two diagnostic kernels were selected
 on the original screen. They stayed first and second. All added
 entries remain paper tests.
+
+## W1 physical evidence
+
+[Registration](../../../research/width-queue-transfer/README.md)
+at `34437afd29b4fe785e1f1d16e3c95a9b0098ddad`.
+Use only the complete matching archive. The original scoring program
+sets the decision. The order, batch and leave-one-round-out results
+are descriptive. The last removes each paired round once and reports
+the smallest and largest resulting medians. No pair is removed from
+the registered score. A change in the absolute wall time forecast
+is decomposed as follows.
+
+* Multiply the difference between the observed control median and
+  the earlier matched baseline by the forecast ratio.
+* At the observed control median, replace the forecast ratio with the
+  measured median of within-round ratios.
+* Replace that product with the measured trial median. This final term
+  accounts for switching estimators.
+
+All three terms are in ms. Their sum must equal observed trial median
+minus the frozen predicted trial time. This is an accounting identity.
+Without stage counters it does not identify the hardware cause.
+
+The [decision](results/W1-i9.json) keeps the original ratios, CPU
+and RSS. [Every pair](results/W1-pairs.tsv) records seconds, physical
+position in the four-arm rotation and peak KiB. The [sensitivity
+table](results/W1-splits.json) uses the same grid. Both archives
+match their receipts. The first is partial, SHA-256
+`15b71c23b1392902f5fff9ed15038b8c65dcbfca57ac54d95c558ed2022006c3`.
+Use the exact history containing the registration to rerun the checks.
+
+```sh
+dir=research/composition-probes/carried-facts
+end=a23046813fb8c4c80cf264d724e32cf6c2794c02
+base=20261220T040318Z-34437afd29b4-batch-0001
+git show "$end:bench-width-queue-i9/$base.tar.gz" > "$work/$base.tar.gz"
+echo "5e0945e536383f5fc0c634dcb4e33358668561d91e8eb97cc800b8c9c9f2a9f0  $work/$base.tar.gz" | sha256sum -c -
+python3 -B bench/cooperative.py --verify-bundle "$work/$base.tar.gz"
+tar -xzf "$work/$base.tar.gz" -C "$work"
+python3 -B "$dir/transfer.py" "$work/$base" --check
+```
+
+The last command checks the scorer, plan and cooperative verification
+code against the registered commit. Use this research revision with
+those files unchanged and both commits available locally. It rejects
+the partial archive and any altered prediction.

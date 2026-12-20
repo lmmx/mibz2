@@ -71,3 +71,20 @@ unchanged unchecked consumers. The [registration](https://github.com/lmmx/mibz2/
 is frozen at `34437afd29b4fe785e1f1d16e3c95a9b0098ddad`,
 [queue #3792](https://github.com/lmmx/mibz2/pull/3792). Compare full
 decode at ten threads to the same split worker without retained ranks.
+
+**Physical STOP.** [Complete score](../../../research/composition-probes/carried-facts/results/W1-i9.json)
+from `a23046813fb8c4c80cf264d724e32cf6c2794c02` on the
+i9-10900K with Rust 1.99.1, full Wikidata ×4, 16 pairs per build.
+Two verified batches, 285.599 seconds charged. Retain only if
+default ≤0.99 and aligned <1. Both missed.
+
+| Layout | Control → trial ms | Paired wall | Wins | Sum | Paired CPU | Peak KiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Default | 98.310 → 98.539 | 1.002927 | 6/16 | 1.023344 | 1.005208 | 120,560 → 124,096 |
+| JCC32 | 98.900 → 98.804 | 1.000015 | 8/16 | 0.999072 | 0.994845 | 120,736 → 121,376 |
+
+[Within-batch and order sensitivity](../../../docs/journal/2026-12-20-astra-codesign.md#c18--width-queues-on-the-i9).
+Misses +1.069 and +1.324 points from the frozen transfer estimate.
+These clocks cannot establish whether the local consumer saving
+survived in isolation. Keep the measured result scoped to the exact
+producer and consumer at these pins. No repeated request.
