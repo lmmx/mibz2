@@ -353,3 +353,24 @@ of paired ratios to the 379.4025005 CPU ms x4 planner span and re-anchor
 the planner delta to 94.494. With alpha 0.1641 the ratio must be at
 most 0.914052 for the 3% gate and 0.678196 to reach 83.88 by itself.
 Keep eight diagnostic even if faster. No replacement sampling.
+
+### 12. Readback of b7130bdb9
+
+Both exact builds and the corpus passed SHA256 checks before scoring
+on logical core 2. All 11 pairs retained for each. Raw x1 sweeps in
+wide.tsv and eight.tsv, with counts in the adjacent .check files.
+The primary wide control cost 4.516 ns/visit, lanes 6.357. Median
+of paired differences +1.892 ns/visit, median ratio 1.419404
+(range 1.190364–1.543830, parent-first 1.417392, lanes-first
+1.448400). Zero wins. Fixed eight diagnostic 4.740 vs 6.250 ns,
+ratio 1.315716 (1.178884–1.623457), also zero wins. These figures
+include spelling, RLE1, output placement and CRC. Per-arm medians
+and the median of differences should not be subtracted interchangeably.
+
+The 47,566-byte replay total rules out a *large replay volume*. This
+implementation still stages 209,697,662 encoded bytes across slots,
+expands 48,158,177 bytes of dirty tails in separate storage and places
+209,691,304 output bytes in order. Measurements alone do not isolate
+the costs of the safety checks, the speller cadence, the scattered
+stores and the join. Do not generalize this negative timing to every
+representation.
