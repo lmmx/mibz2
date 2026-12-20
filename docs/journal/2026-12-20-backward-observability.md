@@ -95,3 +95,43 @@ All 6 standalone modules live under `research/lean-bwt/LeanBwt/Observability/` a
 **Note on Settle (B7):** The cut-state monoid (`tag × ℤ²`) and CRC linear shift composition are already proved in `research/synthesis/cut-cocycle-decoder/` and `research/synthesis/in-block-cut-glue-species/`; we reuse them and only prove the pre-RLE1 vs post-RLE1 sharpness witnesses here.
 
 ---
+## Round 3 — Structural Work Audit & Exact `plan.py` Pricing
+
+Pricing script & raw output: `research/explorations/backward-observability-2026-12-20/price_quotients.py` → `price-quotients-r3.txt` (pin `311fc159b`, `COMPOSITION_OVERLAP_ALPHA = 0.1641`, non-Open `198/431` blocks = `8,895 B` = `0.00424%` unchanged fallback path).
+
+Parent baselines on Wikidata ×4 (`838.80 MB`; 10 GB/s target = `83.88 ms`):
+- `10t_par_fused`: `110.04 ms` `plan.py` (`109.08 ms` measured `#3762`; 3% gate `≤ 106.74 ms`)
+- `worker-kernel-stack`: `102.47 ms` `plan.py` (`101.13 ms` measured `#3772`; 3% gate `≤ 99.39 ms`)
+- `stack + split-flatq + A1`: `94.49 ms` measured `#3786` (3% gate `≤ 91.66 ms`)
+
+| Mechanism (Boundary / Lean Theorem) | Parent | `plan.py` Wall (ms) | `Δ` vs Parent | `GB/s` | `ov` | `cpuΔ` (×4) | Gate Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| `B3-w127` merge `1.18M` w127 splits | `par_fused` | `109.12` | `-0.84%` | `7.69` | `0.00` | `-8.84` | **FAIL** `< 3%` |
+| **`B3-fuse` (FREE `pass1=0` ceiling)** | `par_fused` | `97.32` | **`-11.56%`** | `8.62` | `0.00` | `-122.29` | ceiling |
+| **`B3-fuse` (paid opt `+0.55 ns/thin`)** | `par_fused` | `100.61` | **`-8.57%`** | `8.34` | `0.00` | `-90.64` | **PASS `≥ 3%`** |
+| **`B3-fuse` (paid real `+0.90 ns/thin`)** | `par_fused` | `102.71` | **`-6.66%`** | `8.17` | `0.00` | `-70.50` | **PASS `≥ 3%`** |
+| **`B3-fuse` (paid pess `+1.30 ns/thin`)** | `par_fused` | `105.10` | **`-4.49%`** | `7.98` | `0.00` | `-47.48` | **PASS `≥ 3%`** |
+| **`STACK + B3-fuse` (paid real `+0.90`)** | `stack` | `96.34` | **`-5.98%`** | `8.71` | `2.69` | `-157.62` | **PASS `≥ 3%`** |
+| **`A1(#3786) + B3-fuse` (opt `+0.55`)** | `A1` | `89.20` | **`-5.60%`** | `9.40` | — | `-63.35` | **PASS `≥ 3%`** |
+| **`A1(#3786) + B3-fuse` (real `+0.90`)** | `A1` | `90.88` | **`-3.82%`** | `9.23` | — | `-43.21` | **PASS `≥ 3%`** |
+| `A1(#3786) + B3-fuse` (pess `+1.30`)** | `A1` | `92.81` | `-1.79%` | `9.04` | — | `-20.19` | FAIL `< 3%` |
+| `B4-band-merge` (FREE `17 ns/band`) | `par_fused` | `108.47` | `-1.43%` | `7.73` | `0.00` | `-15.13` | **FAIL** `< 3%` |
+| `B4-dead-tape` (FREE `18%` elim ceil) | `par_fused` | `107.87` | `-1.97%` | `7.78` | `0.00` | `-20.87` | **FAIL** `< 3%` |
+| `B4-band+dead-tape` (paid merge+DAG) | `par_fused` | `109.75` | `-0.27%` | `7.64` | `0.00` | `-2.81` | **FAIL** `< 3%` |
+| `B5-2step -26.81% m` (FREE ceiling) | `par_fused` | `103.13` | `-6.28%` | `8.13` | `1.36` | `-79.44` | ceiling only |
+| `B5-2step -26.81% m` (paid `+3.5 ns/row`) | `par_fused` | `112.15` | `+1.92%` | `7.48` | `0.00` | `+20.28` | **FAIL** `< 3%` |
+| `B5-2step -26.81% m` (`96 ms` dead-end ctor) | `par_fused` | `111.76` | `+1.57%` | `7.51` | `0.00` | `+16.56` | **FAIL** `< 3%` |
+| `B5-F_kept 3B LF_m` (`#3813` Bridge I ceil) | `par_fused` | `107.07` | `-2.70%` | `7.83` | `0.00` | `-28.60` | **FAIL** `< 3%` |
+| `B6-lit-bypass` (FREE `0.3 ns/lit` ceil) | `par_fused` | `107.34` | `-2.46%` | `7.81` | `0.00` | `-26.01` | **FAIL** `< 3%` |
+| `B6-lit-bypass` (`dead-ends#35` `+10%` A7) | `par_fused` | `112.45` | `+2.19%` | `7.46` | `0.00` | `+23.17` | **FAIL** `< 3%` |
+
+**Structural work audit (what actually disappears vs moves):**
+- **B2→B3 (`B3-fuse`):** **ONLY** chain that clears `≥ 3%` paid paper wall across ALL THREE parents (`-6.66%` vs `par_fused`, `-5.98%` vs `stack`, `-3.82%` vs `A1` realistic)! It deletes the `14.39M` thin-run intermediate buffer (`28.77 MB` ×1 / `115.1 MB` ×4 writes + reads) and merges `mtf_rle2` + `pass1` into ONE loop over `huff_syms` emitting `GapProfile` + `FlatQ-u16` directly! Guardrail risk flagged: must check `dead-ends.tsv` row 59 (`mtf-fold` previously passed Wikidata `-7.58%` native but stopped on `text`/`runs` guardrails!) and `SplitMtf` `#3800` (`runs.bz2 +14.59%`).
+- **B4 (`band-merge` + `dead-tape`):** Even combined FREE ceiling is `-3.40%`; paid is `-0.27%`. Does NOT clear `≥ 3%` paid (and `dead-ends.tsv` rows 15–16 already killed SLP replacement).
+- **B5 (`2-step lit contraction -26.81% m`):** Break-even constructor budget for 3% vs `par_fused` is only **`1.40 ns` per eliminated row** (`39.94 ms` ×4 total), far below known post-A6c edge-chasing constructors (`96 ms` ×4, `dead-ends.tsv` row 28). Only viable if fused directly into BWT/run space during `B2→B3`!
+- **B6 (`lit-bypass`):** Free ceiling `< 3%` (`-2.46%`); splitting literal/non-literal branches kills 4-lane MLP (`dead-ends.tsv` row 35).
+- **B7 (`Settle`):** `86.19%` clean tiles already fused in `spell_settle`; `0` non-canonical quartets on Wikidata.
+
+**Gate triggered:** Handing back to planning model before designing any `src/` prototype, B5 safety review, or i9 recipe — specifically to examine `B3-fuse` relative to existing `--features mtf-fold` (`dead-ends.tsv` row 59) + `A1` (`#3786`), and to guard `text`/`runs` early refusal!
+
+---
