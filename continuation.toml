@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--ordered-lane-settlement"
+critical = false
+declared_at = 1797787923
+dep = "pr:3818@bf35edff41fa2f8d3e75d4cedf16f9c280688838"
+independent = false
+key = "decoder-composition--ordered-lane-settlement--integrate"
+next = "Check relevant CI, verify the exact head for #3818, integrate, confirm the same head merged and release the investigation."
+priority = 2
+state = "waiting"
