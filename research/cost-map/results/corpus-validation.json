@@ -19,6 +19,12 @@
       "mode": "10t",
       "gap": "pred ~11% below measured wall (5.2 vs 5.8 ms)",
       "cause": "cold 4K zero-page fault cost across 6 simultaneous workers allocating 3.6 MiB tt + 0.9 MiB out + seg scratch varies with mmap_sem serialization"
+    },
+    {
+      "corpus": "runs",
+      "mode": "10t (split-flatq STOP delta)",
+      "gap": "pred split-flatq 10T ratio 1.042x (+0.069 ms) vs measured 1.146x (+0.23 ms) in #3800",
+      "cause": "10T cold allocation and mmap_sem/page-fault overhead for SplitRuns + FlatQ16 16 KiB ep_pos init on a single-block 10-worker pool exceeds the single-worker 45 us cold-alloc constant; 1T matches closely (1.097x pred vs 1.095x meas)"
     }
   ],
   "baseline_validation": {
