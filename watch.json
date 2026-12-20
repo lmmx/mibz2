@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T07:21:02+00:00",
+ "at": "2026-12-20T10:52:22+00:00",
  "blocked": [],
- "default_head": "9aa155c92d81029aa821064f120282fc0bef1c41",
+ "default_head": "7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b",
  "rows": [
   {
    "gate": "",
@@ -68,12 +68,6 @@
    "outcome": "done",
    "pin": "30136eaccde7646a3f9410d0d0eafad3936e3a7b",
    "recipe": "bench-general-dispatch-x4-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
-   "pin": "6b975d1ccc49abb382249aa347adf0c67a687008",
-   "recipe": "bench-par-fused-breadth-i9"
   },
   {
    "gate": "",
