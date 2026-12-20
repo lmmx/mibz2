@@ -708,3 +708,34 @@ arm. Before any timing, changed the two slice assignments to by-value
 zips to keep those vectors in registers. Same operations, costs and
 experiment. Require new exactness and instruction checks on the final
 binaries. No timings for these builds.
+
+## 28. Exact inputs, machine code and scoring lock
+
+Source 84b78bba59d138c88dd096cbba8417b9b36455ed, forecast 247224c9d.
+Rust 1.99.1, fat LTO, one codegen unit. From the same link check
+`nm -nS` labels against LTO IR and `objdump -d -w -Mintel -C` in
+`flat-pair-price/disassemble.py`. All 27 audited functions in each
+binary including all 11 entry points have the same x86-64 + AVX2
+permissions. D1, N1 and H move two YMM vectors in the inline put.
+Ship, flat, N2 and P move two XMM. The safe loops hold both in
+registers. Ship's own compiler-generated XMM spill stays in place.
+The sum tests compile to 0x11, 0x21, 0x41. The N arms instead branch on
+the two packed lengths, dispatch to push_dag and pay seal_dag. The
+P/H arms dispatch to discharge and assign_pairs. Within the audited
+functions 378 conditional jumps touch or cross a 32-byte boundary in
+default and zero in jcc32. Linked byte digests, excerpts, feature set
+and branch counts are in `results/{default,jcc32}.asm.txt`.
+
+* Default SHA-256 `1e703b2cd807599a66454034525e49ca548825ce968b8d53a4871f99eb8864e2`
+* Jcc32 SHA-256 `0e80ddbc2a040b2f57bb779ef83303371d86e42c9bcb4c1831c74da273b49859`
+
+Both pass the independent 233/233 check on CPU 2 with identical
+profiles. Each sweeps 755,021 strips, 2,668,970 steps, 827,858 bands,
+26,567,581 retained rows, 209,697,662 pre-RLE1 bytes and 209,691,304
+output bytes. P33 and H33 both save the predicted 6,405,384 tape
+bytes net of 4,332,305 bytes resolved at seal. Peak tape plus live
+table extent 238,541 B vs 313,398 B flat. This excludes allocator
+capacity slack. Hashes may number codes differently. Sealed long
+dictionary bytes total 6,853,183 with the worker hash and 6,853,878
+with the D5 hash. Do not charge either dictionary again outside
+this span. All scored sweeps still pending.
