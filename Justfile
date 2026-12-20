@@ -1,4 +1,6 @@
 import ".just/bench.just"
+import ".just/general-dispatch-i9.just"
+import ".just/general-dispatch-x4-i9.just"
 import ".just/service-guarded.just"
 import ".just/service-tg.just"
 import ".just/cold-start.just"
@@ -32,6 +34,7 @@ import ".just/stage-counters-i9.just"
 import ".just/elimination-chain-i9.just"
 import ".just/v6-in-context-i9.just"
 import ".just/par-fused-i9.just"
+import ".just/split-flatq-i9.just"
 import ".just/worker-kernel-stack-i9.just"
 
 default: clippy

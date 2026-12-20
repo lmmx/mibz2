@@ -32,6 +32,13 @@ ROUTE = """        Decoder::Budget => whole(path, h, last, |d| {
 """
 
 
+
+def _pin():
+    """The registered pin, fetched once if this checkout lacks it (a shallow CI clone)."""
+    if sp.run(["git", "cat-file", "-e", f"{PIN}^{{commit}}"], cwd=ROOT).returncode:
+        sp.run(["git", "fetch", "--no-tags", "--depth=1", "origin", PIN], cwd=ROOT, check=True)
+    return PIN
+
 def before(path, needle, insert):
     data = path.read_text()
     if data.count(needle) != 1:
@@ -40,6 +47,12 @@ def before(path, needle, insert):
 
 
 BASELINE = "15b5aaa03f39918cf88b4a2cc1d1e7ae68d8ca7b"
+# The registered run's exact pin (its queue row, bench-prefix-budget-placement-i9). Everything staged from the
+# checkout besides the baseline `src/` comes from it, not from the working tree: the run at
+# the pin stages the same bytes as before, and a later `examples/ab.rs` (a dry run on a later
+# master) can neither move the staging's insertion points nor reach for library API the
+# baseline lacks.
+PIN = "efc1abc5cc8e1ccfac9cface62e8a66d3ee22d96"
 
 
 def append(path, data):
@@ -57,7 +70,7 @@ def stage(dest):
     # (0.5.31) staging it from HEAD would define its modules twice.
     others = [f for f in FILES if f != "src"]
     archive = sp.check_output(
-        ["git", "archive", "HEAD", *others, *(PROBE / name for name in SOURCE)], cwd=ROOT
+        ["git", "archive", _pin(), *others, *(PROBE / name for name in SOURCE)], cwd=ROOT
     )
     sp.run(["tar", "-x", "-C", dest], check=True, input=archive)
     try:

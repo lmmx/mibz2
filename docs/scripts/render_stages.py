@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Render data-backed tables and figures into the decoder stage pages, and check sync.
 
-    python3 docs/scripts/render_stages.py           # update docs/site/stages/*.md in place
-    python3 docs/scripts/render_stages.py --check   # fail with exit 1 if pages or data disagree
+    python3 docs/scripts/render_stages.py           # update docs/site/stages/*.md & Rust lines in place
+    python3 docs/scripts/render_stages.py --write   # explicit write mode (same as default)
+    python3 docs/scripts/render_stages.py --check   # fail with exit 1 if pages/data disagree or a symbol disappears
 
 Data sources (all under research/cost-map/results/):
 - i9-stage-counters.json  (verified against research/explorations/stage-counters-i9/readback/summary-smt.tsv)
 - analysis-summary.json   (233-block regression fits and i9 m3 settled-walk fits)
+- i9-floors.json          (PR #3759 i9 cost-planner floor prices and stage headroom)
 - block-costs.tsv         (233 Open Wikidata blocks' Lean abstract counts & conservation checks)
 - lineage-233.tsv         (A, B, V6, Z elimination lineage audit & timings)
 - stage-pages-data.json   (sub-stage splits, Lean symbols, Rust functions, levers, atlas roles)
@@ -16,8 +18,10 @@ Every generated region in docs/site/stages/*.md is bounded by:
     ...
     <!-- stages:end BLOCK_ID -->
 
-Running with --check also validates every linked Lean declaration and Rust function line
-number against the working tree, so source links cannot silently drift.
+Running with --check validates every linked Lean declaration at its cited line and resolves
+every linked Rust function by name in its source file, so shifting lines in src/ does not
+break unrelated PRs while deleting or renaming a cited function still fails. Write mode
+regenerates the Rust line numbers in stage-pages-data.json and docs/site/stages/*.md.
 """
 
 from __future__ import annotations
@@ -197,15 +201,105 @@ def verify_i9_json(i9: dict, errors: list[str]) -> None:
                 )
 
 
-def verify_source_lines(meta: dict, errors: list[str]) -> None:
-    """Verify that every linked Lean declaration and Rust function exists at its cited line."""
+IMPL_HEADER_RE = re.compile(
+    r"^\s*(?:unsafe\s+)?impl(?:\s*<[^>]*>)?\s+"
+    r"(?:(?:[\w:]+(?:<[^>]*>)?\s+for\s+))?"
+    r"([\w:]+)"
+)
+
+
+def _strip_rust_strings_and_comments(line: str) -> str:
+    """Remove line comments and string/char literals before counting braces."""
+    no_comment = re.sub(r"//.*", "", line)
+    no_str = re.sub(r'"(?:\\.|[^"\\])*"', "", no_comment)
+    return re.sub(r"'(?:\\.|[^'\\])'", "", no_str)
+
+
+def resolve_rust_function_line(
+    lines: list[str],
+    name: str,
+    hint_line: int | None = None,
+) -> int | None:
+    """Resolve a Rust function or method declaration to its 1-indexed line number by name."""
+    parts = name.split("::")
+    short = parts[-1]
+    qualifier = parts[-2] if len(parts) >= 2 else None
+    fn_pat = re.compile(
+        rf"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:default\s+)?(?:const\s+)?(?:async\s+)?"
+        rf"(?:unsafe\s+)?(?:extern\s+(?:\"[^\"]*\"\s+)?)?fn\s+{re.escape(short)}\b"
+    )
+
+    hits: list[tuple[int, str | None]] = []
+    brace_depth = 0
+    current_impl: str | None = None
+    in_block_comment = False
+
+    for idx, raw_line in enumerate(lines, start=1):
+        line = raw_line
+        if in_block_comment:
+            end_idx = line.find("*/")
+            if end_idx == -1:
+                continue
+            line = line[end_idx + 2 :]
+            in_block_comment = False
+        while "/*" in line:
+            start_idx = line.find("/*")
+            end_idx = line.find("*/", start_idx + 2)
+            if end_idx == -1:
+                line = line[:start_idx]
+                in_block_comment = True
+                break
+            line = line[:start_idx] + line[end_idx + 2 :]
+
+        if brace_depth == 0:
+            m_impl = IMPL_HEADER_RE.match(line)
+            if m_impl:
+                current_impl = m_impl.group(1).split("::")[-1]
+
+        if fn_pat.search(line):
+            hits.append((idx, current_impl if brace_depth > 0 else None))
+
+        cleaned = _strip_rust_strings_and_comments(line)
+        brace_depth = max(0, brace_depth + cleaned.count("{") - cleaned.count("}"))
+        if brace_depth == 0:
+            current_impl = None
+
+    if not hits:
+        return None
+    if len(hits) == 1:
+        return hits[0][0]
+
+    if qualifier is not None:
+        exact = [h for h in hits if h[1] == qualifier]
+        if exact:
+            hits = exact
+        else:
+            prefix = [h for h in hits if h[1] is not None and h[1].startswith(qualifier)]
+            if prefix:
+                hits = prefix
+
+    if len(hits) == 1:
+        return hits[0][0]
+    if hint_line is not None:
+        return min(hits, key=lambda h: abs(h[0] - hint_line))[0]
+    return hits[0][0]
+
+
+def verify_source_lines(meta: dict, errors: list[str]) -> dict[tuple[str, str], int]:
+    """Verify Lean declarations at cited lines and resolve Rust functions by name.
+
+    Returns a mapping ``(file, name) -> resolved_line`` for every Rust function found.
+    """
+    resolved_rust: dict[tuple[str, str], int] = {}
+    file_cache: dict[str, list[str]] = {}
+
     for st in meta["stages"]:
         for sym in st["lean_symbols"]:
             p = ROOT / sym["file"]
             if not p.exists():
                 errors.append(f"{st['id']}: missing Lean file {sym['file']}")
                 continue
-            lines = p.read_text().splitlines()
+            lines = file_cache.setdefault(sym["file"], p.read_text().splitlines())
             ln = sym["line"]
             if ln < 1 or ln > len(lines):
                 errors.append(f"{st['id']}: Lean line out of range {sym['file']}:{ln}")
@@ -217,22 +311,38 @@ def verify_source_lines(meta: dict, errors: list[str]) -> None:
                     f"{st['id']}: Lean {kind} {sym['name']} not found at {sym['file']}:{ln} "
                     f"(line is: {lines[ln - 1].strip()!r})"
                 )
+            else:
+                stack: list[str] = []
+                for idx in range(ln - 1):
+                    m_ns = re.match(r"^\s*namespace\s+([\w.]+)", lines[idx])
+                    m_end = re.match(r"^\s*end\s+([\w.]+)", lines[idx])
+                    if m_ns:
+                        stack.extend(m_ns.group(1).split("."))
+                    elif m_end:
+                        parts = m_end.group(1).split(".")
+                        if stack[-len(parts) :] == parts:
+                            del stack[-len(parts) :]
+                expected_fqn = ".".join([*stack, short])
+                if expected_fqn != sym["name"]:
+                    errors.append(
+                        f"{st['id']}: Lean namespace mismatch at {sym['file']}:{ln}: "
+                        f"stage-pages-data.json has {sym['name']!r}, actual is {expected_fqn!r}"
+                    )
         for fn in st["rust_functions"]:
             p = ROOT / fn["file"]
             if not p.exists():
                 errors.append(f"{st['id']}: missing Rust file {fn['file']}")
                 continue
-            lines = p.read_text().splitlines()
-            ln = fn["line"]
-            if ln < 1 or ln > len(lines):
-                errors.append(f"{st['id']}: Rust line out of range {fn['file']}:{ln}")
-                continue
-            short = fn["name"].split("::")[-1]
-            if f"fn {short}" not in lines[ln - 1]:
+            lines = file_cache.setdefault(fn["file"], p.read_text().splitlines())
+            resolved_ln = resolve_rust_function_line(lines, fn["name"], fn.get("line"))
+            if resolved_ln is None:
                 errors.append(
-                    f"{st['id']}: Rust fn {fn['name']} not found at {fn['file']}:{ln} "
-                    f"(line is: {lines[ln - 1].strip()!r})"
+                    f"{st['id']}: Rust fn {fn['name']} not found in {fn['file']}"
                 )
+            else:
+                resolved_rust[(fn["file"], fn["name"])] = resolved_ln
+
+    return resolved_rust
 
 
 def stage_i9_entry(i9: dict, build: str, mode: str, i9_stage: str) -> dict[str, float]:
@@ -560,7 +670,99 @@ def render_overview_counts_table(rows: list[dict[str, float]], stats: dict[str, 
     return "\n".join(lines)
 
 
-def render_stage_summary(st: dict, i9: dict, summary: dict, stats: dict[str, dict[str, float]]) -> str:
+def render_overview_headroom_table(floors: dict) -> str:
+    """Render the #3759 i9 cost-planner headroom table from i9-floors.json."""
+    base = floors["baseline_x4"]
+    tot = floors["totals"]
+    labels = {
+        "spell_settle_bundle": "[Spelling](spelling.md) + [Settle](settle.md)",
+        "elimination": "[Induction](induction.md): `elimination`",
+        "pass1": "[Pass 1](pass-1.md)",
+        "huffman_scan": "[Huffman](huffman.md)",
+        "chase_or_walk": "[Chase](chase.md)",
+        "mtf_rle2": "[MTF & runs](mtf-and-runs.md)",
+        "wiring": "[Wiring](wiring.md)",
+        "elim_seal": "[Induction](induction.md): `elim_seal`",
+        "elim_construct": "[Induction](induction.md): `elim_construct`",
+    }
+    rows = sorted(floors["headroom"], key=lambda r: r["headroom_10t_cpu_ms"], reverse=True)
+    lines = [
+        "| Stage | Unit | 1T price / floor | 1T headroom | 10T price / floor | 10T CPU headroom |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for r in rows:
+        name = labels.get(r["stage"], f"`{r['stage']}`")
+        lines.append(
+            f"| {name} | `{r['unit']}` | "
+            f"{r['price_1t_ns']:.2f} / {r['floor_1t_ns']:.2f} ns | "
+            f"**{r['headroom_1t_ms']:.1f} ms** ({r['headroom_1t_share']*100:.1f}%) | "
+            f"{r['price_10t_ns']:.2f} / {r['floor_10t_ns']:.2f} ns | "
+            f"**{r['headroom_10t_cpu_ms']:.1f} ms** ({r['headroom_10t_cpu_share']*100:.1f}%) |"
+        )
+    lines.append(
+        f"| **Total (fixed counts)** | — | "
+        f"Floor: **{tot['1t_floor_ms']:.1f} ms** ({tot['1t_floor_gb_s']:.2f} GB/s) | "
+        f"**{tot['1t_headroom_ms']:.1f} ms** ({tot['1t_headroom_share']*100:.1f}%) | "
+        f"Floor: **{tot['10t_floor_cpu_ms_with_magic']:.1f} ms** CPU ({tot['10t_floor_gb_s_ideal']:.2f} GB/s ideal) | "
+        f"**{tot['10t_headroom_cpu_ms']:.1f} ms** ({tot['10t_headroom_cpu_share']*100:.1f}%) |"
+    )
+    lines.append("")
+    lines.append(
+        f"Calibrated to `i9-floors.json` (PR #3759, Wikidata x4 = {base['out_bytes']/1e6:.2f} MB; "
+        f"10 GB/s target = {base['10gbs_target_wall_ms']:.2f} ms wall). "
+        f"In shipped `10t_stream` ({base['10t_stream_wall_ms']:.1f} ms, {base['10t_stream_gb_s']:.2f} GB/s), "
+        f"the single scanner takes {base['10t_stream_scanner_ms']:.1f} ms wall; composing parallel scanning "
+        f"with fused `spell_settle` (`10t_par_fused`) drops base active CPU to "
+        f"{base['10t_parallel_fused_base_cpu_ms']:.1f} ms ({base['10t_parallel_fused_base_wall_ideal_ms']:.1f} ms "
+        f"ideal / {base['10t_parallel_fused_base_gb_s_ideal']:.2f} GB/s) before any new per-stage kernels, "
+        f"leaving {base['cpu_cut_needed_ideal_ms']:.0f}–{base['cpu_cut_needed_realistic_ms']:.0f} ms of CPU to cut."
+    )
+    return "\n".join(lines)
+
+
+def format_stage_headroom(st: dict, floors: dict) -> str:
+    """Format the #3759 i9 cost-planner headroom summary line for a single stage page."""
+    by_stage = {r["stage"]: r for r in floors["headroom"]}
+    sid = st["id"]
+    if sid == "induction":
+        parts = [by_stage["elim_construct"], by_stage["elimination"], by_stage["elim_seal"]]
+        h1 = sum(p["headroom_1t_ms"] for p in parts)
+        h10 = sum(p["headroom_10t_cpu_ms"] for p in parts)
+        el = by_stage["elimination"]
+        return (
+            f"**{h1:.1f} ms** 1T / **{h10:.1f} ms** 10T CPU total "
+            f"(`elimination`: {el['price_10t_ns']:.2f} → {el['floor_10t_ns']:.2f} ns/step, "
+            f"{el['headroom_10t_cpu_ms']:.1f} ms 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759))"
+        )
+    if sid in ("spelling", "settle"):
+        r = by_stage["spell_settle_bundle"]
+        return (
+            f"**{r['headroom_1t_ms']:.1f} ms** 1T / **{r['headroom_10t_cpu_ms']:.1f} ms** 10T CPU "
+            f"(combined `spell_settle_bundle`: {r['price_1t_ns']:.2f}→{r['floor_1t_ns']:.2f} ns/row 1T, "
+            f"{r['price_10t_ns']:.2f}→{r['floor_10t_ns']:.2f} ns/row 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759))"
+        )
+    key_map = {
+        "huffman": "huffman_scan",
+        "mtf-and-runs": "mtf_rle2",
+        "pass-1": "pass1",
+        "wiring": "wiring",
+        "chase": "chase_or_walk",
+    }
+    r = by_stage[key_map[sid]]
+    return (
+        f"**{r['headroom_1t_ms']:.1f} ms** 1T ({r['price_1t_ns']:.2f}→{r['floor_1t_ns']:.2f} ns/{r['unit']}) / "
+        f"**{r['headroom_10t_cpu_ms']:.1f} ms** 10T CPU ({r['price_10t_ns']:.2f}→{r['floor_10t_ns']:.2f} ns/{r['unit']}; "
+        f"[#3759](https://github.com/lmmx/mibz2/pull/3759))"
+    )
+
+
+def render_stage_summary(
+    st: dict,
+    i9: dict,
+    summary: dict,
+    stats: dict[str, dict[str, float]],
+    floors: dict,
+) -> str:
     """Render a stage page top summary table."""
     d = i9["builds"]["default"]
     s1 = stage_i9_entry(i9, "default", "1t", st["i9_stage"])
@@ -589,6 +791,7 @@ def render_stage_summary(st: dict, i9: dict, summary: dict, stats: dict[str, dic
         f"| **i9 cycle share (1T)** | **{fmt_pct(s1['cycle_share_pct'])}** ({fmt_mcyc(s1['cycles_med'])} M cycles, {s1['cycles_per_byte']:.3f} cyc/B, IPC {s1['ipc']:.2f}) |",
         f"| **i9 cycle share (10T stream / direct)** | **{share_10s}** / **{share_10d}** |",
         f"| **i9 Top-Down L1 (1T default)** | Ret {s1['retiring_pct']:.1f}% · BadSpec {s1['bad_spec_pct']:.1f}% · FE {s1['fe_bound_pct']:.1f}% · BE {s1['be_bound_pct']:.1f}% |",
+        f"| **i9 planner headroom** | {format_stage_headroom(st, floors)} |",
         f"| **Atlas role** | **{st['atlas']['role']}** |",
     ]
     return "\n".join(lines)
@@ -746,33 +949,49 @@ def render_substage_table(st: dict) -> str:
     return "\n".join(lines)
 
 
-def render_lean_table(st: dict, blob_base: str) -> str:
-    """Render a stage page Lean declarations table with GitHub line links."""
+def lean_doc_url(sym: dict, lean_docs_base: str) -> str:
+    """Return the doc-gen4 HTML entry URL for a Lean declaration in research/lean-bwt/."""
+    rel = Path(sym["file"].removeprefix("research/lean-bwt/")).with_suffix(".html").as_posix()
+    return f"{lean_docs_base.rstrip('/')}/{rel}#{sym['name']}"
+
+
+def render_lean_table(st: dict, blob_base: str, lean_docs_base: str) -> str:
+    """Render a stage page Lean declarations table with doc-gen4 and GitHub line links."""
     lines = [
         "| Declaration | Kind | Source | Role |",
         "|---|---|---|---|",
     ]
     for sym in st["lean_symbols"]:
-        url = f"{blob_base}/{sym['file']}#L{sym['line']}"
+        doc_url = lean_doc_url(sym, lean_docs_base)
+        src_url = f"{blob_base}/{sym['file']}#L{sym['line']}"
         short_file = Path(sym["file"]).name
         lines.append(
-            f"| [`{sym['name']}`]({url}) | `{sym['kind']}` | "
-            f"[{short_file}:{sym['line']}]({url}) | {sym['role']} |"
+            f"| [`{sym['name']}`]({doc_url}) | `{sym['kind']}` | "
+            f"[{short_file}:{sym['line']}]({src_url}) | {sym['role']} |"
         )
     return "\n".join(lines)
 
 
-def render_rust_table(st: dict, blob_base: str) -> str:
+def render_rust_table(
+    st: dict,
+    blob_base: str,
+    resolved_rust: dict[tuple[str, str], int] | None = None,
+) -> str:
     """Render a stage page Rust functions table with GitHub line links."""
     lines = [
         "| Function | Source | Role |",
         "|---|---|---|",
     ]
     for fn in st["rust_functions"]:
-        url = f"{blob_base}/{fn['file']}#L{fn['line']}"
+        key = (fn["file"], fn["name"])
+        if resolved_rust is not None and key in resolved_rust:
+            ln = resolved_rust[key]
+        else:
+            ln = fn.get("line", 0)
+        url = f"{blob_base}/{fn['file']}#L{ln}"
         rel = fn["file"]
         lines.append(
-            f"| [`{fn['name']}`]({url}) | [{rel}:{fn['line']}]({url}) | {fn['role']} |"
+            f"| [`{fn['name']}`]({url}) | [{rel}:{ln}]({url}) | {fn['role']} |"
         )
     return "\n".join(lines)
 
@@ -791,32 +1010,60 @@ def render_levers_table(st: dict) -> str:
     return "\n".join(lines)
 
 
-def build_blocks() -> tuple[dict[str, str], list[str]]:
-    """Build all rendered Markdown/SVG blocks and collect any data or source-line errors."""
+def sync_rust_lines(meta: dict, resolved_rust: dict[tuple[str, str], int]) -> int:
+    """Update cached Rust line numbers in stage-pages-data metadata from resolved lines."""
+    updated = 0
+    for st in meta["stages"]:
+        for fn in st["rust_functions"]:
+            key = (fn["file"], fn["name"])
+            if key in resolved_rust and fn.get("line") != resolved_rust[key]:
+                fn["line"] = resolved_rust[key]
+                updated += 1
+    return updated
+
+
+def build_blocks(
+    resolve_rust_lines: bool = False,
+    meta: dict | None = None,
+) -> tuple[dict[str, str], list[str]]:
+    """Build all rendered Markdown/SVG blocks and collect any data or source-line errors.
+
+    When ``resolve_rust_lines`` is True (write mode), Rust function links use the line
+    numbers freshly resolved by function name in the working tree. When False (check mode),
+    Rust functions are still verified to exist by name, while links keep the recorded line
+    numbers from ``stage-pages-data.json`` so unrelated line shifts in ``src/`` do not fail.
+    """
     errors: list[str] = []
     i9 = json.loads((RESULTS_DIR / "i9-stage-counters.json").read_text())
     summary = json.loads((RESULTS_DIR / "analysis-summary.json").read_text())
-    meta = json.loads((RESULTS_DIR / "stage-pages-data.json").read_text())
+    floors = json.loads((RESULTS_DIR / "i9-floors.json").read_text())
+    if meta is None:
+        meta = json.loads((RESULTS_DIR / "stage-pages-data.json").read_text())
     rows, stats = load_block_costs()
     lineage = load_lineage()
 
     verify_i9_json(i9, errors)
-    verify_source_lines(meta, errors)
+    resolved_rust = verify_source_lines(meta, errors)
+    if resolve_rust_lines:
+        sync_rust_lines(meta, resolved_rust)
 
     blob_base = meta["repo_blob_base"]
+    lean_docs_base = meta["lean_docs_base"]
     blocks: dict[str, str] = {
         "overview-stacked-svg": render_overview_stacked_svg(i9),
         "overview-stage-table": render_overview_stage_table(i9, summary, meta),
+        "overview-headroom-table": render_overview_headroom_table(floors),
         "overview-counts-table": render_overview_counts_table(rows, stats),
     }
 
+    rust_line_map = resolved_rust if resolve_rust_lines else None
     for st in meta["stages"]:
         slug = st["slug"]
-        blocks[f"{slug}-summary"] = render_stage_summary(st, i9, summary, stats)
+        blocks[f"{slug}-summary"] = render_stage_summary(st, i9, summary, stats, floors)
         blocks[f"{slug}-cost-table"] = render_stage_cost_table(st, i9, summary, lineage)
         blocks[f"{slug}-substage-table"] = render_substage_table(st)
-        blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base)
-        blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base)
+        blocks[f"{slug}-lean-table"] = render_lean_table(st, blob_base, lean_docs_base)
+        blocks[f"{slug}-rust-table"] = render_rust_table(st, blob_base, rust_line_map)
         blocks[f"{slug}-levers-table"] = render_levers_table(st)
 
     return blocks, errors
@@ -837,19 +1084,30 @@ def apply_blocks(text: str, blocks: dict[str, str], page_name: str, errors: list
 def main() -> int:
     """CLI entry point: render stage pages or fail if any page disagrees with data."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--check",
         action="store_true",
-        help="Exit non-zero if any stage page or data file is out of sync.",
+        help="Exit non-zero if any stage page/data disagrees or a named function disappears.",
+    )
+    mode.add_argument(
+        "--write",
+        action="store_true",
+        help="Regenerate Rust source line links and stage pages in place (default).",
     )
     args = parser.parse_args()
 
-    blocks, errors = build_blocks()
+    meta_path = RESULTS_DIR / "stage-pages-data.json"
+    meta_before = meta_path.read_text()
+    meta = json.loads(meta_before)
+
+    blocks, errors = build_blocks(resolve_rust_lines=not args.check, meta=meta)
     pages = sorted(STAGES_DIR.glob("*.md"))
     if not pages:
         errors.append(f"no stage pages found under {STAGES_DIR.relative_to(ROOT)}")
 
     changed: list[Path] = []
+    pending_writes: list[tuple[Path, str]] = []
     for page in pages:
         old = page.read_text()
         if not BLOCK_RE.search(old):
@@ -870,7 +1128,7 @@ def main() -> int:
                 )
                 sys.stderr.write(diff)
             else:
-                page.write_text(new)
+                pending_writes.append((page, new))
 
     if errors:
         for e in errors:
@@ -884,10 +1142,18 @@ def main() -> int:
         )
         return 1
 
-    if args.check:
-        print(f"OK: {len(pages)} stage pages match research/cost-map/results/ and source lines.")
-    else:
-        print(f"Rendered {len(pages)} stage pages ({len(changed)} updated).")
+    if not args.check:
+        meta_after = json.dumps(meta, indent=2, ensure_ascii=False) + "\n"
+        meta_updated = meta_after != meta_before
+        if meta_updated:
+            meta_path.write_text(meta_after)
+        for page, new in pending_writes:
+            page.write_text(new)
+        suffix = " and updated stage-pages-data.json" if meta_updated else ""
+        print(f"Rendered {len(pages)} stage pages ({len(changed)} updated){suffix}.")
+        return 0
+
+    print(f"OK: {len(pages)} stage pages match research/cost-map/results/ and named Rust functions resolve.")
     return 0
 
 

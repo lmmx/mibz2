@@ -14,6 +14,7 @@ Once [wiring](wiring.md) has materialised the compressed permutation $\Psi_m$ in
 | **i9 cycle share (1T)** | **12.6%** (759.2 M cycles, 0.905 cyc/B, IPC 1.21) |
 | **i9 cycle share (10T stream / direct)** | **14.2%** / **11.5%** |
 | **i9 Top-Down L1 (1T default)** | Ret 40.1% · BadSpec 3.8% · FE 1.0% · BE 55.1% |
+| **i9 planner headroom** | **78.6 ms** 1T (1.25→0.51 ns/row) / **48.6 ms** 10T CPU (1.39→0.93 ns/row; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Consumer** |
 <!-- stages:end chase-summary -->
 
@@ -62,11 +63,13 @@ Multi-lane chasing partitions this single cycle of length $m$ at $A$ anchor vert
 <!-- stages:begin chase-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.tourWords`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L34) | `def` | [Inversion.lean:34](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L34) | Iterates `S.flip.eval` (`Ψ_m`) for `k` hops from starting row `p`. |
-| [`LeanBwt.startRow`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L54) | `def` | [Inversion.lean:54](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L54) | Identifies the unique retained row `p ∈ [0, m)` whose return word contains `origPtr`. |
-| [`LeanBwt.startOffset`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L49) | `def` | [Inversion.lean:49](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L49) | Exact byte offset of `origPtr` inside `startRow`'s return word. |
-| [`LeanBwt.WordIET.tourLength`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L451) | `def` | [Cost.lean:451](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L451) | Minimum number of `Ψ_m` tour hops required to spell all `n` bytes. |
-| [`LeanBwt.WordIET.tourLength_eq_totalWidth_of_singleCycle`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L791) | `theorem` | [Cost.lean:791](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L791) | Proves `readoutTourLength = m` on every primitive (single-cycle) BWT block. |
+| [`LeanBwt.tourWords`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourWords) | `def` | [Inversion.lean:34](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L34) | Iterates `S.flip.eval` (`Ψ_m`) for `k` hops from starting row `p`. |
+| [`LeanBwt.startRow`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.startRow) | `def` | [Inversion.lean:54](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L54) | Identifies the unique retained row `p ∈ [0, m)` whose return word contains `origPtr`. |
+| [`LeanBwt.startOffset`](https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.startOffset) | `def` | [Inversion.lean:49](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L49) | Exact byte offset of `origPtr` inside `startRow`'s return word. |
+| [`LeanBwt.tourLength`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.tourLength) | `def` | [Cost.lean:451](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L451) | Minimum number of `Ψ_m` tour hops required to spell all `n` bytes. |
+| [`LeanBwt.tourLength_eq_totalWidth_of_singleCycle`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.tourLength_eq_totalWidth_of_singleCycle) | `theorem` | [Cost.lean:791](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L791) | Proves `readoutTourLength = m` on every primitive (single-cycle) BWT block. |
+| [`LeanBwt.CarriedFacts.visits`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.visits) | `def` | [CarriedFacts.lean:236](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L236) | Count half-map crossings and modeled four-way LRU misses in canonical visit order. |
+| [`LeanBwt.AdditionalFacts.windows`](https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.windows) | `def` | [AdditionalFacts.lean:128](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L128) | Count non-primary windows that can receive a first singleton seed during wiring. |
 <!-- stages:end chase-lean-table -->
 
 ## Rust implementation
@@ -80,6 +83,7 @@ Both the single-thread/streaming route (`phase1_setup`) and the 10T direct defer
 | [`Arena::phase1_setup`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L384) | [src/open/out_tail_tour.rs:384](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L384) | Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming. |
 | [`Arena::chase_pages`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L422) | [src/open/out_tail_tour.rs:422](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L422) | Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route. |
 | [`Program::record`](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L88) | [src/open/out_tail_tour/program.rs:88](https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L88) | Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling. |
+| [`count::cache`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | [research/composition-probes/carried-facts/count.rs:162](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162) | Research model. Replay canonical visit addresses without interleaving or prefetch. |
 <!-- stages:end chase-rust-table -->
 
 ## Cost decomposition
@@ -135,11 +139,12 @@ The 8-lane spill-free decoupled chase (`run_out_u16_v2_fast`) and v0.5.33's defe
 | Boxed 8-lane forward walk on 4 KiB slabs (`boxed-wide-lanes-i9`) | **Killed** | Ran 8 forward lanes on boxed slabs without the flat arena on i9. | Stopped on i9: failed adoption gate across 18 Williams rounds. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
 | Index-order splice contraction (`splice-contraction-step`) | **Killed** | Replaced random pointer chase with sequential index-order doubly linked splice contraction. | 7.20 ns/row (6.06 with free predecessors) vs 5.10 ns/row for chase-4 on i9 (`m = 116,600`). | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
 | Offline atlas consumers (F1a / F4a / top-3gram-flat) | **Killed** | Aggressive permutation compression cutting held-out walk time from 80 ms to 26–40 ms (21 ms on top-3gram-flat). | Constructors cost 2.2–2.6× (online) or 27–37× (offline) the entire control. | [Stage docs & atlas journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-stage-docs-and-paper-priced-atlas.md) |
+| Change physical order or anchor placement | **Stopped** | V1–V5 test successor mailboxes, epoch colouring, local contractions, paired page literals and seeding windows from singleton writes. | Colouring adds 6,148 model misses. Only three disjoint unit translations qualify. Even at a cold L3 price the 17,561 singleton seeds save under 0.04 ms before probes. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end chase-levers-table -->
 
 ## Open questions
 
-1. **Lowering $m$ on paper first.** Because `m` is the single strongest algorithmic target across the entire decoder—driving the chase superlinearly while also feeding wiring and spelling—the paper-priced permutation atlas asks which retained-set choices shrink $m$ below Open's current width-16 cut without blowing up constructor cost.
+1. **Lowering $m$ cheaply on paper first (Rank 3 in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** In the `#3759` cost planner, `m` (`tour_len`) drives `wiring + chase_or_walk + spell_settle` = **427.5 ms (40.4% of 10T CPU)**—with chase itself carrying `78.6 ms` 1T / `48.6 ms` 10T CPU headroom (`0.51 ns/row` 1T port-6 floor; `0.93 ns/row` 10T L3-latency floor over 6 effective LFB lanes). Any cheap 25–40% reduction in `m` whose added construction CPU stays $\le 0.35$–$0.50\times$ the `m`-side savings adds **+1.0 to +1.8 GB/s** on `10t_par_fused`, ruling out naive `LIMIT < 16` or strip-exploding fanout-1.
 2. **Row relabelling to reduce L2/L3 misses.** Relabelling the $m$ retained rows so that $\Psi_m(k)$ lands closer to $k$ in memory would convert random L3 hops into sequential or L2-local hops. Pricing the relabelling pass against the `+15%` 10T L3 penalty and superlinear working-set curve will decide whether to build it.
 3. **Why `jcc32` cuts 1T chase cycles by 7.2%.** In `#3718`, `chase_or_walk` was the only stage where 32-byte branch alignment moved cycles appreciably at 1T (759.2 M → 704.6 M cycles, IPC 1.21 → 1.33). Pinpointing which loop branch in `run_out_u16_v2_fast` straddles a 32-byte boundary may recover that saving cleanly without a global compiler flag.
 

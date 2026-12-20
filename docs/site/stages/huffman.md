@@ -14,6 +14,7 @@ Every bzip2 block begins with a header declaring which byte values appear in the
 | **i9 cycle share (1T)** | **11.2%** (672.2 M cycles, 0.801 cyc/B, IPC 2.00) |
 | **i9 cycle share (10T stream / direct)** | **13.9%** / **9.6%** |
 | **i9 Top-Down L1 (1T default)** | Ret 48.0% · BadSpec 14.9% · FE 4.9% · BE 32.2% |
+| **i9 planner headroom** | **41.5 ms** 1T (1.27→0.85 ns/huff_sym) / **52.2 ms** 10T CPU (1.45→0.93 ns/huff_sym; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **None** |
 <!-- stages:end huffman-summary -->
 
@@ -54,7 +55,9 @@ Because $p_{t+1}$ depends directly on the bits consumed by the lookup at $p_t$, 
 <!-- stages:begin huffman-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.WordIET.ofColumn`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
+| [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
+| [`LeanBwt.CarriedFacts.coissued`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.coissued) | `def` | [CarriedFacts.lean:40](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L40) | Count fast entries whose first two symbols could share one MTF action. |
+| [`LeanBwt.CarriedFacts.signatures`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.signatures) | `def` | [CarriedFacts.lean:30](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L30) | Compare all root inputs across adjacent blocks and at a ten-block stride. |
 <!-- stages:end huffman-lean-table -->
 
 ## Rust implementation
@@ -70,6 +73,7 @@ The hot path splits across four modules: stream-level orchestration in `src/stre
 | [`Huff::fill_lut`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | [src/huff.rs:521](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | Builds the 10-bit root lookup table packing up to K=3 symbols per entry. |
 | [`Huff::decode_run`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | [src/huff.rs:735](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L735) | Hot loop executing the pipelined 4-lookup batch over the register-resident bit buffer. |
 | [`BitReader::refill`](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | [src/bits.rs:32](https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32) | Refills the 64-bit MSB-first bit buffer from the compressed byte stream. |
+| [`facts::front`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | [research/composition-probes/carried-facts/collect.rs:68](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68) | Research census. Recover repaired symbols, actual table transitions and signatures before the worker. |
 <!-- stages:end huffman-rust-table -->
 
 ## Cost decomposition
@@ -125,13 +129,14 @@ The three kept levers established the register-resident bit buffer, compact one-
 | Wider root LUTs (>10-bit) and larger multi-symbol tables | **Killed** | Enlarged lookup width to cut lookup count. | Spilled L1d cache or failed whole-decoder gate. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
 | Off-chain spill & tail cleanups (V1–V6) | **Killed** | Outlined slow step, `shrx` index, hoisted refill limit, one-loop tail (cut batch `rsp` refs 3→1). | 0.986x–1.006x across default & JCC-32B; loop is pinned by the 7-cycle serial bit-buffer chain. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
 | Cross-run unified batch pipeline (V7–V9) | **Killed** | Merged selector-run boundaries into one loop with `c <= left` checks. | 1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns. | [Huffman hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md) |
+| Crossover roots and shared symbols | **Stopped** | H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table. | On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end huffman-levers-table -->
 
 ## Open questions
 
 1. **Paying down the selector-run boundary without spilling registers.** Coalesced run boundaries account for roughly a quarter of Wikidata Huffman time, yet every in-loop check (`V7`–`V9`) added live values that spilled the table or batch pointer. Can a run-aware table switch live outside the register-bound batch loop—for instance by batching only full 50-symbol groups before a compact boundary handler?
-2. **Parallel bitstream scanning without speculative waste.** On ten cores, `10t_direct` removes the single-scanner bottleneck by hunting for 48-bit block magics (`magic_scan`), paying a small upfront scan cost so all ten workers decode Huffman streams in parallel. Extending multi-stream scanning cleanly to streaming APIs without breaking exact error ordering remains an open architectural lever.
-3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed $K \le 3$ lookup table would close the upstream gap before `WordIET.ofColumn`.
+2. **Parallel bitstream scanning without speculative waste (`10t_par_fused`, Rank 1 in [#3759](https://github.com/lmmx/mibz2/pull/3759)).** In shipped `10t_stream`, the single scanner takes `147.4 ms` wall (`5.62 GB/s`), and even at its core-projector floor (`92.5 ms`, `0.93 ns/sym`, `52.2 ms` 10T headroom) a single scanner cannot reach the `83.88 ms` (`10 GB/s`) wall target. Composing `10t_direct`'s parallel `magic_scan` + `huffman_scan` with `10t_stream`'s L1-hot `spell_settle` and recycled buffers is the `#3759` cost planner's #1 lever (**5.62 → 7.62–7.93 GB/s** with zero new per-stage kernels), removing the single-scanner bottleneck so downstream worker gains can reach 10T wall.
+3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed $K \le 3$ lookup table would close the upstream gap before [`WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn).
 
 ---
 

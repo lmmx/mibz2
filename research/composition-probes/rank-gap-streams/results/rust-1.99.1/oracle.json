@@ -1,0 +1,22 @@
+{
+  "default": {
+    "stack_measured_ms": 101.13,
+    "split_estimate_ms": 95.79,
+    "construct_cpu_x4_ms": 43.90726877803427,
+    "construct_price_ns": 14.538426341132986,
+    "construct_free_gain_ms": 4.5663559529155435,
+    "split_less_construct_ms": 91.22364404708446,
+    "fraction_for_1ms": 0.21899300236581784,
+    "free_gb_s": 9.19499317048833
+  },
+  "jcc32": {
+    "stack_measured_ms": 102.13,
+    "split_estimate_ms": 96.79,
+    "construct_cpu_x4_ms": 44.32518722471034,
+    "construct_price_ns": 14.676806083774602,
+    "construct_free_gain_ms": 4.60981947136986,
+    "split_less_construct_ms": 92.18018052863015,
+    "fraction_for_1ms": 0.2169282346544557,
+    "free_gb_s": 9.099578447228986
+  }
+}

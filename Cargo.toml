@@ -66,6 +66,12 @@ pooled-division = []
 # default. Retain until the i9 readback verdict is recorded, or promote under its own adoption
 # claim
 par-fused = []
+# Research: co-designed SplitMtf + Branchless FlatQ-u16 producer (src/runs/split16.rs,
+# src/open/flatq.rs; docs/journal/2026-12-19-whole-span-representation.md): splits maximal runs at
+# LIMIT=16 during MTF, emitting thin_runs + WordIET strips + exact thin_cnt[256] directly so Open's
+# Pass 1 becomes zero-branch AVX2 into a 231 KiB L2-resident flat u16 queue inside `out`. Never a
+# default. Retain until the i9 readback verdict is recorded, or promote under its own adoption claim
+split-flatq = ["out-scratch-flat"]
 # Research: compact flat spelling in Open's induced construction (src/open/endpoint/compact_flat.rs),
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
@@ -191,9 +197,9 @@ ideal-parts = [
   "ideal-mtf",
   "ideal-rle1",
 ]
-# Research: Rank 5 (i9 KEEP in bench-v6-in-context-i9, #3747/#3764) — Narrow register-chain
-# elimination (`eliminate_narrow` + direct link-word zero stores in `node()`, B5 ACCEPTED #3741).
-# Never a default. Retain until the combined i9 run is read.
+# Compatibility alias: V6b Narrow register-chain elimination with direct link-word zero stores
+# landed unconditionally in #3781. Retained as a no-op feature alias per #3782 so existing
+# `--features par-fused,worker-kernel-stack` recipes keep building cleanly.
 elim-v6b = []
 # Research: Rank 4a — unified spill-minimal 1x in-loop LONG spelling (PB6/P6) with AVX2 32B/64B +
 # branchless 16..=64B LONG copy (portable SSE2 fallback) and fixed 64B loop alignment inside fused

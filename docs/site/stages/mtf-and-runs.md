@@ -14,6 +14,7 @@ A bzip2 encoder does not feed the Burrows–Wheeler [last column](../blog/2026-1
 | **i9 cycle share (1T)** | **9.7%** (581.6 M cycles, 0.693 cyc/B, IPC 2.92) |
 | **i9 cycle share (10T stream / direct)** | **11.9%** / **8.8%** |
 | **i9 Top-Down L1 (1T default)** | Ret 80.3% · BadSpec 12.2% · FE 2.4% · BE 5.1% |
+| **i9 planner headroom** | **27.0 ms** 1T (1.68→1.27 ns/mtf_run) / **32.9 ms** 10T CPU (1.88→1.38 ns/mtf_run; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Minor (outside main BWT atlas)** |
 <!-- stages:end mtf-and-runs-summary -->
 
@@ -58,8 +59,12 @@ As with Huffman decoding, MTF and RLE2 sit immediately upstream of `research/lea
 <!-- stages:begin mtf-and-runs-lean-table -->
 | Declaration | Kind | Source | Role |
 |---|---|---|---|
-| [`LeanBwt.WordIET.ofColumn`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Consumes maximal equal-symbol runs (`List.splitBy`) of L — the exact objects `front_compact` emits directly. |
-| [`LeanBwt.WordIET.ofColumn_totalWidth`](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377) | `theorem` | [IET.lean:377](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377) | Proves that summing run widths recovers block length n. |
+| [`LeanBwt.WordIET.ofColumn`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn) | `def` | [IET.lean:280](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280) | Consumes maximal equal-symbol runs (`List.splitBy`) of L — the exact objects `front_compact` emits directly. |
+| [`LeanBwt.WordIET.ofColumn_totalWidth`](https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_totalWidth) | `theorem` | [IET.lean:377](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377) | Proves that summing run widths recovers block length n. |
+| [`LeanBwt.RankGaps.split`](https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.split) | `def` | [RankGaps.lean:190](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L190) | Retains the primary singleton without reclassifying shortened thick fragments. |
+| [`LeanBwt.RankGaps.scatter_rank`](https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.scatter_rank) | `theorem` | [RankGaps.lean:156](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L156) | A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order. |
+| [`LeanBwt.CarriedFacts.certified`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.certified) | `def` | [CarriedFacts.lean:55](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L55) | Detect whole thin-only bitmap interiors with a separate last literal. |
+| [`LeanBwt.CarriedFacts.packets`](https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.packets) | `def` | [CarriedFacts.lean:62](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L62) | Count groups of four front swaps, retaining the actual fourth width. |
 <!-- stages:end mtf-and-runs-lean-table -->
 
 ## Rust implementation
@@ -73,6 +78,8 @@ Compressible blocks pass through `runs::front_compact` into `runs::front_avx2_u8
 | [`runs::front_avx2_u8`](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116) | [src/runs.rs:1116](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116) | AVX2 hot loop: 2-register 32-byte MTF front, `RUNA`/`RUNB` decoding via 64-bit masks, and run-record emission. |
 | [`runs::front_scalar_compact_with_syms`](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993) | [src/runs.rs:993](https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993) | Portable scalar twin for non-AVX2/NEON hosts and Miri verification. |
 | [`mtf::mtf_compact`](https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782) | [src/mtf.rs:782](https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782) | Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to `Segmented`. |
+| [`finish_rank`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4) | [research/composition-probes/rank-gap-streams/finish.rs:4](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4) | Research probe. Correct the split primary and retain the raw within-byte thin ranks. |
+| [`count::symbols`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L43) | [research/composition-probes/carried-facts/count.rs:43](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L43) | Research census. Count interior certificates, same-rank packets and exceptional final widths. |
 <!-- stages:end mtf-and-runs-rust-table -->
 
 ## Cost decomposition
@@ -129,6 +136,8 @@ Direct run-record emission and the two-register `vpshufb` front are kept. Ten ex
 | Deferred count pass (V4) and tile-expanded literal walk (V5 / V5w) | **Killed** | Removed per-literal count RMW into a post-pass (V4) or expanded literal indices per 16/64-word tile (V5). | V4 slowed +10–17% (lost OoO overlap); V5 slowed +24–34% (added stores & shifted loads). | [MTF front hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md) |
 | Base+displacement `STEPS` loads (V1 / V1f) & `cold_path()` hints (V2) | **Killed** | Replaced indexed `vpshufb` loads to avoid Skylake un-lamination; added `cold_path()` hints. | V1/V1f +0.6% to +8.1% slower on VM; V2 emitted byte-identical assembly. | [MTF front hot-loop journal](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md) |
 | L1d-batched MTF fold into Pass 1 | **Killed** | Fused MTF emission directly into Open construction queues. | Stopped under gate; `mtf-fold-batch-measure` could not overcome gating overhead. | [frontier/dead-ends.tsv](https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv) |
+| Retained ranks at the split front | **Kept** | Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks. | 7 primary splits in 233 blocks. On the 117 training blocks with Rust 1.99.1 the default finalisation cost fell from 7.06 to 1.53 ns per strip. See induction for the paid worker. | [Retained ranks](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md) |
+| Thin interiors and four front swaps | **Stopped** | M1 uses the RUNA and RUNB pattern to omit thick checks. M2 cancels four identical swaps and combines histogram updates. | The mask costs 1.75 ns per word. Even deleting all four moves on 36,819 packets would save only 0.143 ms on Wikidata ×4. | [Handoff screen](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs) |
 <!-- stages:end mtf-and-runs-levers-table -->
 
 ## Open questions

@@ -262,7 +262,10 @@ fn other_plans_take_the_plain_path() {
         let dec = StreamDecoder::new(t, 4 * t, Kernels::detect());
         let plan = Plan::for_threads(t);
         assert_eq!(dec.is_pipelined(), plan == PIPELINED_PLAN, "{t}: {plan:?}");
-        assert_eq!(dec.threads(), plan.threads(), "{t}");
+        // (or a cell's trimmed workers, on this machine's affinity: `trimmed_workers`)
+        let here = mibz2::parallel::Machine::here();
+        let trimmed = mibz2::parallel::trimmed_workers(t, plan, Kernels::detect(), &here);
+        assert_eq!(dec.threads(), trimmed.unwrap_or(plan.threads()), "{t}");
         dec.close();
         assert_eq!(dec.read(&mut [0; 8]).unwrap_err().kind, ErrorKind::Empty);
     }

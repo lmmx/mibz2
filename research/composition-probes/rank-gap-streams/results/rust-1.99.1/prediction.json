@@ -1,0 +1,58 @@
+{
+  "default": {
+    "local_train_ns_per_strip": {
+      "control": {
+        "finish_ns": 7.0635561851909054,
+        "index_ns": 2.3482874687771287,
+        "build_ns": 29.308226327870774
+      },
+      "rank": {
+        "finish_ns": 1.529188391749173,
+        "index_ns": 0.010606456011035189,
+        "build_ns": 14.391360385166406
+      }
+    },
+    "train_strips": 375526,
+    "heldout_strips": 379495,
+    "change_per_strip_local_ns": -22.78891474891219,
+    "assumed_i9_scale": 0.4960527525102265,
+    "change_per_strip_i9_ns": -11.30450388791879,
+    "constructor_ratio": 0.4114443811800685,
+    "worker_ratio": 0.954763639146199,
+    "planner_delta_wall_x4_ms": -3.5506173372635033,
+    "delta_cpu_x4_ms": -34.140551319841336,
+    "stack_measured_ms": 101.13,
+    "split_conditional_ms": 95.79,
+    "conditional_wall_x4_ms": 92.2393826627365,
+    "wall_ratio": 0.9629333193729669,
+    "conditional_gb_s": 9.093738051857803
+  },
+  "jcc32": {
+    "local_train_ns_per_strip": {
+      "control": {
+        "finish_ns": 6.375627786092042,
+        "index_ns": 2.475442446062323,
+        "build_ns": 29.060147632920224
+      },
+      "rank": {
+        "finish_ns": 1.4728540766817744,
+        "index_ns": 0.009562586878138931,
+        "build_ns": 17.35531494490395
+      }
+    },
+    "train_strips": 375526,
+    "heldout_strips": 379495,
+    "change_per_strip_local_ns": -19.073486256610728,
+    "assumed_i9_scale": 0.505049260904245,
+    "change_per_strip_i9_ns": -9.633050136768523,
+    "constructor_ratio": 0.4968907006761704,
+    "worker_ratio": 0.9618630486587453,
+    "planner_delta_wall_x4_ms": -3.025632541282249,
+    "delta_cpu_x4_ms": -29.092620589252427,
+    "stack_measured_ms": 102.13,
+    "split_conditional_ms": 96.79,
+    "conditional_wall_x4_ms": 93.76436745871776,
+    "wall_ratio": 0.968740236168176,
+    "conditional_gb_s": 8.945837387206863
+  }
+}

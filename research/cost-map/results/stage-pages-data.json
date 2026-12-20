@@ -2,6 +2,7 @@
   "schema_version": 1,
   "corpus_label": "Wikidata x4 (838,800,784 B, 1,724 blocks; 233 Open blocks per 1x copy)",
   "repo_blob_base": "https://github.com/lmmx/mibz2/blob/master",
+  "lean_docs_base": "https://lmmx.github.io/mibz2/lean",
   "repo_pr_base": "https://github.com/lmmx/mibz2/pull",
   "stages": [
     {
@@ -47,6 +48,20 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 280,
           "role": "Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.coissued",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 40,
+          "role": "Count fast entries whose first two symbols could share one MTF action."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.signatures",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 30,
+          "role": "Compare all root inputs across adjacent blocks and at a ten-block stride."
         }
       ],
       "rust_functions": [
@@ -85,6 +100,12 @@
           "file": "src/bits.rs",
           "line": 32,
           "role": "Refills the 64-bit MSB-first bit buffer from the compressed byte stream."
+        },
+        {
+          "name": "facts::front",
+          "file": "research/composition-probes/carried-facts/collect.rs",
+          "line": 68,
+          "role": "Research census. Recover repaired symbols, actual table transitions and signatures before the worker."
         }
       ],
       "levers": [
@@ -135,6 +156,14 @@
           "outcome": "1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns.",
           "record_label": "Huffman hot-loop journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md"
+        },
+        {
+          "lever": "Crossover roots and shared symbols",
+          "status": "Stopped",
+          "change": "H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table.",
+          "outcome": "On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -194,6 +223,34 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 377,
           "role": "Proves that summing run widths recovers block length n."
+        },
+        {
+          "name": "LeanBwt.RankGaps.split",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 190,
+          "role": "Retains the primary singleton without reclassifying shortened thick fragments."
+        },
+        {
+          "name": "LeanBwt.RankGaps.scatter_rank",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 156,
+          "role": "A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.certified",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 55,
+          "role": "Detect whole thin-only bitmap interiors with a separate last literal."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.packets",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 62,
+          "role": "Count groups of four front swaps, retaining the actual fourth width."
         }
       ],
       "rust_functions": [
@@ -220,6 +277,18 @@
           "file": "src/mtf.rs",
           "line": 782,
           "role": "Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to `Segmented`."
+        },
+        {
+          "name": "finish_rank",
+          "file": "research/composition-probes/rank-gap-streams/finish.rs",
+          "line": 4,
+          "role": "Research probe. Correct the split primary and retain the raw within-byte thin ranks."
+        },
+        {
+          "name": "count::symbols",
+          "file": "research/composition-probes/carried-facts/count.rs",
+          "line": 43,
+          "role": "Research census. Count interior certificates, same-rank packets and exceptional final widths."
         }
       ],
       "levers": [
@@ -270,6 +339,22 @@
           "outcome": "Stopped under gate; `mtf-fold-batch-measure` could not overcome gating overhead.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Retained ranks at the split front",
+          "status": "Kept",
+          "change": "Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks.",
+          "outcome": "7 primary splits in 233 blocks. On the 117 training blocks with Rust 1.99.1 the default finalisation cost fell from 7.06 to 1.53 ns per strip. See induction for the paid worker.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
+        },
+        {
+          "lever": "Thin interiors and four front swaps",
+          "status": "Stopped",
+          "change": "M1 uses the RUNA and RUNB pattern to omit thick checks. M2 cancels four identical swaps and combines histogram updates.",
+          "outcome": "The mask costs 1.75 ns per word. Even deleting all four moves on 36,819 packets would save only 0.143 ms on Wikidata ×4.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -344,6 +429,20 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 533,
           "role": "Proves evaluating `ofColumn L` reproduces `lf L` at every row."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.checkpoints",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 22,
+          "role": "Capture the last thin ordinal known to end by each 65,536-row fence."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.dispatch",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 35,
+          "role": "Count actual burst dispatches and slow checks including landings exactly on a fence."
         }
       ],
       "rust_functions": [
@@ -376,6 +475,12 @@
           "file": "src/open/outq.rs",
           "line": 491,
           "role": "Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills."
+        },
+        {
+          "name": "extra::sparse",
+          "file": "research/composition-probes/carried-facts/extension/count.rs",
+          "line": 37,
+          "role": "Research census. Compare certified bursts with width-16 conservative bounds."
         }
       ],
       "levers": [
@@ -418,6 +523,14 @@
           "outcome": "0.974x–1.018x across 1T/4T default & 32B (every 95% CI crossed 1.0); failed 8.5% bar.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Thick-strip checkpoints",
+          "status": "Stopped",
+          "change": "P4 samples a thin-record ordinal at thick emission. The last safe sample in each epoch extends a pass-1 burst without touching the hot record format.",
+          "outcome": "755,015 captures buy only 506 jumps and save 47,740 checks. Even a full misprediction per saved test buys 0.073 ms at ten threads.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -501,32 +614,81 @@
           "role": "Main correctness theorem: every `WordIET.step` preserves `Represents π L`."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth",
+          "name": "LeanBwt.elimToWidth",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 219,
           "role": "Runs `WordIET.step` to target width while accumulating exact `ElimCost` counts."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth_removed_sum",
+          "name": "LeanBwt.elimToWidth_removed_sum",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 313,
           "role": "Row conservation law: `Σ rowsRemoved + S'.totalWidth = S.totalWidth` (`= n` on Open's auxiliary IET)."
         },
         {
-          "name": "LeanBwt.WordIET.elimToWidth_piece_count",
+          "name": "LeanBwt.elimToWidth_piece_count",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 350,
           "role": "Interval conservation law: `selfClose + equal = S.top.length - S'.top.length`."
         },
         {
-          "name": "LeanBwt.WordIET.zorichBatches",
+          "name": "LeanBwt.zorichBatches",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 392,
           "role": "Counts maximal consecutive same-winner strict runs as single Zorich batches."
+        },
+        {
+          "name": "LeanBwt.IsTwoStepLitElim",
+          "kind": "structure",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 142,
+          "role": "Independent literal-in/literal-out elimination set `E ⊆ S \\ {mark}` for two-step contraction."
+        },
+        {
+          "name": "LeanBwt.twoStepLitElim_valid",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 177,
+          "role": "Proves any `IsTwoStepLitElim` set yields a valid first-return representation with 1-step or 2-step literal-pair words."
+        },
+        {
+          "name": "LeanBwt.subsetTour_bwt",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 117,
+          "role": "Forward `firstReturn`-tour from `bwtOrigPtr` recovers exact `List.ofFn t` for any retained subset containing `mark`."
+        },
+        {
+          "name": "LeanBwt.oracleAltElim_not_local_LF",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 609,
+          "role": "Witness `t = \"$abxab\"` proving alternating 2-step oracle parity is not a local function of `(L, F)` or `L`-runs."
+        },
+        {
+          "name": "LeanBwt.RankGaps.arena_eq",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 80,
+          "role": "Both labelled orders agree in retained and full coordinates, including the terminal prefixes."
+        },
+        {
+          "name": "LeanBwt.RankGaps.count",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 225,
+          "role": "Counts initial strips, nonempty gaps on both axes, the retained mark and the widest node."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.shared_test",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 87,
+          "role": "Prove one packed OR and bound accepts exactly two inline lengths with a biased nonempty field."
         }
       ],
       "rust_functions": [
@@ -559,6 +721,18 @@
           "file": "src/open/endpoint/out_scratch_flat.rs",
           "line": 724,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
+        },
+        {
+          "name": "rank_nodes",
+          "file": "research/composition-probes/rank-gap-streams/arena.rs",
+          "line": 6,
+          "role": "Research probe. Build the narrow lists directly while scattering retained ranks and node IDs."
+        },
+        {
+          "name": "extra::bias",
+          "file": "research/composition-probes/carried-facts/extension/count.rs",
+          "line": 56,
+          "role": "Research census. Reserve the escape field when checking the proposed biased operand test."
         }
       ],
       "levers": [
@@ -617,6 +791,30 @@
           "outcome": "+13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Post-wiring two-step literal elimination (`D_alt_2step_lit_oracle` / De Bruijn, `#3768`)",
+          "status": "Killed",
+          "change": "Eliminates an independent set of literal rows outside `WordIET` (proved valid in `TwoStepSelection.lean`), cutting `m` by −19.3% (1-gram), −26.0% (2-gram De Bruijn), or −38.1% (oracle).",
+          "outcome": "Closed on `10t_par_fused` (`1.12–1.68 ns/elim` Rank-3 budget) by four walls—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection; `FULL_2GRAM_RUNSPACE` `4.59× S_m`).",
+          "record_label": "Atlas oracle journal",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Direct construction in retained coordinates",
+          "status": "Kept",
+          "change": "Scatter two words per strip in stable byte order. Subtract thin ranks to recover terminal widths and close two contiguous ranges on top.",
+          "outcome": "233/233 identical labelled arenas. Rust 1.99.1 paid worker ratios on 116 held-out blocks were 0.950 and 0.922 (default and jcc32) against #3780. Full-decode i9 ×4 measured 98.614 → 94.494 ms default and 99.295 → 94.980 aligned. Paired ratios 0.96288 and 0.95562. KEEP for integration study at #3786.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
+        },
+        {
+          "lever": "Paired splice guard",
+          "status": "Stopped",
+          "change": "I4 biases nonempty tape lengths so two operands fit one threshold. Keep the empty word, escape and tape-capacity tests.",
+          "outcome": "At most 0.261 ms for both old length tests. Biased addresses, length arithmetic and seal reads bring the paid forecast to 98.652 ms against 98.614 ms.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -684,6 +882,48 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 247,
           "role": "Proves `S.eval (S.flip.eval k) = k`: forward and backward wired maps are exact inverses."
+        },
+        {
+          "name": "LeanBwt.bipartite1Elim_zero_hole_pred",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 682,
+          "role": "1-gram Zero-Hole Predecessor Theorem: disjoint `A ∩ B` keeps every predecessor `F`-bucket in `A` hole-free."
+        },
+        {
+          "name": "LeanBwt.debruijn2Elim_zero_hole_pred",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
+          "line": 713,
+          "role": "2-gram Zero-Hole Predecessor Theorem: disjoint `A₂ ∩ B₂` keeps predecessor sub-intervals hole-free for zero-`new_id` wiring."
+        },
+        {
+          "name": "LeanBwt.RankGapIntervals.intervalCut_valid",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGapIntervals.lean",
+          "line": 29,
+          "role": "Eligible intervals whose LF predecessors lie outside the candidate set give an independent two-step cut."
+        },
+        {
+          "name": "LeanBwt.TicketWire.wire_of_counters",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TicketWire.lean",
+          "line": 165,
+          "role": "Prove the same labelled edge relation from stable ranks, cursor counts and three width classes."
+        },
+        {
+          "name": "LeanBwt.TicketWire.packed_fields",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/TicketWire.lean",
+          "line": 180,
+          "role": "Recover the exact successor and code with bit 31 clear under the lane limits."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.ramp_of_span",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 109,
+          "role": "A strictly increasing queue of the minimum possible span has only unit increments."
         }
       ],
       "rust_functions": [
@@ -716,6 +956,24 @@
           "file": "src/open/outq.rs",
           "line": 651,
           "role": "Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches."
+        },
+        {
+          "name": "scatter",
+          "file": "research/composition-probes/rank-gap-streams/intervals/scatter.rs",
+          "line": 94,
+          "role": "Research kernel. Emit exact-width or padded two-letter links with one destination per interval."
+        },
+        {
+          "name": "FlatQ16::issue",
+          "file": "research/composition-probes/carried-facts/trials/width.rs",
+          "line": 49,
+          "role": "Research overlay. Clip a solved interval at saved epoch cursors while issuing width tickets."
+        },
+        {
+          "name": "Widths::wire",
+          "file": "research/composition-probes/carried-facts/trials/width.rs",
+          "line": 99,
+          "role": "Research overlay. Consume the three classes with exact, bounded fills."
         }
       ],
       "levers": [
@@ -750,6 +1008,38 @@
           "outcome": "Broke SIMD `Reader::wire` batching (`wire_dual_space` 2.20x slower, `fused_elim` +3.66 ms).",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Post-wiring / run-space `W3` two-step literal contraction (`#3768`)",
+          "status": "Killed",
+          "change": "Used Zero-Hole Predecessor addressing (`TwoStepSelection.lean`) to wire 2-byte contracted edges in `v`-order (`W3`) without `WordIET` strips or `new_id[]`.",
+          "outcome": "Closed by the irreducible `W3` scatter floor: thin `L`-runs shatter writes to `1.59–1.84` rows/run (vs `32.1` rows/band in shipped Open), costing `1.94 ns/elim` flat oracle (`0.58× S_m`) / `2.22 ns/row` streaming (`0.64–0.67× S_m`) even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) budget; byte-exact `FULL_1GRAM` `3.39×` / `FULL_2GRAM` `4.59× S_m`.",
+          "record_label": "Atlas oracle journal",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Two-letter intervals from retained gaps",
+          "status": "Stopped",
+          "change": "Require two adjacent eligible rows with a common label and no predecessor conflict. Write 16 words into a padded bucket and repair later slots in increasing order.",
+          "outcome": "Mean width reached 3.14, but only 9.74% of retained rows could be cut. At most 0.968 ms projected savings on ×4 even with free tickets and remapping.",
+          "record_label": "Literal intervals",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
+        },
+        {
+          "lever": "Omit entire ramp queues",
+          "status": "Stopped",
+          "change": "W4 tracks endpoints during split MTF and reconstructs a certified queue from the first rank and a constant stride.",
+          "outcome": "Only 609 of 14,386,594 records qualify, covering 2,235 retained rows. Endpoint tracking dominates.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Resolve epochs at seal",
+          "status": "Stopped",
+          "change": "W1 issues 842,369 tickets in three width classes with the high field ready. Count both ticket production and wiring.",
+          "outcome": "Local paired kernel ratios were 0.8941 and 0.8193 with exact labels on 233 blocks. Held worker ratios were 0.9677 and 0.9944. On the i9 at ten threads, Wikidata ×4 measured 98.310 → 98.539 ms default and 98.900 → 98.804 ms aligned. Paired ratios 1.00293 and 1.00001. STOP at the registered transfer gate.",
+          "record_label": "Width queues",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c18--width-queues-on-the-i9"
         }
       ]
     },
@@ -812,18 +1102,32 @@
           "role": "Exact byte offset of `origPtr` inside `startRow`'s return word."
         },
         {
-          "name": "LeanBwt.WordIET.tourLength",
+          "name": "LeanBwt.tourLength",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 451,
           "role": "Minimum number of `Ψ_m` tour hops required to spell all `n` bytes."
         },
         {
-          "name": "LeanBwt.WordIET.tourLength_eq_totalWidth_of_singleCycle",
+          "name": "LeanBwt.tourLength_eq_totalWidth_of_singleCycle",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 791,
           "role": "Proves `readoutTourLength = m` on every primitive (single-cycle) BWT block."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.visits",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 236,
+          "role": "Count half-map crossings and modeled four-way LRU misses in canonical visit order."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.windows",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 128,
+          "role": "Count non-primary windows that can receive a first singleton seed during wiring."
         }
       ],
       "rust_functions": [
@@ -850,6 +1154,12 @@
           "file": "src/open/out_tail_tour/program.rs",
           "line": 88,
           "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
+        },
+        {
+          "name": "count::cache",
+          "file": "research/composition-probes/carried-facts/count.rs",
+          "line": 162,
+          "role": "Research model. Replay canonical visit addresses without interleaving or prefetch."
         }
       ],
       "levers": [
@@ -900,6 +1210,14 @@
           "outcome": "Constructors cost 2.2–2.6× (online) or 27–37× (offline) the entire control.",
           "record_label": "Stage docs & atlas journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-stage-docs-and-paper-priced-atlas.md"
+        },
+        {
+          "lever": "Change physical order or anchor placement",
+          "status": "Stopped",
+          "change": "V1–V5 test successor mailboxes, epoch colouring, local contractions, paired page literals and seeding windows from singleton writes.",
+          "outcome": "Colouring adds 6,148 model misses. Only three disjoint unit translations qualify. Even at a cold L3 price the 17,561 singleton seeds save under 0.04 ms before probes.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -974,18 +1292,32 @@
           "role": "Proves `tourReadout` recovers the original block `t` byte for byte for every non-empty block."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength",
+          "name": "LeanBwt.spelledLength",
           "kind": "def",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 471,
           "role": "Abstract output byte count emitted by `tourReadout`."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength_bwt",
+          "name": "LeanBwt.spelledLength_bwt",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 546,
           "role": "Output conservation law: `spelledLength S p r n = n` for every valid BWT block."
+        },
+        {
+          "name": "LeanBwt.CarriedFacts.copies",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CarriedFacts.lean",
+          "line": 290,
+          "role": "Count bounded PB6 copies with enough output slack for a forward-only final vector."
+        },
+        {
+          "name": "LeanBwt.CertifiedInterior.count_le_ideal",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/CertifiedInterior.lean",
+          "line": 28,
+          "role": "Bound grants aligned to the unsettled prefix by the number of complete interior groups."
         }
       ],
       "rust_functions": [
@@ -1018,6 +1350,12 @@
           "file": "src/open/out_tail_tour/program.rs",
           "line": 163,
           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
+        },
+        {
+          "name": "interior::visit",
+          "file": "research/composition-probes/carried-facts/trials/interior.rs",
+          "line": 104,
+          "role": "Research overlay. Map a clean LONG occurrence to complete groups outside both seams."
         }
       ],
       "levers": [
@@ -1060,6 +1398,14 @@
           "outcome": "Recovered 4–5% in 32B build only; stayed pinned by uniform 1..8 mask-loop trip count and 6-cycle `tzcnt`/`blsr` chain.",
           "record_label": "Spelling hot-loop journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-spelling.md"
+        },
+        {
+          "lever": "Charge copy guards and visit metadata",
+          "status": "Stopped",
+          "change": "S1–S3 move LONG flags, round a guarded copy or carry a page bound. R1 marks clean interiors at LONG exits.",
+          "outcome": "The default S2 estimate improves by only 0.018 ms. Computing the R1 mask took 16.44 and 8.43 local ns per visit in the training ablation.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     },
@@ -1114,11 +1460,32 @@
           "role": "Formal boundary: Lean proves recovery of the pre-RLE1 block `t`; RLE1 decoding and CRC-32 compose strictly outside it."
         },
         {
-          "name": "LeanBwt.WordIET.spelledLength_bwt",
+          "name": "LeanBwt.spelledLength_bwt",
           "kind": "theorem",
           "file": "research/lean-bwt/LeanBwt/Cost.lean",
           "line": 546,
           "role": "Fixes the input byte count `n` entering RLE1 expansion."
+        },
+        {
+          "name": "LeanBwt.CertifiedInterior.triple_iff",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/CertifiedInterior.lean",
+          "line": 52,
+          "role": "Prove that masking only certified equalities preserves every four-byte run test."
+        },
+        {
+          "name": "LeanBwt.AdditionalFacts.tail_bytes",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
+          "line": 152,
+          "role": "Combining two clean CRC remainders needs at most one extra complete vector."
+        },
+        {
+          "name": "LeanBwt.CertifiedInterior.reached",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CertifiedInterior.lean",
+          "line": 77,
+          "role": "Count groups reached before the first four-byte run, excluding the prologue and retaining the readable lookahead byte."
         }
       ],
       "rust_functions": [
@@ -1157,6 +1524,18 @@
           "file": "src/lib.rs",
           "line": 628,
           "role": "1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`)."
+        },
+        {
+          "name": "interior::skip",
+          "file": "research/composition-probes/carried-facts/trials/interior.rs",
+          "line": 152,
+          "role": "Research overlay. Check that each skipped group and its surrounding bytes contain no quartet."
+        },
+        {
+          "name": "interior::audit_call",
+          "file": "research/composition-probes/carried-facts/margins/audit.rs",
+          "line": 29,
+          "role": "Untimed check. Compare each vector call against a scalar search on the original bytes and verify every skipped comparison group."
         }
       ],
       "levers": [
@@ -1207,6 +1586,22 @@
           "outcome": "Single-pass missed 35% 1W gate; out-of-place/late up-shift ran 0.994x–1.061x.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Certified word interiors",
+          "status": "Stopped",
+          "change": "R1 certifies clean LONG words at seal and omits comparisons on aligned groups. CRC still covers every vector.",
+          "outcome": "Of 1,658,882 ideal groups, 1,222,365 reached the filter. Held workers regressed 5.13% and 6.39%. Marker production and filter dispatch both cost time.",
+          "record_label": "Interior comparison",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c10--r1-settle-clean-word-interiors"
+        },
+        {
+          "lever": "Carry a committed table tail",
+          "status": "Stopped",
+          "change": "R4 pairs clean CRC calls without changing the RLE1 commitment point. Leave just the table bytes for the next update.",
+          "outcome": "8,404 eligible pairs leave 4,223 extra vector folds. At measured table prices the modeled ten-thread wall saving is 0.017 ms.",
+          "record_label": "Handoff screen",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
         }
       ]
     }

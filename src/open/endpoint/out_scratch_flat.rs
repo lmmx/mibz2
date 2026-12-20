@@ -519,10 +519,7 @@ impl Kernel {
         if spirals {
             e.eliminate::<true>(&mut remaining, &mut steps);
         } else {
-            #[cfg(feature = "elim-v6b")]
             e.eliminate_plain(&mut remaining, &mut steps);
-            #[cfg(not(feature = "elim-v6b"))]
-            e.eliminate::<false>(&mut remaining, &mut steps);
         }
         stats.steps = steps;
         if e.tape.failed {
@@ -755,24 +752,18 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     /// half names a node, invariant I of `eliminate_narrow`, whatever `a` held before)
     fn node(&mut self, width: u32, word: u32) -> u32 {
         let id = self.nodes;
-        #[cfg(feature = "elim-v6b")]
-        {
-            // I: a word starts within the tape (the construction's are atoms and nothing)
-            assert!((word & FLAT_MASK) as usize <= self.tape.limit);
-        }
+        // I: a word starts within the tape (the construction's are atoms and nothing)
+        assert!((word & FLAT_MASK) as usize <= self.tape.limit);
         self.nodes += 1;
-        #[cfg(feature = "elim-v6b")]
-        {
-            let at = id as usize * L::STRIDE;
-            // the link words, stored directly: the slice `fill` compiled to a libc `memset` call per
-            // node (v6-in-context); STRIDE is 4 or 6, two or four link words
-            const { assert!(L::STRIDE == 4 || L::STRIDE == 6) };
-            self.a[at] = 0;
-            self.a[at + 1] = 0;
-            if L::STRIDE == 6 {
-                self.a[at + 2] = 0;
-                self.a[at + 3] = 0;
-            }
+        let at = id as usize * L::STRIDE;
+        // the link words, stored directly: the slice `fill` compiled to a libc `memset` call per
+        // node (v6-in-context); STRIDE is 4 or 6, two or four link words
+        const { assert!(L::STRIDE == 4 || L::STRIDE == 6) };
+        self.a[at] = 0;
+        self.a[at + 1] = 0;
+        if L::STRIDE == 6 {
+            self.a[at + 2] = 0;
+            self.a[at + 3] = 0;
         }
         self.set_width(id, width);
         self.set_word(id, word);
@@ -782,11 +773,8 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     #[inline(always)]
     fn append_to(&mut self, list: &mut (u32, u32), id: u32, side: usize) {
         let (head, tail) = list;
-        #[cfg(feature = "elim-v6b")]
-        {
-            // I: links name nodes
-            assert!(id < self.nodes && *tail < self.nodes);
-        }
+        // I: links name nodes
+        assert!(id < self.nodes && *tail < self.nodes);
         if *tail == 0 {
             *head = id;
         } else {
@@ -802,11 +790,8 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             if tail == 0 {
                 continue;
             }
-            #[cfg(feature = "elim-v6b")]
-            {
-                // I: links name nodes
-                assert!(head < self.nodes && tail < self.nodes);
-            }
+            // I: links name nodes
+            assert!(head < self.nodes && tail < self.nodes);
             L::set_next(self.a, prev, side, head);
             L::set_prev(self.a, head, side, prev);
             prev = tail;
@@ -916,7 +901,6 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
 
     /// The elimination without spirals: on `Narrow` links (little-endian), the register-chain
     /// kernel [`Self::eliminate_narrow`]; otherwise the general loop
-    #[cfg(feature = "elim-v6b")]
     #[inline(always)]
     fn eliminate_plain(&mut self, remaining: &mut u32, steps: &mut usize) {
         #[cfg(target_endian = "little")]
@@ -936,7 +920,7 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     /// the nodes (debug builds and tests; the construction establishes it): every link half
     /// names a node and every word starts at or below the tape's `limit`, with the arena and
     /// tape bounds.
-    #[cfg(all(feature = "elim-v6b", target_endian = "little"))]
+    #[cfg(target_endian = "little")]
     fn narrow_sound(&self) -> bool {
         let nodes = self.nodes as usize;
         let limit = self.tape.limit;
@@ -1012,7 +996,7 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     ///
     /// Malformed inputs keep their behaviour: the loop panics where the general loop's
     /// `assert!(w > 0 && w <= left)` does ([`step_out_of_range`]).
-    #[cfg(all(feature = "elim-v6b", target_endian = "little"))]
+    #[cfg(target_endian = "little")]
     #[inline(never)]
     unsafe fn eliminate_narrow(&mut self, remaining: &mut u32, steps: &mut usize) {
         // I, rechecked where it costs nothing
@@ -1178,11 +1162,11 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
 /// address on a little-endian target), then the width and the word. Every method requires
 /// `4 * id + 4 <= ` the arena's length, in `u32`s, and that nothing else accesses the arena
 /// meanwhile.
-#[cfg(all(feature = "elim-v6b", target_endian = "little"))]
+#[cfg(target_endian = "little")]
 #[derive(Clone, Copy)]
 struct NarrowArena(*mut u32);
 
-#[cfg(all(feature = "elim-v6b", target_endian = "little"))]
+#[cfg(target_endian = "little")]
 impl NarrowArena {
     #[inline(always)]
     unsafe fn half(self, id: u32, side: usize, high: usize) -> *mut u16 {
@@ -1229,7 +1213,6 @@ impl NarrowArena {
 /// the panic out of its loop: the step whose assertion fails is not taken, and the loop
 /// breaks with rows left and the tape whole, which the general loop's own exits (no rows
 /// left, or a failed tape) never leave. The panic follows the loop.
-#[cfg(all(feature = "elim-v6b", target_endian = "little"))]
 #[cold]
 #[inline(never)]
 fn step_out_of_range() -> ! {
@@ -1244,7 +1227,6 @@ fn step_out_of_range() -> ! {
 /// # Safety
 ///
 /// `v[..len]` is a live, initialized byte slice that nothing else accesses during the call.
-#[cfg(all(feature = "elim-v6b", target_endian = "little"))]
 #[cold]
 #[inline(never)]
 unsafe fn put_cold(
@@ -1269,7 +1251,7 @@ unsafe fn put_cold(
 /// `eliminate::<false>` is the oracle, on random pairs of lists over random nodes with words
 /// of every length the tape holds (inline, long, escaped), on tapes from roomy to too full,
 /// and on malformed arenas.
-#[cfg(all(test, feature = "elim-v6b", target_endian = "little"))]
+#[cfg(all(test, target_endian = "little"))]
 mod narrow_tests {
     use super::*;
 
@@ -1569,7 +1551,7 @@ mod narrow_tests {
         };
         e.node(0, 0);
         let id = e.node(3, flat_atom(7));
-        assert_eq!((e.a[4], e.a[5]), (0, 0));
+        assert_eq!((e.a[0], e.a[1], e.a[4], e.a[5]), (0, 0, 0, 0));
         let refused = |f: &mut dyn FnMut()| {
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).is_err()
         };
@@ -1583,5 +1565,18 @@ mod narrow_tests {
         assert!(refused(&mut || {
             e.node(1, (1 << 19) | 5000);
         }));
+        // Wide (STRIDE == 6): all four link words zeroed on dirty arena memory
+        let mut wide_arena = vec![u32::MAX; 64];
+        let mut wide_tape = vec![0u8; 4096 + 32];
+        let mut w = FlatSliceElim::<Wide> {
+            a: &mut wide_arena,
+            tape: FlatSlice::create(&mut wide_tape).unwrap(),
+            nodes: 0,
+            _links: std::marker::PhantomData,
+        };
+        w.node(0, 0);
+        w.node(5, flat_atom(9));
+        assert_eq!(&w.a[0..4], &[0, 0, 0, 0]);
+        assert_eq!(&w.a[6..10], &[0, 0, 0, 0]);
     }
 }
