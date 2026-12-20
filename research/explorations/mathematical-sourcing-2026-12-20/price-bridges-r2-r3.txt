@@ -1,0 +1,35 @@
+BASE 10t_par_fused (plan.py): 110.04 ms (measured #3762: 109.08 ms) | 3% gate <= 106.74 ms
+REF  worker-kernel-stack:     102.47 ms (measured #3772: 101.13 ms) | 3% gate <= 99.39 ms (vs 101.13: <= 98.10 ms)
+  chase_or_walk base (x4): 147.74 ms CPU x4 (L1=87.05%, L2=32.04%)
+
+=== ROUND 2: BRIDGE A & BRIDGE I (CALIBRATED i9 MODEL, PARENT = 10t_par_fused 110.04 ms) ===
+Bridge A-2.50B (FREE unpack ceiling)           | 105.45 ms (-4.17% vs par_fused, 7.95 GB/s) | ov=0.00 | chΔ=-44.15 | ext= +0.00
+Bridge A-2.25B (FREE unpack ceiling)           | 104.86 ms (-4.71% vs par_fused, 8.00 GB/s) | ov=0.00 | chΔ=-49.82 | ext= +0.00
+Bridge A-2.00B (FREE unpack ceiling)           | 104.33 ms (-5.19% vs par_fused, 8.04 GB/s) | ov=0.00 | chΔ=-54.94 | ext= +0.00
+Bridge A-2.25B (paid: L1 bitmap+pack)          | 119.31 ms (+8.42% vs par_fused, 7.03 GB/s) | ov=0.00 | chΔ=-49.82 | ext=+138.92
+Bridge A-2.00B (micro: base+u16 ONLY)          | 107.45 ms (-2.35% vs par_fused, 7.81 GB/s) | ov=0.00 | chΔ=-54.94 | ext=+30.07
+Bridge A-2.00B (micro: disj d+b+nl+cf)         | 132.61 ms (+20.51% vs par_fused, 6.33 GB/s) | ov=0.00 | chΔ=-54.94 | ext=+271.93
+Bridge I: 3B LF_m (FREE ceiling)               | 107.07 ms (-2.70% vs par_fused, 7.83 GB/s) | ov=0.00 | chΔ=-28.60 | ext= +0.00
+Bridge I: 3B LF_m (paid: unpack+nonlit)        | 109.51 ms (-0.48% vs par_fused, 7.66 GB/s) | ov=0.00 | chΔ=-28.60 | ext=+23.52
+Bridge I: 3B LF_m (full: +wire+rev)            | 113.38 ms (+3.03% vs par_fused, 7.40 GB/s) | ov=0.00 | chΔ=-28.60 | ext=+60.71
+Bridge A-3B fwd Psi_m (FREE, NO F!)            | 107.07 ms (-2.70% vs par_fused, 7.83 GB/s) | ov=0.00 | chΔ=-28.60 | ext= +0.00
+Bridge A-3B fwd Psi_m (+nonlit+chunkF)         | 112.20 ms (+1.96% vs par_fused, 7.48 GB/s) | ov=0.00 | chΔ=-28.60 | ext=+49.36
+
+=== ROUND 3: MUTATIONS M1-M4 (CALIBRATED i9 MODEL, NON-OPEN 0.00424% UNCHANGED) ===
+M1 K=6 hdr16 (FREE cache ceiling)              | 109.01 ms (-0.94% vs par_fused, 7.70 GB/s) | ov=0.00 | chΔ= -9.95 | ext= +0.00
+M1 K=6 hdr16 (paid: micro + nonlit)            | 127.34 ms (+15.72% vs par_fused, 6.59 GB/s) | ov=0.00 | chΔ= -9.95 | ext=+176.29
+M1 K=5 hdr16 (FREE cache ceiling)              | 112.19 ms (+1.95% vs par_fused, 7.48 GB/s) | ov=0.00 | chΔ=+20.63 | ext= +0.00
+M1 K=5 hdr16 (paid: micro + nonlit)            | 125.84 ms (+14.36% vs par_fused, 6.67 GB/s) | ov=0.00 | chΔ=+20.63 | ext=+131.27
+M2 17b/18b routed (FREE unpack ceiling)        | 104.67 ms (-4.88% vs par_fused, 8.01 GB/s) | ov=0.00 | chΔ=-51.62 | ext= +0.00
+M2 17b/18b routed (paid: +0.50ns/row)          | 110.20 ms (+0.14% vs par_fused, 7.61 GB/s) | ov=0.00 | chΔ=-51.62 | ext=+53.14
+M3 split 1B+2B LF_m (FREE i9 cache)            | 116.93 ms (+6.26% vs par_fused, 7.17 GB/s) | ov=0.00 | chΔ=+66.25 | ext= +0.00
+M3 split 1B+2B LF_m (+nonlit+rev)              | 119.85 ms (+8.92% vs par_fused, 7.00 GB/s) | ov=0.00 | chΔ=+66.25 | ext=+28.10
+
+=== ROUND 3: COMPOSITIONS VS worker-kernel-stack (plan.py 102.47 ms / i9 101.13 ms) ===
+Stack + Bridge I 3B (FREE ceiling)             | 100.48 ms (-1.94% vs stack, 8.35 GB/s) | ov=1.88 | chΔ=-52.43 | ext=-57.57
+Stack + Bridge I 3B (paid+nonlit)              | 102.52 ms (+0.05% vs stack, 8.18 GB/s) | ov=1.48 | chΔ=-52.43 | ext=-34.05
+Stack + Bridge A-2.00B (FREE ceiling)          |  98.65 ms (-3.73% vs stack, 8.50 GB/s) | ov=2.24 | chΔ=-73.50 | ext=-57.57
+Stack + Bridge A-2.00B (+base ONLY)            | 101.26 ms (-1.18% vs stack, 8.28 GB/s) | ov=1.72 | chΔ=-73.50 | ext=-27.50
+Stack + M1 K=6 hdr16 (FREE cache)              | 101.77 ms (-0.68% vs stack, 8.24 GB/s) | ov=1.62 | chΔ=-37.51 | ext=-57.57
+Stack + M2 17b/18b (FREE ceiling)              |  98.88 ms (-3.50% vs stack, 8.48 GB/s) | ov=2.19 | chΔ=-70.84 | ext=-57.57
+Stack + M2 17b/18b (paid +0.50ns/r)            | 103.50 ms (+1.00% vs stack, 8.10 GB/s) | ov=1.28 | chΔ=-70.84 | ext= -4.44

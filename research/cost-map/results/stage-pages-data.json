@@ -257,19 +257,19 @@
         {
           "name": "runs::front_compact",
           "file": "src/runs.rs",
-          "line": 920,
+          "line": 925,
           "role": "Dispatches compact 1-byte symbol streams directly to run records `(byte, run_len)` plus symbol counts."
         },
         {
           "name": "runs::front_avx2_u8",
           "file": "src/runs.rs",
-          "line": 1116,
+          "line": 1121,
           "role": "AVX2 hot loop: 2-register 32-byte MTF front, `RUNA`/`RUNB` decoding via 64-bit masks, and run-record emission."
         },
         {
           "name": "runs::front_scalar_compact_with_syms",
           "file": "src/runs.rs",
-          "line": 993,
+          "line": 998,
           "role": "Portable scalar twin for non-AVX2/NEON hosts and Miri verification."
         },
         {
@@ -355,6 +355,14 @@
           "outcome": "The mask costs 1.75 ns per word. Even deleting all four moves on 36,819 packets would save only 0.143 ms on Wikidata ×4.",
           "record_label": "Handoff screen",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Pre-MTF Open predictors vs post-`OpenCells::cap` admission",
+          "status": "Kept",
+          "change": "Evaluated 9 intrinsic pre-MTF predictors across all 452 blocks (6 corpora) against running `retained-ranks` after `OpenCells::cap` on the merged worker stack without `split-flatq`.",
+          "outcome": "`rle2_exact`: 0 FP/0 FN but 316.6 ms ×4 CPU; `sym_open_hmin_16384`: 0 WD/runs/pattern FP but only 3.8% above `runs#0` (`huff_syms=15,785`) and still FP on `text#7`. Post-`OpenCells::cap` admission: 0 FP, 0 FN, 0 pre-MTF cost.",
+          "record_label": "open-predictor-eval.json",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/open-predictor-eval.json"
         }
       ]
     },
@@ -449,25 +457,25 @@
         {
           "name": "Kernel::construct_capped",
           "file": "src/open.rs",
-          "line": 689,
+          "line": 691,
           "role": "Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap."
         },
         {
           "name": "Kernel::construct_first_slot8",
           "file": "src/open.rs",
-          "line": 766,
+          "line": 768,
           "role": "Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`)."
         },
         {
           "name": "process_chunk_slot8_avx2",
           "file": "src/open.rs",
-          "line": 509,
+          "line": 511,
           "role": "AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`)."
         },
         {
           "name": "take_thick",
           "file": "src/open.rs",
-          "line": 391,
+          "line": 393,
           "role": "Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination."
         },
         {
@@ -695,31 +703,31 @@
         {
           "name": "Kernel::induced_shipped",
           "file": "src/open.rs",
-          "line": 577,
+          "line": 579,
           "role": "Dispatches into the flat-tape elimination constructor (`Narrow` ≤ 65,535 nodes, else `Wide`)."
         },
         {
           "name": "induced_out_scratch_flat_with",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 406,
+          "line": 407,
           "role": "Builds the open-complement auxiliary arena, executes elimination, and seals final bands."
         },
         {
           "name": "FlatSliceElim::eliminate",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 824,
+          "line": 843,
           "role": "Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins."
         },
         {
           "name": "FlatTape::put",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 82,
+          "line": 83,
           "role": "Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold `memmove`)."
         },
         {
           "name": "FlatSliceElim::assign_bottom",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 724,
+          "line": 725,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
         },
         {
@@ -930,25 +938,25 @@
         {
           "name": "wire_fwd_edges",
           "file": "src/open.rs",
-          "line": 1459,
+          "line": 1617,
           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
         },
         {
           "name": "wire_xor_edges",
           "file": "src/open.rs",
-          "line": 1417,
+          "line": 1575,
           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
         },
         {
           "name": "Reader::wire",
           "file": "src/open/outq.rs",
-          "line": 1075,
+          "line": 1114,
           "role": "Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches."
         },
         {
           "name": "XorReader::wire_xor",
           "file": "src/open/outq.rs",
-          "line": 993,
+          "line": 1032,
           "role": "4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations."
         },
         {
@@ -1134,25 +1142,25 @@
         {
           "name": "Arena::run_out_u16_v2_fast",
           "file": "src/open/out_tail_tour.rs",
-          "line": 850,
+          "line": 1343,
           "role": "8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages."
         },
         {
           "name": "Arena::phase1_setup",
           "file": "src/open/out_tail_tour.rs",
-          "line": 384,
+          "line": 792,
           "role": "Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming."
         },
         {
           "name": "Arena::chase_pages",
           "file": "src/open/out_tail_tour.rs",
-          "line": 422,
+          "line": 830,
           "role": "Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route."
         },
         {
           "name": "Program::record",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 88,
+          "line": 92,
           "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
         },
         {
@@ -1324,31 +1332,31 @@
         {
           "name": "Arena::spell_direct_no_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 600,
+          "line": 1053,
           "role": "Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC."
         },
         {
           "name": "Arena::spell_direct_settle",
           "file": "src/open/out_tail_tour.rs",
-          "line": 717,
+          "line": 1191,
           "role": "10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling."
         },
         {
           "name": "spell_codes_until_long",
           "file": "src/open/out_tail_tour.rs",
-          "line": 263,
+          "line": 264,
           "role": "2x scalar inner pair loop emitting short inline words until a `LONG` code triggers `ChunkHit::Long`."
         },
         {
           "name": "evacuate_to_edges_u16",
           "file": "src/open/out_tail_tour.rs",
-          "line": 550,
+          "line": 1003,
           "role": "Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail."
         },
         {
           "name": "Program::spell",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 163,
+          "line": 182,
           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
         },
         {

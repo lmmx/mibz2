@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
+merged_into = "retained-rank-stack"
 owned_paths = [
   "research/retained-rank-breadth/",
   "bench/cooperative/bench-retained-rank-breadth-i9.json",

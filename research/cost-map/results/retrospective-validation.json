@@ -219,5 +219,17 @@
     "actual_wall_ratio": 0.8662816281628163,
     "breakeven": "alpha=0.1641 (+2.76 ms overlap)",
     "verdict": "MATCH (naive 92.24 -> adj 95.00 vs i9 94.49 ms, err -0.51 ms)"
+  },
+  {
+    "id": "flatq_stop_3800_runs_10t",
+    "name": "FlatQ STOP (#3800): runs 10T non-Open waste",
+    "scope": "10T runs guardrail wall (i9)",
+    "mode": "10t_par_fused",
+    "pred_stage_ratio": null,
+    "actual_stage_ratio": null,
+    "pred_wall_ratio": 1.0424,
+    "actual_wall_ratio": 1.1459,
+    "breakeven": "sf_wasted=1/1 (cold SplitRuns/FlatQ16 + double MTF)",
+    "verdict": "STOP REPRODUCED (pred 1.0424x vs i9 1.1459x; Wikidata 150 wasted blks = +0.190 ms wall, l2 miss 0.9996x)"
   }
 ]

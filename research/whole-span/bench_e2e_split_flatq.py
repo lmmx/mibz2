@@ -35,12 +35,25 @@ def build_bin(tag: str, split: bool, jcc32: bool) -> Path:
         env["RUSTFLAGS"] = "-C llvm-args=-x86-branches-within-32B-boundaries"
     else:
         env.pop("RUSTFLAGS", None)
-    cmd = ["cargo", "build", "--release", "--manifest-path", str(RUNNER / "Cargo.toml")]
+    scratch_root = ROOT / "target" / "split-flatq-e2e-build"
+    scratch_runner = scratch_root / f"runner-{tag}"
+    target_dir = scratch_root / f"target-{tag}"
+    if scratch_runner.exists():
+        shutil.rmtree(scratch_runner)
+    scratch_runner.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(RUNNER, scratch_runner)
+    toml = scratch_runner / "Cargo.toml"
+    text = toml.read_text()
+    old = 'path = "../../.."'
+    assert old in text, f"expected {old!r} in {toml}"
+    toml.write_text(text.replace(old, f'path = "{ROOT}"', 1))
+    env["CARGO_TARGET_DIR"] = str(target_dir)
+    cmd = ["cargo", "build", "--release", "--locked", "--manifest-path", str(toml)]
     if split:
         cmd += ["--features", "split-flatq"]
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
-    dst = RUNNER / "target" / f"split-flatq-e2e-{tag}"
-    shutil.copy2(RUNNER / "target/release/split-flatq-e2e", dst)
+    dst = scratch_root / f"split-flatq-e2e-{tag}"
+    shutil.copy2(target_dir / "release/split-flatq-e2e", dst)
     return dst
 
 
