@@ -268,3 +268,13 @@ are no measured downstream prices here to justify taking that extra
 credit. These splits locate the forecast misses without assuming they
 transfer to the workstation. Keep the 1.99.1 pre-worker prediction at
 `55b48ede5fa32f5be0ef3c8730ac4007559ab5cb` unchanged.
+
+## 2. Whole literal intervals from three gap masks
+
+[Protocol B](../../research/composition-probes/rank-gap-streams/intervals/README.md)
+asks if the split producer can send longer two-byte groups directly
+to the wiring loop. Intersect retained gaps for the current row, its
+predecessor and its successor. Cut where either byte changes. Require
+a minimum width even after conflicts with other intervals. A single
+cursor pair then serves the entire group. No oracle bits enter the
+producer. The first test is how much mass survives those cuts.
