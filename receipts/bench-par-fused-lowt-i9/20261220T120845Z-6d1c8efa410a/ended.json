@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-par-fused-lowt-i9/20261220T120845Z-6d1c8efa410a",
+ "ended_at": "2026-12-20T12:20:00Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-par-fused-lowt-i9-20261220T120834Z.log",
+ "outcome": "passed",
+ "pin": "6d1c8efa410ad72cd7e60248addac4e6857fb848",
+ "recipe": "bench-par-fused-lowt-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T12:08:45Z"
+}
