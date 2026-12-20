@@ -1,7 +1,7 @@
 {
- "at": "2026-12-19T23:24:16+00:00",
+ "at": "2026-12-20T02:40:22+00:00",
  "blocked": [],
- "default_head": "3337c708938d915ccca14423b43789c721e45ce6",
+ "default_head": "f5162b0ee0d9b203c0fb3b1ddfcd7e84c896edd9",
  "rows": [
   {
    "gate": "",
@@ -80,6 +80,12 @@
    "outcome": "done",
    "pin": "745539e9462a413eace0f83a652de7183b0f61a9",
    "recipe": "bench-worker-kernel-stack-i9"
+  },
+  {
+   "gate": "",
+   "outcome": "done",
+   "pin": "2f939084a13dd0a2a54f767e7465065bff2cfdbf",
+   "recipe": "bench-retained-rank-i9"
   }
  ],
  "version": 1
