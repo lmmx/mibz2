@@ -1,0 +1,14 @@
+id = "explore--decoder-floor"
+holder = "codex"
+instance = "f9a32f5de5e93c24"
+session = "f646f5ad0fee"
+claimed_at = "2026-12-20T22:15:03+00:00"
+expires = "2026-12-21T06:15:03+00:00"
+owned_paths = ["research/explorations/decoder-floor/"]
+mechanisms = ["decoder-bit-certificates"]
+programmes = ["explore"]
+question = "Which bit probes and output transfers does exact bzip2 decoding force independently of the representation, and how do their prices compare with F0 to F3?"
+draws_on = ["research/lean-bwt@08237c70fc398153fa6dc902ada48f0a4d0239f5", "research/cost-map@08237c70fc398153fa6dc902ada48f0a4d0239f5"]
+checkpoint = "decoder-floor"
+base = "08237c70fc398153fa6dc902ada48f0a4d0239f5"
+released = false
