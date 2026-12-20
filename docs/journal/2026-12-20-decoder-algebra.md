@@ -536,3 +536,13 @@ extra pass. Separately compare added descriptor traffic to saved
 logical payload traffic. Neither comparison predicts a speedup. Use
 the same 233 blocks, one deterministic census and a replay, no new
 scored kernels or physical spend. Pin the checker before reading it.
+
+### 22. Flat-pair audit pin
+
+Checker 7eb0bccc8f1072e2994cf3ad9fb00cb8e232b078 (Rust 1.99.1) on the same A1 and
+x1 input as F2. Include the additional tag reads in assign_bottom and
+the 4-byte handle rewrites, separately from 8-byte pair entries. Check
+every new word against eager concatenation, every sealed successor and
+word against the unreduced LF and every count identity per block. The
+extra LF walk is validation only. The policy sees the current operands
+and the existing assign_bottom visit.
