@@ -493,3 +493,22 @@ Replayed the pooled profile through the same planner, keeping it
 outside selection. The artificial removal of both measured intervals
 gives 92.927 ms including +0.308 overlap, above the gate even before
 restoring the essential work. The primary price remains 111.043 ms.
+
+### 20. Verification and handoff
+
+Rebuilt the main Lean tree after lake exe cache get (1,869 jobs).
+Compiled a separate integration copy with the current sibling branch
+1629249f973055a2467bcb28e5ea5e0e57684895, BigLeaps and Observability
+(1,883 jobs). Both exported byte-identical sets of 36 equations, zero
+sorry and no native proof axioms. Rebuilt the ranking and calibration,
+no file drift. Eight search tests and three Rust suites pass. Rebuilt
+both dispatch arms and the pool, repeated all byte and CRC checks and
+matched the B4 census exactly. The common profile code at the later
+pin adds 2,344 B of metadata in unpooled mode, recorded separately
+from the locked measurements.
+
+The search and ordered-lane-settlement READMEs give reproduction,
+price interpretation, limits, exact pins and the per-term ranking.
+The paid 3% gate rejects every new extraction. Preserve the law for
+later representations. No new physical timing, unsafe code, B3 work,
+queue, route or adoption change.
