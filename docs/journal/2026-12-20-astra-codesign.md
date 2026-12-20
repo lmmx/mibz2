@@ -466,7 +466,10 @@ exclusions. A one-way mailbox would serve 5,664,501 crossings. The
 specific xor mapping increases canonical-order L2 model misses by 6,148.
 Do not extrapolate that simulation to all relabellings or to a real cache.
 
-### C.5. Novelty audit
+### C.5. First novelty audit
+
+**Superseded on novelty by C.13.** Preserve this record as the
+pre-ranking assessment.
 
 [Per-design comparisons and all 24 stage prompts](../../research/composition-probes/carried-facts/sources/precedents.md)
 include the floor assumptions, inversions, residuals and conditions on
@@ -848,3 +851,30 @@ bit 31 and unpacking gives exactly the original code and rank.
 The partition and correspondence with the producer's real cursor
 snapshots remain the implementation obligations. Build passed
 1,863 jobs. All 1,357 LeanBwt declarations checked without `sorryAx`.
+
+### C.13 — Recheck the original shortlist against preserved branches
+
+I overstated the number of new mechanisms in C.5. I found four more
+precedents after checking branches and archived overlays, searching
+for the underlying facts and reviewing the matching experiments.
+The [expanded audit](../../research/composition-probes/carried-facts/sources/precedents.md)
+now covers 41,182 distinct text versions. The original list has **13**
+with no match found, eight related and three repeats.
+
+| ID | What was already known | What changes this time |
+|---|---|---|
+| P1 | [#3493](https://github.com/lmmx/mibz2/pull/3493) carried the per-run ordinal. | Different snapshot handling. The proposed saving and the price of generating the ordinal were already measured together. |
+| I2 | [Reclaiming flat tape](https://github.com/lmmx/mibz2/blob/cef2f3b053c327bb9092c659e0542940ac9cb4b7/research/composition-probes/swct-reclaim-flat/PROTOCOL.md) extended the left tail in place. | A live alias can retain the old immutable prefix. |
+| I3 | [#3495](https://github.com/lmmx/mibz2/pull/3495) issued solved spans from terminal contacts. | Change the order and price the final byte-cut search. |
+| R2 | [V4/V6](2026-12-19-hot-loop-chain-settle-crc.md) already reused a CRC prefix at the first hit. | Restart one vector earlier for the seam. |
+
+None changes the top two. The first W1 and R1 diagnostics, their
+predictions and the full frozen ranking in C.8 stand as recorded.
+The [W1 registration](https://github.com/lmmx/mibz2/pull/3791) at
+`34437afd29b4fe785e1f1d16e3c95a9b0098ddad` passed compiled local
+validation for both global round ranges. All four child builds returned
+the reference identity on 838,800,784 bytes. [Independent review](https://github.com/lmmx/mibz2/pull/3791#pullrequestreview-6428034072)
+checked 15,310,797 ranks in the standalone test and 6,215,736 labelled
+edges in integration, exercised capacity, packing and tape refusal,
+and rejected 30 invalid readbacks. FIT TO RUN for comparative
+development only. CI still pending. No workstation charge yet.

@@ -31,12 +31,12 @@ timing result. The dates below identify the relevant journal or atlas entry.
 | H4 | New | Nov 27 scanner A2 tests rewriting tables. Keep the last active canonical root across a worker boundary with a full signature check. The cache has one entry and contains no output. |
 | M1 | New | Dec 19 MTF front experiments retain the general emitter. The four-digit predicate and the cross-word exception certify a whole bitmap interior for a thin-only emitter. |
 | M2 | New | Dec 17 neon moonshots group several shuffles. A four-swap identity on the 0/1 registers skips every move, has a special fourth width and updates histograms in pairs. |
-| P1 | New | Dec 19 pass 1 and open-first-pass-construction know exact bucket bases. Instead of a second update to the same cursor, every record carries the old value from the first histogram, plus producer epoch snapshots. |
+| P1 | Repeat | [Per-run ordinals, #3493](https://github.com/lmmx/mibz2/blob/7876bc7d4d6a8ab87cf90a2b098c6eb292cea078/research/composition-probes/retained-rank-events/README.md) already carried the exclusive thin prefix in a 32-bit event. The changed epoch snapshots leave the main operation intact. The earlier joint ratio was 1.0888. |
 | P2 | New | Pass 1 question 1 and line 32 suggest doing less on unit widths. Reverse the encoding by making width implicit almost everywhere, with record-number exceptions feeding counted stretches. |
 | P3 | New | Line 179 varies rank packing. Use **per-bucket** change points of rank high bytes as a second ordered input to the wire splitter. Empty pages need no snapshots. |
 | I1 | Repeat | [Terminal-pop a6, #3472](https://github.com/lmmx/mibz2/blob/32e013d9412914ed08934c1080d363468c0415e3/research/composition-probes/terminal-pop/README.md) retires the lower prefix at the same instant, with the same tagged coordinate formula. Recheck only its budget on the new V6b control. |
-| I2 | New | Dec 2 canonical-word-concat, DAG and speculative store approaches retain evidence about word identity. Here the one useful property is the exact left tape extent, sufficient to extend an immutable prefix without changing existing aliases. |
-| I3 | New | #3472 explicitly keeps the upper list. Both terminal tags allow direct issuance of an intersection on contact, with a separate byte-cut search and paid order restoration. |
+| I2 | Related | The [archived flat-tape experiment](https://github.com/lmmx/mibz2/blob/cef2f3b053c327bb9092c659e0542940ac9cb4b7/research/composition-probes/swct-reclaim-flat/PROTOCOL.md) appends in place to a dead left extent and reclaims space. An immutable live prefix can share the same trick without rewind. |
+| I3 | Related | [Dual-terminal discharge, #3495](https://github.com/lmmx/mibz2/blob/010f812def440cda2cb46402764271ffa4847326/research/composition-probes/dual-terminal-discharge/README.md) already tests both terminal coordinates and emits on contact. It pre-splits the upper list by byte and epoch. I3 would pay to search and restore order later. |
 | W1 | New | Dec 1 BandBipartite v8/v9 carry elimination and code bits into wiring. Resolve epoch and vector size in the sealing pass and route tickets to different loops by width. |
 | W2 | Related | Dec 8 allsup symmetry and BandBipartite already consider destination-order routing. The change here is a bottom-walk ordinal and last-writer-wins padding after cuts. |
 | V1 | New | Dec 8 routing-and-spelling and line 20 relocate rows. Wire only the low half first. A unique incoming edge writes a mailbox which diverts one later high-row store into a neighbour slot. No other incoming edge requires a patch. |
@@ -47,12 +47,63 @@ timing result. The dates below identify the relevant journal or atlas entry.
 | S2 | New | Dec 18 projected ideas R2-A1 uses output slack to avoid evacuation. Here one readable guard on the entire long tape and a checked writable limit permit a forward-only final vector even on short LONGs. |
 | S3 | New | Lines 162–164 try a global offset fold. The chase here produces an exact bound per actual anchor page using full LONG widths. The bound replaces local checks only where the unread-output ceiling admits it. |
 | R1 | Related | rle-certified-packed-direct-out and monoid-direct already test word cleanliness. Credit just full 64-byte groups inside two retained seams, with the bulk CRC unchanged. |
-| R2 | New | Dec 15 direct-spell fused CLMUL and Dec 19 settle CRC abandon state at the first possible quartet. Return the CRC and index one vector before that hit on a clean seam. |
+| R2 | Repeat | [Dec 19 settle variants V4/V6](../../../../docs/journal/2026-12-19-hot-loop-chain-settle-crc.md) already reuse the pre-hit CRC. Rolling back one additional vector changes the usable length, leaving the core operation unchanged. |
 | R3 | New | Dec 19 reductions V2/V6 change how to reduce. Leave a vector group unfinished across adjacent clean tiles, carrying the partial group through a real seam and flushing before a dirty tile. |
 
-That gives **17 new mechanisms, six related and one repeat**. The
-most important novelty negative is I1. Its absence from the dead-end
-table did not erase the old implementation.
+After the branch check below this gives **13 provisionally new
+mechanisms, eight related and three repeats** in the original 24.
+These labels revise the first-pass novelty classification only. The
+ranking and all recorded measurements stay frozen.
+
+## Second search and corrections
+
+The original history search missed several research branches and
+two short delta summaries that named the operations differently.
+The first search also mistook the extra rollback distance in R2 for
+a new mechanism. Revisit every joint operation with [broader
+terms](branches.py), including preserved branches, research overlays,
+the accompanying patches and scripts, and the other arm names of
+each matched comparison. The search now includes the original
+20,325 versions within a total of **41,182 distinct blobs**. Check
+the proposed intermediate and its consumer against the actual source.
+That removes P1, I2, I3 and R2 from the novelty count.
+
+For example, the dual-terminal branch issued tags containing a source,
+a destination and epoch information. The diagonal study partitioned
+wires by width to choose between two induction problems. The two are
+important near misses for W1. Neither describes the joint operation
+of cutting the already solved bands at rank-queue epochs during seal
+and sending them to three different width-specific fill loops. The
+negative finding is bounded by the sources, vocabulary and manual
+checks. It cannot exclude an undocumented or independently named
+precedent.
+
+The snapshot at 03:25 UTC included 4,003 remote heads. Exclude the
+lease, swarm, presence, queue, wait, evidence and bench-data refs.
+Use only commits before 01:19:33 UTC, the first C protocol. Resolve
+the two original pins and the selected blobs locally. In an isolated
+mirror of these refs the following generates the search input.
+
+```sh
+git rev-list --all --before=2026-12-20T01:19:32Z | sort > "$work/before"
+{
+  cat "$work/before"
+  echo '^6efb039ecb2ed8d5ecc57b51a078aac3f16a36de'
+  echo '^9ebec124a36cfb0286d43742515f06863ea182af'
+} | git rev-list --objects --missing=print-info --stdin > "$work/extra"
+GIT_NO_LAZY_FETCH=1 python3 -B "$src/sources/branches.py" "$work/extra" "$work/matches"
+```
+
+Here `src` is the absolute path of this probe and `work` is
+a scratch directory outside the checkout. The 26,123 commit IDs
+in the dated list include shared histories. Exclude generated
+deployments, combined language-model exports and operational state
+from the search. A blob referenced by multiple paths only contributes
+once. SHA-256 of the sorted selected blob IDs, one per line with
+a terminal LF, was
+`e5bd7330929da460afcfe69c583ce54e4f1a61490932809a6b9146ef02642f81`.
+The date filter does not restore deleted refs. The fingerprint lets
+a later rerun identify changes in coverage.
 
 ## How the sources changed the questions
 

@@ -112,10 +112,15 @@ TERMS = {
 
 def search(out):
     """Collect nearby terms across distinct file versions for manual comparison."""
-    out.mkdir(parents=True, exist_ok=True)
     objects = subprocess.check_output(["git", "rev-list", "--objects", PIN, BASE], text=True)
     names = dict(line.split(" ", 1) for line in objects.splitlines() if line.endswith(EXT))
-    print("candidate objects", len(names))
+    scan(out, names, TERMS)
+
+
+def scan(out, names, terms):
+    """Search a named set of git objects without checking out historic branches."""
+    out.mkdir(parents=True, exist_ok=True)
+    print("candidate objects", len(names), flush=True)
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         keys = root / "input"
@@ -143,7 +148,7 @@ def search(out):
         print("unique versions", num, flush=True)
         patterns = root / "terms"
         specs = {
-            k: f"(?:{a}).{{0,90}}(?:{b})|(?:{b}).{{0,90}}(?:{a})" for k, (a, b) in TERMS.items()
+            k: f"(?:{a}).{{0,90}}(?:{b})|(?:{b}).{{0,90}}(?:{a})" for k, (a, b) in terms.items()
         }
         # Restrict wildcards in incidental secondary terms as well.
         specs = {k: s.replace(".*", ".{0,36}") for k, s in specs.items()}
