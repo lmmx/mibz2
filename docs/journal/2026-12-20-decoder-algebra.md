@@ -41,3 +41,23 @@ Scope is one non-randomized block with a valid header and alphabet. This is
 a specification of inverse semantics, not a verification of Rust, the router,
 header parsing or buffer bounds. Prefix elimination and production thin-row
 selection have different step counts. Keep measured production counts separate.
+
+## 2. Laws
+
+Laws.lean and Program.lean pass with warnings fatal. Fold fusion, sharing,
+ordered append, independent counter reordering and refinement are schemas.
+Only instantiated, checked equalities enter extraction. splitMTF pushes the
+primary-aware split through each move, including zero-width starts and the
+last pending run. unpack_split proves the byte abstraction. pass_eq uses the
+existing arena_eq for both orders. par_fused transports a bounded settlement
+fold through the word list. correct lifts each combination to the checked
+block result, even on errors. No claim about scheduling parallel lanes.
+
+Cost.lean counts steps, tour visits and spelled length. They stay invariant
+under these interface laws. work_spelled proves the length at the actual
+induced state. Traffic records additional logical materializations, with
+separate equations for capped records, two absolute strip passes, staged
+bytes and row codes. No law proves a cycle saving. These are logical events,
+not cache misses. The arena is an exported interface, the ghost column is
+used to interpret it, and the existing proof covers both labelled lists.
+A Rust arena-to-WordIET simulation remains outside this specification.
