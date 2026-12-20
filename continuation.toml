@@ -9,3 +9,6 @@ key = "decoder-composition--decoder-algebra--integrate"
 next = "Verify the held investigation, check the exact PR head and integrate the proved decoder equations and ranking after green checks."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "384dd178ec9a"
+waiter_until = 1797784599
