@@ -1,7 +1,7 @@
 ---
 title: "Proving what unsafe Rust takes on trust"
 image: assets/social/blog-2026-12-19-proving-what-unsafe-rust-takes-on-trust.png
-description: "A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable."
+description: "A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says."
 ---
 
 <div class="post-hero" markdown>
@@ -13,7 +13,7 @@ description: "A machine-checked proof that every unchecked access stays in bound
 
 # Proving what unsafe Rust takes on trust
 
-A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable.
+A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.
 {: .post-dek }
 
 19 December 2026 · 18 min read · [Research result](#8-from-unsafe-rust-to-bwt-inversion)

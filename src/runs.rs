@@ -166,6 +166,9 @@ pub struct Runs {
     /// Whether `seq_to_unseq[..in_use]` was injective for the last completed `front*` call,
     /// guaranteeing no two adjacent records share a byte unless the first has width `CAP`.
     injective: bool,
+    /// Research (`split-flatq`): co-designed `LIMIT = 16` split run stream and thick strips.
+    #[cfg(feature = "split-flatq")]
+    pub(crate) split: split16::SplitRuns,
 }
 
 impl Default for Runs {
@@ -182,6 +185,8 @@ impl Default for Runs {
             trusted: false,
             len: 0,
             injective: false,
+            #[cfg(feature = "split-flatq")]
+            split: split16::SplitRuns::default(),
         }
     }
 }
@@ -2250,6 +2255,32 @@ unsafe fn fill_share_avx2(
 #[cfg(feature = "mtf-fold")]
 #[doc(hidden)]
 pub mod fold;
+
+#[cfg(feature = "split-flatq")]
+pub(crate) mod split16;
+
+#[cfg(feature = "split-flatq")]
+impl Runs {
+    /// Materialise `self.split` into standard `CAP = 127` `Runs` records on the rare event that
+    /// `out_tail_tour::try_walk_settle` returns `RetryFromRuns`.
+    #[cfg_attr(
+        any(
+            feature = "ideal-mtf",
+            feature = "ideal-rle1",
+            not(feature = "out-scratch-flat")
+        ),
+        allow(dead_code)
+    )]
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn materialize_split_to_cap127(&mut self) {
+        self.split
+            .materialize_cap127(&mut self.runs, &mut self.counts);
+        self.len = self.split.n;
+        self.trusted = self.len < (1 << 24);
+        self.injective = true;
+    }
+}
 
 #[cfg(test)]
 mod tests;

@@ -155,6 +155,28 @@ pub trait InverseBwt: Default + Send {
         let _ = (r, n, orig_ptr, out, rle_runs, k);
         RunsInvertResult::NotHandled
     }
+
+    /// Research (`split-flatq`): whether this kernel supports the co-designed `SplitMtf + FlatQ16`
+    /// handoff directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn supports_split_flatq(&self) -> bool {
+        false
+    }
+
+    /// Research (`split-flatq`): invert and optionally RLE1-settle directly from `Runs::split`.
+    #[cfg(feature = "split-flatq")]
+    fn invert_and_unrle_split(
+        &mut self,
+        r: &crate::runs::Runs,
+        n: usize,
+        orig_ptr: u32,
+        out: &mut Vec<u8>,
+        rle_runs: &mut Vec<crate::rle::Run>,
+        k: crate::Kernels,
+    ) -> RunsInvertResult {
+        let _ = (r, n, orig_ptr, out, rle_runs, k);
+        RunsInvertResult::NotHandled
+    }
 }
 
 /// Result of [`InverseBwt::invert_and_unrle_runs`].

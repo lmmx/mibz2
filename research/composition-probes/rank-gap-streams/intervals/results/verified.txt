@@ -1,0 +1,8 @@
+13257 small cases, 7 thresholds, 13 fields each. Rust matches Lean.
+2 eligible 19213501 rows / 11695036 groups h 9984301 rows / 2465836 groups whole 2429608 rows / 774078 groups pieces 2586996 rows / 823034 groups
+3 eligible 19213501 rows / 11695036 groups h 7509369 rows / 1228370 groups whole 1624219 rows / 300694 groups pieces 1708007 rows / 318941 groups
+4 eligible 19213501 rows / 11695036 groups h 6501717 rows / 892486 groups whole 1389771 rows / 200600 groups pieces 1446608 rows / 210832 groups
+6 eligible 19213501 rows / 11695036 groups h 4909478 rows / 520574 groups whole 1168074 rows / 126496 groups pieces 1187939 rows / 129180 groups
+8 eligible 19213501 rows / 11695036 groups h 3942501 rows / 369489 groups whole 969888 rows / 89852 groups pieces 975302 rows / 90451 groups
+12 eligible 19213501 rows / 11695036 groups h 1619675 rows / 119305 groups whole 549862 rows / 40466 groups pieces 550212 rows / 40494 groups
+16 eligible 19213501 rows / 11695036 groups h 252864 rows / 15804 groups whole 115504 rows / 7219 groups pieces 115504 rows / 7219 groups

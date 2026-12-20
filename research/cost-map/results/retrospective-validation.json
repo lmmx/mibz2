@@ -183,5 +183,41 @@
     "actual_wall_ratio": null,
     "breakeven": "Added work must cost <= 0.857x baseline price (saving 127.7 ms vs +149.0 ms added CPU on x4)",
     "verdict": "pred C+E 1.0315x vs measured 1.1692x (err -13.8 pp)"
+  },
+  {
+    "id": "composed_overlap_worker_kernel_stack_3772",
+    "name": "Composed 10T overlap: worker_kernel_stack_3772",
+    "scope": "10T par_fused wall (i9)",
+    "mode": "10t_par_fused",
+    "pred_stage_ratio": null,
+    "actual_stage_ratio": null,
+    "pred_wall_ratio": 0.9311846167950129,
+    "actual_wall_ratio": 0.9271177117711771,
+    "breakeven": "alpha=0.1641 (+1.47 ms overlap)",
+    "verdict": "MATCH (naive 100.10 -> adj 101.57 vs i9 101.13 ms, err -0.44 ms)"
+  },
+  {
+    "id": "composed_overlap_stack_plus_split_flatq_3780_control",
+    "name": "Composed 10T overlap: stack_plus_split_flatq_3780_control",
+    "scope": "10T par_fused wall (i9)",
+    "mode": "10t_par_fused",
+    "pred_stage_ratio": null,
+    "actual_stage_ratio": null,
+    "pred_wall_ratio": 0.898156298129813,
+    "actual_wall_ratio": 0.9040520718738541,
+    "breakeven": "alpha=0.1641 (+2.18 ms overlap)",
+    "verdict": "MATCH (naive 95.79 -> adj 97.97 vs i9 98.61 ms, err +0.64 ms)"
+  },
+  {
+    "id": "composed_overlap_stack_plus_split_flatq_retained_rank_3786",
+    "name": "Composed 10T overlap: stack_plus_split_flatq_retained_rank_3786",
+    "scope": "10T par_fused wall (i9)",
+    "mode": "10t_par_fused",
+    "pred_stage_ratio": null,
+    "actual_stage_ratio": null,
+    "pred_wall_ratio": 0.8709443353502018,
+    "actual_wall_ratio": 0.8662816281628163,
+    "breakeven": "alpha=0.1641 (+2.76 ms overlap)",
+    "verdict": "MATCH (naive 92.24 -> adj 95.00 vs i9 94.49 ms, err -0.51 ms)"
   }
 ]

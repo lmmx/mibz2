@@ -1,0 +1,30 @@
+rank	focus	id	history	mechanism	opportunities	unit	ceiling_ms	removed_core_ms	added_core_ms	wall_ms	jcc32_ms	pct	verdict	reason
+1	1	W1	New	Width queues	842369	slices	2.225757897	5.350379560	3.497192045	97.843165493	98.678183792	-0.781760492	STOP	Variable exits still cost 2.07 core-ms. First diagnostic.
+2	2	R1	Related	Clean interiors	1658882	groups	4.195777065	3.630960922	1.956007408	97.917310838	98.580359247	-0.706573118	STOP	Tickets and seams consume the saving. Second diagnostic.
+3		I1	Repeat	Tagged bottom	271490	splits	1.180415932	1.782391580	0.312088037	98.002445226	98.725551973	-0.620242264	STOP	#3472 already did this. The two-ended walk costs only 1.98 ns per node.
+4		R2	Repeat	CRC prefix	11825152	bytes	0.467330007	1.123389440	0.018706302	98.154543314	98.835361659	-0.466006611	STOP	The 11.83 MB of reusable prefix is worth under 0.47 ms even free.
+5	3	W2	Related	Bottom-ordered stores	842369	slices	2.225757897	5.350379560	4.364656521	98.204030716	99.047818278	-0.415823721	STOP	3,478,547 padded rows, ordinal stores and reordering leave 0.42%.
+6	4	S2	New	Guarded rounding	2987967	moves saved	2.047457250	4.921772237	4.879413711	98.596470353	99.109357570	-0.017868792	STOP	The matched 0.127 ns gain per PB6 call barely covers the guard.
+7	5	R4	New	Table tail carry	8404	pairs	0.065693986	0.157918236	0.117096022	98.597109459	99.274370922	-0.017220704	STOP	4,223 extra vectors and 8,404 table updates remain after combining clean tails.
+8	6	R3	New	Deferred reduction	16760	seams	0.027130069	0.065216512	0.050290244	98.607882173	99.288734173	-0.006296592	STOP	16,760 adjacent clean calls have little reduction work to share.
+9	7	H4	New	Last root reuse	0	matches	0.000000000	0.000000000	0.000308024	98.614219638	99.295071638	0.000129939	STOP	Zero full signatures match at either stride.
+10	8	V5	Related	Singleton windows	17561	seeds	0.034002865	0.023122874	0.093113228	98.643207487	99.324101702	0.029525179	STOP	107,501 probes plus recovery. Overwriting every saved anchor from L3 would cost under 0.04 ms.
+11	9	V3	Related	Unit translation	3	pairs	0.000002153	0.000005175	0.084695706	98.649322761	99.330174768	0.035726396	STOP	Only three pairs before anchors. The exact ceiling is 0.000002 ms.
+12	10	I4	New	Biased splice tape	3066782	tests	0.260895974	0.627153783	0.718746286	98.652193981	99.333045981	0.038637968	STOP	One OR replaces the first comparison. New length arithmetic and seal decoding eat the second.
+13		I2	Related	Shared left extent	21092	joins	0.121084954	0.014529490	0.252721779	98.713179492	99.394031492	0.100480561	STOP	Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both.
+14	11	M2	New	Four swaps	36819	packets	0.143291974	0.311308461	0.816775913	98.824365960	99.510648276	0.213229628	STOP	Even deleting four whole moves per packet buys only 0.14 ms.
+15	12	P4	New	Thick checkpoints	47740	tests saved	0.072488416	0.009762781	0.606953890	98.862523001	99.543375001	0.251922922	STOP	755,015 captures buy 506 jumps. Even a miss per avoided test buys under 0.08 ms.
+16	13	H3	New	Signed literals	390056	words	0.132730712	0.079766053	0.774158180	98.902958625	99.583810625	0.292926822	STOP	The four removed logical operations per word cannot fund per-literal rebasing.
+17	14	M1	New	Thin bitmap interior	8223784	moves	0.699610254	0.420438855	1.269062013	98.967118734	99.653130267	0.357988629	STOP	The saved branch is usually predictable. The mask costs 1.75 ns per tested word.
+18	15	V4	Related	ASCII pairs	9602844	pairs	4.154574428	9.986957760	11.254234565	99.141278651	99.460234486	0.534596165	STOP	0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies.
+19	16	V2	New	Epoch colouring	-6148	misses saved	0.000000000	0.000000000	2.397513190	99.611456987	100.292340139	1.011382321	STOP	6,148 additional model misses before reindexing and 6,167 cuts.
+20	17	S1	Related	LONG bit	1708133	LONGs	0.727637328	0.000000000	3.213202499	99.950783739	98.860467648	1.355477923	STOP	Default dispatch slowed. Aligned improves but cannot remove the short width loads.
+21	18	H2	Related	Certified near pair	1710112	pairs	3.327702060	3.999641899	7.279785649	99.978631300	100.662962274	1.383716849	STOP	One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move.
+22		I3	Related	Double contact	816102	contacts	3.829522070	4.806792118	8.107610726	99.987232041	100.710338788	1.392438464	STOP	Ordinal recovery and byte search cost more than two saved terminal walks.
+23	19	P2	New	Singleton tape	10851747	units	3.922961303	9.430195440	12.925483290	100.068131245	101.169688978	1.474474614	STOP	0.444 ns of exception processing per thin record consumes the scalar-store saving.
+24	20	H1	New	Crossover roots	188665	seams	0.335611050	0.537838222	4.783461122	100.380270626	101.564219225	1.791000758	STOP	6,688 new roots cost more than the last three symbols at every boundary.
+25	21	W4	New	Implicit byte ramps	2235	rows	0.000306391	0.000736517	4.461817843	100.469901332	101.150748893	1.881891121	STOP	609 records qualify. Endpoint tracking still touches all 14.39M records.
+26		P1	Repeat	Producer rank	13975125	records	2.051157492	4.930667049	9.898053208	100.680524142	101.544206728	2.095473994	STOP	Both the extra write and base-plus-offset calculation lost in both builds.
+27	22	S3	New	Page output bound	115382	pages	0.289612905	0.696184867	6.679826626	101.103286472	102.760414549	2.524177766	STOP	26.57M shadow lookups to replace checks at 1.70M PB6 calls.
+28	23	V1	New	Successor mailbox	5664501	crossings	8.907314532	2.504946712	11.881196140	102.514611262	103.942509662	3.955337115	STOP	The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes.
+29	24	P3	New	Bucket carries	2147965	carries	4.225828295	0.318810972	14.289017021	104.425697217	105.093489342	5.893281202	STOP	2,688,990 wire slices replace 842,369. The additional cuts dominate.
