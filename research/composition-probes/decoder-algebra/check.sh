@@ -6,12 +6,29 @@ cd "$here/../../lean-bwt"
 lake build >&2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-export LEAN_PATH="$tmp${LEAN_PATH:+:$LEAN_PATH}"
-for f in Decoder Laws Program Stream; do
-  lake env lean -DwarningAsError=true -R "$here" -o "$tmp/$f.olean" "$here/$f.lean" >&2
+export LEAN_PATH="$tmp:$(lake env printenv LEAN_PATH)"
+
+# Prefer the local proof library. Before the sibling PR lands, import its
+# exact tree into a temporary module root, without changing the checkout.
+pin=311fc159ba95b5a3639de98bd0ca64917fc31672
+obs=LeanBwt/Observability
+if [[ ! -d $obs ]]; then
+  if ! git cat-file -e "$pin^{commit}" 2>/dev/null; then
+    git fetch --no-tags --no-write-fetch-head origin "$pin" >&2
+  fi
+  mkdir -p "$tmp/$obs"
+  ln -s "$PWD"/.lake/build/lib/lean/LeanBwt/*.* "$tmp/LeanBwt/"
+  git -C ../.. archive "$pin:research/lean-bwt/$obs" | tar -x -C "$tmp/$obs"
+  for f in Basic ChaseSpelling FrontRigidity InductionWiring Pass1Induction WiringChase; do
+    lean -DwarningAsError=true -R "$tmp" -o "$tmp/$obs/$f.olean" "$tmp/$obs/$f.lean" >&2
+  done
+fi
+for f in Decoder Laws GraphView Program Stream Audit Refinements; do
+  lean -DwarningAsError=true -R "$here" -o "$tmp/$f.olean" "$here/$f.lean" >&2
 done
-lake env lean -DwarningAsError=true --run "$here/Export.lean" "$@" > "$tmp/export"
-for name in edges Decoder.correct Decoder.stream_split; do
+lean -DwarningAsError=true --run "$here/Export.lean" "$@" > "$tmp/export"
+if grep -Fq sorryAx "$tmp/export"; then exit 1; fi
+for name in edges Decoder.correct Decoder.stream_split Decoder.payload; do
   grep -Fx "'$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/export" >&2
 done
-grep -v 'depends on axioms:' "$tmp/export"
+grep -v -E 'depends on axioms:|does not depend on any axioms' "$tmp/export"

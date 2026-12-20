@@ -130,3 +130,28 @@ Read the new big-leaps journal at 683681f10. Its L06 uses per-lane CRCs,
 which a serial fold cannot express. Read backward-observability at 58ec931e9.
 It has a census and proof plan, no importable Lean module at this pin. Keep
 the distinction between induction-only and joint wiring observations.
+
+## 4c. Observability integration
+
+The parallel checkpoint 311fc159ba95b5a3639de98bd0ca64917fc31672 published
+six modules, imported and checked without changing their tree. check.sh
+prefers landed local sources and otherwise compiles that exact pin in
+scratch. Audit.payload closes the valid-payload theorem. The adapters in
+GraphView.lean and Refinements.lean link the real inverse IET permutation,
+tour, bounded initial suffix, packet counts and settlement to those laws.
+Rigidity at B1/B2 and the dropped-zero witness at B3 restrict rewriting.
+The induction-only domain fold cannot erase the queues required by Wiring.
+B4 band membership preservation needs a producer of coherent bands.
+B6 code merging needs the existing concatenated dictionary word. B7's
+fresh-state collision fails with a pending count. No unproved substitution.
+
+B5 renumbering now participates in saturation as a buffered loss control.
+Five local laws, 28 ground equalities, 18 enodes in 13 classes, 16 full
+programs, unchanged best. An arbitrary permutation is legal. The exported
+instance reverses row labels. Its price models a generic materialized
+conjugation, not an optimized reverse loop. The #6cad4b61 B3-fuse proposal
+belongs to the parallel investigation. A domain-only observation is
+insufficient to admit its entire joint constructor here.
+
+Correction to §4: the method reading the counters is Pass::piece, using
+the First struct. StripState::push_strip also sees the same-byte thin count.

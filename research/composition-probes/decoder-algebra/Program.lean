@@ -1,11 +1,11 @@
-import Laws
+import GraphView
 namespace Decoder
 open LeanBwt RankGaps
 inductive Producer where
   | capped | split16 | ranks | cappedRanks
   deriving Repr, DecidableEq
 inductive Consumer where
-  | buffered | fused | streamed
+  | buffered | fused | streamed | permuted
   deriving Repr, DecidableEq
 
 -- The constructor interface exports BOTH labelled lists to any continuation.
@@ -68,7 +68,7 @@ theorem abstract_pass (d : Producer) (b : Block) :
 
 def sink (c : Consumer) (s : State) (p r k n : ℕ) (crc : UInt32) : Result :=
   match c with
-  | .buffered => consume crc (read s p r k n)
+  | .buffered | .permuted => consume crc (read s p r k n)
   | .fused => finish crc (tiled s p r k n).2
   | .streamed => finish crc
       (inlineChase s p ((initial s p r).foldl limited (n,{})) k).2
@@ -76,9 +76,31 @@ def sink (c : Consumer) (s : State) (p r k n : ℕ) (crc : UInt32) : Result :=
 theorem sink_eq (c : Consumer) (s : State) (p r k n : ℕ) (crc : UInt32) :
     sink c s p r k n crc = consume crc (read s p r k n) := by
   cases c with
-  | buffered => rfl
+  | buffered | permuted => rfl
   | fused => exact (par_fused ..).symm
   | streamed => simp only [sink, par_fused, tiled, inline_eq]
+
+-- A separate representation choice with a well-formedness guard.
+-- Renumbering is a loss control. The graph still has every original row.
+def checkedSink (c : Consumer) (s : State) (wf : s.WellFormed)
+    (hw : ∀ a ∈ s.top, 0 < (s.word a).length) (p : Fin s.totalWidth)
+    (r n : ℕ) (crc : UInt32) : Result :=
+  if c = .permuted then
+    consume crc (Observability.orbitOutput
+      (Observability.conjGraph Fin.revPerm (graph s wf p r)) n)
+  else sink c s p.val r (readoutTourLength s wf hw p.val p.isLt r n) n crc
+
+theorem checkedSink_eq (c : Consumer) (s : State) (wf : s.WellFormed)
+    (hw : ∀ a ∈ s.top, 0 < (s.word a).length) (p : Fin s.totalWidth)
+    (r n : ℕ) (crc : UInt32) (hr : r ≤ (s.wordAt p.val).length) :
+    checkedSink c s wf hw p r n crc =
+    consume crc (read s p.val r (readoutTourLength s wf hw p.val p.isLt r n) n) := by
+  unfold checkedSink
+  split
+  · rw [renumber, tourReadout_eq_take_tourLength _ wf hw p.isLt hr]
+    unfold read initial
+    rw [spell_chase]
+  · exact sink_eq ..
 
 noncomputable section
 -- Lift both interfaces back into the checked decoder, including errors.
@@ -93,8 +115,7 @@ def runRoute (c : Consumer) (target : ℕ) (b : Block) (xs : List ℕ) : Result 
       let p := startRow (lf xs.get) s.totalWidth q h
       let r := startOffset (lf xs.get) s.totalWidth q h
       let hp := (startRow_spec hs.1 q h).1
-      sink c s p.val r (readoutTourLength s hs.1.wf hs.2 p.val hp r xs.length)
-        xs.length b.expected
+      checkedSink c s hs.1.wf hs.2 ⟨p.val,hp⟩ r xs.length b.expected
     else consume b.expected (walk xs.get q)
   else .error .primary
 
@@ -102,8 +123,13 @@ theorem runRoute_eq (c : Consumer) (t : ℕ) (b : Block) (xs : List ℕ) :
     runRoute c t b xs = downstream true t b xs := by
   unfold runRoute downstream
   split
-  · simp only [route, ↓reduceIte, sink_eq]
-    split <;> rfl
+  · simp only [route, ↓reduceIte]
+    split
+    · rename_i h
+      apply checkedSink_eq
+      exact (startRow_spec (elimToWidth_represents t (WordIET.ofColumn_represents xs.get)
+        (fun _ => WordIET.ofColumn_word_pos xs.get)).1 _ h).2.1.le
+    · rfl
   · rfl
 
 def program (d : Producer) (c : Consumer) (o : Bool) (t : ℕ) (b : Block) : Result :=
@@ -127,6 +153,7 @@ structure Work where
   spelled : ℕ
   cap127 : ℕ
   strips : ℕ
+  width : ℕ
 
 def work {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
     (h : ∃ k : ℕ, ((lf L).symm^[k] q).val < (induce L t).1.totalWidth) : Work :=
@@ -138,7 +165,7 @@ def work {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
   let hp := (startRow_spec hs.1 q h).1
   let a := count 16 q.val (List.ofFn L)
   ⟨(induce L t).2.steps, readoutTourLength s hs.1.wf hs.2 p.val hp r n,
-    spelledLength s p.val r n, a.cap127, a.strips⟩
+    spelledLength s p.val r n, a.cap127, a.strips, s.totalWidth⟩
 
 theorem work_spelled {n : ℕ} (L : Fin n → ℕ) (t : ℕ) (q : Fin n)
     (h : ∃ k : ℕ, ((lf L).symm^[k] q).val < (induce L t).1.totalWidth) :
@@ -156,12 +183,14 @@ structure Traffic where
   stripPasses : ℕ
   rowCodes : ℕ
   stagedBytes : ℕ
+  conjugated : ℕ
   deriving DecidableEq, Repr
 
 def traffic (w : Work) (d : Producer) (c : Consumer) : Traffic :=
   ⟨w.steps, w.tour, w.spelled, if d == .capped || d == .cappedRanks then w.cap127 else 0,
    (match d with | .capped => w.strips | .split16 => 2*w.strips | _ => 0),
-   if c == .streamed then 0 else w.tour, if c == .buffered then w.spelled else 0⟩
+   if c == .streamed then 0 else w.tour, if c == .buffered || c == .permuted then w.spelled else 0,
+   if c == .permuted then w.width else 0⟩
 
 theorem cost_split (w : Work) (c : Consumer) :
     traffic w .capped c = {traffic w .split16 c with cappedRecords := w.cap127, stripPasses := w.strips} := rfl
@@ -171,6 +200,8 @@ theorem cost_splitAfterRank (w : Work) (c : Consumer) :
     traffic w .cappedRanks c = {traffic w .ranks c with cappedRecords := w.cap127} := rfl
 theorem cost_rank (w : Work) (c : Consumer) :
     traffic w .split16 c = {traffic w .ranks c with stripPasses := 2*w.strips} := rfl
+theorem cost_permute (w : Work) (d : Producer) :
+    traffic w d .permuted = {traffic w d .buffered with conjugated := w.width} := rfl
 theorem cost_fused (w : Work) (d : Producer) :
     traffic w d .buffered = {traffic w d .fused with stagedBytes := w.spelled} := rfl
 theorem cost_stream (w : Work) (d : Producer) :

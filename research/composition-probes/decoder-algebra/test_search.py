@@ -17,10 +17,10 @@ class SearchTests(unittest.TestCase):
         cls.result = extract(cls.g, cls.p, cls.cal)
 
     def test_complete_and_bidirectional(self):
-        self.assertEqual(12, len(self.g.counts))
+        self.assertEqual(16, len(self.g.counts))
         for seed in self.g.counts:
             members, stats = discover(self.g, seed)
-            self.assertEqual(20, stats["ground_equations"])
+            self.assertEqual(28, stats["ground_equations"])
             self.assertEqual(members, set(self.g.counts))
             for dst, path in self.g.saturate(seed).items():
                 x = seed
@@ -38,10 +38,10 @@ class SearchTests(unittest.TestCase):
             Ground(self.export.replace(",2668970,", ",0,", 1))
 
     def test_law_ablation(self):
-        self.assertEqual(4, len(self.g.saturate("cap/buffer", {"par_fused"})))
-        self.assertEqual(6, len(self.g.saturate("cap/buffer", {"retained", "retainedAtPass1"})))
-        self.assertEqual(8, len(self.g.saturate("cap/buffer", {"inline_eq"})))
-        self.assertEqual(6, len(self.g.saturate("cap/buffer", {"splitMTF", "splitAfterRank"})))
+        self.assertEqual(8, len(self.g.saturate("cap/buffer", {"par_fused"})))
+        self.assertEqual(8, len(self.g.saturate("cap/buffer", {"retained", "retainedAtPass1"})))
+        self.assertEqual(12, len(self.g.saturate("cap/buffer", {"inline_eq"})))
+        self.assertEqual(8, len(self.g.saturate("cap/buffer", {"splitMTF", "splitAfterRank"})))
 
     def test_paid_ranking(self):
         r = self.result

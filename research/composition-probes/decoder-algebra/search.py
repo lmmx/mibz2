@@ -17,10 +17,11 @@ class Counts:
     strip_passes: int
     codes: int
     staged: int
+    conjugated: int
 
 
 def checked_edges(w):
-    args = [str(w[k]) for k in ("steps", "tour_len", "spelled_len", "cap127", "strips")]
+    args = [str(w[k]) for k in ("steps", "tour_len", "spelled_len", "cap127", "strips", "m")]
     return subprocess.check_output([HERE / "check.sh", *args], text=True)
 
 
@@ -97,6 +98,8 @@ class Prices:
                 v["pass1"] += 4 * self.w["strips"] * (self.full - self.index_build) / 1e6
         if x.staged:
             v["spell_settle"] += x.staged * self.unfuse / self.w["spelled_len"]
+        if x.conjugated:
+            v["wiring"] += 4 * x.conjugated * self.ns("conjugate_row_4b_l3") / 1e6
         if not x.codes:
             # One u16 write + read gone per row. Use the L1/L2 read price
             # as a bandwidth proxy for both. The words still have to be read.

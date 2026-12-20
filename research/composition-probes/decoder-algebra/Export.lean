@@ -1,4 +1,4 @@
-import Stream
+import Refinements
 
 open Decoder
 
@@ -33,12 +33,14 @@ def atConsumer (c : Consumer) : List Edge :=
     fun w a => {a with cappedRecords := w.cap127}, fun w => cost_splitAfterRank w c⟩]
 
 def atProducer (d : Producer) : List Edge :=
-  [⟨"par_fused", (d,.buffered), (d,.fused), viaSpec _ _,
+  [⟨"renumber", (d,.permuted), (d,.buffered), viaSpec _ _,
+    fun w a => {a with conjugated := w.width}, fun w => cost_permute w d⟩,
+   ⟨"par_fused", (d,.buffered), (d,.fused), viaSpec _ _,
     fun w a => {a with stagedBytes := w.spelled}, fun w => cost_fused w d⟩,
    ⟨"inline_eq", (d,.fused), (d,.streamed), viaSpec _ _,
     fun w a => {a with rowCodes := w.tour}, fun w => cost_stream w d⟩]
 
-def edges := [.buffered, .fused, .streamed].flatMap atConsumer ++
+def edges := [.buffered, .fused, .streamed, .permuted].flatMap atConsumer ++
   [.capped, .split16, .ranks, .cappedRanks].flatMap atProducer
 
 def tag (a : Term) : String :=
@@ -50,6 +52,7 @@ def tag (a : Term) : String :=
   let c := match a.2 with
     | .buffered => "buffer"
     | .fused => "tile"
+    | .permuted => "permute"
     | .streamed => "inline"
   p ++ "/" ++ c
 
@@ -65,6 +68,7 @@ def syntaxOf (a : Term) : String :=
   let back := match a.2 with
     | .buffered => "chase.spell.settle"
     | .fused => "chase.tiledSettle"
+    | .permuted => "renumberRead"
     | .streamed => "inlineSettle"
   String.intercalate "." ["symbols", front, orders, "induce", "wire", back,
     "checkCRC", "orCheckedWalk"]
@@ -72,25 +76,37 @@ def syntaxOf (a : Term) : String :=
 def render (w : Work) (a : Term) : String :=
   let x := traffic w a.1 a.2
   String.intercalate "," [tag a, syntaxOf a, toString x.steps, toString x.visits, toString x.bytes,
-    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes]
+    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes, toString x.conjugated]
 
 def main (args : List String) : IO Unit := do
-  let [steps, tour, emitted, cap, strips] := args.filterMap String.toNat?
-    | throw (IO.userError "expected steps tour spelled cap127 strips")
-  let w : Work := ⟨steps, tour, emitted, cap, strips⟩
+  let [steps, tour, emitted, cap, strips, width] := args.filterMap String.toNat?
+    | throw (IO.userError "expected steps tour spelled cap127 strips width")
+  let w : Work := ⟨steps, tour, emitted, cap, strips, width⟩
   for e in edges do
     IO.println (e.name ++ " " ++ render w e.src ++ " " ++ render w e.dst)
 
 -- Check finite coverage independently of the external extractor. There's
 -- a path of length at most four from the specification to each member.
 def grow (xs : List Term) := (xs ++ edges.filterMap fun e =>
-  if xs.contains e.src then some e.dst else none).eraseDups
+  if xs.contains e.src then some e.dst else if xs.contains e.dst then some e.src else none).eraseDups
 
 def closure := grow (grow (grow (grow [(.capped, .buffered)])))
 
 theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
   cases d <;> cases c <;> decide
 
+#print axioms Decoder.renumber
+#print axioms Decoder.packet_charge
+#print axioms Decoder.domain_fold
+#print axioms Decoder.view_sink
+#print axioms Decoder.coalesce
+#print axioms Decoder.tape_read
+#print axioms Decoder.mergeCodes
+#print axioms LeanBwt.Observability.mtf_list_rigid
+#print axioms LeanBwt.Observability.bwt_pair_injective
+#print axioms LeanBwt.Observability.dropped_zero_gaps_not_sound
+#print axioms LeanBwt.Observability.preRLE1_strictly_finer_than_postRLE1
+#print axioms Decoder.payload
 #print axioms exhaustive
 #print axioms Decoder.stream_split
 #print axioms edges
