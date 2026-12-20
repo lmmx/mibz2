@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-worker-stack-split-flatq-i9/20261220T065516Z-6efb039ecb2e",
+ "ended_at": "2026-12-20T06:58:57Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-worker-stack-split-flatq-i9-20261220T065506Z.log",
+ "outcome": "passed",
+ "pin": "6efb039ecb2ed8d5ecc57b51a078aac3f16a36de",
+ "recipe": "bench-worker-stack-split-flatq-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T06:55:16Z"
+}
