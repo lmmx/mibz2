@@ -804,3 +804,31 @@ split worker, with a 1,200-second budget for this investigation.
 Require verified grid, bytes and malformed behaviour. KEEP only
 for a paired ratio ≤0.99 default and <1 aligned. Report CPU and peak
 memory, including any ticket storage. No adoption from this gate.
+
+### C.12 — Bound the real width queues and exercise recovery
+
+[Opt-in source](https://github.com/lmmx/mibz2/compare/6efb039ecb2ed8d5ecc57b51a078aac3f16a36de...31914c851b187893b5a5c183fd20013fd87c66d1)
+on the exact split worker. Keep three reusable vectors of 16-byte
+tickets. The largest observed class has 4,157 tickets in one block.
+Set a cap of 8,192 per class, or 384 KiB of logical payload per worker
+before credit for retired bands. The cap is a new guard on the port.
+Default features stay unchanged. A failed flat tape cancels the
+ticket mode. An overfull class or late code-width refusal discards
+the whole attempt before the chase and retries from SplitRuns.
+
+The new module forbids unsafe code. Test source and destination guards,
+repeated fences, 1–257 and 65,537 row widths, all three capacity
+limits, every 8–20 bit packing frontier and reuse. Each of four
+mutations failed its targeted assertion before the altered result
+could reach a walk. The composite Rust 1.99.1 suite passed **323**
+with eight ignored. The two separately enabled Wikidata tests
+confirmed 932 accepted programs and direct agreement with libbz2
+over all 838,800,784 bytes. Every eligible block also passed a forced
+capacity refusal and a normal reuse with the same scratch.
+All 24 whole-file comparisons, 324 damaged streams including the
+11,605,780 bytes delivered before error, and 1,165 targeted damaged
+Open members matched the control. No Miri claim on stable 1.99.1.
+
+The scope of the independent review includes the unchanged unsafe
+consumer and the exact four-arm grid. Keep the experimental feature
+off the production branch. No physical result at this checkpoint.
