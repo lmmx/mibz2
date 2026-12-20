@@ -420,3 +420,645 @@ has SHA-256 `b96652b40291c688a56ccb4740d5f84c23775487fe99e980133d4c12403dabec`.
 registration. The pinned scorer verified the complete grid, 64
 measured samples and the common reference digest. No adoption or
 general-corpus claim follows from this comparative-development gate.
+
+## C. Which producer facts should cross a stage boundary?
+
+The next screen covers 24 pairings. The [frozen protocol](../../research/composition-probes/carried-facts/README.md)
+uses Rust 1.99.1 and #3780 as the common source control. Keep the 101.13 ms
+physical #3772 result distinct from the 95.79 ms conditional combined control.
+No gain from A1 is banked. Census the complete Open population, reserve the
+last 116 blocks for timing, then take at most two mechanisms from the frozen
+ranking into implementation. A zero-cost ceiling and a paid forecast answer
+different questions. Both include all unaffected full-decode work.
+
+### C.1. Exclusion pass
+
+[Grouped review](../../research/composition-probes/carried-facts/sources/stops.tsv)
+covers 228/228 data lines, including all 176 plain STOPs. A new price alone
+does not put a mechanism on the new list. Require at least fifteen designs
+where a search for the operation and its alternatives found no equivalent
+pairing. For example, the old compressed queue changed the drain into a
+decoder (line 32). Any alternative run encoding has to pay to recover the
+forward vector stream. Recycled output already removes the second clear
+(line 56). Keep that saving at zero. The earlier all-pairs MTF table
+(line 175) suffered a 31.7 KiB footprint. A bounded tag can pay only on
+the subset that its producer can actually certify.
+
+### C.2. Proposed handoffs before counting
+
+[Twenty-four mechanisms](../../research/composition-probes/carried-facts/designs.md)
+span root-table construction, selector transitions, register shuffles,
+thin queues, live interval exchange, destination placement, visiting order,
+spelling and CRC. No contender has been built. Each entry specifies a
+concrete intermediate, its consumer and an expense that can rule it out.
+
+One change to the pricing premise matters. On the split source,
+`src/open.rs` selects `flatq::wire_fwd_flatq_u16_avx2` rather than the
+ordinary queue's `wire_fwd_edges`. Its `fill_fwd_u16_avx2` still
+dispatches 1–3, 4–7 and ≥8, after testing the epoch. W1 moves these
+choices into seal tickets and pays for that classification. W2 instead
+pays for delivery in increasing destination order with guarded tail
+stores. Neither may inherit the old 42% BadSpec share without checking
+the actual stream. Keep the conservative wiring assumption in B as
+the original prediction and revisit its sensitivity separately.
+
+Sources checked include the 24 prompts under the eight stage pages,
+the 228 exclusions above, the November and December journals, the
+atlas receipts and 76 operation-name searches through `frontier.py evidence`.
+An absence in a search is not proof of priority. Use an explicit comparison
+with the nearest mechanism for each entry.
+
+### C.3. Event counts
+
+The [Lean definitions](../../research/lean-bwt/LeanBwt/CarriedFacts.lean)
+and [independent Rust counters](../../research/composition-probes/carried-facts/count.rs)
+agree on **25,628 fields in 3,444 synthetic traces**. These exercise the
+actual 65,536-row cut, complete and partial colour epochs, the 8,191-byte
+long-length escape, four RUNA digits versus a thick run, a pair truncated
+at a selector boundary and a quartet at the carry seam. The full Lean
+build passes with 1,859 jobs and no dependency on `sorryAx` among 1,246
+project declarations. This checks eligibility arithmetic. It does not
+validate a decoder or license an unchecked read. The next gate is to
+check the event extraction on small compressed blocks, then reconcile
+the same observers with the cost map.
+
+### C.4. Full census before prices
+
+[Reproduction](../../research/composition-probes/carried-facts/README.md#reproduce-the-census)
+and [431 rows](../../research/composition-probes/carried-facts/results/counts.tsv).
+After adding actual copy guards and the old counter audit, Lean and Rust
+agree on **55,819 integer fields in 6,377 traces**, including 11 compressed
+members, nine admitted. Lean builds with 1,249 project declarations and
+zero dependencies on `sorryAx`. Rust 1.99.1, locked release, split stack.
+For Wikidata all 209,700,196 bytes match libbz2 and all worker CRCs pass.
+On all 233 Open blocks the packed edges, primary orbit, codes in anchored
+pages, raw lengths, terminal nodes, step counts, puts and band counts
+reconcile. Both terminal tags meet on 816,102 contacts covering 26,567,581
+rows, including seven primary insertions.
+
+A reproducible census discrepancy affects the denominator. The historical
+unfused evacuation counter missed the inner checked tail after the first
+LONG that broke the space bound. Replaying those tails accounts exactly
+for the 341 missing calls in 30 blocks. Use **1,708,133** actual long
+visits, verified independently by band multiplicity and the original
+16/16 parameter sweep. Of those, 1,702,172 use PB6. Their original
+9,035,204 load/store pairs could become 6,047,237 pairs with 23,618,416
+extra padding bytes relative to exact length and no output-limit conflict.
+This does not price the source guard or copy loop yet.
+
+Other counts already distinguish superficially similar ideas. There are
+1,710,112 eligible near pairs in complete Huffman entries and 8,223,784
+moves in certified thin interiors. By contrast, the in-band forward
+translation has just **three** non-overlapping pairs before anchor
+exclusions. A one-way mailbox would serve 5,664,501 crossings. The
+specific xor mapping increases canonical-order L2 model misses by 6,148.
+Do not extrapolate that simulation to all relabellings or to a real cache.
+
+### C.5. First novelty audit
+
+**Superseded on novelty by C.13.** Preserve this record as the
+pre-ranking assessment.
+
+[Per-design comparisons and all 24 stage prompts](../../research/composition-probes/carried-facts/sources/precedents.md)
+include the floor assumptions, inversions, residuals and conditions on
+the Lean results. The history search examined 20,325 versions of source,
+research, notes and tables reachable at the two pins. After comparison
+with the journals, atlas and frontier exclusions, I found no match for
+**17** of the joint operations. Six are related, which I exclude from
+that count. I1 is a repeat. In particular, the old [a6 study](https://github.com/lmmx/mibz2/blob/32e013d9412914ed08934c1080d363468c0415e3/research/composition-probes/terminal-pop/README.md)
+already uses the exact destination tag and residual formula. Its local
+reduction improvement failed to transfer to the reader. Retain the
+price as a check on I3's incremental two-sided handoff.
+
+### C.6. Price protocol
+
+[Calibration plan](../../research/composition-probes/carried-facts/prices.md),
+before timing. Fit missing local units on the first 117 Open blocks
+only. Normalise by dependent loads against the i9 prices and use
+matched differences for capture, address formation, word type dispatch
+and vector copying. The remaining 116 blocks contribute opportunity
+counts but no microkernel times. The registration of A1 has a green
+recipe validator and an independent FIT TO RUN review. Its Rust job
+hit the intermittent Guard allocation assertion and is being retried
+on the unchanged head. No queue request yet.
+
+### C.7. Training prices and current wire decomposition
+
+[Primitive times](../../research/composition-probes/carried-facts/results/units.json)
+come from 11 rotated single-CPU rounds per build, rustc 1.99.1.
+At the L1-dependency exchange rate the wider record alone cost
++0.120/+0.167 ns per record and its consumer address calculation
++0.179/+0.162. The sign holds across both alignments. Testing a word
+type bit without the copy was mixed, +0.119/−0.041 ns per code.
+Forward rounded copies saved 0.127/0.365 ns per call before the
+required guard. Both won just six of eleven rounds. The first copy
+fixture had an 8,192-byte maximum and stopped on an 8,693-byte word.
+I raised its bound to the original flat tape size and repeated both
+full builds before using any measurement.
+
+The pinned flat wire has no fitted i9 row/band split. On 117 training
+blocks its actual unchanged control took 0.205 ns per row plus 14.01 ns
+per clipped interval in the default build, 0.203 + 13.97 aligned. The
+through-origin fits have centred R² 0.929 and 0.913. Use the **shares**
+(68.47%/68.59% per-interval work) inside the existing #3772 budget.
+Measure the cost of remaining variable-length exits on their own before
+pricing W1/W2. Keep a sensitivity at the old atlas row price.
+
+### C.8. Frozen ranking before building either challenger
+
+Rust 1.99.1. Anchor at #3772's **101.13 ms**, then apply the conditional
+−5.34 ms for the split worker. Control **95.79 / 96.79 ms**. Conversion
+uses [plan.py](../../research/cost-map/plan.py) in `10t_par_fused`,
+0.416 ms wall per single-copy core-ms. [Reproducible pricing](../../research/composition-probes/carried-facts/price.py)
+and the [operation ledger](../../research/composition-probes/carried-facts/results/priced.json)
+separate every credited and charged cost. Counts cover the full 233.
+Times are conditional forecasts, excluding any A1 benefit.
+
+Free Δ is an optimistic **model ceiling on wall saving** if the
+opportunity were perfectly exploited and the replacement free. The
+two price columns inside the slash are the smaller paid-case removal
+where applicable and the new expense, in core-ms on one copy. Rank
+uses the unrounded paid default wall. Full x4 wall forecasts include
+the other routes, the producer and all remaining work. Precision here
+is for reproduction. No sub-millisecond confidence interval is implied.
+
+
+| Rank | Design | Events, x1 | Free Δ ms | Removed / added, x1 core-ms | Default ms | jcc32 ms | Screen and binding cost |
+|---:|---|---:|---:|---:|---:|---:|---|
+| 1 | **W1** Width queues | 842,369 slices | 2.226 | 5.350 / 3.497 | 95.019 | 96.173 | STOP · 0.805% paid. The variable exits alone cost 2.07 core-ms. First diagnostic. |
+| 2 | **R1** Clean interiors | 1,658,882 groups | 4.196 | 3.631 / 1.956 | 95.093 | 96.075 | STOP · 0.727% paid even with ideal alignment. Tickets and seams consume the rest. Second diagnostic. |
+| 3 | **I1** Tagged bottom | 271,490 splits | 1.180 | 1.782 / 0.312 | 95.178 | 96.221 | STOP · #3472 already did this. The two-ended walk costs only 1.98 ns per node. |
+| 4 | **R2** CRC prefix | 11,825,152 bytes | 0.467 | 1.123 / 0.019 | 95.330 | 96.330 | STOP · The 11.83 MB of reusable prefix is worth under 0.47 ms even free. |
+| 5 | **W2** Bottom-ordered stores | 842,369 slices | 2.226 | 5.350 / 4.365 | 95.380 | 96.543 | STOP · 3,478,547 padded rows, ordinal stores and reordering leave 0.43%. |
+| 6 | **S2** Guarded rounding | 2,987,967 moves saved | 2.047 | 4.922 / 4.879 | 95.772 | 96.604 | STOP · The matched 0.127 ns gain per PB6 call barely covers the guard. |
+| 7 | **R3** Deferred reduction | 16,760 seams | 0.027 | 0.065 / 0.050 | 95.784 | 96.784 | STOP · 16,760 adjacent clean calls have little reduction work to share. |
+| 8 | **H4** Last root reuse | 0 matches | 0.000 | 0.000 / 0.000 | 95.790 | 96.790 | STOP · Zero full signatures match at either stride. |
+| 9 | **V3** Unit translation | 3 pairs | <0.001 | 0.000 / 0.085 | 95.825 | 96.825 | STOP · Only three pairs before anchors. The exact ceiling is 0.000002 ms. |
+| 10 | **I2** Shared left extent | 21,092 joins | 0.121 | 0.015 / 0.253 | 95.889 | 96.889 | STOP · Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both. |
+| 11 | **M2** Four swaps | 36,819 packets | 0.143 | 0.311 / 0.817 | 96.000 | 97.006 | STOP · Even deleting four whole moves per packet buys only 0.14 ms. |
+| 12 | **H3** Signed literals | 390,056 words | 0.133 | 0.080 / 0.774 | 96.079 | 97.079 | STOP · The four removed logical operations per word cannot fund per-literal rebasing. |
+| 13 | **M1** Thin bitmap interior | 8,223,784 moves | 0.700 | 0.420 / 1.269 | 96.143 | 97.148 | STOP · The saved branch is usually predictable. The mask costs 1.75 ns per tested word. |
+| 14 | **V4** ASCII pairs | 9,602,844 pairs | 4.155 | 9.987 / 11.254 | 96.317 | 96.955 | STOP · 0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies. |
+| 15 | **V2** Epoch colouring | -6,148 misses saved | 0.000 | 0.000 / 2.398 | 96.787 | 97.787 | STOP · 6,148 additional model misses before reindexing and 6,167 cuts. |
+| 16 | **S1** LONG bit | 1,708,133 LONGs | 0.728 | 0.000 / 3.213 | 97.127 | 96.356 | STOP · Default dispatch slowed. Aligned improves but cannot remove the short width loads. |
+| 17 | **H2** Certified near pair | 1,710,112 pairs | 3.328 | 4.000 / 7.280 | 97.155 | 98.158 | STOP · One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move. |
+| 18 | **I3** Double contact | 816,102 contacts | 3.830 | 4.807 / 8.108 | 97.163 | 98.205 | STOP · Ordinal recovery and byte search cost more than two saved terminal walks. |
+| 19 | **P2** Singleton tape | 10,851,747 units | 3.923 | 9.430 / 12.925 | 97.244 | 98.665 | STOP · 0.444 ns of exception processing per thin record consumes the scalar-store saving. |
+| 20 | **H1** Crossover roots | 188,665 seams | 0.336 | 0.538 / 4.783 | 97.556 | 99.059 | STOP · 6,688 new roots cost more than the last three symbols at every boundary. |
+| 21 | **P1** Producer rank | 13,975,125 records | 2.051 | 4.931 / 9.898 | 97.856 | 99.039 | STOP · Both the extra write and base-plus-offset calculation lost in both builds. |
+| 22 | **S3** Page output bound | 115,382 pages | 0.290 | 0.696 / 6.680 | 98.279 | 100.255 | STOP · 26.57M shadow lookups to replace checks at 1.70M PB6 calls. |
+| 23 | **V1** Successor mailbox | 5,664,501 crossings | 8.907 | 2.505 / 11.881 | 99.691 | 101.438 | STOP · The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes. |
+| 24 | **P3** Bucket carries | 2,147,965 carries | 4.226 | 0.319 / 14.289 | 101.602 | 102.589 | STOP · 2,688,990 wire slices replace 842,369. The additional cuts dominate. |
+
+The [audited novelty classifications](../../research/composition-probes/carried-facts/sources/precedents.md)
+are independent of these ranks. No entry clears all three paper
+thresholds. W1 projects 8.83 GB/s and R1 8.82 GB/s. The fastest
+projection still needs 11.14 ms to reach 83.88 ms. Do not add their
+savings. Price caveats are material.
+
+* W1 uses 6.352 ns per clip and 0.0927 ns per row. With 0.214 ns
+  per row taken out of the same 0.65× wiring allowance first, the
+  forecast changes from −0.771 to **+0.569 ms**. With the full prior
+  OutQ allowance and the fitted shares it is −1.969 ms. The width
+  queue thus tests the attribution as well as the mechanism.
+* R1 has a deliberately loose free ceiling at 0.095 ns/B. Holding
+  the CRC at 0.0608 ns/B limits even ideal aligned comparison removal
+  to 1.510 ms before producer and seam work. Test alignment, control
+  and dirty-tile cost in the kernel.
+* On B's earlier padded scatter the matching change to the wire
+  **price and scatter exchange rate together** (0.65× to 1×) gives
+  0.760/0.749 ms for whole runs and 0.716/0.757 for pieces. Holding
+  the scatter exchange rate fixed instead gives 1.001/0.991 and
+  1.005/1.029. Even the latter leaves at most 0.029 ms for selection,
+  compacting successor ranks and repairing the holes. The corrected
+  W3 measurement remains 1.94 ns per eliminated row, 2.22 streaming.
+  B's STOP stands.
+
+#### Two diagnostics and a protocol clarification
+
+The original protocol imposed a 1% paid forecast for advancement.
+That is a research screen I chose. The owner explicitly asked for
+kernel and held-out tests of the top one or two after ranking. Treat
+these as a **separate falsification test**, beyond the original
+eligibility rule, with no retroactive KEEP. Freeze W1 and R1 now and
+test no others. For an exact cost-map comparison time the same scope
+in both arms. W1 pays assignment, sealing, ticket production and
+wiring. Predicted ratios are **0.89331 / 0.91509** on that scope.
+R1 pays assignment, sealing, spelling and settlement, including every
+certificate and guard. Predicted ratios **0.97272 / 0.97268**. Require
+233/233 exactness and the matched 431-worker panel including refusals
+before drawing a transfer conclusion. A correctness failure stops
+that build. No promotion from a kernel alone. A new physical request
+would need a fresh proposal, reproducible held-out gains, independent
+safety review and approved exact pins.
+
+### C.9 — W1, resolve width and epoch at seal
+
+Frozen [ranking and predictions](https://github.com/lmmx/mibz2/commit/4e26cfdd05689be9906d0f6d294d4fdda47e9702)
+precede both trials. On #3780's split worker, traverse the existing
+epoch fences as the producer seals each byte. Replace each band by
+one or more 16-byte records carrying slot, destination, packed prefix
+and width. There are separate bounded fills for 1–3, 4–7 and 8+
+rows. Slices are checked. Both builds generated four- and eight-lane
+`vpmovzxwd`, OR and stores in the new loops inside the existing
+AVX2 gate. Ineligible layouts keep the original path. A late width
+refusal returns to materialisation before using any packed code.
+
+The first untimed check stopped on block 47 because a provisional
+65,536-row gate needlessly excluded its 65,112 rows. One epoch needs
+no crossing. Removed the gate, retained the existing lane check and
+restarted both builds. No timed samples on the rejected version.
+[TicketWire](../../research/lean-bwt/LeanBwt/TicketWire.lean) proves
+that a fence split preserves both coordinates, the overlapping fills
+cover exactly each nonempty clip, and issuing the three classes gives
+the original labelled edge relation under the per-epoch invariant.
+All 1,297 declarations checked without `sorryAx`.
+
+Both final kernel builds verified all 233 structures against the
+control, including mark, packing width, full edges and all dictionary
+data. Both arms matched Python bz2 on 209,700,196 bytes and the worker
+verified all 431 block CRCs, with 233 fused finishes and no retries.
+Exactly **206,749 / 113,219 / 522,401** tickets as forecast, peak
+recycled ticket capacity 192 KiB per worker before credit for retired
+bands. This is a local CPU measurement. Each number below is a paired
+median over 15 alternating-order rounds. The whole-kernel column adds
+the two clocks *within* each arm before taking ratios.
+
+| Build | Assign + seal | Wire | Whole kernel | Predicted | Difference, points | Wins | Held 116 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Default | 1.16960 | 0.63090 | 0.89407 | 0.89331 | +0.08 | 13 | 0.87275 |
+| JCC32 | 1.19800 | 0.50931 | 0.81926 | 0.91509 | −9.58 | 15 | 0.77621 |
+
+The aligned miss is mostly the control's composition. Charge epoch
+and issue to the producer, ticket reads, guard, short duplicates and
+loop exits to the consumer. For each measured pair replace, in order,
+the forecast producer share, producer ratio and consumer ratio. At
+the actual median pair (round 8, zero-based), the producer share was
+38.98% against 55.24% forecast. Substitution contributes **−8.37 points**,
+then +0.96 for more expensive issue and −2.18 for cheaper wiring.
+The default median (round 12) has cancellation, −4.01, +1.77 and
++2.31 points. The 0.65× OutQ allowance understates this machine's
+FlatQ share. The breakdown explains the arithmetic without isolating
+a hardware cause. Local speed and clock noise do not recalibrate the
+i9 forecast.
+
+#### Held-out worker
+
+In a second binary with the inner timers removed, measure
+`decode_owned` from compact symbols to checked bytes, including all
+guards, scratch reuse, wiring, chase, spelling and settlement. The
+parallel scanner and end-to-end scheduling are outside these clocks.
+All 431 outputs and 233 structures passed again on both layouts.
+
+| Build | Train | Held | Held wins | Held AB / BA | Held sum | All | All wins | All sum |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Default | 0.96351 | 0.96773 | 11/15 | 0.97850 / 0.94928 | 0.97159 | 0.95429 | 11/15 | 0.97498 |
+| JCC32 | 0.97703 | 0.99444 | 8/15 | 0.99575 / 0.99444 | 0.98429 | 0.98186 | 10/15 | 0.97741 |
+
+**Advance W1 for an independent transfer test.** The original
+0.805% wall forecast still misses the paper cutoff. The diagnostic
+passes every worker direction check, including both orders on the
+held-out set. The aligned effect is fragile. Only 8 of 15 pairs won.
+The inactive blocks total about a millisecond, so their noisy
+ratios remain in the measured totals. No direct projection of a
+4.57% local worker saving onto the i9 wall. A real source port,
+safety checks, physical registration and review are still required.
+
+### C.10 — R1, settle clean word interiors
+
+At seal, test each LONG band for four equal bytes. At each LONG visit
+map the clean interior to complete groups relative to the unsettled
+prefix. Emit the grant directly into a recycled byte mask, keeping
+both three-byte seams. In the existing AVX2 filter, a granted group
+contributes no equality bits, including the two carried bits. Fold
+*every* CRC vector. Do not discard certificates on deferral. Discard
+them at commitment, including after rewriting an expanding run.
+The scratch is thread-local for this single-worker probe.
+[CertifiedInterior](../../research/lean-bwt/LeanBwt/CertifiedInterior.lean)
+bounds aligned opportunities by the paper count and proves the
+quartet test pointwise, across both vector boundaries. The full
+Lean build and the dependency check passed on 1,316 declarations.
+
+Both builds verified 233 structures, 431 byte ranges and all CRCs.
+The guards checked each word's certificate against ordinary overlapping
+four-byte windows, and verified the bytes around each actual skip.
+106,866 LONG bands, 10,244,526 dictionary bytes, 1,708,133 visits,
+4,704 bytes peak marker plus dictionary capacity. Of 1,658,882 ideal
+groups, 1,334,246 were aligned and 1,222,365 reached the comparison
+loop before a break. That leaves 78,231,360 eligible bytes. The
+0.0342 ns/B differential buys at most 2.676 core-ms at the original
+prices, before scanning the dictionary and issuing any grants.
+
+| Build | Seal ratio | Spell and settle ratio | Combined | Predicted | Difference, points | Wins |
+|---|---:|---:|---:|---:|---:|---:|
+| Default | 1.25843 | 1.24843 | 1.25839 | 0.97272 | +28.57 | 2/15 |
+| JCC32 | 1.15832 | 1.23728 | 1.21471 | 0.97268 | +24.20 | 0/15 |
+
+The lost coverage explains less than two points of this miss.
+**Do not promote this kernel.** Complete the already specified
+held-out worker check. For attribution only, freeze a training-only
+ablation now. Compare control, seal alone, seal plus visit marks and
+the full filter on the first 117 Open blocks in both layouts. Use two
+balanced, reversed four-way rotations (eight rounds), same exactness
+and scope as the kernel. The forecast assumed a bulk scan, a cheap
+store and an almost free decision per vector. Test where this breaks.
+No new design or further selection on the held-out data.
+
+#### R1 worker and training breakdown
+
+Both full-worker builds passed all exactness checks again.
+
+| Build | Held worker | Held wins | Held AB / BA | All workers | All wins | All sum |
+|---|---:|---:|---:|---:|---:|---:|
+| Default | 1.05126 | 3/15 | 1.05207 / 1.04108 | 1.05654 | 2/15 | 1.04700 |
+| JCC32 | 1.06388 | 3/15 | 1.06931 / 1.06311 | 1.06294 | 3/15 | 1.05354 |
+
+**STOP R1.** The [training attribution](../../research/composition-probes/carried-facts/results/R1-ablate.tsv)
+was fixed at `2b8ded33`. Incremental paired medians in ms on the first
+117 blocks, measuring the producer for the first row and the consumer
+for the other two. Each comparison changes one operation in the same
+four-arm binary.
+
+| Operation added | Units | Default | JCC32 | Losses in 8 rounds |
+|---|---:|---:|---:|---:|
+| Dictionary scan | 4,932,671 B | +1.681 | +0.957 | 5 / 6 |
+| Visit and mark | 835,689 visits | +13.738 | +7.049 | 8 / 8 |
+| Consult marks and skip interior comparisons | 105,298,785 commit bytes | +4.577 | +3.563 | 5 / 5 |
+
+The isolated dense-store price poorly models constructing sparse
+markers at real LONG exits. This implementation touches thread-local
+state, tests length, reads the word flag, computes two rounded offsets
+and extends and fills a byte mask. Those operations together cost
+16.44 / 8.43 local ns per visit against the budget of about **1.36**
+i9 ns per visit after the paper dictionary charge, even allowing the
+consumer to select between loops for free. These machines differ.
+The same-host ablation identifies the marker cost in both builds.
+The branch inside the CRC loop itself saved no median time even with
+the grants already paid for. A more careful treatment of alignment
+would not have saved this design. Do not charge the medians of three
+noisy differences as though they were an additive estimate.
+
+Independent safety review also found a scope problem outside these
+zero-retry measurements. A fallback to ordinary flat induction could
+activate the marker state without entering the split-only guard. That
+could leave active marks for a later decode. Keep the original data
+and the STOP. Isolate and check the refusal path before archiving.
+
+#### Independent review and refusal check
+
+Independent reviewer instance `aafb9137bbfc1372` reconstructed the
+four kernel and worker trees at `2b8ded33`. With Rust 1.99.1 and
+overflow checks, 18,784,090 synthetic labels agreed across 160 W1
+cases with repeated and empty epochs. R1 agreed on 618,500 filter and
+CRC checks. Four targeted mutations failed. Independent compilation
+of all three Lean modules found only standard axioms in the key proofs.
+These are checks of the diagnostic builds. The reviewer identified
+the need to separate W1 feature gates for an isolated port, and the R1
+scope leak described above. In particular R1 control still pays the
+shared dispatch and the LONG lookup. Its ratio cannot be applied
+directly to an unmodified control.
+
+The revised R1 probe requires an active split scope to begin
+certification. It clears the scope before the old CAP=127 builder
+can run. The new untimed check forced a refusal *after* successful
+settlement on every admitted block, then decoded it again without
+refusal on the same worker. **233 forced retries, 233 normal finishes,
+all 431 outputs and CRCs exact in both layouts**, with no active
+marker state after each call. No retiming or reversal of the STOP.
+The [timed version](https://github.com/lmmx/mibz2/tree/724592ea3b0d970e4ebe6922ca9eb3ed7e350693/research/composition-probes/carried-facts)
+is preserved unchanged.
+
+### C.11 — Freeze W1 transfer before the isolated port
+
+The A1 readback measures the missing #3780 control. [Translate all 24](../../research/composition-probes/carried-facts/results/anchored.tsv)
+with [the same planner](../../research/composition-probes/carried-facts/anchor.py)
+using 98.6140915 ms default and 99.2949435 ms aligned. This changes no
+rank, event count, debit, credit or original decision. No gain from
+the A1 treatment is included.
+
+For the physical comparison replace just the combined seal and wire
+scope, 17.3692 / 17.4614 core-ms on one copy, at the matched Rust
+1.99.1 local kernel ratios. Keep the 0.416 conversion from the planner.
+The worker timings determine whether to run, without repricing the
+rest of the decoder. [Frozen figures](../../research/composition-probes/carried-facts/results/W1-forecast.json).
+
+| Build | Paper, original | Paper, new control | Kernel transfer ms | Ratio | GB/s |
+|---|---:|---:|---:|---:|---:|
+| Default | 95.019 | 97.843 | **97.849** | 0.992238 | 8.572 |
+| JCC32 | 96.173 | 98.678 | **97.982** | 0.986778 | 8.561 |
+
+The default presumption still misses the 1% gate by 0.224 points.
+Hold the bar. W1 concerns a separate handoff from A1. A comparison
+on its own is needed to establish whether the narrow gains survive
+shared-cache pressure. Run only the reviewed feature, on the exact
+split worker, with a 1,200-second budget for this investigation.
+Require verified grid, bytes and malformed behaviour. KEEP only
+for a paired ratio ≤0.99 default and <1 aligned. Report CPU and peak
+memory, including any ticket storage. No adoption from this gate.
+
+### C.12 — Bound the real width queues and exercise recovery
+
+[Opt-in source](https://github.com/lmmx/mibz2/compare/6efb039ecb2ed8d5ecc57b51a078aac3f16a36de...31914c851b187893b5a5c183fd20013fd87c66d1)
+on the exact split worker. Keep three reusable vectors of 16-byte
+tickets. The largest observed class has 4,157 tickets in one block.
+Set a cap of 8,192 per class, or 384 KiB of logical payload per worker
+before credit for retired bands. The cap is a new guard on the port.
+Default features stay unchanged. A failed flat tape cancels the
+ticket mode. An overfull class or late code-width refusal discards
+the whole attempt before the chase and retries from SplitRuns.
+
+The new module forbids unsafe code. Test source and destination guards,
+repeated fences, 1–257 and 65,537 row widths, all three capacity
+limits, every 8–20 bit packing frontier and reuse. Each of four
+mutations failed its targeted assertion before the altered result
+could reach a walk. The composite Rust 1.99.1 suite passed **323**
+with eight ignored. The two separately enabled Wikidata tests
+confirmed 932 accepted programs and direct agreement with libbz2
+over all 838,800,784 bytes. Every eligible block also passed a forced
+capacity refusal and a normal reuse with the same scratch.
+All 24 whole-file comparisons, 324 damaged streams including the
+11,605,780 bytes delivered before error, and 1,165 targeted damaged
+Open members matched the control. No Miri claim on stable 1.99.1.
+
+The scope of the independent review includes the unchanged unsafe
+consumer and the exact four-arm grid. Keep the experimental feature
+off the production branch. No physical result at this checkpoint.
+
+#### Derive the two conditions on the ticket writer
+
+Strengthen [TicketWire](../../research/lean-bwt/LeanBwt/TicketWire.lean)
+after the port. `lt_fence_iff` starts with an ordinary rank count
+and the nondecreasing order of one byte's queue. It proves that
+membership in a prefix of global ranks is equivalent to a slot
+preceding the corresponding saved cursor. `wire_of_counters` now
+derives the epoch invariant for every nonempty clip lying between
+successive counters. Equal adjacent counters need no special
+nonempty-epoch hypothesis. `packed_fields` models both bitwise ORs
+in the actual writer. The lane check implies the word stays below
+bit 31 and unpacking gives exactly the original code and rank.
+The partition and correspondence with the producer's real cursor
+snapshots remain the implementation obligations. Build passed
+1,863 jobs. All 1,357 LeanBwt declarations checked without `sorryAx`.
+
+### C.13 — Recheck the original shortlist against preserved branches
+
+I overstated the number of new mechanisms in C.5. I found four more
+precedents after checking branches and archived overlays, searching
+for the underlying facts and reviewing the matching experiments.
+The [expanded audit](../../research/composition-probes/carried-facts/sources/precedents.md)
+now covers 41,182 distinct text versions. The original list has **13**
+with no match found, eight related and three repeats.
+
+| ID | What was already known | What changes this time |
+|---|---|---|
+| P1 | [#3493](https://github.com/lmmx/mibz2/pull/3493) carried the per-run ordinal. | Different snapshot handling. The proposed saving and the price of generating the ordinal were already measured together. |
+| I2 | [Reclaiming flat tape](https://github.com/lmmx/mibz2/blob/cef2f3b053c327bb9092c659e0542940ac9cb4b7/research/composition-probes/swct-reclaim-flat/PROTOCOL.md) extended the left tail in place. | A live alias can retain the old immutable prefix. |
+| I3 | [#3495](https://github.com/lmmx/mibz2/pull/3495) issued solved spans from terminal contacts. | Change the order and price the final byte-cut search. |
+| R2 | [V4/V6](2026-12-19-hot-loop-chain-settle-crc.md) already reused a CRC prefix at the first hit. | Restart one vector earlier for the seam. |
+
+None changes the top two. The first W1 and R1 diagnostics, their
+predictions and the full frozen ranking in C.8 stand as recorded.
+The [W1 registration](https://github.com/lmmx/mibz2/pull/3791) at
+`34437afd29b4fe785e1f1d16e3c95a9b0098ddad` passed compiled local
+validation for both global round ranges. All four child builds returned
+the reference identity on 838,800,784 bytes. [Independent review](https://github.com/lmmx/mibz2/pull/3791#pullrequestreview-6428034072)
+checked 15,310,797 ranks in the standalone test and 6,215,736 labelled
+edges in integration, exercised capacity, packing and tape refusal,
+and rejected 30 invalid readbacks. FIT TO RUN for comparative
+development only. CI still pending. No workstation charge yet.
+
+### C.14 — Replace five previously explored operations on paper
+
+[Pre-count specification](../../research/composition-probes/carried-facts/extension/README.md).
+P4 captures sparse safe bounds on thick runs. I4 changes the tape
+encoding to test two lengths with one bound. W4 certifies an entire
+bucket from its endpoints and count. V5 seeds the first singleton in
+each anchor window during wiring. R4 leaves a short, already committed
+CRC suffix in output until the following call. These cover the
+five predecessors identified in C.5 and C.13. Keep the original
+ranking and rank all 29. No change to the two-trial limit.
+
+### C.15 — Check the five additional counts
+
+[Historical audit](../../research/composition-probes/carried-facts/sources/precedents.md#replacements-after-searching-the-preserved-branches)
+on the same 41,182 versions. I found no earlier joint operation for
+P4, I4, W4 or R4. V5 overlaps #1057 enough to exclude it. The
+focused 24 have **17 without a match** and seven related. Across all
+29 there are also two more related and three repeats. A search cannot
+exclude a different vocabulary, deleted branch or undocumented trial.
+
+Rust 1.99.1 and [Lean](../../research/lean-bwt/LeanBwt/AdditionalFacts.lean)
+agreed on 5,965 traces including 489 from small members, **567,382**
+integer fields. Lean built all 1,865 jobs. No dependency on sorryAx
+in 1,388 project declarations. The six-event input digest was
+`f78cf657365e02b4762526177478cc01c5aa22d67c929c0c35e10e6cdba57c1f`.
+A reused column name conflated I2 tape bytes and R4 remainder bytes.
+After splitting the names and adding a uniqueness check, a fresh run
+matched all previous fields on all 431 blocks. All CRCs passed, all
+209,700,196 bytes agreed with Python bz2 and 233 used Open.
+
+| ID | Count on one file | What that permits before charging the producer |
+|---|---|---|
+| P4 | 755,015 thick captures, 729,395 usable, 506 jumps | Dispatches drop from 62,521 to 31,659, slow records from 46,056 to 29,178. Seven inserted primaries retain the original loop. |
+| I4 | 1,647,746 first and 1,419,036 second length tests | One combined condition accepts 1,361,125 pairs. The 286,621 other pairs still need the general path. |
+| W4 | 606 ramps in 20,024 queues | 609 of 14,386,594 records, 2,235 of 26,567,581 rows. |
+| V5 | 107,501 singleton writes, 17,561 anchors claimed | 4,574 non-primary windows still need old seeds. No block filled all 95. |
+| R4 | 11,147 pairs, 9,494 first tails, 8,404 eligible pairs | 4,223 extra complete vectors. Price every remaining table length, including exact multiples of 64. |
+
+[Reproduction and block ledger](../../research/composition-probes/carried-facts/extension/README.md).
+The only new timing fixture uses synthetic bytes for the existing portable table routine.
+
+### C.16 — Rank the full set and the 24 less explored designs
+
+I kept the first 24 prices frozen and re-ran the planner on all 29
+with a matched control. The measured worker stack alone was **101.13
+ms**. With split-flatq the actual #3780 arm took **98.6141 / 99.2949
+ms**. This replaces the conditional baseline in C.8 without using any
+experimental gain. The [script](../../research/composition-probes/carried-facts/extension/ledger.py)
+verifies all earlier operation terms, wall deltas and translated
+predictions. The revised ranking still picks W1 and R1. The five
+additions are paper tests, counted after those two trials. No further
+decoder was built.
+
+For R4 I measured the original sliced update for every length 1–64 on
+CPU 2, using synthetic bytes and Rust 1.99.1. The median price for
+seven bytes was 27.14 ns locally versus 5.55 ns for eight, where the
+table path changes. Both eleven-round builds agreed on all 64 digests.
+Use the same L1 exchange rate as C.7. The 16,808 old updates cost
+0.158 core-ms. Keeping one new tail per successful pair, the extra
+vectors and decisions leaves 0.017 ms wall to win. Even eliminating
+all affected work would buy only 0.066 ms.
+
+The first position is rank among all 29. The second is rank within
+the focused 24. A dash retains a historical control for comparison.
+“New” means no matching producer and consumer found in the audited
+material. Free Δ is the modeled wall saving with a free replacement.
+The next column prices work actually removed and added in single-file
+core-ms. Both predicted walls use **10t_par_fused**, Wikidata ×4 in
+ms. Each STOP is the paper gate from C.8. The diagnostic decisions
+are recorded separately. See the [named charges and credits](../../research/composition-probes/carried-facts/extension/results/ledger.json).
+
+| All / 24 | Design | History | Count ×1 | Free Δ ms | Removed / added core-ms | Default ms | JCC32 ms | Paper decision and reason |
+|---:|---|---|---:|---:|---:|---:|---:|---|
+| 1 / 1 | **W1** Width queues | New | 842,369 slices | 2.2258 | 5.3504 / 3.4972 | 97.8432 | 98.6782 | STOP · Variable exits still cost 2.07 core-ms. First diagnostic. |
+| 2 / 2 | **R1** Clean interiors | Related | 1,658,882 groups | 4.1958 | 3.6310 / 1.9560 | 97.9173 | 98.5804 | STOP · Tickets and seams consume the saving. Second diagnostic. |
+| 3 / — | **I1** Tagged bottom | Repeat | 271,490 splits | 1.1804 | 1.7824 / 0.3121 | 98.0024 | 98.7256 | STOP · #3472 already did this. The two-ended walk costs only 1.98 ns per node. |
+| 4 / — | **R2** CRC prefix | Repeat | 11,825,152 bytes | 0.4673 | 1.1234 / 0.0187 | 98.1545 | 98.8354 | STOP · The 11.83 MB of reusable prefix is worth under 0.47 ms even free. |
+| 5 / 3 | **W2** Bottom-ordered stores | Related | 842,369 slices | 2.2258 | 5.3504 / 4.3647 | 98.2040 | 99.0478 | STOP · 3,478,547 padded rows, ordinal stores and reordering leave 0.42%. |
+| 6 / 4 | **S2** Guarded rounding | New | 2,987,967 moves saved | 2.0475 | 4.9218 / 4.8794 | 98.5965 | 99.1094 | STOP · The matched 0.127 ns gain per PB6 call barely covers the guard. |
+| 7 / 5 | **R4** Table tail carry | New | 8,404 pairs | 0.0657 | 0.1579 / 0.1171 | 98.5971 | 99.2744 | STOP · 4,223 extra vectors and 8,404 table updates remain after combining clean tails. |
+| 8 / 6 | **R3** Deferred reduction | New | 16,760 seams | 0.0271 | 0.0652 / 0.0503 | 98.6079 | 99.2887 | STOP · 16,760 adjacent clean calls have little reduction work to share. |
+| 9 / 7 | **H4** Last root reuse | New | 0 matches | 0.0000 | 0.0000 / 0.0003 | 98.6142 | 99.2951 | STOP · Zero full signatures match at either stride. |
+| 10 / 8 | **V5** Singleton windows | Related | 17,561 seeds | 0.0340 | 0.0231 / 0.0931 | 98.6432 | 99.3241 | STOP · 107,501 probes plus recovery. Overwriting every saved anchor from L3 would cost under 0.04 ms. |
+| 11 / 9 | **V3** Unit translation | Related | 3 pairs | <0.0001 | 0.0000 / 0.0847 | 98.6493 | 99.3302 | STOP · Only three pairs before anchors. The exact ceiling is 0.000002 ms. |
+| 12 / 10 | **I4** Biased splice tape | New | 3,066,782 tests | 0.2609 | 0.6272 / 0.7187 | 98.6522 | 99.3330 | STOP · One OR replaces the first comparison. New length arithmetic and seal decoding eat the second. |
+| 13 / — | **I2** Shared left extent | Related | 21,092 joins | 0.1211 | 0.0145 / 0.2527 | 98.7132 | 99.3940 | STOP · Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both. |
+| 14 / 11 | **M2** Four swaps | New | 36,819 packets | 0.1433 | 0.3113 / 0.8168 | 98.8244 | 99.5106 | STOP · Even deleting four whole moves per packet buys only 0.14 ms. |
+| 15 / 12 | **P4** Thick checkpoints | New | 47,740 tests saved | 0.0725 | 0.0098 / 0.6070 | 98.8625 | 99.5434 | STOP · 755,015 captures buy 506 jumps. Even a miss per avoided test buys under 0.08 ms. |
+| 16 / 13 | **H3** Signed literals | New | 390,056 words | 0.1327 | 0.0798 / 0.7742 | 98.9030 | 99.5838 | STOP · The four removed logical operations per word cannot fund per-literal rebasing. |
+| 17 / 14 | **M1** Thin bitmap interior | New | 8,223,784 moves | 0.6996 | 0.4204 / 1.2691 | 98.9671 | 99.6531 | STOP · The saved branch is usually predictable. The mask costs 1.75 ns per tested word. |
+| 18 / 15 | **V4** ASCII pairs | Related | 9,602,844 pairs | 4.1546 | 9.9870 / 11.2542 | 99.1413 | 99.4602 | STOP · 0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies. |
+| 19 / 16 | **V2** Epoch colouring | New | -6,148 misses saved | 0.0000 | 0.0000 / 2.3975 | 99.6115 | 100.2923 | STOP · 6,148 additional model misses before reindexing and 6,167 cuts. |
+| 20 / 17 | **S1** LONG bit | Related | 1,708,133 LONGs | 0.7276 | 0.0000 / 3.2132 | 99.9508 | 98.8605 | STOP · Default dispatch slowed. Aligned improves but cannot remove the short width loads. |
+| 21 / 18 | **H2** Certified near pair | Related | 1,710,112 pairs | 3.3277 | 3.9996 / 7.2798 | 99.9786 | 100.6630 | STOP · One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move. |
+| 22 / — | **I3** Double contact | Related | 816,102 contacts | 3.8295 | 4.8068 / 8.1076 | 99.9872 | 100.7103 | STOP · Ordinal recovery and byte search cost more than two saved terminal walks. |
+| 23 / 19 | **P2** Singleton tape | New | 10,851,747 units | 3.9230 | 9.4302 / 12.9255 | 100.0681 | 101.1697 | STOP · 0.444 ns of exception processing per thin record consumes the scalar-store saving. |
+| 24 / 20 | **H1** Crossover roots | New | 188,665 seams | 0.3356 | 0.5378 / 4.7835 | 100.3803 | 101.5642 | STOP · 6,688 new roots cost more than the last three symbols at every boundary. |
+| 25 / 21 | **W4** Implicit byte ramps | New | 2,235 rows | 0.0003 | 0.0007 / 4.4618 | 100.4699 | 101.1507 | STOP · 609 records qualify. Endpoint tracking still touches all 14.39M records. |
+| 26 / — | **P1** Producer rank | Repeat | 13,975,125 records | 2.0512 | 4.9307 / 9.8981 | 100.6805 | 101.5442 | STOP · Both the extra write and base-plus-offset calculation lost in both builds. |
+| 27 / 22 | **S3** Page output bound | New | 115,382 pages | 0.2896 | 0.6962 / 6.6798 | 101.1033 | 102.7604 | STOP · 26.57M shadow lookups to replace checks at 1.70M PB6 calls. |
+| 28 / 23 | **V1** Successor mailbox | New | 5,664,501 crossings | 8.9073 | 2.5049 / 11.8812 | 102.5146 | 103.9425 | STOP · The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes. |
+| 29 / 24 | **P3** Bucket carries | New | 2,147,965 carries | 4.2258 | 0.3188 / 14.2890 | 104.4257 | 105.0935 | STOP · 2,688,990 wire slices replace 842,369. The additional cuts dominate. |
+
+Among the five additions, I4 has the highest ceiling but the extra
+address and length adjustments alone erase the saving. The exact
+ramp certificate W4 touches 23,623 thin records per eligible record.
+V5 still has to recover anchor IDs and pay for every probe. P4's upper
+bound grants a misprediction on every eliminated test. Even at that
+price the capture budget is only 0.231 ns per thick strip before
+unpacking. None of these can clear 1% under the stated assumptions.
+
+[Width-queue registration](https://github.com/lmmx/mibz2/pull/3791)
+passed recipe validation at the reviewed head. Merged as
+`4e1e2ec49645f03caed2fa40fa0208022902183a`. No prior queue
+row, activation tag or receipt for this recipe in the admission check.
+
+### C.17 — Activate the exact width-queue comparison
+
+The B5 and readback review [6428034072](https://github.com/lmmx/mibz2/pull/3791#pullrequestreview-6428034072)
+and [recipe check](https://github.com/lmmx/mibz2/actions/runs/50575264331/job/156056111524)
+cover the same registration. No earlier signal, receipt or queue
+entry for this recipe. [Queue #3792](https://github.com/lmmx/mibz2/pull/3792)
+appended just the one 20-minute row after the existing entries.
+[Run signal](https://github.com/lmmx/mibz2/actions/runs/50578255538)
+set `ready/bench-width-queue-i9` at
+`34437afd29b4fe785e1f1d16e3c95a9b0098ddad`. Receipt tag object
+`180b4473530df9052524c8206ab4cb2d46d3a34e` peeled to the same
+commit. Confirmed again on master `cfc6a8af1` and released queue
+ownership. Only the complete preregistered result can answer W1.
+
+Recorded the [W1 handoff](../../frontier/atlas/products/2026-12-20-width-queues.md)
+and [R1 annotation](../../frontier/atlas/products/2026-12-20-interior-certificates.md)
+with separate online constructor and consumer clocks. Neither gives a
+price for a different, prebuilt product. The scripts keep all arm
+medians, paired medians, totals and order splits.
