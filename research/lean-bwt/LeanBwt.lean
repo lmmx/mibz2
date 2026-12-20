@@ -17,6 +17,7 @@ public import LeanBwt.CertifiedInterior
 public import LeanBwt.TicketWire
 public import LeanBwt.NestedRef
 public import LeanBwt.MathBridges
+public import LeanBwt.BigLeaps
 public import LeanBwt.Observability.Basic
 public import LeanBwt.Observability.Pass1Induction
 public import LeanBwt.Observability.InductionWiring

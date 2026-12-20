@@ -1,0 +1,5 @@
+=== k_l07 JCC32 ===
+EXACTNESS OK: 3-clmul Barrett combine matches update_bytewise! (ref=0x9748e64f)
+k_l07 combine_3clmul_serial (dependent): med=10.599 ns/visit [min=10.153, max=11.511]
+k_l07 combine_3clmul_4lane  (ILP x4)   : med=3.352 ns/visit [min=3.097, max=3.880]
+k_l07 bulk_clmul_8KiB (anchor)         : med=0.0725 ns/byte -> breakeven_serial=146.3 B, breakeven_4lane=46.3 B
