@@ -18,10 +18,11 @@ The 0.5.33 design is reused unchanged (`2026-12-17-recalibration-0533-registrati
 
 - pinned grid 4, 6, 8 and 10; unpinned grid 4, 6, 8, 10, 12, 16 and 20;
 - Wikidata x4, with text and random as guards; twelve paired rounds;
-- the same placements, settles, guards and memory gate;
+- the same placements, guards and memory gate;
+- every settle from `bench/settle_policy.json` by family (`settle_policy.py args`, recorded in `settle.txt`), as `bench/test_settle_policy.py` requires of every sweep after 0.5.33. Under the policy's current VALID NOT CLEAN verdict that is 2 s in both families, so pinned 4, 6 and 8 settle 2 s where 0.5.33's sweep used 0.25 s beside its spinner: about 13 more minutes, and no other change to what each run measures;
 - each placement one Holm family at alpha 0.025, and the in-memory dispatch family scored by `bench/two_arm.py --primary-rule 2026-12-14`.
 
-Only the recipe name, output directory, decoder pin and input digest change. The shipped trims named as references are unchanged in the candidate: 7/28, 6/24, 5/20 and 3/12 pinned, and lazy 8/32 shared from ten threads on ten cores (`src/parallel.rs`: `TRIMMED_WORKERS`, `TRIMMED_AT_*`, `SHARED_FROM_CORES`). `tests/recalibrate_arms.rs` is carried over unchanged. An ADOPT is recorded under C2 and needs its C6 review, then the §3.5 preflight on the retuned pin. A VOID family is repaired under the existing rule.
+Beyond the settle source, only the recipe name, output directory, decoder pin and input digest change. The shipped trims named as references are unchanged in the candidate: 7/28, 6/24, 5/20 and 3/12 pinned, and lazy 8/32 shared from ten threads on ten cores (`src/parallel.rs`: `TRIMMED_WORKERS`, `TRIMMED_AT_*`, `SHARED_FROM_CORES`). `tests/recalibrate_arms.rs` is carried over unchanged. An ADOPT is recorded under C2 and needs its C6 review, then the §3.5 preflight on the retuned pin. A VOID family is repaired under the existing rule.
 
 ## Prediction, recorded before the data
 
