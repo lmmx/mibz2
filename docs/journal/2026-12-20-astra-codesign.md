@@ -832,3 +832,19 @@ Open members matched the control. No Miri claim on stable 1.99.1.
 The scope of the independent review includes the unchanged unsafe
 consumer and the exact four-arm grid. Keep the experimental feature
 off the production branch. No physical result at this checkpoint.
+
+#### Derive the two conditions on the ticket writer
+
+Strengthen [TicketWire](../../research/lean-bwt/LeanBwt/TicketWire.lean)
+after the port. `lt_fence_iff` starts with an ordinary rank count
+and the nondecreasing order of one byte's queue. It proves that
+membership in a prefix of global ranks is equivalent to a slot
+preceding the corresponding saved cursor. `wire_of_counters` now
+derives the epoch invariant for every nonempty clip lying between
+successive counters. Equal adjacent counters need no special
+nonempty-epoch hypothesis. `packed_fields` models both bitwise ORs
+in the actual writer. The lane check implies the word stays below
+bit 31 and unpacking gives exactly the original code and rank.
+The partition and correspondence with the producer's real cursor
+snapshots remain the implementation obligations. Build passed
+1,863 jobs. All 1,357 LeanBwt declarations checked without `sorryAx`.
