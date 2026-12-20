@@ -1,0 +1,19 @@
+id = "spell-long-fresh-transfer"
+title = "Does spell-inline-long's recycled-buffer gain carry to decode_parallel's fresh buffers (x4 and a distinct-block corpus, 10T)?"
+kind = "run"
+zone = "smooth"
+needs = ["shell", "rust", "workstation"]
+priority = 2
+status = "open"
+owned_paths = []
+mechanisms = ["spelling-fresh-transfer"]
+question = """
+Owner direction, 20 December 2026 (docs/journal/decisions.md), point 4: "the fresh-buffer transfer test (a paired 10T x4 decode_parallel run toggling only the long-word writer flag), and the distinct-block corpus from the wikidata-pq cutter (lmmx/wikidata-pq#241) pinned in bench-data, alongside x4."
+
+The long-word writer is P6/PB6, the unified in-loop LONG copy in spell_settle (feature spell-inline-long), kept in the worker-kernel stack on the in-memory reader's recycled-buffer route (docs/journal/2026-12-19-worker-kernel-stack.md). decode_parallel writes each block into a fresh destination whose pages the spelling touches first. One i9 run (just bench-spell-long-fresh-i9) pairs mibz2-whole built from 7adb4a0d's source with and without the flag, nothing else different, at 10 threads unrestricted, on Wikidata x4, the distinct-block corpus (bench/wikidata-distinct.json: 3,532 different blocks of the 20261214 dump's head, cut by examples/cut.rs, a bit-exact port of #241's cutter) and Wikidata x1.
+"""
+why = "Whether P6 is a route-specific win (recycled buffers) or a decoder-wide one decides whether it is worth proposing for the fresh-buffer default path; x4 repeats 431 blocks, so the distinct corpus says whether either answer holds when no block repeats."
+stop_test = "Frozen in docs/journal/2026-12-20-spell-long-fresh-registration.md and bench/spell_long_fresh.py: on wikidata-x4 at 10T, the paired flag/default wall ratio's 95% interval wholly below 1 is TRANSFERS, wholly above 1 REVERSES, else NO TRANSFER; wikidata-distinct and x1 are reported, never deciding; any run error, parity break or short cell is VOID. One run, no rerun to chase a class. No verdict promotes the flag to a default."
+done_when = "The distinct-block corpus's chunks are on bench-data (Benchmark data (distinct Wikidata) workflow), bench-spell-long-fresh-i9's bundle is read back on the evidence branch with its verdict replayed, and a delta records the class per corpus; or a documented terminal disposition."
+premises = ["docs/journal/2026-12-19-worker-kernel-stack.md", "bench/wikidata-distinct.json"]
+links = ["https://github.com/lmmx/wikidata-pq/pull/241"]

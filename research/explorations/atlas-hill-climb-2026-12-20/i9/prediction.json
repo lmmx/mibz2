@@ -1,0 +1,106 @@
+{
+  "recipe": "bench-atlas-stack-i9",
+  "claim": "explore--atlas-hill-climb-2026-12-20",
+  "pr": 3814,
+  "model": "research/cost-map/plan.py (alpha=0.1641, kappa=0.104)",
+  "corpus_primary": "wikidata-x4 (838,800,784 B out, 10T unpinned)",
+  "parents": {
+    "pf_wk": {
+      "label": "worker-kernel-stack (#3772, --features par-fused,worker-kernel-stack)",
+      "measured_i9_wall_ms": {"default": 101.13, "jcc32": 102.13},
+      "gate_3pct_wall_ms": {"default": 98.10, "jcc32": 99.07}
+    },
+    "pf_base": {
+      "label": "default par_fused (#3801, --features par-fused)",
+      "measured_i9_wall_ms": {"default": 111.36, "jcc32": 112.27},
+      "gate_3pct_wall_ms": {"default": 108.02, "jcc32": 108.90}
+    }
+  },
+  "non_open_behaviour": "Wikidata has 431 blocks (233 Open >= 8 KiB; 198 non-Open < 8 KiB totalling 8,895 B compressed). I1b (atlas-magic-avx2) accelerates magic-marker scanning across all files and preserves exact canonical q4 stripe ownership. D1 (atlas-elim-bm8), D9 (atlas-elim-v6c), D5 (atlas-fused-seal-wire), and H2 (atlas-settle-v6) act only inside Open's elimination/sealing/wiring/settle paths and leave non-Open blocks untouched. Breadth guardrails: text, runs, pattern, records, random at 10t_par_fused plus text_1t.",
+  "arms": {
+    "pf_base": "par-fused",
+    "pf_base_atlas": "par-fused,atlas-stack",
+    "pf_wk": "par-fused,worker-kernel-stack",
+    "pf_wk_i1b": "par-fused,worker-kernel-stack,atlas-magic-avx2",
+    "pf_wk_d1d9": "par-fused,worker-kernel-stack,atlas-elim-bm8,atlas-elim-v6c",
+    "pf_wk_d5": "par-fused,worker-kernel-stack,atlas-fused-seal-wire",
+    "pf_wk_h2": "par-fused,worker-kernel-stack,atlas-settle-v6",
+    "pf_wk_atlas": "par-fused,worker-kernel-stack,atlas-stack"
+  },
+  "predictions": {
+    "pf_wk_i1b_vs_pf_wk": {
+      "default": {"delta_cpu_x4_ms": -14.69, "wall_ms": 99.60, "delta_pct": -1.51},
+      "jcc32": {"delta_cpu_x4_ms": -15.26, "wall_ms": 100.54, "delta_pct": -1.55}
+    },
+    "pf_wk_d1_only_ref": {
+      "default": {"delta_cpu_x4_ms": -8.14, "wall_ms": 100.28, "delta_pct": -0.84},
+      "jcc32": {"delta_cpu_x4_ms": -7.31, "wall_ms": 101.37, "delta_pct": -0.74}
+    },
+    "pf_wk_d9_only_ref": {
+      "default": {"delta_cpu_x4_ms": -8.28, "wall_ms": 100.27, "delta_pct": -0.85},
+      "jcc32": {"delta_cpu_x4_ms": -8.36, "wall_ms": 101.26, "delta_pct": -0.85}
+    },
+    "pf_wk_d1d9_vs_pf_wk": {
+      "default": {"delta_cpu_x4_ms": -16.42, "wall_ms": 99.70, "delta_pct": -1.41},
+      "jcc32": {"delta_cpu_x4_ms": -15.67, "wall_ms": 100.77, "delta_pct": -1.33}
+    },
+    "pf_wk_d5_vs_pf_wk": {
+      "default": {"delta_cpu_x4_ms": -4.06, "wall_ms": 100.78, "delta_pct": -0.35},
+      "jcc32": {"delta_cpu_x4_ms": -3.14, "wall_ms": 101.86, "delta_pct": -0.27}
+    },
+    "pf_wk_h2_vs_pf_wk": {
+      "default": {"delta_cpu_x4_ms": -5.72, "wall_ms": 100.53, "delta_pct": -0.59},
+      "jcc32": {"delta_cpu_x4_ms": -5.88, "wall_ms": 101.52, "delta_pct": -0.60}
+    },
+    "pf_wk_atlas_vs_pf_wk": {
+      "default": {"delta_cpu_x4_ms": -40.90, "wall_ms": 97.57, "delta_pct": -3.52},
+      "jcc32": {"delta_cpu_x4_ms": -39.94, "wall_ms": 98.66, "delta_pct": -3.40}
+    },
+    "pf_base_atlas_vs_pf_base": {
+      "default": {"delta_cpu_x4_ms": -41.88, "wall_ms": 107.72, "delta_pct": -3.27},
+      "jcc32": {"delta_cpu_x4_ms": -40.70, "wall_ms": 108.73, "delta_pct": -3.15}
+    }
+  },
+  "counter_predictions": {
+    "pf_wk_i1b_vs_pf_wk": {
+      "cycles": "down (~1.5%)",
+      "instructions": "down (stride-2 32B AVX2 bloom replaces scalar per-byte scan)",
+      "branches": "down (scalar per-byte loop branches removed)",
+      "branch-misses": "flat_or_down (0.47% 32B FP rate)",
+      "LLC-load-misses": "flat"
+    },
+    "pf_wk_d1d9_vs_pf_wk": {
+      "cycles": "down (~1.4%)",
+      "instructions": "down (BM8 32B inline join + V6c hoisted entry asserts)",
+      "branches": "down (per-step V6b asserts + memmove dispatch removed)",
+      "branch-misses": "flat_or_down",
+      "LLC-load-misses": "flat"
+    },
+    "pf_wk_d5_vs_pf_wk": {
+      "cycles": "down (~0.3%)",
+      "instructions": "down (bands Vec push/pop eliminated; wire_band_avx2 fully inlined)",
+      "branches": "down (one pass over live nodes instead of seal+wire)",
+      "branch-misses": "flat_or_down",
+      "LLC-load-misses": "flat_or_slightly_up (disjoint Endpoint::arena retained alongside edges)"
+    },
+    "pf_wk_h2_vs_pf_wk": {
+      "cycles": "down (~0.6%)",
+      "instructions": "down (early-break single-pass RLE1+CRC avoids rescanning clean prefix)",
+      "branches": "flat_or_down",
+      "branch-misses": "flat",
+      "LLC-load-misses": "flat"
+    },
+    "pf_wk_atlas_vs_pf_wk": {
+      "cycles": "down (~3.4-3.5%)",
+      "instructions": "down (sum of I1b+D1+D9+D5+H2)",
+      "branches": "down",
+      "branch-misses": "flat_or_down",
+      "LLC-load-misses": "flat_or_slightly_up"
+    }
+  },
+  "decision_rule": {
+    "keep": "pf_wk_atlas vs pf_wk on 10t_par_fused has upper 95% CI < 0.990 in BOTH default and jcc32, 100% SHA-256 exactness across all corpora/arms, and zero breadth guardrail regression (no corpus in text, runs, pattern, records, random at 10t_par_fused or text_1t with lower 95% CI > 1.015 in either build).",
+    "hold": "Single-build win (upper 95% CI < 0.990 in only one build) OR both builds directional (< 1.000) without reaching < 0.990 CI upper bound, and no confirmed > 1.5% breadth regression.",
+    "stop": "Neither build shows a win (both upper 95% CIs >= 1.000) OR any breadth guardrail confirms a regression (lower 95% CI > 1.015)."
+  }
+}

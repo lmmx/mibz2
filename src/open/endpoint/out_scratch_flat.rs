@@ -512,6 +512,8 @@ impl Kernel {
         #[cfg(not(feature = "retained-ranks"))]
         let hdr_words = 4 * ns;
         assert!(edges.len() >= hdr_words + nodes_words);
+        #[cfg(feature = "atlas-elim-v6c")]
+        assert!(255 <= tape.limit);
         let (hdr, arena) = edges.split_at_mut(hdr_words);
         let mut e = FlatSliceElim::<L> {
             a: arena,
@@ -952,6 +954,8 @@ impl Kernel {
         if endpoint.arena.len() < nodes_words {
             endpoint.arena.resize(nodes_words, 0);
         }
+        #[cfg(feature = "atlas-elim-v6c")]
+        assert!(255 <= tape.limit);
         let mut e = FlatSliceElim::<Narrow> {
             a: &mut endpoint.arena[..nodes_words],
             tape,
@@ -1576,8 +1580,12 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     /// half names a node, invariant I of `eliminate_narrow`, whatever `a` held before)
     fn node(&mut self, width: u32, word: u32) -> u32 {
         let id = self.nodes;
-        // I: a word starts within the tape (the construction's are atoms and nothing)
+        // I: a word starts within the tape (the construction's are atoms and nothing;
+        // hoisted entry check `255 <= limit` under `atlas-elim-v6c`, Lean `v6c_atom_word_in_limit`).
+        #[cfg(not(feature = "atlas-elim-v6c"))]
         assert!((word & FLAT_MASK) as usize <= self.tape.limit);
+        #[cfg(feature = "atlas-elim-v6c")]
+        debug_assert!((word & FLAT_MASK) as usize <= self.tape.limit);
         self.nodes += 1;
         let at = id as usize * L::STRIDE;
         // the link words, stored directly: the slice `fill` compiled to a libc `memset` call per
@@ -1597,8 +1605,11 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
     #[inline(always)]
     fn append_to(&mut self, list: &mut (u32, u32), id: u32, side: usize) {
         let (head, tail) = list;
-        // I: links name nodes
+        // I: links name nodes (Lean `v6c_append_lt_nodes` / `v6c_fresh_node_bounds`)
+        #[cfg(not(feature = "atlas-elim-v6c"))]
         assert!(id < self.nodes && *tail < self.nodes);
+        #[cfg(feature = "atlas-elim-v6c")]
+        debug_assert!(id < self.nodes && *tail < self.nodes);
         if *tail == 0 {
             *head = id;
         } else {
@@ -1615,7 +1626,10 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
                 continue;
             }
             // I: links name nodes
+            #[cfg(not(feature = "atlas-elim-v6c"))]
             assert!(head < self.nodes && tail < self.nodes);
+            #[cfg(feature = "atlas-elim-v6c")]
+            debug_assert!(head < self.nodes && tail < self.nodes);
             L::set_next(self.a, prev, side, head);
             L::set_prev(self.a, head, side, prev);
             prev = tail;

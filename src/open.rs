@@ -3672,11 +3672,14 @@ mod retained_e2e_tests {
         }
     }
 
-    #[cfg(all(feature = "retained-ranks", feature = "atlas-fused-seal-wire"))]
+    #[cfg(all(
+        feature = "retained-ranks",
+        any(feature = "atlas-stack", feature = "atlas-fused-seal-wire")
+    ))]
     #[test]
     fn composed_retained_and_atlas_matches_plain() {
         // Includes thin-only, thick-run, multi-127, short-tape fallback, and a large block
-        // exercising composed `retained-ranks` + `atlas-fused-seal-wire` (and any enabled B/P/S/X/M).
+        // exercising composed `retained-ranks` + `atlas-fused-seal-wire` (and any enabled B/D9/P/S/X/M).
         let mut big = Vec::new();
         for i in 0..400u32 {
             let b = (i % 13) as u8;

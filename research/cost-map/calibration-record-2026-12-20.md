@@ -41,9 +41,12 @@ Script & archived disassembly: [`../composition-probes/factorial-stack-compositi
 
 - **`capRank/tile` (`#3816`, `58dfb8f7e`)** is the e-graph algebraic twin of **`retained-ranks` (`#3812`, `90c711f87`)**. It is subsumed by `R` (`retained-ranks`) and does not receive a separate flag.
 - **`#3821` (`law-aware-mathematics`)** merged on `origin/master` as `a4625fcb9`; **`#3823` (`flat-pair-price`)** merged on `origin/master` as `0d000a6a5`.
-- **`#3814` (`atlas-hill-climb`)** head `d0593bd3e` already integrates `retained-ranks` + `atlas-fused-seal-wire` via `fused_rank_res` on top of `a4625fcb9`.
+- **`#3814` (`atlas-hill-climb`)** merged on `origin/master` as `561bcddf3` (`atlas-stack` meta-feature and `bench-atlas-stack-i9` retained intact alongside our individual opt-in flags).
+- **`#3826` (`seal-reference-census`, `b216addb3`)**: block-local dictionary code reuse census across 11 worker arms found only **1,139 / 106,866** long requests repeat a reference including suffix (all within 13 bands); even free structural handles miss the 3% gate on both retained and Atlas forecasts -> **STOP** (no flag).
+- **`#3825` (`spell-long-fresh-transfer`, `043e951af`)**: pins the 3,532-block distinct Wikidata corpus (2.67 GB decoded) and registers `bench-spell-long-fresh-i9` (fresh-buffer `decode_parallel`, prediction `~0.985`, NO TRANSFER; not yet signalled; separate from the recycled-buffer `par_fused` factorial).
+- **Pending i9 readbacks (design NOT yet frozen):** `#3824` (`bench-retained-rank-stack-x4-default-i9`, pin `274223792c2c95458e660e33a7be8a3f9be3497b`) and `#3814` (`bench-atlas-stack-i9`, pin `561bcddf319890fee68233320693b4cee6bdb560`) are queued in `#3827` (`b24bcd6e0`) and signalled via `run-signal.yml` (`ready/` tags verified on `origin`) to run right after the untouched 0.5.34 release runs. The provisional 7-factor factorial design below remains unfrozen until both i9 readbacks land.
 
-## 4. Admitted 7-Factor Resolution-IV Factorial (`2^(7-3)_IV`, 16 Runs)
+## 4. Provisional 7-Factor Resolution-IV Factorial (`2^(7-3)_IV`, 16 Runs; Unfrozen Pending #3824/#3814 i9 Readbacks)
 
 Every admitted candidate met the calibration rule (i9-measured win, real-data kernel win, or near-tie winning/tying in at least one build included as a cheap factor):
 

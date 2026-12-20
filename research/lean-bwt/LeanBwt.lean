@@ -25,3 +25,4 @@ public import LeanBwt.Observability.InductionWiring
 public import LeanBwt.Observability.WiringChase
 public import LeanBwt.Observability.ChaseSpelling
 public import LeanBwt.Observability.FrontRigidity
+public import LeanBwt.HillClimbCounts
