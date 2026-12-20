@@ -29,11 +29,13 @@ def evidence(counts, blocks):
     require(spec["parent_pin"] == RANKED, "lane parent")
     require(spec["blocks"] == blocks == 233, "lane population")
     require(len(spec["kernel_pin"]) == 40, "kernel pin")
+    profile = json.loads((PROBE / "profile.json").read_text())
+    require(profile["parent_pin"] == RANKED and spec["primary"] == "wide", "diagnostic parent")
     samples = {}
-    for kind in ("wide", "eight"):
+    for kind in ("wide", "eight", "pooled"):
         check = dict(item.split("=") for item in (PROBE / (kind + ".check")).read_text().split())
         require(int(check["checked"]) == blocks, "unchecked blocks")
-        require(int(check["wide"]) == (spec["wide_blocks"] if kind == "wide" else 0),
+        require(int(check["wide"]) == (spec["wide_blocks"] if kind != "eight" else 0),
                 "wrong dispatch")
         for key, column in (("visits", "tour_len"), ("spelled", "spelled_len"), ("placed", "out_bytes")):
             require(int(check[key]) == counts[column], "lane census " + key)
@@ -53,4 +55,16 @@ def evidence(counts, blocks):
             "local_paired_delta_ns_per_visit": median(b - a for a, b in pairs) / counts["tour_len"],
             "counts": {k: int(v) for k, v in check.items()},
         }
-    return {"spec": spec, "samples": samples}
+    for field in ("replay", "full_replays", "dirty"):
+        require(len({row["counts"][field] for row in samples.values()}) == 1, field)
+    with (PROBE / "pooled.tsv").open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    measured = []
+    for row in rows:
+        a, b, c, d = (int(row[k + "_ns"]) for k in ("parent", "lanes", "prepare", "join"))
+        require(c > 0 and d > 0 and c + d <= b, "non-overlapping phase totals")
+        measured.append((c / 1e6, d / 1e6, (b - d) / a, (b - c - d) / a))
+    # Phase removal is an arithmetic diagnostic, never an executable plan.
+    names = ("prepare_ms_x1", "join_ms_x1", "without_join", "without_both")
+    profile["medians"] = dict(zip(names, map(median, zip(*measured)), strict=True))
+    return {"spec": spec, "samples": samples, "profile": profile}

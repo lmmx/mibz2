@@ -53,6 +53,36 @@
       "wall_ms": 83.88000000000001
     },
     "overlap_alpha": 0.1641,
+    "profile": {
+      "forecast_join_floor_ms_x1": 10,
+      "forecast_ratio": 1.3,
+      "forecast_scratch_limit_bytes": 4194304,
+      "kernel_pin": "8cea99c87789c62a2a9ba85a49e9ad39d057bde5",
+      "local_executable_sha256": "cf0318bbc76e0ff7ce779a0f2962296296df9766adb37af611b48d5f8c40670d",
+      "medians": {
+        "join_ms_x1": 17.496062,
+        "prepare_ms_x1": 27.113548,
+        "without_both": 0.9524940293346015,
+        "without_join": 1.1650962784593717
+      },
+      "parent_pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "without_both": {
+        "delta_cpu_ms": {
+          "chase_or_walk": -7.018758495809184,
+          "spell_settle": -11.005125563322666
+        },
+        "overlap_ms": 0.3076028149067649,
+        "wall_ms": 92.92711887275706
+      },
+      "without_join": {
+        "delta_cpu_ms": {
+          "chase_or_walk": 24.392110945902573,
+          "spell_settle": 38.24582992482734
+        },
+        "overlap_ms": 0.0,
+        "wall_ms": 101.0083458505559
+      }
+    },
     "samples": {
       "eight": {
         "best_observed_pair": {
@@ -92,6 +122,46 @@
         "median_pair_ratio": 1.3157161723130069,
         "min_pair_ratio": 1.1788843321595641,
         "parent_first_ratio": 1.3358354420252514,
+        "wins": 0
+      },
+      "pooled": {
+        "best_observed_pair": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 19.647906841902444,
+            "spell_settle": 30.807112394693426
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 99.74132200060598
+        },
+        "counts": {
+          "checked": 233,
+          "dirty": 48158177,
+          "full_replays": 26,
+          "placed": 209691304,
+          "replay": 47566,
+          "scratch": 3042944,
+          "spelled": 209697662,
+          "visits": 26567581,
+          "wide": 232
+        },
+        "lanes_first_ratio": 1.288871107058824,
+        "local_ns_per_visit": {
+          "lanes": 6.0939845069071215,
+          "parent": 4.656188344734885
+        },
+        "local_paired_delta_ns_per_visit": 1.3800404334892213,
+        "mapped": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 44.30333974856755,
+            "spell_settle": 69.46582035820843
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 106.32599265110471
+        },
+        "max_pair_ratio": 2.1271571285774544,
+        "median_pair_ratio": 1.299864022922474,
+        "min_pair_ratio": 1.1329854683880658,
+        "parent_first_ratio": 1.337303466900177,
         "wins": 0
       },
       "wide": {

@@ -213,7 +213,10 @@ def extract(g, p, cal):
         lane_data[target] = {"required_ratio": ratio, **pred}
     lane_data["frozen_prior_wall_ms"] = parent + prices.scale * sum(
         prices.cost(lane, False)[k] for k in STAGES)
-    for kind, sample in lane_data["samples"].items():
+    profile = lane_data["profile"]
+    for key in ("without_join", "without_both"):
+        profile[key] = prices.compare(lane, base, parent, lane_ratio=profile["medians"][key])
+    for sample in lane_data["samples"].values():
         # Eight is a sensitivity check. Its control omits wide chase dispatch.
         sample["mapped"] = prices.compare(lane, base, parent, lane_ratio=sample["median_pair_ratio"])
         sample["best_observed_pair"] = prices.compare(lane, base, parent,

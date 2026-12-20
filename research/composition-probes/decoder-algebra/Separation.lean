@@ -165,4 +165,52 @@ theorem order_matters : thenDo (act [1]) (act [2]) ≠ thenDo (act [2]) (act [1]
   have t := congrFun h .idle
   exact absurd t (by decide)
 
+-- Full segments and segments subject to arbitrary later clipping have
+-- different observers. Every next byte is recoverable from consecutive
+-- prefix effects, including a count of zero (which clears pending).
+private theorem nonempty_byte (q : Phase) (c : ℕ) : byte c q ≠ empty q := by
+  cases q <;> simp [byte, empty]
+
+private theorem injective_byte (q : Phase) (c d : ℕ) (h : byte c q = byte d q) : c = d := by
+  have t := congrArg Effect.out h
+  cases q <;> simpa [byte] using t
+
+theorem prefix_rigid (xs ys : List ℕ) (q : Phase)
+    (h : ∀ n, act (xs.take n) q = act (ys.take n) q) : xs = ys := by
+  induction xs generalizing ys q with
+  | nil =>
+    cases ys with
+    | nil => rfl
+    | cons y ys => exact absurd (by simpa [act] using (h 1).symm) (nonempty_byte q y)
+  | cons x xs ih =>
+    cases ys with
+    | nil => exact absurd (by simpa [act] using h 1) (nonempty_byte q x)
+    | cons y ys =>
+      have head := injective_byte q x y (by simpa [act] using h 1)
+      subst y
+      congr 1
+      apply ih ys (byte x q).exit
+      intro n
+      have u := h (n+1)
+      simp only [List.take_succ_cons, act, thenDo, Effect.mk.injEq,
+        List.append_cancel_left_eq] at u
+      exact (congrArg₂ Effect.mk u.1 u.2)
+
+theorem clipped_bytes (xs ys : List ℕ)
+    (hx : legal (· < 256) xs) (hy : legal (· < 256) ys) :
+    xs = ys ↔ ∀ n pre post expected, legal (· < 256) pre → pre.length ≤ 4 →
+      legal (· < 256) post → post.length ≤ 3 →
+      consume expected (pre ++ xs.take n ++ post) =
+      consume expected (pre ++ ys.take n ++ post) := by
+  constructor
+  · rintro rfl
+    intros
+    rfl
+  · intro h
+    apply prefix_rigid xs ys .idle
+    intro n
+    exact (bytes_coarsest (xs.take n) (ys.take n)
+      (fun x hx' => hx x (List.mem_of_mem_take hx'))
+      (fun y hy' => hy y (List.mem_of_mem_take hy'))).mpr (h n) .idle trivial
+
 end Decoder.Lane

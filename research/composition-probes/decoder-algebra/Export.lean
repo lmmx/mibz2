@@ -101,6 +101,9 @@ def closure := grow (grow (grow (grow [(.capped, .buffered)])))
 theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
   cases d <;> cases c <;> decide
 
+#print axioms Decoder.Lane.clipped_bytes
+#print axioms Decoder.Lane.full_not_clipped
+#print axioms Decoder.Lane.follower_law
 #print axioms Decoder.Lane.lane_law
 #print axioms Decoder.Lane.joins96
 #print axioms Decoder.Lane.pooled

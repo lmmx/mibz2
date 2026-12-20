@@ -103,6 +103,32 @@ theorem lane_law (s : State) (p r n k : ℕ) (crc : UInt32)
   rw [ordered_eq, compose_offer, visits, consume_eq]
   rfl
 
+-- The kernel obtains physical records out of order. It checks coverage
+-- and joins in follower order. This certificate needs no prescan to
+-- calculate anchors from their lengths.
+variable {ι : Type}
+def follow (next : ι → ι) (i : ι) : ℕ → List ι
+  | 0 => []
+  | m+1 => i :: follow next (next i) m
+
+theorem follower_law (s : State) (slot : ι → Cut) (next : ι → ι) (root : ι)
+    (m r n : ℕ) (crc : UInt32)
+    (link : ∀ i, (wire s)^[(slot i).2] (slot i).1 = (slot (next i)).1) :
+    let path := (follow next root m).map slot
+    run s (slot root).1 r n path crc =
+      consume crc (read s (slot root).1 r (path.map Prod.snd).sum n) := by
+  have chain (i : ι) (k : ℕ) :
+      let path := (follow next i k).map slot
+      path = itinerary (wire s) (slot i).1 (path.map Prod.snd) := by
+    induction k generalizing i with
+    | zero => rfl
+    | succ k ih =>
+      simp only [follow, List.map_cons, itinerary, link]
+      exact congrArg (List.cons (slot i)) (ih (next i))
+  dsimp only
+  exact (congrArg (fun path => run s (slot root).1 r n path crc) (chain root m)).trans
+    (lane_law _ _ _ _ _ _ _ rfl)
+
 -- Any lengths summing to k work, including empty slots. This balanced
 -- witness is only for instantiating a total schedule in the finite grammar.
 def cuts (k : ℕ) := List.replicate 95 (k / 96) ++ [k / 96 + k % 96]

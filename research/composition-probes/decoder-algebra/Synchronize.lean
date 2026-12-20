@@ -18,6 +18,18 @@ theorem suffix_exit (pre : List ℕ) (x y z : ℕ) (xy : x ≠ y) (yz : y ≠ z)
   simp only [thenDo, show act [z] = byte z by simp [act], reset _ _ _ xy yz]
   rfl
 
+-- Resetting before the B7 words hides their fresh-state collision on
+-- every incoming phase. A length-8 clipping query exposes it again.
+theorem full_not_clipped :
+    act ([1,2,3] ++ left) = act ([1,2,3] ++ right) ∧
+    act (([1,2,3] ++ left).take 8) .idle ≠ act (([1,2,3] ++ right).take 8) .idle := by
+  constructor
+  · funext q
+    have h : act left (.one 3) = act right (.one 3) := by decide
+    simp only [append, thenDo, show (act [1,2,3] q).exit = .one 3 from
+      suffix_exit [] 1 2 3 (by decide) (by decide) q, h]
+  · decide
+
 structure Summary where
   raw : List ℕ
   tail : Option Effect

@@ -46,7 +46,6 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(10, len(self.g.saturate("cap/buffer", {"retained", "retainedAtPass1"})))
         self.assertEqual(16, len(self.g.saturate("cap/buffer", {"inline_eq"})))
         self.assertEqual(10, len(self.g.saturate("cap/buffer", {"splitMTF", "splitAfterRank"})))
-
         self.assertEqual(16, len(self.g.saturate("cap/buffer", {"lane_law"})))
 
     def test_lane_effect(self):
@@ -74,6 +73,12 @@ class SearchTests(unittest.TestCase):
         self.assertGreater(data["gate"]["overlap_ms"], 0)
         self.assertAlmostEqual(self.result["gate_ms"], data["gate"]["wall_ms"])
         self.assertAlmostEqual(83.88, data["goal"]["wall_ms"])
+        profile = data["profile"]
+        self.assertGreater(profile["without_both"]["wall_ms"], self.result["gate_ms"])
+        self.assertGreater(profile["without_join"]["wall_ms"], self.result["parent_ms"])
+        self.assertGreater(profile["without_both"]["overlap_ms"], 0)
+        self.assertLess(data["samples"]["pooled"]["counts"]["scratch"],
+                        observed["counts"]["scratch"])
 
     def test_missing_round_rejected(self):
         with TemporaryDirectory() as d:

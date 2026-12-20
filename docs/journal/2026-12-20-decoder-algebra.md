@@ -470,3 +470,26 @@ put payloads, before overhead. This is a count, not a demonstrated
 time saving or a ceiling on other schemes. It does not recover the
 21.81 MB of absent-at-seal bytes. No direct deletion follows for any
 of them from SameFuncView alone. No change to production.
+
+### 19. Clipping, traversal and reproducible sensitivity
+
+Lane.follower_law takes physical slots, next-anchor links and a root.
+The only local link premise is that the recorded visit count reaches
+the successor's anchor. Following these links instantiates lane_law
+without a prepass. The kernel separately checks coverage and closure.
+The 96-cut itinerary in the finite grammar is a specification witness.
+
+A sharper distinction for future extractions. Full-lane transfers
+can identify distinct raw words. Lane.full_not_clipped gives such a
+pair with different eight-byte prefixes after settlement. If the
+consumer can retroactively clip at any encoded byte, *every* raw
+byte becomes observable. Lane.clipped_bytes proves rigidity using
+the same four-byte prefix and three-byte suffix bounds, with a choice
+of clipping point and expected CRC. A carryable final-word budget or
+the ability to replay the clipped part matters. Use precomputed
+whole-lane summaries only for complete spans.
+
+Replayed the pooled profile through the same planner, keeping it
+outside selection. The artificial removal of both measured intervals
+gives 92.927 ms including +0.308 overlap, above the gate even before
+restoring the essential work. The primary price remains 111.043 ms.
