@@ -16,6 +16,7 @@ A bzip2 encoder does not feed the Burrows–Wheeler [last column](../blog/2026-1
 | **i9 Top-Down L1 (1T default)** | Ret 80.3% · BadSpec 12.2% · FE 2.4% · BE 5.1% |
 | **i9 planner headroom** | **27.0 ms** 1T (1.68→1.27 ns/mtf_run) / **32.9 ms** 10T CPU (1.88→1.38 ns/mtf_run; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Minor (outside main BWT atlas)** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end mtf-and-runs-summary -->
 
 ## What the stage does

@@ -16,6 +16,7 @@ When [induction](induction.md) finishes, the compressed first-return permutation
 | **i9 Top-Down L1 (1T default)** | Ret 39.7% · BadSpec 42.0% · FE 5.6% · BE 12.7% |
 | **i9 planner headroom** | **20.3 ms** 1T (0.39→0.20 ns/row) / **25.2 ms** 10T CPU (0.45→0.22 ns/row; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Constructor** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end wiring-summary -->
 
 ## What the stage does

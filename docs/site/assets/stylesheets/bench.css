@@ -846,3 +846,14 @@
   stroke: var(--bh-ink-2);
   stroke-dasharray: 3 3;
 }
+
+.bh-hero .bh-view-captions {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  color: var(--bh-ink-2);
+}
+.bh-hero .bh-view-captions li { margin: 0; padding: 0; }
+.bh-hero .bh-view-captions li.is-current { color: var(--md-default-fg-color); }

@@ -664,6 +664,14 @@ def format_stage_headroom(st: dict, floors: dict) -> str:
     )
 
 
+THROUGHPUT_ROW = (
+    "| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); "
+    "**5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page "
+    "provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), "
+    "[#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |"
+)
+
+
 def render_stage_summary(
     st: dict,
     i9: dict,
@@ -701,6 +709,7 @@ def render_stage_summary(
         f"| **i9 Top-Down L1 (1T default)** | Ret {s1['retiring_pct']:.1f}% · BadSpec {s1['bad_spec_pct']:.1f}% · FE {s1['fe_bound_pct']:.1f}% · BE {s1['be_bound_pct']:.1f}% |",
         f"| **i9 planner headroom** | {format_stage_headroom(st, floors)} |",
         f"| **Atlas role** | **{st['atlas']['role']}** |",
+        THROUGHPUT_ROW,
     ]
     return "\n".join(lines)
 

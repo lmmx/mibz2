@@ -123,6 +123,10 @@ Resume on changed shared evidence, without requiring another maintainer instruct
 ## Workstation recipes: one tarball back
 
 Every `just` recipe the maintainer runs on their own machine and sends results back from:
+- **Reports both Wikidata x4 throughputs in every readback and summary:** the recycled-buffer
+  path (`par_fused`, 8.29 GB/s with the worker stack) and the fresh-buffer `decode_parallel`
+  path (0.5.33: 5.77 GB/s). The fresh-buffer path is bounded by page provisioning (#3709,
+  #3628) and `par_fused` does not change it; a result that moves only one of the two says so.
 - **Writes everything into one new directory per attempt,** never reused (`mkdir`, not
   `mkdir -p`, on a timestamped path), its own console log included:
   `exec > >(tee -a "$DIR/console.log") 2>&1` right after the directory is made. The

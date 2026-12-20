@@ -16,6 +16,7 @@ Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md)
 | **i9 Top-Down L1 (1T default)** | Ret 56.7% · BadSpec 27.9% · FE 3.4% · BE 12.0% |
 | **i9 planner headroom** | **77.1 ms** 1T / **89.1 ms** 10T CPU total (`elimination`: 10.86 → 5.33 ns/step, 59.1 ms 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **Constructor** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end induction-summary -->
 
 ## What the stage does

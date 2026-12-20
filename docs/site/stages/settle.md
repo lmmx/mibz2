@@ -16,6 +16,7 @@ Before the bzip2 encoder applies the Burrows–Wheeler transform, it applies a s
 | **i9 Top-Down L1 (1T default)** | Ret 39.0% · BadSpec 4.8% · FE 13.4% · BE 42.8% |
 | **i9 planner headroom** | **265.7 ms** 1T / **106.5 ms** 10T CPU (combined `spell_settle_bundle`: 3.59→1.09 ns/row 1T, 2.19→1.18 ns/row 10T; [#3759](https://github.com/lmmx/mibz2/pull/3759)) |
 | **Atlas role** | **None** |
+| **Throughput (Wikidata x4)** | **8.29 GB/s** recycled-buffer path (`par_fused`, with the worker stack); **5.77 GB/s** fresh-buffer `decode_parallel` (0.5.33). The fresh-buffer path is bounded by page provisioning ([#3709](https://github.com/lmmx/mibz2/issues/3709), [#3628](https://github.com/lmmx/mibz2/issues/3628)) and is not changed by `par_fused`. |
 <!-- stages:end settle-summary -->
 
 ## What the stage does
