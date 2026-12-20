@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-20T02:52:07Z",
+ "active_started_at": "2026-12-20T02:50:24Z",
+ "attempt": "bench-retained-rank-i9/20261220T024603Z-2f939084a13d",
+ "batch_seconds": 850,
+ "bundle": "bench-retained-rank-i9/20261220T024603Z-2f939084a13d-batch-0001.tar.gz",
+ "completeness": "final",
+ "effort_seconds": 102.83733459888026,
+ "event": "batch-0001",
+ "evidence_commit": "ae848ebc9b5a973536ec3a6bed29b25c0df615a2",
+ "head": "2f939084a13dd0a2a54f767e7465065bff2cfdbf",
+ "index": 1,
+ "occupancy_seconds": 4.884,
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-20T02:52:12Z",
+ "registration": "ee7f08c3118b77aa350759c17743c56263e28d7d577eb56b902ff19c5963ce5f",
+ "repo": "lmmx/mibz2",
+ "run": "bench-retained-rank-i9/20261220T024603Z-2f939084a13d-batch-0001",
+ "schema": 1,
+ "sha256": "b96652b40291c688a56ccb4740d5f84c23775487fe99e980133d4c12403dabec",
+ "size": 4974
+}
