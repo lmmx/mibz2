@@ -56,3 +56,28 @@ and alternating direction. Use a paired median of differences on units
 sharing a fixture. Archive the raw measurements and coefficients used
 in the forecasts. No local working-set measurement replaces the i9
 miss curve.
+
+## Current wiring price
+
+The #3772 factor of 0.65 is the available budget for the whole wire.
+The new source has different loops, so fit a through-origin regression
+on the 117 **control** blocks measured here, using retained rows and
+the actual count of epoch-clipped slices. Use the fitted shares to
+divide the 0.65 budget between row traffic and per-slice cost. Show
+the sensitivity to assigning the original 0.214 ns to rows first.
+A fitted slice coefficient includes exit work which even the proposed
+fixed fill families still owe.
+
+For that residual, time the extra cost of a nested loop over groups
+of a given size versus a single flat loop with the same total number
+of body iterations. The body is an opaque scalar counter. There are
+no queues, edges, payloads or vector operations. For W1 take the
+groups of at least eight rows. Shorter groups will use fixed, bounded
+stores, including a duplicate write on an extreme or midpoint for
+lengths 1–3. For W2 use all group sizes in destination order. Debit
+the paired median per group, plus the measured issue cost, the
+ticket reads, ordinal writes where applicable, a further six simple
+instructions per clip for the epoch cursor and packing, and padding.
+Do not grant either uniform writes or a new cache benefit for free.
+The sensitivity is especially important here because the old OutQ
+price regression concerns a different constructor.

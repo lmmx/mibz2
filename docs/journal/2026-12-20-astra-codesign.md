@@ -490,3 +490,25 @@ counts but no microkernel times. The registration of A1 has a green
 recipe validator and an independent FIT TO RUN review. Its Rust job
 hit the intermittent Guard allocation assertion and is being retried
 on the unchanged head. No queue request yet.
+
+### C.7. Training prices and current wire decomposition
+
+[Primitive times](../../research/composition-probes/carried-facts/results/units.json)
+come from 11 rotated single-CPU rounds per build, rustc 1.99.1.
+At the L1-dependency exchange rate the wider record alone cost
++0.120/+0.167 ns per record and its consumer address calculation
++0.179/+0.162. The sign holds across both alignments. Testing a word
+type bit without the copy was mixed, +0.119/−0.041 ns per code.
+Forward rounded copies saved 0.127/0.365 ns per call before the
+required guard. Both won just six of eleven rounds. The first copy
+fixture had an 8,192-byte maximum and stopped on an 8,693-byte word.
+I raised its bound to the original flat tape size and repeated both
+full builds before using any measurement.
+
+The pinned flat wire has no fitted i9 row/band split. On 117 training
+blocks its actual unchanged control took 0.205 ns per row plus 14.01 ns
+per clipped interval in the default build, 0.203 + 13.97 aligned. The
+through-origin fits have centred R² 0.929 and 0.913. Use the **shares**
+(68.47%/68.59% per-interval work) inside the existing #3772 budget.
+Measure the cost of remaining variable-length exits on their own before
+pricing W1/W2. Keep a sensitivity at the old atlas row price.
