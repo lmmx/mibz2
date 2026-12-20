@@ -11,4 +11,4 @@ question = "Which carried producer facts eliminate the most paid reconstruction,
 draws_on = ["6efb039ecb2ed8d5ecc57b51a078aac3f16a36de:src", "decoder-composition--rank-gap-streams@9ebec124a36cfb0286d43742515f06863ea182af", "research/cost-map@9f6fdee7a02cf2abb1a2d8c7baa96e83d977faab", "research/lean-bwt@9f6fdee7a02cf2abb1a2d8c7baa96e83d977faab"]
 checkpoint = "research/carried-facts-final"
 base = "9f6fdee7a02cf2abb1a2d8c7baa96e83d977faab"
-released = false
+released = true
