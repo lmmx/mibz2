@@ -3577,16 +3577,26 @@ pub const SHARED_FROM_CORES: usize = 10;
 /// supported). Fewer cores keep the stream decoder. More cores are unmeasured.
 pub const DIRECT_FROM_CORES: usize = 8;
 
+/// The fewest physical cores on which `BzReader::parallel_in_memory` pinned one CPU a core
+/// (`pinned_one_a_core`) takes the `par_fused` whole-block pool (`pool_workers`). Measured
+/// by `bench-par-fused-breadth-i9` (`origin/evidence` `fee76d7b1`, frozen verdict
+/// `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)`): 6 cores 6T Wikidata x4 0.9396 [0.9337, 0.9455]
+/// default and 0.9383 [0.9288, 0.9478] jcc32 (`inmem/inmem`), Wikidata x1 0.8841 / 0.8907,
+/// zero guard regressions. Fewer pinned cores stay on the stream decoder pending the 1-4T
+/// breadth screen.
+pub const PAR_FUSED_PINNED_FROM_CORES: usize = 6;
+
 thread_local! {
     /// `with_general_from`'s cores, while it runs on this thread
     static FROM_CORES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
 /// Bench arms and tests: `f` run with the core thresholds (`PINNED_FROM_CORES`,
-/// `SHARED_FROM_CORES`, `DIRECT_FROM_CORES`) answering `cores` on this thread: 1 applies the
-/// general rule at every core count (from 4 cores for the shared trim, which keeps at least
-/// two workers), and `usize::MAX` the older route everywhere (the plan's decoder, and the
-/// stream decoder for whole outputs, whatever the affinity). Restored on return or unwind.
+/// `SHARED_FROM_CORES`, `DIRECT_FROM_CORES`, `PAR_FUSED_PINNED_FROM_CORES`) answering
+/// `cores` on this thread: 1 applies the general rule at every core count (from 4 cores for
+/// the shared trim, which keeps at least two workers; from 2 cores for the whole-block
+/// routes), and `usize::MAX` the older route everywhere (the plan's decoder, and the stream
+/// decoder for whole outputs, whatever the affinity). Restored on return or unwind.
 #[doc(hidden)]
 pub fn with_general_from<T>(cores: usize, f: impl FnOnce() -> T) -> T {
     struct Restore(Option<usize>);
@@ -3604,8 +3614,8 @@ fn from_cores(threshold: usize) -> usize {
     FROM_CORES.with(|c| c.get()).unwrap_or(threshold)
 }
 
-/// The workers of the whole-block routes where `decode_parallel` and
-/// `BzReader::parallel_in_memory` at `threads` on machine `m` with kernels `k` take them in
+/// The workers of the whole-block routes where `decode_parallel` (and, without `par-fused`,
+/// `BzReader::parallel_in_memory`) at `threads` on machine `m` with kernels `k` take them in
 /// place of `StreamDecoder::new`'s decoder: one a physical core, at most the threads asked
 /// (`min(threads, cores)`; the direct attempt's own cap, ten, includes the caller). That is
 /// on a shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` physical cores, at
@@ -3636,17 +3646,57 @@ pub(crate) fn whole_output_workers_here(threads: usize, k: Kernels) -> Option<us
     whole_output_workers(threads, k, &Machine::here())
 }
 
-/// The whole-block pool's workers beside the delivering caller where
-/// `BzReader::parallel_in_memory` runs the pool (`whole_output_workers`, less the caller's
-/// core: nine on ten cores, #3296). `None` where the stream decoder decodes.
+/// The whole-block pool's background workers beside the delivering caller where
+/// `BzReader::parallel_in_memory` runs the pool (`workers + 1` active cores total).
+///
+/// With the default `par-fused` feature (`bench-par-fused-breadth-i9`,
+/// `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)`), this admits:
+/// - pinned one CPU a core (`pinned_one_a_core`) from `PAR_FUSED_PINNED_FROM_CORES` (6)
+///   cores and threads (`6c_6t`+);
+/// - shared affinity (`shared_cores`) of at least `DIRECT_FROM_CORES` (8) physical cores
+///   when at least `DIRECT_FROM_CORES` (8) threads are requested (`all_8t`, `all_10t`, ...),
+///   capped at `min(threads, phys)`.
+///
+/// Every other regime (`1-4T`, `all_4t`, `all_6t`, `<6` cores, CPU quota, missing AVX2 or
+/// CLMUL, forced `with_plan`, or `with_general_from(usize::MAX)`) returns `None` and falls
+/// back to `StreamDecoder`. Without `par-fused`, this defers to `whole_output_workers`.
 #[doc(hidden)]
 pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
-    whole_output_workers(threads, k, m).map(|w| w.saturating_sub(1).max(1))
+    #[cfg(feature = "par-fused")]
+    {
+        if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) || m.quota != Quota::Unlimited
+        {
+            return None;
+        }
+        let t = m.target.as_ref()?;
+        let pinned_min = from_cores(PAR_FUSED_PINNED_FROM_CORES).max(2);
+        let shared_min = from_cores(DIRECT_FROM_CORES).max(2);
+        let admitted = (pinned_one_a_core(threads, t) && threads >= pinned_min)
+            || (shared_cores(t) && threads >= shared_min && t.phys >= shared_min);
+        admitted.then(|| threads.min(t.phys).saturating_sub(1).max(1))
+    }
+    #[cfg(not(feature = "par-fused"))]
+    {
+        whole_output_workers(threads, k, m).map(|w| w.saturating_sub(1).max(1))
+    }
 }
 
-/// `pool_workers` on this machine (`Machine::here`)
+/// `pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity
 pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
-    whole_output_workers_here(threads, k).map(|w| w.saturating_sub(1).max(1))
+    #[cfg(feature = "par-fused")]
+    {
+        let min_threads = from_cores(PAR_FUSED_PINNED_FROM_CORES)
+            .min(from_cores(DIRECT_FROM_CORES))
+            .max(2);
+        if FORCED.with(|c| c.get()).is_some() || threads < min_threads || !general_kernels(k) {
+            return None;
+        }
+        pool_workers(threads, k, &Machine::here())
+    }
+    #[cfg(not(feature = "par-fused"))]
+    {
+        whole_output_workers_here(threads, k).map(|w| w.saturating_sub(1).max(1))
+    }
 }
 
 /// The lazy workers the default decoder runs pinned one CPU a core on exactly 8 threads
@@ -5069,6 +5119,102 @@ mod plan_tests {
             assert_eq!(trimmed(4, w(4), both, &ten.clone().pinned(4)), None);
             assert_eq!(trimmed(12, w(10), both, &ten), None);
             assert_eq!(whole_output_workers(12, both, &ten), None);
+            assert_eq!(pool_workers(10, both, &ten), None);
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
+        });
+    }
+
+    #[test]
+    fn par_fused_pool_workers_matches_promoted_scope_and_fallbacks() {
+        let both = Kernels {
+            avx2: true,
+            clmul: true,
+            ..Kernels::scalar()
+        };
+        let on = cfg!(all(target_os = "linux", target_arch = "x86_64"));
+        let ten = Machine::of(10, 2, 20 << 20);
+        let eight = Machine::of(8, 2, 16 << 20);
+        let six = Machine::of(6, 2, 12 << 20);
+        let four = Machine::of(4, 2, 8 << 20);
+
+        #[cfg(feature = "par-fused")]
+        {
+            // Promoted pinned regimes: 6c_6t, 8c_8t, 10c_10t (workers = threads - 1)
+            assert_eq!(
+                pool_workers(6, both, &ten.clone().pinned(6)),
+                on.then_some(5)
+            );
+            assert_eq!(
+                pool_workers(8, both, &ten.clone().pinned(8)),
+                on.then_some(7)
+            );
+            assert_eq!(
+                pool_workers(10, both, &ten.clone().pinned(10)),
+                on.then_some(9)
+            );
+            // Non-promoted pinned regimes fall back to StreamDecoder
+            for t in [1, 2, 3, 4, 5] {
+                assert_eq!(
+                    pool_workers(t, both, &ten.clone().pinned(t)),
+                    None,
+                    "pinned {t}"
+                );
+            }
+            // Pinned with mismatched thread count falls back
+            assert_eq!(pool_workers(8, both, &ten.clone().pinned(6)), None);
+            assert_eq!(pool_workers(4, both, &ten.clone().pinned(6)), None);
+
+            // Promoted unpinned regimes on >=8 shared cores: all_8t, all_10t, all_20t
+            assert_eq!(pool_workers(8, both, &ten), on.then_some(7));
+            assert_eq!(pool_workers(9, both, &ten), on.then_some(8));
+            assert_eq!(pool_workers(10, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(20, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(8, both, &eight), on.then_some(7));
+            assert_eq!(pool_workers(16, both, &eight), on.then_some(7));
+
+            // Excluded unpinned regimes: 1-7T on 10c (all_4t, all_6t), <8c shared (6c, 4c CI)
+            for t in [1, 2, 4, 6, 7] {
+                assert_eq!(pool_workers(t, both, &ten), None, "shared 10c {t}T");
+            }
+            for t in [4, 6, 8, 12] {
+                assert_eq!(pool_workers(t, both, &six), None, "shared 6c {t}T");
+                assert_eq!(pool_workers(t, both, &four), None, "shared 4c {t}T");
+            }
+        }
+        #[cfg(not(feature = "par-fused"))]
+        {
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
+            assert_eq!(pool_workers(8, both, &ten), None);
+            assert_eq!(pool_workers(10, both, &ten), on.then_some(9));
+            assert_eq!(pool_workers(8, both, &eight), on.then_some(7));
+            assert_eq!(pool_workers(12, both, &six), None);
+            assert_eq!(pool_workers(8, both, &four), None);
+        }
+
+        // Fallbacks on missing kernels, quota/unread machine facts, forced plan, and override
+        for k in [
+            Kernels::scalar(),
+            Kernels {
+                avx2: true,
+                clmul: false,
+                ..Kernels::scalar()
+            },
+            Kernels {
+                avx2: false,
+                clmul: true,
+                ..Kernels::scalar()
+            },
+        ] {
+            assert_eq!(pool_workers(10, k, &ten), None);
+            assert_eq!(pool_workers(6, k, &ten.clone().pinned(6)), None);
+        }
+        for (what, m) in general_misses() {
+            assert_eq!(pool_workers(10, both, &m), None, "{what}");
+            assert_eq!(pool_workers(8, both, &m), None, "{what}");
+        }
+        with_plan(Plan::Workers(10), || {
+            assert_eq!(pool_workers(10, both, &ten), None);
+            assert_eq!(pool_workers(6, both, &ten.clone().pinned(6)), None);
         });
     }
 
