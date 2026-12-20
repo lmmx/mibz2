@@ -800,3 +800,24 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** a pinned row on master (`pin=`, `claim=`, `pr=`, `review=` columns, or one of the two exact older description shapes) is a run request decided by the request gates; every gate the request path already had beyond the six listed is kept unchanged (claim card open or review without needing Louis; open flags; a workstation queue claim naming the recipe, or an investigation whose registered plan at the pin fits its budget; release-reference pins), after the independent review (6425657977) found the first draft had dropped the claim-to-recipe gates; one gate is added for rows (no attempt of the recipe at the pin on the evidence branch), and a cleared receipt at the pin is reported, not re-signalled. A row never moves a ready tag at another commit. The watchdog's record lives on `refs/heads/queue-watch`.
 - **Applies:** `bench/run_requests.py`, `run-signal.yml`, `queue_rows.py` and the brief; the 9 November standing authorisation is unchanged (a row is signalled only when it is frozen, reviewed and green), no gate is relaxed, and manual dispatch and explicit requests are unchanged.
+
+## 2026-12-19: ordered integration (#3714, V6b, par_fused) and 1–4T breadth follow-up
+
+- **Source:** Louis, in his direct session on 19 December 2026, answering `v6-in-context`'s `needs_louis` and directing ordered integration.
+- **Observed:** 2026-12-19, about 22:25 UTC (amendment about 22:45 UTC after `bench-par-fused-breadth-i9` landed).
+- **Owner's words:**
+
+> Owner direction: integrate in order.
+> 1. PR #3714 (cpu-identity-free-dispatch). Independent review 6426472048 found MERGE at 7441827e, but the head is now a12b440a. Check what changed since the review. Re-review if the change is substantive, otherwise confirm the verdict still applies. Integrate with coord.py head-sha before and after, coordinating with the live hold's owner.
+> 2. V6b: owner approves merging V6b, not V6 (needs_louis in frontier/claims/v6-in-context.toml), on condition of a B5 re-check of the node() delta (direct link-word stores replacing fill(0)). Do the B5 check independently, then integrate, rebased after #3714.
+> 3. bench-par-fused-breadth-i9 started on the i9 at 22:16Z (PR #3769). When its evidence lands, verify the bundle and run score_breadth.py. On PROMOTE_ALL or PROMOTE_SCOPED, implement the production change after #3714 and V6b are in: par_fused becomes the default for the passing regimes, with fallbacks as PERFORMANCE-POLICY.md requires. Follow RULES.md, get independent review, and integrate. On HOLD, report which cells failed and why. Dequeue and retire its tag either way.
+> 4. Put a release request in needs_louis with the composed before/after numbers, measured on the i9 if possible.
+> Commits as Louis Maddox <louismmx@gmail.com>, no AI attribution.
+
+- **Owner's amendment, verbatim:**
+
+> Amendment: bench-par-fused-breadth-i9 returned PROMOTE_SCOPED(6c_6t, all_8t, all_10t), hard gates PASS (bundle par-fused-breadth-i9/run-20261219T221629Z). Promote par_fused for those regimes per step 3. Then investigate the only loss, all_4t on Wikidata (1.08x; 1.14x on x4) while 4c_4t wins (0.84x). Shipped stream runs 23% faster unpinned (220 vs 286 ms) and par_fused does not change (250 ms), which suggests the shipped path's helper threads use idle cores beyond the requested 4. Confirm this from the thread and CPU counters. Then either let par_fused use spare cores in the same way, or document why the comparison is not like for like. Register a frozen breadth re-run for 1-4 threads and queue it. Those regimes include 0.69x at 1T and 0.62x at 2T on Wikidata, which the current scope leaves out.
+
+- **Decision:** integrate strictly in sequence: (1) PR #3714 (`cpu-identity-free-dispatch`), (2) V6b (not V6) after an independent B5 re-check of `node()`'s direct link-word stores, (3) `par_fused` as the production default for the passing `PROMOTE_SCOPED(6c_6t, all_8t, all_10t)` regimes with fallbacks per `PERFORMANCE-POLICY.md` plus dequeue and tag retirement of `bench-par-fused-breadth-i9`, (4) root-cause confirmation of `all_4t` from thread and CPU counters plus a frozen, queued 1–4T breadth re-run, and (5) a `release-0-5-34` request in `needs_louis` with composed before/after numbers. `frontier/dead-ends.tsv` stays append-only (V6's STOP row remains as historical record; V6b supersedes it via `v6-in-context`).
+- **Applies:** PR #3714, V6b (`v6-in-context`), `par_fused` scoped promotion, `bench-par-fused-lowt-i9`, and `release-0-5-34`; RULES A4, B5, C5, D, E2 and `PERFORMANCE-POLICY.md` remain unchanged.
+
