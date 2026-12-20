@@ -177,17 +177,20 @@ class Fixture(unittest.TestCase):
         (self.work / "frontier" / "claims" / f"{CLAIM}.toml").write_text("\n".join(lines) + "\n")
 
     def set_lease(
-        self, session=SESSION, expires="2026-11-27T12:00:00+00:00", released=False, claim=CLAIM
+        self, session=SESSION, expires="2026-11-27T12:00:00+00:00", released=False, claim=CLAIM,
+        extra="", parent=None,
     ):
-        lease = (
+        lease = extra + (
             f'id = "{claim}"\nholder = "x"\nsession = "{session}"\n'
             f'claimed_at = "2026-11-27T06:00:00+00:00"\nexpires = "{expires}"\n'
             f'owned_paths = ["bench/workstation-queue.txt"]\nreleased = {str(released).lower()}\n'
         )
         blob = git(self.work, "hash-object", "-w", "--stdin", input=lease)
         tree = git(self.work, "mktree", input=f"100644 blob {blob}\tlease.toml\n")
-        commit = git(self.work, "commit-tree", tree, "-m", "lease")
+        args = ["-p", parent] if parent else []
+        commit = git(self.work, "commit-tree", tree, *args, "-m", "lease")
         git(self.work, "push", "-qf", "origin", f"{commit}:refs/heads/hold/{claim}")
+        return commit
 
     def world(self):
         return rr.World(remote=str(self.origin), repo="o/r", api=self.api, cwd=self.work)
@@ -1481,7 +1484,8 @@ class QueueRows(Fixture):
         wrong_prefix = rr.parse_row(f"{self.OTHER} b pin={self.sha2} "
                                     f"(claim {CLAIM}, #8 at {'0' * 8}, review 199)")
         self.assertTrue(wrong_prefix.missing)
-        for bad in (f"r b pin={self.sha2} claim={CLAIM} pr=8 desc",  # partial columns
+        for bad in (f"r b pin={self.sha2} claim={CLAIM} desc",  # partial columns
+                    f"r b pin={self.sha2} pr=8 review=3 desc",
                     f"r b pin={self.sha2} pin={self.sha2} claim=c pr=1 review=2",
                     f"r b pin={self.sha2[:12]} claim=c pr=1 review=2",
                     f"r b pin={self.sha2} claim=C! pr=1 review=2",
@@ -1489,6 +1493,134 @@ class QueueRows(Fixture):
             self.assertTrue(rr.parse_row(bad).missing, bad)
         self.assertIsNone(rr.parse_row(f"# r b pin={self.sha2} claim=c pr=1 review=2"))
         self.assertIsNone(rr.parse_row("r b expect=5m args=v0.5.1 a release row"))
+
+    # no review= on the row: the PR named in it is searched (owner direction 19 December 2026)
+    def norow(self, recipe, branch, pin, pr, claim=CLAIM):
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} pr={pr} "
+                f"the {recipe} run\n")
+
+    PRODUCER, REVIEWER = "a" * 16, "b" * 16
+
+    def fit(self, instance, verdict="Verdict: FIT TO RUN"):
+        return f"Recipe review.\n{verdict}\nReviewer instance: {instance}\n"
+
+    def lookup_row(self, body=None, producer=PRODUCER, **review):
+        """Producer and reviewers all post as `lmmx`: GitHub logins carry no signal."""
+        if producer:
+            self.set_lease(extra=f'instance = "{producer}"\n')
+        self.api.prs[8]["user"] = {"login": "lmmx"}
+        self.api.reviews[8] = [{"id": 301, "commit_id": self.sha2, "state": "COMMENTED",
+                                "body": self.fit(self.REVIEWER) if body is None else body,
+                                "user": {"login": "lmmx"}, **review}]
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        return self.rows_report()[0]
+
+    def test_independent_agents_sharing_a_login_pass_from_the_prs_review(self):
+        d = self.lookup_row()
+        self.assertEqual(d.outcome, "activated", d)
+        self.assertEqual(self.ready_tags()[self.OTHER], self.sha2)
+        self.assertTrue(git(self.work, "ls-remote", str(self.origin),
+                            f"refs/tags/run-receipt/{self.OTHER}/{self.sha2}"))
+
+    def test_the_producers_own_review_is_ineligible_even_from_history(self):
+        d = self.lookup_row(body=self.fit(self.PRODUCER))
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.assertEqual(self.ready_tags(), {})
+        # a producer recorded only on an earlier lease commit still counts
+        self.setUp()
+        first = self.set_lease(extra=f'instance = "{self.PRODUCER}"\n')
+        self.set_lease(extra=f'instance = "{"c" * 16}"\n', parent=first)
+        d = self.lookup_row(body=self.fit(self.PRODUCER), producer=None)
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        # ... and one carried through a transfer as producer_instance
+        self.setUp()
+        self.set_lease(extra=f'instance = "{"c" * 16}"\nproducer_instance = "{self.PRODUCER}"\n')
+        d = self.lookup_row(body=self.fit(self.PRODUCER), producer=None)
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+
+    def test_an_ordinary_or_unattested_review_cannot_pass(self):
+        bad = {
+            "ordinary comment": "Looks good to me.",
+            "approved without attestation": "Verdict: FIT TO RUN\n",
+            "attestation without a verdict": f"Reviewer instance: {self.REVIEWER}\n",
+            "not fit": self.fit(self.REVIEWER, "Verdict: NOT FIT TO RUN"),
+            "two instances": self.fit(self.REVIEWER) + f"Reviewer instance: {'d' * 16}\n",
+            "empty body": "  ",
+        }
+        for name, body in bad.items():
+            with self.subTest(name):
+                self.setUp()
+                d = self.lookup_row(body=body)
+                self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+                self.assertEqual(self.ready_tags(), {})
+
+    def test_review_at_another_commit_or_requesting_changes_cannot_pass(self):
+        self.setUp()
+        d = self.lookup_row(commit_id="e" * 40)
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.setUp()
+        self.set_lease(extra=f'instance = "{self.PRODUCER}"\n')
+        self.api.prs[8]["user"] = {"login": "lmmx"}
+        self.api.reviews[8] = [
+            {"id": 301, "commit_id": self.sha2, "state": "COMMENTED",
+             "body": self.fit(self.REVIEWER), "user": {"login": "lmmx"}},
+            {"id": 302, "commit_id": self.sha2, "state": "CHANGES_REQUESTED",
+             "body": "no", "user": {"login": "lmmx"}}]
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        self.assertEqual(self.rows_report()[0].gate, "review")
+
+    def test_an_unidentifiable_producer_falls_back_to_an_explicit_review_id(self):
+        # no instance anywhere on the hold history: independence cannot be shown
+        d = self.lookup_row(producer=None)
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.assertIn("name review=", d.reason)
+        self.assertEqual(self.ready_tags(), {})
+        # the explicit path is untouched
+        self.setUp()
+        self.merge(self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199))
+        self.assertEqual(self.rows_report()[0].outcome, "activated")
+
+    def test_row_without_review_and_no_review_on_the_pr_is_refused(self):
+        self.set_lease(extra=f'instance = "{self.PRODUCER}"\n')
+        self.api.reviews[8] = []
+        self.merge(self.norow(self.OTHER, self.OTHER_BRANCH, self.sha2, 8))
+        d = self.rows_report()[0]
+        self.assertEqual((d.outcome, d.gate), ("refused", "review"), d)
+        self.assertEqual(self.ready_tags(), {})
+        self.watch()
+        self.assertIn("gate review:", " ".join(self.brief()))
+
+    def test_row_without_review_still_meets_every_other_gate(self):
+        cases = {
+            "hold": lambda: git(self.work, "push", "-q", "origin",
+                                f"{self.sha2}:refs/tags/hold/{self.OTHER}"),
+            "lease": lambda: self.set_lease(released=True, extra=f'instance = "{self.PRODUCER}"\n'),
+            "pr": lambda: self.api.prs[8]["head"].update(sha="f" * 40),
+            "ci": lambda: self.api.checks[self.sha2]["check_runs"][0].update(conclusion="failure"),
+            "ready-moved": lambda: git(self.work, "push", "-q", "origin",
+                                       f"{self.sha}:refs/tags/ready/{self.OTHER}"),
+            "receipt": lambda: git(self.work, "push", "-q", "origin",
+                                   f"{self.sha2}:refs/tags/run-receipt/{self.OTHER}/{self.sha2}"),
+        }
+        for gate, breakit in cases.items():
+            with self.subTest(gate=gate):
+                self.setUp()
+                breakit()
+                d = self.lookup_row(producer=self.PRODUCER if gate != "lease" else None)
+                self.assertNotEqual(d.outcome, "activated", d)
+                self.assertEqual(d.gate, gate, d)
+                self.assertNotEqual(self.ready_tags().get(self.OTHER), self.sha2)
+
+    def test_row_without_review_in_description_shape_is_read(self):
+        row = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} expect=5m pin={self.sha2} screen "
+                           f"(investigation prog--slug, PR #8 at {self.sha2[:8]}): frozen rule")
+        self.assertEqual((row.claim, row.pr, row.review, row.missing), ("prog--slug", 8, 0, ""))
+        col = rr.parse_row(f"{self.OTHER} b pin={self.sha2} claim=prog--slug pr=8 desc")
+        self.assertEqual((col.claim, col.pr, col.review, col.missing), ("prog--slug", 8, 0, ""))
+        named = rr.parse_row(f"{self.OTHER} b pin={self.sha2} (claim c, #8 at {self.sha2[:8]} review 7)")
+        self.assertTrue(named.missing, named)  # a named review is never silently dropped
+        wrong = rr.parse_row(f"{self.OTHER} b pin={self.sha2} (claim c, #8 at {'0' * 8})")
+        self.assertTrue(wrong.missing)
 
     def test_a_prior_attempt_at_the_pin_is_done_not_resignalled(self):
         w = self.work

@@ -13,8 +13,9 @@
 # request branch starts nothing: `schedule` runs this file as it is on the default branch.
 #
 # Queue rows (claim queue-row-signal): a row of the default branch's queue that carries
-# pin=, claim=, pr= and review= is itself a run request under the same gates, so a merged row
-# needs no separate signal. A push to the default branch that changes the queue runs the
+# pin=, claim= and pr= (review= optional: with none, the PR named in the row is searched for a
+# review at the exact pin by LIFECYCLE.md's independence rule, never by login) is itself a run
+# request under the same gates, so a merged row needs no separate signal. A push to the default branch that changes the queue runs the
 # reconciler at once (the pushed, master-trusted file; rows are parsed, never executed); the
 # schedule remains the sweep. A pinned row left for over 20 minutes without its ready tag is
 # recorded with its failing gate on refs/heads/queue-watch, which `frontier.py brief` shows.
