@@ -337,3 +337,19 @@ replay. Scratch at high water is substantial, 9,266,520 B for wide
 and 9,716,376 B for eight. Empty cuts, count extremes, every short
 binary word through length 11 at all cuts and every incoming phase
 in the test suite agree with the scalar decoder and bytewise CRC.
+
+### 11. Scoring lock
+
+Freeze F2 and F1 at b7130bdb93c0bdd586d843796f3ac5689e1ae70e versus
+b607368cb83d9449b9428da01ed86b6e6b2c4481. See measurement.json for
+binary hashes and parameters. F2 102.343 ms (+7.849), F1 100.685 ms
+(+6.191), gate 91.65918. Wide primary before fixed-eight diagnostic.
+Two unscored warmup sweeps per arm, 11 scored pairs on one logical
+core. Start with parent first and alternate, rotate block start by 37.
+Count the entire consumer with a warmed scratch allocation and CRC
+shift basis. Fresh graph reset and independent checks outside timing.
+No wall time exemption for output or stitching. Transfer the median
+of paired ratios to the 379.4025005 CPU ms x4 planner span and re-anchor
+the planner delta to 94.494. With alpha 0.1641 the ratio must be at
+most 0.914052 for the 3% gate and 0.678196 to reach 83.88 by itself.
+Keep eight diagnostic even if faster. No replacement sampling.
