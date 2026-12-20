@@ -1,0 +1,24 @@
+id = "retained-rank-overnight"
+title = "Reconcile the overnight full-decode forecasts and hand off the breadth decision"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["docs/journal/2026-12-20-astra-overnight.md"]
+mechanisms = []
+needs_louis = ""
+question = """
+How much of each forecast transferred to the i9, which costs stopped the 29 options and what evidence still needs a reader?
+"""
+why = """
+The owner requested one final journal with the decisions, reusable work and outstanding dependencies.
+"""
+stop_test = """
+Only reconcile existing evidence. Do not start new experiments or request runner work.
+"""
+done_when = """
+A verified journal records the forecast errors, all 29 decisions, method, assets and handoff.
+"""
+premises = ["docs/journal/2026-12-20-astra-codesign.md", "research/composition-probes/carried-facts/extension/results/ranking.tsv"]
+links = ["https://github.com/lmmx/mibz2/pull/3795"]
