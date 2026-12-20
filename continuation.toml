@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--decoder-algebra"
+critical = false
+declared_at = 1797783687
+dep = "pr:3816@21c6e1423afa590e64e59a9af90b68077c56a1be"
+independent = false
+key = "decoder-composition--decoder-algebra--integrate"
+next = "Verify the held investigation, check the exact PR head and integrate the proved decoder equations and ranking after green checks."
+priority = 2
+state = "waiting"
