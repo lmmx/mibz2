@@ -232,16 +232,16 @@ worker-kernel-stack = [
 # Measured in isolated micro-kernels (default & jcc32) and projected with plan.py alpha=0.1641:
 #   - vs worker-kernel-stack (#3772, 101.13 D / 102.13 J): 97.57 D (-3.52%) / 98.66 J (-3.40%)
 #   - vs default par_fused (#3801, 111.36 D / 112.27 J):   107.72 D (-3.27%) / 108.73 J (-3.15%)
-atlas-magic-avx2 = []
 atlas-elim-bm8 = []
 atlas-elim-v6c = []
 atlas-fused-seal-wire = []
+atlas-magic-avx2 = []
 atlas-settle-v6 = []
 atlas-stack = [
-  "atlas-magic-avx2",
   "atlas-elim-bm8",
   "atlas-elim-v6c",
   "atlas-fused-seal-wire",
+  "atlas-magic-avx2",
   "atlas-settle-v6",
 ]
 
