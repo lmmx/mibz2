@@ -1,0 +1,66 @@
+{
+  "about": "The first 256 MiB of a dated Wikidata JSON dump (Wikimedia's own bzip2 blocks, CC0), kept as 8 chunks of 32 MiB. examples/cut.rs keeps the prefix's complete blocks but the last, their bits untouched, as one stream: the corpus wikidata-distinct.bz2, 3,532 different blocks (2.67 GB decoded), where wikidata-x4.bz2 repeats the same 431 blocks four times. lmmx/wikidata-pq#241 cut the same corpus (its slice body) with the same program.",
+  "dump": "wikidata-20261214-all.json.bz2",
+  "url": "https://dumps.wikimedia.org/wikidatawiki/entities/20261214/wikidata-20261214-all.json.bz2",
+  "dump_bytes": 104412760500,
+  "dump_sha1": "c93c8fb5d0a8be5faac1dd5dbd1b3db5ccdd5598",
+  "chunks_dir": "prefix/wikidata-20261214",
+  "prefix_bytes": 268435456,
+  "prefix_sha256": "d4a80a1fab6c977a56454344a5557fb49c57c21df4e9661da6bcc393dc7734c5",
+  "keep_blocks": 3532,
+  "corpus": "wikidata-distinct.bz2",
+  "corpus_sha256": "cfa7f4a454f3a2080f240ef02a989baf57529113d2c02cba9c69e7afb1d92b00",
+  "corpus_bytes": 268259591,
+  "decoded_bytes": 2671200000,
+  "decoded_sha256": "91036a885aaad4f9ee23ab778e352c24e73000d70bf040d51735db34356e9a6f",
+  "chunks": [
+    {
+      "name": "c00",
+      "offset": 0,
+      "length": 33554432,
+      "sha256": "9851ffaadf37ff5967d861d8ab797fdbd992a81194430cb24c85f37b1952ea15"
+    },
+    {
+      "name": "c01",
+      "offset": 33554432,
+      "length": 33554432,
+      "sha256": "597aec134a67399009848224fd98c15229440630335b1106445562dc373d2267"
+    },
+    {
+      "name": "c02",
+      "offset": 67108864,
+      "length": 33554432,
+      "sha256": "77ee91ea989a9865647f647256032f3cf9836237b5dc63187b9dca4f2fa796c6"
+    },
+    {
+      "name": "c03",
+      "offset": 100663296,
+      "length": 33554432,
+      "sha256": "42fc2c33c26d23a2b73f5de982bed9ca3ec951697ab4b597639fadf2631773cb"
+    },
+    {
+      "name": "c04",
+      "offset": 134217728,
+      "length": 33554432,
+      "sha256": "66b23aef76560ced1e3e0d5d9c37e3228752c5a6fb305293ff951dbe65dbec74"
+    },
+    {
+      "name": "c05",
+      "offset": 167772160,
+      "length": 33554432,
+      "sha256": "14d85a2febe3012e33b6e400c2899867f0104bf30492a77000c62377a35a1595"
+    },
+    {
+      "name": "c06",
+      "offset": 201326592,
+      "length": 33554432,
+      "sha256": "4d2214a57bd3e021d6eb129911156b94847b1c6b205867048c740f5b5f2f2871"
+    },
+    {
+      "name": "c07",
+      "offset": 234881024,
+      "length": 33554432,
+      "sha256": "0ece2a0e8dedbad97d7abf8bff0ffa5a5ea32ac438d78666297608ce2a67866a"
+    }
+  ]
+}
