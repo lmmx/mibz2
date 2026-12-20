@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Find law-compliant mathematical reformulations across Clusters A/B/C that reduce instructions via uniform branch-free data-parallel work toward 83.88 ms (10 GB/s) from PR #3812 (98.55 ms)."
 checkpoint = "research/explorations/law-aware-mathematics-2026-12-20"
 base = "e6773252ab8933779b968be5b0876fe71bbc6829"
-released = false
+released = true
