@@ -316,6 +316,10 @@ struct State {
     /// (testing) output buffers a worker allocated afresh because the pool was empty
     #[cfg(test)]
     fresh_out: u64,
+    /// (testing) pool-sized output buffers handed back and freed because the pool was full
+    /// (by count or bytes): `fresh_out - discarded_out` bounds the buffers alive at once
+    #[cfg(test)]
+    discarded_out: u64,
     /// the decode's terminal failure, if it failed as a whole (the service core's outer
     /// unwind, `Hub::fail`): set with `cancelled`, before either is announced, and the
     /// reader's error in place of `Cancelled`
@@ -347,6 +351,8 @@ impl State {
             free_out_bytes_hwm: 0,
             #[cfg(test)]
             fresh_out: 0,
+            #[cfg(test)]
+            discarded_out: 0,
             terminal: None,
         }
     }
@@ -447,7 +453,14 @@ impl Shared {
     /// buffers still recycle without munmap/mmap page-fault thrashing.
     fn push_free_out(&self, st: &mut State, spent: Vec<u8>) {
         let cap = spent.capacity();
-        if cap < POOLED_FROM || st.free_out.len() >= self.slots as usize {
+        if cap < POOLED_FROM {
+            return;
+        }
+        if st.free_out.len() >= self.slots as usize {
+            #[cfg(test)]
+            {
+                st.discarded_out += 1;
+            }
             return;
         }
         if let Some(c) = self.cap {
@@ -458,6 +471,10 @@ impl Shared {
             if st.free_out_bytes.saturating_add(cap) > byte_cap
                 && st.free_out.len() >= recycle_floor
             {
+                #[cfg(test)]
+                {
+                    st.discarded_out += 1;
+                }
                 return;
             }
         }

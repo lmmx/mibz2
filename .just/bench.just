@@ -3064,16 +3064,29 @@ bench-recalibrate-0534 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
     # real run, which cannot hold on a tree that has not yet merged the candidate)
     [ "$dry" = validate ] || [ "$PIN" != PENDING ] || { echo "bench-recalibrate-0534: the decoder pin is not set yet"; exit 1; }
     export RUSTUP_TOOLCHAIN=1.99.1
-    AB=$PWD/target/release/examples/ab
-    # The CI checkout can be shallow. Freeze the tree entries from PIN as
-    # well as the full candidate comparison below on the workstation.
+    # The decoder is PIN's, built in its own worktree under this commit's harness and arm
+    # tests (examples/ab.rs, tests/recalibrate_arms.rs), so nothing on master after the pin, a
+    # test fix included, reaches what is measured. PIN's tree entries are frozen by digest.
+    SW=$W/cand
+    AB=$SW/target/release/examples/ab
     inputs=(src Cargo.toml Cargo.lock .github/ci_scope.py)
-    digest=$(git ls-tree HEAD -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)
-    if [ "$dry" != validate ]; then
-      [ "$digest" = 4c5bea2048e2b3bdd92eff294d00ed0d5273651a1195a00beae9e74a4f2ed7d0 ] \
-        && git diff --quiet HEAD -- "${inputs[@]}" \
-        || { echo "bench-recalibrate-0534: candidate input mismatch at $PIN" >&2; exit 1; }
-    fi
+    cand_build() {
+      git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
+      [ "$(git ls-tree "$PIN" -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)" = 4c5bea2048e2b3bdd92eff294d00ed0d5273651a1195a00beae9e74a4f2ed7d0 ] \
+        || { echo "bench-recalibrate-0534: candidate input mismatch at $PIN" >&2; return 1; }
+      mkdir -p "$W"
+      if [ -d "$SW" ]; then
+        [ "$(git -C "$SW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-recalibrate-0534: $SW is not at $PIN"; return 1; }
+      else
+        git worktree add -q --detach "$SW" "$PIN"
+      fi
+      git -C "$SW" checkout -q "$PIN" -- examples/ab.rs tests/recalibrate_arms.rs
+      git -C "$SW" diff --quiet "$PIN" -- "${inputs[@]}" \
+        || { echo "bench-recalibrate-0534: the candidate worktree's inputs differ from $PIN"; return 1; }
+      cp examples/ab.rs "$SW/examples/ab.rs"
+      cp tests/recalibrate_arms.rs "$SW/tests/recalibrate_arms.rs"
+      (cd "$SW" && cargo build -q --locked --release --example ab)
+    }
     arms="mibz2-occ-2-8 mibz2-occ-3-12 mibz2-occ-4-16 mibz2-occ-5-20 mibz2-occ-6-24 mibz2-occ-7-28 mibz2-occ-8-32 mibz2-occ-9-27 mibz2-occ-9-36 mibz2-occ-10-40 mibz2-occ-10-48 mibz2-occ-10-64 mibz2-inmem mibz2-mem mibz2-occ-10-80 mibz2-oce-2-8 mibz2-oce-3-12 mibz2-oce-4-16 mibz2-oce-5-20 mibz2-oce-6-24"
     dram_specs=("u:10:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-9-36,mibz2-occ-10-40" \
                   "u:20:mibz2-occ-8-32:mibz2-occ-7-28,mibz2-occ-10-40,mibz2-occ-10-80" \
@@ -3135,7 +3148,7 @@ bench-recalibrate-0534 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       done
     }
     if [ "$dry" = validate ]; then
-      cargo build -q --release --locked --target-dir "$PWD/target" --example ab
+      cand_build
       O=$W/validation
       files=("$W/wikidata-x{{COPIES}}.bz2" "$O/text.bz2" "$O/random.bz2")
       validate_plan
@@ -3151,14 +3164,13 @@ bench-recalibrate-0534 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       || { echo "bench-recalibrate-0534: the checkout has local changes"; exit 1; }
     [ -z "$dry" ] || echo "bench-recalibrate-0534: DRY RUN: the untimed preflight; no timing kept; not evidence" | tee "$O/DRY-RUN.txt"
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin master 2>/dev/null || true
-    git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin $PIN 2>/dev/null || true
-    git diff --quiet $PIN HEAD -- src Cargo.toml Cargo.lock .github/ci_scope.py \
-      || { echo "bench-recalibrate-0534: src, Cargo.toml, Cargo.lock or .github/ci_scope.py differs from ${PIN:0:8}'s"; exit 1; }
-    echo "src, Cargo.toml, Cargo.lock and .github/ci_scope.py: $PIN's" | tee "$O/pin.txt"
     rustc -V | grep -q '^rustc 1\.99\.1 ' \
       || { echo "bench-recalibrate-0534: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
-    cargo build -q --locked --release --target-dir "$PWD/target" --example ab --example windows
+    cargo build -q --locked --release --target-dir "$PWD/target" --example windows
+    cand_build
+    echo "src, Cargo.toml, Cargo.lock and .github/ci_scope.py: $PIN's (worktree $SW)" | tee "$O/pin.txt"
     git rev-parse HEAD > "$O/commit.txt"
+    diff <(git show "$PIN:examples/ab.rs") "$SW/examples/ab.rs" > "$O/harness.diff" || true
     { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
     sha256sum "$AB" | tee "$O/binaries.sha256"
     dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
@@ -3210,7 +3222,7 @@ bench-recalibrate-0534 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
     print("every arm's output the same on every corpus")
     PY
       python3 bench/test_two_arm.py | tail -1 | tee "$O/scorer-checks.txt"
-      cargo test -q --release --test recalibrate_arms 2>&1 | tail -3 | tee "$O/arm-checks.txt"
+      (cd "$SW" && cargo test -q --release --test recalibrate_arms) 2>&1 | tail -3 | tee "$O/arm-checks.txt"
       date -u +%FT%TZ > "$O/finished.txt"
       bash bench/bundle.sh "$O"
       exit 0
@@ -3326,7 +3338,10 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     export RUSTUP_TOOLCHAIN=1.99.1
     W=$PWD/target/release-0534-apis
     mkdir -p "$W"
-    AB=$PWD/target/release/examples/ab
+    # the candidate: PIN's library, built in its own worktree under this commit's harness (so
+    # nothing on master after the pin, a test fix included, reaches what is measured)
+    CW=$W/cand
+    AB=$CW/target/release/examples/ab
     B=$W/base
     arms="mibz2-whole mibz2-inmem mibz2-inmem-lent mibz2 mibz2-mem-lent mibz2-file mibz2-file-inmem mibz2-file-whole"
     git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$BASE"
@@ -3353,13 +3368,26 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     PY
       (cd "$B" && cargo build -q --locked --release --example ab)
     }
+    cand_build() {
+      git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
+      if [ -d "$CW" ]; then
+        [ "$(git -C "$CW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-release-0534-apis: $CW is not at $PIN"; return 1; }
+      else
+        git worktree add -q --detach "$CW" "$PIN"
+      fi
+      git -C "$CW" checkout -q "$PIN" -- examples/ab.rs
+      git -C "$CW" diff --quiet "$PIN" -- src Cargo.toml Cargo.lock \
+        || { echo "bench-release-0534-apis: the candidate worktree's library differs from $PIN"; return 1; }
+      cp examples/ab.rs "$CW/examples/ab.rs"
+      (cd "$CW" && cargo build -q --locked --release --example ab)
+    }
     all_arms() {
       local a out=""
       for a in $arms; do out="$out,$a,$a@$B/target/release/examples/ab"; done
       echo "${out#,}"
     }
     if [ "$dry" = validate ]; then
-      cargo build -q --locked --release --target-dir "$PWD/target" --example ab
+      cand_build
       base_build
       "$AB" validate --arms "$(all_arms)"
       exit 0
@@ -3372,17 +3400,17 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     [ -z "$(git status --porcelain --untracked-files=no)" ] \
       || { echo "bench-release-0534-apis: the checkout has local changes"; exit 1; }
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q --no-tags origin $PIN
-    git diff --quiet $PIN HEAD -- src Cargo.toml Cargo.lock \
-      || { echo "bench-release-0534-apis: src, Cargo.toml or Cargo.lock differs from ${PIN:0:8}'s"; exit 1; }
-    echo "src, Cargo.toml and Cargo.lock: $PIN's" | tee "$O/pin.txt"
     git fetch -q origin "+refs/tags/$BASE_TAG:refs/tags/$BASE_TAG"
     [ "$(git rev-parse --verify "$BASE_TAG^{commit}")" = "$BASE" ] \
       || { echo "bench-release-0534-apis: $BASE_TAG is not $BASE"; exit 1; }
     rustc -V | grep -q '^rustc 1\.99\.1 ' \
       || { echo "bench-release-0534-apis: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
-    cargo build -q --locked --release --target-dir "$PWD/target" --example ab --example windows
+    cargo build -q --locked --release --target-dir "$PWD/target" --example windows
+    cand_build
+    echo "candidate src, Cargo.toml and Cargo.lock: $PIN's (worktree $CW)" | tee "$O/pin.txt"
     base_build
     git rev-parse HEAD > "$O/commit.txt"
+    diff <(git show "$PIN:examples/ab.rs") "$CW/examples/ab.rs" > "$O/cand-harness.diff" || true
     diff <(git show HEAD:examples/ab.rs) "$B/examples/ab.rs" > "$O/base-harness.diff" || true
     { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
     sha256sum "$AB" "$B/target/release/examples/ab" | tee "$O/binaries.sha256"

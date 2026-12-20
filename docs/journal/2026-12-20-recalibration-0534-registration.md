@@ -24,6 +24,8 @@ The 0.5.33 design is reused unchanged (`2026-12-17-recalibration-0533-registrati
 
 Beyond the settle source, only the recipe name, output directory, decoder pin and input digest change. The shipped trims named as references are unchanged in the candidate: 7/28, 6/24, 5/20 and 3/12 pinned, and lazy 8/32 shared from ten threads on ten cores (`src/parallel.rs`: `TRIMMED_WORKERS`, `TRIMMED_AT_*`, `SHARED_FROM_CORES`). `tests/recalibrate_arms.rs` is carried over unchanged. An ADOPT is recorded under C2 and needs its C6 review, then the §3.5 preflight on the retuned pin. A VOID family is repaired under the existing rule.
 
+**The decoder's build (amended before any run).** The decoder is built in a worktree checked out at the pin. The worktree takes this commit's `examples/ab.rs` and `tests/recalibrate_arms.rs`, and `bench-recalibrate-0534` runs the arm checks there. The pin's tree entries are still frozen by the digest `4c5bea20…`. Before, the decoder came from the recipe commit's own tree after a check that it equalled the pin. The change is #3808's test fix in `src/` (`lent_blocks_recycle_within_the_window`, see the per-API registration), which lands on master after the pin. The bundle keeps `harness.diff`.
+
 ## Prediction, recorded before the data
 
 V6b removes about 1.5% of single-thread wall at unchanged memory traffic and admission, so the best counts should not move. The likeliest finding is no adoption in any family. In the dispatch family, the shipped `mibz2-inmem` should now beat `mibz2-mem` by more than in 0.5.33, at about 0.73 of its wall at 10 threads, so that family stays NOT ADOPTED. No MONODROMY contention-model prediction is computed (§5c.3); that is recorded as not run, not as agreement.
