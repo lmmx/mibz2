@@ -100,3 +100,31 @@ queues, induction, wiring, chase, spelling, RLE1, CRC and retries.
 Check lengths and bytes against a full decode and check CRC inside the
 worker on every block. The scanner and the return of reusable buffers
 are outside the paired worker timers. This is a kernel screen.
+
+```sh
+for mode in micro worker; do
+    python3 "$P/stage.py" "$W/$mode" "$mode"
+    for b in default jcc32; do
+        flags=
+        if [ "$b" = jcc32 ]; then flags='-C llvm-args=-x86-branches-within-32B-boundaries'; fi
+        (cd "$W/$mode" && RUSTFLAGS="$flags" cargo build --target-dir "target/$b" \
+          --release --locked --features par-fused,worker-kernel-stack,split-flatq --bin "rank_$mode")
+        exe="$W/$mode/target/$b/release/rank_$mode"
+        taskset -c 2 "$exe" >"$W/$mode-$b.tsv" 2>"$W/$mode-$b.txt"
+        if [ "$mode" = micro ]; then taskset -c 2 "$exe" check; fi
+    done
+done
+python3 "$P/predict.py"
+python3 "$P/score.py"
+```
+
+Both scripts score the frozen files in [results](results/). Reproduction
+writes elsewhere to preserve the original evidence. The source generator
+expects a new directory or its own marked export. All validation, scratch
+and link accesses added by the probe use safe Rust. The source prototype
+needs separate review of the changed inputs to existing unsafe code.
+
+**A1 passed the exploratory gate.** Held-out ratios 0.9500 and 0.9519,
+full worker ratios 0.9293 and 0.9405. See the [notebook](../../../docs/journal/2026-12-20-astra-codesign.md)
+for the price comparison, noise and transfer limits. Local machine was a
+Xeon Platinum 8573C VM, four-core quota, CPU 2, Rust 1.90.0.

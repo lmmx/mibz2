@@ -78,6 +78,12 @@ pub(crate) fn finish_control(sr: &mut SplitRuns, mut thin_cnt: [u32; 256],
         api += '\npub use open::endpoint::out_scratch_flat::RankBench;\n'
         (src / 'bin/columns.rs').write_text(read('columns.rs'))
         (src / 'bin/rank_micro.rs').write_text(read('rank_micro.rs'))
+    elif mode == 'worker':
+        import sys
+        sys.dont_write_bytecode = True
+        from overlay import combined
+        front, arena, op, api = combined(front, arena, op, api)
+        (src / 'bin/rank_worker.rs').write_text(read('rank_worker.rs'))
     else:
         raise ValueError(mode)
     for p, s in [(split, front), (osf, arena), (openrs, op), (lib, api)]:
@@ -87,6 +93,6 @@ pub(crate) fn finish_control(sr: &mut SplitRuns, mut thin_cnt: [u32; 256],
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
-    parser.add_argument('mode', choices=['micro'])
+    parser.add_argument('mode', choices=['micro', 'worker'])
     args = parser.parse_args()
     stage(args.work.resolve(), args.mode)

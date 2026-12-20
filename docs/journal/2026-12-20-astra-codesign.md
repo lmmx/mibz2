@@ -110,3 +110,33 @@ calibration point and no downstream credit or penalty:
 
 These estimates depend on the split-stack forecast. Changed node locality
 during elimination could return part of this saving.
+
+### A1 combined worker, frozen gate passed
+
+The [joint worker](../../research/composition-probes/rank-gap-streams/worker.rs)
+selects between constructors in one binary, sharing the downstream code.
+Both builds matched [both orders](../../research/composition-probes/rank-gap-streams/results/arena-default.txt)
+on all 233 selected blocks, after renaming by top position. The worker then
+returned the same 209,700,196 bytes as the reference on 431 blocks with
+233 actual uses and no retry. CRC is checked inside `decode_owned`.
+
+| 15 alternating pairs per build | Training | Held-out | All Open | All workers | All wins |
+|---|---:|---:|---:|---:|---:|
+| default | 0.9642 | 0.9500 | 0.9290 | 0.9293 | 11/15 |
+| jcc32 | 0.9306 | 0.9519 | 0.9387 | 0.9405 | 11/15 |
+
+[Raw timings and scores](../../research/composition-probes/rank-gap-streams/results/worker.json)
+are at one pinned CPU here. Both held-out ratios are within 1.42 points
+of the forecast. The all-worker paired medians beat it by 3.49 and 2.27
+points. This gap depends on the estimator. Default pairs range from
+0.855 to 1.230, aligned pairs from 0.772 to 1.292. In particular the
+large losses at 374 → 460 ms and 382 → 493 ms count once in ordering
+the ratios, irrespective of their size. Dividing total elapsed times
+instead gives 0.9684 and 0.9664, within 0.43 points of the prediction.
+The ratio of the separate medians is 0.9515 and 0.9509. This accounts
+for the excess without assigning an unmeasured gain to elimination.
+Keep the pre-measurement prediction and the registered paired-median
+verdict. Only the target machine can establish a wall saving.
+
+A1 earns an off-default source prototype. No second A variant was tuned
+on this evidence.
