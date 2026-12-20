@@ -135,3 +135,62 @@ Parent baselines on Wikidata ×4 (`838.80 MB`; 10 GB/s target = `83.88 ms`):
 **Gate triggered:** Handing back to planning model before designing any `src/` prototype, B5 safety review, or i9 recipe — specifically to examine `B3-fuse` relative to existing `--features mtf-fold` (`dead-ends.tsv` row 59) + `A1` (`#3786`), and to guard `text`/`runs` early refusal!
 
 ---
+
+## Round 4 — `B3-fuse` Measurement, `[DERIVED]` Re-Pricing, Forecast Scoring & Climb Limits
+
+Because `B3-fuse` was the sole candidate clearing the `≥ 3%` paid paper gate in Round 3, we measured the existing in-tree implementation (`examples/mtf_fold` with `--features mtf-fold,scan-oracle,ideal-parts,trace,phase-counters` and with `split-flatq`) across all 233 Open Wikidata blocks (`corpora/wikidata.bz2`, zero `src/` edits) before designing any new prototype or i9 recipe.
+
+### 4.1 Code Audit & Interleaved 233-Block Measurement (`b3-ratio-233.txt`)
+
+- **SIMD audit (`src/runs/fold.rs`):** Confirmed `src/runs/fold.rs` already dispatches to `build_bitmaps_avx2_u8` (line 907, called at 997) and `fill_batch_avx2` (line 642, called at 886 and 1061); the gap is not a missing SIMD fallback.
+- **Setup:** `bench_b3_ratio.py`, `n=5` interleaved repeats (alternating forward/reverse order after warmup), `--workers 1 --trace --prespin-ms 0`, generic x86-64 release builds in `/tmp/backward-obs-target` and `/tmp/backward-obs-target-sf`. All 20/20 runs matched output SHA-256 `3f075e30..` exactly; both `FS` arms folded `233/233` Open blocks (`0` bailed).
+
+| Arm | Wall (ms) | Worker CPU (ms) | `a5` (ms) | `a6a` (ms) | `fused` (ms) | `A5+A6a` (ms) | `A5+A6a` vs `default_S` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `default_S` | `461.81` | `447.34` | `81.81` | `63.35` | `0.00` | `144.95` | `1.0000×` (`+0.00 ms`) |
+| `mtf_fold_FS` | `484.27` | `479.84` | `2.40` | `0.00` | `169.52` | `171.92` | **`1.1860×` (`+26.97 ms` VM)** |
+| `split_flatq_S` | `493.23` | `471.34` | `106.49` | `62.32` | `0.00` | `170.48` | `1.1761×` (`+25.53 ms` VM) |
+| `split_flatq_FS` | `493.05` | `470.57` | `2.46` | `0.00` | `172.67` | `175.05` | `1.2076×` (`+30.10 ms` VM) |
+
+- `default_S` `A5+A6a` spanned `[141.86..172.44] ms` (4/5 runs in `141.86..146.23 ms`).
+- `mtf_fold_FS / split_flatq_S`: `wall = 0.9818×`, `wkr_cpu = 1.0180×`, `A5+A6a = 1.0085×` (`+1.44 ms` VM).
+- **Hardware caveat:** These are generic x86-64 VM ratios, not physical i9-10900K measurements. We cross-checked against the i9 JCC-32B residual dissection in `docs/notebook/2026-11-28-a5a6a-residual-dissection.md` (lines 47–48): `P2_mtf = 62.27 ms` (`fill_batch_avx2`), `P2_sink = 73.02 ms` (`FoldSink::batch`: `OutQ16` + `push_strip`), giving `P2_sink / P2_mtf = 1.1726×` → **`[DERIVED]` `P2_sink = 143.97 ms` ×4 (`2.50 ns/thin_run`)**.
+
+### 4.2 `[DERIVED]` Re-Pricing (`price-quotients-r4.txt`)
+
+All figures below are **`[DERIVED]`** projections from VM ratios or the JCC-32B dissection into `plan.py` (never physical i9 measurements). `price-quotients-r3.txt` is preserved untouched as the pre-registered Round 3 record.
+
+| Candidate (Calibration Source) | Parent | `[DERIVED]` Wall (ms) | `Δ` vs Parent | `GB/s` | `ov` | `cpuΔ` (×4) | Gate Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| `R4 B3-fuse` (VM `fold/def = 1.1861×`) | `par_fused` | `114.78` | `+4.31%` | `7.31` | `0.00` | `+45.60` | **FAIL** `< 3%` |
+| `R4 B3-fuse` (JCC `P2_sink = 2.50 ns`) | `par_fused` | `112.30` | `+2.05%` | `7.47` | `0.00` | `+21.68` | **FAIL** `< 3%` |
+| `R4 STACK + B3-fuse` (JCC `P2_sink = 2.50 ns`) | `stack` | `104.35` | `+1.84%` | `8.04` | `1.12` | `-65.44` | **FAIL** `< 3%` |
+| `R4 A1(#3786) + B3-fuse` (VM `fold/sf = 1.0084×`) | `A1` | `94.68` | `+0.19%` | `8.86` | — | `+1.84` | **FAIL** `< 3%` |
+| `R4 A1(#3786) + B3-fuse` (JCC `P2_sink = 2.50 ns`) | `A1` | `99.39` | `+5.18%` | `8.44` | — | `+48.97` | **FAIL** `< 3%` |
+
+*(Rounding note: `price-quotients-r4.txt` divides rounded printed medians, giving `1.1861×` and `1.0084×` vs `b3-ratio-233.txt`'s `1.1860×` and `1.0085×`; the difference is `0.01%`, far below the 3% gate.)*
+
+### 4.3 Round 3 Forecast Scoring (Pre-Registered Pin `311fc159b`)
+
+| Round 3 Assumption | Derived `P2_sink` | Forecast Error (ns/thin_run) | Forecast Error (ms CPU ×4) |
+|---|---:|---:|---:|
+| `opt` (`+0.55 ns/thin_run`) | `+2.50 ns/thin_run` | **MISS `+1.95 ns/thin_run`** | **`+112.32 ms`** |
+| `real` (`+0.90 ns/thin_run`) | `+2.50 ns/thin_run` | **MISS `+1.60 ns/thin_run`** | **`+92.18 ms`** |
+| `pess` (`+1.30 ns/thin_run`) | `+2.50 ns/thin_run` | **MISS `+1.20 ns/thin_run`** | **`+69.16 ms`** |
+
+Why Round 3 missed: pushing `GapProfile` construction into `mtf_rle2` removes the `14.39M` thin-run buffer (`28.77 MB` ×1), but moves the 256-stream `OutQ16` scatter (`FoldSink::batch`) directly into MTF's inner loop at `~2.50 ns/thin_run` (`143.97 ms` ×4), exceeding the `122.29 ms` ×4 `pass1` cost it eliminates.
+
+### 4.4 Climb Limits & Boundary Summary
+
+- **B3 → B1 upstream push-back:** Blocked mathematically by `FrontRigidity.lean` (`mtf_state_isCoarsest`: full active `S_q` permutation is rigid across every cut) and microarchitecturally by the register-spill wall (`#1010`).
+- **B4 (`Induction → Wiring`):** Combined band-merge + dead-tape paid projection is `-0.27%` vs `par_fused` (FREE ceiling `-3.40%`).
+- **B5 (`Wiring → Chase`):** `3%` break-even constructor budget for `-26.81% m` contraction is `39.94 ms` ×4 (`1.40 ns` per eliminated row) vs `96 ms` ×4 for the known post-A6c edge-chasing constructor (`dead-ends.tsv` row 28).
+- **B6 (`Chase → Spelling`):** Free branchless literal-bypass ceiling is `-2.46%` (`dead-ends.tsv` row 35 records `+10%` misprediction regression when branching on lit vs non-lit).
+- **B7 (`Settle`):** `86.19%` clean 8 KiB tiles are already fused in `spell_settle`; `0` non-canonical quartets on Wikidata; RLE1 cut monoid and CRC shift reused from `cut-cocycle-decoder/` and `in-block-cut-glue-species/`.
+- **B8 (`Non-Open`):** `198/431` blocks = `8,895 B` (`0.00424%` of output), unchanged fallback path.
+
+### 4.5 Verdict, Parallel Session Check & Handoff
+
+- **Verdict:** On current `master` (`v0.5.33`), **no** proved observability quotient clears the `≥ 3%` paid paper wall gate against its actual parent (`10t_par_fused`, `worker-kernel-stack`, or `A1 #3786`). Accordingly, `src/` is untouched and no i9 recipe is queued.
+- **Parallel session check:** `origin/research/decoder-algebra` remains at `6e8d7514b` (`Saturate checked decoder equations and reprice every extraction`). All 6 zero-`sorry`, zero-warning Lean 4 modules under `research/lean-bwt/LeanBwt/Observability/` (`Basic`, `Pass1Induction`, `InductionWiring`, `WiringChase`, `ChaseSpelling`, `FrontRigidity`; `40/40` standard-axiom checks passed) are ready for import by `decoder-algebra` as data-refinement laws and rigidity barriers.
+- **Handoff note (`mtf-fold-streaming-admission`):** Any future re-test of `mtf-fold` should benchmark directly against today's `default` (`runs::front_avx2_u8`) and `A1` (`#3786`), and must reduce the `OutQ16` scatter cost inside `FoldSink::batch` below `~2.1 ns/thin_run` before re-entering the `≥ 3%` gate (plus guard `runs.bz2` / `text`).

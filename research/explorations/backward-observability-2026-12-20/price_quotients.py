@@ -209,6 +209,64 @@ def main() -> None:
     print(fmt_row(b6_free, "par_fused", base_wall))
     print(fmt_row(b6_paid, "par_fused", base_wall))
     print("  B7 Settle: 86.19% clean 8KiB tiles already fused in spell_settle (-44% cycles); 0 non-canonical quartets.")
+    print()
+
+    # ============================================================
+    # 5. Round 4: Measured-Anchored B3-fuse Calibration & Forecast Scoring
+    #    (DERIVED VM-ratio projections from b3-ratio-233.txt, NOT physical i9 measurements!)
+    # ============================================================
+    print("=== ROUND 4: MEASURED-ANCHORED B3-FUSE (b3-ratio-233.txt, n=5 interleaved, SHA exact) ===")
+    vm_def_a56a = 144.95
+    vm_fold_a56a = 171.92
+    vm_sf_a56a = 170.48
+    ratio_fold_def = vm_fold_a56a / vm_def_a56a    # 1.1861x
+    ratio_fold_sf = vm_fold_a56a / vm_sf_a56a      # 1.0084x
+    # Also cross-check JCC-32B residual dissection (2026-11-28-a5a6a-residual-dissection.md):
+    #   P2_mtf = 62.27 ms, P2_sink = 73.02 ms -> P2_sink / P2_mtf = 1.1726x
+    jcc_sink_over_mtf = 73.02 / 62.27
+    derived_sink_x4 = mtf_ms * jcc_sink_over_mtf   # 143.98 ms x4 CPU
+    derived_sink_ns = derived_sink_x4 * 1e6 / (4.0 * OPEN_THIN_RUNS)
+
+    print(f"  VM medians (generic x86-64, 233 Open blk): default_S={vm_def_a56a:.2f} ms, mtf_fold_FS={vm_fold_a56a:.2f} ms ({ratio_fold_def:.4f}x), split_flatq_S={vm_sf_a56a:.2f} ms (fold/sf={ratio_fold_sf:.4f}x)")
+    print(f"  JCC-32B P2_sink/P2_mtf (2026-11-28 dissection): 73.02/62.27 = {jcc_sink_over_mtf:.4f}x -> derived P2_sink = {derived_sink_x4:.2f} ms x4 ({derived_sink_ns:.2f} ns/thin_run)")
+    print()
+
+    r4_specs = [
+        IdeaSpec(name="R4 B3-fuse (VM-anchored fold/def=1.186x) [DERIVED]",
+                 price_deltas={"pass1": "0.00x"},
+                 extra_ms_x1=((mtf_ms + p1_ms) * ratio_fold_def - mtf_ms) / 4.0),
+        IdeaSpec(name="R4 B3-fuse (JCC-anchored P2_sink=2.50ns) [DERIVED]",
+                 price_deltas={"pass1": "0.00x"},
+                 extra_ms_x1=derived_sink_x4 / 4.0),
+        IdeaSpec(name="R4 STACK + B3-fuse (JCC P2_sink=2.50ns) [DERIVED]",
+                 impls=stk_kw["impls"],
+                 price_deltas={**stk_kw["price_deltas"], "pass1": "0.00x"},
+                 extra_ms_x1=derived_sink_x4 / 4.0),
+    ]
+    for s in r4_specs:
+        p_lbl, p_ms = ("stack", stk_wall) if "STACK" in s.name else ("par_fused", base_wall)
+        print(fmt_row(planner.predict(s, mode="10t_par_fused"), p_lbl, p_ms))
+
+    # Anchored delta vs A1 (#3786, 94.49 ms measured):
+    # (a) VM-anchored fold/split-flatq ratio (1.0084x) on remaining A5+A6a (~217.8 ms x4 in A1):
+    rem_a56a_a1_x4 = mtf_ms + 95.0  # 217.78 ms x4
+    d_cpu_vm_sf = rem_a56a_a1_x4 * (ratio_fold_sf - 1.0)
+    w_a1_vm_sf = a1_meas + d_cpu_vm_sf / 10.0
+    print(f"  R4 A1(#3786) + B3-fuse (VM fold/sf=1.0084x)          | {w_a1_vm_sf:6.2f} ms ({100*(w_a1_vm_sf/a1_meas-1):+6.2f}% vs A1,    {OUT_BYTES_X4/1e9/(w_a1_vm_sf/1e3):.2f} GB/s) | cpuΔ={d_cpu_vm_sf:+7.2f} | FAIL <3%")
+
+    # (b) JCC-anchored P2_sink (143.98 ms x4) replacing remaining pass1 (~95 ms x4 in A1):
+    d_cpu_jcc_a1 = derived_sink_x4 - 95.0
+    w_a1_jcc = a1_meas + d_cpu_jcc_a1 / 10.0
+    print(f"  R4 A1(#3786) + B3-fuse (JCC P2_sink=2.50ns)          | {w_a1_jcc:6.2f} ms ({100*(w_a1_jcc/a1_meas-1):+6.2f}% vs A1,    {OUT_BYTES_X4/1e9/(w_a1_jcc/1e3):.2f} GB/s) | cpuΔ={d_cpu_jcc_a1:+7.2f} | FAIL <3%")
+    print()
+
+    print("=== ROUND 3 FORECAST SCORING (pre-registered pin 311fc159b) ===")
+    for lbl, assumed_ns in [("opt", 0.55), ("real", 0.90), ("pess", 1.30)]:
+        err_ns = derived_sink_ns - assumed_ns
+        err_ms_x4 = err_ns * 4.0 * OPEN_THIN_RUNS / 1e6
+        print(f"  B3-fuse ({lbl:<4s} +{assumed_ns:.2f} ns/thin): derived P2_sink = +{derived_sink_ns:.2f} ns/thin -> MISS = +{err_ns:.2f} ns/thin (+{err_ms_x4:.2f} ms CPU x4)")
+    print("  NOTE: Round 3 underestimated the 256-stream OutQ16 scatter cost moved into MTF's loop.")
+    print("  On current master (v0.5.33), NO proved observability quotient clears the >=3% paid paper gate.")
 
 
 if __name__ == "__main__":
