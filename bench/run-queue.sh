@@ -143,7 +143,7 @@ indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3;
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=(); R_RECEIPTS=(); R_QUEUE=(); R_COUNTS=(); R_ERR=(); R_ERRN=(); R_EVSHA=(); R_RECEIPT_CACHE=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=(); R_RECEIPTS=(); R_QUEUE=(); R_COUNTS=(); R_ERR=(); R_ERRN=(); R_EVSHA=(); R_RECEIPT_CACHE=(); R_DIRTY=()
 summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=() passed=()
 # Cooperative boundaries (bench/cooperative/LIFECYCLE.md): a fresh entry chosen over another
 # fresh one may be passed over at most this many boundaries before it goes first.
@@ -179,7 +179,7 @@ for path in "${repos[@]}"; do
   i=${#R_DIR[@]}
   seen[$name]=$dir
   R_DIR[i]=$dir; R_NAME[i]=$name; R_STATE[i]=$state_home/$name/workstation; R_BRANCH[i]=$branch
-  R_WAITER[i]=$(mktemp /tmp/await-submit.XXXXXX.sh); R_ENTRIES[i]=""; R_TODO[i]=""
+  R_WAITER[i]=$(mktemp /tmp/await-submit.XXXXXX.sh); R_ENTRIES[i]=""; R_TODO[i]=""; R_DIRTY[i]=0
 done
 ((multi)) && say "serving ${#R_DIR[@]} of ${#repos[@]} repositories (machine lock $lock)"
 [[ $housing == native ]] || say "housing: $housing (each repository's waiter runs its experiments housed)"
@@ -189,6 +189,10 @@ done
 read_queue() {
   local i=$1 queue evidence
   rq_err=""
+  if (( ${R_DIRTY[i]:-0} )); then
+    rq_err="checkout ${R_DIR[i]} was left dirty by an earlier recipe"
+    return 1
+  fi
   cd "${R_DIR[i]}" || { rq_err="could not enter ${R_DIR[i]}"; return 1; }
   timeout 60 git fetch --quiet origin "${R_BRANCH[i]}" 2>"$obs.err" \
     || { rq_err="could not fetch ${R_BRANCH[i]}$(first_err)"; return 1; }
@@ -371,15 +375,26 @@ run_one() {
     return 1
   fi
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
+  local rq_status_before rq_status_after rq_dirty=0
+  rq_status_before=$(git -C "${R_DIR[i]}" status --porcelain)
   WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
+  rq_status_after=$(git -C "${R_DIR[i]}" status --porcelain)
+  if [[ "$rq_status_after" != "$rq_status_before" ]]; then
+    rq_dirty=1
+    R_DIRTY[i]=1
+    say "$(label "$i")DIRTY: recipe $recipe changed git status in ${R_DIR[i]}; refusing further runs in this checkout"
+    diff -u <(printf '%s\n' "$rq_status_before") <(printf '%s\n' "$rq_status_after") | sed 's/^/  /' || true
+    git -C "${R_DIR[i]}" status --short | sed 's/^/  /'
+    (( rc == 0 || rc == 75 )) && rc=1
+  fi
   # Admission versus advancement: a fresh experiment admitted while others were pending
   # spends the allowance whether it completes or yields; advancing a pending experiment
   # (oldest first, then to the back) restores one fresh admission. A refusal measured
   # nothing and changes neither.
   if ((rc == 0 || rc == 1 || rc == 75)); then
     pending[$i]=$(grep -Fxv "$entry" <<<"${pending[$i]:-}" || true)
-    if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+    if ((rq_dirty == 0 && rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
       unset 'tried[$i $recipe-$ready]'
       pending[$i]="${pending[$i]:+${pending[$i]}$'\n'}$entry"
       ran=1
@@ -392,6 +407,7 @@ run_one() {
     0) what="ran: passed" ;; 1) what="ran: failed" ;; 3) what="on hold: not run" ;;
     4) what="not ready: not run" ;; 5) what="refused: not run" ;; *) what="exit $rc" ;;
   esac
+  ((rq_dirty)) && what="ran: failed (checkout left dirty)"
   summary+=("$(label "$i")$recipe: $what")
   (( rc == 1 )) && worst=1
   (( rc == 0 || rc == 1 )) || return 1
@@ -608,9 +624,11 @@ if (( wait_secs > 0 )); then
 fi
 
 for i in "${!R_DIR[@]}"; do
-  b=${R_BRANCH[i]}
-  git -C "${R_DIR[i]}" checkout --quiet "$b" 2>/dev/null \
-    && git -C "${R_DIR[i]}" merge --quiet --ff-only "origin/$b" 2>/dev/null
+  if (( ! ${R_DIRTY[i]:-0} )); then
+    b=${R_BRANCH[i]}
+    git -C "${R_DIR[i]}" checkout --quiet "$b" 2>/dev/null \
+      && git -C "${R_DIR[i]}" merge --quiet --ff-only "origin/$b" 2>/dev/null
+  fi
   rm -f "${R_WAITER[i]}"
 done
 rm -f "$obs" "$obs.err"

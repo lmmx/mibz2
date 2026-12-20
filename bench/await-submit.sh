@@ -589,9 +589,23 @@ except (ValueError, TypeError):
 }
 start_overrun_watch
 
+check_status_unchanged() {
+  local before=$1 after
+  after=$(git status --porcelain)
+  if [[ "$after" != "$before" ]]; then
+    say "DIRTY: recipe $recipe changed git status (checkout left dirty)"
+    diff -u <(printf '%s\n' "$before") <(printf '%s\n' "$after") | sed 's/^/  /' || true
+    git status --short | sed 's/^/  /'
+    return 1
+  fi
+  return 0
+}
+
 if ((cooperative)); then
   [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
   ((${#args[@]} == 0)) || finish "REFUSED: cooperative arguments belong in the immutable plan" 5
+  status_before=""
+  [[ $housing == native ]] && status_before=$(git status --porcelain)
   if [[ $housing == podman ]]; then
     # the trusted driver, in the exact-pin clone's read-only working tree (data only)
     housed env -C "$staging/src" WORKSTATION_HOUSING_STAGING="$staging" \
@@ -600,11 +614,19 @@ if ((cooperative)); then
     python3 bench/cooperative.py "$plan" "$mark/batches" "$ready"
   fi
   rc=$?
-  if ((rc == 75)) && [[ -f $mark/resumable ]]; then
+  dirty=0
+  if [[ $housing == native ]] && ! check_status_unchanged "$status_before"; then
+    dirty=1
+    ((rc == 0 || rc == 75)) && rc=1
+  fi
+  if ((dirty == 0 && rc == 75)) && [[ -f $mark/resumable ]]; then
     finish "YIELDED: complete archived balanced batch; same exact attempt resumes" 75
   fi
   end_receipt "$rc"
   [[ -z $staging ]] || python3 -I "$runner_dir/bench/podman/housing.py" cleanup --staging "$staging"
+  if ((dirty)); then
+    finish "RUN FAILED: recipe $recipe changed git status (checkout left dirty)" 1
+  fi
   finish "cooperative demonstration ended with $rc" "$rc"
 fi
 
@@ -638,12 +660,25 @@ fi
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
 started=${started:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
+status_before=$(git status --porcelain)
 if housed just submit "$recipe" "${args[@]}"; then
+  rc=0
+else
+  rc=$?
+fi
+dirty=0
+if ! check_status_unchanged "$status_before"; then
+  dirty=1
+  ((rc == 0)) && rc=1
+fi
+if ((rc == 0)); then
   end_receipt 0
   finish "RUN DONE: just submit $recipe exited 0" 0
 else
-  rc=$?
   end_receipt "$rc"
   notice "**Failed:** \`just submit $recipe\` at \`$ready\` exited $rc, started $started, ended $(date -u +%Y-%m-%dT%H:%M:%SZ). The waiter's log on the workstation: \`$log\`."
+  if ((dirty)); then
+    finish "RUN FAILED: recipe $recipe changed git status (checkout left dirty)" 1
+  fi
   finish "RUN FAILED: just submit $recipe exited $rc" 1
 fi
