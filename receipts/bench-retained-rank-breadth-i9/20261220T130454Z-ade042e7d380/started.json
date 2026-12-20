@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-retained-rank-breadth-i9/20261220T130454Z-ade042e7d380",
+ "batch_seconds": 900,
+ "batches": 2,
+ "branch": "research/retained-rank-breadth",
+ "budget_seconds": 1800,
+ "cooperative": true,
+ "eta": "2026-12-20T13:29:54Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "retained-rank-breadth",
+ "investigation_budget_seconds": 1800,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-retained-rank-breadth-i9-20261220T130443Z.log",
+ "overdue_at": "2026-12-20T13:54:54Z",
+ "overrun_factor": 2,
+ "pin": "ade042e7d38056de536488f0c09174d224df6cfd",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-retained-rank-breadth-i9",
+ "registration": "44069b2237f8d7115c609ea14dc35de749512ce1c2dca8bf70cd0e3799523a6f",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b",
+  "candidate": "792b492424e7a0fdddfa8a9537839fb631deefc4"
+ },
+ "schema": 1,
+ "started_at": "2026-12-20T13:04:54Z"
+}
