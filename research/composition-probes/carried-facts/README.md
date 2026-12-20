@@ -62,3 +62,15 @@ new counts or timings. See the [notebook](../../../docs/journal/2026-12-20-astra
    authority and verified signal. Budget for this investigation up to 18
    hours here and zero physical seconds until registration. Stop any attempt
    which violates these conditions. Record attempts and scoped failures.
+
+## Prior work and novelty
+
+[Obstructions](sources/stops.tsv) refers to physical line numbers in
+`frontier/dead-ends.tsv` at `9ebec124a36cfb0286d43742515f06863ea182af`.
+The line ranges partition the entire file after its header. Recheck with
+`python3 -B research/composition-probes/carried-facts/sources/check.py`.
+A change of price, threshold, feature set or processor does not constitute
+a new mechanism. At least 15 entries must specify a concrete producer
+and consumer operation for which the searches found no prior design.
+Record the closest counterexample, and downgrade the novelty classification
+when the same operation is found under an earlier name.

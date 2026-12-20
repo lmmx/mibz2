@@ -382,3 +382,16 @@ No gain from A1 is banked. Census the complete Open population, reserve the
 last 116 blocks for timing, then take at most two mechanisms from the frozen
 ranking into implementation. A zero-cost ceiling and a paid forecast answer
 different questions. Both include all unaffected full-decode work.
+
+### C.1. Exclusion pass
+
+[Grouped review](../../research/composition-probes/carried-facts/sources/stops.tsv)
+covers 228/228 data lines, including all 176 plain STOPs. A new price alone
+does not put a mechanism on the new list. Require at least fifteen designs
+where a search for the operation and its alternatives found no equivalent
+pairing. For example, the old compressed queue changed the drain into a
+decoder (line 32). Any alternative run encoding has to pay to recover the
+forward vector stream. Recycled output already removes the second clear
+(line 56). Keep that saving at zero. The earlier all-pairs MTF table
+(line 175) suffered a 31.7 KiB footprint. A bounded tag can pay only on
+the subset that its producer can actually certify.
