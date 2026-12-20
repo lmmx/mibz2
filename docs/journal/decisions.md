@@ -903,3 +903,19 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the 20 December machine-code parity rule (PERFORMANCE-POLICY §1, §4, §5) applies to paired research comparisons: research kernels and hand-built comparison binaries. Release gates (the §3.5 preflight, the §5c sweep, owner-directed per-API release comparisons) are outside it. The 0.5.34 per-API registration records this in one line.
 - **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5 wording), `docs/journal/2026-12-20-release-0534-apis-registration.md`.
+
+## 2026-12-20: 0.5.34 publishes with the per-API gate's two trade-offs accepted
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D), on the `bench-release-0534-apis` FAIL.
+- **Observed:** 2026-12-20, about 22:15 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision on the bench-release-0534-apis FAIL: accept both trade-offs. The in-memory lent reader's text 10T +2.5% and the file-to-file in-memory path's +10.5 MiB peak RSS on pattern are accepted for this release. Record this verbatim in docs/journal/decisions.md. If the streaming preflight passes, publish 0.5.34. Release notes must report each API's measured before/after from this run, including that Wikidata x4 gains are small (in-memory reader 148.4 -> 148.1 ms; decode_parallel 267.3 -> 265.2 ms) and that the larger in-memory gain is at Wikidata x1 (-8.5%), and name both accepted trade-offs.
+
+- **Decision:** the frozen FAIL stands as recorded (`release-0534-apis/run-20261220T205027Z`). Two trade-offs are accepted for 0.5.34 only:
+  - `BzReader::parallel_in_memory` read through `fill_buf` (lent) is 2.5% slower on text at 10 threads, 1.0250 [1.0025, 1.0480];
+  - file-to-file decoding through the in-memory reader has peak RSS 10.5 MiB (11.5%) higher on pattern at 10 threads, which the gate left to the integrating author's weighing (PERFORMANCE-POLICY §2 rule 4).
+
+  Publication of 0.5.34 (`bump=patch`, candidate `7adb4a0d`) is approved on the §3.5 streaming preflight passing. The release notes report each API's before and after from this run, state that the Wikidata x4 gains are small and the larger in-memory gain is at Wikidata x1, and name both accepted trade-offs.
+- **Applies:** `release-0-5-34` (publication condition), the 0.5.34 CHANGELOG and release notes; no standing change to PERFORMANCE-POLICY.
+
