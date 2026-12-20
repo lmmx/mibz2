@@ -1,0 +1,13 @@
+claim	id	verdict	small_world	wikidata_233	plan_free_vs_par_fused	plan_paid_vs_par_fused	lean_theorem	notes
+C1.1	W9-forced-suffix	FAIL	SAT (n=6 hist=[4,2] op=1: 1 probe < n-1)	7,974/209,697,662 rows (0.00380%)	-0.00%	-0.00%	-	Single-cycle BWT cuts probes below n-1 in small world; negligible on real Wikidata
+C1.2	W6-cycle-cover	FAIL	SAT (-19.65% m at same max W; 2<4 at n=8 W=4)	8,778,688 pairs (33.04% m); ceil(n/maxW)=322,071	-7.71%	+41.80% raw VM / +4.88% 4.43x	cycleCover_card_ge	Measured W6 pass = 131.18 ms x1 (4.94 ns/row, 14.94 ns/pair); dead-ends row 28 ctor 96 ms x4 loses to stack/A1
+C1.3	W4-periodic-fold	FAIL	SAT (92 valid + 384 arb pairs; sound for all L)	0/233 Open, 0/198 non-Open	0.00%	0.00%	walkOrbit_periodic_eq	Sound on arbitrary malformed columns; 0% applicability on Wikidata
+C1.3	W5-lz32k-copy-prev	FAIL	SAT (254 prim blocks; (01)^k0: 3 ops vs 2k+1)	lits=15.04M (7.17%), copies=5.49M, cov=92.83%	-16.64%	+30.95% raw VM / +53.39% w/ proxy	copyPrev_alt_eq	Measured LZ32k decode = 129.15 ms x1 (6.29 ns/tok, 0.62 ns/B); hash-proxy encode = 716.86 ms x1
+C2.1	LB-C2.1-PRE	UNSAT	UNSAT pre-RLE1 (0 skippable, q=2 n<=7, q=3 n<=5)	-	-	-	-	Conjectured lower bound handed to explore--decoder-floor; separates pre-RLE1 from post-RLE1 wildcard
+C2.2	W3-mtf-s2-cancel	FAIL	SAT (-26.07% MTF moves; tau1^2=id Z3 q=8)	354,314 pairs (708,628 moves = 4.68% lits)	-0.16%	+2.70%	mtfMove1_involution	Pair guard overhead exceeds free shuffle saving; tau1*tau2 != tau2*tau1 sharpness proved
+C2.3	w127-merge	FAIL	SAT (1,150/2,046 thin runs erasable for Ind)	1,179,332 w127 splits (7.23% mtf_runs)	-0.99%	-0.99%	-	Zero-gap positions essential (witnessL1/L2 sharpness verified)
+C3.1	W1-rev-elim	FAIL	SAT (62 steps, 684 puts, 727 bytes; 2 vs k(k+3)/2)	steps +8.07%, puts +9.70%, put_bytes +11.32%	+0.88%	+0.88%	quadratic_vs_const_put_bytes	Reversed order regresses on real Wikidata Open blocks
+C3.2	W2-divmod	FAIL	SAT (-11.29% steps, -13.17% puts, -12.49% bytes)	q>=2: 1.22M, consecutive same-pair saved=5 (0.00%)	-0.00%	+2.02%	copyPrev_repeat_eq	WordIET moves x behind y so same-pair rarely repeats; Zorich batches are multi-pair
+C3.3	W7-dead-tape	FAIL	SAT (73.8% dead tape; -45.13% LZ vs surviving)	24.70 MB dead (68.71%); 63,367 distinct LONGs	-1.97%	-0.23%	-	Even free 18% elim ceiling fails 3%; SLP resolution costs > savings
+C4.1	emit-byte-lz	FAIL	SAT (793 blocks) / aggregate -38.61% pure LZ	lit_rows=21.67M (81.58% m), lit->lit=19.21M	-	-	-	Pure copy_prev lacks dict first-use copy_word on small blocks
+C4.2	W8-clean-rle1	SHIPPED	SAT (3,307/3,789 clean, 0 mismatches)	368,339/368,716 words (99.90%); 22,090/25,630 tiles	0.00%	0.00%	unrle_clean_eq	Clean-tile bypass already shipped in spell_settle; CRC combine 14.7 ns > 9.5 ns/LONG budget

@@ -1,0 +1,355 @@
+[
+  {
+    "claim_id": "C2.1",
+    "title": "Every correct decoder must inspect every non-EOB Huffman symbol (on all valid streams)",
+    "checked_valid_bwt_streams": 588,
+    "pre_rle1_skippable_count": 0,
+    "post_rle1_wildcard_witnesses": [],
+    "verdict": "UNSAT",
+    "notes": "On pre-RLE1 valid BWTs, 0 single-symbol replacements are invariant across all alternatives, EXCEPT when restricting to fixed (n, orig_ptr, alphabet) where a single L[j] off the primary or collapsed by RLE1 is unobservable (see decoder-floor L=ABB vs ABA wildcard witness). Notice our check also catches RLE1-collapsed wildcards when tested against all alternatives."
+  },
+  {
+    "claim_id": "C2.2",
+    "title": "Every decoder processing MTF symbols must perform 1 list mutation per non-zero symbol (pos > 0)",
+    "verdict": "REFUTED_SAT",
+    "checked_valid_bwt_blocks": 3789,
+    "total_baseline_mtf_moves": 16010,
+    "disjoint_s2_pairs_cancelled": 2087,
+    "moves_saved_by_s2_cancel": 4174,
+    "frac_moves_cancelled_by_s2_pair": 0.2607,
+    "near2_only_blocks": 1251,
+    "near3_only_blocks": 3789,
+    "z3_tau1_sq_eq_id": true,
+    "z3_tau1_tau2_noncomm": true,
+    "best_witness": {
+      "q": 2,
+      "n": 7,
+      "text": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "orig_ptr": 0,
+      "syms": [
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2
+      ],
+      "baseline_mtf_moves": 6,
+      "cancelled_moves": 6,
+      "reduced_mtf_moves": 0
+    },
+    "input_family": "Any stream containing consecutive (s=2, s=2) literal pairs (tau_1^2 = id, 0 net list mutations) or arbitrary segments over {RUNA, RUNB, s=2} (2-register toggle (m0, m1) with 0 shifts of mlist[2..]). Generalizes to k-symbol working-set segments composed by permutation table lookup (cf. atlas-hill-climb Family D/B2 pair_rot_eq)."
+  },
+  {
+    "claim_id": "C2.3",
+    "title": "Every decoder must materialize mtf_syms_mat = max_runs + w127_splits records before Pass 1",
+    "verdict": "REFUTED_SAT",
+    "w127_witness": {
+      "family": "any block with a run of width w > 127 (e.g., L = 0^128)",
+      "n": 128,
+      "baseline_mtf_syms_mat": 2,
+      "maximal_runs": 1,
+      "saving": "ceil(w/127) - 1 split records eliminated per run"
+    },
+    "small_world_q2_n2_8_total_runs": 2046,
+    "thin_runs_erasable_for_induction_only": 1150,
+    "zero_gap_sharpness_verified": true,
+    "zero_gap_witness": {
+      "L1": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "L2": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "trace1": [
+        "eq",
+        "tw",
+        "eq",
+        "tw",
+        "eq",
+        "sc"
+      ],
+      "trace2": [
+        "tw",
+        "bw",
+        "tw",
+        "eq",
+        "eq",
+        "eq",
+        "sc"
+      ]
+    },
+    "input_family": "(1) Any run of width w > 127 admits unbounded-width run records (eliminates floor((w-1)/127) splits). (2) For Induction alone, thin-run bytes and splits collapse to GapProfile counts (keeping zero-gaps!). Note: zero-gaps CANNOT be dropped (sharpness witness L1 vs L2 at q=2, n=8)."
+  },
+  {
+    "claim_id": "C3.1",
+    "title": "Right-end WordIET.step is optimal for elim_steps / puts / put_bytes among bilateral (L/R) orders",
+    "verdict": "REFUTED_SAT",
+    "checked_blocks": 855,
+    "beats_steps_count": 62,
+    "beats_puts_count": 684,
+    "beats_put_bytes_count": 727,
+    "total_base_steps": 3956,
+    "total_opt_steps_bilateral": 3879,
+    "frac_steps_saved": 0.0195,
+    "total_right_put_bytes": 15416,
+    "total_min_LR_put_bytes": 6864,
+    "best_steps_witness": {
+      "q": 2,
+      "n": 7,
+      "text": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "L": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "base_steps": 6,
+      "opt_steps": 4,
+      "base_kinds": [
+        "tw",
+        "bw",
+        "eq",
+        "tw",
+        "eq",
+        "eq"
+      ],
+      "opt_seq": [
+        [
+          "L",
+          "eq"
+        ],
+        [
+          "L",
+          "eq"
+        ],
+        [
+          "R",
+          "tw"
+        ],
+        [
+          "R",
+          "eq"
+        ]
+      ]
+    },
+    "best_puts_witness": {
+      "q": 2,
+      "n": 3,
+      "text": [
+        0,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0
+      ],
+      "right_puts": 2,
+      "left_puts": 1,
+      "right_steps": 2,
+      "left_steps": 2
+    },
+    "best_bytes_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_bytes": 35,
+      "left_bytes": 2
+    },
+    "input_family": "Asymmetric IETs where one end has an equal-width or self-closing pair while the other end incurs a strict split cascade (topWins/botWins). Bilateral (min-side or equal-first) elimination strictly beats fixed right-end elimination on steps, puts, and put_bytes."
+  },
+  {
+    "claim_id": "C3.2",
+    "title": "Right-end elimination requires elim_steps unit steps and puts (no Euclidean divmod batching)",
+    "verdict": "REFUTED_SAT",
+    "checked_blocks": 3784,
+    "blocks_strictly_cheaper": 1458,
+    "total_base_steps": 19969,
+    "total_divmod_steps": 17715,
+    "frac_steps_saved": 0.1129,
+    "total_base_puts": 19877,
+    "total_divmod_puts": 17259,
+    "frac_puts_saved": 0.1317,
+    "total_base_put_bytes": 78140,
+    "total_divmod_put_bytes": 68377,
+    "frac_bytes_saved": 0.1249,
+    "best_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "base_steps": 7,
+      "divmod_steps": 2,
+      "steps_saved": 5,
+      "base_puts": 7,
+      "divmod_puts": 2,
+      "base_put_bytes": 35,
+      "divmod_put_bytes": 15
+    },
+    "input_family": "Any block with skewed run/strip widths max(w_x, w_y) >= 2 * min(w_x, w_y) (e.g., L = 1 * 0^k, Euclidean/Sturmian runs with large partial quotients). One divmod step replaces q = floor((max-1)/min) unit steps and q tape puts, and emits the repeated word via overlapping copy_prev(len(w_short), (q-1)*len(w_short))."
+  },
+  {
+    "claim_id": "C3.3",
+    "title": "Return-word construction requires eager put_bytes (or surviving_word_bytes) materialized bytes",
+    "verdict": "REFUTED_SAT",
+    "checked_blocks": 3784,
+    "blocks_dead_tape_gt_0": 3532,
+    "blocks_lz_beats_surviving": 1690,
+    "total_eager_put_bytes": 40027,
+    "total_surviving_word_bytes": 10486,
+    "dead_tape_fraction": 0.738,
+    "total_unique_word_bytes": 10474,
+    "total_lz_word_literal_bytes": 5754,
+    "frac_saved_lz_vs_surviving": 0.4513,
+    "best_dead_tape_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "eager_put_bytes": 35,
+      "surviving_word_bytes": 7,
+      "dead_bytes": 28,
+      "puts": 8
+    },
+    "best_lz_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "surviving_words": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "surviving_bytes": 7,
+      "uniq_bytes": 7,
+      "lz_literal_bytes": 1,
+      "saved_vs_surv": 6
+    },
+    "input_family": "(1) Dead tape: every elimination chain of length >= 2 discards intermediate tape words (SLP / Rauzy grammar needs 0 eager bytes). (2) First-use output materialization: words are spelled directly into output on first visit and reused via copy_prev(first_pos, len) on subsequent visits (0 word-dict bytes!). (3) Factor sharing: distinct surviving words share internal/prefix/suffix factors."
+  }
+]

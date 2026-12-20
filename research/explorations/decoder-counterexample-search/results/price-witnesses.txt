@@ -1,0 +1,96 @@
+PIN=ca95e3fcf  OVERLAP_ALPHA=0.1641
+NON_OPEN: 198/431 blocks (8895 B = 0.00424%), unchanged fallback path
+MULTI_CYCLE: open=0/233, non_open=0/198
+
+=== 0-RESIDUAL CENSUS CHECK VS i9-prices.json ===
+  open_n        : census=   209697662  i9-prices=   209697662  residual=+0
+  m             : census=    26567581  i9-prices=    26567581  residual=+0
+  steps         : census=     2668970  i9-prices=     2668970  residual=+0
+  bot_wins      : census=      632144  i9-prices=      632144  residual=+0
+  top_wins      : census=     1049954  i9-prices=     1049954  residual=+0
+  equal         : census=      986872  i9-prices=      986872  residual=+0
+  strips        : census=      755021  i9-prices=      755021  residual=+0
+  mtf_runs      : census=    16320934  i9-prices=    16320934  residual=+0
+  out_bytes     : census=   209691304  i9-prices=   209691304  residual=+0
+  rle1_runs     : census=       12026  i9-prices=       12026  residual=+0
+
+PARENT 1: 10t_par_fused  plan.py=110.04 ms (meas #3762: 109.08 ms) | 3% gate <= 106.74 ms
+  CPU x4: huff=142.42 mtf=122.78 p1=122.29 elim=115.97 seal=38.22 wire=48.09 chase=147.74 spell_settle=231.66
+PARENT 2: worker-kernel-stack  plan.py=102.47 ms (meas #3772: 101.13 ms) | 3% gate <= 99.39 ms
+PARENT 3: stack+split-flatq+A1 (meas #3786: 94.49 ms, KEEP #3822) | 3% gate <= 91.66 ms
+
+=== W1: REVERSED (LEFT-END) ELIMINATION ORDER (Witnesses.lean quadratic_vs_const_put_bytes) ===
+  Census: steps 2,668,970 -> 2,884,433 (+8.07%), puts 2,221,584 -> 2,437,047, put_bytes 35,940,635 -> 40,010,623 (+11.32%), surv_bytes 11,244,463 -> 11,244,463
+W1 rev-elim (step delta only)                        | 111.01 ms ( +0.88% vs par_fused, 7.56 GB/s) | ov=0.00 | cpuΔ=  +9.36 | FAIL <3%
+  └─ vs stack                                        | 103.10 ms ( +0.62% vs stack    , 8.14 GB/s) | ov=1.36 | cpuΔ=  +7.30 | FAIL <3%
+  └─ vs A1(#3786)                                    |  95.43 ms ( +0.99% vs A1       , 8.79 GB/s) | ov=0.00 | cpuΔ=  +9.36 | FAIL <3%
+
+=== W2: EUCLIDEAN DIVMOD CONTRACTION (Witnesses.lean divmod_steps_lt_unit / copyPrev_repeat_eq) ===
+  Census: q>=2 batches=1,220,644, unit_steps_saved=5 (0.00%), puts_saved=5 (0.00%), put_bytes_saved=12 (0.00%), max_q=28121
+W2 divmod (FREE q-check = 0 ns)                      | 110.04 ms ( -0.00% vs par_fused, 7.62 GB/s) | ov=0.00 | cpuΔ=  -0.00 | FAIL <3%
+  └─ vs stack                                        | 102.47 ms ( -0.00% vs stack    , 8.19 GB/s) | ov=1.49 | cpuΔ=  -0.00 | FAIL <3%
+  └─ vs A1(#3786)                                    |  94.49 ms ( -0.00% vs A1       , 8.88 GB/s) | ov=0.00 | cpuΔ=  -0.00 | FAIL <3%
+W2 divmod (PAID +2 ns/divmod-step)                   | 112.26 ms ( +2.02% vs par_fused, 7.47 GB/s) | ov=0.00 | cpuΔ= +21.35 | FAIL <3%
+  └─ vs stack                                        | 104.32 ms ( +1.81% vs stack    , 8.04 GB/s) | ov=1.12 | cpuΔ= +21.35 | FAIL <3%
+  └─ vs A1(#3786)                                    |  96.63 ms ( +2.26% vs A1       , 8.68 GB/s) | ov=0.00 | cpuΔ= +21.35 | FAIL <3%
+
+=== W3: MTF s=2 INVOLUTION CANCEL (Witnesses.lean mtfMove1_involution / mtf_toggle_preserves_tail) ===
+  Census: mtf_lits=15,141,602, s=2=2,200,777 (14.53%), disjoint (2,2) pairs=354,314, cancelled=708,628 (4.68% of lits), le2_run_lits=9,984,439, max_seg=1461, near16_pairs=8,147,612
+W3 s=2 pair cancel (FREE guard = 0 ns)               | 109.86 ms ( -0.16% vs par_fused, 7.64 GB/s) | ov=0.00 | cpuΔ=  -1.72 | FAIL <3%
+  └─ vs stack                                        | 102.32 ms ( -0.15% vs stack    , 8.20 GB/s) | ov=1.52 | cpuΔ=  -1.72 | FAIL <3%
+  └─ vs A1(#3786)                                    |  94.35 ms ( -0.15% vs A1       , 8.89 GB/s) | ov=0.03 | cpuΔ=  -1.72 | FAIL <3%
+W3 s=2 pair cancel (PAID +0.5 ns/lit guard)          | 113.01 ms ( +2.70% vs par_fused, 7.42 GB/s) | ov=0.00 | cpuΔ= +28.56 | FAIL <3%
+  └─ vs stack                                        | 104.95 ms ( +2.42% vs stack    , 7.99 GB/s) | ov=1.00 | cpuΔ= +28.56 | FAIL <3%
+  └─ vs A1(#3786)                                    |  97.35 ms ( +3.02% vs A1       , 8.62 GB/s) | ov=0.00 | cpuΔ= +28.56 | FAIL <3%
+
+=== C2.3: w127 SPLIT ELIMINATION (Pass1Induction.lean / SmallDec) ===
+  Census: mtf_runs=16,320,934, max_runs=15,141,602, w127_splits=1,179,332 (7.23%)
+C2.3 w127 merge (FREE)                               | 108.95 ms ( -0.99% vs par_fused, 7.70 GB/s) | ov=0.21 | cpuΔ= -12.49 | FAIL <3%
+  └─ vs stack                                        | 101.38 ms ( -1.06% vs stack    , 8.27 GB/s) | ov=1.70 | cpuΔ= -12.49 | FAIL <3%
+  └─ vs A1(#3786)                                    |  93.76 ms ( -0.78% vs A1       , 8.95 GB/s) | ov=0.15 | cpuΔ=  -8.84 | FAIL <3%
+
+=== W4: PERIODIC / SHORT-ORBIT FOLDING (Witnesses.lean walkOrbit_periodic_eq) ===
+  Census: open_multi_cyc=0/233, non_open_multi_cyc=0/198 -> 0.00% applicability on Wikidata!
+W4 periodic fold (0/431 blocks)                      | 110.04 ms ( +0.00% vs par_fused, 7.62 GB/s) | ov=0.00 | cpuΔ=  +0.00 | FAIL <3%
+
+=== W5: LZ32k copy_prev / LITERAL STREAKS (Witnesses.lean copyPrev_alt_eq) ===
+  Census: lit_rows=21,672,913 (81.58% of m), inl=3,186,535, long=1,708,133 (170,461,048 B)
+  Census: lit->lit transitions=19,213,525 (72.32% of m)
+  Census: LZ32k (min_len=4) literals=15,040,731 (7.17% of n), copies=5,488,957, copy_bytes=194,656,931 (92.83% of n)
+W5 LZ32k spell-only (FREE parse=0, keep settle)      |  91.73 ms (-16.64% vs par_fused, 9.14 GB/s) | ov=0.00 | cpuΔ=-176.06 | PASS >=3%
+  └─ vs stack                                        |  88.77 ms (-13.37% vs stack    , 9.45 GB/s) | ov=4.18 | cpuΔ=-157.61 | PASS >=3%
+  └─ vs A1(#3786)                                    |  79.78 ms (-15.57% vs A1       , 10.51 GB/s) | ov=2.89 | cpuΔ=-176.06 | PASS >=3%
+W5 LZ32k emit-only (NO parse, paid copy+lit)         | 110.10 ms ( +0.05% vs par_fused, 7.62 GB/s) | ov=0.00 | cpuΔ=  +0.56 | FAIL <3%
+  └─ vs stack                                        | 104.12 ms ( +1.61% vs stack    , 8.06 GB/s) | ov=1.16 | cpuΔ= +19.01 | FAIL <3%
+  └─ vs A1(#3786)                                    |  94.55 ms ( +0.06% vs A1       , 8.87 GB/s) | ov=0.00 | cpuΔ=  +0.56 | FAIL <3%
+  NOTE: emit-only excludes the BWT->LZ77 parse cost (constructing copy_prev coords from L+orig_ptr); cf. decoder-floor §LZ77 & dead-ends phi-copy (7.19% literals before resolution).
+
+=== W6: CYCLE-COVER RETAINED SET (Witnesses.lean cycleCover_card_ge) ===
+  Census: greedy 2-step lit-in/out indep=8,778,688 (33.04% of m), max_W=8,693, sum_ceil(n/max_W)=322,071
+W6 2-step -33.0% m (FREE ctor = 0 ns)                | 101.56 ms ( -7.71% vs par_fused, 8.26 GB/s) | ov=1.67 | cpuΔ= -97.59 | PASS >=3%
+  └─ vs stack                                        |  95.42 ms ( -6.88% vs stack    , 8.79 GB/s) | ov=2.87 | cpuΔ= -81.06 | PASS >=3%
+  └─ vs A1(#3786)                                    |  89.08 ms ( -5.72% vs A1       , 9.42 GB/s) | ov=1.06 | cpuΔ= -64.71 | PASS >=3%
+W6 2-step -33.0% m (PAID 96 ms x4 ctor)              | 109.90 ms ( -0.13% vs par_fused, 7.63 GB/s) | ov=0.03 | cpuΔ=  -1.59 | FAIL <3%
+  └─ vs stack                                        | 103.77 ms ( +1.27% vs stack    , 8.08 GB/s) | ov=1.23 | cpuΔ= +14.94 | FAIL <3%
+  └─ vs A1(#3786)                                    |  97.62 ms ( +3.31% vs A1       , 8.59 GB/s) | ov=0.00 | cpuΔ= +31.29 | FAIL <3%
+
+=== W7: DEAD-TAPE & DISTINCT WORD REUSE (C3.3 / dead-tape 65.8%!) ===
+  Census: puts=2,221,584, put_bytes=35,940,635, surv_bytes=11,244,463, dead=24,696,172 (68.71%)
+  Census: distinct_nonlit_words=126,569 (7,117,107 B), long_distinct=63,367 (6,728,593 B vs 170,461,048 B spelled)
+W7 dead-tape (FREE 18% elim ceiling)                 | 107.87 ms ( -1.97% vs par_fused, 7.78 GB/s) | ov=0.00 | cpuΔ= -20.87 | FAIL <3%
+  └─ vs stack                                        | 101.05 ms ( -1.38% vs stack    , 8.30 GB/s) | ov=1.76 | cpuΔ= -16.28 | FAIL <3%
+  └─ vs A1(#3786)                                    |  92.75 ms ( -1.85% vs A1       , 9.04 GB/s) | ov=0.34 | cpuΔ= -20.87 | FAIL <3%
+W7 dead-tape (PAID SLP resolve = 18.4 ms x4)         | 109.78 ms ( -0.23% vs par_fused, 7.64 GB/s) | ov=0.00 | cpuΔ=  -2.47 | FAIL <3%
+  └─ vs stack                                        | 102.65 ms ( +0.18% vs stack    , 8.17 GB/s) | ov=1.45 | cpuΔ=  +2.12 | FAIL <3%
+  └─ vs A1(#3786)                                    |  94.29 ms ( -0.22% vs A1       , 8.90 GB/s) | ov=0.04 | cpuΔ=  -2.47 | FAIL <3%
+
+=== W8: CLEAN-WORD RLE1 BYPASS (Witnesses.lean unrle_clean_eq) ===
+  Census: clean_surv_words=368,339/368,716 (99.90%), clean_8k_tiles=22,090/25,630 (86.19%)
+  Status: ALREADY SHIPPED in par_fused L1-tiled spell_settle (86.19% clean 8 KiB tiles); CRC32 combine floor = 14.7 ns/combine > 9.5 ns/LONG budget (dead-ends row 121).
+
+=== W9: HISTOGRAM FORCED SUFFIX (C1.1) ===
+  Census: forced_suffix_rows=7,974 / 209,697,662 (0.00380% of n)
+W9 forced suffix (FREE)                              | 110.04 ms ( -0.00% vs par_fused, 7.62 GB/s) | ov=0.00 | cpuΔ=  -0.00 | FAIL <3%
+  └─ vs stack                                        | 102.47 ms ( -0.00% vs stack    , 8.19 GB/s) | ov=1.49 | cpuΔ=  -0.00 | FAIL <3%
+  └─ vs A1(#3786)                                    |  94.49 ms ( -0.00% vs A1       , 8.88 GB/s) | ov=0.00 | cpuΔ=  -0.00 | FAIL <3%
+
