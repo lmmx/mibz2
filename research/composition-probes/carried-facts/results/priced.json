@@ -1,0 +1,3740 @@
+{
+  "default_base": {
+    "clip_ns": 6.351586490508379,
+    "control_x1_ns": {
+      "chase_or_walk": 29548953.1,
+      "crc": 24744.125,
+      "elim_construct": 10976817.194508567,
+      "elim_seal": 9554693.592484878,
+      "elimination": 22613887.814290456,
+      "fallback_bwt": 221566.62500000003,
+      "huffman_scan": 35604351.5,
+      "magic_scan": 5981370.0,
+      "mtf_rle2": 35414006.625,
+      "other_overhead": 7149438.409137472,
+      "pass1": 12501986.375000004,
+      "rle1": 139138.0,
+      "spell_settle": 51844769.435265005,
+      "wiring": 7814495.812500001
+    },
+    "row_ns": 0.09274898802706005,
+    "rows": {
+      "H1": {
+        "added_ms": 4.783461122090981,
+        "ceiling_ms": 0.3356110504980734,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 4744879.322499978
+        },
+        "free_ns": {
+          "huffman_scan": 806757.3329280776
+        },
+        "free_wall_ms": 95.45438894950193,
+        "gb_s": 8.598130754103225,
+        "net_core_ms": 4.245622900138929,
+        "opportunities": 188665,
+        "pct": 1.843803242987585,
+        "removed_ms": 0.5378382219520517,
+        "removed_ns": {
+          "huffman_scan": 537838.2219520516
+        },
+        "saving_ms": -1.7661791264578,
+        "wall_ms": 97.5561791264578
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.327702060173891,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7999283.798494965
+        },
+        "free_wall_ms": 92.46229793982612,
+        "gb_s": 8.633675644281112,
+        "net_core_ms": 3.2801437492760344,
+        "opportunities": 1710112,
+        "pct": 1.4245117441265664,
+        "removed_ms": 3.9996418992474823,
+        "removed_ns": {
+          "mtf_rle2": 3999641.8992474824
+        },
+        "saving_ms": -1.3645397996988464,
+        "wall_ms": 97.15453979969885
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.1327307124744408,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 95.65726928752557,
+        "gb_s": 8.730335911547952,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.30156292383798355,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474439946,
+        "wall_ms": 96.0788671247444
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.756651654028154,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013376980154689022,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.00012813809290435074,
+        "wall_ms": 95.79012813809291
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.1804159319090388,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 94.60958406809097,
+        "gb_s": 8.812936462577401,
+        "net_core_ms": -1.470303543257031,
+        "opportunities": 271490,
+        "pct": -0.6385283161028377,
+        "removed_ms": 1.782391580066847,
+        "removed_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.6116462739949071,
+        "wall_ms": 95.1783537260051
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495359998983,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 95.66891504640002,
+        "gb_s": 8.747614578079082,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10344294005919519,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.09908799228270482,
+        "wall_ms": 95.88908799228271
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.829522069509025,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9205581.897858258
+        },
+        "free_wall_ms": 91.96047793049098,
+        "gb_s": 8.63291140376154,
+        "net_core_ms": 3.3008186077041133,
+        "opportunities": 816102,
+        "pct": 1.4334904904530044,
+        "removed_ms": 4.806792117858259,
+        "removed_ns": {
+          "elim_seal": 4806792.117858259
+        },
+        "saving_ms": -1.3731405408049255,
+        "wall_ms": 97.16314054080493
+      },
+      "M1": {
+        "added_ms": 1.2690620131413504,
+        "ceiling_ms": 0.6996102543967169,
+        "charged_ns": {
+          "certificate": 682386.5631413503,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 95.09038974560329,
+        "gb_s": 8.724509807243948,
+        "net_core_ms": 0.8486231583356244,
+        "opportunities": 8223784,
+        "pct": 0.3685428895162657,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35302723386762125,
+        "wall_ms": 96.14302723386763
+      },
+      "M2": {
+        "added_ms": 0.8167759131413502,
+        "ceiling_ms": 0.14329197403857563,
+        "charged_ns": {
+          "identity detection": 682386.5631413503,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 344451.8606696943
+        },
+        "free_wall_ms": 95.64670802596143,
+        "gb_s": 8.73748318656117,
+        "net_core_ms": 0.5054674520584878,
+        "opportunities": 36819,
+        "pct": 0.21951608733306038,
+        "removed_ms": 0.31130846108286253,
+        "removed_ns": {
+          "mtf_rle2": 311308.4610828625
+        },
+        "saving_ms": -0.21027446005633976,
+        "wall_ms": 96.00027446005635
+      },
+      "P1": {
+        "added_ms": 9.898053207784859,
+        "ceiling_ms": 2.0511574922290663,
+        "charged_ns": {
+          "capture": 1723645.384467425,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7432864.956360379,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 4930667.0486276
+        },
+        "free_wall_ms": 93.73884250777094,
+        "gb_s": 8.57174905472889,
+        "net_core_ms": 4.967386159157259,
+        "opportunities": 13975125,
+        "pct": 2.157252993224179,
+        "removed_ms": 4.9306670486276,
+        "removed_ns": {
+          "pass1": 4930667.0486276
+        },
+        "saving_ms": -2.066432642209435,
+        "wall_ms": 97.85643264220944
+      },
+      "P2": {
+        "added_ms": 12.925483289543974,
+        "ceiling_ms": 3.922961303127181,
+        "charged_ns": {
+          "exception compaction": 6384013.911989493,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6047856.1579389395
+        },
+        "free_ns": {
+          "pass1": 9430195.440209627
+        },
+        "free_wall_ms": 91.86703869687283,
+        "gb_s": 8.625729517169114,
+        "net_core_ms": 3.495287849334348,
+        "opportunities": 10851747,
+        "pct": 1.5179452399239013,
+        "removed_ms": 9.430195440209626,
+        "removed_ns": {
+          "pass1": 9430195.440209627
+        },
+        "saving_ms": -1.4540397453231009,
+        "wall_ms": 97.24403974532311
+      },
+      "P3": {
+        "added_ms": 14.289017021459031,
+        "ceiling_ms": 4.2258282949999995,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1089022.1433793644,
+          "extra clips": 11728972.996689074
+        },
+        "free_ns": {
+          "pass1": 6250993.187500002,
+          "wiring": 3907247.9062500005
+        },
+        "free_wall_ms": 91.564171705,
+        "gb_s": 8.255782751503903,
+        "net_core_ms": 13.970206049459033,
+        "opportunities": 2147965,
+        "pct": 6.067027577591588,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -5.811605716574974,
+        "wall_ms": 101.60160571657498
+      },
+      "R1": {
+        "added_ms": 1.9560074082536996,
+        "ceiling_ms": 4.195777064959984,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 907021.7151682191
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 91.59422293504002,
+        "gb_s": 8.820826446253854,
+        "net_core_ms": -1.6749535133463005,
+        "opportunities": 1658882,
+        "pct": -0.7274043862115609,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.6967806615520544,
+        "wall_ms": 95.09321933844795
+      },
+      "R2": {
+        "added_ms": 0.01870630173531547,
+        "ceiling_ms": 0.4673300070400046,
+        "charged_ns": {
+          "handoff": 1559.6128453359192,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 95.32266999296,
+        "gb_s": 8.798875574746575,
+        "net_core_ms": -1.1046831382646844,
+        "opportunities": 11825152,
+        "pct": -0.4797454697965331,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.45954818551810206,
+        "wall_ms": 95.3304518144819
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068991993994,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 95.76286993100801,
+        "gb_s": 8.757231031579865,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.0064822293042721135,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450562796,
+        "wall_ms": 95.78379067254944
+      },
+      "S1": {
+        "added_ms": 3.213202498621975,
+        "ceiling_ms": 0.7276373278719888,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 3170830.8217303595
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 95.06236267212802,
+        "gb_s": 8.636151037989377,
+        "net_core_ms": 3.213202498621975,
+        "opportunities": 1708133,
+        "pct": 1.3954402750044226,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "spell_settle": 0
+        },
+        "saving_ms": -1.336692239426739,
+        "wall_ms": 97.12669223942675
+      },
+      "S2": {
+        "added_ms": 4.879413710594621,
+        "ceiling_ms": 2.0474572504650155,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 4705042.458825705,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "free_wall_ms": 93.74254274953499,
+        "gb_s": 8.758274505076454,
+        "net_core_ms": -0.04235852610015776,
+        "opportunities": 2987967,
+        "pct": -0.018395601688747654,
+        "removed_ms": 4.921772236694778,
+        "removed_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "saving_ms": 0.017621146857649705,
+        "wall_ms": 95.77237885314236
+      },
+      "S3": {
+        "added_ms": 6.679826626486802,
+        "ceiling_ms": 0.28961290470346057,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 6486935.010944881
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 95.50038709529655,
+        "gb_s": 8.534876422621306,
+        "net_core_ms": 5.983641759411138,
+        "opportunities": 115382,
+        "pct": 2.5985958575164947,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -2.4891949719150404,
+        "wall_ms": 98.27919497191505
+      },
+      "V1": {
+        "added_ms": 11.881196139677657,
+        "ceiling_ms": 8.907314532479987,
+        "charged_ns": {
+          "cut": 1460.864892816927,
+          "guard": 47.648261758691206,
+          "high probes": 3243481.056758615,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 4886859.177290028,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 86.88268546752002,
+        "gb_s": 8.41404765469726,
+        "net_core_ms": 9.376249428168286,
+        "opportunities": 5664501,
+        "pct": 4.071948806887993,
+        "removed_ms": 2.5049467115093704,
+        "removed_ns": {
+          "chase_or_walk": 2504946.7115093702
+        },
+        "saving_ms": -3.9005197621180088,
+        "wall_ms": 99.69051976211802
+      },
+      "V2": {
+        "added_ms": 2.3975131902059834,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 39170.23388696517,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.666428513456896,
+        "net_core_ms": 2.3975131902059834,
+        "opportunities": -6148,
+        "pct": 1.0412000074388583,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -0.9973654871256912,
+        "wall_ms": 96.7873654871257
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.152759336127019e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.27824696408118016
+        },
+        "free_wall_ms": 95.78999784724067,
+        "gb_s": 8.753443878654963,
+        "net_core_ms": 0.08469053061923285,
+        "opportunities": 3,
+        "pct": 0.03677968549704591,
+        "removed_ms": 5.174902239546418e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.27824696408118016
+        },
+        "saving_ms": -0.03523126073761773,
+        "wall_ms": 95.82523126073762
+      },
+      "V4": {
+        "added_ms": 11.254234565277434,
+        "ceiling_ms": 4.1545744281599895,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 8399549.442578048
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 91.63542557184002,
+        "gb_s": 8.7087342229484,
+        "net_core_ms": 1.267276805277435,
+        "opportunities": 9602844,
+        "pct": 0.5503571886370517,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.5271871509954309,
+        "wall_ms": 96.31718715099544
+      },
+      "W1": {
+        "added_ms": 3.497192044640243,
+        "ceiling_ms": 2.225757897135992,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1006417.599849108,
+          "variable exits": 2066904.055555961
+        },
+        "free_ns": {
+          "wiring": 5350379.560423053
+        },
+        "free_wall_ms": 93.56424210286401,
+        "gb_s": 8.82770951922726,
+        "net_core_ms": -1.8531875157828097,
+        "opportunities": 842369,
+        "pct": -0.8048084419726931,
+        "removed_ms": 5.350379560423053,
+        "removed_ns": {
+          "wiring": 5350379.560423053
+        },
+        "saving_ms": 0.7709260065656451,
+        "wall_ms": 95.01907399343436
+      },
+      "W2": {
+        "added_ms": 4.364656521297349,
+        "ceiling_ms": 2.225757897135992,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12687.008550151313,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 322631.71405456564,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 726725.7395337424,
+          "variable exits": 2796409.5635842485
+        },
+        "free_ns": {
+          "wiring": 5350379.560423053
+        },
+        "free_wall_ms": 93.56424210286401,
+        "gb_s": 8.794310322455319,
+        "net_core_ms": -0.9857230391257032,
+        "opportunities": 842369,
+        "pct": -0.4280830820297399,
+        "removed_ms": 5.350379560423053,
+        "removed_ns": {
+          "wiring": 5350379.560423053
+        },
+        "saving_ms": 0.4100607842762827,
+        "wall_ms": 95.37993921572372
+      }
+    },
+    "units": {
+      "bin": 1.19474672008242,
+      "classify": 1.7494579320439891,
+      "compact": 0.443747415961658,
+      "cursor": 0.3528173843616855,
+      "exit_all": 3.3196966692556926,
+      "exit_large": 3.9565468970311333,
+      "flag": 0.6271409280265013,
+      "flag-lookup": 0.11934962470728365,
+      "flat": 0.1969586952198249,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.5114756102707497,
+      "indexed-cursor": 0.179046549331958,
+      "lookup": 0.5613501030160049,
+      "narrow": 0.4756568500294768,
+      "overlap": 2.8914658663723634,
+      "packet": 0.7229235545477157,
+      "packet-flat": 0.6323183534283127,
+      "rounded": 2.5036290422047145,
+      "rounded-overlap": -0.12732542767068988,
+      "scatter": 0.8627166236337549,
+      "ticket": 0.4830018102619756,
+      "walk2": 1.9799403724758158,
+      "wide": 0.5897356915970633,
+      "wide-narrow": 0.11980913512033668,
+      "width_sum": 0.24416731846775513
+    }
+  },
+  "default_full_wire": {
+    "clip_ns": 9.771671523859045,
+    "control_x1_ns": {
+      "chase_or_walk": 29548953.1,
+      "crc": 24744.125,
+      "elim_construct": 10976817.194508567,
+      "elim_seal": 9554693.592484878,
+      "elimination": 22613887.814290456,
+      "fallback_bwt": 221566.62500000003,
+      "huffman_scan": 35604351.5,
+      "magic_scan": 5981370.0,
+      "mtf_rle2": 35414006.625,
+      "other_overhead": 7149438.409137472,
+      "pass1": 12501986.375000004,
+      "rle1": 139138.0,
+      "spell_settle": 51844769.435265005,
+      "wiring": 12022301.25
+    },
+    "row_ns": 0.14269075081086158,
+    "rows": {
+      "H1": {
+        "added_ms": 4.783461122090981,
+        "ceiling_ms": 0.3356110504981018,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 4744879.322499978
+        },
+        "free_ns": {
+          "huffman_scan": 806757.3329280776
+        },
+        "free_wall_ms": 95.4543889495019,
+        "gb_s": 8.598130754103227,
+        "net_core_ms": 4.245622900138929,
+        "opportunities": 188665,
+        "pct": 1.8438032429875628,
+        "removed_ms": 0.5378382219520517,
+        "removed_ns": {
+          "huffman_scan": 537838.2219520516
+        },
+        "saving_ms": -1.7661791264577857,
+        "wall_ms": 97.55617912645779
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.3277020601739196,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7999283.798494965
+        },
+        "free_wall_ms": 92.46229793982609,
+        "gb_s": 8.633675644281116,
+        "net_core_ms": 3.2801437492760344,
+        "opportunities": 1710112,
+        "pct": 1.4245117441265442,
+        "removed_ms": 3.9996418992474823,
+        "removed_ns": {
+          "mtf_rle2": 3999641.8992474824
+        },
+        "saving_ms": -1.364539799698818,
+        "wall_ms": 97.15453979969882
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.1327307124744408,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 95.65726928752557,
+        "gb_s": 8.730335911547956,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.30156292383793915,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474437104,
+        "wall_ms": 96.07886712474438
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.756651654028156,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013376980152468576,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.00012813809287592903,
+        "wall_ms": 95.79012813809288
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.180415931909053,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 94.60958406809095,
+        "gb_s": 8.812936462577404,
+        "net_core_ms": -1.470303543257031,
+        "opportunities": 271490,
+        "pct": -0.638528316102871,
+        "removed_ms": 1.782391580066847,
+        "removed_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.6116462739949355,
+        "wall_ms": 95.17835372600507
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495360000404,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 95.6689150464,
+        "gb_s": 8.747614578079082,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10344294005917298,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.0990879922826906,
+        "wall_ms": 95.8890879922827
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.8295220695090535,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9205581.897858258
+        },
+        "free_wall_ms": 91.96047793049095,
+        "gb_s": 8.63291140376154,
+        "net_core_ms": 3.3008186077041133,
+        "opportunities": 816102,
+        "pct": 1.4334904904529822,
+        "removed_ms": 4.806792117858259,
+        "removed_ns": {
+          "elim_seal": 4806792.117858259
+        },
+        "saving_ms": -1.3731405408049113,
+        "wall_ms": 97.16314054080492
+      },
+      "M1": {
+        "added_ms": 1.2690620131413504,
+        "ceiling_ms": 0.6996102543967453,
+        "charged_ns": {
+          "certificate": 682386.5631413503,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 95.09038974560326,
+        "gb_s": 8.72450980724395,
+        "net_core_ms": 0.8486231583356244,
+        "opportunities": 8223784,
+        "pct": 0.3685428895162435,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35302723386760704,
+        "wall_ms": 96.14302723386761
+      },
+      "M2": {
+        "added_ms": 0.8167759131413502,
+        "ceiling_ms": 0.14329197403858984,
+        "charged_ns": {
+          "identity detection": 682386.5631413503,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 344451.8606696943
+        },
+        "free_wall_ms": 95.64670802596142,
+        "gb_s": 8.737483186561173,
+        "net_core_ms": 0.5054674520584878,
+        "opportunities": 36819,
+        "pct": 0.21951608733303818,
+        "removed_ms": 0.31130846108286253,
+        "removed_ns": {
+          "mtf_rle2": 311308.4610828625
+        },
+        "saving_ms": -0.21027446005631134,
+        "wall_ms": 96.00027446005632
+      },
+      "P1": {
+        "added_ms": 9.898053207784859,
+        "ceiling_ms": 2.0511574922290947,
+        "charged_ns": {
+          "capture": 1723645.384467425,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7432864.956360379,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 4930667.0486276
+        },
+        "free_wall_ms": 93.73884250777091,
+        "gb_s": 8.571749054728892,
+        "net_core_ms": 4.967386159157259,
+        "opportunities": 13975125,
+        "pct": 2.1572529932241347,
+        "removed_ms": 4.9306670486276,
+        "removed_ns": {
+          "pass1": 4930667.0486276
+        },
+        "saving_ms": -2.0664326422094064,
+        "wall_ms": 97.85643264220941
+      },
+      "P2": {
+        "added_ms": 12.925483289543974,
+        "ceiling_ms": 3.9229613031272095,
+        "charged_ns": {
+          "exception compaction": 6384013.911989493,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6047856.1579389395
+        },
+        "free_ns": {
+          "pass1": 9430195.440209627
+        },
+        "free_wall_ms": 91.8670386968728,
+        "gb_s": 8.625729517169116,
+        "net_core_ms": 3.495287849334348,
+        "opportunities": 10851747,
+        "pct": 1.5179452399238569,
+        "removed_ms": 9.430195440209626,
+        "removed_ns": {
+          "pass1": 9430195.440209627
+        },
+        "saving_ms": -1.4540397453230725,
+        "wall_ms": 97.24403974532308
+      },
+      "P3": {
+        "added_ms": 20.604617865830072,
+        "ceiling_ms": 5.101051826000017,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1089022.1433793644,
+          "extra clips": 18044573.841060113
+        },
+        "free_ns": {
+          "pass1": 6250993.187500002,
+          "wiring": 6011150.625
+        },
+        "free_wall_ms": 90.68894817399999,
+        "gb_s": 8.047679855240636,
+        "net_core_ms": 20.28580689383007,
+        "opportunities": 2147965,
+        "pct": 8.80978773132195,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -8.438895667833293,
+        "wall_ms": 104.2288956678333
+      },
+      "R1": {
+        "added_ms": 1.9560074082536996,
+        "ceiling_ms": 4.195777064960012,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 907021.7151682191
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 91.59422293504,
+        "gb_s": 8.820826446253854,
+        "net_core_ms": -1.6749535133463005,
+        "opportunities": 1658882,
+        "pct": -0.727404386211572,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.6967806615520686,
+        "wall_ms": 95.09321933844794
+      },
+      "R2": {
+        "added_ms": 0.01870630173531547,
+        "ceiling_ms": 0.4673300070400046,
+        "charged_ns": {
+          "handoff": 1559.6128453359192,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 95.32266999296,
+        "gb_s": 8.798875574746575,
+        "net_core_ms": -1.1046831382646844,
+        "opportunities": 11825152,
+        "pct": -0.4797454697965553,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.45954818551811627,
+        "wall_ms": 95.33045181448189
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068992008205,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 95.762869931008,
+        "gb_s": 8.757231031579867,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.006482229304283216,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450577007,
+        "wall_ms": 95.78379067254943
+      },
+      "S1": {
+        "added_ms": 3.213202498621975,
+        "ceiling_ms": 0.7276373278720172,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 3170830.8217303595
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 95.06236267212799,
+        "gb_s": 8.636151037989377,
+        "net_core_ms": 3.213202498621975,
+        "opportunities": 1708133,
+        "pct": 1.3954402750044226,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "spell_settle": 0
+        },
+        "saving_ms": -1.336692239426739,
+        "wall_ms": 97.12669223942675
+      },
+      "S2": {
+        "added_ms": 4.879413710594621,
+        "ceiling_ms": 2.047457250465044,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 4705042.458825705,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "free_wall_ms": 93.74254274953496,
+        "gb_s": 8.758274505076457,
+        "net_core_ms": -0.04235852610015776,
+        "opportunities": 2987967,
+        "pct": -0.01839560168878096,
+        "removed_ms": 4.921772236694778,
+        "removed_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "saving_ms": 0.017621146857678127,
+        "wall_ms": 95.77237885314233
+      },
+      "S3": {
+        "added_ms": 6.679826626486802,
+        "ceiling_ms": 0.289612904703489,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 6486935.010944881
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 95.50038709529652,
+        "gb_s": 8.534876422621307,
+        "net_core_ms": 5.983641759411138,
+        "opportunities": 115382,
+        "pct": 2.5985958575164503,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -2.489194971915012,
+        "wall_ms": 98.27919497191502
+      },
+      "V1": {
+        "added_ms": 11.881982759235326,
+        "ceiling_ms": 8.907314532480015,
+        "charged_ns": {
+          "cut": 2247.48445048758,
+          "guard": 47.648261758691206,
+          "high probes": 3243481.056758615,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 4886859.177290028,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 86.88268546751999,
+        "gb_s": 8.414020035709845,
+        "net_core_ms": 9.377036047725957,
+        "opportunities": 5664501,
+        "pct": 4.072290422647429,
+        "removed_ms": 2.5049467115093704,
+        "removed_ns": {
+          "chase_or_walk": 2504946.7115093702
+        },
+        "saving_ms": -3.900846995853982,
+        "wall_ms": 99.69084699585399
+      },
+      "V2": {
+        "added_ms": 2.418604854606657,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 60261.89828763873,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.665642940897595,
+        "net_core_ms": 2.418604854606657,
+        "opportunities": -6148,
+        "pct": 1.050359765650244,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -1.006139619516361,
+        "wall_ms": 96.79613961951637
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.215086666979005e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.42807225243258473
+        },
+        "free_wall_ms": 95.78999778491334,
+        "gb_s": 8.753443884348442,
+        "net_core_ms": 0.08469038079394449,
+        "opportunities": 3,
+        "pct": 0.03677962043038274,
+        "removed_ms": 5.3247275278978215e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.42807225243258473
+        },
+        "saving_ms": -0.03523119841027267,
+        "wall_ms": 95.82523119841028
+      },
+      "V4": {
+        "added_ms": 11.254234565277434,
+        "ceiling_ms": 4.154574428160018,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 8399549.442578048
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 91.63542557183999,
+        "gb_s": 8.708734222948404,
+        "net_core_ms": 1.267276805277435,
+        "opportunities": 9602844,
+        "pct": 0.5503571886370295,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.5271871509954025,
+        "wall_ms": 96.31718715099541
+      },
+      "W1": {
+        "added_ms": 3.497192044640243,
+        "ceiling_ms": 3.424242918670771,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1006417.599849108,
+          "variable exits": 2066904.055555961
+        },
+        "free_ns": {
+          "wiring": 8231353.1698816195
+        },
+        "free_wall_ms": 92.36575708132924,
+        "gb_s": 8.940476639421133,
+        "net_core_ms": -4.734161125241377,
+        "opportunities": 842369,
+        "pct": -2.055967249295787,
+        "removed_ms": 8.23135316988162,
+        "removed_ns": {
+          "wiring": 8231353.1698816195
+        },
+        "saving_ms": 1.9694110281004384,
+        "wall_ms": 93.82058897189957
+      },
+      "W2": {
+        "added_ms": 4.538381290403655,
+        "ceiling_ms": 3.424242918670771,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12687.008550151313,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 496356.4831608701,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 726725.7395337424,
+          "variable exits": 2796409.5635842485
+        },
+        "free_ns": {
+          "wiring": 8231353.1698816195
+        },
+        "free_wall_ms": 92.36575708132924,
+        "gb_s": 8.899391462626935,
+        "net_core_ms": -3.6929718794779647,
+        "opportunities": 842369,
+        "pct": -1.603796118449563,
+        "removed_ms": 8.23135316988162,
+        "removed_ns": {
+          "wiring": 8231353.1698816195
+        },
+        "saving_ms": 1.5362763018628414,
+        "wall_ms": 94.25372369813716
+      }
+    },
+    "units": {
+      "bin": 1.19474672008242,
+      "classify": 1.7494579320439891,
+      "compact": 0.443747415961658,
+      "cursor": 0.3528173843616855,
+      "exit_all": 3.3196966692556926,
+      "exit_large": 3.9565468970311333,
+      "flag": 0.6271409280265013,
+      "flag-lookup": 0.11934962470728365,
+      "flat": 0.1969586952198249,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.5114756102707497,
+      "indexed-cursor": 0.179046549331958,
+      "lookup": 0.5613501030160049,
+      "narrow": 0.4756568500294768,
+      "overlap": 2.8914658663723634,
+      "packet": 0.7229235545477157,
+      "packet-flat": 0.6323183534283127,
+      "rounded": 2.5036290422047145,
+      "rounded-overlap": -0.12732542767068988,
+      "scatter": 0.8627166236337549,
+      "ticket": 0.4830018102619756,
+      "walk2": 1.9799403724758158,
+      "wide": 0.5897356915970633,
+      "wide-narrow": 0.11980913512033668,
+      "width_sum": 0.24416731846775513
+    }
+  },
+  "default_old_row": {
+    "clip_ns": 2.527435694452195,
+    "control_x1_ns": {
+      "chase_or_walk": 29548953.1,
+      "crc": 24744.125,
+      "elim_construct": 10976817.194508567,
+      "elim_seal": 9554693.592484878,
+      "elimination": 22613887.814290456,
+      "fallback_bwt": 221566.62500000003,
+      "huffman_scan": 35604351.5,
+      "magic_scan": 5981370.0,
+      "mtf_rle2": 35414006.625,
+      "other_overhead": 7149438.409137472,
+      "pass1": 12501986.375000004,
+      "rle1": 139138.0,
+      "spell_settle": 51844769.435265005,
+      "wiring": 7814495.812500001
+    },
+    "row_ns": 0.214,
+    "rows": {
+      "H1": {
+        "added_ms": 4.783461122090981,
+        "ceiling_ms": 0.3356110504980734,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 4744879.322499978
+        },
+        "free_ns": {
+          "huffman_scan": 806757.3329280776
+        },
+        "free_wall_ms": 95.45438894950193,
+        "gb_s": 8.598130754103225,
+        "net_core_ms": 4.245622900138929,
+        "opportunities": 188665,
+        "pct": 1.843803242987585,
+        "removed_ms": 0.5378382219520517,
+        "removed_ns": {
+          "huffman_scan": 537838.2219520516
+        },
+        "saving_ms": -1.7661791264578,
+        "wall_ms": 97.5561791264578
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.327702060173891,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7999283.798494965
+        },
+        "free_wall_ms": 92.46229793982612,
+        "gb_s": 8.633675644281112,
+        "net_core_ms": 3.2801437492760344,
+        "opportunities": 1710112,
+        "pct": 1.4245117441265664,
+        "removed_ms": 3.9996418992474823,
+        "removed_ns": {
+          "mtf_rle2": 3999641.8992474824
+        },
+        "saving_ms": -1.3645397996988464,
+        "wall_ms": 97.15453979969885
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.1327307124744408,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 95.65726928752557,
+        "gb_s": 8.730335911547952,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.30156292383798355,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474439946,
+        "wall_ms": 96.0788671247444
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.756651654028154,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013376980154689022,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.00012813809290435074,
+        "wall_ms": 95.79012813809291
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.1804159319090388,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 94.60958406809097,
+        "gb_s": 8.812936462577401,
+        "net_core_ms": -1.470303543257031,
+        "opportunities": 271490,
+        "pct": -0.6385283161028377,
+        "removed_ms": 1.782391580066847,
+        "removed_ns": {
+          "elim_seal": 1615833.2978582582,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.6116462739949071,
+        "wall_ms": 95.1783537260051
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495359998983,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 95.66891504640002,
+        "gb_s": 8.747614578079082,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10344294005919519,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.09908799228270482,
+        "wall_ms": 95.88908799228271
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.829522069509025,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9205581.897858258
+        },
+        "free_wall_ms": 91.96047793049098,
+        "gb_s": 8.63291140376154,
+        "net_core_ms": 3.3008186077041133,
+        "opportunities": 816102,
+        "pct": 1.4334904904530044,
+        "removed_ms": 4.806792117858259,
+        "removed_ns": {
+          "elim_seal": 4806792.117858259
+        },
+        "saving_ms": -1.3731405408049255,
+        "wall_ms": 97.16314054080493
+      },
+      "M1": {
+        "added_ms": 1.2690620131413504,
+        "ceiling_ms": 0.6996102543967169,
+        "charged_ns": {
+          "certificate": 682386.5631413503,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 95.09038974560329,
+        "gb_s": 8.724509807243948,
+        "net_core_ms": 0.8486231583356244,
+        "opportunities": 8223784,
+        "pct": 0.3685428895162657,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35302723386762125,
+        "wall_ms": 96.14302723386763
+      },
+      "M2": {
+        "added_ms": 0.8167759131413502,
+        "ceiling_ms": 0.14329197403857563,
+        "charged_ns": {
+          "identity detection": 682386.5631413503,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 344451.8606696943
+        },
+        "free_wall_ms": 95.64670802596143,
+        "gb_s": 8.73748318656117,
+        "net_core_ms": 0.5054674520584878,
+        "opportunities": 36819,
+        "pct": 0.21951608733306038,
+        "removed_ms": 0.31130846108286253,
+        "removed_ns": {
+          "mtf_rle2": 311308.4610828625
+        },
+        "saving_ms": -0.21027446005633976,
+        "wall_ms": 96.00027446005635
+      },
+      "P1": {
+        "added_ms": 9.898053207784859,
+        "ceiling_ms": 2.0511574922290663,
+        "charged_ns": {
+          "capture": 1723645.384467425,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7432864.956360379,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 4930667.0486276
+        },
+        "free_wall_ms": 93.73884250777094,
+        "gb_s": 8.57174905472889,
+        "net_core_ms": 4.967386159157259,
+        "opportunities": 13975125,
+        "pct": 2.157252993224179,
+        "removed_ms": 4.9306670486276,
+        "removed_ns": {
+          "pass1": 4930667.0486276
+        },
+        "saving_ms": -2.066432642209435,
+        "wall_ms": 97.85643264220944
+      },
+      "P2": {
+        "added_ms": 12.925483289543974,
+        "ceiling_ms": 3.922961303127181,
+        "charged_ns": {
+          "exception compaction": 6384013.911989493,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6047856.1579389395
+        },
+        "free_ns": {
+          "pass1": 9430195.440209627
+        },
+        "free_wall_ms": 91.86703869687283,
+        "gb_s": 8.625729517169114,
+        "net_core_ms": 3.495287849334348,
+        "opportunities": 10851747,
+        "pct": 1.5179452399239013,
+        "removed_ms": 9.430195440209626,
+        "removed_ns": {
+          "pass1": 9430195.440209627
+        },
+        "saving_ms": -1.4540397453231009,
+        "wall_ms": 97.24403974532311
+      },
+      "P3": {
+        "added_ms": 7.227259854294964,
+        "ceiling_ms": 4.2258282949999995,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1089022.1433793644,
+          "extra clips": 4667215.829525007
+        },
+        "free_ns": {
+          "pass1": 6250993.187500002,
+          "wiring": 3907247.9062500005
+        },
+        "free_wall_ms": 91.564171705,
+        "gb_s": 8.501596417014548,
+        "net_core_ms": 6.908448882294964,
+        "opportunities": 2147965,
+        "pct": 3.0002241727056234,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -2.8739147350347167,
+        "wall_ms": 98.66391473503472
+      },
+      "R1": {
+        "added_ms": 1.9560074082536996,
+        "ceiling_ms": 4.195777064959984,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 907021.7151682191
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 91.59422293504002,
+        "gb_s": 8.820826446253854,
+        "net_core_ms": -1.6749535133463005,
+        "opportunities": 1658882,
+        "pct": -0.7274043862115609,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.6967806615520544,
+        "wall_ms": 95.09321933844795
+      },
+      "R2": {
+        "added_ms": 0.01870630173531547,
+        "ceiling_ms": 0.4673300070400046,
+        "charged_ns": {
+          "handoff": 1559.6128453359192,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 95.32266999296,
+        "gb_s": 8.798875574746575,
+        "net_core_ms": -1.1046831382646844,
+        "opportunities": 11825152,
+        "pct": -0.4797454697965331,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.45954818551810206,
+        "wall_ms": 95.3304518144819
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068991993994,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 95.76286993100801,
+        "gb_s": 8.757231031579865,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.0064822293042721135,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450562796,
+        "wall_ms": 95.78379067254944
+      },
+      "S1": {
+        "added_ms": 3.213202498621975,
+        "ceiling_ms": 0.7276373278719888,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 3170830.8217303595
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 95.06236267212802,
+        "gb_s": 8.636151037989377,
+        "net_core_ms": 3.213202498621975,
+        "opportunities": 1708133,
+        "pct": 1.3954402750044226,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "spell_settle": 0
+        },
+        "saving_ms": -1.336692239426739,
+        "wall_ms": 97.12669223942675
+      },
+      "S2": {
+        "added_ms": 4.879413710594621,
+        "ceiling_ms": 2.0474572504650155,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 4705042.458825705,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "free_wall_ms": 93.74254274953499,
+        "gb_s": 8.758274505076454,
+        "net_core_ms": -0.04235852610015776,
+        "opportunities": 2987967,
+        "pct": -0.018395601688747654,
+        "removed_ms": 4.921772236694778,
+        "removed_ns": {
+          "spell_settle": 4921772.236694778
+        },
+        "saving_ms": 0.017621146857649705,
+        "wall_ms": 95.77237885314236
+      },
+      "S3": {
+        "added_ms": 6.679826626486802,
+        "ceiling_ms": 0.28961290470346057,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 6486935.010944881
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 95.50038709529655,
+        "gb_s": 8.534876422621306,
+        "net_core_ms": 5.983641759411138,
+        "opportunities": 115382,
+        "pct": 2.5985958575164947,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -2.4891949719150404,
+        "wall_ms": 98.27919497191505
+      },
+      "V1": {
+        "added_ms": 11.880316584994564,
+        "ceiling_ms": 8.907314532479987,
+        "charged_ns": {
+          "cut": 581.3102097240048,
+          "guard": 47.648261758691206,
+          "high probes": 3243481.056758615,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 4886859.177290028,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 86.88268546752002,
+        "gb_s": 8.414078536943181,
+        "net_core_ms": 9.375369873485193,
+        "opportunities": 5664501,
+        "pct": 4.071566830952977,
+        "removed_ms": 2.5049467115093704,
+        "removed_ns": {
+          "chase_or_walk": 2504946.7115093702
+        },
+        "saving_ms": -3.900153867369852,
+        "wall_ms": 99.69015386736986
+      },
+      "V2": {
+        "added_ms": 2.373929652246705,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 15586.695927686686,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 95.79,
+        "gb_s": 8.667307066126396,
+        "net_core_ms": 2.373929652246705,
+        "opportunities": -6148,
+        "pct": 1.0309580700852194,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -0.9875547353346406,
+        "wall_ms": 96.77755473533465
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.3040805956497934e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.642
+        },
+        "free_wall_ms": 95.78999769591941,
+        "gb_s": 8.753443892477861,
+        "net_core_ms": 0.08469016686619693,
+        "opportunities": 3,
+        "pct": 0.036779527525143685,
+        "removed_ms": 5.538655275465238e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.336655275465237,
+          "spell_settle": 1.56,
+          "wiring": 0.642
+        },
+        "saving_ms": -0.035231109416344,
+        "wall_ms": 95.82523110941635
+      },
+      "V4": {
+        "added_ms": 11.254234565277434,
+        "ceiling_ms": 4.1545744281599895,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 8399549.442578048
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 91.63542557184002,
+        "gb_s": 8.7087342229484,
+        "net_core_ms": 1.267276805277435,
+        "opportunities": 9602844,
+        "pct": 0.5503571886370517,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.5271871509954309,
+        "wall_ms": 96.31718715099544
+      },
+      "W1": {
+        "added_ms": 3.497192044640243,
+        "ceiling_ms": 0.885677927055994,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1006417.599849108,
+          "variable exits": 2066904.055555961
+        },
+        "free_ns": {
+          "wiring": 2129033.478500001
+        },
+        "free_wall_ms": 94.90432207294401,
+        "gb_s": 8.704941352199972,
+        "net_core_ms": 1.368158566140242,
+        "opportunities": 842369,
+        "pct": 0.5941684554904958,
+        "removed_ms": 2.129033478500001,
+        "removed_ns": {
+          "wiring": 2129033.478500001
+        },
+        "saving_ms": -0.5691539635143528,
+        "wall_ms": 96.35915396351436
+      },
+      "W2": {
+        "added_ms": 4.786433865242784,
+        "ceiling_ms": 0.885677927055994,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12687.008550151313,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 744409.058,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 726725.7395337424,
+          "variable exits": 2796409.5635842485
+        },
+        "free_ns": {
+          "wiring": 2129033.478500001
+        },
+        "free_wall_ms": 94.90432207294401,
+        "gb_s": 8.656758772009503,
+        "net_core_ms": 2.6574003867427827,
+        "opportunities": 842369,
+        "pct": 1.1540646840849877,
+        "removed_ms": 2.129033478500001,
+        "removed_ns": {
+          "wiring": 2129033.478500001
+        },
+        "saving_ms": -1.105478560885004,
+        "wall_ms": 96.89547856088501
+      }
+    },
+    "units": {
+      "bin": 1.19474672008242,
+      "classify": 1.7494579320439891,
+      "compact": 0.443747415961658,
+      "cursor": 0.3528173843616855,
+      "exit_all": 3.3196966692556926,
+      "exit_large": 3.9565468970311333,
+      "flag": 0.6271409280265013,
+      "flag-lookup": 0.11934962470728365,
+      "flat": 0.1969586952198249,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.5114756102707497,
+      "indexed-cursor": 0.179046549331958,
+      "lookup": 0.5613501030160049,
+      "narrow": 0.4756568500294768,
+      "overlap": 2.8914658663723634,
+      "packet": 0.7229235545477157,
+      "packet-flat": 0.6323183534283127,
+      "rounded": 2.5036290422047145,
+      "rounded-overlap": -0.12732542767068988,
+      "scatter": 0.8627166236337549,
+      "ticket": 0.4830018102619756,
+      "walk2": 1.9799403724758158,
+      "wide": 0.5897356915970633,
+      "wide-narrow": 0.11980913512033668,
+      "width_sum": 0.24416731846775513
+    }
+  },
+  "jcc32_base": {
+    "clip_ns": 6.363729269187221,
+    "control_x1_ns": {
+      "chase_or_walk": 29395431.000000004,
+      "crc": 24972.5,
+      "elim_construct": 11081296.806177584,
+      "elim_seal": 9645637.13818396,
+      "elimination": 22829131.46600634,
+      "fallback_bwt": 221988.875,
+      "huffman_scan": 35640393.0,
+      "magic_scan": 6316377.5,
+      "mtf_rle2": 35339958.875,
+      "other_overhead": 7172661.954517517,
+      "pass1": 12771919.125,
+      "rle1": 140456.5,
+      "spell_settle": 53240701.140088,
+      "wiring": 7815729.675
+    },
+    "row_ns": 0.09241042360025287,
+    "rows": {
+      "H1": {
+        "added_ms": 5.9933723871394236,
+        "ceiling_ms": 0.3359507821647725,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 5954790.587548422
+        },
+        "free_ns": {
+          "huffman_scan": 807573.9955883909
+        },
+        "free_wall_ms": 96.45404921783523,
+        "gb_s": 8.467665222276757,
+        "net_core_ms": 5.45498972341383,
+        "opportunities": 188665,
+        "pct": 2.344535308337803,
+        "removed_ms": 0.538382663725594,
+        "removed_ns": {
+          "huffman_scan": 538382.663725594
+        },
+        "saving_ms": -2.269275724940158,
+        "wall_ms": 99.05927572494016
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.3207441112234903,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7982557.959671862
+        },
+        "free_wall_ms": 93.46925588877652,
+        "gb_s": 8.545412738308992,
+        "net_core_ms": 3.2885066686875857,
+        "opportunities": 1710112,
+        "pct": 1.4133885465172469,
+        "removed_ms": 3.9912789798359314,
+        "removed_ns": {
+          "mtf_rle2": 3991278.979835931
+        },
+        "saving_ms": -1.3680187741740326,
+        "wall_ms": 98.15801877417404
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.13273071247442658,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 96.65726928752558,
+        "gb_s": 8.640405567590296,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.298447282513048,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474438525,
+        "wall_ms": 97.07886712474439
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.666181150243565,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013238773932666703,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.0001281380928901399,
+        "wall_ms": 96.7901281380929
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.1381611848320148,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 95.65183881516799,
+        "gb_s": 8.717475365317982,
+        "net_core_ms": -1.3687296320141864,
+        "opportunities": 271490,
+        "pct": -0.5882751595390978,
+        "removed_ms": 1.6808176688240024,
+        "removed_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.5693915269178973,
+        "wall_ms": 96.22060847308211
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495359998983,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 96.66891504640002,
+        "gb_s": 8.657329750764207,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10237420423875321,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.0990879922826906,
+        "wall_ms": 96.8890879922827
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.7872673224320152,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9104007.986615414
+        },
+        "free_wall_ms": 93.00273267756799,
+        "gb_s": 8.54129023707014,
+        "net_core_ms": 3.4023925189469586,
+        "opportunities": 816102,
+        "pct": 1.462336282551857,
+        "removed_ms": 4.705218206615413,
+        "removed_ns": {
+          "elim_seal": 4705218.206615414
+        },
+        "saving_ms": -1.4153952878819496,
+        "wall_ms": 98.20539528788196
+      },
+      "M1": {
+        "added_ms": 1.281464736746752,
+        "ceiling_ms": 0.6996102543967169,
+        "charged_ns": {
+          "certificate": 694789.286746752,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 96.09038974560329,
+        "gb_s": 8.634240245911636,
+        "net_core_ms": 0.8610258819410259,
+        "opportunities": 8223784,
+        "pct": 0.37006588168970733,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35818676688747075,
+        "wall_ms": 97.14818676688748
+      },
+      "M2": {
+        "added_ms": 0.829178636746752,
+        "ceiling_ms": 0.14299236240800894,
+        "charged_ns": {
+          "identity detection": 694789.286746752,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 343731.6404038546
+        },
+        "free_wall_ms": 96.647007637592,
+        "gb_s": 8.646922219039315,
+        "net_core_ms": 0.5185210958306824,
+        "opportunities": 36819,
+        "pct": 0.2228585348337031,
+        "removed_ms": 0.31065754091606956,
+        "removed_ns": {
+          "mtf_rle2": 310657.5409160696
+        },
+        "saving_ms": -0.2157047758655466,
+        "wall_ms": 97.00570477586555
+      },
+      "P1": {
+        "added_ms": 11.035644958780289,
+        "ceiling_ms": 2.341565075115142,
+        "charged_ns": {
+          "capture": 2401857.8391381274,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7892244.252685105,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 5628762.199796027
+        },
+        "free_wall_ms": 94.44843492488486,
+        "gb_s": 8.469376252034566,
+        "net_core_ms": 5.4068827589842625,
+        "opportunities": 13975125,
+        "pct": 2.3238591050082302,
+        "removed_ms": 5.628762199796027,
+        "removed_ns": {
+          "pass1": 5628762.199796027
+        },
+        "saving_ms": -2.2492632277374582,
+        "wall_ms": 99.03926322773746
+      },
+      "P2": {
+        "added_ms": 14.140404277507637,
+        "ceiling_ms": 4.007662701843657,
+        "charged_ns": {
+          "exception compaction": 7056860.896149502,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6589930.161742592
+        },
+        "free_ns": {
+          "pass1": 9633804.571739592
+        },
+        "free_wall_ms": 92.78233729815635,
+        "gb_s": 8.501524834830068,
+        "net_core_ms": 4.506599705768045,
+        "opportunities": 10851747,
+        "pct": 1.9369206298166297,
+        "removed_ms": 9.633804571739592,
+        "removed_ns": {
+          "pass1": 9633804.571739592
+        },
+        "saving_ms": -1.874745477599518,
+        "wall_ms": 98.66474547759952
+      },
+      "P3": {
+        "added_ms": 14.2576230920943,
+        "ceiling_ms": 4.282230950400006,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1035205.103907933,
+          "extra clips": 11751396.106795775
+        },
+        "free_ns": {
+          "pass1": 6385959.5625,
+          "wiring": 3907864.8375
+        },
+        "free_wall_ms": 92.5077690496,
+        "gb_s": 8.176359038095715,
+        "net_core_ms": 13.938812120094301,
+        "opportunities": 2147965,
+        "pct": 5.990852197498953,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -5.798545841959239,
+        "wall_ms": 102.58854584195925
+      },
+      "R1": {
+        "added_ms": 1.9132103137556729,
+        "ceiling_ms": 4.195777064959998,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 864224.6206701922
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 92.59422293504001,
+        "gb_s": 8.730649536897767,
+        "net_core_ms": -1.7177506078443272,
+        "opportunities": 1658882,
+        "pct": -0.7382831417121927,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.7145842528632329,
+        "wall_ms": 96.07541574713677
+      },
+      "R2": {
+        "added_ms": 0.01862539947645499,
+        "ceiling_ms": 0.4673300070399904,
+        "charged_ns": {
+          "handoff": 1478.7105864754387,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 96.32266999296002,
+        "gb_s": 8.707538076023535,
+        "net_core_ms": -1.1047640405235448,
+        "opportunities": 11825152,
+        "pct": -0.47482368101847694,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.45958184085777987,
+        "wall_ms": 96.33041815914223
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068992008205,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 96.762869931008,
+        "gb_s": 8.666748617420161,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.006415257206915381,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450577007,
+        "wall_ms": 96.78379067254943
+      },
+      "S1": {
+        "added_ms": 0.04237167689161554,
+        "ceiling_ms": 0.727637327872003,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 0
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 96.062362672128,
+        "gb_s": 8.705269276628442,
+        "net_core_ms": -1.0444131054970454,
+        "opportunities": 1708133,
+        "pct": -0.44888506238947024,
+        "removed_ms": 1.0867847823886607,
+        "removed_ns": {
+          "spell_settle": 1086784.7823886608
+        },
+        "saving_ms": 0.4344758518867735,
+        "wall_ms": 96.35552414811323
+      },
+      "S2": {
+        "added_ms": 6.121257054235876,
+        "ceiling_ms": 2.732028864264464,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 5946885.802466961,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "free_wall_ms": 94.05797113573554,
+        "gb_s": 8.68284117317472,
+        "net_core_ms": -0.4461200233229315,
+        "opportunities": 2987967,
+        "pct": -0.19174080969348584,
+        "removed_ms": 6.567377077558808,
+        "removed_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "saving_ms": 0.18558592970232723,
+        "wall_ms": 96.60441407029768
+      },
+      "S3": {
+        "added_ms": 9.026644120344372,
+        "ceiling_ms": 0.2896129047034748,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 8833752.50480245
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 96.50038709529653,
+        "gb_s": 8.366633513566804,
+        "net_core_ms": 8.330459253268707,
+        "opportunities": 115382,
+        "pct": 3.5804019520196073,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -3.4654710493597776,
+        "wall_ms": 100.25547104935978
+      },
+      "V1": {
+        "added_ms": 13.64424815166668,
+        "ceiling_ms": 8.907314532480001,
+        "charged_ns": {
+          "cut": 1463.6577319130608,
+          "guard": 47.648261758691206,
+          "high probes": 4416894.7062177025,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 5476494.746980869,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 87.88268546752,
+        "gb_s": 8.269133573846037,
+        "net_core_ms": 11.172034043436925,
+        "opportunities": 5664501,
+        "pct": 4.801700756348559,
+        "removed_ms": 2.4722141082297537,
+        "removed_ns": {
+          "chase_or_walk": 2472214.1082297536
+        },
+        "saving_ms": -4.647566162069779,
+        "wall_ms": 101.43756616206979
+      },
+      "V2": {
+        "added_ms": 2.397588074722096,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 39245.11840307759,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.577800543109477,
+        "net_core_ms": 2.397588074722096,
+        "opportunities": -6148,
+        "pct": 1.0304748828230181,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -0.9973966390843998,
+        "wall_ms": 97.7873966390844
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.1451251654980297e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.2772312708007586
+        },
+        "free_wall_ms": 96.78999785487484,
+        "gb_s": 8.663039303000318,
+        "net_core_ms": 0.08469054897057667,
+        "opportunities": 3,
+        "pct": 0.03639969870004034,
+        "removed_ms": 5.156550895722576e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.2772312708007586
+        },
+        "saving_ms": -0.03523126837177415,
+        "wall_ms": 96.82523126837178
+      },
+      "V4": {
+        "added_ms": 10.38429186021837,
+        "ceiling_ms": 4.1545744281599895,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 7529606.737518983
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 92.63542557184002,
+        "gb_s": 8.651418354505216,
+        "net_core_ms": 0.39733410021837057,
+        "opportunities": 9602844,
+        "pct": 0.1707727923244695,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.1652909856908451,
+        "wall_ms": 96.95529098569085
+      },
+      "W1": {
+        "added_ms": 3.8780128079056695,
+        "ceiling_ms": 2.2300130364744746,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1144857.1332224591,
+          "variable exits": 2309285.285448036
+        },
+        "free_ns": {
+          "wiring": 5360608.26075597
+        },
+        "free_wall_ms": 94.55998696352553,
+        "gb_s": 8.72176898123228,
+        "net_core_ms": -1.482595452850301,
+        "opportunities": 842369,
+        "pct": -0.6372142869983777,
+        "removed_ms": 5.36060826075597,
+        "removed_ns": {
+          "wiring": 5360608.26075597
+        },
+        "saving_ms": 0.6167597083857288,
+        "wall_ms": 96.17324029161428
+      },
+      "W2": {
+        "added_ms": 4.766557246037945,
+        "ceiling_ms": 2.2300130364744746,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12028.891599551052,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 321454.0017833888,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 814410.5550549867,
+          "variable exits": 3112461.302025377
+        },
+        "free_ns": {
+          "wiring": 5360608.26075597
+        },
+        "free_wall_ms": 94.55998696352553,
+        "gb_s": 8.688375873723311,
+        "net_core_ms": -0.594051014718025,
+        "opportunities": 842369,
+        "pct": -0.25532102709235893,
+        "removed_ms": 5.36060826075597,
+        "removed_ns": {
+          "wiring": 5360608.26075597
+        },
+        "saving_ms": 0.2471252221226905,
+        "wall_ms": 96.54287477787732
+      }
+    },
+    "units": {
+      "bin": 1.359092195014844,
+      "classify": 1.78125522167779,
+      "compact": 0.4905164416365334,
+      "cursor": 0.4027700789650201,
+      "exit_all": 3.6948906026045316,
+      "exit_large": 4.42052232949025,
+      "flag": 0.6911586183429496,
+      "flag-lookup": -0.04090642585746368,
+      "flat": 0.21620618477985737,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.6049115462467033,
+      "indexed-cursor": 0.16196506670881866,
+      "lookup": 0.6671145218895954,
+      "narrow": 0.5225646900116344,
+      "overlap": 3.8582335260824454,
+      "packet": 0.7785127103478964,
+      "packet-flat": 0.5668290384834523,
+      "rounded": 3.4594708393724103,
+      "rounded-overlap": -0.36452912813267235,
+      "scatter": 0.9668097414019114,
+      "ticket": 0.45794691436216745,
+      "walk2": 1.8554780978546963,
+      "wide": 0.7082912569878487,
+      "wide-narrow": 0.16695111011947147,
+      "width_sum": 0.3325011977869739
+    }
+  },
+  "jcc32_full_wire": {
+    "clip_ns": 9.790352721826494,
+    "control_x1_ns": {
+      "chase_or_walk": 29395431.000000004,
+      "crc": 24972.5,
+      "elim_construct": 11081296.806177584,
+      "elim_seal": 9645637.13818396,
+      "elimination": 22829131.46600634,
+      "fallback_bwt": 221988.875,
+      "huffman_scan": 35640393.0,
+      "magic_scan": 6316377.5,
+      "mtf_rle2": 35339958.875,
+      "other_overhead": 7172661.954517517,
+      "pass1": 12771919.125,
+      "rle1": 140456.5,
+      "spell_settle": 53240701.140088,
+      "wiring": 12024199.5
+    },
+    "row_ns": 0.14216988246192752,
+    "rows": {
+      "H1": {
+        "added_ms": 5.9933723871394236,
+        "ceiling_ms": 0.3359507821647725,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 5954790.587548422
+        },
+        "free_ns": {
+          "huffman_scan": 807573.9955883909
+        },
+        "free_wall_ms": 96.45404921783523,
+        "gb_s": 8.467665222276757,
+        "net_core_ms": 5.45498972341383,
+        "opportunities": 188665,
+        "pct": 2.344535308337803,
+        "removed_ms": 0.538382663725594,
+        "removed_ns": {
+          "huffman_scan": 538382.663725594
+        },
+        "saving_ms": -2.269275724940158,
+        "wall_ms": 99.05927572494016
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.3207441112234903,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7982557.959671862
+        },
+        "free_wall_ms": 93.46925588877652,
+        "gb_s": 8.545412738308992,
+        "net_core_ms": 3.2885066686875857,
+        "opportunities": 1710112,
+        "pct": 1.4133885465172469,
+        "removed_ms": 3.9912789798359314,
+        "removed_ns": {
+          "mtf_rle2": 3991278.979835931
+        },
+        "saving_ms": -1.3680187741740468,
+        "wall_ms": 98.15801877417405
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.1327307124744408,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 96.65726928752557,
+        "gb_s": 8.640405567590296,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.298447282513048,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474438525,
+        "wall_ms": 97.07886712474439
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.666181150243565,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013238773932666703,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.0001281380928901399,
+        "wall_ms": 96.7901281380929
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.1381611848320148,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 95.65183881516799,
+        "gb_s": 8.717475365317982,
+        "net_core_ms": -1.3687296320141864,
+        "opportunities": 271490,
+        "pct": -0.5882751595390978,
+        "removed_ms": 1.6808176688240024,
+        "removed_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.5693915269178973,
+        "wall_ms": 96.22060847308211
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495359998983,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 96.66891504640002,
+        "gb_s": 8.657329750764205,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10237420423877541,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.09908799228270482,
+        "wall_ms": 96.88908799228271
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.7872673224320152,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9104007.986615414
+        },
+        "free_wall_ms": 93.00273267756799,
+        "gb_s": 8.541290237070141,
+        "net_core_ms": 3.4023925189469586,
+        "opportunities": 816102,
+        "pct": 1.462336282551857,
+        "removed_ms": 4.705218206615413,
+        "removed_ns": {
+          "elim_seal": 4705218.206615414
+        },
+        "saving_ms": -1.4153952878819354,
+        "wall_ms": 98.20539528788194
+      },
+      "M1": {
+        "added_ms": 1.281464736746752,
+        "ceiling_ms": 0.6996102543967311,
+        "charged_ns": {
+          "certificate": 694789.286746752,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 96.09038974560328,
+        "gb_s": 8.634240245911636,
+        "net_core_ms": 0.8610258819410259,
+        "opportunities": 8223784,
+        "pct": 0.37006588168970733,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35818676688747075,
+        "wall_ms": 97.14818676688748
+      },
+      "M2": {
+        "added_ms": 0.829178636746752,
+        "ceiling_ms": 0.14299236240799473,
+        "charged_ns": {
+          "identity detection": 694789.286746752,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 343731.6404038546
+        },
+        "free_wall_ms": 96.64700763759201,
+        "gb_s": 8.646922219039313,
+        "net_core_ms": 0.5185210958306824,
+        "opportunities": 36819,
+        "pct": 0.2228585348337253,
+        "removed_ms": 0.31065754091606956,
+        "removed_ns": {
+          "mtf_rle2": 310657.5409160696
+        },
+        "saving_ms": -0.2157047758655608,
+        "wall_ms": 97.00570477586557
+      },
+      "P1": {
+        "added_ms": 11.035644958780289,
+        "ceiling_ms": 2.341565075115142,
+        "charged_ns": {
+          "capture": 2401857.8391381274,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7892244.252685105,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 5628762.199796027
+        },
+        "free_wall_ms": 94.44843492488486,
+        "gb_s": 8.469376252034566,
+        "net_core_ms": 5.4068827589842625,
+        "opportunities": 13975125,
+        "pct": 2.3238591050082302,
+        "removed_ms": 5.628762199796027,
+        "removed_ns": {
+          "pass1": 5628762.199796027
+        },
+        "saving_ms": -2.2492632277374582,
+        "wall_ms": 99.03926322773746
+      },
+      "P2": {
+        "added_ms": 14.140404277507637,
+        "ceiling_ms": 4.007662701843671,
+        "charged_ns": {
+          "exception compaction": 7056860.896149502,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6589930.161742592
+        },
+        "free_ns": {
+          "pass1": 9633804.571739592
+        },
+        "free_wall_ms": 92.78233729815634,
+        "gb_s": 8.501524834830072,
+        "net_core_ms": 4.506599705768045,
+        "opportunities": 10851747,
+        "pct": 1.9369206298166075,
+        "removed_ms": 9.633804571739592,
+        "removed_ns": {
+          "pass1": 9633804.571739592
+        },
+        "saving_ms": -1.8747454775994896,
+        "wall_ms": 98.6647454775995
+      },
+      "P3": {
+        "added_ms": 20.585297918830488,
+        "ceiling_ms": 5.157592674,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1035205.103907933,
+          "extra clips": 18079070.933531962
+        },
+        "free_ns": {
+          "pass1": 6385959.5625,
+          "wiring": 6012099.75
+        },
+        "free_wall_ms": 91.632407326,
+        "gb_s": 7.971810869067544,
+        "net_core_ms": 20.26648694683049,
+        "opportunities": 2147965,
+        "pct": 8.710464479679182,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -8.43085856988148,
+        "wall_ms": 105.22085856988149
+      },
+      "R1": {
+        "added_ms": 1.9132103137556729,
+        "ceiling_ms": 4.195777064959998,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 864224.6206701922
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 92.59422293504001,
+        "gb_s": 8.730649536897767,
+        "net_core_ms": -1.7177506078443272,
+        "opportunities": 1658882,
+        "pct": -0.7382831417122038,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.7145842528632471,
+        "wall_ms": 96.07541574713676
+      },
+      "R2": {
+        "added_ms": 0.01862539947645499,
+        "ceiling_ms": 0.4673300070400046,
+        "charged_ns": {
+          "handoff": 1478.7105864754387,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 96.32266999296,
+        "gb_s": 8.707538076023537,
+        "net_core_ms": -1.1047640405235448,
+        "opportunities": 11825152,
+        "pct": -0.47482368101848804,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.4595818408577941,
+        "wall_ms": 96.33041815914221
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068991993994,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 96.76286993100801,
+        "gb_s": 8.66674861742016,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.006415257206904279,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450562796,
+        "wall_ms": 96.78379067254944
+      },
+      "S1": {
+        "added_ms": 0.04237167689161554,
+        "ceiling_ms": 0.7276373278719888,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 0
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 96.06236267212802,
+        "gb_s": 8.705269276628442,
+        "net_core_ms": -1.0444131054970454,
+        "opportunities": 1708133,
+        "pct": -0.44888506238947024,
+        "removed_ms": 1.0867847823886607,
+        "removed_ns": {
+          "spell_settle": 1086784.7823886608
+        },
+        "saving_ms": 0.4344758518867735,
+        "wall_ms": 96.35552414811323
+      },
+      "S2": {
+        "added_ms": 6.121257054235876,
+        "ceiling_ms": 2.732028864264464,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 5946885.802466961,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "free_wall_ms": 94.05797113573554,
+        "gb_s": 8.682841173174722,
+        "net_core_ms": -0.4461200233229315,
+        "opportunities": 2987967,
+        "pct": -0.19174080969350804,
+        "removed_ms": 6.567377077558808,
+        "removed_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "saving_ms": 0.18558592970234145,
+        "wall_ms": 96.60441407029766
+      },
+      "S3": {
+        "added_ms": 9.026644120344372,
+        "ceiling_ms": 0.28961290470346057,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 8833752.50480245
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 96.50038709529655,
+        "gb_s": 8.366633513566802,
+        "net_core_ms": 8.330459253268707,
+        "opportunities": 115382,
+        "pct": 3.5804019520196295,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -3.4654710493597918,
+        "wall_ms": 100.2554710493598
+      },
+      "V1": {
+        "added_ms": 13.645036275060788,
+        "ceiling_ms": 8.907314532480001,
+        "charged_ns": {
+          "cut": 2251.781126020094,
+          "guard": 47.648261758691206,
+          "high probes": 4416894.7062177025,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 5476494.746980869,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 87.88268546752,
+        "gb_s": 8.269106847023332,
+        "net_core_ms": 11.172822166831034,
+        "opportunities": 5664501,
+        "pct": 4.802039488998555,
+        "removed_ms": 2.4722141082297537,
+        "removed_ns": {
+          "chase_or_walk": 2472214.1082297536
+        },
+        "saving_ms": -4.6478940214017115,
+        "wall_ms": 101.43789402140172
+      },
+      "V2": {
+        "added_ms": 2.4187200615545223,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 60377.10523550399,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.577029483985049,
+        "net_core_ms": 2.4187200615545223,
+        "opportunities": -6148,
+        "pct": 1.0395573360953536,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -1.0061875456066929,
+        "wall_ms": 97.7961875456067
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.207224980566025e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.42650964738578256
+        },
+        "free_wall_ms": 96.78999779277503,
+        "gb_s": 8.663039308556444,
+        "net_core_ms": 0.08469039969220007,
+        "opportunities": 3,
+        "pct": 0.03639963454071804,
+        "removed_ms": 5.3058292723075996e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.42650964738578256
+        },
+        "saving_ms": -0.03523120627195908,
+        "wall_ms": 96.82523120627197
+      },
+      "V4": {
+        "added_ms": 10.38429186021837,
+        "ceiling_ms": 4.1545744281599895,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 7529606.737518983
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 92.63542557184002,
+        "gb_s": 8.651418354505216,
+        "net_core_ms": 0.39733410021837057,
+        "opportunities": 9602844,
+        "pct": 0.1707727923244695,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.16529098569085932,
+        "wall_ms": 96.95529098569087
+      },
+      "W1": {
+        "added_ms": 3.8780128079056695,
+        "ceiling_ms": 3.430789286883808,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1144857.1332224591,
+          "variable exits": 2309285.285448036
+        },
+        "free_ns": {
+          "wiring": 8247089.631932262
+        },
+        "free_wall_ms": 93.3592107131162,
+        "gb_s": 8.832041923605102,
+        "net_core_ms": -4.369076824026593,
+        "opportunities": 842369,
+        "pct": -1.8778137811706452,
+        "removed_ms": 8.247089631932262,
+        "removed_ns": {
+          "wiring": 8247089.631932262
+        },
+        "saving_ms": 1.8175359587950624,
+        "wall_ms": 94.97246404120494
+      },
+      "W2": {
+        "added_ms": 4.939647862382847,
+        "ceiling_ms": 3.430789286883808,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12028.891599551052,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 494544.6181282906,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 814410.5550549867,
+          "variable exits": 3112461.302025377
+        },
+        "free_ns": {
+          "wiring": 8247089.631932262
+        },
+        "free_wall_ms": 93.3592107131162,
+        "gb_s": 8.791161336398915,
+        "net_core_ms": -3.3074417695494156,
+        "opportunities": 842369,
+        "pct": -1.4215267859619352,
+        "removed_ms": 8.247089631932262,
+        "removed_ns": {
+          "wiring": 8247089.631932262
+        },
+        "saving_ms": 1.3758957761325519,
+        "wall_ms": 95.41410422386745
+      }
+    },
+    "units": {
+      "bin": 1.359092195014844,
+      "classify": 1.78125522167779,
+      "compact": 0.4905164416365334,
+      "cursor": 0.4027700789650201,
+      "exit_all": 3.6948906026045316,
+      "exit_large": 4.42052232949025,
+      "flag": 0.6911586183429496,
+      "flag-lookup": -0.04090642585746368,
+      "flat": 0.21620618477985737,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.6049115462467033,
+      "indexed-cursor": 0.16196506670881866,
+      "lookup": 0.6671145218895954,
+      "narrow": 0.5225646900116344,
+      "overlap": 3.8582335260824454,
+      "packet": 0.7785127103478964,
+      "packet-flat": 0.5668290384834523,
+      "rounded": 3.4594708393724103,
+      "rounded-overlap": -0.36452912813267235,
+      "scatter": 0.9668097414019114,
+      "ticket": 0.45794691436216745,
+      "walk2": 1.8554780978546963,
+      "wide": 0.7082912569878487,
+      "wide-narrow": 0.16695111011947147,
+      "width_sum": 0.3325011977869739
+    }
+  },
+  "jcc32_old_row": {
+    "clip_ns": 2.528900447428621,
+    "control_x1_ns": {
+      "chase_or_walk": 29395431.000000004,
+      "crc": 24972.5,
+      "elim_construct": 11081296.806177584,
+      "elim_seal": 9645637.13818396,
+      "elimination": 22829131.46600634,
+      "fallback_bwt": 221988.875,
+      "huffman_scan": 35640393.0,
+      "magic_scan": 6316377.5,
+      "mtf_rle2": 35339958.875,
+      "other_overhead": 7172661.954517517,
+      "pass1": 12771919.125,
+      "rle1": 140456.5,
+      "spell_settle": 53240701.140088,
+      "wiring": 7815729.675
+    },
+    "row_ns": 0.214,
+    "rows": {
+      "H1": {
+        "added_ms": 5.9933723871394236,
+        "ceiling_ms": 0.3359507821647725,
+        "charged_ns": {
+          "seam guard": 38581.79959100205,
+          "two lookups and write": 5954790.587548422
+        },
+        "free_ns": {
+          "huffman_scan": 807573.9955883909
+        },
+        "free_wall_ms": 96.45404921783523,
+        "gb_s": 8.467665222276757,
+        "net_core_ms": 5.45498972341383,
+        "opportunities": 188665,
+        "pct": 2.344535308337803,
+        "removed_ms": 0.538382663725594,
+        "removed_ns": {
+          "huffman_scan": 538382.663725594
+        },
+        "saving_ms": -2.269275724940158,
+        "wall_ms": 99.05927572494016
+      },
+      "H2": {
+        "added_ms": 7.279785648523517,
+        "ceiling_ms": 3.3207441112234903,
+        "charged_ns": {
+          "alphabet and bank": 1479.2002617586913,
+          "pair index": 262287.1165644172,
+          "test": 774110.5316973415,
+          "unpredictable tags": 6241908.8
+        },
+        "free_ns": {
+          "mtf_rle2": 7982557.959671862
+        },
+        "free_wall_ms": 93.46925588877652,
+        "gb_s": 8.545412738308992,
+        "net_core_ms": 3.2885066686875857,
+        "opportunities": 1710112,
+        "pct": 1.4133885465172469,
+        "removed_ms": 3.9912789798359314,
+        "removed_ns": {
+          "mtf_rle2": 3991278.979835931
+        },
+        "saving_ms": -1.3680187741740326,
+        "wall_ms": 98.15801877417404
+      },
+      "H3": {
+        "added_ms": 0.7741581799591002,
+        "ceiling_ms": 0.13273071247442658,
+        "charged_ns": {
+          "alphabet": 47.648261758691206,
+          "rebased literals": 774110.5316973415
+        },
+        "free_ns": {
+          "mtf_rle2": 319064.2126789366
+        },
+        "free_wall_ms": 96.65726928752558,
+        "gb_s": 8.640405567590296,
+        "net_core_ms": 0.694392126789366,
+        "opportunities": 390056,
+        "pct": 0.298447282513048,
+        "removed_ms": 0.07976605316973415,
+        "removed_ns": {
+          "mtf_rle2": 79766.05316973415
+        },
+        "saving_ms": -0.28886712474438525,
+        "wall_ms": 97.07886712474439
+      },
+      "H4": {
+        "added_ms": 0.0003080242617586912,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "check": 47.648261758691206,
+          "compare": 260.37600000000003
+        },
+        "free_ns": {
+          "huffman_scan": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.666181150243565,
+        "net_core_ms": 0.0003080242617586912,
+        "opportunities": 0,
+        "pct": 0.00013238773932666703,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "huffman_scan": 0.0
+        },
+        "saving_ms": -0.0001281380928901399,
+        "wall_ms": 96.7901281380929
+      },
+      "I1": {
+        "added_ms": 0.31208803680981595,
+        "ceiling_ms": 1.1381611848320148,
+        "charged_ns": {
+          "guard": 47.648261758691206,
+          "propagation": 41639.57055214724,
+          "strict test": 214714.51942740288,
+          "tag at birth": 55686.29856850716
+        },
+        "free_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 1221705.0
+        },
+        "free_wall_ms": 95.65183881516799,
+        "gb_s": 8.717475365317982,
+        "net_core_ms": -1.3687296320141864,
+        "opportunities": 271490,
+        "pct": -0.5882751595390978,
+        "removed_ms": 1.6808176688240024,
+        "removed_ns": {
+          "elim_seal": 1514259.3866154135,
+          "elimination": 166558.28220858896
+        },
+        "saving_ms": 0.5693915269178973,
+        "wall_ms": 96.22060847308211
+      },
+      "I2": {
+        "added_ms": 0.2527217791411043,
+        "ceiling_ms": 0.12108495359998983,
+        "charged_ns": {
+          "extent and escape": 252721.77914110429
+        },
+        "free_ns": {
+          "elimination": 291069.60000000003
+        },
+        "free_wall_ms": 96.66891504640002,
+        "gb_s": 8.657329750764207,
+        "net_core_ms": 0.2381922891411043,
+        "opportunities": 21092,
+        "pct": 0.10237420423875321,
+        "removed_ms": 0.014529489999999999,
+        "removed_ns": {
+          "elimination": 14529.49
+        },
+        "saving_ms": -0.0990879922826906,
+        "wall_ms": 96.8890879922827
+      },
+      "I3": {
+        "added_ms": 8.107610725562372,
+        "ceiling_ms": 3.7872673224320152,
+        "charged_ns": {
+          "cut search": 4243730.4,
+          "propagation": 89609.04907975461,
+          "restore order": 3394217.8,
+          "tests": 272900.81799591,
+          "two prefix coordinates": 107152.65848670757
+        },
+        "free_ns": {
+          "elim_seal": 9104007.986615414
+        },
+        "free_wall_ms": 93.00273267756799,
+        "gb_s": 8.54129023707014,
+        "net_core_ms": 3.4023925189469586,
+        "opportunities": 816102,
+        "pct": 1.462336282551857,
+        "removed_ms": 4.705218206615413,
+        "removed_ns": {
+          "elim_seal": 4705218.206615414
+        },
+        "saving_ms": -1.4153952878819496,
+        "wall_ms": 98.20539528788196
+      },
+      "M1": {
+        "added_ms": 1.281464736746752,
+        "ceiling_ms": 0.6996102543967169,
+        "charged_ns": {
+          "certificate": 694789.286746752,
+          "word switch": 586675.45
+        },
+        "free_ns": {
+          "mtf_rle2": 1681755.419222904
+        },
+        "free_wall_ms": 96.09038974560329,
+        "gb_s": 8.634240245911636,
+        "net_core_ms": 0.8610258819410259,
+        "opportunities": 8223784,
+        "pct": 0.37006588168970733,
+        "removed_ms": 0.42043885480572596,
+        "removed_ns": {
+          "mtf_rle2": 420438.854805726
+        },
+        "saving_ms": -0.35818676688747075,
+        "wall_ms": 97.14818676688748
+      },
+      "M2": {
+        "added_ms": 0.829178636746752,
+        "ceiling_ms": 0.14299236240800894,
+        "charged_ns": {
+          "identity detection": 694789.286746752,
+          "packet entry": 134389.35
+        },
+        "free_ns": {
+          "mtf_rle2": 343731.6404038546
+        },
+        "free_wall_ms": 96.647007637592,
+        "gb_s": 8.646922219039315,
+        "net_core_ms": 0.5185210958306824,
+        "opportunities": 36819,
+        "pct": 0.2228585348337031,
+        "removed_ms": 0.31065754091606956,
+        "removed_ns": {
+          "mtf_rle2": 310657.5409160696
+        },
+        "saving_ms": -0.2157047758655466,
+        "wall_ms": 97.00570477586555
+      },
+      "P1": {
+        "added_ms": 11.035644958780289,
+        "ceiling_ms": 2.341565075115142,
+        "charged_ns": {
+          "capture": 2401857.8391381274,
+          "epoch splits": 1046.65,
+          "indexed addresses": 7892244.252685105,
+          "primary guard": 47.648261758691206,
+          "refusal read": 4937.628,
+          "snapshot test": 735510.9406952965
+        },
+        "free_ns": {
+          "pass1": 5628762.199796027
+        },
+        "free_wall_ms": 94.44843492488486,
+        "gb_s": 8.469376252034566,
+        "net_core_ms": 5.4068827589842625,
+        "opportunities": 13975125,
+        "pct": 2.3238591050082302,
+        "removed_ms": 5.628762199796027,
+        "removed_ns": {
+          "pass1": 5628762.199796027
+        },
+        "saving_ms": -2.2492632277374582,
+        "wall_ms": 99.03926322773746
+      },
+      "P2": {
+        "added_ms": 14.140404277507637,
+        "ceiling_ms": 4.007662701843657,
+        "charged_ns": {
+          "exception compaction": 7056860.896149502,
+          "exception read": 84836.32800000001,
+          "streak entry": 408776.89161554194,
+          "unit address and scalar store": 6589930.161742592
+        },
+        "free_ns": {
+          "pass1": 9633804.571739592
+        },
+        "free_wall_ms": 92.78233729815635,
+        "gb_s": 8.501524834830068,
+        "net_core_ms": 4.506599705768045,
+        "opportunities": 10851747,
+        "pct": 1.9369206298166297,
+        "removed_ms": 9.633804571739592,
+        "removed_ns": {
+          "pass1": 9633804.571739592
+        },
+        "saving_ms": -1.874745477599518,
+        "wall_ms": 98.66474547759952
+      },
+      "P3": {
+        "added_ms": 7.176147658429613,
+        "ceiling_ms": 4.282230950400006,
+        "charged_ns": {
+          "carry comparisons": 1471021.881390593,
+          "change tickets": 1035205.103907933,
+          "extra clips": 4669920.673131088
+        },
+        "free_ns": {
+          "pass1": 6385959.5625,
+          "wiring": 3907864.8375
+        },
+        "free_wall_ms": 92.5077690496,
+        "gb_s": 8.418089710035284,
+        "net_core_ms": 6.857336686429614,
+        "opportunities": 2147965,
+        "pct": 2.947259077957143,
+        "removed_ms": 0.318810972,
+        "removed_ns": {
+          "pass1": 159405.486,
+          "wiring": 159405.486
+        },
+        "saving_ms": -2.8526520615547213,
+        "wall_ms": 99.64265206155473
+      },
+      "R1": {
+        "added_ms": 1.9132103137556729,
+        "ceiling_ms": 4.195777064959998,
+        "charged_ns": {
+          "seal scan": 350362.7892,
+          "two seam controls": 698622.9038854806,
+          "visit tickets": 864224.6206701922
+        },
+        "free_ns": {
+          "spell_settle": 10086002.56
+        },
+        "free_wall_ms": 92.59422293504001,
+        "gb_s": 8.730649536897767,
+        "net_core_ms": -1.7177506078443272,
+        "opportunities": 1658882,
+        "pct": -0.7382831417121927,
+        "removed_ms": 3.6309609216,
+        "removed_ns": {
+          "spell_settle": 3630960.9216
+        },
+        "saving_ms": 0.7145842528632329,
+        "wall_ms": 96.07541574713677
+      },
+      "R2": {
+        "added_ms": 0.01862539947645499,
+        "ceiling_ms": 0.4673300070399904,
+        "charged_ns": {
+          "handoff": 1478.7105864754387,
+          "hit test": 4582.00408997955,
+          "partial fold": 12564.684799999999
+        },
+        "free_ns": {
+          "spell_settle": 1123389.44
+        },
+        "free_wall_ms": 96.32266999296002,
+        "gb_s": 8.707538076023535,
+        "net_core_ms": -1.1047640405235448,
+        "opportunities": 11825152,
+        "pct": -0.47482368101847694,
+        "removed_ms": 1.12338944,
+        "removed_ns": {
+          "spell_settle": 1123389.44
+        },
+        "saving_ms": 0.45958184085777987,
+        "wall_ms": 96.33041815914223
+      },
+      "R3": {
+        "added_ms": 0.05029024408997955,
+        "ceiling_ms": 0.027130068992008205,
+        "charged_ns": {
+          "seam": 4582.00408997955,
+          "state stores and loads": 45708.24
+        },
+        "free_ns": {
+          "spell_settle": 65216.512
+        },
+        "free_wall_ms": 96.762869931008,
+        "gb_s": 8.666748617420161,
+        "net_core_ms": -0.014926267910020455,
+        "opportunities": 16760,
+        "pct": -0.006415257206915381,
+        "removed_ms": 0.065216512,
+        "removed_ns": {
+          "spell_settle": 65216.512
+        },
+        "saving_ms": 0.006209327450577007,
+        "wall_ms": 96.78379067254943
+      },
+      "S1": {
+        "added_ms": 0.04237167689161554,
+        "ceiling_ms": 0.727637327872003,
+        "charged_ns": {
+          "capacity guard": 47.648261758691206,
+          "seal tag": 42324.02862985685,
+          "type dispatch": 0
+        },
+        "free_ns": {
+          "spell_settle": 1749128.192
+        },
+        "free_wall_ms": 96.062362672128,
+        "gb_s": 8.705269276628442,
+        "net_core_ms": -1.0444131054970454,
+        "opportunities": 1708133,
+        "pct": -0.44888506238947024,
+        "removed_ms": 1.0867847823886607,
+        "removed_ns": {
+          "spell_settle": 1086784.7823886608
+        },
+        "saving_ms": 0.4344758518867735,
+        "wall_ms": 96.35552414811323
+      },
+      "S2": {
+        "added_ms": 6.121257054235876,
+        "ceiling_ms": 2.732028864264464,
+        "charged_ns": {
+          "extra guard": 174046.21676891617,
+          "rounded move": 5946885.802466961,
+          "tape end": 325.03499999999997
+        },
+        "free_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "free_wall_ms": 94.05797113573554,
+        "gb_s": 8.68284117317472,
+        "net_core_ms": -0.4461200233229315,
+        "opportunities": 2987967,
+        "pct": -0.19174080969348584,
+        "removed_ms": 6.567377077558808,
+        "removed_ns": {
+          "spell_settle": 6567377.077558808
+        },
+        "saving_ms": 0.18558592970232723,
+        "wall_ms": 96.60441407029768
+      },
+      "S3": {
+        "added_ms": 9.026644120344372,
+        "ceiling_ms": 0.2896129047034748,
+        "charged_ns": {
+          "preflight": 23595.50102249489,
+          "shadow fill": 169296.1145194274,
+          "width reduction": 8833752.50480245
+        },
+        "free_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "free_wall_ms": 96.50038709529653,
+        "gb_s": 8.366633513566804,
+        "net_core_ms": 8.330459253268707,
+        "opportunities": 115382,
+        "pct": 3.5804019520196073,
+        "removed_ms": 0.6961848670756647,
+        "removed_ns": {
+          "spell_settle": 696184.8670756647
+        },
+        "saving_ms": -3.4654710493597776,
+        "wall_ms": 100.25547104935978
+      },
+      "V1": {
+        "added_ms": 13.643366141037676,
+        "ceiling_ms": 8.907314532480001,
+        "charged_ns": {
+          "cut": 581.6471029085828,
+          "guard": 47.648261758691206,
+          "high probes": 4416894.7062177025,
+          "low rebase": 1358255.1124744376,
+          "mail stores": 5476494.746980869,
+          "zero mail": 2391092.28
+        },
+        "free_ns": {
+          "chase_or_walk": 21411813.78
+        },
+        "free_wall_ms": 87.88268546752,
+        "gb_s": 8.2691634847754,
+        "net_core_ms": 11.171152032807925,
+        "opportunities": 5664501,
+        "pct": 4.801321671296743,
+        "removed_ms": 2.4722141082297537,
+        "removed_ns": {
+          "chase_or_walk": 2472214.1082297536
+        },
+        "saving_ms": -4.64719924564811,
+        "wall_ms": 101.43719924564812
+      },
+      "V2": {
+        "added_ms": 2.373938685378311,
+        "ceiling_ms": 0.0,
+        "charged_ns": {
+          "additional misses": 19181.760000000002,
+          "anchors": 3430.674846625767,
+          "change ramp": 2206532.8220858895,
+          "cuts": 15595.729059292305,
+          "destination": 129197.69938650307
+        },
+        "free_ns": {
+          "chase_or_walk": 0.0
+        },
+        "free_wall_ms": 96.79,
+        "gb_s": 8.578663621050056,
+        "net_core_ms": 2.373938685378311,
+        "opportunities": -6148,
+        "pct": 1.0203104588463408,
+        "removed_ms": 0.0,
+        "removed_ns": {
+          "chase_or_walk": 0.0
+        },
+        "saving_ms": -0.9875584931173762,
+        "wall_ms": 97.77755849311738
+      },
+      "V3": {
+        "added_ms": 0.08469570552147239,
+        "ceiling_ms": 2.296868956364051e-06,
+        "charged_ns": {
+          "anchor guard": 47.648261758691206,
+          "translation predicate": 84648.0572597137
+        },
+        "free_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.642
+        },
+        "free_wall_ms": 96.78999770313105,
+        "gb_s": 8.66303931657697,
+        "net_core_ms": 0.08469018420184747,
+        "opportunities": 3,
+        "pct": 0.036399541923715084,
+        "removed_ms": 5.5213196249218175e-06,
+        "removed_ns": {
+          "chase_or_walk": 3.3193196249218175,
+          "spell_settle": 1.56,
+          "wiring": 0.642
+        },
+        "saving_ms": -0.03523111662796907,
+        "wall_ms": 96.82523111662798
+      },
+      "V4": {
+        "added_ms": 10.38429186021837,
+        "ceiling_ms": 4.1545744281599895,
+        "charged_ns": {
+          "emit pair": 1963771.7791411043,
+          "length on page": 23595.50102249489,
+          "packet tag check": 867317.8425357874,
+          "pair issue premium": 7529606.737518983
+        },
+        "free_ns": {
+          "spell_settle": 9986957.76
+        },
+        "free_wall_ms": 92.63542557184002,
+        "gb_s": 8.651418354505216,
+        "net_core_ms": 0.39733410021837057,
+        "opportunities": 9602844,
+        "pct": 0.1707727923244695,
+        "removed_ms": 9.98695776,
+        "removed_ns": {
+          "spell_settle": 9986957.76
+        },
+        "saving_ms": -0.1652909856908451,
+        "wall_ms": 96.95529098569085
+      },
+      "W1": {
+        "added_ms": 3.8780128079056695,
+        "ceiling_ms": 0.8861912138559944,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "guard": 47.648261758691206,
+          "read 16-byte ticket": 80867.424,
+          "short duplicate allowance": 84559.918200409,
+          "three-way issue": 1144857.1332224591,
+          "variable exits": 2309285.285448036
+        },
+        "free_ns": {
+          "wiring": 2130267.341
+        },
+        "free_wall_ms": 95.90380878614401,
+        "gb_s": 8.60157972168417,
+        "net_core_ms": 1.7477454669056693,
+        "opportunities": 842369,
+        "pct": 0.7511748261522344,
+        "removed_ms": 2.130267341,
+        "removed_ns": {
+          "wiring": 2130267.341
+        },
+        "saving_ms": -0.7270621142327514,
+        "wall_ms": 97.51706211423276
+      },
+      "W2": {
+        "added_ms": 5.189512302254557,
+        "ceiling_ms": 0.8861912138559944,
+        "charged_ns": {
+          "epoch and packing": 258395.39877300613,
+          "extra cut ordinals": 12028.891599551052,
+          "guard": 47.648261758691206,
+          "ordinal writes": 166892.0245398773,
+          "padded rows": 744409.058,
+          "read 16-byte ticket": 80867.424,
+          "ticket scatter": 814410.5550549867,
+          "variable exits": 3112461.302025377
+        },
+        "free_ns": {
+          "wiring": 2130267.341
+        },
+        "free_wall_ms": 95.90380878614401,
+        "gb_s": 8.553723757588264,
+        "net_core_ms": 3.0592449612545565,
+        "opportunities": 842369,
+        "pct": 1.3148526747410738,
+        "removed_ms": 2.130267341,
+        "removed_ns": {
+          "wiring": 2130267.341
+        },
+        "saving_ms": -1.2726459038818945,
+        "wall_ms": 98.0626459038819
+      }
+    },
+    "units": {
+      "bin": 1.359092195014844,
+      "classify": 1.78125522167779,
+      "compact": 0.4905164416365334,
+      "cursor": 0.4027700789650201,
+      "exit_all": 3.6948906026045316,
+      "exit_large": 4.42052232949025,
+      "flag": 0.6911586183429496,
+      "flag-lookup": -0.04090642585746368,
+      "flat": 0.21620618477985737,
+      "hop1": 1.024,
+      "hop2": 3.91,
+      "indexed": 0.6049115462467033,
+      "indexed-cursor": 0.16196506670881866,
+      "lookup": 0.6671145218895954,
+      "narrow": 0.5225646900116344,
+      "overlap": 3.8582335260824454,
+      "packet": 0.7785127103478964,
+      "packet-flat": 0.5668290384834523,
+      "rounded": 3.4594708393724103,
+      "rounded-overlap": -0.36452912813267235,
+      "scatter": 0.9668097414019114,
+      "ticket": 0.45794691436216745,
+      "walk2": 1.8554780978546963,
+      "wide": 0.7082912569878487,
+      "wide-narrow": 0.16695111011947147,
+      "width_sum": 0.3325011977869739
+    }
+  }
+}

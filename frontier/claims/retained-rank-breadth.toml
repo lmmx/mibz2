@@ -1,0 +1,42 @@
+id = "retained-rank-breadth"
+title = "Check retained ranks across workloads on the selected split worker"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "blocked"
+owned_paths = [
+  "research/retained-rank-breadth/",
+  "bench/cooperative/bench-retained-rank-breadth-i9.json",
+  ".just/retained-rank-breadth.just",
+]
+mechanisms = ["retained-rank-source-transfer"]
+needs_louis = ""
+question = """
+Can the direct constructor from retained-rank-transfer replace the two-order construction in the split worker within the performance policy? The comparison depends on the worker and route selected by the split-flatq integration (#3780 or its successor). Open once that input and scope are identified. If the route is retired, close with that evidence. Leave the upstream comparison to its holders.
+"""
+why = """
+On the i9-10900K, Wikidata ×4 at 10 threads took 98.614 → 94.494 ms in the default build. Paired wall was 0.962879 default and 0.955623 JCC32, with 14 and 15 wins in 16 pairs. The #3786 KEEP covers only this workload. Neither that screen nor #3780 compares retained ranks against the selected worker across the affected workloads and thread counts.
+"""
+stop_test = """
+Check for equivalent registered evidence first. Compare only the constructor, holding the worker, route, Rust 1.99.1 and inputs fixed. Start from b607368cb83d9449b9428da01ed86b6e6b2c4481 against 6efb039ecb2ed8d5ecc57b51a078aac3f16a36de. Reconcile any source drift under the appropriate hold. Require exact bytes, malformed-input and fallback parity, and independent B5 coverage of the actual safety boundary. Stop on any contract failure.
+
+Before collecting adoption data, freeze the two pins, scope, affected primary and guard cells, paired wall method, uncertainty, CPU, peak memory, validity, finite budget and decision under PERFORMANCE-POLICY §§1–2c. Require independent C6 review. Use the reviewed queue and ready-tag procedure. Preserve the original KEEP separately. No adoption from that result alone.
+"""
+done_when = """
+Record the scoped decision and evidence in a delta. Link an eligible integration to its source claim, or name the failed gate or retired dependency. Escalate only a genuinely reserved exception through needs_louis.
+"""
+premises = [
+  "frontier/claims/retained-rank-transfer.toml",
+  "frontier/deltas/2026-12-20-retained-rank-transfer.md",
+  "research/retained-rank-transfer/README.md",
+  "research/lean-bwt/LeanBwt/RankGaps.lean",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "frontier/OPERATIONS.md",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/3780",
+  "https://github.com/lmmx/mibz2/pull/3786#pullrequestreview-6427645150",
+  "https://github.com/lmmx/mibz2/pull/3789",
+  "https://github.com/lmmx/mibz2/compare/6efb039ecb2ed8d5ecc57b51a078aac3f16a36de...b607368cb83d9449b9428da01ed86b6e6b2c4481",
+]

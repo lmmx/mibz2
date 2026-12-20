@@ -304,7 +304,10 @@ jobs:
           path: site/lean
       - name: Verify stage links against freshly built site/lean/
         if: needs.lean-docs.result == 'success'
-        run: python3 docs/scripts/check_site.py --site site
+        # This fresh checkout also needs the generated source for the nav and description checks.
+        run: |
+          python3 docs/scripts/bibliography.py
+          python3 docs/scripts/check_site.py --site site
       # Serve the files as built, without Jekyll.
       - run: touch site/.nojekyll
       - if: needs.lean-docs.result == 'success'
