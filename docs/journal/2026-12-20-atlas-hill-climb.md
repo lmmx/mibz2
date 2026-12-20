@@ -516,3 +516,130 @@ Scaled via `plan.py` (`kappa = 0.104`; regressions are **never** overlap-attenua
 - **Arms (8 × 2 builds: `default` & `jcc32`):** `pf_base`, `pf_base_atlas`, `pf_wk`, `pf_wk_i1b`, `pf_wk_d1d9`, `pf_wk_d5`, `pf_wk_h2`, `pf_wk_atlas`.
 - **Measurements & guardrails:** `10t_par_fused` (`wikidata-x4`, 12r) + `10t_par_fused_inmem` (12r, `pf_base`/`pf_base_atlas`/`pf_wk`/`pf_wk_atlas`) + 5-corpus breadth guardrails (`text`, `runs`, `pattern`, `records`, `random`, `10t_par_fused`, 8r) + `1t_oneshot` (`wikidata-x1`) & `text_1t` (8r) + `perf stat` (`cycles`, `instructions`, `branches`, `branch-misses`, `LLC-load-misses`, 5 reps + `read_only`).
 - **Frozen rule (`prediction.json`):** **KEEP** requires `pf_wk_atlas` vs `pf_wk` upper 95% CI `< 0.990` on `10t_par_fused` in **both** `default` and `jcc32`, 100% SHA-256 exactness, and zero breadth regression (no corpus lower 95% CI `> 1.015`). Queue row intentionally **not** added yet pending independent B5/C6 review on PR `#3814`.
+
+---
+
+## Round 4 — Family F2/G5 (`k_chase_direct.rs`) & Family K1 (`atlas-huff-mtf`) STOPs
+
+### 1. Family F2 / G5 — Direct-Destination Chase Batching (`k_chase_direct.rs`, 233/233 Exact Parity, **STOP**)
+
+Tested eliminating the `batch[12][32]` intermediate staging buffer by writing chased tour codes directly to each lane's destination slice (`dst` pointers) across all 233 Open Wikidata blocks (15 rounds, pinned CPU 0, exact `(path, tour_codes)` parity):
+
+| Variant | `default` ms | Ratio (`D`) | `jcc32` ms | Ratio (`J`) | `ns/row` (`D` / `J`) | `rsp_ops` | Code Size (B) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `F0_batch12` (parent) | **`71.47`** | `1.000×` | **`69.83`** | `1.000×` | `2.690` / `2.628` | **`163`** | `3,646` |
+| `F2_direct12` | `74.75` | `1.046×` | `75.24` | `1.077×` | — | `229` | `4,248` |
+| `F2_direct10` | `75.67` | `1.059×` | `75.71` | `1.084×` | — | `205` | `4,024` |
+| `F2_direct8` | `82.34` | `1.152×` | `80.90` | `1.159×` | — | `191` | `4,820` |
+| `F2_direct12_flat` (`G5`) | `74.58` | `1.043×` | `74.62` | `1.069×` | — | `221` | `4,067` |
+| `evac_30pct` (standalone) | `0.97` | — | `0.96` | — | `0.036` / — | — | — |
+
+- **Exact killing mechanism:** Keeping 12 live 64-bit `dst` pointers live across the chase loop adds **`+66` `(%rsp)` spill/reload operations** (`163 → 229`) versus fixed-offset `batch[12][32]` indexing. Even a standalone 30% evacuation pass costs only `0.97 D / 0.96 J ms` (`< 3.9 ms ×4`), so there is no staging-copy headroom large enough to repay register pressure.
+- **Verdict:** **STOP** (`F2_direct{8,10,12}` and `G5` `flat`).
+
+### 2. Family K1 — Fused `Huff → MTF` via `SymSink` (`atlas-huff-mtf`, **DECISIVE STOP**)
+
+#### Root Cause of Earlier False Kernel Win
+An earlier micro-kernel run appeared to show a `-24.5% D / -16.5% J` win (`182.09 / 161.16 → 137.51 / 134.50 ms`). Disassembly showed `build_bitmaps` in `k_huff_mtf.rs` was missing `#[target_feature(enable = "avx2")]`, causing Rust/LLVM to emit scalarized SSE2 (`pcmpeqb` + `sub $0x180, %rsp`) **only in `K0_sep`**. Adding `#[target_feature(enable = "avx2")]` (verified via `objdump` emitting `vpcmpeqb`/`vpmovmskb`) collapsed the win completely.
+
+#### Corrected Micro-Kernel Results (`k_huff_mtf.rs`, 15 rounds, CPU 0 pinned)
+
+| Corpus | Blocks / Syms | `K0_sep` (`D` / `J` ms) | `K1_fused_4096` (`D` / `J` ms) | Ratio (`D` / `J`) | `Δ` (`D` / `J` ms) |
+|---|---:|---:|---:|---:|---:|
+| `wikidata` | 431 / `24,978,868` | **`138.49`** / **`135.61`** (`5.544`/`5.429 ns/sym`) | `162.76` / `135.01` | `1.175×` / `0.996×` | `+24.27` / `-0.60` |
+| `text` | 52 / `18,443,704` | `107.02` / `106.50` | `118.67` / `104.84` | `1.109×` / `0.984×` | `+11.65` / `-1.66` |
+| `runs` | 2 / `247,973` | `3.20` / `3.03` | `3.36` / `3.00` | `1.051×` / `0.990×` | `+0.16` / `-0.03` |
+| `pattern` | 88 / `10,538` | `0.77` / `0.76` | `0.76` / `0.76` | `0.996×` / `1.000×` | `-0.01` / `0.00` |
+| `records` / `random` | 0 eligible | — | — | — | all blocks contain sym `256` |
+
+- Intermediate `wikidata` chunk sizes confirm the pattern: `K1_fused_1000` `165.01 (1.192×) D / 138.03 (1.018×) J`; `K1_fused_2048` `163.24 (1.179×) D / 135.80 (1.001×) J`.
+
+#### Stage F Whole-File `par_fused` (`mibz2-inmem-lent+general`, 32/32 Exact Byte Parity in Both v1 & v2b)
+
+*v1 (`target/atlas-bench/wd4_pf_k1_{def,jcc32}.jsonl`, 4T, 10r, ref `#3772`, `same=True`, RSS `65 MB`)*:
+- `default` (ref `0.523/0.551s w`, `1.936/2.030s c`): `ab_3772_atlas_def` `0.961 [0.935, 0.989]w / 0.959 [0.935, 0.984]c`; `ab_3772_atlas_k1_def` `0.952 [0.921, 0.983]w / 0.946 [0.919, 0.974]c`; `ab_3772_k1_def` `1.003 [0.962, 1.046]w / 0.997 [0.961, 1.035]c`.
+- `jcc32` (ref `0.488/0.506s w`, `1.798/1.842s c`): `ab_3772_atlas_jcc32` `0.974 [0.931, 1.019]w / 0.972 [0.941, 1.005]c`; `ab_3772_atlas_k1_jcc32` `1.007 [0.965, 1.050]w / 1.009 [0.974, 1.046]c`; `ab_3772_k1_jcc32` `1.033 [0.987, 1.082]w / 1.027 [0.991, 1.064]c`.
+- Breadth v1 (`breadth_pf_k1_{def,jcc32}.jsonl`, 4T, 6r, `ab_3772` → `ab_3772_atlas_k1`, `same=True`): `D`: `pattern 1.001w/1.006c (38→36 MB)`, `random 0.928w/0.923c (73→74 MB)`, `records 0.955w/0.951c (83→84 MB)`, `runs 0.997w/0.997c (52→51 MB)`, `text 0.927w/0.929c (57→53 MB)`; `J`: `pattern 1.014w/1.000c (38→38 MB)`, `random 0.992w/0.977c (73→74 MB)`, `records 0.956w/0.954c (83→84 MB)`, `runs 1.019w/1.011c (52→52 MB)`, `text 0.973w/0.984c (56→53 MB)`. Note `records`/`random` never enter `MtfSymSink`, so their gains come from `atlas-stack`, not `K1`.
+
+*v2b after refactoring `fused_mtf.rs`* (`u8` err, `cnt` in `MtfScratch`, single upfront `reserve(sel_syms + slack + 2)`, cold `emit_long_cold` taking `out` by value, `flush_pending_cold`, `sum_cnt_cold`; `feed_chunk_avx2` shrank **`0x1d65 (7,525 B) → 0x95f (2,399 B)`**, `591` lines, `49` `%rsp` refs, zero `drop_glue`/`free`/`grow_one`/`do_reserve`, `out` in `%rbp`; remaining LLVM quirks: `after` at `0x38(%rsp)` and `cmp $0x7f, %r8; jbe` inverting short-run fall-through):
+- `default` (`wd4_pf_k1_v2_def.jsonl`, 4T, 10r, ref `0.524/0.538s w`, `1.944/1.972s c`, `same=True`):
+  - **`ab_3772_k1_def`: `1.057 [1.022, 1.092]w / 1.056 [1.032, 1.079]c`** (95% CI strictly `> 1.0`, RSS `65 → 64 MB`).
+  - `ab_3772_atlas_def`: `0.965 [0.930, 1.002]w / 0.965 [0.924, 1.007]c` (RSS `65 → 65 MB`).
+  - `ab_3772_atlas_k1_def`: `0.987 [0.966, 1.009]w / 0.984 [0.965, 1.003]c` (RSS `65 → 64 MB`).
+- `jcc32` (`wd4_pf_k1_v2_jcc32.jsonl`, 4T, 10r, ref `0.497/0.529s w`, `1.820/1.912s c`, `same=True`):
+  - `ab_3772_k1_jcc32`: `1.018 [0.982, 1.054]w / 1.027 [0.992, 1.064]c` (RSS `66 → 64 MB`).
+  - **`ab_3772_atlas_jcc32`: `0.955 [0.915, 0.997]w / 0.962 [0.924, 1.002]c`** (re-confirmed standalone `atlas-stack` win, RSS `66 → 66 MB`).
+  - `ab_3772_atlas_k1_jcc32`: `0.970 [0.940, 1.002]w / 0.979 [0.952, 1.006]c` (RSS `66 → 64 MB`).
+- `1T` `wikidata` (`ab_3772_jcc32` vs `ab_3772_k1_jcc32`, 4r): `0.993 [0.963, 1.025]w / 0.995 [0.975, 1.016]c` (`41 → 40 MB`).
+
+- **Why `K1` died:** The `SymBuf` (`~58 KiB` effective working set, L2-hot) round-trip is far cheaper than chunking issue-bound MTF (~100 entries/block, `vzeroupper`, and state reload across chunk boundaries).
+- **Verdict:** **DECISIVE STOP.** The local-only `research/atlas-huff-mtf` branch was deleted; zero `atlas-huff-mtf` code remains in `src/` on PR `#3814`. Only the cleaned `k_huff_mtf.rs` and `k_chase_direct.rs` kernels are kept as evidence.
+
+---
+
+## Round 5 — Big-Leaps 3-Law Audit (`#3815`) & B4 Dead-Tape Attacks (`M1–M3`, `N1–N2`, PR `#3817`)
+
+### 1. Audit Against Big-Leaps Three Laws (PR `#3815`, merged as `e6773252a`)
+
+1. **Law 1 — Uniform contiguous SIMD beats sparse or branchy elimination:** satisfied by `I1b`, `D1`, `D5`, `H2`; kills `J`, `N1`/`N2`, and `D2`/`D3`/`D13`.
+2. **Law 2 — MTF/RLE2 and edge construction are issue-bound (only instruction removal pays, not latency hiding):** satisfied by `D1`, `D9`, `D5`; kills `K1`, `F2`, and any interleaving/overlap proposal in those stages.
+3. **Law 3 — Word-contraction constructors pay more in splices than consumers save:** satisfied by `atlas-stack` (zero word contraction); rules out contraction/DAG-splice variants.
+
+**Hand-off dispositions:**
+- **`L10-R` (`14 BE + 6 FE` at 20T, `-3.20%` paper):** changes hardware thread count, so it is tracked strictly as a separate 20T SMT study, never scored against the 10T Wikidata objective.
+- **`L11-R` (non-Open replacement, `0.15%` Wikidata ceiling):** guardrail-only improvement; out of scope for the Wikidata speed hunt.
+
+### 2. B4 Dead-Tape Histogram (`k_b4_inline.rs`, 233 Open Wikidata Blocks, PR `#3817` Coordination)
+
+PR `#3817` (`backward-observability`) reported `68.71%` dead raw tape writes between induction and wiring (`237 ms ×4` together). Exact 233-block census (`k_b4_inline.rs`):
+`blocks=233 steps=2,668,945 puts=1,647,729 put_bytes=32,908,194 surv_bytes=11,244,470 surv_put_bytes=11,095,989 dead_bytes=21,812,205 (66.28% dead)` — matching `#3817`'s `11,244,463 B` surviving total to 7 B and `68.71%` on raw writes.
+
+| Put Size Bucket | Puts (`%` / cum `%`) | Bytes (`%` / cum `%`) | Dead Bytes (`%` of all dead / cum `%`) | Candidate / Verdict |
+|---|---:|---:|---:|---|
+| `2 B` | `348,286` (`21.14%`) | `696,572` (`2.12%`) | `627,598` (`2.88%`) | — |
+| `3 B` | `241,265` (`14.64%` / `35.78%`) | `723,795` (`4.32%` cum) | `658,401` (`5.90%` cum) | **`M1`** (prior `D2` `1.231×/1.230×`) → **STOP** |
+| `4..=7 B` | `398,843` (`24.21%` / `59.99%`) | `2,069,933` (`10.61%` cum) | `1,741,341` (`13.88%` cum) | **`M2`** (prior `D3` `1.145×/1.161×`, `D13` `1.101×/1.135×`) → **STOP** |
+| `8..=15 B` | `266,011` (`16.14%` / `76.13%`) | `2,855,981` (`19.28%` cum) | `2,326,204` (`24.54%` cum) | **`M3`** → **STOP** |
+| `16..=31 B` | `162,770` (`9.88%` / `86.01%`) | `3,524,350` (`29.99%` cum) | `2,887,840` (`37.78%` cum) | — |
+| **`32+ B`** | `230,554` (`13.99%`) | **`23,037,563` (`70.01%`)** | **`13,570,821` (`62.22%` of ALL dead)** | attacked by **`N1`/`N2`** below |
+
+- Surviving nodes (`816,095`): `0B: 54.82%`, `1B: 10.29%`, `2..=3B: 8.01%`, `4..=7B: 7.92%`, `8..=15B: 5.87%`, `16+B: 13.09%`.
+- Surviving bands (`827,851`): `word_len`: `0B: 55.44%`, `1B: 10.16%`, `2..=3B: 7.89%`, `4..=7B: 7.81%`, `8..=15B: 5.79%`, `16+B: 12.91%`.
+
+Because `62.22%` of all dead bytes sit in `32+ B` puts (`70.01%` of total bytes), short-word inlining (`M1–M3`) cannot reach the bulk of B4's dead tape and already fails prior `D2`/`D3`/`D13` benchmarks.
+
+### 3. Family N — `B4-Hybrid` Flat-32/16 BM8 + Lazy-Long-DAG (`k_b4_hybrid.rs`, 233/233 Exact Band Parity, **STOP**)
+
+Full Induction + Seal micro-kernel testing whether deferring `32+ B` / `16+ B` word joins into a lazy DAG avoids the dead tape writes cheaply (15 rounds, CPU 0 pinned, 233/233 exact band-by-band byte parity):
+
+| Variant | `tape` B (max, `Δ`) | `dag_nodes` / `roots` / `leaves` / `splits` | `long_tot` B (`Δ`) | `default` ms (`ratio`, `Δ`, `ΔCPU×4`, `adj ΔWall`) | `jcc32` ms (`ratio`, `Δ`, `ΔCPU×4`, `adj ΔWall`) |
+|---|---:|---:|---:|---:|---:|
+| `D1_bm8` | `32,908,202` (`313,398`) | — | `39,762,090` | **`53.78`** (`1.000×`) | **`50.36`** (`1.000×`) |
+| `N1_hybrid32_dag` | `12,284,885` (`98,791`, `-62.7%`) | `169,337` (max `1,216`) / `59,441` / `411,224` / `1` | `19,138,773` (`-51.9%`) | `59.70` (`1.110×`, `+5.92`, `+23.69`, `+2.46`) | `54.73` (`1.087×`, `+4.37`, `+17.49`, `+1.82`) |
+| `N2_hybrid16_dag` | `8,464,625` (`68,756`, `-74.3%`) | `286,621` (max `2,104`) / `91,008` / `761,473` / `1` | `15,318,513` (`-61.5%`) | `66.49` (`1.236×`, `+12.71`, `+50.85`, `+5.29`) | `58.73` (`1.166×`, `+8.37`, `+33.49`, `+3.48`) |
+
+*(Note: `spell = 6,853,888 B` across all three variants.)*
+
+- **Exact killing mechanism:** Contiguous AVX2 `put_cold_bm8` writes into an L2-hot `FlatTape` (`313 KiB` max) are strictly cheaper than pointer-chasing lazy-DAG construction and materialization, even when `62.7%–74.3%` of tape bytes are dead (`+5.92 / +4.37 ms` at 32B threshold, `+12.71 / +8.37 ms` at 16B).
+- **Verdict:** **STOP.** Both short-word inline (`M1–M3`) and long-word lazy-DAG (`N1–N2`) attacks on B4's dead tape are closed.
+
+---
+
+## Final Ranking, Lessons & Recommended Session Splits
+
+### Survivor vs Closed Families
+- **Sole surviving family — `atlas-stack` (`I1b + D1 + D9 + D5 + H2`, opt-in PR `#3814`):**
+  - `plan.py` (`alpha = 0.1641`, `kappa = 0.104`): **`97.57 ms D (-3.52%) / 98.66 ms J (-3.40%)`** vs `#3772` (`101.13 / 102.13 ms`), **`107.72 ms D (-3.27%) / 108.73 ms J (-3.15%)`** vs `#3801` (`111.36 / 112.27 ms`).
+  - Replicated on 4T VM `par_fused` (`32/32` + `64/64` parity, flat `65 MB` RSS, breadth guardrails clean); frozen i9 recipe `bench-atlas-stack-i9` ready for independent B5/C6 review before queueing.
+- **Closed families (all `STOP`):** `A2`/`A2_4k`/`A6_1blk`/`A6_2blk` (Huffman), `B1`/`B2` (MTF), `D2`/`D3`/`D13` & `M1–M3` (inline short words), `N1–N2` (`B4-Hybrid` lazy-long-DAG), `F2_direct{8,10,12}` & `G5` (direct-dst chase batching), `G1`/`G1b`/`G2` (spelling), `J1–J4`/`W1–W3` (`Psi_m` dst-order wiring), and `K1` (`atlas-huff-mtf` fused `Huff → MTF`).
+
+### What We Learned
+1. **L2-hot linear buffers beat clever indirection.** Both `SymBuf` (`~58 KiB`, defeating `K1`), `FlatTape` (`≤313 KiB`, defeating `N1/N2`), and `batch[12][32]` (defeating `F2/G5`) beat chunking, lazy DAGs, and live pointer arrays on issue-bound loops.
+2. **Always disassemble both arms of a micro-kernel win.** `K1`'s apparent `-24.5%` kernel win was entirely a missing `#[target_feature(enable = "avx2")]` on `build_bitmaps` in `K0_sep`; `D5`'s initial regression was a missing `#[inline(always)]` on `wire_band_avx2`.
+3. **Every surviving win removed real instructions on uniform contiguous data**, matching `#3815`'s three laws.
+
+### Recommended Session Splits
+1. **B5/C6 review & i9 queue of `bench-atlas-stack-i9`** (PR `#3814`).
+2. **Compose `atlas-stack` with `#3812` (`A1` retained-rank worker-stack port)** — projected `~94.5 → ~91 ms` (`~9.2 GB/s`), the clearest live path past `9 GB/s` toward `83.88 ms`.
+3. **`L10-R` separate 20T SMT study** (`14 BE + 6 FE` workers; do not compare against the 10T Wikidata objective).
+4. **`L11-R` guardrail-only non-Open improvement** (`0.15%` Wikidata ceiling; only worth running as a breadth corpus task).
