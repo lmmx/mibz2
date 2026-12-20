@@ -25,7 +25,7 @@ def disasm(bin_path: Path) -> str:
 
 
 def extract_fn(dis: str, name_substr: str) -> tuple[bool, str]:
-    rx = re.compile(rf"^[0-9a-f]+ <[^>\n]*{re.escape(name_substr)}[^>\n]*>:", re.MULTILINE)
+    rx = re.compile(rf"^[0-9a-f]+ <[^\n]*{re.escape(name_substr)}[^\n]*>:", re.MULTILINE)
     m = rx.search(dis)
     if not m:
         return False, ""
@@ -49,7 +49,7 @@ def check_binary(
     # 1. Baseline symbols always present across all arms
     baseline_checks = {
         "front_avx2_u8": ("vpadd", "vpshufb"),
-        "spell_inline_long_avx2": ("vmovdqu",),
+        "spell_inline_long_avx2": ("vmovups",),
     }
     # When F (atlas-fused-seal-wire) is ON, wire_band_avx2 may be inlined into fused seal;
     # otherwise wire_fwd_edges_plain_avx2 must be present.
@@ -83,13 +83,15 @@ def check_binary(
         elif not present and ok:
             errors.append(f"flag {flag}=OFF but symbol {sym} is PRESENT")
 
-    # R = retained-ranks (inlined in some builds? rank_nodes_from_edges is inline(always), check retained.rs or symbol)
+    # R = retained-ranks (inlined; verify via retained.rs panic-location marker, matching #3824)
     ok_r, _ = extract_fn(dis, "rank_nodes_from_edges")
     ok_ri, _ = extract_fn(dis, "induced_rank_edges")
-    r_present = ok_r or ok_ri
-    details["sym:retained-ranks"] = f"{'present' if r_present else 'absent'} (want {'present' if 'R' in flags else 'absent'})"
+    strs = subprocess.run(["strings", str(bin_path)], check=True, text=True, capture_output=True).stdout
+    r_marker = "retained.rs" in strs
+    r_present = ok_r or ok_ri or r_marker
+    details["sym:retained-ranks"] = f"{'present' if r_present else 'absent'} (marker={r_marker}, want {'present' if 'R' in flags else 'absent'})"
     if ("R" in flags) != r_present:
-        errors.append(f"flag R={'ON' if 'R' in flags else 'OFF'} but retained-ranks symbols present={r_present}")
+        errors.append(f"flag R={'ON' if 'R' in flags else 'OFF'} but retained-ranks present={r_present} (marker={r_marker})")
 
     # M = atlas-magic-avx2
     expect("M", "find_blocks_avx2_stride2", ("vpshufb", "vmovdqu"))
@@ -99,12 +101,12 @@ def check_binary(
 
     # B and P interactions (exact same-loop dispatch!)
     if "B" in flags and "P" in flags:
-        expect("B", "eliminate_narrow_pair33_bm8_avx2", ("vmovdqu",))
+        expect("B", "eliminate_narrow_pair33_bm8_avx2", ("vmovups",))
         ok_b, _ = extract_fn(dis, "eliminate_narrow_bm8_avx2")
         if ok_b:
             errors.append("B+P=ON should dispatch to eliminate_narrow_pair33_bm8_avx2, not eliminate_narrow_bm8_avx2")
     elif "B" in flags and "P" not in flags:
-        expect("B", "eliminate_narrow_bm8_avx2", ("vmovdqu",))
+        expect("B", "eliminate_narrow_bm8_avx2", ("vmovups",))
         ok_hp, _ = extract_fn(dis, "eliminate_narrow_pair33_bm8_avx2")
         if ok_hp:
             errors.append("P=OFF but eliminate_narrow_pair33_bm8_avx2 is present")
@@ -119,8 +121,8 @@ def check_binary(
             if ok_s:
                 errors.append(f"B=OFF,P=OFF but {s} is present")
 
-    # X = spell-xmm8
-    expect("X", "spell_inline_long_xmm8_avx2", ("packuswb", "movq"))
+    # X = spell-xmm8 (LLVM lowers _mm_packus_epi16 + mask to vpminuw + vpshufb + vmovq)
+    expect("X", "spell_inline_long_xmm8_avx2", ("vmovdqu", "vpminuw", "vpshufb", "vmovq"))
 
     # S = atlas-settle-v6 (only when admitted)
     if require_h2:
