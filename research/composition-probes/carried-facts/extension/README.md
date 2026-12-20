@@ -130,3 +130,34 @@ and CRC tails. The collector now checks name uniqueness and equality
 of all 91 original columns on every block. The successful rerun wrote
 [243 columns](results/counts.tsv) with SHA-256
 `e25cb89f5cd050298f873b19bb6f816eda5bdc05b12723176b6803ea47ce7dd2`.
+
+## Reproduce the ledger
+
+```sh
+python3 -B "$dir/ledger.py" --check
+```
+
+Use the published timing TSVs for this check. Without the switch the
+command regenerates the files with the local inputs and emits the
+journal table. The script reconstructs the original 24 operation
+ledgers, verifies that every paid delta survives translation to the
+matched control, and prices the five new ones in the same planner.
+[All terms by build](results/ledger.json) and [ranked table](results/ranking.tsv).
+The free ceilings are upper bounds in this specified cost model. A
+primitive priced at its average is not a machine-independent bound.
+For example the I4 short-circuit comparison count describes the source
+condition. If LLVM already combines two tests, the real available
+budget is lower. Similarly, W4 earns average row and record rates
+on the small number of eligible records. It keeps band dispatch.
+For V5 the main cost of the new mask and state lies in probes and
+anchor recovery. There is no assumed saving from order or locality.
+
+Each table price includes the loop, index and call on synthetic bytes.
+One 8 KiB circular working set supplies all lengths, with an extra
+64 readable bytes. The timed calls carry the accumulator. A separate
+bytewise calculation checks 65 offsets per length, and the two layouts
+and eleven rounds must agree on each 65,536-call digest. Exchange
+rates use the original dependency chain measurements, so the conversion
+is a scenario with cross-machine and layout uncertainty. No claim of
+a measured i9 table cost. A failed pair receives no credit for either
+table update. A successful pair still pays a reduction on both calls.

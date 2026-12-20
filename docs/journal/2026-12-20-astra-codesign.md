@@ -919,3 +919,78 @@ matched all previous fields on all 431 blocks. All CRCs passed, all
 
 [Reproduction and block ledger](../../research/composition-probes/carried-facts/extension/README.md).
 The only new timing fixture uses synthetic bytes for the existing portable table routine.
+
+### C.16 — Rank the full set and the 24 less explored designs
+
+I kept the first 24 prices frozen and re-ran the planner on all 29
+with a matched control. The measured worker stack alone was **101.13
+ms**. With split-flatq the actual #3780 arm took **98.6141 / 99.2949
+ms**. This replaces the conditional baseline in C.8 without using any
+experimental gain. The [script](../../research/composition-probes/carried-facts/extension/ledger.py)
+verifies all earlier operation terms, wall deltas and translated
+predictions. The revised ranking still picks W1 and R1. The five
+additions are paper tests, counted after those two trials. No further
+decoder was built.
+
+For R4 I measured the original sliced update for every length 1–64 on
+CPU 2, using synthetic bytes and Rust 1.99.1. The median price for
+seven bytes was 27.14 ns locally versus 5.55 ns for eight, where the
+table path changes. Both eleven-round builds agreed on all 64 digests.
+Use the same L1 exchange rate as C.7. The 16,808 old updates cost
+0.158 core-ms. Keeping one new tail per successful pair, the extra
+vectors and decisions leaves 0.017 ms wall to win. Even eliminating
+all affected work would buy only 0.066 ms.
+
+The first position is rank among all 29. The second is rank within
+the focused 24. A dash retains a historical control for comparison.
+“New” means no matching producer and consumer found in the audited
+material. Free Δ is the modeled wall saving with a free replacement.
+The next column prices work actually removed and added in single-file
+core-ms. Both predicted walls use **10t_par_fused**, Wikidata ×4 in
+ms. Each STOP is the paper gate from C.8. The diagnostic decisions
+are recorded separately. See the [named charges and credits](../../research/composition-probes/carried-facts/extension/results/ledger.json).
+
+| All / 24 | Design | History | Count ×1 | Free Δ ms | Removed / added core-ms | Default ms | JCC32 ms | Paper decision and reason |
+|---:|---|---|---:|---:|---:|---:|---:|---|
+| 1 / 1 | **W1** Width queues | New | 842,369 slices | 2.2258 | 5.3504 / 3.4972 | 97.8432 | 98.6782 | STOP · Variable exits still cost 2.07 core-ms. First diagnostic. |
+| 2 / 2 | **R1** Clean interiors | Related | 1,658,882 groups | 4.1958 | 3.6310 / 1.9560 | 97.9173 | 98.5804 | STOP · Tickets and seams consume the saving. Second diagnostic. |
+| 3 / — | **I1** Tagged bottom | Repeat | 271,490 splits | 1.1804 | 1.7824 / 0.3121 | 98.0024 | 98.7256 | STOP · #3472 already did this. The two-ended walk costs only 1.98 ns per node. |
+| 4 / — | **R2** CRC prefix | Repeat | 11,825,152 bytes | 0.4673 | 1.1234 / 0.0187 | 98.1545 | 98.8354 | STOP · The 11.83 MB of reusable prefix is worth under 0.47 ms even free. |
+| 5 / 3 | **W2** Bottom-ordered stores | Related | 842,369 slices | 2.2258 | 5.3504 / 4.3647 | 98.2040 | 99.0478 | STOP · 3,478,547 padded rows, ordinal stores and reordering leave 0.42%. |
+| 6 / 4 | **S2** Guarded rounding | New | 2,987,967 moves saved | 2.0475 | 4.9218 / 4.8794 | 98.5965 | 99.1094 | STOP · The matched 0.127 ns gain per PB6 call barely covers the guard. |
+| 7 / 5 | **R4** Table tail carry | New | 8,404 pairs | 0.0657 | 0.1579 / 0.1171 | 98.5971 | 99.2744 | STOP · 4,223 extra vectors and 8,404 table updates remain after combining clean tails. |
+| 8 / 6 | **R3** Deferred reduction | New | 16,760 seams | 0.0271 | 0.0652 / 0.0503 | 98.6079 | 99.2887 | STOP · 16,760 adjacent clean calls have little reduction work to share. |
+| 9 / 7 | **H4** Last root reuse | New | 0 matches | 0.0000 | 0.0000 / 0.0003 | 98.6142 | 99.2951 | STOP · Zero full signatures match at either stride. |
+| 10 / 8 | **V5** Singleton windows | Related | 17,561 seeds | 0.0340 | 0.0231 / 0.0931 | 98.6432 | 99.3241 | STOP · 107,501 probes plus recovery. Overwriting every saved anchor from L3 would cost under 0.04 ms. |
+| 11 / 9 | **V3** Unit translation | Related | 3 pairs | <0.0001 | 0.0000 / 0.0847 | 98.6493 | 99.3302 | STOP · Only three pairs before anchors. The exact ceiling is 0.000002 ms. |
+| 12 / 10 | **I4** Biased splice tape | New | 3,066,782 tests | 0.2609 | 0.6272 / 0.7187 | 98.6522 | 99.3330 | STOP · One OR replaces the first comparison. New length arithmetic and seal decoding eat the second. |
+| 13 / — | **I2** Shared left extent | Related | 21,092 joins | 0.1211 | 0.0145 / 0.2527 | 98.7132 | 99.3940 | STOP · Only 2,331 tape tails, plus 18,761 adjacencies even counting all of both. |
+| 14 / 11 | **M2** Four swaps | New | 36,819 packets | 0.1433 | 0.3113 / 0.8168 | 98.8244 | 99.5106 | STOP · Even deleting four whole moves per packet buys only 0.14 ms. |
+| 15 / 12 | **P4** Thick checkpoints | New | 47,740 tests saved | 0.0725 | 0.0098 / 0.6070 | 98.8625 | 99.5434 | STOP · 755,015 captures buy 506 jumps. Even a miss per avoided test buys under 0.08 ms. |
+| 16 / 13 | **H3** Signed literals | New | 390,056 words | 0.1327 | 0.0798 / 0.7742 | 98.9030 | 99.5838 | STOP · The four removed logical operations per word cannot fund per-literal rebasing. |
+| 17 / 14 | **M1** Thin bitmap interior | New | 8,223,784 moves | 0.6996 | 0.4204 / 1.2691 | 98.9671 | 99.6531 | STOP · The saved branch is usually predictable. The mask costs 1.75 ns per tested word. |
+| 18 / 15 | **V4** ASCII pairs | Related | 9,602,844 pairs | 4.1546 | 9.9870 / 11.2542 | 99.1413 | 99.4602 | STOP · 0.632 ns per pair attempted plus stores and tag tests exceeds saved short copies. |
+| 19 / 16 | **V2** Epoch colouring | New | -6,148 misses saved | 0.0000 | 0.0000 / 2.3975 | 99.6115 | 100.2923 | STOP · 6,148 additional model misses before reindexing and 6,167 cuts. |
+| 20 / 17 | **S1** LONG bit | Related | 1,708,133 LONGs | 0.7276 | 0.0000 / 3.2132 | 99.9508 | 98.8605 | STOP · Default dispatch slowed. Aligned improves but cannot remove the short width loads. |
+| 21 / 18 | **H2** Certified near pair | Related | 1,710,112 pairs | 3.3277 | 3.9996 / 7.2798 | 99.9786 | 100.6630 | STOP · One lost prediction per tag costs 3.65 ns against one avoided 2.34 ns move. |
+| 22 / — | **I3** Double contact | Related | 816,102 contacts | 3.8295 | 4.8068 / 8.1076 | 99.9872 | 100.7103 | STOP · Ordinal recovery and byte search cost more than two saved terminal walks. |
+| 23 / 19 | **P2** Singleton tape | New | 10,851,747 units | 3.9230 | 9.4302 / 12.9255 | 100.0681 | 101.1697 | STOP · 0.444 ns of exception processing per thin record consumes the scalar-store saving. |
+| 24 / 20 | **H1** Crossover roots | New | 188,665 seams | 0.3356 | 0.5378 / 4.7835 | 100.3803 | 101.5642 | STOP · 6,688 new roots cost more than the last three symbols at every boundary. |
+| 25 / 21 | **W4** Implicit byte ramps | New | 2,235 rows | 0.0003 | 0.0007 / 4.4618 | 100.4699 | 101.1507 | STOP · 609 records qualify. Endpoint tracking still touches all 14.39M records. |
+| 26 / — | **P1** Producer rank | Repeat | 13,975,125 records | 2.0512 | 4.9307 / 9.8981 | 100.6805 | 101.5442 | STOP · Both the extra write and base-plus-offset calculation lost in both builds. |
+| 27 / 22 | **S3** Page output bound | New | 115,382 pages | 0.2896 | 0.6962 / 6.6798 | 101.1033 | 102.7604 | STOP · 26.57M shadow lookups to replace checks at 1.70M PB6 calls. |
+| 28 / 23 | **V1** Successor mailbox | New | 5,664,501 crossings | 8.9073 | 2.5049 / 11.8812 | 102.5146 | 103.9425 | STOP · The cold-to-L1 ceiling collapses at the actual mean hop price. Every high row probes. |
+| 29 / 24 | **P3** Bucket carries | New | 2,147,965 carries | 4.2258 | 0.3188 / 14.2890 | 104.4257 | 105.0935 | STOP · 2,688,990 wire slices replace 842,369. The additional cuts dominate. |
+
+Among the five additions, I4 has the highest ceiling but the extra
+address and length adjustments alone erase the saving. The exact
+ramp certificate W4 touches 23,623 thin records per eligible record.
+V5 still has to recover anchor IDs and pay for every probe. P4's upper
+bound grants a misprediction on every eliminated test. Even at that
+price the capture budget is only 0.231 ns per thick strip before
+unpacking. None of these can clear 1% under the stated assumptions.
+
+[Width-queue registration](https://github.com/lmmx/mibz2/pull/3791)
+passed recipe validation at the reviewed head. Merged as
+`4e1e2ec49645f03caed2fa40fa0208022902183a`. No prior queue
+row, activation tag or receipt for this recipe in the admission check.
