@@ -782,3 +782,26 @@ and copies 4.33 MB at seal. Those costs come inside the measured price,
 with no second traversal and no prediction of a microarchitectural
 cause. Overlap enabled in `plan.py`, zero penalty on induction alone.
 Next, charge the rule in all reachable contexts.
+
+## 30. A paid law through CRC
+
+`PaidPairs.lean` and the extended `FlatPairs.lean` check under Lean
+with warnings as errors. The blank-word scan carries the actual
+`Cost.ElimCost` trace, a label-to-handle map and a fresh pair table.
+`scan_ok` preserves the orders, widths, every branch and removed width,
+and the invariant that a positive handle names the correct entry.
+`seal_eq` relates cached dereference to the sibling observer and
+recovers the complete exchange. `order` permits the worker's two-ended
+visit. Hits charge occurrences, resolutions charge distinct handles.
+No content equality merges independently issued pairs.
+
+`paid` proves emitted + deferred = eager and total payload + deferred
+= eager + sealed. `same_base` proves the physically relevant eager
+denominator does not change with the cutoff. The parent still forwards
+empty operands, so this denominator can be smaller than the sibling
+specification's append volume. `Program.runWith` now accepts a checked
+inductor. `through_crc` plugs the scan and cached seal into the existing
+proof for every producer, consumer, target, input and routing choice.
+The wire receives the same state. The abstract cost counts logical
+touches. Measured kernels supply elapsed prices on the worker's thin
+arena. As in §1 the proof does not identify that arena with ofColumn.
