@@ -1,0 +1,33 @@
+id = "width-queue-transfer"
+title = "Test epoch-resolved width queues on the split worker"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = [
+  "Cargo.toml",
+  "src/open.rs",
+  "src/open/flatq.rs",
+  "src/open/flatq/width.rs",
+  "src/open/endpoint/out_scratch_flat.rs",
+  "research/width-queue-transfer/",
+  "bench/cooperative/bench-width-queue-i9.json",
+  ".just/width-queue.just",
+]
+mechanisms = ["epoch-resolved-width-queue-transfer"]
+needs_louis = ""
+question = """
+Can a producer issuing complete wire tickets in three width classes at seal reduce full-decode wall time without a second band stream? Port the W1 diagnostic from decoder-composition--carried-facts at 7a5a3e8e61c335c6d64d3b14e93b33e294c5fa12 to the opt-in worker combination in #3780 (6efb039ecb2ed8d5ecc57b51a078aac3f16a36de). Hold par-fused, worker-kernel-stack and split-flatq fixed. Use an isolated branch, feature off by default. No queue authority or adoption.
+"""
+why = """
+W1 placed first among 24 paid forecasts. The 0.805% predicted wall gain missed a 1% paper cutoff. A separately specified diagnostic observed 10.59% and 18.07% savings over assignment, sealing and wiring. Held-out local worker savings were 3.23% and 0.56% with both orders positive, but just 8/15 aligned wins. Test physical transfer at the original split control with no credit for unrelated changes.
+"""
+stop_test = """
+Require full-file exactness, error and fallback parity, the fence and fill proofs and independent B5 scrutiny before the physical comparison. Refuse on any contract failure. Freeze a Rust 1.99.1 default and jcc32 comparison of full Wikidata x4 at 10T. Retain only if default paired median wall ratio is at most 0.99 and aligned below 1. Report CPU and peak memory. The comparative-development registration for the originating investigation is capped at 1200 physical seconds and subject to every review and queue gate.
+"""
+done_when = """
+Record the gated source, safety checks, exact comparative pins and physical verdict or specific obstruction. Return the evidence to decoder-composition--carried-facts. Preserve negative results.
+"""
+premises = ["frontier/CAPABILITIES.md", "frontier/OPERATIONS.md", "bench/cooperative/LIFECYCLE.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/tree/7a5a3e8e61c335c6d64d3b14e93b33e294c5fa12/research/composition-probes/carried-facts"]
