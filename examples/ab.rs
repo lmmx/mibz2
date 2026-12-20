@@ -7351,7 +7351,31 @@ mod tests {
             assert_eq!(k, if t == "3" { "sample" } else { "window" }, "{text}");
         }
         assert!(text.contains("\"settle_s\":0.1"), "{text}");
-        assert!(took < 2.0 + 8.0 * 0.3 + 4.0 * 0.1 + 1.5, "{took} s");
+        // The bound excludes the time each gate spent waiting for other processes to go
+        // quiet (each row's waited_s, which leaves out the sampling itself, rounded to the
+        // second, so half a second of slack per row): on a busy test runner that wait can
+        // be tens of seconds, and it is not what this test is about. A settle of 0 that
+        // still sampled 2 s before every run would add 14 s, far beyond the slack.
+        let waited: f64 = text
+            .lines()
+            .map(|l| {
+                l.split("\"waited_s\":")
+                    .nth(1)
+                    .unwrap()
+                    .split(',')
+                    .next()
+                    .unwrap()
+                    .parse::<f64>()
+                    .unwrap()
+            })
+            .sum();
+        let rows = text.lines().count() as f64;
+        assert_eq!(rows, 8.0, "{text}");
+        let slack = 0.5 * rows;
+        assert!(
+            took - waited < 2.0 + 8.0 * 0.3 + 4.0 * 0.1 + 1.5 + slack,
+            "{took} s, {waited} s of it waiting for other processes"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
