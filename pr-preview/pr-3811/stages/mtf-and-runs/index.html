@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=59ff5f38fa48">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b6db96813554">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=59ff5f38fa48">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5249,18 +5249,18 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L920"><code>runs::front_compact</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L920">src/runs.rs:920</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L925"><code>runs::front_compact</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L925">src/runs.rs:925</a></td>
 <td>Dispatches compact 1-byte symbol streams directly to run records <code>(byte, run_len)</code> plus symbol counts.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116"><code>runs::front_avx2_u8</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1116">src/runs.rs:1116</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1121"><code>runs::front_avx2_u8</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L1121">src/runs.rs:1121</a></td>
 <td>AVX2 hot loop: 2-register 32-byte MTF front, <code>RUNA</code>/<code>RUNB</code> decoding via 64-bit masks, and run-record emission.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993"><code>runs::front_scalar_compact_with_syms</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L993">src/runs.rs:993</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L998"><code>runs::front_scalar_compact_with_syms</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/runs.rs#L998">src/runs.rs:998</a></td>
 <td>Portable scalar twin for non-AVX2/NEON hosts and Miri verification.</td>
 </tr>
 <tr>
@@ -5402,7 +5402,7 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 <h2 id="permutation-atlas-role">Permutation atlas role<a class="headerlink" href="#permutation-atlas-role" title="Permanent link">&para;</a></h2>
 <p><strong>Atlas role: Minor (outside the main BWT permutation atlas).</strong> Move-to-front maintains a small 256-entry permutation updated at every non-zero symbol by rotating a prefix <code>[0..s]</code> right by one position. Unlike the BWT's <span class="arithmatex">\(n\)</span>-element permutation downstream, this list fits in two vector registers for 98.5% of moves, and an earlier attempt to replace it with a dense-rank representation was tried and killed.</p>
 <h2 id="levers-tried">Levers tried<a class="headerlink" href="#levers-tried" title="Permanent link">&para;</a></h2>
-<p>Direct run-record emission and the two-register <code>vpshufb</code> front are kept. Ten exact variants across eight mechanisms in the 19 December hot-loop screen—covering base-plus-displacement loads, <code>cold_path()</code> hints, three-shuffle updates, deferred count summation, and tile-expanded literal walks—produced zero keepers on the VM, leaving only two Skylake-specific microarchitectural leads (<code>V3b</code> three-shuffle update and a <code>tzcnt</code> false-dependency breaker) untested on the i9 itself.</p>
+<p>Direct run-record emission and the two-register <code>vpshufb</code> front are kept. Ten exact variants across eight mechanisms in the 19 December hot-loop screen—covering base-plus-displacement loads, <code>cold_path()</code> hints, three-shuffle updates, deferred count summation, and tile-expanded literal walks—produced zero keepers on the VM, leaving only two Skylake-specific microarchitectural leads (<code>V3b</code> three-shuffle update and a <code>tzcnt</code> false-dependency breaker) untested on the i9 itself. Across all 452 blocks in the six-corpus census, no cheap pre-MTF predictor cleanly separates Open from non-Open blocks without sacrificing recall or relying on a fragile boundary (<code>rle2_exact</code> reaches 0 FP/0 FN at 316.6 ms ×4 CPU, while <code>sym_open_hmin_16384</code> clears <code>runs</code> only 3.8% above its 15,785-symbol count and still hits <code>text#7</code>), so applying <code>retained-ranks</code> after <code>OpenCells::cap</code> on the merged worker stack achieves exact admission (0 FP, 0 FN, 0 pre-MTF cost).</p>
 <!-- stages:begin mtf-and-runs-levers-table -->
 <table>
 <thead>
@@ -5470,6 +5470,13 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 <td>M1 uses the RUNA and RUNB pattern to omit thick checks. M2 cancels four identical swaps and combines histogram updates.</td>
 <td>The mask costs 1.75 ns per word. Even deleting all four moves on 36,819 packets would save only 0.143 ms on Wikidata ×4.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
+<tr>
+<td>Pre-MTF Open predictors vs post-<code>OpenCells::cap</code> admission</td>
+<td><strong>Kept</strong></td>
+<td>Evaluated 9 intrinsic pre-MTF predictors across all 452 blocks (6 corpora) against running <code>retained-ranks</code> after <code>OpenCells::cap</code> on the merged worker stack without <code>split-flatq</code>.</td>
+<td><code>rle2_exact</code>: 0 FP/0 FN but 316.6 ms ×4 CPU; <code>sym_open_hmin_16384</code>: 0 WD/runs/pattern FP but only 3.8% above <code>runs#0</code> (<code>huff_syms=15,785</code>) and still FP on <code>text#7</code>. Post-<code>OpenCells::cap</code> admission: 0 FP, 0 FN, 0 pre-MTF cost.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/cost-map/results/open-predictor-eval.json">open-predictor-eval.json</a></td>
 </tr>
 </tbody>
 </table>
@@ -5643,23 +5650,23 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/bench.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/couriers.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/blog.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/announce.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/frontier.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/observatory.js?v=59ff5f38fa48"></script>
       
-        <script src="../../assets/javascripts/health.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/health.js?v=59ff5f38fa48"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b6db96813554"></script>
+        <script src="../../assets/javascripts/katex.js?v=59ff5f38fa48"></script>
       
     
   </body>
