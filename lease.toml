@@ -11,4 +11,4 @@ question = "Which transfers, RAM operations and workspace are needed for stable 
 draws_on = ["research/explorations/decoder-floor@53527a678d917fbe8f0c9ad1a4aeae58018c46bc", "research/cost-map@53527a678d917fbe8f0c9ad1a4aeae58018c46bc", "7271eb73d0847b17bae19adabd93345d6aa18ff1:research/explorations/decoder-counterexample-search"]
 checkpoint = "bounded-inversion"
 base = "53527a678d917fbe8f0c9ad1a4aeae58018c46bc"
-released = false
+released = true
