@@ -89,3 +89,21 @@ abstract prefix-width subtraction. No inferred reduction in steps.
   These price loss controls, not candidate admissions.
 
 Exact pins and all six corpus replays are in calibration.json.
+
+## 4. Search
+
+The finite ground term algebra has four front/arena compositions and three
+readout compositions. Lean specializes contextual equalities before search.
+Twenty bidirectional edges saturate to twelve whole terms. Both exported
+edges and block correctness depend only on propext, Classical.choice and
+Quot.sound. Capped packets now have an explicit chunk count and inverse.
+A previously hidden crossover applies arena_eq at ordinary Pass 1, where
+src/open.rs First::piece already sees m and thin[a]. This skips the absolute
+index while retaining CAP and OutQ. It has no split finishing pass to remove.
+
+The additive minimum is rank/inline. Repricing all members with plan.py
+restores rank/tile to first. On the #3786 default feature parent the new
+capRank/tile is projected at 96.067 ms versus 94.494. On its direct
+non-split #3800 parent it is 99.736 versus 102.4245, short of 99.352 even
+granting the entire index and build transfer with no added cost. No gate
+crossing. Ground trace, forecast and evidence limitations to follow.

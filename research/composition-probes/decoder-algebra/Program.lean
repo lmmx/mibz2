@@ -2,7 +2,7 @@ import Laws
 namespace Decoder
 open LeanBwt RankGaps
 inductive Producer where
-  | capped | split16 | ranks
+  | capped | split16 | ranks | cappedRanks
   deriving Repr, DecidableEq
 inductive Consumer where
   | buffered | fused | streamed
@@ -13,24 +13,55 @@ inductive Consumer where
 -- for the semantic bridge. No claim that the Rust arena implements ofColumn.
 abbrev Handoff := List Piece × Arena
 
+-- One packet per maximal run. The partition into packets is a ghost
+-- boundary (CAP continuations are adjacent). A final full packet has
+-- width 127, not an extra zero record.
+def chunks (w : ℕ) : List ℕ :=
+  List.replicate (w / 127) 127 ++ (if w % 127 = 0 then [] else [w % 127])
+
+theorem chunk_length (w : ℕ) : (chunks w).length = (w+126)/127 := by
+  unfold chunks
+  split <;> simp <;> omega
+
+theorem chunk_sum (w : ℕ) : (chunks w).sum = w := by
+  unfold chunks
+  split <;> simp [List.sum_replicate] <;> omega
+
+def packet (r : Run) := (r.1, chunks r.2)
+def mergePacket (r : ℕ × List ℕ) : Run := (r.1, r.2.sum)
+theorem packets (rs : List Run) : (rs.map packet).map mergePacket = rs := by
+  induction rs with
+  | nil => rfl
+  | cons r rs ih => simp only [List.map_cons, ih]; simp [mergePacket, packet, chunk_sum]
+
+def prepare (d : Producer) (b : Block) : Except Error (List Piece) :=
+  match d with
+  | .capped | .cappedRanks => (mtf b).map fun rs =>
+      split 16 b.primary 0 ((rs.map packet).map mergePacket)
+  | _ => if b.alphabet.isEmpty then .error .symbol
+         else direct b {table := b.alphabet} b.symbols
+
 def pass (d : Producer) (b : Block) : Except Error Handoff :=
-  let ps := match d with
-    | .capped => (mtf b).map (split 16 b.primary 0)
-    | _ => if b.alphabet.isEmpty then .error .symbol
-           else direct b {table := b.alphabet} b.symbols
-  ps.map fun xs => (xs, arena (d == .ranks) xs)
+  (prepare d b).map fun xs => (xs, arena (d == .ranks || d == .cappedRanks) xs)
+
+theorem prepare_eq (d : Producer) (b : Block) :
+    prepare d b = (mtf b).map (split 16 b.primary 0) := by
+  cases d <;> simp only [prepare, packets, mtf, splitMTF]
+  all_goals split <;> rfl
 
 theorem pass_eq (d : Producer) (b : Block) : pass d b = pass .capped b := by
-  cases d <;> simp only [pass, mtf, splitMTF]
-  all_goals split <;> try rfl
-  cases front b {table := b.alphabet} b.symbols with
-    | error => rfl
-    | ok rs => simp [Except.map, show (Producer.capped == Producer.ranks) = false by rfl, arena_eq]
+  simp only [pass, prepare_eq]
+  have a (u : Bool) (xs : List Piece) : arena u xs = arena true xs := by
+    cases u
+    · exact arena_eq _
+    · rfl
+  exact congrArg (fun f => Except.map f ((mtf b).map (split 16 b.primary 0)))
+    (funext fun xs => Prod.ext rfl ((a _ xs).trans (a _ xs).symm))
 
 theorem abstract_pass (d : Producer) (b : Block) :
     (pass d b).map (fun z => unpack z.1) = (mtf b).map expand := by
   rw [pass_eq]
-  unfold pass
+  simp only [pass, prepare_eq]
   cases mtf b with
   | error => rfl
   | ok rs => exact congrArg Except.ok (unpack_split ..)
@@ -128,12 +159,16 @@ structure Traffic where
   deriving DecidableEq, Repr
 
 def traffic (w : Work) (d : Producer) (c : Consumer) : Traffic :=
-  ⟨w.steps, w.tour, w.spelled, if d == .capped then w.cap127 else 0,
-   if d == .ranks then 0 else 2*w.strips,
+  ⟨w.steps, w.tour, w.spelled, if d == .capped || d == .cappedRanks then w.cap127 else 0,
+   (match d with | .capped => w.strips | .split16 => 2*w.strips | _ => 0),
    if c == .streamed then 0 else w.tour, if c == .buffered then w.spelled else 0⟩
 
 theorem cost_split (w : Work) (c : Consumer) :
-    traffic w .capped c = {traffic w .split16 c with cappedRecords := w.cap127} := rfl
+    traffic w .capped c = {traffic w .split16 c with cappedRecords := w.cap127, stripPasses := w.strips} := rfl
+theorem cost_cappedRank (w : Work) (c : Consumer) :
+    traffic w .capped c = {traffic w .cappedRanks c with stripPasses := w.strips} := rfl
+theorem cost_splitAfterRank (w : Work) (c : Consumer) :
+    traffic w .cappedRanks c = {traffic w .ranks c with cappedRecords := w.cap127} := rfl
 theorem cost_rank (w : Work) (c : Consumer) :
     traffic w .split16 c = {traffic w .ranks c with stripPasses := 2*w.strips} := rfl
 theorem cost_fused (w : Work) (d : Producer) :
