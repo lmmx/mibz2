@@ -236,3 +236,27 @@ reconciles the R1 grants and the groups actually visited by the vector
 loop. [The break-even calculation](margins/residuals.py) applies the
 unchanged unit prices to those counts and to W1's paired i9 result. It
 does not refit prices or alter the original gate.
+
+## Replay from the saved counts and timing samples
+
+From the repository root on this revision, with Python 3.12+ and Git,
+the following command verifies the full ranking, plot, local scores,
+sensitivity calculations and both i9 decisions. It uses a temporary
+directory and takes no samples.
+
+```sh
+python3 -B research/composition-probes/carried-facts/replay.py --evidence
+```
+
+Use a full clone with the history of `research/permutation-streams`
+for the original stop register and the `evidence`, `research/retained-rank-i9`
+and `research/width-queue-i9` branches for archive verification. On a
+single-branch clone with the same remote, the necessary commits can be
+fetched with `git fetch origin research/permutation-streams evidence research/retained-rank-i9 research/width-queue-i9`.
+The script checks the registration and verifier sources at the exact
+pins. It reads the archived toolchain and compares the partial batch
+with its copy in the final bundle. It never substitutes the control of
+one run for the other. Omitting `--evidence` leaves the physical results
+as saved inputs and needs only the original stop register in addition
+to this checkout. Regenerating the count tables from the corpus is a
+separate operation described above.

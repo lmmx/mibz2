@@ -1231,3 +1231,23 @@ ties each of the 25 groups of earlier limits to a pairing with no
 matching precedent found. Its check covers every historical register
 line once and every one of the 17 operations at least once. This is
 a map of prompts and tests. A search can miss a precedent.
+
+### C.20 — Reproduction from a fresh checkout
+
+At `7f8e9f97fee22da19f19c46494af6ce005bbcb27` a clean checkout rebuilt
+the Lean library and regenerated the three count tables without a byte
+changing. Rust 1.99.1 and the Lean functions agreed on 646,177 integer
+fields across 33,640 events in the three small checks. The full build
+covered 1,395 project declarations without a dependency on `sorryAx`.
+The original training inputs reproduced the unit prices, both sets of
+forecasts, the extra wiring scenarios, both local scores and the final
+coverage calculations. No clock was sampled again for a decision.
+
+The [replay command](../../research/composition-probes/carried-facts/README.md#replay-from-the-saved-counts-and-timing-samples)
+also checks both archive digests per experiment, agreement of the
+first batch with its copy in the final archive and the exact registered
+scorers. Across 128 physical observations the within-build medians
+reproduced the two original decisions. Omitting one default pair at
+a time for sensitivity gives 0.962870–0.962888 for A1 and
+1.002692–1.003161 for W1. All observations remain in each decision.
+No production or release setting changed.
