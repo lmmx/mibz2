@@ -1,0 +1,33 @@
+=== B1: HUFFMAN -> MTF (233 Open / 431 all) ===
+huff_syms_all=24979299 huff_syms_open=24971004
+runa_runb_syms_open=9829169 (39.36% of open huff_syms)
+in_use_total=20533 used_syms=20533 unused_tail_entries=0 (0.00%)
+
+=== B2: MTF -> PASS 1 (233 Open) ===
+open_n=209697662 open_multi_cyc=0 maximal_runs=15141602 w127_extra_recs=1179332 total_run_recs=16320934
+thin_runs=14386587 thick_runs=755015 strips_after_origptr_split=755021
+
+=== B3: PASS 1 -> INDUCTION (+ WIRING) (233 Open) ===
+m=26567581 thin_runs=14386587 thin_w1_rows=10851740 (40.85% of m) thin_ramp_steps=12180987 (45.85% of m)
+d_gap_slots=755254 d_gaps_nz=544612 (27.89% zero) i_gap_slots=755254 i_gaps_nz=503341 (33.35% zero)
+thin_bytes_vs_ind_gap_info: thin_runs=14386587 (28773174B as 2B recs) vs gap_entries=1047953 (zero-included slots=1510508)
+
+=== B4: INDUCTION -> WIRING (233 Open) ===
+steps=2668970 (sc=0 bw=632144 tw=1049954 eq=986872)
+tape_puts=2221584 tape_put_bytes=35940635 puts_nonlit=1924181 put_bytes_nonlit=35643232
+surv_word_bytes=11244463 surv_long_bytes=10137587 dead_tape_pct_all=68.71% dead_tape_pct_long_vs_put=71.56%
+raw_bands=816102 aux_merged_bands=584712 (aux_mergeable=231390 = 28.35%) true_merged_bands=593656 (true_mergeable=222446 = 27.26%)
+distinct_nonlit_words=135211 (raw_nonlit_bands=368716 dedup_ratio=2.73x)
+lit_bands=447386 (54.82% of bands) lit_rows=21672913 (81.58% of m) inl_rows=3186535 (11.99%) long_rows=1708133 (6.43%)
+
+=== B5: WIRING -> CHASE (233 Open) ===
+m=26567581 links_bytes_4m=106270324 lit_rows_f_kept=21672913 (81.58% of m) two_step_indep_lit=7122743 (26.81% of m)
+
+=== B6: CHASE -> SPELLING (233 Open) ===
+tour_codes_m=26567581 tour_code_bytes_2m=53135162 spelled_n=209697662 lit1_codes=21672913 (81.58% of codes, 2B->1B)
+
+=== B7: SPELLING -> SETTLE (233 Open) ===
+pre_rle1_n=209697662 out_bytes=209691304 rle1_runs=12026 non_canon_quartets=0 tiles_8k=25630 clean_tiles_8k=22090 (86.19%)
+
+=== B8: NON-OPEN ROUTE (198 blocks) ===
+non_open_blocks=198 n=8895 out_bytes=8892 (0.00424% of total) max_runs=6484 multi_cyc=0 unreach_rows=0 tvec_bytes_4n=35580

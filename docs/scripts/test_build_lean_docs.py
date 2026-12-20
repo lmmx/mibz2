@@ -23,8 +23,10 @@ class BuildLeanDocsTests(unittest.TestCase):
         tag = bld.read_toolchain_tag()
         self.assertTrue(tag.startswith("v4."), tag)
         modules = dict(bld.discover_lean_modules())
+        lean_root = ROOT / "research/lean-bwt"
         expected = {"LeanBwt"} | {
-            f"LeanBwt.{p.stem}" for p in (ROOT / "research/lean-bwt/LeanBwt").glob("*.lean")
+            ".".join(p.relative_to(lean_root).with_suffix("").parts)
+            for p in (lean_root / "LeanBwt").rglob("*.lean")
         }
         self.assertEqual(set(modules), expected)
         for mod in (
@@ -159,7 +161,9 @@ class BuildLeanDocsTests(unittest.TestCase):
                 ids = anchors_by_file.get(rel_html, set())
                 body = "".join(f'<div id="{name}"></div>' for name in sorted(ids))
                 body += f'<a href="{bld.MATHLIB_DOCS_BASE}/Init/Prelude.html#Nat">Nat</a>'
-                (out_dir / rel_html).write_text(body, encoding="utf-8")
+                target = out_dir / rel_html
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(body, encoding="utf-8")
 
             self.assertEqual(bld.verify_lean_docs(out_dir, modules), [])
 

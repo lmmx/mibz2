@@ -4,21 +4,9 @@ kind = "ops"
 zone = "striated"
 needs = ["shell"]
 priority = 1      # on release-0-5-34's critical path: Deploy Release's `bump` waits on it
-status = "blocked"
+status = "done"
 owned_paths = []
 mechanisms = ["release-0534-version"]
-needs_louis = """
-Version for the release at candidate_pin 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b: 0.5.34 (Deploy Release bump=patch) or 0.6.0 (bump=minor)? It adds public API against v0.5.33 (git diff v0.5.33 7adb4a0d -- src Cargo.toml), all additive; nothing public is removed or changed:
-
-1. mibz2::BlockGuard (also mibz2::parallel::BlockGuard), a lent decoded block that derefs to [u8] and returns its buffer to the decoder on drop, and StreamDecoder::next_block(&self) -> Result<Option<BlockGuard<'_>>, Error> (#3711; the API shape you approved on 18 December).
-2. Kernels::neon() and Kernels::pmull(), the aarch64 kernels' getters (#3397).
-3. New Cargo features: par-fused (now in default, beside out-scratch-flat; the in-memory reader's fused route, #3762/#3801), and the opt-in research features split-flatq, elim-v6b (a no-op compatibility alias), spell-inline-long, spell-literal-prefix, wire-branchless, chase-wide-const-bits and worker-kernel-stack (#3778, #3772, #3781).
-Semver-exempt: the #[doc(hidden)] parallel::Machine lost service_target() and pinned_i9() and gained of(), pinned() and cores() (#3714). The Python package's API is unchanged.
-
-The Cargo 0.x consequence: Cargo treats the leftmost non-zero component as the major version, so for a 0.y.z crate y is breaking and z is compatible. A dependency written mibz2 = "0.5" (that is ^0.5, >=0.5.0, <0.6.0) picks up 0.5.34 on the next cargo update. Additive API is a "minor" change in the Cargo SemVer guide, and in 0.y.z that is a z bump, so 0.5.34 is a correct version for this release. 0.6.0 would be semver-incompatible by declaration even though nothing breaks: no existing "0.5" requirement would ever resolve to it, so no current user gets the default-path speedups (par_fused in-memory, V6b, dispatch) without editing their Cargo.toml, and a graph holding both 0.5 and 0.6 builds two copies whose types (BzReader, StreamDecoder, Error) do not unify. 0.6.0 is the right choice only if you want to mark a new API era or plan breaking changes to follow before 0.7 anyway. The PyPI version follows the same number.
-
-Recommendation: 0.5.34 (bump=patch). Everything is additive, and the patch bump delivers the gains to every "0.5" user. Release preparation and both physical gates proceed meanwhile; only Deploy Release waits for this answer.
-"""
 question = "Owner decision only: the release's version bump. No agent work beyond recording the answer verbatim in docs/journal/decisions.md and passing it to release-0-5-34's Deploy Release."
 why = "Owner direction, 20 December 2026 (docs/journal/decisions.md), point 2: if 0.5.34 adds any public API, list it and put the choice between 0.5.34 and 0.6.0 in needs_louis, stating the Cargo 0.x semver consequence."
 stop_test = "The owner answers; the answer is recorded verbatim and this card closes."
