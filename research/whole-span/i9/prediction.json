@@ -1,0 +1,35 @@
+{
+  "recipe": "bench-split-flatq-i9",
+  "feature": "split-flatq",
+  "baseline_features": "par-fused",
+  "candidate_features": "par-fused,split-flatq",
+  "base_commit": "69fa10364103ddb4a9570447a86000bb0a31355d",
+  "corpus": "wikidata_x4",
+  "out_bytes_x4": 838800784,
+  "baseline_10t_par_fused_measured_wall_ms": 109.081,
+  "baseline_10t_par_fused_measured_gb_s": 7.690,
+  "predicted_10t_par_fused_split_flatq": {
+    "conservative_vm_scaled_wall_ms": 102.99,
+    "conservative_vm_scaled_gb_s": 8.14,
+    "conservative_ratio": 0.9442,
+    "with_i9_l2_residency_bonus_wall_ms_range": [100.5, 102.5],
+    "with_i9_l2_residency_bonus_gb_s_range": [8.18, 8.35],
+    "queue_footprint_outq16_mean_kib": 346.0,
+    "queue_footprint_flatq16_mean_kib": 230.7,
+    "blocks_fitting_256kib_l2_outq16": "1/233",
+    "blocks_fitting_256kib_l2_flatq16": "185/233",
+    "span_delta_x4_cpu_ms": -60.38,
+    "stage_deltas_x4_cpu_ms": {
+      "mtf_rle2": 18.88,
+      "pass1": -72.28,
+      "wiring": -6.99
+    }
+  },
+  "frozen_decision_rule": {
+    "confirm_max_gmean_ratio_10t_both_builds": 0.965,
+    "confirm_max_ci95_hi_10t_both_builds": 0.985,
+    "guard_max_regression_ratio": 1.03,
+    "rss_max_ratio": 1.05,
+    "stop_min_gmean_ratio_either_build": 0.985
+  }
+}

@@ -1,0 +1,36 @@
+
+=== 1. EXACTNESS VERIFICATION (1T + 4T vs mibz2::decode) ===
+  [cand_default] wikidata  : OK corpora/wikidata.bz2 bytes=209700196 fnv64=0x7e03818a3b10adaa
+  [cand_default] text      : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 bytes=7937675 fnv64=0x33ac74a676e28dff
+  [cand_default] runs      : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2 bytes=2500444 fnv64=0x4d641737bfaa9f50
+  [cand_default] pattern   : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2 bytes=4900000 fnv64=0x0fe6d4ffb1baa405
+  [cand_default] onebyte   : OK research/composition-probes/middle-workers-open/onebyte.bz2 bytes=5000000 fnv64=0xa502d677ee4dc2e5
+  [cand_default] random    : OK research/pooled-division/corpora/random.bz2 bytes=2000000 fnv64=0x3e78bb7f9fbf943c
+  [cand_default] records   : OK research/pooled-division/corpora/records.bz2 bytes=2400000 fnv64=0xb340f4a2e3237f50
+  [cand_jcc32] wikidata  : OK corpora/wikidata.bz2 bytes=209700196 fnv64=0x7e03818a3b10adaa
+  [cand_jcc32] text      : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 bytes=7937675 fnv64=0x33ac74a676e28dff
+  [cand_jcc32] runs      : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2 bytes=2500444 fnv64=0x4d641737bfaa9f50
+  [cand_jcc32] pattern   : OK research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2 bytes=4900000 fnv64=0x0fe6d4ffb1baa405
+  [cand_jcc32] onebyte   : OK research/composition-probes/middle-workers-open/onebyte.bz2 bytes=5000000 fnv64=0xa502d677ee4dc2e5
+  [cand_jcc32] random    : OK research/pooled-division/corpora/random.bz2 bytes=2000000 fnv64=0x3e78bb7f9fbf943c
+  [cand_jcc32] records   : OK research/pooled-division/corpora/records.bz2 bytes=2400000 fnv64=0xb340f4a2e3237f50
+
+=== 2. MALFORMED PARITY VERIFICATION ===
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/control_run3_bad_crc.bz2 err=BlockCrc { stored: 3735928559, computed: 2492893739 }
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/direct_run30.bz2 err=RunTooLong
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/direct_run70.bz2 err=RunTooLong
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/run30_cross_word.bz2 err=RunTooLong
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/run30_in_word.bz2 err=RunTooLong
+  ERR_MATCH research/composition-probes/fused-adaptive-open-stack/data/malformed/run30_lead.bz2 err=RunTooLong
+
+=== 3. INTERLEAVED PAIRED A/B TIMING (10 rotated rounds) ===
+  [default] wikidata_1t : base= 455.67 ms | cand= 448.33 ms | ratio=0.9796x [0.9540, 1.0060] (-2.04%) wins=7/10
+  [default] wikidata_4t : base= 129.33 ms | cand= 125.31 ms | ratio=1.0080x [0.9497, 1.0700] (+0.80%) wins=5/10
+  [default] text_4t     : base=  23.81 ms | cand=  23.60 ms | ratio=0.9890x [0.8865, 1.1034] (-1.10%) wins=6/10
+  [default] runs_4t     : base=   1.80 ms | cand=   1.82 ms | ratio=1.0591x [0.7454, 1.5048] (+5.91%) wins=3/10
+  [jcc32  ] wikidata_1t : base= 415.98 ms | cand= 394.66 ms | ratio=0.9548x [0.9373, 0.9727] (-4.52%) wins=9/10
+  [jcc32  ] wikidata_4t : base= 117.46 ms | cand= 111.33 ms | ratio=0.9595x [0.9321, 0.9876] (-4.05%) wins=9/10
+  [jcc32  ] text_4t     : base=  23.05 ms | cand=  23.60 ms | ratio=1.0269x [0.9707, 1.0863] (+2.69%) wins=5/10
+  [jcc32  ] runs_4t     : base=   1.74 ms | cand=   1.82 ms | ratio=1.0368x [0.8826, 1.2179] (+3.68%) wins=5/10
+
+Wrote research/whole-span/results/e2e-split-flatq-vm.json
