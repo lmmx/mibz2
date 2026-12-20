@@ -146,6 +146,72 @@ class RenderStagesTests(unittest.TestCase):
         rs.verify_source_lines(bad_meta, errors)
         self.assertTrue(any("Lean namespace mismatch" in e for e in errors), errors)
 
+    def test_rust_shifted_line_passes_and_resolves(self) -> None:
+        """Shifting a Rust function's line number does not fail check; write mode resolves it."""
+        meta = json.loads((rs.RESULTS_DIR / "stage-pages-data.json").read_text())
+        # Shift a real Rust function's recorded line far away from its actual line.
+        shifted_meta = json.loads(json.dumps(meta))
+        target_fn = next(
+            fn
+            for st in shifted_meta["stages"]
+            if st["id"] == "pass-1"
+            for fn in st["rust_functions"]
+            if fn["name"] == "OutQMeta::push_slow"
+        )
+        actual_line = target_fn["line"]
+        target_fn["line"] = 1  # stale line number
+
+        errors: list[str] = []
+        resolved = rs.verify_source_lines(shifted_meta, errors)
+        self.assertEqual(errors, [], f"shifted Rust line should not fail: {errors}")
+        self.assertEqual(resolved[(target_fn["file"], target_fn["name"])], actual_line)
+
+        # Write mode regenerates the metadata line and the rendered Rust table link.
+        blocks, write_errors = rs.build_blocks(resolve_rust_lines=True, meta=shifted_meta)
+        self.assertEqual(write_errors, [])
+        self.assertEqual(target_fn["line"], actual_line)
+        self.assertIn(f"src/open/outq.rs#L{actual_line}", blocks["pass-1-rust-table"])
+
+    def test_rust_missing_function_fails(self) -> None:
+        """A disappeared or renamed Rust function still fails source verification."""
+        bad_meta = {
+            "stages": [
+                {
+                    "id": "pass-1",
+                    "lean_symbols": [],
+                    "rust_functions": [
+                        {
+                            "name": "OutQMeta::does_not_exist_anymore",
+                            "file": "src/open/outq.rs",
+                            "line": 1,
+                            "role": "deleted function",
+                        }
+                    ],
+                }
+            ]
+        }
+        errors: list[str] = []
+        rs.verify_source_lines(bad_meta, errors)
+        self.assertTrue(
+            any("OutQMeta::does_not_exist_anymore" in e for e in errors),
+            errors,
+        )
+
+    def test_resolve_rust_function_line_impl_disambiguation(self) -> None:
+        """Duplicate method names across impl blocks resolve to the matching impl."""
+        sample = [
+            "impl First {",
+            "    fn push_slow(&self) {}",
+            "}",
+            "impl<'a, const C: usize> Second<'a, C> {",
+            "    pub(super) fn push_slow(&mut self) {}",
+            "}",
+            "/* fn push_slow() {} */",
+        ]
+        self.assertEqual(rs.resolve_rust_function_line(sample, "First::push_slow"), 2)
+        self.assertEqual(rs.resolve_rust_function_line(sample, "Second::push_slow"), 5)
+        self.assertIsNone(rs.resolve_rust_function_line(sample, "Second::vanished"))
+
 
 if __name__ == "__main__":
     unittest.main()
