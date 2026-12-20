@@ -435,3 +435,19 @@ Eleven wide pairs, --profile, logical core 2. Report the full charged
 median of paired ratios and the hypothetical ratio with the measured
 join interval removed. The latter is diagnostic, never an extraction.
 This ends the scored local kernel budget.
+
+### 17. Profile readback
+
+All 11 F3 pairs retained, including round 6 at 2.127×. Parent and lane
+arm medians 123.704 and 161.902 ms per x1 sweep. Median paired ratio
+1.299864 (0/11 wins), paid transfer 106.326 ms. The interval around
+summary construction totals 27.114 ms at the median, the complete
+ordered join 17.496 ms. These include timer overhead and do not imply
+independent counterfactual savings. Removing each pair's entire join
+time arithmetically leaves median ratio 1.165096, 101.008 ms. Even
+that hypothetical path loses every pair. Removing summary time too
+leaves 0.952494, still above 0.914052. The batching, lane-local
+spelling, bounds checks, storage and lane management already consume
+too much of this budget. Neither scratch pooling nor a free CRC
+combiner would suffice. This is a diagnosis of the measured schedule,
+not a universal time lower bound for the transfer law.
