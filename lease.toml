@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Price mathematical bridges (nested referenced first-return, kitchen-sink, species/synthesis, and new frameworks) in LeanBwt + cost-map/plan.py toward 83.88 ms (10 GB/s) on Wikidata x4 i9-10900K"
 checkpoint = "research/mathematical-sourcing-2026-12-20"
 base = "656586c0f8883465440498922759c5c4e96801dc"
-released = false
+released = true
