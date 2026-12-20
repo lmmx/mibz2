@@ -65,8 +65,8 @@ if [ ! -f "$CORPUS" ] || [ "$(sha256sum < "$CORPUS" | cut -d' ' -f1)" != "$CORPU
   if ! ls "$wdir"/*.bin >/dev/null 2>&1; then
     git fetch -q origin bench-data:refs/remotes/origin/bench-data && git archive origin/bench-data "$wdir" | tar -x || true
   fi
-  cargo build -q --release --example windows && mkdir -p "$ROOT/corpora" \
-    && python3 bench/wikidata.py build bench/wikidata.json "$wdir" target/release/examples/windows "$CORPUS" \
+  CARGO_TARGET_DIR="$B/windows-target" cargo build -q --release --locked --example windows && mkdir -p "$ROOT/corpora" \
+    && python3 bench/wikidata.py build bench/wikidata.json "$wdir" "$B/windows-target/release/examples/windows" "$CORPUS" \
     > "$O/corpus-build.txt" 2>&1 || true
 fi
 [ "$(sha256sum < "$CORPUS" | cut -d' ' -f1)" = "$CORPUS_SHA" ] || void "corpora/wikidata.bz2 is missing or not the pinned corpus"
@@ -84,6 +84,19 @@ grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt" 2>&1 || true
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor > "$O/governor.txt" 2>/dev/null || echo unknown > "$O/governor.txt"
 uptime > "$O/uptime-start.txt"
 
+# Stage e2e-runner in scratch so cargo never rewrites the tracked research/whole-span/e2e-runner/Cargo.lock.
+SCRATCH_RUNNER="$B/e2e-runner"
+cp -R "$RUNNER" "$SCRATCH_RUNNER"
+python3 - "$SCRATCH_RUNNER/Cargo.toml" "$ROOT" <<'PY'
+import pathlib, sys
+toml = pathlib.Path(sys.argv[1])
+root = sys.argv[2]
+text = toml.read_text()
+old = 'path = "../../.."'
+assert old in text, f"expected {old!r} in {toml}"
+toml.write_text(text.replace(old, f'path = "{root}"', 1))
+PY
+
 # Build 4 release binaries: (default, jcc32) x (base=par-fused, cand=par-fused,split-flatq)
 for build in "${BUILDS[@]}"; do
   for arm in base cand; do
@@ -93,7 +106,7 @@ for build in "${BUILDS[@]}"; do
     feat=()
     [ "$arm" = "cand" ] && feat=(--features split-flatq)
     CARGO_TARGET_DIR="$tdir" RUSTFLAGS="$flags" \
-      cargo build --quiet --release --manifest-path "$RUNNER/Cargo.toml" "${feat[@]}"
+      cargo build --quiet --release --locked --manifest-path "$SCRATCH_RUNNER/Cargo.toml" "${feat[@]}"
     cp "$tdir/release/split-flatq-e2e" "$B/bin-${build}-${arm}"
   done
 done
