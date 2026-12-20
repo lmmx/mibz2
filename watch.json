@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T13:15:53+00:00",
+ "at": "2026-12-20T17:58:00+00:00",
  "blocked": [],
- "default_head": "64de3ae69dfc481314a6eab7ed4b4bbf8e72eac9",
+ "default_head": "fb96c1cae47bc239c3ff4a7c4cea1535f0e86f1a",
  "rows": [
   {
    "gate": "",
@@ -94,10 +94,10 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "",
-   "outcome": "done",
-   "pin": "ade042e7d38056de536488f0c09174d224df6cfd",
-   "recipe": "bench-retained-rank-breadth-i9"
+   "gate": "row-fields",
+   "outcome": "refused",
+   "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
+   "recipe": "bench-retained-rank-stack-i9"
   }
  ],
  "version": 1
