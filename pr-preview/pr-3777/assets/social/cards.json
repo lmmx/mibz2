@@ -567,7 +567,7 @@
     "title": "From cache traces to compiled loops: looking inside the CPU core"
   },
   "assets/social/blog-2026-12-19-proving-what-unsafe-rust-takes-on-trust.png": {
-    "description": "A machine-checked chain from mibz2's unsafe loop to BWT inversion: it stays in bounds and computes exactly what the mathematics says, in 19,141 lines of Lean.",
+    "description": "A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.",
     "foot": "lmmx.github.io/mibz2 · 19 December 2026",
     "kind": "result",
     "section": " · Research blog",

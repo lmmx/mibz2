@@ -2,7 +2,7 @@
 
 # Proving what unsafe Rust takes on trust
 
-A machine-checked chain from mibz2's unsafe loop to BWT inversion: it stays in bounds and computes exactly what the mathematics says, in 19,141 lines of Lean.
+A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.
 
 19 December 2026 · 18 min read · [Research result](<#8-from-unsafe-rust-to-bwt-inversion>)
 
