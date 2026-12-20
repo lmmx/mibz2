@@ -1,0 +1,11 @@
+{
+  "payload_bits": 374544032,
+  "disjoint_payload_edits": 22622984,
+  "disjoint_payload_byte_edits": 18941812,
+  "singleton_marker_crc": 141760,
+  "mandatory_cells": {
+    "8": 27584,
+    "64": 5855829,
+    "512": 733009
+  }
+}
