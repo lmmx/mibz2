@@ -7,7 +7,7 @@
 # verification for every registered mechanism claim.
 #
 # Scratch-built with --locked (uses root Cargo.lock; zero dirty checkout).
-# Sized realistically (~5-7 min on i9-10900K) so it never overruns batch_seconds.
+# Sized realistically (~8-10 min on i9-10900K, well under 900 s) so it never overruns batch_seconds.
 set -euo pipefail
 
 ROUNDS=${ROUNDS:-12}
@@ -100,7 +100,7 @@ cp "$RUNNER_SRC" "$TREE/src/bin/retained_stack_e2e.rs"
 
 for build in "${BUILDS[@]}"; do
   for arm in base cand; do
-    tdir="$B/target-${build}-${arm}"
+    tdir="$B/target-${build}"
     flags=""
     [ "$build" = "jcc32" ] && flags="$ALIGN"
     feats="par-fused,worker-kernel-stack"

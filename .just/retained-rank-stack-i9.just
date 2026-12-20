@@ -2,7 +2,7 @@
 # (Candidate B, PR #3812): compares `par-fused,worker-kernel-stack` vs
 # `par-fused,worker-kernel-stack,retained-ranks` across Wikidata x4 10T, Wikidata x1 1T, and all
 # 5 breadth guardrails (text, runs, pattern, records, random at 10T and 1T) in default and jcc32
-# builds, scratch-built with --locked; ~4-5 min single-shot (expect=15m).
+# builds, scratch-built with --locked; ~8-10 min single-shot (expect=15m).
 #   just submit bench-retained-rank-stack-i9
 bench-retained-rank-stack-i9:
     bash research/retained-rank-stack/i9/run.sh

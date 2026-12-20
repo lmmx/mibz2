@@ -52,11 +52,11 @@ mechanism confirmation rule: a timing pass without the required counter drops re
 
 Single-shot `just submit bench-retained-rank-stack-i9` (no multi-batch cooperative wrapper):
 
-* 4 scratch `--locked` release builds (`default`/`jcc32` × `base`/`cand`): ~2 min (~120 s)
-* Pre-timing SHA-256 exactness (6 corpora + `onebyte`, 1T & 10T) and malformed parity (6 files): ~15 s
-* 12-round paired AB/BA timing across 12 cells × 2 builds: ~75–90 s
-* `perf stat` counter collection (`wikidata_x4` 10T × 3 reps × 2 builds × 2 arms): ~2 s
-* **Total:** **~4–5 min (~240–300 s)** — over 3× headroom below the 900 s `batch_seconds` cap that
+* 4 scratch `--locked` release builds (shared per-build target dir): ~1.5–2 min (~90–120 s)
+* Pre-timing SHA-256 exactness (6 corpora + `onebyte`, 1T & 10T) and malformed parity (6 files): ~35 s
+* 12-round paired AB/BA timing across 12 cells × 2 builds (warm + timed + untimed SHA-256 verify per invocation): ~6–7 min (~360–430 s)
+* `perf stat` counter collection (`wikidata_x4` 10T × 3 reps × 2 builds × 2 arms): ~5 s
+* **Total:** **~8–10 min (~490–590 s)** — comfortably below the 900 s (`expect=15m`) cap that
   `bench-retained-rank-breadth-i9` overran (`1720.24 s > 900 s`, exit 3, zero timings).
 
 ## Reproduction
