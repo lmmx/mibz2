@@ -419,3 +419,17 @@ the 228 exclusions above, the November and December journals, the
 atlas receipts and 76 operation-name searches through `frontier.py evidence`.
 An absence in a search is not proof of priority. Use an explicit comparison
 with the nearest mechanism for each entry.
+
+### C.3. Event counts
+
+The [Lean definitions](../../research/lean-bwt/LeanBwt/CarriedFacts.lean)
+and [independent Rust counters](../../research/composition-probes/carried-facts/count.rs)
+agree on **25,628 fields in 3,444 synthetic traces**. These exercise the
+actual 65,536-row cut, complete and partial colour epochs, the 8,191-byte
+long-length escape, four RUNA digits versus a thick run, a pair truncated
+at a selector boundary and a quartet at the carry seam. The full Lean
+build passes with 1,859 jobs and no dependency on `sorryAx` among 1,246
+project declarations. This checks eligibility arithmetic. It does not
+validate a decoder or license an unchecked read. The next gate is to
+check the event extraction on small compressed blocks, then reconcile
+the same observers with the cost map.
