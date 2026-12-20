@@ -1,0 +1,12 @@
+{
+ "args": "",
+ "branch": "master",
+ "branch_head": "ca95e3fcf847f7801aa2bd6210b4b93755f06ce3",
+ "event": "refused",
+ "pin": "561bcddf319890fee68233320693b4cee6bdb560",
+ "reason": "the checkout has uncommitted changes; nothing was run",
+ "recipe": "bench-atlas-stack-i9",
+ "refused_at": "2026-12-20T22:32:23Z",
+ "schema": 1,
+ "stage": "checkout-clean"
+}
