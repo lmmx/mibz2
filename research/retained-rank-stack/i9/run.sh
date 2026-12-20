@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ROUNDS=${ROUNDS:-12}
-STAT_REPS=${STAT_REPS:-3}
+STAT_REPS=${STAT_REPS:-10}
 BUILDS=(default jcc32)
 export RUSTUP_TOOLCHAIN=1.99.1
 
@@ -31,7 +31,9 @@ RANDOM_C=$ROOT/research/pooled-division/corpora/random.bz2
 ONEBYTE=$ROOT/research/composition-probes/middle-workers-open/onebyte.bz2
 MALFORMED_DIR=$ROOT/research/composition-probes/fused-adaptive-open-stack/data/malformed
 
-PERF_EVENTS="cycles,instructions,branch-misses,l2_rqsts.references,l2_rqsts.miss,L1-dcache-load-misses,LLC-load-misses"
+# Two unmultiplexed groups for Comet Lake (4 programmable GP counters/thread; cycles & instructions are fixed).
+PERF_GROUP_1="cycles,instructions,branch-misses,L1-dcache-load-misses,l2_rqsts.miss"
+PERF_GROUP_2="cycles,instructions,l2_rqsts.references,LLC-load-misses"
 
 W="$ROOT/target/retained-rank-stack-i9"
 mkdir -p "$W"
@@ -130,8 +132,10 @@ for build in "${BUILDS[@]}"; do
       echo "OK ${build}:${cname}_${t}t $out_c" >> "$O/exactness.txt"
     done
   done
+  mal_count=0
   for mf in "$MALFORMED_DIR"/*.bz2; do
     [ -e "$mf" ] || continue
+    mal_count=$((mal_count + 1))
     mname=$(basename "$mf")
     for t in 1 10; do
       mb=$("$B/bin-${build}-base" --malformed "$t" "$mf")
@@ -140,8 +144,10 @@ for build in "${BUILDS[@]}"; do
         echo "MISMATCH malformed:${build}:${mname}_${t}t base=[$mb] cand=[$mc]" | tee -a "$O/exactness.txt"
         void "malformed mismatch on ${build}:${mname}_${t}t"
       fi
+      echo "OK malformed:${build}:${mname}_${t}t $mc" >> "$O/exactness.txt"
     done
   done
+  [ "$mal_count" -gt 0 ] || void "no malformed corpus files in $MALFORMED_DIR"
 done
 
 # Paired AB/BA timing across Wikidata + all 5 breadth guardrails (1T and 10T)
@@ -178,23 +184,23 @@ for build in "${BUILDS[@]}"; do
   done
 done
 
-# perf stat counter collection on wikidata_x4 (10T) for both builds
-python3 - "$B" "$O" "$X4" "$PERF_EVENTS" "$STAT_REPS" <<'PY'
+# perf stat counter collection on wikidata_x4 (10T) for both builds (two unmultiplexed groups)
+python3 - "$B" "$O" "$X4" "$PERF_GROUP_1" "$PERF_GROUP_2" "$STAT_REPS" <<'PY'
 import json, subprocess, sys
 from pathlib import Path
 
 B = Path(sys.argv[1])
 O = Path(sys.argv[2])
 X4 = sys.argv[3]
-events = sys.argv[4]
-reps = sys.argv[5]
+groups = [sys.argv[4], sys.argv[5]]
+reps = sys.argv[6]
 
-def run_perf(exe: Path) -> dict[str, float]:
+def run_perf_group(exe: Path, events: str) -> dict[str, tuple[float, float | None]]:
     cmd = ["perf", "stat", "-x,", "-e", events, str(exe), "--stat", "10", X4, reps]
     p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if p.returncode != 0:
         return {}
-    out: dict[str, float] = {}
+    out: dict[str, tuple[float, float | None]] = {}
     for ln in p.stderr.splitlines():
         parts = ln.split(",")
         if len(parts) < 3:
@@ -202,11 +208,26 @@ def run_perf(exe: Path) -> dict[str, float]:
         val, _unit, name = parts[0].strip(), parts[1].strip(), parts[2].strip()
         if not val or val.startswith("<") or not name:
             continue
+        pct: float | None = None
+        if len(parts) >= 5 and parts[4].strip():
+            try:
+                pct = float(parts[4].strip())
+            except ValueError:
+                pct = None
         try:
-            out[name] = float(val)
+            out[name] = (float(val), pct)
         except ValueError:
             pass
     return out
+
+def run_perf(exe: Path) -> dict[str, tuple[float, float | None]]:
+    merged: dict[str, tuple[float, float | None]] = {}
+    for g in groups:
+        for k, v in run_perf_group(exe, g).items():
+            # Keep group 1's cycles/instructions so fixed counters share the primary event window.
+            if k not in merged:
+                merged[k] = v
+    return merged
 
 perf_all = {}
 for build in ("default", "jcc32"):
@@ -214,7 +235,14 @@ for build in ("default", "jcc32"):
     c_res = run_perf(B / f"bin-{build}-cand")
     merged = {}
     for k in sorted(set(b_res) & set(c_res)):
-        merged[k] = {"base": b_res[k], "cand": c_res[k]}
+        bv, bp = b_res[k]
+        cv, cp = c_res[k]
+        entry: dict[str, float | None] = {"base": bv, "cand": cv}
+        if bp is not None:
+            entry["base_pct_enabled"] = bp
+        if cp is not None:
+            entry["cand_pct_enabled"] = cp
+        merged[k] = entry
     perf_all[f"{build}:wikidata_x4_10t"] = merged
 
 (O / "perf_stat.json").write_text(json.dumps(perf_all, indent=2) + "\n")

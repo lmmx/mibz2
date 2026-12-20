@@ -55,8 +55,8 @@ Single-shot `just submit bench-retained-rank-stack-i9` (no multi-batch cooperati
 * 4 scratch `--locked` release builds (shared per-build target dir): ~1.5–2 min (~90–120 s)
 * Pre-timing SHA-256 exactness (6 corpora + `onebyte`, 1T & 10T) and malformed parity (6 files): ~35 s
 * 12-round paired AB/BA timing across 12 cells × 2 builds (warm + timed + untimed SHA-256 verify per invocation): ~6–7 min (~360–430 s)
-* `perf stat` counter collection (`wikidata_x4` 10T × 3 reps × 2 builds × 2 arms): ~5 s
-* **Total:** **~8–10 min (~490–590 s)** — comfortably below the 900 s (`expect=15m`) cap that
+* `perf stat` counter collection (`wikidata_x4` 10T × 2 unmultiplexed groups × (1 warm + 10 decodes) × 2 builds × 2 arms): ~10–12 s
+* **Total:** **~8–10 min (~500–600 s)** — comfortably below the 900 s (`expect=15m`) cap that
   `bench-retained-rank-breadth-i9` overran (`1720.24 s > 900 s`, exit 3, zero timings).
 
 ## Reproduction

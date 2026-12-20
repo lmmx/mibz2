@@ -128,7 +128,27 @@ def main() -> None:
         assert score_run(make_synth_dir(tmp, "hold_noise", wd_ratio=1.005))["verdict"] == "HOLD"
         assert score_run(make_synth_dir(tmp, "stop_hash", hash_mismatch=True))["verdict"] == "STOP"
         assert score_run(make_synth_dir(tmp, "stop_fb", fallback=True))["verdict"] == "STOP"
-    print("OK: score.py synthetic verdicts (PROMOTE / UNEXPLAINED / HOLD / STOP)")
+        # Missing exactness.txt -> STOP
+        d_noex = make_synth_dir(tmp, "stop_noex")
+        (d_noex / "exactness.txt").unlink()
+        assert score_run(d_noex)["verdict"] == "STOP"
+        # Incomplete cell (only 1 round) -> STOP
+        d_inc = make_synth_dir(tmp, "stop_inc")
+        kept = [ln for ln in (d_inc / "timings.jsonl").read_text().splitlines() if not ('"jcc32"' in ln and '"runs_1t"' in ln and '"round": 2' in ln or ('"jcc32"' in ln and '"runs_1t"' in ln and json.loads(ln)["round"] > 1))]
+        (d_inc / "timings.jsonl").write_text("\n".join(kept) + "\n")
+        assert score_run(d_inc)["verdict"] == "STOP"
+        # Missing cell -> STOP
+        d_miss = make_synth_dir(tmp, "stop_miss")
+        kept2 = [ln for ln in (d_miss / "timings.jsonl").read_text().splitlines() if '"random_1t"' not in ln]
+        (d_miss / "timings.jsonl").write_text("\n".join(kept2) + "\n")
+        assert score_run(d_miss)["verdict"] == "STOP"
+        # Multiplexed required counter (<95% enabled) -> UNEXPLAINED
+        d_mux = make_synth_dir(tmp, "unexplained_mux")
+        perf_m = json.loads((d_mux / "perf_stat.json").read_text())
+        perf_m["default:wikidata_x4_10t"]["instructions"]["base_pct_enabled"] = 80.0
+        (d_mux / "perf_stat.json").write_text(json.dumps(perf_m))
+        assert score_run(d_mux)["verdict"] == "UNEXPLAINED"
+    print("OK: score.py synthetic verdicts (PROMOTE / UNEXPLAINED / mux / HOLD / STOP / incomplete)")
 
     # 4. Real scratch --locked build + exactness & malformed parity
     status_before = git_status()

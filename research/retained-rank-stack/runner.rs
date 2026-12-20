@@ -198,7 +198,7 @@ fn main() {
     let reps: usize = args.get(4).map(|s| s.parse().expect("reps")).unwrap_or(1);
 
     let raw = fs::read(path).expect("read input");
-    let data: Arc<[u8]> = if reps == 1 {
+    let data: Arc<[u8]> = if reps == 1 || mode == "--stat" {
         raw.into()
     } else {
         raw.repeat(reps).into()

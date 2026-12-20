@@ -78,52 +78,65 @@ def check_mechanism_counters(
             continue
         base_v = float(perf[name]["base"])
         cand_v = float(perf[name]["cand"])
+        base_pct = perf[name].get("base_pct_enabled")
+        cand_pct = perf[name].get("cand_pct_enabled")
+        if base_pct is not None:
+            base_pct = float(base_pct)
+        if cand_pct is not None:
+            cand_pct = float(cand_pct)
         ratio = cand_v / base_v if base_v > 0 else float("nan")
         lo, hi = spec["ratio_range"]
         in_range = lo <= ratio <= hi
+        if base_pct is not None and base_pct < 95.0:
+            notes.append(f"multiplexed base counter {name} ({base_pct:.1f}% enabled < 95%)")
+            multiplexed = True
+        elif cand_pct is not None and cand_pct < 95.0:
+            notes.append(f"multiplexed cand counter {name} ({cand_pct:.1f}% enabled < 95%)")
+            multiplexed = True
+        else:
+            multiplexed = False
         details[name] = {
             "base": base_v,
             "cand": cand_v,
             "ratio": round(ratio, 5),
             "pred_range": [lo, hi],
             "in_range": in_range,
+            "base_pct_enabled": base_pct,
+            "cand_pct_enabled": cand_pct,
+            "multiplexed": multiplexed,
         }
 
-    inst_ok = (
-        "instructions" in details
-        and details["instructions"].get("present", True)
-        and details["instructions"]["ratio"] <= float(pred_counters["instructions"]["max_ratio_to_confirm"])
-    )
-    l1_ok = (
-        "L1-dcache-load-misses" in details
-        and details["L1-dcache-load-misses"].get("present", True)
-        and details["L1-dcache-load-misses"]["ratio"] <= float(pred_counters["L1-dcache-load-misses"]["max_ratio_to_confirm"])
-    )
-    l2_ok = (
-        "l2_rqsts.miss" in details
-        and details["l2_rqsts.miss"].get("present", True)
-        and details["l2_rqsts.miss"]["ratio"] <= float(pred_counters["l2_rqsts.miss"]["max_ratio_to_confirm"])
-    )
+    def _ok(ev: str) -> bool:
+        d = details.get(ev)
+        if not d or not d.get("present", True) or d.get("multiplexed"):
+            return False
+        return d["ratio"] <= float(pred_counters[ev]["max_ratio_to_confirm"])
+
+    inst_ok = _ok("instructions")
+    l1_ok = _ok("L1-dcache-load-misses")
+    l2_ok = _ok("l2_rqsts.miss")
     if not inst_ok:
-        notes.append("instructions did not drop to <= 0.992x")
+        notes.append("instructions did not confirm (missing, multiplexed, or > max_ratio_to_confirm)")
     if not (l1_ok or l2_ok):
-        notes.append("neither L1-dcache-load-misses <= 0.995x nor l2_rqsts.miss <= 0.997x")
+        notes.append("neither L1-dcache-load-misses nor l2_rqsts.miss confirmed (missing, multiplexed, or > max_ratio_to_confirm)")
     return (inst_ok and (l1_ok or l2_ok)), notes, details
 
 
-def score_run(run_dir: Path, prediction_path: Path | None = None) -> dict[str, Any]:
+def score_run(run_dir: Path, prediction_path: Path | None = None, *, min_rounds: int = 6) -> dict[str, Any]:
     pred = json.loads((prediction_path or (HERE / "prediction.json")).read_text())
     hard_failures: list[str] = []
 
     exactness_file = run_dir / "exactness.txt"
-    if exactness_file.exists():
+    if not exactness_file.exists() or not exactness_file.read_text().strip():
+        hard_failures.append("missing or empty exactness.txt")
+    else:
         for ln in exactness_file.read_text().splitlines():
             if "FAIL" in ln or "MISMATCH" in ln or "ERR" in ln:
                 hard_failures.append(f"exactness: {ln}")
 
     timings_path = run_dir / "timings.jsonl"
     if not timings_path.exists():
-        return {"verdict": "STOP", "hard_failures": ["missing timings.jsonl"]}
+        return {"verdict": "STOP", "hard_failures": hard_failures + ["missing timings.jsonl"]}
     rows = load_paired_jsonl(timings_path)
 
     perf_path = run_dir / "perf_stat.json"
@@ -143,6 +156,16 @@ def score_run(run_dir: Path, prediction_path: Path | None = None) -> dict[str, A
         if r["base"]["bytes"] != r["cand"]["bytes"] or r["base"]["blocks"] != r["cand"]["blocks"]:
             hard_failures.append(f"{r['build']}:{r['cell']} round {r['round']} size/blocks mismatch")
         grouped.setdefault((r["build"], r["cell"]), []).append(r)
+
+    # Completeness gate: all expected builds and cells with >= min_rounds paired rounds each
+    for build in ("default", "jcc32"):
+        expected_cells = sorted(pred["timing_predictions"][build].keys())
+        for cell in expected_cells:
+            rs = grouped.get((build, cell), [])
+            if not rs:
+                hard_failures.append(f"missing cell {build}:{cell}")
+            elif len(rs) < min_rounds:
+                hard_failures.append(f"incomplete cell {build}:{cell}: {len(rs)} rounds < {min_rounds}")
 
     if hard_failures:
         return {"verdict": "STOP", "hard_failures": hard_failures}
