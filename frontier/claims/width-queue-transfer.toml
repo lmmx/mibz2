@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "done"   # W1 STOP at #3791, evidence a23046813
 owned_paths = [
   "Cargo.toml",
   "src/open.rs",
