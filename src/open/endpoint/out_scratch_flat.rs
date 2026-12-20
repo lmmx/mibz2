@@ -978,8 +978,38 @@ impl Kernel {
     }
 }
 
+#[cfg(feature = "atlas-fused-seal-wire")]
+#[cold]
+#[inline(never)]
+fn seal_long_word_into_dict(
+    base: &[u8],
+    ab: u8,
+    long_table: &mut [u32],
+    inline16: &mut Vec<[u8; INLINE]>,
+    lens: &mut Vec<u8>,
+    spelling: &mut Vec<u8>,
+) -> u32 {
+    let wlen = base.len();
+    let idx = long_hash_tape_plus_byte(base, ab) as usize & (long_table.len() - 1);
+    let old = long_table[idx] as usize;
+    if old != 0 && lens[old] == LONG {
+        let ow = super::super::long_word(&inline16[old], spelling);
+        if ow.len() == wlen + 1 && ow[wlen] == ab && &ow[..wlen] == base {
+            return old as u32;
+        }
+    }
+    let start = spelling.len();
+    spelling.extend_from_slice(base);
+    spelling.push(ab);
+    let code = lens.len() as u32;
+    inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+    lens.push(LONG);
+    long_table[idx] = code;
+    code
+}
+
 /// Seal one node's word + terminating byte `a` into `(inline16, lens, spelling)` using
-/// `node_word == 0` literal fast path and tape-side `long_hash_tape_plus_byte` before copying.
+/// `node_word == 0` literal fast path and a cold out-of-line helper for long words.
 #[cfg(feature = "atlas-fused-seal-wire")]
 #[inline(always)]
 fn seal_word_into_dict(
@@ -1005,23 +1035,14 @@ fn seal_word_into_dict(
         lens.push((wlen + 1) as u8);
         code
     } else {
-        let base = tape.bytes(p, wlen);
-        let idx = long_hash_tape_plus_byte(base, ab) as usize & (long_table.len() - 1);
-        let old = long_table[idx] as usize;
-        if old != 0 && lens[old] == LONG {
-            let ow = super::super::long_word(&inline16[old], spelling);
-            if ow.len() == wlen + 1 && ow[wlen] == ab && &ow[..wlen] == base {
-                return old as u32;
-            }
-        }
-        let start = spelling.len();
-        spelling.extend_from_slice(base);
-        spelling.push(ab);
-        let code = lens.len() as u32;
-        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
-        lens.push(LONG);
-        long_table[idx] = code;
-        code
+        seal_long_word_into_dict(
+            tape.bytes(p, wlen),
+            ab,
+            long_table,
+            inline16,
+            lens,
+            spelling,
+        )
     }
 }
 

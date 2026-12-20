@@ -1795,13 +1795,13 @@ static WIRE_MASK8: WireMask8 = WireMask8([
 /// - Caller guarantees `cur.len() >= 2 * span`, `dst + span <= edges.len()`, and
 ///   `edges_len == edges.len()`.
 /// - Masked stores (`_mm256_maskstore_epi32`) leave lanes `span..` untouched in memory.
+/// - Caller must execute inside `#[target_feature(enable = "avx2")]`.
 #[cfg(all(
     any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
     target_arch = "x86_64",
     not(miri)
 ))]
-#[target_feature(enable = "avx2")]
-#[inline]
+#[inline(always)]
 pub(super) unsafe fn wire_band_avx2(
     edges: &mut [u32],
     cur: &[u8],

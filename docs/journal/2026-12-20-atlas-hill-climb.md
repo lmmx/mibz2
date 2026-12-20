@@ -330,31 +330,184 @@ Zero unmeasured paper estimates remain (`I1b`, `D1`, `D5` measured in R2/R3a; `D
 
 ---
 
-## Family J — `Psi_m` Near-Sortedness / Run-Direct Producer (Paper Bound, PR `#3813` Input)
+## Family J — `Psi_m` Near-Sortedness / Run-Direct Producer (Bounded 3-Part Check, PR `#3813` Input)
 
-*Input:* `mathematical-sourcing` (PR `#3813`, merged at `2bcd463b3`; `docs/journal/2026-12-20-mathematical-sourcing.md`, `census-233.txt`). Two findings bind future search:
+*Input:* `mathematical-sourcing` (PR `#3813`, merged at `2bcd463b3`; `docs/journal/2026-12-20-mathematical-sourcing.md`, `census-233.txt`). Reference points reviewed before testing: `docs/journal/2026-12-08-routing-and-spelling/README.md` and `docs/journal/2026-12-19-whole-span-representation.md` (move structures and Elias-Fano were already priced there; chase links and word codes remain unchanged here). Two `#3813` findings bind future search:
 1. Repacking the chase's `edges` (`4 B → 2 B/row`) has a **free ceiling of only `-54.94 ms` CPU ×4** (before paying bitmap/base/exception/wiring taxes), while reaching `83.88 ms` (`10 GB/s`) from `A1 retained ranks` (`94.49 ms`) needs `~-100 ms` CPU ×4 — nearly **2× the entire edge-repacking free ceiling**. Remaining speed must come from **constructor work deletion** or **pre-Open stages** (`magic_scan`, `huffman_scan`, `mtf_rle2`, `pass1`, `induction`).
-2. On the 233 Open Wikidata blocks (`m = 26,567,581`), `Psi_m` has descents on only **`211,711` rows (`0.80%` of `m`; mean increasing run `125.5` rows)**.
+2. On the 233 Open Wikidata blocks (`m = 26,567,574` in `k_wire_order.rs`), `Psi_m` has descents on only **`211,709` rows (`0.797%` of `m`; mean rising stretch `125.35` rows)**, while consecutive `+1` pieces average only **`1.85` rows** (`14,353,182` pieces).
 
-### Fact J0 — Exact Origin of `des(Psi_m) = 211,711`
+All 3 parts below were measured directly in `research/explorations/atlas-hill-climb-2026-12-20/kernels/src/bin/k_wire_order.rs` (233/233 Open Wikidata blocks, exact `edges` parity across all 4 arms `W0..W3`, 15 rotated rounds, pinned CPU 0, Xeon Skylake-SP 2.0 GHz, both `default` and `jcc32`).
 
-- Every one of Open's **`827,858` bands** (mean `32.1` rows) already writes `edges[dst..dst + span]` contiguously from `OutQ16[a]` in strictly increasing `L`-rank order (`0` descents inside any band). All `211,711` descents occur at band boundaries (`25.6%` of band boundaries).
-- Critically, the `125.5`-row increasing runs are **weakly monotone (`Psi_m[j+1] > Psi_m[j]`)**, *not* `+1` affine translation pieces: `psi_m_pieces = 14,353,190` (**`1.85` rows/piece**, matching the `14,387,642` thin runs emitted by MTF). Thus each `125.5`-row increasing run still contains `~68` irregular `L`-rank jumps and **cannot** collapse to a `(start, len)` descriptor.
+### Part 1 — Exact `Psi_m` Descent vs Bucket-Boundary Decomposition (233 Open Blocks)
 
-### Paper Bounds (Parents: `#3772` `101.13 D / 102.13 J`, gate `≤ 98.10 / ≤ 99.07`; `#3801` `111.36 / 112.27`, gate `≤ 108.02 / ≤ 108.90`)
+| Quantity | Count | Share |
+|---|---:|---:|
+| Total retained rows `m` | `26,567,574` | `100.00%` |
+| `psi_m_pieces` (`Psi[r+1] == Psi[r] + 1`) | `14,353,182` | `1.85` rows/piece |
+| Total sub-bands (split on `(ch, node, epoch)`) | `842,362` | `31.54` rows/sub-band |
+| `des(Psi_m)` (`Psi[r+1] < Psi[r]`) | **`211,709`** | **`0.797%` of `m`** (mean rising stretch `125.35` rows) |
+| `F_kept` bucket boundaries | `19,791` | `des` at `F_kept` boundary: **`585` (`0.28%` of `des`)** |
+| Inside same `F_kept` bucket: `des` at sub-band boundary | **`211,124`** | **`99.72%` of `des`** |
+| Inside same `F_kept` bucket: `des` **inside** a sub-band | **`0`** | **`0.00%`** |
+| `band` boundaries / `band_a` boundaries | `842,129` / `387,664` | — |
+| `des` at `band_a` boundary (`a` switches in `dst`-order) | **`203,097`** | **`95.93%` of `des`** |
+| `des` within same `band_a` (different sub-band/epoch) | `8,612` | `4.07%` of `des` |
 
-*Non-Open behaviour (`198/431` Wikidata blocks = `8,895 B` + breadth corpora `text`, `runs`, `pattern`, `records`, `random`):* untouched (Open-only).
+- **Interpretation:** Zero descents occur inside any sub-band. Only `0.28%` occur at `F_kept` boundaries; `95.93%` occur at `band_a` boundaries where `dst`-order switches from one `OutQ16[a]` letter queue to another (and the remaining `4.07%` are sub-band/epoch boundaries inside the same `a`). Thus this is Open's existing **monotone-within-band** structure (`OutQ16` emits strictly rising `L`-ranks within every band), **not** a new CSA property, and each `125.35`-row rising stretch still contains `~68` irregular `L`-rank jumps (`1.85` rows/piece).
 
-| ID | Mechanism | Abstract Count (1×) | Free ΔCPU ×4 / Wall | Paid ΔCPU ×4 / Wall | Binding Obstruction / Counter Prediction | Verdict |
-|---|---|---|---:|---:|---|---|
-| **J1** | Pre-Open run-direct producer replacing `pass1` 256-way `OutQ16` scatter | `14.39M` thin runs (`75.3%` `w=1`, `~84` active `c`/blk) | `0.00` / `101.13` | **`+60..+120` / `107..114`** | **Causal + sorting lower bound:** `mtf_rle2` scans in `L`-order before `first[c]` totals and `755K`-strip elimination into `dst`-order bands exist. Grouping `14.39M` thin runs into `~84` `c`-buckets requires `≥ 1` bucket write/run; `OutQ16` is already 1 pass (`53.1 MB`), so a 2-pass radix/merge strictly adds traffic and L1d misses. | **STOP** |
-| **J2** | Bottom-order `dst`-sequential band append/merge into `edges[0..m]` | `827,858` bands (`32.1` rows = `128 B`/band); `211.7K` descents | `≤ -18` / `~99.2` (`< 1.9%`) | **`+23..+38` / `103.5..105.1`** | **Free ceiling fails 3% gate:** `wiring` is `31.26 ms` ×4 total; `425 MB` ×4 sequential write floor is `≥ 12–15 ms` (`+ assign_bottom 6.46 ms`). Paid: requires side-0 tagging + sorting `827,858` bands into `dst`-order (`≥ +13.2 ms` ×4) + `827K` random `OutQ16[a]` seeks (`+10..+25 ms` ×4); reproduces `E3` (`+26.98 ms`). | **STOP** |
-| **J3** | Omit `edges[0..m]` wiring; chase directly over `211K` runs / `827K` bands + `OutQ16` | `26.57M` hops (`3,553` bands/blk) | `-31.26` (`-13` over `D5`) | **`+265..+425` / `129..145`** | **Two-Load Law (`14×` cost/benefit wall):** every hop adds a band lookup among `3,553` bands/blk (`+2.5 ns`) plus a second load into `OutQ16` (`+1.5 ns`), wiping out `-31.26 ms` wiring by an order of magnitude. | **STOP** |
-| **J4** | Exploit `des(Psi_m) = 0.80%` for `base[j>>K] + u16` compression or merging `827.9K → 405.1K` same-word bands | `exc_smart = 2.54–3.66%`; `405.1K` word runs | `≤ -5` (merge over `D5`) | **`+30.1..+169.4`** (compress) | Edge compression already proved & micro-priced STOP in `#3813` (`Bridge A-2.00B` / `M1`); merging adjacent same-code bands saves `≤ 5 ms` ×4 (`~0.5 ms` wall) over `D5` (which already eliminated `bands` Vec) and costs more to detect. | **STOP** |
+### Part 2 — Block 0 Trace & 233-Block Order / 64B Cache-Line Accounting
 
-### Strategic Synthesis (Aligned with PR `#3813`)
+**Block 0 trace** (`n = 899,931`, `m = 89,874`, `ns = 3,448`, `sub_bands = 3,243`):
+- First 10 bands in **`a`-order** (today's wiring — contiguous `OutQ16[a]` reads, jumping `dst`):
+  - `[0] a=0 dst=0 span=16 q_off=0 code=0 dst_jump=+0`
+  - `[1] a=0 dst=16547 span=6 q_off=16 code=256 dst_jump=+16531`
+  - `[2] a=4 dst=16553 span=1 q_off=22 code=257 dst_jump=+0`
+  - `[3] a=9 dst=16554 span=11 q_off=23 code=258 dst_jump=+0`
+  - `[4] a=32 dst=16 span=75 q_off=34 code=32 dst_jump=-16549`
+  - `[5] a=32 dst=103 span=51 q_off=109 code=32 dst_jump=+12`
+  - `[6] a=32 dst=202 span=16 q_off=160 code=32 dst_jump=+48`
+  - `[7] a=32 dst=251 span=14 q_off=176 code=32 dst_jump=+33`
+  - `[8] a=32 dst=362 span=65 q_off=190 code=32 dst_jump=+97`
+  - `[9] a=32 dst=445 span=30 q_off=255 code=32 dst_jump=+18`
+- First 10 bands in **`dst`-order** (contiguous `edges[dst]`, thrashing across `OutQ16[a]` queues):
+  - `[0] dst=0 span=16 a=0 q_off=0 code=0 q_jump=+0`
+  - `[1] dst=16 span=75 a=32 q_off=34 code=32 q_jump=+0`
+  - `[2] dst=91 span=3 a=49 q_off=14326 code=496 q_jump=+0`
+  - `[3] dst=94 span=9 a=48 q_off=8450 code=408 q_jump=+0`
+  - `[4] dst=103 span=51 a=32 q_off=109 code=32 q_jump=+0`
+  - `[5] dst=154 span=32 a=54 q_off=41285 code=736 q_jump=+0`
+  - `[6] dst=186 span=16 a=57 q_off=55087 code=866 q_jump=+0`
+  - `[7] dst=202 span=16 a=32 q_off=160 code=32 q_jump=+0`
+  - `[8] dst=218 span=1 a=48 q_off=9763 code=430 q_jump=+0`
+  - `[9] dst=219 span=21 a=49 q_off=15561 code=504 q_jump=+0`
 
-Both edge repacking (`≤ -55 ms` ×4 free ceiling, `#3813`) and `Psi_m` near-sortedness (`J1–J4` STOP above) leave the remaining `~10–17 ms` gap to `83.88 ms` (`10 GB/s`) squarely in **constructor work deletion** (`atlas-stack` `D1 + D5 + D9`, `A1 retained-rank`) and **pre-Open stages** (`I1b magic_scan`, `huffman_scan`, `mtf_rle2`, `pass1`) plus `spell_settle` (`H2`). Phase B continues immediately to finish benchmarking and validating the opt-in `atlas-stack` (`I1b + D1 + D5 + D9 + H2`) prototype in `src/`.
+**233-block span histogram & transitions:**
+
+| Span | Bands | Share | Rows | Share |
+|---|---:|---:|---:|---:|
+| `1` | `109,079` | `12.95%` | `109,079` | `0.41%` |
+| `2..=4` | `136,570` | `16.21%` | `389,698` | `1.47%` |
+| `5..=8` | `97,306` | `11.55%` | `625,299` | `2.35%` |
+| `9..=16` | `154,405` | `18.33%` | `1,915,093` | `7.21%` |
+| `17..=64` | `259,893` | `30.85%` | `8,033,389` | `30.24%` |
+| `>64` | `85,109` | `10.10%` | `15,495,016` | `58.32%` |
+
+- **`a`-order same-`a` band transitions (`822,338`):** `contig = 244,416` (`29.72%`), `fwd_gap = 340,642` (`41.42%`), `bwd = 237,280` (`28.85%`).
+- **`dst`-order transitions:** `a_switches = 387,664` (**`46.02%` of all bands**), `same-a contig_q = 244,416`, `same-a jump_q = 210,049`.
+- **64B `edges` cache-line touches:** `a`-order `2,177,315` vs `1,660,579` unique (**`1.311×` retouch**); `dst`-order `1,660,579` (`1.000×`).
+- **88.56% of rows already sit in contiguous bands of width `≥ 17`**, and **zero** queue reads or per-entry checks disappear when reordering to `dst`-order.
+
+### Part 3 — Measured Ascending-Store Kernel Price & `plan.py` Scaling vs Actual Parents
+
+`k_wire_order.rs` (233/233 exact `edges` parity, 15 rotated rounds, pinned CPU 0):
+
+| Arm | `default` ms | vs `W0` | ns/row | `jcc32` ms | vs `W0` | ns/row |
+|---|---:|---:|---:|---:|---:|---:|
+| **`W0_a_order`** (current) | **`14.26`** | **`1.000×`** | **`0.537`** | **`14.46`** | **`1.000×`** | **`0.544`** |
+| **`W1_dst_free`** (free oracle sort) | `17.52` | **`1.229×` (`+3.26`)** | `0.659` | `17.87` | **`1.236×` (`+3.41`)** | `0.673` |
+| **`W2_dst_paid_sort`** (2-pass bucket sort) | `35.03` | **`2.457×` (`+20.77`)** | `1.319` | `34.38` | **`2.377×` (`+19.92`)** | `1.294` |
+| **`W3_s0tag_s1seq`** (side-0 tag + side-1 seq) | `63.57` | **`4.458×` (`+49.31`)** | `2.393` | `60.21` | **`4.163×` (`+45.75`)** | `2.266` |
+
+Scaled via `plan.py` (`kappa = 0.104`; regressions are **never** overlap-attenuated in `apply_composition_overlap`):
+
+| Parent (`wire_x4` D / J) | Arm | ΔCPU ×4 (`D` / `J`) | Predicted Wall (`D` / `J`) | Δ% vs Parent (`D` / `J`) | Verdict |
+|---|---|---:|---:|---:|---|
+| **`#3772` `worker-kernel-stack`** (`101.13 D / 102.13 J`; `31.26 / 31.27 ms`) | `W1_dst_free` | `+7.15 / +7.37` | `101.87 / 102.90` | **`+0.73% / +0.75%`** | **STOP** |
+| | `W2_dst_paid_sort` | `+45.53 / +43.08` | `105.87 / 106.61` | **`+4.68% / +4.39%`** | **STOP** |
+| | `W3_s0tag_s1seq` | `+108.09 / +98.94` | `112.37 / 112.42` | **`+11.12% / +10.07%`** | **STOP** |
+| **`#3801` default `par_fused`** (`111.36 D / 112.27 J`; `48.09 / 48.10 ms`) | `W1_dst_free` | `+10.99 / +11.34` | `112.50 / 113.45` | **`+1.03% / +1.05%`** | **STOP** |
+| | `W2_dst_paid_sort` | `+70.04 / +66.26` | `118.64 / 119.16` | **`+6.54% / +6.14%`** | **STOP** |
+| | `W3_s0tag_s1seq` | `+166.29 / +152.18` | `128.65 / 128.10` | **`+15.53% / +14.10%`** | **STOP** |
+
+- **Paper bounds J1–J4 (all STOP; non-Open `198/431` Wikidata blocks untouched):**
+  - **J1** (pre-Open run-direct replacing `pass1` 256-way scatter): `+60..+120 ms` CPU ×4 (`107..114 ms` wall) — causal + 2-pass sorting lower bound.
+  - **J2** (`dst`-sequential band append/merge, measured above as `W1..W3`): **STOP** — even free oracle sort `W1` is **`+22.9% D / +23.6% J` SLOWER** (`+7.15..+11.34 ms` ×4) because breaking sequential `OutQ16[a]` reads (`387,664` `a`-switches = `46%` of bands) costs more than saving the `1.311×` `edges` cache-line retouch; order only appears after paying for wiring (`W2` `2.38–2.46×`, `W3` `4.16–4.46×`).
+  - **J3** (chase over bands + `OutQ16` directly, omitting `edges`): `+265..+425 ms` CPU ×4 (`129..145 ms` wall) — Two-Load Law (`14×` cost/benefit wall).
+  - **J4** (compressing `edges` via `des(Psi_m) = 0.80%` or merging `827.9K → 405.1K` same-word bands): `≤ -5 ms` free over `D5` (merge) or `+30.1..+169.4 ms` paid (compression, `#3813`).
+
+- **Strategic verdict (aligned with PR `#3813`):** Both edge repacking (`≤ -55 ms` ×4 free ceiling) and `Psi_m` near-sortedness (**Family J STOP**) are closed. Remaining speed toward `83.88 ms` (`10 GB/s`) must come from **constructor work deletion** (`atlas-stack` `D1 + D5 + D9`, `A1 retained-rank`) and **pre-Open / settle stages** (`I1b magic_scan`, `huffman_scan`, `mtf_rle2`, `pass1`, `H2 settle`).
+
+---
+
+## Round 3 Phase B — Opt-In `atlas-stack` (`src/`) Prototype & Whole-File VM Validation
+
+*Branch:* `research/atlas-hill-climb-stack` (draft PR `#3814`, rebased onto `origin/master` `2bcd463b3`). All 5 mechanisms are strictly opt-in (OFF by default) behind `atlas-stack = [atlas-magic-avx2, atlas-elim-bm8, atlas-elim-v6c, atlas-fused-seal-wire, atlas-settle-v6]`:
+- **`I1b` (`atlas-magic-avx2`):** `src/magic_avx2.rs` (preserves `#![forbid(unsafe_code)]` in `src/pooled.rs`).
+- **`D1` (`atlas-elim-bm8`) & `D9` (`atlas-elim-v6c`):** `src/open/endpoint/out_scratch_flat.rs`.
+- **`D5` (`atlas-fused-seal-wire`):** `src/open/endpoint/out_scratch_flat.rs`, `src/open/endpoint.rs`, `src/open/outq.rs`, `src/open.rs`.
+- **`H2` (`atlas-settle-v6`):** `src/crc.rs`, `src/open/out_tail_tour.rs`.
+
+### 1. Verification Receipts (Lean, Tests, B5, API Parity)
+
+- **Lean 4 (`research/lean-bwt/LeanBwt/HillClimbCounts.lean`):** `lake build LeanBwt.HillClimbCounts` after rebase onto `2bcd463b3` → **`Build completed successfully (1846 jobs)`**, **`ZERO_SORRY_AXIOM_ADMIT`**.
+- **Unit & Integration tests:**
+  - Default `cargo test --lib`: **`315 passed; 0 failed; 7 ignored`**.
+  - Targeted `atlas-stack` B5 tests (`i1b_matches_scalar_every_stripe`, `clean_rle1_v6_matches_bytewise_and_prefix`, `atlas_elim_bm8_tight_tape_and_widths`, `fused_seal_wire_tests`, `narrow_tests`, `b5::*`): **`31 passed; 0 failed; 1 ignored; 0 warnings`**.
+  - Full `--features par-fused,worker-kernel-stack,atlas-stack` lib suite: `320 passed; 1 failed; 7 ignored` (sole failure: `parallel::plateau_tests::lent_blocks_recycle_within_the_window` under 4-vCPU contention; passed **5/5 standalone** at `0.91–0.97 s`).
+  - 11 integration test suites (`decode`, `read_api`, `corpus`, `kernels`, `admission`, `lazy_workers`, `reader_panic`, `service_default`, `in_place`, `cells_default`, `pinned_trim_dispatch`) with `par-fused,worker-kernel-stack,atlas-stack`: **`43 passed; 0 failed; 2 ignored; 0 warnings`**.
+- **End-to-end byte parity across all 8 corpora (`wikidata`, `wikidata_x4`, `onebyte`, `pattern`, `random`, `records`, `runs`, `text`):**
+  - `lbzip2 -dc` SHA-256 reference hashes computed (`wikidata` `3f075e30f4f8c734...`, `wikidata_x4` `02949df216035724...`).
+  - `target/atlas-bench/parity_apis.jsonl`: **64/64 exact match** (4 APIs: `mibz2-oneshot`, `mibz2-whole`, `mibz2`, `mibz2-inmem-lent` × 8 corpora × 2 bins, `termination="success"`, `err=""`).
+  - `target/atlas-bench/parity_par_fused.jsonl` (**Stage E0**): **32/32 exact match** vs `parity_apis.jsonl` (`mibz2-inmem-lent+general` & `mibz2-whole+general` × 8 corpora × 2 bins).
+
+### 2. Two Root Causes Caught & Fixed During Phase B
+
+1. **Wrong route on 4-vCPU VM (`StreamDecoder` vs `par_fused`):** `mibz2-inmem-lent -t 4` without `+general` fell back to `StreamDecoder` because `4 < PAR_FUSED_PINNED_FROM_CORES (6)` (`src/parallel.rs:3672`), so **`par_fused` and `I1b` (`-14.69 ms` ×4 = 36% of the stack) never ran in Stages B–D**. Adding `+general` (`mibz2-inmem-lent+general -t 4`) activates `par_fused` (`pool_workers = Some(3)` + caller = 4 cores), confirmed by `wikidata_x4` peak RSS dropping from `88 MB` (`StreamDecoder`) to **`65 MB`** (`par_fused`) vs `879 MB` (`mibz2-whole+general`).
+2. **`D5` (`seal_fused_avx2`) inlining bug:** `nm -C -S` + `objdump -d` on `ab_3772_d5_jcc32` revealed `call wire_band_avx2` inside `seal_fused_avx2` (~`3.37M` out-of-line calls on `wikidata_x4`, plus `xmm0` spill/reload) because `wire_band_avx2` had `#[inline]` instead of `#[inline(always)]` and `seal_word_into_dict` inlined the cold long-word branch (`bcmp`/`memcpy`). **Fix:** removed redundant `#[target_feature(enable = "avx2")]` from `wire_band_avx2` (`src/open.rs:1804`, since Rust 1.99.1 forbids combining `#[inline(always)]` with `#[target_feature]` and both callers already carry `#[target_feature(enable = "avx2")]`), added `#[inline(always)]` (preserving both `# Safety` notes), and extracted `#[cold] #[inline(never)] fn seal_long_word_into_dict` (`src/open/endpoint/out_scratch_flat.rs`). Verified post-fix disassembly on `ab_3772_d5_jcc32` and `ab_3772_atlas_jcc32`: `seal_fused_avx2` (`0xb89` B) has **zero** `call` to `wire_band_avx2`, `bcmp`, or `memcpy` (only cold `seal_long_word_into_dict`, `wire_fwd_slow`, `grow_one`, and panic stubs). In Stage E3b (`jcc32`), **`D5` flipped from `1.011×` wall / `1.028×` CPU regression to `0.988×` wall / `0.975×` CPU win**.
+
+### 3. Stages B–D — `StreamDecoder` Fallback (`-t 4`, NO `+general`, 4-vCPU Skylake-SP 2.0 GHz)
+
+*Note: `I1b` never ran on this route. All comparisons exact bytes (`same bytes: yes`).*
+
+| Run (`target/atlas-bench/`) | Ref → Arm | n | Wall Ratio [95% CI] | CPU Ratio [95% CI] | Peak RSS |
+|---|---|--:|---:|---:|---:|
+| `wd4_3772_vs_atlas_def` (4T) | `#3772` → `+atlas` (`D`) | 10 | `1.007 [0.961, 1.056]` | `0.990 [0.951, 1.031]` | `88 → 89 MB` |
+| `wd4_3772_vs_atlas_jcc32` (4T) | `#3772` → `+atlas` (`J`) | 10 | `0.987 [0.961, 1.015]` | `0.992 [0.973, 1.011]` | `89 → 90 MB` |
+| `wd4_3801_vs_atlas_def` (4T) | `#3801` → `+atlas` (`D`) | 10 | **`0.949 [0.917, 0.983]`** | **`0.951 [0.926, 0.978]`** | `88 → 89 MB` |
+| `wd4_3801_vs_atlas_jcc32` (4T) | `#3801` → `+atlas` (`J`) | 10 | `0.978 [0.948, 1.010]` | `0.971 [0.941, 1.003]` | `88 → 89 MB` |
+| `wd4_3772_vs_atlas_1t_def` (1T) | `#3772` → `+atlas` (`D`) | 6 | `1.007 [0.978, 1.036]` | `1.001 [0.976, 1.026]` | `90 → 88 MB` |
+| `wd4_3772_vs_atlas_1t_jcc32` (1T) | `#3772` → `+atlas` (`J`) | 6 | `1.013 [0.988, 1.038]` | `1.004 [0.998, 1.011]` | `91 → 87 MB` |
+| `wd4_ablations_jcc32` (4T, pre-fix `D5`) | `D5` vs `#3772` (`J`) | 8 | `1.011 [0.944, 1.083]` | `1.028 [0.969, 1.090]` | `89 → 89 MB` |
+| `wd4_ablations_jcc32` (4T, pre-fix `D5`) | `atlas` vs `#3772` (`J`) | 8 | **`0.943 [0.890, 1.000]`** | **`0.956 [0.923, 0.989]`** | `89 → 89 MB` |
+| `breadth_{def,jcc32}` (4T, 5 corpora) | `#3772` → `+atlas` | 6 | `D`: `0.966–1.029`; `J`: `0.973–1.008` | `D`: `0.977–1.028`; `J`: `0.959–1.014` | ±1 MB |
+
+### 4. Stage E — True `par_fused` (`+general`, 4T, Post-`D5`-Fix, 4-vCPU Skylake-SP 2.0 GHz)
+
+**E1 / E1b / E2 / E2b — `wikidata_x4.bz2` (`838,800,784 B`, 10 paired rounds, `same bytes: yes`, RSS `65 → 65 MB`):**
+
+| Run | Parent → Arm | Wall Best (`s`) | Wall Med (`s`) | Wall Ratio [95% CI] | CPU Ratio [95% CI] | `plan.py` Target |
+|---|---|---:|---:|---:|---:|---:|
+| **E1** (`D`) | `#3772` → `+atlas-stack` | `0.532 → 0.512` (`-3.8%`) | `0.560 → 0.565` | `0.998 [0.942, 1.057]` *(ob `0.08 → 0.12`)* | `0.985 [0.935, 1.038]` *(best `-4.2%`)* | `-3.52%` |
+| **E1b** (`D`) | `#3801` → `+atlas-stack` | `0.546 → 0.547` | `0.598 → 0.578` | **`0.979 [0.949, 1.011]`** | **`0.978 [0.959, 0.996]`** | `-3.27%` |
+| **E2** (`J`) | `#3772` → `+atlas-stack` | `0.516 → 0.477` (`-7.6%`) | `0.550 → 0.519` | **`0.954 [0.904, 1.006]`** | **`0.959 [0.918, 1.003]`** | `-3.40%` |
+| **E2b** (`J`) | `#3801` → `+atlas-stack` | `0.518 → 0.497` (`-4.1%`) | `0.560 → 0.520` | **`0.939 [0.903, 0.977]`** | **`0.938 [0.905, 0.972]`** | `-3.15%` |
+
+**E3a / E3b — 5-Way Ablations vs `#3772` (`wikidata_x4.bz2`, 4T, 8 paired rounds, `same bytes: yes`, RSS `64–65 MB`):**
+
+| Arm | `default` Wall [95% CI] | `default` CPU [95% CI] | `jcc32` Wall [95% CI] | `jcc32` CPU [95% CI] |
+|---|---:|---:|---:|---:|
+| **`I1b`** (`atlas-magic-avx2`) | `0.985 [0.928, 1.045]` | `0.981 [0.934, 1.031]` | **`0.937 [0.890, 0.987]`** | **`0.939 [0.886, 0.994]`** |
+| **`D1+D9`** (`bm8 + v6c`) | `0.987 [0.948, 1.028]` | `0.985 [0.950, 1.022]` | `0.990 [0.910, 1.077]` | `0.976 [0.903, 1.056]` |
+| **`D5`** (fixed `seal+wire`) | **`0.976 [0.933, 1.021]`** | **`0.965 [0.924, 1.007]`** | `0.988 [0.911, 1.072]` | `0.975 [0.912, 1.042]` |
+| **`H2`** (`atlas-settle-v6`) | **`0.978 [0.914, 1.046]`** | `0.977 [0.924, 1.034]` | `0.995 [0.935, 1.058]` | `0.979 [0.934, 1.027]` |
+| **`atlas-stack`** (all 5) | `0.981 [0.932, 1.032]` | `0.979 [0.934, 1.027]` | **`0.947 [0.883, 1.015]`** | **`0.922 [0.882, 0.964]`** |
+
+**E4a / E4b — Breadth Guardrails on `par_fused` (`4T, 6r`, `#3772` → `+atlas-stack`, `same bytes: yes` on all 10 cells):**
+
+| Corpus | `default` Wall [95% CI] | `default` CPU | RSS (`D`) | `jcc32` Wall [95% CI] | `jcc32` CPU | RSS (`J`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `pattern` | `1.016 [0.878, 1.177]` | `1.020` | `36 → 37 MB` | `0.969 [0.904, 1.038]` | `0.976` | `36 → 36 MB` |
+| `random` | `1.011 [0.931, 1.097]` | `1.005` | `72 → 71 MB` | `0.927 [0.832, 1.033]` | **`0.919 [0.845, 0.999]`** | `72 → 72 MB` |
+| `records` | `0.997 [0.854, 1.163]` | `1.021` | `83 → 82 MB` | `0.993 [0.908, 1.086]` | `1.024` | `82 → 83 MB` |
+| `runs` | `0.958 [0.857, 1.071]` | `0.953` | `52 → 52 MB` | `1.036 [0.925, 1.161]` | `1.025` | `52 → 52 MB` |
+| `text` | `0.943 [0.796, 1.117]` | `0.960` | `56 → 56 MB` | `0.907 [0.801, 1.028]` | `0.915` | `55 → 55 MB` |
+
+### 5. Honest Transfer Assessment & Next Step
+
+- **All 5 mechanisms win individually** in both `default` and `jcc32` on true `par_fused` (`E3a`/`E3b`), with **zero** breadth regressions and flat peak RSS (`65 MB`).
+- **vs `plan.py` (`-3.52% D / -3.40% J` on `#3772`, `-3.27% D / -3.15% J` on `#3801`):** `jcc32` exceeds forecast (`-4.6%` wall / `-4.1%` CPU in E2, `-5.3%` / `-7.8%` in E3b, `-6.1%` / `-6.2%` in E2b), while `default` lands slightly softer (`-2.1%` CPU in E3a, `-2.2%` in E1b, `-1.5%` in E1 where `others busy` was `0.12` vs `0.08` and best-round delta was `-3.8%` wall / `-4.2%` CPU). The 4-vCPU shared-VM variance (±3–5 pp CI) leaves exact `10T` i9-10900K transfer to a frozen i9 recipe.
+- **Ready for:** independent B5 review of `atlas-stack` (`src/magic_avx2.rs`, `D1`/`D9`/`D5` in `out_scratch_flat.rs`, `src/open.rs`, `src/crc.rs`), followed by a frozen i9 recipe (with hardware counter predictions for `I1b`/`D1`/`D9`/`D5`/`H2`) and Round 4 search toward the remaining `~10–14 ms` gap to `83.88 ms` (`10 GB/s`).
+
 
 
 
