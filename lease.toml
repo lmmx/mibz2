@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can exact within-block reference reuse revive dead induction representations through seal at 3% on either retained-rank or fused atlas parent?"
 checkpoint = "research/seal-reference-census"
 base = "80085ec11607e72179b6e4de1a99cc5b0e11e3dc"
-released = false
+released = true
