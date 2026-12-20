@@ -6,3 +6,7 @@ bench-composition-transfer *args:
 # Dry run for the comparative-development plan, with no timed decoding.
 validate-bench-retained-rank-i9:
     python3 -B research/retained-rank-transfer/validate.py
+
+# Exact #3780 control and width-queue pins, no timing in validation.
+validate-bench-width-queue-i9:
+    python3 -B research/width-queue-transfer/validate.py

@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--carried-facts",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "baseline": "6efb039ecb2ed8d5ecc57b51a078aac3f16a36de",
+    "candidate": "31914c851b187893b5a5c183fd20013fd87c66d1"
+  },
+  "question": "Do epoch-resolved width queues issued at seal transfer to the full 10-thread par_fused Wikidata x4 decode on the i9-10900K over #3780?",
+  "decision_rule": "Score the complete, matching grid only. STOP for a contract failure. KEEP for integration study only if median paired width/base wall <= 0.99 and width32/base32 wall < 1.00. Otherwise STOP. Report CPU time and peak RSS. No adoption.",
+  "note": "Use locked Rust 1.99.1 release. Both child binaries are compiled from the registered role pins with the same clock. One warm decode per child, full decode to endpoint sink with block and stream CRC checks, then an untimed reference digest. Repetition of the pinned level-9 input is outside the timer. Anchor the W1 kernel prediction at #3780 as measured by the control in #3786. No gain from retained ranks is included.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "forecast_pin": "ccde956873cd35ac7b220376bbdfebebb3b901b1",
+  "prediction": {
+    "default": {
+      "stack_measured_ms": 101.13,
+      "split_conditional_ms": 95.79,
+      "split_measured_ms": 98.6140915,
+      "paper_x4_ms": 95.01907399343436,
+      "anchored_paper_x4_ms": 97.84316549343436,
+      "covered_core_ms_x1": 17.36918940498488,
+      "kernel_ratio": 0.894068,
+      "planner_delta_wall_x4_ms": -0.7654204363723096,
+      "wall_x4_ms": 97.84867106362769,
+      "wall_ratio": 0.9922382245302913,
+      "gb_s": 8.572428985310962
+    },
+    "jcc32": {
+      "stack_measured_ms": 102.13,
+      "split_conditional_ms": 96.79,
+      "split_measured_ms": 99.2949435,
+      "paper_x4_ms": 96.17324029161428,
+      "anchored_paper_x4_ms": 98.67818379161427,
+      "covered_core_ms_x1": 17.46136681318396,
+      "kernel_ratio": 0.819262,
+      "planner_delta_wall_x4_ms": -1.3128679262737961,
+      "wall_x4_ms": 97.9820755737262,
+      "wall_ratio": 0.9867780988638782,
+      "gb_s": 8.560757455774121
+    }
+  },
+  "sources": {
+    "research/retained-rank-transfer/clock.rs": "9b8b7d4755f157be198f029e0732e7dc3f91b4e3d7156fe1644c05088796a962",
+    "research/retained-rank-transfer/reference.rs": "55adda3ae98e9c1155d79670f391e812ca63948d0ee25c175b1d0210393e1b23",
+    "research/width-queue-transfer/score.py": "049f505491ec712740191aae6f68a2715ea8a96022c53e0971e2161436bca5bd"
+  },
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 850,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/width-queue-transfer/child.sh",
+      "width@research/width-queue-transfer/child.sh",
+      "base32@research/width-queue-transfer/child.sh",
+      "width32@research/width-queue-transfer/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/width-queue-transfer/child.sh": "eb14c7b150bfa6d2aea85e91a28d02b9798b114ce80dc4812a639592dbe7a535"
+    }
+  }
+}
