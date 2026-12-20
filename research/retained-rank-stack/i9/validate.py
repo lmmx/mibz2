@@ -132,9 +132,17 @@ def main() -> None:
         d_noex = make_synth_dir(tmp, "stop_noex")
         (d_noex / "exactness.txt").unlink()
         assert score_run(d_noex)["verdict"] == "STOP"
+        # Passing malformed exactness line containing "ERR " -> PROMOTE
+        d_malok = make_synth_dir(tmp, "promote_mal_err")
+        (d_malok / "exactness.txt").write_text("OK default:wikidata_x4_10t abc\nOK malformed:default:foo.bz2_1t ERR RunTooLong\n")
+        assert score_run(d_malok)["verdict"] == "PROMOTE"
+        # Mismatch malformed exactness line -> STOP
+        d_malbad = make_synth_dir(tmp, "stop_mal_mismatch")
+        (d_malbad / "exactness.txt").write_text("MISMATCH malformed:default:foo.bz2_1t base=[ERR BlockCrc] cand=[ERR RunTooLong]\n")
+        assert score_run(d_malbad)["verdict"] == "STOP"
         # Incomplete cell (only 1 round) -> STOP
         d_inc = make_synth_dir(tmp, "stop_inc")
-        kept = [ln for ln in (d_inc / "timings.jsonl").read_text().splitlines() if not ('"jcc32"' in ln and '"runs_1t"' in ln and '"round": 2' in ln or ('"jcc32"' in ln and '"runs_1t"' in ln and json.loads(ln)["round"] > 1))]
+        kept = [ln for ln in (d_inc / "timings.jsonl").read_text().splitlines() if not (json.loads(ln)["build"] == "jcc32" and json.loads(ln)["cell"] == "runs_1t" and json.loads(ln)["round"] > 1)]
         (d_inc / "timings.jsonl").write_text("\n".join(kept) + "\n")
         assert score_run(d_inc)["verdict"] == "STOP"
         # Missing cell -> STOP
@@ -148,7 +156,7 @@ def main() -> None:
         perf_m["default:wikidata_x4_10t"]["instructions"]["base_pct_enabled"] = 80.0
         (d_mux / "perf_stat.json").write_text(json.dumps(perf_m))
         assert score_run(d_mux)["verdict"] == "UNEXPLAINED"
-    print("OK: score.py synthetic verdicts (PROMOTE / UNEXPLAINED / mux / HOLD / STOP / incomplete)")
+    print("OK: score.py synthetic verdicts (PROMOTE / UNEXPLAINED / mux / HOLD / STOP / incomplete / malformed)")
 
     # 4. Real scratch --locked build + exactness & malformed parity
     status_before = git_status()

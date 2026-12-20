@@ -87,11 +87,11 @@ def check_mechanism_counters(
         ratio = cand_v / base_v if base_v > 0 else float("nan")
         lo, hi = spec["ratio_range"]
         in_range = lo <= ratio <= hi
-        if base_pct is not None and base_pct < 95.0:
-            notes.append(f"multiplexed base counter {name} ({base_pct:.1f}% enabled < 95%)")
+        if base_pct is not None and (not math.isfinite(base_pct) or base_pct < 95.0):
+            notes.append(f"multiplexed or invalid base counter {name} ({base_pct}% enabled < 95%)")
             multiplexed = True
-        elif cand_pct is not None and cand_pct < 95.0:
-            notes.append(f"multiplexed cand counter {name} ({cand_pct:.1f}% enabled < 95%)")
+        elif cand_pct is not None and (not math.isfinite(cand_pct) or cand_pct < 95.0):
+            notes.append(f"multiplexed or invalid cand counter {name} ({cand_pct}% enabled < 95%)")
             multiplexed = True
         else:
             multiplexed = False
@@ -131,8 +131,11 @@ def score_run(run_dir: Path, prediction_path: Path | None = None, *, min_rounds:
         hard_failures.append("missing or empty exactness.txt")
     else:
         for ln in exactness_file.read_text().splitlines():
-            if "FAIL" in ln or "MISMATCH" in ln or "ERR" in ln:
-                hard_failures.append(f"exactness: {ln}")
+            s = ln.strip()
+            if not s:
+                continue
+            if not s.startswith("OK ") or s.startswith(("FAIL", "MISMATCH", "ERR")):
+                hard_failures.append(f"exactness: {s}")
 
     timings_path = run_dir / "timings.jsonl"
     if not timings_path.exists():

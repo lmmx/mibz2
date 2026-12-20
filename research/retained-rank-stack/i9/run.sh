@@ -196,7 +196,7 @@ groups = [sys.argv[4], sys.argv[5]]
 reps = sys.argv[6]
 
 def run_perf_group(exe: Path, events: str) -> dict[str, tuple[float, float | None]]:
-    cmd = ["perf", "stat", "-x,", "-e", events, str(exe), "--stat", "10", X4, reps]
+    cmd = ["perf", "stat", "-x,", "-e", events, "--", str(exe), "--stat", "10", X4, reps]
     p = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if p.returncode != 0:
         return {}
@@ -213,7 +213,7 @@ def run_perf_group(exe: Path, events: str) -> dict[str, tuple[float, float | Non
             try:
                 pct = float(parts[4].strip())
             except ValueError:
-                pct = None
+                pct = 0.0
         try:
             out[name] = (float(val), pct)
         except ValueError:
