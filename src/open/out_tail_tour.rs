@@ -164,6 +164,9 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         let data = &out[at..*d];
         let carry_default = if last { 0 } else { data.len().min(4) };
 
+        #[cfg(feature = "atlas-settle-v6")]
+        let mut prefix_hint: Option<(usize, u32)> = None;
+
         if FUSED {
             // Check <=7-byte commit/carry seam first, then run single-pass early-break AVX2+PCLMULQDQ.
             // On run-free 8 KiB chunks (~65%), both RLE1 verification and CRC-32 finish in one pass;
@@ -171,6 +174,25 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             let commit_len = data.len() - carry_default;
             let seam_start = commit_len.saturating_sub(3);
             if !crc::has_rle1_quartet(&data[seam_start..]) {
+                #[cfg(feature = "atlas-settle-v6")]
+                match crc::try_update_clean_rle1_v6_with(self.crc, &data[..commit_len], self.k) {
+                    crc::CleanRle1Result::Clean(new_crc) => {
+                        self.raw = raw;
+                        self.dest = *d;
+                        self.at = *d - carry_default;
+                        self.crc = new_crc;
+                        return true;
+                    }
+                    crc::CleanRle1Result::Quartet {
+                        prefix_len,
+                        prefix_crc,
+                    } => {
+                        if prefix_len > 0 {
+                            prefix_hint = Some((prefix_len, prefix_crc));
+                        }
+                    }
+                }
+                #[cfg(not(feature = "atlas-settle-v6"))]
                 if let Some(new_crc) =
                     crc::try_update_clean_rle1_with(self.crc, &data[..commit_len], self.k)
                 {
@@ -191,6 +213,8 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         self.raw = raw;
         self.dest = *d;
         let mut carry = carry_default;
+        #[cfg(feature = "atlas-settle-v6")]
+        let first_rel = runs.first().map_or(usize::MAX, |&(j, _, _)| j as usize);
         if let Some(&(first, _, _)) = runs.first() {
             let (mut excess, mut shift) = (0isize, 0isize);
             for &(_, _, e) in runs.iter() {
@@ -236,6 +260,15 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             self.dest = *d;
         }
         self.at = *d - carry;
+        #[cfg(feature = "atlas-settle-v6")]
+        {
+            if let Some((prefix_len, prefix_crc)) = prefix_hint {
+                if prefix_len <= first_rel && prefix_len <= (self.at - at) {
+                    self.crc = crc::update_with(prefix_crc, &out[at + prefix_len..self.at], self.k);
+                    return true;
+                }
+            }
+        }
         self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
         true
     }
