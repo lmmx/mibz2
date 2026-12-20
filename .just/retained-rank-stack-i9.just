@@ -9,3 +9,12 @@ bench-retained-rank-stack-i9:
 
 validate-bench-retained-rank-stack-i9:
     python3 research/retained-rank-stack/i9/validate.py
+
+# Targeted default-build Wikidata x4 10T rerun (40 paired AB/BA rounds) to tighten the CI
+# from bench-retained-rank-stack-i9; scratch-built with --locked; ~3 min (expect=10m).
+#   just submit bench-retained-rank-stack-x4-default-i9
+bench-retained-rank-stack-x4-default-i9:
+    bash research/retained-rank-stack/i9/run-x4-default.sh
+
+validate-bench-retained-rank-stack-x4-default-i9:
+    python3 research/retained-rank-stack/i9/validate_x4_default.py
