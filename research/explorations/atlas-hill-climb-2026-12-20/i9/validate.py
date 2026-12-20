@@ -203,6 +203,7 @@ def main() -> None:
 
         td_target = ROOT / "target/validate-atlas-stack"
         env = dict(os.environ, CARGO_TARGET_DIR=str(td_target))
+        saved_bins: dict[str, Path] = {}
         for arm, feats in (
             ("pf_wk", "par-fused,worker-kernel-stack"),
             ("pf_base_atlas", "par-fused,atlas-stack"),
@@ -223,11 +224,14 @@ def main() -> None:
                 env=env,
             )
             exe = td_target / "release/examples/worker_stack_bench"
-            run([sys.executable, str(HERE / "asm_check.py"), str(exe), arm, "default"])
+            saved = td_path / f"bin-{arm}"
+            shutil.copy2(exe, saved)
+            saved_bins[arm] = saved
+            run([sys.executable, str(HERE / "asm_check.py"), str(saved), arm, "default"])
             for mode, thr in (("10t_par_fused", "4"), ("10t_par_fused_inmem", "4"), ("1t_oneshot", "1")):
                 out = run(
                     [
-                        str(exe),
+                        str(saved),
                         "--mode",
                         mode,
                         "--threads",
@@ -245,6 +249,28 @@ def main() -> None:
                 )
                 rec = json.loads(out)
                 assert rec["sha256"] == ref_sha
+
+        # Live malformed-input parity check (pf_wk vs pf_wk_atlas) excluding variable panic TIDs.
+        mal_dir = ROOT / "research/composition-probes/fused-adaptive-open-stack/data/malformed"
+        mal_files = sorted(mal_dir.glob("*.bz2"))
+        assert mal_files, f"no malformed files in {mal_dir}"
+        for mf in mal_files:
+            for mode, thr in (("10t_par_fused", "4"), ("1t_oneshot", "1")):
+                sigs = []
+                for arm in ("pf_wk", "pf_wk_atlas"):
+                    pm = subprocess.run(
+                        [str(saved_bins[arm]), "--mode", mode, "--threads", thr, "--file", str(mf), "--verify-sha"],
+                        capture_output=True, text=True,
+                    )
+                    combined = pm.stdout + "\n" + pm.stderr
+                    if pm.returncode == 0:
+                        d = json.loads(pm.stdout.splitlines()[-1])
+                        sigs.append((0, f"OK:{d.get('out_bytes')}:{d.get('sha256')}"))
+                    else:
+                        line = next((ln.strip() for ln in combined.splitlines() if "failed:" in ln), f"ERR_RC:{pm.returncode}")
+                        sigs.append((pm.returncode, line))
+                assert sigs[0] == sigs[1], f"malformed mismatch {mf.name} {mode}: {sigs[0]} vs {sigs[1]}"
+        print(f"OK malformed parity: {len(mal_files)} files (10t_par_fused & 1t_oneshot)")
 
         # Unit-test score.py on synthetic KEEP, UNEXPLAINED, HOLD, and STOP cases.
         cases = [

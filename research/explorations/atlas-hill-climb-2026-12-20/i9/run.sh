@@ -196,6 +196,20 @@ done
 
 # Malformed-input parity check (base vs atlas at 1T and 10T).
 mal_count=0
+malformed_sig() {
+  python3 -c 'import json, sys
+rc, out = int(sys.argv[1]), sys.argv[2]
+if rc == 0:
+    d = json.loads(out.splitlines()[-1])
+    print("OK:%s:%s" % (d.get("out_bytes"), d.get("sha256")))
+else:
+    for ln in out.splitlines():
+        if "failed:" in ln:
+            print(ln.strip())
+            break
+    else:
+        print("ERR_RC:%d" % rc)' "$1" "$2"
+}
 for mf in "$MALFORMED_DIR"/*.bz2; do
   [ -e "$mf" ] || continue
   mal_count=$((mal_count + 1))
@@ -208,18 +222,18 @@ for mf in "$MALFORMED_DIR"/*.bz2; do
         mode="${spec%%:*}"
         thr="${spec#*:}"
         set +e
-        r_out=$("$B/bins/asb-${b}-${ref_a}" --mode "$mode" --threads "$thr" --file "$mf" 2>&1)
+        r_out=$("$B/bins/asb-${b}-${ref_a}" --mode "$mode" --threads "$thr" --file "$mf" --verify-sha 2>&1)
         r_rc=$?
-        c_out=$("$B/bins/asb-${b}-${cand_a}" --mode "$mode" --threads "$thr" --file "$mf" 2>&1)
+        c_out=$("$B/bins/asb-${b}-${cand_a}" --mode "$mode" --threads "$thr" --file "$mf" --verify-sha 2>&1)
         c_rc=$?
         set -e
-        r_msg=$(printf '%s' "$r_out" | tr '\n' ' ' | sed 's/  */ /g')
-        c_msg=$(printf '%s' "$c_out" | tr '\n' ' ' | sed 's/  */ /g')
-        if [ "$r_rc" != "$c_rc" ] || [ "$r_msg" != "$c_msg" ]; then
-          echo "MISMATCH malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} ref=(rc=$r_rc $r_msg) cand=(rc=$c_rc $c_msg)" | tee -a "$O/exactness.txt"
+        r_sig=$(malformed_sig "$r_rc" "$r_out")
+        c_sig=$(malformed_sig "$c_rc" "$c_out")
+        if [ "$r_rc" != "$c_rc" ] || [ "$r_sig" != "$c_sig" ]; then
+          echo "MISMATCH malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} ref=(rc=$r_rc $r_sig) cand=(rc=$c_rc $c_sig)" | tee -a "$O/exactness.txt"
           void "malformed mismatch on ${b}:${cand_a}_vs_${ref_a}:${mode}:${mname}"
         fi
-        echo "OK malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} rc=$c_rc" >> "$O/exactness.txt"
+        echo "OK malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} rc=$c_rc sig=$c_sig" >> "$O/exactness.txt"
       done
     done
   done
