@@ -672,3 +672,39 @@ source and binaries before scoring. Only a paid whole-decode win of
 at least 3% against the real parent advances to implementation and
 an i9 recipe, with the applicable reviews. Otherwise publish the price,
 rerun saturation and stop.
+
+## 27. One induction-to-seal contract
+
+Built the probe under `research/composition-probes/flat-pair-price/`.
+Forecast 247224c9d2b88ba635220b1be2a70ec64d4458cc precedes all
+implementation. The instrumenter makes a private git archive of #3812,
+observes the OutQ16 handoff in `finish_with` and leaves the worker's
+`induced_rank_edges` implementation intact. It extracts the register
+schedule, splices, hash, DAG construction and flat long-word seal from
+the pinned hill harness. All new Rust is safe. N1 and N2 retain the
+32- and 16-byte inline widths respectively. Their iterative flattener
+pays to initialize the writable output span in safe Rust. D1 and H
+use 32-byte BM8, P and flat use the worker's 16-byte width.
+
+Restore the raw strip header, output tail and edge capacity before
+the clock. Include dictionary reset, rank gaps, links, tape, allocation
+and reuse of metadata, bottom assignment and the complete worker band
+and cursor contract under the clock. One warm work area for all arms.
+The hill harness originally started at constructed nodes and emitted
+only band codes. Its old timings would not pay this contract. The
+new driver checks every arm via the same function pointers it prices.
+Two independent front ends compare the compact worker to stable LF
+on the full MTF column. Check the literal primary split, every
+first-return edge and sealed word, every band boundary and destination,
+the complete pre-RLE1 tour, output and header CRC. No timing yet.
+
+### 27a. Untimed first build
+
+Both first binaries (SHA-256 prefixes 9ec7249b1607 and 3881fca60902)
+passed all 11 × 233 outputs, headers and tour checks. P33 had 122,434
+pairs and 38,730 cached resolutions exactly. Disassembly revealed a
+stack store and reload on one of the two inline vectors in each safe
+arm. Before any timing, changed the two slice assignments to by-value
+zips to keep those vectors in registers. Same operations, costs and
+experiment. Require new exactness and instruction checks on the final
+binaries. No timings for these builds.
