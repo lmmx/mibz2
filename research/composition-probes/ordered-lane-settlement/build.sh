@@ -19,3 +19,17 @@ compile() {
         -L "dependency=$lib/deps" "$@"
 }
 compile "$src/audit.rs" -o "$out/audit"
+compile --test "$src/test.rs" -o "$out/test"
+"$out/test"
+python3 "$src/instrument.py" "$d"
+for dispatch in wide eight; do
+    features=par-fused,split-flatq,retained-ranks
+    if [[ $dispatch == wide ]]; then
+        features+=,worker-kernel-stack
+    else
+        features+=,elim-v6b,spell-inline-long,wire-branchless
+    fi
+    cargo build --locked --release --manifest-path "$d/Cargo.toml" --bin price \
+      --target-dir "$d/target" --features "$features"
+    cp "$lib/price" "$out/$dispatch"
+done

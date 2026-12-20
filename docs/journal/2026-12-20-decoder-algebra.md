@@ -316,3 +316,24 @@ with the full route, fallback and CRC result. No B3 rewrite added.
 Next use a private in-memory observation point in an exported A1 source
 tree to time its own Arena::try_walk_settle against independent lanes on
 the exact same packed links, root, slots and long words.
+
+### 10. Kernel, before timing
+
+Built Rust 1.99.1 on a private A1 archive. Instrumentation copies live
+wired inputs in memory before its own try_walk_settle. Control calls
+that same function. Lane arm dispatches over the same anchors, packed
+u32 links, dictionary, 32-code batch size, vector speller and checked
+feature detection. Each completed segment immediately evaluates its
+summary. Place output in the recovered follower order and charge all
+joins. Validate every dictionary entry, single-cycle coverage, length
+and root before running. No production edit, saved index or new unsafe
+code. The probe is for the admitted single-cycle population.
+
+Before any scoring, both builds passed all 233 Open blocks for exact
+bytes and CRC versus a full stable Psi walk and block header. The wide
+parent uses 12 lanes for 232 blocks. Of 209,697,662 input bytes only
+47,566 enter undecided prefixes. 26 of 22,368 segments require full
+replay. Scratch at high water is substantial, 9,266,520 B for wide
+and 9,716,376 B for eight. Empty cuts, count extremes, every short
+binary word through length 11 at all cuts and every incoming phase
+in the test suite agree with the scalar decoder and bytewise CRC.
