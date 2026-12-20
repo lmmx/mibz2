@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T19:01:13+00:00",
+ "at": "2026-12-20T20:55:05+00:00",
  "blocked": [],
- "default_head": "36ead93edb57efd9b9425edf29b91fd92e1cc93f",
+ "default_head": "b24bcd6e01c6fdabaaaa0094c718cb246ae4b19e",
  "rows": [
   {
    "gate": "",
@@ -98,6 +98,18 @@
    "outcome": "done",
    "pin": "90c711f875f14a39f96aa0f709f6cbe6b8cb3410",
    "recipe": "bench-retained-rank-stack-i9"
+  },
+  {
+   "gate": "row-fields",
+   "outcome": "refused",
+   "pin": "274223792c2c95458e660e33a7be8a3f9be3497b",
+   "recipe": "bench-retained-rank-stack-x4-default-i9"
+  },
+  {
+   "gate": "row-fields",
+   "outcome": "refused",
+   "pin": "561bcddf319890fee68233320693b4cee6bdb560",
+   "recipe": "bench-atlas-stack-i9"
   }
  ],
  "version": 1
