@@ -11,4 +11,4 @@ question = "Work backwards across all 8 decoder stage boundaries (B1-B8) to disc
 draws_on = ["research/synthesis/cut-cocycle-decoder/@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe", "research/synthesis/in-block-cut-glue-species/@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe", "docs/journal/2026-12-20-mathematical-sourcing.md@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"]
 checkpoint = "research/backward-observability-2026-12-20"
 base = "0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"
-released = false
+released = true
