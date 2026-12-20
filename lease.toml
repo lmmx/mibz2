@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Which exact bzip2/BWT decoding tasks admit a cheaper correct decoder program than our pipeline in a cost-metered small-world DSL matching LeanBwt/Cost.lean, which claims have no counterexample (conjectured lower bounds), and which generalized Lean-proved witnesses clear 3% in plan.py on the 233 Open Wikidata blocks?"
 draws_on = ["08237c70fc398153fa6dc902ada48f0a4d0239f5:research/lean-bwt", "08237c70fc398153fa6dc902ada48f0a4d0239f5:research/cost-map"]
 base = "ca95e3fcf847f7801aa2bd6210b4b93755f06ce3"
-released = false
+released = true
