@@ -1,0 +1,12 @@
+id = "explore--atlas-hill-climb-2026-12-20"
+holder = "antigravity"
+instance = "e10af121390e6a5b"
+session = "93243f6d7dbc"
+claimed_at = "2026-12-20T14:17:05+00:00"
+expires = "2026-12-20T22:17:05+00:00"
+owned_paths = ["research/explorations/atlas-hill-climb-2026-12-20/"]
+mechanisms = ["atlas-hill-climb-search"]
+programmes = ["explore"]
+question = "Creative atlas-guided search and paper-priced hill climbing toward 10 GB/s (83.88 ms) on Wikidata x4 i9-10900K from the 101.13 ms worker-kernel-stack baseline."
+base = "656586c0f8883465440498922759c5c4e96801dc"
+released = false
