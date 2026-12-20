@@ -1,0 +1,5919 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried.">
+      
+      
+        <meta name="author" content="Louis Maddox">
+      
+      
+        <link rel="canonical" href="https://lmmx.github.io/mibz2/pr-preview/pr-3794/stages/induction/">
+      
+      
+        <link rel="describedby" href="../../llms.txt">
+        
+          <link rel="alternate" type="text/markdown" href="./index.md">
+        
+      
+      
+        <link rel="prev" href="../pass-1/">
+      
+      
+        <link rel="next" href="../wiring/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.0.71">
+    
+    
+      
+        <title>4. Induction and elimination - mibz2</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e442bf79.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=IBM+Plex+Sans:300,300i,400,400i,500,500i,700,700i%7CIBM+Plex+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"IBM Plex Sans";--md-code-font:"IBM Plex Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=06d5debbe48b">
+    
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    <meta name="format-detection" content="telephone=no">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="mibz2">
+  <meta property="og:title" content="4. Induction and elimination">
+  <meta property="og:description" content="Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried.">
+  <meta property="og:url" content="https://lmmx.github.io/mibz2/pr-preview/pr-3794/stages/induction/">
+  <meta property="og:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-3794/assets/social/default.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="4. Induction and elimination">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="4. Induction and elimination">
+  <meta name="twitter:description" content="Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried.">
+  <meta name="twitter:image" content="https://lmmx.github.io/mibz2/pr-preview/pr-3794/assets/social/default.png">
+  <meta name="twitter:image:alt" content="4. Induction and elimination">
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="mibz2" class="md-header__button md-logo" aria-label="mibz2" data-md-component="logo">
+      
+  <img src="../../assets/logo-header.png" alt="mibz2">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mibz2
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              4. Induction and elimination
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/lmmx/mibz2" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lmmx/mibz2
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="mibz2" class="md-nav__button md-logo" aria-label="mibz2" data-md-component="logo">
+      
+  <img src="../../assets/logo-header.png" alt="mibz2">
+
+    </a>
+    mibz2
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/lmmx/mibz2" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+  </div>
+  <div class="md-source__repository">
+    lmmx/mibz2
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Get started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quickstart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stages
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Stages
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../huffman/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  1. Huffman
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mtf-and-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  2. MTF and runs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pass-1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3. Pass 1
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Induction and elimination
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  4. Induction and elimination
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-stage-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the stage does
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mathematics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The mathematics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formal-statements-in-lean" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formal statements in Lean
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Formal statements in Lean">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rust-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rust implementation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost-decomposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cost decomposition
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cost decomposition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-counters-on-intel-core-i9-10900k" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hardware counters on Intel Core i9-10900K
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cost-map-regression-fits-233-open-wikidata-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cost-map regression fits (233 Open Wikidata blocks)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elimination-lineage-fixed-algorithm-a-b-v6-vs-algorithmic-batching-z" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Elimination lineage: fixed algorithm (<code>A</code>, <code>B</code>, <code>V6</code>) vs algorithmic batching (<code>Z</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inside-the-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inside the stage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#permutation-atlas-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Permutation atlas role
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#levers-tried" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Levers tried
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open questions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wiring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  5. Wiring
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chase/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  6. The tour's chase
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../spelling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  7. Spelling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  8. Settle
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../concepts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Concepts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/couriers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why 32 couriers beat one
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/checks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What is checked, and when
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How it works
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/prior-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Prior work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../benchmarks/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Benchmarks
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Benchmarks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  History
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/alternatives/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Alternatives
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/frontier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Throughput–memory frontier
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../health/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Swarm health
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Swarm health
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../health/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How to use it
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/api/mibz2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 (Python)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/rust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 (Rust)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Background
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Background
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/history/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  History
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/journals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journals
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/bibliography/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bibliography
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../background/behind-the-scenes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Behind the scenes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../blog/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Blog
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9" id="__nav_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Blog
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-19-costs-defined-by-the-proof/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Costs defined by the proof
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-19-from-cache-traces-to-compiled-loops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From cache traces to compiled loops
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Proving what unsafe Rust takes on trust
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-18-performance-interface-and-ideation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A performance interface and ideation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-17-performance-described-by-a-program/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Performance, described by a program
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-17-in-memory-reader-one-block-at-a-time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  One block at a time, from memory
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-12-a-physical-research-glider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A physical research glider
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-11-sequencing-research-turns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gliding past barriers in a research relay
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-09-bounded-bands-and-progress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A band cap cannot guarantee progress
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-08-the-return-boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The return boundary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-08-taking-a-bwt-apart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Taking a BWT apart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-06-derived-bwts-compose/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Derived BWTs compose
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-06-the-derived-bwt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The derived BWT
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-04-from-independence-to-encounter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From independence to encounter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-03-physical-experimentation-and-research-autonomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Physical experimentation and research autonomy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting repetitive text at its commonest three bytes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-02-from-choosing-tasks-to-inventing-research-problems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From choosing tasks to inventing research problems
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-02-cutting-the-bwt-into-cache-sized-slabs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the BWT into cache-sized slabs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_20" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_20" id="__nav_9_20_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Letting go: a series in five parts
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_20_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_20">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Letting go: a series in five parts
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-01-letting-go-1-from-coordinator-to-custodian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  I. From coordinator to custodian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-01-letting-go-2-things-fall-apart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  II. Things fall apart
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-01-letting-go-3-the-shape-of-the-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  III. The shape of the work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-01-letting-go-4-the-stigmergic-turn/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  IV. The stigmergic turn
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-12-01-letting-go-5-the-splendour-of-the-short-term-idea/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  V. The splendour of the short-term Idea
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-30-leaner-run-length-expander/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A leaner run-length expander
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-stop-zeroing-the-buffer-direct-decode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stop zeroing the buffer: direct decoding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-when-the-virtual-machine-lies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  When the virtual machine lies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-python-line-delivery-stable-abi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  26× faster Python line reads in abi3
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Shrinking worker scratch speeds the scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-clock-modes-and-memory-noise/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clock hysteresis and memory noise
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-28-four-lanes-forward/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Walking the BWT cycle forward across four lanes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-27-why-the-scaling-ceiling-moves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why compression ratio moves the scaling ceiling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-27-bounded-memory-on-highly-compressible-input/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Half the memory on compressible files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-27-faster-decoding-for-ordinary-text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Faster decoding for ordinary text
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-27-stages-built-to-fit-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stages built to fit together
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-26-true-floor-and-pooled-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder's true floor and a pooled scan
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-26-dropping-the-coordinator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dropping the coordinator
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_34" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_34" id="__nav_9_34_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Complementary bottlenecks
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_34_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_34">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Complementary bottlenecks
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-26-complementary-bottlenecks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The experiment
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-26-from-bottlenecks-to-better-algorithms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Beyond it: the algorithms
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_35" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_35" id="__nav_9_35_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder as a queueing network
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_35_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_35">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  The decoder as a queueing network
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-25-the-decoder-as-a-queueing-network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The story
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-25-the-decoder-as-a-queueing-network-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Beneath it: the theory
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-24-posing-the-inversion-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Posing the inversion problem
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-24-the-scanner-hides-the-emitter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Masked bottlenecks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-24-what-else-moves-together/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What else moves together
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-24-halving-the-single-row-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Halving the single-row steps
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-22-decompression-is-the-harder-problem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Playing the hand you're dealt
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-22-correctness-is-uniform-cost-is-not/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Correctness is uniform, cost is not
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-22-two-centuries-of-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Two centuries of tools
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-21-a-memory-gain-is-a-gain/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Admitting dense blocks to Open
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-21-besieging-hard-problems/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Besieging hard problems
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-21-fast-alone-slow-in-a-crowd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fast alone, slow in a crowd
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-21-sixteen-at-a-stroke/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sixteen at a stroke
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-20-research-by-obligation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Research by obligation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-20-where-the-decoding-work-goes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where the decoding work goes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-20-train-tracks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Train tracks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-19-open-returns/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Open Returns
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-18-what-decoding-pays-for/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What decoding pays for
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_52" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_52" id="__nav_9_52_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the loop open
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_52_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_52">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Cutting the loop open
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-18-cutting-the-loop-open/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cutting the loop open
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-18-cutting-the-loop-open-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-17-raising-the-knee/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Raising the knee
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_54" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_54" id="__nav_9_54_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modelling the cache to rightsize workers
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_54_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_54">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Modelling the cache to rightsize workers
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-17-modelling-the-cache-to-rightsize-workers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Modelling the cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-17-modelling-the-cache-to-rightsize-workers-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-16-mathematical-dictionary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A mathematical dictionary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-16-stop-and-walk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stop and walk
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-16-lazy-letters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lazy letters
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-15-free-closure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The free closure of an induction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-15-induction-width/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The width of an induction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-15-bottom-slots/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Removing duplicated interval lengths and text references
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-15-slot-recycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reduce, reuse, recycle
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_62" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_62" id="__nav_9_62_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A new way back from the BWT
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_62_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_62">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  A new way back from the BWT
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-10-rauzy-veech-reconstruction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The post
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-12-rauzy-technical-companion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Companion: compact programs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-09-pit-crew-service-threads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  mibz2 gets a pit crew
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-08-bwt-runs-from-mtf-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reading the BWT's runs off the MTF codes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_65" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_65" id="__nav_9_65_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inverse-BWT navigation: the mathematics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_65_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_65">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Inverse-BWT navigation: the mathematics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-08-inverse-bwt-navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  One shift per run
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-08-inverse-bwt-navigation-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-07-pipelined-teams/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Pipelined teams in mibz2 0.2.6
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-07-why-mibz2-stops-scaling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Why mibz2 stops scaling at eight threads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-05-huffman-bit-buffer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Huffman decoding: the bit buffer in a register
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-04-autonomous-agent-team/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  An autonomous agent team
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_70" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_70" id="__nav_9_70_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building a smaller bzip2 decoding table
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_70_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_70">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Building a smaller bzip2 decoding table
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-04-compact30-constructor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  From 49 instructions to 12
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-04-compact30-constructor-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-02-revisiting-space-time-tradeoff-bwt-inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  BWT space–time tradeoff
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_72" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_72" id="__nav_9_72_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Memory-level parallelism in mibz2
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_72_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_9_72">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Memory-level parallelism in mibz2
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-02-memory-level-parallelism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instructions, overlap and evidence
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-02-memory-level-parallelism-notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical appendix
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-01-inverse-bwt-memory-interference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inverse-BWT memory interference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-11-01-block-dispatch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Block dispatch in mibz2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-10-31-room-walk-overlap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  32 lanes, 8.6 chains
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/2026-10-29-compact-navigation-tables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compact navigation tables for the inverse BWT
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintainers
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_10">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Maintainers
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/documentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Documentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../maintainers/releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Releasing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-stage-does" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What the stage does
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-mathematics" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The mathematics
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formal-statements-in-lean" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formal statements in Lean
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Formal statements in Lean">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rust-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rust implementation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cost-decomposition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cost decomposition
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cost decomposition">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hardware-counters-on-intel-core-i9-10900k" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hardware counters on Intel Core i9-10900K
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cost-map-regression-fits-233-open-wikidata-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cost-map regression fits (233 Open Wikidata blocks)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elimination-lineage-fixed-algorithm-a-b-v6-vs-algorithmic-batching-z" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Elimination lineage: fixed algorithm (<code>A</code>, <code>B</code>, <code>V6</code>) vs algorithmic batching (<code>Z</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inside-the-stage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inside the stage
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#permutation-atlas-role" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Permutation atlas role
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#levers-tried" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Levers tried
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Open questions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+  <button type="button" title="Copy as Markdown" aria-label="Copy as Markdown" class="md-content__button md-icon" data-md-copy-url="./index.md">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 21H8V7h11m0-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-3-4H4a2 2 0 0 0-2 2v14h2V3h12z"/></svg>
+  </button>
+
+
+  
+    <a href="https://github.com/lmmx/mibz2/edit/master/docs/site/stages/induction.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="4-induction-and-elimination">4. Induction and elimination<a class="headerlink" href="#4-induction-and-elimination" title="Permanent link">&para;</a></h1>
+<p>Induction is the algorithmic heart of <a href="../../blog/2026-11-19-open-returns/">Open</a> and the single heaviest worker stage on the ten-thread streaming path. Rather than chasing the Burrows–Wheeler permutation across all <span class="arithmatex">\(n \approx 900{,}000\)</span> rows of a block, Open eliminates the thick strips gathered in <a href="../pass-1/">Pass 1</a> from the right end of an interval exchange, replacing the full permutation by its <strong>first-return map</strong> onto the roughly one tenth of rows (<span class="arithmatex">\(m \approx 114{,}000\)</span>) that remain. Every thick strip removed along the way contributes its skipped symbols into concatenated return words stored on a flat byte tape, shrinking an <span class="arithmatex">\(n\)</span>-step random walk into an <span class="arithmatex">\(m\)</span>-step tour at roughly one elimination step for every 79 removed rows overall (mean 83 per block).</p>
+<!-- stages:begin induction-summary -->
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Measured value (Wikidata x4 / 233 Open blocks)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Abstract count</strong></td>
+<td><code>steps</code> — 2,668,970 total (mean 11,455/block, CV 0.214)</td>
+</tr>
+<tr>
+<td><strong>Fitted unit price</strong></td>
+<td>38.2 ns/step total; 21.5 elim (<span class="arithmatex">\(R^2=0.959\)</span>)</td>
+</tr>
+<tr>
+<td><strong>i9 cycle share (1T)</strong></td>
+<td><strong>15.0%</strong> (898.9 M cycles, 1.072 cyc/B, IPC 2.67)</td>
+</tr>
+<tr>
+<td><strong>i9 cycle share (10T stream / direct)</strong></td>
+<td><strong>18.2%</strong> / <strong>14.4%</strong></td>
+</tr>
+<tr>
+<td><strong>i9 Top-Down L1 (1T default)</strong></td>
+<td>Ret 56.7% · BadSpec 27.9% · FE 3.4% · BE 12.0%</td>
+</tr>
+<tr>
+<td><strong>i9 planner headroom</strong></td>
+<td><strong>77.1 ms</strong> 1T / <strong>89.1 ms</strong> 10T CPU total (<code>elimination</code>: 10.86 → 5.33 ns/step, 59.1 ms 10T; <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>)</td>
+</tr>
+<tr>
+<td><strong>Atlas role</strong></td>
+<td><strong>Constructor</strong></td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-summary -->
+
+<h2 id="what-the-stage-does">What the stage does<a class="headerlink" href="#what-the-stage-does" title="Permanent link">&para;</a></h2>
+<p>Induction runs in three consecutive sub-stages inside <code>induced_out_scratch_flat_with</code>:</p>
+<ol>
+<li><strong>Arena construction (<code>elim_construct</code>):</strong> builds the doubly linked <em>open-complement</em> auxiliary interval exchange. Each thick strip becomes a piece carrying its single byte <code>[c]</code> on both the domain list (<code>top</code>) and the image list (<code>bot</code>), while each gap of retained thin rows becomes a zero-word terminal piece placed at the left end of the active prefix. Total initial width is <span class="arithmatex">\(m + n\)</span>.</li>
+<li><strong>Right-end elimination (<code>elimination</code>):</strong> repeatedly inspects the rightmost piece <span class="arithmatex">\(x\)</span> of <code>top</code> (width <span class="arithmatex">\(w_x\)</span>) and the rightmost piece <span class="arithmatex">\(y\)</span> of <code>bot</code> (width <span class="arithmatex">\(w_y\)</span>). Because both pieces end at the same right boundary <span class="arithmatex">\(M\)</span>, the shorter piece sits entirely inside the suffix <span class="arithmatex">\([M - \min(w_x, w_y), M)\)</span> being removed. The loop cuts that suffix away, updates at most two doubly linked list pointers, concatenates the composed return word <span class="arithmatex">\(\mathrm{word}(x) \mathbin{\Vert} \mathrm{word}(y)\)</span> onto the flat tape (<code>FlatTape::put</code>), and repeats until the active prefix reaches total width <span class="arithmatex">\(m\)</span>. Repeated same-winner strict steps with a large width ratio are contracted algebraically via <code>power</code> (Euclidean spirals).</li>
+<li><strong>Sealing (<code>elim_seal</code>):</strong> walks the surviving bottom list (<code>assign_bottom</code>), deduplicates short inline return words (up to 16 bytes) and long flat-tape words into the block's word dictionary, and emits the sealed <em>bands</em> that <a href="../wiring/">wiring</a> connects to Pass 1's per-byte queues.</li>
+</ol>
+<aside class="il-gloss">
+<p><strong>Why identical abstract counts can move hardware time by 62%.</strong> Herein lies the sharpest lesson of <a href="../../blog/2026-12-19-costs-defined-by-the-proof/">Costs defined by the proof</a>. Across variants <code>A</code> (verbatim), <code>B</code> (unchecked), <code>V6</code> (register-hoisted 16-bit links), and <code>V6b</code> (direct link stores), every single elimination step, branch choice, and tape write is bit-for-bit identical—yet kernel time drops nearly 30% from removing partial store-to-load forwarding and stack spills, while an un-folded <code>fill(0)</code> in <code>V6</code>'s arena construction emits 1.8 million <code>memset</code> calls and cancels 85% of that loop win in full context.</p>
+</aside>
+<h2 id="the-mathematics">The mathematics<a class="headerlink" href="#the-mathematics" title="Permanent link">&para;</a></h2>
+<p>Let <span class="arithmatex">\(\pi \in \mathrm{Perm}(X)\)</span> be a permutation on a finite set <span class="arithmatex">\(X\)</span> (for BWT inversion, <span class="arithmatex">\(X = \mathrm{Fin}\,n\)</span> and <span class="arithmatex">\(\pi = \mathrm{LF}_L\)</span>) and let <span class="arithmatex">\(S \subseteq X\)</span> be any subset. By the pigeonhole principle (<code>exists_return</code>), every <span class="arithmatex">\(x \in S\)</span> returns to <span class="arithmatex">\(S\)</span> after a least positive <strong>first-return time</strong></p>
+<div class="arithmatex">\[
+\tau_S(x) := \min\{\, k \ge 1 : \pi^k(x) \in S \,\}.
+\]</div>
+<p>The <strong>discrete <a class="il-ref" href="https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem">Poincaré</a> first-return map</strong> (<code>firstReturn</code>) and its <strong>forward-order <a href="../../blog/2026-11-12-rauzy-technical-companion/">return word</a></strong> (<code>returnWord</code>) are</p>
+<div class="arithmatex">\[
+\pi_S(x) := \pi^{\tau_S(x)}(x) \in S,
+\qquad
+W_S(x) := \bigl[\, L(\pi^{\tau_S(x)-1}(x)),\; \dots,\; L(\pi^0(x)) \,\bigr].
+\]</div>
+<p>Notice the reversal in <span class="arithmatex">\(W_S(x)\)</span>: because <span class="arithmatex">\(\pi = \mathrm{LF}\)</span> steps <em>backwards</em> in the original text while <span class="arithmatex">\(\Psi = \mathrm{LF}^{-1}\)</span> steps <em>forwards</em>, reversing the excursion order ensures that concatenating <span class="arithmatex">\(W_S\)</span> along <span class="arithmatex">\(\pi_S^{-1} = \Psi_S\)</span> emits the original block in forward order. When shrinking <span class="arithmatex">\(S\)</span> to a smaller subset <span class="arithmatex">\(T \subseteq S\)</span>, the two-step tower law (<code>firstReturn_subset_two</code>) governs every row whose successor leaves <span class="arithmatex">\(T\)</span> and immediately returns:</p>
+<div class="arithmatex">\[
+x \in T,\; y = \pi_S(x) \notin T,\; \pi_S(y) \in T
+\implies
+\pi_T(x) = \pi_S(y), \quad W_T(x) = W_S(y) \mathbin{\Vert} W_S(x).
+\]</div>
+<p>A <strong>weighted discrete interval exchange</strong> (<code>WordIET</code>) consists of duplicate-free domain and image piece lists <code>top</code>, <code>bot</code> over an active piece set, strictly positive piece widths <span class="arithmatex">\(w : \iota \to \mathbb{N}_{&gt;0}\)</span>, and piece words <span class="arithmatex">\(\mathrm{word} : \iota \to \Sigma^*\)</span>, with total width <span class="arithmatex">\(M = \sum_{a \in \text{top}} w(a)\)</span>. It <strong>represents</strong> <span class="arithmatex">\((\pi, L)\)</span> (<code>WordIET.Represents</code>) when its piecewise translation <code>eval</code> agrees with <span class="arithmatex">\(\pi_{[0, M)}\)</span> and <code>wordAt</code> agrees with <span class="arithmatex">\(W_{[0, M)}\)</span> on every active row <span class="arithmatex">\(k &lt; M\)</span>.</p>
+<p>One right-end elimination step (<code>WordIET.step</code>) compares the rightmost <code>top</code> piece <span class="arithmatex">\(x\)</span> (width <span class="arithmatex">\(w_x\)</span>) and rightmost <code>bot</code> piece <span class="arithmatex">\(y\)</span> (width <span class="arithmatex">\(w_y\)</span>), setting <span class="arithmatex">\(w' = \mathrm{word}(x) \mathbin{\Vert} \mathrm{word}(y)\)</span> and dropping <span class="arithmatex">\(\Delta M = \min(w_x, w_y)\)</span> rows from the right end in four mutually exclusive cases:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\textbf{selfClose}\;(x = y): &amp;\quad \text{pop } x \text{ from top and bot}, \\
+\textbf{botWins}\;(w_x &lt; w_y): &amp;\quad \text{move } x \text{ after } y \text{ in top},\; w(y) \leftarrow w_y - w_x,\; \mathrm{word}(x) \leftarrow w', \\
+\textbf{topWins}\;(w_y &lt; w_x): &amp;\quad \text{move } y \text{ after } x \text{ in bot},\; w(x) \leftarrow w_x - w_y,\; \mathrm{word}(y) \leftarrow w', \\
+\textbf{equal}\;(x \ne y,\, w_x = w_y): &amp;\quad \text{replace } y \text{ with } x \text{ in top, pop } y \text{ from bot},\; \mathrm{word}(x) \leftarrow w'.
+\end{aligned}
+\]</div>
+<p>The main theorem <code>WordIET.step_represents</code> proves that all four branches preserve <code>Represents π L</code>. Iterating <code>step</code> down to target width <span class="arithmatex">\(m\)</span> (<code>elimToWidth</code>) obeys three exact conservation laws proved in <code>LeanBwt/Cost.lean</code>:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+N_{\text{steps}} &amp;= N_{\text{self}} + N_{\text{bot}} + N_{\text{top}} + N_{\text{eq}}, \\
+\sum_{t=1}^{N_{\text{steps}}} \Delta M_t &amp;= M_0 - m,
+\qquad
+N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}}|.
+\end{aligned}
+\]</div>
+<p>On Open's auxiliary open-complement IET (<span class="arithmatex">\(M_0 = m + n\)</span>, stopping at <span class="arithmatex">\(m\)</span>), row conservation specialises to <span class="arithmatex">\(\sum \Delta M_t = n\)</span> and interval conservation specialises to <span class="arithmatex">\(N_{\text{self}} + N_{\text{eq}} = \text{init\_nodes} - \text{final\_nodes}\)</span>.</p>
+<h2 id="formal-statements-in-lean">Formal statements in Lean<a class="headerlink" href="#formal-statements-in-lean" title="Permanent link">&para;</a></h2>
+<p><code>LeanBwt/FirstReturn.lean</code>, <code>LeanBwt/Elimination.lean</code>, <code>LeanBwt/Cost.lean</code>, and <code>LeanBwt/TwoStepSelection.lean</code> contain the full mathematical proof of induction, its preservation invariant, its cost identities, and the validity (and non-locality) of two-step literal elimination—zero <code>sorry</code>s and only Lean's three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>). Each declaration below links to its generated <a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html"><code>doc-gen4</code> entry</a> alongside its GitHub source line.</p>
+<!-- stages:begin induction-lean-table -->
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Kind</th>
+<th>Source</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn"><code>LeanBwt.firstReturn</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116">FirstReturn.lean:116</a></td>
+<td>Discrete Poincaré first-return permutation on any subset S of a finite type.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.returnWord"><code>LeanBwt.returnWord</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126">FirstReturn.lean:126</a></td>
+<td>Forward-order return word collected along an excursion before returning to S.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn_subset_two"><code>LeanBwt.firstReturn_subset_two</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180">FirstReturn.lean:180</a></td>
+<td>Two-step tower law: skipping an eliminated row concatenates <code>returnWord(y) ++ returnWord(x)</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step"><code>LeanBwt.WordIET.step</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162">Elimination.lean:162</a></td>
+<td>The four-case right-end elimination transition (<code>selfClose</code>, <code>botWins</code>, <code>topWins</code>, <code>equal</code>).</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.Represents"><code>LeanBwt.WordIET.Represents</code></a></td>
+<td><code>structure</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295">Elimination.lean:295</a></td>
+<td>Induction invariant: <code>S.eval = firstReturn π [0, m)</code> and <code>S.wordAt = returnWord π L [0, m)</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step_represents"><code>LeanBwt.WordIET.step_represents</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935">Elimination.lean:935</a></td>
+<td>Main correctness theorem: every <code>WordIET.step</code> preserves <code>Represents π L</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth"><code>LeanBwt.elimToWidth</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219">Cost.lean:219</a></td>
+<td>Runs <code>WordIET.step</code> to target width while accumulating exact <code>ElimCost</code> counts.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_removed_sum"><code>LeanBwt.elimToWidth_removed_sum</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313">Cost.lean:313</a></td>
+<td>Row conservation law: <code>Σ rowsRemoved + S'.totalWidth = S.totalWidth</code> (<code>= n</code> on Open's auxiliary IET).</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_piece_count"><code>LeanBwt.elimToWidth_piece_count</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350">Cost.lean:350</a></td>
+<td>Interval conservation law: <code>selfClose + equal = S.top.length - S'.top.length</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.zorichBatches"><code>LeanBwt.zorichBatches</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392">Cost.lean:392</a></td>
+<td>Counts maximal consecutive same-winner strict runs as single Zorich batches.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.IsTwoStepLitElim"><code>LeanBwt.IsTwoStepLitElim</code></a></td>
+<td><code>structure</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142">TwoStepSelection.lean:142</a></td>
+<td>Independent literal-in/literal-out elimination set <code>E ⊆ S \ {mark}</code> for two-step contraction.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.twoStepLitElim_valid"><code>LeanBwt.twoStepLitElim_valid</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177">TwoStepSelection.lean:177</a></td>
+<td>Proves any <code>IsTwoStepLitElim</code> set yields a valid first-return representation with 1-step or 2-step literal-pair words.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.subsetTour_bwt"><code>LeanBwt.subsetTour_bwt</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117">TwoStepSelection.lean:117</a></td>
+<td>Forward <code>firstReturn</code>-tour from <code>bwtOrigPtr</code> recovers exact <code>List.ofFn t</code> for any retained subset containing <code>mark</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.oracleAltElim_not_local_LF"><code>LeanBwt.oracleAltElim_not_local_LF</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609">TwoStepSelection.lean:609</a></td>
+<td>Witness <code>t = "$abxab"</code> proving alternating 2-step oracle parity is not a local function of <code>(L, F)</code> or <code>L</code>-runs.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.arena_eq"><code>LeanBwt.RankGaps.arena_eq</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L80">RankGaps.lean:80</a></td>
+<td>Both labelled orders agree in retained and full coordinates, including the terminal prefixes.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.count"><code>LeanBwt.RankGaps.count</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L225">RankGaps.lean:225</a></td>
+<td>Counts initial strips, nonempty gaps on both axes, the retained mark and the widest node.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.shared_test"><code>LeanBwt.AdditionalFacts.shared_test</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L87">AdditionalFacts.lean:87</a></td>
+<td>Prove one packed OR and bound accepts exactly two inline lengths with a biased nonempty field.</td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-lean-table -->
+
+<h3 id="full-eliminate_narrow-loop-proof-anneal-plans-ac">Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)<a class="headerlink" href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" title="Permanent link">&para;</a></h3>
+<p>In <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement">Section 9 of the Anneal trial journal</a> (research branch <code>research/anneal-elimination-chain-v6</code> at <code>ad6bd04c0</code>), Anneal extended verification from the eleven helper functions to all <strong>18/18</strong> callable bodies (<code>body_0</code>–<code>body_17</code>) of the <code>#![no_std]</code> raw-pointer extraction <code>elim_narrow_anneal</code> across <strong>16,327 lines</strong> of zero-<code>sorry</code> Lean (<code>maxHeartbeats 200000</code>, untainted receipt <code>9cc652ba…</code>, independent <code>con-ron</code> kernel replay of 7,890 declarations):</p>
+<ul>
+<li><strong>Plan A (coupled loop invariant &amp; panic unreachability):</strong> <code>CoupledInv</code> and <code>ElimListsInv</code> couple the disjoint arena and tape allocations (<code>limit &lt; FLAT_SPACE</code>), proving <strong><code>0 &lt; w ∧ w ≤ left</code></strong> at every loop head with <code>left &gt; 0</code>, strong-induction termination on <code>left</code>, and that the post-loop <code>step_out_of_range()</code> (<code>panicAbort</code>) branch is <strong>unreachable</strong> on valid inputs.</li>
+<li><strong>Plan B (<code>join_word</code> discharging <code>inline_join</code>):</strong> proves <code>stop + m + n</code> cannot wrap <code>usize</code> on the inline fast path, discharges <code>inline_join</code>'s <code>CallSiteSafetyV2</code> precondition, and frames existing tape bytes (<code>TapeOnlyAfterStop</code>).</li>
+<li><strong>Plan C (<code>put_cold_raw</code>):</strong> verifies the straight-line raw-pointer rewrite of <code>FlatSlice::put</code> (<code>read_unaligned</code>, <code>write_unaligned</code>, <code>copy</code>) for UB-freedom, non-panic, and <code>WordInTape</code> across both overflow and write paths.</li>
+<li><strong>Statement-only <code>WordIET</code> bridge (<code>proof/Bridge.lean</code>, excluded from <code>request.json</code>):</strong> 301 lines defining <code>ArenaRepresentsWordIET</code> and stating <code>eliminate_narrow_iter_refines_wordIET_step</code> across all four cases (<code>3</code> <code>sorry</code>s remaining, kept outside <code>Proof.lean</code> so the verified receipt stays untainted).</li>
+</ul>
+<p><em>Scope note:</em> elimination-chain V6 is not yet in <code>master</code>'s <code>src/</code> (PR #3724 received a <code>STOP</code> verdict on the i9 before <code>V6b</code>), so this proof covers shipped code only if V6/V6b merges.</p>
+<h2 id="rust-implementation">Rust implementation<a class="headerlink" href="#rust-implementation" title="Permanent link">&para;</a></h2>
+<p>The shipped Narrow and Wide flat-tape elimination constructor lives in <code>src/open/endpoint/out_scratch_flat.rs</code>, invoked from <code>Kernel::induced_shipped</code> in <code>src/open.rs</code>.</p>
+<!-- stages:begin induction-rust-table -->
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Source</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open.rs#L577"><code>Kernel::induced_shipped</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open.rs#L577">src/open.rs:577</a></td>
+<td>Dispatches into the flat-tape elimination constructor (<code>Narrow</code> ≤ 65,535 nodes, else <code>Wide</code>).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L406"><code>induced_out_scratch_flat_with</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L406">src/open/endpoint/out_scratch_flat.rs:406</a></td>
+<td>Builds the open-complement auxiliary arena, executes elimination, and seals final bands.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L824"><code>FlatSliceElim::eliminate</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L824">src/open/endpoint/out_scratch_flat.rs:824</a></td>
+<td>Production four-case elimination loop with spiral contraction (<code>power</code>) and inline-16 tape joins.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L82"><code>FlatTape::put</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L82">src/open/endpoint/out_scratch_flat.rs:82</a></td>
+<td>Concatenates two return words onto the flat byte tape (16-byte fast inline copy or cold <code>memmove</code>).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L724"><code>FlatSliceElim::assign_bottom</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/endpoint/out_scratch_flat.rs#L724">src/open/endpoint/out_scratch_flat.rs:724</a></td>
+<td>Walks the surviving bottom list after elimination to assign sealed band coordinates.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/arena.rs#L6"><code>rank_nodes</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/arena.rs#L6">research/composition-probes/rank-gap-streams/arena.rs:6</a></td>
+<td>Research probe. Build the narrow lists directly while scattering retained ranks and node IDs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L56"><code>extra::bias</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L56">research/composition-probes/carried-facts/extension/count.rs:56</a></td>
+<td>Research census. Reserve the escape field when checking the proposed biased operand test.</td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-rust-table -->
+
+<h2 id="cost-decomposition">Cost decomposition<a class="headerlink" href="#cost-decomposition" title="Permanent link">&para;</a></h2>
+<p>Across the 233 Open Wikidata blocks, <code>steps</code> alone explains <span class="arithmatex">\(96.2\%\)</span> of elimination-loop time, and splitting steps into the three occurring <code>StepKind</code> branches (<code>bot_wins</code>, <code>top_wins</code>, <code>equal</code>, since <code>self_close = 0</code> on Wikidata) raises explained variance to <strong><span class="arithmatex">\(98.6\%\)</span></strong> with a near-zero intercept. Notice why <code>top_wins</code> is five times cheaper per step than <code>bot_wins</code> or <code>equal</code>: in Open's auxiliary layout, <code>top_wins</code> skips empty-word concatenations (<code>FlatTape::put</code>) far more often than the other two branches. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.</p>
+<aside class="il-gloss">
+<p><strong>Why worker-side induction gains do not reach the wall in <code>10t_stream</code>.</strong> Even though induction is the largest worker stage on the ten-thread streaming path (18.2% of total cycles), <code>StreamDecoder</code> runs a single serial scanner thread that takes <strong>147.4 ms</strong> out of <strong>149.2 ms</strong> median wall (<code>145.5 ms</code> in <code>huffman_scan</code> alone). Because that single scanner binds wall time, worker-side sensitivity is <span class="arithmatex">\(\kappa = 0\)</span>: cutting induction cycles frees worker headroom without shortening <code>10t_stream</code> wall time (confirmed in <code>#3747</code>, where 10T stream measured <code>0.9958× [0.9577, 1.0353]</code> against the <a href="https://github.com/lmmx/mibz2/pull/3759">#3759 cost planner's</a> <code>1.0000×</code> prediction). Induction's <code>89.0 ms</code> of 10T CPU headroom (<code>59.1 ms</code> <code>elimination</code> + <code>18.6 ms</code> <code>elim_seal</code> + <code>11.3 ms</code> <code>elim_construct</code>) translates to 10T wall savings only once scanning is parallelised (<code>10t_par_fused</code>, where <span class="arithmatex">\(\kappa \approx 0.104\)</span>).</p>
+</aside>
+<!-- stages:begin induction-cost-table -->
+<h3 id="hardware-counters-on-intel-core-i9-10900k">Hardware counters on Intel Core i9-10900K<a class="headerlink" href="#hardware-counters-on-intel-core-i9-10900k" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Mode (build)</th>
+<th style="text-align: right;">Cycles (share)</th>
+<th style="text-align: right;">Insns/B</th>
+<th style="text-align: right;">IPC</th>
+<th style="text-align: right;">BrMiss/kB</th>
+<th>TD-L1 Ret / BS / FE / BE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1T <code>decode</code> (default)</td>
+<td style="text-align: right;">898.9 M (15.0%)</td>
+<td style="text-align: right;">2.86</td>
+<td style="text-align: right;">2.67</td>
+<td style="text-align: right;">14.43</td>
+<td>56.7 / 27.9 / 3.4 / 12.0%</td>
+</tr>
+<tr>
+<td>1T <code>decode</code> (<code>jcc32</code>)</td>
+<td style="text-align: right;">900.9 M (15.2%)</td>
+<td style="text-align: right;">2.98</td>
+<td style="text-align: right;">2.78</td>
+<td style="text-align: right;">14.42</td>
+<td>58.6 / 26.7 / 3.3 / 11.4%</td>
+</tr>
+<tr>
+<td>10T stream (default)</td>
+<td style="text-align: right;">926.9 M (18.2%)</td>
+<td style="text-align: right;">2.86</td>
+<td style="text-align: right;">2.59</td>
+<td style="text-align: right;">14.54</td>
+<td>54.8 / 27.4 / 3.6 / 14.2%</td>
+</tr>
+<tr>
+<td>10T direct (default)</td>
+<td style="text-align: right;">1042.1 M (14.4%)</td>
+<td style="text-align: right;">3.06</td>
+<td style="text-align: right;">2.46</td>
+<td style="text-align: right;">15.41</td>
+<td>52.8 / 25.1 / 3.2 / 18.9%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cost-map-regression-fits-233-open-wikidata-blocks">Cost-map regression fits (233 Open Wikidata blocks)<a class="headerlink" href="#cost-map-regression-fits-233-open-wikidata-blocks" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Timing (mean)</th>
+<th>Predictors</th>
+<th style="text-align: right;"><span class="arithmatex">\(R^2\)</span></th>
+<th>RMSE / Int</th>
+<th>Fitted slopes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>elim_construct (VM 1T) (95.7 µs)</td>
+<td><code>strips</code></td>
+<td style="text-align: right;"><strong>0.9930</strong></td>
+<td>1.9 µs (2.0%) · -1.4%</td>
+<td><code>strips</code> 29.9 ns</td>
+</tr>
+<tr>
+<td>elimination (VM 1T in-ctx) (247.1 µs)</td>
+<td><code>steps</code></td>
+<td style="text-align: right;"><strong>0.9623</strong></td>
+<td>10.4 µs (4.2%) · +0.5%</td>
+<td><code>steps</code> 21.5 ns</td>
+</tr>
+<tr>
+<td>elimination (VM 1T in-ctx) (247.1 µs)</td>
+<td><code>3 cases (bw, tw, eq)</code></td>
+<td style="text-align: right;"><strong>0.9862</strong></td>
+<td>6.3 µs (2.5%) · -0.6%</td>
+<td><code>bot_wins</code> 34.1 ns, <code>top_wins</code> 6.17 ns, <code>equal</code> 30.3 ns</td>
+</tr>
+<tr>
+<td>elimination (VM 1T in-ctx) (247.1 µs)</td>
+<td><code>steps + puts + put_bytes</code></td>
+<td style="text-align: right;"><strong>0.9854</strong></td>
+<td>6.4 µs (2.6%) · -2.8%</td>
+<td><code>steps</code> 12.8 ns, <code>puts</code> 11.5 ns, <code>put_bytes</code> 0.19 ns</td>
+</tr>
+<tr>
+<td>elim_seal (VM 1T) (85.2 µs)</td>
+<td><code>bands + bands_long</code></td>
+<td style="text-align: right;"><strong>0.9863</strong></td>
+<td>2.2 µs (2.6%) · -4.6%</td>
+<td><code>bands</code> 20.0 ns, <code>bands_long</code> 39.6 ns</td>
+</tr>
+<tr>
+<td>induction total (VM 1T) (441.6 µs)</td>
+<td><code>steps</code></td>
+<td style="text-align: right;"><strong>0.9586</strong></td>
+<td>19.4 µs (4.4%) · +0.8%</td>
+<td><code>steps</code> 38.2 ns</td>
+</tr>
+<tr>
+<td>induction total (VM 1T) (441.6 µs)</td>
+<td><code>3 cases (bw, tw, eq)</code></td>
+<td style="text-align: right;"><strong>0.9846</strong></td>
+<td>11.8 µs (2.7%) · -0.4%</td>
+<td><code>bot_wins</code> 51.0 ns, <code>top_wins</code> 17.0 ns, <code>equal</code> 53.9 ns</td>
+</tr>
+</tbody>
+</table>
+<h3 id="elimination-lineage-fixed-algorithm-a-b-v6-vs-algorithmic-batching-z">Elimination lineage: fixed algorithm (<code>A</code>, <code>B</code>, <code>V6</code>) vs algorithmic batching (<code>Z</code>)<a class="headerlink" href="#elimination-lineage-fixed-algorithm-a-b-v6-vs-algorithmic-batching-z" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th>Abstract steps / batches</th>
+<th style="text-align: right;">VM 233-block total</th>
+<th style="text-align: right;">VM vs <code>A</code></th>
+<th style="text-align: right;">VM ns/step</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A (verbatim)</strong></td>
+<td>2,668,970 steps (exact match)</td>
+<td style="text-align: right;">60.83 ms</td>
+<td style="text-align: right;">1.000×</td>
+<td style="text-align: right;">22.79</td>
+<td>Bounds-checked slices, 32-bit link loads, inlined <code>put</code>.</td>
+</tr>
+<tr>
+<td><strong>B (unchecked)</strong></td>
+<td>2,668,970 steps (exact match)</td>
+<td style="text-align: right;">46.20 ms</td>
+<td style="text-align: right;">0.760×</td>
+<td style="text-align: right;">17.31</td>
+<td>Unchecked indexing; exact same 2,668,970-step trace; exposes 16b/32b STLF on i9.</td>
+</tr>
+<tr>
+<td><strong>V6 (reg-hoist 16-bit)</strong></td>
+<td>2,668,970 steps (exact match)</td>
+<td style="text-align: right;">38.86 ms</td>
+<td style="text-align: right;">0.639×</td>
+<td style="text-align: right;">14.56</td>
+<td>16-bit link loads + register-hoisted tails/widths + outlined <code>put_slow</code>; identical trace.</td>
+</tr>
+<tr>
+<td><strong>Z (Zorich batch)</strong></td>
+<td>1,644,702 batches (2,668,970 inner)</td>
+<td style="text-align: right;">57.55 ms</td>
+<td style="text-align: right;">0.946×</td>
+<td style="text-align: right;">21.56</td>
+<td>Zorich batching: −38.4% batches/splices (<code>1,644,702</code>), same <code>1,647,746</code> puts, +24.6% slower vs <code>B</code>.</td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-cost-table -->
+
+<h3 id="inside-the-stage">Inside the stage<a class="headerlink" href="#inside-the-stage" title="Permanent link">&para;</a></h3>
+<p>Splitting induction into its three measured sub-stages (<code>elim_construct</code>, <code>elimination</code>, and <code>elim_seal</code>) explains both where the time sits and why isolated loop screens must be checked in full context.</p>
+<!-- stages:begin induction-substage-table -->
+<p>Decomposed into three measured sub-stages from <code>research/cost-map/results/analysis-summary.json</code> (VM 1T, 233 Open Wikidata blocks) and the V6 in-context stage-bracket readback (<code>#3747</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-stage / component</th>
+<th>Count or share</th>
+<th>Measured cost / mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arena construction (<code>elim_construct</code>: <code>node</code>, <code>append_to</code>, <code>close</code>)</td>
+<td>95.7 µs/block mean (21.7% of VM induction); 1,802,974 initial nodes, 755,021 strips</td>
+<td>29.9 ns/strip (R² = 0.9930); V6 <code>fill(0)</code> → 1.80M <code>memset</code> calls (+62% in <code>#3747</code>)</td>
+</tr>
+<tr>
+<td>Elimination loop (<code>elimination</code>: <code>WordIET.step</code> / <code>FlatSliceElim::eliminate</code>)</td>
+<td>247.1 µs/block mean (56.0% of VM induction; ~9.6% of 1T decode in <code>#3747</code>); 2,668,970 steps</td>
+<td>21.5 ns/step (R² = 0.9623); 3-case fit: 34.1 <code>bw</code> / 6.2 <code>tw</code> / 30.3 <code>eq</code> ns (R² = 0.9862)</td>
+</tr>
+<tr>
+<td>Sealing (<code>elim_seal</code>: <code>assign_bottom</code>, inline dictionary &amp; band emission)</td>
+<td>85.2 µs/block mean (19.3% of VM induction); 827,858 bands (106,866 long &gt; 16 B)</td>
+<td>20.0 ns/band + 39.6 ns/long band (R² = 0.9863)</td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-substage-table -->
+
+<h2 id="permutation-atlas-role">Permutation atlas role<a class="headerlink" href="#permutation-atlas-role" title="Permanent link">&para;</a></h2>
+<p><strong>Atlas role: Constructor.</strong> Induction is the primary constructor of the permutation atlas. Starting from the implicit BWT permutation over <span class="arithmatex">\(n\)</span> rows, it constructs the compressed first-return permutation onto the <span class="arithmatex">\(m\)</span> retained rows together with the flat-tape dictionary of return words that every retained edge carries.</p>
+<h2 id="levers-tried">Levers tried<a class="headerlink" href="#levers-tried" title="Permanent link">&para;</a></h2>
+<p>The elimination lineage provides both a textbook machine-level victory (<code>V6</code> / <code>V6b</code> + <code>BM8</code>) and the canonical algorithmic cautionary tale (<a href="../../blog/2026-12-19-costs-defined-by-the-proof/">Zorich batching</a>, which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase <code>prev</code> reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged). In the <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-planner.md">#3759 cost planner's</a> 233-block <code>LIMIT</code> sweep, lowering elimination depth below <code>LIMIT = 16</code> loses steeply (<code>L=8</code>: <code>+7.2%</code>, <code>L=4</code>: <code>+18.9%</code>), while raising <code>LIMIT</code> to 20 saves only <code>0.57–0.69%</code> on paper before breaking Pass 1's single-YMM <code>w &lt;= 16</code> AVX2 store. Attempting to cut <span class="arithmatex">\(m\)</span> further <em>outside</em> <code>WordIET</code> via post-wiring two-step literal elimination (<code>#3768</code>) is proved mathematically valid in <code>LeanBwt/TwoStepSelection.lean</code>, yet closed on <code>10t_par_fused</code> by a four-wall obstruction—decisively the irreducible <code>W3</code> scatter floor (<code>1.94 ns/elim</code> flat oracle / <code>2.22 ns/row</code> streaming even with free selection, against the <code>1.12–1.68 ns/elim</code> Rank-3 budget).</p>
+<!-- stages:begin induction-levers-table -->
+<table>
+<thead>
+<tr>
+<th>Lever</th>
+<th>Status</th>
+<th>Change</th>
+<th>Measured outcome</th>
+<th>Record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-complement flat-tape Narrow elimination (<code>out_scratch_flat.rs</code>)</td>
+<td><strong>Kept</strong></td>
+<td>Eliminates thick strips down to retained thin rows in a 16 B/node arena with 16-byte inline flat-tape words.</td>
+<td>Up to −11% Wikidata 10T wall (v0.5.7); 2.67M steps replace 183M individual BWT hops.</td>
+<td><a href="../../blog/2026-11-19-open-returns/">Open Returns</a></td>
+</tr>
+<tr>
+<td>V6 register-hoisted 16-bit links + outlined <code>put_slow</code></td>
+<td><strong>Parked</strong></td>
+<td>Replaced 32-bit <code>prev</code> loads with 16-bit loads (killing STLF), hoisted tails/widths, outlined <code>put_slow</code> (spills 54→26).</td>
+<td>−27.0% default / −28.9% JCC-32B on i9 kernel bench (<code>#3733</code>), but <code>fill(0)</code> → 1.80M <code>memset</code> calls (+62% <code>elim_construct</code>) cancelled 85% in context (<code>#3747</code>).</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-v6-in-context.md">V6 in-context journal</a></td>
+</tr>
+<tr>
+<td>V6b direct-store link zeroing (rescue of V6)</td>
+<td><strong>Candidate</strong></td>
+<td>Replaces <code>fill(0)</code> slice call with direct zero stores to link words; preserves Anneal/B5 invariant.</td>
+<td>Cuts <code>elim_construct</code> overhead +6.41→+2.66 ms; 0.970x paired 1T VM wall; queued on i9 (<code>bench-v6-in-context-i9</code>).</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-v6-in-context.md">V6 in-context journal</a></td>
+</tr>
+<tr>
+<td>BM8: AVX2 32B inline <code>put</code> + inline AVX2 <code>put_slow</code> + sentinel store elim</td>
+<td><strong>Candidate</strong></td>
+<td>Layered on V6: widens inline join 16→32 B (−41% <code>put_slow</code> calls), removes 1.15M indirect <code>memmove</code> jumps.</td>
+<td>−13.7% default / −10.5% JCC-32B on top of V6 (−21.5% Callgrind mispredicts); awaiting i9 kernel bench.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md">Branch misprediction journal</a></td>
+</tr>
+<tr>
+<td>Zorich batching (<code>Z</code>, <code>#3696</code>)</td>
+<td><strong>Killed</strong></td>
+<td>Collapsed maximal same-winner strict runs into single batches and list splices.</td>
+<td>Cut outer batches &amp; splices −38.4% and insns −33.1%, yet ran +24.6% to +27.3% SLOWER (+50.6% branch misses, same 1.65M <code>puts</code>, 3.60 <code>prev</code> reads/step).</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-map.md">Cost map journal</a></td>
+</tr>
+<tr>
+<td>Branchless <code>cmov</code> on <code>aw.cmp(bw)</code> (BM1–BM6) &amp; speculative empty stores (BM7/9/10)</td>
+<td><strong>Killed</strong></td>
+<td>Replaced sticky 3-way width branches with <code>cmov</code> or unconditional 32B stores.</td>
+<td>BM1–BM6 +4.6% to +33.5% slower (serialised next-node address chain); BM7/9/10 saturated Port 4.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md">Branch misprediction journal</a></td>
+</tr>
+<tr>
+<td>Residual thin-run elimination (<code>LIMIT 1 -&gt; 0</code>)</td>
+<td><strong>Killed</strong></td>
+<td>Promoted width-1 runs into strips to shrink <code>m</code> further.</td>
+<td>+13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv">frontier/dead-ends.tsv</a></td>
+</tr>
+<tr>
+<td>Post-wiring two-step literal elimination (<code>D_alt_2step_lit_oracle</code> / De Bruijn, <code>#3768</code>)</td>
+<td><strong>Killed</strong></td>
+<td>Eliminates an independent set of literal rows outside <code>WordIET</code> (proved valid in <code>TwoStepSelection.lean</code>), cutting <code>m</code> by −19.3% (1-gram), −26.0% (2-gram De Bruijn), or −38.1% (oracle).</td>
+<td>Closed on <code>10t_par_fused</code> (<code>1.12–1.68 ns/elim</code> Rank-3 budget) by four walls—decisively the irreducible <code>W3</code> scatter floor (<code>1.94 ns/elim</code> flat oracle / <code>2.22 ns/row</code> streaming even with free selection; <code>FULL_2GRAM_RUNSPACE</code> <code>4.59× S_m</code>).</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md">Atlas oracle journal</a></td>
+</tr>
+<tr>
+<td>Direct construction in retained coordinates</td>
+<td><strong>Kept</strong></td>
+<td>Scatter two words per strip in stable byte order. Subtract thin ranks to recover terminal widths and close two contiguous ranges on top.</td>
+<td>233/233 identical labelled arenas. Rust 1.99.1 paid worker ratios on 116 held-out blocks were 0.950 and 0.922 (default and jcc32) against #3780. Full-decode i9 ×4 measured 98.614 → 94.494 ms default and 99.295 → 94.980 aligned. Paired ratios 0.96288 and 0.95562. KEEP for integration study at #3786.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md">Retained ranks</a></td>
+</tr>
+<tr>
+<td>Paired splice guard</td>
+<td><strong>Stopped</strong></td>
+<td>I4 biases nonempty tape lengths so two operands fit one threshold. Keep the empty word, escape and tape-capacity tests.</td>
+<td>At most 0.261 ms for both old length tests. Biased addresses, length arithmetic and seal reads bring the paid forecast to 98.652 ms against 98.614 ms.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
+</tbody>
+</table>
+<!-- stages:end induction-levers-table -->
+
+<h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Confirming <code>V6b</code> and <code>BM8</code> in full context on the i9—and unlocking 10T wall via <code>10t_par_fused</code>.</strong> <code>V6b</code> rescues <code>V6</code>'s <code>memset</code> regression (<code>bench-v6-in-context-i9</code>), and <code>BM8</code> layers AVX2 32-byte inline joins and inline non-overlapping <code>put_slow</code> on top of <code>V6</code> to eliminate 1.15M indirect <code>memmove</code> jumps (−21.5% Callgrind branch mispredicts). In the <code>#3759</code> planner, <code>V6b</code> + hoisted construction asserts rank #5 (<code>+0.2 to +0.4 GB/s</code> on <code>10t_par_fused</code>), but only reach 10T wall once parallel scanning removes <code>10t_stream</code>'s single-scanner bottleneck.</li>
+<li><strong>Hoisting construction asserts while keeping B5/Anneal safety.</strong> Even after replacing <code>fill(0)</code> with direct stores in <code>V6b</code>, construction asserts account for +2.3 ms on the VM (<code>V6b</code> vs <code>V6c</code>). Proving stronger invariants at arena entry could remove per-node asserts without weakening memory safety.</li>
+<li><strong>Proving the <code>WordIET</code> refinement bridge (<code>proof/Bridge.lean</code>).</strong> Anneal now verifies memory safety and <code>step_out_of_range()</code> unreachability for all 18/18 callable bodies of <code>eliminate_narrow_raw</code>, while <code>research/lean-bwt/</code> proves mathematical correctness of <code>WordIET.step</code>. Discharging the 3 <code>sorry</code>s in <code>proof/Bridge.lean</code> (<code>eliminate_narrow_iter_refines_wordIET_step</code>)—and adding a spiral-contraction lemma equating <code>power</code> to <code>WordIET.step^[q]</code>—would close the bridge between the two proofs end to end.</li>
+</ol>
+<hr />
+<p>Previous: <a href="../pass-1/">3. Pass 1</a> · Next: <a href="../wiring/">5. Wiring</a> · Back to <a href="../">Decoder stages</a></p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../pass-1/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 3. Pass 1">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                3. Pass 1
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../wiring/" class="md-footer__link md-footer__link--next" aria-label="Next: 5. Wiring">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                5. Wiring
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      mibz2 is licensed under MIT OR Apache-2.0
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    
+    <a href="https://github.com/lmmx/mibz2" target="_blank" rel="noopener" title="mibz2 on GitHub" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://pypi.org/project/mibz2/" target="_blank" rel="noopener" title="mibz2 on PyPI" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.8 200.5c-7.7-30.9-22.3-54.2-53.4-54.2h-40.1v47.4c0 36.8-31.2 67.8-66.8 67.8H172.7c-29.2 0-53.4 25-53.4 54.3v101.8c0 29 25.2 46 53.4 54.3 33.8 9.9 66.3 11.7 106.8 0 26.9-7.8 53.4-23.5 53.4-54.3v-40.7H226.2v-13.6h160.2c31.1 0 42.6-21.7 53.4-54.2 11.2-33.5 10.7-65.7 0-108.6M286.2 444.7a20.4 20.4 0 1 1 0-40.7 20.4 20.4 0 1 1 0 40.7M167.8 248.1h106.8c29.7 0 53.4-24.5 53.4-54.3V91.9c0-29-24.4-50.7-53.4-55.6-35.8-5.9-74.7-5.6-106.8.1-45.2 8-53.4 24.7-53.4 55.6v40.7h106.9v13.6h-147c-31.1 0-58.3 18.7-66.8 54.2-9.8 40.7-10.2 66.1 0 108.6 7.6 31.6 25.7 54.2 56.8 54.2H101v-48.8c0-35.3 30.5-66.4 66.8-66.4m-6.6-183.4a20.4 20.4 0 1 1 0 40.8 20.4 20.4 0 1 1 0-40.8"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://crates.io/crates/mibz2" target="_blank" rel="noopener" title="mibz2 on crates.io" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="m508.5 249.8-21.8-13.5c-.2-2-.3-3.9-.5-5.9l18.7-17.5c.9-.9 1.6-1.9 2-3.1s.5-2.5.2-3.7-.8-2.4-1.6-3.3-1.8-1.7-3-2.1l-24-9c-.5-1.9-1.1-3.8-1.7-5.6l15-20.8c.7-1 1.2-2.2 1.3-3.4s0-2.5-.5-3.7-1.2-2.2-2.2-2.9-2.1-1.3-3.4-1.5l-25.4-4.2c-.9-1.7-1.8-3.4-2.7-5.2l10.7-23.4c.5-1.1.7-2.4.6-3.6s-.5-2.4-1.2-3.5-1.6-1.9-2.8-2.5-2.4-.8-3.6-.8l-25.8.9c-1.2-1.5-2.4-2.9-3.6-4.4l5.8-25.3c.3-1.2.3-2.5-.1-3.7s-1-2.3-1.9-3.2-2-1.5-3.2-1.9-2.5-.4-3.7-.1l-25.1 6c-1.4-1.2-2.9-2.4-4.4-3.6l.9-25.8c.1-1.3-.2-2.5-.8-3.6s-1.4-2.1-2.5-2.8-2.2-1.1-3.5-1.2-2.5.1-3.7.6l-23.3 10.7-5.1-2.7-4.2-25.4c-.2-1.2-.7-2.4-1.5-3.4s-1.8-1.7-2.9-2.2-2.4-.7-3.7-.5-2.4.6-3.4 1.3l-20.9 15c-1.9-.6-3.8-1.1-5.6-1.7l-9-24c-.4-1.2-1.2-2.2-2.1-3S307.2 5.2 306 5s-2.5-.2-3.7.2-2.3 1.1-3.1 2l-17.6 18.7c-2-.2-3.9-.4-5.9-.5L262.3 3.5c-.7-1.1-1.6-1.9-2.7-2.6S257.3 0 256 0s-2.5.3-3.6.9-2 1.5-2.7 2.6l-13.5 21.8c-2 .2-3.9.3-5.9.6L212.9 7.1c-.9-.9-1.9-1.6-3.1-2s-2.5-.5-3.7-.2-2.4.8-3.3 1.6-1.7 1.8-2.1 3l-9 24c-1.9.6-3.8 1.1-5.7 1.7l-20.8-15c-1-.7-2.2-1.2-3.4-1.3s-2.5 0-3.7.5-2.2 1.2-2.9 2.2-1.3 2.1-1.5 3.4l-4.2 25.4c-1.7.9-3.4 1.8-5.2 2.7l-23.4-10.5c-1.1-.5-2.4-.7-3.7-.6s-2.5.5-3.5 1.2-1.9 1.7-2.5 2.8-.8 2.4-.8 3.6l.9 25.8c-1.5 1.2-3 2.4-4.4 3.6l-25.1-6c-1.2-.3-2.5-.3-3.7.1s-2.3 1-3.2 1.9-1.5 2-1.9 3.2-.4 2.5-.1 3.7l6 25.1c-1.2 1.4-2.4 2.9-3.6 4.4l-25.8-.9c-1.3 0-2.5.2-3.6.8s-2.1 1.4-2.8 2.4-1.1 2.2-1.2 3.5.1 2.5.6 3.6l10.7 23.4c-.9 1.7-1.8 3.4-2.7 5.2l-25.4 4.1c-1.2.2-2.4.7-3.4 1.5s-1.7 1.8-2.2 2.9-.7 2.4-.5 3.7.6 2.4 1.3 3.4l15 20.8c-.6 1.9-1.1 3.8-1.7 5.7l-24 9c-1.2.4-2.2 1.2-3 2.1s-1.4 2.1-1.6 3.3-.2 2.5.2 3.7 1.1 2.3 2 3.1l18.7 17.5c-.2 2-.4 3.9-.6 5.9L3.5 249.8c-1.1.7-1.9 1.6-2.6 2.7s-.9 2.3-.9 3.6.3 2.5.9 3.6 1.5 2 2.6 2.7l21.8 13.5c.2 2 .3 3.9.6 5.9L7.1 299.1c-.9.9-1.6 1.9-2 3.1s-.5 2.5-.2 3.7.8 2.4 1.6 3.3 1.8 1.7 3 2.1l24 9c.6 1.9 1.1 3.8 1.7 5.6l-15 20.8c-.7 1-1.2 2.2-1.3 3.4s0 2.5.5 3.7 1.2 2.2 2.2 2.9 2.1 1.3 3.4 1.5l25.4 4.2 2.7 5.1-10.5 23.6c-.5 1.1-.7 2.4-.6 3.6s.5 2.5 1.2 3.5c.7 1.1 1.6 1.9 2.7 2.5s2.4.8 3.6.8l25.8-.9c1.2 1.5 2.4 2.9 3.6 4.4L73 430.2c-.3 1.2-.3 2.5.1 3.7s1 2.3 1.9 3.2 2 1.5 3.2 1.9 2.5.4 3.7.1l25.2-5.9c1.5 1.2 2.9 2.4 4.4 3.6l-.9 25.8c0 1.3.2 2.5.8 3.6s1.4 2.1 2.5 2.8 2.2 1.1 3.5 1.2 2.5-.1 3.6-.6l23.4-10.7 5.1 2.7 4.2 25.4c.2 1.2.7 2.4 1.5 3.4s1.8 1.8 2.9 2.2 2.4.7 3.7.5 2.4-.6 3.4-1.3l20.8-15c1.9.6 3.8 1.1 5.6 1.7l9 24c.4 1.2 1.2 2.2 2.1 3s2.1 1.4 3.3 1.6 2.5.2 3.7-.2 2.3-1.1 3.1-2l17.5-18.7c2 .2 3.9.4 5.9.6l13.5 21.8c.7 1.1 1.6 1.9 2.7 2.6s2.3.9 3.6.9 2.5-.3 3.6-.9 2-1.5 2.7-2.6l13.5-21.8c2-.2 3.9-.3 5.9-.6l17.5 18.7c.9.9 1.9 1.6 3.1 2s2.5.5 3.7.2 2.4-.8 3.3-1.6 1.7-1.8 2.1-3l9-24c1.9-.6 3.8-1.1 5.6-1.7l20.8 15c1 .7 2.2 1.2 3.4 1.3s2.5 0 3.7-.5 2.2-1.2 2.9-2.2 1.3-2.1 1.5-3.4l4.2-25.4 5.1-2.7 23.4 10.7c1.1.5 2.4.7 3.6.6s2.4-.5 3.5-1.2 1.9-1.6 2.5-2.8.8-2.4.8-3.6l-.9-25.8c1.5-1.2 2.9-2.4 4.4-3.6l25.2 5.9c1.2.3 2.5.3 3.7-.1s2.3-1 3.2-1.9 1.5-2 1.9-3.2.4-2.5.1-3.7l-5.9-25.2c1.2-1.4 2.4-2.9 3.6-4.4l25.8.9c1.3.1 2.5-.2 3.6-.8s2.1-1.4 2.8-2.5c.7-1 1.1-2.2 1.2-3.5s-.1-2.5-.6-3.6l-10.7-23.4 2.7-5.1 25.4-4.2c1.2-.2 2.4-.7 3.4-1.5s1.8-1.8 2.2-2.9.7-2.4.5-3.7-.6-2.4-1.3-3.4l-15-20.8c.6-1.9 1.1-3.8 1.7-5.6l24-9c1.2-.4 2.2-1.2 3-2.1s1.4-2.1 1.6-3.3.2-2.5-.2-3.7-1.1-2.3-2-3.1l-18.7-17.5c.2-1.9.4-3.9.6-5.9l21.8-13.5c1.1-.7 1.9-1.6 2.6-2.7s.9-2.3.9-3.6-.3-2.5-.9-3.6-1.5-2-2.6-2.7m-151 129.1c-3.6-.8-7.4-.1-10.5 1.9s-5.3 5.2-6 8.8l-7.6 35.7c-24.6 11.1-51.3 16.8-78.3 16.7s-53.6-6.1-78.1-17.4l-7.6-35.7c-.4-1.8-1.1-3.5-2.1-5s-2.4-2.8-3.9-3.8-3.2-1.7-5-2-3.6-.3-5.4.1l-31.5 6.8c-5.8-6-11.3-12.5-16.3-19.2h153.2c1.7 0 2.9-.3 2.9-1.9v-54.2c0-1.6-1.2-1.9-2.9-1.9h-44.8v-34.4h48.5c4.4 0 23.7 1.3 29.8 25.9 1.9 7.5 6.2 32.1 9.1 40 2.9 8.8 14.6 26.5 27.1 26.5h79c-5.3 7.1-11.1 13.8-17.3 20.1l-32.1-6.9zm25.8 34.5c0 3-.9 6-2.6 8.5s-4 4.5-6.8 5.6-5.8 1.5-8.8.9-5.7-2-7.8-4.2-3.6-4.8-4.2-7.8-.3-6 .8-8.8 3.1-5.2 5.6-6.9 5.4-2.6 8.5-2.6h.4c4 .1 7.7 1.8 10.5 4.6s4.3 6.7 4.3 10.6h.1zm-225.6-.7c0 3-.9 6-2.6 8.5s-4.1 4.5-6.8 5.6-5.8 1.5-8.8.9-5.7-2-7.8-4.2-3.6-4.8-4.2-7.8-.3-6 .9-8.8 3.1-5.2 5.6-6.8 5.4-2.6 8.5-2.6h.5c4 .1 7.7 1.8 10.5 4.6s4.3 6.7 4.3 10.6h.1zM69.6 234.2l32.8-14.6c1.7-.7 3.2-1.8 4.4-3.1s2.2-2.9 2.9-4.6 1-3.5.9-5.3-.5-3.6-1.2-5.3l-6.8-15.2h26.6v119.7H75.6c-6.6-23.2-8.7-47.6-6.1-71.6zm-11.3-36.1c0-2 .4-4 1.2-5.8s1.9-3.5 3.3-4.9 3.1-2.5 4.9-3.3 3.8-1.2 5.8-1.2h.5c3 .1 5.9 1 8.3 2.8s4.3 4.1 5.4 6.9 1.3 5.8.7 8.8-2.1 5.6-4.3 7.7-4.9 3.5-7.8 4.1-6 .2-8.7-.9-5.1-3.1-6.8-5.6-2.5-5.4-2.5-8.4zm155.2 24.5v-35.3h63.3c3.3 0 23.1 3.8 23.1 18.6 0 12.3-15.2 16.7-27.7 16.7zM399 306.7c-9.8 1.1-20.6-4.1-22-10.1-5.8-32.5-15.4-39.4-30.6-51.4 18.9-12 38.5-29.6 38.5-53.3 0-25.5-17.5-41.6-29.4-49.5-16.8-11-35.3-13.2-40.3-13.2H116.3c27.5-30.7 64.4-51.5 104.9-59.2l23.5 24.6c1.3 1.3 2.8 2.4 4.4 3.1s3.5 1.1 5.3 1.2 3.6-.3 5.3-.9 3.2-1.7 4.6-2.9l26.3-25c26.8 5 52.1 15.8 74.3 31.6s40.6 36.2 54.1 59.9l-18 40.6c-1.5 3.4-1.5 7.2-.2 10.6s3.9 6.2 7.3 7.7l34.6 15.3c1.1 10.8 1.2 21.7.4 32.5h-19.3c-1.9 0-2.7 1.3-2.7 3.1v8.8c0 20.8-11.7 25.3-22 26.5zM240 60.2c0-4 1.6-7.9 4.5-10.7s6.7-4.5 10.7-4.5h.4c3 .1 5.9 1 8.4 2.8s4.3 4.1 5.4 6.9 1.3 5.8.7 8.8-2.1 5.6-4.3 7.7-4.9 3.5-7.8 4-6 .2-8.7-.9-5.1-3.1-6.8-5.6-2.5-5.4-2.5-8.4zM436.8 214c-2 0-4-.4-5.8-1.2s-3.5-1.9-4.9-3.3-2.5-3.1-3.3-4.9-1.2-3.8-1.2-5.8.4-4 1.2-5.8 1.9-3.5 3.3-4.9 3.1-2.5 4.9-3.3 3.8-1.2 5.8-1.2h.4c4 .1 7.9 1.7 10.7 4.6s4.4 6.8 4.3 10.8-1.7 7.9-4.6 10.7-6.8 4.4-10.8 4.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    
+    <a href="https://lmmx.github.io/mibz2/background/behind-the-scenes/" target="_blank" rel="noopener" title="Behind the scenes" class="md-social__link">
+    
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-telescope" viewBox="0 0 24 24"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44M13.56 11.747l4.332-.924M16 21l-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455zM6.158 8.633l1.114 4.456M8 21l3.105-6.21"/><circle cx="12" cy="13" r="2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.copy","content.action.edit","content.code.copy","content.tabs.link","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.top","search.highlight","search.suggest","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.c47bb847.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
+      
+        <script src="../../assets/javascripts/bench.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/couriers.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/blog.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/announce.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/frontier.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/observatory.js?v=06d5debbe48b"></script>
+      
+        <script src="../../assets/javascripts/health.js?v=06d5debbe48b"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+      
+        <script src="../../assets/javascripts/katex.js?v=06d5debbe48b"></script>
+      
+    
+  </body>
+</html>
