@@ -11,4 +11,4 @@ question = "Can thin-rank gap coordinates from the split MTF producer replace th
 draws_on = ["6efb039ecb2ed8d5ecc57b51a078aac3f16a36de:src/runs/split16.rs", "research/cost-map@81fa0b72d2670e728467c28af58e87a15e47bd52", "research/lean-bwt@81fa0b72d2670e728467c28af58e87a15e47bd52"]
 checkpoint = "research/permutation-streams"
 base = "81fa0b72d2670e728467c28af58e87a15e47bd52"
-released = false
+released = true
