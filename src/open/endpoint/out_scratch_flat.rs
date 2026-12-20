@@ -378,7 +378,7 @@ impl Kernel {
     /// then seals short words directly into `inline16` and copies+dedups only surviving `LONG`
     /// words into compact L2-resident `self.spelling` (`FLAT_LONG = false`, `+0 KiB` RSS).
     /// Cleanly falls back to `induced_inline_short` if `out[outq_end..]` is too small.
-    pub(in crate::open) fn induced_out_scratch_flat(
+    pub(in crate::open) fn induced_out_scratch_flat<const WIDTH: bool>(
         &mut self,
         ns: usize,
         n: u32,
@@ -389,9 +389,16 @@ impl Kernel {
         self.rle_meta.reset();
         let most = Self::nodes_most(ns);
         let res = if self.wide(ns) {
-            self.induced_out_scratch_flat_with::<Wide>(ns, n, thin, stats, most, scratch_out)
+            self.induced_out_scratch_flat_with::<Wide, WIDTH>(ns, n, thin, stats, most, scratch_out)
         } else {
-            self.induced_out_scratch_flat_with::<Narrow>(ns, n, thin, stats, most, scratch_out)
+            self.induced_out_scratch_flat_with::<Narrow, WIDTH>(
+                ns,
+                n,
+                thin,
+                stats,
+                most,
+                scratch_out,
+            )
         };
         match res {
             Some(cursors) => cursors,
@@ -399,12 +406,14 @@ impl Kernel {
                 self.rle_meta.reset();
                 self.bands.clear();
                 self.spelling.clear();
+                #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+                self.flatq.begin_tickets(false);
                 self.induced_inline_short(ns, n, thin, stats)
             }
         }
     }
 
-    fn induced_out_scratch_flat_with<L: Links>(
+    fn induced_out_scratch_flat_with<L: Links, const WIDTH: bool>(
         &mut self,
         ns: usize,
         n: u32,
@@ -415,6 +424,8 @@ impl Kernel {
     ) -> Option<[usize; 256]> {
         let tape = FlatSlice::create(scratch_out)?;
         let Kernel {
+            #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+            flatq,
             bands,
             spelling,
             edges,
@@ -547,12 +558,19 @@ impl Kernel {
 
         begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
         let mut cursors = [0; 256];
+        #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+        flatq.begin_tickets(WIDTH);
+        #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+        let packed_bits =
+            (u32::BITS - (stats.retained as u32).saturating_sub(1).leading_zeros()).max(1);
         let mut id = L::next(live, 0, 0);
         let mut in_node = 0;
         let mut k = 0;
         for a in 0..256 {
             cursors[a] = bands.len();
             let end = k + thin[a];
+            #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+            let mut slot = flatq.first_slot(a);
             while k < end {
                 let node_width = live[id as usize * L::STRIDE + L::STRIDE - 2];
                 let node_word = live[id as usize * L::STRIDE + L::STRIDE - 1];
@@ -678,6 +696,15 @@ impl Kernel {
                     }
                     code
                 };
+                #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+                if WIDTH {
+                    // Each ticket consumes the same queue ranks in increasing
+                    // order. The caller checks the final code width before use.
+                    flatq.issue(&mut slot, a, dst, width, code << packed_bits);
+                } else {
+                    bands.push(Band::new(k + width, dst, code));
+                }
+                #[cfg(not(all(feature = "width-queue", target_arch = "x86_64")))]
                 bands.push(Band::new(k + width, dst, code));
                 in_node += width;
                 k += width;

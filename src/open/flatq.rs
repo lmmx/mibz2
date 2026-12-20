@@ -12,6 +12,9 @@
 use super::{interval_rle, Band, LIMIT};
 use crate::runs::split16::SplitRuns;
 
+#[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+mod width;
+
 const EPOCH: u32 = 1 << 16;
 /// Up to 16 epochs covers `m <= 1_048_576 > 900_000` with zero heap allocation.
 const MAX_EPOCHS: usize = 16;
@@ -28,6 +31,8 @@ pub(super) struct FlatQ16 {
     /// 64B-aligned byte offset in `out` past every active `FlatQ16` slot (`out[used_bytes..]` is
     /// dead tail available to `induced_out_scratch_flat`).
     pub(super) used_bytes: usize,
+    #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+    pub(super) widths: width::Widths,
 }
 
 impl Default for FlatQ16 {
@@ -37,6 +42,8 @@ impl Default for FlatQ16 {
             ep_pos: [[u32::MAX; MAX_EPOCHS]; 256],
             ep_count: 0,
             used_bytes: 0,
+            #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+            widths: width::Widths::default(),
         }
     }
 }
@@ -229,6 +236,14 @@ pub(super) unsafe fn wire_fwd_flatq_u16_avx2(
     extra: &mut [u32],
     rle_meta: &mut interval_rle::RleMeta,
 ) {
+    #[cfg(all(feature = "width-queue", target_arch = "x86_64"))]
+    if fq.widths.active {
+        // Safe, slice-checked fills in the existing AVX2 dispatch. No Band
+        // or auxiliary RLE metadata exists on this route.
+        debug_assert!(!wide && !rle_meta.enabled && bands.is_empty());
+        fq.widths.wire(out, edges);
+        return;
+    }
     let collect_aa = rle_meta.enabled && rle_meta.valid && !wide;
     let mask = (1u32 << bits) - 1;
     let ep_n = fq.ep_count;

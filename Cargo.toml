@@ -226,6 +226,8 @@ worker-kernel-stack = [
 # (PR #3778, B5 ACCEPTED at 6f4401ef8), designed to compose onto par-fused + worker-kernel-stack.
 # Never a default. Retain until the composition i9 run is read.
 split-flatq = ["out-scratch-flat"]
+# Research only. Resolve queue epochs during sealing and drain by width.
+width-queue = ["split-flatq"]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source

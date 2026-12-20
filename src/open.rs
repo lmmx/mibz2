@@ -587,7 +587,7 @@ impl Kernel {
         // `out-scratch-flat` spells on the dead tail of the block's output and falls back
         // inside itself (`induced_inline_short`), so it never returns to the cases below
         #[cfg(feature = "out-scratch-flat")]
-        return self.induced_out_scratch_flat(ns, n, thin, stats, tail);
+        return self.induced_out_scratch_flat::<false>(ns, n, thin, stats, tail);
         #[cfg(all(feature = "compact-flat", not(feature = "out-scratch-flat")))]
         if let Some(cursors) = self.induced_flat(ns, n, thin, stats) {
             return cursors;
@@ -1374,14 +1374,30 @@ impl Kernel {
             if self.rle_meta.enabled {
                 self.rle_meta.first = first;
             }
-            let cursors = self.induced_out_scratch_flat(
-                ns,
-                n as u32,
-                &sr.thin_cnt,
-                &mut stats,
-                &mut out[self.flatq.used_bytes..],
-            );
             let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+            // Only the flat split route can issue tickets. Keep the original
+            // bands for small tours and for interval-RLE metadata collection.
+            let by_width = cfg!(feature = "width-queue")
+                && !self.rle_meta.enabled
+                && lanes::fits(false, 1, m, bits);
+            let cursors = if by_width {
+                self.induced_out_scratch_flat::<true>(
+                    ns,
+                    n as u32,
+                    &sr.thin_cnt,
+                    &mut stats,
+                    &mut out[self.flatq.used_bytes..],
+                )
+            } else {
+                self.induced_out_scratch_flat::<false>(
+                    ns,
+                    n as u32,
+                    &sr.thin_cnt,
+                    &mut stats,
+                    &mut out[self.flatq.used_bytes..],
+                )
+            };
+
             let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
             if self.edges.len() < m as usize {
                 self.edges.resize(m as usize, 0);
@@ -1393,6 +1409,14 @@ impl Kernel {
             self.predecessor = None;
             let mark = sr.mark;
             let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+            #[cfg(feature = "width-queue")]
+            if self.flatq.widths.decline(xor) {
+                // A packed prefix may no longer fit, or the bounded builder
+                // may have stopped. Rebuild from the original SplitRuns,
+                // never from a partial or truncated set of tickets.
+                return None;
+            }
+
             if !wide && m >= 65_536 && xor {
                 let mark_byte = sr.resolve_mark_byte();
                 self.predecessor = Some(flatq::wire_xor_flatq_u16(
@@ -1407,8 +1431,12 @@ impl Kernel {
                     &mut self.edges,
                 ));
             } else {
-                // SAFETY: `k.avx2` verified above; bands partition `[0..m)` and each byte's bands
-                // sum to `sr.thin_cnt[a]`, staying within `FlatQ16`'s slice inside `out`.
+                // SAFETY: `k.avx2` verified above. Bands partition `[0..m)` and each
+                // byte consumes exactly `sr.thin_cnt[a]` slots. On the width route
+                // each cut advances source and destination together and touches
+                // the same extents with checked slices. The capacity and code
+                // checks have passed. Each destination therefore receives its
+                // original in-range link and code before any unchecked chase.
                 unsafe {
                     flatq::wire_fwd_flatq_u16_avx2(
                         out,
