@@ -512,3 +512,27 @@ price interpretation, limits, exact pins and the per-term ranking.
 The paid 3% gate rejects every new extraction. Preserve the law for
 later representations. No new physical timing, unsafe code, B3 work,
 queue, route or adoption change.
+
+### 21. A stronger online check, before the count
+
+The one-step exception does not answer how much of the 21,812,236 B
+can be bypassed if a handle may survive until a later step. Extend
+the same B4 audit, with no additional timing or lane variants. Keep
+two *flat* references only. Never defer a concatenation whose input is
+already a pair. Copy up to four flat pieces directly for that result.
+Empty-operand forwarding keeps the original handle. Resolve a surviving
+pair once during the existing assignment of bottom positions and cache
+the result there for aliases. No recursive concatenation nodes, history
+scan or liveness oracle. Leave the actual wiring and speller unchanged.
+
+Count forecast against A1 b607368cb83d9449b9428da01ed86b6e6b2c4481,
+audit baseline bf35edff41fa2f8d3e75d4cedf16f9c280688838. Expect the
+unconditional rule to avoid at least a quarter of A1's absent payload,
+but to add more descriptor reads and writes than the payload stores
+saved. Also count a minimum length of 9, 17, 33 and 65 bytes, using
+a flat byte threshold known before each put. A useful positive answer
+requires exact words and endpoints, less payload after seal and no
+extra pass. Separately compare added descriptor traffic to saved
+logical payload traffic. Neither comparison predicts a speedup. Use
+the same 233 blocks, one deterministic census and a replay, no new
+scored kernels or physical spend. Pin the checker before reading it.
