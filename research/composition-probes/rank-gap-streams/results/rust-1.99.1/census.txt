@@ -1,0 +1,14 @@
+13017 Lean/Rust small columns match in all 12 fields.
+n 209697662
+runs 15141602
+cap127 16320934
+raw_strips 755015
+thin_runs 14386594
+m 26567581
+strips 755021
+domain_gaps 544612
+image_gaps 503341
+nodes 1802974
+primary splits 7
+wide 0
+spirals 0
