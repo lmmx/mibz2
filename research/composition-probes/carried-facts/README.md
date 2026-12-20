@@ -170,3 +170,15 @@ refusals, in both layouts with no timing analysis. To verify the
 updated paper walls alongside the original ones, use
 `python3 -B research/composition-probes/carried-facts/anchor.py --check`.
 This uses the measured #3780 control in the retained-rank readback.
+
+## Expanded ledger
+
+A [second search](sources/precedents.md) of 41,182 distinct historical
+versions downgraded four of the provisional novelty labels. The
+[extension](extension/README.md) preserves the original 24 predictions
+and ranks five new handoffs alongside them. Run
+`python3 -B research/composition-probes/carried-facts/extension/ledger.py --check`
+to reproduce the [29 entries and focused 24](extension/results/ranking.tsv)
+at the matched control time. The two diagnostic kernels were selected
+on the original screen. They stayed first and second. All added
+entries remain paper tests.

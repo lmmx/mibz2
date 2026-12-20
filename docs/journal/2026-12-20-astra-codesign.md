@@ -994,3 +994,23 @@ unpacking. None of these can clear 1% under the stated assumptions.
 passed recipe validation at the reviewed head. Merged as
 `4e1e2ec49645f03caed2fa40fa0208022902183a`. No prior queue
 row, activation tag or receipt for this recipe in the admission check.
+
+### C.17 — Activate the exact width-queue comparison
+
+The B5 and readback review [6428034072](https://github.com/lmmx/mibz2/pull/3791#pullrequestreview-6428034072)
+and [recipe check](https://github.com/lmmx/mibz2/actions/runs/50575264331/job/156056111524)
+cover the same registration. No earlier signal, receipt or queue
+entry for this recipe. [Queue #3792](https://github.com/lmmx/mibz2/pull/3792)
+appended just the one 20-minute row after the existing entries.
+[Run signal](https://github.com/lmmx/mibz2/actions/runs/50578255538)
+set `ready/bench-width-queue-i9` at
+`34437afd29b4fe785e1f1d16e3c95a9b0098ddad`. Receipt tag object
+`180b4473530df9052524c8206ab4cb2d46d3a34e` peeled to the same
+commit. Confirmed again on master `cfc6a8af1` and released queue
+ownership. Only the complete preregistered result can answer W1.
+
+Recorded the [W1 handoff](../../frontier/atlas/products/2026-12-20-width-queues.md)
+and [R1 annotation](../../frontier/atlas/products/2026-12-20-interior-certificates.md)
+with separate online constructor and consumer clocks. Neither gives a
+price for a different, prebuilt product. The scripts keep all arm
+medians, paired medians, totals and order splits.
