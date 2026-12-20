@@ -1,4 +1,5 @@
 import Audit
+import Synchronize
 import LeanBwt.Observability.FrontRigidity
 import LeanBwt.Observability.Pass1Induction
 import LeanBwt.Observability.InductionWiring
@@ -68,5 +69,13 @@ theorem mergeCodes (pre suf : List ℕ) (a b ab : ℕ) (d : ℕ → List ℕ)
        ([0,0,0,0,1,0,0,0,0,0].foldl settle {}).bytes
 #guard ([0,0,0,0,0,0,0,0,0,1].foldl settle {streak := 4, last := 1}).bytes !=
        ([0,0,0,0,1,0,0,0,0,0].foldl settle {streak := 4, last := 1}).bytes
+
+-- Reuse the sibling observer interface, with the complete checked result.
+def withContext (xs : List ℕ) (k : List ℕ × List ℕ × UInt32) :=
+  consume k.2.2 (k.1 ++ xs ++ k.2.1)
+
+theorem laneQuotient : IsCoarsestQuotient withContext Lane.act where
+  sound := fun xs ys h k => (Lane.coarsest xs ys).mp h k.1 k.2.1 k.2.2
+  complete := fun xs ys h => (Lane.coarsest xs ys).mpr (fun p s r => h (p,s,r))
 
 end Decoder

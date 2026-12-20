@@ -1,7 +1,7 @@
 # Searching the checked decoder
 
 **No new program clears 3%.** On Wikidata ×4, default ten-thread i9-10900K,
-the cheapest of 16 terms is still the retained-rank, split-queue worker with
+the cheapest of 20 terms is still the retained-rank, split-queue worker with
 tiled settlement. Its measured **94.494 ms** leaves 10.614 ms to 83.88 ms.
 This is an opt-in research result. No default-path performance claim follows.
 
@@ -44,19 +44,23 @@ a different harness's medians.
 | 1 | `rank/tile` | 2 | 94.494 | splitMTF → retained → par_fused |
 | 2 | `capRank/tile` | 6 | 96.067 | retainedAtPass1 → par_fused |
 | 3 | `split/tile` | 4 | 98.045 | splitMTF → par_fused |
-| 4 | `cap/tile` | 8 | 98.755 | par_fused |
-| 5 | `rank/buffer` | 9 | 123.510 | splitMTF → retained |
-| 6 | `capRank/buffer` | 11 | 125.083 | retainedAtPass1 |
-| 7 | `split/buffer` | 10 | 127.061 | splitMTF |
-| 8 | `cap/buffer` | 12 | 127.771 | identity |
-| 9 | `rank/inline` | 1 | 179.327 | splitMTF → retained → par_fused → inline_eq |
-| 10 | `capRank/inline` | 5 | 180.900 | retainedAtPass1 → par_fused → inline_eq |
-| 11 | `split/inline` | 3 | 182.878 | splitMTF → par_fused → inline_eq |
-| 12 | `cap/inline` | 7 | 183.588 | par_fused → inline_eq |
-| 13 | `rank/permute` | 13 | 190.928 | splitMTF → retained → -renumber |
-| 14 | `capRank/permute` | 15 | 192.501 | retainedAtPass1 → -renumber |
-| 15 | `split/permute` | 14 | 194.479 | splitMTF → -renumber |
-| 16 | `cap/permute` | 16 | 195.189 | -renumber |
+| 4 | `cap/tile` | 9 | 98.755 | par_fused |
+| 5 | `rank/lanes` | 7 | 111.043 | splitMTF → retained → par_fused → lane_law |
+| 6 | `capRank/lanes` | 11 | 112.615 | retainedAtPass1 → par_fused → lane_law |
+| 7 | `split/lanes` | 10 | 114.593 | splitMTF → par_fused → lane_law |
+| 8 | `cap/lanes` | 12 | 115.304 | par_fused → lane_law |
+| 9 | `rank/buffer` | 13 | 123.510 | splitMTF → retained |
+| 10 | `capRank/buffer` | 15 | 125.083 | retainedAtPass1 |
+| 11 | `split/buffer` | 14 | 127.061 | splitMTF |
+| 12 | `cap/buffer` | 16 | 127.771 | identity |
+| 13 | `rank/inline` | 1 | 179.327 | splitMTF → retained → par_fused → inline_eq |
+| 14 | `capRank/inline` | 5 | 180.900 | retainedAtPass1 → par_fused → inline_eq |
+| 15 | `split/inline` | 3 | 182.878 | splitMTF → par_fused → inline_eq |
+| 16 | `cap/inline` | 8 | 183.588 | par_fused → inline_eq |
+| 17 | `rank/permute` | 17 | 190.928 | splitMTF → retained → -renumber |
+| 18 | `capRank/permute` | 19 | 192.501 | retainedAtPass1 → -renumber |
+| 19 | `split/permute` | 18 | 194.479 | splitMTF → -renumber |
+| 20 | `cap/permute` | 20 | 195.189 | -renumber |
 
 A leading minus denotes the reverse equality. [ranking.json](ranking.json)
 also gives paths **from the measured parent**, individual CPU differences,
@@ -74,6 +78,7 @@ overlap charges and counts. The two halves of a name determine what is paid.
 | buffer | Materialize 26,567,581 codes and 209,697,662 pre-RLE1 bytes. Settle separately. | Plain walk and checked sink |
 | tile | Keep codes, replace the full byte buffer by a bounded streaming fold. | Unchanged |
 | inline | Also omit one u16 code store and load per visit. Pay for a single dependent link chain. | Unchanged |
+| lanes | Remove persistent codes. Stage 209,697,662 bytes across segments, maintain parallel chase, join 22,368 summaries in text order. | Unchanged |
 | permute | Buffered loss control. Renumber the graph and its start before reading it. Add a row remap for every retained row. | Unchanged |
 
 ### Price interpretation
@@ -119,6 +124,33 @@ overlap charges and counts. The two halves of a name determine what is paid.
   replacing the front of the faster A1 worker. Never subtract the medians of
   these two experiments.
 
+### Ordered lane settlement
+
+The [paired experiment](../ordered-lane-settlement/README.md) uses the
+actual A1 graph, speller and control. All 233 Open blocks matched
+reference bytes and block CRC. The 198 non-Open blocks keep their
+existing path. The primary local ratio is **1.419404**. With the two
+affected planner shares scaled together the projected full wall rises
+from 94.494 to **111.043 ms**. The 3% gate needs a ratio of 0.914052.
+The eight-lane control and the pooled storage profile are diagnostics.
+Neither enters selection.
+
+[Settlement](Settlement.lean) proves the RLE1 transfer monoid and CRC
+transport. [Separation](Separation.lean) proves exact minimality against
+the checked block observer, including byte-bounded witnesses.
+[Synchronize](Synchronize.lean) shows how to evaluate a suffix before
+the incoming phase is available. [Lanes](Lanes.lean) recovers order
+from successor anchors, handles the initial word and the input limit,
+and proves the result against the same readout as tiled settlement.
+
+The first pass charges 0.65 ns per row plus 100 ns per join and credits
+4 bytes of code traffic per visit at 0.006 ns/byte. The second pass
+replaces this entire prior by the paired ratio. The exported `lane_raw`
+counts writes of encoded bytes during lane-local spelling. `staged`
+counts the separate whole-block spelling stage in `buffer` and
+`permute`. All prices for `lanes` include the actual placement,
+prefix replay, staging and CRC work in the measured consumer ratio.
+
 ## Proof and search boundaries
 
 [Decoder](Decoder.lean) consumes a non-randomized block with a valid header,
@@ -137,17 +169,17 @@ different traces. The x1 production counts instantiate the schedule model,
 not a theorem that those two step traces coincide.
 
 [GraphView](GraphView.lean) and [Refinements](Refinements.lean) import the
-[parallel proof tree](https://github.com/lmmx/mibz2/tree/311fc159ba95b5a3639de98bd0ca64917fc31672/research/lean-bwt/LeanBwt/Observability).
+[parallel proof tree](https://github.com/lmmx/mibz2/tree/998e47f1e3842c5e3c43060e8ab4f9e17e8f0466/research/lean-bwt/LeanBwt/Observability).
 The law set keeps conditional facts apart from unconditional equations.
 
 | Boundary | Rule or restriction | Count consequence |
 |---|---|---|
 | B1/B2 | mtf_list_rigid, bwt_pair_injective and moveLookup preserve the active lookup interface and valid transform pair. | No generic reduction in active symbols or column width |
 | B3 | domain_fold uses mtfToDomGap_eq_scanDom. packet_charge imports the continuation identity. Keep zero gap slots and the separate wiring information. | One visit per maximal run, 1,179,332 fewer CAP continuations. No automatic deletion of all Pass 1 work |
-| B4 | view_sink transports SameFuncView. coalesce preserves band membership. | Non-increasing band count. A realizable producer must also pay for detection, order and sealing |
+| B4 | view_sink transports SameFuncView. coalesce preserves band membership. | Non-increasing band count. [TapeAudit](TapeAudit.lean) separates live intermediate reads from final observation. [FlatPairs](FlatPairs.lean) proves bounded deferral and the charge for distinct surviving pairs |
 | B5 | graph_words and renumber connect the inverse IET permutation to orbitOutput_conj. | Unchanged width and output. Charge the materialized permutation |
 | B6 | tape_read includes the initial partial word. mergeCodes requires a dictionary entry spelling exactly both words. | One fewer code per proven pair. No free dictionary synthesis |
-| B7 | A fresh-state RLE collision fails under a pending count, checked by executable examples. | No arbitrary interior substitution |
+| B7 | Transfer equality is exact for completed segments. Arbitrary future clipping makes every byte observable. | One ordered join per segment, keep the undecided prefix |
 | B8 | The non-Open inverse uses the same stable-sort walk and settlement. | No change to its visits. Charge speculative calls separately |
 
 [Export](Export.lean) requires a semantic proof and a count equation per
@@ -158,9 +190,14 @@ ground traversal records shortest proof paths. Lean proves all typed pairs
 reachable. The tests remove laws, tamper with counts and delete a context.
 No unverified rule list is loaded by the production search.
 
-The bounded language cannot change the elimination schedule, synthesize a
-joint queue-free constructor, or merge multiple lanes' settlement states.
-It preserves all 2,668,970 steps and 26,567,581 tour visits in the census.
-Further progress needs a proof that removes work at one of those boundaries
-and a matching constructor price. The parallel B3 proposal needs both the
-induction and wiring observations. Its investigation retains that candidate.
+The bounded language has 36 certified ground equations. Disabling
+`lane_law` recovers the original 16 programs. All 20 keep 2,668,970
+elimination steps and 26,567,581 visits. The new law solves state
+composition. It leaves scattered spelling, destination order and
+placement to the implementation. A different way of producing ordered
+bytes would need a placement proof and a measured traffic price.
+The [B4 replay](../ordered-lane-settlement/README.md#how-much-can-be-bypassed-online)
+changes materialization without changing the step schedule. Its logical
+traffic has no measured price, so it stays out of scored extraction.
+Induction schedule changes and a joint queue-free constructor remain
+outside the language. The parallel B3 investigation retains that boundary.

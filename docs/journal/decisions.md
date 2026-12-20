@@ -858,3 +858,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** Standing policy in force prospectively. One shared machine-price cost model routes every block deterministically like the decoder and prices both Open and non-Open paths; validation runs per corpus, missing terms are fixed physically (per-corpus correction factors only as recorded debt with the gap named), paper kills happen only on calibrated Wikidata wall time while guardrails flag risks for i9 breadth runs, block-class trade-offs route on intrinsic pre-cost properties (never corpus/file recognition), mechanism claims carry counter predictions checked alongside timing, and composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799).
 - **Applies:** `frontier/CAPABILITIES.md`, `docs/team/PERFORMANCE-POLICY.md`, `research/cost-map/`, `research/whole-span/i9/`, and the workstation runner (`bench/await-submit.sh`, `bench/run-queue.sh`). Existing frozen verdicts (`#3800` FlatQ STOP included), §1 hard gates, B5 safety rules, and C5/C6 evidence requirements remain unchanged.
+
+## 2026-12-20: machine-code confirmation for paired kernel and binary comparisons
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 17:46 UTC.
+- **Owner's words, verbatim:**
+
+> Every paired kernel or binary comparison confirms from the machine code that both arms were compiled with the same target features and that the hot loop is the intended one, before any result is reported. (The hill-climb session's K1 "-24.5%" was a baseline missing `#[target_feature(enable = "avx2")]`.)
+
+- **Decision:** Standing rule in force prospectively. Before reporting any paired kernel or binary comparison result, confirm from the compiled machine code (e.g., `objdump -d` / disassembly check archived with the run bundle) that both arms were compiled with the same target features and that the hot loop is the intended one.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5) and all paired kernel/binary benchmark harnesses and recipes.

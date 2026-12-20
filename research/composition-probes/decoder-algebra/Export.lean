@@ -1,3 +1,5 @@
+import FlatPairs
+import TapeAudit
 import Refinements
 
 open Decoder
@@ -38,9 +40,12 @@ def atProducer (d : Producer) : List Edge :=
    ⟨"par_fused", (d,.buffered), (d,.fused), viaSpec _ _,
     fun w a => {a with stagedBytes := w.spelled}, fun w => cost_fused w d⟩,
    ⟨"inline_eq", (d,.fused), (d,.streamed), viaSpec _ _,
-    fun w a => {a with rowCodes := w.tour}, fun w => cost_stream w d⟩]
+    fun w a => {a with rowCodes := w.tour}, fun w => cost_stream w d⟩,
+   ⟨"lane_law", (d,.fused), (d,.lanes), viaSpec _ _,
+    fun w a => {a with rowCodes := w.tour, laneJoins := 0, laneRaw := 0},
+    fun w => by rw [cost_lanes]; rfl⟩]
 
-def edges := [.buffered, .fused, .streamed, .permuted].flatMap atConsumer ++
+def edges := [.buffered, .fused, .streamed, .permuted, .lanes].flatMap atConsumer ++
   [.capped, .split16, .ranks, .cappedRanks].flatMap atProducer
 
 def tag (a : Term) : String :=
@@ -53,6 +58,7 @@ def tag (a : Term) : String :=
     | .buffered => "buffer"
     | .fused => "tile"
     | .permuted => "permute"
+    | .lanes => "lanes"
     | .streamed => "inline"
   p ++ "/" ++ c
 
@@ -69,6 +75,7 @@ def syntaxOf (a : Term) : String :=
     | .buffered => "chase.spell.settle"
     | .fused => "chase.tiledSettle"
     | .permuted => "renumberRead"
+    | .lanes => "orderedLaneSettle"
     | .streamed => "inlineSettle"
   String.intercalate "." ["symbols", front, orders, "induce", "wire", back,
     "checkCRC", "orCheckedWalk"]
@@ -76,12 +83,12 @@ def syntaxOf (a : Term) : String :=
 def render (w : Work) (a : Term) : String :=
   let x := traffic w a.1 a.2
   String.intercalate "," [tag a, syntaxOf a, toString x.steps, toString x.visits, toString x.bytes,
-    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes, toString x.conjugated]
+    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes, toString x.conjugated, toString x.laneJoins, toString x.laneRaw]
 
 def main (args : List String) : IO Unit := do
-  let [steps, tour, emitted, cap, strips, width] := args.filterMap String.toNat?
-    | throw (IO.userError "expected steps tour spelled cap127 strips width")
-  let w : Work := ⟨steps, tour, emitted, cap, strips, width⟩
+  let [steps, tour, emitted, cap, strips, width, openBlocks] := args.filterMap String.toNat?
+    | throw (IO.userError "expected steps tour spelled cap127 strips width openBlocks")
+  let w : Work := ⟨steps, tour, emitted, cap, strips, width, openBlocks⟩
   for e in edges do
     IO.println (e.name ++ " " ++ render w e.src ++ " " ++ render w e.dst)
 
@@ -95,6 +102,27 @@ def closure := grow (grow (grow (grow [(.capped, .buffered)])))
 theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
   cases d <;> cases c <;> decide
 
+#print axioms Decoder.Lane.clipped_bytes
+#print axioms Decoder.Lane.full_not_clipped
+#print axioms Decoder.Lane.follower_law
+#print axioms Decoder.Lane.lane_law
+#print axioms Decoder.Lane.joins96
+#print axioms Decoder.Lane.pooled
+#print axioms Decoder.Lane.slot_order
+#print axioms Decoder.laneQuotient
+#print axioms Decoder.Lane.bytes_coarsest
+#print axioms Decoder.Lane.fresh_insufficient
+#print axioms Decoder.Lane.order_matters
+#print axioms Decoder.Lane.stitch_eq
+#print axioms Decoder.Lane.glue_eq
+#print axioms Decoder.Lane.cut_sound
+#print axioms Decoder.FlatPairs.four
+#print axioms Decoder.FlatPairs.audit
+#print axioms Decoder.FlatPairs.seal_view
+#print axioms Decoder.TapeAudit.immediate
+#print axioms Decoder.TapeAudit.trace_bound
+#print axioms Decoder.TapeAudit.overwritten_live
+#print axioms Decoder.TapeAudit.map_not_observable
 #print axioms Decoder.renumber
 #print axioms Decoder.packet_charge
 #print axioms Decoder.domain_fold

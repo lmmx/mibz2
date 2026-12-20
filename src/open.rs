@@ -298,11 +298,11 @@ impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
                     self.grow_edges(at);
                 }
                 let f = &self.f;
-                self.edges[at..at + 3].copy_from_slice(&[
-                    x,
-                    f.thin[a] + f.thick_rows[a],
-                    (w << 8) | u32::from(c),
-                ]);
+                #[cfg(feature = "retained-ranks")]
+                let to_field = f.thin[a];
+                #[cfg(not(feature = "retained-ranks"))]
+                let to_field = f.thin[a] + f.thick_rows[a];
+                self.edges[at..at + 3].copy_from_slice(&[x, to_field, (w << 8) | u32::from(c)]);
             }
             self.ns += 1;
             self.f.thick[a] += 1;
@@ -369,11 +369,11 @@ impl StripState<'_> {
             if self.edges.len() < at + 3 {
                 self.grow_edges(at);
             }
-            self.edges[at..at + 3].copy_from_slice(&[
-                x,
-                thin_a + self.thick_rows[a],
-                (w << 8) | u32::from(c),
-            ]);
+            #[cfg(feature = "retained-ranks")]
+            let to_field = thin_a;
+            #[cfg(not(feature = "retained-ranks"))]
+            let to_field = thin_a + self.thick_rows[a];
+            self.edges[at..at + 3].copy_from_slice(&[x, to_field, (w << 8) | u32::from(c)]);
         }
         self.ns += 1;
         self.thick[a] += 1;
@@ -924,14 +924,21 @@ impl Kernel {
         assert!(m > 0 && all.iter().sum::<u32>() == n);
         stats.retained = m as usize;
         stats.thick = ns;
-        let first = starts(all);
-        let mut write = starts(thick);
         #[cfg(feature = "a6b-endpoint-redesign")]
         let use_redesign = INDUCE && !self.wide(ns);
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         let use_redesign = false;
+        #[cfg(feature = "retained-ranks")]
+        let try_rank = INDUCE && !use_redesign && !self.wide(ns) && !self.rle_meta.enabled;
         let need = if INDUCE {
-            self.arena_words(ns, m as usize)
+            let base = self.arena_words(ns, m as usize);
+            #[cfg(feature = "retained-ranks")]
+            let base = if try_rank {
+                base.max(5 * ns + 4 * Self::nodes_most(ns))
+            } else {
+                base
+            };
+            base
         } else {
             4 * ns
         };
@@ -941,55 +948,6 @@ impl Kernel {
             self.edges.resize(need, 0);
         }
         self.tiles.clear();
-        if !use_redesign {
-            let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
-            let image_order = &mut rest_edges[..ns];
-            let (mut last_x, mut retained_x) = (0, 0u32);
-            for i in 0..ns {
-                let sw = &mut strips_raw[3 * i..3 * i + 3];
-                let byte = (sw[2] & 0xFF) as u8;
-                let width = sw[2] >> 8;
-                let from = sw[0];
-                let a = usize::from(byte);
-                sw[1] += first[a];
-                let to = sw[1];
-                image_order[write[a] as usize] = i as u32;
-                write[a] += 1;
-                if !INDUCE {
-                    if from > last_x {
-                        self.tiles.push(Tile {
-                            end: from,
-                            delta: retained_x.wrapping_sub(last_x),
-                            symbol: TERMINAL,
-                        });
-                        retained_x += from - last_x;
-                    }
-                    last_x = from + width;
-                    self.tiles.push(Tile {
-                        end: last_x,
-                        delta: to.wrapping_sub(from),
-                        symbol: byte.into(),
-                    });
-                }
-            }
-            if !INDUCE {
-                if last_x < n {
-                    self.tiles.push(Tile {
-                        end: n,
-                        delta: retained_x.wrapping_sub(last_x),
-                        symbol: TERMINAL,
-                    });
-                }
-                self.directory.clear();
-                let mut ti = 0;
-                for x in (0..n).step_by(PAGE) {
-                    while self.tiles[ti].end <= x {
-                        ti += 1;
-                    }
-                    self.directory.push(ti as u32);
-                }
-            }
-        }
         self.bands.clear();
         self.spelling.clear();
         if INDUCE && n >= 65_536 {
@@ -1002,14 +960,126 @@ impl Kernel {
         // every block starts from clean metadata, whichever induction route (including the
         // redesign, which collects none) runs: a stale `valid` must never reach `edited_length`
         self.rle_meta.reset();
-        if self.rle_meta.enabled {
-            self.rle_meta.first = first;
-        }
-        let mut cursors = if INDUCE {
-            #[cfg(feature = "a6b-endpoint-redesign")]
+
+        #[cfg(feature = "retained-ranks")]
+        let rank_cursors = if try_rank {
+            self.induced_rank_edges(
+                ns,
+                n,
+                m,
+                &thin,
+                &thick,
+                &mut stats,
+                &mut out[heads.free_offset(STRIDE)..],
+            )
+        } else {
+            None
+        };
+        #[cfg(not(feature = "retained-ranks"))]
+        let rank_cursors: Option<[usize; 256]> = None;
+
+        #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(unused_mut))]
+        let (first, mut write) = if rank_cursors.is_some() {
+            ([0u32; 256], [0u32; 256])
+        } else {
+            let first = starts(all);
+            let mut write = starts(thick);
+            #[cfg(feature = "retained-ranks")]
             if use_redesign {
-                self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                let mut thick_seen = [0u32; 256];
+                let strips_raw = &mut self.edges[..3 * ns];
+                for sw in strips_raw.chunks_exact_mut(3) {
+                    let a = (sw[2] & 0xFF) as usize;
+                    let width = sw[2] >> 8;
+                    sw[1] += thick_seen[a];
+                    thick_seen[a] += width;
+                }
+            }
+            if !use_redesign {
+                #[cfg(feature = "retained-ranks")]
+                let mut thick_seen = [0u32; 256];
+                let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
+                let image_order = &mut rest_edges[..ns];
+                let (mut last_x, mut retained_x) = (0, 0u32);
+                for i in 0..ns {
+                    let sw = &mut strips_raw[3 * i..3 * i + 3];
+                    let byte = (sw[2] & 0xFF) as u8;
+                    let width = sw[2] >> 8;
+                    let from = sw[0];
+                    let a = usize::from(byte);
+                    #[cfg(feature = "retained-ranks")]
+                    {
+                        sw[1] += first[a] + thick_seen[a];
+                        thick_seen[a] += width;
+                    }
+                    #[cfg(not(feature = "retained-ranks"))]
+                    {
+                        sw[1] += first[a];
+                    }
+                    let to = sw[1];
+                    image_order[write[a] as usize] = i as u32;
+                    write[a] += 1;
+                    if !INDUCE {
+                        if from > last_x {
+                            self.tiles.push(Tile {
+                                end: from,
+                                delta: retained_x.wrapping_sub(last_x),
+                                symbol: TERMINAL,
+                            });
+                            retained_x += from - last_x;
+                        }
+                        last_x = from + width;
+                        self.tiles.push(Tile {
+                            end: last_x,
+                            delta: to.wrapping_sub(from),
+                            symbol: byte.into(),
+                        });
+                    }
+                }
+                if !INDUCE {
+                    if last_x < n {
+                        self.tiles.push(Tile {
+                            end: n,
+                            delta: retained_x.wrapping_sub(last_x),
+                            symbol: TERMINAL,
+                        });
+                    }
+                    self.directory.clear();
+                    let mut ti = 0;
+                    for x in (0..n).step_by(PAGE) {
+                        while self.tiles[ti].end <= x {
+                            ti += 1;
+                        }
+                        self.directory.push(ti as u32);
+                    }
+                }
+            }
+            if self.rle_meta.enabled {
+                self.rle_meta.first = first;
+            }
+            (first, write)
+        };
+        let mut cursors = if INDUCE {
+            #[cfg(feature = "retained-ranks")]
+            if let Some(c) = rank_cursors {
+                c
+            } else if try_rank {
+                self.induced_inline_short(ns, n, &thin, &mut stats)
             } else {
+                #[cfg(feature = "a6b-endpoint-redesign")]
+                if use_redesign {
+                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                } else {
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+                #[cfg(not(feature = "a6b-endpoint-redesign"))]
                 self.induced_shipped(
                     ns,
                     n,
@@ -1019,15 +1089,31 @@ impl Kernel {
                     &mut out[heads.free_offset(STRIDE)..],
                 )
             }
-            #[cfg(not(feature = "a6b-endpoint-redesign"))]
-            self.induced_shipped(
-                ns,
-                n,
-                &thin,
-                &mut stats,
-                #[cfg(feature = "out-scratch-flat")]
-                &mut out[heads.free_offset(STRIDE)..],
-            )
+            #[cfg(not(feature = "retained-ranks"))]
+            {
+                #[cfg(feature = "a6b-endpoint-redesign")]
+                if use_redesign {
+                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                } else {
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+                #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                self.induced_shipped(
+                    ns,
+                    n,
+                    &thin,
+                    &mut stats,
+                    #[cfg(feature = "out-scratch-flat")]
+                    &mut out[heads.free_offset(STRIDE)..],
+                )
+            }
         } else {
             let mut cursors = [0usize; 256];
             let (mut k, mut si) = (0, 0);
@@ -3351,5 +3437,81 @@ impl OpenCellsOf<false> {
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
         plan.capture(&mut self.open, n, stats.retained, root, bits, scratch)
+    }
+}
+
+#[cfg(all(test, feature = "retained-ranks"))]
+mod retained_e2e_tests {
+    use super::*;
+
+    fn pack_records(runs: &[(u8, u32)]) -> (Vec<u16>, Vec<u8>) {
+        let mut recs = Vec::new();
+        let mut l = Vec::new();
+        for &(c, mut w) in runs {
+            l.extend(std::iter::repeat(c).take(w as usize));
+            while w > 0 {
+                let take = w.min(127);
+                recs.push((u16::from(c) << 8) | (take as u16));
+                w -= take;
+            }
+        }
+        (recs, l)
+    }
+
+    type Case = (&'static [(u8, u32)], &'static [u32]);
+
+    #[test]
+    fn retained_ranks_end_to_end_matches_plain() {
+        let cases: &[Case] = &[
+            // thin-only (ns == 0)
+            (
+                &[(b'a', 5), (b'b', 3), (b'c', 16), (b'a', 2)],
+                &[0, 5, 12, 25],
+            ),
+            // thick run holding primary at start, middle, end
+            (
+                &[(b'z', 1), (b'a', 40), (b'b', 20), (b'a', 17)],
+                &[0, 1, 20, 40, 61, 77],
+            ),
+            // multi-127 merged thick runs with interleaved thin runs
+            (
+                &[
+                    (0, 130),
+                    (1, 3),
+                    (2, 260),
+                    (1, 16),
+                    (0, 18),
+                    (255, 45),
+                    (1, 1),
+                    (0, 127),
+                ],
+                &[0, 65, 130, 200, 392, 412, 500],
+            ),
+            // small block forcing short-tape fallback
+            (&[(b'x', 20), (b'y', 25)], &[0, 10, 44]),
+        ];
+        let mut k = Kernel::default();
+        let mut out = Vec::new();
+        for &(runs, ps) in cases {
+            let (recs, l) = pack_records(runs);
+            let n = l.len();
+            let inj = records_injective(&recs);
+            for &p in ps {
+                let want = b5::plain(&l, p);
+                out.clear();
+                let stats = k
+                    .try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap");
+                assert_eq!(stats.n, n);
+                assert_eq!(&out[..n], &want[..], "mismatch for n={n} p={p}");
+                // Also verify Wide fallback path
+                k.endpoint.force_wide = true;
+                out.clear();
+                k.try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap wide");
+                k.endpoint.force_wide = false;
+                assert_eq!(&out[..n], &want[..], "wide mismatch for n={n} p={p}");
+            }
+        }
     }
 }

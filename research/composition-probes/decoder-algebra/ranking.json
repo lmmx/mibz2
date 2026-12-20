@@ -25,13 +25,207 @@
   },
   "egraph": {
     "classes": 13,
-    "enodes": 18,
-    "ground_equations": 28,
-    "local_equations": 5,
-    "terms": 16
+    "enodes": 19,
+    "ground_equations": 36,
+    "local_equations": 6,
+    "terms": 20
   },
   "free_nonopen_gate_ms": 94.30429348076,
   "gate_ms": 91.65917999999999,
+  "lane_replay": {
+    "frozen_prior_wall_ms": 102.343131973696,
+    "gate": {
+      "delta_cpu_ms": {
+        "chase_or_walk": -12.698421477639531,
+        "spell_settle": -19.910604261545412
+      },
+      "overlap_ms": 0.5565186768752263,
+      "required_ratio": 0.9140516319839465,
+      "wall_ms": 91.65917999999999
+    },
+    "goal": {
+      "delta_cpu_ms": {
+        "chase_or_walk": -47.54483373324079,
+        "spell_settle": -74.54835002999926
+      },
+      "overlap_ms": 2.0836911113769583,
+      "required_ratio": 0.6781961542100062,
+      "wall_ms": 83.88000000000001
+    },
+    "overlap_alpha": 0.1641,
+    "profile": {
+      "forecast_join_floor_ms_x1": 10,
+      "forecast_ratio": 1.3,
+      "forecast_scratch_limit_bytes": 4194304,
+      "kernel_pin": "8cea99c87789c62a2a9ba85a49e9ad39d057bde5",
+      "local_executable_sha256": "cf0318bbc76e0ff7ce779a0f2962296296df9766adb37af611b48d5f8c40670d",
+      "medians": {
+        "join_ms_x1": 17.496062,
+        "prepare_ms_x1": 27.113548,
+        "without_both": 0.9524940293346015,
+        "without_join": 1.1650962784593717
+      },
+      "parent_pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "without_both": {
+        "delta_cpu_ms": {
+          "chase_or_walk": -7.018758495809184,
+          "spell_settle": -11.005125563322666
+        },
+        "overlap_ms": 0.3076028149067649,
+        "wall_ms": 92.92711887275706
+      },
+      "without_join": {
+        "delta_cpu_ms": {
+          "chase_or_walk": 24.392110945902573,
+          "spell_settle": 38.24582992482734
+        },
+        "overlap_ms": 0.0,
+        "wall_ms": 101.0083458505559
+      }
+    },
+    "samples": {
+      "eight": {
+        "best_observed_pair": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 26.42922370653891,
+            "spell_settle": 41.439939215072286
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 101.55239294384758
+        },
+        "counts": {
+          "checked": 233,
+          "dirty": 48158177,
+          "full_replays": 26,
+          "placed": 209691304,
+          "replay": 47566,
+          "scratch": 9716376,
+          "spelled": 209697662,
+          "visits": 26567581,
+          "wide": 0
+        },
+        "lanes_first_ratio": 1.3157161723130069,
+        "local_ns_per_visit": {
+          "lanes": 6.250466197882298,
+          "parent": 4.7395234440049325
+        },
+        "local_paired_delta_ns_per_visit": 1.5028475117851339,
+        "mapped": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 46.64541184294279,
+            "spell_settle": 73.13809338090088
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 106.95148454327975
+        },
+        "max_pair_ratio": 1.6234566689543939,
+        "median_pair_ratio": 1.3157161723130069,
+        "min_pair_ratio": 1.1788843321595641,
+        "parent_first_ratio": 1.3358354420252514,
+        "wins": 0
+      },
+      "pooled": {
+        "best_observed_pair": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 19.647906841902444,
+            "spell_settle": 30.807112394693426
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 99.74132200060598
+        },
+        "counts": {
+          "checked": 233,
+          "dirty": 48158177,
+          "full_replays": 26,
+          "placed": 209691304,
+          "replay": 47566,
+          "scratch": 3042944,
+          "spelled": 209697662,
+          "visits": 26567581,
+          "wide": 232
+        },
+        "lanes_first_ratio": 1.288871107058824,
+        "local_ns_per_visit": {
+          "lanes": 6.0939845069071215,
+          "parent": 4.656188344734885
+        },
+        "local_paired_delta_ns_per_visit": 1.3800404334892213,
+        "mapped": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 44.30333974856755,
+            "spell_settle": 69.46582035820843
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 106.32599265110471
+        },
+        "max_pair_ratio": 2.1271571285774544,
+        "median_pair_ratio": 1.299864022922474,
+        "min_pair_ratio": 1.1329854683880658,
+        "parent_first_ratio": 1.337303466900177,
+        "wins": 0
+      },
+      "wide": {
+        "best_observed_pair": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 28.125272132347973,
+            "spell_settle": 44.099273611411654
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 102.00535275735099
+        },
+        "counts": {
+          "checked": 233,
+          "dirty": 48158177,
+          "full_replays": 26,
+          "placed": 209691304,
+          "replay": 47566,
+          "scratch": 9266520,
+          "spelled": 209697662,
+          "visits": 26567581,
+          "wide": 232
+        },
+        "lanes_first_ratio": 1.4483995819269009,
+        "local_ns_per_visit": {
+          "lanes": 6.356939572330654,
+          "parent": 4.516166037096114
+        },
+        "local_paired_delta_ns_per_visit": 1.8919054391892134,
+        "mapped": {
+          "delta_cpu_ms": {
+            "chase_or_walk": 61.9647019859243,
+            "spell_settle": 97.15811225819182
+          },
+          "overlap_ms": 0.0,
+          "wall_ms": 111.04277268138809
+        },
+        "max_pair_ratio": 1.54382995424489,
+        "median_pair_ratio": 1.41940370459977,
+        "min_pair_ratio": 1.1903639160221076,
+        "parent_first_ratio": 1.417391849860643,
+        "wins": 0
+      }
+    },
+    "span_proxy_cpu_ms_x4": 379.40250050000003,
+    "spec": {
+      "blocks": 233,
+      "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "corpus_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "forecast_ns_per_join": 100,
+      "forecast_ns_per_visit": {
+        "eight": 0.5,
+        "wide": 0.65
+      },
+      "kernel_pin": "b7130bdb93c0bdd586d843796f3ac5689e1ae70e",
+      "local_executable_sha256": {
+        "eight": "b762e7a980e77b9f14129b4ead8962753c956723717290ab89dd9a44c7b9b275",
+        "wide": "37e51f3c2bf41bf8f8c67a4aa531720bce3797e72202507c4ea56e6dcf144913"
+      },
+      "parent_pin": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+      "price_map_pin": "58dfb8f7e938902d1ef8ef88a8b1db47ab62d562",
+      "primary": "wide",
+      "wide_blocks": 232
+    }
+  },
   "overlap_replay": {
     "delta_cpu_ms": {
       "elim_construct": -25.849398811848662,
@@ -63,6 +257,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -92,6 +288,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -122,6 +320,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -133,7 +333,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 0,
-      "additive_rank": 8,
+      "additive_rank": 9,
       "delta_cpu_ms": {
         "elim_construct": 25.849398811848662,
         "pass1": 15.120897515300367
@@ -152,6 +352,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -162,8 +364,149 @@
       "wasted_non_open": 0
     },
     {
+      "additive_cpu_delta_vs_cap_tile": -19.048128495841326,
+      "additive_rank": 7,
+      "delta_cpu_ms": {
+        "chase_or_walk": 61.9647019859243,
+        "spell_settle": 97.15811225819182
+      },
+      "derivation": [
+        "splitMTF",
+        "retained",
+        "par_fused",
+        "lane_law"
+      ],
+      "from_pin": [
+        "lane_law"
+      ],
+      "gate": false,
+      "overlap_ms": 0.0,
+      "term": "rank/lanes",
+      "traffic_x1": {
+        "cap": 0,
+        "codes": 0,
+        "conjugated": 0,
+        "lane_joins": 22368,
+        "lane_raw": 209697662,
+        "spelled": 209697662,
+        "staged": 0,
+        "steps": 2668970,
+        "strip_passes": 0,
+        "visits": 26567581
+      },
+      "wall_ms": 111.04277268138809,
+      "wasted_non_open": 150
+    },
+    {
+      "additive_cpu_delta_vs_cap_tile": 49.62302401215135,
+      "additive_rank": 11,
+      "delta_cpu_ms": {
+        "chase_or_walk": 61.9647019859243,
+        "pass1": 15.120897515300367,
+        "spell_settle": 97.15811225819182
+      },
+      "derivation": [
+        "retainedAtPass1",
+        "par_fused",
+        "lane_law"
+      ],
+      "from_pin": [
+        "-splitAfterRank",
+        "lane_law"
+      ],
+      "gate": false,
+      "overlap_ms": 0.0,
+      "term": "capRank/lanes",
+      "traffic_x1": {
+        "cap": 16320934,
+        "codes": 0,
+        "conjugated": 0,
+        "lane_joins": 22368,
+        "lane_raw": 209697662,
+        "spelled": 209697662,
+        "staged": 0,
+        "steps": 2668970,
+        "strip_passes": 0,
+        "visits": 26567581
+      },
+      "wall_ms": 112.61534602297931,
+      "wasted_non_open": 0
+    },
+    {
+      "additive_cpu_delta_vs_cap_tile": 15.092422824000005,
+      "additive_rank": 10,
+      "delta_cpu_ms": {
+        "chase_or_walk": 61.9647019859243,
+        "elim_construct": 25.849398811848662,
+        "pass1": 8.291152507992667,
+        "spell_settle": 97.15811225819182
+      },
+      "derivation": [
+        "splitMTF",
+        "par_fused",
+        "lane_law"
+      ],
+      "from_pin": [
+        "-retained",
+        "lane_law"
+      ],
+      "gate": false,
+      "overlap_ms": 0.0,
+      "term": "split/lanes",
+      "traffic_x1": {
+        "cap": 0,
+        "codes": 0,
+        "conjugated": 0,
+        "lane_joins": 22368,
+        "lane_raw": 209697662,
+        "spelled": 209697662,
+        "staged": 0,
+        "steps": 2668970,
+        "strip_passes": 1510042,
+        "visits": 26567581
+      },
+      "wall_ms": 114.59339001865158,
+      "wasted_non_open": 150
+    },
+    {
+      "additive_cpu_delta_vs_cap_tile": 75.472422824,
+      "additive_rank": 12,
+      "delta_cpu_ms": {
+        "chase_or_walk": 61.9647019859243,
+        "elim_construct": 25.849398811848662,
+        "pass1": 15.120897515300367,
+        "spell_settle": 97.15811225819182
+      },
+      "derivation": [
+        "par_fused",
+        "lane_law"
+      ],
+      "from_pin": [
+        "-retained",
+        "-splitMTF",
+        "lane_law"
+      ],
+      "gate": false,
+      "overlap_ms": 0.0,
+      "term": "cap/lanes",
+      "traffic_x1": {
+        "cap": 16320934,
+        "codes": 0,
+        "conjugated": 0,
+        "lane_joins": 22368,
+        "lane_raw": 209697662,
+        "spelled": 209697662,
+        "staged": 0,
+        "steps": 2668970,
+        "strip_passes": 755021,
+        "visits": 26567581
+      },
+      "wall_ms": 115.30368349941159,
+      "wasted_non_open": 0
+    },
+    {
       "additive_cpu_delta_vs_cap_tile": 184.48191718015863,
-      "additive_rank": 9,
+      "additive_rank": 13,
       "delta_cpu_ms": {
         "spell_settle": 279.00246849999996
       },
@@ -181,6 +524,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -192,7 +537,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 253.1530696881513,
-      "additive_rank": 11,
+      "additive_rank": 15,
       "delta_cpu_ms": {
         "pass1": 15.120897515300367,
         "spell_settle": 279.00246849999996
@@ -211,6 +556,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -222,7 +569,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 218.62246849999997,
-      "additive_rank": 10,
+      "additive_rank": 14,
       "delta_cpu_ms": {
         "elim_construct": 25.849398811848662,
         "pass1": 8.291152507992667,
@@ -242,6 +589,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -253,7 +602,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 279.00246849999996,
-      "additive_rank": 12,
+      "additive_rank": 16,
       "delta_cpu_ms": {
         "elim_construct": 25.849398811848662,
         "pass1": 15.120897515300367,
@@ -272,6 +621,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -305,6 +656,8 @@
         "cap": 0,
         "codes": 0,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -339,6 +692,8 @@
         "cap": 16320934,
         "codes": 0,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -374,6 +729,8 @@
         "cap": 0,
         "codes": 0,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -385,7 +742,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": -2.550487776,
-      "additive_rank": 7,
+      "additive_rank": 8,
       "delta_cpu_ms": {
         "chase_or_walk": 818.2546050664799,
         "elim_construct": 25.849398811848662,
@@ -409,6 +766,8 @@
         "cap": 16320934,
         "codes": 0,
         "conjugated": 0,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 0,
         "steps": 2668970,
@@ -420,7 +779,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 832.7308935801585,
-      "additive_rank": 13,
+      "additive_rank": 17,
       "delta_cpu_ms": {
         "spell_settle": 279.00246849999996,
         "wiring": 648.2489764
@@ -441,6 +800,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 26567581,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -452,7 +813,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 901.4020460881512,
-      "additive_rank": 15,
+      "additive_rank": 19,
       "delta_cpu_ms": {
         "pass1": 15.120897515300367,
         "spell_settle": 279.00246849999996,
@@ -474,6 +835,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 26567581,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -485,7 +848,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 866.8714448999999,
-      "additive_rank": 14,
+      "additive_rank": 18,
       "delta_cpu_ms": {
         "elim_construct": 25.849398811848662,
         "pass1": 8.291152507992667,
@@ -508,6 +871,8 @@
         "cap": 0,
         "codes": 26567581,
         "conjugated": 26567581,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
@@ -519,7 +884,7 @@
     },
     {
       "additive_cpu_delta_vs_cap_tile": 927.2514448999999,
-      "additive_rank": 16,
+      "additive_rank": 20,
       "delta_cpu_ms": {
         "elim_construct": 25.849398811848662,
         "pass1": 15.120897515300367,
@@ -542,6 +907,8 @@
         "cap": 16320934,
         "codes": 26567581,
         "conjugated": 26567581,
+        "lane_joins": 0,
+        "lane_raw": 0,
         "spelled": 209697662,
         "staged": 209697662,
         "steps": 2668970,
