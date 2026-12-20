@@ -270,3 +270,28 @@ payloads. Deferring via concatenation nodes requires walking the nodes
 to spell. No general lower bound on all representations. No credit
 against the 237.13 ms x4 CPU span. These are logical bytes, excluding
 wide inline overstores, escape headers, node and wiring work.
+
+### 8. State and sharpness
+
+Settlement, Separation, Synchronize and the laneQuotient adapter build
+with warnings fatal. The only proof dependencies are subsets of
+propext, Classical.choice and Quot.sound. A complete segment represents
+a function from each reachable phase to emitted bytes and exit phase.
+The 1,025 byte phases are idle, or a byte and streak 1, 2, 3 or pending
+count. Stale last in idle is immaterial. Compose by feeding the left
+exit to the right and appending payloads, with no intermediate finish.
+Carry the remaining pre-RLE1 budget for clipping. Decoded length and
+zero-seeded CRC are derived. Transport a running uncomplemented register
+by shifting through that many zero bytes and XORing the zero-seeded
+contribution. Complement once at the end.
+
+Lane.coarsest and bytes_coarsest observe the actual checked block result.
+Any distinct actions on legal byte phases can be separated with at
+most four prefix bytes, three suffix bytes and an expected CRC. This
+is extensional minimality, not a storage lower bound. The fixed-length
+B7 collision has identical idle bytes, exit and CRC but differs when
+a count is pending. order_matters rules out reordering joins. For two
+consecutive changes x ≠ y and y ≠ z, the z step agrees exactly with
+a fresh start. Store the undecided prefix through y, independently
+settle from z. No reset point requires whole-prefix replay. No assumed
+finite lookahead and no restriction to a canonical encoder.

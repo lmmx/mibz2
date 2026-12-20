@@ -23,7 +23,7 @@ if [[ ! -d $obs ]]; then
     lean -DwarningAsError=true -R "$tmp" -o "$tmp/$obs/$f.olean" "$tmp/$obs/$f.lean" >&2
   done
 fi
-for f in Decoder Laws TapeAudit GraphView Program Stream Audit Refinements; do
+for f in Decoder Laws Settlement Separation Synchronize TapeAudit GraphView Program Stream Audit Refinements; do
   lean -DwarningAsError=true -R "$here" -o "$tmp/$f.olean" "$here/$f.lean" >&2
 done
 lean -DwarningAsError=true --run "$here/Export.lean" "$@" > "$tmp/export"
