@@ -98,7 +98,7 @@ Twenty bidirectional edges saturate to twelve whole terms. Both exported
 edges and block correctness depend only on propext, Classical.choice and
 Quot.sound. Capped packets now have an explicit chunk count and inverse.
 A previously hidden crossover applies arena_eq at ordinary Pass 1, where
-src/open.rs First::piece already sees m and thin[a]. This skips the absolute
+src/open.rs Pass::piece already sees m and thin[a]. This skips the absolute
 index while retaining CAP and OutQ. It has no split finishing pass to remove.
 
 The additive minimum is rank/inline. Repricing all members with plan.py
@@ -149,9 +149,25 @@ B5 renumbering now participates in saturation as a buffered loss control.
 Five local laws, 28 ground equalities, 18 enodes in 13 classes, 16 full
 programs, unchanged best. An arbitrary permutation is legal. The exported
 instance reverses row labels. Its price models a generic materialized
-conjugation, not an optimized reverse loop. The #6cad4b61 B3-fuse proposal
+conjugation, not an optimized reverse loop. The 6cad4b61 B3-fuse proposal
 belongs to the parallel investigation. A domain-only observation is
 insufficient to admit its entire joint constructor here.
 
-Correction to §4: the method reading the counters is Pass::piece, using
+The method reading the counters in §4 is Pass::piece, using
 the First struct. StripState::push_strip also sees the same-byte thin count.
+
+## 5. Output and frontier disposition
+
+[Ranked list, law paths, prices, deletions, additions, fallback and proof scope](../../research/composition-probes/decoder-algebra/README.md).
+The cheapest extracted term is the existing opt-in A1 parent, 94.494 ms
+measured (8.877 GB/s). The closest new term is capRank/tile. It loses
+1.573 ms to A1 and misses its own unsplit parent gate by 0.384 ms even
+using an optimistic transfer. No new 3% winner. Preserve the parallel
+investigation's B3 lead and its own gate. No prototype, queue or adoption.
+
+The 10.614 ms remaining gap needs work beyond this finite law set. In
+particular, a joint constructor proof must supply the thin wiring order
+without paying another traversal. A lane-preserving chase fusion needs an
+ordered settlement-state composition and lane price. Neither follows from
+the serial fold. The 16-term coverage theorem makes no optimality claim
+outside these alternatives.
