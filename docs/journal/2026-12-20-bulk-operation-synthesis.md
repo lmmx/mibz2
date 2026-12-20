@@ -189,3 +189,138 @@ The revised outline:
   - Certified programs **exported as laws** to the decoder algebra
 - **Limits**
   - **One session**
+
+## 7. A flaw in de-duplication, and the fusion interface
+
+Louis brought the entry to a third session (with the repository in context). Its reply, verbatim:
+
+> The central insight is compelling. You already have a cost map that prices programs and a decoder algebra that composes proven equivalences. The missing component is mechanical invention of new equivalences.
+>
+> The proposed pilot targets Pass 1 → induction, preserving wiring's thin-run ordering requirements, with bottom-up enumeration and Lean certification after a 3% projected improvement.
+>
+> One subtlety I'd flag before implementation:
+>
+> Observational equivalence and fusion-aware pricing can conflict. Two intermediate programs can produce identical arrays, yet the more expensive one may enable a cheaper subsequent fusion. Discarding it during deduplication could eliminate the globally cheapest solution.
+>
+> I'd therefore retain representatives distinguished by both their observable outputs and their opportunities for subsequent fusion.
+>
+> That's particularly important given that fusion is precisely where your recent wins have come from.
+
+**Louis:** it has a proposed autoprompt "how would you represent those fusion opportunities in the search without blowing up the search space?" shall i ask that
+
+**Response:** The point is correct, and it is precisely the failure that would make the search miss the wins we care about. It's a known problem with a standard answer: make the de-duplication key "outputs + interface" instead of "outputs" alone. Bottom-up search keeps only the cheapest program for each distinct output, which is safe only if cost adds up independently. Fusion breaks that, because what a subprogram costs in context depends on how its last steps meet the next operation. So each partial program carries a small fusion interface: just enough to know what the next operation could fuse with (which arrays its final operation is still streaming, in what order and layout they come out, whether its final step is "open" so a fused primitive could absorb the next operation). Two programs merge only if they give the same outputs and the same interface; then the cheapest per class is safe to keep. It doesn't blow up because the interface is deliberately coarse, the same move dynamic programming makes when it carries a boundary state between pieces.
+
+The second session advised asking, but grounding the question in the actual target, verbatim:
+
+> Yes—ask it, and steer it slightly so it stays concrete.
+>
+> Astra's catch is genuinely sharp, and Claude's diagnosis is right: deduplicating on `(outputs, coarse_fusion_interface)` is the standard DP fix for non-additive costs.
+>
+> The reason it's still worth asking Astra (rather than just pasting Claude's generic line) is that Astra has your actual repo and journal entry in context. If you just ask the bare autoprompt, Astra will likely give you the same textbook answer Claude predicted. Instead, nudge it to ground the interface in your actual `Pass 1 → induction` target:
+>
+> > *"How would you represent those fusion opportunities in the search without blowing up the search space—specifically for `Pass 1 → induction`? Keep the interface minimal (2–3 concrete attributes max) so it doesn't over-complicate the pilot."*
+>
+> That way you get the exact boundary state that matters for your arrays and thin-run ordering, without letting the design turn into a general-purpose compiler framework before the first search even runs.
+
+Louis asked that question. The third session's answer, verbatim:
+
+> I'd use two Boolean attributes, giving at most four representatives per observational equivalence class.
+>
+> For this particular boundary, we know enough about the missing law to specialise the interface.
+>
+> | Attribute | Meaning | Fusion opportunity |
+> |---|---|---|
+> | `run_stream_open` | The producer can still perform additional work while visiting maximal runs in domain order. | Accumulate induction's gap profile during the existing traversal. |
+> | `thin_order_live` | Thin-run symbols are still available in their original order during that traversal. | Emit wiring's ordered input without reconstructing or rereading it. |
+>
+> The search key becomes:
+>
+> ```
+> key = (
+>     observational_signature,
+>     run_stream_open,
+>     thin_order_live,
+> )
+> ```
+>
+> Keep the cheapest representative per key.
+>
+> **Why these two?**
+>
+> The backward-observability results already tell us where the tension lies.
+>
+> * Induction can forget thin-run symbols entirely, retaining thick strips and gap geometry, including zero-width gaps.
+> * Wiring forces us to recover the original thin-run order.
+>
+> The interesting program is therefore one that exploits the same traversal to satisfy both consumers.
+>
+> **How pruning would work**
+>
+> Suppose three partial programs produce observationally identical gap profiles. Illustrative costs:
+>
+> | Candidate | Cost | Stream open | Thin order live |
+> |---|---|---|---|
+> | A — materialised gap profile | 10 | ✗ | ✗ |
+> | B — streaming gap accumulator | 12 | ✓ | ✗ |
+> | C — streaming accumulator retaining thin symbols | 14 | ✓ | ✓ |
+>
+> Ordinary observational deduplication keeps A and kills the other two. That's potentially disastrous if C can supply wiring for another 2 units while A requires another 12.
+>
+> With the two attributes, all three survive.
+>
+> You can also apply dominance pruning. If C costs 10 or less, discard A and B, provided those additional capabilities are optional and their costs are fully accounted for.
+>
+> **Keep the implementation deliberately small**
+>
+> I'd impose three rules for the pilot:
+>
+> * Each primitive declares its own capability transitions statically.
+> * A materialisation barrier closes the stream and clears both flags.
+> * Fusion is priced through explicit fused operations with measured costs, avoiding speculative percentage discounts.
+>
+> Since `thin_order_live` implies `run_stream_open` under these definitions, there are actually only three reachable states. You could encode them as a single enum.
+>
+> ```rust
+> enum FusionState {
+>     Closed,
+>     RunStream,
+>     RunStreamWithThinOrder,
+> }
+> ```
+>
+> That's what I'd start with. Three representatives maximum, no general-purpose scheduling machinery, and enough expressive power to preserve the specific opportunity the decoder algebra identified.
+>
+> The important distinction is that these attributes describe what the producer can still do, while the observational signature describes what it has already computed.
+
+## 8. Closing the design
+
+**Response:** This is the right design, and it supersedes one detail of the outline in section 6: fusion is priced only through explicit fused primitives with measured costs, not through a percentage discount for consecutive operations. A discount would be exactly the kind of guessed price that ran 30–120% optimistic today. The three-state interface is small enough that the search stays tractable, and it encodes precisely the opportunity two sessions found independently: one traversal of maximal runs that serves induction's gap profile and wiring's thin-run order at once. The prompt sent to start the pilot:
+
+> Owner direction (20 December 2026): synthesise a cheaper Pass 1 → induction from whole-array operations. Read docs/journal/2026-12-20-bulk-operation-synthesis.md and docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md first; this prompt implements the design they reach.
+>
+> TARGET
+> - One boundary: Pass 1 → induction, with wiring's inputs in the output specification. Induction can forget thin-run symbols, but wiring needs the original thin-run order (backward observability, B3/B3b; the decoder algebra's missing joint constructor law). The program sought is one traversal of maximal runs that serves both.
+> - Black boxes only outside the target (MTF before, the chase after). Pass 1 and induction are fully open to the search.
+>
+> 1. LANGUAGE
+> - Whole-array operations, not instructions: histogram, exclusive prefix sum, stable or counting sort by key, scatter, gather, segmented scan, run-length encode and decode, plus a small set of explicit fused primitives (for example histogram with prefix sum, scan with scatter, a run traversal that accumulates the gap profile, and one that also emits the thin-run order).
+> - Every primitive and fused primitive is priced from research/cost-map; measure any missing price on the i9 in a small kernel before using it. No percentage discounts for fusion.
+> - Each primitive declares statically its outputs and its fusion-state transition: FusionState is one of Closed, RunStream (the producer can still do work while visiting maximal runs in domain order), RunStreamWithThinOrder (and the thin-run symbols are still available in their original order). A materialisation barrier returns to Closed.
+> - Express today's Pass 1 + induction (+ wiring inputs) in this language as the reference implementation and baseline cost.
+>
+> 2. SEARCH
+> - Bottom-up enumeration in increasing cost order.
+> - De-duplicate on the key (observational signature on a fixed suite of 20-50 small blocks up to 8 rows, FusionState), keeping the cheapest program per key; apply dominance pruning only where a program is no more expensive and offers every capability of the one it replaces.
+> - Only candidates whose outputs match the target go on to the full check: every block up to 8 rows plus sampled real Wikidata blocks; feed any failure back into the suite.
+> - Record every program cheaper than the baseline, on which inputs it is correct, and what it deletes or fuses.
+>
+> 3. PROMOTION
+> - Count each correct candidate's work on the 233 Open Wikidata blocks and price it with plan.py against the actual parent (retained-ranks on the worker stack, #3812, 98.552 ms forecast; the atlas-stack where its fused seal-and-wire path applies), overlap included.
+> - Only a candidate clearing 3% on paper goes on: Lean certification (grind for the equational steps, against the stage specifications), then a real-data kernel with machine-code parity confirmed, exact on 233/233, default and jcc32.
+>
+> 4. REPORT
+> - What the search found, what the language could not express, and how many programs each FusionState kept alive.
+> - Export every certified program as a law for the decoder algebra.
+> - Time-box: one session, then report.
+>
+> Commits as Louis Maddox <louismmx@gmail.com>, author and committer. No AI attribution. Land work as PRs; coord.py head-sha before and after any merge.
