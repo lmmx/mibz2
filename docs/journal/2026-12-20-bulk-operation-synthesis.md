@@ -210,13 +210,13 @@ Louis brought the entry to a third session (with the repository in context). Its
 
 **Response:** The point is correct, and it is precisely the failure that would make the search miss the wins we care about. It's a known problem with a standard answer: make the de-duplication key "outputs + interface" instead of "outputs" alone. Bottom-up search keeps only the cheapest program for each distinct output, which is safe only if cost adds up independently. Fusion breaks that, because what a subprogram costs in context depends on how its last steps meet the next operation. So each partial program carries a small fusion interface: just enough to know what the next operation could fuse with (which arrays its final operation is still streaming, in what order and layout they come out, whether its final step is "open" so a fused primitive could absorb the next operation). Two programs merge only if they give the same outputs and the same interface; then the cheapest per class is safe to keep. It doesn't blow up because the interface is deliberately coarse, the same move dynamic programming makes when it carries a boundary state between pieces.
 
-The second session advised asking, but grounding the question in the actual target, verbatim:
+The second session advised asking, but grounding the question in the actual target (verbatim, with session names replaced by their roles):
 
 > Yes—ask it, and steer it slightly so it stays concrete.
 >
-> Astra's catch is genuinely sharp, and Claude's diagnosis is right: deduplicating on `(outputs, coarse_fusion_interface)` is the standard DP fix for non-additive costs.
+> The third session's catch is genuinely sharp, and the advisory session's diagnosis is right: deduplicating on `(outputs, coarse_fusion_interface)` is the standard DP fix for non-additive costs.
 >
-> The reason it's still worth asking Astra (rather than just pasting Claude's generic line) is that Astra has your actual repo and journal entry in context. If you just ask the bare autoprompt, Astra will likely give you the same textbook answer Claude predicted. Instead, nudge it to ground the interface in your actual `Pass 1 → induction` target:
+> The reason it's still worth asking the third session (rather than just pasting the advisory session's generic line) is that it has your actual repo and journal entry in context. If you just ask the bare autoprompt, it will likely give you the same textbook answer the advisory session predicted. Instead, nudge it to ground the interface in your actual `Pass 1 → induction` target:
 >
 > > *"How would you represent those fusion opportunities in the search without blowing up the search space—specifically for `Pass 1 → induction`? Keep the interface minimal (2–3 concrete attributes max) so it doesn't over-complicate the pilot."*
 >
