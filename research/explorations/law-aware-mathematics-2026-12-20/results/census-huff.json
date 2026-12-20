@@ -1,0 +1,19 @@
+{
+  "blocks_total": 431,
+  "blocks_open": 233,
+  "total_syms_open": 24971004,
+  "a1_modes": {
+    "B10_u32": {"syms": 24979299, "lookups": 15312273, "syms_per_lookup": 1.6313, "pair_frac": 0.6313, "single_frac": 0.3448, "slow_frac": 0.0239, "build_entries": 2815558},
+    "B9_u32": {"syms": 24979299, "lookups": 16096858, "syms_per_lookup": 1.5518, "pair_frac": 0.5518, "single_frac": 0.4196, "slow_frac": 0.0286, "build_entries": 1380807},
+    "B10_u16": {"syms": 24979299, "lookups": 15942635, "syms_per_lookup": 1.5668, "pair_frac": 0.5668, "single_frac": 0.4111, "slow_frac": 0.0220, "build_entries": 2742045},
+    "B9_u16": {"syms": 24979299, "lookups": 16537461, "syms_per_lookup": 1.5105, "pair_frac": 0.5105, "single_frac": 0.4623, "slow_frac": 0.0272, "build_entries": 1355652}
+  },
+  "a3_selector_runs_open": {
+    "sel_groups": 499534,
+    "sel_runs": 188898,
+    "mean_syms_per_run": 132.19,
+    "ge_200_runs": 33368, "ge_200_syms_frac": 0.5569,
+    "ge_300_runs": 18229, "ge_300_syms_frac": 0.4243,
+    "ge_500_runs": 7637, "ge_500_syms_frac": 0.2715
+  }
+}

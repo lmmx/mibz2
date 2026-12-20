@@ -1,0 +1,160 @@
+{
+  "A1_B9_u32_2blk": {
+    "desc": "2-block L1d-resident B=9 u32 Huffman (24 KiB, +5.1% lookups, 2x bitbuf ILP)",
+    "stage": "huffman_scan",
+    "expected_ratio": 0.78,
+    "delta_cpu_x4_ms": -31.332399999999993,
+    "non_open": "Applies identically to all 431 Wikidata blocks and all 5 guardrail corpora",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -31.33,
+      "naive_wall_ms": 95.293,
+      "overlap_penalty_ms": 0.535,
+      "wall_ms": 95.828,
+      "delta_pct": -2.76,
+      "gb_s": 8.753,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "A1_B10_u16_2blk": {
+    "desc": "2-block L1d-resident B=10 u16 Huffman (24 KiB, +4.1% lookups, u16 unpack)",
+    "stage": "huffman_scan",
+    "expected_ratio": 0.8,
+    "delta_cpu_x4_ms": -28.48399999999999,
+    "non_open": "Applies identically to all 431 Wikidata blocks and all 5 guardrail corpora",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -28.48,
+      "naive_wall_ms": 95.59,
+      "overlap_penalty_ms": 0.486,
+      "wall_ms": 96.076,
+      "delta_pct": -2.51,
+      "gb_s": 8.731,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "A2_ymmmtf_2blk": {
+    "desc": "2-block YMM lane-parallel algebraic-mask MTF (98.6% s<=32, 2.0 Port-5 uOps/lit, 1.056x imb)",
+    "stage": "mtf_rle2",
+    "expected_ratio": 0.76,
+    "delta_cpu_x4_ms": -29.4672,
+    "non_open": "Applies to all non-Open blocks with pos256 empty (text, pattern, runs, records)",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -29.47,
+      "naive_wall_ms": 95.487,
+      "overlap_penalty_ms": 0.503,
+      "wall_ms": 95.99,
+      "delta_pct": -2.6,
+      "gb_s": 8.738,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "A3_selfsync_revisit": {
+    "desc": "Nov revisit: speculative 2-cursor inside same-table runs >=200 (55.7% syms)",
+    "stage": "huffman_scan",
+    "expected_ratio": 0.985,
+    "delta_cpu_x4_ms": -2.1363000000000016,
+    "non_open": "Dominated by A1 (100% coverage, zero self-sync waste)",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -2.14,
+      "naive_wall_ms": 98.33,
+      "overlap_penalty_ms": 0.036,
+      "wall_ms": 98.366,
+      "delta_pct": -0.19,
+      "gb_s": 8.527,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "B1_elim2_z2_symm": {
+    "desc": "2-block interleaved Z2-symmetric branch-free eliminate_narrow (cuts 28% BadSpec + hides cmov)",
+    "stage": "elimination",
+    "expected_ratio": 0.85,
+    "delta_cpu_x4_ms": -17.395500000000002,
+    "non_open": "Open only (0 speculative cost on non-Open)",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -17.4,
+      "naive_wall_ms": 96.743,
+      "overlap_penalty_ms": 0.297,
+      "wall_ms": 97.04,
+      "delta_pct": -1.53,
+      "gb_s": 8.644,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "B3_pass1_avx2_scan": {
+    "desc": "AVX2 16-wide parallel-prefix (N,+) pass1 (64.3% all-thin chunks, preserves B3b order)",
+    "stage": "pass1",
+    "expected_ratio": 0.88,
+    "delta_cpu_x4_ms": -14.6748,
+    "non_open": "Open only",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -14.67,
+      "naive_wall_ms": 97.026,
+      "overlap_penalty_ms": 0.25,
+      "wall_ms": 97.276,
+      "delta_pct": -1.29,
+      "gb_s": 8.623,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "C1_spell16_litcomp": {
+    "desc": "AVX2 16-wide/8-wide branch-free literal-run compaction (44.9% 8-all-lit, 29.4% 16-all-lit)",
+    "stage": "spelling",
+    "expected_ratio": 0.88,
+    "delta_cpu_x4_ms": -18.2364,
+    "non_open": "Open only",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -18.24,
+      "naive_wall_ms": 96.655,
+      "overlap_penalty_ms": 0.311,
+      "wall_ms": 96.967,
+      "delta_pct": -1.61,
+      "gb_s": 8.65,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "C2_cluster96_chase": {
+    "desc": "Clustered-anchor LCP 12-lane chase N=96 (-11.6 pp L1m, -1.35 pp L2m = -359K L2m/x1)",
+    "stage": "chase_or_walk",
+    "expected_ratio": 0.86,
+    "delta_cpu_x4_ms": -23.392,
+    "non_open": "Open only",
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -23.39,
+      "naive_wall_ms": 96.119,
+      "overlap_penalty_ms": 0.399,
+      "wall_ms": 96.518,
+      "delta_pct": -2.06,
+      "gb_s": 8.691,
+      "pass_4pct": false,
+      "pass_10pct": false
+    }
+  },
+  "COMP_PRE_REG_ALL": {
+    "delta_cpu_x4_ms": -134.5,
+    "forecast_3812_D": {
+      "parent_ms": 98.552,
+      "delta_cpu_x4_ms": -134.5,
+      "naive_wall_ms": 84.564,
+      "overlap_penalty_ms": 2.295,
+      "wall_ms": 86.86,
+      "delta_pct": -11.86,
+      "gb_s": 9.657,
+      "pass_4pct": true,
+      "pass_10pct": true
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "blocks_total": 431,
+  "blocks_open": 233,
+  "total_huff_syms_all": 24979299,
+  "total_m": 26567581,
+  "total_runs_merged": 15141602,
+  "total_recs_capped": 16320934,
+  "a2_mtf": {
+    "total_lits": 15141602,
+    "le32": 14930545,
+    "gt32": 211057,
+    "le32_frac": 0.986061,
+    "pair_imbalance_ratio": 1.055630
+  },
+  "b3_pass1_16rec": {
+    "chunks": 1019947,
+    "all_thin_frac": 0.643483,
+    "all_w1_frac": 0.119333,
+    "w1_frac": 0.665098,
+    "w2_16_frac": 0.218265,
+    "thick_frac": 0.116638
+  },
+  "c1_spell_lit": {
+    "lit_total": 21672913,
+    "nonlit_total": 4894668,
+    "lit_frac": 0.815765,
+    "chunks8_all_lit_frac": 0.449312,
+    "chunks16_all_lit_frac": 0.293618,
+    "run_len_hist_0_to_17p": [2435452, 676343, 272293, 262150, 227049, 115702, 96534, 80974, 134306, 55770, 37156, 28088, 20819, 19337, 16100, 15551, 14941, 386299]
+  },
+  "c2_clustered_chase_i9sim": {
+    "uniform_96": {"acc": 26567581, "l1_miss": 23374027, "l2_miss": 7810839, "l1_rate": 0.879795, "l2_rate": 0.293999, "avg_lines_per_12lanes_first4hops": 0.000},
+    "cluster_96": {"acc": 26567581, "l1_miss": 20297989, "l2_miss": 7451938, "l1_rate": 0.764013, "l2_rate": 0.280490, "avg_lines_per_12lanes_first4hops": 6.057},
+    "cluster_384": {"acc": 26567581, "l1_miss": 19391992, "l2_miss": 7694116, "l1_rate": 0.729912, "l2_rate": 0.289605, "avg_lines_per_12lanes_first4hops": 5.752},
+    "cluster_1536": {"acc": 26567581, "l1_miss": 18735643, "l2_miss": 7904403, "l1_rate": 0.705207, "l2_rate": 0.297521, "avg_lines_per_12lanes_first4hops": 5.536},
+    "cluster_3072": {"acc": 26567581, "l1_miss": 18174371, "l2_miss": 7546879, "l1_rate": 0.684081, "l2_rate": 0.284063, "avg_lines_per_12lanes_first4hops": 5.374}
+  }
+}
