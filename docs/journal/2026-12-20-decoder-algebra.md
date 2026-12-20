@@ -171,3 +171,42 @@ without paying another traversal. A lane-preserving chase fusion needs an
 ordered settlement-state composition and lane price. Neither follows from
 the serial fold. The 16-term coverage theorem makes no optimality claim
 outside these alternatives.
+
+## 6. Ordered lane settlement, second investigation
+
+Acquired decoder-composition--ordered-lane-settlement on
+58dfb8f7e938902d1ef8ef88a8b1db47ab62d562. Read the backward-observability
+journal and all six proofs on 64da1032e47e4a506b9e5410a3fccf7b06937072.
+Tree c26cfdf9275a415c6f546c289b2c3041bdc937f1 matches the import.
+Leave B3 to that investigation. Review B4 independently. Big-leaps L06
+and L06-R priced direct emission and ring stitching. Here the object is
+the exact action of a lane entered in an unknown RLE1 state, with
+a synchronizing prefix, independent tail and ordered CRC transport.
+
+### Freeze before data
+
+Parent b607368cb83d9449b9428da01ed86b6e6b2c4481 (#3786 A1, Rust 1.99.1,
+par-fused,worker-kernel-stack,split-flatq,retained-ranks), measured default
+94.494 ms at ten threads on i9-10900K, Wikidata ×4, gate 91.65918 ms.
+No new target timing. Baseline library and price map 58dfb8f7e. Lake cache
+and build passed. Budget through 21 December 16:50 UTC, at most 3 local
+kernel designs and 15 scored paired rounds per design, no physical spend.
+
+Prediction F1 for a direct ordered eight-lane consumer with 96 cuts per
+Open block. Relative to buffered chase and tiled settle assume 0.50 ns
+added per row for scattering to lane buffers, 100 ns/cut for composition,
+credit 4 bytes/row at 0.006 ns/byte. With 26,567,581 rows and 233 Open
+blocks per copy, four copies and 0.104 wall/core-ms the change is about
++6.19 ms (100.68 ms). Regressions get zero overlap credit. F0 free
+action control saving only code traffic projects 94.23 ms before overlap.
+Non-Open unchanged. Freeze each built kernel pin before timing. Use paired
+rotated medians, require byte and block CRC equality to the reference,
+include local buffers, ordered placement and stitching. Compare the
+measured consumer ratio transported to the planner's chase and spell
+shares with overlap charged on multi-stage gains. Do not treat local
+single-core timings as i9 measurements. Never promote below 3% paid.
+
+B4 test on the same 233 Open IDs. Separately reconstruct put traffic,
+empty-operand forwarding, final references, and read-before-discard.
+Check against the independent production put census per block. Count
+payload bytes, not hardware stores. Do not infer savings from reachability.
