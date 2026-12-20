@@ -210,3 +210,18 @@ B4 test on the same 233 Open IDs. Separately reconstruct put traffic,
 empty-operand forwarding, final references, and read-before-discard.
 Check against the independent production put census per block. Count
 payload bytes, not hardware stores. Do not infer savings from reachability.
+
+### Dispatch correction, still before timing
+
+At the same b607368cb83d9449b9428da01ed86b6e6b2c4481 parent,
+worker-kernel-stack enables chase-wide-const-bits (out_tail_tour.rs:857).
+Make the primary comparison F2 wide (12 lanes for 17/18 bits, 8
+otherwise), 96 cuts. F1 fixed 8 remains diagnostic. Forecast +0.65 ns
+per visit plus the F1 join/deletion terms, +7.849 ms or 102.343 ms.
+Use 11 scored complete block sweeps per pair alternating first arm
+after validation and warmup. The median paired candidate/control ratio
+replaces both chase and spell/settle stage prices for transport. Charge
+neither the credited traffic nor the join a second time. Include the
+planner's overlap on a multi-stage saving. Input x1 compressed SHA256
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915.
+Use no externally stored graph, cut order or action data.
