@@ -1,0 +1,77 @@
+# Backward Observability Quotients Across Every Decoder Boundary (20 December 2026)
+
+*Owner direction, 20 December 2026: work backwards from what the decoder needs to know (output bytes, accept/reject and error kind, block CRC) across every stage boundary. Discover the coarsest Myhill–Nerode quotients from data, prove them and their sharpness counterexamples in zero-`sorry` Lean 4 under `research/lean-bwt/LeanBwt/Observability/`, push them upstream, and price whether any removes a pass or intermediate with `research/cost-map/plan.py` (`COMPOSITION_OVERLAP_ALPHA = 0.1641`).*
+
+- **Hold:** `explore--backward-observability-2026-12-20` (session `0921a1bc1379`, mechanism `backward-observability-quotients`)
+- **Branch:** `research/backward-observability-2026-12-20` (from `origin/master` `2bcd463b`)
+- **Corpus:** `corpora/wikidata.bz2` rebuilt from `origin/bench-data` (`windows/wikidata-20261019`), SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915` (431 blocks: 233 Open = `209,697,662 B`, 198 non-Open = `8,895 B` = `0.00424%`)
+- **Toolchain:** `rustc 1.99.1`, Lean `v4.37.1` (`lake exe cache get` + `lake build`: `1,869/1,869` jobs, 0 errors, 0 warnings, 0 `sorry`), `lean_verify.py` `22/22` exact match, `test_plan.py` pass.
+- **Parallel session check (`docs/journal/2026-12-20-decoder-algebra.md`):** Found on `origin/research/decoder-algebra` (`6e8d7514bf4aacbc9cd43dfa23cd33e0ade1dff5`, hold `decoder-composition--decoder-algebra`). That session builds Lean stage specs (`Decoder.lean`, `Laws.lean`, `Program.lean`) using `WordIET.ofColumn`, `elimToWidth`, `flip.eval`, `readoutTourLength`, and streaming RLE1+CRC, and explicitly notes: *"Import landed Observability laws without duplicating the quotient proofs."* Our `LeanBwt/Observability/` modules reuse those exact `LeanBwt` primitives directly.
+
+---
+
+## Round 1 — Exhaustive Myhill–Nerode Survey & 431-Block Wikidata Census (B1–B8)
+
+Artifacts:
+- Exhaustive small-block script & output: `research/explorations/backward-observability-2026-12-20/survey_boundaries.py` → `survey-small-blocks.txt` (reuses `research/synthesis/cut-cocycle-decoder/cutglue.py` at B7; does not re-prove the RLE1 cut monoid `tag × ℤ²`).
+- Real 431-block Wikidata safe-Rust census (`#![forbid(unsafe_code)]`, 0 compiler warnings): `research/explorations/backward-observability-2026-12-20/harness/` → `census-431.txt`.
+  - **Exact 0-residual match vs `research/cost-map/results/i9-prices.json`:** `open_n = 209,697,662`, `m = 26,567,581`, `steps = 2,668,970` (`sc = 0`, `bw = 632,144`, `tw = 1,049,954`, `eq = 986,872`), `strips = 755,021` (after `orig_ptr` split), `total_run_recs = 16,320,934` (`15,141,602` maximal + `1,179,332` w127 continuations), `lit_rows = 21,672,913`, `inl_rows = 3,186,535`, `long_rows = 1,708,133`, `out_bytes = 209,691,304`, `rle1_runs = 12,026`, `non_open = 198` blocks (`8,892` post-RLE1 bytes).
+
+### 1.1 Exhaustive Small-Block Myhill–Nerode Results (`survey-small-blocks.txt`)
+
+| Boundary | Test Range | Built `|S|` | Observed `|Q|` | Ratio `|S|/|Q|` | Bit Gap | Key Structural Finding |
+|---|---|---:|---:|---:|---:|---|
+| **B1** Huffman→MTF | `q=2,n=5` whole (post-RLE1) | `170` | `32` | `5.31×` | `2.41 b` | Unused `in_use` tail + multi-cycle collapse |
+| **B1** Huffman→MTF | `q=3,n=4` whole (post-RLE1) | `528` | `79` | `6.68×` | `2.74 b` | Unused `in_use` tail + multi-cycle + RLE1 |
+| **B1** Huffman→MTF | MTF cut state (`q=2,3`) | `2, 6` | `2, 6` | **`1.00×`** | `0.00 b` | **RIGID:** full active perm `S_q` survives every cut |
+| **B2** MTF→Pass 1 | valid BWT `q=2,n=7` / `q=3,n=5` pre-RLE1 | `128, 243` | `128, 243` | **`1.00×`** | `0.00 b` | **RIGID:** bijective on valid BWTs pre-RLE1 |
+| **B2** MTF→Pass 1 | valid BWT `q=3,n=5` post-RLE1 | `243` | `240` | `1.01×` | `0.02 b` | RLE1 collapses 3 pairs (`RunUnfinished` partial-output match) |
+| **B2** MTF→Pass 1 | arbitrary `L` split runs `q=2,n=6` | `2,916` | `64` | `45.56×` | `5.51 b` | Split run records + off-orbit rows unobservable |
+| **B2** MTF→Pass 1 | prefix `L[0..4]` `q=2` (`+1` suffix) | `16` | `16` | **`1.00×`** | `0.00 b` | **RIGID:** every byte of `L` observed before EOB |
+| **B3a** Pass 1→Induction | `q=2,n=7,lim=1` (gap quotient) | `126` | `106` | `1.19×` | `0.25 b` | Forgets ALL thin bytes/run splits; **0 collisions** when zero-gaps kept |
+| **B3a** Pass 1→Induction | `q=3,n=5,lim=1` (gap quotient) | `195` | `92` | **`2.12×`** | `1.08 b` | Forgets ALL thin bytes/runs; elim-trace-only is `4.15×` (`47` classes) |
+| **B3a** Pass 1→Induction | `q=2,n=8,lim=1` (zero-gaps kept vs dropped) | `254` | `254` / `210` | `1.00×` / `1.21×` | — | **SHARP:** dropping zero-gaps causes **44 trace collisions**! |
+| **B3b** Pass 1→Ind+Wire | `q=2,n=7` / `q=3,n=5` (full `L`) | `126, 195` | `126, 195` | **`1.00×`** | `0.00 b` | With Wiring included, thin bytes return |
+| **B4** Induction→Wiring | `q=2,n=7,lim=1` `IET→func(Ψ,w)` | `124` | `83` | **`1.49×`** | `0.58 b` | **`dead_tape = 71.9%`** of `FlatTape` writes! |
+| **B4** Induction→Wiring | `q=3,n=5,lim=1` `IET→func(Ψ,w)` | `86` | `42` | **`2.05×`** | `1.03 b` | **`dead_tape = 63.5%`**, `mergeable_bands = 2.9%` |
+| **B5** Wiring→Chase | all perms `m=4,|Σ|=2` → orbit root | `1,536` | `22` | **`69.82×`** | `6.13 b` | `S_m` conjugation (`m!`) + off-orbit + period root |
+| **B5** Wiring→Chase | single-cycle `m=4` → orbit root | `384` | `16` | **`24.00×`** | `4.58 b` | `m · (m-1)!` conjugation gauge freedom |
+| **B6** Chase→Spelling | binary segmentations `n=6` → pre-RLE1 | `2,048` | `64` | **`32.00×`** | `5.00 b` | `2^(n-1)` word-boundary partitions collapse |
+| **B7** Spelling→Settle | `q=2,n=10` pre-RLE1 → `(err,out,crc)` | `1,024` | `1,018` | `1.006×` | `0.01 b` | 6 collisions: `[a^4,0,a^4,1] ~ [a^4,1,a^4,0] → a^9` (`0x20d8c8fc`) |
+| **B7** Spelling→Settle | `q=3,n=5` pre-RLE1 → `(err,out,crc)` | `243` | `240` | `1.012×` | `0.02 b` | 3 `RunUnfinished` collisions: `[0,1,1,1,1] ~ [0,2,2,2,2]` |
+| **B8** Non-Open (`TVector`) | `q=2,n=7` / `q=3,n=5` pre-RLE1 | `896, 1,215` | `128, 243` | `7.00×, 5.00×` | `2.81, 2.32 b` | Off-orbit rows unobservable on multi-cycle blocks |
+
+**B3a dropped-zero witness (`q=2, n=8, lim=1`):**
+- `L₁ = (0,0,1,0,1,1,0,0)` → `('eq','tw','eq','tw','eq','sc')`
+- `L₂ = (0,0,1,1,0,0,1,0)` → `('tw','bw','tw','eq','eq','eq','sc')`
+Both have identical thick strips and identical positive gap list `(1, 1)`, yet completely different elimination traces! Zero-length gap positions are essential to soundness.
+
+### 1.2 Real Wikidata 431-Block Census (`census-431.txt`)
+
+| Boundary | Built Intermediate (1× Wikidata) | Observed / Quotient (1× Wikidata) | Gap on Real Data |
+|---|---|---|---|
+| **B1** Huffman→MTF | `24,971,004` Open syms (`39.36%` `RUNA/RUNB`), `20,533` `in_use` bytes | `20,533` used bytes (`0` unused tail entries) | **`0.00%` unused `in_use`**; MTF perm rigid |
+| **B2** MTF→Pass 1 | `16,320,934` capped run records (`1,179,332` w127 splits); `0` multi-cycle | `15,141,602` maximal runs (`755,015` thick + `14,386,587` thin) | **`7.23%`** w127 split records |
+| **B3** Pass 1→Induction | `14,386,587` thin runs (`28.77 MB` as 2B recs); `m = 26,567,581` `u16` queue entries | Ind alone: `1,047,953` nz gaps (`1,510,508` slots; `27.9%/33.4%` zero); `12,180,987` (`45.85%` of `m`) are `+1` ramp steps | **13.7×** fewer Ind entries (9.5× w/ zeros); **45.85%** ramp redundancy in `OutQ16` |
+| **B4** Induction→Wiring | `2,221,584` tape puts (`35,940,635 B`); `816,102` raw bands (`54.82%` lit1); `368,716` non-lit bands | `11,244,463 B` surviving words (`10,137,587 B` LONG); **`593,656`** true merged bands (`584,712` aux); `135,211` distinct non-lit words (`2.73×`) | **`68.71%` dead tape** (`71.56%` long-vs-put!); **`27.26%` mergeable bands** |
+| **B5** Wiring→Chase | `m = 26,567,581`, `links = 106.27 MB` (`4 B/row`); `0` unreachable | `21,672,913` (`81.58%`) lit rows determined by `F_kept`; **`7,122,743` (`26.81%` of `m`)** in 1 greedy 2-step lit-in/out indep set! | `S_m` gauge + **`81.58%` lit payload** + **`26.81%` 2-step contractible** |
+| **B6** Chase→Spelling | `26,567,581` tour codes (`53.14 MB` at 2B/code) | `209,697,662` spelled bytes; `21,672,913` (`81.58%`) codes are 2B→1B literals | **81.58%** of tour codes expand to just 1B |
+| **B7** Spelling→Settle | `209,697,662` pre-RLE1 bytes; `12,026` quartets; `25,630` 8 KiB tiles | `209,691,304` out bytes; **`0` non-canonical quartets**; `22,090` (`86.19%`) clean 8 KiB tiles | Already captured by L1 fused `spell_settle` (`-44%` cycles!) |
+| **B8** Non-Open (`198` blk) | `n = 8,895`, `tvec = 35,580 B`, `6,484` runs | `8,892` out bytes (`0.00424%` total), `0` multi-cycle, `0` unreachable | Negligible on Wikidata (`0.58–0.89 ms` ×4) |
+
+### 1.3 Weighted Boundary Ranking (i9-10900K `research/cost-map/results/i9-prices.json`)
+
+| Rank | Boundary | Downstream Stage Cost (10T `stream` ms ×4 / 1T % share) | Observed vs Built Gap | Status / Round 2 Action |
+|---:|---|---:|---|---|
+| **1** | **B4** Induction→Wiring | `induction` `189.04 ms` + `wiring` `48.09 ms` = **`237.13 ms`** (18.7% 1T) | **`68.71%` dead tape writes** (`24.7 MB/blk×4`), **`27.26%` mergeable bands**, `54.82%` lit1 bands | **PROVE in Lean (`InductionWiring.lean`)** |
+| **2** | **B3** Pass 1→Induction | `pass1` `122.29 ms` (+ feeds `189.04 ms` induction) = **`122.29 ms`** (10.6% 1T) | **13.7×** thin-run vs gap-entry collapse, `7.23%` w127 splits, `45.85%` `OutQ16` ramp steps | **PROVE + Push Back to MTF (`Pass1Induction.lean`)** |
+| **3** | **B5** Wiring→Chase | `chase` `147.74 ms` + `wiring` `48.09 ms` = **`195.83 ms`** (16.3% 1T) | **`26.81%` 2-step contractible `m`**, `81.58%` `F_kept`-redundant lit bytes, `S_m` gauge | **PROVE in Lean (`WiringChase.lean`)** — note `#3813` Bridge A/I STOP on packed `edges` |
+| **4** | **B6** Chase→Spelling | `spell_settle` `231.66 ms` (13.3% 1T sep; 22.4% fused) | `81.58%` 2B→1B literal codes; `2^(n-1)` segmentation collapse | **PROVE in Lean (`ChaseSpelling.lean`)** — check `dead-ends.tsv` rows 35–36 |
+| **5** | **B7** Spelling→Settle | `rle1+crc` fused in `231.66 ms` (`20.5%` 1T sep!) | `86.19%` clean tiles (shipped); `0` non-canonical quartets; RLE1 cut monoid reused | **SHARPNESS ONLY** (fixed-`n` witnesses in `ChaseSpelling.lean`; reuse `cut-cocycle-decoder`) |
+| **6** | **B2** MTF→Pass 1 | `mtf_rle2` `122.78 ms` (9.7% 1T) | `7.23%` w127 splits (fixed by `SplitMtf`); **0% valid-BWT gap** | **RIGIDITY LAW** (`FrontRigidity.lean`) |
+| **7** | **B1** Huffman→MTF | `huffman_scan` `144.78 ms` (11.2% 1T) | `0.00%` unused `in_use`; **full `S_q` rigid across cuts** | **RIGIDITY LAW** (`FrontRigidity.lean`) |
+| **8** | **B8** Non-Open route | `fallback_bwt` `0.89 ms` (0.05% 1T) | `0` multi-cycle / `0` unreachable on Wikidata (`0.00424%` bytes) | Deprioritized on Wikidata; guardrail note only |
+
+*Round 1 takeaway:* Three boundaries — **B4 (`68.7%` dead tape + `27.3%` mergeable bands)**, **B3 (`13.7×` thin-run→gap collapse + push-back to MTF)**, and **B5 (`26.8%` 2-step literal-in/out contractible `m` + `S_m` gauge)** — dominate the weighted gap between what is built and what downstream stages actually observe. Round 2 formalizes all three (plus B6/B7 sharpness and B1/B2 negative rigidity laws) in standalone zero-`sorry` Lean 4 modules under `research/lean-bwt/LeanBwt/Observability/`.
+
+---
