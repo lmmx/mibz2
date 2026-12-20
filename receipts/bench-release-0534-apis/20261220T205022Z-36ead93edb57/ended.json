@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-0534-apis/20261220T205022Z-36ead93edb57",
+ "ended_at": "2026-12-20T21:50:58Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-0534-apis-20261220T205012Z.log",
+ "outcome": "passed",
+ "pin": "36ead93edb57efd9b9425edf29b91fd92e1cc93f",
+ "recipe": "bench-release-0534-apis",
+ "schema": 1,
+ "started_at": "2026-12-20T20:50:22Z"
+}
