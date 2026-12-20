@@ -1,0 +1,14 @@
+id = "explore--bounded-inversion"
+holder = "codex"
+instance = "f9a32f5de5e93c24"
+session = "6ca241d56c9d"
+claimed_at = "2026-12-20T22:42:46+00:00"
+expires = "2026-12-21T06:42:46+00:00"
+owned_paths = ["research/explorations/bounded-inversion/"]
+mechanisms = ["inverse-block-transfer-certificates"]
+programmes = ["explore"]
+question = "Which transfers, RAM operations and workspace are needed for stable cyclic BWT inversion, and what do single-cycle and period certificates imply for Wikidata?"
+draws_on = ["research/explorations/decoder-floor@53527a678d917fbe8f0c9ad1a4aeae58018c46bc", "research/cost-map@53527a678d917fbe8f0c9ad1a4aeae58018c46bc", "7271eb73d0847b17bae19adabd93345d6aa18ff1:research/explorations/decoder-counterexample-search"]
+checkpoint = "bounded-inversion"
+base = "53527a678d917fbe8f0c9ad1a4aeae58018c46bc"
+released = false
