@@ -805,3 +805,42 @@ proof for every producer, consumer, target, input and routing choice.
 The wire receives the same state. The abstract cost counts logical
 touches. Measured kernels supply elapsed prices on the worker's thin
 arena. As in §1 the proof does not identify that arena with ofColumn.
+
+## 31. Re-extraction and decision
+
+`pair_search.py` checks the prior and replays the raw timings. Lean
+instantiates all previous rewrites under all four tape choices plus
+one paid edge from eager to each cutoff for every old term. 204
+proved ground equations, nine local laws, 22 e-nodes in 13 classes,
+80 equivalent programs. The two flat-copy contexts P and H implement
+the same three laws. With one eager price and six pair prices per
+old term there are 140 priced rows per build. D1 and the two N
+controls remain measurements. No unproved lazy-DAG rewrite.
+
+Rank against each producer's own tiled pin. `capRank/tile` with
+`retainedAtPass1 → par_fused` is #3812. `twoFlat33` is one step from
+there. The old FlatQ parents stay STOP. Transfers to unmeasured
+constructors are sensitivities. Of 35 rows on the actual parent,
+the best default is H33 at 98.528697 ms (0.023303 ms ahead, 11/22).
+The best J is ship itself. Best J pair H65 projects to 99.752264
+ms. No reordering of the downstream choice rescues a pair. The
+earlier consumers all cost more at the paid prices. The planner
+groups construction, elimination and seal as one stage. Its 0.1641
+penalty applies only to net savings with multiple changed stages.
+No paid row has such savings. A synthetic combined saving test
+exercises the nonzero branch and the corresponding regression.
+
+Gate missed on all 280 rows. Even the lowest sixth order statistics
+over the 22 rounds of any arm were 0.9089 and 0.9574, far above
+0.8110 and 0.8182. P33 with the generic (unadjusted) span projects
+to 100.406/102.014 ms, the raw ×4 CPU delta to 101.604/104.054 ms,
+and transferring just the matched ratio to 99.617/98.930 ms.
+Every sensitivity misses. Keep the proved rule and measured
+price. Stop the representation here. No frontier candidate,
+feature, prototype, queue entry, workstation recipe or owner decision.
+
+Clean build 1,883 jobs. Axiom and warning checks on both exports,
+no placeholders. The old 20-term export, calibration and ranking
+reproduce unchanged. All 16 tests pass, including dropped certificates,
+misordered and incomplete rounds, incorrect traffic, parent separation
+and overlap. Machine-code checks reproduced after scoring.

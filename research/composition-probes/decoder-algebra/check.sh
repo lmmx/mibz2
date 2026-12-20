@@ -23,12 +23,12 @@ if [[ ! -d $obs ]]; then
     lean -DwarningAsError=true -R "$tmp" -o "$tmp/$obs/$f.olean" "$tmp/$obs/$f.lean" >&2
   done
 fi
-for f in Decoder Laws Settlement Separation Synchronize Lanes TapeAudit FlatPairs GraphView Program Stream Audit Refinements; do
+for f in Decoder Laws Settlement Separation Synchronize Lanes TapeAudit FlatPairs GraphView Program PaidPairs Stream Audit Refinements; do
   lean -DwarningAsError=true -R "$here" -o "$tmp/$f.olean" "$here/$f.lean" >&2
 done
 lean -DwarningAsError=true --run "$here/Export.lean" "$@" > "$tmp/export"
 if grep -Eq 'sorryAx|_native|ofReduceBool' "$tmp/export"; then exit 1; fi
-for name in edges Decoder.Lane.lane_law Decoder.Lane.glue_eq Decoder.Lane.bytes_coarsest Decoder.correct Decoder.stream_split Decoder.payload; do
+for name in edges Paid.laws Decoder.FlatPairs.paid Decoder.FlatPairs.through_crc Decoder.Lane.lane_law Decoder.Lane.glue_eq Decoder.Lane.bytes_coarsest Decoder.correct Decoder.stream_split Decoder.payload; do
   grep -Fx "'$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/export" >&2
 done
 grep -v -E 'depends on axioms:|does not depend on any axioms' "$tmp/export"
