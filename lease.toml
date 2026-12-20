@@ -7,4 +7,4 @@ expires = "2026-12-20T09:27:28+00:00"
 owned_paths = ["Cargo.toml", "src/runs/split16.rs", "src/runs/split16/retained.rs", "src/open.rs", "src/open/endpoint/out_scratch_flat.rs", "src/open/endpoint/out_scratch_flat/retained.rs", "research/retained-rank-transfer/", "bench/cooperative/bench-retained-rank-i9.json", ".just/composition-transfer.just"]
 mechanisms = ["retained-rank-source-transfer"]
 base = "4521f22ad66073ed42f1c45ed8976a0f5c888e75"
-released = false
+released = true
