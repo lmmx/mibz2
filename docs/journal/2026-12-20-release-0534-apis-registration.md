@@ -29,7 +29,7 @@ another's gain. Publication needs both this run and the preflight to pass.
 - **Corpora.** The Wikidata sample (`bench/wikidata.json`) and Wikidata x4, the sample four times over (838,800,784 output bytes). Beside them, `ab gen ... 16` generates text, records, random, pattern, onebyte and runs afresh. SHA-256 of every input is in the bundle.
 - **Placement.** Unrestricted (`--unpinned --sysfs-state`, every online CPU, nothing held), as a user's process runs and as `bench-release-decode-parallel-x4` measures. 10 threads, the owner's cell. The settle comes from `bench/settle_policy.json`'s unpinned family (RELEASING §5.5).
 - **Rounds.** 12 paired rounds, all sixteen arms in each round, in one `ab run`.
-- **Budget.** One attempt, about 25 minutes of i9 time (`expect=25m`). It queues behind `bench-retained-rank-breadth-i9` and never interrupts it.
+- **Budget.** One attempt, about 75 minutes of i9 time (`expect=75m`): 1,536 runs, each after the policy's 2 s settle. It queues behind `bench-retained-rank-breadth-i9` and never interrupts it.
 
 ## Decision rule (frozen before data)
 
