@@ -61,3 +61,31 @@ bytes and row codes. No law proves a cycle saving. These are logical events,
 not cache misses. The arena is an exported interface, the ghost column is
 used to interpret it, and the existing proof covers both labelled lists.
 A Rust arena-to-WordIET simulation remains outside this specification.
+
+## 3. Calibration before extraction
+
+calibrate.py joined both censuses by block ID. All 233 agree on widths,
+visits, emitted bytes, strips, capped records and node counts. The x1 ledger
+has 2,668,970 steps, 26,567,581 visits and 209,697,662 spelled bytes.
+The production removed_sum convention includes sealing and is not the
+abstract prefix-width subtraction. No inferred reduction in steps.
+
+* spell_chase → clip → join → stream_spell removes one full intermediate
+  of 209,697,662 bytes. #3762 direct → par_fused measured 182.53 → 109.08 ms,
+  model 193.56 → 110.04. This comparison includes buffer reuse, scheduling
+  and page effects. The law proves the worker transformation only.
+* issue_append → splitMTF → unpack_split replaces 16,320,934 CAP records
+  (1,179,332 continuations) by 14,386,594 thin runs and 755,021 corrected
+  strips. #3800 measured 102.4245 → 101.5305 ms. #3811's fitted replay
+  yields 101.7142, including 150 wasted calls and 0.190 ms fallback waste.
+  No L2 bonus. The runs guardrail predicts +4.24%, measured +14.59%
+  paired, 0/1 Open. Preserve STOP. Fitted replay is not held-out validation.
+* arena_eq → pass_eq removes 1,510,042 absolute-strip pass visits.
+  The independent rank-gap ns/strip forecast rebased to the #3786 paired
+  parent gives 98.614 → 95.063, observed 94.494 (KEEP). Same split SHA,
+  different harness from #3800. Never subtract their absolute medians.
+* C3's four-byte spans grow the queue by 4,411,214 bytes before expansion.
+  A conjugation add-on costs +52.05 ms even granting free chase in plan.py.
+  These price loss controls, not candidate admissions.
+
+Exact pins and all six corpus replays are in calibration.json.
