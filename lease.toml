@@ -1,14 +1,13 @@
-id = "decoder-composition--flat-pair-price"
-holder = "codex"
-instance = "ba6c4a631f68beed"
-session = "617abfcb6335"
-claimed_at = "2026-12-20T18:05:11+00:00"
-expires = "2026-12-21T02:05:11+00:00"
-owned_paths = ["research/composition-probes/flat-pair-price/", "research/composition-probes/decoder-algebra/"]
-mechanisms = ["b4-bounded-flat-pair-seal-price"]
+id = "decoder-composition--factorial-stack-composition"
+holder = "antigravity"
+instance = "5a9bfb7783b727dd"
+session = "66bae6b6fa10"
+claimed_at = "2026-12-20T19:15:54+00:00"
+expires = "2026-12-21T03:15:54+00:00"
+owned_paths = ["research/composition-probes/factorial-stack-composition/"]
+mechanisms = ["factorial-flag-composition"]
 programmes = ["decoder-composition"]
-question = "Can two flat references at 33 bytes with paid materialization and seal beat #3812 retained ranks without FlatQ by 3% on Wikidata x4, relative to immediate and lazy-DAG emission?"
-draws_on = ["research/composition-probes/ordered-lane-settlement@5f031fb9c8fc0033c357823b1b77b0a2af350eb3", "90c711f875f14a39f96aa0f709f6cbe6b8cb3410:src/open/endpoint/out_scratch_flat.rs", "31a59413c85186f56264b61d3a1120a9319de2d2:research/explorations/atlas-hill-climb-2026-12-20/kernels/src/bin/k_b4_hybrid.rs", "research/cost-map@5f031fb9c8fc0033c357823b1b77b0a2af350eb3"]
-checkpoint = "research/flat-pair-price"
-base = "5f031fb9c8fc0033c357823b1b77b0a2af350eb3"
+question = "Put admitted post-#3772 speed candidates behind individual Cargo feature flags on the merged worker stack, run a Resolution IV fractional factorial on the i9-10900K (Wikidata x4 10T, x1 1T, default + jcc32, breadth guardrails), compare measured interactions against plan.py overlap (alpha=0.1641), select the best combination, and confirm it paired against worker-kernel-stack."
+draws_on = ["90c711f875f14a39f96aa0f709f6cbe6b8cb3410:src/open/endpoint/out_scratch_flat/retained.rs", "d0593bd3e77b4b71c695989356c4d8e2db255773:docs/journal/2026-12-20-atlas-hill-climb.md", "ebb1422cf5f1de8b2b115a91b67de43043b71731:docs/journal/2026-12-20-law-aware-mathematics.md", "d90e205a19150478bbd6670f7458e10cf912c958:research/composition-probes/flat-pair-price/README.md"]
+base = "0d000a6a585c88161c3834f156d746381d2ae374"
 released = false
