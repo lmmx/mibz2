@@ -2,6 +2,7 @@
 //! FlatTape's linked-list implementation. Each put gets a unique birth ID.
 #![forbid(unsafe_code)]
 mod common;
+mod flat_pairs;
 use common::{Column, Strip};
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -47,7 +48,13 @@ impl Tape {
 
 type Counts = BTreeMap<&'static str, usize>;
 
-fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
+fn simulate(
+    c: &Column<'_>,
+    strips: &[Strip],
+    survey: bool,
+    mut pairs: Option<&mut flat_pairs::Audit>,
+) -> Counts {
+    let n = c.bytes.len();
     let mut tape = Tape {
         survey,
         words: vec![
@@ -103,6 +110,9 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
     ]);
     // A1 uses the one-step schedule exactly on certified widths.
     assert!(survey || width.iter().all(|&w| w <= 32768));
+    if let Some(p) = &mut pairs {
+        p.init(c, strips, width.len());
+    }
     let mut left = n;
     let mut self_close = 0;
     let mut pending: Option<usize> = None;
@@ -126,6 +136,9 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
         // pairs. No later liveness information enters the decision.
         let (u, v) = (labels[x], labels[y]);
         let w = tape.join(u, v);
+        if let Some(p) = &mut pairs {
+            p.step(x, y, if a <= b { x } else { y });
+        }
         if u != 0 && v != 0 {
             if let Some(p) = previous.filter(|&p| (p == u && a <= b) || (p == v && b <= a)) {
                 tape.words[p].disjoint_pair = true;
@@ -159,6 +172,9 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
     }
     assert_eq!(top.iter().map(|&t| width[t]).sum::<usize>(), m);
     assert_eq!(top.len(), bot.len());
+    if let Some(p) = pairs {
+        p.finish(c, strips, &top, &bot, &width);
+    }
     let mut sealed = 0;
     for &i in &bot {
         let w = &mut tape.words[labels[i]];
@@ -217,13 +233,23 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
 fn main() {
     let mut totals = [Counts::new(), Counts::new()];
     let mut differences = 0;
+    let mut audit = match std::env::args().nth(2).as_deref() {
+        Some("--pairs") => Some(flat_pairs::Audit::default()),
+        None => None,
+        _ => panic!("optional argument is --pairs"),
+    };
     common::visit(|c: Column<'_>, k| {
         c.reference(k);
         let prod = c.strips(false);
         let survey = c.strips(true);
         differences += usize::from(prod.len() != survey.len());
         for (i, strips) in [prod, survey].iter().enumerate() {
-            let stats = simulate(c.bytes.len(), strips, i == 1);
+            let stats = simulate(
+                &c,
+                strips,
+                i == 1,
+                if i == 0 { audit.as_mut() } else { None },
+            );
             if i == 0 {
                 for key in [
                     "m",
@@ -243,6 +269,10 @@ fn main() {
             }
         }
     });
+    if let Some(p) = audit {
+        p.report();
+        return;
+    }
     println!("blocks_with_short_split\t{differences}");
     println!("metric\tforward_empty\tsurvey");
     for key in totals[0].keys() {
