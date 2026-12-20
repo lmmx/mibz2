@@ -362,7 +362,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
   { "blog/2026-12-19-costs-defined-by-the-proof.md" = "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds." },
   { "blog/2026-12-19-from-cache-traces-to-compiled-loops.md" = "Once memory screens and instruction counts stopped moving wall time, reading compiled loops exposed spills and stalls inside the core." },
-  { "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" = "A machine-checked chain from mibz2's unsafe loop to BWT inversion: it stays in bounds and computes exactly what the mathematics says, in 19,141 lines of Lean." },
+  { "blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust.md" = "A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says." },
   { "blog/2026-12-18-performance-interface-and-ideation.md" = "Recorded traces killed about thirty ideas without building them, caught the top one as a slowdown and showed memory is no longer the main cost." },
   { "blog/2026-12-17-performance-described-by-a-program.md" = "Seven papers over twenty-two years moved from limits on a block of code to a program that returns its cost, and show what mibz2's performance model should borrow." },
   { "blog/2026-12-17-in-memory-reader-one-block-at-a-time.md" = "With the compressed file already in memory, nine workers decode its blocks in any order while the application streams them at over 6 GB/s on ten cores." },

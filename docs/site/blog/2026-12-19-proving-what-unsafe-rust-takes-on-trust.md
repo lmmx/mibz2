@@ -1,7 +1,7 @@
 ---
 title: "Proving what unsafe Rust takes on trust"
 image: assets/social/blog-2026-12-19-proving-what-unsafe-rust-takes-on-trust.png
-description: "A machine-checked chain from mibz2's unsafe loop to BWT inversion: it stays in bounds and computes exactly what the mathematics says, in 19,141 lines of Lean."
+description: "A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says."
 ---
 
 <div class="post-hero" markdown>
@@ -13,7 +13,7 @@ description: "A machine-checked chain from mibz2's unsafe loop to BWT inversion:
 
 # Proving what unsafe Rust takes on trust
 
-A machine-checked chain from mibz2's unsafe loop to BWT inversion: it stays in bounds and computes exactly what the mathematics says, in 19,141 lines of Lean.
+A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.
 {: .post-dek }
 
 19 December 2026 · 18 min read · [Research result](#8-from-unsafe-rust-to-bwt-inversion)
