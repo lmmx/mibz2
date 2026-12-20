@@ -2118,6 +2118,12 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
         }
     }
 
+    /// Attach an optional concurrency gate to the `Segmented` fallback (used by the
+    /// whole-block pool; `None` everywhere else, never touched on `OpenCells` blocks).
+    pub(crate) fn set_walk_gate(&mut self, gate: Option<std::sync::Arc<crate::bwt::WalkGate>>) {
+        self.fallback.set_walk_gate(gate);
+    }
+
     /// (test only) whether the open kernel takes the block outright, by its record count
     /// alone (`cap` with no cap)
     #[cfg(test)]

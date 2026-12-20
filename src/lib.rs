@@ -1400,6 +1400,12 @@ pub fn combine(crcs: impl IntoIterator<Item = u32>) -> u32 {
     crcs.into_iter().fold(0, |c, b| c.rotate_left(1) ^ b)
 }
 
+impl Scratch<bwt::OpenCells> {
+    pub(crate) fn set_walk_gate(&mut self, gate: Option<std::sync::Arc<bwt::WalkGate>>) {
+        self.inverse.set_walk_gate(gate);
+    }
+}
+
 impl<const F: bool> Scratch<bwt::CellsKernel<F>> {
     /// Experimental route coverage, used by the forced-route fuzzer.
     #[doc(hidden)]

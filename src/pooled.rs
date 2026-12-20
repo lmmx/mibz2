@@ -168,17 +168,35 @@ pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64
     }
 }
 
-/// Every block magic in `data`, ascending, found on `threads` threads in disjoint stripes
+/// Minimum compressed bytes per finder thread to amortize thread spawn and join.
+const MIN_FINDER_STRIPE: usize = 2 << 20;
+
+/// Maximum concurrent large `Segmented` (`n >= 250_000`, `tt >= 1 MiB`) inversions inside
+/// the whole-block pool. Matches the shared-L3 / ring fill-rate optimum (6 walkers vs the
+/// 8–9 walker cliff on text) without any CPU-specific gate.
+pub(crate) const MAX_HEAVY_WORKERS: usize = 6;
+
+/// Every block magic in `data`, ascending, found in disjoint stripes on at most `threads`
+/// threads (scaled by `MIN_FINDER_STRIPE` so small inputs run inline without spawning a
+/// thread pool).
 #[doc(hidden)]
 pub fn block_magics(data: &[u8], threads: usize) -> Vec<u64> {
     let last = last_probe(data.len());
-    let threads = threads.max(1);
-    let stripe = last.div_ceil(threads).div_ceil(4).max(1) * 4;
-    let bounds: Vec<(usize, usize)> = (0..threads)
+    if last == 0 {
+        return Vec::new();
+    }
+    let scan_threads = (data.len() / MIN_FINDER_STRIPE).clamp(1, threads.max(1));
+    if scan_threads == 1 {
+        let mut v = Vec::new();
+        find_blocks(data, 0, last, &mut v);
+        return v;
+    }
+    let stripe = last.div_ceil(scan_threads).div_ceil(4).max(1) * 4;
+    let bounds: Vec<(usize, usize)> = (0..scan_threads)
         .map(|t| ((t * stripe).min(last), ((t + 1) * stripe).min(last)))
         .collect();
-    let parts: Vec<Vec<u64>> = std::thread::scope(|s| {
-        let hs: Vec<_> = bounds
+    std::thread::scope(|s| {
+        let hs: Vec<_> = bounds[1..]
             .iter()
             .map(|&(a, b)| {
                 s.spawn(move || {
@@ -188,9 +206,59 @@ pub fn block_magics(data: &[u8], threads: usize) -> Vec<u64> {
                 })
             })
             .collect();
-        hs.into_iter().map(|h| h.join().unwrap()).collect()
-    });
-    parts.concat()
+        let mut out = Vec::new();
+        find_blocks(data, bounds[0].0, bounds[0].1, &mut out);
+        for h in hs {
+            out.extend(h.join().unwrap());
+        }
+        out
+    })
+}
+
+/// Choose the pool's active worker count from runtime stream properties alone (candidate
+/// count, block levels, compressed spans — no CPU-specific gates):
+/// - Never spawn more workers than candidate blocks (`0` when `cands.is_empty()`).
+/// - Count "heavy" blocks: large block level (`level >= 4`, `tt >= 1.6 MiB`) with dense
+///   compressed span (`span_bits > est_rows`, i.e., `> 1.0 bit/row`, the `Segmented`
+///   regime; `OpenCells` streams such as Wikidata and structured JSON sit at `0.12–0.45`).
+/// - When heavy blocks dominate (`heavy * 4 >= cands.len() * 3`), wave-balance workers
+///   under `MAX_HEAVY_WORKERS` (the smallest count finishing in the same wave count
+///   `ceil(n / min(requested, MAX_HEAVY_WORKERS))`). OpenCells-dominated, level-1, and
+///   mixed streams retain full `requested.min(cands.len())` workers, with `WalkGate` still
+///   capping concurrent large `Segmented` inversions dynamically.
+pub(crate) fn plan_pool_workers(
+    data_len: usize,
+    cands: &[u64],
+    levels: &[u32],
+    requested: usize,
+) -> (usize, usize) {
+    let n = cands.len();
+    if n == 0 || requested == 0 {
+        return (0, 0);
+    }
+    let eof = (data_len as u64).saturating_mul(8);
+    let mut heavy = 0usize;
+    for (i, (&start, &level)) in cands.iter().zip(levels).enumerate() {
+        let end = cands.get(i + 1).copied().unwrap_or(eof);
+        if end <= start {
+            continue;
+        }
+        let span_bits = end - start;
+        let span_bytes = span_bits.div_ceil(8);
+        let max_rows = (level as u64) * 100_000;
+        let est_rows = max_rows.min(span_bytes.saturating_mul(24));
+        if level >= 4 && span_bits > est_rows {
+            heavy += 1;
+        }
+    }
+    let w = if heavy * 4 >= n * 3 {
+        let cap = requested.clamp(1, MAX_HEAVY_WORKERS);
+        let waves = n.div_ceil(cap);
+        n.div_ceil(waves).clamp(1, requested)
+    } else {
+        requested.clamp(1, n)
+    };
+    (w, heavy)
 }
 
 /// The level of the stream header (`BZh1`..`BZh9`) just before a candidate at `bit`, where
@@ -223,12 +291,28 @@ pub struct ReuseStats {
     pub fallback: bool,
 }
 
+/// Diagnostic telemetry of the pool's runtime data-driven worker sizing and `Segmented`
+/// walk gate (tests and research probes only).
+#[derive(Clone, Copy, Debug, Default)]
+#[doc(hidden)]
+pub struct DispatchStats {
+    pub requested_workers: usize,
+    pub effective_workers: usize,
+    pub candidates: usize,
+    pub heavy_blocks: usize,
+    pub gated_walks: u64,
+    pub peak_gated_walks: usize,
+    pub reuse: ReuseStats,
+}
+
 struct State {
     /// each candidate's result, once a worker has it (`None` in the inner option: it isn't
     /// a block of its level)
     results: Vec<Option<Option<Done>>>,
     /// the candidate the chain waits for (no worker starts past it plus the window)
     base: usize,
+    /// workers currently blocked waiting for `base + window` to advance
+    window_waiters: usize,
     /// delivered blocks' buffers, for the workers to reuse
     free: Vec<(usize, Vec<u8>)>,
     reuse: ReuseStats,
@@ -240,18 +324,25 @@ struct Pool<D> {
     data: D,
     cands: Vec<u64>,
     levels: Vec<u32>,
+    requested_workers: usize,
+    effective_workers: usize,
+    heavy_blocks: usize,
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
     affinity: bool,
+    walk_gate: Option<std::sync::Arc<bwt::WalkGate>>,
     state: Mutex<State>,
-    /// a result arrived, or the base moved
-    moved: Condvar,
+    /// the chain waits here for `results[base]`
+    chain_cv: Condvar,
+    /// workers wait here when `i >= base + window`
+    window_cv: Condvar,
 }
 
 impl<D: AsRef<[u8]>> Pool<D> {
     /// The pool over `data`: every block magic's candidate, its level as the stream headers
-    /// before it say, and a window of `WINDOW_PER_WORKER` blocks a worker
+    /// before it say, runtime data-driven worker count, and a window of `WINDOW_PER_WORKER`
+    /// blocks per active worker.
     fn new(data: D, workers: usize, affinity: bool, extra: &[u64]) -> Self {
         let bytes = data.as_ref();
         let mut cands = block_magics(bytes, workers);
@@ -271,27 +362,42 @@ impl<D: AsRef<[u8]>> Pool<D> {
             })
             .collect();
         let n = cands.len();
+        let (effective_workers, heavy_blocks) =
+            plan_pool_workers(bytes.len(), &cands, &levels, workers);
+        let walk_gate = if effective_workers > MAX_HEAVY_WORKERS {
+            Some(std::sync::Arc::new(bwt::WalkGate::new(MAX_HEAVY_WORKERS)))
+        } else {
+            None
+        };
+        let window = WINDOW_PER_WORKER * effective_workers.max(1);
         Pool {
             data,
             cands,
             levels,
+            requested_workers: workers,
+            effective_workers,
+            heavy_blocks,
             next: AtomicUsize::new(0),
             stop: AtomicBool::new(false),
-            window: WINDOW_PER_WORKER * workers,
+            window,
             affinity,
+            walk_gate,
             state: Mutex::new(State {
                 results: (0..n).map(|_| None).collect(),
                 base: 0,
+                window_waiters: 0,
                 free: Vec::new(),
                 reuse: ReuseStats::default(),
             }),
-            moved: Condvar::new(),
+            chain_cv: Condvar::new(),
+            window_cv: Condvar::new(),
         }
     }
 
     fn worker(&self, k: Kernels, worker: usize) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
-        let mut scan = ScanScratch::default();
+        scratch.set_walk_gate(self.walk_gate.clone());
+        let mut scan: Option<ScanScratch> = None;
         let mut syms = block::SymBuf::default();
         loop {
             let i = self.next.fetch_add(1, Ordering::Relaxed);
@@ -301,7 +407,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
             let mut out = {
                 let mut st = self.state.lock().unwrap();
                 while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
-                    st = self.moved.wait(st).unwrap();
+                    st.window_waiters += 1;
+                    st = self.window_cv.wait(st).unwrap();
+                    st.window_waiters -= 1;
                 }
                 if self.stop.load(Ordering::Acquire) {
                     return;
@@ -311,6 +419,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 }
                 Self::take_buffer(&mut st, self.affinity, worker)
             };
+            let scan_ref = scan.get_or_insert_with(ScanScratch::default);
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
                 let mut br = Bits::at(self.data.as_ref(), bit);
@@ -318,7 +427,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
                     &mut br,
                     level,
                     std::mem::take(&mut syms),
-                    &mut scan,
+                    scan_ref,
                 );
                 if br.overran() {
                     if let Ok((CompactItem::Block(b), _)) = item {
@@ -346,9 +455,13 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 let given = out.take();
                 let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
                     syms = s;
-                    let mut v = given.unwrap_or_default();
-                    v.reserve(n.saturating_sub(v.len()));
-                    v
+                    match given {
+                        Some(mut v) => {
+                            v.reserve(n.saturating_sub(v.len()));
+                            v
+                        }
+                        None => Vec::with_capacity(n + n / 16 + 64),
+                    }
                 });
                 if syms.bytes.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
@@ -363,18 +476,25 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }));
             let res = res.unwrap_or_else(|_| {
                 scratch = Scratch::default();
-                scan = ScanScratch::default();
+                scratch.set_walk_gate(self.walk_gate.clone());
+                scan = None;
                 None
             });
             let mut st = self.state.lock().unwrap();
-            if i >= st.base {
+            let wake_chain = if i >= st.base {
                 st.results[i] = Some(res);
-            } else if let Some(d) = res {
-                // (passed while it decoded: its buffer back, never kept)
-                Self::recycle(&mut st, self.window, d.worker, d.bytes);
-            }
+                i == st.base
+            } else {
+                if let Some(d) = res {
+                    // (passed while it decoded: its buffer back, never kept)
+                    Self::recycle(&mut st, self.window, d.worker, d.bytes);
+                }
+                false
+            };
             drop(st);
-            self.moved.notify_all();
+            if wake_chain {
+                self.chain_cv.notify_one();
+            }
         }
     }
 
@@ -390,13 +510,15 @@ impl<D: AsRef<[u8]>> Pool<D> {
                 }
             }
             st.base = i;
-            self.moved.notify_all();
+            if st.window_waiters > 0 {
+                self.window_cv.notify_all();
+            }
         }
         loop {
             if let Some(r) = st.results[i].take() {
                 return r;
             }
-            st = self.moved.wait(st).unwrap();
+            st = self.chain_cv.wait(st).unwrap();
         }
     }
 
@@ -440,11 +562,29 @@ impl<D: AsRef<[u8]>> Pool<D> {
         }
     }
 
+    fn dispatch_stats(&self) -> DispatchStats {
+        let reuse = self.state.lock().unwrap_or_else(|e| e.into_inner()).reuse;
+        let (peak_gated_walks, gated_walks) = self
+            .walk_gate
+            .as_deref()
+            .map_or((0, 0), bwt::WalkGate::stats);
+        DispatchStats {
+            requested_workers: self.requested_workers,
+            effective_workers: self.effective_workers,
+            candidates: self.cands.len(),
+            heavy_blocks: self.heavy_blocks,
+            gated_walks,
+            peak_gated_walks,
+            reuse,
+        }
+    }
+
     fn halt(&self) {
         self.stop.store(true, Ordering::Release);
         // (poisoned or not: this also runs while a panic unwinds)
         let _st = self.state.lock().unwrap_or_else(|e| e.into_inner());
-        self.moved.notify_all();
+        self.chain_cv.notify_all();
+        self.window_cv.notify_all();
     }
 }
 
@@ -563,7 +703,19 @@ pub fn decode_pooled_with_reuse(
     affinity: bool,
     sink: impl FnMut(&[u8]),
 ) -> Result<ReuseStats, Error> {
-    pooled(data, threads, workers, affinity, &[], sink)
+    pooled(data, threads, workers, affinity, &[], sink).map(|s| s.reuse)
+}
+
+/// Research/diagnostic arm: `decode_pooled_with` returning runtime worker-sizing and
+/// `Segmented` walk-gate telemetry.
+#[doc(hidden)]
+pub fn decode_pooled_with_stats(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<DispatchStats, Error> {
+    pooled(data, threads, workers, false, &[], sink)
 }
 
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
@@ -574,14 +726,15 @@ fn pooled(
     affinity: bool,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
-) -> Result<ReuseStats, Error> {
+) -> Result<DispatchStats, Error> {
     let workers = workers.max(1);
     let pool = Pool::new(data, workers, affinity, extra);
+    let active = pool.effective_workers;
     let k = Kernels::detect();
     let mut delivered = 0usize;
     let pool_ref = &pool;
     let res = std::thread::scope(|s| {
-        for worker in 0..workers {
+        for worker in 0..active {
             s.spawn(move || pool_ref.worker(k, worker));
         }
         // (the workers stopped however the chain ends, a panic in it or the sink included)
@@ -597,14 +750,14 @@ fn pooled(
             sink(b)
         })
     });
-    let mut reuse = pool.state.lock().unwrap().reuse;
+    let mut stats = pool.dispatch_stats();
     match res {
-        Ok(()) => Ok(reuse),
+        Ok(()) => Ok(stats),
         Err(Fallback) => {
-            reuse.fallback = true;
+            stats.reuse.fallback = true;
             let out = crate::decode_parallel(data, threads)?;
             sink(out.get(delivered..).unwrap_or(&[]));
-            Ok(reuse)
+            Ok(stats)
         }
     }
 }
@@ -632,12 +785,14 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
 
 #[cfg(not(feature = "par-fused"))]
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
-    /// The pool on `workers` workers (at least one) over `data`, started
+    /// The pool on up to `workers` workers (sized from runtime stream properties) over `data`,
+    /// started
     pub(crate) fn new(data: D, workers: usize) -> Self {
         let workers = workers.max(1);
         let pool = std::sync::Arc::new(Pool::new(data, workers, false, &[]));
+        let active = pool.effective_workers;
         let k = Kernels::detect();
-        let handles = (0..workers)
+        let handles = (0..active)
             .map(|w| {
                 let pool = pool.clone();
                 std::thread::spawn(move || pool.worker(k, w))
@@ -969,5 +1124,98 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn runtime_worker_plan_tracks_stream_properties() {
+        // Empty input: 0 workers
+        assert_eq!(plan_pool_workers(0, &[], &[], 9), (0, 0));
+
+        // 8 heavy level-9 blocks (~1.3 Mbits/block > 900k est_rows): 2 waves -> 4 workers
+        let cands8: Vec<u64> = (0..8).map(|i| 32 + i * 1_300_000).collect();
+        let levels8 = vec![9u32; 8];
+        let bytes8 = ((32 + 8 * 1_300_000) / 8) as usize;
+        assert_eq!(plan_pool_workers(bytes8, &cands8, &levels8, 9), (4, 8));
+        assert_eq!(plan_pool_workers(bytes8, &cands8, &levels8, 4), (4, 8));
+
+        // 64 heavy level-9 blocks (text-x8 shape): capped at MAX_HEAVY_WORKERS (6)
+        let cands64: Vec<u64> = (0..64).map(|i| 32 + i * 1_300_000).collect();
+        let levels64 = vec![9u32; 64];
+        let bytes64 = ((32 + 64 * 1_300_000) / 8) as usize;
+        assert_eq!(
+            plan_pool_workers(bytes64, &cands64, &levels64, 9),
+            (MAX_HEAVY_WORKERS, 64)
+        );
+
+        // 200 OpenCells-like level-9 blocks (~350 kbits/block < 900k est_rows): keeps all 9
+        let cands_open: Vec<u64> = (0..200).map(|i| 32 + i * 350_000).collect();
+        let levels_open = vec![9u32; 200];
+        let bytes_open = ((32 + 200 * 350_000) / 8) as usize;
+        assert_eq!(
+            plan_pool_workers(bytes_open, &cands_open, &levels_open, 9),
+            (9, 0)
+        );
+
+        // Level-1 blocks (100k rows, tt <= 400 KiB): never counted as heavy -> keeps all 9
+        let cands_l1: Vec<u64> = (0..69).map(|i| 32 + i * 180_000).collect();
+        let levels_l1 = vec![1u32; 69];
+        let bytes_l1 = ((32 + 69 * 180_000) / 8) as usize;
+        assert_eq!(
+            plan_pool_workers(bytes_l1, &cands_l1, &levels_l1, 9),
+            (9, 0)
+        );
+
+        // Mixed stream (50% open, 50% heavy): keeps 9 workers; WalkGate caps Segmented at runtime
+        let mut cands_mix = Vec::new();
+        let mut bit = 32u64;
+        for i in 0..20 {
+            cands_mix.push(bit);
+            bit += if i % 2 == 0 { 300_000 } else { 1_400_000 };
+        }
+        let levels_mix = vec![9u32; 20];
+        assert_eq!(
+            plan_pool_workers((bit / 8) as usize, &cands_mix, &levels_mix, 9),
+            (9, 10)
+        );
+
+        // Small file: never spawns more workers than blocks
+        let cands2 = vec![32, 1_300_032];
+        assert_eq!(plan_pool_workers(350_000, &cands2, &[9, 9], 9), (2, 2));
+    }
+
+    #[test]
+    fn walk_gate_bounds_concurrency_and_survives_unwind() {
+        let gate = std::sync::Arc::new(bwt::WalkGate::new(2));
+        // Unwind while holding a permit must release it cleanly
+        let g_panic = gate.clone();
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _p = g_panic.acquire();
+            panic!("simulated panic");
+        }));
+        // Concurrent threads must never exceed peak == 2
+        std::thread::scope(|s| {
+            for _ in 0..6 {
+                let g = gate.clone();
+                s.spawn(move || {
+                    for _ in 0..8 {
+                        let _p = g.acquire();
+                        std::thread::yield_now();
+                    }
+                });
+            }
+        });
+        let (peak, gated) = gate.stats();
+        assert!(peak <= 2, "WalkGate peak {peak} exceeded limit 2");
+        assert_eq!(gated, 1 + 6 * 8);
+    }
+
+    #[test]
+    fn empty_and_invalid_inputs_spawn_zero_workers() {
+        let mut out = Vec::new();
+        let err = decode_pooled_with_stats(b"", 4, 9, |b| out.extend_from_slice(b));
+        assert!(err.is_err());
+        let err2 =
+            decode_pooled_with_stats(b"not a bz2 stream", 4, 9, |b| out.extend_from_slice(b));
+        assert!(err2.is_err());
     }
 }

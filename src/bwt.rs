@@ -207,16 +207,92 @@ impl InverseBwt for Plain {
     }
 }
 
+/// Row count above which a `Segmented` `tt` table (>= 1 MiB) acquires a concurrency permit
+/// when a pool attaches a [`WalkGate`]. Smaller blocks (e.g. level-1 100 KiB blocks,
+/// `tt <= 400 KiB`) stay cache-resident and bypass the gate.
+pub(crate) const LARGE_SEGMENTED_ROWS: usize = 250_000;
+
+/// Bounded concurrency permit for large `Segmented` inversions (`fill`/`build` + walk)
+/// inside the whole-block pool. Unwind-safe via [`WalkPermit`]'s `Drop`, zero `unsafe`.
+pub(crate) struct WalkGate {
+    limit: usize,
+    state: std::sync::Mutex<WalkGateState>,
+    cv: std::sync::Condvar,
+}
+
+#[derive(Default)]
+struct WalkGateState {
+    active: usize,
+    peak: usize,
+    gated: u64,
+}
+
+pub(crate) struct WalkPermit<'a>(&'a WalkGate);
+
+impl WalkGate {
+    pub(crate) fn new(limit: usize) -> Self {
+        Self {
+            limit: limit.max(1),
+            state: std::sync::Mutex::new(WalkGateState::default()),
+            cv: std::sync::Condvar::new(),
+        }
+    }
+
+    pub(crate) fn acquire(&self) -> WalkPermit<'_> {
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        while st.active >= self.limit {
+            st = self.cv.wait(st).unwrap_or_else(|e| e.into_inner());
+        }
+        st.active += 1;
+        if st.active > st.peak {
+            st.peak = st.active;
+        }
+        st.gated += 1;
+        WalkPermit(self)
+    }
+
+    pub(crate) fn stats(&self) -> (usize, u64) {
+        let st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        (st.peak, st.gated)
+    }
+}
+
+impl Drop for WalkPermit<'_> {
+    fn drop(&mut self) {
+        let mut st = self.0.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.active = st.active.saturating_sub(1);
+        drop(st);
+        self.0.cv.notify_one();
+    }
+}
+
 /// The segmented walk in passes (`walk_segments_room`), the plain one for a short block:
 /// the default
 #[derive(Default)]
 pub struct Segmented {
     tt: TVector,
     seg: SegScratch,
+    gate: Option<std::sync::Arc<WalkGate>>,
+}
+
+impl Segmented {
+    pub(crate) fn set_walk_gate(&mut self, gate: Option<std::sync::Arc<WalkGate>>) {
+        self.gate = gate;
+    }
+}
+
+#[inline]
+fn acquire_gate(gate: Option<&WalkGate>, n: usize) -> Option<WalkPermit<'_>> {
+    if n >= LARGE_SEGMENTED_ROWS {
+        gate.map(WalkGate::acquire)
+    } else {
+        None
+    }
 }
 
 impl InverseBwt for Segmented {
     fn invert(&mut self, ll: &[u8], counts: &[u32; 256], orig_ptr: u32, out: &mut Vec<u8>) {
+        let _permit = acquire_gate(self.gate.as_deref(), ll.len());
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, out, &mut self.seg);
         } else {
@@ -232,6 +308,7 @@ impl InverseBwt for Segmented {
     // table's n rows, and n = ll.len() fits the capacity `ll` already has. So the success
     // contract holds, and Segmented never falls back.
     fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], orig_ptr: u32) -> bool {
+        let _permit = acquire_gate(self.gate.as_deref(), ll.len());
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
         } else {
@@ -255,6 +332,7 @@ impl InverseBwt for Segmented {
         out: &mut Vec<u8>,
         k: crate::Kernels,
     ) -> bool {
+        let _permit = acquire_gate(self.gate.as_deref(), n);
         if !crate::runs::fill(r, n, &mut self.tt, k) {
             return false;
         }

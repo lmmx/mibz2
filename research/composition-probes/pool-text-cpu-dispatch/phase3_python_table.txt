@@ -1,0 +1,23 @@
+VERIFY OK diag wikidata        bytes=209,700,196 sha256=3f075e30f4f8c734
+VERIFY OK diag text            bytes= 7,937,675 sha256=39317a557a73c7e0
+VERIFY OK diag text-x8         bytes=63,501,400 sha256=deb30c3b2582cf20
+VERIFY OK held src_rs          bytes= 8,247,482 sha256=a6992215e990ec79
+VERIFY OK held src_rs_x4       bytes=32,989,928 sha256=db309443493bf30a
+VERIFY OK held docs_md         bytes=15,000,000 sha256=9af932bf0bd3fd7e
+VERIFY OK held random          bytes= 7,200,000 sha256=af8cab92fb0f1d11
+VERIFY OK held json_struct_x4  bytes=82,749,400 sha256=ad4de24e7e9c85b2
+VERIFY OK held mixed           bytes=51,134,832 sha256=6bdc22d2763f0095
+
+set  corpus          |  pyfile8   pyblk9 b9/f8_w |  f8_cpu  b9_cpu b9/f8_c | f8_rss b9_rss   dRSS
+--------------------------------------------------------------------------------------------------------
+diag wikidata        |   222.15   233.18   1.069 |   729.1   780.2   1.085 |   87.0   76.1  -10.9
+diag text            |    51.14    42.49   0.769 |   148.7   124.0   0.842 |   77.6   52.9  -24.8
+diag text-x8         |   219.52   188.85   0.858 |   792.9   688.7   0.866 |  146.1   95.7  -50.5
+held src_rs          |    57.69    42.03   0.728 |   168.4   135.7   0.794 |   85.2   52.6  -32.6
+held src_rs_x4       |   135.31   108.31   0.799 |   480.2   376.1   0.803 |  112.6   89.8  -22.9
+held docs_md         |    83.58    76.86   0.913 |   261.7   242.8   0.894 |   91.7   76.5  -15.2
+held random          |    85.67    73.85   0.884 |   236.7   241.4   1.034 |   79.6   64.4  -15.3
+held json_struct_x4  |    54.19    78.17   1.521 |   156.0   189.9   1.263 |   45.3   58.5  +13.2
+held mixed           |   213.50   187.69   0.896 |   674.9   638.7   0.926 |  149.2  136.6  -12.6
+
+Saved /home/antigravity/mibz2-inv-c/research/composition-probes/pool-text-cpu-dispatch/phase3_python_results.json
