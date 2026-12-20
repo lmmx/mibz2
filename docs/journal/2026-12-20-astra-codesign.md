@@ -228,3 +228,43 @@ baseline its default wall ratio is 0.96293 (9.094 GB/s), aligned
 0.96874 (8.946 GB/s). The historical default estimate moved by −0.77
 wall points after charging the rest of the decoder. The control's
 actual i9 time will be measured in the same pairs.
+
+### Rust 1.99.1 worker replication
+
+Both builds matched both initial orders on all 233 blocks, then all
+209,700,196 output bytes and CRCs on 431 blocks. Each selected all 233
+and retried none. The [paired worker screen](../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/worker.json)
+passed its frozen rule. Each entry below is a median of 15 paired
+rank/control time ratios. Lower is faster.
+
+| Build | Blocks | 1.90.0 | 1.99.1 | Change (points) | 1.99.1 vs price (points) | Wins |
+|---|---|---:|---:|---:|---:|---:|
+| default | 117 training | 0.9642 | 0.9923 | +2.81 | +3.76 | 8 |
+| default | 116 held out | 0.9500 | 0.9498 | −0.01 | −0.49 | 11 |
+| default | all 233 Open | 0.9290 | 0.9814 | +5.24 | +2.67 | 9 |
+| default | all workers | 0.9293 | 0.9818 | +5.25 | +2.70 | 9 |
+| jcc32 | 117 training | 0.9306 | 0.9595 | +2.88 | −0.24 | 10 |
+| jcc32 | 116 held out | 0.9519 | 0.9220 | −2.99 | −3.99 | 15 |
+| jcc32 | all 233 Open | 0.9387 | 0.9387 | +0.00 | −2.31 | 14 |
+| jcc32 | all workers | 0.9405 | 0.9382 | −0.23 | −2.37 | 14 |
+
+[Decompose the actual median pairs](../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/residuals.json).
+In the default all-worker median (round 6), training **cost** 2.77 ms,
+held-out saved 9.85 and other blocks cost 0.12. The net 6.96 ms saving
+misses the predicted 17.25. Training itself saved just 1.40 ms in its
+own median pair against 8.25 expected. A clear order effect appears in
+training (1.0485 control-first vs 0.9774 rank-first). Even the overall
+sign changes with the estimator. Total elapsed time gives 1.0249,
+dominated by the 410 → 749 ms loss in round 8. The paired result retains
+that round with its original weight.
+
+Aligned round 13 instead saved 11.67 ms on training and 13.14 on
+held-out, giving 25.08 including other blocks, against 15.48 expected.
+In the aligned held-out median pair the saving was 15.39 ms, over twice
+the estimated 7.52 ms. Both orders agree (0.9251 and 0.9173), and every
+held-out pair won. Isolated construction prices cannot distinguish
+later locality effects from worker scheduling or code layout. There
+are no measured downstream prices here to justify taking that extra
+credit. These splits locate the forecast misses without assuming they
+transfer to the workstation. Keep the 1.99.1 pre-worker prediction at
+`55b48ede5fa32f5be0ef3c8730ac4007559ab5cb` unchanged.

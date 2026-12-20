@@ -1,0 +1,64 @@
+{
+  "default": {
+    "train": {
+      "control_med_ms": 189.553223,
+      "rank_med_ms": 187.247542,
+      "paired_median": 0.9923261787812889,
+      "wins": 8,
+      "prediction_miss_pp": 3.756253963508993
+    },
+    "held": {
+      "control_med_ms": 201.410614,
+      "rank_med_ms": 189.669055,
+      "paired_median": 0.9498314901511171,
+      "wins": 11,
+      "prediction_miss_pp": -0.49321489950818753
+    },
+    "open": {
+      "control_med_ms": 391.415567,
+      "rank_med_ms": 389.012069,
+      "paired_median": 0.9814147524841857,
+      "wins": 9,
+      "prediction_miss_pp": 2.6651113337986754
+    },
+    "all": {
+      "control_med_ms": 392.310101,
+      "rank_med_ms": 389.74401,
+      "paired_median": 0.9817568096557935,
+      "wins": 9,
+      "prediction_miss_pp": 2.699317050959449
+    },
+    "passes": true
+  },
+  "jcc32": {
+    "train": {
+      "control_med_ms": 190.769147,
+      "rank_med_ms": 185.336933,
+      "paired_median": 0.9594900651151217,
+      "wins": 10,
+      "prediction_miss_pp": -0.23729835436235858
+    },
+    "held": {
+      "control_med_ms": 206.541785,
+      "rank_med_ms": 188.145696,
+      "paired_median": 0.9219857598099503,
+      "wins": 15,
+      "prediction_miss_pp": -3.9877288848794934
+    },
+    "open": {
+      "control_med_ms": 397.320394,
+      "rank_med_ms": 372.641863,
+      "paired_median": 0.9387169430443106,
+      "wins": 14,
+      "prediction_miss_pp": -2.314610561443464
+    },
+    "all": {
+      "control_med_ms": 398.254742,
+      "rank_med_ms": 373.322306,
+      "paired_median": 0.9382065250395822,
+      "wins": 14,
+      "prediction_miss_pp": -2.365652361916304
+    },
+    "passes": true
+  }
+}

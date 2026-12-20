@@ -61,3 +61,21 @@ loses up to 63,168 live bytes. These are logical payloads, not VmHWM.
 renaming for every selected block, with 431 exact outputs and zero
 retries. Held-out worker ratios 0.9500 and 0.9519. Pursue the full-file
 prototype and physical transfer. No default or catalogue price changes.
+
+### Pinned compiler replication
+
+The first table above is historical Rust 1.90.0. The physical test
+uses the [Rust 1.99.1 replication](../../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/).
+Same hardware, pin, kernel, input and estimator. Forecast frozen at
+`55b48ede5fa32f5be0ef3c8730ac4007559ab5cb`.
+
+| Release build | Control bundle ms | Rank bundle ms | Control worker ms | Rank worker ms | Paired ratio |
+|---|---:|---:|---:|---:|---:|
+| default | 14.82 [11.93, 17.80] | 6.38 [4.95, 8.18] | 392.31 | 389.74 | 0.9818 |
+| jcc32 | 14.94 [11.72, 19.54] | 7.42 [5.59, 10.38] | 398.25 | 373.32 | 0.9382 |
+
+All 233 order pairs and 431 worker outputs match again. Default won
+9/15 across all workers and 11/15 held out, jcc32 won 14/15 and 15/15.
+The 116 held-out ratios were 0.9498 and 0.9220. Default all-worker
+elapsed sums instead give 1.0249. See the notebook for the median
+rounds and the limits of extrapolation.

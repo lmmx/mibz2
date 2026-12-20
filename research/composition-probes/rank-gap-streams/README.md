@@ -151,3 +151,11 @@ checks in `arena-$b.txt`, worker stdout in `worker-$b.tsv`, and stderr
 in `worker-$b.txt` in that directory. Run
 `python3 "$P/score.py" "$R" > "$R/worker.json"`. The estimate uses
 only training prices. The paid held-out worker checks its transfer.
+
+**The 1.99.1 replication passed.** [Training price](results/rust-1.99.1/prediction.json)
+frozen at `55b48ede5fa32f5be0ef3c8730ac4007559ab5cb`. Held-out ratios
+0.9498 and 0.9220, [all workers](results/rust-1.99.1/worker.json) 0.9818
+and 0.9382. Run `python3 -B "$P/residuals.py"` for changes from the
+original series, pair order and the split of each measured median round.
+The journal records the estimation uncertainty. Only this pinned
+calibration is used in the i9 experiment.
