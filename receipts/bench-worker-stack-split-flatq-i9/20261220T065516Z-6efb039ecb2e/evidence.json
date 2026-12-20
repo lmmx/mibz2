@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-worker-stack-split-flatq-i9/20261220T065516Z-6efb039ecb2e",
+ "bundle": "worker-stack-split-flatq-i9/run-20261220T065522Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "f678a587b975cca4bc5d17a72822c7ba7dab65fb",
+ "head": "",
+ "outcome": "STOP",
+ "repo": "lmmx/mibz2",
+ "run": "worker-stack-split-flatq-i9/run-20261220T065522Z",
+ "schema": 1,
+ "sha256": "6c7fe8d59ecd2a46aeb99c55eccc9297b855c02d50919d1576448ae24e509487",
+ "size": 24747
+}
