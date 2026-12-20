@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T12:47:53+00:00",
+ "at": "2026-12-20T13:15:53+00:00",
  "blocked": [],
  "default_head": "64de3ae69dfc481314a6eab7ed4b4bbf8e72eac9",
  "rows": [
@@ -94,8 +94,8 @@
    "recipe": "bench-par-fused-lowt-i9"
   },
   {
-   "gate": "lease",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "ade042e7d38056de536488f0c09174d224df6cfd",
    "recipe": "bench-retained-rank-breadth-i9"
   }
