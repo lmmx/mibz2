@@ -176,7 +176,7 @@ The law set keeps conditional facts apart from unconditional equations.
 |---|---|---|
 | B1/B2 | mtf_list_rigid, bwt_pair_injective and moveLookup preserve the active lookup interface and valid transform pair. | No generic reduction in active symbols or column width |
 | B3 | domain_fold uses mtfToDomGap_eq_scanDom. packet_charge imports the continuation identity. Keep zero gap slots and the separate wiring information. | One visit per maximal run, 1,179,332 fewer CAP continuations. No automatic deletion of all Pass 1 work |
-| B4 | view_sink transports SameFuncView. coalesce preserves band membership. | Non-increasing band count. [TapeAudit](TapeAudit.lean) separates live intermediate reads from final observation |
+| B4 | view_sink transports SameFuncView. coalesce preserves band membership. | Non-increasing band count. [TapeAudit](TapeAudit.lean) separates live intermediate reads from final observation. [FlatPairs](FlatPairs.lean) proves bounded deferral and the charge for distinct surviving pairs |
 | B5 | graph_words and renumber connect the inverse IET permutation to orbitOutput_conj. | Unchanged width and output. Charge the materialized permutation |
 | B6 | tape_read includes the initial partial word. mergeCodes requires a dictionary entry spelling exactly both words. | One fewer code per proven pair. No free dictionary synthesis |
 | B7 | Transfer equality is exact for completed segments. Arbitrary future clipping makes every byte observable. | One ordered join per segment, keep the undecided prefix |
@@ -196,5 +196,8 @@ elimination steps and 26,567,581 visits. The new law solves state
 composition. It leaves scattered spelling, destination order and
 placement to the implementation. A different way of producing ordered
 bytes would need a placement proof and a measured traffic price.
+The [B4 replay](../ordered-lane-settlement/README.md#how-much-can-be-bypassed-online)
+changes materialization without changing the step schedule. Its logical
+traffic has no measured price, so it stays out of scored extraction.
 Induction schedule changes and a joint queue-free constructor remain
 outside the language. The parallel B3 investigation retains that boundary.

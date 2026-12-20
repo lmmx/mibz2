@@ -1,14 +1,15 @@
 """Check the saved proof export, closure, scoring and fault handling."""
+import csv
 from dataclasses import replace
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from calibrate import HERE, calibrate, plan
+from calibrate import HERE, MODE, calibrate, plan
 from egraph import discover
 from search import Ground, Prices, extract
-from lane_cost import STAGES, paired
+from lane_cost import PROBE, STAGES, paired
 
 
 class SearchTests(unittest.TestCase):
@@ -47,6 +48,44 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(16, len(self.g.saturate("cap/buffer", {"inline_eq"})))
         self.assertEqual(10, len(self.g.saturate("cap/buffer", {"splitMTF", "splitAfterRank"})))
         self.assertEqual(16, len(self.g.saturate("cap/buffer", {"lane_law"})))
+
+    def test_b4_traffic(self):
+        with (PROBE / "tape.tsv").open() as f:
+            self.assertEqual(next(f).split(), ["blocks_with_short_split", "0"])
+            t = {row["metric"]: int(row["forward_empty"]) for row in csv.DictReader(f, delimiter="\t")}
+        for key in ("steps", "puts", "put_bytes", "final_nodes", "init_nodes", "m", "strips"):
+            self.assertEqual(t[key], sum(int(x[key]) for x in self.p.block_rows))
+        self.assertEqual(t["unused"], 0)
+        self.assertEqual(t["put_bytes"], t["consumed_only"] + t["both"] + t["seal_only"])
+        with (PROBE / "pairs.tsv").open() as f:
+            rows = {r["metric"]: r for r in csv.DictReader(f, delimiter="\t")}
+        for policy, net in (("flat", 0), ("2", -2989426), ("9", 6038198),
+                            ("17", 5663316), ("33", 6892268), ("65", 5922706)):
+            s = {k: int(v[policy]) for k, v in rows.items()}
+            self.assertEqual(s["deferred"] + s["flat_puts"], t["puts"])
+            self.assertEqual(s["deferred_bytes"] + s["flat_bytes"], t["put_bytes"])
+            self.assertEqual(s["saved"], s["deferred_bytes"] - s["seal_bytes"])
+            self.assertEqual(s["saved"], t["put_bytes"] - s["payload"])
+            self.assertLessEqual(s["saved"], t["consumed_only"])
+            self.assertEqual(s["descriptor_reads"], 8 * (s["pair_reads"] + s["seal_hits"]))
+            self.assertEqual(s["descriptor_writes"], 8 * (s["deferred"] + s["seal_copies"]))
+            self.assertEqual(s["node_reads"], 0 if policy == "flat" else 4 * t["final_nodes"])
+            self.assertEqual(s["node_writes"], 4 * s["seal_hits"])
+            self.assertEqual(net, 2 * s["saved"] - s["descriptor_reads"] - s["descriptor_writes"]
+                             - s["node_reads"] - s["node_writes"])
+
+    def test_b4_gate_only(self):
+        # The price needed if the net delta is confined to induction.
+        # No conversion from the audit's logical bytes to nanoseconds.
+        prices = Prices(self.p, self.cal)
+        st = prices.stage["elimination"]
+        budget = (self.result["parent_ms"] - self.result["gate_ms"]) / prices.scale
+        probe = plan.IdeaSpec(price_abs_ns={"elimination": st["base_ns"] * (1-budget/st["base_ms"])},
+                              composition_overlap=True)
+        r = self.p.predict(probe, MODE)
+        self.assertAlmostEqual(budget * 1e6 / (4*prices.w["steps"]), 2.55322134)
+        self.assertAlmostEqual(self.result["parent_ms"] + r["delta"]["wall_ms"], self.result["gate_ms"])
+        self.assertEqual(r["predicted"]["overlap_penalty_ms"], 0)
 
     def test_lane_effect(self):
         p = Prices(self.p, self.cal)

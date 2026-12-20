@@ -583,3 +583,21 @@ Rebuilt the proof export and reran calibration and all eight search tests.
 The 36 equations and ranking are byte-identical. This independent
 induction check has counts only and receives no automatic speed credit
 in the timed language. No speculative lane re-pricing.
+
+### 25. Reproduction and disposition
+
+Rebuilt the A1 library and counters from the documented recipe.
+Both tape.tsv and pairs.tsv reproduced byte for byte. The joint proof
+tree at 1629249f973055a2467bcb28e5ea5e0e57684895 with the new proofs
+also exported the identical equations. Ten Python tests now check
+the full ranking, traffic conservation and the planner's inverse
+gate. All three Rust suites passed. An additional local differential
+check exercised 13,672 adversarial length, cut and CRC-seed cases
+around the SIMD and tile boundaries. No scored measurements added.
+
+For the 33-byte policy to reach 91.65918 ms from A1, induction alone
+would need to save 27.258 CPU ms x4, 2.553 ns per step after all costs.
+This is a break-even calculation. plan.py groups elimination and seal
+within one stage. It has no independent price for the saved puts or
+the new decisions. The traversal question has a constructive partial
+answer. No qualified speed candidate follows. No B3 constructor taken.

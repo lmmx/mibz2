@@ -173,6 +173,62 @@ the surviving words. Other online representations remain possible.
 There is no support for scaling the 237.13 CPU ms induction and wiring
 span by the absence percentage.
 
+### How much can be bypassed online?
+
+A later use need not force an extra traversal. The [bounded
+representation](flat_pairs.rs) uses the unused length-zero tags of
+A1's 32-bit handle. Zero stays empty. A nonzero offset with length
+zero indexes an 8-byte entry containing two ordinary flat references.
+The entry never points to another pair.
+
+1. Forward on an empty operand. Defer two nonempty flat operands if
+   their combined length reaches the threshold. No liveness query.
+2. For any other join, copy the two to four flat slices in order.
+   Reuse of a pair through forwarding is safe because its slices stay
+   immutable through elimination.
+3. On A1's existing `assign_bottom` visit, resolve a surviving pair to
+   a flat word. Cache the handle in its entry and rewrite each live
+   reference. That pays the payload once even when several names share
+   it. The ordinary seal and wiring then see only flat handles.
+
+[FlatPairs.lean](../decoder-algebra/FlatPairs.lean) proves the update
+against `WordIET.step` and the entire replay against `elimToWidth`.
+Emitted and deferred bytes add up to A1's eager payload. Adding back
+empty-operand forwarding recovers the sibling's `elimPutBytes`.
+`seal_view` proves `SameFuncView` and charges the distinct referenced
+pairs, assuming handle lookup gives the current words. The checker
+compares the bytes after every step with the eager tape. It also checks
+every final destination and return word against the original LF, on
+all 26,567,581 retained rows. These oracle reads take place only in
+validation. No word history enters the policy.
+
+| [Minimum length](pairs.tsv) | Payload writes avoided after seal | Pair and node traffic added | Net logical traffic saved | Peak pair table |
+|---:|---:|---:|---:|---:|
+| 2 | 8,447,605 | 19,884,636 | −2,989,426 | 44,760 |
+| 9 | 7,879,485 | 9,720,772 | 6,038,198 | 18,072 |
+| 17 | 6,597,680 | 7,532,044 | 5,663,316 | 11,360 |
+| 33 | 6,405,384 | 5,918,500 | 6,892,268 | 7,192 |
+| 65 | 5,258,887 | 4,595,068 | 5,922,706 | 3,040 |
+
+All figures are bytes per copy except peak used bytes per block. Each
+avoided materialization saves one logical read and one write. Add 8
+bytes per descriptor read or write, including cache updates, 4 bytes
+to check every surviving node and 4 bytes per rewritten node handle.
+The 8 bytes of escape prefixes are unchanged. Spare vector capacity,
+inline overstores, cache misses, branches and alignment have no price
+in this census. The policy also requires scratch for the table.
+
+Unconditional deferral bypasses **38.73% of A1's absent payload**.
+Length 33 gives the best net traffic of the five policies. It avoids
+83,704 puts after paying for 38,730 surviving pairs. This is a partial
+positive answer to the traversal question. It supplies no time credit.
+Reversing the 3% gate against the 94.494 ms parent would require
+27.258 CPU ms ×4, or 2.553 ns per elimination step net of seal and
+all other costs. The planner counts both within induction, so the
+multi-stage overlap term is zero here. Its step price does not
+separate out the cost of a put. The [tests](../decoder-algebra/test_search.py)
+check the conservation identities, traffic arithmetic and gate.
+
 ## Reproduce
 
 From the repository root, on the matched Rust 1.99.1 toolchain and
@@ -191,6 +247,7 @@ python3 bench/cells-gap/corpus.py bench/wikidata.json "$w/windows/wikidata-20261
 echo "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  $w/wikidata.bz2" | sha256sum -c -
 "$p/build.sh"
 "$w/audit" "$w/wikidata.bz2" | diff -u "$p/tape.tsv" -
+"$w/audit" "$w/wikidata.bz2" --pairs | diff -u "$p/pairs.tsv" -
 "$w/wide" "$w/wikidata.bz2"
 "$w/eight" "$w/wikidata.bz2"
 "$w/wide" "$w/wikidata.bz2" --pool

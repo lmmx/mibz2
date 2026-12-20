@@ -1,7 +1,7 @@
 claim: decoder-composition--ordered-lane-settlement
 by: codex
 outcome: done
-evidence: docs/journal/2026-12-20-decoder-algebra.md, research/composition-probes/decoder-algebra/{README.md,ranking.json}, research/composition-probes/ordered-lane-settlement/{README.md,measurement.json,profile.json,tape.tsv}
+evidence: docs/journal/2026-12-20-decoder-algebra.md, research/composition-probes/decoder-algebra/{README.md,ranking.json}, research/composition-probes/ordered-lane-settlement/{README.md,measurement.json,profile.json,tape.tsv,pairs.tsv}
 
 **Law.** Carry emitted bytes and exit for each reachable RLE1 phase.
 Use an unresolved prefix, a synchronized tail and ordered CRC shifts.
@@ -19,6 +19,10 @@ law in the 20-program search. No new i9 run, recipe or production edit.
 
 **Independent B4 check.** SameFuncView is sound for wiring. The 68.71%
 survey absence at seal becomes 66.28% on A1 with empty-word forwarding.
-Every one of those put bytes was consumed earlier. A one-step disjoint
-fusion can avoid 80,529 logical bytes (0.245%) before costs. No blanket
-store deletion or proportional time credit. The programme remains open.
+Every one of those put bytes was consumed earlier. Two flat handles can
+bypass 8,447,605 B of A1 payload without another traversal. Charging
+metadata leaves a traffic increase for unconditional deferral. At a
+33-byte threshold the policy saves 6,405,384 B of payload and 6,892,268 B
+of net logical traffic. All endpoints and words matched the LF oracle.
+No blanket store deletion or proportional time credit. The programme
+remains open.
