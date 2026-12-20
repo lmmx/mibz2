@@ -11,4 +11,4 @@ question = "Can ordered exact settlement actions fuse independently chased lanes
 draws_on = ["research/lean-bwt@58dfb8f7e938902d1ef8ef88a8b1db47ab62d562", "research/cost-map@58dfb8f7e938902d1ef8ef88a8b1db47ab62d562", "64da1032e47e4a506b9e5410a3fccf7b06937072:research/lean-bwt/LeanBwt/Observability"]
 checkpoint = "research/ordered-lane-settlement"
 base = "58dfb8f7e938902d1ef8ef88a8b1db47ab62d562"
-released = false
+released = true
