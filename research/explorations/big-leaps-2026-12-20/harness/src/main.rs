@@ -116,7 +116,7 @@ struct Band {
     span: u32,
     byte_c: u8,
     word: Vec<u8>,
-    slp_id: u32,
+    _slp_id: u32,
 }
 
 struct SlpArena {
@@ -440,17 +440,10 @@ fn run_open_block(
     let mut all_band_ids = vec![0u32; m as usize];
     for x in 0..m as usize {
         cur_word_tmp.clear();
-        let mut pcur = kept_to_n[x] as usize;
-        let mut step_b = psi[pcur] as usize;
-        cur_word_tmp.push(l[step_b]); // wait: F[step_b] = L[pcur]? Verify with cycle walk!
+        let pcur = kept_to_n[x] as usize;
+        let step_b = psi[pcur] as usize;
+        cur_word_tmp.push(l[step_b]);
         let _ = (step_b, &mut band_word_buf);
-        // Correct forward step: `x` in `0..m` has `pos = kept_to_n[x]`.
-        // `next = psi[pos]` emits `l[next]`? No: in BWT, `F[pos]` is the byte emitted at `pos`,
-        // and `psi[pos]` is the next row, so the emitted byte of row `r` is `l[psi[r]] = F[r]`?
-        // Wait: `F[LF(r)] = L[r]`. So `F[r] = L[psi[r]]`.
-        // Let's follow `r = psi[r]` while `!is_kept[r]`, pushing `l[r]`...
-        // Stop when `is_kept[r]`; then `r`'s byte `l[r]` is the LAST byte of the return word,
-        // and `edges[x] = kept_rank[r]`!
         cur_word_tmp.clear();
         let mut cur = psi[pcur] as usize;
         while !is_kept[cur] {
@@ -462,7 +455,6 @@ fn run_open_block(
         let nxt_k = kept_rank[cur];
         edges[x] = nxt_k;
         all_words_len.push(cur_word_tmp.len() as u32);
-        // Note: `end_b == l[kept_to_n[nxt_k]]`!
         let same = match &prev_band_key {
             Some((pb, pw)) => *pb == end_b && pw == &cur_word_tmp,
             None => false,
@@ -475,7 +467,7 @@ fn run_open_block(
                 span: 1,
                 byte_c: end_b,
                 word: cur_word_tmp.clone(),
-                slp_id: 0,
+                _slp_id: 0,
             });
             prev_band_key = Some((end_b, cur_word_tmp.clone()));
         }

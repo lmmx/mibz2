@@ -1,0 +1,5 @@
+=== k_l05 JCC32 ===
+EXACTNESS OK: 233/233 blocks bit-for-bit identical edges[0..m] (total_bands=598260)
+k_l05 Arm 0 OutQ16+Wire   : med=161.95 ms [min=150.20, max=167.52] (11.257 ns/run, 6.096 ns/row) (1.000x)
+k_l05 Arm 1 FlatQ16+Wire  : med=132.24 ms [min=126.88, max=142.72] (9.192 ns/run, 4.978 ns/row) (0.817x vs OutQ16)
+k_l05 Arm 2 L05 Direct    : med=129.48 ms [min=124.36, max=137.47] (9.000 ns/run, 4.874 ns/row) (0.800x vs OutQ16, 0.979x vs FlatQ16)

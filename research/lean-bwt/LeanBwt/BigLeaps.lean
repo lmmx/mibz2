@@ -350,4 +350,26 @@ theorem slpNodes_eq_puts (puts : ℕ) : slpNodes puts = puts := rfl
 
 def slpEagerTapeBytes : ℕ := 0
 
+/-! ## Round 4 Redesign Count Lemmas (`L05-R`, `L07-R`, `L12-R`) -/
+
+/-- `L05-R`: cursor table shrinks from `16 B/byte` (`4096 B`) to `8 B/byte` (`2048 B`). -/
+def l05rCursorBytes : ℕ := 256 * 8
+
+theorem l05rCursorBytes_lt_l1d : l05rCursorBytes < 32768 := by
+  decide
+
+/-- `L07-R`: 4-lane ILP CRC combine depth over `v` visits is `⌈v / 4⌉` plus 3 final merges. -/
+def l07rCombineDepth (v : ℕ) : ℕ := (v + 3) / 4 + 3
+
+theorem l07rCombineDepth_le_serial (v : ℕ) (hv : 5 ≤ v) :
+    l07rCombineDepth v ≤ v := by
+  unfold l07rCombineDepth; omega
+
+/-- `L12-R`: byte-bipartite partition `(inA : ℕ → Bool)` ensures any run `(a, w)` with
+    `inA a = true` whose `F`-image is inside `A` is disjoint from every `B` byte (`inA b = false`)
+    without a per-row conflict bitset. -/
+theorem l12r_bipartite_disjoint (inA : ℕ → Bool) {a b : ℕ}
+    (ha : inA a = true) (hb : inA b = false) : a ≠ b := by
+  intro h; subst h; simp [ha] at hb
+
 end LeanBwt.BigLeaps
