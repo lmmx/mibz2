@@ -14,6 +14,7 @@ owned_paths = [
   "src/open/endpoint/out_scratch_flat/retained.rs",
   "research/retained-rank-transfer/",
   "bench/cooperative/bench-retained-rank-i9.json",
+  ".just/bench.just",
 ]
 mechanisms = ["retained-rank-source-transfer"]
 needs_louis = ""
