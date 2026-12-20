@@ -75,3 +75,23 @@ Both have identical thick strips and identical positive gap list `(1, 1)`, yet c
 *Round 1 takeaway:* Three boundaries — **B4 (`68.7%` dead tape + `27.3%` mergeable bands)**, **B3 (`13.7×` thin-run→gap collapse + push-back to MTF)**, and **B5 (`26.8%` 2-step literal-in/out contractible `m` + `S_m` gauge)** — dominate the weighted gap between what is built and what downstream stages actually observe. Round 2 formalizes all three (plus B6/B7 sharpness and B1/B2 negative rigidity laws) in standalone zero-`sorry` Lean 4 modules under `research/lean-bwt/LeanBwt/Observability/`.
 
 ---
+## Round 2 — Machine-Checked Lean 4 Quotient Theorems, Counterexamples, Rigidity Laws, and Push-Back Proofs
+
+All 6 standalone modules live under `research/lean-bwt/LeanBwt/Observability/` and are exported from `research/lean-bwt/LeanBwt.lean`:
+- **`lake build`:** `1,881/1,881` jobs succeeded, **0 errors, 0 warnings, 0 `sorry`**.
+- **`verify_observability.py`:** **`40/40` headline theorems** depend exclusively on standard axioms (`propext`, `Classical.choice`, `Quot.sound` — zero `sorryAx`); all runtime cross-checks passed (`LEAN_OBSERVABILITY_RUNTIME_OK`).
+- **`lean_verify.py`:** **`22/22`** small-block checks still match `LeanBwt.Cost` exactly.
+- **Parallel session compatibility:** Checked `origin/research/decoder-algebra` (`6e8d7514`): our `Run := ℕ × ℕ` matches `Decoder.Run`, `PushbackLaw` matches `Laws.refineData`, and every theorem reuses `LeanBwt`'s existing `WordIET`, `elimToWidth`, `tourReadout`, `bwtLast`, `bwtOrigPtr`, and `invertBWT_bwt` with zero duplication.
+
+| Module | Boundary | Key Proved Theorems | Sharpness Counterexample / Rigidity Law | `Cost.lean` Effect |
+|---|---|---|---|---|
+| [`Basic.lean`](../research/lean-bwt/LeanBwt/Observability/Basic.lean) | Shared | `obsSetoid`, `IsCoarsestQuotient`, `not_coarser_of_witness`, `pushback_preserves_obs`, `iterate_stepCongruence` | Separates any pair with a concrete witness continuation | Schema only |
+| [`Pass1Induction.lean`](../research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean) | **B3** (+ B2→B3 push-back) | `scanDomAux_thin_byte_irrel`, `scanDomAux_thin_split_irrel`, `scanDomAux_gaps_sum`, `scanDomAux_gaps_len`, `gapProfile_isCoarsest`, **`mtfToDomGap_eq_scanDom`** (direct single-pass push-back!) | **`dropped_zero_gaps_not_sound`** (`witnessL1` vs `witnessL2`: identical strips & positive gaps, different `elimTraceOfProfile`!) | `rawRunRecordCount_eq_merged_add_w127` (`1,179,332` w127 splits) |
+| [`InductionWiring.lean`](../research/lean-bwt/LeanBwt/Observability/InductionWiring.lean) | **B4** | `tourWords_eq_of_sameFuncView`, `tourReadout_eq_of_sameFuncView`, `funcView_isCoarsest`, `listBandMaps_perm`, `listBandMaps_mergeCoherentBands`, `step_preserves_funcView_rep` | `funcView_wordAt_separable_eq_len` (any differing `wordAt k` is separated by `(k, |w|, |w|)`); `dead_tape_strict_gap_witness` (`3 < 5`) | `mergeCoherentBands_length_le` (`-27.26%` bands); `step_activeWordBytes_le` (`68.71%` dead tape!) |
+| [`WiringChase.lean`](../research/lean-bwt/LeanBwt/Observability/WiringChase.lean) | **B5** | `orbitOutput_isCoarsest`, **`orbitOutput_conj`** (`S_m` gauge freedom), **`orbitOutput_off_orbit`** (unreachable cycles invisible) | `orbitOutput_not_coarser` (differing prefix at `k` separated by `n = k`) | `contraction_drops_retained_count` & `contraction_strictly_reduces_m` (`-26.81%` greedy indep set!) |
+| [`ChaseSpelling.lean`](../research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean) | **B6** & **B7** | `spellTape_relabel`, `spellTape_unused_dict`, `spellTape_merge_two`, `spellTape_isCoarsest` | **`rle1_collision_n10_valid`**, **`rle1_collision_n5_unfinished`**, `preRLE1_strictly_finer_than_postRLE1` | `lit1CodeCount_le_flat_len`, `tourCodeBytes_eq_two_mul_of_all_lit` (`81.58%` 2B→1B codes) |
+| [`FrontRigidity.lean`](../research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean) | **B1** & **B2** (negative laws) | `bwt_pair_injective`, `bwt_pair_not_coarser`, `column_distinct_separable`, `sorted_col_separable_by_origPtr`, `mtf_list_rigid`, `mtf_state_isCoarsest` | Full active perm `S_q` rigid across MTF cuts; valid BWT pair injective pre-RLE1; every byte of `L` observable | Rules out forgetting MTF state or pre-EOB `L` |
+
+**Note on Settle (B7):** The cut-state monoid (`tag × ℤ²`) and CRC linear shift composition are already proved in `research/synthesis/cut-cocycle-decoder/` and `research/synthesis/in-block-cut-glue-species/`; we reuse them and only prove the pre-RLE1 vs post-RLE1 sharpness witnesses here.
+
+---
