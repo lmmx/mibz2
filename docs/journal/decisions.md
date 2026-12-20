@@ -869,3 +869,15 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** Standing rule in force prospectively. Before reporting any paired kernel or binary comparison result, confirm from the compiled machine code (e.g., `objdump -d` / disassembly check archived with the run bundle) that both arms were compiled with the same target features and that the hot loop is the intended one.
 - **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5) and all paired kernel/binary benchmark harnesses and recipes.
+
+## 2026-12-20: bench-retained-rank-stack-i9 accepted as KEEP and 1.5% secondary-corpus delegated envelope
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 18:32 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision: bench-retained-rank-stack-i9 (HOLD) is accepted. The text 1T +1.3% loss is an acceptable trade for Wikidata x1 1T -2.1% (both builds) and x4 10T -3.9% (jcc32), with the mechanism confirmed. Record this verbatim in docs/journal/decisions.md and treat the run as KEEP for retained-ranks.
+> Standing change, record it and fold it into docs/team/PERFORMANCE-POLICY.md section 2: a secondary-corpus loss of at most 1.5% beyond noise is within the delegated envelope when at least one Wikidata cell gains beyond noise in the primary build and no Wikidata cell regresses beyond noise. Larger secondary losses still come to the owner.
+
+- **Decision:** The frozen `HOLD` verdict in `origin/evidence` (`retained-rank-stack-i9/run-20261220T181942Z.tar.gz`, commit `0e37ef95351b32c1a1d02ef678f43a86c474f95c`, SHA-256 `5c729733a0a644e6ccb0d1053bb9b433672eda8bc590a5d19ff0571007fee31e`, pin `90c711f875f14a39f96aa0f709f6cbe6b8cb3410`) stays intact and append-only; by owner decision, the run is treated as `KEEP` for `retained-ranks`. A targeted default-build Wikidata x4 10T rerun (`bench-retained-rank-stack-x4-default-i9`) is queued to tighten its interval (`1.0097`, CI `0.963–1.058`). Prospectively, a secondary-corpus (or non-Wikidata `text`) wall loss of at most 1.5% beyond noise is within the delegated envelope when at least one Wikidata cell gains beyond noise in the primary build and no Wikidata cell regresses beyond noise; larger secondary losses still come to the owner.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` §2, `bench/primary_tradeoff.py`, `retained-rank-stack`, and future performance scoring. Existing frozen verdicts and §1 hard gates remain unchanged.
