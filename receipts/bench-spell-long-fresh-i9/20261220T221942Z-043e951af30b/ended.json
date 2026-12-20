@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-spell-long-fresh-i9/20261220T221942Z-043e951af30b",
+ "ended_at": "2026-12-20T22:26:34Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-spell-long-fresh-i9-20261220T221932Z.log",
+ "outcome": "passed",
+ "pin": "043e951af30b9b56882ee4d9a30bb1ebfa545626",
+ "recipe": "bench-spell-long-fresh-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T22:19:42Z"
+}
