@@ -372,3 +372,13 @@ preassigned destinations, dense consecutive input and no need to
 preserve other output slots during the write. The limiting count is
 how few groups survive predecessor conflicts. This result leaves
 producers with more coverage open.
+
+## C. Which producer facts should cross a stage boundary?
+
+The next screen covers 24 pairings. The [frozen protocol](../../research/composition-probes/carried-facts/README.md)
+uses Rust 1.99.1 and #3780 as the common source control. Keep the 101.13 ms
+physical #3772 result distinct from the 95.79 ms conditional combined control.
+No gain from A1 is banked. Census the complete Open population, reserve the
+last 116 blocks for timing, then take at most two mechanisms from the frozen
+ranking into implementation. A zero-cost ceiling and a paid forecast answer
+different questions. Both include all unaffected full-decode work.
