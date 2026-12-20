@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-width-queue-i9/20261220T040318Z-34437afd29b4",
+ "ended_at": "2026-12-20T04:09:02Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-width-queue-i9-20261220T040650Z.log",
+ "outcome": "passed",
+ "pin": "34437afd29b4fe785e1f1d16e3c95a9b0098ddad",
+ "recipe": "bench-width-queue-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T04:03:18Z"
+}
