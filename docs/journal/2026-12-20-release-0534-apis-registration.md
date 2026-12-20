@@ -40,6 +40,8 @@ arm against its `@<base ab>` twin, `release_preflight.judge_runs` applies the §
 1. on Wikidata x1, text, records, random, pattern, onebyte and runs. Any Wikidata wall loss (the paired 95% interval wholly above 1) is a regression. A text loss is weighed by the delegated envelope. A secondary corpus may lose up to 5% freely, up to 10% given a primary gain at least twice the loss beyond noise at the same thread count, and beyond 10% only with owner sign-off. Peak RSS growth is weighed by rule 4.
 2. on Wikidata x4 alone, relabelled `wikidata`, so an x4 loss is a primary regression, never a secondary trade-off.
 
+Secondary losses are judged on the point estimate, as PERFORMANCE-POLICY §2 rule 3 states and as the preflight judges them. There are 40 secondary cells (8 APIs × 5 corpora), and pattern, runs and onebyte decode in a few milliseconds at ten threads, so a point loss above 5% or 10% can come from noise alone. Such a cell is still a failure under the rule: above 10% it goes to the owner for sign-off, and between 5% and 10% it stands unless a primary gain twice its size justifies it. A secondary flag is not rerun ("one bench run decides").
+
 **PASS** needs every API valid and passing in both. Valid means every run has the same output per corpus across all arms and builds, there are no run errors, every cell has all 12 paired rounds, and every required corpus is present. **FAIL** means a valid run with any regression, secondary failure or memory failure on any API: publication is held and the failing API and cell are reported. **VOID** means anything invalid, which is never a pass. A VOID is repaired and rerun once under the same rule. A FAIL is not rerun to chase a pass.
 
 ## Prediction, recorded before the data
