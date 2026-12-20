@@ -129,8 +129,11 @@ A useful accounting identity for the next forecast is
 
 The interaction includes changes in the price of shared work, including
 which stores disappear, which branches remain and what the next stage
-finds resident. A queue nominally fitting 256 KiB on 185 of 233 blocks
-does not establish that it stays hot beside the arena, tape and output.
+finds resident. The split forecast put 185 of 233 queues within 256 KiB.
+The [active-byte census](https://github.com/lmmx/mibz2/blob/8476ee54584735087af05e429db149cbb1a3db57/frontier/deltas/2026-12-19-v6b-and-split-flatq-stack-coordination.md)
+counted **186 of 233**, averaging 225.42 KiB, against one for the old
+queue. That is a capacity test. It cannot establish that the queue
+stays hot beside the arena, tape and output.
 A change in the tail of the block schedule can also change effective κ.
 The controls reveal a residual of about 2–3 ms. No stage counters or
 paired #3772 arm in these runs identify how much came from cache,
@@ -760,27 +763,29 @@ claim. The successor has no pending owner exception.
 
 ### Open dependencies and holds
 
-The open PRs in the surrounding work at this snapshot were
+At the closing snapshot on `8476ee545` the open upstream PRs included
 [#3769](https://github.com/lmmx/mibz2/pull/3769) for parallel fused
 breadth, [#3772](https://github.com/lmmx/mibz2/pull/3772) for the stack,
 [#3778](https://github.com/lmmx/mibz2/pull/3778) for the representation
 study and [#3780](https://github.com/lmmx/mibz2/pull/3780) for composition.
-[#3781](https://github.com/lmmx/mibz2/pull/3781) and
-[#3782](https://github.com/lmmx/mibz2/pull/3782) concern V6b production
-and coordination. Nearby open work includes
-[#3774](https://github.com/lmmx/mibz2/pull/3774) for signal review,
-[#3779](https://github.com/lmmx/mibz2/pull/3779) for Rust links and
-[#3783](https://github.com/lmmx/mibz2/pull/3783) for History. These
-remain with their original holders.
+[#3781](https://github.com/lmmx/mibz2/pull/3781) covers V6b production.
+Nearby open work includes [#3774](https://github.com/lmmx/mibz2/pull/3774)
+for signal review and [#3783](https://github.com/lmmx/mibz2/pull/3783)
+for History. These remain with their original holders. During closeout
+[#3779](https://github.com/lmmx/mibz2/pull/3779) merged the Rust link
+resolver and [#3782](https://github.com/lmmx/mibz2/pull/3782) merged
+the V6b landing order and queue census. Neither selected the breadth
+worker. [#3797](https://github.com/lmmx/mibz2/pull/3797) carries this
+handoff alone.
 
 The holds for `decoder-composition--rank-gap-streams`,
 `decoder-composition--carried-facts`, `retained-rank-transfer` and
 `width-queue-transfer` were released after integration. I did not
 take the breadth claim or any of the upstream integrations. The
-remaining closeout scopes are `stage-deploy-bibliography` for the
-publication check and `retained-rank-overnight` for this journal.
-Both end at closeout. No lease or workstation duty passes to the
-next reader. The authoritative state is the latest `lease.toml` on
+`stage-deploy-bibliography` hold was released after the live check.
+The sole remaining writing hold, `retained-rank-overnight`, ends
+with integration of this journal. No lease or workstation duty passes
+to the next reader. The authoritative state is the latest `lease.toml` on
 each `hold/` branch. A released branch persists with `released = true`.
 
 The [publication repair](../../frontier/deltas/2026-12-20-stage-deploy-bibliography.md)
@@ -789,4 +794,8 @@ restores the missing input without relaxing the checks. Replay of the
 24,610 internal links after generation. Removing a Lean anchor or
 the whole target page failed the check as expected. Restoring the
 page passed again. [Master publication](https://github.com/lmmx/mibz2/actions/runs/50591120382)
-is the remote record for that revision.
+passed, including the previously failing verification step.
+[Pages deployment](https://github.com/lmmx/mibz2/actions/runs/50592887630)
+published `b533ac3f2` from `ae26fbe40`. I verified the 22 new
+references from all eight stage pages to the 22 distinct anchors in
+six Lean modules in the published tree and again on the live site.
