@@ -1291,7 +1291,7 @@ impl Kernel {
     }
 
     /// Research (`split-flatq`): construct directly from `Runs::split` via zero-branch AVX2
-    /// `FlatQ16` inside `out`, run unchanged `induced_out_scratch_flat` on the larger dead tail,
+    /// `FlatQ16` inside `out`, construct and eliminate on the larger dead tail,
     /// wire via contiguous AVX2 `FlatQ16`, and run unchanged `out_tail_tour::try_walk_settle`.
     #[cfg(all(feature = "split-flatq", feature = "out-scratch-flat"))]
     #[allow(clippy::too_many_arguments)]
@@ -1316,7 +1316,7 @@ impl Kernel {
                 || n > 900_000
                 || (p as usize) >= n
                 || sr.m == 0
-                || sr.strips.len() < 3 * sr.ns
+                || (!sr.use_rank && sr.strips.len() < 3 * sr.ns)
             {
                 return None;
             }
@@ -1337,10 +1337,6 @@ impl Kernel {
                 thick: ns,
                 ..Counts::default()
             };
-            let all = std::array::from_fn(|a| sr.thin_cnt[a] + sr.thick_rows[a]);
-            debug_assert!(m > 0 && all.iter().sum::<u32>() == n as u32);
-            let first = starts(all);
-            let mut write = starts(sr.thick);
             let need = self.arena_words(ns, m as usize);
             if self.edges.len() < need {
                 let add = need - self.edges.len();
@@ -1348,20 +1344,32 @@ impl Kernel {
                 self.edges.resize(need, 0);
             }
             self.tiles.clear();
-            {
-                let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
-                let image_order = &mut rest_edges[..ns];
-                let src = &sr.strips[..3 * ns];
-                for i in 0..ns {
-                    let s0 = src[3 * i];
-                    let s1 = src[3 * i + 1];
-                    let s2 = src[3 * i + 2];
-                    let a = (s2 & 0xFF) as usize;
-                    strips_raw[3 * i] = s0;
-                    strips_raw[3 * i + 1] = s1 + first[a];
-                    strips_raw[3 * i + 2] = s2;
-                    image_order[write[a] as usize] = i as u32;
-                    write[a] += 1;
+
+            self.rle_meta.reset();
+            if !sr.use_rank {
+                let all = std::array::from_fn(|a| sr.thin_cnt[a] + sr.thick_rows[a]);
+                debug_assert!(m > 0 && all.iter().sum::<u32>() == n as u32);
+                let first = starts(all);
+                let mut write = starts(sr.thick);
+                {
+                    let (strips_raw, rest_edges) = self.edges.split_at_mut(3 * ns);
+                    let image_order = &mut rest_edges[..ns];
+                    let src = &sr.strips[..3 * ns];
+                    for i in 0..ns {
+                        let s0 = src[3 * i];
+                        let s1 = src[3 * i + 1];
+                        let s2 = src[3 * i + 2];
+                        let a = (s2 & 0xFF) as usize;
+                        strips_raw[3 * i] = s0;
+                        strips_raw[3 * i + 1] = s1 + first[a];
+                        strips_raw[3 * i + 2] = s2;
+                        image_order[write[a] as usize] = i as u32;
+                        write[a] += 1;
+                    }
+                }
+
+                if self.rle_meta.enabled {
+                    self.rle_meta.first = first;
                 }
             }
             self.bands.clear();
@@ -1369,18 +1377,21 @@ impl Kernel {
             if n >= 65_536 {
                 self.spelling.reserve_exact(48 * 1024);
             }
+
             self.offsets.clear();
-            self.rle_meta.reset();
-            if self.rle_meta.enabled {
-                self.rle_meta.first = first;
-            }
-            let cursors = self.induced_out_scratch_flat(
-                ns,
-                n as u32,
-                &sr.thin_cnt,
-                &mut stats,
-                &mut out[self.flatq.used_bytes..],
-            );
+            // Any refusal, including a short or overflowing tape, returns
+            // to decode_owned's exact CAP=127 reconstruction.
+            let cursors = if sr.use_rank {
+                self.induced_rank(sr, &mut stats, &mut out[self.flatq.used_bytes..])?
+            } else {
+                self.induced_out_scratch_flat(
+                    ns,
+                    n as u32,
+                    &sr.thin_cnt,
+                    &mut stats,
+                    &mut out[self.flatq.used_bytes..],
+                )
+            };
             let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
             let wide = self.lens.len() - 1 > (u32::MAX >> bits) as usize;
             if self.edges.len() < m as usize {
