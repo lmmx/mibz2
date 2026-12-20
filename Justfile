@@ -36,6 +36,7 @@ import ".just/v6-in-context-i9.just"
 import ".just/par-fused-i9.just"
 import ".just/split-flatq-i9.just"
 import ".just/worker-kernel-stack-i9.just"
+import ".just/retained-rank-breadth.just"
 
 default: clippy
 
