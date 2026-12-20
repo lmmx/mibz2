@@ -600,3 +600,75 @@ before drawing a transfer conclusion. A correctness failure stops
 that build. No promotion from a kernel alone. A new physical request
 would need a fresh proposal, reproducible held-out gains, independent
 safety review and approved exact pins.
+
+### C.9 — W1, resolve width and epoch at seal
+
+Frozen [ranking and predictions](https://github.com/lmmx/mibz2/commit/4e26cfdd05689be9906d0f6d294d4fdda47e9702)
+precede both trials. On #3780's split worker, traverse the existing
+epoch fences as the producer seals each byte. Replace each band by
+one or more 16-byte records carrying slot, destination, packed prefix
+and width. There are separate bounded fills for 1–3, 4–7 and 8+
+rows. Slices are checked. Both builds generated four- and eight-lane
+`vpmovzxwd`, OR and stores in the new loops inside the existing
+AVX2 gate. Ineligible layouts keep the original path. A late width
+refusal returns to materialisation before using any packed code.
+
+The first untimed check stopped on block 47 because a provisional
+65,536-row gate needlessly excluded its 65,112 rows. One epoch needs
+no crossing. Removed the gate, retained the existing lane check and
+restarted both builds. No timed samples on the rejected version.
+[TicketWire](../../research/lean-bwt/LeanBwt/TicketWire.lean) proves
+that a fence split preserves both coordinates, the overlapping fills
+cover exactly each nonempty clip, and issuing the three classes gives
+the original labelled edge relation under the per-epoch invariant.
+All 1,297 declarations checked without `sorryAx`.
+
+Both final kernel builds verified all 233 structures against the
+control, including mark, packing width, full edges and all dictionary
+data. Both arms matched Python bz2 on 209,700,196 bytes and the worker
+verified all 431 block CRCs, with 233 fused finishes and no retries.
+Exactly **206,749 / 113,219 / 522,401** tickets as forecast, peak
+recycled ticket capacity 192 KiB per worker before credit for retired
+bands. This is a local CPU measurement. Each number below is a paired
+median over 15 alternating-order rounds. The whole-kernel column adds
+the two clocks *within* each arm before taking ratios.
+
+| Build | Assign + seal | Wire | Whole kernel | Predicted | Difference, points | Wins | Held 116 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Default | 1.16960 | 0.63090 | 0.89407 | 0.89331 | +0.08 | 13 | 0.87275 |
+| JCC32 | 1.19800 | 0.50931 | 0.81926 | 0.91509 | −9.58 | 15 | 0.77621 |
+
+The aligned miss is mostly the control's composition. Charge epoch
+and issue to the producer, ticket reads, guard, short duplicates and
+loop exits to the consumer. For each measured pair replace, in order,
+the forecast producer share, producer ratio and consumer ratio. At
+the actual median pair (round 8, zero-based), the producer share was
+38.98% against 55.24% forecast. Substitution contributes **−8.37 points**,
+then +0.96 for more expensive issue and −2.18 for cheaper wiring.
+The default median (round 12) has cancellation, −4.01, +1.77 and
++2.31 points. The 0.65× OutQ allowance understates this machine's
+FlatQ share. The breakdown explains the arithmetic without isolating
+a hardware cause. Local speed and clock noise do not recalibrate the
+i9 forecast.
+
+#### Held-out worker
+
+In a second binary with the inner timers removed, measure
+`decode_owned` from compact symbols to checked bytes, including all
+guards, scratch reuse, wiring, chase, spelling and settlement. The
+parallel scanner and end-to-end scheduling are outside these clocks.
+All 431 outputs and 233 structures passed again on both layouts.
+
+| Build | Train | Held | Held wins | Held AB / BA | Held sum | All | All wins | All sum |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Default | 0.96351 | 0.96773 | 11/15 | 0.97850 / 0.94928 | 0.97159 | 0.95429 | 11/15 | 0.97498 |
+| JCC32 | 0.97703 | 0.99444 | 8/15 | 0.99575 / 0.99444 | 0.98429 | 0.98186 | 10/15 | 0.97741 |
+
+**Advance W1 for an independent transfer test.** The original
+0.805% wall forecast still misses the paper cutoff. The diagnostic
+passes every worker direction check, including both orders on the
+held-out set. The aligned effect is fragile. Only 8 of 15 pairs won.
+The inactive blocks total about a millisecond, so their noisy
+ratios remain in the measured totals. No direct projection of a
+4.57% local worker saving onto the i9 wall. A real source port,
+safety checks, physical registration and review are still required.

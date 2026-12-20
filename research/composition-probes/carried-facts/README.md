@@ -121,3 +121,34 @@ blocks `longs == long_spells + legacy_inner`. The independent 16/16 row
 in `param-sweep-grid.tsv` gives the same total of 1,708,133. The extra
 341 calls would cost just 0.0193 x4 core-ms at the 14.11 ns primitive.
 Keep earlier prices and published results intact.
+
+## Two ranked diagnostics
+
+The frozen survey precedes any trial implementation. The owner's
+request for testing the leaders is distinct from the paper threshold.
+Only the top two by paid default-build wall receive diagnostic tests.
+Use the temporary census directory, or a fresh directory, outside
+the checkout. For W1 run the following serially.
+
+```sh
+dir=research/composition-probes/carried-facts/trials
+python3 -B "$dir/build.py" "$work" W1 kernel --cpu 2
+python3 -B "$dir/score.py" W1 kernel
+python3 -B "$dir/decompose.py"
+python3 -B "$dir/build.py" "$work" W1 worker --cpu 2
+python3 -B "$dir/score.py" W1 worker
+```
+
+Both modes compile both layouts before taking samples. The kernel
+times assignment and sealing and adds the wiring clock for W1.
+Worker mode removes the inner clocks from the source. Both use
+separate, recycled scratch for the two arms and include refusals.
+The untimed pass compares every block to Python bz2, checks the
+stored CRC through the worker, requires 233 fused completions and
+checks the full mark, packing, words, edges and per-block counts.
+Then each pair runs in file order, alternating which arm runs first.
+Scores use all 15 pairs. Use `score.py KEY MODE --check` to verify
+the published analysis without reacquiring timings. The arithmetic
+for the W1 forecast miss follows the combined median pair in each
+build. It apportions the forecast charge for epoch and classification
+to sealing, with all other charges assigned to wiring.
