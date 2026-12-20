@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-atlas-stack-i9/20261220T231829Z-561bcddf3198",
+ "bundle": "atlas-stack-i9/run-20261220T231834Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "3d5477eeab1e915a810ffbddba8f803927b71ab8",
+ "head": "",
+ "outcome": "INCOMPLETE (exit 1)",
+ "repo": "lmmx/mibz2",
+ "run": "atlas-stack-i9/run-20261220T231834Z",
+ "schema": 1,
+ "sha256": "6c55de0cce5b91450eb7a34c8c8e9b00cac515a2d842c629eba4b6388853a6fe",
+ "size": 6854
+}
