@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Run the cost planner backwards from 83.88 ms (10 GB/s) and F1 (51.4 ms, 16.3 GB/s), propose >=12 pipeline-reshaping architectures, formalize counts in Lean beside Cost.lean, price whole-pipeline in plan.py, attempt one redesign per miss, and gate leaps at >=10% over actual parent."
 checkpoint = "research/big-leaps-2026-12-20"
 base = "0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"
-released = false
+released = true
