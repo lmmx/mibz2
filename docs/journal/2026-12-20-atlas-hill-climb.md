@@ -508,6 +508,11 @@ Scaled via `plan.py` (`kappa = 0.104`; regressions are **never** overlap-attenua
 - **vs `plan.py` (`-3.52% D / -3.40% J` on `#3772`, `-3.27% D / -3.15% J` on `#3801`):** `jcc32` exceeds forecast (`-4.6%` wall / `-4.1%` CPU in E2, `-5.3%` / `-7.8%` in E3b, `-6.1%` / `-6.2%` in E2b), while `default` lands slightly softer (`-2.1%` CPU in E3a, `-2.2%` in E1b, `-1.5%` in E1 where `others busy` was `0.12` vs `0.08` and best-round delta was `-3.8%` wall / `-4.2%` CPU). The 4-vCPU shared-VM variance (±3–5 pp CI) leaves exact `10T` i9-10900K transfer to a frozen i9 recipe.
 - **Ready for:** independent B5 review of `atlas-stack` (`src/magic_avx2.rs`, `D1`/`D9`/`D5` in `out_scratch_flat.rs`, `src/open.rs`, `src/crc.rs`), followed by a frozen i9 recipe (with hardware counter predictions for `I1b`/`D1`/`D9`/`D5`/`H2`) and Round 4 search toward the remaining `~10–14 ms` gap to `83.88 ms` (`10 GB/s`).
 
+---
 
+## Phase C — Frozen i9 Recipe (`bench-atlas-stack-i9`)
 
-
+- **Recipe files:** `.just/atlas-stack-i9.just` (imported in `Justfile`), `research/explorations/atlas-hill-climb-2026-12-20/i9/{prediction.json,run.sh,score.py,validate.py}` (reusing `research/composition-probes/worker-kernel-stack/i9/harness/worker_stack_bench.rs` unmodified, built with `--locked` in a throwaway detached worktree under `target/atlas-stack-i9/`).
+- **Arms (8 × 2 builds: `default` & `jcc32`):** `pf_base`, `pf_base_atlas`, `pf_wk`, `pf_wk_i1b`, `pf_wk_d1d9`, `pf_wk_d5`, `pf_wk_h2`, `pf_wk_atlas`.
+- **Measurements & guardrails:** `10t_par_fused` (`wikidata-x4`, 12r) + `10t_par_fused_inmem` (12r, `pf_base`/`pf_base_atlas`/`pf_wk`/`pf_wk_atlas`) + 5-corpus breadth guardrails (`text`, `runs`, `pattern`, `records`, `random`, `10t_par_fused`, 8r) + `1t_oneshot` (`wikidata-x1`) & `text_1t` (8r) + `perf stat` (`cycles`, `instructions`, `branches`, `branch-misses`, `LLC-load-misses`, 5 reps + `read_only`).
+- **Frozen rule (`prediction.json`):** **KEEP** requires `pf_wk_atlas` vs `pf_wk` upper 95% CI `< 0.990` on `10t_par_fused` in **both** `default` and `jcc32`, 100% SHA-256 exactness, and zero breadth regression (no corpus lower 95% CI `> 1.015`). Queue row intentionally **not** added yet pending independent B5/C6 review on PR `#3814`.

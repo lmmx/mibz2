@@ -894,13 +894,7 @@ impl Kernel {
                     assert!(width > 0);
                     let dst = live[id as usize * 4 + 1] + in_node;
                     let code = seal_word_into_dict(
-                        node_word,
-                        a as u8,
-                        &tape,
-                        long_table,
-                        inline16,
-                        lens,
-                        spelling,
+                        node_word, a as u8, &tape, long_table, inline16, lens, spelling,
                     );
                     bands.push(Band::new(k + width, dst, code));
                     in_node += width;
@@ -1080,7 +1074,8 @@ unsafe fn seal_fused_avx2<const CHUNK: usize, const STRIDE: usize>(
         if tc == 0 {
             continue;
         }
-        let mut queue = super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
+        let mut queue =
+            super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
         let end = k + tc;
         while k < end {
             let node_width = live[id as usize * 4 + 2];
@@ -1089,13 +1084,7 @@ unsafe fn seal_fused_avx2<const CHUNK: usize, const STRIDE: usize>(
             assert!(width > 0);
             let dst = (live[id as usize * 4 + 1] + in_node) as usize;
             let code = seal_word_into_dict(
-                node_word,
-                a as u8,
-                tape,
-                long_table,
-                inline16,
-                lens,
-                spelling,
+                node_word, a as u8, tape, long_table, inline16, lens, spelling,
             );
             let wu = width as usize;
             queue.wire_with(edges, dst, wu, code << bits, |edges, cur, hi| {
@@ -1139,7 +1128,8 @@ fn seal_fused_portable<const CHUNK: usize, const STRIDE: usize>(
         if tc == 0 {
             continue;
         }
-        let mut queue = super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
+        let mut queue =
+            super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
         let end = k + tc;
         while k < end {
             let node_width = live[id as usize * 4 + 2];
@@ -1148,13 +1138,7 @@ fn seal_fused_portable<const CHUNK: usize, const STRIDE: usize>(
             assert!(width > 0);
             let dst = (live[id as usize * 4 + 1] + in_node) as usize;
             let code = seal_word_into_dict(
-                node_word,
-                a as u8,
-                tape,
-                long_table,
-                inline16,
-                lens,
-                spelling,
+                node_word, a as u8, tape, long_table, inline16, lens, spelling,
             );
             let wu = width as usize;
             queue.wire(&mut edges[dst..dst + wu], code << bits);
@@ -2009,7 +1993,11 @@ unsafe fn put_cold_bm8(
     }
     copy_avx2_no_memmove(v.add(p), v.add(pa), m);
     copy_avx2_no_memmove(v.add(p + m), v.add(pb), n);
-    (((total.min(FLAT_ESC) as u32) << 19) | (p as u32), end, false)
+    (
+        ((total.min(FLAT_ESC) as u32) << 19) | (p as u32),
+        end,
+        false,
+    )
 }
 
 /// B5 evidence for `eliminate_narrow` (`elimination-chain-production`): the general loop
@@ -2506,51 +2494,52 @@ mod fused_seal_wire_tests {
         }
         inputs.push(b3);
 
-        let build_pass = |k: &mut Kernel, out: &mut [u8], recs: &[u16], n: usize, p: u32, limit: u32| {
-            let mut pass = k.begin(out, n as u32, usize::MAX);
-            let mut thin = [0u32; 256];
-            let mut thick = [0u32; 256];
-            let mut thick_rows = [0u32; 256];
-            let mut pos = 0u32;
-            let mut m = 0u32;
-            let mut mark = u32::MAX;
-            let mut mark_b = 0u8;
-            let mut runs = 0usize;
-            for &rec in recs {
-                let c = (rec >> 8) as u8;
-                let w = u32::from(rec & 0xff);
-                let a = usize::from(c);
-                runs += 1;
-                if w <= limit {
-                    if pos <= p && p < pos + w {
-                        mark = m + (p - pos);
-                        mark_b = c;
+        let build_pass =
+            |k: &mut Kernel, out: &mut [u8], recs: &[u16], n: usize, p: u32, limit: u32| {
+                let mut pass = k.begin(out, n as u32, usize::MAX);
+                let mut thin = [0u32; 256];
+                let mut thick = [0u32; 256];
+                let mut thick_rows = [0u32; 256];
+                let mut pos = 0u32;
+                let mut m = 0u32;
+                let mut mark = u32::MAX;
+                let mut mark_b = 0u8;
+                let mut runs = 0usize;
+                for &rec in recs {
+                    let c = (rec >> 8) as u8;
+                    let w = u32::from(rec & 0xff);
+                    let a = usize::from(c);
+                    runs += 1;
+                    if w <= limit {
+                        if pos <= p && p < pos + w {
+                            mark = m + (p - pos);
+                            mark_b = c;
+                        }
+                        pass.queues.push(a, m, w, &thin);
+                        thin[a] += w;
+                        m += w;
+                    } else {
+                        if pos <= p && p < pos + w {
+                            mark = m;
+                            mark_b = c;
+                        }
+                        let off = pass.ns * 3;
+                        if pass.edges.len() < off + 3 {
+                            pass.edges.resize(off + 3, 0);
+                        }
+                        pass.edges[off] = pos;
+                        pass.edges[off + 1] = thick_rows[a];
+                        pass.edges[off + 2] = (w << 8) | u32::from(c);
+                        pass.ns += 1;
+                        thick[a] += 1;
+                        thick_rows[a] += w;
                     }
-                    pass.queues.push(a, m, w, &thin);
-                    thin[a] += w;
-                    m += w;
-                } else {
-                    if pos <= p && p < pos + w {
-                        mark = m;
-                        mark_b = c;
-                    }
-                    let off = pass.ns * 3;
-                    if pass.edges.len() < off + 3 {
-                        pass.edges.resize(off + 3, 0);
-                    }
-                    pass.edges[off] = pos;
-                    pass.edges[off + 1] = thick_rows[a];
-                    pass.edges[off + 2] = (w << 8) | u32::from(c);
-                    pass.ns += 1;
-                    thick[a] += 1;
-                    thick_rows[a] += w;
+                    pos += w;
                 }
-                pos += w;
-            }
-            let heads = pass.queues.heads();
-            let ns = pass.ns;
-            (ns, m, thin, thick, thick_rows, runs, mark, mark_b, heads)
-        };
+                let heads = pass.queues.heads();
+                let ns = pass.ns;
+                (ns, m, thin, thick, thick_rows, runs, mark, mark_b, heads)
+            };
 
         let mut engaged = 0usize;
         for (bi, plain) in inputs.iter().enumerate() {

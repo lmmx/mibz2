@@ -38,6 +38,7 @@ import ".just/split-flatq-i9.just"
 import ".just/worker-kernel-stack-i9.just"
 import ".just/par-fused-lowt-i9.just"
 import ".just/retained-rank-breadth.just"
+import ".just/atlas-stack-i9.just"
 
 default: clippy
 

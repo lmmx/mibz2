@@ -1009,33 +1009,34 @@ impl Kernel {
         let mut fused_bands: Option<usize> = None;
         let mut cursors = if INDUCE {
             #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
-            let fused_res = if QUEUE && !use_redesign && !self.rle_meta.enabled && !self.wide(ns) && {
-                #[cfg(test)]
-                {
-                    self.endpoint.clobber == endpoint::Clobber::None
-                }
-                #[cfg(not(test))]
-                {
-                    true
-                }
-            } {
-                let free_off = heads.free_offset(STRIDE);
-                let (queues_out, scratch_out) = out.split_at_mut(free_off);
-                let (c, fb) = self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
-                    ns,
-                    n,
-                    m,
-                    &thin,
-                    &mut stats,
-                    queues_out,
-                    heads,
-                    scratch_out,
-                );
-                fused_bands = fb;
-                Some(c)
-            } else {
-                None
-            };
+            let fused_res =
+                if QUEUE && !use_redesign && !self.rle_meta.enabled && !self.wide(ns) && {
+                    #[cfg(test)]
+                    {
+                        self.endpoint.clobber == endpoint::Clobber::None
+                    }
+                    #[cfg(not(test))]
+                    {
+                        true
+                    }
+                } {
+                    let free_off = heads.free_offset(STRIDE);
+                    let (queues_out, scratch_out) = out.split_at_mut(free_off);
+                    let (c, fb) = self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
+                        ns,
+                        n,
+                        m,
+                        &thin,
+                        &mut stats,
+                        queues_out,
+                        heads,
+                        scratch_out,
+                    );
+                    fused_bands = fb;
+                    Some(c)
+                } else {
+                    None
+                };
             #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
             if let Some(c) = fused_res {
                 c
@@ -1818,10 +1819,9 @@ pub(super) unsafe fn wire_band_avx2(
             let s1 = _mm_loadu_si128(cur.as_ptr().add(16) as *const __m128i);
             let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
             let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
-            let m0 =
-                _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i);
+            let m0 = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i);
             let m1 = _mm256_load_si256(
-                WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i,
+                WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i
             );
             let dp = edges.as_mut_ptr().add(dst) as *mut i32;
             _mm256_maskstore_epi32(dp, m0, v0);
@@ -1846,11 +1846,7 @@ pub(super) unsafe fn wire_band_avx2(
             let mask = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span) as *const __m256i);
             _mm256_maskstore_epi32(edges.as_mut_ptr().add(dst) as *mut i32, mask, v);
         } else {
-            outq::fill_fwd_overlap_branchless(
-                &mut edges[dst..dst + span],
-                &cur[..span * 2],
-                hi,
-            );
+            outq::fill_fwd_overlap_branchless(&mut edges[dst..dst + span], &cur[..span * 2], hi);
         }
     } else {
         let dslice = &mut edges[dst..dst + span];
