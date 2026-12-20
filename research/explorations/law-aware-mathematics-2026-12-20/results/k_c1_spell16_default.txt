@@ -1,0 +1,4 @@
+EXACTNESS OK: 233/233 Open blocks byte-for-byte identical
+Arm 0: shipped 4-code : med= 72.75 ms [min=69.91, max=76.66] (1.000x, 2.738 ns/code)
+Arm 1: XMM 8-wide     : med= 71.88 ms [min=69.04, max=74.20] (0.988x, 2.705 ns/code)
+Arm 2: AVX2 16-wide   : med= 72.28 ms [min=69.49, max=75.37] (0.993x, 2.721 ns/code)

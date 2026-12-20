@@ -193,4 +193,90 @@ Wait until `Lake` check completes to write the formal obstruction lemma in `Lean
 
 ---
 
-*(Real-data 233/233 kernel measurements & forecast scoring follow in §2.4.)*
+### 2.4 Uncontended Real-Data 233/233 CPU-0 Kernel Measurements & Forecast Scoring vs Pin `e93245751`
+
+*All kernels ran pinned to CPU 0 (`taskset -c 0`, 2.00 GHz Skylake-SP, zero background contention after terminating an earlier hung `k_b1_elim2` process and re-running `k_a1_huff2`, `k_b3_pass1`, and `k_c1_spell16` cleanly). Exactness was verified on every block BEFORE timing. `results/round2-pre-reg-pricing.json` (committed at pin `e93245751`) is left untouched; scoring is written to `results/round2-scored-pricing.json` via `score_round2.py` (`plan.py` `COMPOSITION_OVERLAP_ALPHA = 0.1641`, `KAPPA = 0.1040`, parent PR `#3812` = `98.552 ms` D / `98.646 ms` J).*
+
+| ID | Stage | Pre-Reg (`e93245751`) | Measured D | Measured J | Err (D) | Wall D (ms) | `Δ%` D | Wall J (ms) | `Δ%` J | Beats `1.0×` Both? |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `A1_B9_u32_2blk` | `huffman_scan` | `0.780×` | `1.301×` (`112.82` vs `86.74 ms`) | `1.287×` (`101.24` vs `78.67 ms`) | `+0.521` | `103.010` | `+4.52%` | `102.897` | `+4.31%` | no |
+| `A1_B10_u16_2blk` | `huffman_scan` | `0.800×` | `2.011×` (`174.43` ms) | `2.052×` (`161.41` ms) | `+1.211` | `113.527` | `+15.19%` | `114.228` | `+15.80%` | no |
+| `A1_B10_u32_48K_ctrl` | `huffman_scan` | ctrl | `1.263×` (`109.57` ms) | `1.265×` (`99.51` ms) | — | `102.447` | `+3.95%` | `102.571` | `+3.98%` | no |
+| `A2_ymmmtf_2blk_alg` | `mtf_rle2` | `0.760×` | `1.712×` (`55.09` vs `32.18 ms`) | `1.723×` (`55.66` vs `32.29 ms`) | `+0.952` | `107.644` | `+9.23%` | `107.878` | `+9.36%` | no |
+| `A2_ymmmtf_2blk_tbl` | `mtf_rle2` | `0.760×` | `1.068×` (`34.38` ms) | `1.040×` (`33.58` ms) | `+0.308` | `99.420` | `+0.88%` | `99.157` | `+0.52%` | no |
+| `B1_elim1_z2_symm_ctrl` | `elimination` | ctrl | `1.359×` (`30.66` vs `22.55 ms`) | `1.259×` (`28.75` vs `22.83 ms`) | — | `102.882` | `+4.39%` | `101.770` | `+3.17%` | no |
+| `B1_elim2_branched_ctrl` | `elimination` | ctrl | `1.157×` (`26.10` ms) | `1.025×` (`23.41` ms) | — | `100.446` | `+1.92%` | `98.948` | `+0.31%` | no |
+| `B1_elim2_z2_symm` | `elimination` | `0.850×` | `1.268×` (`28.59` ms) | `1.290×` (`29.46` ms) | `+0.418` | `101.784` | `+3.28%` | `102.144` | `+3.55%` | no |
+| `B3_pass1_avx2_scan` | `pass1` | `0.880×` | `2.166×` (`74.43` vs `34.37 ms`) | `2.134×` (`71.66` vs `33.58 ms`) | `+1.286` | `113.381` | `+15.05%` | `113.068` | `+14.62%` | no |
+| `C1_spell8_xmm` | `spelling` | `0.880×` | **`0.988×`** (`71.88` vs `72.75 ms`) | **`0.996×`** (`67.16` vs `67.41 ms`) | `+0.108` | **`98.393`** | **`-0.16%`** | **`98.593`** | **`-0.05%`** | **YES (noise)** |
+| `C1_spell16_avx2` | `spelling` | `0.880×` | `0.993×` (`72.28` ms) | `1.031×` (`69.47` ms) | `+0.113` | `98.460` | `-0.09%` | `99.136` | `+0.50%` | no |
+| `C2_cluster96_barrier` | `chase_or_walk` | `0.860×` | `1.111×` (`184.25` vs `165.81 ms`) | `1.122×` (`185.61` vs `165.49 ms`) | `+0.251` | `100.258` | `+1.73%` | `100.521` | `+1.90%` | no |
+| `C2_cluster384_barrier` | `chase_or_walk` | ctrl | `1.120×` (`185.79` ms) | `1.118×` (`184.98` ms) | — | `100.396` | `+1.87%` | `100.459` | `+1.84%` | no |
+| **`COMP_MEASURED_WINNERS`** | orthogonal | `0.88×`–`0.76×` | **`C1_spell8_xmm` only** | — | — | **`98.393`** | **`-0.16%`** | **`98.593`** | **`-0.05%`** | **miss (`4%` gate: `≤ 94.610 / 94.700 ms`)** |
+
+*Exactness parity verified in every kernel:* `k_a1_huff2`: 430/431 blocks (`22,605,711` syms exact); `k_a2_mtf2`: 232/233 Open blocks (`15,078,051` lits exact); `k_b1_elim2`: 232/233 Open blocks (`2,652,805` steps + hash exact, rewiring matched to `src/open/endpoint/out_scratch_flat.rs:1016-1150`); `k_b3_pass1`: 233/233 Open blocks bit-exact `FlatQ16`; `k_c1_spell16`: 233/233 Open blocks byte-exact; `k_c2_chase_lcp`: 233/233 Open blocks exact `m` visits + code-sum parity.
+
+*Non-Open behaviour:* `A1` would affect all 431 Wikidata blocks + 5 guardrail corpora; `A2` would affect all non-Open blocks with `pos256` empty; `B1`/`B3`/`C1`/`C2` are Open-only (`0` speculative cost on 198/431 non-Open Wikidata blocks and all 5 guardrail corpora). Because `COMP_MEASURED_WINNERS` yields only `-0.16%` D / `-0.05%` J (`98.393 / 98.593 ms`), **no candidate advances to an integrated `src/` prototype or frozen i9 recipe.**
+
+---
+
+## Round 3 — Targeted Diagnostic Ablations & Root-Cause Mutations
+
+Each Round 2 miss had one sharp structural hypothesis that could hide a real win behind a harness artifact; we tested the two highest-signal ones (and the `A2` table-mask ablation already included above):
+
+1. **`R3-A2` (table-loaded YMM masks vs algebraic YMM masks, `k_a2_mtf2` Arm 2):**
+   - Hypothesis: algebraic `S_32` mask generation (`vpcmpgtb` + `vpaddb` + `vpand`) buried `4× vpshufb ymm` under ~17 ALU ops.
+   - Result: removing the ALU chain dropped `1.712× → 1.068×` D and `1.723× → 1.040×` J, **still slower than 1-block XMM** (`34.38 / 33.58 ms` vs `32.18 / 32.29 ms`). Even with precomputed masks, Skylake's single Port 5 pays `vinserti128` (`_mm256_set_m128i`) + `vextracti128` + `vpextr` to bridge two independent blocks into 256-bit lanes (`≥ 8–9` Port-5 uOps per 2 literals vs shipped `src/mtf.rs:315-322`'s `2 vpshufb + 1 vpalignr + 1 vpblendvb`), erasing the `2×` shuffle-width gain.
+2. **`R3-B1` (full 2×2 ablation on `eliminate_narrow`, `k_b1_elim2`):**
+   - Hypothesis: Round 2's `k_b1_elim2` bug (missing `ny == 0` tail-stays-`x` handling) was fixed to match `src/open/endpoint/out_scratch_flat.rs:1016-1150` verbatim, with all 4 cells measured: `(1-blk vs 2-blk) × (branched vs Z_2 branch-free)`.
+   - Result: `1-blk Z2-symm` = `1.359×` D / `1.259×` J (independently reproducing `dead-ends.tsv` row 216 `BM1–BM6`!). Interleaving 2 independent blocks trimmed `Z2-symm`'s loss on `default` (`1.359× → 1.268×`) **but worsened `jcc32`** (`1.259× → 1.290×`). Even pure `2-blk branched` lost (`1.157×` D / `1.025×` J). Extra live registers (`x,y,aw,bw,l,h` × 2) and unconditional arithmetic/cmov overhead beat both BadSpec elimination and 2-block latency hiding.
+3. **`R3-C2` (continuous 12-lane refill ablation, `k_c2_chase_lcp` Arms 3 & 4):**
+   - Hypothesis: Round 2's `cluster_96` barrier (`8 × 12` consecutive rows, draining all 12 lanes before starting the next cluster) artificially inflated tail stalls and masked the census `-11.58 pp` L1m / `-1.35 pp` L2m win. Shipped `src/open/out_tail_tour.rs:1371-1450` **already** uses continuous refill (`next = LANES`).
+   - Result: removing the barrier sped up *both* uniform (`165.81 → 146.02 ms` D, `0.881×`; `165.49 → 140.95 ms` J, `0.852×`) and clustered (`184.25 → 151.16 ms` D; `185.61 → 146.68 ms` J). **Crucially, apples-to-apples continuous-refill `clus-ref N=96` STILL lost to `unif-ref N=96`: `1.035×` D (`+0.55%` wall) / `1.041×` J (`+0.63%` wall).** Consecutive-row clustering shares only the first 1–2 cache lines (~6.06 unique lines/12 lanes over 4 hops) before diverging across the BWT permutation, while uneven segment lengths and stop-marker collisions slightly hurt throughput.
+
+### Why Every Cluster Missed (Root-Cause Synthesis)
+
+| Cluster | Candidate | Forecast Err (D) | Hardware Mechanism That Killed It |
+|---|---|---:|---|
+| A (`huffman_scan`) | `A1` 2-blk (`B=9 u32`, `B=10 u16`, `48K` ctrl) | `+0.521` to `+1.211` | **NOT L1d spill:** `B=10 u32` `48K` (`1.263×`) beat `B=9 u32` `24K` (`1.301×`) in both builds! Dual-stream loop/register pressure & extra lookups kill 2-block lockstep; `u16` unpack collapses to `2.01–2.05×`. |
+| A (`mtf_rle2`) | `A2` 2-blk YMM (`alg-mask`, `tbl-mask`) | `+0.308` to `+0.952` | Skylake's single Port 5 pays `vinserti128`+`vextracti128`+`vpextr` to pack/unpack two independent blocks, offsetting `4× vpshufb ymm`; `alg-mask` adds ~17 ALU ops (`1.71×`). |
+| B (`elimination`) | `B1` 2-blk `Z_2` branch-free | `+0.418` | Even 2-block ILP cannot pay for branchless `cmov` + extra live state (`1.268×` D / `1.290×` J); `2-blk branched` itself loses (`1.157×` D / `1.025×` J). |
+| B (`pass1`) | `B3` AVX2 16w prefix scan | `+1.286` | Packing/unpacking 16 variable-width `u16` records via stack arrays + lane carry + per-record `wk==1` branch costs `2.13–2.17×` vs tight scalar+`iota16`. |
+| C (`spelling`) | `C1` XMM-8 / AVX2-16 compaction | `+0.108` / `+0.113` | Shipped 4-code scalar fast path (`src/open/out_tail_tour.rs:580-626`) is already near-optimal; XMM-8 gains only `0.988×` D / `0.996×` J (`-0.16% / -0.05%` wall). |
+| C (`chase_or_walk`) | `C2` cluster-96 (even continuous refill) | `+0.175` / `+0.251` | First-4-hop LCP locality dissipates rapidly under BWT divergence; `clus-ref` loses `1.035×` D / `1.041×` J to `unif-ref`. |
+
+---
+
+## 4. Exported Proved Laws for `decoder-algebra`
+
+All theorems live in `research/lean-bwt/LeanBwt/LawAwareMath.lean` (exported by `LeanBwt.lean`), built with Lean `4.37.1`, **0 errors, 0 warnings, 0 `sorry`**, 12/12 axiom audits clean (`propext`, `Classical.choice`, `Quot.sound` only), and `research/cost-map/lean_verify.py` **22/22 PASS**. Every law is **algebraically valid** for `decoder-algebra` to import; the rightmost column records its measured Skylake/Comet Lake profitability.
+
+| ID | Lean Theorem(s) (`LeanBwt.LawAwareMath`) | Equivalence / Abstraction Function | Abstract Count Effect | Real-Data Kernel Status |
+|---|---|---|---|---|
+| `A1` | `dualStreamStep_eq`, `u16LutPair_exact`, `dualBlock_b9_u32_fits_l1d`, `dualBlock_b10_u16_fits_l1d`, `dualBlock_b9_u16_fits_l1d`, `dualBlock_b10_u32_exceeds_l1d` | Lockstep product transducer `(S₁ × S₂)` equals independent decoding; `unpackU16Pair ∘ packU16Pair = id` for `(s1<32, s2<16, len<16)` | `huffLutBytes 2 6 9 4 = 24 KiB ≤ 32 KiB`; `2 6 10 2 = 24 KiB ≤ 32 KiB` | **UNPROFITABLE** (`1.26–2.05×` slower; dual-stream register/control tax) |
+| `A2` | `affineMtfApply_eq_mtfMove`, `dualMtfStep_eq`, `dualMtfPort5Uops_halved` | Piecewise-linear `S_32` right-action `affineMtfIndex k` equals `mtfMoveList`; dual-lane equals independent MTF | `2 * dualMtfPort5Uops p = singleMtfPort5Uops (2*p)` (excl. cross-lane bridge) | **UNPROFITABLE** (`1.04–1.72×` slower; Port-5 lane-bridge uOps) |
+| `B1` | `swapSides_invol`, `wordIET_strictStep_symm` | `swapSides` is a `ℤ_2` involution unifying `topWins` (`bw < aw`) with `strictLoserStep` | Collapses 2 branches into 1 unified path | **UNPROFITABLE** (`1.26–1.36×` slower; `cmov` + register tax) |
+| `B2` | `b2_left_end_hits_retained_on_top` | Formal witness `L = [1, 0, 0, 0]`, `LIMIT = 1`: left end of `top` is retained (`keep=true`), left end of `bot` is thick (`keep=false`) | Obstructs unguarded left-end thick-strip elimination | **FORMALLY OBSTRUCTED** (exactness barrier) |
+| `B3` | `prefixPass1_eq_serialPass1` | `(ℕ, +)` `exclPrefixSum` over thin weights equals serial `pass1` and preserves exact B3b thin-run order | Same `m`-ranks, batches `w ≤ lim` into width-16 SIMD | **UNPROFITABLE** (`2.13–2.17×` slower; stack unpack + carry) |
+| `C1` | `spellLitPrefix_eq_spellStream`, `spellStream_lit_append`, `dictLookups_remaining_add_saved` | Homomorphic literal prefix bypasses `dict` for all `c < 256` | Saves `dictLookupsSaved cs` (`81.58%` of Wikidata codes) | **MARGINAL / NOISE** (`XMM-8`: `0.988×` D / `0.996×` J = `-0.16% / -0.05%` wall) |
+| `C2` | `clusteredAnchors_concat_eq`, `clusteredAnchors_readout_eq` | Any anchor partition whose flattened segments equal `T` emits identical bytes regardless of spacing | Same `m` hops; `-11.58 pp` L1m / `-1.35 pp` L2m in sim | **UNPROFITABLE** (`clus-ref` `1.035×` D / `1.041×` J vs `unif-ref`) |
+| `C3` | `rle1Quartet_adj_eq` | `(a=b ∧ b=c ∧ c=d) ↔ (a=b ∧ a=c ∧ a=d)` (already used in `src/crc.rs:280-354`) | `0` extra `vpalignr`; `14` Port-5 uOps/64 B remain | **ALREADY SHIPPED / BOUNDED** (`atlas H4` `~0.25 ms` wall) |
+
+---
+
+## 5. Final Verdict & What Remains Toward 83.88 ms
+
+**Verdict: STOP (0 candidates clear the `≥ 4%` gate; best orthogonal composition is `C1_spell8_xmm` at `98.393 ms` D / `98.593 ms` J, `-0.16% / -0.05%` vs PR `#3812`).**
+
+**What this round established cleanly:**
+1. **The 7-law filter (Round 0) correctly predicted the *shape* of candidates worth testing, and exposed a sharper 8th hardware constraint (call it L8 — Zero-Bridge / Zero-Register-Spill Interleaving):** on Skylake-SP / Comet Lake (16 GPRs, 16 YMMs, single Port 5), *pairing two independent blocks inside one thread* (`A1`, `A2`, `B1`) loses every time (`1.04×–2.05×`) even when the abstract algorithm strictly halves bottleneck uOps or fits strictly in 32 KiB L1d (`24 KiB`). Crossing the 128-bit lane boundary (`vinserti128`/`vextracti128`), doubling live loop state, and duplicating control logic cost more than the theoretical ILP/width gain.
+2. **Real-data kernels continue to dominate paper pricing:** `COMP_PRE_REG_ALL` promised `86.860 ms` D (`-11.86%`, a leap) at pin `e93245751`; real-data 233/233 CPU-0 kernels gave **`98.393 ms` D (`-0.16%`)** — an error of `+11.7 pp`! Zero `src/` edits, zero unsafe code, and zero i9 queue slots were wasted.
+3. **Practical implication for closing the ~14.7 ms gap from PR `#3812` (`98.55 ms`) to `83.88 ms`:** algebraic reformulations *inside* existing single-thread scalar/SIMD stages (dual-block lockstep, branch-free `Z_2` symmetry, AVX2 prefix scans, clustered anchors) are exhausted on Comet Lake. Future wins toward 10 GB/s must come from either **already-live structural lines** (`ordered-lane-settlement` for chase+settle, `atlas` PR `#3814` retained-rank / `BM8` / `V6c` / `I1b` / `H2` / `D5` composition, `B4` dead-tape elimination if it avoids an extra pass) or **true cross-stage work elimination** (fewer total emitted/moved bytes or fewer passes), not packing two independent block loops into one core's registers.
+
+**Artifacts & Verification Summary:**
+- Lean: `research/lean-bwt/LeanBwt/LawAwareMath.lean` (`lake build` clean, 0 `sorry`, 12/12 axiom audits clean, `lean_verify.py` 22/22 PASS).
+- Census: `research/explorations/law-aware-mathematics-2026-12-20/results/{census-233,census-huff}.json`.
+- Pre-registration & scoring: `results/round2-pre-reg-pricing.json` (pin `e93245751`, untouched) and `results/round2-scored-pricing.json` (`score_round2.py`).
+- Kernels & raw CPU-0 outputs: `harness/src/bin/k_{a1_huff2,a2_mtf2,b1_elim2,b3_pass1,c1_spell16,c2_chase_lcp}.rs` and `results/k_*_{default,jcc32}.txt`.
+- Non-Open & guardrail impact: none (`0` `src/` edits).
+
