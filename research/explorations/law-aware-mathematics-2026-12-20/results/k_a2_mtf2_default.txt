@@ -1,0 +1,4 @@
+EXACTNESS OK: 232/233 blocks (15078051 literals exact)
+Arm 0: 1-blk 4x128b vpshufb : med= 32.18 ms [min=30.14, max=33.67] (1.000x, 2.134 ns/lit)
+Arm 1: 2-blk YMM alg-mask   : med= 55.09 ms [min=52.33, max=56.61] (1.712x, 3.654 ns/lit)
+Arm 2: 2-blk YMM tbl-mask   : med= 34.38 ms [min=31.93, max=36.07] (1.068x, 2.280 ns/lit)
