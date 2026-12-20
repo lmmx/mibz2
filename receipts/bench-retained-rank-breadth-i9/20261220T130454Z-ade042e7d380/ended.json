@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-retained-rank-breadth-i9/20261220T130454Z-ade042e7d380",
+ "ended_at": "2026-12-20T13:34:32Z",
+ "event": "ended",
+ "exit": 3,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-retained-rank-breadth-i9-20261220T130443Z.log",
+ "outcome": "failed",
+ "pin": "ade042e7d38056de536488f0c09174d224df6cfd",
+ "recipe": "bench-retained-rank-breadth-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T13:04:54Z"
+}
