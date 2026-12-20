@@ -77,8 +77,6 @@ enum Payload {
 
 #[derive(Default)]
 pub struct Summary {
-    pub raw: Vec<u8>,
-    pub len: usize,
     pub head: usize,
     tail: Payload,
     exit: Phase,
@@ -86,10 +84,9 @@ pub struct Summary {
 }
 
 impl Summary {
-    pub fn prepare(&mut self, expanded: &mut Vec<u8>, k: Kernels) {
-        let all = &self.raw[..self.len];
+    pub fn prepare(&mut self, all: &[u8], expanded: &mut Vec<u8>, k: Kernels) {
         let Some(i) = all.windows(3).position(reset) else {
-            self.head = self.len;
+            self.head = all.len();
             self.tail = Payload::Replay;
             return;
         };
@@ -128,6 +125,7 @@ impl Summary {
 
     pub fn join(
         &self,
+        raw: &[u8],
         reg: &mut u32,
         q: &mut Phase,
         dst: &mut Vec<u8>,
@@ -135,11 +133,11 @@ impl Summary {
         shift: &Shift,
     ) {
         let start = dst.len();
-        q.extend(&self.raw[..self.head], dst);
+        q.extend(&raw[..self.head], dst);
         *reg = crc::update_bytewise(*reg, &dst[start..]);
         let bytes = match &self.tail {
             Payload::Replay => return,
-            Payload::Clean => &self.raw[self.head..self.len],
+            Payload::Clean => &raw[self.head..],
             Payload::Expanded(span) => &expanded[span.clone()],
         };
         dst.extend_from_slice(bytes);

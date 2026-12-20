@@ -11,10 +11,9 @@ fn compare(x: &[u8], cuts: &[usize], shift: &Shift, k: Kernels) {
     let mut reg = !0;
     for &end in cuts {
         let mut s = Summary::default();
-        s.raw.extend_from_slice(&x[prefix..end]);
-        s.len = s.raw.len();
-        s.prepare(&mut expanded, k);
-        s.join(&mut reg, &mut phase, &mut out, &expanded, shift);
+        let raw = &x[prefix..end];
+        s.prepare(raw, &mut expanded, k);
+        s.join(raw, &mut reg, &mut phase, &mut out, &expanded, shift);
         prefix = end;
         assert_eq!(reg, crc::update_bytewise(!0, &out));
         let mut reference = Vec::new();

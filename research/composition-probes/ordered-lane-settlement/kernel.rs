@@ -88,7 +88,7 @@ impl Graph {
         (u32::MAX >> self.bits).min(u16::MAX.into())
     }
 
-    fn spell(&self, s: &mut Summary, codes: &[[u8; 2]], k: Kernels) {
+    fn spell(&self, s: &mut Buffer, codes: &[[u8; 2]], k: Kernels) {
         // Only real codes reach here. The sentinel is stripped at the first
         // hit within the batch. The graph is checked once before replay.
         loop {
@@ -110,8 +110,29 @@ impl Graph {
     }
 }
 
+#[derive(Default)]
+struct Buffer {
+    raw: Vec<u8>,
+    len: usize,
+}
+
+#[derive(Default)]
+struct Slot {
+    lane: usize,
+    bytes: std::ops::Range<usize>,
+    action: Summary,
+}
+
+#[derive(Default)]
+struct Profile {
+    prepare: u128,
+    join: u128,
+}
+
 struct Lanes {
-    parts: [Summary; N],
+    parts: [Slot; N],
+    buffers: [Buffer; N],
+    profile: Profile,
     expanded: Vec<u8>,
     shift: Shift,
 }
@@ -119,22 +140,30 @@ struct Lanes {
 impl Lanes {
     fn new() -> Self {
         Self {
-            parts: std::array::from_fn(|_| Summary::default()),
+            parts: std::array::from_fn(|_| Slot::default()),
+            buffers: std::array::from_fn(|_| Buffer::default()),
+            profile: Profile::default(),
             expanded: Vec::new(),
             shift: Shift::new(),
         }
     }
 
-    fn settle(&mut self, b: &Graph, links: &mut [u32], out: &mut Vec<u8>, k: Kernels) -> u32 {
+    fn settle<const POOL: bool>(
+        &mut self,
+        b: &Graph,
+        links: &mut [u32],
+        out: &mut Vec<u8>,
+        k: Kernels,
+    ) -> u32 {
         match (WIDE, b.bits) {
-            (true, 17) => self.chase::<12>(b, links, 17, out, k),
-            (true, 18) => self.chase::<12>(b, links, 18, out, k),
-            _ => self.chase::<8>(b, links, b.bits, out, k),
+            (true, 17) => self.chase::<12, POOL>(b, links, 17, out, k),
+            (true, 18) => self.chase::<12, POOL>(b, links, 18, out, k),
+            _ => self.chase::<8, POOL>(b, links, b.bits, out, k),
         }
     }
 
     #[inline(always)]
-    fn chase<const L: usize>(
+    fn chase<const L: usize, const POOL: bool>(
         &mut self,
         b: &Graph,
         links: &mut [u32],
@@ -147,7 +176,7 @@ impl Lanes {
         let stop = b.stop();
         self.expanded.clear();
         let initial: [u32; N] = std::array::from_fn(|i| {
-            self.parts[i].len = 0;
+            self.buffers[i].len = 0;
             let a = (b.root + i * m / N) % m;
             std::mem::replace(&mut links[a], (stop << bits) | a as u32)
         });
@@ -155,6 +184,7 @@ impl Lanes {
         let mut state: [u32; L] = std::array::from_fn(|i| initial[i]);
         let mut batch = [[[0u8; 2]; Q]; L];
         let mut follower = [N; N];
+        let mut start = [0; L];
         let (mut next, mut complete, mut taken) = (L, 0, 0);
         while complete < N {
             // As on A1, the self-loop at an anchor pads the quantum with
@@ -182,11 +212,23 @@ impl Lanes {
                 };
                 taken += len;
                 assert!(len > 0 && taken <= m);
-                let s = &mut self.parts[id];
+                let lane = if POOL { j } else { id };
+                let s = &mut self.buffers[lane];
                 b.spell(s, &batch[j][..len], k);
                 if done {
                     // Finish immediately, before knowing its text predecessor.
-                    s.prepare(&mut self.expanded, k);
+                    let t = POOL.then(Instant::now);
+                    let slot = &mut self.parts[id];
+                    slot.lane = lane;
+                    slot.bytes = start[j]..s.len;
+                    slot.action
+                        .prepare(&s.raw[slot.bytes.clone()], &mut self.expanded, k);
+                    if POOL {
+                        start[j] = s.len;
+                    }
+                    if let Some(t) = t {
+                        self.profile.prepare += t.elapsed().as_nanos();
+                    }
                     let offset = ((state[j] & mask) as usize + m - b.root) % m;
                     let dst = (offset * N).div_ceil(m);
                     assert!(dst < N && dst * m / N == offset);
@@ -201,17 +243,29 @@ impl Lanes {
             }
         }
         assert_eq!(taken, m);
+        let join_start = POOL.then(Instant::now);
         let mut phase = Phase::default();
         let mut reg = !0;
         out.clear();
         let mut id = 0;
         for _ in 0..N {
             let part = &self.parts[id];
-            part.join(&mut reg, &mut phase, out, &self.expanded, &self.shift);
+            let bytes = &self.buffers[part.lane].raw[part.bytes.clone()];
+            part.action.join(
+                bytes,
+                &mut reg,
+                &mut phase,
+                out,
+                &self.expanded,
+                &self.shift,
+            );
             id = std::mem::replace(&mut follower[id], N);
         }
         assert_eq!(id, 0);
         assert!(!phase.pending());
+        if let Some(t) = join_start {
+            self.profile.join += t.elapsed().as_nanos();
+        }
         !reg
     }
 }
@@ -280,7 +334,7 @@ struct Bench {
 }
 
 impl Bench {
-    fn load(&mut self, lanes: &mut Lanes, k: Kernels) {
+    fn load<const POOL: bool>(&mut self, lanes: &mut Lanes, k: Kernels) {
         let bytes = std::fs::read(std::env::args().nth(1).expect("give wikidata.bz2")).unwrap();
         let mut scanner = Scanner::new(SliceSource(&bytes));
         let mut ids = include_str!("../../cost-map/results/block-costs.tsv")
@@ -323,7 +377,7 @@ impl Bench {
                     self.links.clone_from(&g.links);
                     self.out.resize(g.n + INLINE, 0);
                     let hash = if trial {
-                        lanes.settle(&g, &mut self.links, &mut self.out, k)
+                        lanes.settle::<POOL>(&g, &mut self.links, &mut self.out, k)
                     } else {
                         self.control.settle(&g, &mut self.links, &mut self.out, k)
                     };
@@ -341,23 +395,37 @@ impl Bench {
                 placed += self.out.len();
                 dirty += lanes.expanded.len();
                 for s in &lanes.parts {
-                    replay += s.head;
-                    whole += usize::from(s.head == s.len);
+                    replay += s.action.head;
+                    whole += usize::from(s.action.head == s.bytes.len());
                 }
+                assert_eq!(
+                    lanes.parts.iter().map(|s| s.bytes.len()).sum::<usize>(),
+                    g.n
+                );
                 self.blocks.push(g);
             }
             syms = b.syms;
         }
         assert!(ids.next().is_none());
         assert_eq!(self.blocks.len(), 233);
-        let scratch = lanes.parts.iter().map(|s| s.raw.capacity()).sum::<usize>()
+        let scratch = lanes
+            .buffers
+            .iter()
+            .map(|s| s.raw.capacity())
+            .sum::<usize>()
             + lanes.expanded.capacity()
             + std::mem::size_of::<Lanes>();
         eprintln!("checked={} wide={} visits={} spelled={} placed={} replay={} full_replays={} dirty={} scratch={}",
             self.blocks.len(),wide,visits,spelled,placed,replay,whole,dirty,scratch);
     }
 
-    fn sweep(&mut self, lanes: &mut Lanes, k: Kernels, trial: bool, offset: usize) -> u128 {
+    fn sweep<const POOL: bool>(
+        &mut self,
+        lanes: &mut Lanes,
+        k: Kernels,
+        trial: bool,
+        offset: usize,
+    ) -> u128 {
         let mut ns = 0;
         for i in 0..self.blocks.len() {
             let g = &self.blocks[(i + offset) % self.blocks.len()];
@@ -367,7 +435,7 @@ impl Bench {
             self.out.resize(g.n + INLINE, 0);
             let t = Instant::now();
             let hash = if trial {
-                lanes.settle(g, &mut self.links, &mut self.out, k)
+                lanes.settle::<POOL>(g, &mut self.links, &mut self.out, k)
             } else {
                 self.control.settle(g, &mut self.links, &mut self.out, k)
             };
@@ -380,27 +448,43 @@ impl Bench {
 }
 
 pub fn driver() {
+    let flag = std::env::args().nth(2);
+    if matches!(flag.as_deref(), Some("--pool" | "--profile")) {
+        measure::<true>(flag.as_deref() == Some("--profile"));
+    } else {
+        measure::<false>(flag.as_deref() == Some("--time"));
+    }
+}
+
+fn measure<const POOL: bool>(time: bool) {
     let mut bench = Bench::default();
     let mut lanes = Lanes::new();
     let k = Kernels::detect();
-    bench.load(&mut lanes, k);
-    if std::env::args().nth(2).as_deref() != Some("--time") {
+    bench.load::<POOL>(&mut lanes, k);
+    if !time {
         return;
     }
     for first in [false, true] {
         for trial in [first, !first] {
-            bench.sweep(&mut lanes, k, trial, 0);
+            bench.sweep::<POOL>(&mut lanes, k, trial, 0);
         }
     }
-    println!("round\tfirst\tparent_ns\tlanes_ns");
+    let extra = if POOL { "\tprepare_ns\tjoin_ns" } else { "" };
+    println!("round\tfirst\tparent_ns\tlanes_ns{extra}");
     for i in 0..11 {
         let first = i % 2 == 1;
         let mut times = [0; 2];
+        lanes.profile = Profile::default();
         for trial in [first, !first] {
-            times[trial as usize] = bench.sweep(&mut lanes, k, trial, 37 * i);
+            times[trial as usize] = bench.sweep::<POOL>(&mut lanes, k, trial, 37 * i);
         }
+        let extra = if POOL {
+            format!("\t{}\t{}", lanes.profile.prepare, lanes.profile.join)
+        } else {
+            String::new()
+        };
         println!(
-            "{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}{extra}",
             i,
             if first { "lanes" } else { "parent" },
             times[0],

@@ -412,3 +412,16 @@ the entire join fails the 0.914052 ratio, the remaining schedule needs
 a different law or implementation. Eleven pairs as above, no additional
 prototype and no replacing the preregistered search price. This is a
 local mechanism check. Freeze source and binary pins before timing.
+
+### 15. Pooled layout validation
+
+Changed storage only in the --pool and --profile diagnostic. Accumulate
+each physical lane in an append-only buffer and identify a completed
+segment by its lane and half-open slice. Lane.pooled proves slice
+abstraction preserves ordered stitch for any summarizer and keeps the
+encoded byte count. Recompiled privately with the same wide parent.
+Validation before timing matches all F2 counts, all 233 outputs and
+CRCs. Scratch now 3,042,944 B per worker versus 9,266,520 B. Clock
+summary construction on completion and the entire ordered join once
+per block. Initial results remain pinned to b7130bdb9, which used
+one Vec per segment. The shared code now supports both layouts.

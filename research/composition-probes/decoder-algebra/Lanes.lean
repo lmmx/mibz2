@@ -64,6 +64,27 @@ theorem ordered_eq (s : State) (p : ℕ) (ns : List ℕ) :
     rw [segment_eq, ih, compose_offer, splitChase]
     simp only [spell, List.flatMap_append]
 
+-- The storage diagnostic appends many segments to a per-lane buffer.
+-- A recorded slice is stable under arbitrary later appends. In particular
+-- the order in which the slices were allocated need not be text order.
+structure Slice where
+  before : List ℕ
+  data : List ℕ
+  after : List ℕ
+
+def Slice.fetch (p : Slice) :=
+  ((p.before ++ p.data ++ p.after).drop p.before.length).take p.data.length
+
+theorem slice_eq (p : Slice) : p.fetch = p.data := by
+  rw [Slice.fetch, List.append_assoc, List.drop_left, List.take_left]
+
+theorem pooled (summarize : List ℕ → Summary) (slots : List Slice) (q : Phase) (r : UInt32) :
+    stitch (slots.map fun s => summarize s.fetch) q r =
+    stitch (slots.map fun s => summarize s.data) q r ∧
+    (slots.map (fun s => s.fetch.length)).sum =
+      (slots.map (fun s => s.data.length)).sum := by
+  simp [slice_eq]
+
 -- Re-indexing physical slots is free of semantic effect when the same
 -- successor chain is restored before folding. Order of join stays fixed.
 theorem slot_order {m : ℕ} (records : Fin m → Cut) (σ : Equiv.Perm (Fin m))

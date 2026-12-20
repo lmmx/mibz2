@@ -103,6 +103,7 @@ theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
 
 #print axioms Decoder.Lane.lane_law
 #print axioms Decoder.Lane.joins96
+#print axioms Decoder.Lane.pooled
 #print axioms Decoder.Lane.slot_order
 #print axioms Decoder.laneQuotient
 #print axioms Decoder.Lane.bytes_coarsest
