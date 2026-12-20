@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ae26fbe405be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5208,6 +5208,30 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377">IET.lean:377</a></td>
 <td>Proves that summing run widths recovers block length n.</td>
 </tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.split"><code>LeanBwt.RankGaps.split</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L190">RankGaps.lean:190</a></td>
+<td>Retains the primary singleton without reclassifying shortened thick fragments.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/RankGaps.html#LeanBwt.RankGaps.scatter_rank"><code>LeanBwt.RankGaps.scatter_rank</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGaps.lean#L156">RankGaps.lean:156</a></td>
+<td>A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.certified"><code>LeanBwt.CarriedFacts.certified</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L55">CarriedFacts.lean:55</a></td>
+<td>Detect whole thin-only bitmap interiors with a separate last literal.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.packets"><code>LeanBwt.CarriedFacts.packets</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L62">CarriedFacts.lean:62</a></td>
+<td>Count groups of four front swaps, retaining the actual fourth width.</td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end mtf-and-runs-lean-table -->
@@ -5243,6 +5267,16 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782"><code>mtf::mtf_compact</code></a></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/mtf.rs#L782">src/mtf.rs:782</a></td>
 <td>Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to <code>Segmented</code>.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4"><code>finish_rank</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/finish.rs#L4">research/composition-probes/rank-gap-streams/finish.rs:4</a></td>
+<td>Research probe. Correct the split primary and retain the raw within-byte thin ranks.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L43"><code>count::symbols</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L43">research/composition-probes/carried-facts/count.rs:43</a></td>
+<td>Research census. Count interior certificates, same-rank packets and exceptional final widths.</td>
 </tr>
 </tbody>
 </table>
@@ -5423,6 +5457,20 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
 <td>Stopped under gate; <code>mtf-fold-batch-measure</code> could not overcome gating overhead.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv">frontier/dead-ends.tsv</a></td>
 </tr>
+<tr>
+<td>Retained ranks at the split front</td>
+<td><strong>Kept</strong></td>
+<td>Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks.</td>
+<td>7 primary splits in 233 blocks. On the 117 training blocks with Rust 1.99.1 the default finalisation cost fell from 7.06 to 1.53 ns per strip. See induction for the paid worker.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md">Retained ranks</a></td>
+</tr>
+<tr>
+<td>Thin interiors and four front swaps</td>
+<td><strong>Stopped</strong></td>
+<td>M1 uses the RUNA and RUNB pattern to omit thick checks. M2 cancels four identical swaps and combines histogram updates.</td>
+<td>The mask costs 1.75 ns per word. Even deleting all four moves on 36,819 packets would save only 0.143 ms on Wikidata ×4.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end mtf-and-runs-levers-table -->
@@ -5595,23 +5643,23 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/bench.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/blog.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/announce.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/health.js?v=ae26fbe405be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/katex.js?v=ae26fbe405be"></script>
       
     
   </body>

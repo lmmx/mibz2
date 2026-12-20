@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ae26fbe405be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5198,6 +5198,18 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280">IET.lean:280</a></td>
 <td>Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof.</td>
 </tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.coissued"><code>LeanBwt.CarriedFacts.coissued</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L40">CarriedFacts.lean:40</a></td>
+<td>Count fast entries whose first two symbols could share one MTF action.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.signatures"><code>LeanBwt.CarriedFacts.signatures</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L30">CarriedFacts.lean:30</a></td>
+<td>Compare all root inputs across adjacent blocks and at a ten-block stride.</td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end huffman-lean-table -->
@@ -5243,6 +5255,11 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32"><code>BitReader::refill</code></a></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/bits.rs#L32">src/bits.rs:32</a></td>
 <td>Refills the 64-bit MSB-first bit buffer from the compressed byte stream.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68"><code>facts::front</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/collect.rs#L68">research/composition-probes/carried-facts/collect.rs:68</a></td>
+<td>Research census. Recover repaired symbols, actual table transitions and signatures before the worker.</td>
 </tr>
 </tbody>
 </table>
@@ -5418,6 +5435,13 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
 <td>1.010x–1.091x slower: cut per-run tax 59→34 ns, but three extra live values spilled table/batch pointers and raised per-symbol cost 1.05→1.39 ns.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-huffman.md">Huffman hot-loop journal</a></td>
 </tr>
+<tr>
+<td>Crossover roots and shared symbols</td>
+<td><strong>Stopped</strong></td>
+<td>H1–H4 pair adjacent roots, carry same-lookup move tags, expose a sign plane or reuse a previous canonical table.</td>
+<td>On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end huffman-levers-table -->
@@ -5590,23 +5614,23 @@ p_{t+1} = p_t + d\bigl(\mathrm{peek}_W(B, p_t)\bigr).
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/bench.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/blog.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/announce.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/health.js?v=ae26fbe405be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/katex.js?v=ae26fbe405be"></script>
       
     
   </body>

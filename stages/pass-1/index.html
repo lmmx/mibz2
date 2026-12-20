@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ae26fbe405be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5223,6 +5223,18 @@
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533">IET.lean:533</a></td>
 <td>Proves evaluating <code>ofColumn L</code> reproduces <code>lf L</code> at every row.</td>
 </tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.checkpoints"><code>LeanBwt.AdditionalFacts.checkpoints</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L22">AdditionalFacts.lean:22</a></td>
+<td>Capture the last thin ordinal known to end by each 65,536-row fence.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.dispatch"><code>LeanBwt.AdditionalFacts.dispatch</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L35">AdditionalFacts.lean:35</a></td>
+<td>Count actual burst dispatches and slow checks including landings exactly on a fence.</td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end pass-1-lean-table -->
@@ -5263,6 +5275,11 @@
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491"><code>OutQMeta::push_slow</code></a></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491">src/open/outq.rs:491</a></td>
 <td>Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37"><code>extra::sparse</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37">research/composition-probes/carried-facts/extension/count.rs:37</a></td>
+<td>Research census. Compare certified bursts with width-16 conservative bounds.</td>
 </tr>
 </tbody>
 </table>
@@ -5430,6 +5447,13 @@
 <td>Skipped zero-filling the output buffer and links table.</td>
 <td>0.974x–1.018x across 1T/4T default &amp; 32B (every 95% CI crossed 1.0); failed 8.5% bar.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv">frontier/dead-ends.tsv</a></td>
+</tr>
+<tr>
+<td>Thick-strip checkpoints</td>
+<td><strong>Stopped</strong></td>
+<td>P4 samples a thin-record ordinal at thick emission. The last safe sample in each epoch extends a pass-1 burst without touching the hot record format.</td>
+<td>755,015 captures buy only 506 jumps and save 47,740 checks. Even a full misprediction per saved test buys 0.073 ms at ten threads.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
 </tr>
 </tbody>
 </table>
@@ -5603,23 +5627,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/bench.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/blog.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/announce.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/health.js?v=ae26fbe405be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/katex.js?v=ae26fbe405be"></script>
       
     
   </body>

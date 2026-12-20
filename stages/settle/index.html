@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ae26fbe405be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5215,6 +5215,24 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546">Cost.lean:546</a></td>
 <td>Fixes the input byte count <code>n</code> entering RLE1 expansion.</td>
 </tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CertifiedInterior.html#LeanBwt.CertifiedInterior.triple_iff"><code>LeanBwt.CertifiedInterior.triple_iff</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CertifiedInterior.lean#L52">CertifiedInterior.lean:52</a></td>
+<td>Prove that masking only certified equalities preserves every four-byte run test.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.tail_bytes"><code>LeanBwt.AdditionalFacts.tail_bytes</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L152">AdditionalFacts.lean:152</a></td>
+<td>Combining two clean CRC remainders needs at most one extra complete vector.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/CertifiedInterior.html#LeanBwt.CertifiedInterior.reached"><code>LeanBwt.CertifiedInterior.reached</code></a></td>
+<td><code>def</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CertifiedInterior.lean#L77">CertifiedInterior.lean:77</a></td>
+<td>Count groups reached before the first four-byte run, excluding the prologue and retaining the readable lookahead byte.</td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end settle-lean-table -->
@@ -5260,6 +5278,16 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628"><code>decode_block_compact</code></a></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628">src/lib.rs:628</a></td>
 <td>1T calling-thread path that still calls <code>invert_runs</code> followed by separate <code>finish</code> (<code>rle::unrle</code> + <code>crc::crc32</code>).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152"><code>interior::skip</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152">research/composition-probes/carried-facts/trials/interior.rs:152</a></td>
+<td>Research overlay. Check that each skipped group and its surrounding bytes contain no quartet.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29"><code>interior::audit_call</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29">research/composition-probes/carried-facts/margins/audit.rs:29</a></td>
+<td>Untimed check. Compare each vector call against a scalar search on the original bytes and verify every skipped comparison group.</td>
 </tr>
 </tbody>
 </table>
@@ -5461,6 +5489,20 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 <td>Single-pass missed 35% 1W gate; out-of-place/late up-shift ran 0.994x–1.061x.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv">frontier/dead-ends.tsv</a></td>
 </tr>
+<tr>
+<td>Certified word interiors</td>
+<td><strong>Stopped</strong></td>
+<td>R1 certifies clean LONG words at seal and omits comparisons on aligned groups. CRC still covers every vector.</td>
+<td>Of 1,658,882 ideal groups, 1,222,365 reached the filter. Held workers regressed 5.13% and 6.39%. Marker production and filter dispatch both cost time.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c10--r1-settle-clean-word-interiors">Interior comparison</a></td>
+</tr>
+<tr>
+<td>Carry a committed table tail</td>
+<td><strong>Stopped</strong></td>
+<td>R4 pairs clean CRC calls without changing the RLE1 commitment point. Leave just the table bytes for the next update.</td>
+<td>8,404 eligible pairs leave 4,223 extra vector folds. At measured table prices the modeled ten-thread wall saving is 0.017 ms.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end settle-levers-table -->
@@ -5633,23 +5675,23 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/bench.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/blog.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/announce.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/health.js?v=ae26fbe405be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/katex.js?v=ae26fbe405be"></script>
       
     
   </body>

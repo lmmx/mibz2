@@ -49,6 +49,8 @@ Grouping \\(L\\) into its maximal equal-byte runs therefore expresses \\(\\mathr
 | [`LeanBwt.lf_const_run_translate`](<https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf_const_run_translate>) | `theorem` | [BWT.lean:140](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140>) | Proves every equal-byte run translates rigidly under `LF`, justifying strip compression. |
 | [`LeanBwt.WordIET.ofColumn`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn>) | `def` | [IET.lean:280](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | Builds the initial discrete interval exchange from maximal equal-byte runs of L. |
 | [`LeanBwt.WordIET.ofColumn_eval_eq_lf`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_eval_eq_lf>) | `theorem` | [IET.lean:533](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533>) | Proves evaluating `ofColumn L` reproduces `lf L` at every row. |
+| [`LeanBwt.AdditionalFacts.checkpoints`](<https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.checkpoints>) | `def` | [AdditionalFacts.lean:22](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L22>) | Capture the last thin ordinal known to end by each 65,536-row fence. |
+| [`LeanBwt.AdditionalFacts.dispatch`](<https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.dispatch>) | `def` | [AdditionalFacts.lean:35](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L35>) | Count actual burst dispatches and slow checks including landings exactly on a fence. |
 
 ## Rust implementation
 
@@ -61,6 +63,7 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
 | [`process_chunk_slot8_avx2`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L509>) | [src/open.rs:509](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L509>) | AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`). |
 | [`take_thick`](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L391>) | [src/open.rs:391](<https://github.com/lmmx/mibz2/blob/master/src/open.rs#L391>) | Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination. |
 | [`OutQMeta::push_slow`](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491>) | [src/open/outq.rs:491](<https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L491>) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |
+| [`extra::sparse`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37>) | [research/composition-probes/carried-facts/extension/count.rs:37](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/extension/count.rs#L37>) | Research census. Compare certified bursts with width-16 conservative bounds. |
 
 ## Cost decomposition
 
@@ -109,6 +112,7 @@ Sixteen-at-a-stroke AVX2 stores and in-output-buffer `OutQ16` queues are kept. T
 | Inline thick runs + register-only signature (V12 / V14 / V16) | **Killed** | Inlined common thick case and passed loop state in 6 registers (`PTR` + `DLT`). | V14 hit 0.892x default (−10.8%) but only 0.974x JCC-32B; V12 hit 0.916x/0.929x (missed frozen 0.915x bar; \<1% whole decode). | [Pass 1 hot-loop journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-pass1.md>) |
 | Two-record-per-iteration unroll (V6 / P1) and `INC[w]` table (V1) | **Killed** | Loaded two 16-bit records per iteration (V6) or replaced broadcast+add with table lookup (V1). | V6 slowed +0.7%/+4.7% (pairs break on thick runs); V1 slowed +2.0%/+2.2% (address rematerialisation). | [Pass 1 hot-loop journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-pass1.md>) |
 | Fill-free construction (`reserve` + `set_len`) | **Killed** | Skipped zero-filling the output buffer and links table. | 0.974x–1.018x across 1T/4T default &amp; 32B (every 95% CI crossed 1.0); failed 8.5% bar. | [frontier/dead-ends.tsv](<https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv>) |
+| Thick-strip checkpoints | **Stopped** | P4 samples a thin-record ordinal at thick emission. The last safe sample in each epoch extends a pass-1 burst without touching the hot record format. | 755,015 captures buy only 506 jumps and save 47,740 checks. Even a full misprediction per saved test buys 0.073 ms at ten threads. | [Handoff screen](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs>) |
 
 ## Open questions
 

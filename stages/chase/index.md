@@ -49,6 +49,8 @@ Multi-lane chasing partitions this single cycle of length \\(m\\) at \\(A\\) anc
 | [`LeanBwt.startOffset`](<https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.startOffset>) | `def` | [Inversion.lean:49](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L49>) | Exact byte offset of `origPtr` inside `startRow`'s return word. |
 | [`LeanBwt.tourLength`](<https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.tourLength>) | `def` | [Cost.lean:451](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L451>) | Minimum number of `Ψ_m` tour hops required to spell all `n` bytes. |
 | [`LeanBwt.tourLength_eq_totalWidth_of_singleCycle`](<https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.tourLength_eq_totalWidth_of_singleCycle>) | `theorem` | [Cost.lean:791](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L791>) | Proves `readoutTourLength = m` on every primitive (single-cycle) BWT block. |
+| [`LeanBwt.CarriedFacts.visits`](<https://lmmx.github.io/mibz2/lean/LeanBwt/CarriedFacts.html#LeanBwt.CarriedFacts.visits>) | `def` | [CarriedFacts.lean:236](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CarriedFacts.lean#L236>) | Count half-map crossings and modeled four-way LRU misses in canonical visit order. |
+| [`LeanBwt.AdditionalFacts.windows`](<https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.windows>) | `def` | [AdditionalFacts.lean:128](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L128>) | Count non-primary windows that can receive a first singleton seed during wiring. |
 
 ## Rust implementation
 
@@ -60,6 +62,7 @@ Both the single-thread/streaming route (`phase1_setup`) and the 10T direct defer
 | [`Arena::phase1_setup`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L384>) | [src/open/out\_tail\_tour.rs:384](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L384>) | Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming. |
 | [`Arena::chase_pages`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L422>) | [src/open/out\_tail\_tour.rs:422](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L422>) | Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route. |
 | [`Program::record`](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L88>) | [src/open/out\_tail\_tour/program.rs:88](<https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L88>) | Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling. |
+| [`count::cache`](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162>) | [research/composition-probes/carried-facts/count.rs:162](<https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/count.rs#L162>) | Research model. Replay canonical visit addresses without interleaving or prefetch. |
 
 ## Cost decomposition
 
@@ -109,6 +112,7 @@ The 8-lane spill-free decoupled chase (`run_out_u16_v2_fast`) and v0.5.33's defe
 | Boxed 8-lane forward walk on 4 KiB slabs (`boxed-wide-lanes-i9`) | **Killed** | Ran 8 forward lanes on boxed slabs without the flat arena on i9. | Stopped on i9: failed adoption gate across 18 Williams rounds. | [frontier/dead-ends.tsv](<https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv>) |
 | Index-order splice contraction (`splice-contraction-step`) | **Killed** | Replaced random pointer chase with sequential index-order doubly linked splice contraction. | 7.20 ns/row (6.06 with free predecessors) vs 5.10 ns/row for chase-4 on i9 (`m = 116,600`). | [frontier/dead-ends.tsv](<https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv>) |
 | Offline atlas consumers (F1a / F4a / top-3gram-flat) | **Killed** | Aggressive permutation compression cutting held-out walk time from 80 ms to 26–40 ms (21 ms on top-3gram-flat). | Constructors cost 2.2–2.6× (online) or 27–37× (offline) the entire control. | [Stage docs &amp; atlas journal](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-stage-docs-and-paper-priced-atlas.md>) |
+| Change physical order or anchor placement | **Stopped** | V1–V5 test successor mailboxes, epoch colouring, local contractions, paired page literals and seeding windows from singleton writes. | Colouring adds 6,148 model misses. Only three disjoint unit translations qualify. Even at a cold L3 price the 17,561 singleton seeds save under 0.04 ms before probes. | [Handoff screen](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs>) |
 
 ## Open questions
 

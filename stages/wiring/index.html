@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ae26fbe405be">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ae26fbe405be">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5231,6 +5231,30 @@ S^{\mathrm{flip}} := (\text{top} &amp;= S.\text{bot},\;\; \text{bot} = S.\text{t
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L713">TwoStepSelection.lean:713</a></td>
 <td>2-gram Zero-Hole Predecessor Theorem: disjoint <code>A₂ ∩ B₂</code> keeps predecessor sub-intervals hole-free for zero-<code>new_id</code> wiring.</td>
 </tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/RankGapIntervals.html#LeanBwt.RankGapIntervals.intervalCut_valid"><code>LeanBwt.RankGapIntervals.intervalCut_valid</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/RankGapIntervals.lean#L29">RankGapIntervals.lean:29</a></td>
+<td>Eligible intervals whose LF predecessors lie outside the candidate set give an independent two-step cut.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TicketWire.html#LeanBwt.TicketWire.wire_of_counters"><code>LeanBwt.TicketWire.wire_of_counters</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TicketWire.lean#L165">TicketWire.lean:165</a></td>
+<td>Prove the same labelled edge relation from stable ranks, cursor counts and three width classes.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TicketWire.html#LeanBwt.TicketWire.packed_fields"><code>LeanBwt.TicketWire.packed_fields</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TicketWire.lean#L180">TicketWire.lean:180</a></td>
+<td>Recover the exact successor and code with bit 31 clear under the lane limits.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.ramp_of_span"><code>LeanBwt.AdditionalFacts.ramp_of_span</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L109">AdditionalFacts.lean:109</a></td>
+<td>A strictly increasing queue of the minimum possible span has only unit increments.</td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end wiring-lean-table -->
@@ -5271,6 +5295,21 @@ S^{\mathrm{flip}} := (\text{top} &amp;= S.\text{bot},\;\; \text{bot} = S.\text{t
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L651"><code>fill_fwd_8</code></a></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L651">src/open/outq.rs:651</a></td>
 <td>Unrolled 8-row forward link pack writing <code>(dst, code)</code> pairs without per-row branches.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/intervals/scatter.rs#L94"><code>scatter</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/rank-gap-streams/intervals/scatter.rs#L94">research/composition-probes/rank-gap-streams/intervals/scatter.rs:94</a></td>
+<td>Research kernel. Emit exact-width or padded two-letter links with one destination per interval.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L49"><code>FlatQ16::issue</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L49">research/composition-probes/carried-facts/trials/width.rs:49</a></td>
+<td>Research overlay. Clip a solved interval at saved epoch cursors while issuing width tickets.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L99"><code>Widths::wire</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/width.rs#L99">research/composition-probes/carried-facts/trials/width.rs:99</a></td>
+<td>Research overlay. Consume the three classes with exact, bounded fills.</td>
 </tr>
 </tbody>
 </table>
@@ -5437,6 +5476,27 @@ S^{\mathrm{flip}} := (\text{top} &amp;= S.\text{bot},\;\; \text{bot} = S.\text{t
 <td>Used Zero-Hole Predecessor addressing (<code>TwoStepSelection.lean</code>) to wire 2-byte contracted edges in <code>v</code>-order (<code>W3</code>) without <code>WordIET</code> strips or <code>new_id[]</code>.</td>
 <td>Closed by the irreducible <code>W3</code> scatter floor: thin <code>L</code>-runs shatter writes to <code>1.59–1.84</code> rows/run (vs <code>32.1</code> rows/band in shipped Open), costing <code>1.94 ns/elim</code> flat oracle (<code>0.58× S_m</code>) / <code>2.22 ns/row</code> streaming (<code>0.64–0.67× S_m</code>) even with free <code>0.00 ns</code> selection against the <code>1.12–1.68 ns/elim</code> (<code>0.35–0.50× S_m</code>) budget; byte-exact <code>FULL_1GRAM</code> <code>3.39×</code> / <code>FULL_2GRAM</code> <code>4.59× S_m</code>.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md">Atlas oracle journal</a></td>
+</tr>
+<tr>
+<td>Two-letter intervals from retained gaps</td>
+<td><strong>Stopped</strong></td>
+<td>Require two adjacent eligible rows with a common label and no predecessor conflict. Write 16 words into a padded bucket and repair later slots in increasing order.</td>
+<td>Mean width reached 3.14, but only 9.74% of retained rows could be cut. At most 0.968 ms projected savings on ×4 even with free tickets and remapping.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md">Literal intervals</a></td>
+</tr>
+<tr>
+<td>Omit entire ramp queues</td>
+<td><strong>Stopped</strong></td>
+<td>W4 tracks endpoints during split MTF and reconstructs a certified queue from the first rank and a constant stride.</td>
+<td>Only 609 of 14,386,594 records qualify, covering 2,235 retained rows. Endpoint tracking dominates.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs">Handoff screen</a></td>
+</tr>
+<tr>
+<td>Resolve epochs at seal</td>
+<td><strong>Stopped</strong></td>
+<td>W1 issues 842,369 tickets in three width classes with the high field ready. Count both ticket production and wiring.</td>
+<td>Local paired kernel ratios were 0.8941 and 0.8193 with exact labels on 233 blocks. Held worker ratios were 0.9677 and 0.9944. On the i9 at ten threads, Wikidata ×4 measured 98.310 → 98.539 ms default and 98.900 → 98.804 ms aligned. Paired ratios 1.00293 and 1.00001. STOP at the registered transfer gate.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c18--width-queues-on-the-i9">Width queues</a></td>
 </tr>
 </tbody>
 </table>
@@ -5610,23 +5670,23 @@ S^{\mathrm{flip}} := (\text{top} &amp;= S.\text{bot},\;\; \text{bot} = S.\text{t
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/bench.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/blog.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/announce.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ae26fbe405be"></script>
       
-        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/health.js?v=ae26fbe405be"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
+        <script src="../../assets/javascripts/katex.js?v=ae26fbe405be"></script>
       
     
   </body>

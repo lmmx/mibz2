@@ -2,7 +2,7 @@
 
 # Proving what unsafe Rust takes on trust
 
-A machine-checked proof that every unchecked access stays in bounds is the licence a fast Rust kernel needs, and agents now make writing one affordable.
+A machine-checked chain in Lean from mibz2's unsafe loop to BWT inversion: the code stays in bounds and computes exactly what the mathematics says.
 
 19 December 2026 · 18 min read · [Research result](<#8-from-unsafe-rust-to-bwt-inversion>)
 
