@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1096" viewBox="0 0 1080 1096" role="img" aria-labelledby="title desc">
+<title id="title">Modeled full-decode savings for 29 producer and consumer pairs</title>
+<desc id="desc">Each row joins free replacement savings to the paid estimate. Width queues lead at 0.771 ms. No paid default estimate reaches one percent. Full data and reasons follow in the journal.</desc>
+<rect width="1080" height="1096" fill="#ffffff"/>
+<g font-family="DejaVu Sans, Arial, sans-serif" fill="#162d43">
+<text x="22" y="38" font-size="27" fill="#162d43" text-anchor="start" font-weight="700">Full-decode savings before and after costs</text>
+<text x="22" y="66" font-size="16" fill="#475e72" text-anchor="start" font-weight="400">Wikidata ×4   /   10 threads   /   default build   /   split worker control 98.614 ms   /   estimates in ms</text>
+<circle cx="30.00" cy="99" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<text x="45" y="104" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Free replacement</text>
+<circle cx="227.00" cy="99" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="241" y="104" font-size="15" fill="#006c66" text-anchor="start" font-weight="400">Paid gain</text>
+<circle cx="354.00" cy="99" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="368" y="104" font-size="15" fill="#ad412a" text-anchor="start" font-weight="400">Paid loss</text>
+<line x1="481.00" x2="481.00" y1="89" y2="108" stroke="#5c549e" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="494" y="104" font-size="15" fill="#5c549e" text-anchor="start" font-weight="400">1% threshold  0.986 ms</text>
+<text x="1056" y="104" font-size="15" fill="#475e72" text-anchor="end" font-weight="700">More saved →</text>
+<rect x="15" y="149" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="209" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="269" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="329" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="389" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="449" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="509" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="569" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="629" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="689" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="749" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="809" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="869" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="929" width="1050" height="30" fill="#f2f6f8"/>
+<rect x="15" y="989" width="1050" height="30" fill="#f2f6f8"/>
+<text x="22" y="138" font-size="13" fill="#475e72" text-anchor="start" font-weight="700">ID</text>
+<text x="65" y="138" font-size="13" fill="#475e72" text-anchor="start" font-weight="700">Pairing</text>
+<text x="975" y="138" font-size="13" fill="#475e72" text-anchor="end" font-weight="700">Free</text>
+<text x="1056" y="138" font-size="13" fill="#475e72" text-anchor="end" font-weight="700">Paid</text>
+<line x1="312.00" x2="312.00" y1="146" y2="1018" stroke="#dbe4ea" stroke-width="1"/>
+<text x="312" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">−6</text>
+<line x1="426.00" x2="426.00" y1="146" y2="1018" stroke="#dbe4ea" stroke-width="1"/>
+<text x="426" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">−3</text>
+<line x1="540.00" x2="540.00" y1="146" y2="1018" stroke="#8297a8" stroke-width="1.5"/>
+<text x="540" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">0</text>
+<line x1="654.00" x2="654.00" y1="146" y2="1018" stroke="#dbe4ea" stroke-width="1"/>
+<text x="654" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">3</text>
+<line x1="768.00" x2="768.00" y1="146" y2="1018" stroke="#dbe4ea" stroke-width="1"/>
+<text x="768" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">6</text>
+<line x1="882.00" x2="882.00" y1="146" y2="1018" stroke="#dbe4ea" stroke-width="1"/>
+<text x="882" y="138" font-size="13" fill="#475e72" text-anchor="middle" font-weight="700">9</text>
+<line x1="577.47" x2="577.47" y1="146" y2="1018" stroke="#5c549e" stroke-width="1.75" stroke-dasharray="5 4"/>
+<text x="22" y="169" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">W1</text>
+<text x="65" y="169" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Width queues</text>
+<line x1="569.30" x2="624.58" y1="164" y2="164" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="624.58" cy="164" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="569.30" cy="164" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="169" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">2.226</text>
+<text x="1056" y="169" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.771</text>
+<text x="22" y="199" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">R1</text>
+<text x="65" y="199" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Clean interiors</text>
+<line x1="566.48" x2="699.44" y1="194" y2="194" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="699.44" cy="194" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="566.48" cy="194" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="199" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">4.196</text>
+<text x="1056" y="199" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.697</text>
+<text x="22" y="229" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">I1</text>
+<text x="65" y="229" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Tagged bottom</text>
+<line x1="563.24" x2="584.86" y1="224" y2="224" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="584.86" cy="224" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="563.24" cy="224" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="229" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">1.180</text>
+<text x="1056" y="229" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.612</text>
+<text x="22" y="259" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">R2</text>
+<text x="65" y="259" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">CRC prefix</text>
+<line x1="557.46" x2="557.76" y1="254" y2="254" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="557.76" cy="254" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="557.46" cy="254" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="259" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.467</text>
+<text x="1056" y="259" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.460</text>
+<text x="22" y="289" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">W2</text>
+<text x="65" y="289" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Bottom-ordered stores</text>
+<line x1="555.58" x2="624.58" y1="284" y2="284" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="624.58" cy="284" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="555.58" cy="284" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="289" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">2.226</text>
+<text x="1056" y="289" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.410</text>
+<text x="22" y="319" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">S2</text>
+<text x="65" y="319" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Guarded rounding</text>
+<line x1="540.67" x2="617.80" y1="314" y2="314" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="617.80" cy="314" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="540.67" cy="314" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="319" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">2.047</text>
+<text x="1056" y="319" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.018</text>
+<text x="22" y="349" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">R4</text>
+<text x="65" y="349" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Table tail carry</text>
+<line x1="540.65" x2="542.50" y1="344" y2="344" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="542.50" cy="344" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="540.65" cy="344" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="349" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.066</text>
+<text x="1056" y="349" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.017</text>
+<text x="22" y="379" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">R3</text>
+<text x="65" y="379" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Deferred reduction</text>
+<line x1="540.24" x2="541.03" y1="374" y2="374" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="541.03" cy="374" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="540.24" cy="374" r="4" fill="#006c66" stroke="#006c66" stroke-width="1.5"/>
+<text x="975" y="379" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.027</text>
+<text x="1056" y="379" font-size="15" fill="#006c66" text-anchor="end" font-weight="700">0.006</text>
+<text x="22" y="409" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">H4</text>
+<text x="65" y="409" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Last root reuse</text>
+<line x1="540.00" x2="540.00" y1="404" y2="404" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="540.00" cy="404" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="540.00" cy="404" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="409" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.000</text>
+<text x="1056" y="409" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.0001</text>
+<text x="22" y="439" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">V5</text>
+<text x="65" y="439" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Singleton windows</text>
+<line x1="538.89" x2="541.29" y1="434" y2="434" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="541.29" cy="434" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="538.89" cy="434" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="439" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.034</text>
+<text x="1056" y="439" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.029</text>
+<text x="22" y="469" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">V3</text>
+<text x="65" y="469" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Unit translation</text>
+<line x1="538.66" x2="540.00" y1="464" y2="464" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="540.00" cy="464" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="538.66" cy="464" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="469" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">&lt;0.001</text>
+<text x="1056" y="469" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.035</text>
+<text x="22" y="499" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">I4</text>
+<text x="65" y="499" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Biased splice tape</text>
+<line x1="538.55" x2="549.91" y1="494" y2="494" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="549.91" cy="494" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="538.55" cy="494" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="499" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.261</text>
+<text x="1056" y="499" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.038</text>
+<text x="22" y="529" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">I2</text>
+<text x="65" y="529" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Shared left extent</text>
+<line x1="536.23" x2="544.60" y1="524" y2="524" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="544.60" cy="524" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="536.23" cy="524" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="529" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.121</text>
+<text x="1056" y="529" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.099</text>
+<text x="22" y="559" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">M2</text>
+<text x="65" y="559" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Four swaps</text>
+<line x1="532.01" x2="545.45" y1="554" y2="554" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="545.45" cy="554" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="532.01" cy="554" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="559" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.143</text>
+<text x="1056" y="559" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.210</text>
+<text x="22" y="589" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">P4</text>
+<text x="65" y="589" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Thick checkpoints</text>
+<line x1="530.56" x2="542.75" y1="584" y2="584" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="542.75" cy="584" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="530.56" cy="584" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="589" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.072</text>
+<text x="1056" y="589" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.248</text>
+<text x="22" y="619" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">H3</text>
+<text x="65" y="619" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Signed literals</text>
+<line x1="529.02" x2="545.04" y1="614" y2="614" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="545.04" cy="614" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="529.02" cy="614" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="619" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.133</text>
+<text x="1056" y="619" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.289</text>
+<text x="22" y="649" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">M1</text>
+<text x="65" y="649" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Thin bitmap interior</text>
+<line x1="526.58" x2="566.59" y1="644" y2="644" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="566.59" cy="644" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="526.58" cy="644" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="649" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.700</text>
+<text x="1056" y="649" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.353</text>
+<text x="22" y="679" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">V4</text>
+<text x="65" y="679" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">ASCII pairs</text>
+<line x1="519.97" x2="697.87" y1="674" y2="674" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="697.87" cy="674" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="519.97" cy="674" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="679" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">4.155</text>
+<text x="1056" y="679" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.527</text>
+<text x="22" y="709" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">V2</text>
+<text x="65" y="709" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Epoch colouring</text>
+<line x1="502.10" x2="540.00" y1="704" y2="704" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="540.00" cy="704" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="502.10" cy="704" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="709" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.000</text>
+<text x="1056" y="709" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−0.997</text>
+<text x="22" y="739" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">S1</text>
+<text x="65" y="739" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">LONG bit</text>
+<line x1="489.21" x2="567.65" y1="734" y2="734" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="567.65" cy="734" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="489.21" cy="734" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="739" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.728</text>
+<text x="1056" y="739" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.337</text>
+<text x="22" y="769" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">H2</text>
+<text x="65" y="769" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Certified near pair</text>
+<line x1="488.15" x2="666.45" y1="764" y2="764" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="666.45" cy="764" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="488.15" cy="764" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="769" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">3.328</text>
+<text x="1056" y="769" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.365</text>
+<text x="22" y="799" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">I3</text>
+<text x="65" y="799" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Double contact</text>
+<line x1="487.82" x2="685.52" y1="794" y2="794" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="685.52" cy="794" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="487.82" cy="794" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="799" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">3.830</text>
+<text x="1056" y="799" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.373</text>
+<text x="22" y="829" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">P2</text>
+<text x="65" y="829" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Singleton tape</text>
+<line x1="484.75" x2="689.07" y1="824" y2="824" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="689.07" cy="824" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="484.75" cy="824" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="829" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">3.923</text>
+<text x="1056" y="829" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.454</text>
+<text x="22" y="859" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">H1</text>
+<text x="65" y="859" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Crossover roots</text>
+<line x1="472.89" x2="552.75" y1="854" y2="854" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="552.75" cy="854" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="472.89" cy="854" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="859" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.336</text>
+<text x="1056" y="859" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.766</text>
+<text x="22" y="889" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">W4</text>
+<text x="65" y="889" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Implicit byte ramps</text>
+<line x1="469.48" x2="540.01" y1="884" y2="884" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="540.01" cy="884" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="469.48" cy="884" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="889" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">&lt;0.001</text>
+<text x="1056" y="889" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−1.856</text>
+<text x="22" y="919" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">P1</text>
+<text x="65" y="919" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Producer rank</text>
+<line x1="461.48" x2="617.94" y1="914" y2="914" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="617.94" cy="914" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="461.48" cy="914" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="919" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">2.051</text>
+<text x="1056" y="919" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−2.066</text>
+<text x="22" y="949" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">S3</text>
+<text x="65" y="949" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Page output bound</text>
+<line x1="445.41" x2="551.01" y1="944" y2="944" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="551.01" cy="944" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="445.41" cy="944" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="949" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">0.290</text>
+<text x="1056" y="949" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−2.489</text>
+<text x="22" y="979" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">V1</text>
+<text x="65" y="979" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Successor mailbox</text>
+<line x1="391.78" x2="878.48" y1="974" y2="974" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="878.48" cy="974" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="391.78" cy="974" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="979" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">8.907</text>
+<text x="1056" y="979" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−3.901</text>
+<text x="22" y="1009" font-size="15" fill="#162d43" text-anchor="start" font-weight="700">P3</text>
+<text x="65" y="1009" font-size="15" fill="#162d43" text-anchor="start" font-weight="400">Bucket carries</text>
+<line x1="319.16" x2="700.58" y1="1004" y2="1004" stroke="#859aab" stroke-width="2.5"/>
+<circle cx="700.58" cy="1004" r="6" fill="#ffffff" stroke="#475e72" stroke-width="1.5"/>
+<circle cx="319.16" cy="1004" r="4" fill="#ad412a" stroke="#ad412a" stroke-width="1.5"/>
+<text x="975" y="1009" font-size="15" fill="#475e72" text-anchor="end" font-weight="400">4.226</text>
+<text x="1056" y="1009" font-size="15" fill="#ad412a" text-anchor="end" font-weight="700">−5.812</text>
+<line x1="22.00" x2="1056.00" y1="1026" y2="1026" stroke="#b7c6d0" stroke-width="1"/>
+<text x="22" y="1053" font-size="15" fill="#475e72" text-anchor="start" font-weight="400">Each line includes eligibility adjustments and the cost of the replacement at both ends.</text>
+<text x="22" y="1077" font-size="15" fill="#475e72" text-anchor="start" font-weight="400">The screen used paper estimates. Only W1 and R1 reached decoder tests. Their observed verdicts are separate.</text>
+</g></svg>

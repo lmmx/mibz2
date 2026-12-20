@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--rank-gap-streams",
+  "investigation_budget_seconds": 1200,
+  "roles": {
+    "baseline": "6efb039ecb2ed8d5ecc57b51a078aac3f16a36de",
+    "candidate": "b607368cb83d9449b9428da01ed86b6e6b2c4481"
+  },
+  "question": "Does direct retained-rank construction transfer to Wikidata x4, par_fused at 10 threads on the i9-10900K, on top of #3780?",
+  "decision_rule": "Score the complete, matching grid only. STOP for a contract failure. KEEP for integration study only if median paired rank/base wall <= 0.99 and rank32/base32 wall < 1.00. Otherwise STOP. Report CPU time and peak RSS. No adoption.",
+  "note": "Use locked Rust 1.99.1 release. Both child binaries are compiled from the registered role pins with the same clock. One warm decode per child, full decode to endpoint sink with block and stream CRC checks, then an untimed reference digest. Repetition of the pinned level-9 input is outside the timer. Predictions conditional on #3780 with the #3772 stack already installed.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "forecast_pin": "55b48ede5fa32f5be0ef3c8730ac4007559ab5cb",
+  "prediction": {
+    "default": {
+      "stack_measured_ms": 101.13,
+      "split_conditional_ms": 95.79,
+      "planner_delta_wall_x4_ms": -3.5506173372635033,
+      "conditional_wall_x4_ms": 92.2393826627365,
+      "wall_ratio": 0.9629333193729669,
+      "conditional_gb_s": 9.093738051857803
+    },
+    "jcc32": {
+      "stack_measured_ms": 102.13,
+      "split_conditional_ms": 96.79,
+      "planner_delta_wall_x4_ms": -3.025632541282249,
+      "conditional_wall_x4_ms": 93.76436745871776,
+      "wall_ratio": 0.968740236168176,
+      "conditional_gb_s": 8.945837387206863
+    }
+  },
+  "sources": {
+    "research/retained-rank-transfer/clock.rs": "9b8b7d4755f157be198f029e0732e7dc3f91b4e3d7156fe1644c05088796a962",
+    "research/retained-rank-transfer/reference.rs": "55adda3ae98e9c1155d79670f391e812ca63948d0ee25c175b1d0210393e1b23",
+    "research/retained-rank-transfer/score.py": "dae6cd179ad822357e22f9e4fa5c7cf8b0234da7add0001754c5c17bd3864613"
+  },
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 850,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/retained-rank-transfer/child.sh",
+      "rank@research/retained-rank-transfer/child.sh",
+      "base32@research/retained-rank-transfer/child.sh",
+      "rank32@research/retained-rank-transfer/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/retained-rank-transfer/child.sh": "df8d6099851834f844a4035b4694c68be666e3f0232504f650c486f21bc71aac"
+    }
+  }
+}

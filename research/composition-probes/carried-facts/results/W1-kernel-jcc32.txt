@@ -1,0 +1,1 @@
+431/431 both arms match 209700196 bytes and stored CRCs, 233/233 exact structures, 0 retries, ["small", "medium", "large"] and peak ticket capacity in bytes [206749, 113219, 522401, 196608]
