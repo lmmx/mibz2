@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-retained-rank-stack-i9/20261220T181937Z-90c711f875f1",
+ "bundle": "retained-rank-stack-i9/run-20261220T181942Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "0e37ef95351b32c1a1d02ef678f43a86c474f95c",
+ "head": "",
+ "outcome": "HOLD",
+ "repo": "lmmx/mibz2",
+ "run": "retained-rank-stack-i9/run-20261220T181942Z",
+ "schema": 1,
+ "sha256": "5c729733a0a644e6ccb0d1053bb9b433672eda8bc590a5d19ff0571007fee31e",
+ "size": 16979
+}
