@@ -279,11 +279,39 @@ fn main() {
     )
 
 
+def ablate(src):
+    """Measure incremental training costs on the R1 code with the same clocks."""
+    panel = src / "panel.rs"
+    text = panel.read_text()
+    j = text.index("    let mut arms = [Arm::default()")
+    panel.write_text(
+        text[:j]
+        + "    assert!(kernel); train(blocks,reference,k);\n}\n"
+        + (HERE / "ablate.rs").read_text().split("\n", 1)[1]
+    )
+    key = "if active() {"
+    edit(
+        src / "interior.rs",
+        key,
+        "if active() && crate::panel::level()>=2 {",
+        start="pub(crate) fn visit(",
+        stop="pub(crate) fn committed",
+    )
+    edit(
+        src / "interior.rs", "pub(crate) fn report()", "#[allow(dead_code)] pub(crate) fn report()"
+    )
+    key = "let calc = if crate::interior::active()"
+    edit(src / "crc.rs", key, key + " && crate::panel::level()>=3")
+
+
 def run(work, key, mode, cpu, build_only):
     """Compile both layouts, then measure each with a serial, pinned harness."""
     work = work.resolve()
     cwd = work / key / mode
-    prepare(cwd, key, mode == "kernel")
+    prepare(cwd, key, mode != "worker")
+    if mode == "ablate":
+        assert key == "R1"
+        ablate(cwd / "src")
     assert subprocess.check_output(["rustc", "-V"], cwd=cwd, text=True).startswith("rustc 1.99.1 ")
     for build, flags in FLAGS.items():
         env = dict(os.environ, RUSTFLAGS=" ".join(flags), CARGO_TARGET_DIR=str(cwd / build))
@@ -319,7 +347,7 @@ def run(work, key, mode, cpu, build_only):
         )
         print(res.stderr.decode(), flush=True)
         res.check_returncode()
-        assert len(res.stdout.splitlines()) == 91
+        assert len(res.stdout.splitlines()) == (33 if mode == "ablate" else 91)
         prefix = OUT / f"{key}-{mode}-{build}"
         prefix.with_suffix(".tsv").write_bytes(res.stdout)
         prefix.with_suffix(".txt").write_bytes(res.stderr)
@@ -329,7 +357,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("work", type=Path)
     p.add_argument("key", choices=["W1", "R1"])
-    p.add_argument("mode", choices=["kernel", "worker"])
+    p.add_argument("mode", choices=["kernel", "worker", "ablate"])
     p.add_argument("--cpu", type=int, required=True)
     p.add_argument("--build-only", action="store_true")
     a = p.parse_args()

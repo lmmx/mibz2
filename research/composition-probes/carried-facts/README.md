@@ -152,3 +152,12 @@ the published analysis without reacquiring timings. The arithmetic
 for the W1 forecast miss follows the combined median pair in each
 build. It apportions the forecast charge for epoch and classification
 to sealing, with all other charges assigned to wiring.
+
+For R1 substitute `R1` for `W1`, skip `decompose.py`, then run
+`build.py "$work" R1 ablate --cpu 2` and `costs.py` in the same way.
+R1 uses assignment, sealing, spelling and settlement as the combined
+kernel. The extra four-way training panel first runs control, then
+enables the dictionary, the markers and the conditional filter in
+turn. It compares the affected clock to that of the preceding arm.
+It has no influence on selection. The scalar tail, guard, early
+exits, CRC reductions, allocation and recycling remain in the decoder.

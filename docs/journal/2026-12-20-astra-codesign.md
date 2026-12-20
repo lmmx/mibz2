@@ -712,3 +712,43 @@ balanced, reversed four-way rotations (eight rounds), same exactness
 and scope as the kernel. The forecast assumed a bulk scan, a cheap
 store and an almost free decision per vector. Test where this breaks.
 No new design or further selection on the held-out data.
+
+#### R1 worker and training breakdown
+
+Both full-worker builds passed all exactness checks again.
+
+| Build | Held worker | Held wins | Held AB / BA | All workers | All wins | All sum |
+|---|---:|---:|---:|---:|---:|---:|
+| Default | 1.05126 | 3/15 | 1.05207 / 1.04108 | 1.05654 | 2/15 | 1.04700 |
+| JCC32 | 1.06388 | 3/15 | 1.06931 / 1.06311 | 1.06294 | 3/15 | 1.05354 |
+
+**STOP R1.** The [training attribution](../../research/composition-probes/carried-facts/results/R1-ablate.tsv)
+was fixed at `2b8ded33`. Incremental paired medians in ms on the first
+117 blocks, measuring the producer for the first row and the consumer
+for the other two. Each comparison changes one operation in the same
+four-arm binary.
+
+| Operation added | Units | Default | JCC32 | Losses in 8 rounds |
+|---|---:|---:|---:|---:|
+| Dictionary scan | 4,932,671 B | +1.681 | +0.957 | 5 / 6 |
+| Visit and mark | 835,689 visits | +13.738 | +7.049 | 8 / 8 |
+| Consult marks and skip interior comparisons | 105,298,785 commit bytes | +4.577 | +3.563 | 5 / 5 |
+
+The isolated dense-store price poorly models constructing sparse
+markers at real LONG exits. This implementation touches thread-local
+state, tests length, reads the word flag, computes two rounded offsets
+and extends and fills a byte mask. Those operations together cost
+16.44 / 8.43 local ns per visit against the budget of about **1.36**
+i9 ns per visit after the paper dictionary charge, even allowing the
+consumer to select between loops for free. These machines differ.
+The same-host ablation identifies the marker cost in both builds.
+The branch inside the CRC loop itself saved no median time even with
+the grants already paid for. A more careful treatment of alignment
+would not have saved this design. Do not charge the medians of three
+noisy differences as though they were an additive estimate.
+
+Independent safety review also found a scope problem outside these
+zero-retry measurements. A fallback to ordinary flat induction could
+activate the marker state without entering the split-only guard. That
+could leave active marks for a later decode. Keep the original data
+and the STOP. Isolate and check the refusal path before archiving.
