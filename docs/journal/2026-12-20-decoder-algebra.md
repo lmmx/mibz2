@@ -18,3 +18,26 @@ or physical runs under this investigation.
 Read atlas work at 41c34c32e, mathematical sourcing at 2bcd463b3 and the
 available big-leap journal (19 December, 5a96151f0). Avoid their kernels.
 Import landed Observability laws without duplicating the quotient proofs.
+
+## Setup
+
+Cache get decompressed 9,211 files. The baseline lake build completed 1,869
+jobs with no proof holes. The newly landed #3811 supplies fallback pricing.
+Keep Lean files under the acquired path and check them in the existing Lake
+environment. No changes to shared library roots.
+
+## 1. Specification
+
+Decoder.lean checks with warnings fatal. The common input is a block of
+Huffman symbols through EOB with its alphabet, length limit, primary and
+expected CRC. MTF/RLE2 produces runs. Pass 1 uses WordIET.ofColumn, induction
+uses elimToWidth, links use flip.eval and the finite chase uses readoutTourLength.
+The initial suffix and final take matter. The proof composes the existing
+representation, start-row, tour-length, walk and BWT theorems. A missed orbit
+takes the plain walk. Both routes feed the same streaming RLE1 and CRC-32/BZIP2
+sink, including an unfinished-count error. decode_eq includes errors.
+
+Scope is one non-randomized block with a valid header and alphabet. This is
+a specification of inverse semantics, not a verification of Rust, the router,
+header parsing or buffer bounds. Prefix elimination and production thin-row
+selection have different step counts. Keep measured production counts separate.
