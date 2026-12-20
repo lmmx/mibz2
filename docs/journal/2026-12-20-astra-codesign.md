@@ -278,3 +278,33 @@ predecessor and its successor. Cut where either byte changes. Require
 a minimum width even after conflicts with other intervals. A single
 cursor pair then serves the entire group. No oracle bits enter the
 producer. The first test is how much mass survives those cuts.
+
+### B eligibility, count audit and maximum saving
+
+[Lean](../../research/lean-bwt/LeanBwt/RankGapIntervals.lean) proves
+that any subset of eligible H with predecessors outside H is a valid
+two-step elimination. Neither cut changes the mark. Rust matched the
+stable-sort specification on 13,257 columns, seven thresholds and 13
+fields each. The completed library audit found 1,217 declarations and
+no `sorryAx`. The 233-block [census](../../research/composition-probes/rank-gap-streams/intervals/results/counts.tsv)
+finds 19,213,501 eligible vertices in 11,695,036 groups. Eligibility by
+itself buys only 1.64 rows per group. The next cut is decisive.
+
+| Minimum width | H rows | B1 whole rows | B2 after splitting | B2 mean | B2 free ×4 ms saved |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 9,984,301 | 2,429,608 | 2,586,996 | 3.14 | 1.480 |
+| 3 | 7,509,369 | 1,624,219 | 1,708,007 | 5.36 | 0.980 |
+| 4 | 6,501,717 | 1,389,771 | 1,446,608 | 6.86 | 0.830 |
+| 6 | 4,909,478 | 1,168,074 | 1,187,939 | 9.20 | 0.679 |
+| 8 | 3,942,501 | 969,888 | 975,302 | 10.78 | 0.558 |
+| 12 | 1,619,675 | 549,862 | 550,212 | 13.59 | 0.316 |
+| 16 | 252,864 | 115,504 | 115,504 | 16.00 | 0.066 |
+
+[Whole-span price](../../research/composition-probes/rank-gap-streams/intervals/results/ceiling.json)
+uses the original #3772 wiring and chase factors. Leave spelling and
+all earlier stages unchanged. With no new costs, B1 and B2 have
+1.391 and 1.480 ms available at width two. They remove 9.15% and 9.74%
+of retained rows. At larger minimum widths stop on insufficient mass.
+The historical W3 budget also shrinks to about **0.688 ns per removed
+row** at half the projected CPU benefit on this faster stack. Keeping
+at least 1 ms of the benefit is tighter still.

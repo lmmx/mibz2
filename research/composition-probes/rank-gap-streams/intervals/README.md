@@ -61,3 +61,29 @@ H alone bounds the removable mass before the conflict test.
   order and any miss over two points. Two hours of local exploration,
   no workstation spend under this protocol. A physical comparison needs
   its own frozen registration and review.
+
+### Scatter screen for the surviving k = 2 cuts
+
+Use a generous interface. A training descriptor is just the destination
+index and a combined width/code word. The source ranks already form
+one packed stream in v order. Pair IDs, relocated ranks, masks and
+ordinary wiring repair all cost zero in this screen. None would be free
+in an actual decoder. Time two new write kernels against a calibration
+of the actual `wire_fwd_flatq_u16_avx2` call on the same training blocks.
+The first writes exactly w words. The second writes 16 on every call,
+with 16 spare words per byte bucket. Within each bucket, LF destinations
+increase. Later groups repair earlier overstores at selected rows.
+Ordinary wiring must subsequently fill surviving unselected slots.
+The width-16 arm gives guards free space in the cache model.
+
+Time 11 alternating pairs of exact-width and padded writes after warmup
+per build and cut. Measure eleven wire calibrations per build against
+Rust 1.99.1 A1, normalise through the #3772 0.65 wiring price, and
+scale by the number of groups. Use the lower estimated charge as an
+optimistic gate for each form. Charge the #3772 0.80 chase price, cancel
+all implicit pass-1 and spell/settle relief, and retain wiring's normal
+m and band terms. Check every written target against direct contraction.
+Before the all-233 scatter, freeze the per-group projections for all four
+combinations per build. Time the same 11-pair test on all and held-out
+blocks for the transfer check. The 1.94 and 2.22 ns historical W3 rates
+are comparators only. A failure with free selection stops this form.
