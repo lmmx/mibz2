@@ -20,6 +20,8 @@
     allow(dead_code)
 )]
 
+mod retained;
+
 use super::{seq_is_injective, Runs, CAP, STEPS};
 use crate::open::{OpenCells, LIMIT};
 use crate::{ErrorKind, Kernels};
@@ -31,20 +33,24 @@ const MAX_STRIPS: usize = 900_000 / (LIMIT as usize + 1) + 4;
 /// Packed raw thick strip captured directly inside the MTF hot loop.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct RawStrip {
-    from: u32,
-    thin_before: u32,
-    wb: u32,
+pub(crate) struct RawStrip {
+    pub(crate) from: u32,
+    pub(crate) thin_before: u32,
+    pub(crate) wb: u32,
 }
 
 /// Co-designed MTF -> Pass 1 handoff state kept inside `Runs` (reused across blocks).
 pub(crate) struct SplitRuns {
+    /// If true, raw_strips has the primary correction in place. The
+    /// absolute strip array and thick_rows are unavailable on this route.
+    pub(crate) use_rank: bool,
     /// Thin maximal runs (`1 <= w <= 16`) in `L`-order, encoded `(byte << 8) | w`.
     /// When `orig_ptr` fell inside a thick strip, its singleton `(byte << 8) | 1` is already
     /// inserted at its exact `L`-order position.
     pub(crate) thin_runs: Vec<u16>,
-    /// Scratch buffer of raw thick strips captured in the MTF hot loop.
-    raw_strips: Vec<RawStrip>,
+    /// Captured in the MTF hot loop. In retained coordinates it also
+    /// supplies the final strips to the constructor and the retry path.
+    pub(crate) raw_strips: Vec<RawStrip>,
     /// Finalized thick strips in exact `open::Strip` 3-word layout `[from, to_rel, (w << 8) | c]`,
     /// where `to_rel = thin_before_true + thick_rows_before_in_byte` (add `first[c]` in induction).
     pub(crate) strips: Vec<u32>,
@@ -54,7 +60,7 @@ pub(crate) struct SplitRuns {
     pub(crate) thick_rows: [u32; 256],
     /// Exact thick strip count per byte (after splitting `orig_ptr` if applicable).
     pub(crate) thick: [u32; 256],
-    /// Number of finalized thick strips (`strips.len() == 3 * ns`).
+    /// Number of finalized thick strips, in either representation.
     pub(crate) ns: usize,
     /// Total retained thin rows `m = sum(thin_cnt)`.
     pub(crate) m: u32,
@@ -71,6 +77,7 @@ pub(crate) struct SplitRuns {
 impl Default for SplitRuns {
     fn default() -> Self {
         Self {
+            use_rank: false,
             thin_runs: Vec::new(),
             raw_strips: Vec::new(),
             strips: Vec::new(),
@@ -95,12 +102,20 @@ impl SplitRuns {
     #[inline(never)]
     pub(crate) fn materialize_cap127(&self, out_runs: &mut Vec<u16>, counts: &mut [u32; 256]) {
         out_runs.clear();
-        for ((dst, &thin), &thick) in counts
-            .iter_mut()
-            .zip(self.thin_cnt.iter())
-            .zip(self.thick_rows.iter())
-        {
-            *dst = thin + thick;
+
+        if self.use_rank {
+            *counts = self.thin_cnt;
+            for r in &self.raw_strips {
+                counts[(r.wb & 255) as usize] += r.wb >> 8;
+            }
+        } else {
+            for ((dst, &thin), &thick) in counts
+                .iter_mut()
+                .zip(self.thin_cnt.iter())
+                .zip(self.thick_rows.iter())
+            {
+                *dst = thin + thick;
+            }
         }
         // Merge `thin_runs` (cumulative positions tracked by `pos`) with `strips` sorted by `from`,
         // coalescing adjacent same-byte runs (which arise when `orig_ptr` split a thick strip into
@@ -118,8 +133,18 @@ impl SplitRuns {
             }
         };
         while ti < self.thin_runs.len() || si < self.ns {
-            let (c, w) = if si < self.ns && pos == self.strips[3 * si] {
-                let wb = self.strips[3 * si + 2];
+            let (c, w) = if si < self.ns
+                && pos
+                    == (if self.use_rank {
+                        self.raw_strips[si].from
+                    } else {
+                        self.strips[3 * si]
+                    }) {
+                let wb = if self.use_rank {
+                    self.raw_strips[si].wb
+                } else {
+                    self.strips[3 * si + 2]
+                };
                 si += 1;
                 ((wb & 0xFF) as u16, wb >> 8)
             } else {
@@ -427,7 +452,12 @@ unsafe fn front_split16_avx2(
     sr.thin_runs.set_len(n_thin_recs);
     sr.raw_strips.set_len(n_raw_strips);
 
-    // ---- Post-loop O(strips) finalisation (~3,240 strips/block) ----
+    // All pointer writes are complete. Only safe Vec access after set_len.
+    sr.use_rank = cfg!(feature = "retained-ranks");
+    if sr.use_rank {
+        return retained::finish_rank(sr, thin_cnt, n, b.orig_ptr);
+    }
+    // ---- Absolute-coordinate finalisation O(strips) (~3,240 strips/block) ----
     // Computes `thick_rows[256]`, `thick[256]`, `records_equiv`, exact `strips` in WordIET
     // `[from, to_rel, (w << 8) | c]` layout, exact `mark`, and splits `orig_ptr` if inside a strip.
     let p = b.orig_ptr;

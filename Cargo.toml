@@ -228,6 +228,10 @@ worker-kernel-stack = [
   "spell-inline-long",
   "wire-branchless",
 ]
+# Research: direct retained-rank construction from the split MTF producer
+# (claim retained-rank-breadth, source b607368c ported onto post-#3772/#3778/#3801 master).
+# Off by default.
+retained-ranks = ["split-flatq"]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source
