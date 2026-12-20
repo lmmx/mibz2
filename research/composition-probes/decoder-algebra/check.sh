@@ -10,7 +10,7 @@ export LEAN_PATH="$tmp:$(lake env printenv LEAN_PATH)"
 
 # Prefer the local proof library. Before the sibling PR lands, import its
 # exact tree into a temporary module root, without changing the checkout.
-pin=311fc159ba95b5a3639de98bd0ca64917fc31672
+pin=998e47f1e3842c5e3c43060e8ab4f9e17e8f0466
 obs=LeanBwt/Observability
 if [[ ! -d $obs ]]; then
   if ! git cat-file -e "$pin^{commit}" 2>/dev/null; then
@@ -23,7 +23,7 @@ if [[ ! -d $obs ]]; then
     lean -DwarningAsError=true -R "$tmp" -o "$tmp/$obs/$f.olean" "$tmp/$obs/$f.lean" >&2
   done
 fi
-for f in Decoder Laws GraphView Program Stream Audit Refinements; do
+for f in Decoder Laws TapeAudit GraphView Program Stream Audit Refinements; do
   lean -DwarningAsError=true -R "$here" -o "$tmp/$f.olean" "$here/$f.lean" >&2
 done
 lean -DwarningAsError=true --run "$here/Export.lean" "$@" > "$tmp/export"

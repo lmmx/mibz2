@@ -1,3 +1,4 @@
+import TapeAudit
 import Refinements
 
 open Decoder
@@ -95,6 +96,9 @@ def closure := grow (grow (grow (grow [(.capped, .buffered)])))
 theorem exhaustive (d : Producer) (c : Consumer) : (d,c) ∈ closure := by
   cases d <;> cases c <;> decide
 
+#print axioms Decoder.TapeAudit.trace_bound
+#print axioms Decoder.TapeAudit.overwritten_live
+#print axioms Decoder.TapeAudit.map_not_observable
 #print axioms Decoder.renumber
 #print axioms Decoder.packet_charge
 #print axioms Decoder.domain_fold

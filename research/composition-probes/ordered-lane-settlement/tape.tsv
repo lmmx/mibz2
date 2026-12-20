@@ -1,0 +1,19 @@
+blocks_with_short_split	0
+metric	forward_empty	survey
+both	274507	0
+consumed_only	21812236	24696172
+final_nodes	816102	816102
+init_nodes	1802974	1802974
+m	26567581	26567581
+next_step	95125	98535
+put_bytes	32908218	35940635
+puts	1647746	2221584
+read_bytes	31766558	34745087
+seal_atoms	83946	0
+seal_bytes	11244463	11244463
+seal_only	10821475	11244463
+self_close	0	0
+single_use	18665141	21180964
+steps	2668970	2668970
+strips	755021	755021
+unused	0	0

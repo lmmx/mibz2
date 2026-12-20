@@ -225,3 +225,48 @@ neither the credited traffic nor the join a second time. Include the
 planner's overlap on a multi-stage saving. Input x1 compressed SHA256
 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915.
 Use no externally stored graph, cut order or action data.
+
+### 7. B4 independent review
+
+Reviewed LeanBwt/Observability/InductionWiring.lean at
+998e47f1e3842c5e3c43060e8ab4f9e17e8f0466, same six-module proof
+tree. Imported its one-step bound into TapeAudit.trace_bound and
+telescoped it over elimToWidth. SameFuncView is sound for a well-formed
+exchange, common in-range start and offset. The direct observer in
+funcView_isCoarsest already returns every queried successor and word.
+It cannot establish minimality for readout alone. TapeAudit.map_not_observable
+proves identity and swap with equal constant words give the same text
+for all starts, offsets and lengths. Band coalescing preserves the
+mapping relation. A packed writer still owes complete coverage.
+dead_tape_strict_gap_witness proves arithmetic on 2 + 3. The additional
+overwritten_live checks a real equal/equal trace. Losing the intermediate
+[2,1] changes text even though only [2,1,0] reaches wiring.
+
+Independent birth-ID replay (ordered-lane-settlement/audit.rs, tape.tsv,
+Wikidata x1) matched every Open block on m, strips, initial and final
+nodes, steps, self-close, put count and bytes against block-costs.tsv.
+All 233 block outputs checked by ordinary Psi walk, RLE1 and header CRC.
+All widths within A1's no-spiral certificate, no self-closes. Survey
+drops short fragments around the primary, A1 keeps them thick. Zero
+blocks differ here. The survey writes even when one operand is empty.
+
+| logical bytes | survey | A1 forwarding |
+| --- | ---: | ---: |
+| put | 35,940,635 | 32,908,218 |
+| consumed before seal only | 24,696,172 | 21,812,236 |
+| both consumed and sealed | 0 | 274,507 |
+| sealed only | 11,244,463 | 10,821,475 |
+| neither | 0 | 0 |
+
+The 68.71% is real in that survey. On A1, 66.28% of put bytes disappear
+at seal. The 11,244,463 B of active words also include initial atoms
+and repeated references. Every disappearing put feeds a later put.
+No dead-store deletion is justified in the current loop. Forwarding
+empty operands already avoids 573,838 writes. Single-use, unsealed
+puts account for 18,665,141 B, only 95,125 consumed on the very next
+step. A different online representation might fuse selected producers
+with their uses, with a proof of last use and storage for pending
+payloads. Deferring via concatenation nodes requires walking the nodes
+to spell. No general lower bound on all representations. No credit
+against the 237.13 ms x4 CPU span. These are logical bytes, excluding
+wide inline overstores, escape headers, node and wiring work.
