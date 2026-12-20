@@ -1,0 +1,15 @@
+{
+  "sym_open_and_takes_runs": {"wikidata_ns_per_block": 168.45, "text_ns_per_block": 227.27, "runs_ns_per_block": 290.74, "pattern_ns_per_block": 52.40, "records_ns_per_block": 978.07, "random_ns_per_block": 1035.25},
+  "sym_open_hmin_4096": {"wikidata_ns_per_block": 169.93, "text_ns_per_block": 228.64, "runs_ns_per_block": 291.18, "pattern_ns_per_block": 52.85, "records_ns_per_block": 967.97, "random_ns_per_block": 1065.39},
+  "sym_open_hmin_16384": {"wikidata_ns_per_block": 165.69, "text_ns_per_block": 227.88, "runs_ns_per_block": 381.08, "pattern_ns_per_block": 52.87, "records_ns_per_block": 950.97, "random_ns_per_block": 1034.10},
+  "takes_runs_and_rle2_w16_64": {"wikidata_ns_per_block": 4264.92, "text_ns_per_block": 7172.35, "runs_ns_per_block": 2742.95, "pattern_ns_per_block": 368.30, "records_ns_per_block": 981.89, "random_ns_per_block": 1030.98},
+  "takes_runs_and_rle2_w32_64": {"wikidata_ns_per_block": 7865.15, "text_ns_per_block": 15523.15, "runs_ns_per_block": 5357.77, "pattern_ns_per_block": 357.58, "records_ns_per_block": 962.15, "random_ns_per_block": 1058.71},
+  "takes_runs_and_rle2_w64_64": {"wikidata_ns_per_block": 17580.55, "text_ns_per_block": 31908.50, "runs_ns_per_block": 13806.99, "pattern_ns_per_block": 366.97, "records_ns_per_block": 957.69, "random_ns_per_block": 1066.23},
+  "takes_runs_and_rle2_hybrid_32_64": {"wikidata_ns_per_block": 8169.88, "text_ns_per_block": 15810.09, "runs_ns_per_block": 5298.86, "pattern_ns_per_block": 391.16, "records_ns_per_block": 973.38, "random_ns_per_block": 1091.59},
+  "rle2_w16_64": {"wikidata_ns_per_block": 4338.10, "text_ns_per_block": 6928.34, "runs_ns_per_block": 2399.30, "pattern_ns_per_block": 318.81, "records_ns_per_block": 1211.51, "random_ns_per_block": 1384.09},
+  "rle2_w32_64": {"wikidata_ns_per_block": 8439.52, "text_ns_per_block": 15352.61, "runs_ns_per_block": 4803.90, "pattern_ns_per_block": 339.93, "records_ns_per_block": 2639.87, "random_ns_per_block": 2836.32},
+  "rle2_w64_64": {"wikidata_ns_per_block": 16940.93, "text_ns_per_block": 31987.15, "runs_ns_per_block": 13266.04, "pattern_ns_per_block": 320.18, "records_ns_per_block": 5354.07, "random_ns_per_block": 5732.27},
+  "rle2_hybrid_32_64": {"wikidata_ns_per_block": 7989.38, "text_ns_per_block": 15337.69, "runs_ns_per_block": 4971.11, "pattern_ns_per_block": 320.73, "records_ns_per_block": 2660.07, "random_ns_per_block": 2848.46},
+  "rle2_exact": {"wikidata_ns_per_block": 296221.93, "text_ns_per_block": 2339620.17, "runs_ns_per_block": 72896.84, "pattern_ns_per_block": 337.05, "records_ns_per_block": 850559.84, "random_ns_per_block": 749928.41},
+  "rle2_exact_r_only": {"wikidata_ns_per_block": 296667.89, "text_ns_per_block": 2316874.14, "runs_ns_per_block": 72604.13, "pattern_ns_per_block": 311.42, "records_ns_per_block": 828248.33, "random_ns_per_block": 738430.81}
+}
