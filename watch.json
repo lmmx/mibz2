@@ -1,7 +1,7 @@
 {
- "at": "2026-12-20T07:14:42+00:00",
+ "at": "2026-12-20T07:21:02+00:00",
  "blocked": [],
- "default_head": "4ffc5196bb96120a73f4f613f4e058624262c1d2",
+ "default_head": "9aa155c92d81029aa821064f120282fc0bef1c41",
  "rows": [
   {
    "gate": "",
@@ -92,12 +92,6 @@
    "outcome": "done",
    "pin": "34437afd29b4fe785e1f1d16e3c95a9b0098ddad",
    "recipe": "bench-width-queue-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
-   "pin": "6efb039ecb2ed8d5ecc57b51a078aac3f16a36de",
-   "recipe": "bench-worker-stack-split-flatq-i9"
   }
  ],
  "version": 1
