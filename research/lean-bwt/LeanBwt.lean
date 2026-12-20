@@ -9,3 +9,4 @@ public import LeanBwt.Cost
 public import LeanBwt.WordIETMirror
 public import LeanBwt.AnnealBridge
 public import LeanBwt.TwoStepSelection
+public import LeanBwt.RankGaps

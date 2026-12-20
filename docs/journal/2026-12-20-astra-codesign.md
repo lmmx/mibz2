@@ -44,3 +44,48 @@ producer supplies the image prefix. This changes neither which rows
 survive nor which words travel the tour. The comparison charges everything
 from the end of the MTF loop through downstream consumption, including
 layout effects on elimination.
+
+### Room before implementing the new builder
+
+In the [planner calculation](../../research/composition-probes/rank-gap-streams/results/oracle.json),
+setting just the V6b construction price to zero saves 43.91 core-ms or
+4.57 ms wall (default). This deliberately leaves MTF finalisation and
+the image index charged. Even with that idealisation, the conditional
+95.79 ms would become 91.22 ms. To save 1 ms the new builder needs
+21.9% of that construction budget, or help from the passes it removes.
+The oracle earns a kernel. There is no claim of a new i9 measurement.
+
+### Count checkpoint
+
+[RankGaps.lean](../../research/lean-bwt/LeanBwt/RankGaps.lean) proves
+`order_eq` by cancelling the shared thick prefix and `arena_eq` for
+both labelled lists. The library built and the transitive audit now
+covers 1,165 declarations. [Rust](../../research/composition-probes/rank-gap-streams/census.rs)
+independently counts gaps by sorting **full** starts. All twelve fields
+matched on 13,017 small columns, including periodic columns, byte 255,
+both primary boundaries and the 127-byte record limit.
+
+The first comparison with the published table caught a units mistake in
+my assertion. `mtf_runs` there is `runs.records().len()` (16,320,934
+capped records), while the split front sees 15,141,602 maximal runs.
+After comparing the corresponding counts, every block agrees on n,
+records, retained rows, strips and nodes. No price uses the mismatched
+field.
+
+| Per copy, 233 blocks | Count |
+|---|---:|
+| Pre-split thick runs | 755,015 |
+| Primaries in thick runs | 7 |
+| Strips after splitting | 755,021 |
+| Domain gaps | 544,612 |
+| Image gaps | 503,341 |
+| Nodes excluding sentinels | 1,802,974 |
+| Thin records | 14,386,594 |
+| Retained rows | 26,567,581 |
+| Wide blocks or spirals | 0 |
+
+The proposed sort scatters 1,510,042 words into dead edge storage and
+reads them sequentially. That replaces writing a three-word final strip
+and then staging four more words, including a gather index. The list
+builder can write both bottom neighbours of a node when its successor
+arrives. The top list is two consecutive ranges linked at their ends.

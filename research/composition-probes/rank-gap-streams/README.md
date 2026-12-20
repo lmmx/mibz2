@@ -53,3 +53,24 @@ and arena creation. Removing only the image index has little room.
 Selective partial contraction, split-overlap endpoint selection, implicit
 proper ties and popcount-free ranks change other operations. None supplies
 this split-front coordinate handoff.
+
+## Reproduction
+
+From the repository root with the pinned Lean toolchain and Rust 1.90.0,
+set `W` to an empty scratch directory. The control commit must be present
+in the local object database. Keep exports outside tracked source.
+
+```sh
+P=research/composition-probes/rank-gap-streams
+PIN=6efb039ecb2ed8d5ecc57b51a078aac3f16a36de
+mkdir -p "$W/stack"
+git archive "$PIN" Cargo.toml Cargo.lock README.md src examples tests benches | tar -x -C "$W/stack"
+(cd "$W/stack" && cargo build --release --locked --lib --features par-fused,worker-kernel-stack,split-flatq)
+(cd research/lean-bwt && lake build)
+python3 "$P/price.py"
+python3 "$P/census.py" "$W/stack"
+```
+
+`census.py` runs the Lean executable before any full counts. The cost
+table's `mtf_runs` means capped records. [Counts](results/counts.tsv)
+and [check output](results/census.txt) are per copy.
