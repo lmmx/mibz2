@@ -1,0 +1,54 @@
+id = "release-0-5-34"
+title = "Release 0.5.34: scoped par_fused default, V6b Narrow elimination, and CPU-identity-free dispatch"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+candidate_pin = "7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b"
+previous_release = "3271d52f660922c0d5d08856b407fa67e069f665"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0534"]
+needs_louis = """
+Release request for mibz2 0.5.34 (candidate_pin 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b vs v0.5.33 at 3271d52f660922c0d5d08856b407fa67e069f665). All four user-facing / planned master integrations are landed: #3714 (CPU-identity-free dispatch), #3781 (V6b Narrow elimination), #3778 (opt-in split-flatq), #3772 (opt-in worker-kernel-stack), and #3801 (scoped par_fused default on BzReader::parallel_in_memory).
+
+Measured i9-10900K before/after numbers (reported separately by buffer path):
+
+1. Fresh-buffer decode_parallel (whole-output direct contiguous route):
+   - v0.5.33 baseline: Wikidata x4 10T unpinned ~145.6 ms (5.76 GB/s; PR #3612 / bench-qbase-production-screen).
+   - #3714 (cpu-identity-free-dispatch, bench-general-dispatch-x4-i9 at d2a06279): removes /proc/cpuinfo SKU gating and enables whole-output direct from 8 shared cores (DIRECT_FROM_CORES = 8). Wikidata x4 8c 16T: 0.9636 [0.9536, 0.9737] default (-3.64%) and 0.9734 [0.9639, 0.9831] jcc32 (-2.66%); 10c 10T/20T neutral-to-faster (0.9971x / 0.9856x D, 0.9891x / 1.0027x J); 4c/6c zero regressions.
+   - #3781 (V6b Narrow elimination with direct link-word stores, bench-v6-in-context-i9 at 867786a1, v6b KEEP): Wikidata 1T 0.9854 [0.9824, 0.9884] default (-1.46%) and 0.9907 [0.9881, 0.9933] jcc32 (-0.93%); 10T 1.0005 [0.9884, 1.0127] default and 0.9788 [0.9660, 0.9918] jcc32 (-2.12%); perf stat 1T cycles 0.9892 D / 0.9848 J; zero text guard regressions.
+
+2. Recycled-buffer path (BzReader::parallel_in_memory, now par_fused default for 6c_6t, all_8t, all_10t):
+   - #3801 (feat/par-fused-default, bench-par-fused-breadth-i9 at fee76d7b1, PROMOTE_SCOPED(6c_6t, all_8t, all_10t), hard gates PASS, 576/576 malformed parity in default and jcc32):
+     - all_10t Wikidata x4: 125.60 -> 111.36 ms (6.68 -> 7.53 GB/s, 0.8834 [0.8744, 0.8925] default) and 124.90 -> 112.27 ms (0.8977 [0.8931, 0.9022] jcc32) vs prior in-memory pool; vs streaming 150.40 -> 108.85 ms (5.58 -> 7.71 GB/s, 0.7320x D / 0.7278x J); peak RSS -2.8 to -5.8 MiB.
+     - all_8t Wikidata x4: 149.59 -> 133.16 ms (0.8887x D / 0.8918x J, RSS -5.1 MiB).
+     - 6c_6t Wikidata x4: 183.19 -> 172.58 ms (0.9396x D / 0.9383x J, RSS -2.4 MiB).
+     - Wikidata x1: 0.884x (6c_6t), 0.834x (all_8t), 0.848x (all_10t); text 0.74-0.80x; runs/pattern 0.48-0.87x.
+   - Note: #3778 (split-flatq, B5 ACCEPT) and #3772 (worker-kernel-stack, i9 KEEP 101.13 ms / 8.29 GB/s D, 0.9135x D / 0.9369x J on 10t_par_fused) are also on master behind opt-in non-default features and do not change the 0.5.34 default build.
+
+Recommendation: approve releasing 0.5.34 from candidate_pin 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b after running the RELEASING.md section 3.5 combined physical i9 preflight (bench-release-preflight against v0.5.33) and confirming green CI/wheels.
+"""
+question = """
+Release mibz2 0.5.34 by docs/RELEASING.md (owner rule: no release without a measured Wikidata x4 speedup). The release combines three user-facing default improvements on master at candidate_pin 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b: #3714 (CPU-identity-free dispatch, whole-output direct from 8 shared cores), #3781 (V6b register-resident Narrow elimination with direct link-word stores), and #3801 (scoped par_fused default on BzReader::parallel_in_memory for 6c_6t, all_8t, and all_10t). Opt-in research features #3778 (split-flatq) and #3772 (worker-kernel-stack) are also on master off by default.
+
+Gates: owner release approval (needs_louis); RELEASING.md section 3.5 combined physical i9 preflight (bench-release-preflight comparing 7adb4a0d8 against v0.5.33 across fresh-buffer decode_parallel and recycled-buffer in-memory paths); paired CI benchmark; Deploy Release; publication checks; released-tag x4, scaling, and in-memory History runs.
+
+Recipes this claim runs on the workstation: bench-release-preflight (section 3.5), bench-release-decode-parallel-x4, bench-release-decode-parallel, bench-release-scaling, and bench-release-in-memory.
+"""
+why = """
+Scoped par_fused default (#3801) moves recycled-buffer BzReader::parallel_in_memory on Wikidata x4 10T from 125.60 ms (6.68 GB/s) to 111.36 ms (7.53 GB/s, -11.7% wall, -2.8 to -5.8 MiB RSS) and -27% vs streaming (7.71 GB/s). Fresh-buffer decode_parallel gains -3.64% default / -2.66% jcc32 on 8 shared cores (#3714) and V6b cuts Wikidata 1T wall by -1.46% default / -0.93% jcc32 and 10T jcc32 by -2.12% (#3781).
+"""
+stop_test = """
+A section 3.5 bench-release-preflight VALID FAIL, any Wikidata regression against v0.5.33, or a secondary regression outside PERFORMANCE-POLICY section 2 blocks publication: isolate and fix under a fresh candidate_pin, or hold the release. Never publish without owner release approval and green section 3.5 physical i9 preflight.
+"""
+done_when = """
+0.5.34 is on crates.io, PyPI and docs.rs with a measured i9 x4 comparison against v0.5.33 on both fresh-buffer decode_parallel and recycled-buffer in-memory paths, the released-tag History runs are read back, and the live History page shows 0.5.34 beside 0.5.33; or a documented terminal disposition (hold or revert) with the evidence.
+"""
+links = [
+  "https://github.com/lmmx/mibz2/pull/3714",
+  "https://github.com/lmmx/mibz2/pull/3781",
+  "https://github.com/lmmx/mibz2/pull/3778",
+  "https://github.com/lmmx/mibz2/pull/3772",
+  "https://github.com/lmmx/mibz2/pull/3801",
+]
