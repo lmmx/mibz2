@@ -601,3 +601,74 @@ This is a break-even calculation. plan.py groups elimination and seal
 within one stage. It has no independent price for the saved puts or
 the new decisions. The traversal question has a constructive partial
 answer. No qualified speed candidate follows. No B3 constructor taken.
+
+## 26. B4 price, owner follow-up, freeze before running
+
+Acquired decoder-composition--flat-pair-price at
+5f031fb9c8fc0033c357823b1b77b0a2af350eb3. Rust 1.99.1 and Lean
+4.37.1. Lake cache and 1,883-job build passed. No kernel timing yet.
+[Forecast and all arms](../../research/composition-probes/flat-pair-price/forecast.json)
+from [the frozen calculation](../../research/composition-probes/flat-pair-price/forecast.py).
+
+The actionable worker is #3812 at 90c711f875f14a39f96aa0f709f6cbe6b8cb3410,
+par-fused,worker-kernel-stack,retained-ranks on OutQ16 without FlatQ.
+Keep its default/jcc32 **forecasts** 98.552/98.646 ms for i9-10900K
+Wikidata ×4 full decode, 10 threads. Gates 95.59544/95.68662. Re-anchor
+the same induction delta to #3786 b607368cb83d9449b9428da01ed86b6e6b2c4481,
+94.494/94.980 ms, for historical continuity only. FlatQ is STOP.
+No change to 198 non-Open blocks. Do not silently replace a forecast
+with a later readback.
+
+Use the materialization rule at **33** combined bytes and both its
+neighbours 17 and 65 in the existing census. Two nonempty flat inputs
+only. Any pair operand forces flat output on the next nonempty join.
+Resolve live pairs once on the bottom assignment sweep. Charge forwarding,
+table traffic, aliases, bottom positions, sealed words, hashes and band
+destinations. All arms pay the #3812 retained constructor. Compare the
+actual worker (ship) to a matched safe flat implementation (flat) and
+its three P variants. Also replay the hill-climb k_b4_hybrid.rs at
+31a59413c85186f56264b61d3a1120a9319de2d2 as D1_bm8, N1_hybrid32_dag
+and N2_hybrid16_dag. H17/33/65 add the same pair rule in D1's BM8 and
+tape-side seal context. Keep N's original max-operand rule distinct.
+Use the same primary-row split, input IDs and complete seal contract for
+all. Adapt the pointer code to safe slices, with no new unsafe code.
+
+| Context | 17 D / J ms | 33 D / J ms | 65 D / J ms |
+|---|---:|---:|---:|
+| P vs ship | 100.405 / 100.531 | 100.055 / 100.181 | 99.782 / 99.908 |
+| H vs ship | 99.858 / 99.961 | 99.508 / 99.611 | 99.235 / 99.338 |
+
+Prior assumes a 5% safe-control tax and 1.5% D1 tax on the span.
+Price each extra step check at 0.12 ns, node at 0.15 ns, new pair at
+5 ns, reuse at 4 ns and seal copy at 7 ns, net logical traffic at
+0.006 ns/B. These are hypotheses. No separate charge after measurement.
+Predict the 33-byte rule removes 6,405,384 logical payload bytes per
+copy and needs 122,434 pair entries and 38,730 resolutions. Record
+instruction path and counts. No hardware cache or cycle attribution
+without matching physical counters.
+
+Use the median of within-round candidate/ship ratios for the entire
+rank construction through sealed bands, including all representation
+work. Apply once to a proxy for #3812 induction in plan.py. Derive it
+from the published ten-thread induction shares, the V6b substage
+ratios and #3786's build-only change per strip at its i9 scale. Do
+not subtract finish or index work from induction. Proxy 150.406 /
+156.545 CPU ms ×4. Gate ratios 0.810989 / 0.818227. Also show the
+unadjusted planner span, raw local deltas ×4 and matched control ratios
+as sensitivities. The intercept is fixed for the parent actually
+changed. Apply the planner's overlap for multi-stage wins, zero for
+one-stage changes. No local measurement is an i9 result.
+
+One CPU (2), D then J with -x86-branches-within-32B-boundaries, identical
+explicit x86-64 + AVX2 on all arms. Confirm the linked hot loops and
+feature parity before timing either build. Require exact band coverage,
+destinations, word bytes, block output and CRC on the 233 Open IDs
+before timing. Input digest in forecast.json. Two unscored warmups,
+then 22 complete paired sweeps per arm and build. Rotate starts by 37
+blocks. Use an eleven-treatment balanced order with reversed rows.
+Keep every round. No rescoring unchanged designs. Budget through
+21 December 18:03 UTC, no additional candidate family. Freeze the
+source and binaries before scoring. Only a paid whole-decode win of
+at least 3% against the real parent advances to implementation and
+an i9 recipe, with the applicable reviews. Otherwise publish the price,
+rerun saturation and stop.
