@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "evidence_anchors": {
+    "bench_retained_rank_breadth_i9": {
+      "attempt": "20261220T130454Z-ade042e7d380",
+      "origin_evidence_commit": "7691ca3c2",
+      "status": "FAILED_EXIT_3",
+      "reason": "OVERRAN batch_seconds (effort_seconds=1720.24 > batch_seconds=900); metadata only, zero timing data",
+      "used_for_pricing": false
+    },
+    "bench_retained_rank_i9_3786": {
+      "pr": 3786,
+      "verdict": "KEEP",
+      "split_flatq_in_both_arms": true,
+      "default_control_ms": 98.614,
+      "default_cand_ms": 94.494,
+      "default_delta_ms": -4.12,
+      "default_gmean_ratio": 0.962879,
+      "default_gb_s": 8.877,
+      "jcc32_gmean_ratio": 0.955623,
+      "jcc32_delta_ms_est": -4.4
+    },
+    "bench_worker_stack_split_flatq_i9_3800": {
+      "pr": 3800,
+      "verdict": "STOP",
+      "default_stack_ms": 102.4245,
+      "default_stack_sf_ms": 101.5305,
+      "default_delta_ms": -0.894,
+      "default_gmean_ratio": 0.9881,
+      "default_ci95": [
+        0.9664,
+        1.0102
+      ],
+      "jcc32_stack_ms": 102.78200000000001,
+      "jcc32_stack_sf_ms": 100.914,
+      "jcc32_delta_ms": -1.868,
+      "jcc32_gmean_ratio": 0.9816,
+      "jcc32_ci95": [
+        0.9754,
+        0.988
+      ],
+      "l2_miss_ratio_default_10t": 0.9996,
+      "l2_miss_ratio_jcc32_10t": 0.9953,
+      "mechanism_verdict": "UNEXPLAINED_RESIDENCY_ABSENT",
+      "wikidata_non_open_waste_wall_ms_census": 0.1897,
+      "wikidata_non_open_waste_wall_ms_warm_est": 0.12
+    },
+    "composition_overlap_3799": {
+      "pr": 3799,
+      "alpha": 0.1641
+    }
+  },
+  "pre_mtf_predictor_summary": {
+    "accuracy_optimal": {
+      "predictor": "rle2_exact",
+      "wikidata_x4_cpu_ms_i9_est": 316.6257,
+      "wikidata_x4_wall_ms_10t_i9_est": 31.6626,
+      "verdict": "TOO_EXPENSIVE_BEFORE_MTF",
+      "reason": "100% accuracy (TP=233, FP=0, FN=0, TN=219) across all 6 corpora, but costs ~316.6 ms x4 CPU (~31.7 ms wall at 10T), far exceeding the ~0.19 ms waste it avoids."
+    },
+    "cost_optimal_pre_mtf": {
+      "predictor": "sym_open_hmin_16384",
+      "wikidata_x1_net_cost_us": 44.28,
+      "fp": 1,
+      "fn": 0,
+      "caveat": "runs#0 has huff_syms=15785 (only 3.8% below the 16384 threshold), and text#7 is still FP; sym_open_hmin_4096 (45.41 us, 0 WD/pattern FP, 1 runs FP, 1 text FP) is the generalizable tiny-block floor. No cheap pre-MTF property cleanly separates arbitrary runs-like blocks from Wikidata Open blocks at 0% FN."
+    },
+    "post_cap_comparison": {
+      "architecture": "post_cap_open_admission",
+      "mechanism": "Run retained-ranks after OpenCells::cap on the merged worker stack (OutQ16 + Pass), without split-flatq. Reuses the exact deterministic Open admission decision already paid for by MTF.",
+      "tp": 233,
+      "fp": 0,
+      "fn": 0,
+      "tn": 219,
+      "pre_mtf_cpu_ms_x4": 0.0,
+      "non_open_waste_blocks": 0
+    }
+  },
+  "candidates": {
+    "candidate_b_retained_ranks_on_worker_stack": {
+      "name": "Candidate B: retained-ranks ported directly onto merged worker-kernel-stack (OutQ16 + Pass, NO split-flatq)",
+      "features": "par-fused,worker-kernel-stack,retained-ranks",
+      "mechanism": "Eliminates finish_with's first[a] + sw[1] += first[a] + image_order scatter pass and induced_out_scratch_flat's 3-pass classic node construction, replacing them with single-pass retained-coordinate rank_nodes_from_edges on self.edges[0..3*ns] after OpenCells::cap has already admitted the block.",
+      "wikidata_x4_10t": {
+        "default": {
+          "base_ms": 102.424,
+          "gross_delta_ms": -3.873,
+          "pred_ms": 98.552,
+          "pred_ratio": 0.9622,
+          "pred_gb_s": 8.511,
+          "conservative_overlap_penalty_ms": 0.636,
+          "conservative_ms": 99.187,
+          "conservative_ratio": 0.9684,
+          "conservative_gb_s": 8.457
+        },
+        "jcc32": {
+          "base_ms": 102.782,
+          "gross_delta_ms": -4.136,
+          "pred_ms": 98.646,
+          "pred_ratio": 0.9598,
+          "pred_gb_s": 8.503,
+          "conservative_overlap_penalty_ms": 0.679,
+          "conservative_ms": 99.325,
+          "conservative_ratio": 0.9664,
+          "conservative_gb_s": 8.445
+        }
+      },
+      "non_open_waste_blocks": {
+        "wikidata": 0,
+        "text": 0,
+        "runs": 0,
+        "pattern": 0,
+        "records": 0,
+        "random": 0
+      },
+      "guardrail_risk_flags": [],
+      "clears_wikidata_objective": true,
+      "counter_predictions_10t_x4": {
+        "instructions": {
+          "range": [
+            0.965,
+            0.988
+          ],
+          "mechanism": "Eliminated first[a] + image_order scatter + 3-pass node build"
+        },
+        "cycles": {
+          "range": [
+            0.955,
+            0.985
+          ],
+          "mechanism": "Cycle reduction matching wall-time gain"
+        },
+        "L1-dcache-load-misses": {
+          "range": [
+            0.95,
+            0.992
+          ],
+          "mechanism": "Single sequential strips_raw scan replaces 3 passes + random image_order gather"
+        },
+        "l2_rqsts.miss": {
+          "range": [
+            0.955,
+            0.995
+          ],
+          "mechanism": "Eliminates random image_order gather and redundant arena touches"
+        },
+        "l2_rqsts.references": {
+          "range": [
+            0.955,
+            0.995
+          ],
+          "mechanism": "Fewer constructor memory references"
+        },
+        "branch-misses": {
+          "range": [
+            0.95,
+            1.01
+          ],
+          "mechanism": "Flat to modest reduction"
+        },
+        "LLC-load-misses": {
+          "range": [
+            0.92,
+            1.08
+          ],
+          "mechanism": "Flat; arena stays L2-resident"
+        }
+      }
+    },
+    "candidate_a_routed_split_flatq_plus_retained_ranks": {
+      "name": "Candidate A: routed split-flatq + retained-ranks on merged worker-kernel-stack",
+      "features": "par-fused,worker-kernel-stack,split-flatq,retained-ranks (+ pre-MTF gate)",
+      "wikidata_x4_10t": {
+        "default": {
+          "base_ms": 102.424,
+          "routed_sf_delta_ms": -1.014,
+          "retained_rank_delta_ms": -4.12,
+          "naive_ms": 97.29,
+          "overlap_alpha": 0.1641,
+          "overlap_penalty_ms": 0.842,
+          "pred_ms": 98.133,
+          "pred_ratio": 0.9581,
+          "pred_gb_s": 8.548,
+          "incremental_vs_b_ms": -0.419,
+          "incremental_vs_b_pct": -0.42
+        },
+        "jcc32": {
+          "base_ms": 102.782,
+          "routed_sf_delta_ms": -1.988,
+          "retained_rank_delta_ms": -4.4,
+          "naive_ms": 96.394,
+          "overlap_alpha": 0.1641,
+          "overlap_penalty_ms": 1.048,
+          "pred_ms": 97.442,
+          "pred_ratio": 0.948,
+          "pred_gb_s": 8.608,
+          "incremental_vs_b_ms": -1.204,
+          "incremental_vs_b_pct": -1.22
+        }
+      },
+      "gate_risks": {
+        "sym_open_hmin_4096": {
+          "sf_wasted": {
+            "wikidata": 0,
+            "text": 1,
+            "runs": 1,
+            "pattern": 0,
+            "records": 0,
+            "random": 0
+          },
+          "guardrail_risk_flags": []
+        },
+        "sym_open_hmin_16384": {
+          "sf_wasted": {
+            "wikidata": 0,
+            "text": 1,
+            "runs": 0,
+            "pattern": 0,
+            "records": 0,
+            "random": 0
+          },
+          "guardrail_risk_flags": [],
+          "boundary_note": "runs#0 huff_syms=15785 is only 3.8% below 16384"
+        }
+      },
+      "split_flatq_mechanism_status": "UNEXPLAINED_RESIDENCY_ABSENT (#3800 l2_rqsts.miss 0.9996x D / 0.9953x J)",
+      "clears_incremental_bar_over_b": false
+    }
+  },
+  "decision": {
+    "build": "candidate_b_retained_ranks_on_worker_stack",
+    "do_not_build": "candidate_a_routed_split_flatq_plus_retained_ranks",
+    "killed_on_guardrail_prediction": false,
+    "rationale": "Candidate B clears the Wikidata wall-time objective on both default (98.55 ms, 0.9622x, conservative 99.19 ms / 0.9684x) and jcc32 (98.65 ms, 0.9598x, conservative 99.32 ms / 0.9664x) with 0/198 Wikidata non-Open waste, 0/21 guardrail blocks touched, and 0 pre-MTF speculative cost. Candidate A adds only -0.42 ms (-0.42%) on default over Candidate B (inside #3800's [-3.4%, +1.0%] CI crossing 1.000) and rests on split-flatq, whose claimed L2-residency mechanism was absent in #3800 (l2_rqsts.miss 0.9996x D / 0.9953x J). Per standing rule 4, Candidate A is NOT killed on guardrail risk; it is deferred because its incremental Wikidata gain over Candidate B on default is below noise and mechanistically unexplained."
+  }
+}

@@ -270,12 +270,16 @@ fn thin_and_thick_sum_to_each_symbols_prefix() {
     }
     assert_eq!((pass.f.thin[7], pass.f.thick_rows[7]), (3, 9));
     assert_eq!((pass.f.thin[9], pass.f.thick_rows[9]), (1, 6));
+    #[cfg(feature = "retained-ranks")]
+    let want = [0, 2, 3];
+    #[cfg(not(feature = "retained-ranks"))]
+    let want = [0, 2, 7];
     assert_eq!(
         pass.edges[..3 * pass.ns]
             .chunks_exact(3)
             .map(|s| s[1])
             .collect::<Vec<_>>(),
-        [0, 2, 7]
+        want
     );
 }
 
