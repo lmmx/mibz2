@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-retained-rank-i9/20261220T024603Z-2f939084a13d",
+ "ended_at": "2026-12-20T02:52:24Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-retained-rank-i9-20261220T025010Z.log",
+ "outcome": "passed",
+ "pin": "2f939084a13dd0a2a54f767e7465065bff2cfdbf",
+ "recipe": "bench-retained-rank-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T02:46:03Z"
+}
