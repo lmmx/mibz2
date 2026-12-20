@@ -13,7 +13,7 @@ owned_paths = [
   "src/open/endpoint/out_scratch_flat.rs",
   "research/width-queue-transfer/",
   "bench/cooperative/bench-width-queue-i9.json",
-  ".just/width-queue.just",
+  ".just/composition-transfer.just",
 ]
 mechanisms = ["epoch-resolved-width-queue-transfer"]
 needs_louis = ""
