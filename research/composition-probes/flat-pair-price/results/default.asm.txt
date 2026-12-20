@@ -1,0 +1,211 @@
+default -C target-cpu=x86-64 -C target-feature=+avx2
+ELF SHA256 1e703b2cd807599a66454034525e49ca548825ce968b8d53a4871f99eb8864e2
+IR SHA256 9b39d52d0bcf24adc8f22bd206b5ec7c76976cb340103860c4ca37bcd8b2a504
+GNU objdump (GNU Binutils for Debian) 2.44 objdump -d -w -Mintel -C
+LTO attributes required for every symbol below x86-64 +avx,+avx2,+sse,+sse2,+sse3,+sse4.1,+sse4.2,+crc32,+ssse3
+
+Arm ship
+0802d0   692 #0 jcc32=2 08b4b34bdc8766162bcf4d50d64208c47ae0aa786021c364e54cfc8069396d23 ship
+  08042b  e8 00 c2 fd ff             call   5c630 <<mibz2::open::Kernel>::induced_out_scratch_flat_with::<Narrow>>
+05c630 14173 #1 jcc32=65 b57f5ae957aa1799008ded994a9138165bc608b5a6ad8d90387935d9f2210364 <mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>
+  05e9e7  e8 a4 c4 00 00             call   6ae90 <<FlatSliceElim<Narrow>>::eliminate_narrow>
+06ae90  1276 #0 jcc32=6 7491b1c2e376ac91a2d2f11e3182afab77fa04b78b17fb671d280cba007e7643 <FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow
+  06b017  41 81 fa ff ff 87 00       cmp    r10d,0x87ffff
+  06b024  41 81 f9 ff ff 87 00       cmp    r9d,0x87ffff
+  06b2c3  e8 28 02 00 00             call   6b4f0 <put_cold>
+06b4f0   751 #48 jcc32=5 edff8509c7aa835609af868b0fcb8ab5192dfc68ebe06f20302f2e0e90d8223e put_cold
+  06b067  c4 81 78 10 04 1a          vmovups xmm0,XMMWORD PTR [r10+r11*1]
+  06b06d  c5 f8 29 44 24 30          vmovaps XMMWORD PTR [rsp+0x30],xmm0
+  06b073  c4 c1 78 10 04 12          vmovups xmm0,XMMWORD PTR [r10+rdx*1]
+  06b079  c4 81 78 11 04 02          vmovups XMMWORD PTR [r10+r8*1],xmm0
+  06b07f  c5 f8 28 44 24 30          vmovaps xmm0,XMMWORD PTR [rsp+0x30]
+  06b089  c4 c1 78 11 04 12          vmovups XMMWORD PTR [r10+rdx*1],xmm0
+  05da2c  e8 5f d9 00 00             call   6b390 <<FlatSliceElim<Narrow>>::assign_bottom>
+06b390   348 #1 jcc32=2 c309a9fbaf65813d86f1507836a1eb93920c35bdb38486706066258b27b73558 <FlatSliceElim<mibz2::open::endpoint::Narrow>>::assign_bottom
+
+Arm flat
+080590  7888 #0 jcc32=30 1f89cc98bb10c190d32b2f8c63be801d0d0777a9e0a044108b3839d11dc1c82a flat
+  080ff9  81 f9 ff ff 87 00          cmp    ecx,0x87ffff
+  08100a  41 81 f8 ff ff 87 00       cmp    r8d,0x87ffff
+  08123a  e8 61 2f 01 00             call   941a0 <tape::append::<16, 2>>
+0941a0   530 #0 jcc32=2 fe196345a48026c0cd2dcd5f62cddae2ac9ba48fff376624e95781cd1ffd6004 tape::append::<16, 2>
+  0810ae  c4 81 78 10 0c 0e          vmovups xmm1,XMMWORD PTR [r14+r9*1]
+  0810b4  c4 81 78 10 04 06          vmovups xmm0,XMMWORD PTR [r14+r8*1]
+  0810ba  c4 c1 78 11 0c 06          vmovups XMMWORD PTR [r14+rax*1],xmm1
+  0810d7  c4 c1 78 11 04 3e          vmovups XMMWORD PTR [r14+rdi*1],xmm0
+  08155d  e8 2e 9e fe ff             call   6b390 <<FlatSliceElim<Narrow>>::assign_bottom>
+
+Arm D1_bm8
+082460  6917 #0 jcc32=24 af7921ccd3c55632d8da0d971c992b57f665fe90a34d36b934945167d5f319a6 D1_bm8
+  082ef7  81 f9 ff ff 07 01          cmp    ecx,0x107ffff
+  082f08  81 fe ff ff 07 01          cmp    esi,0x107ffff
+  083135  e8 c6 ff 00 00             call   93100 <tape::append::<32, 2>>
+093100  1000 #0 jcc32=5 1a9f7aca7cb2e1c5dbbec30a4d8381e51e85e97178d6e62b8c816f40cc4d0d97 tape::append::<32, 2>
+  082faf  c4 a1 7c 10 4c 0d 00       vmovups ymm1,YMMWORD PTR [rbp+r9*1+0x0]
+  082fb6  c4 a1 7c 10 44 05 00       vmovups ymm0,YMMWORD PTR [rbp+r8*1+0x0]
+  082fbd  c5 fc 11 4c 05 00          vmovups YMMWORD PTR [rbp+rax*1+0x0],ymm1
+  082fda  c5 fc 11 44 3d 00          vmovups YMMWORD PTR [rbp+rdi*1+0x0],ymm0
+  083473  e8 18 7f fe ff             call   6b390 <<FlatSliceElim<Narrow>>::assign_bottom>
+  0837df  e8 ec f5 00 00             call   92dd0 <hill::seal_long_flat>
+092dd0   679 #0 jcc32=2 a83e9b8d66a01448761ad15e4203e4118606d124e0a44336e4ff5218ce86e8d9 hill::seal_long_flat
+
+Arm N1_hybrid32_dag
+083f70  7133 #0 jcc32=21 4d27bd34fdcf31bb32e87a8f9c7295acf76e560aaee27b368d18a64853eeb285 N1_hybrid32_dag
+  0849c4  81 fe ff ff 07 01          cmp    esi,0x107ffff
+  0849d9  81 7c 24 10 ff ff 07 01    cmp    DWORD PTR [rsp+0x10],0x107ffff
+  084beb  81 fe ff ff 07 01          cmp    esi,0x107ffff
+  084c1a  e8 21 01 01 00             call   94d40 <hill::push_dag>
+094d40   429 #0 jcc32=3 55a1bc9ed504b78f361b70e8c2c8fb415f9513a6b43a6d700f071f681ddef49d hill::push_dag
+  085380  e8 1b f4 00 00             call   947a0 <hill::seal_dag>
+0947a0  1427 #0 jcc32=4 b66a28dae9b8f3b116a1e95b30dcaebb61a95d64a1f407c558ff06c62539bf0e hill::seal_dag
+  084a76  c5 fe 6f 0c 06             vmovdqu ymm1,YMMWORD PTR [rsi+rax*1]
+  084a7b  c5 fc 10 04 16             vmovups ymm0,YMMWORD PTR [rsi+rdx*1]
+  084a85  c5 fe 7f 0c 06             vmovdqu YMMWORD PTR [rsi+rax*1],ymm1
+  084aab  c5 fc 11 04 38             vmovups YMMWORD PTR [rax+rdi*1],ymm0
+  084f6d  e8 1e 64 fe ff             call   6b390 <<FlatSliceElim<Narrow>>::assign_bottom>
+  085316  e8 b5 da 00 00             call   92dd0 <hill::seal_long_flat>
+
+Arm N2_hybrid16_dag
+085b50  7028 #0 jcc32=23 ad3c1cecd0998f20f79d441c539b280130350399ba70ed573ea274e024aff789 N2_hybrid16_dag
+  0865a4  81 fe ff ff 87 00          cmp    esi,0x87ffff
+  0865b9  81 7c 24 10 ff ff 87 00    cmp    DWORD PTR [rsp+0x10],0x87ffff
+  0867cb  81 fe ff ff 87 00          cmp    esi,0x87ffff
+  0867f7  e8 44 e5 00 00             call   94d40 <hill::push_dag>
+  086f60  e8 3b d8 00 00             call   947a0 <hill::seal_dag>
+  086656  c5 fa 6f 0c 06             vmovdqu xmm1,XMMWORD PTR [rsi+rax*1]
+  08665b  c5 f8 10 04 16             vmovups xmm0,XMMWORD PTR [rsi+rdx*1]
+  086665  c5 fa 7f 0c 06             vmovdqu XMMWORD PTR [rsi+rax*1],xmm1
+  08668b  c5 f8 11 04 38             vmovups XMMWORD PTR [rax+rdi*1],xmm0
+  086b4a  e8 41 48 fe ff             call   6b390 <<FlatSliceElim<Narrow>>::assign_bottom>
+  086ef6  e8 d5 be 00 00             call   92dd0 <hill::seal_long_flat>
+
+Arm P17
+0876d0  8117 #0 jcc32=35 31e66a2584bfbf87bd140e2082486994a25712032964ab22c0b160f2dd9c57f9 P17
+  088154  89 7c 24 28                mov    DWORD PTR [rsp+0x28],edi
+  088158  c1 ef 13                   shr    edi,0x13
+  08815b  74 5e                      je     881bb <P17+0xaeb>
+  08815d  44 89 c1                   mov    ecx,r8d
+  088160  c1 e9 13                   shr    ecx,0x13
+  088163  74 56                      je     881bb <P17+0xaeb>
+  088165  4c 8d 14 39                lea    r10,[rcx+rdi*1]
+  088169  49 83 fa 11                cmp    r10,0x11
+  08816d  0f 82 99 01 00 00          jb     8830c <P17+0xc3c>
+  0881d8  e8 43 bf 00 00             call   94120 <tape::discharge::<16>>
+094120   122 #0 jcc32=0 1a53b9afe7053254c5e8a1074aafe135f769ec77f04b7ef034000fba3b66228e tape::discharge::<16>
+  09417b  e8 40 02 00 00             call   943c0 <tape::append::<16, 4>>
+0943c0   988 #0 jcc32=9 fcbc76b11f15c83df138d0898283e32df3bad7a66463807c344d405741bb6776 tape::append::<16, 4>
+  088343  e8 58 be 00 00             call   941a0 <tape::append::<16, 2>>
+  0883c0  c4 81 78 10 0c 0b          vmovups xmm1,XMMWORD PTR [r11+r9*1]
+  0883c6  c4 81 78 10 04 03          vmovups xmm0,XMMWORD PTR [r11+r8*1]
+  0883cc  c4 c1 78 11 0c 03          vmovups XMMWORD PTR [r11+rax*1],xmm1
+  0883e9  c4 c1 78 11 04 3b          vmovups XMMWORD PTR [r11+rdi*1],xmm0
+  088764  e8 c7 b5 00 00             call   93d30 <<FlatSliceElim<Narrow>>::assign_pairs::<16>>
+093d30  1003 #0 jcc32=3 7bb5ec9a5ed46da2b8f373f5757443bd72a4c9c3f05a80c51b78ed78dcdc9158 <FlatSliceElim<mibz2::open::endpoint::Narrow>>::assign_pairs::<16>
+
+Arm P33
+089690  8126 #0 jcc32=27 dd8064c7e069c91937b48c1a7e427e294d967e4ac7836b36e41b459f053f4dfe P33
+  08a104  89 7c 24 28                mov    DWORD PTR [rsp+0x28],edi
+  08a108  c1 ef 13                   shr    edi,0x13
+  08a10b  74 5e                      je     8a16b <P33+0xadb>
+  08a10d  44 89 c1                   mov    ecx,r8d
+  08a110  c1 e9 13                   shr    ecx,0x13
+  08a113  74 56                      je     8a16b <P33+0xadb>
+  08a115  4c 8d 14 39                lea    r10,[rcx+rdi*1]
+  08a119  49 83 fa 21                cmp    r10,0x21
+  08a11d  0f 82 99 01 00 00          jb     8a2bc <P33+0xc2c>
+  08a188  e8 93 9f 00 00             call   94120 <tape::discharge::<16>>
+  09417b  e8 40 02 00 00             call   943c0 <tape::append::<16, 4>>
+  08a66a  e8 31 9b 00 00             call   941a0 <tape::append::<16, 2>>
+  08a35e  c4 81 78 10 0c 0b          vmovups xmm1,XMMWORD PTR [r11+r9*1]
+  08a364  c4 81 78 10 04 03          vmovups xmm0,XMMWORD PTR [r11+r8*1]
+  08a36a  c4 81 78 11 0c 33          vmovups XMMWORD PTR [r11+r14*1],xmm1
+  08a387  c4 c1 78 11 04 3b          vmovups XMMWORD PTR [r11+rdi*1],xmm0
+  08a738  e8 f3 95 00 00             call   93d30 <<FlatSliceElim<Narrow>>::assign_pairs::<16>>
+
+Arm P65
+08b650  8126 #0 jcc32=27 7bd95dcf91e0bcf7a1dd86c834bac4929e41eb06c84ad3d8cac28faf5a689ca8 P65
+  08c0c4  89 7c 24 28                mov    DWORD PTR [rsp+0x28],edi
+  08c0c8  c1 ef 13                   shr    edi,0x13
+  08c0cb  74 5e                      je     8c12b <P65+0xadb>
+  08c0cd  44 89 c1                   mov    ecx,r8d
+  08c0d0  c1 e9 13                   shr    ecx,0x13
+  08c0d3  74 56                      je     8c12b <P65+0xadb>
+  08c0d5  4c 8d 14 39                lea    r10,[rcx+rdi*1]
+  08c0d9  49 83 fa 41                cmp    r10,0x41
+  08c0dd  0f 82 99 01 00 00          jb     8c27c <P65+0xc2c>
+  08c148  e8 d3 7f 00 00             call   94120 <tape::discharge::<16>>
+  09417b  e8 40 02 00 00             call   943c0 <tape::append::<16, 4>>
+  08c62a  e8 71 7b 00 00             call   941a0 <tape::append::<16, 2>>
+  08c31e  c4 81 78 10 0c 0b          vmovups xmm1,XMMWORD PTR [r11+r9*1]
+  08c324  c4 81 78 10 04 03          vmovups xmm0,XMMWORD PTR [r11+r8*1]
+  08c32a  c4 81 78 11 0c 33          vmovups XMMWORD PTR [r11+r14*1],xmm1
+  08c347  c4 c1 78 11 04 3b          vmovups XMMWORD PTR [r11+rdi*1],xmm0
+  08c6f8  e8 33 76 00 00             call   93d30 <<FlatSliceElim<Narrow>>::assign_pairs::<16>>
+
+Arm H17
+08d610  7165 #0 jcc32=24 75e6833961167d35e7c4944ba6d49e215675b662b2aabf17ee17d9a4cab3953a H17
+  08e0b7  89 cf                      mov    edi,ecx
+  08e0b9  c1 ef 13                   shr    edi,0x13
+  08e0bc  74 6b                      je     8e129 <H17+0xb19>
+  08e0be  45 89 c7                   mov    r15d,r8d
+  08e0c1  41 c1 ef 13                shr    r15d,0x13
+  08e0c5  74 62                      je     8e129 <H17+0xb19>
+  08e0c7  4d 8d 14 3f                lea    r10,[r15+rdi*1]
+  08e0cb  49 83 fa 11                cmp    r10,0x11
+  08e0cf  0f 82 b5 01 00 00          jb     8e28a <H17+0xc7a>
+  08e145  e8 36 4f 00 00             call   93080 <tape::discharge::<32>>
+093080   122 #0 jcc32=0 4fd133fcf8f25cc44add4817d9f8a9392820c51f4df368ce86afafc871ca9653 tape::discharge::<32>
+  0930db  e8 10 04 00 00             call   934f0 <tape::append::<32, 4>>
+0934f0  2112 #0 jcc32=15 0fdec6d27107c2bbea6a4253ced32f7b87e7f42652778e5fd3fa61424bae8e3b tape::append::<32, 4>
+  08e63f  e8 bc 4a 00 00             call   93100 <tape::append::<32, 2>>
+  08e32c  c4 81 7c 10 0c 0b          vmovups ymm1,YMMWORD PTR [r11+r9*1]
+  08e332  c4 81 7c 10 04 03          vmovups ymm0,YMMWORD PTR [r11+r8*1]
+  08e338  c4 c1 7c 11 0c 0b          vmovups YMMWORD PTR [r11+rcx*1],ymm1
+  08e355  c4 c1 7c 11 04 3b          vmovups YMMWORD PTR [r11+rdi*1],ymm0
+  08e705  e8 d6 42 00 00             call   929e0 <<FlatSliceElim<Narrow>>::assign_pairs::<32>>
+0929e0  1003 #0 jcc32=5 a5045c7a2ab6d869eeae3128138b706aac16488d8d1c8e80ed489cd55027a7b8 <FlatSliceElim<mibz2::open::endpoint::Narrow>>::assign_pairs::<32>
+  08ea6f  e8 5c 43 00 00             call   92dd0 <hill::seal_long_flat>
+
+Arm H33
+08f210  7117 #0 jcc32=17 db98edc8e6fbc6ef8107983e09af09d28d25a90b55b1cbae9b64796bf887df4e H33
+  08fcad  89 cf                      mov    edi,ecx
+  08fcaf  c1 ef 13                   shr    edi,0x13
+  08fcb2  74 66                      je     8fd1a <H33+0xb0a>
+  08fcb4  45 89 c7                   mov    r15d,r8d
+  08fcb7  41 c1 ef 13                shr    r15d,0x13
+  08fcbb  74 5d                      je     8fd1a <H33+0xb0a>
+  08fcbd  4d 8d 14 3f                lea    r10,[r15+rdi*1]
+  08fcc1  49 83 fa 21                cmp    r10,0x21
+  08fcc5  0f 82 ae 01 00 00          jb     8fe79 <H33+0xc69>
+  08fd36  e8 45 33 00 00             call   93080 <tape::discharge::<32>>
+  0930db  e8 10 04 00 00             call   934f0 <tape::append::<32, 4>>
+  08feab  e8 50 32 00 00             call   93100 <tape::append::<32, 2>>
+  08ff1c  c4 81 7c 10 0c 0b          vmovups ymm1,YMMWORD PTR [r11+r9*1]
+  08ff22  c4 81 7c 10 04 03          vmovups ymm0,YMMWORD PTR [r11+r8*1]
+  08ff28  c4 c1 7c 11 0c 03          vmovups YMMWORD PTR [r11+rax*1],ymm1
+  08ff45  c4 c1 7c 11 04 3b          vmovups YMMWORD PTR [r11+rdi*1],ymm0
+  0902d6  e8 05 27 00 00             call   929e0 <<FlatSliceElim<Narrow>>::assign_pairs::<32>>
+  09063f  e8 8c 27 00 00             call   92dd0 <hill::seal_long_flat>
+
+Arm H65
+090de0  7165 #0 jcc32=20 e769fd9e36cedefe0c78168ccc89b7217d23b32fe58bb0962d2333e5dac44a10 H65
+  091887  89 cf                      mov    edi,ecx
+  091889  c1 ef 13                   shr    edi,0x13
+  09188c  74 6b                      je     918f9 <H65+0xb19>
+  09188e  45 89 c7                   mov    r15d,r8d
+  091891  41 c1 ef 13                shr    r15d,0x13
+  091895  74 62                      je     918f9 <H65+0xb19>
+  091897  4d 8d 14 3f                lea    r10,[r15+rdi*1]
+  09189b  49 83 fa 41                cmp    r10,0x41
+  09189f  0f 82 b5 01 00 00          jb     91a5a <H65+0xc7a>
+  091915  e8 66 17 00 00             call   93080 <tape::discharge::<32>>
+  0930db  e8 10 04 00 00             call   934f0 <tape::append::<32, 4>>
+  091e0f  e8 ec 12 00 00             call   93100 <tape::append::<32, 2>>
+  091afc  c4 81 7c 10 0c 0b          vmovups ymm1,YMMWORD PTR [r11+r9*1]
+  091b02  c4 81 7c 10 04 03          vmovups ymm0,YMMWORD PTR [r11+r8*1]
+  091b08  c4 c1 7c 11 0c 0b          vmovups YMMWORD PTR [r11+rcx*1],ymm1
+  091b25  c4 c1 7c 11 04 3b          vmovups YMMWORD PTR [r11+rdi*1],ymm0
+  091ed5  e8 06 0b 00 00             call   929e0 <<FlatSliceElim<Narrow>>::assign_pairs::<32>>
+  09223f  e8 8c 0b 00 00             call   92dd0 <hill::seal_long_flat>
+06a120   659 #47 jcc32=2 6f67bed91108e6b2b6d25cbd6455e2112bdbefd2dcb6d20b3688c9c490eafdc8 begin_inline_reset
+PASS. 11 distinct arms. 27 linked functions with identical ISA permissions. 378 conditional jumps touch or cross a 32B boundary.

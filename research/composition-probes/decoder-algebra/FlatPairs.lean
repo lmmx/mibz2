@@ -1,7 +1,7 @@
 import LeanBwt.Observability.InductionWiring
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-/- A local B4 audit, independent of the timing grammar. No recursive
+/- The B4 two-flat representation and logical tape accounting. No recursive
    operands: a pair contains exactly two flat slices. The final sweep
    may encounter a pair more than once via empty-operand forwarding. -/
 namespace Decoder.FlatPairs
@@ -28,12 +28,22 @@ def defer (t : ℕ) : View α → View α → Bool
   | .flat xs, .flat ys => decide (t ≤ xs.length + ys.length)
   | _, _ => false
 
+def refs : View α → ℕ
+  | .flat _ => 0
+  | .pair _ _ => 1
+
 structure Tape (α ι : Type*) where
   word : ι → View α
   forwarded : ℕ := 0
   eager : ℕ := 0
   emitted : ℕ := 0
   deferred : ℕ := 0
+  -- Only pairs have a positive identifier. A forwarded pair keeps
+  -- the original identifier even if its source is later overwritten.
+  tag : ι → ℕ := fun _ => 0
+  slots : ℕ → View α := fun _ => .flat []
+  issued : ℕ := 0
+  reads : ℕ := 0
 
 def Agree (m : Tape α ι) (w : ι → List α) :=
   (∀ i, value (m.word i) = w i) ∧ m.emitted + m.deferred = m.eager
@@ -46,16 +56,24 @@ def put (t : ℕ) (m : Tape α ι) (x y d : ι) : Tape α ι :=
   let b := m.word y
   let n := (value a).length + (value b).length
   if (value a).isEmpty then
-    {m with word := Function.update m.word d b, forwarded := m.forwarded + n}
+    {m with
+      word := Function.update m.word d b, tag := Function.update m.tag d (m.tag y),
+      forwarded := m.forwarded + n}
   else if (value b).isEmpty then
-    {m with word := Function.update m.word d a, forwarded := m.forwarded + n}
+    {m with
+      word := Function.update m.word d a, tag := Function.update m.tag d (m.tag x),
+      forwarded := m.forwarded + n}
   else if defer t a b then
     {m with
       word := Function.update m.word d (.pair (value a) (value b)),
+      tag := Function.update m.tag d (m.issued + 1),
+      slots := Function.update m.slots (m.issued + 1) (.pair (value a) (value b)),
+      issued := m.issued + 1,
       eager := m.eager + n, deferred := m.deferred + n}
   else
     {m with
       word := Function.update m.word d (.flat (pieces a ++ pieces b).flatten),
+      tag := Function.update m.tag d 0, reads := m.reads + refs a + refs b,
       eager := m.eager + n, emitted := m.emitted + n}
 
 theorem put_ok (t : ℕ) (m : Tape α ι) {w : ι → List α} (h : Agree m w) (x y d : ι) :
@@ -173,7 +191,7 @@ theorem replay_volume (t target : ℕ) (s : WordIET α ι) (wf : s.WellFormed)
       advance_volume t s m h top bot, Nat.add_assoc]
 
 theorem audit (t target : ℕ) (s : WordIET α ι) (wf : s.WellFormed) :
-    let m := replay t target s.totalWidth (blank s) ⟨fun i => .flat (s.word i),0,0,0,0⟩
+    let m := replay t target s.totalWidth (blank s) {word := fun i => .flat (s.word i)}
     (∀ i, value (m.word i) = (elimToWidth target s wf).1.word i) ∧
     m.emitted + m.deferred = m.eager ∧ m.eager + m.forwarded = elimPutBytes target s wf := by
   let initial : Tape α ι := {word := fun i => .flat (s.word i)}

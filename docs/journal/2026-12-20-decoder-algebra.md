@@ -601,3 +601,246 @@ This is a break-even calculation. plan.py groups elimination and seal
 within one stage. It has no independent price for the saved puts or
 the new decisions. The traversal question has a constructive partial
 answer. No qualified speed candidate follows. No B3 constructor taken.
+
+## 26. B4 price, owner follow-up, freeze before running
+
+Acquired decoder-composition--flat-pair-price at
+5f031fb9c8fc0033c357823b1b77b0a2af350eb3. Rust 1.99.1 and Lean
+4.37.1. Lake cache and 1,883-job build passed. No kernel timing yet.
+[Forecast and all arms](../../research/composition-probes/flat-pair-price/forecast.json)
+from [the frozen calculation](../../research/composition-probes/flat-pair-price/forecast.py).
+
+The actionable worker is #3812 at 90c711f875f14a39f96aa0f709f6cbe6b8cb3410,
+par-fused,worker-kernel-stack,retained-ranks on OutQ16 without FlatQ.
+Keep its default/jcc32 **forecasts** 98.552/98.646 ms for i9-10900K
+Wikidata ×4 full decode, 10 threads. Gates 95.59544/95.68662. Re-anchor
+the same induction delta to #3786 b607368cb83d9449b9428da01ed86b6e6b2c4481,
+94.494/94.980 ms, for historical continuity only. FlatQ is STOP.
+No change to 198 non-Open blocks. Do not silently replace a forecast
+with a later readback.
+
+Use the materialization rule at **33** combined bytes and both its
+neighbours 17 and 65 in the existing census. Two nonempty flat inputs
+only. Any pair operand forces flat output on the next nonempty join.
+Resolve live pairs once on the bottom assignment sweep. Charge forwarding,
+table traffic, aliases, bottom positions, sealed words, hashes and band
+destinations. All arms pay the #3812 retained constructor. Compare the
+actual worker (ship) to a matched safe flat implementation (flat) and
+its three P variants. Also replay the hill-climb k_b4_hybrid.rs at
+31a59413c85186f56264b61d3a1120a9319de2d2 as D1_bm8, N1_hybrid32_dag
+and N2_hybrid16_dag. H17/33/65 add the same pair rule in D1's BM8 and
+tape-side seal context. Keep N's original max-operand rule distinct.
+Use the same primary-row split, input IDs and complete seal contract for
+all. Adapt the pointer code to safe slices, with no new unsafe code.
+
+| Context | 17 D / J ms | 33 D / J ms | 65 D / J ms |
+|---|---:|---:|---:|
+| P vs ship | 100.405 / 100.531 | 100.055 / 100.181 | 99.782 / 99.908 |
+| H vs ship | 99.858 / 99.961 | 99.508 / 99.611 | 99.235 / 99.338 |
+
+Prior assumes a 5% safe-control tax and 1.5% D1 tax on the span.
+Price each extra step check at 0.12 ns, node at 0.15 ns, new pair at
+5 ns, reuse at 4 ns and seal copy at 7 ns, net logical traffic at
+0.006 ns/B. These are hypotheses. No separate charge after measurement.
+Predict the 33-byte rule removes 6,405,384 logical payload bytes per
+copy and needs 122,434 pair entries and 38,730 resolutions. Record
+instruction path and counts. No hardware cache or cycle attribution
+without matching physical counters.
+
+Use the median of within-round candidate/ship ratios for the entire
+rank construction through sealed bands, including all representation
+work. Apply once to a proxy for #3812 induction in plan.py. Derive it
+from the published ten-thread induction shares, the V6b substage
+ratios and #3786's build-only change per strip at its i9 scale. Do
+not subtract finish or index work from induction. Proxy 150.406 /
+156.545 CPU ms ×4. Gate ratios 0.810989 / 0.818227. Also show the
+unadjusted planner span, raw local deltas ×4 and matched control ratios
+as sensitivities. The intercept is fixed for the parent actually
+changed. Apply the planner's overlap for multi-stage wins, zero for
+one-stage changes. No local measurement is an i9 result.
+
+One CPU (2), D then J with -x86-branches-within-32B-boundaries, identical
+explicit x86-64 + AVX2 on all arms. Confirm the linked hot loops and
+feature parity before timing either build. Require exact band coverage,
+destinations, word bytes, block output and CRC on the 233 Open IDs
+before timing. Input digest in forecast.json. Two unscored warmups,
+then 22 complete paired sweeps per arm and build. Rotate starts by 37
+blocks. Use an eleven-treatment balanced order with reversed rows.
+Keep every round. No rescoring unchanged designs. Budget through
+21 December 18:03 UTC, no additional candidate family. Freeze the
+source and binaries before scoring. Only a paid whole-decode win of
+at least 3% against the real parent advances to implementation and
+an i9 recipe, with the applicable reviews. Otherwise publish the price,
+rerun saturation and stop.
+
+## 27. One induction-to-seal contract
+
+Built the probe under `research/composition-probes/flat-pair-price/`.
+Forecast 247224c9d2b88ba635220b1be2a70ec64d4458cc precedes all
+implementation. The instrumenter makes a private git archive of #3812,
+observes the OutQ16 handoff in `finish_with` and leaves the worker's
+`induced_rank_edges` implementation intact. It extracts the register
+schedule, splices, hash, DAG construction and flat long-word seal from
+the pinned hill harness. All new Rust is safe. N1 and N2 retain the
+32- and 16-byte inline widths respectively. Their iterative flattener
+pays to initialize the writable output span in safe Rust. D1 and H
+use 32-byte BM8, P and flat use the worker's 16-byte width.
+
+Restore the raw strip header, output tail and edge capacity before
+the clock. Include dictionary reset, rank gaps, links, tape, allocation
+and reuse of metadata, bottom assignment and the complete worker band
+and cursor contract under the clock. One warm work area for all arms.
+The hill harness originally started at constructed nodes and emitted
+only band codes. Its old timings would not pay this contract. The
+new driver checks every arm via the same function pointers it prices.
+Two independent front ends compare the compact worker to stable LF
+on the full MTF column. Check the literal primary split, every
+first-return edge and sealed word, every band boundary and destination,
+the complete pre-RLE1 tour, output and header CRC. No timing yet.
+
+### 27a. Untimed first build
+
+Both first binaries (SHA-256 prefixes 9ec7249b1607 and 3881fca60902)
+passed all 11 × 233 outputs, headers and tour checks. P33 had 122,434
+pairs and 38,730 cached resolutions exactly. Disassembly revealed a
+stack store and reload on one of the two inline vectors in each safe
+arm. Before any timing, changed the two slice assignments to by-value
+zips to keep those vectors in registers. Same operations, costs and
+experiment. Require new exactness and instruction checks on the final
+binaries. No timings for these builds.
+
+## 28. Exact inputs, machine code and scoring lock
+
+Source 84b78bba59d138c88dd096cbba8417b9b36455ed, forecast 247224c9d.
+Rust 1.99.1, fat LTO, one codegen unit. From the same link check
+`nm -nS` labels against LTO IR and `objdump -d -w -Mintel -C` in
+`flat-pair-price/disassemble.py`. All 27 audited functions in each
+binary including all 11 entry points have the same x86-64 + AVX2
+permissions. D1, N1 and H move two YMM vectors in the inline put.
+Ship, flat, N2 and P move two XMM. The safe loops hold both in
+registers. Ship's own compiler-generated XMM spill stays in place.
+The sum tests compile to 0x11, 0x21, 0x41. The N arms instead branch on
+the two packed lengths, dispatch to push_dag and pay seal_dag. The
+P/H arms dispatch to discharge and assign_pairs. Within the audited
+functions 378 conditional jumps touch or cross a 32-byte boundary in
+default and zero in jcc32. Linked byte digests, excerpts, feature set
+and branch counts are in `results/{default,jcc32}.asm.txt`.
+
+* Default SHA-256 `1e703b2cd807599a66454034525e49ca548825ce968b8d53a4871f99eb8864e2`
+* Jcc32 SHA-256 `0e80ddbc2a040b2f57bb779ef83303371d86e42c9bcb4c1831c74da273b49859`
+
+Both pass the independent 233/233 check on CPU 2 with identical
+profiles. Each sweeps 755,021 strips, 2,668,970 steps, 827,858 bands,
+26,567,581 retained rows, 209,697,662 pre-RLE1 bytes and 209,691,304
+output bytes. P33 and H33 both save the predicted 6,405,384 tape
+bytes net of 4,332,305 bytes resolved at seal. Peak tape plus live
+table extent 238,541 B vs 313,398 B flat. This excludes allocator
+capacity slack. Hashes may number codes differently. Sealed long
+dictionary bytes total 6,853,183 with the worker hash and 6,853,878
+with the D5 hash. Do not charge either dictionary again outside
+this span. All scored sweeps still pending.
+
+## 29. Through-seal price
+
+Scored at a40ffcd0e235d15fd00877bc611dba030c83aee8 after pushing the
+lock. Re-ran both disassembly checks after scoring. Byte-identical
+to the archived checks. No rescoring. The 484 rows all passed the
+planned order, block rotation, steps and band tests. Each treatment
+occupies each slot twice, each distinct ordered adjacency occurs twice
+within sweeps. The raw files, direct comparisons and full price
+calculation are in `flat-pair-price/results/`. Local times are single
+CPU x1. Both full-decode columns are model projections for x4.
+
+| Arm | Local D/J ms | Paired vs ship D/J | #3812 D/J ms | #3786 history D/J ms |
+|---|---:|---:|---:|---:|
+| ship | 81.736 / 78.542 | 1 / 1 | 98.552 / 98.646 | 94.494 / 94.980 |
+| flat | 84.693 / 88.175 | 1.0472 / 1.1639 | 99.291 / 101.314 | 95.233 / 97.648 |
+| D1_bm8 | 79.161 / 80.415 | 0.9767 / 1.0393 | 98.188 / 99.286 | 94.130 / 95.620 |
+| N1 | 84.596 / 85.189 | 1.0574 / 1.1001 | 99.449 / 100.276 | 95.391 / 96.610 |
+| N2 | 90.670 / 93.049 | 1.0810 / 1.2033 | 99.820 / 101.956 | 95.762 / 98.290 |
+| P17 | 93.312 / 92.665 | 1.1369 / 1.2474 | 100.693 / 102.674 | 96.635 / 99.008 |
+| P33 | 87.663 / 89.567 | 1.0943 / 1.1697 | 100.027 / 101.408 | 95.969 / 97.742 |
+| P65 | 86.752 / 90.583 | 1.0819 / 1.1787 | 99.833 / 101.555 | 95.775 / 97.889 |
+| H17 | 86.803 / 92.372 | 1.0801 / 1.2178 | 99.805 / 102.191 | 95.747 / 98.525 |
+| H33 | 83.305 / 83.995 | 0.9985 / 1.0890 | 98.529 / 100.095 | 94.471 / 96.429 |
+| H65 | 86.069 / 83.736 | 1.0783 / 1.0679 | 99.776 / 99.752 | 95.718 / 96.086 |
+
+P33 wins 4/22 and 2/22 pairs against ship. Its 6th to 17th ordered
+ratios are 1.044–1.168 and 1.096–1.246. Keep all outliers, including
+2.438 in J. Paired medians do not divide marginal medians. D differs
+from the prior by −0.028 ms, J by +1.227 ms. The large observed J
+flat/ship difference cautions against attributing the entire loss to
+pairing. Against the matched loop P33 costs 1.0681/1.0174 and H33
+costs 1.0189/1.0634 against D1. All 12 matched threshold cells have
+ratio above one. The near-tie H33 D wins only 11 of 22 against ship.
+Every measured arm misses the stage ratios required by §26.
+
+This tests a narrower claim than the 68.71% observation. The pair
+rule avoids 19.46% of logical flat payload. It still tags joins,
+maintains descriptors, discharges operands, checks every active name
+and copies 4.33 MB at seal. Those costs come inside the measured price,
+with no second traversal and no prediction of a microarchitectural
+cause. Overlap enabled in `plan.py`, zero penalty on induction alone.
+Next, charge the rule in all reachable contexts.
+
+## 30. A paid law through CRC
+
+`PaidPairs.lean` and the extended `FlatPairs.lean` check under Lean
+with warnings as errors. The blank-word scan carries the actual
+`ElimCost` trace from `Cost.lean`, a label-to-handle map and a fresh pair table.
+`scan_ok` preserves the orders, widths, every branch and removed width,
+and the invariant that a positive handle names the correct entry.
+`seal_eq` relates cached dereference to the sibling observer and
+recovers the complete exchange. `order` permits the worker's two-ended
+visit. Hits charge occurrences, resolutions charge distinct handles.
+No content equality merges independently issued pairs.
+
+`paid` proves emitted + deferred = eager and total payload + deferred
+= eager + sealed. `same_base` proves the physically relevant eager
+denominator does not change with the cutoff. The parent still forwards
+empty operands, so this denominator can be smaller than the sibling
+specification's append volume. `Program.runWith` now accepts a checked
+inductor. `through_crc` plugs the scan and cached seal into the existing
+proof for every producer, consumer, target, input and routing choice.
+The wire receives the same state. The abstract cost counts logical
+touches. Measured kernels supply elapsed prices on the worker's thin
+arena. As in §1 the proof does not identify that arena with ofColumn.
+
+## 31. Re-extraction and decision
+
+`pair_search.py` checks the prior and replays the raw timings. Lean
+instantiates all previous rewrites under all four tape choices plus
+one paid edge from eager to each cutoff for every old term. 204
+proved ground equations, nine local laws, 22 e-nodes in 13 classes,
+80 equivalent programs. The two flat-copy contexts P and H implement
+the same three laws. With one eager price and six pair prices per
+old term there are 140 priced rows per build. D1 and the two N
+controls remain measurements. No unproved lazy-DAG rewrite.
+
+Rank against each producer's own tiled pin. `capRank/tile` with
+`retainedAtPass1 → par_fused` is #3812. `twoFlat33` is one step from
+there. The old FlatQ parents stay STOP. Transfers to unmeasured
+constructors are sensitivities. Of 35 rows on the actual parent,
+the best default is H33 at 98.528697 ms (0.023303 ms ahead, 11/22).
+The best J is ship itself. Best J pair H65 projects to 99.752264
+ms. No reordering of the downstream choice rescues a pair. The
+earlier consumers all cost more at the paid prices. The planner
+groups construction, elimination and seal as one stage. Its 0.1641
+penalty applies only to net savings with multiple changed stages.
+No paid row has such savings. A synthetic combined saving test
+exercises the nonzero branch and the corresponding regression.
+
+Gate missed on all 280 rows. Even the lowest sixth order statistics
+over the 22 rounds of any arm were 0.9089 and 0.9574, far above
+0.8110 and 0.8182. P33 with the generic (unadjusted) span projects
+to 100.406/102.014 ms, the raw ×4 CPU delta to 101.604/104.054 ms,
+and transferring just the matched ratio to 99.617/98.930 ms.
+Every sensitivity misses. Keep the proved rule and measured
+price. Stop the representation here. No frontier candidate,
+feature, prototype, queue entry, workstation recipe or owner decision.
+
+Clean build 1,883 jobs. Axiom and warning checks on both exports,
+no placeholders. The old 20-term export, calibration and ranking
+reproduce unchanged. All 16 tests pass, including dropped certificates,
+misordered and incomplete rounds, incorrect traffic, parent separation
+and overlap. Machine-code checks reproduced after scoring.
