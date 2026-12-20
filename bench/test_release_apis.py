@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""bench/release_apis.py: PASS, an x4-only loss, an incomplete cell and a parity break."""
+"""bench/release_apis.py: PASS, an x4-only loss, a secondary loss, incomplete or missing cells
+(any API, any registered corpus) and a parity break."""
 
 import random
 import sys
@@ -9,7 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_apis  # noqa: E402
 
 CORPORA = {"wikidata": 209700196, "wikidata-x4": 838800784, "text": 16 << 20,
-           "records": 16 << 20, "random": 16 << 20}
+           "records": 16 << 20, "random": 16 << 20, "pattern": 16 << 20, "onebyte": 16 << 20,
+           "runs": 16 << 20}
 BASE = "/w/base/target/release/examples/ab"
 
 
@@ -55,6 +57,32 @@ def test_secondary_small_loss_needs_primary_gain():
 def test_incomplete_is_void():
     rs = [r for r in rows() if not (r["arm"] == "mibz2-file" and r["round"] == 11 and r["corpus"] == "text")]
     assert verdict(rs)["verdict"] == "VOID"
+
+
+def test_api_missing_a_secondary_corpus_is_void():
+    # owner amendment, 20 December 2026: every registered corpus for every API; the other
+    # seven APIs complete and passing do not rescue it
+    rs = [r for r in rows() if not (r["arm"].startswith("mibz2-mem-lent") and r["corpus"] == "onebyte")]
+    res = verdict(rs)
+    assert res["verdict"] == "VOID", release_apis.report(res)
+    assert any("mibz2-mem-lent: onebyte at 10T has 0" in p for p in res["problems"])
+    lent = next(a for a in res["apis"] if a["arm"] == "mibz2-mem-lent")
+    assert not lent["valid"]
+
+
+def test_candidate_only_secondary_cell_is_void():
+    # the base build's half of a secondary cell missing: no paired round, so VOID
+    rs = [r for r in rows() if not (r["arm"] == f"mibz2-file-whole@{BASE}" and r["corpus"] == "runs")]
+    assert verdict(rs)["verdict"] == "VOID"
+
+
+def test_short_secondary_cell_is_void():
+    rs = [r for r in rows() if not (r["arm"] == "mibz2-inmem" and r["corpus"] == "pattern" and r["round"] == 0)]
+    assert verdict(rs)["verdict"] == "VOID"
+
+
+def test_every_registered_corpus_is_required():
+    assert set(release_apis.REQUIRED_CORPORA) == set(CORPORA)
 
 
 def test_parity_break_is_void():

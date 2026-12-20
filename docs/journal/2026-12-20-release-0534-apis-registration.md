@@ -44,6 +44,20 @@ Secondary losses are judged on the point estimate, as PERFORMANCE-POLICY §2 rul
 
 **PASS** needs every API valid and passing in both. Valid means every run has the same output per corpus across all arms and builds, there are no run errors, every cell has all 12 paired rounds, and every required corpus is present. **FAIL** means a valid run with any regression, secondary failure or memory failure on any API: publication is held and the failing API and cell are reported. **VOID** means anything invalid, which is never a pass. A VOID is repaired and rerun once under the same rule. A FAIL is not rerun to chase a pass.
 
+## Amendment, 20 December 2026, before any run (owner direction)
+
+Louis, before #3808 merged: "bench/release_apis.py must require every registered corpus (Wikidata x1 and x4, text, records, random, pattern, onebyte, runs) for every API, at every registered thread count. A missing or incomplete cell for any API on any corpus makes the whole run VOID, never a pass. Add a test case where one API lacks a secondary corpus and the verdict is VOID. Since the frozen rule changes, record the amendment in the registration journal before anything runs. Also check that the per-API recipe's batches fit the runner's batch_seconds allowance: bench-retained-rank-breadth-i9 overran it (28m40s against 15 minutes) and produced no score."
+
+The rule above is amended accordingly, with no timing data yet taken. In the first draft only Wikidata x1, x4 and text were required to be present. A secondary corpus missing for one API would have left that API judged on fewer corpora, which could pass. Now `release_apis.REQUIRED_CORPORA` is all eight registered corpora. For every API, every corpus at the registered thread count (10) must have at least the registered 12 rounds in which the candidate and its v0.5.33 twin both ran without error (`release_apis.completeness`). Any shortfall, including a candidate-only or base-only cell, is a problem line, and the whole run is VOID. The other seven APIs passing does not rescue it. `bench/test_release_apis.py` adds four cases:
+- one API missing `onebyte` entirely;
+- a base-only gap on `runs`;
+- a single missing round on `pattern`;
+- the required set equal to the registered corpora.
+
+The first three are VOID, and the fourth checks the set. Nothing else in the rule changes: the per-API judgement, the x4 relabelling, the secondary point-estimate rule and the rerun policy stand as frozen above.
+
+**Batches.** `batch_seconds` bounds only cooperative plans: a recipe with `bench/cooperative/<recipe>.json`, run batch by batch through `bench/cooperative.py`, where a batch past its bound ends the attempt (exit 3, partial evidence only). That is what ended `bench-retained-rank-breadth-i9`'s attempt. `bench-release-0534-apis` has no cooperative plan. The waiter (`bench/await-submit.sh`) runs it once, to completion, as a single uninterrupted `ab run`, so there is no batch to overrun and no bound to cut it short. The same holds for `bench-recalibrate-0534`, `bench-release-preflight` and `bench-spell-long-fresh-i9`. Its `expect=75m` only orders admission at a cooperative boundary. The estimate is 1,536 runs × (2 s settle + 0.1 s prespin) ≈ 54 minutes, plus about 1–2 minutes of decoding (the x4 and file-to-file cells are the longest, under a second each), plus base build, corpus build and digests of about 6 minutes: about 62 minutes against the 75 registered. Ending part-way would leave cells short, which is VOID under the amended rule, never a partial pass.
+
 ## Prediction, recorded before the data
 
 From the component evidence on the release card:

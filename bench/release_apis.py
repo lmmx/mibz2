@@ -16,7 +16,9 @@ the delegated envelope; secondary corpora by the 5%/10% trade-off rule; peak RSS
   a secondary trade-off.
 
 PASS needs every API valid and passing in both, and every run of a corpus, of every arm and
-build, the same output (byte parity). Anything missing, incomplete or unreadable is VOID, never
+build, the same output (byte parity). Every registered corpus (Wikidata x1 and x4, text, records,
+random, pattern, onebyte, runs) is required for every API at the registered thread count, with
+at least the registered rounds complete in both builds (owner amendment, 20 December 2026). Anything missing, incomplete or unreadable is VOID, never
 a pass. The table reports each API's medians in both builds, so the release notes can say which
 API gained what.
 """
@@ -44,7 +46,28 @@ APIS: tuple[tuple[str, str], ...] = (
     ("file to file: decode_parallel", "mibz2-file-whole"),
 )
 X4 = "wikidata-x4"
-REQUIRED_CORPORA = ("wikidata", X4, "text")
+# Every registered corpus (docs/journal/2026-12-20-release-0534-apis-registration.md), required
+# for every API at every registered thread count (owner amendment, 20 December 2026): a missing
+# or incomplete cell anywhere makes the whole run VOID, never a pass.
+REQUIRED_CORPORA = ("wikidata", X4, "text", "records", "random", "pattern", "onebyte", "runs")
+
+
+def completeness(rows: list[dict], arm: str, base_arm: str | None, threads: tuple[int, ...],
+                 rounds: int) -> list[str]:
+    """Each (corpus, thread count) cell of one API: at least `rounds` rounds in which both the
+    candidate and its base ran without an error; a problem line for each cell that falls short."""
+    out = []
+    for corpus in REQUIRED_CORPORA:
+        for t in threads:
+            done: dict[object, set] = {}
+            for r in rows:
+                if r.get("corpus") == corpus and r.get("threads") == t and not r.get("err") \
+                        and r.get("arm") in (arm, base_arm):
+                    done.setdefault(r.get("round"), set()).add(r["arm"])
+            paired = sum(1 for v in done.values() if v == {arm, base_arm})
+            if paired < rounds:
+                out.append(f"{arm}: {corpus} at {t}T has {paired} complete paired round(s) of {rounds}")
+    return out
 
 
 def _rows(path: Path) -> tuple[list[dict], list[int]]:
@@ -108,6 +131,8 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int])
             entry.update(valid=False, passed=False)
             apis.append(entry)
             continue
+        gaps = completeness(rows, arm, entry["base_arm"], (threads,), rounds)
+        problems.extend(gaps)
         kw = dict(candidate_arm=arm, base_arm_prefix=f"{arm}@", required_threads=(threads,),
                   min_rounds=rounds)
         main = release_preflight.judge_runs(
@@ -116,7 +141,7 @@ def judge(rows: list[dict], *, threads: int, rounds: int, unreadable: list[int])
             [dict(r, corpus="wikidata") for r in mine if r.get("corpus") == X4],
             required_primary=("wikidata",), **kw)
         entry["main"], entry["x4"] = main, x4
-        entry["valid"] = main["valid"] and x4["valid"]
+        entry["valid"] = main["valid"] and x4["valid"] and not gaps
         entry["passed"] = main["pass"] and x4["pass"]
         cells = {}
         for corpus in sorted({str(r.get("corpus")) for r in mine}):
