@@ -1,0 +1,4 @@
+k_l07_r Arm 0 unbroken 8KiB CRC : med=34.60 ms [min=33.98, max=35.70] (0.1650 ns/B)
+k_l07_r T> 64B (serial+gaps)   : med=56.80 ms [min=55.92, max=60.35] (1.642x vs bulk) | gaps=519215 (37.7% B, avg 152.1 B/gap) skips=657642
+k_l07_r T>128B (serial+gaps)   : med=52.06 ms [min=51.19, max=53.05] (1.505x vs bulk) | gaps=362698 (49.1% B, avg 283.7 B/gap) skips=395228
+k_l07_r T>256B (serial+gaps)   : med=42.91 ms [min=42.01, max=44.14] (1.240x vs bulk) | gaps=143457 (70.7% B, avg 1032.9 B/gap) skips=151851
