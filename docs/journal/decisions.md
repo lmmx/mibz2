@@ -837,3 +837,24 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** the release request in `release-0-5-34`'s `needs_louis` is answered: publication of 0.5.34 from `candidate_pin` 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b is approved on condition that (a) every RELEASING.md §3 gate passes, including the mandatory §3.5 `bench-release-preflight` against v0.5.33, and (b) an additional frozen, paired i9 comparison of the candidate against v0.5.33 passes on each public decode API separately (whole-output `decode_parallel` on Wikidata x1 and x4 at 10 threads, `BzReader::parallel_in_memory`, the streaming `BzReader::parallel`, and an end-to-end file-to-file decode), with breadth corpora judged under PERFORMANCE-POLICY.md's guardrails. The paired run queues behind `bench-retained-rank-breadth-i9` and never interrupts it. Any failed gate holds publication and is reported. The old `needs_louis` is cleared. 0.5.34 adds public API (listed on `release-0-5-34-version`), so under point 2 the patch-or-minor choice (0.5.34 or 0.6.0) is a new owner decision in that card's `needs_louis`; release preparation and both physical gates proceed meanwhile, and only Deploy Release's `bump` waits on it.
 - **Applies:** `release-0-5-34`, `release-0-5-34-version`, RELEASING.md §§3–6; RULES A4, C5, D, E2 and PERFORMANCE-POLICY.md unchanged.
+
+## 2026-12-20: shared per-block cost model, Wikidata objective with breadth guardrails, intrinsic routing, counter-backed mechanism claims, and overlap-corrected forecasts
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
+- **Observed:** 2026-12-20, about 13:20 UTC.
+- **Owner's words, verbatim:**
+
+> - One model, not one per corpus. Prices are machine properties shared across all data; counts and routing are computed per block. The model routes every block exactly as the decoder does (the Open admission rule is deterministic) and prices whichever path it takes, with counts and prices for both the Open and non-Open paths, on Wikidata and the breadth corpora.
+> - Validate the model on each corpus separately. Where it misses, find the missing term (often a price that depends on a block statistic such as run-length distribution) rather than fitting separate prices. A per-corpus correction factor is allowed only as recorded debt, with the gap named for later explanation.
+> - The objective is Wikidata wall time. The other corpora are guardrails: no regression beyond PERFORMANCE-POLICY tolerance. They are constraints, not equal-weight objectives.
+> - Use the model asymmetrically: paper may kill a candidate only on the Wikidata objective, where it is calibrated against the i9. On guardrail corpora the model only flags a risk, which the i9 breadth run decides. Never kill a viable idea on an uncalibrated guardrail prediction.
+> - When a change helps one class of block and hurts another, route per block on an intrinsic property known before the costly work. Never route by recognising a corpus or file.
+> - Every mechanism claim (cache residency, misses, mispredicts) comes with a counter prediction checked alongside the timing. A time gain whose stated mechanism is absent from the counters is unexplained, not confirmed.
+> - Composed forecasts carry the overlap correction now in research/cost-map/plan.py (#3799), recalibrated as new composed readbacks land.
+
+- **Step 4 amendment, verbatim:**
+
+> Minor amendment — On step 4: don't add a blanket ignore rule for research Cargo.lock files. Fix the split-flatq recipe at the source: build in scratch, or, if its lockfile is meant to be pinned, commit a current one and build with --locked. Add a narrowly scoped ignore rule only for a generated, untracked file. Make the runner check that git status is identical before and after every recipe.
+
+- **Decision:** Standing policy in force prospectively. One shared machine-price cost model routes every block deterministically like the decoder and prices both Open and non-Open paths; validation runs per corpus, missing terms are fixed physically (per-corpus correction factors only as recorded debt with the gap named), paper kills happen only on calibrated Wikidata wall time while guardrails flag risks for i9 breadth runs, block-class trade-offs route on intrinsic pre-cost properties (never corpus/file recognition), mechanism claims carry counter predictions checked alongside timing, and composed forecasts carry the overlap correction in `research/cost-map/plan.py` (#3799).
+- **Applies:** `frontier/CAPABILITIES.md`, `docs/team/PERFORMANCE-POLICY.md`, `research/cost-map/`, `research/whole-span/i9/`, and the workstation runner (`bench/await-submit.sh`, `bench/run-queue.sh`). Existing frozen verdicts (`#3800` FlatQ STOP included), §1 hard gates, B5 safety rules, and C5/C6 evidence requirements remain unchanged.
