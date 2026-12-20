@@ -140,6 +140,119 @@ def width(src, kernel):
     return ["small", "medium", "large"]
 
 
+def interior(src, kernel):
+    """Issue clean interior grants at LONG visits and mask only equality comparisons."""
+    f = src / "open/endpoint/out_scratch_flat.rs"
+    o = src / "open.rs"
+    t = src / "open/out_tail_tour.rs"
+    c = src / "crc.rs"
+    shutil.copyfile(HERE / "interior.rs", src / "interior.rs")
+    with (src / "lib.rs").open("a") as out:
+        out.write("\nmod interior;\n")
+    edit(src / "panel.rs", "CHECK.set(false);", "crate::interior::report(); CHECK.set(false);")
+    key = "let cursors = self.induced_out_scratch_flat("
+    edit(o, key, "let _guard=crate::interior::scope();" + key, start=SPLIT)
+    edit(o, WALK, CAPTURE.replace("CHANGED", "crate::interior::active()") + WALK, start=SPLIT)
+    edit(f, ASSIGN, (CLOCK if kernel else "") + "crate::interior::begin();" + ASSIGN, start=FLAT)
+    key = "let suff = long_flags & 7;"
+    text = f.read_text()
+    i = text.rindex("if collect_meta {", text.index(FLAT), text.index(key, text.index(FLAT)))
+    f.write_text(
+        text[:i]
+        + """
+        crate::interior::certify(code,super::super::long_word(&inline16[code as usize],spelling));
+        """
+        + text[i:]
+    )
+    if kernel:
+        edit(
+            f,
+            "Some(cursors)",
+            STOP.format(0) + "Some(cursors)",
+            start=FLAT,
+            stop="struct FlatSliceElim",
+        )
+        key = "let mut st = PageSettlement::<FUSED>::new(k, rle_runs);"
+        edit(t, key, CLOCK + key, start="fn try_walk_direct_settle")
+        key = "match self.spell_direct_settle("
+        edit(t, key, "let delivered = self.spell_direct_settle(", start="fn try_walk_direct_settle")
+        key = ") {\n            Some(crc) => SettleOutcome::Finished(crc),"
+        edit(
+            t,
+            key,
+            ");"
+            + STOP.format(1)
+            + "match delivered {\n Some(crc) => SettleOutcome::Finished(crc),",
+            start="fn try_walk_direct_settle",
+        )
+
+    # Count only completed copies, including both checked tails after evacuation.
+    key = "if AVX2 {"
+    edit(
+        t,
+        key,
+        "crate::interior::visit(w,ld,end);" + key,
+        start="unsafe fn spell_inline_long_body",
+        stop="unsafe fn spell_inline_long_avx2",
+    )
+    key = "copy_long_slice(&mut out[ld..end], value);"
+    for start, end, n in [
+        ("fn spell_direct_settle", "fn run_out_u16_v2_fast", 2),
+        ("fn spell_evac_u16_settle", "", 1),
+    ]:
+        edit(t, key, "crate::interior::visit(w,ld,end);" + key, start=start, stop=end, count=n)
+    for name, var in [("val", "cw"), ("value", "w")]:
+        key = f"copy_long_slice(&mut out[d..d + {name}.len()], {name});"
+        edit(
+            t,
+            key,
+            f"crate::interior::visit({var},d,d+{name}.len());" + key,
+            start="fn spell_evac_u16_settle",
+        )
+    for key in ["self.at = *d - carry_default;", "self.at = *d - carry;"]:
+        edit(t, key, key + "crate::interior::committed(self.at);")
+    key = "return unsafe { clmul_update_clean_rle1_avx2(s, data) };"
+    edit(
+        c,
+        key,
+        """
+        let calc = if crate::interior::active() {
+            clmul_update_clean_rle1_avx2::<true>
+        } else {
+            clmul_update_clean_rle1_avx2::<false>
+        };
+        return crate::interior::with_groups(|groups| unsafe { calc(s,data,groups) });
+        """,
+    )
+    key = "unsafe fn clmul_update_clean_rle1_avx2(state: u32, data: &[u8])"
+    edit(
+        c,
+        key,
+        "unsafe fn clmul_update_clean_rle1_avx2<const CLEAN:bool>(state: u32, data: &[u8],groups:&[u8])",
+    )
+    text = c.read_text()
+    i = text.index("for b in 1..blocks {", text.index("unsafe fn clmul_update_clean_rle1_avx2"))
+    j = text.index("let y0s =", i)
+    k = text.index("x0 = fold(", j)
+    load = "let y1 = _mm256_loadu_si256(q.add(32) as *const __m256i);"
+    assert text[j:k].count(load) == 1
+    c.write_text(
+        text[:j]
+        + load
+        + """
+        if CLEAN && crate::interior::skip(groups,b,data) {
+            // Any four equal bytes crossing into or out of this group would
+            // lie within the certified word. Fold the same CRC registers.
+            prev_top2 = 0;
+        } else {
+        """
+        + text[j:k].replace(load, "")
+        + "}\n"
+        + text[k:]
+    )
+    return ["long_bands", "dictionary_bytes", "tickets"]
+
+
 def prepare(work, key, kernel):
     """Generate one disposable executable with a single paired runtime selector."""
     src = export(work)
@@ -147,7 +260,7 @@ def prepare(work, key, kernel):
     shutil.copyfile(HERE / "panel.rs", src / "panel.rs")
     with (src / "lib.rs").open("a") as f:
         f.write("\npub mod panel;\n")
-    fields = {"W1": width}[key](src, kernel)
+    fields = {"W1": width, "R1": interior}[key](src, kernel)
     edit(
         src / "open.rs",
         "SettleOutcome::Finished(crc) => Some(Ok(crc)),",
@@ -215,7 +328,7 @@ def run(work, key, mode, cpu, build_only):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("work", type=Path)
-    p.add_argument("key", choices=["W1"])
+    p.add_argument("key", choices=["W1", "R1"])
     p.add_argument("mode", choices=["kernel", "worker"])
     p.add_argument("--cpu", type=int, required=True)
     p.add_argument("--build-only", action="store_true")

@@ -672,3 +672,43 @@ The inactive blocks total about a millisecond, so their noisy
 ratios remain in the measured totals. No direct projection of a
 4.57% local worker saving onto the i9 wall. A real source port,
 safety checks, physical registration and review are still required.
+
+### C.10 — R1, settle clean word interiors
+
+At seal, test each LONG band for four equal bytes. At each LONG visit
+map the clean interior to complete groups relative to the unsettled
+prefix. Emit the grant directly into a recycled byte mask, keeping
+both three-byte seams. In the existing AVX2 filter, a granted group
+contributes no equality bits, including the two carried bits. Fold
+*every* CRC vector. Do not discard certificates on deferral. Discard
+them at commitment, including after rewriting an expanding run.
+The scratch is thread-local for this single-worker probe.
+[CertifiedInterior](../../research/lean-bwt/LeanBwt/CertifiedInterior.lean)
+bounds aligned opportunities by the paper count and proves the
+quartet test pointwise, across both vector boundaries. The full
+Lean build and the dependency check passed on 1,316 declarations.
+
+Both builds verified 233 structures, 431 byte ranges and all CRCs.
+The guards checked each word's certificate against ordinary overlapping
+four-byte windows, and verified the bytes around each actual skip.
+106,866 LONG bands, 10,244,526 dictionary bytes, 1,708,133 visits,
+4,704 bytes peak marker plus dictionary capacity. Of 1,658,882 ideal
+groups, 1,334,246 were aligned and 1,222,365 reached the comparison
+loop before a break. That leaves 78,231,360 eligible bytes. The
+0.0342 ns/B differential buys at most 2.676 core-ms at the original
+prices, before scanning the dictionary and issuing any grants.
+
+| Build | Seal ratio | Spell and settle ratio | Combined | Predicted | Difference, points | Wins |
+|---|---:|---:|---:|---:|---:|---:|
+| Default | 1.25843 | 1.24843 | 1.25839 | 0.97272 | +28.57 | 2/15 |
+| JCC32 | 1.15832 | 1.23728 | 1.21471 | 0.97268 | +24.20 | 0/15 |
+
+The lost coverage explains less than two points of this miss.
+**Do not promote this kernel.** Complete the already specified
+held-out worker check. For attribution only, freeze a training-only
+ablation now. Compare control, seal alone, seal plus visit marks and
+the full filter on the first 117 Open blocks in both layouts. Use two
+balanced, reversed four-way rotations (eight rounds), same exactness
+and scope as the kernel. The forecast assumed a bulk scan, a cheap
+store and an almost free decision per vector. Test where this breaks.
+No new design or further selection on the held-out data.
