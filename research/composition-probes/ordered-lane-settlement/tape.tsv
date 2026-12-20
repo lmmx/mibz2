@@ -2,6 +2,8 @@ blocks_with_short_split	0
 metric	forward_empty	survey
 both	274507	0
 consumed_only	21812236	24696172
+disjoint_bytes	80529	80529
+disjoint_pairs	1626	1626
 final_nodes	816102	816102
 init_nodes	1802974	1802974
 m	26567581	26567581

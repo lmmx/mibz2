@@ -13,6 +13,7 @@ struct Word {
     sealed: usize, // appears on the final active list
     born: usize,
     last: usize,
+    disjoint_pair: bool,
 }
 
 #[derive(Default)]
@@ -104,6 +105,7 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
     assert!(survey || width.iter().all(|&w| w <= 32768));
     let mut left = n;
     let mut self_close = 0;
+    let mut pending: Option<usize> = None;
     while left != 0 {
         let x = *top.last().unwrap();
         let y = *bot.last().unwrap();
@@ -111,13 +113,26 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
         tape.step += 1;
         assert!(a.min(b) <= left);
         left -= a.min(b);
+        let previous = pending.take();
         if x == y {
             self_close += 1;
             top.pop();
             bot.pop();
             continue;
         }
-        let w = tape.join(labels[x], labels[y]);
+        // Online check only. Can a pending fresh put be consumed and
+        // retired on this very step? The smaller operand dies, both die
+        // on equal widths. Do not count a shared parent or overlapping
+        // pairs. No later liveness information enters the decision.
+        let (u, v) = (labels[x], labels[y]);
+        let w = tape.join(u, v);
+        if u != 0 && v != 0 {
+            if let Some(p) = previous.filter(|&p| (p == u && a <= b) || (p == v && b <= a)) {
+                tape.words[p].disjoint_pair = true;
+            } else {
+                pending = Some(w);
+            }
+        }
         match a.cmp(&b) {
             Ordering::Less => {
                 top.pop();
@@ -159,6 +174,11 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
         ("seal_atoms", tape.words[1].sealed),
     ]);
     for w in &tape.words[2..] {
+        if w.disjoint_pair {
+            assert_eq!((w.uses, w.sealed, w.last - w.born), (1, 0, 1));
+            *counts.entry("disjoint_pairs").or_default() += 1;
+            *counts.entry("disjoint_bytes").or_default() += w.len;
+        }
         let bucket = match (w.sealed > 0, w.uses > 0) {
             (false, false) => "unused",
             (true, false) => "seal_only",
@@ -176,6 +196,8 @@ fn simulate(n: usize, strips: &[Strip], survey: bool) -> Counts {
         }
     }
     for bucket in [
+        "disjoint_pairs",
+        "disjoint_bytes",
         "unused",
         "consumed_only",
         "seal_only",

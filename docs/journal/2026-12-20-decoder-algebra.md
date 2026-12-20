@@ -451,3 +451,22 @@ spelling, bounds checks, storage and lane management already consume
 too much of this budget. Neither scratch pooling nor a free CRC
 combiner would suffice. This is a diagnosis of the measured schedule,
 not a universal time lower bound for the transfer law.
+
+### 18. What could B4 skip without a second traversal?
+
+A small constructive exception to the blanket deletion idea. Defer
+one two-input put as a pair of handles. If the very next step uses it
+as a retiring operand in another nonempty put (smaller width or tie),
+the new word is still private and dies in this step. Copy the three
+operands to the new destination in order. Otherwise flush as usual.
+Take disjoint pairs only. TapeAudit.immediate proves the word equation,
+unchanged lookup for every surviving name and the payload delta.
+The online decision uses just births, widths and the current tails.
+The independent replay separately verifies unique use, next-step
+consumption and absence at seal for every selected put.
+
+1,626 disjoint pairs per copy would avoid 80,529 B, or 0.245% of A1
+put payloads, before overhead. This is a count, not a demonstrated
+time saving or a ceiling on other schemes. It does not recover the
+21.81 MB of absent-at-seal bytes. No direct deletion follows for any
+of them from SameFuncView alone. No change to production.

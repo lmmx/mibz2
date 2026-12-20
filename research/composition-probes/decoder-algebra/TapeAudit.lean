@@ -70,4 +70,27 @@ theorem overwritten_live :
     exact List.perm_append_comm (l₁ := [0,1]) (l₂ := [2])
   · decide
 
+-- A narrow positive control: keep the two sources of a fresh word i
+-- until the next comparison. If it immediately dies into d with j, the
+-- consumer can copy the three operands to d, without a store for i.
+-- All other names survive unchanged. No claim for a still-live winner.
+theorem immediate {α ι : Type*} [DecidableEq ι] (w : ι → List α)
+    (i j d : ι) (x y : List α) (left : Bool) (other : j ≠ i) :
+    let u := Function.update w i (x ++ y)
+    let z := if left then u i ++ u j else u j ++ u i
+    let parts := if left then [x,y,w j] else [w j,x,y]
+    (∀ a, (a ≠ i ∨ a = d) →
+      Function.update u d z a = Function.update w d parts.flatten a) ∧
+    (x ++ y).length + z.length = parts.flatten.length + (x.length + y.length) := by
+  have h (p q r : List α) : [p,q,r].flatten = p ++ (q ++ r) := by simp
+  dsimp only
+  constructor
+  · intro a ha
+    by_cases t : a = d
+    · subst a
+      cases left <;> simp [other, List.append_assoc]
+    · have ne := ha.resolve_right t
+      simp [ne,t]
+  · cases left <;> simp [other, h] <;> omega
+
 end Decoder.TapeAudit
