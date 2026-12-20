@@ -739,3 +739,46 @@ capacity slack. Hashes may number codes differently. Sealed long
 dictionary bytes total 6,853,183 with the worker hash and 6,853,878
 with the D5 hash. Do not charge either dictionary again outside
 this span. All scored sweeps still pending.
+
+## 29. Through-seal price
+
+Scored at a40ffcd0e235d15fd00877bc611dba030c83aee8 after pushing the
+lock. Re-ran both disassembly checks after scoring. Byte-identical
+to the archived checks. No rescoring. The 484 rows all passed the
+planned order, block rotation, steps and band tests. Each treatment
+occupies each slot twice, each distinct ordered adjacency occurs twice
+within sweeps. The raw files, direct comparisons and full price
+calculation are in `flat-pair-price/results/`. Local times are single
+CPU x1. Both full-decode columns are model projections for x4.
+
+| Arm | Local D/J ms | Paired vs ship D/J | #3812 D/J ms | #3786 history D/J ms |
+|---|---:|---:|---:|---:|
+| ship | 81.736 / 78.542 | 1 / 1 | 98.552 / 98.646 | 94.494 / 94.980 |
+| flat | 84.693 / 88.175 | 1.0472 / 1.1639 | 99.291 / 101.314 | 95.233 / 97.648 |
+| D1_bm8 | 79.161 / 80.415 | 0.9767 / 1.0393 | 98.188 / 99.286 | 94.130 / 95.620 |
+| N1 | 84.596 / 85.189 | 1.0574 / 1.1001 | 99.449 / 100.276 | 95.391 / 96.610 |
+| N2 | 90.670 / 93.049 | 1.0811 / 1.2033 | 99.820 / 101.956 | 95.762 / 98.290 |
+| P17 | 93.312 / 92.665 | 1.1369 / 1.2474 | 100.693 / 102.674 | 96.635 / 99.008 |
+| P33 | 87.663 / 89.567 | 1.0943 / 1.1697 | 100.027 / 101.408 | 95.969 / 97.742 |
+| P65 | 86.752 / 90.583 | 1.0819 / 1.1787 | 99.833 / 101.555 | 95.775 / 97.889 |
+| H17 | 86.803 / 92.372 | 1.0801 / 1.2178 | 99.805 / 102.191 | 95.747 / 98.525 |
+| H33 | 83.305 / 83.995 | 0.9985 / 1.0890 | 98.529 / 100.095 | 94.471 / 96.429 |
+| H65 | 86.069 / 83.736 | 1.0783 / 1.0679 | 99.776 / 99.752 | 95.718 / 96.086 |
+
+P33 wins 4/22 and 2/22 pairs against ship. Its 6th to 17th ordered
+ratios are 1.044–1.168 and 1.096–1.246. Keep all outliers, including
+2.438 in J. Paired medians do not divide marginal medians. D differs
+from the prior by −0.028 ms, J by +1.227 ms. The large observed J
+flat/ship difference cautions against attributing the entire loss to
+pairing. Against the matched loop P33 costs 1.0681/1.0174 and H33
+costs 1.0189/1.0634 against D1. All 12 matched threshold cells have
+ratio above one. The near-tie H33 D wins only 11 of 22 against ship.
+Every measured arm misses the stage ratios required by §26.
+
+This tests a narrower claim than the 68.71% observation. The pair
+rule avoids 19.46% of logical flat payload. It still tags joins,
+maintains descriptors, discharges operands, checks every active name
+and copies 4.33 MB at seal. Those costs come inside the measured price,
+with no second traversal and no prediction of a microarchitectural
+cause. Overlap enabled in `plan.py`, zero penalty on induction alone.
+Next, charge the rule in all reachable contexts.
