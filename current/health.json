@@ -1,10 +1,10 @@
 {
  "schema": "mibz2.swarm-health/1",
- "observed_at": "2026-12-20T00:05:27Z",
+ "observed_at": "2026-12-20T04:51:46Z",
  "source": {
   "repository": "lmmx/mibz2",
-  "master": "81fa0b72d2670e728467c28af58e87a15e47bd52",
-  "checkout": "81fa0b72d2670e728467c28af58e87a15e47bd52",
+  "master": "f941ec8cb9c23577016b48ce7edd0a8e83528bad",
+  "checkout": "f941ec8cb9c23577016b48ce7edd0a8e83528bad",
   "generator": "frontier/tools/health.py",
   "generator_revision": "a9638cbd621e",
   "revisions": {
@@ -18,15 +18,15 @@
    "repo-write",
    "shell"
   ],
-  "workflow_run": "https://github.com/lmmx/mibz2/actions/runs/50556713350",
-  "collection_seconds": 38.2,
+  "workflow_run": "https://github.com/lmmx/mibz2/actions/runs/50582720158",
+  "collection_seconds": 28.8,
   "sensor_seconds": {
-   "code-red": 17.7,
-   "incidents": 0.5,
+   "code-red": 13.8,
+   "incidents": 0.3,
    "flags": 0.0,
    "workstation": 0.0,
-   "convergence": 8.5,
-   "flow": 3.1
+   "convergence": 6.6,
+   "flow": 2.1
   }
  },
  "freshness": {
@@ -52,20 +52,20 @@
    "name": "CODE RED",
    "meaning": "Integration obstructions: unresolved PRs with failed checks, lineage mismatches, conflicts or impossible acquisition paths",
    "state": "obstructed",
-   "summary": "The swarm's brief shows 6 CODE RED alarm(s) (4 check-failure, 2 other): 6 observed obstructions, 0 the sensor could not fully observe; 1 independently takeable remedy.",
+   "summary": "The swarm's brief shows 7 CODE RED alarm(s) (5 check-failure, 2 other): 7 observed obstructions, 0 the sensor could not fully observe; 1 independently takeable remedy.",
    "completeness": "partial",
    "issues": [
-    "PR scan bounded to 12 of 13 linked PRs"
+    "PR scan bounded to 12 of 14 linked PRs"
    ],
    "metrics": {
-    "alarms": 6,
+    "alarms": 7,
     "eligible_remedies": 1,
-    "not_takeable_roots": 19,
+    "not_takeable_roots": 22,
     "by_cause": {
-     "check-failure": 4,
+     "check-failure": 5,
      "other": 2
     },
-    "open_prs": 46
+    "open_prs": 47
    },
    "conditions": [
     {
@@ -97,10 +97,10 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-15T05:40:22Z",
-      "observed_hours": 114.4,
-      "observations": 19,
+      "observed_hours": 119.2,
+      "observations": 20,
       "recurrence": 0,
-      "records_added": 362,
+      "records_added": 367,
       "persistent_despite_activity": true
      }
     },
@@ -133,10 +133,10 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-18T12:47:31Z",
-      "observed_hours": 35.3,
-      "observations": 9,
+      "observed_hours": 40.1,
+      "observations": 10,
       "recurrence": 0,
-      "records_added": 122,
+      "records_added": 127,
       "persistent_despite_activity": true
      }
     },
@@ -169,10 +169,10 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-17T20:47:11Z",
-      "observed_hours": 51.3,
-      "observations": 11,
+      "observed_hours": 56.1,
+      "observations": 12,
       "recurrence": 0,
-      "records_added": 171,
+      "records_added": 176,
       "persistent_despite_activity": true
      }
     },
@@ -205,10 +205,10 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-19T21:13:40Z",
-      "observed_hours": 2.9,
-      "observations": 2,
+      "observed_hours": 7.6,
+      "observations": 3,
       "recurrence": 0,
-      "records_added": 6,
+      "records_added": 11,
       "persistent_despite_activity": false
      }
     },
@@ -216,7 +216,7 @@
      "key": "code-red:pr:3769",
      "state": "obstructed",
      "cause": "check-failure",
-     "summary": "PR #3769 (bench(par-fused): add PERFORMANCE-POLICY breadth i9 recipe (bench-par-fused-breadth-i9)): terminal check failure: rust.",
+     "summary": "PR #3769 (bench(par-fused): add PERFORMANCE-POLICY breadth i9 recipe (bench-par-fused-breadth-i9)): `frontier.py claim decoder-composition --investigation par-fused-10t --mechanism par-fused-10t-pool --question 'Implement and measure 10t_par_fused (#3759 rank 1): compose 10t_direct parallel scan (magic_scan + huffman_scan across all cores) with 10t_stream L1-tiled spell_settle and POOLED_FROM LIFO recycled worker buffers behind feature par-fused; queue i9 A/B with stage counters against 10t_stream and 10t_direct on Wikidata x4 and check against plan.py prediction (105.8-110.0 ms, 7.62-7.93 GB/s).' --checkpoint research/par-fused-10t --by AGENT` then integrate PR #3769 at 6b975d1ccc49abb382249aa347adf0c67a687008 under the ordinary gates (re-acquires the released investigation and carries its PR; frontier/CAPABILITIES.md); terminal check failure: rust.",
      "affected": [
       "#3769",
       "decoder-composition--par-fused-10t"
@@ -233,7 +233,7 @@
      ],
      "remedy": {
       "takeable": false,
-      "action": "held: investigation decoder-composition--par-fused-10t held by antigravity",
+      "action": "external: needs long-context, rust",
       "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
      },
      "since": "2026-12-19T21:47:37Z",
@@ -241,10 +241,10 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 0,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -252,7 +252,7 @@
      "key": "code-red:pr:3772",
      "state": "obstructed",
      "cause": "check-failure",
-     "summary": "PR #3772 (perf(open): worker-kernel-stack (V6b, P6, wire-branchless, const-BITS chase) on par-fused and i9 recipe): terminal check failure: build.",
+     "summary": "PR #3772 (perf(open): worker-kernel-stack (V6b, P6, wire-branchless, const-BITS chase) on par-fused and i9 recipe): `frontier.py claim decoder-composition --investigation worker-kernel-stack --mechanism worker-kernel-stack --question 'Prepare and validate the cost planner worker-side levers (ranks 4-7: P6/T5 + literal-storm reduction in fused spell_settle with fixed loop alignment, pass1 zero-fill audit, wiring BadSpec fix, and wider chase MLP / L2 links) behind features so they stack onto 10t_par_fused; measure 1T against plan.py and queue one combined i9 recipe.' --by AGENT` then integrate PR #3772 at 745539e9462a413eace0f83a652de7183b0f61a9 under the ordinary gates (re-acquires the released investigation and carries its PR; frontier/CAPABILITIES.md); terminal check failure: build.",
      "affected": [
       "#3772",
       "decoder-composition--worker-kernel-stack"
@@ -269,7 +269,7 @@
      ],
      "remedy": {
       "takeable": false,
-      "action": "held: investigation decoder-composition--worker-kernel-stack held by antigravity",
+      "action": "external: needs long-context, rust",
       "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
      },
      "since": "2026-12-19T22:08:39Z",
@@ -277,6 +277,42 @@
      "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
+      "observed_hours": 4.8,
+      "observations": 2,
+      "recurrence": 0,
+      "records_added": 5,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3781",
+     "state": "obstructed",
+     "cause": "check-failure",
+     "summary": "PR #3781 (open(narrow): adopt V6b register-resident elimination with direct link-word stores): terminal check failure: build, rust.",
+     "affected": [
+      "#3781",
+      "v6-in-context"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3781 at 6f47db15a932",
+       "url": "https://github.com/lmmx/mibz2/pull/3781"
+      },
+      {
+       "label": "claim v6-in-context",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/v6-in-context.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "external: owner decision (needs_louis)",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-19T23:52:02Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-20T04:51:46Z",
       "observed_hours": 0.0,
       "observations": 1,
       "recurrence": 0,
@@ -301,10 +337,10 @@
      "relief": "the originating observation clears",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 2,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     }
@@ -326,7 +362,7 @@
    "name": "Incidents",
    "meaning": "Reported failures of the harness, tools, integration or protocol, and whether each has been reviewed",
    "state": "obstructed",
-   "summary": "4 obstructed, 1 regulating. 1 unreviewed `archive-failed` report(s), oldest 109.7 h (review loop not closing past 24 h); 2 `archive-failed` report(s) in 7 days",
+   "summary": "4 obstructed, 1 regulating. 1 unreviewed `archive-failed` report(s), oldest 114.5 h (review loop not closing past 24 h); 2 `archive-failed` report(s) in 7 days",
    "completeness": "complete",
    "issues": [],
    "metrics": {
@@ -358,7 +394,7 @@
      "key": "incidents:archive-failed",
      "state": "obstructed",
      "cause": "unreviewed",
-     "summary": "1 unreviewed `archive-failed` report(s), oldest 109.7 h (review loop not closing past 24 h); 2 `archive-failed` report(s) in 7 days",
+     "summary": "1 unreviewed `archive-failed` report(s), oldest 114.5 h (review loop not closing past 24 h); 2 `archive-failed` report(s) in 7 days",
      "affected": [
       "2026-12-15T102102Z-b4b8b8.md"
      ],
@@ -378,10 +414,10 @@
      "relief": "a receipt with a disposition (tracked, transient, duplicate or resolved). Tracked stops the pressure because a claim carries the issue; it is not a fix.",
      "episode": {
       "first_observed": "2026-12-16T02:15:25Z",
-      "observed_hours": 93.8,
-      "observations": 18,
+      "observed_hours": 98.6,
+      "observations": 19,
       "recurrence": 0,
-      "records_added": 256,
+      "records_added": 261,
       "persistent_despite_activity": true
      }
     },
@@ -389,7 +425,7 @@
      "key": "incidents:merge-refused",
      "state": "regulating",
      "cause": "unreviewed",
-     "summary": "1 unreviewed `merge-refused` report(s), oldest 10.1 h (reported, awaiting review); 2 `merge-refused` report(s) in 7 days",
+     "summary": "1 unreviewed `merge-refused` report(s), oldest 14.9 h (reported, awaiting review); 2 `merge-refused` report(s) in 7 days",
      "affected": [
       "2026-12-19T135653Z-2f8d84.md"
      ],
@@ -409,10 +445,10 @@
      "relief": "a receipt with a disposition (tracked, transient, duplicate or resolved). Tracked stops the pressure because a claim carries the issue; it is not a fix.",
      "episode": {
       "first_observed": "2026-12-19T17:55:21Z",
-      "observed_hours": 6.2,
-      "observations": 3,
+      "observed_hours": 10.9,
+      "observations": 4,
       "recurrence": 1,
-      "records_added": 10,
+      "records_added": 15,
       "persistent_despite_activity": false
      }
     },
@@ -420,7 +456,7 @@
      "key": "incidents:protocol-ambiguity",
      "state": "obstructed",
      "cause": "unreviewed",
-     "summary": "4 unreviewed `protocol-ambiguity` report(s), oldest 143.7 h (review loop not closing past 24 h); 4 `protocol-ambiguity` report(s) in 7 days",
+     "summary": "4 unreviewed `protocol-ambiguity` report(s), oldest 148.5 h (review loop not closing past 24 h); 4 `protocol-ambiguity` report(s) in 7 days",
      "affected": [
       "2026-12-14T002246Z-254141.md",
       "2026-12-18T122944Z-ea5137.md",
@@ -455,10 +491,10 @@
      "relief": "a receipt with a disposition (tracked, transient, duplicate or resolved). Tracked stops the pressure because a claim carries the issue; it is not a fix.",
      "episode": {
       "first_observed": "2026-12-14T08:16:48Z",
-      "observed_hours": 135.8,
-      "observations": 20,
+      "observed_hours": 140.6,
+      "observations": 21,
       "recurrence": 0,
-      "records_added": 446,
+      "records_added": 451,
       "persistent_despite_activity": true
      }
     },
@@ -466,7 +502,7 @@
      "key": "incidents:session-start-refused",
      "state": "obstructed",
      "cause": "unreviewed",
-     "summary": "1 unreviewed `session-start-refused` report(s), oldest 36.8 h (review loop not closing past 24 h)",
+     "summary": "1 unreviewed `session-start-refused` report(s), oldest 41.5 h (review loop not closing past 24 h)",
      "affected": [
       "2026-12-18T111850Z-774d68.md"
      ],
@@ -486,10 +522,10 @@
      "relief": "a receipt with a disposition (tracked, transient, duplicate or resolved). Tracked stops the pressure because a claim carries the issue; it is not a fix.",
      "episode": {
       "first_observed": "2026-12-18T12:47:31Z",
-      "observed_hours": 35.3,
-      "observations": 9,
+      "observed_hours": 40.1,
+      "observations": 10,
       "recurrence": 0,
-      "records_added": 122,
+      "records_added": 127,
       "persistent_despite_activity": true
      }
     },
@@ -497,7 +533,7 @@
      "key": "incidents:tool-failure",
      "state": "obstructed",
      "cause": "unreviewed",
-     "summary": "6 unreviewed `tool-failure` report(s), oldest 221.4 h (review loop not closing past 24 h); 7 `tool-failure` report(s) in 7 days",
+     "summary": "6 unreviewed `tool-failure` report(s), oldest 226.1 h (review loop not closing past 24 h); 7 `tool-failure` report(s) in 7 days",
      "affected": [
       "2026-12-10T184400Z-e2cd38.md",
       "2026-12-15T110248Z-88f3f4.md",
@@ -542,10 +578,10 @@
      "relief": "a receipt with a disposition (tracked, transient, duplicate or resolved). Tracked stops the pressure because a claim carries the issue; it is not a fix.",
      "episode": {
       "first_observed": "2026-12-14T08:16:48Z",
-      "observed_hours": 135.8,
-      "observations": 20,
+      "observed_hours": 140.6,
+      "observations": 21,
       "recurrence": 0,
-      "records_added": 446,
+      "records_added": 451,
       "persistent_despite_activity": true
      }
     }
@@ -593,10 +629,20 @@
    "issues": [],
    "metrics": {
     "queue": "starved",
-    "queue_reason": "all 83 ready/* queue entries already have archived evidence",
+    "queue_reason": "all 85 ready/* queue entries already have archived evidence",
     "runnable": [],
     "pressure": "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)",
     "recent_receipts": [
+     {
+      "recipe": "bench-width-queue-i9",
+      "state": "evidenced",
+      "attempt": "bench-width-queue-i9/20261220T040318Z-34437afd29b4"
+     },
+     {
+      "recipe": "bench-retained-rank-i9",
+      "state": "evidenced",
+      "attempt": "bench-retained-rank-i9/20261220T024603Z-2f939084a13d"
+     },
      {
       "recipe": "bench-worker-kernel-stack-i9",
       "state": "evidenced",
@@ -616,16 +662,6 @@
       "recipe": "bench-v6-in-context-i9",
       "state": "evidenced",
       "attempt": "bench-v6-in-context-i9/20261219T180702Z-65c6354c7317"
-     },
-     {
-      "recipe": "bench-general-dispatch-x4-i9",
-      "state": "evidenced",
-      "attempt": "bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7"
-     },
-     {
-      "recipe": "bench-elimination-chain-i9",
-      "state": "evidenced",
-      "attempt": "bench-elimination-chain-i9/20261219T144016Z-8f9c9d8f121e"
      }
     ]
    },
@@ -655,10 +691,10 @@
      "relief": "a runnable ready pin is queued",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 1,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -687,10 +723,10 @@
      "relief": "a runnable ready pin is queued",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 1,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -718,10 +754,10 @@
      "relief": "a frozen, reviewed recipe is queued for it",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 3,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -744,10 +780,10 @@
      "relief": "a capable participant takes it",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 0,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -770,9 +806,35 @@
      "relief": "a capable participant takes it",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
+      "observed_hours": 4.8,
+      "observations": 2,
+      "recurrence": 3,
+      "records_added": 5,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:capability:hot-loop-chain-spelling-production",
+     "state": "regulating",
+     "cause": "capability",
+     "summary": "Starved queue; hot-loop-chain-spelling-production needs i9, rust, which a fresh sibling lacks",
+     "affected": [
+      "hot-loop-chain-spelling-production"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": false,
+      "action": "a participant with i9, rust",
+      "how": "report the unmet capability; do not work around it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a capable participant takes it",
+     "episode": {
+      "first_observed": "2026-12-20T04:51:46Z",
       "observed_hours": 0.0,
       "observations": 1,
-      "recurrence": 3,
+      "recurrence": 1,
       "records_added": 0,
       "persistent_despite_activity": false
      }
@@ -796,10 +858,10 @@
      "relief": "a capable participant takes it",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 3,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -822,36 +884,10 @@
      "relief": "its recipe reaches the queue",
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 3,
-      "records_added": 0,
-      "persistent_despite_activity": false
-     }
-    },
-    {
-     "key": "workstation:moving:hot-loop-chain-spelling-production",
-     "state": "regulating",
-     "cause": "in-progress",
-     "summary": "hot-loop-chain-spelling-production: leased by antigravity",
-     "affected": [
-      "hot-loop-chain-spelling-production"
-     ],
-     "evidence": [],
-     "remedy": {
-      "takeable": null,
-      "action": "",
-      "how": ""
-     },
-     "since": null,
-     "since_basis": null,
-     "relief": "its recipe reaches the queue",
-     "episode": {
-      "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
-      "recurrence": 0,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     },
@@ -874,11 +910,11 @@
      "relief": "the receipt interpreter sees final evidence",
      "episode": {
       "first_observed": "2026-12-19T13:13:39Z",
-      "observed_hours": 10.9,
-      "observations": 4,
+      "observed_hours": 15.6,
+      "observations": 5,
       "recurrence": 0,
-      "records_added": 20,
-      "persistent_despite_activity": false
+      "records_added": 25,
+      "persistent_despite_activity": true
      }
     },
     {
@@ -900,10 +936,10 @@
      "relief": "the receipt interpreter sees final evidence",
      "episode": {
       "first_observed": "2026-12-16T02:15:25Z",
-      "observed_hours": 93.8,
-      "observations": 18,
+      "observed_hours": 98.6,
+      "observations": 19,
       "recurrence": 0,
-      "records_added": 256,
+      "records_added": 261,
       "persistent_despite_activity": true
      }
     },
@@ -926,10 +962,10 @@
      "relief": "the receipt interpreter sees final evidence",
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": true
      }
     },
@@ -952,10 +988,10 @@
      "relief": "the receipt interpreter sees final evidence",
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": true
      }
     }
@@ -981,7 +1017,7 @@
    "name": "Convergence",
    "meaning": "Whether mature results move to a disposition, or are passed over, re-pinned or buried in follow-ons",
    "state": "obstructed",
-   "summary": "1 obstructed, 5 regulating. release-0-5-31 [actionable]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-release-scaling (0727be63), bench-release-scaling (ac214100), bench-release-scaling (2daf1f6a), bench-release-scaling (6426ea22). passed over by 121 acquisitions in 51.4 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
+   "summary": "1 obstructed, 5 regulating. release-0-5-31 [actionable]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-release-scaling (0727be63), bench-release-scaling (ac214100), bench-release-scaling (2daf1f6a), bench-release-scaling (6426ea22). passed over by 125 acquisitions in 56.1 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
    "completeness": "complete",
    "issues": [],
    "metrics": {
@@ -997,7 +1033,7 @@
      "key": "convergence:release-0-5-31",
      "state": "obstructed",
      "cause": "actionable",
-     "summary": "release-0-5-31 [actionable]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-release-scaling (0727be63), bench-release-scaling (ac214100), bench-release-scaling (2daf1f6a), bench-release-scaling (6426ea22). passed over by 121 acquisitions in 51.4 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
+     "summary": "release-0-5-31 [actionable]: next read, verify SHA-256 and judge bench-crossover (8f18e14f), bench-release-scaling (0727be63), bench-release-scaling (ac214100), bench-release-scaling (2daf1f6a), bench-release-scaling (6426ea22). passed over by 125 acquisitions in 56.1 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
      "affected": [
       "release-0-5-31"
      ],
@@ -1016,15 +1052,15 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 51.4,
-      "next_wait_hours": 51.4
+      "mature_hours": 56.1,
+      "next_wait_hours": 56.1
      },
      "episode": {
       "first_observed": "2026-12-16T02:15:25Z",
-      "observed_hours": 93.8,
-      "observations": 18,
+      "observed_hours": 98.6,
+      "observations": 19,
       "recurrence": 0,
-      "records_added": 256,
+      "records_added": 261,
       "persistent_despite_activity": true
      }
     },
@@ -1051,15 +1087,15 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 562.0,
-      "next_wait_hours": 562.0
+      "mature_hours": 566.7,
+      "next_wait_hours": 566.7
      },
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": false
      }
     },
@@ -1086,15 +1122,15 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 467.7,
-      "next_wait_hours": 467.7
+      "mature_hours": 472.5,
+      "next_wait_hours": 472.5
      },
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": false
      }
     },
@@ -1121,15 +1157,15 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 105.6,
-      "next_wait_hours": 105.6
+      "mature_hours": 110.4,
+      "next_wait_hours": 110.4
      },
      "episode": {
       "first_observed": "2026-12-16T02:15:25Z",
-      "observed_hours": 93.8,
-      "observations": 18,
+      "observed_hours": 98.6,
+      "observations": 19,
       "recurrence": 0,
-      "records_added": 256,
+      "records_added": 261,
       "persistent_despite_activity": false
      }
     },
@@ -1156,23 +1192,23 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 10.7,
-      "next_wait_hours": 10.7
+      "mature_hours": 15.5,
+      "next_wait_hours": 15.5
      },
      "episode": {
       "first_observed": "2026-12-19T17:55:21Z",
-      "observed_hours": 6.2,
-      "observations": 3,
+      "observed_hours": 10.9,
+      "observations": 4,
       "recurrence": 0,
-      "records_added": 10,
+      "records_added": 15,
       "persistent_despite_activity": false
      }
     },
     {
      "key": "convergence:hot-loop-chain-spelling-production",
      "state": "regulating",
-     "cause": "held",
-     "summary": "hot-loop-chain-spelling-production [held]: next read, verify SHA-256, and record verdict for bench-worker-kernel-stack-i9 (origin/evidence 05a14bed (run-20261219T230725Z)). next action held by antigravity",
+     "cause": "capability-blocked",
+     "summary": "hot-loop-chain-spelling-production [capability-blocked]: next read, verify SHA-256, and record verdict for bench-worker-kernel-stack-i9 (origin/evidence 05a14bed (run-20261219T230725Z)). needs i9, rust (unmet here; report, do not work around)",
      "affected": [
       "hot-loop-chain-spelling-production"
      ],
@@ -1191,15 +1227,15 @@
      "since_basis": null,
      "relief": "a recorded disposition (integration, publication or a scoped STOP)",
      "metrics": {
-      "mature_hours": 0.8,
-      "next_wait_hours": 0.8
+      "mature_hours": 5.6,
+      "next_wait_hours": 5.6
      },
      "episode": {
       "first_observed": "2026-12-20T00:05:27Z",
-      "observed_hours": 0.0,
-      "observations": 1,
+      "observed_hours": 4.8,
+      "observations": 2,
       "recurrence": 0,
-      "records_added": 0,
+      "records_added": 5,
       "persistent_despite_activity": false
      }
     }
@@ -1227,8 +1263,8 @@
     "admission_blocked": 0,
     "regulatory_demand": 12,
     "regulatory_eligible": 6,
-    "pending_integrations": 13,
-    "merged_6h": 22,
+    "pending_integrations": 14,
+    "merged_6h": 14,
     "active_runs": 15,
     "median_merge_hours_recent": 0.4,
     "stopped_disposed_runs": 4,
@@ -1258,10 +1294,10 @@
      "relief": "occupancy stays below the ceiling without further owner changes",
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": false
      }
     },
@@ -1295,10 +1331,10 @@
      "relief": "",
      "episode": {
       "first_observed": "2026-12-13T17:56:44Z",
-      "observed_hours": 150.1,
-      "observations": 24,
+      "observed_hours": 154.9,
+      "observations": 25,
       "recurrence": 0,
-      "records_added": 576,
+      "records_added": 581,
       "persistent_despite_activity": false
      }
     }
@@ -1323,8 +1359,8 @@
  "activity": {
   "incidents": 214,
   "flags": 9,
-  "deltas": 2188,
-  "claims": 425,
+  "deltas": 2191,
+  "claims": 427,
   "incident_records_off_master": 583
  },
  "trends": {
@@ -1461,9 +1497,9 @@
    "daily_14d": [
     {
      "date": "2026-12-15",
-     "merged": 49,
-     "administrative": 13,
-     "other": 36,
+     "merged": 38,
+     "administrative": 12,
+     "other": 26,
      "median_open_to_merge_hours": 0.1,
      "median_open_to_merge_hours_other": 0.1
     },
@@ -1498,6 +1534,14 @@
      "other": 52,
      "median_open_to_merge_hours": 0.4,
      "median_open_to_merge_hours_other": 0.4
+    },
+    {
+     "date": "2026-12-20",
+     "merged": 11,
+     "administrative": 5,
+     "other": 6,
+     "median_open_to_merge_hours": 0.5,
+     "median_open_to_merge_hours_other": 0.7
     }
    ]
   }
@@ -1506,15 +1550,15 @@
  "role": "Observation only. Nothing here acquires, assigns, prioritises or launches work, and no regulatory mechanism reads it.",
  "history": {
   "since": "2026-12-13T17:56:44Z",
-  "samples": 24,
-  "samples_7d": 24,
+  "samples": 25,
+  "samples_7d": 25,
   "state_share_7d": {
    "code-red": {
     "obstructed": 1.0
    },
    "incidents": {
-    "regulating": 0.167,
-    "obstructed": 0.833
+    "regulating": 0.16,
+    "obstructed": 0.84
    },
    "flags": {
     "healthy": 1.0
@@ -1523,13 +1567,13 @@
     "obstructed": 1.0
    },
    "convergence": {
-    "regulating": 0.125,
-    "obstructed": 0.833,
-    "unknown": 0.042
+    "regulating": 0.12,
+    "obstructed": 0.84,
+    "unknown": 0.04
    },
    "flow": {
-    "regulating": 0.958,
-    "obstructed": 0.042
+    "regulating": 0.96,
+    "obstructed": 0.04
    }
   },
   "verified_reliefs": 22,
@@ -1548,6 +1592,7 @@
    "recovery:claim:anticipatory-research-flow",
    "recovery:claim:release-swarm-scope",
    "workstation:capability:decoder-composition",
+   "workstation:capability:hot-loop-chain-spelling-production",
    "workstation:capability:permutation-constructor-golf",
    "workstation:moving:pulse-local-custody-barrier",
    "workstation:moving:take-review-post-merge-owner-step",
@@ -1562,70 +1607,70 @@
    {
     "key": "workstation:attempt:bench-release-scaling:ad7679f13328",
     "first_observed": "2026-12-13T17:56:44Z",
-    "observed_hours": 150.1,
+    "observed_hours": 154.9,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "workstation:attempt:bench-pooled-division-i9:b42499532d50",
     "first_observed": "2026-12-13T17:56:44Z",
-    "observed_hours": 150.1,
+    "observed_hours": 154.9,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "incidents:protocol-ambiguity",
     "first_observed": "2026-12-14T08:16:48Z",
-    "observed_hours": 135.8,
+    "observed_hours": 140.6,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "incidents:tool-failure",
     "first_observed": "2026-12-14T08:16:48Z",
-    "observed_hours": 135.8,
+    "observed_hours": 140.6,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "code-red:pr:3402",
     "first_observed": "2026-12-15T05:40:22Z",
-    "observed_hours": 114.4,
+    "observed_hours": 119.2,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "incidents:archive-failed",
     "first_observed": "2026-12-16T02:15:25Z",
-    "observed_hours": 93.8,
+    "observed_hours": 98.6,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "workstation:attempt:bench-release-decode-parallel:13b237d20a70",
     "first_observed": "2026-12-16T02:15:25Z",
-    "observed_hours": 93.8,
+    "observed_hours": 98.6,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "convergence:release-0-5-31",
     "first_observed": "2026-12-16T02:15:25Z",
-    "observed_hours": 93.8,
+    "observed_hours": 98.6,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "code-red:pr:3628",
     "first_observed": "2026-12-17T20:47:11Z",
-    "observed_hours": 51.3,
+    "observed_hours": 56.1,
     "recurrence": 0,
     "unobserved_since": null
    },
    {
     "key": "code-red:pr:3537",
     "first_observed": "2026-12-18T12:47:31Z",
-    "observed_hours": 35.3,
+    "observed_hours": 40.1,
     "recurrence": 0,
     "unobserved_since": null
    }
@@ -1863,6 +1908,16 @@
    },
    {
     "t": "2026-12-20T00:05:27Z",
+    "overall": "obstructed",
+    "code-red": "obstructed",
+    "convergence": "obstructed",
+    "flags": "healthy",
+    "flow": "regulating",
+    "incidents": "obstructed",
+    "workstation": "obstructed"
+   },
+   {
+    "t": "2026-12-20T04:51:46Z",
     "overall": "obstructed",
     "code-red": "obstructed",
     "incidents": "obstructed",
