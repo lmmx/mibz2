@@ -55,6 +55,30 @@ MORE = {
 }
 
 
+ADDITIONS = {
+    "P4": (
+        "strip|thin|run index|thick|retained",
+        "epoch (?:bookmark|hint|boundary|index|checkpoint)|checkpoint.*(?:strip|run|safe|epoch)|strip.*checkpoint|thin ordinal|safe.recs|safe stretch",
+    ),
+    "I4": (
+        "operand|concat|word|tape|put.inline|put.cold",
+        "len(?:gth)?.?(?:−|minus|-|sub).?1|one.based offset|length bias|biased length|both.*short.*or|or.*inline bound|joint length|minus one length",
+    ),
+    "W4": (
+        "bucket|byte|flat queue|rank|ramp",
+        "one (?:interval|extent|gap)|affine (?:bucket|ramp)|queue.less|gapless|linear bucket|contiguous (?:bucket|ranks|queue)|bucket.*contiguous|implicit ramp|first and last rank",
+    ),
+    "V5": (
+        "anchor|start.point|segment head|sentinel",
+        "at (?:birth|wire|seal)|(?:emit|stamp|scatter|plant|place|install|build).*anchor|during wir|pre.seed|pre.place|wire.*anchor|avoid.*(?:read|gather)",
+    ),
+    "R4": (
+        "crc|clmul|tail|carry",
+        "64.byte.*(?:commit|seam)|aligned commit|commit.*(?:aligned|multiple|64)|defer.{0,10}suffix|carry.*63|carry.*64|round down|carry.*suffix|suffix.*next tile|align.*commit",
+    ),
+}
+
+
 def parse(lines):
     """Read rev-list paths. Keep ordinary object lines and deferred blob paths."""
     for line in lines:
@@ -80,7 +104,7 @@ def run(manifest, out):
         for key, name in parse(f):
             names.setdefault(key, name)
     names = dict(sorted(names.items()))
-    terms = dict(TERMS)
+    terms = dict(TERMS, **ADDITIONS)
     for key, (x, y) in MORE.items():
         a, b = terms[key]
         terms[key] = (a + "|" + x, b + "|" + y)

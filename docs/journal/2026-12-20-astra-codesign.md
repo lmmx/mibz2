@@ -878,3 +878,14 @@ checked 15,310,797 ranks in the standalone test and 6,215,736 labelled
 edges in integration, exercised capacity, packing and tape refusal,
 and rejected 30 invalid readbacks. FIT TO RUN for comparative
 development only. CI still pending. No workstation charge yet.
+
+### C.14 — Replace five previously explored operations on paper
+
+[Pre-count specification](../../research/composition-probes/carried-facts/extension/README.md).
+P4 captures sparse safe bounds on thick runs. I4 changes the tape
+encoding to test two lengths with one bound. W4 certifies an entire
+bucket from its endpoints and count. V5 seeds the first singleton in
+each anchor window during wiring. R4 leaves a short, already committed
+CRC suffix in output until the following call. These cover the
+five predecessors identified in C.5 and C.13. Keep the original
+ranking and rank all 29. No change to the two-trial limit.
