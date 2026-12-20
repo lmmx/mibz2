@@ -155,3 +155,38 @@ falls from 407,256 to 306,316 bytes (block 268). The largest eliminated
 final strip array contains 63,168 live bytes. The arena still reserves
 the original capacity for elimination and the long-word table. Live
 payload is distinct from allocator capacity and process peak RSS.
+
+### A1 release build and corruption screen
+
+The prospective source change has its own scope in [#3784](https://github.com/lmmx/mibz2/pull/3784).
+In a disposable export of the composed worker I enabled the new path
+with `retained-ranks`. The default is unchanged. A wide arena, an
+incompatible metadata request or a short tape refuses this construction.
+Recombining the two rank streams then restores the exact CAP=127
+records and full byte counts for retry.
+
+* Rust 1.99.1 release builds of both arms each matched libbz2 on eight
+  inputs at 1, 4 and 10 threads. Wikidata ×4 delivered 1,724 blocks,
+  838,800,784 bytes and no pool fallback in each of the six runs.
+* Of 324 deterministic truncations, flips and seeded mutations on the
+  mixed input, all returned identical errors and locations. Direct
+  comparison covered 11,605,780 delivered prefix bytes.
+* `bzip2recover` gave 431 standalone members, of which both arms admitted
+  the same 233 to the split front. Altering the stored CRC or moving the
+  primary to n, the first, middle or last row gave identical errors on
+  all 1,165 cases (233 bad primary, 699 block CRC, 233 unfinished run).
+  No rejected member delivered bytes.
+* Four separate mutations were caught before elimination. They omitted
+  the primary count, inverted the later same-byte correction, changed
+  the top link crossing the two ranges, or lost the byte prefix in the
+  image coordinate. Two targeted Miri tests passed. SIMD input and the
+  full parallel pool remain outside those Miri tests.
+
+The first differential after elimination compared dead arena slots.
+Popped nodes may retain different links in the general and V6b loops.
+The corrected comparison checks the safety invariant for **every** node
+and compares the live lists, sentinel, lengths and used tape. Rust
+1.99.1 library tests passed 324 with 7 ignored, restricted to four CPUs
+to match this host's quota. An earlier five-CPU run on Rust 1.90.0
+failed the existing CPU-count assertion. Nothing about CPU selection
+changed. Independent safety review and measured i9 transfer remain open.
