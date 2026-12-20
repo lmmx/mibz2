@@ -1434,6 +1434,68 @@ fn in_memory(
     }
 }
 
+/// The output file of a `to_file` run, removed once the child has printed its record, so
+/// neither the run's wall nor its CPU includes the unlink
+static TO_FILE_OUT: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+/// An end-to-end arm's run (`mibz2-file`, `mibz2-file-inmem`, `mibz2-file-whole`): decode the
+/// `.bz2` file at `path` and write every output byte to a new file, as a user's "decompress
+/// this file to that file" does, each byte hashed as it is written. The output goes beside
+/// the input (or into `AB_OUT_DIR`), on the same filesystem, through the page cache: it is
+/// written and closed inside the timed region but not synced to the device (`fsync` would
+/// time the disk, not the decoder). Streaming and in-memory copy through one 4 MiB buffer,
+/// as `drain` reads; whole-output writes its Vec once. The file is removed after the record.
+fn to_file(arm: ToFile, threads: usize, path: &str, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
+    let dir = std::env::var_os("AB_OUT_DIR")
+        .map(std::path::PathBuf::from)
+        .or_else(|| std::path::Path::new(path).parent().map(std::path::Path::to_path_buf))
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or_else(|| ".".into());
+    let out_path = dir.join(format!(".ab-out-{}.tmp", std::process::id()));
+    *TO_FILE_OUT.lock().unwrap() = Some(out_path.clone());
+    let mut out = std::fs::File::create(&out_path).map_err(|e| e.to_string())?;
+    fn copy(mut r: impl Read, out: &mut std::fs::File, h: &mut Hash) -> Result<(), String> {
+        let mut buf = vec![0u8; 4 << 20];
+        loop {
+            match r.read(&mut buf) {
+                Ok(0) => return Ok(()),
+                Ok(n) => {
+                    h.update(&buf[..n]);
+                    out.write_all(&buf[..n]).map_err(|e| e.to_string())?;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => {
+                    record_err_id(&e);
+                    return Err(e.to_string());
+                }
+            }
+        }
+    }
+    match arm {
+        ToFile::Stream => {
+            let f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+            copy(mibz2::BzReader::parallel(f, threads), &mut out, h)?;
+        }
+        ToFile::Inmem => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            marks().read = Some(Instant::now());
+            copy(mibz2::BzReader::parallel_in_memory(data, threads), &mut out, h)?;
+        }
+        ToFile::Whole => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            marks().read = Some(Instant::now());
+            let v = mibz2::decode_parallel(&data, threads).map_err(|e| e.to_string())?;
+            marks().api = Some(Instant::now());
+            h.update(&v);
+            out.write_all(&v).map_err(|e| e.to_string())?;
+        }
+    }
+    drop(out);
+    marks().last_byte = Some(Instant::now());
+    last();
+    Ok(())
+}
+
 /// `drain`, each block lent through `fill_buf` and hashed where the reader holds it
 fn drain_lent(mut r: impl std::io::BufRead, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
     loop {
@@ -1599,6 +1661,7 @@ enum Decoder {
     Planned(Schedule),
     Pipe(usize, PipeMode),
     InMemory(InMemory),
+    ToFile(ToFile),
     Occupancy {
         workers: usize,
         slots: usize,
@@ -1645,6 +1708,17 @@ enum InMemory {
     InmemLent,
     Mem,
     MemLent,
+}
+
+/// The end-to-end file-to-file arms (`to_file`): which public API decodes the file
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ToFile {
+    /// `mibz2-file`: `BzReader::parallel` over the opened file, copied out as it is read
+    Stream,
+    /// `mibz2-file-inmem`: the file read whole, `BzReader::parallel_in_memory`, copied out
+    Inmem,
+    /// `mibz2-file-whole`: the file read whole, `decode_parallel`, the Vec written out
+    Whole,
 }
 
 #[cfg(feature = "moonshot")]
@@ -1768,6 +1842,9 @@ impl Arm {
             "mibz2-inmem-lent" => Decoder::InMemory(InMemory::InmemLent),
             "mibz2-mem" => Decoder::InMemory(InMemory::Mem),
             "mibz2-mem-lent" => Decoder::InMemory(InMemory::MemLent),
+            "mibz2-file" => Decoder::ToFile(ToFile::Stream),
+            "mibz2-file-inmem" => Decoder::ToFile(ToFile::Inmem),
+            "mibz2-file-whole" => Decoder::ToFile(ToFile::Whole),
             #[cfg(feature = "moonshot")]
             "cells-workers-shipped-a" => Decoder::CycleWorkers(CycleWorkers::ShippedA),
             #[cfg(feature = "moonshot")]
@@ -2354,6 +2431,7 @@ fn decode_routed(
         // reference, BzReader::parallel over the same bytes in memory: each read through
         // `Read` (as `mibz2` reads) or lent through `fill_buf` (`-lent`); `in_memory`
         Decoder::InMemory(mode) => in_memory(mode, threads, path, h, last),
+        Decoder::ToFile(mode) => to_file(mode, threads, path, h, last),
         #[cfg(mibz2_alternatives)]
         Decoder::Fbz => {
             let opts = fbz::DecodeOptions {
@@ -2577,6 +2655,10 @@ fn child(arm: Arm, threads: usize, path: &str, hold: Option<Hold>) {
                 .as_ref()
                 .map_or(",\"sha256\":null".into(), |s| format!(",\"sha256\":\"{}\"", s.hex()))
     );
+    // (a `to_file` run's output, removed after its record: never timed)
+    if let Some(out) = TO_FILE_OUT.lock().unwrap().take() {
+        let _ = std::fs::remove_file(out);
+    }
 }
 
 /// (busy, steal, total) jiffies over all CPUs
