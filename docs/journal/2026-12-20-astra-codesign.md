@@ -395,3 +395,27 @@ forward vector stream. Recycled output already removes the second clear
 (line 56). Keep that saving at zero. The earlier all-pairs MTF table
 (line 175) suffered a 31.7 KiB footprint. A bounded tag can pay only on
 the subset that its producer can actually certify.
+
+### C.2. Proposed handoffs before counting
+
+[Twenty-four mechanisms](../../research/composition-probes/carried-facts/designs.md)
+span root-table construction, selector transitions, register shuffles,
+thin queues, live interval exchange, destination placement, visiting order,
+spelling and CRC. No contender has been built. Each entry specifies a
+concrete intermediate, its consumer and an expense that can rule it out.
+
+One change to the pricing premise matters. On the split source,
+`src/open.rs` selects `flatq::wire_fwd_flatq_u16_avx2` rather than the
+ordinary queue's `wire_fwd_edges`. Its `fill_fwd_u16_avx2` still
+dispatches 1–3, 4–7 and ≥8, after testing the epoch. W1 moves these
+choices into seal tickets and pays for that classification. W2 instead
+pays for delivery in increasing destination order with guarded tail
+stores. Neither may inherit the old 42% BadSpec share without checking
+the actual stream. Keep the conservative wiring assumption in B as
+the original prediction and revisit its sensitivity separately.
+
+Sources checked include the 24 prompts under the eight stage pages,
+the 228 exclusions above, the November and December journals, the
+atlas receipts and 76 operation-name searches through `frontier.py evidence`.
+An absence in a search is not proof of priority. Use an explicit comparison
+with the nearest mechanism for each entry.
