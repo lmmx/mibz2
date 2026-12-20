@@ -197,6 +197,37 @@ ideal-parts = [
   "ideal-mtf",
   "ideal-rle1",
 ]
+# Compatibility alias: V6b Narrow register-chain elimination with direct link-word zero stores
+# landed unconditionally in #3781. Retained as a no-op feature alias per #3782 so existing
+# `--features par-fused,worker-kernel-stack` recipes keep building cleanly.
+elim-v6b = []
+# Research: Rank 4a — unified spill-minimal 1x in-loop LONG spelling (PB6/P6) with AVX2 32B/64B +
+# branchless 16..=64B LONG copy (portable SSE2 fallback) and fixed 64B loop alignment inside fused
+# spell_settle and Program::spell (claims hot-loop-chain-spelling-production,
+# decoder-composition--worker-kernel-stack). Never a default. Retain until the combined i9 run is read.
+spell-inline-long = []
+# Research (diagnostic): Rank 4b — 4-code SWAR all-literal fast-skip layered on spell-inline-long.
+# Retained as an opt-in diagnostic arm (excluded from worker-kernel-stack after VM branch-entropy
+# regression vs spell-inline-long). Never a default. Retain until the combined i9 run is read.
+spell-literal-prefix = ["spell-inline-long"]
+# Research: Rank 7a — branch-minimized forward wiring (AVX2 two-vpmaskmovd for 1..=16 spans,
+# 16-wide vpmovzxwd for >16, portable branchless 1..=3 fallback, and hoisted wide/collect_aa
+# dispatch in wire_fwd_edges) to cut wiring's 42% i9 BadSpec stall. Never a default. Retain until
+# the combined i9 run is read.
+wire-branchless = []
+# Research: Rank 7b — const-BITS (17/18) specialized 12-lane spill-free scalar chase in out_tail_tour,
+# freeing the 3 GPRs spent on dynamic shift/mask and cutting Skylake 3-uop `shr reg, cl` to 1-uop
+# immediate shifts. Never a default. Retain until the combined i9 run is read.
+chase-wide-const-bits = []
+# Research: combined worker-side kernel stack (V6b + P6 + Rank 7a + Rank 7b) designed to stack
+# directly onto 10t_par_fused (`--features par-fused,worker-kernel-stack`). Excludes
+# spell-literal-prefix (measured negative on VM). Never a default. Retain until i9 run is read.
+worker-kernel-stack = [
+  "chase-wide-const-bits",
+  "elim-v6b",
+  "spell-inline-long",
+  "wire-branchless",
+]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source

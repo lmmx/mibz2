@@ -1627,6 +1627,29 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     rle_meta: &mut interval_rle::RleMeta,
 ) {
     let collect_aa = rle_meta.enabled && rle_meta.valid && !wide;
+    #[cfg(feature = "wire-branchless")]
+    {
+        if !wide && !collect_aa {
+            #[cfg(all(target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2 {
+                // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
+                unsafe {
+                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE>(
+                        out, spill, heads, bands, cursors, bits, edges,
+                    );
+                }
+                return;
+            }
+            wire_fwd_edges_plain::<CHUNK, STRIDE>(out, spill, heads, bands, cursors, bits, edges);
+            return;
+        }
+        if !wide {
+            wire_fwd_edges_aa::<CHUNK, STRIDE>(
+                out, spill, heads, bands, cursors, bits, edges, rle_meta,
+            );
+            return;
+        }
+    }
     let mask = (1u32 << bits) - 1;
     let mut k = 0;
     for a in 0..256 {
@@ -1669,6 +1692,224 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
     if collect_aa {
         rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
     }
+}
+
+/// 32-byte-aligned 8-lane `VPMASKMOVD` store masks for `n in 0..=8` (Rank 7a AVX2 path).
+#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+#[repr(align(32))]
+struct WireMask8([[i32; 8]; 9]);
+
+#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+static WIRE_MASK8: WireMask8 = WireMask8([
+    [0, 0, 0, 0, 0, 0, 0, 0],
+    [-1, 0, 0, 0, 0, 0, 0, 0],
+    [-1, -1, 0, 0, 0, 0, 0, 0],
+    [-1, -1, -1, 0, 0, 0, 0, 0],
+    [-1, -1, -1, -1, 0, 0, 0, 0],
+    [-1, -1, -1, -1, -1, 0, 0, 0],
+    [-1, -1, -1, -1, -1, -1, 0, 0],
+    [-1, -1, -1, -1, -1, -1, -1, 0],
+    [-1, -1, -1, -1, -1, -1, -1, -1],
+]);
+
+/// Specialized `!wide && !collect_aa` AVX2 forward wiring loop (Rank 7a).
+/// Zero `if wide` / `if collect_aa` checks in the band loop, zero `vzeroupper` transitions, and
+/// branchless two-`vpmaskmovd` (`1..=16`) / 16-wide `vpmovzxwd` (`> 16`) stores via safe
+/// `ReaderOf::wire_with`.
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - `ReaderOf::wire_with` guarantees `cur.len() >= 2 * span` before invoking the fast closure.
+/// - For `span <= 16` primary path: `cur.len() >= 32` and `dst + 16 <= edges.len()` are checked
+///   before two 128-bit loads and two `_mm256_maskstore_epi32`; Intel SDM `VPMASKMOVD` leaves
+///   masked-off lanes (`span..16`) untouched in memory.
+/// - For `8 <= span <= 16` boundary path: `&mut edges[dst..dst + span]` proves `dst + span <= edges.len()`
+///   and `span >= 8` proves `2 * (span - 8) + 16 == 2 * span <= cur.len()`.
+/// - For `span < 8` boundary path: `cur.len() >= 16` and `dst + 8 <= edges.len()` are checked
+///   before `_mm256_maskstore_epi32`; tail fallback uses safe `fill_fwd_overlap_branchless`.
+/// - For `span > 16`: `&mut edges[dst..dst + span]` proves `dst + span <= edges.len()`, and every
+///   16-wide iteration (`i < span - 16`) plus the overlapping tail at `limit = span - 16` stays
+///   within `0..span` in `edges` and `0..2 * span` in `cur`.
+#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+) {
+    use std::arch::x86_64::*;
+    let edges_len = edges.len();
+    let mut k = 0;
+    for a in 0..256 {
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire_with(edges, dst, span, pack, |edges, cur, hi| {
+                let hi_v = _mm256_set1_epi32(hi as i32);
+                if span <= 16 {
+                    if cur.len() >= 32 && dst + 16 <= edges_len {
+                        let s0 = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+                        let s1 = _mm_loadu_si128(cur.as_ptr().add(16) as *const __m128i);
+                        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+                        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+                        let m0 = _mm256_load_si256(
+                            WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i
+                        );
+                        let m1 = _mm256_load_si256(
+                            WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i,
+                        );
+                        let dp = edges.as_mut_ptr().add(dst) as *mut i32;
+                        _mm256_maskstore_epi32(dp, m0, v0);
+                        _mm256_maskstore_epi32(dp.add(8), m1, v1);
+                    } else if span >= 8 {
+                        let dslice = &mut edges[dst..dst + span];
+                        let dst_ptr = dslice.as_mut_ptr();
+                        let src_ptr = cur.as_ptr();
+                        let s0 = _mm_loadu_si128(src_ptr as *const __m128i);
+                        let s1 = _mm_loadu_si128(src_ptr.add(2 * (span - 8)) as *const __m128i);
+                        _mm256_storeu_si256(
+                            dst_ptr as *mut __m256i,
+                            _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v),
+                        );
+                        _mm256_storeu_si256(
+                            dst_ptr.add(span - 8) as *mut __m256i,
+                            _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v),
+                        );
+                    } else if cur.len() >= 16 && dst + 8 <= edges_len {
+                        let s = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+                        let v = _mm256_or_si256(_mm256_cvtepu16_epi32(s), hi_v);
+                        let mask =
+                            _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span) as *const __m256i);
+                        _mm256_maskstore_epi32(edges.as_mut_ptr().add(dst) as *mut i32, mask, v);
+                    } else {
+                        outq::fill_fwd_overlap_branchless(
+                            &mut edges[dst..dst + span],
+                            &cur[..span * 2],
+                            hi,
+                        );
+                    }
+                } else {
+                    let dslice = &mut edges[dst..dst + span];
+                    let dst_ptr = dslice.as_mut_ptr();
+                    let src_ptr = cur.as_ptr();
+                    let mut i = 0usize;
+                    let limit = span - 16;
+                    while i < limit {
+                        let s0 = _mm_loadu_si128(src_ptr.add(2 * i) as *const __m128i);
+                        let s1 = _mm_loadu_si128(src_ptr.add(2 * i + 16) as *const __m128i);
+                        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+                        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+                        _mm256_storeu_si256(dst_ptr.add(i) as *mut __m256i, v0);
+                        _mm256_storeu_si256(dst_ptr.add(i + 8) as *mut __m256i, v1);
+                        i += 16;
+                    }
+                    let s0 = _mm_loadu_si128(src_ptr.add(2 * limit) as *const __m128i);
+                    let s1 = _mm_loadu_si128(src_ptr.add(2 * limit + 16) as *const __m128i);
+                    let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+                    let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+                    _mm256_storeu_si256(dst_ptr.add(limit) as *mut __m256i, v0);
+                    _mm256_storeu_si256(dst_ptr.add(limit + 8) as *mut __m256i, v1);
+                }
+            });
+            k = bend;
+        }
+    }
+}
+
+/// Specialized `!wide && !collect_aa` portable forward wiring loop (Rank 7a).
+#[cfg(feature = "wire-branchless")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+) {
+    let mut k = 0;
+    for a in 0..256 {
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire(&mut edges[dst..dst + span], pack);
+            k = bend;
+        }
+    }
+}
+
+/// Specialized `!wide && collect_aa` forward wiring loop (for `10t_direct` `Program::capture`).
+#[cfg(feature = "wire-branchless")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+    rle_meta: &mut interval_rle::RleMeta,
+) {
+    let mask = (1u32 << bits) - 1;
+    let mut k = 0;
+    for a in 0..256 {
+        rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let lo1 = rle_meta.ret_start[a];
+        let hi1 = rle_meta.ret_start[a + 1];
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire(&mut edges[dst..dst + span], pack);
+            if lo1 < hi1 {
+                let y_first = edges[dst] & mask;
+                let y_last = edges[dst + span - 1] & mask;
+                if y_last >= lo1 && y_first < hi1 {
+                    rle_meta.aa_bands.push(interval_rle::AaBand {
+                        dst: dst as u32,
+                        span: span as u32,
+                        y_first,
+                        y_last,
+                    });
+                }
+            }
+            k = bend;
+        }
+    }
+    rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
 }
 
 /// Emit from borrowed Open slices (zero copy): called both from `Kernel::walk` and directly on
