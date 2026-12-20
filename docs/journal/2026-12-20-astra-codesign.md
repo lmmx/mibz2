@@ -200,3 +200,31 @@ i9 estimate, even if the earlier result was stronger. Keep every
 pair, include the full constructor, preserve the original 117/116 split
 and record differences exceeding two percentage points. The kernel code
 in both new exports is byte-identical to the first screen.
+
+### Rust 1.99.1 training price, frozen before worker timing
+
+[New prices and counts](../../research/composition-probes/rank-gap-streams/results/rust-1.99.1/prediction.json)
+use compiler `58cf8f9c3` and LLVM 23.1.1. All 13,017 Lean/Rust
+comparisons passed again. The 233-block census and oracle are unchanged
+byte for byte. CPU 2, first 117 blocks, 11 pairs per build as before.
+
+| Rust | Build | Constructor ns/strip, control → rank | Ratio | Predicted worker | ×4 wall saved | Conditional ×4 |
+|---|---|---:|---:|---:|---:|---:|
+| 1.90.0 | default | 35.97 → 18.09 | 0.5030 | 0.9641 | 2.815 ms | 92.98 ms |
+| **1.99.1** | default | 38.72 → 15.93 | **0.4114** | **0.9548** | **3.551 ms** | **92.24 ms** |
+| 1.90.0 | jcc32 | 41.09 → 20.09 | 0.4889 | 0.9632 | 2.918 ms | 93.87 ms |
+| **1.99.1** | jcc32 | 37.91 → 18.84 | **0.4969** | **0.9619** | **3.026 ms** | **93.76 ms** |
+
+The default constructor ratio moved **−9.15 percentage points**. Control
+finishing rose 4.27 → 7.06 ns per strip while building the new arena
+fell 16.36 → 14.39. The aligned change was +0.80 points. These are two
+separate runs. Machine noise, code generation and placement are all
+possible contributors. In particular the 1.99.1 default control's
+finishing times range from 1.61 to 7.13 ms across the same 117 blocks.
+No adjustment for the apparent cause enters the rule.
+
+Only **1.99.1** drives the i9 prediction. Against the conditional split
+baseline its default wall ratio is 0.96293 (9.094 GB/s), aligned
+0.96874 (8.946 GB/s). The historical default estimate moved by −0.77
+wall points after charging the rest of the decoder. The control's
+actual i9 time will be measured in the same pairs.
