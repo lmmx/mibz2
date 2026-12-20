@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-spell-long-fresh-i9/20261220T221942Z-043e951af30b",
+ "branch": "master",
+ "eta": "2026-12-20T22:39:42Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-spell-long-fresh-i9-20261220T221932Z.log",
+ "overdue_at": "2026-12-20T22:59:42Z",
+ "overrun_factor": 2,
+ "pin": "043e951af30b9b56882ee4d9a30bb1ebfa545626",
+ "recipe": "bench-spell-long-fresh-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-20T22:19:42Z"
+}
