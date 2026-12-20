@@ -64,3 +64,64 @@ Every mathematical candidate in Round 1 must pass this checklist **before** it i
 ---
 
 *(Round 1 follows in next checkpoint.)*
+
+---
+
+## Round 1 — Law-Filtered Mathematical Reformulations Across Clusters A, B, C
+
+*Peer re-check before Round 1: `origin/master` = `e6773252`; PR #3814 journal SHA `af921b06` (unchanged); PR #3817 journal SHA `9c7dbdeb` (unchanged); `decoder-composition--ordered-lane-settlement` live (untouched).*
+
+### Cluster A — Front-End (`huffman_scan` `142.42 ms` + `mtf_rle2` `122.78 ms` = `265.20 ms` CPU x4)
+
+| ID | Mathematical Reformulation | L1 | L2 | L3 | L4 | L5 | L6 | L7 | Screen Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| **`A1`** | **2-Block L1d-Resident Interleaved Dual-Stream Huffman** (`B=9 u32` `24 KiB` vs `B=10 u16` `24 KiB` vs `B=9 u16` `12 KiB`) — *data-parallel product transducer* | PASS (breaks 95.65% serial 7-cyc bitbuf chain on P2/P3!) | PASS (uniform 2-stream lockstep, zero self-sync) | PASS | PASS (`B1` untouched) | **PASS** (`12-24 KiB < 32 KiB L1d`, escaping `atlas` `A1` `48 KiB` spill!) | PASS (no extra CPU; applies to ALL corpora) | PASS (distinct from row 166 heterogeneous `B<10`; tests `B=9 u32` & `B=10 u16` packing) | **ADVANCE to R2 (Lean + census + `k_a1_huff2`)** |
+| **`A2`** | **2-Block YMM Lane-Parallel Algebraic-Mask MTF** — *`S_32` right-action piecewise-linear affine monoid on Ports 0/1 + shared Port-5 `vpshufb ymm`* | **PASS** (`4` Port-5 uOps for 2 blocks = **`2.0`/lit** vs `4.0`/lit! Halves 80.3% Retiring Port-5 bound!) | PASS (100% branch-free on `s in 2..32`, zero `B2_PAIR16` fallback!) | PASS | PASS (exact full `S_q` per block; respects `FrontRigidity`) | PASS (register-only YMM `F0, F1`, `224 B` tail x2) | PASS (cuts active CPU on ALL corpora!) | PASS (novel: not tested in `mtf-front V1-V5` or `atlas B1-B3`) | **ADVANCE to R2 (Lean + census + `k_a2_mtf2`)** |
+| **`A3`** | **November Revisit: Self-Synchronizing / Speculative Multi-Cursor Huffman** — *re-priced under exact selector-run census* | Conditional (only long runs) | Marginal (sync convergence + meeting branch) | PASS | PASS | PASS | Marginal | Revisit only (rows 48 & 108 STOP) | **CENSUS RE-PRICE ONLY** (confirm `A1` dominates `A3` cleanly) |
+| **`A4`** | **Bit-Parallel Monoid Scan for `lit`/`one` RLE2 Bitmap** — *fused 2-block lockstep or SWAR extraction* | Conditional (check uOps vs `front_avx2_u8` 25-insn loop) | PASS | PASS | PASS | PASS | PASS | PASS | **CHECK in R2** (sub-item of `A2` Pass 1) |
+
+**Round 1 Drops — Cluster A (1 line each):**
+- Parallel-prefix `S_16` / `S_256` MTF scan (`L03`): **DROP (fails L1)** — `O(log W)` composition steps cost more Port-5 uOps/symbol than `4` `vpshufb`, and `15.2%` far-moves reset the prefix.
+- Branched `s <= 16` / `PAIR_SHUF16` / `TRIPLE_SHUF8` (`atlas B2/B3`): **DROP (fails L2)** — `21.6%` unpredictable fallback mispredicts blew up `k_mtf` to `1.40-1.46x` slower.
+- `K=3` 64-bit Huffman root LUT (`2026-11-24` §82): **DROP (fails L1, L5)** — doubles tables `4 -> 8 KiB` (`48 KiB`/blk spills L1d) for only `12%` fewer lookups and `+30-50%` build cost.
+- Single-block cross-stage `Huff -> MTF -> Split16` group fusion (`L02`): **DROP (fails L1, L6)** — `499K` 50-symbol table switches overwhelm `SymBuf` savings (`+1.29%` wall).
+- 8-24 block AVX2 `vpgatherdd` Huffman (`dead-ends.tsv` row 109): **DROP (fails L1, L5)** — `13.0` vs `11.9 Ir/sym` due to variable per-lane output and `179-477 KiB` tables.
+
+### Cluster B — 5-Pass Constructor (`pass1` `122.29` + `elim_construct` `34.86` + `elimination` `115.97` + `elim_seal` `38.22` + `wiring` `48.09` = `359.43 ms` CPU x4)
+
+| ID | Mathematical Reformulation | L1 | L2 | L3 | L4 | L5 | L6 | L7 | Screen Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| **`B1`** | **2-Block Interleaved `Z_2`-Symmetric Branch-Free `eliminate_narrow`** — *`WordIETMirror` `(top <-> bot)` involution collapses `botWins`/`topWins` + dual-block ILP hides `cmov` + L2 latency* | PASS (breaks 1-block serial `cmov` chain + L2 latency; cuts 28% BadSpec!) | **PASS** (1 unified branchless path for `botWins + topWins` = `63%` of steps!) | PASS | PASS (exact `WordIET.step` per block) | PASS (`~100 KiB` x2 `< 256 KiB` L2) | PASS (check step-balance pairing overhead!) | PASS (escapes row 216 `BM1-BM6` 1-block chain!) | **ADVANCE to R2 (Lean + census + `k_b1_elim2`)** |
+| **`B2`** | **Single-Block Bidirectional (Dual-End) `WordIET` Elimination** — *eliminate from both ends of `[m, m+n)` simultaneously* | Check | Check | Check | **CHECK `RankGaps.lean`!** (Is `[0, m)` contiguous on `top`?) | PASS | PASS | Check | **PROVE OBSTRUCTION or ADVANCE** (formal check in R2 Lean) |
+| **`B3`** | **AVX2 16-Wide Parallel-Prefix `(N, +)` `m`-Rank & Thick-Mask Batch `pass1`** — *Hillis-Steele 4-step SIMD scan over `u16` run records; preserves exact B3b thin wiring order* | PASS (batches `w > 16`, `p` check, and `m += w` 16-at-a-time!) | PASS (keeps contiguous AVX2 `OutQ16` stores; check `w==1` fast path!) | PASS | **PASS** (preserves exact B3b per-byte thin-run order & `GapProfile` zero gaps!) | PASS | PASS | PASS (not tested in `pass1 V1-V16` rows 206-215) | **ADVANCE to R2 (Lean + census + `k_b3_pass1`)** |
+
+**Round 1 Drops — Cluster B (1 line each):**
+- 2-pass 16-bucket radix sort replacing `OutQ16`: **DROP (fails L1)** — adds a second full pass (`2x` writes over `53 MB`).
+- Unexpanded thin-run `RunQ` consumed by `wiring` (`L05`/`L05-R`): **DROP (fails L2)** — `k_l05_r` falsified at `2.89-3.46x` slower than contiguous AVX2 `FlatQ16+Wire`.
+- Zorich acceleration batching: **DROP (fails L1, L2)** — mean batch `1.62` (`#3696` lost `1.255x B`).
+- `NestedRef`, `L08` alphabet elim, `L12` indep-set contraction, `L13` SLP `WordIET`, `B5` 2-step contraction: **DROP (fails L3)** — splice/concat/interning exceeds consumer saving (`1.5-4.3x`).
+- `B4` dead-tape SLP / band-merge: **DROP (fails L3, L7)** — free ceiling `-3.40%`, paid `-0.27%`, and peer holds `b4-tape-last-use-audit`.
+- `B3-fuse` (`mtf-fold` streaming `OutQ16` inside MTF): **DROP (fails L4, L7)** — peer `backward-observability` measured `P2_sink = 2.50 ns/thin_run` (`+2.05%` to `+5.18%` wall regression).
+
+### Cluster C — Consumer + Settle (`chase_or_walk` `147.74` + `spelling` `151.97` + `settle_l1` `79.69` = `379.40 ms` CPU x4)
+
+| ID | Mathematical Reformulation | L1 | L2 | L3 | L4 | L5 | L6 | L7 | Screen Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| **`C1`** | **AVX2 16-Wide (and XMM 8-Wide) Branch-Free Literal-Run Homomorphic Compaction in `spelling`** — *bit-parallel string homomorphism: `(v & 0xFF00) != 0` mask + `vpackuswb` + unconditional store + `tzcnt >> 1` jump directly to non-lit code* | **PASS** (zero `widths[]`/`slots[]` loads on all `21.67M` literals = `81.58%` of `m`!) | **PASS** (replaces 55.7%-failing 4-code branch with branch-free `tzcnt` run advance!) | PASS | PASS (`B6` exact byte homomorphism; pre-RLE1 preserved) | PASS (zero extra buffers/tables; uses existing `cnt * INLINE` slack!) | PASS (pure CPU & BadSpec cut on Open) | PASS (distinct from `PB2-PB4` stack buffer and `G1` `first_long`) | **ADVANCE to R2 (Lean + census + `k_c1_spell16`)** |
+| **`C2`** | **Clustered-Anchor BWT-LCP Co-Travel 12-Lane Chase** — *exploit BWT LCP theorem: adjacent `[a..a+11]` stay in same 64B cache line across initial $\Psi_m$ hops; keep uniform 12-lane single-load chase* | PASS (identical 1-load chase loop; zero extra instructions per hop!) | PASS (uniform 12-lane loop) | PASS | PASS (arbitrary anchor set `A` containing `root` is exact under cycle stitch!) | **PASS** (single 4B load! Keeps L1d write streams to 12 lines = `768 B`, escaping row 153!) | Check (`O(N)` anchor setup/stitch cost!) | PASS (novel: not tested in `dead-ends.tsv`) | **ADVANCE to R2 (Lean + census + `k_c2_chase_lcp`)** |
+| **`C3`** | **Micro-Fused 128-bit Load CLMUL in `settle_l1`** — *replace `2 x vextracti128` (Port 5) with 128b micro-fused loads; prove `F_2[x]` lower bound on `2 pclmulqdq`/16B + `vpshufb`* | PASS (`14 -> 12` Port-5 uOps/64 B = `-14%` Port-5 in clean tiles; note `loadu(q+1)` already shipped!) | PASS (preserves unbroken 8 KiB CLMUL stream!) | PASS | PASS (`B7` exact CRC-32/BZIP2) | PASS | PASS (small solo `~0.25-0.5 ms`, check composition!) | PASS (check exact `objdump` Port-5 count vs `atlas H4`) | **AUDIT + CHECK in R2 (`k_c3_settle`)** |
+
+**Round 1 Drops — Cluster C (1 line each):**
+- `2B`/`3B` packed `edges` (`Bridge A`, `Bridge I`, `M1-M3`): **DROP (fails L5)** — two disjoint loads push L1m `87% -> 131-167%` and destroy L2 savings.
+- `LONG`-word `pclmul` CRC skipping (`L07` / `L07-R`): **DROP (fails L2)** — `k_l07_r` proved `< 128 B` fragmentation loses by `+27 to +70 ms` x4.
+- Zero-tour-buffer direct chase+spell+settle (`L06`/`F2`): **DROP (fails L4, L7)** — peer `codex` holds `decoder-composition--ordered-lane-settlement`.
+- Materialized `S_m` gauge conjugation (`B5` row-order relabeling): **DROP (fails L1, L4)** — `+52 ms` in `decoder-algebra` even with free chase.
+- AVX2 `vpgatherdd` lane-state chase (`dead-ends.tsv` row 180): **DROP (fails L1)** — gather micro-ops cost `1.51-1.75x` chase at equal `Ir`.
+- Separate `lit`/`non-lit` branches in chase (`B6-lit-bypass`): **DROP (fails L2)** — `+10%` branch mispredict regression (`dead-ends.tsv` row 35).
+
+### Note on `B2` (Bidirectional `WordIET` Elimination)
+Wait until `Lake` check completes to write the formal obstruction lemma in `LeanBwt/LawAwareMath.lean`: in `WordIET.ofColumn L`, the `m` retained thin rows are dispersed across `L`'s byte buckets on `side0` (`top`), so left-end elimination hits retained rows immediately and cannot eliminate thick strips without crossing/splitting retained rows. Formalized cleanly in Round 2.
+
+---
+
+*(Round 2 Lean formalization, 233-block census, pre-registered forecasts, and real-data kernels follow.)*
