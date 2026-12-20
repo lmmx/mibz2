@@ -1479,6 +1479,13 @@
           "file": "research/lean-bwt/LeanBwt/AdditionalFacts.lean",
           "line": 152,
           "role": "Combining two clean CRC remainders needs at most one extra complete vector."
+        },
+        {
+          "name": "LeanBwt.CertifiedInterior.reached",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/CertifiedInterior.lean",
+          "line": 77,
+          "role": "Count groups reached before the first four-byte run, excluding the prologue and retaining the readable lookahead byte."
         }
       ],
       "rust_functions": [
@@ -1523,6 +1530,12 @@
           "file": "research/composition-probes/carried-facts/trials/interior.rs",
           "line": 152,
           "role": "Research overlay. Check that each skipped group and its surrounding bytes contain no quartet."
+        },
+        {
+          "name": "interior::audit_call",
+          "file": "research/composition-probes/carried-facts/margins/audit.rs",
+          "line": 29,
+          "role": "Untimed check. Compare each vector call against a scalar search on the original bytes and verify every skipped comparison group."
         }
       ],
       "levers": [

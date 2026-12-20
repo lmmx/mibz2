@@ -70,6 +70,7 @@ $$
 | [`LeanBwt.spelledLength_bwt`](https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength_bwt) | `theorem` | [Cost.lean:546](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546) | Fixes the input byte count `n` entering RLE1 expansion. |
 | [`LeanBwt.CertifiedInterior.triple_iff`](https://lmmx.github.io/mibz2/lean/LeanBwt/CertifiedInterior.html#LeanBwt.CertifiedInterior.triple_iff) | `theorem` | [CertifiedInterior.lean:52](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CertifiedInterior.lean#L52) | Prove that masking only certified equalities preserves every four-byte run test. |
 | [`LeanBwt.AdditionalFacts.tail_bytes`](https://lmmx.github.io/mibz2/lean/LeanBwt/AdditionalFacts.html#LeanBwt.AdditionalFacts.tail_bytes) | `theorem` | [AdditionalFacts.lean:152](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/AdditionalFacts.lean#L152) | Combining two clean CRC remainders needs at most one extra complete vector. |
+| [`LeanBwt.CertifiedInterior.reached`](https://lmmx.github.io/mibz2/lean/LeanBwt/CertifiedInterior.html#LeanBwt.CertifiedInterior.reached) | `def` | [CertifiedInterior.lean:77](https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/CertifiedInterior.lean#L77) | Count groups reached before the first four-byte run, excluding the prologue and retaining the readable lookahead byte. |
 <!-- stages:end settle-lean-table -->
 
 ## Rust implementation
@@ -86,6 +87,7 @@ Fused 8 KiB settlement lives in `PageSettlement::settle` (`src/open/out_tail_tou
 | [`crc::clmul_update`](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | [src/crc.rs:136](https://github.com/lmmx/mibz2/blob/master/src/crc.rs#L136) | Standalone 4-lane PCLMULQDQ CRC-32 kernel (12.0 Skylake port-5 cycles per 64 B). |
 | [`decode_block_compact`](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628) | [src/lib.rs:628](https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L628) | 1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`). |
 | [`interior::skip`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | [research/composition-probes/carried-facts/trials/interior.rs:152](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L152) | Research overlay. Check that each skipped group and its surrounding bytes contain no quartet. |
+| [`interior::audit_call`](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29) | [research/composition-probes/carried-facts/margins/audit.rs:29](https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/margins/audit.rs#L29) | Untimed check. Compare each vector call against a scalar search on the original bytes and verify every skipped comparison group. |
 <!-- stages:end settle-rust-table -->
 
 ## Cost decomposition

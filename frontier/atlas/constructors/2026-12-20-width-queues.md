@@ -88,3 +88,10 @@ Misses +1.069 and +1.324 points from the frozen transfer estimate.
 These clocks cannot establish whether the local consumer saving
 survived in isolation. Keep the measured result scoped to the exact
 producer and consumer at these pins. No repeated request.
+
+**Sensitivity.** [Replaying the paper terms](../../../research/composition-probes/carried-facts/margins/residuals.json)
+from the measured paired result, deleting all production and reloads
+gives 0.99723 default. Even if large-loop exits also disappear, the
+whole replacement has 0.425 ns per interval to clear 0.99. The measured
+sequential issue proxy costs 0.483 ns. This comparison holds the
+unexplained transfer loss fixed. A different layout could change it.

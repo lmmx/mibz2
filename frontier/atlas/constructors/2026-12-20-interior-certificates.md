@@ -69,3 +69,11 @@ at `ccde956873cd35ac7b220376bbdfebebb3b901b1` confines activation
 to the split route. [Untimed recovery](../../../research/composition-probes/carried-facts/trials/retry.py)
 forced 233 late refusals and 233 normal reuses per layout, exact on
 all 431 outputs and CRCs. No retiming or portability claim.
+
+**Coverage check.** [The scalar replay](../../../research/composition-probes/carried-facts/margins/README.md)
+matches every grant and every vector call in both layouts. Only
+1,222,365 of the 1,658,882 ideal interiors saved comparisons. CRC
+still consumes every byte. At the original byte differential, even
+free masks leave a default modeled ratio of 0.99019 after the
+dictionary scan. With even the scan free the visit budget for a
+1% saving is 0.179 ns.

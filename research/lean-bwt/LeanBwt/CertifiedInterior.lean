@@ -64,4 +64,28 @@ theorem clean_iff (p masked : ℕ → Prop) (ok : Certified p masked) (lo hi : �
     clean (fun j => ¬masked j ∧ p j) lo hi ↔ clean p lo hi := by
   simp only [clean, triple_iff p masked ok]
 
+/-- The filter uses equality at i, i+1 and i+2 for a quartet at i.
+On entry to group b it has already examined the first 64b comparisons.
+It can use unmasked data to find the stopping point by triple_iff. -/
+theorem hit_before_iff (i b : ℕ) :
+    i + 3 < 64*b + 1 ↔ (i+2)/64 < b := by omega
+
+/-- Count reached body groups and grants among them. Group zero is a
+separate prologue. The last group needs one readable comparison byte.
+The argument is the committed data of an actual vector call, after
+the independent seam test. No grant is credited for a refused call. -/
+def reached (marks data : List ℕ) : List ℕ :=
+  let groups := (data.length-1)/64
+  let hit := CarriedFacts.quartet data
+  let body := (List.range groups).filter fun b => 0 < b && 64*b ≤ hit+2
+  [groups, body.length, body.countP (fun b => marks[b]?.getD 0 == 1)]
+
+/-- Event 20 is a LONG visit. Event 21 is a vector call. Both are
+observations of the R1 diagnostic, independent of its timing clocks. -/
+def observations (tag : ℕ) (xs : List ℕ) : List ℕ :=
+  match tag, xs with
+  | 20, [base,lo,hi,flag] => [if flag == 1 then count base lo hi else 0]
+  | 21, n :: rest => reached (rest.take n) (rest.drop n)
+  | _, _ => []
+
 end LeanBwt.CertifiedInterior

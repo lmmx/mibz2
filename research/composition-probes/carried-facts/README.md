@@ -228,3 +228,11 @@ The last command checks the scorer, plan and cooperative verification
 code against the registered commit. Use this research revision with
 those files unchanged and both commits available locally. It rejects
 the partial archive and any altered prediction.
+
+## Coverage and transfer margins
+
+[After the two results](margins/README.md), a separate count-only pass
+reconciles the R1 grants and the groups actually visited by the vector
+loop. [The break-even calculation](margins/residuals.py) applies the
+unchanged unit prices to those counts and to W1's paired i9 result. It
+does not refit prices or alter the original gate.

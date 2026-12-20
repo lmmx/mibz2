@@ -1122,3 +1122,98 @@ the useful vector count against Lean and the actual mask lookups
 before pricing free markers with and without the dictionary scan.
 No new decoder or physical run. These are post-measurement bounds,
 not a second round of selection on the held-out blocks.
+
+#### W1 needs a gain beyond ticket issue
+
+Apply the registered paired default ratio to the control median.
+This gives 98.598 ms and a target of 97.327 ms. To recover 1.271 ms
+wall takes 3.055 core-ms per file, or **3.63 ns per clipped interval**.
+The complete estimated charge for producing and reading the tickets is
+only 1.60 ns each. The [sensitivity calculation](../../research/composition-probes/carried-facts/margins/residuals.json)
+uses the same 842,369 intervals and planner. For each deletion hold
+the rest of the measured change fixed. These are conditional ratios.
+
+| Terms made free | Default | JCC32 |
+|---|---:|---:|
+| Only the three-way issue | 0.99867 | 0.99520 |
+| Issue, epoch, packing and reload | 0.99723 | 0.99377 |
+| Only the large width loop exits | 0.99418 | 0.99030 |
+| Both complete deletions | 0.98849 | 0.98406 |
+| Both, then pay one sequential store per interval | 0.99021 | 0.98568 |
+| Both, then pay one sequential store per rounded group | 0.99616 | 0.99129 |
+
+Free production and reads leave 0.711 ms to recover on default.
+That is 67.2% of the unexplained 1.059 ms between the actual paired
+change and the C.16 **paper** estimate. C.18 used a different forecast
+for transfer. Deleting both terms together leaves only **0.425 ns per
+interval** for their replacement. The ordinary 16-byte sequential
+issue unit costs 0.483 ns. A store for each of the 3,755,766 rounded
+groups costs even more. The 0.020 ms shortfall in the penultimate
+row is small relative to model error. The strong assumption in that
+row is deleting all variable exits, all reads and all packing together.
+A smaller ticket alone has no demonstrated path through the default
+gate. This does not identify the source of the i9 loss.
+
+#### R1 needs a cheaper signal than a visit marker
+
+The new [Lean check](../../research/lean-bwt/LeanBwt/CertifiedInterior.lean)
+uses the first unmasked four-byte run to decide which filter groups
+are reached. The scalar reference enumerates both seams and checks
+each window independently. Rust 1.99.1 and Lean agreed on all 22,976
+fields in 21,298 events. On 17 small members the real loop issued
+3,535 grants and used 2,275 in each build. The [untimed census](../../research/composition-probes/carried-facts/margins/coverage.tsv)
+reproduces the original totals with the scope fix, the same graphs,
+all 209,700,196 bytes and every block CRC. No refit.
+
+| Panel | LONG visits | Ideal groups | Aligned grants | Used by filter | Used / ideal |
+|---|---:|---:|---:|---:|---:|
+| First 117 | 835,689 | 857,054 | 697,515 | 635,357 | 74.13% |
+| Last 116 | 872,444 | 801,828 | 636,731 | 587,008 | 73.21% |
+| All 233 | 1,708,133 | 1,658,882 | 1,334,246 | 1,222,365 | 73.69% |
+
+Both layouts agreed on every grant and the reached body count of
+each of 22,355 vector calls. The loop reached 2,932,834 body groups.
+All Open blocks used at least one grant and lost at least one.
+Skipping the comparisons on 78,231,360 bytes, with CRC still owed,
+buys 2.676 core-ms at the modeled 0.0342 ns per byte. The dictionary
+scan costs 0.350 core-ms. Even free marker creation and lookup then
+forecast 97.647 ms on default, just outside 97.628 ms. Deleting
+the scan too leaves **0.179 ns per visit** to clear 1%. Compare
+with 0.483 ns for even the sequential ticket and the measured 16.44
+local ns for marker production. The close paper difference alone
+would be weak evidence. The held-out losses in C.10 settle this
+implementation. There was no R1 i9 treatment.
+
+A further small-input stress test exposed a limitation of the
+*observer*. It expects every split graph to reach the direct pages.
+A valid 82,573-byte member with 17,718 retained rows needed 85,504
+bytes for the pages. The worker correctly took its fallback and
+verified the CRC. The observer refused that trace. A [separate
+capacity check](../../research/composition-probes/carried-facts/margins/refusal.rs)
+alternated six short members and six successful tours, reusing each
+arm's storage. Both layouts agreed on the graph, bytes and CRC in
+every case. There was no marker activity on a refused tour. This
+is separate from the 233 forced late retries in C.10.
+
+#### What the ranking leaves open
+
+The 10 GB/s target for 838,800,784 bytes is **83.8800784 ms**.
+The remaining default-build gaps are 17.250 ms on #3772, 14.734
+ms on the measured split control in #3786 and **10.614 ms on A1**.
+At the current planner conversion the last figure corresponds to
+25.514 core-ms per file. Spread over 26,567,581 retained rows that
+is 0.960 ns per row. This is a unit conversion, with no assumption
+about which stage should save the time.
+
+For scale, the eight positive paid forecasts among all 29 add up to
+2.990 ms on the split worker. The focused 24 account for 1.919 ms.
+The four positive ones among the 17 with no match found account for
+0.812 ms. These sums double count work, notably W1 and W2. No gain
+is transferred to A1. Even the largest individual free ceiling, V1
+at 8.907 ms, required cold crossings to turn into L1 hits. Charging
+the probes and using the mean hop price reversed the sign. A larger
+gain needs to change several costs together. A promising search
+criterion is to eliminate a whole stream from an existing traversal
+while preserving the consumer's exact order. The successful retained
+ranks did that for position reconstruction. Adding an object on each
+visit or clip left too little room in these trials.
