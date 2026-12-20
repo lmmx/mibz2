@@ -465,3 +465,16 @@ translation has just **three** non-overlapping pairs before anchor
 exclusions. A one-way mailbox would serve 5,664,501 crossings. The
 specific xor mapping increases canonical-order L2 model misses by 6,148.
 Do not extrapolate that simulation to all relabellings or to a real cache.
+
+### C.5. Novelty audit
+
+[Per-design comparisons and all 24 stage prompts](../../research/composition-probes/carried-facts/sources/precedents.md)
+include the floor assumptions, inversions, residuals and conditions on
+the Lean results. The history search examined 20,325 versions of source,
+research, notes and tables reachable at the two pins. After comparison
+with the journals, atlas and frontier exclusions, I found no match for
+**17** of the joint operations. Six are related, which I exclude from
+that count. I1 is a repeat. In particular, the old [a6 study](https://github.com/lmmx/mibz2/blob/32e013d9412914ed08934c1080d363468c0415e3/research/composition-probes/terminal-pop/README.md)
+already uses the exact destination tag and residual formula. Its local
+reduction improvement failed to transfer to the reader. Retain the
+price as a check on I3's incremental two-sided handoff.
