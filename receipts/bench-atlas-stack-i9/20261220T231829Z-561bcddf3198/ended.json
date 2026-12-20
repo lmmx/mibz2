@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-atlas-stack-i9/20261220T231829Z-561bcddf3198",
+ "ended_at": "2026-12-20T23:25:49Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-atlas-stack-i9-20261220T231819Z.log",
+ "outcome": "failed",
+ "pin": "561bcddf319890fee68233320693b4cee6bdb560",
+ "recipe": "bench-atlas-stack-i9",
+ "schema": 1,
+ "started_at": "2026-12-20T23:18:29Z"
+}
