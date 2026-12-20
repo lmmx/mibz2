@@ -978,8 +978,9 @@ impl Kernel {
         #[cfg(not(feature = "retained-ranks"))]
         let rank_cursors: Option<[usize; 256]> = None;
 
-        let mut cursors = if let Some(c) = rank_cursors {
-            c
+        #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(unused_mut))]
+        let (first, mut write) = if rank_cursors.is_some() {
+            ([0u32; 256], [0u32; 256])
         } else {
             let first = starts(all);
             let mut write = starts(thick);
@@ -1056,83 +1057,86 @@ impl Kernel {
             if self.rle_meta.enabled {
                 self.rle_meta.first = first;
             }
-            if INDUCE {
-                #[cfg(feature = "retained-ranks")]
-                if try_rank {
-                    self.induced_inline_short(ns, n, &thin, &mut stats)
-                } else {
-                    #[cfg(feature = "a6b-endpoint-redesign")]
-                    if use_redesign {
-                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
-                    } else {
-                        self.induced_shipped(
-                            ns,
-                            n,
-                            &thin,
-                            &mut stats,
-                            #[cfg(feature = "out-scratch-flat")]
-                            &mut out[heads.free_offset(STRIDE)..],
-                        )
-                    }
-                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
-                    self.induced_shipped(
-                        ns,
-                        n,
-                        &thin,
-                        &mut stats,
-                        #[cfg(feature = "out-scratch-flat")]
-                        &mut out[heads.free_offset(STRIDE)..],
-                    )
-                }
-                #[cfg(not(feature = "retained-ranks"))]
-                {
-                    #[cfg(feature = "a6b-endpoint-redesign")]
-                    if use_redesign {
-                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
-                    } else {
-                        self.induced_shipped(
-                            ns,
-                            n,
-                            &thin,
-                            &mut stats,
-                            #[cfg(feature = "out-scratch-flat")]
-                            &mut out[heads.free_offset(STRIDE)..],
-                        )
-                    }
-                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
-                    self.induced_shipped(
-                        ns,
-                        n,
-                        &thin,
-                        &mut stats,
-                        #[cfg(feature = "out-scratch-flat")]
-                        &mut out[heads.free_offset(STRIDE)..],
-                    )
-                }
+            (first, write)
+        };
+        let mut cursors = if let Some(c) = rank_cursors {
+            c
+        } else if INDUCE {
+            #[cfg(feature = "retained-ranks")]
+            if try_rank {
+                self.induced_inline_short(ns, n, &thin, &mut stats)
             } else {
-                let mut cursors = [0usize; 256];
-                let (mut k, mut si) = (0, 0);
-                for a in 0..256 {
-                    cursors[a] = self.bands.len();
-                    let mut x = first[a];
-                    while si < write[a] as usize {
-                        let i = self.edges[3 * ns + si] as usize;
-                        let s = Strip::unpack(&self.edges[3 * i..3 * i + 3]);
-                        self.trace(x, s.to, a as u8, &mut k, &mut stats);
-                        x = s.to + s.width;
-                        si += 1;
-                    }
-                    self.trace(x, first[a] + all[a], a as u8, &mut k, &mut stats);
+                #[cfg(feature = "a6b-endpoint-redesign")]
+                if use_redesign {
+                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                } else {
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
                 }
-                assert_eq!(k, m);
-                inline_words(
-                    &self.spelling,
-                    &self.offsets,
-                    &mut self.inline16,
-                    &mut self.lens,
-                );
-                cursors
+                #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                self.induced_shipped(
+                    ns,
+                    n,
+                    &thin,
+                    &mut stats,
+                    #[cfg(feature = "out-scratch-flat")]
+                    &mut out[heads.free_offset(STRIDE)..],
+                )
             }
+            #[cfg(not(feature = "retained-ranks"))]
+            {
+                #[cfg(feature = "a6b-endpoint-redesign")]
+                if use_redesign {
+                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                } else {
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
+                #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                self.induced_shipped(
+                    ns,
+                    n,
+                    &thin,
+                    &mut stats,
+                    #[cfg(feature = "out-scratch-flat")]
+                    &mut out[heads.free_offset(STRIDE)..],
+                )
+            }
+        } else {
+            let mut cursors = [0usize; 256];
+            let (mut k, mut si) = (0, 0);
+            for a in 0..256 {
+                cursors[a] = self.bands.len();
+                let mut x = first[a];
+                while si < write[a] as usize {
+                    let i = self.edges[3 * ns + si] as usize;
+                    let s = Strip::unpack(&self.edges[3 * i..3 * i + 3]);
+                    self.trace(x, s.to, a as u8, &mut k, &mut stats);
+                    x = s.to + s.width;
+                    si += 1;
+                }
+                self.trace(x, first[a] + all[a], a as u8, &mut k, &mut stats);
+            }
+            assert_eq!(k, m);
+            inline_words(
+                &self.spelling,
+                &self.offsets,
+                &mut self.inline16,
+                &mut self.lens,
+            );
+            cursors
         };
         stats.bands = self.bands.len();
         // the image order and the arena are dead from here: `edges` is written over them
