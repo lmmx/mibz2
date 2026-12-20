@@ -52,6 +52,10 @@ def generated():
             data[j:j+4] = [33]*4
         yield [10, r.randrange(1, 600), *data]
         yield [11, min(n, r.choice([0, 4])), i % 2, *data]
+    for n in edge:
+        yield [12, *(x for _ in range(11) for x in (r.randint(17, 200), n))]
+        yield [13, *r.choices([1,2,3,4,15,16,17,25,100,350], k=2*n)]
+    yield [13, 3000, 19, 19, *[1]*120]
     for j in range(64):
         for digits in ([0]*4, [0]*5, [0, 0, 1, 0], [1, 1], [2]*9):
             yield [3, 130, *([3]*j + [2] + digits + [3]*(128-j-len(digits)-1))]

@@ -433,3 +433,35 @@ project declarations. This checks eligibility arithmetic. It does not
 validate a decoder or license an unchecked read. The next gate is to
 check the event extraction on small compressed blocks, then reconcile
 the same observers with the cost map.
+
+### C.4. Full census before prices
+
+[Reproduction](../../research/composition-probes/carried-facts/README.md#reproduce-the-census)
+and [431 rows](../../research/composition-probes/carried-facts/results/counts.tsv).
+After adding actual copy guards and the old counter audit, Lean and Rust
+agree on **55,819 integer fields in 6,377 traces**, including 11 compressed
+members, nine admitted. Lean builds with 1,249 project declarations and
+zero dependencies on `sorryAx`. Rust 1.99.1, locked release, split stack.
+For Wikidata all 209,700,196 bytes match libbz2 and all worker CRCs pass.
+On all 233 Open blocks the packed edges, primary orbit, codes in anchored
+pages, raw lengths, terminal nodes, step counts, puts and band counts
+reconcile. Both terminal tags meet on 816,102 contacts covering 26,567,581
+rows, including seven primary insertions.
+
+A reproducible census discrepancy affects the denominator. The historical
+unfused evacuation counter missed the inner checked tail after the first
+LONG that broke the space bound. Replaying those tails accounts exactly
+for the 341 missing calls in 30 blocks. Use **1,708,133** actual long
+visits, verified independently by band multiplicity and the original
+16/16 parameter sweep. Of those, 1,702,172 use PB6. Their original
+9,035,204 load/store pairs could become 6,047,237 pairs with 23,618,416
+extra padding bytes relative to exact length and no output-limit conflict.
+This does not price the source guard or copy loop yet.
+
+Other counts already distinguish superficially similar ideas. There are
+1,710,112 eligible near pairs in complete Huffman entries and 8,223,784
+moves in certified thin interiors. By contrast, the in-band forward
+translation has just **three** non-overlapping pairs before anchor
+exclusions. A one-way mailbox would serve 5,664,501 crossings. The
+specific xor mapping increases canonical-order L2 model misses by 6,148.
+Do not extrapolate that simulation to all relabellings or to a real cache.

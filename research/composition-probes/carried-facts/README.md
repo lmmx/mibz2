@@ -74,3 +74,50 @@ a new mechanism. At least 15 entries must specify a concrete producer
 and consumer operation for which the searches found no prior design.
 Record the closest counterexample, and downgrade the novelty classification
 when the same operation is found under an earlier name.
+
+## Reproduce the census
+
+Use `lake build` in `research/lean-bwt` first. In the repository root,
+with the pinned Rust toolchain and locked dependencies available, run
+
+```sh
+work=$(mktemp -d)
+python3 -B research/composition-probes/carried-facts/census.py "$work" --full
+```
+
+The argument must be outside the checkout. `stage.py` exports the exact
+pin, applies observation hooks there and builds an offline executable.
+Omitting `--full` checks the synthetic traces and eleven small real bzip2
+members. The full run also checks the input hash, all 431 block indices,
+admission, bytes against Python bz2, worker CRCs and per-block identities
+against the two prior censuses. Only integer counts are published.
+`prices.bin` is disposable measurement input for just the first 117
+Open blocks in the temporary directory. No decoder uses the measurement
+files. There is no timing of the instrumented build.
+
+Tags in [count.rs](count.rs) have the same order as in
+[CarriedFacts.lean](../../lean-bwt/LeanBwt/CarriedFacts.lean). The TSV
+starts with the block index and output length, then all fields in schema
+order. A zero downstream of the split on a refused block means no event.
+
+| Tag | Raw observations | Important check |
+|---|---|---|
+| 0–1 | Active coalesced selectors, canonical lengths including EOB, alphabet size and root mode | Drop unused selectors. Predecessors at distances 1 and 10 include other routes. |
+| 2–3 | All complete fast entries and compact payload including repaired 256s, excluding EOB | Tail lookups emitting one value cannot certify a pair. |
+| 4–5 | Final split records and retained ranks in stable byte order | Separate primary insertion from epoch bisection. |
+| 6 | Initial prefix membership and seven pre-splice values per step | Both prefix widths agree with m. Completed contacts cover m and count exactly the surviving nodes. |
+| 7–8 | Destinations, sources with ramp-end flags and one closed orbit from the primary | Reproduce each packed edge. Each destination and visit occurs once. Cache counts model the canonical order with cold four-way LRU, excluding other accesses and interleaving. |
+| 9–10 | Actual page sizes and codes, widths, long-band bytes and multiplicities | Page codes equal the independently chased sequence. Long multiplicities sum to all LONG visits. |
+| 11 | Actual pre-settlement bytes, default carry and preceding clean state | Reject a dirty final seam, including possible carry-only quartets. |
+| 12 | Actual calls of PB6, length and surviving space to the output limit | Credit only calls with room for a rounded last vector. |
+| 13 | Unfused historical evacuated suffix lengths, using only the old evacuation count to identify its start | Independent audit of missed counter increments. No price derives from this tag. |
+
+The old `patch_wt.py` increments `long_spells` on a direct exit, on an
+evacuated exit and on the outer checked tail. In the inner checked
+remainder of `spell_evac_u16_no_settle`, the local is `cw` and the word
+is `val`. That arm has no increment. Replaying the 256-code bounds on
+each suffix finds precisely the 341 omissions in 30 blocks. For all 431
+blocks `longs == long_spells + legacy_inner`. The independent 16/16 row
+in `param-sweep-grid.tsv` gives the same total of 1,708,133. The extra
+341 calls would cost just 0.0193 x4 core-ms at the 14.11 ns primitive.
+Keep earlier prices and published results intact.

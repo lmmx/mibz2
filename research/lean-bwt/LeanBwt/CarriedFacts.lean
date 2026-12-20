@@ -285,6 +285,45 @@ def tile (xs : List ℕ) : List ℕ :=
   [1, n, yes bad, yes clean, yes (clean && xs.tail.headD 0 != 0),
    yes (ticks > 0), 64 * ticks]
 
+/-- S2. Measure the actual PB6 calls, with the readable output limit
+minus the true end. A conflict keeps the original bounded copy. -/
+def copies (xs : List ℕ) : List ℕ := Id.run do
+  let mut calls := 0
+  let mut conflicts := 0
+  let mut old := 0
+  let mut fresh := 0
+  let mut extra := 0
+  for p in xs.toChunks 2 do
+    let [n, room] := p | continue
+    calls := calls + 1
+    let slack := (32 - n%32)%32
+    if room < slack then
+      conflicts := conflicts + 1
+    else
+      old := old + (if n ≤ 64 then 4 else 2 * (n/64+1))
+      fresh := fresh + (n+31)/32
+      extra := extra + slack
+  return [calls, conflicts, old, fresh, extra]
+
+/-- Audit only. Reproduce the inner checked remainder after a LONG
+crosses a 16-byte-per-code bound in the old unfused evacuated loop.
+A chunk entering the outer checked case had a working counter. -/
+def remainder (xs : List ℕ) : List ℕ := Id.run do
+  let mut room := xs.sum
+  let mut missed := 0
+  for page in xs.toChunks 256 do
+    let mut pending := page.length
+    let mut fast := decide (16 * pending ≤ room)
+    let mut inner := false
+    for n in page do
+      room := room - n
+      pending := pending - 1
+      if inner && n > 16 then missed := missed + 1
+      if fast && n > 16 && 16 * pending > room then
+        inner := true
+        fast := false
+  return [missed]
+
 /-- The tag is part of the small-block cross-check format. -/
 def counts (tag : ℕ) : List ℕ → List ℕ :=
   match tag with
@@ -300,6 +339,8 @@ def counts (tag : ℕ) : List ℕ → List ℕ :=
   | 9 => page
   | 10 => interior
   | 11 => tile
+  | 12 => copies
+  | 13 => remainder
   | _ => fun _ => []
 
 end LeanBwt.CarriedFacts

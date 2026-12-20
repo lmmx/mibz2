@@ -2,7 +2,7 @@
 //! and as a module of the trace collector. It never changes the decoder.
 use std::collections::BTreeSet;
 
-pub const SCHEMA: [&str; 12] = [
+pub const SCHEMA: [&str; 14] = [
     "selector_runs seams transitions",
     "signature same1 same10",
     "fast multiple near_pairs",
@@ -15,6 +15,8 @@ pub const SCHEMA: [&str; 12] = [
     "pages codes raw ascii_pairs taggable tagged_long longs long_bytes long64 old_moves new_moves slack",
     "long_bands dictionary_bytes tickets interior64",
     "tiles commit seam_dirty clean adjacent_clean prefix_hits reuse",
+    "pb6 conflicts valid_old valid_new valid_slack",
+    "legacy_inner",
 ];
 
 fn bitmap(word: &[usize]) -> usize {
@@ -311,6 +313,39 @@ pub fn counts(tag: usize, v: &[usize]) -> Vec<usize> {
                 usize::from(reuse > 0),
                 reuse,
             ]
+        }
+        12 => {
+            let mut c = vec![0; 5];
+            for &[n, room] in v.as_chunks::<2>().0 {
+                c[0] += 1;
+                let m = n.next_multiple_of(32);
+                if m > n + room {
+                    c[1] += 1;
+                    continue;
+                }
+                c[2] += if n < 65 { 4 } else { 2 + (n >> 6) * 2 };
+                c[3] += m >> 5;
+                c[4] += m - n;
+            }
+            c
+        }
+        13 => {
+            let mut remaining = v.iter().sum::<usize>();
+            let mut missed = 0;
+            for p in v.chunks(256) {
+                if p.len() * 16 <= remaining {
+                    let mut room = remaining;
+                    for (i, &len) in p.iter().enumerate() {
+                        room -= len;
+                        if len > 16 && room < (p.len() - i - 1) * 16 {
+                            missed += p[i + 1..].iter().filter(|&&n| n > 16).count();
+                            break;
+                        }
+                    }
+                }
+                remaining -= p.iter().sum::<usize>();
+            }
+            vec![missed]
         }
         _ => unreachable!(),
     };
