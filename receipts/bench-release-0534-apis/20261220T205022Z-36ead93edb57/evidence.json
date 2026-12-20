@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-0534-apis/20261220T205022Z-36ead93edb57",
+ "bundle": "release-0534-apis/run-20261220T205027Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "54c137e3cebc3769655f90fd919d076236255fc5",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-0534-apis/run-20261220T205027Z",
+ "schema": 1,
+ "sha256": "b3abc0040d69f116b230e5870513524262754acbc326e67a7a0b8fadc9ab754c",
+ "size": 407810
+}
