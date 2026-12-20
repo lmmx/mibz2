@@ -707,7 +707,7 @@ fn fill_fwd_overlap(dst: &mut [u32], src: &[u8], hi: u32) {
 
 /// Safe branch-minimized `>=8 / 4..=7 / 1..=3` forward filler (Rank 7a portable path).
 /// Eliminates the 3 inner branches (`n >= 2`, `n == 3`, `n == 1`) with 3 clamped-index stores.
-#[cfg(feature = "wire-branchless")]
+#[cfg(any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"))]
 #[inline(always)]
 pub(super) fn fill_fwd_overlap_branchless(dst: &mut [u32], src: &[u8], hi: u32) {
     let n = dst.len();
@@ -1130,10 +1130,10 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
         }
     }
 
-    /// Safe fast-path hook for `wire-branchless`: hands the caller the full remaining chunk slice
-    /// `cur` (with `cur.len() >= 2 * span`) and `hi = pack | (epoch << 16)` when the band lies
-    /// within the current chunk, otherwise delegates to `wire_fwd_slow`.
-    #[cfg(feature = "wire-branchless")]
+    /// Safe fast-path hook for `wire-branchless` / `atlas-fused-seal-wire`: hands the caller the
+    /// full remaining chunk slice `cur` (with `cur.len() >= 2 * span`) and `hi = pack | (epoch << 16)`
+    /// when the band lies within the current chunk, otherwise delegates to `wire_fwd_slow`.
+    #[cfg(any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"))]
     #[inline(always)]
     pub(super) fn wire_with<F: FnOnce(&mut [u32], &[u8], u32)>(
         &mut self,

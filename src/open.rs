@@ -960,9 +960,56 @@ impl Kernel {
         // every block starts from clean metadata, whichever induction route (including the
         // redesign, which collects none) runs: a stale `valid` must never reach `edited_length`
         self.rle_meta.reset();
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        let mut fused_bands: Option<usize> = None;
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        let try_fused =
+            INDUCE && QUEUE && !use_redesign && !self.rle_meta.enabled && !self.wide(ns) && {
+                #[cfg(test)]
+                {
+                    self.endpoint.clobber == endpoint::Clobber::None
+                }
+                #[cfg(not(test))]
+                {
+                    true
+                }
+            };
+
+        #[cfg(all(
+            feature = "out-scratch-flat",
+            feature = "atlas-fused-seal-wire",
+            feature = "retained-ranks"
+        ))]
+        let fused_rank_res = if try_rank && try_fused {
+            let free_off = heads.free_offset(STRIDE);
+            let (queues_out, scratch_out) = out.split_at_mut(free_off);
+            self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
+                ns,
+                n,
+                m,
+                &thin,
+                Some(&thick),
+                &mut stats,
+                queues_out,
+                heads,
+                scratch_out,
+            )
+            .map(|(c, fb)| {
+                fused_bands = fb;
+                c
+            })
+        } else {
+            None
+        };
+        #[cfg(not(all(
+            feature = "out-scratch-flat",
+            feature = "atlas-fused-seal-wire",
+            feature = "retained-ranks"
+        )))]
+        let fused_rank_res: Option<[usize; 256]> = None;
 
         #[cfg(feature = "retained-ranks")]
-        let rank_cursors = if try_rank {
+        let rank_cursors = if fused_rank_res.is_none() && try_rank {
             self.induced_rank_edges(
                 ns,
                 n,
@@ -979,7 +1026,7 @@ impl Kernel {
         let rank_cursors: Option<[usize; 256]> = None;
 
         #[cfg_attr(not(feature = "a6b-endpoint-redesign"), allow(unused_mut))]
-        let (first, mut write) = if rank_cursors.is_some() {
+        let (first, mut write) = if fused_rank_res.is_some() || rank_cursors.is_some() {
             ([0u32; 256], [0u32; 256])
         } else {
             let first = starts(all);
@@ -1060,41 +1107,108 @@ impl Kernel {
             (first, write)
         };
         let mut cursors = if INDUCE {
-            #[cfg(feature = "retained-ranks")]
-            if let Some(c) = rank_cursors {
-                c
-            } else if try_rank {
-                self.induced_inline_short(ns, n, &thin, &mut stats)
+            #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+            let pre_cursors = if let Some(c) = fused_rank_res {
+                Some(c)
+            } else if let Some(c) = rank_cursors {
+                Some(c)
+            } else if try_fused {
+                let free_off = heads.free_offset(STRIDE);
+                let (queues_out, scratch_out) = out.split_at_mut(free_off);
+                self.induced_out_scratch_flat_fused::<CHUNK, STRIDE>(
+                    ns,
+                    n,
+                    m,
+                    &thin,
+                    #[cfg(feature = "retained-ranks")]
+                    None,
+                    &mut stats,
+                    queues_out,
+                    heads,
+                    scratch_out,
+                )
+                .map(|(c, fb)| {
+                    fused_bands = fb;
+                    c
+                })
             } else {
-                #[cfg(feature = "a6b-endpoint-redesign")]
-                if use_redesign {
-                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                None
+            };
+            #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+            if let Some(c) = pre_cursors {
+                c
+            } else {
+                #[cfg(feature = "retained-ranks")]
+                if try_rank {
+                    self.induced_inline_short(ns, n, &thin, &mut stats)
                 } else {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
                     self.induced_shipped(
                         ns,
                         n,
                         &thin,
                         &mut stats,
-                        #[cfg(feature = "out-scratch-flat")]
                         &mut out[heads.free_offset(STRIDE)..],
                     )
                 }
-                #[cfg(not(feature = "a6b-endpoint-redesign"))]
-                self.induced_shipped(
-                    ns,
-                    n,
-                    &thin,
-                    &mut stats,
-                    #[cfg(feature = "out-scratch-flat")]
-                    &mut out[heads.free_offset(STRIDE)..],
-                )
+                #[cfg(not(feature = "retained-ranks"))]
+                {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
             }
-            #[cfg(not(feature = "retained-ranks"))]
+            #[cfg(not(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire")))]
             {
-                #[cfg(feature = "a6b-endpoint-redesign")]
-                if use_redesign {
-                    self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                #[cfg(feature = "retained-ranks")]
+                if let Some(c) = rank_cursors {
+                    c
+                } else if try_rank {
+                    self.induced_inline_short(ns, n, &thin, &mut stats)
                 } else {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            #[cfg(feature = "out-scratch-flat")]
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
                     self.induced_shipped(
                         ns,
                         n,
@@ -1104,15 +1218,31 @@ impl Kernel {
                         &mut out[heads.free_offset(STRIDE)..],
                     )
                 }
-                #[cfg(not(feature = "a6b-endpoint-redesign"))]
-                self.induced_shipped(
-                    ns,
-                    n,
-                    &thin,
-                    &mut stats,
-                    #[cfg(feature = "out-scratch-flat")]
-                    &mut out[heads.free_offset(STRIDE)..],
-                )
+                #[cfg(not(feature = "retained-ranks"))]
+                {
+                    #[cfg(feature = "a6b-endpoint-redesign")]
+                    if use_redesign {
+                        self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
+                    } else {
+                        self.induced_shipped(
+                            ns,
+                            n,
+                            &thin,
+                            &mut stats,
+                            #[cfg(feature = "out-scratch-flat")]
+                            &mut out[heads.free_offset(STRIDE)..],
+                        )
+                    }
+                    #[cfg(not(feature = "a6b-endpoint-redesign"))]
+                    self.induced_shipped(
+                        ns,
+                        n,
+                        &thin,
+                        &mut stats,
+                        #[cfg(feature = "out-scratch-flat")]
+                        &mut out[heads.free_offset(STRIDE)..],
+                    )
+                }
             }
         } else {
             let mut cursors = [0usize; 256];
@@ -1139,6 +1269,15 @@ impl Kernel {
             cursors
         };
         stats.bands = self.bands.len();
+        #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
+        if let Some(nbands) = fused_bands {
+            stats.bands = nbands;
+            self.extra.clear();
+            stats.table_bytes = 4 * m as usize;
+            self.predecessor = None;
+            let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+            return (stats, mark, bits);
+        }
         // the image order and the arena are dead from here: `edges` is written over them
         #[cfg(test)]
         if self.endpoint.clobber == endpoint::Clobber::AllBeforeWire {
@@ -1781,11 +1920,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
 }
 
 /// 32-byte-aligned 8-lane `VPMASKMOVD` store masks for `n in 0..=8` (Rank 7a AVX2 path).
-#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
 #[repr(align(32))]
 struct WireMask8([[i32; 8]; 9]);
 
-#[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
 static WIRE_MASK8: WireMask8 = WireMask8([
     [0, 0, 0, 0, 0, 0, 0, 0],
     [-1, 0, 0, 0, 0, 0, 0, 0],
@@ -1798,6 +1945,90 @@ static WIRE_MASK8: WireMask8 = WireMask8([
     [-1, -1, -1, -1, -1, -1, -1, -1],
 ]);
 
+/// Branchless AVX2 store of one forward-wiring band (`edges[dst..dst + span] = hi | u16(cur)`).
+/// Shared between `wire_fwd_edges_plain_avx2` and `atlas-fused-seal-wire` (`seal_fused_avx2`).
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - Caller guarantees `cur.len() >= 2 * span`, `dst + span <= edges.len()`, and
+///   `edges_len == edges.len()`.
+/// - Masked stores (`_mm256_maskstore_epi32`) leave lanes `span..` untouched in memory.
+/// - Caller must execute inside `#[target_feature(enable = "avx2")]`.
+#[cfg(all(
+    any(feature = "wire-branchless", feature = "atlas-fused-seal-wire"),
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[inline(always)]
+pub(super) unsafe fn wire_band_avx2(
+    edges: &mut [u32],
+    cur: &[u8],
+    dst: usize,
+    span: usize,
+    hi: u32,
+    edges_len: usize,
+) {
+    use std::arch::x86_64::*;
+    let hi_v = _mm256_set1_epi32(hi as i32);
+    if span <= 16 {
+        if cur.len() >= 32 && dst + 16 <= edges_len {
+            let s0 = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+            let s1 = _mm_loadu_si128(cur.as_ptr().add(16) as *const __m128i);
+            let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+            let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+            let m0 = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i);
+            let m1 = _mm256_load_si256(
+                WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i
+            );
+            let dp = edges.as_mut_ptr().add(dst) as *mut i32;
+            _mm256_maskstore_epi32(dp, m0, v0);
+            _mm256_maskstore_epi32(dp.add(8), m1, v1);
+        } else if span >= 8 {
+            let dslice = &mut edges[dst..dst + span];
+            let dst_ptr = dslice.as_mut_ptr();
+            let src_ptr = cur.as_ptr();
+            let s0 = _mm_loadu_si128(src_ptr as *const __m128i);
+            let s1 = _mm_loadu_si128(src_ptr.add(2 * (span - 8)) as *const __m128i);
+            _mm256_storeu_si256(
+                dst_ptr as *mut __m256i,
+                _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v),
+            );
+            _mm256_storeu_si256(
+                dst_ptr.add(span - 8) as *mut __m256i,
+                _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v),
+            );
+        } else if cur.len() >= 16 && dst + 8 <= edges_len {
+            let s = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
+            let v = _mm256_or_si256(_mm256_cvtepu16_epi32(s), hi_v);
+            let mask = _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span) as *const __m256i);
+            _mm256_maskstore_epi32(edges.as_mut_ptr().add(dst) as *mut i32, mask, v);
+        } else {
+            outq::fill_fwd_overlap_branchless(&mut edges[dst..dst + span], &cur[..span * 2], hi);
+        }
+    } else {
+        let dslice = &mut edges[dst..dst + span];
+        let dst_ptr = dslice.as_mut_ptr();
+        let src_ptr = cur.as_ptr();
+        let mut i = 0usize;
+        let limit = span - 16;
+        while i < limit {
+            let s0 = _mm_loadu_si128(src_ptr.add(2 * i) as *const __m128i);
+            let s1 = _mm_loadu_si128(src_ptr.add(2 * i + 16) as *const __m128i);
+            let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+            let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+            _mm256_storeu_si256(dst_ptr.add(i) as *mut __m256i, v0);
+            _mm256_storeu_si256(dst_ptr.add(i + 8) as *mut __m256i, v1);
+            i += 16;
+        }
+        let s0 = _mm_loadu_si128(src_ptr.add(2 * limit) as *const __m128i);
+        let s1 = _mm_loadu_si128(src_ptr.add(2 * limit + 16) as *const __m128i);
+        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
+        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
+        _mm256_storeu_si256(dst_ptr.add(limit) as *mut __m256i, v0);
+        _mm256_storeu_si256(dst_ptr.add(limit + 8) as *mut __m256i, v1);
+    }
+}
+
 /// Specialized `!wide && !collect_aa` AVX2 forward wiring loop (Rank 7a).
 /// Zero `if wide` / `if collect_aa` checks in the band loop, zero `vzeroupper` transitions, and
 /// branchless two-`vpmaskmovd` (`1..=16`) / 16-wide `vpmovzxwd` (`> 16`) stores via safe
@@ -1806,16 +2037,7 @@ static WIRE_MASK8: WireMask8 = WireMask8([
 /// # Safety (B5)
 /// - Caller has verified `avx2` is available on the running x86-64 CPU.
 /// - `ReaderOf::wire_with` guarantees `cur.len() >= 2 * span` before invoking the fast closure.
-/// - For `span <= 16` primary path: `cur.len() >= 32` and `dst + 16 <= edges.len()` are checked
-///   before two 128-bit loads and two `_mm256_maskstore_epi32`; Intel SDM `VPMASKMOVD` leaves
-///   masked-off lanes (`span..16`) untouched in memory.
-/// - For `8 <= span <= 16` boundary path: `&mut edges[dst..dst + span]` proves `dst + span <= edges.len()`
-///   and `span >= 8` proves `2 * (span - 8) + 16 == 2 * span <= cur.len()`.
-/// - For `span < 8` boundary path: `cur.len() >= 16` and `dst + 8 <= edges.len()` are checked
-///   before `_mm256_maskstore_epi32`; tail fallback uses safe `fill_fwd_overlap_branchless`.
-/// - For `span > 16`: `&mut edges[dst..dst + span]` proves `dst + span <= edges.len()`, and every
-///   16-wide iteration (`i < span - 16`) plus the overlapping tail at `limit = span - 16` stays
-///   within `0..span` in `edges` and `0..2 * span` in `cur`.
+/// - Delegates per-band stores to [`wire_band_avx2`] with exact `edges_len = edges.len()`.
 #[cfg(all(feature = "wire-branchless", target_arch = "x86_64", not(miri)))]
 #[target_feature(enable = "avx2")]
 #[inline(never)]
@@ -1829,7 +2051,6 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
     bits: u32,
     edges: &mut [u32],
 ) {
-    use std::arch::x86_64::*;
     let edges_len = edges.len();
     let mut k = 0;
     for a in 0..256 {
@@ -1845,71 +2066,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
             let dst = b.dst() as usize;
             let pack = b.code() << bits;
             queue.wire_with(edges, dst, span, pack, |edges, cur, hi| {
-                let hi_v = _mm256_set1_epi32(hi as i32);
-                if span <= 16 {
-                    if cur.len() >= 32 && dst + 16 <= edges_len {
-                        let s0 = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
-                        let s1 = _mm_loadu_si128(cur.as_ptr().add(16) as *const __m128i);
-                        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
-                        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
-                        let m0 = _mm256_load_si256(
-                            WIRE_MASK8.0.as_ptr().add(span.min(8)) as *const __m256i
-                        );
-                        let m1 = _mm256_load_si256(
-                            WIRE_MASK8.0.as_ptr().add(span.saturating_sub(8)) as *const __m256i,
-                        );
-                        let dp = edges.as_mut_ptr().add(dst) as *mut i32;
-                        _mm256_maskstore_epi32(dp, m0, v0);
-                        _mm256_maskstore_epi32(dp.add(8), m1, v1);
-                    } else if span >= 8 {
-                        let dslice = &mut edges[dst..dst + span];
-                        let dst_ptr = dslice.as_mut_ptr();
-                        let src_ptr = cur.as_ptr();
-                        let s0 = _mm_loadu_si128(src_ptr as *const __m128i);
-                        let s1 = _mm_loadu_si128(src_ptr.add(2 * (span - 8)) as *const __m128i);
-                        _mm256_storeu_si256(
-                            dst_ptr as *mut __m256i,
-                            _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v),
-                        );
-                        _mm256_storeu_si256(
-                            dst_ptr.add(span - 8) as *mut __m256i,
-                            _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v),
-                        );
-                    } else if cur.len() >= 16 && dst + 8 <= edges_len {
-                        let s = _mm_loadu_si128(cur.as_ptr() as *const __m128i);
-                        let v = _mm256_or_si256(_mm256_cvtepu16_epi32(s), hi_v);
-                        let mask =
-                            _mm256_load_si256(WIRE_MASK8.0.as_ptr().add(span) as *const __m256i);
-                        _mm256_maskstore_epi32(edges.as_mut_ptr().add(dst) as *mut i32, mask, v);
-                    } else {
-                        outq::fill_fwd_overlap_branchless(
-                            &mut edges[dst..dst + span],
-                            &cur[..span * 2],
-                            hi,
-                        );
-                    }
-                } else {
-                    let dslice = &mut edges[dst..dst + span];
-                    let dst_ptr = dslice.as_mut_ptr();
-                    let src_ptr = cur.as_ptr();
-                    let mut i = 0usize;
-                    let limit = span - 16;
-                    while i < limit {
-                        let s0 = _mm_loadu_si128(src_ptr.add(2 * i) as *const __m128i);
-                        let s1 = _mm_loadu_si128(src_ptr.add(2 * i + 16) as *const __m128i);
-                        let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
-                        let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
-                        _mm256_storeu_si256(dst_ptr.add(i) as *mut __m256i, v0);
-                        _mm256_storeu_si256(dst_ptr.add(i + 8) as *mut __m256i, v1);
-                        i += 16;
-                    }
-                    let s0 = _mm_loadu_si128(src_ptr.add(2 * limit) as *const __m128i);
-                    let s1 = _mm_loadu_si128(src_ptr.add(2 * limit + 16) as *const __m128i);
-                    let v0 = _mm256_or_si256(_mm256_cvtepu16_epi32(s0), hi_v);
-                    let v1 = _mm256_or_si256(_mm256_cvtepu16_epi32(s1), hi_v);
-                    _mm256_storeu_si256(dst_ptr.add(limit) as *mut __m256i, v0);
-                    _mm256_storeu_si256(dst_ptr.add(limit + 8) as *mut __m256i, v1);
-                }
+                wire_band_avx2(edges, cur, dst, span, hi, edges_len);
             });
             k = bend;
         }
@@ -3511,6 +3668,73 @@ mod retained_e2e_tests {
                     .expect("no cap wide");
                 k.endpoint.force_wide = false;
                 assert_eq!(&out[..n], &want[..], "wide mismatch for n={n} p={p}");
+            }
+        }
+    }
+
+    #[cfg(all(feature = "retained-ranks", feature = "atlas-fused-seal-wire"))]
+    #[test]
+    fn composed_retained_and_atlas_matches_plain() {
+        // Includes thin-only, thick-run, multi-127, short-tape fallback, and a large block
+        // exercising composed `retained-ranks` + `atlas-fused-seal-wire` (and any enabled B/P/S/X/M).
+        let mut big = Vec::new();
+        for i in 0..400u32 {
+            let b = (i % 13) as u8;
+            big.push((b, 1 + (i % 15)));
+            if i % 10 == 0 {
+                big.push(((i % 7) as u8, 25 + (i % 140)));
+            }
+        }
+        type DynCase<'a> = (&'a [(u8, u32)], &'a [u32]);
+        let cases: &[DynCase<'_>] = &[
+            (
+                &[(b'a', 5), (b'b', 3), (b'c', 16), (b'a', 2)],
+                &[0, 5, 12, 25],
+            ),
+            (
+                &[(b'z', 1), (b'a', 40), (b'b', 20), (b'a', 17)],
+                &[0, 1, 20, 40, 61, 77],
+            ),
+            (
+                &[
+                    (0, 130),
+                    (1, 3),
+                    (2, 260),
+                    (1, 16),
+                    (0, 18),
+                    (255, 45),
+                    (1, 1),
+                    (0, 127),
+                ],
+                &[0, 65, 130, 200, 392, 412, 500],
+            ),
+            (&[(b'x', 20), (b'y', 25)], &[0, 10, 44]),
+            (&big, &[0, 123, 1024]),
+        ];
+        let mut k = Kernel::default();
+        let mut out = Vec::new();
+        for &(runs, ps) in cases {
+            let (recs, l) = pack_records(runs);
+            let n = l.len();
+            let inj = records_injective(&recs);
+            for &p in ps {
+                let want = b5::plain(&l, p);
+                out.clear();
+                let stats = k
+                    .try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap");
+                assert_eq!(stats.n, n);
+                assert_eq!(&out[..n], &want[..], "composed mismatch for n={n} p={p}");
+                k.endpoint.force_wide = true;
+                out.clear();
+                k.try_run_with::<true, true>(&recs, inj, n, p, LIMIT, Cap::NONE, &mut out, false)
+                    .expect("no cap wide");
+                k.endpoint.force_wide = false;
+                assert_eq!(
+                    &out[..n],
+                    &want[..],
+                    "composed wide mismatch for n={n} p={p}"
+                );
             }
         }
     }

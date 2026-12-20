@@ -133,6 +133,15 @@ pub(crate) fn last_probe(len: usize) -> usize {
 
 /// Every block magic whose probe `q` lies in `(from, to]` (both multiples of 4), ascending
 pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+    #[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        crate::magic_avx2::find_blocks_stride2(data, from, to, out);
+        return;
+    }
+    find_blocks_scalar(data, from, to, out);
+}
+
+fn find_blocks_scalar(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
     let to = to.min(last_probe(data.len()));
     let mut q = from + 4;
     if q > to {
@@ -967,6 +976,59 @@ mod tests {
                         "len {len} shift {shift} t {t}"
                     );
                 }
+            }
+        }
+    }
+
+    #[cfg(all(feature = "atlas-magic-avx2", target_arch = "x86_64"))]
+    #[test]
+    fn i1b_matches_scalar_every_stripe() {
+        if !std::arch::is_x86_feature_detected!("avx2") {
+            return;
+        }
+        let mut rng = 0xD1B5_4A32_D192_ED03u64;
+        let mut data: Vec<u8> = (0..512)
+            .map(|_| {
+                rng ^= rng << 13;
+                rng ^= rng >> 7;
+                rng ^= rng << 17;
+                rng as u8
+            })
+            .collect();
+        // Plant BLOCK_MAGIC at every bit alignment 0..32 spaced across stripe boundaries
+        for s in 0..32u64 {
+            let at = 16 + s * 96 + s;
+            if at + 48 > data.len() as u64 * 8 {
+                break;
+            }
+            for j in 0..48 {
+                let b = at + j;
+                let v = (BLOCK_MAGIC >> (47 - j)) & 1;
+                let byte = &mut data[(b / 8) as usize];
+                let mask = 0x80u8 >> (b % 8);
+                *byte = if v == 1 { *byte | mask } else { *byte & !mask };
+            }
+        }
+        // Test short boundary lengths 0..=128 and every 4-byte stripe split on the full buffer
+        for len in 0..=128 {
+            let sub = &data[..len];
+            let last = last_probe(sub.len());
+            let mut ws = Vec::new();
+            let mut wi = Vec::new();
+            find_blocks_scalar(sub, 0, last, &mut ws);
+            crate::magic_avx2::find_blocks_stride2(sub, 0, last, &mut wi);
+            assert_eq!(wi, ws, "short len={len}");
+        }
+        let last = last_probe(data.len());
+        let mut ws = Vec::new();
+        let mut wi = Vec::new();
+        for from in (0..=last).step_by(4) {
+            for to in (from..=last).step_by(4) {
+                ws.clear();
+                wi.clear();
+                find_blocks_scalar(&data, from, to, &mut ws);
+                crate::magic_avx2::find_blocks_stride2(&data, from, to, &mut wi);
+                assert_eq!(wi, ws, "stripe ({from}, {to}]");
             }
         }
     }

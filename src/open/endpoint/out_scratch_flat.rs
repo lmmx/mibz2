@@ -24,6 +24,8 @@
 // endpoint's scope keeps every name it used resolving to the same item
 use super::*;
 
+#[cfg(feature = "elim-pair33")]
+mod pairs;
 #[cfg(feature = "retained-ranks")]
 mod retained;
 
@@ -151,6 +153,25 @@ fn long_hash(bytes: &[u8]) -> u64 {
         ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
         ^ middle.wrapping_mul(0xD6E8_FEB8_6659_FD93)
         ^ (bytes.len() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    h ^ (h >> 30)
+}
+
+#[cfg(feature = "atlas-fused-seal-wire")]
+#[inline(always)]
+fn long_hash_tape_plus_byte(base: &[u8], last_byte: u8) -> u64 {
+    // Hash `base || [last_byte]` directly from the tape without copying into `spelling`.
+    // Requires `base.len() >= INLINE` (16), so `mid_i = (base.len() + 1) / 2 - 4` satisfies
+    // `mid_i >= 4` and `mid_i + 8 <= base.len()`.
+    let n = base.len() + 1;
+    let low = u64::from_le_bytes(base[0..8].try_into().unwrap());
+    let high = (u64::from_le_bytes(base[base.len() - 8..base.len()].try_into().unwrap()) >> 8)
+        | ((last_byte as u64) << 56);
+    let mid_i = n / 2 - 4;
+    let middle = u64::from_le_bytes(base[mid_i..mid_i + 8].try_into().unwrap());
+    let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
+        ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
+        ^ middle.wrapping_mul(0xD6E8_FEB8_6659_FD93)
+        ^ (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
     h ^ (h >> 30)
 }
 
@@ -474,6 +495,8 @@ impl Kernel {
     ) -> Option<[usize; 256]> {
         let tape = FlatSlice::create(scratch_out)?;
         let Kernel {
+            #[cfg(feature = "elim-pair33")]
+            endpoint,
             bands,
             spelling,
             edges,
@@ -606,14 +629,75 @@ impl Kernel {
         stats.spirals = spirals;
         if spirals {
             e.eliminate::<true>(&mut remaining, &mut steps);
+            stats.steps = steps;
+            if e.tape.failed {
+                return None;
+            }
+            e.assign_bottom(stats.retained as u32);
         } else {
-            e.eliminate_plain(&mut remaining, &mut steps);
+            #[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+            let used_pairs = if L::STRIDE == Narrow::STRIDE && L::BOTTOM == Narrow::BOTTOM {
+                debug_assert!(e.narrow_sound());
+                endpoint.pairs.clear();
+                #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+                if crate::Kernels::detect().avx2 {
+                    unsafe {
+                        e.eliminate_narrow_pair33_bm8_avx2(
+                            &mut endpoint.pairs,
+                            &mut remaining,
+                            &mut steps,
+                        );
+                    }
+                } else {
+                    unsafe {
+                        e.eliminate_narrow_pair33::<16>(
+                            &mut endpoint.pairs,
+                            &mut remaining,
+                            &mut steps,
+                        );
+                    }
+                }
+                #[cfg(not(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri))))]
+                unsafe {
+                    e.eliminate_narrow_pair33::<16>(
+                        &mut endpoint.pairs,
+                        &mut remaining,
+                        &mut steps,
+                    );
+                }
+                true
+            } else {
+                e.eliminate_plain(&mut remaining, &mut steps);
+                false
+            };
+            #[cfg(not(all(feature = "elim-pair33", target_endian = "little")))]
+            {
+                e.eliminate_plain(&mut remaining, &mut steps);
+            }
+            stats.steps = steps;
+            if e.tape.failed {
+                return None;
+            }
+            #[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+            if used_pairs {
+                #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+                let copy32 = crate::Kernels::detect().avx2;
+                #[cfg(not(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri))))]
+                let copy32 = false;
+                if copy32 {
+                    e.assign_bottom_pairs::<32>(&mut endpoint.pairs, stats.retained as u32);
+                } else {
+                    e.assign_bottom_pairs::<16>(&mut endpoint.pairs, stats.retained as u32);
+                }
+                if e.tape.failed {
+                    return None;
+                }
+            } else {
+                e.assign_bottom(stats.retained as u32);
+            }
+            #[cfg(not(all(feature = "elim-pair33", target_endian = "little")))]
+            e.assign_bottom(stats.retained as u32);
         }
-        stats.steps = steps;
-        if e.tape.failed {
-            return None;
-        }
-        e.assign_bottom(stats.retained as u32);
         let live_nodes_words = L::STRIDE * e.nodes as usize;
         let tape = e.tape;
         // `hdr` (`edges[0..hdr_words]`) is dead now that nodes are built; reuse for 4 KiB LONG dedup!
@@ -779,6 +863,529 @@ impl Kernel {
 
         Some(cursors)
     }
+
+    /// Fused `elim -> seal + wire` (`D5` / `atlas-fused-seal-wire`): runs `FlatSliceElim::<Narrow>`
+    /// in `endpoint.arena` (strictly disjoint from `self.edges`), then seals surviving nodes
+    /// directly into `self.edges[..m]` via `outq::ReaderOf` without writing or reading `self.bands`.
+    /// Returns `([0; 256], Some(band_count))` when fused wiring succeeded, or `(cursors, None)`
+    /// when it fell back cleanly to unfused `seal` + `wire_fwd_edges` / `wire_xor_edges` or
+    /// `induced_inline_short`.
+    #[cfg(feature = "atlas-fused-seal-wire")]
+    #[allow(clippy::too_many_arguments)]
+    pub(in crate::open) fn induced_out_scratch_flat_fused<
+        const CHUNK: usize,
+        const STRIDE: usize,
+    >(
+        &mut self,
+        ns: usize,
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+        #[cfg(feature = "retained-ranks")] rank: Option<&[u32; 256]>,
+        stats: &mut Counts,
+        queues_out: &[u8],
+        heads: &super::super::outq::Heads,
+        scratch_out: &mut [u8],
+    ) -> Option<([usize; 256], Option<usize>)> {
+        self.rle_meta.reset();
+        let most = Self::nodes_most(ns);
+        let res = self.induced_out_scratch_flat_fused_narrow::<CHUNK, STRIDE>(
+            ns,
+            n,
+            m,
+            thin,
+            #[cfg(feature = "retained-ranks")]
+            rank,
+            stats,
+            most,
+            queues_out,
+            heads,
+            scratch_out,
+        );
+        match res {
+            Some(v) => Some(v),
+            None => {
+                self.rle_meta.reset();
+                self.bands.clear();
+                self.spelling.clear();
+                #[cfg(feature = "retained-ranks")]
+                if rank.is_some() {
+                    return None;
+                }
+                Some((self.induced_inline_short(ns, n, thin, stats), None))
+            }
+        }
+    }
+
+    #[cfg(feature = "atlas-fused-seal-wire")]
+    #[allow(clippy::too_many_arguments)]
+    fn induced_out_scratch_flat_fused_narrow<const CHUNK: usize, const STRIDE: usize>(
+        &mut self,
+        ns: usize,
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+        #[cfg(feature = "retained-ranks")] rank: Option<&[u32; 256]>,
+        stats: &mut Counts,
+        most: usize,
+        queues_out: &[u8],
+        heads: &super::super::outq::Heads,
+        scratch_out: &mut [u8],
+    ) -> Option<([usize; 256], Option<usize>)> {
+        let tape = FlatSlice::create(scratch_out)?;
+        let Kernel {
+            endpoint,
+            bands,
+            spelling,
+            edges,
+            inline16,
+            lens,
+            spill,
+            ..
+        } = self;
+        let nodes_words = Narrow::STRIDE * most;
+        #[cfg(feature = "retained-ranks")]
+        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
+        #[cfg(not(feature = "retained-ranks"))]
+        let hdr_words = 4 * ns;
+        assert!(edges.len() >= hdr_words);
+        if endpoint.arena.len() < nodes_words {
+            endpoint.arena.resize(nodes_words, 0);
+        }
+        let mut e = FlatSliceElim::<Narrow> {
+            a: &mut endpoint.arena[..nodes_words],
+            tape,
+            nodes: 0,
+            _links: std::marker::PhantomData,
+        };
+        #[cfg(feature = "retained-ranks")]
+        let direct = rank.map(|thick| {
+            let (strips_raw, image) = edges[..hdr_words].split_at_mut(3 * ns);
+            retained::rank_nodes_from_edges(
+                ns,
+                n,
+                m,
+                thin,
+                thick,
+                strips_raw,
+                image,
+                e.a,
+                e.tape.limit,
+            )
+        });
+        #[cfg(not(feature = "retained-ranks"))]
+        let direct: Option<(u32, u32)> = None;
+        let widest = if let Some((nodes, w)) = direct {
+            e.nodes = nodes;
+            stats.open_nodes = nodes as usize - 1;
+            w
+        } else {
+            let (strips_raw, image_order) = edges[..4 * ns].split_at(3 * ns);
+            e.node(0, 0);
+            let mut widest = 0;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                e.node(s.width, flat_atom(s.byte));
+                widest = widest.max(s.width);
+            }
+            let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
+            let mut x = 0u32;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                if x < s.from {
+                    widest = widest.max(s.from - x);
+                    let id = e.node(s.from - x, 0);
+                    e.append_to(&mut order[0], id, 0);
+                    e.append_to(&mut terminals[1], id, 1);
+                }
+                e.append_to(&mut order[0], i as u32 + 1, 0);
+                x = s.from + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
+                e.append_to(&mut order[0], id, 0);
+                e.append_to(&mut terminals[1], id, 1);
+            }
+            x = 0;
+            for &i in image_order.iter() {
+                let idx = i as usize;
+                let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+                if x < s.to {
+                    widest = widest.max(s.to - x);
+                    let id = e.node(s.to - x, 0);
+                    e.append_to(&mut order[1], id, 1);
+                    e.append_to(&mut terminals[0], id, 0);
+                }
+                e.append_to(&mut order[1], i + 1, 1);
+                x = s.to + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
+                e.append_to(&mut order[1], id, 1);
+                e.append_to(&mut terminals[0], id, 0);
+            }
+            stats.open_nodes = e.nodes as usize - 1;
+            for side in 0..2 {
+                e.close(side, terminals[side], order[side]);
+            }
+            widest
+        };
+        let (mut remaining, mut steps) = (n, 0);
+        let spirals = widest > CERTIFIED_WIDTH;
+        stats.spirals = spirals;
+        let non_empty_live = if spirals {
+            e.eliminate::<true>(&mut remaining, &mut steps);
+            stats.steps = steps;
+            if e.tape.failed {
+                return None;
+            }
+            e.assign_bottom_counting(stats.retained as u32)
+        } else {
+            #[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+            {
+                debug_assert!(e.narrow_sound());
+                endpoint.pairs.clear();
+                #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+                let copy32 = crate::Kernels::detect().avx2;
+                #[cfg(not(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri))))]
+                let copy32 = false;
+                if copy32 {
+                    #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+                    unsafe {
+                        e.eliminate_narrow_pair33_bm8_avx2(
+                            &mut endpoint.pairs,
+                            &mut remaining,
+                            &mut steps,
+                        );
+                    }
+                } else {
+                    unsafe {
+                        e.eliminate_narrow_pair33::<16>(
+                            &mut endpoint.pairs,
+                            &mut remaining,
+                            &mut steps,
+                        );
+                    }
+                }
+                stats.steps = steps;
+                if e.tape.failed {
+                    return None;
+                }
+                let count = if copy32 {
+                    e.assign_bottom_counting_pairs::<32>(&mut endpoint.pairs, stats.retained as u32)
+                } else {
+                    e.assign_bottom_counting_pairs::<16>(&mut endpoint.pairs, stats.retained as u32)
+                };
+                if e.tape.failed {
+                    return None;
+                }
+                count
+            }
+            #[cfg(not(all(feature = "elim-pair33", target_endian = "little")))]
+            {
+                e.eliminate_plain(&mut remaining, &mut steps);
+                stats.steps = steps;
+                if e.tape.failed {
+                    return None;
+                }
+                e.assign_bottom_counting(stats.retained as u32)
+            }
+        };
+        let live_nodes_words = Narrow::STRIDE * e.nodes as usize;
+        let tape = e.tape;
+        let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+        // Conservative upper bound on dictionary length: 256 literals + each non-empty live node
+        // + at most 255 byte-boundary splits (rounded up to 256).
+        let max_words = 256 + non_empty_live + 256;
+        let can_fuse = (max_words - 1) <= (u32::MAX >> bits) as usize
+            && (m < 65_536 || super::super::lanes::fits(false, max_words, m, bits));
+
+        begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
+        let (live, tail) = endpoint.arena.split_at_mut(live_nodes_words);
+        const LONG_TABLE: usize = 1024;
+        let mut stack_lt = [0u32; LONG_TABLE];
+        let long_table: &mut [u32] = if tail.len() >= LONG_TABLE {
+            tail[..LONG_TABLE].fill(0);
+            &mut tail[..LONG_TABLE]
+        } else {
+            &mut stack_lt[..]
+        };
+
+        if !can_fuse {
+            // Unfused seal into `bands`, reading `live` directly from `endpoint.arena` (no re-elim).
+            let mut cursors = [0; 256];
+            let mut id = Narrow::next(live, 0, 0);
+            let mut in_node = 0;
+            let mut k = 0;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let node_width = live[id as usize * 4 + 2];
+                    let node_word = live[id as usize * 4 + 3];
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = live[id as usize * 4 + 1] + in_node;
+                    let code = seal_word_into_dict(
+                        node_word, a as u8, &tape, long_table, inline16, lens, spelling,
+                    );
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = Narrow::next(live, id, 0);
+                        in_node = 0;
+                    }
+                }
+            }
+            assert_eq!(id, 0);
+            return Some((cursors, None));
+        }
+
+        if edges.len() < m as usize {
+            edges.resize(m as usize, 0);
+        }
+        let m_usize = m as usize;
+        let nbands = {
+            #[cfg(all(target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2 {
+                // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
+                unsafe {
+                    seal_fused_avx2::<CHUNK, STRIDE>(
+                        live,
+                        &tape,
+                        thin,
+                        queues_out,
+                        spill,
+                        heads,
+                        bits,
+                        long_table,
+                        inline16,
+                        lens,
+                        spelling,
+                        &mut edges[..m_usize],
+                    )
+                }
+            } else {
+                seal_fused_portable::<CHUNK, STRIDE>(
+                    live,
+                    &tape,
+                    thin,
+                    queues_out,
+                    spill,
+                    heads,
+                    bits,
+                    long_table,
+                    inline16,
+                    lens,
+                    spelling,
+                    &mut edges[..m_usize],
+                )
+            }
+            #[cfg(not(all(target_arch = "x86_64", not(miri))))]
+            seal_fused_portable::<CHUNK, STRIDE>(
+                live,
+                &tape,
+                thin,
+                queues_out,
+                spill,
+                heads,
+                bits,
+                long_table,
+                inline16,
+                lens,
+                spelling,
+                &mut edges[..m_usize],
+            )
+        };
+        debug_assert!(lens.len() <= max_words);
+        debug_assert!(lens.len() - 1 <= (u32::MAX >> bits) as usize);
+        debug_assert!(m < 65_536 || super::super::lanes::fits(false, lens.len(), m, bits));
+        Some(([0; 256], Some(nbands)))
+    }
+}
+
+#[cfg(feature = "atlas-fused-seal-wire")]
+#[cold]
+#[inline(never)]
+fn seal_long_word_into_dict(
+    base: &[u8],
+    ab: u8,
+    long_table: &mut [u32],
+    inline16: &mut Vec<[u8; INLINE]>,
+    lens: &mut Vec<u8>,
+    spelling: &mut Vec<u8>,
+) -> u32 {
+    let wlen = base.len();
+    let idx = long_hash_tape_plus_byte(base, ab) as usize & (long_table.len() - 1);
+    let old = long_table[idx] as usize;
+    if old != 0 && lens[old] == LONG {
+        let ow = super::super::long_word(&inline16[old], spelling);
+        if ow.len() == wlen + 1 && ow[wlen] == ab && &ow[..wlen] == base {
+            return old as u32;
+        }
+    }
+    let start = spelling.len();
+    spelling.extend_from_slice(base);
+    spelling.push(ab);
+    let code = lens.len() as u32;
+    inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+    lens.push(LONG);
+    long_table[idx] = code;
+    code
+}
+
+/// Seal one node's word + terminating byte `a` into `(inline16, lens, spelling)` using
+/// `node_word == 0` literal fast path and a cold out-of-line helper for long words.
+#[cfg(feature = "atlas-fused-seal-wire")]
+#[inline(always)]
+fn seal_word_into_dict(
+    node_word: u32,
+    ab: u8,
+    tape: &FlatSlice<'_>,
+    long_table: &mut [u32],
+    inline16: &mut Vec<[u8; INLINE]>,
+    lens: &mut Vec<u8>,
+    spelling: &mut Vec<u8>,
+) -> u32 {
+    if node_word == 0 {
+        return ab as u32;
+    }
+    let (p, wlen) = tape.get(node_word);
+    if wlen == 0 {
+        ab as u32
+    } else if wlen < INLINE {
+        let mut arr = tape.short_array(p);
+        arr[wlen] = ab;
+        let code = lens.len() as u32;
+        inline16.push(arr);
+        lens.push((wlen + 1) as u8);
+        code
+    } else {
+        seal_long_word_into_dict(
+            tape.bytes(p, wlen),
+            ab,
+            long_table,
+            inline16,
+            lens,
+            spelling,
+        )
+    }
+}
+
+/// Fused seal + branchless AVX2 forward wiring (`D5` / `atlas-fused-seal-wire`).
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - `ReaderOf::wire_with` guarantees `cur.len() >= 2 * span` before invoking `wire_band_avx2`.
+/// - `dst + span <= edges.len()` is checked by `ReaderOf::wire_with`'s `&mut edges[dst..dst + span]`
+///   and `wire_band_avx2` checks `dst + 16 <= edges_len` / `dst + 8 <= edges_len` before masked stores.
+#[cfg(all(feature = "atlas-fused-seal-wire", target_arch = "x86_64", not(miri)))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+unsafe fn seal_fused_avx2<const CHUNK: usize, const STRIDE: usize>(
+    live: &[u32],
+    tape: &FlatSlice<'_>,
+    thin: &[u32; 256],
+    queues_out: &[u8],
+    spill: &super::super::outq::Spill,
+    heads: &super::super::outq::Heads,
+    bits: u32,
+    long_table: &mut [u32],
+    inline16: &mut Vec<[u8; INLINE]>,
+    lens: &mut Vec<u8>,
+    spelling: &mut Vec<u8>,
+    edges: &mut [u32],
+) -> usize {
+    let edges_len = edges.len();
+    let mut id = Narrow::next(live, 0, 0);
+    let mut in_node = 0u32;
+    let mut k = 0u32;
+    let mut nbands = 0usize;
+    for (a, &tc) in thin.iter().enumerate() {
+        if tc == 0 {
+            continue;
+        }
+        let mut queue =
+            super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
+        let end = k + tc;
+        while k < end {
+            let node_width = live[id as usize * 4 + 2];
+            let node_word = live[id as usize * 4 + 3];
+            let width = (end - k).min(node_width - in_node);
+            assert!(width > 0);
+            let dst = (live[id as usize * 4 + 1] + in_node) as usize;
+            let code = seal_word_into_dict(
+                node_word, a as u8, tape, long_table, inline16, lens, spelling,
+            );
+            let wu = width as usize;
+            queue.wire_with(edges, dst, wu, code << bits, |edges, cur, hi| {
+                super::super::wire_band_avx2(edges, cur, dst, wu, hi, edges_len);
+            });
+            nbands += 1;
+            in_node += width;
+            k += width;
+            if in_node == node_width {
+                id = Narrow::next(live, id, 0);
+                in_node = 0;
+            }
+        }
+    }
+    assert_eq!(id, 0);
+    nbands
+}
+
+#[cfg(feature = "atlas-fused-seal-wire")]
+#[inline(never)]
+fn seal_fused_portable<const CHUNK: usize, const STRIDE: usize>(
+    live: &[u32],
+    tape: &FlatSlice<'_>,
+    thin: &[u32; 256],
+    queues_out: &[u8],
+    spill: &super::super::outq::Spill,
+    heads: &super::super::outq::Heads,
+    bits: u32,
+    long_table: &mut [u32],
+    inline16: &mut Vec<[u8; INLINE]>,
+    lens: &mut Vec<u8>,
+    spelling: &mut Vec<u8>,
+    edges: &mut [u32],
+) -> usize {
+    let mut id = Narrow::next(live, 0, 0);
+    let mut in_node = 0u32;
+    let mut k = 0u32;
+    let mut nbands = 0usize;
+    for (a, &tc) in thin.iter().enumerate() {
+        if tc == 0 {
+            continue;
+        }
+        let mut queue =
+            super::super::outq::ReaderOf::<CHUNK, STRIDE>::new(queues_out, spill, heads, a);
+        let end = k + tc;
+        while k < end {
+            let node_width = live[id as usize * 4 + 2];
+            let node_word = live[id as usize * 4 + 3];
+            let width = (end - k).min(node_width - in_node);
+            assert!(width > 0);
+            let dst = (live[id as usize * 4 + 1] + in_node) as usize;
+            let code = seal_word_into_dict(
+                node_word, a as u8, tape, long_table, inline16, lens, spelling,
+            );
+            let wu = width as usize;
+            queue.wire(&mut edges[dst..dst + wu], code << bits);
+            nbands += 1;
+            in_node += width;
+            k += width;
+            if in_node == node_width {
+                id = Narrow::next(live, id, 0);
+                in_node = 0;
+            }
+        }
+    }
+    assert_eq!(id, 0);
+    nbands
 }
 
 struct FlatSliceElim<'a, 'b, L: Links> {
@@ -834,6 +1441,135 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             lo += self.width(first);
         }
         assert_eq!(lo, hi);
+    }
+
+    #[cfg(feature = "atlas-fused-seal-wire")]
+    fn assign_bottom_counting(&mut self, rows: u32) -> usize {
+        let mut first = L::next(self.a, 0, 1);
+        let mut last = L::prev(self.a, 0, 1);
+        let (mut lo, mut hi) = (0, rows);
+        let mut non_empty = 0usize;
+        while first != last {
+            let next = L::next(self.a, first, 1);
+            let prev = L::prev(self.a, last, 1);
+            let width = self.width(first);
+            hi -= self.width(last);
+            non_empty += usize::from(self.word(first) != 0);
+            non_empty += usize::from(self.word(last) != 0);
+            self.set_bottom(first, lo);
+            self.set_bottom(last, hi);
+            lo += width;
+            if next == last {
+                assert_eq!(lo, hi);
+                return non_empty;
+            }
+            first = next;
+            last = prev;
+        }
+        if first != 0 {
+            non_empty += usize::from(self.word(first) != 0);
+            self.set_bottom(first, lo);
+            lo += self.width(first);
+        }
+        assert_eq!(lo, hi);
+        non_empty
+    }
+
+    #[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+    #[inline(never)]
+    fn assign_bottom_pairs<const COPY: usize>(&mut self, pairs: &mut [[u32; 2]], rows: u32) {
+        let (mut first, mut last) = (L::next(self.a, 0, 1), L::prev(self.a, 0, 1));
+        let (mut lo, mut hi) = (0, rows);
+        let mut place = |this: &mut Self, id: u32, dst: u32| -> bool {
+            this.set_bottom(id, dst);
+            let h = this.word(id);
+            if pairs::is_pair(h) {
+                let flat = pairs::resolve_handle::<COPY>(&mut this.tape, pairs, h);
+                if this.tape.failed {
+                    return false;
+                }
+                this.set_word(id, flat);
+            }
+            true
+        };
+        while first != last {
+            let next = L::next(self.a, first, 1);
+            let prev = L::prev(self.a, last, 1);
+            let width = self.width(first);
+            hi -= self.width(last);
+            if !place(self, first, lo) || !place(self, last, hi) {
+                return;
+            }
+            lo += width;
+            if next == last {
+                assert_eq!(lo, hi);
+                return;
+            }
+            first = next;
+            last = prev;
+        }
+        if first != 0 {
+            if !place(self, first, lo) {
+                return;
+            }
+            lo += self.width(first);
+        }
+        assert_eq!(lo, hi);
+    }
+
+    #[cfg(all(
+        feature = "elim-pair33",
+        feature = "atlas-fused-seal-wire",
+        target_endian = "little"
+    ))]
+    #[inline(never)]
+    fn assign_bottom_counting_pairs<const COPY: usize>(
+        &mut self,
+        pairs: &mut [[u32; 2]],
+        rows: u32,
+    ) -> usize {
+        let (mut first, mut last) = (L::next(self.a, 0, 1), L::prev(self.a, 0, 1));
+        let (mut lo, mut hi) = (0, rows);
+        let mut non_empty = 0usize;
+        let mut place = |this: &mut Self, id: u32, dst: u32| -> bool {
+            this.set_bottom(id, dst);
+            let h = this.word(id);
+            if h != 0 {
+                non_empty += 1;
+                if pairs::is_pair(h) {
+                    let flat = pairs::resolve_handle::<COPY>(&mut this.tape, pairs, h);
+                    if this.tape.failed {
+                        return false;
+                    }
+                    this.set_word(id, flat);
+                }
+            }
+            true
+        };
+        while first != last {
+            let next = L::next(self.a, first, 1);
+            let prev = L::prev(self.a, last, 1);
+            let width = self.width(first);
+            hi -= self.width(last);
+            if !place(self, first, lo) || !place(self, last, hi) {
+                return 0;
+            }
+            lo += width;
+            if next == last {
+                assert_eq!(lo, hi);
+                return non_empty;
+            }
+            first = next;
+            last = prev;
+        }
+        if first != 0 {
+            if !place(self, first, lo) {
+                return 0;
+            }
+            lo += self.width(first);
+        }
+        assert_eq!(lo, hi);
+        non_empty
     }
 
     /// A new node, its links all to the sentinel until the lists are made (so that every link
@@ -1003,6 +1739,10 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             // against `limit`), and nothing else writes the arena before the elimination:
             // `eliminate` and `power` keep it (links from links, words from `put`), and
             // `set_bottom`, the only write that breaks it, runs after.
+            #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2 {
+                return unsafe { self.eliminate_narrow_bm8_avx2(remaining, steps) };
+            }
             return unsafe { self.eliminate_narrow(remaining, steps) };
         }
         self.eliminate::<false>(remaining, steps)
@@ -1247,6 +1987,158 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
         (self.tape.stop, self.tape.failed) = (stop, failed);
         (*remaining, *steps) = (left, taken);
     }
+
+    /// `D1` (`atlas-elim-bm8`): AVX2 32-byte inline tape join, non-overlapping AVX2 cold copy
+    /// ([`put_cold_bm8`]), and unconditional sentinel `prev` writes (matching `eliminate::<false>`).
+    ///
+    /// # Safety (B5)
+    ///
+    /// - Caller guarantees AVX2 is available on the executing x86-64 CPU and invariant **I** holds
+    ///   ([`Self::narrow_sound`]; `node`, `append_to`, and `close` establish it).
+    /// - **Inline 32-byte tape join** (proved in `LeanBwt.HillClimbCounts.bm8_inline32_bounds`):
+    ///   runs only when `m <= 32 && n <= 32 && end <= limit` where `end = p + m + n` and `p = stop`.
+    ///   By **I**, `pa, pb <= limit` and `limit + 32 <= len`, so both 32-byte unaligned loads
+    ///   (`pa..pa + 32`, `pb..pb + 32`) stay `<= len`. Since `p <= p + m <= end <= limit`, both
+    ///   32-byte unaligned stores (`p..p + 32`, `p + m..p + m + 32`) stay `<= limit + 32 <= len`.
+    ///   Both loads complete before either store, so source and destination may overlap arbitrarily.
+    ///   Leaves `stop = end <= limit` and writes word start `p <= limit`, preserving **I**.
+    /// - **Cold join** delegates to [`put_cold_bm8`], which checks `pa + m <= p` and `pb + n <= p`
+    ///   (strictly disjoint) and `p <= FLAT_MASK` before calling [`copy_avx2_no_memmove`], falling
+    ///   back to safe [`put_cold`] on any violation.
+    /// - **Sentinel `prev` stores:** slot 0 is always in bounds (`1 <= nodes <= NARROW_NODES`).
+    ///   Writing `a.set_prev(ny, 0, x)` / `a.set_prev(nx, 1, y)` / `a.set_prev(ny0, 0, x)` when the
+    ///   neighbor is 0 matches `eliminate::<false>`'s `insert()` and is overwritten at loop exit by
+    ///   `a.set_prev(0, 0, x); a.set_prev(0, 1, y);`.
+    /// - Malformed inputs keep exact parity: panics via [`step_out_of_range`] where the general
+    ///   loop's `assert!(w > 0 && w <= left)` fails.
+    #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+    #[target_feature(enable = "avx2")]
+    #[inline(never)]
+    unsafe fn eliminate_narrow_bm8_avx2(&mut self, remaining: &mut u32, steps: &mut usize) {
+        use std::arch::x86_64::*;
+        assert!(L::STRIDE == 4 && L::BOTTOM == 1);
+        let nodes = self.nodes as usize;
+        assert!((1..=NARROW_NODES).contains(&nodes) && 4 * nodes <= self.a.len());
+        let len = self.tape.v.len();
+        let limit = self.tape.limit;
+        let mut stop = self.tape.stop;
+        let mut failed = self.tape.failed;
+        assert!(limit + 32 <= len && stop <= limit);
+        let (mut left, mut taken) = (*remaining, *steps);
+        let a = NarrowArena(self.a.as_mut_ptr());
+        let v = self.tape.v.as_mut_ptr();
+        let mut x = a.prev(0, 0);
+        let mut y = a.prev(0, 1);
+        let (mut aw, mut bw) = (a.width(x), a.width(y));
+        let (mut wx, mut wy) = (a.word(x), a.word(y));
+        while left != 0 && !failed {
+            let w = aw.min(bw);
+            if w.wrapping_sub(1) >= left {
+                break;
+            }
+            left -= w;
+            taken += 1;
+            if x == y {
+                let (px, py) = (a.prev(x, 0), a.prev(x, 1));
+                a.set_next(px, 0, 0);
+                a.set_next(py, 1, 0);
+                (x, y) = (px, py);
+                (aw, bw) = (a.width(x), a.width(y));
+                (wx, wy) = (a.word(x), a.word(y));
+                continue;
+            }
+            let word = if wx == 0 {
+                wy
+            } else if wy == 0 {
+                wx
+            } else {
+                let (m, n) = ((wx >> 19) as usize, (wy >> 19) as usize);
+                let p = stop;
+                let end = p + m + n;
+                if m <= 32 && n <= 32 && end <= limit {
+                    let (pa, pb) = ((wx & FLAT_MASK) as usize, (wy & FLAT_MASK) as usize);
+                    let u = _mm256_loadu_si256(v.add(pa) as *const __m256i);
+                    let t = _mm256_loadu_si256(v.add(pb) as *const __m256i);
+                    _mm256_storeu_si256(v.add(p) as *mut __m256i, u);
+                    _mm256_storeu_si256(v.add(p + m) as *mut __m256i, t);
+                    stop = end;
+                    (((m + n) as u32) << 19) | (p as u32)
+                } else {
+                    let (word, s, f) = put_cold_bm8(v, len, limit, stop, wx, wy);
+                    (stop, failed) = (s, f);
+                    word
+                }
+            };
+            if aw < bw {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let ny = a.next(y, 0);
+                a.set_prev(x, 0, y);
+                a.set_next(x, 0, ny);
+                a.set_next(y, 0, x);
+                a.set_prev(ny, 0, x);
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                bw -= aw;
+                if ny == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+            } else if aw > bw {
+                let py = a.prev(y, 1);
+                a.set_next(py, 1, 0);
+                let nx = a.next(x, 1);
+                a.set_prev(y, 1, x);
+                a.set_next(y, 1, nx);
+                a.set_next(x, 1, y);
+                a.set_prev(nx, 1, y);
+                a.set_width(y, bw);
+                a.set_word(y, word);
+                aw -= bw;
+                if nx == 0 {
+                    wy = word;
+                } else {
+                    y = py;
+                    (bw, wy) = (a.width(y), a.word(y));
+                }
+            } else {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let (py0, ny0) = (a.prev(y, 0), a.next(y, 0));
+                a.set_prev(x, 0, py0);
+                a.set_next(x, 0, ny0);
+                a.set_next(py0, 0, x);
+                a.set_prev(ny0, 0, x);
+                let py1 = a.prev(y, 1);
+                a.set_next(py1, 1, 0);
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                if ny0 == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+                y = py1;
+                (bw, wy) = (a.width(y), a.word(y));
+            }
+        }
+        a.set_prev(0, 0, x);
+        a.set_prev(0, 1, y);
+        if x != 0 {
+            a.set_width(x, aw);
+        }
+        if y != 0 {
+            a.set_width(y, bw);
+        }
+        if left != 0 && !failed {
+            step_out_of_range();
+        }
+        (self.tape.stop, self.tape.failed) = (stop, failed);
+        (*remaining, *steps) = (left, taken);
+    }
 }
 
 /// The `Narrow` arena behind a raw pointer: node `id` is the four `u32`s at `4 * id`, side
@@ -1298,6 +2190,376 @@ impl NarrowArena {
     }
 }
 
+impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
+    /// `elim-pair33` (`P33`): `Narrow` register-chain elimination with bounded 33-byte flat-pair
+    /// deferral. Nonempty joins with `m + n >= 33` defer an 8-byte `[wx, wy]` descriptor into
+    /// `pairs`; joins with `m + n <= 32` copy inline using 16-byte loads/stores (`COPY = 16`).
+    /// All deferred pairs resolve once in [`Self::assign_bottom_pairs`] before sealing.
+    ///
+    /// # Safety (B5)
+    /// - Caller guarantees Invariant **I** on `self.a` and `self.tape` ([`Self::narrow_sound`]),
+    ///   and that `pairs` starts empty.
+    /// - Arena accesses dereference only node 0 or ids read from link halves (`< nodes`).
+    /// - Tape inline reads/writes run only when `m > 0 && n > 0 && m <= COPY && n <= COPY &&
+    ///   m + n < pairs::PAIR_CUT && stop + m + n <= limit`. Since `limit + 32 <= v.len()`,
+    ///   `pa + COPY <= len`, `pb + COPY <= len`, and `stop + m + COPY <= limit + 31 < len`.
+    /// - All pair handles (`1 <= h <= pairs.len() < FLAT_SPACE`, `h >> 19 == 0`) route through
+    ///   [`put_pair_cold`], which runs `#![forbid(unsafe_code)]` [`pairs::join_pair`] and sets
+    ///   `failed = true` on tape or pair-table exhaustion.
+    /// - Malformed inputs preserve exact panic parity via [`step_out_of_range`].
+    #[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+    #[inline(never)]
+    unsafe fn eliminate_narrow_pair33<const COPY: usize>(
+        &mut self,
+        pairs: &mut Vec<[u32; 2]>,
+        remaining: &mut u32,
+        steps: &mut usize,
+    ) {
+        assert!(L::STRIDE == 4 && L::BOTTOM == 1);
+        let nodes = self.nodes as usize;
+        assert!((1..=NARROW_NODES).contains(&nodes) && 4 * nodes <= self.a.len());
+        let len = self.tape.v.len();
+        let limit = self.tape.limit;
+        let mut stop = self.tape.stop;
+        let mut failed = self.tape.failed;
+        assert!(limit + 32 <= len && stop <= limit);
+        let (mut left, mut taken) = (*remaining, *steps);
+        let a = NarrowArena(self.a.as_mut_ptr());
+        let v = self.tape.v.as_mut_ptr();
+        let mut x = a.prev(0, 0);
+        let mut y = a.prev(0, 1);
+        let (mut aw, mut bw) = (a.width(x), a.width(y));
+        let (mut wx, mut wy) = (a.word(x), a.word(y));
+        while left != 0 && !failed {
+            let w = aw.min(bw);
+            if w.wrapping_sub(1) >= left {
+                break;
+            }
+            left -= w;
+            taken += 1;
+            if x == y {
+                let (px, py) = (a.prev(x, 0), a.prev(x, 1));
+                a.set_next(px, 0, 0);
+                a.set_next(py, 1, 0);
+                (x, y) = (px, py);
+                (aw, bw) = (a.width(x), a.width(y));
+                (wx, wy) = (a.word(x), a.word(y));
+                continue;
+            }
+            let word = if wx == 0 {
+                wy
+            } else if wy == 0 {
+                wx
+            } else {
+                let (m, n) = ((wx >> 19) as usize, (wy >> 19) as usize);
+                let p = stop;
+                let end = p + m + n;
+                if m != 0
+                    && n != 0
+                    && m + n < pairs::PAIR_CUT
+                    && m <= COPY
+                    && n <= COPY
+                    && end <= limit
+                {
+                    let (pa, pb) = ((wx & FLAT_MASK) as usize, (wy & FLAT_MASK) as usize);
+                    let u = std::ptr::read_unaligned(v.add(pa) as *const [u8; COPY]);
+                    let t = std::ptr::read_unaligned(v.add(pb) as *const [u8; COPY]);
+                    std::ptr::write_unaligned(v.add(p) as *mut [u8; COPY], u);
+                    std::ptr::write_unaligned(v.add(p + m) as *mut [u8; COPY], t);
+                    stop = end;
+                    (((m + n) as u32) << 19) | (p as u32)
+                } else {
+                    let (word, s, f) = put_pair_cold::<COPY>(v, len, limit, stop, pairs, wx, wy);
+                    (stop, failed) = (s, f);
+                    word
+                }
+            };
+            if aw < bw {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let ny = a.next(y, 0);
+                a.set_prev(x, 0, y);
+                a.set_next(x, 0, ny);
+                a.set_next(y, 0, x);
+                if ny != 0 {
+                    a.set_prev(ny, 0, x);
+                }
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                bw -= aw;
+                if ny == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+            } else if aw > bw {
+                let py = a.prev(y, 1);
+                a.set_next(py, 1, 0);
+                let nx = a.next(x, 1);
+                a.set_prev(y, 1, x);
+                a.set_next(y, 1, nx);
+                a.set_next(x, 1, y);
+                if nx != 0 {
+                    a.set_prev(nx, 1, y);
+                }
+                a.set_width(y, bw);
+                a.set_word(y, word);
+                aw -= bw;
+                if nx == 0 {
+                    wy = word;
+                } else {
+                    y = py;
+                    (bw, wy) = (a.width(y), a.word(y));
+                }
+            } else {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let (py0, ny0) = (a.prev(y, 0), a.next(y, 0));
+                a.set_prev(x, 0, py0);
+                a.set_next(x, 0, ny0);
+                a.set_next(py0, 0, x);
+                if ny0 != 0 {
+                    a.set_prev(ny0, 0, x);
+                }
+                let py1 = a.prev(y, 1);
+                a.set_next(py1, 1, 0);
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                if ny0 == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+                y = py1;
+                (bw, wy) = (a.width(y), a.word(y));
+            }
+        }
+        a.set_prev(0, 0, x);
+        a.set_prev(0, 1, y);
+        if x != 0 {
+            a.set_width(x, aw);
+        }
+        if y != 0 {
+            a.set_width(y, bw);
+        }
+        if left != 0 && !failed {
+            step_out_of_range();
+        }
+        (self.tape.stop, self.tape.failed) = (stop, failed);
+        (*remaining, *steps) = (left, taken);
+    }
+
+    /// Merged `H33` (`atlas-elim-bm8` + `elim-pair33`): AVX2 32-byte inline tape join for
+    /// `m + n < 33`, bounded 33-byte flat-pair deferral for `m + n >= 33`, and unconditional
+    /// sentinel `prev` writes matching [`Self::eliminate_narrow_bm8_avx2`].
+    ///
+    /// # Safety (B5)
+    /// - Caller guarantees AVX2 is available, Invariant **I** holds on `self.a` and `self.tape`
+    ///   ([`Self::narrow_sound`]), and `pairs` starts empty.
+    /// - Inline AVX2 loads/stores run only when `m > 0 && n > 0 && m + n < pairs::PAIR_CUT &&
+    ///   stop + m + n <= limit`; since `limit + 32 <= len`, `pa + 32 <= len`, `pb + 32 <= len`,
+    ///   and `stop + m + 32 <= limit + 31 < len`.
+    /// - All pair handles and overflowed joins route through [`put_pair_cold_bm8_avx2`] (which
+    ///   calls safe [`pairs::join_pair`] with `COPY = 32`).
+    /// - Malformed inputs preserve exact panic parity via [`step_out_of_range`].
+    #[cfg(all(
+        feature = "elim-pair33",
+        feature = "atlas-elim-bm8",
+        target_arch = "x86_64",
+        not(miri)
+    ))]
+    #[target_feature(enable = "avx2")]
+    #[inline(never)]
+    unsafe fn eliminate_narrow_pair33_bm8_avx2(
+        &mut self,
+        pairs: &mut Vec<[u32; 2]>,
+        remaining: &mut u32,
+        steps: &mut usize,
+    ) {
+        use std::arch::x86_64::*;
+        assert!(L::STRIDE == 4 && L::BOTTOM == 1);
+        let nodes = self.nodes as usize;
+        assert!((1..=NARROW_NODES).contains(&nodes) && 4 * nodes <= self.a.len());
+        let len = self.tape.v.len();
+        let limit = self.tape.limit;
+        let mut stop = self.tape.stop;
+        let mut failed = self.tape.failed;
+        assert!(limit + 32 <= len && stop <= limit);
+        let (mut left, mut taken) = (*remaining, *steps);
+        let a = NarrowArena(self.a.as_mut_ptr());
+        let v = self.tape.v.as_mut_ptr();
+        let mut x = a.prev(0, 0);
+        let mut y = a.prev(0, 1);
+        let (mut aw, mut bw) = (a.width(x), a.width(y));
+        let (mut wx, mut wy) = (a.word(x), a.word(y));
+        while left != 0 && !failed {
+            let w = aw.min(bw);
+            if w.wrapping_sub(1) >= left {
+                break;
+            }
+            left -= w;
+            taken += 1;
+            if x == y {
+                let (px, py) = (a.prev(x, 0), a.prev(x, 1));
+                a.set_next(px, 0, 0);
+                a.set_next(py, 1, 0);
+                (x, y) = (px, py);
+                (aw, bw) = (a.width(x), a.width(y));
+                (wx, wy) = (a.word(x), a.word(y));
+                continue;
+            }
+            let word = if wx == 0 {
+                wy
+            } else if wy == 0 {
+                wx
+            } else {
+                let (m, n) = ((wx >> 19) as usize, (wy >> 19) as usize);
+                let p = stop;
+                let end = p + m + n;
+                if m != 0 && n != 0 && m + n < pairs::PAIR_CUT && end <= limit {
+                    let (pa, pb) = ((wx & FLAT_MASK) as usize, (wy & FLAT_MASK) as usize);
+                    let u = _mm256_loadu_si256(v.add(pa) as *const __m256i);
+                    let t = _mm256_loadu_si256(v.add(pb) as *const __m256i);
+                    _mm256_storeu_si256(v.add(p) as *mut __m256i, u);
+                    _mm256_storeu_si256(v.add(p + m) as *mut __m256i, t);
+                    stop = end;
+                    (((m + n) as u32) << 19) | (p as u32)
+                } else {
+                    let (word, s, f) = put_pair_cold_bm8_avx2(v, len, limit, stop, pairs, wx, wy);
+                    (stop, failed) = (s, f);
+                    word
+                }
+            };
+            if aw < bw {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let ny = a.next(y, 0);
+                a.set_prev(x, 0, y);
+                a.set_next(x, 0, ny);
+                a.set_next(y, 0, x);
+                if ny != 0 {
+                    a.set_prev(ny, 0, x);
+                }
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                bw -= aw;
+                if ny == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+            } else if aw > bw {
+                let py = a.prev(y, 1);
+                a.set_next(py, 1, 0);
+                let nx = a.next(x, 1);
+                a.set_prev(y, 1, x);
+                a.set_next(y, 1, nx);
+                a.set_next(x, 1, y);
+                if nx != 0 {
+                    a.set_prev(nx, 1, y);
+                }
+                a.set_width(y, bw);
+                a.set_word(y, word);
+                aw -= bw;
+                if nx == 0 {
+                    wy = word;
+                } else {
+                    y = py;
+                    (bw, wy) = (a.width(y), a.word(y));
+                }
+            } else {
+                let px = a.prev(x, 0);
+                a.set_next(px, 0, 0);
+                let (py0, ny0) = (a.prev(y, 0), a.next(y, 0));
+                a.set_prev(x, 0, py0);
+                a.set_next(x, 0, ny0);
+                a.set_next(py0, 0, x);
+                if ny0 != 0 {
+                    a.set_prev(ny0, 0, x);
+                }
+                let py1 = a.prev(y, 1);
+                a.set_next(py1, 1, 0);
+                a.set_width(x, aw);
+                a.set_word(x, word);
+                if ny0 == 0 {
+                    wx = word;
+                } else {
+                    x = px;
+                    (aw, wx) = (a.width(x), a.word(x));
+                }
+                y = py1;
+                (bw, wy) = (a.width(y), a.word(y));
+            }
+        }
+        a.set_prev(0, 0, x);
+        a.set_prev(0, 1, y);
+        if x != 0 {
+            a.set_width(x, aw);
+        }
+        if y != 0 {
+            a.set_width(y, bw);
+        }
+        if left != 0 && !failed {
+            step_out_of_range();
+        }
+        (self.tape.stop, self.tape.failed) = (stop, failed);
+        (*remaining, *steps) = (left, taken);
+    }
+}
+
+#[cfg(all(feature = "elim-pair33", target_endian = "little"))]
+#[cold]
+#[inline(never)]
+unsafe fn put_pair_cold<const COPY: usize>(
+    v: *mut u8,
+    len: usize,
+    limit: usize,
+    stop: usize,
+    pairs: &mut Vec<[u32; 2]>,
+    wx: u32,
+    wy: u32,
+) -> (u32, usize, bool) {
+    let mut tape = FlatSlice {
+        v: std::slice::from_raw_parts_mut(v, len),
+        limit,
+        stop,
+        failed: false,
+    };
+    let word = pairs::join_pair::<COPY>(&mut tape, pairs, wx, wy);
+    (word, tape.stop, tape.failed)
+}
+
+#[cfg(all(
+    feature = "elim-pair33",
+    feature = "atlas-elim-bm8",
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[target_feature(enable = "avx2")]
+#[cold]
+#[inline(never)]
+unsafe fn put_pair_cold_bm8_avx2(
+    v: *mut u8,
+    len: usize,
+    limit: usize,
+    stop: usize,
+    pairs: &mut Vec<[u32; 2]>,
+    wx: u32,
+    wy: u32,
+) -> (u32, usize, bool) {
+    let mut tape = FlatSlice {
+        v: std::slice::from_raw_parts_mut(v, len),
+        limit,
+        stop,
+        failed: false,
+    };
+    let word = pairs::join_pair::<32>(&mut tape, pairs, wx, wy);
+    (word, tape.stop, tape.failed)
+}
+
 /// The general loop's step assertion, failed: a step wider than the rows left, or empty.
 ///
 /// `eliminate_narrow` panics on exactly the eliminations the general loop's
@@ -1337,6 +2599,99 @@ unsafe fn put_cold(
     };
     let word = tape.put(x, y);
     (word, tape.stop, tape.failed)
+}
+
+/// Non-overlapping AVX2 byte copy used by [`put_cold_bm8`].
+///
+/// # Safety (B5)
+/// - Caller guarantees AVX2 is available on the executing CPU.
+/// - Caller guarantees `src[..len]` and `dst[..len]` are disjoint and initialized, and when
+///   `len <= 32`, `src[..32]` and `dst[..32]` are both within the same live initialized allocation.
+#[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+#[target_feature(enable = "avx2")]
+#[inline]
+unsafe fn copy_avx2_no_memmove(dst: *mut u8, src: *const u8, len: usize) {
+    use std::arch::x86_64::*;
+    if len <= 32 {
+        let u = _mm256_loadu_si256(src as *const __m256i);
+        _mm256_storeu_si256(dst as *mut __m256i, u);
+    } else {
+        let mut i = 0usize;
+        while i + 32 <= len {
+            let u = _mm256_loadu_si256(src.add(i) as *const __m256i);
+            _mm256_storeu_si256(dst.add(i) as *mut __m256i, u);
+            i += 32;
+        }
+        let u = _mm256_loadu_si256(src.add(len - 32) as *const __m256i);
+        _mm256_storeu_si256(dst.add(len - 32) as *mut __m256i, u);
+    }
+}
+
+/// Cold BM8 tape join for `eliminate_narrow_bm8_avx2`: uses [`copy_avx2_no_memmove`] after
+/// verifying disjoint source/dest bounds and delegates anything unexpected to safe [`put_cold`].
+///
+/// # Safety (B5)
+/// - Caller guarantees AVX2 is available, `v[..len]` is live/initialized and uniquely accessed,
+///   and `limit + 32 <= len && stop <= limit`.
+#[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+#[target_feature(enable = "avx2")]
+#[cold]
+#[inline(never)]
+unsafe fn put_cold_bm8(
+    v: *mut u8,
+    len: usize,
+    limit: usize,
+    stop: usize,
+    wx: u32,
+    wy: u32,
+) -> (u32, usize, bool) {
+    let mut m = (wx >> 19) as usize;
+    let pa = (wx & FLAT_MASK) as usize;
+    if m >= FLAT_ESC {
+        if pa < 4 || pa > len {
+            return put_cold(v, len, limit, stop, wx, wy);
+        }
+        m = u32::from_le_bytes((v.add(pa - 4) as *const [u8; 4]).read_unaligned()) as usize;
+    }
+    let mut n = (wy >> 19) as usize;
+    let pb = (wy & FLAT_MASK) as usize;
+    if n >= FLAT_ESC {
+        if pb < 4 || pb > len {
+            return put_cold(v, len, limit, stop, wx, wy);
+        }
+        n = u32::from_le_bytes((v.add(pb - 4) as *const [u8; 4]).read_unaligned()) as usize;
+    }
+    let Some(total) = m.checked_add(n) else {
+        return put_cold(v, len, limit, stop, wx, wy);
+    };
+    let prefix = if total >= FLAT_ESC { 4 } else { 0 };
+    let Some(p) = stop.checked_add(prefix) else {
+        return (0, stop, true);
+    };
+    let Some(end) = p.checked_add(total) else {
+        return (0, stop, true);
+    };
+    if end > limit {
+        return (0, stop, true);
+    }
+    if pa > limit
+        || pb > limit
+        || !matches!(pa.checked_add(m), Some(e) if e <= p)
+        || !matches!(pb.checked_add(n), Some(e) if e <= p)
+        || p > FLAT_MASK as usize
+    {
+        return put_cold(v, len, limit, stop, wx, wy);
+    }
+    if prefix != 0 {
+        (v.add(p - 4) as *mut u32).write_unaligned((total as u32).to_le());
+    }
+    copy_avx2_no_memmove(v.add(p), v.add(pa), m);
+    copy_avx2_no_memmove(v.add(p + m), v.add(pb), n);
+    (
+        ((total.min(FLAT_ESC) as u32) << 19) | (p as u32),
+        end,
+        false,
+    )
 }
 
 /// B5 evidence for `eliminate_narrow` (`elimination-chain-production`): the general loop
@@ -1670,5 +3025,596 @@ mod narrow_tests {
         w.node(5, flat_atom(9));
         assert_eq!(&w.a[0..4], &[0, 0, 0, 0]);
         assert_eq!(&w.a[6..10], &[0, 0, 0, 0]);
+    }
+
+    #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64"))]
+    #[test]
+    fn atlas_elim_bm8_tight_tape_and_widths() {
+        if cfg!(miri) || !crate::Kernels::detect().avx2 {
+            return;
+        }
+        let mut g = Rng(0xB8D1_2026_1220);
+        // Exercise every word width pair across m, n in 1..=64 (including m=32, n=1..32 and
+        // m=33..64 cold AVX2 paths), plus FLAT_ESC words and tight tapes (stop within 0..64 B).
+        let mut tape_base = vec![0u8; 64 * 1024 + 32];
+        let mut t = FlatSlice::create(&mut tape_base).unwrap();
+        let mut words = Vec::with_capacity(64);
+        for len in 1..=64usize {
+            let start = t.stop;
+            for j in 0..len {
+                t.v[start + j] = (g.next() as u8).wrapping_add(j as u8);
+            }
+            t.stop = start + len;
+            words.push(((len as u32) << 19) | (start as u32));
+        }
+        // Build one escaped word (> FLAT_ESC)
+        let mut big = words[63];
+        for _ in 0..8 {
+            big = t.put(big, big);
+            assert!(!t.failed);
+        }
+        assert!(big >> 19 >= FLAT_ESC as u32);
+        let limit = t.limit;
+        let base_stop = t.stop;
+
+        for slack in [0usize, 1, 15, 31, 32, 33, 63, 64, 512, 10_000] {
+            for &m in &[1usize, 16, 17, 31, 32, 33, 64] {
+                for &n in &[1usize, 16, 31, 32, 33, 64] {
+                    let mut c_tape = tape_base.clone();
+                    let cur_limit = (base_stop + slack).min(limit);
+                    let mut arena = vec![0u32; 4 * 4];
+                    let mut e = FlatSliceElim::<Narrow> {
+                        a: &mut arena,
+                        tape: FlatSlice {
+                            v: &mut c_tape,
+                            limit: cur_limit,
+                            stop: base_stop,
+                            failed: false,
+                        },
+                        nodes: 0,
+                        _links: std::marker::PhantomData,
+                    };
+                    e.node(0, 0);
+                    e.node(1, words[m - 1]);
+                    e.node(1, words[n - 1]);
+                    let (mut l0, mut l1) = ((0, 0), (0, 0));
+                    e.append_to(&mut l0, 1, 0);
+                    e.append_to(&mut l0, 2, 0);
+                    e.close(0, l0, (0, 0));
+                    e.append_to(&mut l1, 2, 1);
+                    e.append_to(&mut l1, 1, 1);
+                    e.close(1, l1, (0, 0));
+                    let c = Case {
+                        arena,
+                        tape: c_tape,
+                        limit: cur_limit,
+                        stop: base_stop,
+                        nodes: 3,
+                        rows: 2,
+                    };
+                    assert!(sound(&c));
+                    same(&c, 2);
+                }
+            }
+        }
+        // Check FLAT_ESC join via put_cold_bm8 both fitting and overflowing
+        for slack in [0usize, 100, 20_000] {
+            let cur_limit = (base_stop + slack).min(limit);
+            let mut arena = vec![0u32; 4 * 4];
+            let mut c_tape = tape_base.clone();
+            let mut e = FlatSliceElim::<Narrow> {
+                a: &mut arena,
+                tape: FlatSlice {
+                    v: &mut c_tape,
+                    limit: cur_limit,
+                    stop: base_stop,
+                    failed: false,
+                },
+                nodes: 0,
+                _links: std::marker::PhantomData,
+            };
+            e.node(0, 0);
+            e.node(1, big);
+            e.node(1, words[10]);
+            let (mut l0, mut l1) = ((0, 0), (0, 0));
+            e.append_to(&mut l0, 1, 0);
+            e.append_to(&mut l0, 2, 0);
+            e.close(0, l0, (0, 0));
+            e.append_to(&mut l1, 2, 1);
+            e.append_to(&mut l1, 1, 1);
+            e.close(1, l1, (0, 0));
+            let c = Case {
+                arena,
+                tape: c_tape,
+                limit: cur_limit,
+                stop: base_stop,
+                nodes: 3,
+                rows: 2,
+            };
+            assert!(sound(&c));
+            same(&c, 2);
+        }
+    }
+}
+
+#[cfg(all(test, feature = "atlas-fused-seal-wire"))]
+mod fused_seal_wire_tests {
+    use super::*;
+    use crate::open::{outq, starts, wire_fwd_edges};
+
+    #[test]
+    fn long_hash_tape_plus_byte_matches_long_hash() {
+        let mut g = 0xD5_2026_1220_CAFEu64;
+        let mut next = || {
+            g ^= g << 13;
+            g ^= g >> 7;
+            g ^= g << 17;
+            g as u8
+        };
+        for len in 16..=256usize {
+            let mut buf: Vec<u8> = (0..len + 1).map(|_| next()).collect();
+            for &last in &[0u8, 1, 127, 128, 255] {
+                buf[len] = last;
+                assert_eq!(
+                    long_hash_tape_plus_byte(&buf[..len], last),
+                    long_hash(&buf),
+                    "len={len} last={last}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn fused_seal_wire_matches_unfused_exact_state() {
+        let mut x = 0xF05E_D520_2612_2001u64;
+        let mut next = || {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x
+        };
+        let pattern: Vec<u8> = (0..32).map(|i| (i % 6) as u8).collect();
+        let mut inputs = Vec::new();
+        let mut b1 = Vec::with_capacity(12_000);
+        for _ in 0..(12_000 / pattern.len()) {
+            b1.extend_from_slice(&pattern);
+        }
+        inputs.push(b1);
+        let b2: Vec<u8> = (0..8_000).map(|_| (next() % 5) as u8).collect();
+        inputs.push(b2);
+        let mut b3 = Vec::with_capacity(20_000);
+        for i in 0..20_000 {
+            b3.push(((i / 21) % 7) as u8);
+        }
+        inputs.push(b3);
+
+        let build_pass =
+            |k: &mut Kernel, out: &mut [u8], recs: &[u16], n: usize, p: u32, limit: u32| {
+                let mut pass = k.begin(out, n as u32, usize::MAX);
+                let mut thin = [0u32; 256];
+                let mut thick = [0u32; 256];
+                let mut thick_rows = [0u32; 256];
+                let mut pos = 0u32;
+                let mut m = 0u32;
+                let mut mark = u32::MAX;
+                let mut mark_b = 0u8;
+                let mut runs = 0usize;
+                for &rec in recs {
+                    let c = (rec >> 8) as u8;
+                    let w = u32::from(rec & 0xff);
+                    let a = usize::from(c);
+                    runs += 1;
+                    if w <= limit {
+                        if pos <= p && p < pos + w {
+                            mark = m + (p - pos);
+                            mark_b = c;
+                        }
+                        pass.queues.push(a, m, w, &thin);
+                        thin[a] += w;
+                        m += w;
+                    } else {
+                        if pos <= p && p < pos + w {
+                            mark = m;
+                            mark_b = c;
+                        }
+                        let off = pass.ns * 3;
+                        if pass.edges.len() < off + 3 {
+                            pass.edges.resize(off + 3, 0);
+                        }
+                        pass.edges[off] = pos;
+                        pass.edges[off + 1] = thick_rows[a];
+                        pass.edges[off + 2] = (w << 8) | u32::from(c);
+                        pass.ns += 1;
+                        thick[a] += 1;
+                        thick_rows[a] += w;
+                    }
+                    pos += w;
+                }
+                let heads = pass.queues.heads();
+                let ns = pass.ns;
+                (ns, m, thin, thick, thick_rows, runs, mark, mark_b, heads)
+            };
+
+        let mut engaged = 0usize;
+        for (bi, plain) in inputs.iter().enumerate() {
+            let n = plain.len();
+            let mut col = Vec::with_capacity(n);
+            let mut i = 0;
+            while i < n {
+                let c = plain[i];
+                let w = if (i % 53) < 12 {
+                    19
+                } else {
+                    1 + (next() % 4) as usize
+                };
+                let take = w.min(n - i);
+                col.extend(std::iter::repeat(c).take(take));
+                i += take;
+            }
+            let mut recs = Vec::new();
+            let mut r = 0;
+            while r < col.len() {
+                let c = col[r];
+                let mut e = r + 1;
+                while e < col.len() && col[e] == c && (e - r) < 255 {
+                    e += 1;
+                }
+                recs.push((u16::from(c) << 8) | ((e - r) as u16));
+                r = e;
+            }
+            let p = (n / 3) as u32;
+            let limit = 16u32;
+
+            let mut k_ref = Kernel::default();
+            let mut k_fused = Kernel::default();
+            let mut out_ref = vec![0u8; (n * 3).max(65_536)];
+            let mut out_q_fused = vec![0u8; (n * 3).max(65_536)];
+
+            let (ns_r, m_r, thin_r, _thick_r, thick_rows_r, _runs_r, mark_r, _mark_b_r, heads_r) =
+                build_pass(&mut k_ref, &mut out_ref, &recs, n, p, limit);
+            let _ = build_pass(&mut k_fused, &mut out_q_fused, &recs, n, p, limit);
+            if mark_r == u32::MAX || m_r == 0 || ns_r == 0 {
+                continue;
+            }
+            let all: [u32; 256] = std::array::from_fn(|a| thin_r[a] + thick_rows_r[a]);
+            let first = starts(all);
+            let mut write = [0u32; 256];
+            for i in 0..ns_r {
+                let a = usize::from((k_ref.edges[3 * i + 2] & 0xff) as u8);
+                write[a] += 1;
+            }
+            let mut write_starts = starts(write);
+            let need = k_ref.arena_words(ns_r, m_r as usize);
+            k_ref.edges.resize(need, 0);
+            for i in 0..ns_r {
+                let byte = (k_ref.edges[3 * i + 2] & 0xff) as u8;
+                let a = usize::from(byte);
+                k_ref.edges[3 * i + 1] += first[a];
+                k_ref.edges[3 * ns_r + write_starts[a] as usize] = i as u32;
+                write_starts[a] += 1;
+            }
+            k_fused.edges = k_ref.edges.clone();
+            let mut s_ref = Counts {
+                retained: m_r as usize,
+                thick: ns_r,
+                ..Counts::default()
+            };
+            let mut s_fused = s_ref;
+            let free_off = heads_r.free_offset(outq::STRIDE);
+
+            // Unfused reference
+            let cursors = k_ref.induced_out_scratch_flat(
+                ns_r,
+                n as u32,
+                &thin_r,
+                &mut s_ref,
+                &mut out_ref[free_off..],
+            );
+            let bits = (u32::BITS - (m_r - 1).leading_zeros()).max(1);
+            let wide = k_ref.lens.len() - 1 > (u32::MAX >> bits) as usize;
+            if k_ref.edges.len() < m_r as usize {
+                k_ref.edges.resize(m_r as usize, 0);
+            }
+            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }>(
+                &out_ref,
+                &k_ref.spill,
+                &heads_r,
+                &k_ref.bands,
+                &cursors,
+                bits,
+                wide,
+                &mut k_ref.edges,
+                &mut k_ref.extra,
+                &mut k_ref.rle_meta,
+            );
+
+            // Fused D5
+            let (queues_out, scratch_out) = out_q_fused.split_at_mut(free_off);
+            let (_fc, fb) = k_fused
+                .induced_out_scratch_flat_fused::<{ outq::CHUNK }, { outq::STRIDE }>(
+                    ns_r,
+                    n as u32,
+                    m_r,
+                    &thin_r,
+                    #[cfg(feature = "retained-ranks")]
+                    None,
+                    &mut s_fused,
+                    queues_out,
+                    &heads_r,
+                    scratch_out,
+                )
+                .expect("rank=None always returns Some");
+            if fb.is_some() {
+                engaged += 1;
+                assert_eq!(fb, Some(k_ref.bands.len()), "bi={bi} bands count");
+                assert!(
+                    k_fused.bands.is_empty(),
+                    "bi={bi} fused must not write bands"
+                );
+            }
+            assert_eq!(k_fused.inline16, k_ref.inline16, "bi={bi} inline16");
+            assert_eq!(k_fused.lens, k_ref.lens, "bi={bi} lens");
+            assert_eq!(k_fused.spelling, k_ref.spelling, "bi={bi} spelling");
+            assert_eq!(
+                &k_fused.edges[..m_r as usize],
+                &k_ref.edges[..m_r as usize],
+                "bi={bi} edges"
+            );
+        }
+        assert!(engaged > 0, "expected at least one fused seal+wire block");
+    }
+}
+
+#[cfg(all(test, feature = "elim-pair33", target_endian = "little"))]
+mod elim_pair33_tests {
+    use super::*;
+
+    #[test]
+    fn pair33_join_discharge_alias_and_overflow() {
+        let mut buf = vec![0u8; 4200];
+        let mut tape = FlatSlice::create(&mut buf).unwrap();
+        // Seed two 20-byte words on tape (each >= 17 so sum >= 33 triggers pair deferral).
+        let w_a = tape.put(flat_atom(b'A'), flat_atom(b'B'));
+        let mut a20 = w_a;
+        let mut b20 = flat_atom(b'X');
+        for _ in 0..9 {
+            a20 = tape.put(a20, w_a);
+        }
+        for _ in 0..19 {
+            b20 = tape.put(b20, flat_atom(b'Y'));
+        }
+        let (sa, na) = tape.get(a20);
+        let (sb, nb) = tape.get(b20);
+        let expect_ab = [tape.v[sa..sa + na].to_vec(), tape.v[sb..sb + nb].to_vec()].concat();
+
+        let mut pairs = Vec::new();
+        let h = pairs::join_pair::<16>(&mut tape, &mut pairs, a20, b20);
+        assert!(pairs::is_pair(h) && pairs.len() == 1);
+        // Second nonempty join with a pair discharges up to four spans.
+        let c5 = pairs::join_pair::<16>(&mut tape, &mut pairs, h, flat_atom(b'Z'));
+        assert!(!pairs::is_pair(c5) && !tape.failed);
+        let (sc, nc) = tape.get(c5);
+        let mut expect_abz = expect_ab.clone();
+        expect_abz.push(b'Z');
+        assert_eq!(&tape.v[sc..sc + nc], &expect_abz[..]);
+
+        // Resolve original pair twice (alias caching returns identical handle).
+        let r1 = pairs::resolve_handle::<16>(&mut tape, &mut pairs, h);
+        let r2 = pairs::resolve_handle::<16>(&mut tape, &mut pairs, h);
+        assert_eq!(r1, r2);
+        let (sr, nr) = tape.get(r1);
+        assert_eq!(&tape.v[sr..sr + nr], &expect_ab[..]);
+
+        // BM8 COPY=32 resolution produces identical bytes.
+        let mut pairs32 = Vec::new();
+        let h32 = pairs::join_pair::<32>(&mut tape, &mut pairs32, a20, b20);
+        assert!(pairs::is_pair(h32));
+        let r32 = pairs::resolve_handle::<32>(&mut tape, &mut pairs32, h32);
+        assert!(!tape.failed);
+        let (sr32, nr32) = tape.get(r32);
+        assert_eq!(&tape.v[sr32..sr32 + nr32], &expect_ab[..]);
+
+        // Tight tape overflow must fail cleanly (no panic).
+        let mut tiny = vec![0u8; 4200];
+        let mut tt = FlatSlice::create(&mut tiny).unwrap();
+        let w1 = tt.put(flat_atom(b'1'), flat_atom(b'2'));
+        let mut long1 = w1;
+        for _ in 0..8 {
+            long1 = tt.put(long1, w1);
+        }
+        assert!(!tt.failed);
+        let mut tp = Vec::new();
+        let hp = pairs::join_pair::<16>(&mut tt, &mut tp, long1, long1);
+        assert!(pairs::is_pair(hp));
+        // Push tape right up to its limit so resolving fails cleanly.
+        tt.stop = tt.limit - 4;
+        let _ = pairs::resolve_handle::<16>(&mut tt, &mut tp, hp);
+        assert!(tt.failed, "tight tape resolve must set failed=true");
+    }
+
+    #[test]
+    fn pair33_matches_plain_on_synthetic_arena() {
+        let mut rng = 0x517c_c1b7_2722_0a95u64;
+        let mut next = || {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            rng
+        };
+        for trial in 0..64 {
+            let k = 4 + (next() as usize % 20);
+            let nodes = k + 1;
+            let mut order0: Vec<u32> = (1..=k as u32).collect();
+            let mut order1: Vec<u32> = (1..=k as u32).collect();
+            for i in (1..k).rev() {
+                order0.swap(i, next() as usize % (i + 1));
+                order1.swap(i, next() as usize % (i + 1));
+            }
+            let mut arena_ref = vec![0u32; 4 * nodes];
+            let mut tape_ref = vec![0u8; 1 << 16];
+            let mut t_seed = FlatSlice::create(&mut tape_ref).unwrap();
+            let mut rows = 0u32;
+            // Seed a few 10..20B words on tape so joins cross PAIR_CUT (33B) frequently.
+            let mut pool = vec![0u32, flat_atom(b'a'), flat_atom(b'b'), flat_atom(b'c')];
+            let mut long_w = t_seed.put(flat_atom(b'x'), flat_atom(b'y'));
+            for _ in 0..4 {
+                long_w = t_seed.put(long_w, long_w);
+                pool.push(long_w);
+            }
+            for id in 1..=k as u32 {
+                let w = if id <= k as u32 / 2 {
+                    1
+                } else {
+                    2 + (next() as u32 % 8)
+                };
+                rows += w;
+                arena_ref[4 * id as usize + 2] = w;
+                arena_ref[4 * id as usize + 3] = pool[next() as usize % pool.len()];
+            }
+            for (side, ord) in [(0usize, &order0), (1usize, &order1)] {
+                let mut prev = 0u32;
+                for &id in ord {
+                    Narrow::set_next(&mut arena_ref, prev, side, id);
+                    Narrow::set_prev(&mut arena_ref, id, side, prev);
+                    prev = id;
+                }
+                Narrow::set_next(&mut arena_ref, prev, side, 0);
+                Narrow::set_prev(&mut arena_ref, 0, side, prev);
+            }
+            // Place a wide guard node at the head of both lists so `rows - 1` or peeling down to
+            // the live `retained` sum from a clone of `e_ref` leaves real live deferred pairs.
+            let (stop_seed, limit_seed) = (t_seed.stop, t_seed.limit);
+            let mut arena_p16 = arena_ref.clone();
+            let mut arena_p32 = arena_ref.clone();
+            let mut tape_p16 = tape_ref.clone();
+            let mut tape_p32 = tape_ref.clone();
+
+            // Compute a valid step-exact `rem_init` leaving > 0 live rows by peeling ~half the
+            // total mass using unit-safe `w` steps on a throwaway copy.
+            let rem_init;
+            {
+                let mut scratch_a = arena_ref.clone();
+                let mut scratch_t = tape_ref.clone();
+                let mut es = FlatSliceElim::<Narrow> {
+                    a: &mut scratch_a,
+                    tape: FlatSlice {
+                        v: &mut scratch_t,
+                        limit: limit_seed,
+                        stop: stop_seed,
+                        failed: false,
+                    },
+                    nodes: nodes as u32,
+                    _links: std::marker::PhantomData,
+                };
+                let mut left = rows;
+                let target_keep = (rows / 3).max(1);
+                while left > target_keep {
+                    let x = Narrow::prev(es.a, 0, 0);
+                    let y = Narrow::prev(es.a, 0, 1);
+                    let w = es.width(x).min(es.width(y));
+                    if w == 0 || left.saturating_sub(w) < target_keep / 2 {
+                        break;
+                    }
+                    let mut step_rem = w;
+                    let mut st = 0;
+                    es.eliminate::<false>(&mut step_rem, &mut st);
+                    left -= w;
+                }
+                rem_init = rows - left;
+            }
+            let retained = rows - rem_init;
+            let (mut rem0, mut st0) = (rem_init, 0);
+            let mut e_ref = FlatSliceElim::<Narrow> {
+                a: &mut arena_ref,
+                tape: FlatSlice {
+                    v: &mut tape_ref,
+                    limit: limit_seed,
+                    stop: stop_seed,
+                    failed: false,
+                },
+                nodes: nodes as u32,
+                _links: std::marker::PhantomData,
+            };
+            e_ref.eliminate::<false>(&mut rem0, &mut st0);
+            assert!(!e_ref.tape.failed);
+            e_ref.assign_bottom(retained);
+
+            let (mut rem1, mut st1) = (rem_init, 0);
+            let mut pairs16 = Vec::new();
+            let mut e_p16 = FlatSliceElim::<Narrow> {
+                a: &mut arena_p16,
+                tape: FlatSlice {
+                    v: &mut tape_p16,
+                    limit: limit_seed,
+                    stop: stop_seed,
+                    failed: false,
+                },
+                nodes: nodes as u32,
+                _links: std::marker::PhantomData,
+            };
+            unsafe {
+                e_p16.eliminate_narrow_pair33::<16>(&mut pairs16, &mut rem1, &mut st1);
+            }
+            assert!(!e_p16.tape.failed);
+            e_p16.assign_bottom_pairs::<16>(&mut pairs16, retained);
+            assert!(!e_p16.tape.failed);
+
+            assert_eq!((rem1, st1), (rem0, st0), "trial {trial} steps/rem");
+            // Check every live bottom node has identical width, bottom pos, and spelled bytes!
+            let mut cur = Narrow::next(e_ref.a, 0, 1);
+            let mut cur16 = Narrow::next(e_p16.a, 0, 1);
+            while cur != 0 || cur16 != 0 {
+                assert_eq!(cur, cur16, "trial {trial} node id");
+                assert_eq!(e_ref.width(cur), e_p16.width(cur16));
+                assert_eq!(
+                    Narrow::prev(e_ref.a, cur, 1),
+                    Narrow::prev(e_p16.a, cur16, 1)
+                );
+                let (sa, na) = e_ref.tape.get(e_ref.word(cur));
+                let (sb, nb) = e_p16.tape.get(e_p16.word(cur16));
+                assert_eq!(
+                    &e_ref.tape.v[sa..sa + na],
+                    &e_p16.tape.v[sb..sb + nb],
+                    "trial {trial} word bytes node {cur}"
+                );
+                cur = Narrow::next(e_ref.a, cur, 1);
+                cur16 = Narrow::next(e_p16.a, cur16, 1);
+            }
+
+            #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2() {
+                let (mut rem2, mut st2) = (rem_init, 0);
+                let mut pairs32 = Vec::new();
+                let mut e_p32 = FlatSliceElim::<Narrow> {
+                    a: &mut arena_p32,
+                    tape: FlatSlice {
+                        v: &mut tape_p32,
+                        limit: limit_seed,
+                        stop: stop_seed,
+                        failed: false,
+                    },
+                    nodes: nodes as u32,
+                    _links: std::marker::PhantomData,
+                };
+                unsafe {
+                    e_p32.eliminate_narrow_pair33_bm8_avx2(&mut pairs32, &mut rem2, &mut st2);
+                }
+                assert!(!e_p32.tape.failed);
+                e_p32.assign_bottom_pairs::<32>(&mut pairs32, retained);
+                assert!(!e_p32.tape.failed);
+                assert_eq!((rem2, st2), (rem0, st0), "trial {trial} H33 steps/rem");
+                let mut cur = Narrow::next(e_ref.a, 0, 1);
+                let mut cur32 = Narrow::next(e_p32.a, 0, 1);
+                while cur != 0 || cur32 != 0 {
+                    assert_eq!(cur, cur32);
+                    let (sa, na) = e_ref.tape.get(e_ref.word(cur));
+                    let (sb, nb) = e_p32.tape.get(e_p32.word(cur32));
+                    assert_eq!(&e_ref.tape.v[sa..sa + na], &e_p32.tape.v[sb..sb + nb]);
+                    cur = Narrow::next(e_ref.a, cur, 1);
+                    cur32 = Narrow::next(e_p32.a, cur32, 1);
+                }
+            }
+            let _ = (&mut arena_p32, &mut tape_p32);
+        }
     }
 }

@@ -232,6 +232,15 @@ worker-kernel-stack = [
   "spell-inline-long",
   "wire-branchless",
 ]
+# Research (factorial-stack-composition): opt-in individual flags for the post-#3772
+# Resolution-IV i9 factorial (2^(7-3)_IV over {R, B, F, S, X, P, M}). All OFF by default;
+# retain until the factorial read-back and confirmation run decide which become defaults.
+atlas-magic-avx2 = []
+atlas-elim-bm8 = []
+atlas-fused-seal-wire = ["out-scratch-flat"]
+atlas-settle-v6 = []
+spell-xmm8 = ["spell-inline-long"]
+elim-pair33 = ["out-scratch-flat"]
 
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source

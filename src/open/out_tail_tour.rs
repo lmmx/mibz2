@@ -164,6 +164,9 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         let data = &out[at..*d];
         let carry_default = if last { 0 } else { data.len().min(4) };
 
+        #[cfg(feature = "atlas-settle-v6")]
+        let mut prefix_hint: Option<(usize, u32)> = None;
+
         if FUSED {
             // Check <=7-byte commit/carry seam first, then run single-pass early-break AVX2+PCLMULQDQ.
             // On run-free 8 KiB chunks (~65%), both RLE1 verification and CRC-32 finish in one pass;
@@ -171,6 +174,25 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             let commit_len = data.len() - carry_default;
             let seam_start = commit_len.saturating_sub(3);
             if !crc::has_rle1_quartet(&data[seam_start..]) {
+                #[cfg(feature = "atlas-settle-v6")]
+                match crc::try_update_clean_rle1_v6_with(self.crc, &data[..commit_len], self.k) {
+                    crc::CleanRle1Result::Clean(new_crc) => {
+                        self.raw = raw;
+                        self.dest = *d;
+                        self.at = *d - carry_default;
+                        self.crc = new_crc;
+                        return true;
+                    }
+                    crc::CleanRle1Result::Quartet {
+                        prefix_len,
+                        prefix_crc,
+                    } => {
+                        if prefix_len > 0 {
+                            prefix_hint = Some((prefix_len, prefix_crc));
+                        }
+                    }
+                }
+                #[cfg(not(feature = "atlas-settle-v6"))]
                 if let Some(new_crc) =
                     crc::try_update_clean_rle1_with(self.crc, &data[..commit_len], self.k)
                 {
@@ -191,6 +213,8 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
         self.raw = raw;
         self.dest = *d;
         let mut carry = carry_default;
+        #[cfg(feature = "atlas-settle-v6")]
+        let first_rel = runs.first().map_or(usize::MAX, |&(j, _, _)| j as usize);
         if let Some(&(first, _, _)) = runs.first() {
             let (mut excess, mut shift) = (0isize, 0isize);
             for &(_, _, e) in runs.iter() {
@@ -236,6 +260,15 @@ impl<'a, const FUSED: bool> PageSettlement<'a, FUSED> {
             self.dest = *d;
         }
         self.at = *d - carry;
+        #[cfg(feature = "atlas-settle-v6")]
+        {
+            if let Some((prefix_len, prefix_crc)) = prefix_hint {
+                if prefix_len <= first_rel && prefix_len <= (self.at - at) {
+                    self.crc = crc::update_with(prefix_crc, &out[at + prefix_len..self.at], self.k);
+                    return true;
+                }
+            }
+        }
         self.crc = crc::update_with(self.crc, &out[at..self.at], self.k);
         true
     }
@@ -633,11 +666,107 @@ unsafe fn spell_literal_prefix_avx2(
     )
 }
 
-/// Runtime-dispatched spelling leaf for `spell-inline-long` / `spell-literal-prefix`.
+/// Outlined SSE2+AVX2 leaf for `spell-xmm8` (`C1_spell8_xmm`, merged into `spell-inline-long`
+/// `P6`): compacts 8 consecutive `u16` codes via `_mm_packus_epi16` + `_mm_storel_epi64`,
+/// skipping all-literal octets (`mask == 0`) and immediately handling the first non-literal
+/// code (including `LONG` words via `copy_long_avx2_bl64` and exact `ChunkHit::Long` overflow).
+///
+/// # Safety (B5)
+/// - Same preconditions as `spell_inline_long_body`, plus `widths.len() >= 256` with `0..256`
+///   unedited 1-byte literals (`begin_inline_reset`).
+/// - Caller has verified `avx2` (which implies SSE2) on the running x86-64 CPU.
+/// - Inside the `p_end.offset_from(p_cur) >= 16` loop, at least 8 codes remain, so
+///   `d + (cnt - wi) * INLINE <= limit` implies `dst + 8 <= out_ptr + limit` (at least 128 B
+///   remain) before `_mm_storel_epi64`; after advancing `k in 0..8` literals (1 B each),
+///   `cnt - (wi + k) >= 1`, so the 16-byte non-`LONG` overstore and `LONG` bounds check remain
+///   strictly in-bounds identically to `spell_inline_long_body`.
+#[cfg(all(
+    feature = "spell-inline-long",
+    feature = "spell-xmm8",
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_xmm8_avx2(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    use std::arch::x86_64::*;
+    debug_assert!(start_wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), cnt * 2);
+    debug_assert_eq!(slots.len(), widths.len());
+    debug_assert!(widths.len() >= 256);
+    debug_assert!(d + (cnt - start_wi) * INLINE <= limit);
+    let p_base = page_bytes.as_ptr();
+    let mut p_cur = p_base.add(start_wi * 2);
+    let p_end = p_base.add(cnt * 2);
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+    let hi_mask = _mm_set1_epi16(0xFF00u16 as i16);
+    let lo_mask = _mm_set1_epi16(0x00FF);
+    let zero = _mm_setzero_si128();
+
+    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+    while (p_end.offset_from(p_cur) as usize) >= 16 {
+        let v = _mm_loadu_si128(p_cur as *const __m128i);
+        let is_lit = _mm_cmpeq_epi16(_mm_and_si128(v, hi_mask), zero);
+        let mask = (!_mm_movemask_epi8(is_lit)) & 0xFFFF;
+        let packed = _mm_packus_epi16(_mm_and_si128(v, lo_mask), zero);
+        _mm_storel_epi64(dst as *mut __m128i, packed);
+        if mask == 0 {
+            dst = dst.add(8);
+            p_cur = p_cur.add(16);
+            continue;
+        }
+        let k = (mask.trailing_zeros() >> 1) as usize;
+        dst = dst.add(k);
+        p_cur = p_cur.add(k * 2);
+        let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len != LONG {
+            debug_assert!(usize::from(len) <= INLINE);
+            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(len));
+            p_cur = p_cur.add(2);
+            continue;
+        }
+        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
+        let ld = dst.offset_from(out_ptr) as usize;
+        let value = long_word(&*s_ptr.add(w), long);
+        let end = ld + value.len();
+        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+            return ChunkHit::Long { wi, w, d: ld };
+        }
+        copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+        dst = out_ptr.add(end);
+        p_cur = p_cur.add(2);
+    }
+    let tail_wi = (p_cur.offset_from(p_base) as usize) >> 1;
+    let tail_d = dst.offset_from(out_ptr) as usize;
+    spell_inline_long_body::<true>(
+        page_bytes, tail_wi, cnt, out_ptr, tail_d, slots, widths, long, end_max, limit,
+    )
+}
+
+/// Runtime-dispatched spelling leaf for `spell-inline-long` / `spell-literal-prefix` / `spell-xmm8`.
 ///
 /// # Safety (B5)
 /// Same preconditions as `spell_inline_long_body` (plus `widths.len() >= 256` literal table when
-/// `spell-literal-prefix` is enabled; falls back to `spell_inline_long_avx2` if `widths.len() < 256`).
+/// `spell-literal-prefix` or `spell-xmm8` is enabled; falls back to `spell_inline_long_avx2` if
+/// `widths.len() < 256`).
 #[cfg(feature = "spell-inline-long")]
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
@@ -656,6 +785,12 @@ pub(super) unsafe fn spell_codes_fast(
 ) -> ChunkHit {
     #[cfg(target_arch = "x86_64")]
     if avx2 {
+        #[cfg(all(feature = "spell-xmm8", not(miri)))]
+        if widths.len() >= 256 {
+            return spell_inline_long_xmm8_avx2(
+                page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+            );
+        }
         #[cfg(feature = "spell-literal-prefix")]
         if widths.len() >= 256 {
             return spell_literal_prefix_avx2(
@@ -1834,3 +1969,150 @@ fn trace_cycle(follower: &[usize; N]) -> Option<[usize; N]> {
 }
 
 pub(crate) mod program;
+
+#[cfg(all(
+    test,
+    feature = "spell-inline-long",
+    feature = "spell-xmm8",
+    target_arch = "x86_64",
+    not(miri)
+))]
+mod spell_xmm8_tests {
+    use super::*;
+
+    fn ref_spell(
+        codes: &[u16],
+        slots: &[[u8; INLINE]],
+        widths: &[u8],
+        long: &[u8],
+        end_max: usize,
+        limit: usize,
+    ) -> (Vec<u8>, ChunkHit) {
+        let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut out = vec![0xAAu8; limit + 32];
+        let hit = unsafe {
+            spell_inline_long_portable(
+                &page,
+                0,
+                codes.len(),
+                out.as_mut_ptr(),
+                0,
+                slots,
+                widths,
+                long,
+                end_max,
+                limit,
+            )
+        };
+        let n = match hit {
+            ChunkHit::Done(d) => d,
+            ChunkHit::Long { d, .. } => d,
+        };
+        (out[..n].to_vec(), hit)
+    }
+
+    #[test]
+    fn spell_xmm8_matches_portable_all_cases() {
+        if !crate::Kernels::detect().avx2() {
+            return;
+        }
+        // Build dictionary: 0..256 literals, 256..260 inline (len 2, 5, 15, 16), 260..262 LONG (len 24, 70).
+        let mut slots = vec![[0u8; INLINE]; 262];
+        let mut widths = vec![1u8; 262];
+        for (b, slot) in slots.iter_mut().enumerate().take(256) {
+            slot[0] = b as u8;
+        }
+        for (idx, len) in [(256usize, 2usize), (257, 5), (258, 15), (259, 16)] {
+            for (j, byte) in slots[idx].iter_mut().enumerate().take(len) {
+                *byte = (0x41 + (idx + j) % 26) as u8;
+            }
+            widths[idx] = len as u8;
+        }
+        let mut long = Vec::new();
+        for (idx, len) in [(260usize, 24usize), (261, 70usize)] {
+            let start = long.len() as u32;
+            for j in 0..len {
+                long.push((0x61 + (idx + j) % 26) as u8);
+            }
+            let end = long.len() as u32;
+            slots[idx][0..4].copy_from_slice(&start.to_le_bytes());
+            slots[idx][4..8].copy_from_slice(&end.to_le_bytes());
+            widths[idx] = LONG;
+        }
+
+        let cases: Vec<Vec<u16>> = vec![
+            vec![],
+            (0..7u16).collect(),
+            (0..8u16).collect(),
+            (0..24u16).collect(),
+            vec![1, 2, 3, 256, 4, 5, 257, 6, 7, 258, 259, 8, 9, 10, 11, 12],
+            vec![
+                260, 0, 1, 2, 3, 4, 5, 6, 7, 261, 8, 9, 10, 11, 12, 13, 14, 15,
+            ],
+            vec![0, 1, 2, 3, 4, 5, 6, 261, 1, 2, 3, 260, 259, 258],
+        ];
+        for (ci, codes) in cases.iter().enumerate() {
+            let limit = codes.len() * INLINE + 256;
+            for end_max in [limit, 10, 32] {
+                let (want_bytes, want_hit) =
+                    ref_spell(codes, &slots, &widths, &long, end_max, limit);
+                let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+                let mut out = vec![0x55u8; limit + 32];
+                let got_hit = unsafe {
+                    spell_codes_fast(
+                        true,
+                        &page,
+                        0,
+                        codes.len(),
+                        out.as_mut_ptr(),
+                        0,
+                        &slots,
+                        &widths,
+                        &long,
+                        end_max,
+                        limit,
+                    )
+                };
+                assert_eq!(got_hit, want_hit, "case {ci} end_max {end_max}");
+                let n = match got_hit {
+                    ChunkHit::Done(d) => d,
+                    ChunkHit::Long { d, .. } => d,
+                };
+                assert_eq!(
+                    &out[..n],
+                    &want_bytes[..],
+                    "bytes case {ci} end_max {end_max}"
+                );
+            }
+        }
+        // Fallback when widths.len() < 256 must not panic and must match portable.
+        let short_slots = &slots[..16];
+        let short_widths = &widths[..16];
+        let codes: Vec<u16> = (0..12u16).collect();
+        let limit = codes.len() * INLINE + 32;
+        let (want_bytes, want_hit) =
+            ref_spell(&codes, short_slots, short_widths, &[], limit, limit);
+        let page: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
+        let mut out = vec![0u8; limit + 32];
+        let got_hit = unsafe {
+            spell_codes_fast(
+                true,
+                &page,
+                0,
+                codes.len(),
+                out.as_mut_ptr(),
+                0,
+                short_slots,
+                short_widths,
+                &[],
+                limit,
+                limit,
+            )
+        };
+        assert_eq!(got_hit, want_hit);
+        let ChunkHit::Done(d) = got_hit else {
+            panic!("expected Done")
+        };
+        assert_eq!(&out[..d], &want_bytes[..]);
+    }
+}
