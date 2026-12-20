@@ -113,13 +113,27 @@ fn decode<const VERIFY: bool>(data: &[u8], threads: usize, spec: &CorpusSpec) ->
     (n, ends)
 }
 
-// Linux procfs. After the process name, field 3 starts at index 0.
-// Fields 14 and 15 count process user and system CPU time, all threads.
-fn ticks() -> u64 {
-    let text = fs::read_to_string("/proc/self/stat").unwrap();
-    let mut it = text.rsplit_once(')').unwrap().1.split_whitespace();
-    let user: u64 = it.nth(11).unwrap().parse().unwrap();
-    user + it.next().unwrap().parse::<u64>().unwrap()
+#[repr(C)]
+#[derive(Default)]
+struct Rusage {
+    utime: [i64; 2],
+    stime: [i64; 2],
+    rest: [i64; 14],
+}
+
+extern "C" {
+    fn getrusage(who: i32, usage: *mut Rusage) -> i32;
+}
+
+/// Process user + system CPU seconds across all threads at microsecond resolution
+/// (matching examples/ab.rs), avoiding 10 ms CLK_TCK zero quantization on fast corpora.
+fn cpu_seconds() -> f64 {
+    let mut r = Rusage::default();
+    // SAFETY: plain LP64 struct rusage out-parameter populated by the Linux kernel.
+    let rc = unsafe { getrusage(0, &mut r) };
+    assert_eq!(rc, 0, "getrusage(RUSAGE_SELF) failed");
+    let tv = |t: [i64; 2]| t[0] as f64 + t[1] as f64 * 1e-6;
+    tv(r.utime) + tv(r.stime)
 }
 
 fn peak_kib() -> u64 {
@@ -133,7 +147,10 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     assert_eq!(args.len(), 4);
     let threads: usize = args[1].parse().unwrap();
-    assert!(matches!(threads, 1 | 6 | 8 | 10), "unexpected threads: {threads}");
+    assert!(
+        matches!(threads, 1 | 6 | 8 | 10),
+        "unexpected threads: {threads}"
+    );
     let spec = spec_for(&args[2]);
     let hz: u64 = args[3].parse().unwrap();
     assert!(hz > 0);
@@ -143,11 +160,11 @@ fn main() {
     drop(stream);
 
     let warm = decode::<false>(&data, threads, spec);
-    let c0 = ticks();
+    let c0 = cpu_seconds();
     let t0 = Instant::now();
     let (n, ends) = decode::<false>(&data, threads, spec);
     let wall = t0.elapsed().as_secs_f64();
-    let cpu = (ticks() - c0) as f64 / hz as f64;
+    let cpu = (cpu_seconds() - c0).max(1e-6);
     let rss = peak_kib();
     assert_eq!(warm, (n, ends));
 

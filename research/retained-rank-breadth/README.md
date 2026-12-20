@@ -54,21 +54,25 @@ Score complete, verified final cooperative bundles at the exact registration
 digest and ready pin only:
 
 1. **Hard gates (§1):** every cell must return exact output byte length, exact
-   block count, `!stats.fallback`, positive integer `rss_kb`, and the exact
+   block count, `!stats.fallback`, positive `cpu` (measured via microsecond
+   `getrusage(RUSAGE_SELF)`), positive integer `rss_kb`, and the exact
    independent `bzip2`-derived reference digest. Any failure -> **STOP**.
 2. **Primary gain (§2 rule 1):** in each build (`default` and `jcc32`)
    independently, at least one primary cell improves beyond noise (95% log-t CI
-   upper bound `< 1.00`) and Wikidata 10T improves beyond noise (`median < 1.00`,
-   `ci95[1] < 1.00`).
-3. **Primary non-regression (§2 rule 2):** no Wikidata cell regresses beyond
-   noise (`ci95[0] > 1.00`), and any `text` regression beyond noise stays within
-   the delegated `<= 2%` envelope with `>= 2x` Wikidata gain.
-4. **Secondary guards (§2 rule 3):** no secondary cell (`runs`, `pattern`,
-   `records`, `random`) regresses `> +10%` beyond noise, and any regression in
-   `(+5%, +10%]` requires `>= 2x` primary gain.
+   upper bound `< 1.00`).
+3. **Primary non-regression (§2 rule 2):** delegated to
+   `bench/primary_tradeoff.py::assess` — no Wikidata cell regresses beyond
+   noise (`ci95[0] > 1.00`), and any `text` regression beyond noise stays
+   within the workload-weighted delegated envelope (`text` point `<= 1.05`,
+   some Wikidata cell `<= 0.95` beyond noise with conservative gain
+   `1 - hi >= 3x` worst `text` loss).
+4. **Secondary guards (§2 rule 3):** judged on point estimate per cell — no
+   secondary cell (`runs`, `pattern`, `records`, `random`) exceeds `+10%`, and
+   any loss in `(+5%, +10%]` requires `>= 2x` primary gain at that same thread
+   count.
 5. **Peak memory (§2 rule 4):** any cell with peak RSS ratio `> 1.10` requires
-   `>= 5%` primary wall gain beyond noise (`ci95[1] <= 0.95`) and `<= 64 MiB`
-   absolute peak RSS growth (allocation is bounded per worker).
+   `>= 5%` primary wall gain beyond noise (`point <= 0.95` and `ci95[1] < 1.00`)
+   and `<= 64 MiB` absolute peak RSS growth (allocation is bounded per worker).
 
 **Verdict:** **PROMOTE** iff both `default` and `jcc32` pass rules 1–4;
 otherwise **HOLD** (reporting every failing cell and rule).

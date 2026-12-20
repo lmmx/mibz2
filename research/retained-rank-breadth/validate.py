@@ -51,27 +51,55 @@ def smoke(plan):
     b_flat = _make_batches(plan, lambda _f, _t, _name, _r: 1.0)
     assert compare(plan, b_flat)["verdict"] == "HOLD"
 
-    # 3. Primary text regression > 2% -> HOLD (rule 2)
-    b_text_reg = _make_batches(
+    # 3. Primary text regression (+1.8%) with only 4% Wikidata gain -> HOLD (owner-reserved)
+    b_text_owner = _make_batches(
         plan,
         lambda f, _t, name, r: (
             (0.96 + (r % 2) * 0.001)
             if (f == "wikidata" and name.startswith("rank"))
-            else ((1.04 + (r % 2) * 0.001) if (f == "text" and name.startswith("rank")) else 1.0)
+            else ((1.018 + (r % 2) * 0.001) if (f == "text" and name.startswith("rank")) else 1.0)
         ),
     )
-    assert compare(plan, b_text_reg)["verdict"] == "HOLD"
+    assert compare(plan, b_text_owner)["verdict"] == "HOLD"
 
-    # 4. Secondary runs regression > +10% -> HOLD (rule 3)
-    b_runs_reg = _make_batches(
+    # 3b. Delegated text regression (+1.5%) with >=5% Wikidata gain (1-hi >= 3*1.5%) -> PROMOTE
+    b_text_delegated = _make_batches(
         plan,
         lambda f, _t, name, r: (
-            (0.96 + (r % 2) * 0.001)
+            (0.94 + (r % 2) * 0.001)
             if (f == "wikidata" and name.startswith("rank"))
-            else ((1.12 + (r % 2) * 0.001) if (f == "runs" and name.startswith("rank")) else 1.0)
+            else ((1.015 + (r % 2) * 0.001) if (f == "text" and name.startswith("rank")) else 1.0)
         ),
     )
-    assert compare(plan, b_runs_reg)["verdict"] == "HOLD"
+    assert compare(plan, b_text_delegated)["verdict"] == "PROMOTE"
+
+    # 4. Secondary runs regression > +10% even with wide noisy CI straddling 1.0 -> HOLD (rule 3)
+    b_runs_noisy = _make_batches(
+        plan,
+        lambda f, _t, name, r: (
+            (0.94 + (r % 2) * 0.001)
+            if (f == "wikidata" and name.startswith("rank"))
+            else (
+                (1.30 if r % 2 == 0 else 0.96) if (f == "runs" and name.startswith("rank")) else 1.0
+            )
+        ),
+    )
+    assert compare(plan, b_runs_noisy)["verdict"] == "HOLD"
+
+    # 4b. Secondary runs regression +7% at 1T where primary gain is only at 10T -> HOLD (rule 3)
+    b_runs_cross_t = _make_batches(
+        plan,
+        lambda f, t, name, r: (
+            (0.80 + (r % 2) * 0.001)
+            if (f == "wikidata" and t == 10 and name.startswith("rank"))
+            else (
+                (1.07 + (r % 2) * 0.001)
+                if (f == "runs" and t == 1 and name.startswith("rank"))
+                else 1.0
+            )
+        ),
+    )
+    assert compare(plan, b_runs_cross_t)["verdict"] == "HOLD"
 
     # 5. Peak RSS > +10% without >= 5% primary gain -> HOLD (rule 4)
     b_rss_reg = _make_batches(

@@ -12,8 +12,8 @@
   "note": "Locked Rust 1.99.1 release (default and jcc32). Both child binaries are compiled from the registered role pins with the same clock.rs via git archive. Warm pass + timed pass + untimed independent-digest verification on every cell. Preserves #3786/#3789 KEEP separately.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "sources": {
-    "research/retained-rank-breadth/clock.rs": "a00adc2caffe82fdfdf0f5785bef6a7a8d39afca8006bd5dc460a0837271035c",
-    "research/retained-rank-breadth/score.py": "e1bd9e5b9a4f5b146d4cb4c878f1b632719d896343974875c280419e907c2b06"
+    "research/retained-rank-breadth/clock.rs": "6a7f41ec2ff08f68977dc191f20ca9fbbcb0a63dada241a2b2baf504ae4ce260",
+    "research/retained-rank-breadth/score.py": "9d2c1f5d246336475a7bbe4f2cc05cc27fcbeab2f6cbef9ba8ae1197c7d11499"
   },
   "batches": 2,
   "rounds_per_batch": 6,

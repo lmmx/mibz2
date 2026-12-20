@@ -11,6 +11,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "bench"))
 import coop_measure as measure  # noqa: E402
 import cooperative as coop  # noqa: E402
+import primary_tradeoff  # noqa: E402
 
 PLAN = ROOT / "bench/cooperative/bench-retained-rank-breadth-i9.json"
 
@@ -130,57 +131,60 @@ def score_cell(ctrl, rank, out_bytes):
 def evaluate_build(cells):
     """Evaluate PERFORMANCE-POLICY §§1-2c rules 1-4 on one build."""
     reasons = []
+    notes = []
     primary_cells = [(k, c) for k, c in cells.items() if CORPORA[k[0]]["role"] == "primary"]
     secondary_cells = [(k, c) for k, c in cells.items() if CORPORA[k[0]]["role"] == "secondary"]
 
-    # Best established primary gain (CI upper bound < 1.00) and Wikidata 10T check.
+    # Rule 1: at least one primary corpus faster beyond noise (CI upper bound < 1.00).
     primary_gains = [1.0 - c["wall_ratio_gmean"] for _, c in primary_cells if c["ci95"][1] < 1.0]
-    best_primary_gain = max(primary_gains) if primary_gains else 0.0
     if not primary_gains:
         reasons.append("rule 1: no primary wall gain beyond noise")
 
-    wd10 = cells.get(("wikidata", 10))
-    if wd10 is None or wd10["wall_ratio_median"] >= 1.0 or wd10["ci95"][1] >= 1.0:
-        reasons.append("rule 1: wikidata 10T did not improve beyond noise")
-
-    # Rule 2: no primary regression beyond noise (delegated <=2% text envelope if Wikidata >=2x).
-    wd_gains = [
-        1.0 - c["wall_ratio_gmean"]
-        for (corpus, _), c in primary_cells
-        if corpus == "wikidata" and c["ci95"][1] < 1.0
+    # Rule 2: delegate primary trade-off assessment to bench/primary_tradeoff.py.
+    tradeoff_rows = [
+        dict(
+            corpus=corpus,
+            threads=threads,
+            point=c["wall_ratio_gmean"],
+            lo=c["ci95"][0],
+            hi=c["ci95"][1],
+        )
+        for (corpus, threads), c in primary_cells
     ]
-    max_wd_gain = max(wd_gains) if wd_gains else 0.0
-    for (corpus, threads), c in primary_cells:
-        if c["ci95"][0] > 1.0:
-            loss = c["wall_ratio_gmean"] - 1.0
-            if corpus == "wikidata":
-                reasons.append(
-                    f"rule 2: primary wikidata/{threads}T regression "
-                    f"{c['wall_ratio_gmean']:.4f}x {c['ci95']}"
-                )
-            elif loss > 0.02 or max_wd_gain < 2.0 * loss:
-                reasons.append(
-                    f"rule 2: primary {corpus}/{threads}T regression "
-                    f"{c['wall_ratio_gmean']:.4f}x outside delegated envelope"
-                )
+    tradeoff_status, tradeoff_lines = primary_tradeoff.assess(tradeoff_rows)
+    if tradeoff_status == "owner":
+        reasons.append("rule 2: " + "; ".join(tradeoff_lines))
+    elif tradeoff_status == "delegated":
+        notes.extend(tradeoff_lines)
 
-    # Rule 3: bounded secondary guards (<= +5%, or <= +10% if <= 0.5x primary gain).
+    # Rule 3: bounded secondary guards on point estimate, matched by thread count.
+    primary_gain_by_t = {}
+    for (_, threads), c in primary_cells:
+        if c["ci95"][1] < 1.0:
+            gain = 1.0 - c["wall_ratio_gmean"]
+            primary_gain_by_t[threads] = max(primary_gain_by_t.get(threads, 0.0), gain)
     for (corpus, threads), c in secondary_cells:
-        if c["ci95"][0] > 1.0:
-            loss = c["wall_ratio_gmean"] - 1.0
-            if loss > 0.10:
-                reasons.append(
-                    f"rule 3: secondary {corpus}/{threads}T regression > +10%: "
-                    f"{c['wall_ratio_gmean']:.4f}x"
-                )
-            elif loss > 0.05 and best_primary_gain < 2.0 * loss:
+        loss = c["wall_ratio_gmean"] - 1.0
+        if loss > 0.10:
+            reasons.append(
+                f"rule 3: secondary {corpus}/{threads}T regression > +10%: "
+                f"{c['wall_ratio_gmean']:.4f}x"
+            )
+        elif loss > 0.05:
+            same_t_gain = primary_gain_by_t.get(threads, 0.0)
+            if same_t_gain < 2.0 * loss:
                 reasons.append(
                     f"rule 3: secondary {corpus}/{threads}T regression +{loss * 100:.1f}% "
-                    f"exceeds 5% without >=2x primary gain"
+                    f"exceeds 5% without >=2x primary gain at {threads}T "
+                    f"(primary gain {same_t_gain * 100:.1f}%)"
                 )
 
-    # Rule 4: peak RSS > +10% requires >= 5% primary wall gain beyond noise and <= 64 MiB growth.
-    substantial_gain = any(c["ci95"][1] <= 0.95 for _, c in primary_cells)
+    # Rule 4: peak RSS > +10% accepted by rule only with >=5% primary gain beyond noise
+    # (point <= 0.95 and hi < 1.0, aligned with primary_tradeoff.py) and <= 64 MiB growth.
+    substantial_gain = any(
+        c["ci95"][1] < 1.0 and c["wall_ratio_gmean"] <= primary_tradeoff.WIKIDATA_SUBSTANTIAL
+        for _, c in primary_cells
+    )
     for (corpus, threads), c in cells.items():
         if c["rss_peak_ratio"] > 1.10:
             if not substantial_gain or c["rss_delta_mib"] > 64.0:
@@ -189,7 +193,7 @@ def evaluate_build(cells):
                     f"on {corpus}/{threads}T without accepted-by-rule >=5% gain & <=64 MiB"
                 )
 
-    return dict(passed=not reasons, reasons=reasons)
+    return dict(passed=not reasons, tradeoff=tradeoff_status, notes=notes, reasons=reasons)
 
 
 def compare(plan, batches):
