@@ -317,9 +317,15 @@ struct State {
     #[cfg(test)]
     fresh_out: u64,
     /// (testing) pool-sized output buffers handed back and freed because the pool was full
-    /// (by count or bytes): `fresh_out - discarded_out` bounds the buffers alive at once
+    /// (by count or bytes)
     #[cfg(test)]
     discarded_out: u64,
+    /// (testing) the most output buffers alive at once: `fresh_out - discarded_out` taken at
+    /// each fresh allocation, when the pool is empty, so every one counted is in the window,
+    /// in a worker or held by the reader (an upper bound: buffers freed other ways, such as
+    /// a cancel's or a small block's, are still counted)
+    #[cfg(test)]
+    live_out_hwm: u64,
     /// the decode's terminal failure, if it failed as a whole (the service core's outer
     /// unwind, `Hub::fail`): set with `cancelled`, before either is announced, and the
     /// reader's error in place of `Cancelled`
@@ -327,6 +333,15 @@ struct State {
 }
 
 impl State {
+    /// (testing) an output buffer allocated afresh: counted, and the high-water mark of the
+    /// buffers alive at once raised to it
+    #[cfg(test)]
+    fn count_fresh_out(&mut self) {
+        self.fresh_out += 1;
+        let live = self.fresh_out.saturating_sub(self.discarded_out);
+        self.live_out_hwm = self.live_out_hwm.max(live);
+    }
+
     fn new(slots: u64) -> State {
         State {
             ready: Ready::new(slots),
@@ -353,6 +368,8 @@ impl State {
             fresh_out: 0,
             #[cfg(test)]
             discarded_out: 0,
+            #[cfg(test)]
+            live_out_hwm: 0,
             terminal: None,
         }
     }
@@ -1476,9 +1493,7 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
                 if n >= POOLED_FROM {
                     Shared::pop_free_out(&mut st).unwrap_or_else(|| {
                         #[cfg(test)]
-                        {
-                            st.fresh_out += 1;
-                        }
+                        st.count_fresh_out();
                         Vec::with_capacity(n + n / 16 + 64)
                     })
                 } else {
@@ -1856,9 +1871,7 @@ fn take_out(shared: &Shared) -> Option<Vec<u8>> {
     }
     let mut out = Shared::pop_free_out(&mut st).unwrap_or_else(|| {
         #[cfg(test)]
-        {
-            st.fresh_out += 1;
-        }
+        st.count_fresh_out();
         Vec::new()
     });
     out.clear();
