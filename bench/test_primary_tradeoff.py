@@ -72,8 +72,20 @@ class Envelope(unittest.TestCase):
     def test_text_cap_and_ratio_and_substantial_gain_each_bind(self):
         over_cap = [c("wikidata", 8, 0.60, 0.59, 0.61), c("text", 8, 1.06, 1.04, 1.08)]
         self.assertEqual(pt.assess(over_cap)[0], "owner")  # a huge gain does not buy >5% text
-        small_gain = [c("wikidata", 8, 0.97, 0.96, 0.98), c("text", 8, 1.01, 1.005, 1.015)]
-        self.assertEqual(pt.assess(small_gain)[0], "owner")  # Wikidata under 5% faster
+        # 2026-12-20 small-loss clause: <=1.5% text loss is delegated with any Wikidata gain
+        rr_stack = [
+            c("wikidata", 1, 0.9787, 0.9694, 0.9880),
+            c("text", 1, 1.0127, 1.0018, 1.0237),
+        ]
+        status, lines = pt.assess(rr_stack)
+        self.assertEqual(status, "delegated", lines)
+        self.assertIn("2026-12-20 small-loss clause", lines[1])
+        # >1.5% text loss still requires a >=5% Wikidata gain beyond noise
+        over_small = [c("wikidata", 8, 0.97, 0.96, 0.98), c("text", 8, 1.02, 1.005, 1.035)]
+        self.assertEqual(pt.assess(over_small)[0], "owner")
+        # <=1.5% text loss without any Wikidata gain beyond noise stays owner-reserved
+        no_gain = [c("wikidata", 8, 1.00, 0.99, 1.01), c("text", 8, 1.01, 1.005, 1.015)]
+        self.assertEqual(pt.assess(no_gain)[0], "owner")
         ratio = [c("wikidata", 8, 0.90, 0.89, 0.91), c("text", 8, 1.04, 1.02, 1.06)]
         self.assertEqual(pt.assess(ratio)[0], "owner")  # 9% conservative gain < 3 x 4%
         self.assertEqual(

@@ -107,13 +107,26 @@ theorem checkedSink_eq (c : Consumer) (s : State) (wf : s.WellFormed)
 
 noncomputable section
 -- Lift both interfaces back into the checked decoder, including errors.
-def runRoute (c : Consumer) (target : ℕ) (b : Block) (xs : List ℕ) : Result := by
+-- A checked induction implementation may change the representation
+-- internally. Its abstraction at wiring supplies the same state.
+abbrev Inductor := (xs : List ℕ) → (t : ℕ) → {s : State // s = (induce xs.get t).1}
+
+def eager : Inductor := fun xs t => ⟨(induce xs.get t).1, rfl⟩
+
+theorem inductor_eq (engine : Inductor) : engine = eager := by
+  funext xs t
+  exact Subtype.ext (engine xs t).property
+
+def runWith (engine : Inductor) (c : Consumer) (target : ℕ) (b : Block) (xs : List ℕ) : Result := by
   classical
   exact if valid : b.primary < xs.length then
     let q : Fin xs.length := ⟨b.primary,valid⟩
-    let s := (induce xs.get target).1
-    have hs := elimToWidth_represents target (WordIET.ofColumn_represents xs.get)
-      (fun _ => WordIET.ofColumn_word_pos xs.get)
+    let s := (engine xs target).val
+    have hs : s.Represents (lf xs.get) xs.get ∧ ∀ i ∈ s.top, 0 < (s.word i).length := by
+      dsimp only [s]
+      rw [(engine xs target).property]
+      exact elimToWidth_represents target (WordIET.ofColumn_represents xs.get)
+        (fun _ => WordIET.ofColumn_word_pos xs.get)
     if h : ∃ i : ℕ, ((lf xs.get).symm^[i] q).val < s.totalWidth then
       let p := startRow (lf xs.get) s.totalWidth q h
       let r := startOffset (lf xs.get) s.totalWidth q h
@@ -122,9 +135,11 @@ def runRoute (c : Consumer) (target : ℕ) (b : Block) (xs : List ℕ) : Result 
     else consume b.expected (walk xs.get q)
   else .error .primary
 
+def runRoute := runWith eager
+
 theorem runRoute_eq (c : Consumer) (t : ℕ) (b : Block) (xs : List ℕ) :
     runRoute c t b xs = downstream true t b xs := by
-  unfold runRoute downstream
+  unfold runRoute runWith eager downstream
   split
   · simp only [route, ↓reduceIte]
     split

@@ -1,0 +1,19 @@
+{
+  "rustc": [
+    "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "binary: rustc",
+    "commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "commit-date: 2026-10-13",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.99.1",
+    "LLVM version: 23.1.1"
+  ],
+  "cpu": 2,
+  "forecast_sha256": "08686a8ccd9516872c36026cc151a16368a95d7b70d87725ff8aee82f8715830",
+  "input_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "artifacts": {
+    "default": "1e703b2cd807599a66454034525e49ca548825ce968b8d53a4871f99eb8864e2",
+    "jcc32": "0e80ddbc2a040b2f57bb779ef83303371d86e42c9bcb4c1831c74da273b49859"
+  },
+  "model": "INTEL(R) XEON(R) PLATINUM 8573C"
+}

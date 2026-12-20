@@ -23,14 +23,14 @@ class Counts:
     lane_raw: int
 
 
-def checked_edges(w, blocks):
+def checked_edges(w, blocks, bills=()):
     args = [str(w[k]) for k in ("steps", "tour_len", "spelled_len", "cap127", "strips", "m")]
-    return subprocess.check_output([HERE / "check.sh", *args, str(blocks)], text=True)
+    return subprocess.check_output([HERE / "check.sh", *args, str(blocks), *map(str, bills)], text=True)
 
 
 class Ground:
     """All contexts are instantiated by Lean. No unproved context closure."""
-    def __init__(self, export):
+    def __init__(self, export, record=Counts):
         self.counts = {}
         self.shapes = {}
         self.rules = defaultdict(list)
@@ -39,7 +39,7 @@ class Ground:
             term, shape, *numbers = text.split(",")
             ops = tuple(shape.split("."))
             require(self.shapes.setdefault(term, ops) == ops, term)
-            counts = Counts(*map(int, numbers))
+            counts = record(*map(int, numbers))
             require(self.counts.setdefault(term, counts) == counts, term)
             return term
 

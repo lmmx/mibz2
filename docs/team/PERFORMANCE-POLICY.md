@@ -39,14 +39,21 @@ A performance change is **accepted** on its CI paired bench when all of these ho
    reject a change; small costs on the less important primary workload must not routinely block a
    substantially larger gain on the principal one.
    - **No primary loss beyond noise:** accepted, as before.
-   - **Delegated envelope.** A `text` wall loss beyond noise is accepted by rule, and reported with
-     its thread counts, percentage and absolute milliseconds, when all of these hold:
-     - there is no Wikidata wall loss beyond noise at any thread count;
-     - every `text` cell is at most 5% slower (point estimate) at every thread count;
-     - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
-       where `text` loses);
-     - that cell's conservative gain (1 − its interval's upper end) is at least three times the
-       largest `text` loss (its point estimate − 1).
+   - **Delegated envelope.**
+     - **Small guardrail / secondary-corpus loss (owner decision, 20 December 2026; prospective):**
+       a non-Wikidata (`text` or secondary-corpus) wall loss of **at most 1.5%** beyond noise (point
+       estimate ≤ 1.015) is within the delegated envelope when at least one Wikidata cell gains
+       beyond noise in the primary build and no Wikidata cell regresses beyond noise. Larger
+       secondary losses still come to the owner.
+     - **Larger `text` loss (> 1.5%, up to 5%; owner decision, 14 December 2026):** a `text` wall
+       loss beyond noise is accepted by rule, and reported with its thread counts, percentage and
+       absolute milliseconds, when all of these hold:
+       - there is no Wikidata wall loss beyond noise at any thread count;
+       - every `text` cell is at most 5% slower (point estimate) at every thread count;
+       - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
+         where `text` loses);
+       - that cell's conservative gain (1 − its interval's upper end) is at least three times the
+         largest `text` loss (its point estimate − 1).
    - **Owner-reserved:** any Wikidata loss beyond noise, and any `text` loss outside the envelope,
      needs Louis's sign-off (the claim's `needs_louis`). The integrating author may defer or abandon
      such a change without asking, and may still refuse a loss inside the envelope whose absolute
@@ -58,10 +65,16 @@ A performance change is **accepted** on its CI paired bench when all of these ho
      §5c recalibration scorer (`two_arm.py --primary-rule 2026-12-14`), new adoption scorers and the
      trade-off sensor (§2a); a scorer frozen for an earlier registration keeps its frozen verdict,
      and production admission is assessed under this rule.
-   - Calibration (the owner's cases): whole-output first-touch (Wikidata 0.77–0.78 at 8–20T against
-     `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune (Wikidata 0.67 against `text` 4T +3.2%) are
-     inside; the pool dispatch at 10T (Wikidata 0.94 against `text` +15.8%) is outside.
+   - Calibration (the owner's cases): `bench-retained-rank-stack-i9` (`text` 1T +1.3% against
+     Wikidata x1 1T −2.1% and x4 10T −3.9% `jcc32`, 20 December 2026), whole-output first-touch
+     (Wikidata 0.77–0.78 at 8–20T against `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune
+     (Wikidata 0.67 against `text` 4T +3.2%) are inside; the pool dispatch at 10T (Wikidata 0.94
+     against `text` +15.8%) is outside.
 3. **Bounded secondary losses:**
+   - **At most 1.5% slower beyond noise (owner decision, 20 December 2026):** within the delegated
+     envelope when at least one Wikidata cell gains beyond noise in the primary build and no
+     Wikidata cell regresses beyond noise (see rule 2). Larger secondary losses outside the
+     tolerances below still come to the owner.
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
    - **Narrow `random` exception (owner decision, 29 November 2026):** a loss above 5% and at most 6% on `random` (point estimate, wall time) is also accepted if, at that same thread count, at least one primary corpus is faster beyond noise and there is no primary loss beyond noise anywhere. Report the actual trade-off; all other secondary limits and the memory, correctness, safety and exact-head CI gates are unchanged.
