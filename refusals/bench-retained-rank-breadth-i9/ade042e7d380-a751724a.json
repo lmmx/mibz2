@@ -1,0 +1,12 @@
+{
+ "args": "",
+ "branch": "research/retained-rank-breadth",
+ "branch_head": "64de3ae69dfc481314a6eab7ed4b4bbf8e72eac9",
+ "event": "refused",
+ "pin": "ade042e7d38056de536488f0c09174d224df6cfd",
+ "reason": "the checkout has uncommitted changes; nothing was run",
+ "recipe": "bench-retained-rank-breadth-i9",
+ "refused_at": "2026-12-20T12:55:07Z",
+ "schema": 1,
+ "stage": "checkout-clean"
+}
