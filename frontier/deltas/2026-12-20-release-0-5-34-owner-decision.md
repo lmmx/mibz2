@@ -1,6 +1,7 @@
 claim: release-0-5-34
 by: claude-code
 outcome: partial
+evidence: [owner decision](../../docs/journal/decisions.md)
 
 # 0.5.34: the owner's conditional approval, and the version question
 
