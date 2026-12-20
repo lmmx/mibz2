@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=0d7c670ecc10">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=2bcd463b327a">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=0d7c670ecc10">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5260,28 +5260,28 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L600"><code>Arena::spell_direct_no_settle</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L600">src/open/out_tail_tour.rs:600</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1053"><code>Arena::spell_direct_no_settle</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1053">src/open/out_tail_tour.rs:1053</a></td>
 <td>Single-thread in-place speller writing directly into the block output buffer before separate RLE1/CRC.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L717"><code>Arena::spell_direct_settle</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L717">src/open/out_tail_tour.rs:717</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1191"><code>Arena::spell_direct_settle</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1191">src/open/out_tail_tour.rs:1191</a></td>
 <td>10T streaming speller fusing 8 KiB L1-resident page settlement (<code>PageSettlement::settle</code>) into spelling.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L263"><code>spell_codes_until_long</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L263">src/open/out_tail_tour.rs:263</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L264"><code>spell_codes_until_long</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L264">src/open/out_tail_tour.rs:264</a></td>
 <td>2x scalar inner pair loop emitting short inline words until a <code>LONG</code> code triggers <code>ChunkHit::Long</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L550"><code>evacuate_to_edges_u16</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L550">src/open/out_tail_tour.rs:550</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1003"><code>evacuate_to_edges_u16</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1003">src/open/out_tail_tour.rs:1003</a></td>
 <td>Copies remaining tour code pages into <code>edges</code> when the growing spelled output approaches the tour tail.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L163"><code>Program::spell</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L163">src/open/out_tail_tour/program.rs:163</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L182"><code>Program::spell</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L182">src/open/out_tail_tour/program.rs:182</a></td>
 <td>Deferred-tour speller used by <code>decode_parallel</code> (<code>10t_direct</code>), writing straight into the contiguous output.</td>
 </tr>
 <tr>
@@ -5665,23 +5665,23 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/bench.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/couriers.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/blog.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/announce.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/frontier.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/observatory.js?v=0d7c670ecc10"></script>
       
-        <script src="../../assets/javascripts/health.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/health.js?v=0d7c670ecc10"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=2bcd463b327a"></script>
+        <script src="../../assets/javascripts/katex.js?v=0d7c670ecc10"></script>
       
     
   </body>
