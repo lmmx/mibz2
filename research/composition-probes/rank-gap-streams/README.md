@@ -74,3 +74,29 @@ python3 "$P/census.py" "$W/stack"
 `census.py` runs the Lean executable before any full counts. The cost
 table's `mtf_runs` means capped records. [Counts](results/counts.tsv)
 and [check output](results/census.txt) are per copy.
+
+## A1 price transfer and verification
+
+For each build divide the i9 V6b control price by its local microprice.
+Apply that multiplier to the *difference* between the two complete
+three-part bundles. Price the primary correction and all fixed byte-table
+work in the per-strip average. A bundle includes post-MTF finalisation,
+index and sizing, then scratch-tape setup and both arena lists. All stages
+use the same 117 training blocks. Inputs and reusable buffers are restored
+before each timed bundle. Calibration times exclude the unrelated thin queue
+pass, which is included in the combined test. A single multiplier for
+these memory access patterns is an assumption to test.
+
+Inject this one marginal cost into the planner as `extra_ms_x1`. Add
+the resulting wall difference to the conditional #3780 anchor. Predict
+the local combined ratio for `decode_owned` using worker cost after
+subtracting magic and Huffman scans. Hold every other stage fixed, so
+the test can expose cache or code layout loss after construction.
+A measured local ratio is distinct from physical ×4 throughput.
+
+The combined test uses the compact-symbol worker entry point
+`decode_owned::<bwt::OpenCells>`. It includes admission, MTF, the
+queues, induction, wiring, chase, spelling, RLE1, CRC and retries.
+Check lengths and bytes against a full decode and check CRC inside the
+worker on every block. The scanner and the return of reusable buffers
+are outside the paired worker timers. This is a kernel screen.

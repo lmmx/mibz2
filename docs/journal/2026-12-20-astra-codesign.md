@@ -89,3 +89,24 @@ reads them sequentially. That replaces writing a three-word final strip
 and then staging four more words, including a gather index. The list
 builder can write both bottom neighbours of a node when its successor
 arrives. The top list is two consecutive ranges linked at their ends.
+
+### A1 prediction before combined execution
+
+The [paired training microbench](../../research/composition-probes/rank-gap-streams/results/micro-default.tsv)
+uses the first 117 blocks (375,526 strips). In ns per strip, summing
+component medians, the pinned control spends 4.27 finishing, 2.70 indexing
+and 29.00 in scratch setup and node construction. The rank arm spends
+1.72, 0.01 and 16.36. The aligned build gives 41.09 → 20.09 total.
+Both include the cost of handling a primary if it lies in a strip.
+
+[Prediction](../../research/composition-probes/rank-gap-streams/results/prediction.json)
+before timing the combined worker, with V6b as the cross-machine
+calibration point and no downstream credit or penalty:
+
+| Build | Local worker ratio expected | i9 ×4 estimated saving | Conditional ms | Conditional GB/s |
+|---|---:|---:|---:|---:|
+| default | 0.9641 | 2.815 | 92.98 | 9.02 |
+| jcc32 | 0.9632 | 2.918 | 93.87 | 8.94 |
+
+These estimates depend on the split-stack forecast. Changed node locality
+during elimination could return part of this saving.
