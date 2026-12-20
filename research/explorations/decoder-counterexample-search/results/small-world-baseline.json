@@ -1,0 +1,5779 @@
+{
+  "valid_bwt": {
+    "q2_n1": {
+      "q": 2,
+      "n": 1,
+      "total_strings": 2,
+      "enumerated": 2,
+      "sym_reduced": false,
+      "primitive": 2,
+      "periodic": 0,
+      "single_cycle_psi": 2,
+      "multi_cycle_psi": 0,
+      "mibz2_ofcol_t1": {
+        "count": 2,
+        "huff_reads": {
+          "sum": 4,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "zorich_batches": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 2,
+        "huff_reads": {
+          "sum": 4,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "lit_rows": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q2_n2": {
+      "q": 2,
+      "n": 2,
+      "total_strings": 4,
+      "enumerated": 4,
+      "sym_reduced": false,
+      "primitive": 2,
+      "periodic": 2,
+      "single_cycle_psi": 2,
+      "multi_cycle_psi": 2,
+      "mibz2_ofcol_t1": {
+        "count": 4,
+        "huff_reads": {
+          "sum": 10,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 4,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 4,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_built": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "surviving_word_bytes": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 5,
+          "min": 0,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 3,
+          "min": 0,
+          "max": 2
+        },
+        "settle_bytes": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 3,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 4,
+        "huff_reads": {
+          "sum": 10,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 6,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 4,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 4,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "bytes_written_indiv": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 4,
+          "min": 0,
+          "max": 2
+        },
+        "strips": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 8,
+          "min": 2,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q2_n3": {
+      "q": 2,
+      "n": 3,
+      "total_strings": 8,
+      "enumerated": 8,
+      "sym_reduced": false,
+      "primitive": 6,
+      "periodic": 2,
+      "single_cycle_psi": 6,
+      "multi_cycle_psi": 2,
+      "mibz2_ofcol_t1": {
+        "count": 8,
+        "huff_reads": {
+          "sum": 30,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 24,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 12,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "words_built": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_built": {
+          "sum": 30,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 18,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 8,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 16,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 24,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 6,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 10,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 8,
+        "huff_reads": {
+          "sum": 30,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 14,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 24,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 12,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 20,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 20,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 18,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 30,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 12,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 12,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 24,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 8,
+          "min": 1,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 6,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 18,
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "q2_n4": {
+      "q": 2,
+      "n": 4,
+      "total_strings": 16,
+      "enumerated": 16,
+      "sym_reduced": false,
+      "primitive": 12,
+      "periodic": 4,
+      "single_cycle_psi": 12,
+      "multi_cycle_psi": 4,
+      "mibz2_ofcol_t1": {
+        "count": 16,
+        "huff_reads": {
+          "sum": 68,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 36,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 38,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 38,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 64,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 28,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 42,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 4,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 22,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 34,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 38,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 112,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 48,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 12,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 19,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 18,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 45,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 64,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 12,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 38,
+          "min": 1,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 16,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 21,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 64,
+          "min": 0,
+          "max": 5
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 16,
+        "huff_reads": {
+          "sum": 68,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 36,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 38,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 38,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 64,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 40,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 42,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 4,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 22,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 34,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 34,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 76,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 24,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 24,
+          "min": 0,
+          "max": 4
+        },
+        "bytes_written_indiv": {
+          "sum": 44,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 8,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 20,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 64,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 24,
+          "min": 0,
+          "max": 4
+        },
+        "strips": {
+          "sum": 14,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 32,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 8,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 52,
+          "min": 0,
+          "max": 6
+        }
+      }
+    },
+    "q2_n5": {
+      "q": 2,
+      "n": 5,
+      "total_strings": 32,
+      "enumerated": 32,
+      "sym_reduced": false,
+      "primitive": 30,
+      "periodic": 2,
+      "single_cycle_psi": 30,
+      "multi_cycle_psi": 2,
+      "mibz2_ofcol_t1": {
+        "count": 32,
+        "huff_reads": {
+          "sum": 166,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 80,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 82,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 82,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 160,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 40,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 112,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 30,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 30,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 50,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 92,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 110,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 380,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 150,
+          "min": 0,
+          "max": 5
+        },
+        "edges_wired": {
+          "sum": 30,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 16,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 48,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 144,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 160,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 30,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 82,
+          "min": 1,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 10,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 54,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 230,
+          "min": 0,
+          "max": 9
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 32,
+        "huff_reads": {
+          "sum": 166,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 80,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 82,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 82,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 160,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 100,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 132,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 12,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 40,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 30,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 50,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 112,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 110,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 290,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 60,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 40,
+          "min": 0,
+          "max": 3
+        },
+        "bytes_written_indiv": {
+          "sum": 106,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 20,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 54,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 160,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 40,
+          "min": 0,
+          "max": 3
+        },
+        "strips": {
+          "sum": 42,
+          "min": 1,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 80,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 20,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 230,
+          "min": 0,
+          "max": 10
+        }
+      }
+    },
+    "q2_n6": {
+      "q": 2,
+      "n": 6,
+      "total_strings": 64,
+      "enumerated": 64,
+      "sym_reduced": false,
+      "primitive": 54,
+      "periodic": 10,
+      "single_cycle_psi": 54,
+      "multi_cycle_psi": 10,
+      "mibz2_ofcol_t1": {
+        "count": 64,
+        "huff_reads": {
+          "sum": 382,
+          "min": 3,
+          "max": 7
+        },
+        "mtf_moves": {
+          "sum": 208,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 210,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 210,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 384,
+          "min": 6,
+          "max": 6
+        },
+        "dep_row_visits": {
+          "sum": 114,
+          "min": 1,
+          "max": 6
+        },
+        "elim_steps": {
+          "sum": 288,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 10,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 63,
+          "min": 0,
+          "max": 4
+        },
+        "top_wins": {
+          "sum": 69,
+          "min": 0,
+          "max": 4
+        },
+        "equal": {
+          "sum": 146,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 228,
+          "min": 1,
+          "max": 5
+        },
+        "words_built": {
+          "sum": 278,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 1042,
+          "min": 0,
+          "max": 20
+        },
+        "surviving_word_bytes": {
+          "sum": 324,
+          "min": 0,
+          "max": 6
+        },
+        "edges_wired": {
+          "sum": 54,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 69,
+          "min": 0,
+          "max": 6
+        },
+        "word_copies": {
+          "sum": 90,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 315,
+          "min": 0,
+          "max": 6
+        },
+        "settle_bytes": {
+          "sum": 384,
+          "min": 6,
+          "max": 6
+        },
+        "m_retained": {
+          "sum": 54,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 210,
+          "min": 1,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 60,
+          "min": 0,
+          "max": 6
+        },
+        "non_lit_rows": {
+          "sum": 99,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 718,
+          "min": 0,
+          "max": 14
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 64,
+        "huff_reads": {
+          "sum": 382,
+          "min": 3,
+          "max": 7
+        },
+        "mtf_moves": {
+          "sum": 208,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 210,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 210,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 384,
+          "min": 6,
+          "max": 6
+        },
+        "dep_row_visits": {
+          "sum": 180,
+          "min": 1,
+          "max": 6
+        },
+        "elim_steps": {
+          "sum": 318,
+          "min": 1,
+          "max": 6
+        },
+        "self_close": {
+          "sum": 10,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 87,
+          "min": 0,
+          "max": 4
+        },
+        "top_wins": {
+          "sum": 99,
+          "min": 0,
+          "max": 4
+        },
+        "equal": {
+          "sum": 122,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 264,
+          "min": 1,
+          "max": 6
+        },
+        "words_built": {
+          "sum": 272,
+          "min": 0,
+          "max": 6
+        },
+        "word_bytes_built": {
+          "sum": 652,
+          "min": 0,
+          "max": 20
+        },
+        "surviving_word_bytes": {
+          "sum": 192,
+          "min": 0,
+          "max": 5
+        },
+        "edges_wired": {
+          "sum": 120,
+          "min": 0,
+          "max": 3
+        },
+        "bytes_written_indiv": {
+          "sum": 184,
+          "min": 0,
+          "max": 6
+        },
+        "word_copies": {
+          "sum": 72,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 200,
+          "min": 0,
+          "max": 6
+        },
+        "settle_bytes": {
+          "sum": 384,
+          "min": 6,
+          "max": 6
+        },
+        "m_retained": {
+          "sum": 120,
+          "min": 0,
+          "max": 3
+        },
+        "strips": {
+          "sum": 90,
+          "min": 1,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 108,
+          "min": 0,
+          "max": 6
+        },
+        "non_lit_rows": {
+          "sum": 72,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 460,
+          "min": 0,
+          "max": 15
+        }
+      }
+    },
+    "q2_n7": {
+      "q": 2,
+      "n": 7,
+      "total_strings": 128,
+      "enumerated": 128,
+      "sym_reduced": false,
+      "primitive": 126,
+      "periodic": 2,
+      "single_cycle_psi": 126,
+      "multi_cycle_psi": 2,
+      "mibz2_ofcol_t1": {
+        "count": 128,
+        "huff_reads": {
+          "sum": 876,
+          "min": 4,
+          "max": 8
+        },
+        "mtf_moves": {
+          "sum": 448,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 450,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 450,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 896,
+          "min": 7,
+          "max": 7
+        },
+        "dep_row_visits": {
+          "sum": 140,
+          "min": 1,
+          "max": 7
+        },
+        "elim_steps": {
+          "sum": 681,
+          "min": 1,
+          "max": 6
+        },
+        "self_close": {
+          "sum": 2,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 175,
+          "min": 0,
+          "max": 5
+        },
+        "top_wins": {
+          "sum": 182,
+          "min": 0,
+          "max": 5
+        },
+        "equal": {
+          "sum": 322,
+          "min": 0,
+          "max": 5
+        },
+        "zorich_batches": {
+          "sum": 541,
+          "min": 1,
+          "max": 6
+        },
+        "words_built": {
+          "sum": 679,
+          "min": 0,
+          "max": 6
+        },
+        "word_bytes_built": {
+          "sum": 2849,
+          "min": 0,
+          "max": 27
+        },
+        "surviving_word_bytes": {
+          "sum": 882,
+          "min": 0,
+          "max": 7
+        },
+        "edges_wired": {
+          "sum": 126,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 32,
+          "min": 0,
+          "max": 7
+        },
+        "word_copies": {
+          "sum": 216,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 864,
+          "min": 0,
+          "max": 7
+        },
+        "settle_bytes": {
+          "sum": 896,
+          "min": 7,
+          "max": 7
+        },
+        "m_retained": {
+          "sum": 126,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 450,
+          "min": 1,
+          "max": 6
+        },
+        "lit_rows": {
+          "sum": 14,
+          "min": 0,
+          "max": 7
+        },
+        "non_lit_rows": {
+          "sum": 234,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 1967,
+          "min": 0,
+          "max": 20
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 128,
+        "huff_reads": {
+          "sum": 876,
+          "min": 4,
+          "max": 8
+        },
+        "mtf_moves": {
+          "sum": 448,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 450,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 450,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 896,
+          "min": 7,
+          "max": 7
+        },
+        "dep_row_visits": {
+          "sum": 420,
+          "min": 1,
+          "max": 7
+        },
+        "elim_steps": {
+          "sum": 744,
+          "min": 1,
+          "max": 7
+        },
+        "self_close": {
+          "sum": 30,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 224,
+          "min": 0,
+          "max": 5
+        },
+        "top_wins": {
+          "sum": 182,
+          "min": 0,
+          "max": 5
+        },
+        "equal": {
+          "sum": 308,
+          "min": 0,
+          "max": 4
+        },
+        "zorich_batches": {
+          "sum": 611,
+          "min": 1,
+          "max": 7
+        },
+        "words_built": {
+          "sum": 672,
+          "min": 0,
+          "max": 7
+        },
+        "word_bytes_built": {
+          "sum": 2072,
+          "min": 0,
+          "max": 27
+        },
+        "surviving_word_bytes": {
+          "sum": 434,
+          "min": 0,
+          "max": 6
+        },
+        "edges_wired": {
+          "sum": 210,
+          "min": 0,
+          "max": 5
+        },
+        "bytes_written_indiv": {
+          "sum": 470,
+          "min": 0,
+          "max": 7
+        },
+        "word_copies": {
+          "sum": 140,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 426,
+          "min": 0,
+          "max": 7
+        },
+        "settle_bytes": {
+          "sum": 896,
+          "min": 7,
+          "max": 7
+        },
+        "m_retained": {
+          "sum": 210,
+          "min": 0,
+          "max": 5
+        },
+        "strips": {
+          "sum": 240,
+          "min": 1,
+          "max": 3
+        },
+        "lit_rows": {
+          "sum": 280,
+          "min": 0,
+          "max": 7
+        },
+        "non_lit_rows": {
+          "sum": 140,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 1638,
+          "min": 0,
+          "max": 21
+        }
+      }
+    },
+    "q2_n8": {
+      "q": 2,
+      "n": 8,
+      "total_strings": 256,
+      "enumerated": 256,
+      "sym_reduced": false,
+      "primitive": 240,
+      "periodic": 16,
+      "single_cycle_psi": 240,
+      "multi_cycle_psi": 16,
+      "mibz2_ofcol_t1": {
+        "count": 256,
+        "huff_reads": {
+          "sum": 1946,
+          "min": 4,
+          "max": 9
+        },
+        "mtf_moves": {
+          "sum": 1076,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 1078,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 1078,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 2048,
+          "min": 8,
+          "max": 8
+        },
+        "dep_row_visits": {
+          "sum": 368,
+          "min": 1,
+          "max": 8
+        },
+        "elim_steps": {
+          "sum": 1614,
+          "min": 1,
+          "max": 7
+        },
+        "self_close": {
+          "sum": 16,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 368,
+          "min": 0,
+          "max": 6
+        },
+        "top_wins": {
+          "sum": 408,
+          "min": 0,
+          "max": 6
+        },
+        "equal": {
+          "sum": 822,
+          "min": 0,
+          "max": 5
+        },
+        "zorich_batches": {
+          "sum": 1294,
+          "min": 1,
+          "max": 7
+        },
+        "words_built": {
+          "sum": 1598,
+          "min": 0,
+          "max": 7
+        },
+        "word_bytes_built": {
+          "sum": 7136,
+          "min": 0,
+          "max": 35
+        },
+        "surviving_word_bytes": {
+          "sum": 1920,
+          "min": 0,
+          "max": 8
+        },
+        "edges_wired": {
+          "sum": 240,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 158,
+          "min": 0,
+          "max": 8
+        },
+        "word_copies": {
+          "sum": 420,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 1890,
+          "min": 0,
+          "max": 8
+        },
+        "settle_bytes": {
+          "sum": 2048,
+          "min": 8,
+          "max": 8
+        },
+        "m_retained": {
+          "sum": 240,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 1078,
+          "min": 1,
+          "max": 6
+        },
+        "lit_rows": {
+          "sum": 128,
+          "min": 0,
+          "max": 8
+        },
+        "non_lit_rows": {
+          "sum": 450,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 5216,
+          "min": 0,
+          "max": 27
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 256,
+        "huff_reads": {
+          "sum": 1946,
+          "min": 4,
+          "max": 9
+        },
+        "mtf_moves": {
+          "sum": 1076,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 1078,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 1078,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 2048,
+          "min": 8,
+          "max": 8
+        },
+        "dep_row_visits": {
+          "sum": 848,
+          "min": 1,
+          "max": 8
+        },
+        "elim_steps": {
+          "sum": 1606,
+          "min": 1,
+          "max": 8
+        },
+        "self_close": {
+          "sum": 32,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 448,
+          "min": 0,
+          "max": 6
+        },
+        "top_wins": {
+          "sum": 464,
+          "min": 0,
+          "max": 6
+        },
+        "equal": {
+          "sum": 662,
+          "min": 0,
+          "max": 4
+        },
+        "zorich_batches": {
+          "sum": 1310,
+          "min": 1,
+          "max": 7
+        },
+        "words_built": {
+          "sum": 1414,
+          "min": 0,
+          "max": 8
+        },
+        "word_bytes_built": {
+          "sum": 4128,
+          "min": 0,
+          "max": 35
+        },
+        "surviving_word_bytes": {
+          "sum": 1040,
+          "min": 0,
+          "max": 7
+        },
+        "edges_wired": {
+          "sum": 592,
+          "min": 0,
+          "max": 4
+        },
+        "bytes_written_indiv": {
+          "sum": 872,
+          "min": 0,
+          "max": 8
+        },
+        "word_copies": {
+          "sum": 384,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_copied": {
+          "sum": 1176,
+          "min": 0,
+          "max": 8
+        },
+        "settle_bytes": {
+          "sum": 2048,
+          "min": 8,
+          "max": 8
+        },
+        "m_retained": {
+          "sum": 592,
+          "min": 0,
+          "max": 4
+        },
+        "strips": {
+          "sum": 486,
+          "min": 1,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 464,
+          "min": 0,
+          "max": 8
+        },
+        "non_lit_rows": {
+          "sum": 384,
+          "min": 0,
+          "max": 4
+        },
+        "dead_tape_bytes": {
+          "sum": 3088,
+          "min": 0,
+          "max": 28
+        }
+      }
+    },
+    "q3_n1": {
+      "q": 3,
+      "n": 1,
+      "total_strings": 3,
+      "enumerated": 3,
+      "sym_reduced": false,
+      "primitive": 3,
+      "periodic": 0,
+      "single_cycle_psi": 3,
+      "multi_cycle_psi": 0,
+      "mibz2_ofcol_t1": {
+        "count": 3,
+        "huff_reads": {
+          "sum": 6,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "zorich_batches": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 3,
+        "huff_reads": {
+          "sum": 6,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "lit_rows": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q3_n2": {
+      "q": 3,
+      "n": 2,
+      "total_strings": 9,
+      "enumerated": 9,
+      "sym_reduced": false,
+      "primitive": 6,
+      "periodic": 3,
+      "single_cycle_psi": 6,
+      "multi_cycle_psi": 3,
+      "mibz2_ofcol_t1": {
+        "count": 9,
+        "huff_reads": {
+          "sum": 24,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 15,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 15,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 12,
+          "min": 1,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 9,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 9,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_built": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "surviving_word_bytes": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 9,
+          "min": 0,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 9,
+          "min": 0,
+          "max": 2
+        },
+        "settle_bytes": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 15,
+          "min": 1,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 6,
+          "min": 0,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 9,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 9,
+        "huff_reads": {
+          "sum": 24,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 15,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 15,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 9,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 9,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "bytes_written_indiv": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "strips": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 18,
+          "min": 2,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q3_n3": {
+      "q": 3,
+      "n": 3,
+      "total_strings": 27,
+      "enumerated": 27,
+      "sym_reduced": false,
+      "primitive": 24,
+      "periodic": 3,
+      "single_cycle_psi": 24,
+      "multi_cycle_psi": 3,
+      "mibz2_ofcol_t1": {
+        "count": 27,
+        "huff_reads": {
+          "sum": 105,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        },
+        "mtf_syms_mat": {
+          "sum": 57,
+          "min": 1,
+          "max": 3
+        },
+        "mtf_max_runs": {
+          "sum": 57,
+          "min": 1,
+          "max": 3
+        },
+        "bwt_reads": {
+          "sum": 81,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 33,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 51,
+          "min": 1,
+          "max": 2
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 30,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 51,
+          "min": 1,
+          "max": 2
+        },
+        "words_built": {
+          "sum": 48,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_built": {
+          "sum": 120,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 72,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 24,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 17,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 32,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 64,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 81,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 24,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 57,
+          "min": 1,
+          "max": 3
+        },
+        "lit_rows": {
+          "sum": 9,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 40,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 48,
+          "min": 0,
+          "max": 2
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 27,
+        "huff_reads": {
+          "sum": 105,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        },
+        "mtf_syms_mat": {
+          "sum": 57,
+          "min": 1,
+          "max": 3
+        },
+        "mtf_max_runs": {
+          "sum": 57,
+          "min": 1,
+          "max": 3
+        },
+        "bwt_reads": {
+          "sum": 81,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 45,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 63,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 42,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 63,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 90,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 36,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 36,
+          "min": 0,
+          "max": 3
+        },
+        "bytes_written_indiv": {
+          "sum": 45,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 18,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 36,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 81,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 36,
+          "min": 0,
+          "max": 3
+        },
+        "strips": {
+          "sum": 21,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 27,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 18,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "q3_n4": {
+      "q": 3,
+      "n": 4,
+      "total_strings": 81,
+      "enumerated": 81,
+      "sym_reduced": false,
+      "primitive": 72,
+      "periodic": 9,
+      "single_cycle_psi": 72,
+      "multi_cycle_psi": 9,
+      "mibz2_ofcol_t1": {
+        "count": 81,
+        "huff_reads": {
+          "sum": 375,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 228,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 231,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 231,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 324,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 108,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 231,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 36,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 36,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 150,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 207,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 222,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 652,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 288,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 72,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 54,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 108,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 270,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 324,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 72,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 231,
+          "min": 1,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 36,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 126,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 364,
+          "min": 0,
+          "max": 5
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 81,
+        "huff_reads": {
+          "sum": 375,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 228,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 231,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 231,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 324,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 204,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 215,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 40,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 40,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 126,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 191,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 166,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 324,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 104,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 168,
+          "min": 0,
+          "max": 4
+        },
+        "bytes_written_indiv": {
+          "sum": 200,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 56,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 124,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 324,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 168,
+          "min": 0,
+          "max": 4
+        },
+        "strips": {
+          "sum": 63,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 148,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 56,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 220,
+          "min": 0,
+          "max": 6
+        }
+      }
+    },
+    "q3_n5": {
+      "q": 3,
+      "n": 5,
+      "total_strings": 243,
+      "enumerated": 243,
+      "sym_reduced": false,
+      "primitive": 240,
+      "periodic": 3,
+      "single_cycle_psi": 240,
+      "multi_cycle_psi": 3,
+      "mibz2_ofcol_t1": {
+        "count": 243,
+        "huff_reads": {
+          "sum": 1359,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 800,
+          "min": 0,
+          "max": 5
+        },
+        "mtf_syms_mat": {
+          "sum": 803,
+          "min": 1,
+          "max": 5
+        },
+        "mtf_max_runs": {
+          "sum": 803,
+          "min": 1,
+          "max": 5
+        },
+        "bwt_reads": {
+          "sum": 1215,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 255,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 923,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 180,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 180,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 560,
+          "min": 0,
+          "max": 4
+        },
+        "zorich_batches": {
+          "sum": 833,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 920,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 3095,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 1200,
+          "min": 0,
+          "max": 5
+        },
+        "edges_wired": {
+          "sum": 240,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 63,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 384,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 1152,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 1215,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 240,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 803,
+          "min": 1,
+          "max": 5
+        },
+        "lit_rows": {
+          "sum": 15,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 432,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 1895,
+          "min": 0,
+          "max": 9
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 243,
+        "huff_reads": {
+          "sum": 1359,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 800,
+          "min": 0,
+          "max": 5
+        },
+        "mtf_syms_mat": {
+          "sum": 803,
+          "min": 1,
+          "max": 5
+        },
+        "mtf_max_runs": {
+          "sum": 803,
+          "min": 1,
+          "max": 5
+        },
+        "bwt_reads": {
+          "sum": 1215,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 685,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 933,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 33,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 245,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 205,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 450,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 853,
+          "min": 1,
+          "max": 5
+        },
+        "words_built": {
+          "sum": 770,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 1810,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 480,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 520,
+          "min": 0,
+          "max": 5
+        },
+        "bytes_written_indiv": {
+          "sum": 691,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 210,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 524,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 1215,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 520,
+          "min": 0,
+          "max": 5
+        },
+        "strips": {
+          "sum": 283,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 475,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 210,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 1330,
+          "min": 0,
+          "max": 10
+        }
+      }
+    },
+    "q3_n6": {
+      "q": 3,
+      "n": 6,
+      "total_strings": 729,
+      "enumerated": 729,
+      "sym_reduced": false,
+      "primitive": 696,
+      "periodic": 33,
+      "single_cycle_psi": 696,
+      "multi_cycle_psi": 33,
+      "mibz2_ofcol_t1": {
+        "count": 729,
+        "huff_reads": {
+          "sum": 4749,
+          "min": 3,
+          "max": 7
+        },
+        "mtf_moves": {
+          "sum": 2958,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 2961,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 2961,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 4374,
+          "min": 6,
+          "max": 6
+        },
+        "dep_row_visits": {
+          "sum": 894,
+          "min": 1,
+          "max": 6
+        },
+        "elim_steps": {
+          "sum": 3495,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 33,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 603,
+          "min": 0,
+          "max": 4
+        },
+        "top_wins": {
+          "sum": 627,
+          "min": 0,
+          "max": 4
+        },
+        "equal": {
+          "sum": 2232,
+          "min": 0,
+          "max": 5
+        },
+        "zorich_batches": {
+          "sum": 3135,
+          "min": 1,
+          "max": 5
+        },
+        "words_built": {
+          "sum": 3462,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 12714,
+          "min": 0,
+          "max": 20
+        },
+        "surviving_word_bytes": {
+          "sum": 4176,
+          "min": 0,
+          "max": 6
+        },
+        "edges_wired": {
+          "sum": 696,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 314,
+          "min": 0,
+          "max": 6
+        },
+        "word_copies": {
+          "sum": 1160,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 4060,
+          "min": 0,
+          "max": 6
+        },
+        "settle_bytes": {
+          "sum": 4374,
+          "min": 6,
+          "max": 6
+        },
+        "m_retained": {
+          "sum": 696,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 2961,
+          "min": 1,
+          "max": 6
+        },
+        "lit_rows": {
+          "sum": 198,
+          "min": 0,
+          "max": 6
+        },
+        "non_lit_rows": {
+          "sum": 1276,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 8538,
+          "min": 0,
+          "max": 14
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 729,
+        "huff_reads": {
+          "sum": 4749,
+          "min": 3,
+          "max": 7
+        },
+        "mtf_moves": {
+          "sum": 2958,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 2961,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 2961,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 4374,
+          "min": 6,
+          "max": 6
+        },
+        "dep_row_visits": {
+          "sum": 2190,
+          "min": 1,
+          "max": 6
+        },
+        "elim_steps": {
+          "sum": 3327,
+          "min": 1,
+          "max": 6
+        },
+        "self_close": {
+          "sum": 33,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 885,
+          "min": 0,
+          "max": 4
+        },
+        "top_wins": {
+          "sum": 909,
+          "min": 0,
+          "max": 4
+        },
+        "equal": {
+          "sum": 1500,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 2979,
+          "min": 1,
+          "max": 6
+        },
+        "words_built": {
+          "sum": 2694,
+          "min": 0,
+          "max": 6
+        },
+        "word_bytes_built": {
+          "sum": 5964,
+          "min": 0,
+          "max": 20
+        },
+        "surviving_word_bytes": {
+          "sum": 1776,
+          "min": 0,
+          "max": 5
+        },
+        "edges_wired": {
+          "sum": 1992,
+          "min": 0,
+          "max": 6
+        },
+        "bytes_written_indiv": {
+          "sum": 1984,
+          "min": 0,
+          "max": 6
+        },
+        "word_copies": {
+          "sum": 948,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 2390,
+          "min": 0,
+          "max": 6
+        },
+        "settle_bytes": {
+          "sum": 4374,
+          "min": 6,
+          "max": 6
+        },
+        "m_retained": {
+          "sum": 1992,
+          "min": 0,
+          "max": 6
+        },
+        "strips": {
+          "sum": 969,
+          "min": 0,
+          "max": 3
+        },
+        "lit_rows": {
+          "sum": 1242,
+          "min": 0,
+          "max": 6
+        },
+        "non_lit_rows": {
+          "sum": 948,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 4188,
+          "min": 0,
+          "max": 15
+        }
+      }
+    },
+    "q3_n7": {
+      "q": 3,
+      "n": 7,
+      "total_strings": 2187,
+      "enumerated": 2187,
+      "sym_reduced": false,
+      "primitive": 2184,
+      "periodic": 3,
+      "single_cycle_psi": 2184,
+      "multi_cycle_psi": 3,
+      "mibz2_ofcol_t1": {
+        "count": 2187,
+        "huff_reads": {
+          "sum": 16252,
+          "min": 4,
+          "max": 8
+        },
+        "mtf_moves": {
+          "sum": 10094,
+          "min": 0,
+          "max": 7
+        },
+        "mtf_syms_mat": {
+          "sum": 10097,
+          "min": 1,
+          "max": 7
+        },
+        "mtf_max_runs": {
+          "sum": 10097,
+          "min": 1,
+          "max": 7
+        },
+        "bwt_reads": {
+          "sum": 15309,
+          "min": 7,
+          "max": 7
+        },
+        "dep_row_visits": {
+          "sum": 2205,
+          "min": 1,
+          "max": 7
+        },
+        "elim_steps": {
+          "sum": 12505,
+          "min": 1,
+          "max": 6
+        },
+        "self_close": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 2268,
+          "min": 0,
+          "max": 5
+        },
+        "top_wins": {
+          "sum": 2324,
+          "min": 0,
+          "max": 5
+        },
+        "equal": {
+          "sum": 7910,
+          "min": 0,
+          "max": 6
+        },
+        "zorich_batches": {
+          "sum": 11259,
+          "min": 1,
+          "max": 6
+        },
+        "words_built": {
+          "sum": 12502,
+          "min": 0,
+          "max": 6
+        },
+        "word_bytes_built": {
+          "sum": 49994,
+          "min": 0,
+          "max": 27
+        },
+        "surviving_word_bytes": {
+          "sum": 15288,
+          "min": 0,
+          "max": 7
+        },
+        "edges_wired": {
+          "sum": 2184,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 333,
+          "min": 0,
+          "max": 7
+        },
+        "word_copies": {
+          "sum": 3744,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 14976,
+          "min": 0,
+          "max": 7
+        },
+        "settle_bytes": {
+          "sum": 15309,
+          "min": 7,
+          "max": 7
+        },
+        "m_retained": {
+          "sum": 2184,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 10097,
+          "min": 1,
+          "max": 7
+        },
+        "lit_rows": {
+          "sum": 21,
+          "min": 0,
+          "max": 7
+        },
+        "non_lit_rows": {
+          "sum": 4056,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 34706,
+          "min": 0,
+          "max": 20
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 2187,
+        "huff_reads": {
+          "sum": 16252,
+          "min": 4,
+          "max": 8
+        },
+        "mtf_moves": {
+          "sum": 10094,
+          "min": 0,
+          "max": 7
+        },
+        "mtf_syms_mat": {
+          "sum": 10097,
+          "min": 1,
+          "max": 7
+        },
+        "mtf_max_runs": {
+          "sum": 10097,
+          "min": 1,
+          "max": 7
+        },
+        "bwt_reads": {
+          "sum": 15309,
+          "min": 7,
+          "max": 7
+        },
+        "dep_row_visits": {
+          "sum": 7525,
+          "min": 1,
+          "max": 7
+        },
+        "elim_steps": {
+          "sum": 11476,
+          "min": 1,
+          "max": 7
+        },
+        "self_close": {
+          "sum": 143,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 3178,
+          "min": 0,
+          "max": 5
+        },
+        "top_wins": {
+          "sum": 2877,
+          "min": 0,
+          "max": 5
+        },
+        "equal": {
+          "sum": 5278,
+          "min": 0,
+          "max": 4
+        },
+        "zorich_batches": {
+          "sum": 10167,
+          "min": 1,
+          "max": 7
+        },
+        "words_built": {
+          "sum": 9569,
+          "min": 0,
+          "max": 7
+        },
+        "word_bytes_built": {
+          "sum": 24591,
+          "min": 0,
+          "max": 27
+        },
+        "surviving_word_bytes": {
+          "sum": 6328,
+          "min": 0,
+          "max": 6
+        },
+        "edges_wired": {
+          "sum": 6524,
+          "min": 0,
+          "max": 7
+        },
+        "bytes_written_indiv": {
+          "sum": 7093,
+          "min": 0,
+          "max": 7
+        },
+        "word_copies": {
+          "sum": 3066,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_copied": {
+          "sum": 8216,
+          "min": 0,
+          "max": 7
+        },
+        "settle_bytes": {
+          "sum": 15309,
+          "min": 7,
+          "max": 7
+        },
+        "m_retained": {
+          "sum": 6524,
+          "min": 0,
+          "max": 7
+        },
+        "strips": {
+          "sum": 3573,
+          "min": 0,
+          "max": 3
+        },
+        "lit_rows": {
+          "sum": 4459,
+          "min": 0,
+          "max": 7
+        },
+        "non_lit_rows": {
+          "sum": 3066,
+          "min": 0,
+          "max": 3
+        },
+        "dead_tape_bytes": {
+          "sum": 18263,
+          "min": 0,
+          "max": 21
+        }
+      }
+    },
+    "q3_n8": {
+      "q": 3,
+      "n": 8,
+      "total_strings": 6561,
+      "enumerated": 1094,
+      "sym_reduced": true,
+      "primitive": 1080,
+      "periodic": 14,
+      "single_cycle_psi": 1080,
+      "multi_cycle_psi": 14,
+      "mibz2_ofcol_t1": {
+        "count": 1094,
+        "huff_reads": {
+          "sum": 9111,
+          "min": 4,
+          "max": 9
+        },
+        "mtf_moves": {
+          "sum": 5859,
+          "min": 0,
+          "max": 8
+        },
+        "mtf_syms_mat": {
+          "sum": 5860,
+          "min": 1,
+          "max": 8
+        },
+        "mtf_max_runs": {
+          "sum": 5860,
+          "min": 1,
+          "max": 8
+        },
+        "bwt_reads": {
+          "sum": 8752,
+          "min": 8,
+          "max": 8
+        },
+        "dep_row_visits": {
+          "sum": 1192,
+          "min": 1,
+          "max": 8
+        },
+        "elim_steps": {
+          "sum": 7374,
+          "min": 1,
+          "max": 7
+        },
+        "self_close": {
+          "sum": 14,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 807,
+          "min": 0,
+          "max": 6
+        },
+        "top_wins": {
+          "sum": 1787,
+          "min": 0,
+          "max": 6
+        },
+        "equal": {
+          "sum": 4766,
+          "min": 0,
+          "max": 7
+        },
+        "zorich_batches": {
+          "sum": 6637,
+          "min": 1,
+          "max": 7
+        },
+        "words_built": {
+          "sum": 7360,
+          "min": 0,
+          "max": 7
+        },
+        "word_bytes_built": {
+          "sum": 31477,
+          "min": 0,
+          "max": 35
+        },
+        "surviving_word_bytes": {
+          "sum": 8640,
+          "min": 0,
+          "max": 8
+        },
+        "edges_wired": {
+          "sum": 1080,
+          "min": 0,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 112,
+          "min": 0,
+          "max": 8
+        },
+        "word_copies": {
+          "sum": 1696,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 8640,
+          "min": 0,
+          "max": 8
+        },
+        "settle_bytes": {
+          "sum": 8752,
+          "min": 8,
+          "max": 8
+        },
+        "m_retained": {
+          "sum": 1080,
+          "min": 0,
+          "max": 1
+        },
+        "strips": {
+          "sum": 5860,
+          "min": 1,
+          "max": 8
+        },
+        "lit_rows": {
+          "sum": 112,
+          "min": 0,
+          "max": 8
+        },
+        "non_lit_rows": {
+          "sum": 1696,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 22837,
+          "min": 0,
+          "max": 27
+        }
+      },
+      "mibz2_open_lim1": {
+        "count": 1094,
+        "huff_reads": {
+          "sum": 9111,
+          "min": 4,
+          "max": 9
+        },
+        "mtf_moves": {
+          "sum": 5859,
+          "min": 0,
+          "max": 8
+        },
+        "mtf_syms_mat": {
+          "sum": 5860,
+          "min": 1,
+          "max": 8
+        },
+        "mtf_max_runs": {
+          "sum": 5860,
+          "min": 1,
+          "max": 8
+        },
+        "bwt_reads": {
+          "sum": 8752,
+          "min": 8,
+          "max": 8
+        },
+        "dep_row_visits": {
+          "sum": 4141,
+          "min": 1,
+          "max": 8
+        },
+        "elim_steps": {
+          "sum": 6401,
+          "min": 1,
+          "max": 8
+        },
+        "self_close": {
+          "sum": 28,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 1502,
+          "min": 0,
+          "max": 6
+        },
+        "top_wins": {
+          "sum": 2032,
+          "min": 0,
+          "max": 6
+        },
+        "equal": {
+          "sum": 2839,
+          "min": 0,
+          "max": 5
+        },
+        "zorich_batches": {
+          "sum": 5630,
+          "min": 1,
+          "max": 8
+        },
+        "words_built": {
+          "sum": 5289,
+          "min": 0,
+          "max": 8
+        },
+        "word_bytes_built": {
+          "sum": 12895,
+          "min": 0,
+          "max": 35
+        },
+        "surviving_word_bytes": {
+          "sum": 3657,
+          "min": 0,
+          "max": 7
+        },
+        "edges_wired": {
+          "sum": 3917,
+          "min": 0,
+          "max": 8
+        },
+        "bytes_written_indiv": {
+          "sum": 3797,
+          "min": 0,
+          "max": 8
+        },
+        "word_copies": {
+          "sum": 1880,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_copied": {
+          "sum": 4955,
+          "min": 0,
+          "max": 8
+        },
+        "settle_bytes": {
+          "sum": 8752,
+          "min": 8,
+          "max": 8
+        },
+        "m_retained": {
+          "sum": 3917,
+          "min": 0,
+          "max": 8
+        },
+        "strips": {
+          "sum": 1943,
+          "min": 0,
+          "max": 4
+        },
+        "lit_rows": {
+          "sum": 2261,
+          "min": 0,
+          "max": 8
+        },
+        "non_lit_rows": {
+          "sum": 1880,
+          "min": 0,
+          "max": 4
+        },
+        "dead_tape_bytes": {
+          "sum": 9238,
+          "min": 0,
+          "max": 28
+        }
+      }
+    }
+  },
+  "arbitrary_columns": {
+    "q2_n1": {
+      "q": 2,
+      "n": 1,
+      "columns": 2,
+      "pairs": 2,
+      "multi_cycle_pairs": 0,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 2,
+        "huff_reads": {
+          "sum": 4,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "lit_rows": {
+          "sum": 2,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q2_n2": {
+      "q": 2,
+      "n": 2,
+      "columns": 4,
+      "pairs": 8,
+      "multi_cycle_pairs": 6,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 8,
+        "huff_reads": {
+          "sum": 20,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 6,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 12,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 12,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 16,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 16,
+          "min": 2,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 8,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 4,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 4,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 8,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "bytes_written_indiv": {
+          "sum": 16,
+          "min": 2,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 16,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 8,
+          "min": 0,
+          "max": 2
+        },
+        "strips": {
+          "sum": 4,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 16,
+          "min": 2,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q2_n3": {
+      "q": 2,
+      "n": 3,
+      "columns": 8,
+      "pairs": 24,
+      "multi_cycle_pairs": 18,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 24,
+        "huff_reads": {
+          "sum": 87,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 33,
+          "min": 0,
+          "max": 3
+        },
+        "mtf_syms_mat": {
+          "sum": 48,
+          "min": 1,
+          "max": 3
+        },
+        "mtf_max_runs": {
+          "sum": 48,
+          "min": 1,
+          "max": 3
+        },
+        "bwt_reads": {
+          "sum": 72,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 60,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 42,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 12,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 3,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 42,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 18,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 30,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 12,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 30,
+          "min": 0,
+          "max": 3
+        },
+        "bytes_written_indiv": {
+          "sum": 60,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 12,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 72,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 30,
+          "min": 0,
+          "max": 3
+        },
+        "strips": {
+          "sum": 18,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 18,
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "q2_n4": {
+      "q": 2,
+      "n": 4,
+      "columns": 16,
+      "pairs": 64,
+      "multi_cycle_pairs": 52,
+      "rle1_error_pairs": 30,
+      "mibz2_open_lim1": {
+        "count": 64,
+        "huff_reads": {
+          "sum": 280,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 124,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 160,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 160,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 256,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 200,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 160,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 36,
+          "min": 0,
+          "max": 2
+        },
+        "bot_wins": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 76,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 152,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 84,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 160,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 56,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 96,
+          "min": 0,
+          "max": 4
+        },
+        "bytes_written_indiv": {
+          "sum": 200,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 56,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 256,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 96,
+          "min": 0,
+          "max": 4
+        },
+        "strips": {
+          "sum": 64,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 176,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 104,
+          "min": 0,
+          "max": 6
+        }
+      }
+    },
+    "q2_n5": {
+      "q": 2,
+      "n": 5,
+      "columns": 32,
+      "pairs": 160,
+      "multi_cycle_pairs": 130,
+      "rle1_error_pairs": 2,
+      "mibz2_open_lim1": {
+        "count": 160,
+        "huff_reads": {
+          "sum": 835,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 395,
+          "min": 0,
+          "max": 5
+        },
+        "mtf_syms_mat": {
+          "sum": 480,
+          "min": 1,
+          "max": 5
+        },
+        "mtf_max_runs": {
+          "sum": 480,
+          "min": 1,
+          "max": 5
+        },
+        "bwt_reads": {
+          "sum": 800,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 600,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 520,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 100,
+          "min": 0,
+          "max": 2
+        },
+        "bot_wins": {
+          "sum": 95,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 95,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 230,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 480,
+          "min": 1,
+          "max": 5
+        },
+        "words_built": {
+          "sum": 310,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 660,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 180,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 280,
+          "min": 0,
+          "max": 5
+        },
+        "bytes_written_indiv": {
+          "sum": 582,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 90,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_copied": {
+          "sum": 218,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 800,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 280,
+          "min": 0,
+          "max": 5
+        },
+        "strips": {
+          "sum": 200,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 510,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 90,
+          "min": 0,
+          "max": 3
+        },
+        "dead_tape_bytes": {
+          "sum": 480,
+          "min": 0,
+          "max": 10
+        }
+      }
+    },
+    "q2_n6": {
+      "q": 2,
+      "n": 6,
+      "columns": 64,
+      "pairs": 384,
+      "multi_cycle_pairs": 330,
+      "rle1_error_pairs": 8,
+      "mibz2_open_lim1": {
+        "count": 384,
+        "huff_reads": {
+          "sum": 2322,
+          "min": 3,
+          "max": 7
+        },
+        "mtf_moves": {
+          "sum": 1146,
+          "min": 0,
+          "max": 6
+        },
+        "mtf_syms_mat": {
+          "sum": 1344,
+          "min": 1,
+          "max": 6
+        },
+        "mtf_max_runs": {
+          "sum": 1344,
+          "min": 1,
+          "max": 6
+        },
+        "bwt_reads": {
+          "sum": 2304,
+          "min": 6,
+          "max": 6
+        },
+        "dep_row_visits": {
+          "sum": 1644,
+          "min": 1,
+          "max": 6
+        },
+        "elim_steps": {
+          "sum": 1542,
+          "min": 1,
+          "max": 6
+        },
+        "self_close": {
+          "sum": 258,
+          "min": 0,
+          "max": 2
+        },
+        "bot_wins": {
+          "sum": 324,
+          "min": 0,
+          "max": 4
+        },
+        "top_wins": {
+          "sum": 324,
+          "min": 0,
+          "max": 4
+        },
+        "equal": {
+          "sum": 636,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 1404,
+          "min": 1,
+          "max": 6
+        },
+        "words_built": {
+          "sum": 1002,
+          "min": 0,
+          "max": 6
+        },
+        "word_bytes_built": {
+          "sum": 2196,
+          "min": 0,
+          "max": 20
+        },
+        "surviving_word_bytes": {
+          "sum": 576,
+          "min": 0,
+          "max": 5
+        },
+        "edges_wired": {
+          "sum": 768,
+          "min": 0,
+          "max": 6
+        },
+        "bytes_written_indiv": {
+          "sum": 1568,
+          "min": 0,
+          "max": 6
+        },
+        "word_copies": {
+          "sum": 288,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_copied": {
+          "sum": 736,
+          "min": 0,
+          "max": 6
+        },
+        "settle_bytes": {
+          "sum": 2304,
+          "min": 6,
+          "max": 6
+        },
+        "m_retained": {
+          "sum": 768,
+          "min": 0,
+          "max": 6
+        },
+        "strips": {
+          "sum": 576,
+          "min": 0,
+          "max": 3
+        },
+        "lit_rows": {
+          "sum": 1356,
+          "min": 0,
+          "max": 6
+        },
+        "non_lit_rows": {
+          "sum": 288,
+          "min": 0,
+          "max": 3
+        },
+        "dead_tape_bytes": {
+          "sum": 1620,
+          "min": 0,
+          "max": 15
+        }
+      }
+    },
+    "q3_n1": {
+      "q": 3,
+      "n": 1,
+      "columns": 3,
+      "pairs": 3,
+      "multi_cycle_pairs": 0,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 3,
+        "huff_reads": {
+          "sum": 6,
+          "min": 2,
+          "max": 2
+        },
+        "mtf_moves": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mtf_syms_mat": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "mtf_max_runs": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bwt_reads": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "dep_row_visits": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "elim_steps": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "bytes_written_indiv": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "m_retained": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "strips": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "lit_rows": {
+          "sum": 3,
+          "min": 1,
+          "max": 1
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q3_n2": {
+      "q": 3,
+      "n": 2,
+      "columns": 9,
+      "pairs": 18,
+      "multi_cycle_pairs": 12,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 18,
+        "huff_reads": {
+          "sum": 48,
+          "min": 2,
+          "max": 3
+        },
+        "mtf_moves": {
+          "sum": 18,
+          "min": 0,
+          "max": 2
+        },
+        "mtf_syms_mat": {
+          "sum": 30,
+          "min": 1,
+          "max": 2
+        },
+        "mtf_max_runs": {
+          "sum": 30,
+          "min": 1,
+          "max": 2
+        },
+        "bwt_reads": {
+          "sum": 36,
+          "min": 2,
+          "max": 2
+        },
+        "dep_row_visits": {
+          "sum": 36,
+          "min": 2,
+          "max": 2
+        },
+        "elim_steps": {
+          "sum": 18,
+          "min": 1,
+          "max": 1
+        },
+        "self_close": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "top_wins": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "equal": {
+          "sum": 12,
+          "min": 0,
+          "max": 1
+        },
+        "zorich_batches": {
+          "sum": 18,
+          "min": 1,
+          "max": 1
+        },
+        "words_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_built": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "surviving_word_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "edges_wired": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "bytes_written_indiv": {
+          "sum": 36,
+          "min": 2,
+          "max": 2
+        },
+        "word_copies": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "word_bytes_copied": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "settle_bytes": {
+          "sum": 36,
+          "min": 2,
+          "max": 2
+        },
+        "m_retained": {
+          "sum": 24,
+          "min": 0,
+          "max": 2
+        },
+        "strips": {
+          "sum": 6,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 36,
+          "min": 2,
+          "max": 2
+        },
+        "non_lit_rows": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dead_tape_bytes": {
+          "sum": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "q3_n3": {
+      "q": 3,
+      "n": 3,
+      "columns": 27,
+      "pairs": 81,
+      "multi_cycle_pairs": 57,
+      "rle1_error_pairs": 0,
+      "mibz2_open_lim1": {
+        "count": 81,
+        "huff_reads": {
+          "sum": 306,
+          "min": 3,
+          "max": 4
+        },
+        "mtf_moves": {
+          "sum": 147,
+          "min": 0,
+          "max": 3
+        },
+        "mtf_syms_mat": {
+          "sum": 189,
+          "min": 1,
+          "max": 3
+        },
+        "mtf_max_runs": {
+          "sum": 189,
+          "min": 1,
+          "max": 3
+        },
+        "bwt_reads": {
+          "sum": 243,
+          "min": 3,
+          "max": 3
+        },
+        "dep_row_visits": {
+          "sum": 207,
+          "min": 1,
+          "max": 3
+        },
+        "elim_steps": {
+          "sum": 135,
+          "min": 1,
+          "max": 3
+        },
+        "self_close": {
+          "sum": 27,
+          "min": 0,
+          "max": 1
+        },
+        "bot_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "top_wins": {
+          "sum": 9,
+          "min": 0,
+          "max": 1
+        },
+        "equal": {
+          "sum": 90,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 135,
+          "min": 1,
+          "max": 3
+        },
+        "words_built": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_built": {
+          "sum": 90,
+          "min": 0,
+          "max": 5
+        },
+        "surviving_word_bytes": {
+          "sum": 36,
+          "min": 0,
+          "max": 2
+        },
+        "edges_wired": {
+          "sum": 144,
+          "min": 0,
+          "max": 3
+        },
+        "bytes_written_indiv": {
+          "sum": 207,
+          "min": 0,
+          "max": 3
+        },
+        "word_copies": {
+          "sum": 18,
+          "min": 0,
+          "max": 1
+        },
+        "word_bytes_copied": {
+          "sum": 36,
+          "min": 0,
+          "max": 3
+        },
+        "settle_bytes": {
+          "sum": 243,
+          "min": 3,
+          "max": 3
+        },
+        "m_retained": {
+          "sum": 144,
+          "min": 0,
+          "max": 3
+        },
+        "strips": {
+          "sum": 45,
+          "min": 0,
+          "max": 1
+        },
+        "lit_rows": {
+          "sum": 189,
+          "min": 0,
+          "max": 3
+        },
+        "non_lit_rows": {
+          "sum": 18,
+          "min": 0,
+          "max": 1
+        },
+        "dead_tape_bytes": {
+          "sum": 54,
+          "min": 0,
+          "max": 3
+        }
+      }
+    },
+    "q3_n4": {
+      "q": 3,
+      "n": 4,
+      "columns": 81,
+      "pairs": 324,
+      "multi_cycle_pairs": 252,
+      "rle1_error_pairs": 120,
+      "mibz2_open_lim1": {
+        "count": 324,
+        "huff_reads": {
+          "sum": 1516,
+          "min": 3,
+          "max": 5
+        },
+        "mtf_moves": {
+          "sum": 828,
+          "min": 0,
+          "max": 4
+        },
+        "mtf_syms_mat": {
+          "sum": 972,
+          "min": 1,
+          "max": 4
+        },
+        "mtf_max_runs": {
+          "sum": 972,
+          "min": 1,
+          "max": 4
+        },
+        "bwt_reads": {
+          "sum": 1296,
+          "min": 4,
+          "max": 4
+        },
+        "dep_row_visits": {
+          "sum": 1032,
+          "min": 1,
+          "max": 4
+        },
+        "elim_steps": {
+          "sum": 756,
+          "min": 1,
+          "max": 4
+        },
+        "self_close": {
+          "sum": 120,
+          "min": 0,
+          "max": 2
+        },
+        "bot_wins": {
+          "sum": 104,
+          "min": 0,
+          "max": 2
+        },
+        "top_wins": {
+          "sum": 104,
+          "min": 0,
+          "max": 2
+        },
+        "equal": {
+          "sum": 428,
+          "min": 0,
+          "max": 2
+        },
+        "zorich_batches": {
+          "sum": 732,
+          "min": 1,
+          "max": 4
+        },
+        "words_built": {
+          "sum": 380,
+          "min": 0,
+          "max": 4
+        },
+        "word_bytes_built": {
+          "sum": 672,
+          "min": 0,
+          "max": 9
+        },
+        "surviving_word_bytes": {
+          "sum": 232,
+          "min": 0,
+          "max": 3
+        },
+        "edges_wired": {
+          "sum": 720,
+          "min": 0,
+          "max": 4
+        },
+        "bytes_written_indiv": {
+          "sum": 1000,
+          "min": 0,
+          "max": 4
+        },
+        "word_copies": {
+          "sum": 136,
+          "min": 0,
+          "max": 2
+        },
+        "word_bytes_copied": {
+          "sum": 296,
+          "min": 0,
+          "max": 4
+        },
+        "settle_bytes": {
+          "sum": 1296,
+          "min": 4,
+          "max": 4
+        },
+        "m_retained": {
+          "sum": 720,
+          "min": 0,
+          "max": 4
+        },
+        "strips": {
+          "sum": 252,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 896,
+          "min": 0,
+          "max": 4
+        },
+        "non_lit_rows": {
+          "sum": 136,
+          "min": 0,
+          "max": 2
+        },
+        "dead_tape_bytes": {
+          "sum": 440,
+          "min": 0,
+          "max": 6
+        }
+      }
+    },
+    "q3_n5": {
+      "q": 3,
+      "n": 5,
+      "columns": 243,
+      "pairs": 1215,
+      "multi_cycle_pairs": 975,
+      "rle1_error_pairs": 6,
+      "mibz2_open_lim1": {
+        "count": 1215,
+        "huff_reads": {
+          "sum": 6820,
+          "min": 3,
+          "max": 6
+        },
+        "mtf_moves": {
+          "sum": 3965,
+          "min": 0,
+          "max": 5
+        },
+        "mtf_syms_mat": {
+          "sum": 4455,
+          "min": 1,
+          "max": 5
+        },
+        "mtf_max_runs": {
+          "sum": 4455,
+          "min": 1,
+          "max": 5
+        },
+        "bwt_reads": {
+          "sum": 6075,
+          "min": 5,
+          "max": 5
+        },
+        "dep_row_visits": {
+          "sum": 4575,
+          "min": 1,
+          "max": 5
+        },
+        "elim_steps": {
+          "sum": 3675,
+          "min": 1,
+          "max": 5
+        },
+        "self_close": {
+          "sum": 480,
+          "min": 0,
+          "max": 2
+        },
+        "bot_wins": {
+          "sum": 655,
+          "min": 0,
+          "max": 3
+        },
+        "top_wins": {
+          "sum": 655,
+          "min": 0,
+          "max": 3
+        },
+        "equal": {
+          "sum": 1885,
+          "min": 0,
+          "max": 3
+        },
+        "zorich_batches": {
+          "sum": 3515,
+          "min": 1,
+          "max": 5
+        },
+        "words_built": {
+          "sum": 2105,
+          "min": 0,
+          "max": 5
+        },
+        "word_bytes_built": {
+          "sum": 4070,
+          "min": 0,
+          "max": 14
+        },
+        "surviving_word_bytes": {
+          "sum": 1200,
+          "min": 0,
+          "max": 4
+        },
+        "edges_wired": {
+          "sum": 3240,
+          "min": 0,
+          "max": 5
+        },
+        "bytes_written_indiv": {
+          "sum": 4301,
+          "min": 0,
+          "max": 5
+        },
+        "word_copies": {
+          "sum": 780,
+          "min": 0,
+          "max": 3
+        },
+        "word_bytes_copied": {
+          "sum": 1774,
+          "min": 0,
+          "max": 5
+        },
+        "settle_bytes": {
+          "sum": 6075,
+          "min": 5,
+          "max": 5
+        },
+        "m_retained": {
+          "sum": 3240,
+          "min": 0,
+          "max": 5
+        },
+        "strips": {
+          "sum": 1215,
+          "min": 0,
+          "max": 2
+        },
+        "lit_rows": {
+          "sum": 3795,
+          "min": 0,
+          "max": 5
+        },
+        "non_lit_rows": {
+          "sum": 780,
+          "min": 0,
+          "max": 3
+        },
+        "dead_tape_bytes": {
+          "sum": 2870,
+          "min": 0,
+          "max": 10
+        }
+      }
+    }
+  },
+  "lean_cost_check": {
+    "status": "OK",
+    "checked": 6,
+    "mismatches": []
+  }
+}

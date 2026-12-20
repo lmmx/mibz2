@@ -1,0 +1,55 @@
+[
+  {
+    "bound_id": "LB-C2.1-PRE",
+    "source_claim": "C2.1",
+    "quantifier": "all valid BWT blocks with known (active, orig_ptr), pre-RLE1 output, arbitrary single-symbol replacement",
+    "universe_checked": "q=2 n=1..7, q=3 n=1..5 (0 skippable symbols found)",
+    "statement": "No single non-EOB MTF/RLE2 symbol position can be replaced by every other valid symbol while preserving pre-RLE1 output across all valid BWTs of length n.",
+    "note_for_decoder_floor": "Complements decoder-floor's `everyBit` (all 18 bits sensitive on unary block) and separates pre-RLE1 from post-RLE1/fixed-alphabet wildcards."
+  },
+  {
+    "bound_id": "LB-C1.1-ARB",
+    "source_claim": "C1.1",
+    "quantifier": "all arbitrary columns L in {0,1}^n with fixed hist=(c0, n-c0) and orig_ptr=0, worst-case adaptive probes to L[i]",
+    "universe_checked": "q=2, n=3..6 (exhaustive exact decision-tree DP)",
+    "statement": "Worst-case adaptive probe count equals n - 1 for balanced histograms (even knowing the exact letter histogram!).",
+    "tight_witness": "Balanced binary columns hist=(floor(n/2), ceil(n/2)) force n-1 probes."
+  },
+  {
+    "bound_id": "LB-C2.2-NONCOMM",
+    "source_claim": "C2.2",
+    "quantifier": "arbitrary MTF state perm of size q >= 3",
+    "universe_checked": "Z3 exact proof over q=8 distinct elements",
+    "statement": "MTF moves tau_1 and tau_2 do not commute (tau_1 * tau_2 != tau_2 * tau_1), so any state-tracking evaluator must preserve symbol order across every boundary with s >= 3.",
+    "note_for_decoder_floor": "Matches Observability/FrontRigidity.lean (mtf_state_isCoarsest) and BigLeaps.lean (mtfPrefixNonComm)."
+  },
+  {
+    "bound_id": "LB-C2.3-ZEROGAP",
+    "source_claim": "C2.3",
+    "quantifier": "Open auxiliary WordIET elimination trace from GapProfile",
+    "universe_checked": "q=2, n=8 (sharpness witness L1=(0,0,1,0,1,1,0,0) vs L2=(0,0,1,1,0,0,1,0))",
+    "statement": "Zero-length gap positions cannot be dropped from GapProfile without causing elimination-trace collisions."
+  },
+  {
+    "bound_id": "LB-C1.2-CYCLE-COVER",
+    "source_claim": "C1.2",
+    "quantifier": "any single-cycle BWT block with max emitted word length <= W",
+    "universe_checked": "q=2 n=3..8, q=3 n=3..6 (Z3 exact minimum hitting set)",
+    "statement": "Every retained set A with max step length <= W obeys |A| >= ceil(n / W) (tight on periodic/uniform-gap blocks).",
+    "note_for_decoder_floor": "Direct lower bound on `dep_row_visits` for any word-table decoder capped at word length W."
+  },
+  {
+    "bound_id": "LB-C4.2-CLEAN-RLE1",
+    "source_claim": "C4.2",
+    "quantifier": "all pre-RLE1 strings of length n",
+    "universe_checked": "q=2 n=1..8, q=3 n=1..7 (0 mismatches)",
+    "statement": "RLE1 is identity iff no run of length >= 4 exists; once any run has length 4, the 5th byte is mandatory (RunUnfinished sharpness collision at n=5)."
+  },
+  {
+    "bound_id": "LB-C3.1-COST-MONOTONE",
+    "source_claim": "C3.1",
+    "quantifier": "all valid WordIET states eliminating width n -> m",
+    "universe_checked": "q=2 n=3..8, q=3 n=3..5 (exhaustive bilateral L/R DP)",
+    "statement": "Every unit elimination step removes at least 1 row and at most min(w_x, w_y) rows; selfClose + equal = top.len - top'.len (matching LeanBwt/Cost.lean). Open question for decoder-floor: tight lower bound on `elim_steps` as a function of (n, m, r)."
+  }
+]

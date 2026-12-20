@@ -1,0 +1,5 @@
+VERIFIED_OK blocks=233 open_n=209697662 tot_toks=20518046 lits=15040750 copies=5477296 m=26567581 w6_pairs=8778688
+W5_LZ32K_DECODE_X1:  129.146 ms (6.294 ns/token, 0.616 ns/out_byte, 516.58 ms x4)
+W5_LZ32K_ENCODE_X1:  716.859 ms (3.419 ns/out_byte, 2867.43 ms x4) [text-hash proxy lower bound]
+MEMCPY_REF_X1:       26.218 ms (0.125 ns/out_byte, 104.87 ms x4)
+W6_2STEP_PASS_X1:    131.181 ms (4.938 ns/row, 14.943 ns/pair, 524.72 ms x4)

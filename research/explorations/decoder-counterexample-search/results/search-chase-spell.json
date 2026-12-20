@@ -1,0 +1,339 @@
+[
+  {
+    "claim_id": "C1.1",
+    "title": "With known letter histogram and orig_ptr, decoding requires n (or n-1) reads of L[i]",
+    "verdict": "REFUTED_SAT",
+    "rows": [
+      {
+        "mode": "valid_bwt_known_hist",
+        "q": 2,
+        "n": 3,
+        "max_worst_probes": 0,
+        "avg_probes": 0.0,
+        "cases": 0
+      },
+      {
+        "mode": "valid_bwt_known_hist",
+        "q": 2,
+        "n": 4,
+        "max_worst_probes": 1,
+        "avg_probes": 1.0,
+        "cases": 4
+      },
+      {
+        "mode": "valid_bwt_known_hist",
+        "q": 2,
+        "n": 5,
+        "max_worst_probes": 1,
+        "avg_probes": 1.0,
+        "cases": 20
+      },
+      {
+        "mode": "valid_bwt_known_hist",
+        "q": 2,
+        "n": 6,
+        "max_worst_probes": 2,
+        "avg_probes": 1.56,
+        "cases": 50
+      },
+      {
+        "mode": "valid_bwt_known_hist",
+        "q": 2,
+        "n": 7,
+        "max_worst_probes": 3,
+        "avg_probes": 2.125,
+        "cases": 112
+      },
+      {
+        "mode": "arb_L_known_hist_op0",
+        "q": 2,
+        "n": 3,
+        "max_worst_probes": 2,
+        "avg_probes": 1.333,
+        "cases": 6
+      },
+      {
+        "mode": "arb_L_known_hist_op0",
+        "q": 2,
+        "n": 4,
+        "max_worst_probes": 3,
+        "avg_probes": 1.714,
+        "cases": 14
+      },
+      {
+        "mode": "arb_L_known_hist_op0",
+        "q": 2,
+        "n": 5,
+        "max_worst_probes": 4,
+        "avg_probes": 2.067,
+        "cases": 30
+      },
+      {
+        "mode": "arb_L_known_hist_op0",
+        "q": 2,
+        "n": 6,
+        "max_worst_probes": 5,
+        "avg_probes": 2.468,
+        "cases": 62
+      }
+    ],
+    "strictly_below_n_minus_1_found": true,
+    "best_valid_bwt_witness": {
+      "n": 6,
+      "hist": [
+        4,
+        2
+      ],
+      "orig_ptr": 1,
+      "num_candidates": 2,
+      "min_worst_probes": 1,
+      "min_avg_probes": 1.0,
+      "saved_worst": 5
+    },
+    "best_arb_witness": {
+      "n": 6,
+      "hist": [
+        5,
+        1
+      ],
+      "orig_ptr": 0,
+      "num_candidates": 6,
+      "min_worst_probes": 1,
+      "saved_worst": 5
+    },
+    "input_family": "(1) Forced-histogram suffix elimination: once all occurrences of q-1 letters are seen, all remaining unqueried slots are forced to the last letter (0 probes!). (2) On valid BWTs with small minority count c (e.g., hist=(1, n-1) or (2, n-2)), single-cycle BWT validity eliminates incompatible placements \u2014 min_worst_probes can drop BELOW n-1 (see best_valid_bwt_witness)!"
+  },
+  {
+    "claim_id": "C1.2",
+    "title": "Open's thin-row retained set achieves minimum dep_row_visits (= m) for its own max word length",
+    "verdict": "REFUTED_SAT",
+    "checked_single_cycle_blocks": 1098,
+    "blocks_strictly_smaller_A": 566,
+    "total_open_m": 3390,
+    "total_opt_A": 2724,
+    "frac_rows_saved": 0.1965,
+    "best_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "L": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "orig_ptr": 0,
+      "open_m": 4,
+      "opt_A_size": 2,
+      "word_cap": 4,
+      "opt_A": [
+        4,
+        5
+      ],
+      "rows_saved": 2
+    },
+    "input_family": "Any single-cycle block with adjacent retained thin rows (e.g., thin-in-thin chains or 2-step literal-in/out independent sets). Under the exact same max word-length cap, choosing evenly-spaced cycle vertices yields |A| = ceil(n / max_w) << m! In particular, Open's thin-row criterion keeps consecutive length-1 literals that are redundant under word-length cap max_w >= 2."
+  },
+  {
+    "claim_id": "C1.3",
+    "title": "Every decoder must perform >= m (Open readoutTourLength) dependent row visits, even with copy_prev",
+    "verdict": "REFUTED_SAT",
+    "checked_valid_bwt": 3784,
+    "checked_arb_pairs": 640,
+    "periodic_beats_open_valid": 92,
+    "periodic_beats_open_arb": 384,
+    "lz_copy_prev_beats_open_prim": 254,
+    "best_periodic_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "L": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "orig_ptr": 0,
+      "period": 1,
+      "open_dep_visits": 8,
+      "open_m": 0,
+      "visits_saved": 7
+    },
+    "best_primitive_lz_witness": {
+      "q": 2,
+      "n": 7,
+      "text": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "L": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "orig_ptr": 3,
+      "open_m": 0,
+      "open_dep_visits": 7,
+      "copy_prev_visits": 3,
+      "shortcuts": [
+        {
+          "pos": 2,
+          "dist": 2,
+          "len": 5
+        }
+      ],
+      "visits_saved": 4
+    },
+    "input_family": "(1) Periodic / short-orbit folding (ALL inputs, valid or arbitrary!): if psi^p(orig_ptr) == orig_ptr with p < n, visit only p rows and finish with copy_prev(p, n - p). Sound for arbitrary malformed L! (2) Parallel-run / band-jump folding (single-cycle blocks): when two distinct orbits stay inside identical L-runs for k steps, replace k hops with 1 copy_prev(dist, k) (cf. LazyTunnel/ZeroRV)."
+  },
+  {
+    "claim_id": "C4.1",
+    "title": "Every decoder must emit at least Open's literal-row count individual 1-byte writes",
+    "verdict": "REFUTED_SAT",
+    "checked_blocks": 3784,
+    "blocks_fewer_emit_byte": 793,
+    "blocks_fewer_total_emit_ops": 737,
+    "total_open_bytes_indiv": 11727,
+    "total_lz_bytes_indiv": 16255,
+    "frac_emit_bytes_saved": -0.3861,
+    "total_open_emit_ops": 16655,
+    "total_lz_emit_ops": 19944,
+    "frac_emit_ops_saved": -0.1975,
+    "best_witness": {
+      "q": 2,
+      "n": 8,
+      "text": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "L": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "orig_ptr": 0,
+      "open_bytes_indiv": 8,
+      "open_total_emit_ops": 8,
+      "lz_bytes_indiv": 1,
+      "lz_total_emit_ops": 2,
+      "emit_bytes_saved": 7,
+      "lz_trace": [
+        [
+          "emit",
+          0
+        ],
+        [
+          "copy_prev",
+          1,
+          7
+        ]
+      ]
+    },
+    "input_family": "Any block with repeated factors (cross-band LZ77 copies), periodic stretches (overlapping copy_prev(p, len)), or adjacent literal runs (literal-streak merging). On Wikidata Open blocks, literal rows are 81.58% of m."
+  },
+  {
+    "claim_id": "C4.2",
+    "title": "Every decoder must run RLE1 scanning on all n bytes and 1 CRC32 update per output byte",
+    "verdict": "REFUTED_SAT",
+    "checked_valid_bwt_blocks": 3789,
+    "clean_blocks_max_run_lt_4": 3307,
+    "rle1_blocks_max_run_ge_4": 482,
+    "clean_identity_mismatches": 0,
+    "rle1_quartets_total": 482,
+    "rle1_collision_n10": {
+      "a": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "b": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "out_len": 9,
+      "crc": "0x75289067"
+    },
+    "rle1_collision_n5_unfinished": {
+      "a": [
+        0,
+        1,
+        1,
+        1,
+        1
+      ],
+      "b": [
+        0,
+        2,
+        2,
+        2,
+        2
+      ],
+      "status": "RunUnfinished",
+      "partial_out": [
+        0
+      ]
+    },
+    "input_family": "(1) Clean-word RLE1 bypass: any word/tile with max internal run < 4 and boundary run sum < 4 satisfies unrle(w) = w (0 RLE1 edits; already exploited by L1-tiled spell_settle on 86.19% of Wikidata tiles). (2) Periodic CRC32 exponentiation (GF(2) affine doubling): for u^k, CRC(u^k) takes O(log k) affine matrix squarings instead of k*|u| byte updates. (3) Sharpness: RLE1 collisions prevent merging arbitrary pre-RLE1 checks without tracking boundary run tags."
+  }
+]

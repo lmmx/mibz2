@@ -1,0 +1,6 @@
+W5 LZ32k decode raw VM (516.6 ms x4, parse=0)              | wall=144.09 ms (+30.95% vs par_fused) | cpuΔ=+340.52
+W5 LZ32k decode 2x i9-scale (258.3 ms x4, parse=0)         | wall=118.26 ms ( +7.47% vs par_fused) | cpuΔ= +82.23
+W5 LZ32k decode 4.43x memcpy-scale (116.5 ms x4, parse=0)  | wall=105.07 ms ( -4.52% vs par_fused) | cpuΔ= -59.50
+W5 LZ32k decode+hash-proxy 4.43x (763.5 ms x4)             | wall=168.79 ms (+53.39% vs par_fused) | cpuΔ=+587.48
+W6 2-step pass raw VM (524.7 ms x4)                        | wall=156.04 ms (+41.80% vs par_fused) | cpuΔ=+460.01
+W6 2-step pass 4.43x memcpy-scale (118.4 ms x4)            | wall=115.41 ms ( +4.88% vs par_fused) | cpuΔ= +53.69

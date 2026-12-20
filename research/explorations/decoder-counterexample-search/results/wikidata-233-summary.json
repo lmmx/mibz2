@@ -1,0 +1,79 @@
+{
+  "blocks_open": 233,
+  "blocks_non_open": 198,
+  "non_open_n": 8895,
+  "non_open_multi_cyc": 0,
+  "baseline": {
+    "open_n": 209697662,
+    "m": 26567581,
+    "steps": 2668970,
+    "self_close": 0,
+    "bot_wins": 632144,
+    "top_wins": 1049954,
+    "equal": 986872,
+    "strips": 755021,
+    "max_runs": 15141602,
+    "w127_splits": 1179332,
+    "mtf_runs": 16320934,
+    "tape_puts": 2221584,
+    "tape_put_bytes": 35940635,
+    "surv_word_bytes": 11244463,
+    "dead_tape_bytes": 24696172,
+    "out_bytes": 209691304,
+    "rle1_runs": 12026,
+    "open_multi_cyc": 0
+  },
+  "w1_reversed_elim": {
+    "rev_steps": 2884433,
+    "rev_puts": 2437047,
+    "rev_put_bytes": 40010623,
+    "rev_surv_word_bytes": 11244463
+  },
+  "w2_divmod": {
+    "dm_steps": 2668965,
+    "dm_q_ge2_steps": 1220644,
+    "dm_unit_steps_saved": 5,
+    "dm_puts_saved": 5,
+    "dm_put_bytes_saved": 12,
+    "dm_max_q": 28121
+  },
+  "w3_mtf_s2": {
+    "mtf_lits": 15141602,
+    "s2_count": 2200777,
+    "s2_disjoint_pairs": 354314,
+    "s2_moves_cancelled": 708628,
+    "le2_run_lits": 9984439,
+    "le2_max_seg": 1461,
+    "near16_pairs": 8147612
+  },
+  "w5_tour_and_lz32k": {
+    "lit_rows": 21672913,
+    "inl_rows": 3186535,
+    "long_rows": 1708133,
+    "long_bytes_spelled": 170461048,
+    "lit_to_lit_transitions": 19213525,
+    "lz32k_literals": 15040731,
+    "lz32k_copies": 5488957,
+    "lz32k_copy_bytes": 194656931
+  },
+  "w6_cycle_cover": {
+    "two_step_indep_lit": 8778688,
+    "sum_ceil_n_over_maxw": 322071,
+    "max_word_len_seen": 8693
+  },
+  "w7_word_reuse": {
+    "distinct_nonlit_words": 126569,
+    "distinct_nonlit_bytes": 7117107,
+    "long_distinct_words": 63367,
+    "long_unique_bytes": 6728593
+  },
+  "w8_clean_rle1": {
+    "clean_surv_words": 368339,
+    "total_surv_words": 368716,
+    "clean_tiles_8k": 22090,
+    "total_tiles_8k": 25630
+  },
+  "w9_forced_suffix": {
+    "forced_suffix_rows": 7974
+  }
+}
