@@ -1,0 +1,14 @@
+id = "explore--backward-observability-2026-12-20"
+holder = "antigravity"
+instance = "4dc9190a56ec8f64"
+session = "0921a1bc1379"
+claimed_at = "2026-12-20T16:02:21+00:00"
+expires = "2026-12-21T00:02:21+00:00"
+owned_paths = ["research/explorations/backward-observability-2026-12-20/"]
+mechanisms = ["backward-observability-quotients"]
+programmes = ["explore"]
+question = "Work backwards across all 8 decoder stage boundaries (B1-B8) to discover and prove the coarsest observability quotients in Lean, push them upstream, and price whether any removes a pass or intermediate."
+draws_on = ["research/synthesis/cut-cocycle-decoder/@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe", "research/synthesis/in-block-cut-glue-species/@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe", "docs/journal/2026-12-20-mathematical-sourcing.md@0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"]
+checkpoint = "research/backward-observability-2026-12-20"
+base = "0d7c670ecc10a750bbc5dc58b1eb51f91f79cbbe"
+released = false
