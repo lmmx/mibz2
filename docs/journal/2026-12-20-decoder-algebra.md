@@ -425,3 +425,13 @@ CRCs. Scratch now 3,042,944 B per worker versus 9,266,520 B. Clock
 summary construction on completion and the entire ordered join once
 per block. Initial results remain pinned to b7130bdb9, which used
 one Vec per segment. The shared code now supports both layouts.
+
+### 16. F3 scoring lock
+
+Source 8cea99c87789c62a2a9ba85a49e9ad39d057bde5 vs
+b607368cb83d9449b9428da01ed86b6e6b2c4481, binary SHA256 in
+profile.json. F3 1.30× or 106.331 ms at the F2 span, gate unchanged.
+Eleven wide pairs, --profile, logical core 2. Report the full charged
+median of paired ratios and the hypothetical ratio with the measured
+join interval removed. The latter is diagnostic, never an extraction.
+This ends the scored local kernel budget.
