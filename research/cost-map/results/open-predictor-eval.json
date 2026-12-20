@@ -1,0 +1,664 @@
+{
+  "vm_to_i9_scale": 0.62,
+  "predictors": {
+    "sym_open_and_takes_runs": {
+      "tp": 233,
+      "fp": 158,
+      "fn": 0,
+      "tn": 61,
+      "recall": 1.0,
+      "precision": 0.595908,
+      "f1": 0.746795,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 233,
+          "fp": 150,
+          "fn": 0,
+          "tn": 48,
+          "vm_ns_per_block": 168.45,
+          "i9_est_ns_per_block": 104.44,
+          "i9_est_total_ms_x1": 0.04501
+        },
+        "text": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 7,
+          "vm_ns_per_block": 227.27,
+          "i9_est_ns_per_block": 140.91,
+          "i9_est_total_ms_x1": 0.00113
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 290.74,
+          "i9_est_ns_per_block": 180.26,
+          "i9_est_total_ms_x1": 0.00018
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 6,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 52.4,
+          "i9_est_ns_per_block": 32.49,
+          "i9_est_total_ms_x1": 0.00019
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 978.07,
+          "i9_est_ns_per_block": 606.4,
+          "i9_est_total_ms_x1": 0.00182
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1035.25,
+          "i9_est_ns_per_block": 641.86,
+          "i9_est_total_ms_x1": 0.00193
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 0.18,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.018,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0224,
+      "wikidata_x1_fn_forgone_us": 0.0,
+      "wikidata_x1_net_cost_us": 67.38
+    },
+    "sym_open_hmin_4096": {
+      "tp": 233,
+      "fp": 2,
+      "fn": 0,
+      "tn": 217,
+      "recall": 1.0,
+      "precision": 0.991489,
+      "f1": 0.995726,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 233,
+          "fp": 0,
+          "fn": 0,
+          "tn": 198,
+          "vm_ns_per_block": 169.93,
+          "i9_est_ns_per_block": 105.36,
+          "i9_est_total_ms_x1": 0.04541
+        },
+        "text": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 7,
+          "vm_ns_per_block": 228.64,
+          "i9_est_ns_per_block": 141.76,
+          "i9_est_total_ms_x1": 0.00113
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 291.18,
+          "i9_est_ns_per_block": 180.53,
+          "i9_est_total_ms_x1": 0.00018
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 52.85,
+          "i9_est_ns_per_block": 32.77,
+          "i9_est_total_ms_x1": 0.0002
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 967.97,
+          "i9_est_ns_per_block": 600.14,
+          "i9_est_total_ms_x1": 0.0018
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1065.39,
+          "i9_est_ns_per_block": 660.54,
+          "i9_est_total_ms_x1": 0.00198
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 0.1816,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.0182,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 0.0,
+      "wikidata_x1_net_cost_us": 45.41
+    },
+    "sym_open_hmin_16384": {
+      "tp": 233,
+      "fp": 1,
+      "fn": 0,
+      "tn": 218,
+      "recall": 1.0,
+      "precision": 0.995726,
+      "f1": 0.997859,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 233,
+          "fp": 0,
+          "fn": 0,
+          "tn": 198,
+          "vm_ns_per_block": 165.69,
+          "i9_est_ns_per_block": 102.73,
+          "i9_est_total_ms_x1": 0.04428
+        },
+        "text": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 7,
+          "vm_ns_per_block": 227.88,
+          "i9_est_ns_per_block": 141.29,
+          "i9_est_total_ms_x1": 0.00113
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "vm_ns_per_block": 381.08,
+          "i9_est_ns_per_block": 236.27,
+          "i9_est_total_ms_x1": 0.00024
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 52.87,
+          "i9_est_ns_per_block": 32.78,
+          "i9_est_total_ms_x1": 0.0002
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 950.97,
+          "i9_est_ns_per_block": 589.6,
+          "i9_est_total_ms_x1": 0.00177
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1034.1,
+          "i9_est_ns_per_block": 641.14,
+          "i9_est_total_ms_x1": 0.00192
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 0.1771,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.0177,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 0.0,
+      "wikidata_x1_net_cost_us": 44.28
+    },
+    "takes_runs_and_rle2_w16_64": {
+      "tp": 214,
+      "fp": 1,
+      "fn": 19,
+      "tn": 218,
+      "recall": 0.918455,
+      "precision": 0.995349,
+      "f1": 0.955357,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 214,
+          "fp": 0,
+          "fn": 19,
+          "tn": 198,
+          "vm_ns_per_block": 4264.92,
+          "i9_est_ns_per_block": 2644.25,
+          "i9_est_total_ms_x1": 1.13967
+        },
+        "text": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 7,
+          "vm_ns_per_block": 7172.35,
+          "i9_est_ns_per_block": 4446.86,
+          "i9_est_total_ms_x1": 0.03557
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "vm_ns_per_block": 2742.95,
+          "i9_est_ns_per_block": 1700.63,
+          "i9_est_total_ms_x1": 0.0017
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 368.3,
+          "i9_est_ns_per_block": 228.35,
+          "i9_est_total_ms_x1": 0.00137
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 981.89,
+          "i9_est_ns_per_block": 608.77,
+          "i9_est_total_ms_x1": 0.00183
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1030.98,
+          "i9_est_ns_per_block": 639.21,
+          "i9_est_total_ms_x1": 0.00192
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 4.5587,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.4559,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 387.34,
+      "wikidata_x1_net_cost_us": 1527.01
+    },
+    "takes_runs_and_rle2_w32_64": {
+      "tp": 222,
+      "fp": 1,
+      "fn": 11,
+      "tn": 218,
+      "recall": 0.95279,
+      "precision": 0.995516,
+      "f1": 0.973684,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 222,
+          "fp": 0,
+          "fn": 11,
+          "tn": 198,
+          "vm_ns_per_block": 7865.15,
+          "i9_est_ns_per_block": 4876.39,
+          "i9_est_total_ms_x1": 2.10173
+        },
+        "text": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "vm_ns_per_block": 15523.15,
+          "i9_est_ns_per_block": 9624.35,
+          "i9_est_total_ms_x1": 0.07699
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 5357.77,
+          "i9_est_ns_per_block": 3321.82,
+          "i9_est_total_ms_x1": 0.00332
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 357.58,
+          "i9_est_ns_per_block": 221.7,
+          "i9_est_total_ms_x1": 0.00133
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 962.15,
+          "i9_est_ns_per_block": 596.53,
+          "i9_est_total_ms_x1": 0.00179
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1058.71,
+          "i9_est_ns_per_block": 656.4,
+          "i9_est_total_ms_x1": 0.00197
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 8.4069,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.8407,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 224.25,
+      "wikidata_x1_net_cost_us": 2325.98
+    },
+    "takes_runs_and_rle2_w64_64": {
+      "tp": 221,
+      "fp": 0,
+      "fn": 12,
+      "tn": 219,
+      "recall": 0.948498,
+      "precision": 1.0,
+      "f1": 0.973568,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 221,
+          "fp": 0,
+          "fn": 12,
+          "tn": 198,
+          "vm_ns_per_block": 17580.55,
+          "i9_est_ns_per_block": 10899.94,
+          "i9_est_total_ms_x1": 4.69787
+        },
+        "text": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "vm_ns_per_block": 31908.5,
+          "i9_est_ns_per_block": 19783.27,
+          "i9_est_total_ms_x1": 0.15827
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "vm_ns_per_block": 13806.99,
+          "i9_est_ns_per_block": 8560.33,
+          "i9_est_total_ms_x1": 0.00856
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 366.97,
+          "i9_est_ns_per_block": 227.52,
+          "i9_est_total_ms_x1": 0.00137
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 957.69,
+          "i9_est_ns_per_block": 593.77,
+          "i9_est_total_ms_x1": 0.00178
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1066.23,
+          "i9_est_ns_per_block": 661.06,
+          "i9_est_total_ms_x1": 0.00198
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 18.7915,
+      "wikidata_x4_wall_ms_10t_i9_est": 1.8791,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 244.64,
+      "wikidata_x1_net_cost_us": 4942.51
+    },
+    "takes_runs_and_rle2_hybrid_32_64": {
+      "tp": 222,
+      "fp": 1,
+      "fn": 11,
+      "tn": 218,
+      "recall": 0.95279,
+      "precision": 0.995516,
+      "f1": 0.973684,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 222,
+          "fp": 0,
+          "fn": 11,
+          "tn": 198,
+          "vm_ns_per_block": 8169.88,
+          "i9_est_ns_per_block": 5065.33,
+          "i9_est_total_ms_x1": 2.18316
+        },
+        "text": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "vm_ns_per_block": 15810.09,
+          "i9_est_ns_per_block": 9802.26,
+          "i9_est_total_ms_x1": 0.07842
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 5298.86,
+          "i9_est_ns_per_block": 3285.29,
+          "i9_est_total_ms_x1": 0.00329
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 391.16,
+          "i9_est_ns_per_block": 242.52,
+          "i9_est_total_ms_x1": 0.00146
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 973.38,
+          "i9_est_ns_per_block": 603.5,
+          "i9_est_total_ms_x1": 0.00181
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 1091.59,
+          "i9_est_ns_per_block": 676.79,
+          "i9_est_total_ms_x1": 0.00203
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 8.7326,
+      "wikidata_x4_wall_ms_10t_i9_est": 0.8733,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 224.25,
+      "wikidata_x1_net_cost_us": 2407.41
+    },
+    "rle2_exact": {
+      "tp": 233,
+      "fp": 0,
+      "fn": 0,
+      "tn": 219,
+      "recall": 1.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 233,
+          "fp": 0,
+          "fn": 0,
+          "tn": 198,
+          "vm_ns_per_block": 296221.93,
+          "i9_est_ns_per_block": 183657.6,
+          "i9_est_total_ms_x1": 79.15642
+        },
+        "text": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "vm_ns_per_block": 2339620.17,
+          "i9_est_ns_per_block": 1450564.51,
+          "i9_est_total_ms_x1": 11.60452
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "vm_ns_per_block": 72896.84,
+          "i9_est_ns_per_block": 45196.04,
+          "i9_est_total_ms_x1": 0.0452
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 337.05,
+          "i9_est_ns_per_block": 208.97,
+          "i9_est_total_ms_x1": 0.00125
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 850559.84,
+          "i9_est_ns_per_block": 527347.1,
+          "i9_est_total_ms_x1": 1.58204
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 749928.41,
+          "i9_est_ns_per_block": 464955.61,
+          "i9_est_total_ms_x1": 1.39487
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 316.6257,
+      "wikidata_x4_wall_ms_10t_i9_est": 31.6626,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 0.0,
+      "wikidata_x1_net_cost_us": 79156.42
+    },
+    "rle2_exact_r_only": {
+      "tp": 233,
+      "fp": 5,
+      "fn": 0,
+      "tn": 214,
+      "recall": 1.0,
+      "precision": 0.978992,
+      "f1": 0.989384,
+      "per_corpus": {
+        "wikidata": {
+          "tp": 233,
+          "fp": 0,
+          "fn": 0,
+          "tn": 198,
+          "vm_ns_per_block": 296667.89,
+          "i9_est_ns_per_block": 183934.09,
+          "i9_est_total_ms_x1": 79.27559
+        },
+        "text": {
+          "tp": 0,
+          "fp": 4,
+          "fn": 0,
+          "tn": 4,
+          "vm_ns_per_block": 2316874.14,
+          "i9_est_ns_per_block": 1436461.97,
+          "i9_est_total_ms_x1": 11.4917
+        },
+        "runs": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "vm_ns_per_block": 72604.13,
+          "i9_est_ns_per_block": 45014.56,
+          "i9_est_total_ms_x1": 0.04501
+        },
+        "pattern": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 6,
+          "vm_ns_per_block": 311.42,
+          "i9_est_ns_per_block": 193.08,
+          "i9_est_total_ms_x1": 0.00116
+        },
+        "records": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 828248.33,
+          "i9_est_ns_per_block": 513513.96,
+          "i9_est_total_ms_x1": 1.54054
+        },
+        "random": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 3,
+          "vm_ns_per_block": 738430.81,
+          "i9_est_ns_per_block": 457827.1,
+          "i9_est_total_ms_x1": 1.37348
+        }
+      },
+      "wikidata_x4_cpu_ms_i9_est": 317.1024,
+      "wikidata_x4_wall_ms_10t_i9_est": 31.7102,
+      "wikidata_x1_fp_waste_cpu_ms": 0.0,
+      "wikidata_x1_fn_forgone_us": 0.0,
+      "wikidata_x1_net_cost_us": 79275.59
+    }
+  },
+  "perfect_zero_error_predictors": [
+    "rle2_exact"
+  ],
+  "accuracy_optimal": {
+    "predictor": "rle2_exact",
+    "wikidata_x4_cpu_ms_i9_est": 316.6257,
+    "wikidata_x4_wall_ms_10t_i9_est": 31.6626,
+    "verdict": "TOO_EXPENSIVE_BEFORE_MTF",
+    "reason": "100% accuracy (TP=233, FP=0, FN=0, TN=219) across all 6 corpora, but costs ~316.6 ms x4 CPU (~31.7 ms wall at 10T), far exceeding the ~0.19 ms waste it avoids."
+  },
+  "cost_optimal_pre_mtf": {
+    "predictor": "sym_open_hmin_16384",
+    "wikidata_x1_net_cost_us": 44.28,
+    "fp": 1,
+    "fn": 0,
+    "caveat": "runs#0 has huff_syms=15785 (only 3.8% below the 16384 threshold), and text#7 is still FP; sym_open_hmin_4096 (45.41 us, 0 WD/pattern FP, 1 runs FP, 1 text FP) is the generalizable tiny-block floor. No cheap pre-MTF property cleanly separates arbitrary runs-like blocks from Wikidata Open blocks at 0% FN."
+  },
+  "post_cap_comparison": {
+    "architecture": "post_cap_open_admission",
+    "mechanism": "Run retained-ranks after OpenCells::cap on the merged worker stack (OutQ16 + Pass), without split-flatq. Reuses the exact deterministic Open admission decision already paid for by MTF.",
+    "tp": 233,
+    "fp": 0,
+    "fn": 0,
+    "tn": 219,
+    "pre_mtf_cpu_ms_x4": 0.0,
+    "non_open_waste_blocks": 0
+  },
+  "recommended_predictor": "sym_open_hmin_16384",
+  "recommended_architecture": "post_cap_open_admission"
+}
