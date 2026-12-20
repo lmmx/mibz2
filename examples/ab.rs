@@ -1445,10 +1445,20 @@ static TO_FILE_OUT: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mu
 /// written and closed inside the timed region but not synced to the device (`fsync` would
 /// time the disk, not the decoder). Streaming and in-memory copy through one 4 MiB buffer,
 /// as `drain` reads; whole-output writes its Vec once. The file is removed after the record.
-fn to_file(arm: ToFile, threads: usize, path: &str, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
+fn to_file(
+    arm: ToFile,
+    threads: usize,
+    path: &str,
+    h: &mut Hash,
+    last: &dyn Fn(),
+) -> Result<(), String> {
     let dir = std::env::var_os("AB_OUT_DIR")
         .map(std::path::PathBuf::from)
-        .or_else(|| std::path::Path::new(path).parent().map(std::path::Path::to_path_buf))
+        .or_else(|| {
+            std::path::Path::new(path)
+                .parent()
+                .map(std::path::Path::to_path_buf)
+        })
         .filter(|d| !d.as_os_str().is_empty())
         .unwrap_or_else(|| ".".into());
     let out_path = dir.join(format!(".ab-out-{}.tmp", std::process::id()));
@@ -1479,7 +1489,11 @@ fn to_file(arm: ToFile, threads: usize, path: &str, h: &mut Hash, last: &dyn Fn(
         ToFile::Inmem => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
             marks().read = Some(Instant::now());
-            copy(mibz2::BzReader::parallel_in_memory(data, threads), &mut out, h)?;
+            copy(
+                mibz2::BzReader::parallel_in_memory(data, threads),
+                &mut out,
+                h,
+            )?;
         }
         ToFile::Whole => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
