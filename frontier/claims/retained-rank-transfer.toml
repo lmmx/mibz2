@@ -1,0 +1,34 @@
+id = "retained-rank-transfer"
+title = "Test direct retained-rank arena construction on the split worker"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = [
+  "Cargo.toml",
+  "src/runs/split16.rs",
+  "src/runs/split16/retained.rs",
+  "src/open.rs",
+  "src/open/endpoint/out_scratch_flat.rs",
+  "src/open/endpoint/out_scratch_flat/retained.rs",
+  "research/retained-rank-transfer/",
+  "bench/cooperative/bench-retained-rank-i9.json",
+  ".just/bench.just",
+]
+mechanisms = ["retained-rank-source-transfer"]
+needs_louis = ""
+question = """
+Can the split worker construct the same two labelled orders directly from retained ranks and reduce full-decode wall time on the i9-10900K? Port the result of decoder-composition--rank-gap-streams at 74c4f25318c5e9add8edc05585dc1c5fd63b626c onto the opt-in worker combination in #3780 at 6efb039ecb2ed8d5ecc57b51a078aac3f16a36de. Hold the worker stack, par_fused and split-flatq fixed. This is a feature-gated research transfer and a frozen comparative-development registration for the originating investigation. It changes no production default and grants no queue ownership.
+"""
+why = """
+On 233 Wikidata blocks the two constructor outputs agree up to node renaming. Paid held-out worker time fell 5.0% and 4.8% in default and jcc32 builds. The pre-kernel estimate was a 2.81 ms saving on the combined worker at 10T. Shared-cache effects require the i9 to establish transfer.
+"""
+stop_test = """
+Require exact output, corruption and fallback parity, and independent B5 scrutiny of the new path into existing unsafe kernels. Compare default and jcc32 full-decode builds, identical except for the retained-rank feature, on Wikidata x4 at 10T. Freeze the complete rule, inputs, control and candidate before the physical comparison. Stop on a contract failure. Keep for further integration only if both wall ratios are below one and the default median paired ratio is at most 0.99. Report CPU and peak memory. No adoption under this screen. Cap the physical comparison at 1200 workstation seconds under the original investigation, with the ordinary reviewed queue procedure.
+"""
+done_when = """
+The source, checks, safety record and frozen comparison are preserved at exact pins, with a physical readback or a precise disposition of any unresolved dependency. Report the measured result to the originating investigation, retaining failed attempts.
+"""
+premises = ["frontier/CAPABILITIES.md", "frontier/OPERATIONS.md", "bench/cooperative/LIFECYCLE.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/tree/74c4f25318c5e9add8edc05585dc1c5fd63b626c/research/composition-probes/rank-gap-streams"]
