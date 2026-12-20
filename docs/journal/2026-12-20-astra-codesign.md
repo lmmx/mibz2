@@ -478,3 +478,15 @@ that count. I1 is a repeat. In particular, the old [a6 study](https://github.com
 already uses the exact destination tag and residual formula. Its local
 reduction improvement failed to transfer to the reader. Retain the
 price as a check on I3's incremental two-sided handoff.
+
+### C.6. Price protocol
+
+[Calibration plan](../../research/composition-probes/carried-facts/prices.md),
+before timing. Fit missing local units on the first 117 Open blocks
+only. Normalise by dependent loads against the i9 prices and use
+matched differences for capture, address formation, word type dispatch
+and vector copying. The remaining 116 blocks contribute opportunity
+counts but no microkernel times. The registration of A1 has a green
+recipe validator and an independent FIT TO RUN review. Its Rust job
+hit the intermittent Guard allocation assertion and is being retried
+on the unchanged head. No queue request yet.
