@@ -731,9 +731,16 @@ fn pooled_blocks() -> (Vec<u8>, Vec<u8>) {
 
 /// Lent blocks recycle (`stabilise-read-block`'s stop test): a reader taking every block by
 /// `next_block`, dropping each guard (or holding two at once), gets the sequential
-/// decoder's bytes, and the workers allocate no more output buffers than the window and the
-/// guards held (`slots + 2`), on the eager and lazy plain workers; the same reader dropping
-/// `read_block`'s buffers instead allocates about one a block, so the count sees a leak
+/// decoder's bytes, no more output buffers are alive at once than the window and the guards
+/// held (`slots + 2`), and buffers are reused (at most half the blocks plus the window fresh),
+/// on the eager and lazy plain workers; the same reader dropping `read_block`'s buffers
+/// instead allocates about one a block, so the count sees a leak.
+///
+/// Alive at once is the high-water mark of fresh allocations less the buffers the pool freed
+/// because it was full (`live_out_hwm`), not the cumulative fresh count: a guard returned
+/// while the pool is full is freed and a later block legitimately allocates again, so the
+/// cumulative count exceeds the window under some permitted schedules (CI saw 5 > 4 at one
+/// worker and two slots).
 #[test]
 fn lent_blocks_recycle_within_the_window() {
     let (z, plain) = pooled_blocks();
@@ -743,19 +750,32 @@ fn lent_blocks_recycle_within_the_window() {
             for take in [Take::Guards, Take::Unrecycled] {
                 let what = format!("{threads} workers, {slots} slots, lazy {lazy}, {take:?}");
                 let zz = z.clone();
-                let (out, err, fresh) = guarded(&what, move || {
+                let (out, err, fresh, alive, blocks) = guarded(&what, move || {
                     let dec = StreamDecoder::workers(threads, slots, Kernels::detect(), lazy);
                     let shared = dec.shared.clone();
                     let (out, err) = run(dec, zz, 1 << 20, take);
-                    let fresh = shared.lock().fresh_out;
-                    (out, err, fresh)
+                    let st = shared.lock();
+                    (out, err, st.fresh_out, st.live_out_hwm, st.taken)
                 });
                 assert!(err.is_none(), "{what}: {err:?}");
                 assert!(out == plain, "{what}: the bytes differ");
                 let bound = slots as u64 + 2;
                 match take {
-                    Take::Guards => assert!(fresh <= bound, "{what}: {fresh} buffers > {bound}"),
-                    _ => assert!(fresh > 2 * bound, "{what}: the leak went unseen ({fresh})"),
+                    Take::Guards => {
+                        assert!(
+                            alive <= bound,
+                            "{what}: {alive} buffers alive at once > {bound} ({fresh} fresh)"
+                        );
+                        // (half the blocks plus the window: a starved scanner can overflow
+                        // the pool and then drain it every few blocks, a permitted schedule
+                        // the window alone would not cover; never reusing is about one fresh
+                        // buffer a block, 48 for these 72)
+                        assert!(
+                            fresh <= blocks / 2 + bound,
+                            "{what}: buffers not reused ({fresh} fresh for {blocks} blocks)"
+                        );
+                    }
+                    _ => assert!(alive > 2 * bound, "{what}: the leak went unseen ({alive})"),
                 }
             }
         }
@@ -794,11 +814,15 @@ fn a_guard_dropped_by_a_panic_or_after_cancel() {
             out.extend_from_slice(&g);
         }
         feeder.join().unwrap();
-        let fresh = shared.lock().fresh_out;
-        (out, fresh)
+        let st = shared.lock();
+        (out, st.live_out_hwm)
     });
     assert!(out == plain, "panic: the bytes differ");
-    assert!(fresh <= slots as u64 + 1, "panic: {fresh} buffers");
+    // (buffers alive at once, as in lent_blocks_recycle_within_the_window)
+    assert!(
+        fresh <= slots as u64 + 1,
+        "panic: {fresh} buffers alive at once"
+    );
 
     let zz = z.clone();
     guarded("cancel", move || {

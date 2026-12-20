@@ -870,6 +870,17 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 - **Decision:** Standing rule in force prospectively. Before reporting any paired kernel or binary comparison result, confirm from the compiled machine code (e.g., `objdump -d` / disassembly check archived with the run bundle) that both arms were compiled with the same target features and that the hot loop is the intended one.
 - **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5) and all paired kernel/binary benchmark harnesses and recipes.
 
+## 2026-12-20: the 0.5.34 release is a patch bump
+
+- **Source:** Louis, in direct session on 20 December 2026, answering `release-0-5-34-version`'s `needs_louis`.
+- **Observed:** 2026-12-20, about 15:10 UTC; repeated unchanged about 18:08 UTC.
+- **Owner's words, verbatim:**
+
+> Owner decision on release-0-5-34-version: 0.5.34 (bump=patch). Record it verbatim in docs/journal/decisions.md and close the card.
+
+- **Decision:** the release at `candidate_pin` 7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b is versioned 0.5.34: Deploy Release runs with `bump=patch`. Its additive public API (`BlockGuard` and `StreamDecoder::next_block`, `Kernels::neon()`/`pmull()`, the new Cargo features) ships under 0.5, so every `mibz2 = "0.5"` dependent receives it on `cargo update`. `release-0-5-34-version` is done. Publication itself remains conditional on the 20 December release approval (the §3.5 preflight and the paired per-API run both passing).
+- **Applies:** `release-0-5-34-version` (closed), `release-0-5-34` (Deploy Release `bump`); RULES A4, C5, D, E2 unchanged.
+
 ## 2026-12-20: bench-retained-rank-stack-i9 accepted as KEEP and 1.5% secondary-corpus delegated envelope
 
 - **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D).
