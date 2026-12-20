@@ -1069,8 +1069,7 @@ unsafe fn seal_fused_avx2<const CHUNK: usize, const STRIDE: usize>(
     let mut in_node = 0u32;
     let mut k = 0u32;
     let mut nbands = 0usize;
-    for a in 0..256 {
-        let tc = thin[a];
+    for (a, &tc) in thin.iter().enumerate() {
         if tc == 0 {
             continue;
         }
@@ -1123,8 +1122,7 @@ fn seal_fused_portable<const CHUNK: usize, const STRIDE: usize>(
     let mut in_node = 0u32;
     let mut k = 0u32;
     let mut nbands = 0usize;
-    for a in 0..256 {
-        let tc = thin[a];
+    for (a, &tc) in thin.iter().enumerate() {
         if tc == 0 {
             continue;
         }
@@ -1982,8 +1980,8 @@ unsafe fn put_cold_bm8(
     }
     if pa > limit
         || pb > limit
-        || pa.checked_add(m).is_none_or(|e| e > p)
-        || pb.checked_add(n).is_none_or(|e| e > p)
+        || !matches!(pa.checked_add(m), Some(e) if e <= p)
+        || !matches!(pb.checked_add(n), Some(e) if e <= p)
         || p > FLAT_MASK as usize
     {
         return put_cold(v, len, limit, stop, wx, wy);
@@ -2339,7 +2337,7 @@ mod narrow_tests {
         if cfg!(miri) || !crate::Kernels::detect().avx2 {
             return;
         }
-        let mut g = Rng(0xB8_D1_2026_1220);
+        let mut g = Rng(0xB8D1_2026_1220);
         // Exercise every word width pair across m, n in 1..=64 (including m=32, n=1..32 and
         // m=33..64 cold AVX2 paths), plus FLAT_ESC words and tight tapes (stop within 0..64 B).
         let mut tape_base = vec![0u8; 64 * 1024 + 32];

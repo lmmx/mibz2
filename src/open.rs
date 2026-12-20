@@ -1111,6 +1111,7 @@ impl Kernel {
             );
             cursors
         };
+        stats.bands = self.bands.len();
         #[cfg(all(feature = "out-scratch-flat", feature = "atlas-fused-seal-wire"))]
         if let Some(nbands) = fused_bands {
             stats.bands = nbands;
@@ -1120,7 +1121,6 @@ impl Kernel {
             let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
             return (stats, mark, bits);
         }
-        stats.bands = self.bands.len();
         // the image order and the arena are dead from here: `edges` is written over them
         #[cfg(test)]
         if self.endpoint.clobber == endpoint::Clobber::AllBeforeWire {
