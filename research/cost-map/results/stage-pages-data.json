@@ -195,6 +195,20 @@
           "file": "research/lean-bwt/LeanBwt/IET.lean",
           "line": 377,
           "role": "Proves that summing run widths recovers block length n."
+        },
+        {
+          "name": "LeanBwt.RankGaps.split",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 190,
+          "role": "Retains the primary singleton without reclassifying shortened thick fragments."
+        },
+        {
+          "name": "LeanBwt.RankGaps.scatter_rank",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 156,
+          "role": "A thin byte prefix plus the thin count so far gives the exact retained rank in stable byte order."
         }
       ],
       "rust_functions": [
@@ -221,6 +235,12 @@
           "file": "src/mtf.rs",
           "line": 782,
           "role": "Fallback MTF/RLE2 expander emitting full byte columns for dense blocks routed to `Segmented`."
+        },
+        {
+          "name": "finish_rank",
+          "file": "research/composition-probes/rank-gap-streams/finish.rs",
+          "line": 4,
+          "role": "Research probe. Correct the split primary and retain the raw within-byte thin ranks."
         }
       ],
       "levers": [
@@ -271,6 +291,14 @@
           "outcome": "Stopped under gate; `mtf-fold-batch-measure` could not overcome gating overhead.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
+        },
+        {
+          "lever": "Retained ranks at the split front",
+          "status": "Kept",
+          "change": "Carry the thin count before each strip into induction. Only a split primary changes subsequent same-byte ranks.",
+          "outcome": "7 primary splits in 233 blocks. On the 117 training blocks with Rust 1.99.1 the default finalisation cost fell from 7.06 to 1.53 ns per strip. See induction for the paid worker.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },
@@ -556,6 +584,20 @@
           "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
           "line": 609,
           "role": "Witness `t = \"$abxab\"` proving alternating 2-step oracle parity is not a local function of `(L, F)` or `L`-runs."
+        },
+        {
+          "name": "LeanBwt.RankGaps.arena_eq",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 80,
+          "role": "Both labelled orders agree in retained and full coordinates, including the terminal prefixes."
+        },
+        {
+          "name": "LeanBwt.RankGaps.count",
+          "kind": "def",
+          "file": "research/lean-bwt/LeanBwt/RankGaps.lean",
+          "line": 225,
+          "role": "Counts initial strips, nonempty gaps on both axes, the retained mark and the widest node."
         }
       ],
       "rust_functions": [
@@ -588,6 +630,12 @@
           "file": "src/open/endpoint/out_scratch_flat.rs",
           "line": 724,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
+        },
+        {
+          "name": "rank_nodes",
+          "file": "research/composition-probes/rank-gap-streams/arena.rs",
+          "line": 6,
+          "role": "Research probe. Build the narrow lists directly while scattering retained ranks and node IDs."
         }
       ],
       "levers": [
@@ -654,6 +702,14 @@
           "outcome": "Closed on `10t_par_fused` (`1.12–1.68 ns/elim` Rank-3 budget) by four walls—decisively the irreducible `W3` scatter floor (`1.94 ns/elim` flat oracle / `2.22 ns/row` streaming even with free selection; `FULL_2GRAM_RUNSPACE` `4.59× S_m`).",
           "record_label": "Atlas oracle journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Direct construction in retained coordinates",
+          "status": "Kept",
+          "change": "Scatter two words per strip in stable byte order. Subtract thin ranks to recover terminal widths and close two contiguous ranges on top.",
+          "outcome": "233/233 identical labelled arenas. Rust 1.99.1 paid worker ratios on 116 held-out blocks were 0.950 and 0.922 (default and jcc32) against #3780. Full-decode i9 ×4 measured 98.614 → 94.494 ms default and 99.295 → 94.980 aligned. Paired ratios 0.96288 and 0.95562. KEEP for integration study at #3786.",
+          "record_label": "Retained ranks",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },
@@ -735,6 +791,13 @@
           "file": "research/lean-bwt/LeanBwt/TwoStepSelection.lean",
           "line": 713,
           "role": "2-gram Zero-Hole Predecessor Theorem: disjoint `A₂ ∩ B₂` keeps predecessor sub-intervals hole-free for zero-`new_id` wiring."
+        },
+        {
+          "name": "LeanBwt.RankGapIntervals.intervalCut_valid",
+          "kind": "theorem",
+          "file": "research/lean-bwt/LeanBwt/RankGapIntervals.lean",
+          "line": 29,
+          "role": "Eligible intervals whose LF predecessors lie outside the candidate set give an independent two-step cut."
         }
       ],
       "rust_functions": [
@@ -767,6 +830,12 @@
           "file": "src/open/outq.rs",
           "line": 651,
           "role": "Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches."
+        },
+        {
+          "name": "scatter",
+          "file": "research/composition-probes/rank-gap-streams/intervals/scatter.rs",
+          "line": 94,
+          "role": "Research kernel. Emit exact-width or padded two-letter links with one destination per interval."
         }
       ],
       "levers": [
@@ -809,6 +878,14 @@
           "outcome": "Closed by the irreducible `W3` scatter floor: thin `L`-runs shatter writes to `1.59–1.84` rows/run (vs `32.1` rows/band in shipped Open), costing `1.94 ns/elim` flat oracle (`0.58× S_m`) / `2.22 ns/row` streaming (`0.64–0.67× S_m`) even with free `0.00 ns` selection against the `1.12–1.68 ns/elim` (`0.35–0.50× S_m`) budget; byte-exact `FULL_1GRAM` `3.39×` / `FULL_2GRAM` `4.59× S_m`.",
           "record_label": "Atlas oracle journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md"
+        },
+        {
+          "lever": "Two-letter intervals from retained gaps",
+          "status": "Stopped",
+          "change": "Require two adjacent eligible rows with a common label and no predecessor conflict. Write 16 words into a padded bucket and repair later slots in increasing order.",
+          "outcome": "Mean width reached 3.14, but only 9.74% of retained rows could be cut. At most 0.968 ms projected savings on ×4 even with free tickets and remapping.",
+          "record_label": "Literal intervals",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md"
         }
       ]
     },
