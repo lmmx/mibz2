@@ -1,7 +1,7 @@
 claim: v6-in-context
 by: antigravity
 outcome: done
-evidence: bench-worker-kernel-stack-i9 attempt 20261219T230720Z-745539e9462a (origin/evidence 05a14bed0747f99e2df081ec563a7417646b6642, bundle sha256 ad3175cab36d9871edaff31cc8f60699010bb28887d5a28c702a1916dbc4df09); PR #3778 B5 review at 6f4401ef8; PR #3779 (render_stages.py); PR #3780 at 73dcfba45 (bench-worker-stack-split-flatq-i9)
+evidence: bench-worker-kernel-stack-i9 attempt 20261219T230720Z-745539e9462a (origin/evidence 05a14bed0747f99e2df081ec563a7417646b6642, bundle sha256 ad3175cab36d9871edaff31cc8f60699010bb28887d5a28c702a1916dbc4df09); PR #3778 B5 review at 6f4401ef8 / f3cdae509; PR #3779 (render_stages.py) at cdf81c66c; PR #3780 at 6efb039ecb2ed8d5ecc57b51a078aac3f16a36de (bench-worker-stack-split-flatq-i9)
 
 ### Summary
 
@@ -14,10 +14,10 @@ evidence: bench-worker-kernel-stack-i9 attempt 20261219T230720Z-745539e9462a (or
      - In PR `#3780`'s `bench-worker-stack-split-flatq-i9`, both `stack` and `stack_sf` enable `elim-v6b`, holding V6b constant across both arms regardless of merge order.
 
 2. **Independent B5 review of PR `#3778` (`split-flatq`):**
-   - Audited `src/runs/split16.rs`, `src/open/flatq.rs`, and caller hooks (`src/{bwt,lib,open,runs}.rs`), fixed `materialize_cap127` injectivity across `orig_ptr`-split thick strips, fail-fast thick-strip overflow guard, checked `FlatQ16` arithmetic, strict epoch ceiling, byte-pointer indexing, `sr.m == 0` entry guards, `--all-features` dead-code warnings, and missing `frontier/ledger.tsv` row in `6f4401ef8` (**B5 ACCEPT**).
+   - Audited `src/runs/split16.rs`, `src/open/flatq.rs`, and caller hooks (`src/{bwt,lib,open,runs}.rs`), fixed `materialize_cap127` injectivity across `orig_ptr`-split thick strips, fail-fast thick-strip overflow guard, checked `FlatQ16` arithmetic, strict epoch ceiling, byte-pointer indexing, `sr.m == 0` entry guards, `--all-features` dead-code warnings, and missing `frontier/ledger.tsv` row in `6f4401ef8` (plus clippy test lints in `55389b3e1`, synced to `master` at `f3cdae509`; **B5 ACCEPT**).
 
 3. **Composition branch & frozen i9 recipe (PR `#3780`, `bench-worker-stack-split-flatq-i9`):**
-   - Composes `par_fused` + `#3772` stack + `#3778` `split-flatq` at `73dcfba45e1c35837166cafbc9b4dcf6ff950146`.
+   - Composes `par_fused` + `#3772` stack + `#3778` `split-flatq` at `6efb039ecb2ed8d5ecc57b51a078aac3f16a36de`.
    - Exact per-block queue L2 residency census on all 233 Open Wikidata blocks verifies **`186/233` (79.8%)** live active-byte `FlatQ16 <= 256 KiB` (`225.42 KiB` mean, `201.75 KiB` median) vs **`1/233` (0.4%, `346.01 KiB` mean)** for `OutQ16` (beating the `185/233` upper-bound prediction).
    - Frozen pre-measurement predictions anchored to `05a14bed0` recorded in `research/composition-probes/worker-stack-split-flatq/prediction.json` (`95.79 ms` / `8.76 GB/s` conservative default, `93.5–95.5 ms` with L2 bonus) and queued for physical i9 confirmation.
 
