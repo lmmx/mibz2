@@ -892,3 +892,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** The frozen `HOLD` verdict in `origin/evidence` (`retained-rank-stack-i9/run-20261220T181942Z.tar.gz`, commit `0e37ef95351b32c1a1d02ef678f43a86c474f95c`, SHA-256 `5c729733a0a644e6ccb0d1053bb9b433672eda8bc590a5d19ff0571007fee31e`, pin `90c711f875f14a39f96aa0f709f6cbe6b8cb3410`) stays intact and append-only; by owner decision, the run is treated as `KEEP` for `retained-ranks`. A targeted default-build Wikidata x4 10T rerun (`bench-retained-rank-stack-x4-default-i9`) is queued to tighten its interval (`1.0097`, CI `0.963–1.058`). Prospectively, a secondary-corpus (or non-Wikidata `text`) wall loss of at most 1.5% beyond noise is within the delegated envelope when at least one Wikidata cell gains beyond noise in the primary build and no Wikidata cell regresses beyond noise; larger secondary losses still come to the owner.
 - **Applies:** `docs/team/PERFORMANCE-POLICY.md` §2, `bench/primary_tradeoff.py`, `retained-rank-stack`, and future performance scoring. Existing frozen verdicts and §1 hard gates remain unchanged.
+
+## 2026-12-20: the machine-code parity rule covers research comparisons, not release gates
+
+- **Source:** Louis, in direct session on 20 December 2026 (RULES A4, D), on #3820.
+- **Observed:** 2026-12-20, about 18:10 UTC.
+- **Owner's words, verbatim:**
+
+> On #3820: that rule was written for research kernels and hand-built comparison binaries, where one arm can silently lack a target feature. It does not apply to the release gates, which compare the published library versions built by the same harness with identical flags; a lost feature there would be a real regression the timing catches. Don't build the parity check for this release. Note the scope in the per-API registration in one line, and amend #3820's wording in the item-4 PR to say it covers research comparisons, not release gates. Priority is merging #3808 and signalling the i9.
+
+- **Decision:** the 20 December machine-code parity rule (PERFORMANCE-POLICY §1, §4, §5) applies to paired research comparisons: research kernels and hand-built comparison binaries. Release gates (the §3.5 preflight, the §5c sweep, owner-directed per-API release comparisons) are outside it. The 0.5.34 per-API registration records this in one line.
+- **Applies:** `docs/team/PERFORMANCE-POLICY.md` (§1, §4, §5 wording), `docs/journal/2026-12-20-release-0534-apis-registration.md`.

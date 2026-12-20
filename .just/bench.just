@@ -3453,3 +3453,103 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
       || echo "bench-release-0534-apis: not a pass (verdict.txt says which API and why); the bundle is kept"
     date -u +%FT%TZ > "$O/finished.txt"
     bash bench/bundle.sh "$O"
+
+# The fresh-buffer transfer test of spell-inline-long (owner direction, 20 December 2026, item 4;
+# docs/journal/2026-12-20-spell-long-fresh-registration.md): decode_parallel at 10 threads,
+# unrestricted, on Wikidata x4, beside the distinct-block corpus (bench/wikidata-distinct.json)
+# and x1; the default build against the same source (7adb4a0d's, the 0.5.34 candidate) built
+# with the flag, nothing else different. bench/spell_long_fresh.py judges it.
+validate-bench-spell-long-fresh-i9:
+    just bench-spell-long-fresh-i9 12 10 validate
+
+bench-spell-long-fresh-i9 ROUNDS="12" THREADS="10" DRY="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    PIN=7adb4a0d810f407674c9b5cb5ccd07fdbce9d57b
+    dry="{{DRY}}"
+    export RUSTUP_TOOLCHAIN=1.99.1
+    W=$PWD/target/spell-long-fresh
+    mkdir -p "$W"
+    S=$W/src
+    DEF=$W/t-default/release/examples/ab
+    LONG=$W/t-long/release/examples/ab
+    arms="mibz2-whole,mibz2-whole@$LONG"
+    git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
+    # both builds: PIN's library under this commit's harness, one without and one with the flag
+    builds() {
+      if [ -d "$S" ]; then
+        [ "$(git -C "$S" rev-parse HEAD)" = "$PIN" ] || { echo "bench-spell-long-fresh-i9: $S is not at $PIN"; return 1; }
+      else
+        git worktree add -q --detach "$S" "$PIN"
+      fi
+      git -C "$S" checkout -q "$PIN" -- examples/ab.rs
+      git -C "$S" diff --quiet "$PIN" -- src Cargo.toml Cargo.lock \
+        || { echo "bench-spell-long-fresh-i9: the worktree's library differs from $PIN"; return 1; }
+      cp examples/ab.rs "$S/examples/ab.rs"
+      (cd "$S" && cargo build -q --locked --release --target-dir "$W/t-default" --example ab)
+      (cd "$S" && cargo build -q --locked --release --target-dir "$W/t-long" --features spell-inline-long --example ab)
+    }
+    if [ "$dry" = validate ]; then
+      builds
+      "$DEF" validate --arms "$arms"
+      python3 bench/test_spell_long_fresh.py
+      exit 0
+    fi
+    O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    echo "bench-spell-long-fresh-i9 (docs/journal/2026-12-20-spell-long-fresh-registration.md): ${PIN:0:8} default against ${PIN:0:8} with spell-inline-long, decode_parallel, unrestricted at {{THREADS}} threads, {{ROUNDS}} rounds, at $(git rev-parse HEAD)"
+    date -u +%FT%TZ > "$O/started.txt"
+    [ -z "$(git status --porcelain --untracked-files=no)" ] \
+      || { echo "bench-spell-long-fresh-i9: the checkout has local changes"; exit 1; }
+    rustc -V | grep -q '^rustc 1\.99\.1 ' \
+      || { echo "bench-spell-long-fresh-i9: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
+    builds
+    cargo build -q --locked --release --target-dir "$PWD/target" --example windows --example cut
+    git rev-parse HEAD > "$O/commit.txt"
+    echo "$PIN" > "$O/pin.txt"
+    diff <(git show "$PIN:examples/ab.rs") "$S/examples/ab.rs" > "$O/harness.diff" || true
+    { rustc -vV; cargo -vV; } | tee "$O/toolchain.txt"
+    sha256sum "$DEF" "$LONG" | tee "$O/binaries.sha256"
+    cmp -s "$DEF" "$LONG" && { echo "bench-spell-long-fresh-i9: the two builds are the same binary"; exit 1; }
+    # machine-code parity before anything is timed (PERFORMANCE-POLICY §4: a research comparison)
+    python3 bench/spell_long_fresh.py machine-code "$DEF" "$LONG" "$O/machine-code" \
+      || { echo "bench-spell-long-fresh-i9: machine-code parity not confirmed; nothing timed"; bash bench/bundle.sh "$O"; exit 1; }
+    dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+    if [ "$(ls "$dir"/*.bin 2>/dev/null | wc -l)" = 0 ]; then
+      git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null \
+        && git archive origin/bench-data "$dir" | tar -x || true
+    fi
+    python3 bench/wikidata.py fetch bench/wikidata.json "$dir" >/dev/null
+    ddir=$(python3 -c 'import json; print(json.load(open("bench/wikidata-distinct.json"))["chunks_dir"])')
+    echo "distinct chunks: $(python3 bench/wikidata_distinct.py fetch bench/wikidata-distinct.json "$ddir")" | tee "$O/distinct-source.txt"
+    C=$W/corpora-${O##*/}
+    mkdir "$C"
+    python3 bench/wikidata.py build bench/wikidata.json "$dir" "$PWD/target/release/examples/windows" "$C/wikidata.bz2"
+    cat "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" "$C/wikidata.bz2" > "$C/wikidata-x4.bz2"
+    python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$PWD/target/release/examples/cut" "$C/wikidata-distinct.bz2"
+    files=("$C/wikidata-x4.bz2" "$C/wikidata-distinct.bz2" "$C/wikidata.bz2")
+    sha256sum "${files[@]}" | tee "$O/inputs.sha256"
+    "$DEF" env > "$O/env.json"
+    lscpu > "$O/lscpu.txt"
+    grep Cpus_allowed_list /proc/self/status > "$O/cpus-allowed.txt"
+    "$DEF" validate --arms "$arms" | tail -1 | tee "$O/plan.txt"
+    # unrestricted, as a user's process runs (the release recipes' placement and settle)
+    mapfile -t settle < <(python3 bench/settle_policy.py args --driver "$DEF" --family unpinned --threads "{{THREADS}}")
+    if [ "${#settle[@]}" -gt 0 ] && [ "$(python3 bench/settle_policy.py settle-free --driver "$DEF" --family unpinned --threads "{{THREADS}}")" = yes ]; then
+      placement=(--unpinned --sysfs-state "${settle[@]}")
+    elif [ "${#settle[@]}" -gt 0 ]; then
+      placement=(--unpinned --prespin-ms 100 --sysfs-state "${settle[@]}")
+    else
+      placement=(--settle 2 --unpinned --prespin-ms 100 --sysfs-state)
+    fi
+    python3 bench/settle_policy.py describe --driver "$DEF" --family unpinned --threads "{{THREADS}}"
+    [ -z "$dry" ] || { echo "bench-spell-long-fresh-i9: DRY RUN: no timing kept; not evidence" | tee "$O/DRY-RUN.txt"; bash bench/bundle.sh "$O"; exit 0; }
+    "$DEF" run "$O/runs.jsonl" --arms "$arms" --threads "{{THREADS}}" --rounds {{ROUNDS}} \
+      "${placement[@]}" "${files[@]}"
+    date -u +%FT%TZ > "$O/timed.txt"
+    python3 bench/spell_long_fresh.py judge "$O/runs.jsonl" --threads "{{THREADS}}" --rounds {{ROUNDS}} \
+      --json "$O/verdict.json" | tee "$O/verdict.txt" \
+      || echo "bench-spell-long-fresh-i9: VOID (verdict.txt says why); the bundle is kept"
+    date -u +%FT%TZ > "$O/finished.txt"
+    bash bench/bundle.sh "$O"

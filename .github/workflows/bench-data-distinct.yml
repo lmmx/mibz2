@@ -1,0 +1,74 @@
+# The distinct-block Wikidata corpus's source kept on the bench-data branch (data only,
+# never merged): the first 256 MiB of a dated dump as the 32 MiB chunks bench/wikidata-distinct.json
+# pins, each checked by its SHA-256, and the corpus built from them (examples/cut.rs) checked by
+# its own before anything is written. Wikimedia serves a dated dump for about six weeks; after that
+# bench/wikidata_distinct.py fetch reads the chunks from bench-data. Idempotent: a branch that
+# already holds the same chunks gets no commit.
+name: Benchmark data (distinct Wikidata)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: bench-data-distinct
+  cancel-in-progress: false
+
+permissions:
+  contents: write # (the bench-data branch)
+
+jobs:
+  keep:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Chunks
+        run: |
+          dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata-distinct.json"))["chunks_dir"])')
+          echo "CHUNKS_DIR=$dir" >> "$GITHUB_ENV"
+          echo "source: $(python3 bench/wikidata_distinct.py fetch bench/wikidata-distinct.json "$dir")" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Corpus (checked)
+        run: |
+          cargo build --release --locked --example cut
+          python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$CHUNKS_DIR" target/release/examples/cut wikidata-distinct.bz2
+          sudo apt-get install -y -qq bzip2 >/dev/null
+          python3 - <<'PY'
+          import hashlib, json, subprocess
+          spec = json.load(open("bench/wikidata-distinct.json"))
+          p = subprocess.Popen(["bzip2", "-dc", "wikidata-distinct.bz2"], stdout=subprocess.PIPE)
+          h, n = hashlib.sha256(), 0
+          while b := p.stdout.read(1 << 22):
+              h.update(b)
+              n += len(b)
+          assert p.wait() == 0, "bzip2 -d failed"
+          assert (n, h.hexdigest()) == (spec["decoded_bytes"], spec["decoded_sha256"]), (n, h.hexdigest())
+          print(f"libbzip2 decodes it to {n} bytes, SHA-256 checked")
+          PY
+
+      - name: Keep on bench-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q origin bench-data:refs/remotes/origin/bench-data 2>/dev/null; then
+            git worktree add -q --detach .data origin/bench-data
+          else
+            git worktree add -q --orphan -b bench-data .data
+          fi
+          mkdir -p ".data/$CHUNKS_DIR" && cp "$CHUNKS_DIR"/*.bin bench/wikidata-distinct.json ".data/$CHUNKS_DIR/"
+          { python3 bench/wikidata.py readme bench/wikidata.json; echo; python3 bench/wikidata_distinct.py readme bench/wikidata-distinct.json; } > .data/README.md
+          git -C .data add -A
+          if git -C .data diff --cached --quiet; then
+            echo "bench-data already holds $CHUNKS_DIR" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git -C .data commit -qm "bench data: $CHUNKS_DIR"
+          for try in 1 2 3; do
+            git -C .data push -q origin HEAD:bench-data && { echo "kept $CHUNKS_DIR on bench-data: $(git -C .data rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            git -C .data fetch -q origin bench-data && git -C .data rebase -q FETCH_HEAD
+          done
+          exit 1
