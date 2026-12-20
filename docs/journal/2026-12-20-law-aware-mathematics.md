@@ -125,3 +125,72 @@ Wait until `Lake` check completes to write the formal obstruction lemma in `Lean
 ---
 
 *(Round 2 Lean formalization, 233-block census, pre-registered forecasts, and real-data kernels follow.)*
+
+---
+
+## Round 2 — Lean Proofs, Exact 233/431-Block Census, & Pre-Registered Forecasts
+
+*Note: All forecasts below are committed and pushed BEFORE running any real-data micro-kernel. Exact commit SHA pin will be used to score every kernel in §2.4.*
+
+### 2.1 Lean 4 Formalization (`research/lean-bwt/LeanBwt/LawAwareMath.lean`)
+
+- **Gate:** `lake build`: **1,873 jobs, 0 errors, 0 warnings, 0 `sorry`** (`LeanBwt.LawAwareMath` exported from `LeanBwt.lean`).
+- **Small-block verification:** `research/cost-map/lean_verify.py`: **22/22 PASS**. `verify_law_aware.py`: **5/5 small BWT blocks PASS** + **12/12 theorem axiom audits** exclusively standard axioms (`propext`, `Classical.choice`, `Quot.sound` — zero `sorryAx`).
+- **Exportable laws for `decoder-algebra`:**
+
+| ID | Proved Theorem(s) | Abstraction / Equivalence | Count / Cost Effect |
+|---|---|---|---|
+| `A1` | `dualStreamStep_eq`, `u16LutPair_exact`, `dualBlock_b9_u32_fits_l1d`, `dualBlock_b10_u16_fits_l1d`, `dualBlock_b10_u32_exceeds_l1d` | Product transducer commutes with independent decoding; `u16` pair `(s1<32, s2<16, len<16)` exact | 2-block `B=9 u32` & `B=10 u16` = `24 KiB ≤ 32 KiB L1d` (vs `48 KiB` spill for `B=10 u32`) |
+| `A2` | `affineMtfApply_eq_mtfMove`, `dualMtfStep_eq`, `dualMtfPort5Uops_halved` | Piecewise-linear index map `(i=0 → k; 1≤i≤k → i-1; i>k → i)` equals exact MTF list rotation; 2-block YMM product law | `4` Port-5 `vpshufb ymm` uOps per 2 literals (`2.0`/lit vs `4.0`/lit) |
+| `B1` | `swapSides_invol`, `wordIET_strictStep_symm` | `ℤ_2` `(side0 ↔ side1)` involution unifies `botWins` & `topWins` into one branch-free step | Preserves `WordIETMirror.WordIET.step` identically |
+| `B2` | `b2_left_end_hits_retained_on_top` | **Formal obstruction witness** on `L=[1,0,0,0]`: retained thin row sits at index 0 of `top` while thick strip `0` sits at index 0 of `bot` | Drops unguarded left-end elimination under **L4** |
+| `B3` | `prefixPass1_eq_serialPass1` | Exclusive prefix sum over `(ℕ, +)` thin weights equals serial Pass 1 exactly | Preserves B3b exact per-byte thin-run order |
+| `C1` | `spellLitPrefix_eq_spellStream`, `spellStream_lit_append`, `dictLookups_remaining_add_saved` | Homomorphism law for leading literals `< 256` | Deletes `widths[]`/`slots[]` lookups on all `lit1` rows (`81.58%` of `m`) |
+| `C2` | `clusteredAnchors_readout_eq` | Any anchor subset partitioning the cycle stitches to the exact same readout | Zero extra instructions per hop; alters cache-line locality only |
+| `C3` | `rle1Quartet_adj_eq` | 4 consecutive equal bytes iff 3 adjacent equalities | Justifies unaligned `loadu(p+1)` quartet test |
+
+### 2.2 Exact Census Results (`results/census-233.json`, `results/census-huff.json`)
+
+- **`corpora/wikidata.bz2`:** verified SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915` (`431` blocks: `233` Open + `198` non-Open; `m = 26,567,581`; `merged runs = 15,141,602`; `capped recs = 16,320,934`).
+- **`A1` (Huffman 431 blocks, `24,979,299` syms):**
+  | Config | 2-blk L1d | Lookups | `syms/lookup` | Pair `%` | Single `%` | Slow `%` | Build entries |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | `B=10 u32` (shipped) | `48 KiB` (spill) | `15,312,273` | `1.6313` | `63.13%` | `34.48%` | `2.39%` | `2,815,558` |
+  | **`B=9 u32`** | **`24 KiB` (fits)** | `16,096,858` (`+5.12%`) | `1.5518` | `55.18%` | `41.96%` | `2.86%` | **`1,380,807` (`-51.0%`)** |
+  | **`B=10 u16`** | **`24 KiB` (fits)** | `15,942,635` (`+4.12%`) | `1.5668` | `56.68%` | `41.11%` | `2.20%` | `2,742,045` (`-2.6%`) |
+  | `B=9 u16` | `12 KiB` (fits) | `16,537,461` (`+8.00%`) | `1.5105` | `51.05%` | `46.23%` | `2.72%` | `1,355,652` (`-51.8%`) |
+  *(Note: standalone census excludes 2-byte `SYM256` fast-path and `K=3` triples, so `syms/lookup` is lower than `src/huff.rs` `1.85`; relative `B=10→B=9` and `u32→u16` ratios are exact.)*
+- **`A3` (November self-sync revisit, 233 Open blocks):** `499,534` 50-sym groups, `188,898` same-table runs (mean `132.19` syms/run): `>=200` syms = `33,368` runs (`55.69%` syms); `>=300` = `18,229` (`42.43%`); `>=500` = `7,637` (`27.15%`). Dominated by `A1` (`100%` coverage, zero self-sync overhead).
+- **`A2` (MTF distances, `15,141,602` lits):** `s <= 32` = **`14,930,545` (`98.61%`!)**; `s >= 33` = `211,057` (`1.39%`). So **`97.2%`** of dual-block YMM steps keep BOTH lanes in register-resident `S_32`! Sequential dual-block pairing imbalance = **`1.0556x`**.
+- **`B3` (Pass 1 16-record chunks, `1,019,947` chunks):** **`all_thin = 64.35%`**, `all_w1 = 11.93%`, `w1 = 66.51%`, `w2..16 = 21.83%`, `thick = 11.66%`.
+- **`C1` (Spelling literal runs, `26,567,581` codes):** `lit1 = 21,672,913` (`81.58%`), **`chunks8_all_lit = 44.93%`**, **`chunks16_all_lit = 29.36%`**, `386,299` runs of length `>= 17`!
+- **`C2` (Clustered-anchor 12-lane chase, i9 `32 KiB 8W L1d / 256 KiB 4W L2` sim):**
+  | Mode | `L1` miss `%` | `L2` miss `%` | Unique lines / 12 lanes (first 4 hops) |
+  |---|---:|---:|---:|
+  | `uniform_96` (shipped) | `87.98%` | `29.40%` | — |
+  | **`cluster_96`** (`8×12`, zero extra anchors!) | **`76.40%` (`-11.58 pp`!)** | **`28.05%` (`-1.35 pp`, `-359K` L2m!)** | **`6.06`** (vs `~12` uniform) |
+  | `cluster_384` (`32×12`) | `72.99%` | `28.96%` | `5.75` |
+  | `cluster_1536` (`128×12`) | `70.52%` | `29.75%` | `5.54` |
+  | `cluster_3072` (`256×12`) | `68.41%` | `28.41%` | `5.37` |
+
+### 2.3 Pre-Registered `plan.py` Forecasts (Committed BEFORE Running Micro-Kernels)
+
+*Parent: PR #3812 retained-rank worker stack (`98.552 ms` D / `98.646 ms` J; **4% gate `≤ 94.610 ms` D**; **10% leap `≤ 88.697 ms` D**). `COMPOSITION_OVERLAP_ALPHA = 0.1641`, `κ = 0.1040`. Exact output: `results/round2-pre-reg-pricing.json`.*
+
+| ID | Pre-Reg Stage Ratio | `ΔCPU×4` (ms) | Wall (ms, D) | `Δ%` vs `#3812` | GB/s | Non-Open Behaviour |
+|---|---:|---:|---:|---:|---:|---|
+| `A1_B9_u32_2blk` | `0.78×` | `-31.33` | `95.828` | `-2.76%` | `8.753` | Applies to ALL 431 blocks + 5 guardrails |
+| `A1_B10_u16_2blk` | `0.80×` | `-28.48` | `96.076` | `-2.51%` | `8.731` | Applies to ALL 431 blocks + 5 guardrails |
+| `A2_ymmmtf_2blk` | `0.76×` | `-29.47` | `95.990` | `-2.60%` | `8.738` | Applies to all non-Open with `pos256` empty |
+| `A3_selfsync_revisit` | `0.985×` | `-2.14` | `98.366` | `-0.19%` | `8.527` | Dominated by `A1` |
+| `B1_elim2_z2_symm` | `0.85×` | `-17.40` | `97.040` | `-1.53%` | `8.644` | Open only (`0` waste) |
+| `B3_pass1_avx2_scan` | `0.88×` | `-14.67` | `97.276` | `-1.29%` | `8.623` | Open only (`0` waste) |
+| `C1_spell16_litcomp` | `0.88×` | `-18.24` | `96.967` | `-1.61%` | `8.650` | Open only (`0` waste) |
+| `C2_cluster96_chase` | `0.86×` | `-23.39` | `96.518` | `-2.06%` | `8.691` | Open only (`0` waste) |
+| **`COMP_PRE_REG_ALL`** | orthogonal sum | **`-134.50`** | **`86.860`** | **`-11.86%` (LEAP!)** | **`9.657`** | *Must survive real-data kernels before believed!* |
+
+*(Remember `big-leaps.md` §4.4: paper compositions above 10% mean NOTHING until real-data 233/233 CPU-0 pinned kernels confirm each primitive in both `default` and `jcc32`!)*
+
+---
+
+*(Real-data 233/233 kernel measurements & forecast scoring follow in §2.4.)*
