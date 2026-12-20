@@ -9,6 +9,7 @@ A bzip2 encoder does not feed the Burrows–Wheeler [last column](<https://lmmx.
 | **i9 cycle share (1T)** | **9.7%** (581.6 M cycles, 0.693 cyc/B, IPC 2.92) |
 | **i9 cycle share (10T stream / direct)** | **11.9%** / **8.8%** |
 | **i9 Top-Down L1 (1T default)** | Ret 80.3% · BadSpec 12.2% · FE 2.4% · BE 5.1% |
+| **i9 planner headroom** | **27.0 ms** 1T (1.68→1.27 ns/mtf\_run) / **32.9 ms** 10T CPU (1.88→1.38 ns/mtf\_run; [\#3759](<https://github.com/lmmx/mibz2/pull/3759>)) |
 | **Atlas role** | **Minor (outside main BWT atlas)** |
 
 ## What the stage does
@@ -41,8 +42,8 @@ As with Huffman decoding, MTF and RLE2 sit immediately upstream of `research/lea
 
 | Declaration | Kind | Source | Role |
 | --- | --- | --- | --- |
-| [`LeanBwt.WordIET.ofColumn`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | `def` | [IET.lean:280](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | Consumes maximal equal-symbol runs (`List.splitBy`) of L — the exact objects `front_compact` emits directly. |
-| [`LeanBwt.WordIET.ofColumn_totalWidth`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377>) | `theorem` | [IET.lean:377](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377>) | Proves that summing run widths recovers block length n. |
+| [`LeanBwt.WordIET.ofColumn`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn>) | `def` | [IET.lean:280](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | Consumes maximal equal-symbol runs (`List.splitBy`) of L — the exact objects `front_compact` emits directly. |
+| [`LeanBwt.WordIET.ofColumn_totalWidth`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_totalWidth>) | `theorem` | [IET.lean:377](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L377>) | Proves that summing run widths recovers block length n. |
 
 ## Rust implementation
 

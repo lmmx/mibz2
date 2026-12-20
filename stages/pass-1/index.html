@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5148,6 +5148,10 @@
 <td>Ret 64.4% · BadSpec 17.6% · FE 2.7% · BE 15.3%</td>
 </tr>
 <tr>
+<td><strong>i9 planner headroom</strong></td>
+<td><strong>54.5 ms</strong> 1T (1.82→0.98 ns/mtf_run) / <strong>52.7 ms</strong> 10T CPU (1.87→1.07 ns/mtf_run; <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>)</td>
+</tr>
+<tr>
 <td><strong>Atlas role</strong></td>
 <td><strong>Edge (defines the permutation implicitly)</strong></td>
 </tr>
@@ -5190,31 +5194,31 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L56"><code>LeanBwt.lf</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf"><code>LeanBwt.lf</code></a></td>
 <td><code>abbrev</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L56">BWT.lean:56</a></td>
 <td>Defines the Last-to-First permutation <code>LF = (Tuple.sort L).symm</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L85"><code>LeanBwt.lf_val_eq_count</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf_val_eq_count"><code>LeanBwt.lf_val_eq_count</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L85">BWT.lean:85</a></td>
 <td>Proves <code>LF(i)</code> equals count of smaller bytes plus earlier occurrences of <code>L[i]</code> — the bucket-offset rule Pass 1 accumulates.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140"><code>LeanBwt.lf_const_run_translate</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/BWT.html#LeanBwt.lf_const_run_translate"><code>LeanBwt.lf_const_run_translate</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/BWT.lean#L140">BWT.lean:140</a></td>
 <td>Proves every equal-byte run translates rigidly under <code>LF</code>, justifying strip compression.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280"><code>LeanBwt.WordIET.ofColumn</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn"><code>LeanBwt.WordIET.ofColumn</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280">IET.lean:280</a></td>
 <td>Builds the initial discrete interval exchange from maximal equal-byte runs of L.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533"><code>LeanBwt.WordIET.ofColumn_eval_eq_lf</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn_eval_eq_lf"><code>LeanBwt.WordIET.ofColumn_eval_eq_lf</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L533">IET.lean:533</a></td>
 <td>Proves evaluating <code>ofColumn L</code> reproduces <code>lf L</code> at every row.</td>
@@ -5434,8 +5438,8 @@
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Breaking the per-record iteration cost on width-1 runs.</strong> Three quarters of all thin runs in Pass 1 have width 1, yet each pays a full ~18-µop loop iteration. Only a representation change—either grouping thin runs by byte earlier or encoding singleton runs in a denser form that <a href="../wiring/">wiring</a> can still drain cheaply—can cut iterations substantially.</li>
-<li><strong>Eliminating the constant buffer-zeroing floor.</strong> The <span class="arithmatex">\(+23.4\%\)</span> intercept in Pass 1's cost-map regression points directly at <code>out.resize(n + 16, 0)</code>. An earlier un-zeroed prototype failed the 8.5% whole-decode bar on VM, leaving open whether recycled block buffers can avoid touching untouched regions on the i9.</li>
-<li><strong>Choosing the thick/thin threshold dynamically.</strong> Open fixes the thin-run threshold at <span class="arithmatex">\(w \le 16\)</span> globally; whether per-block or paper-priced thresholds lower total constructor-plus-consumer cost across skewed blocks is a question for the paper-priced permutation atlas.</li>
+<li><strong>Eliminating the constant buffer-zeroing floor.</strong> The <span class="arithmatex">\(+23.4\%\)</span> intercept in Pass 1's cost-map regression points directly at <code>out.resize(n + 16, 0)</code> (~28 ms of 10T CPU; <code>pass1</code> carries <code>52.7 ms</code> 10T / <code>54.5 ms</code> 1T total headroom in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>, Rank 6). An earlier un-zeroed prototype failed the 8.5% whole-decode bar on VM, leaving open whether recycled block buffers can avoid touching untouched regions on the i9.</li>
+<li><strong>Thick/thin threshold (<code>LIMIT = 16</code> confirmed by <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> The <code>#3759</code> 233-block parameter sweep (<code>LIMIT ∈ {2..64}</code>) puts the continuous trough at <code>LIMIT = 16..24</code> (<code>L = 20</code> saves only <code>0.57%</code> 10T / <code>0.69%</code> 1T on paper before breaking <code>process_chunk_slot8_avx2</code>'s single-YMM <code>w &lt;= 16</code> store), while lowering <code>LIMIT &lt; 16</code> regresses steeply (<code>L = 8</code>: <code>+7.2%</code>, <code>L = 4</code>: <code>+18.9%</code>). Choosing <code>LIMIT</code> per block adds <span class="arithmatex">\(&lt; 1\%\)</span> net headroom (<code>0.78%</code> 1T / <code>0.96%</code> 10T zero-cost oracle over best fixed setting), ruling out dynamic per-block <code>LIMIT</code> tuning.</li>
 </ol>
 <hr />
 <p>Previous: <a href="../mtf-and-runs/">2. MTF and runs</a> · Next: <a href="../induction/">4. Induction and elimination</a> · Back to <a href="../">Decoder stages</a></p>
@@ -5599,23 +5603,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>

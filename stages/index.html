@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -4830,6 +4830,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cost-planner-headroom-and-paths-to-10-gbs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cost planner, headroom, and paths to 10 GB/s
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#formal-verification-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5277,11 +5288,117 @@ L_{\text{spell}} = n \quad (\text{and } L_{\text{tour}} = m \text{ on every sing
 <p>Across all 233 Open Wikidata blocks, every proved conservation identity holds with maximum absolute residual <strong>0</strong>: <code>steps = self_close + bot_wins + top_wins + equal</code>, <code>removed_sum = n</code> (209,697,662), <code>self_close + equal = init_nodes - final_nodes</code> (986,872), <code>tour_len = m</code> (26,567,581), and <code>spelled_len = n</code>.</p>
 <!-- stages:end overview-counts-table -->
 
+<h2 id="cost-planner-headroom-and-paths-to-10-gbs">Cost planner, headroom, and paths to 10 GB/s<a class="headerlink" href="#cost-planner-headroom-and-paths-to-10-gbs" title="Permanent link">&para;</a></h2>
+<p>Joining the Lean abstract counts with i9-10900K hardware counters and microarchitectural floor bounds produced the calibrated cost planner (<a href="https://github.com/lmmx/mibz2/pull/3759">PR #3759</a>, <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-planner.md"><code>docs/journal/2026-12-19-cost-planner.md</code></a>). Validated retrospectively across nine historical interventions (Zorich batching, <code>V6</code>/<code>V6b</code>, fused settle, spelling <code>T5</code>, fanout-1, and <code>LIMIT</code> reduction), the planner matches physical i9 measurements to 0.1–0.3 percentage points whenever every affected stage is priced.</p>
+<!-- stages:begin overview-headroom-table -->
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Unit</th>
+<th style="text-align: right;">1T price / floor</th>
+<th style="text-align: right;">1T headroom</th>
+<th style="text-align: right;">10T price / floor</th>
+<th style="text-align: right;">10T CPU headroom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="spelling/">Spelling</a> + <a href="settle/">Settle</a></td>
+<td><code>row</code></td>
+<td style="text-align: right;">3.59 / 1.09 ns</td>
+<td style="text-align: right;"><strong>265.7 ms</strong> (23.7%)</td>
+<td style="text-align: right;">2.19 / 1.18 ns</td>
+<td style="text-align: right;"><strong>106.5 ms</strong> (10.3%)</td>
+</tr>
+<tr>
+<td><a href="induction/">Induction</a>: <code>elimination</code></td>
+<td><code>step</code></td>
+<td style="text-align: right;">9.73 / 4.91 ns</td>
+<td style="text-align: right;"><strong>51.4 ms</strong> (4.6%)</td>
+<td style="text-align: right;">10.86 / 5.33 ns</td>
+<td style="text-align: right;"><strong>59.1 ms</strong> (5.7%)</td>
+</tr>
+<tr>
+<td><a href="pass-1/">Pass 1</a></td>
+<td><code>mtf_run</code></td>
+<td style="text-align: right;">1.82 / 0.98 ns</td>
+<td style="text-align: right;"><strong>54.5 ms</strong> (4.9%)</td>
+<td style="text-align: right;">1.87 / 1.07 ns</td>
+<td style="text-align: right;"><strong>52.7 ms</strong> (5.1%)</td>
+</tr>
+<tr>
+<td><a href="huffman/">Huffman</a></td>
+<td><code>huff_sym</code></td>
+<td style="text-align: right;">1.27 / 0.85 ns</td>
+<td style="text-align: right;"><strong>41.5 ms</strong> (3.7%)</td>
+<td style="text-align: right;">1.45 / 0.93 ns</td>
+<td style="text-align: right;"><strong>52.2 ms</strong> (5.0%)</td>
+</tr>
+<tr>
+<td><a href="chase/">Chase</a></td>
+<td><code>row</code></td>
+<td style="text-align: right;">1.25 / 0.51 ns</td>
+<td style="text-align: right;"><strong>78.6 ms</strong> (7.0%)</td>
+<td style="text-align: right;">1.39 / 0.93 ns</td>
+<td style="text-align: right;"><strong>48.6 ms</strong> (4.7%)</td>
+</tr>
+<tr>
+<td><a href="mtf-and-runs/">MTF &amp; runs</a></td>
+<td><code>mtf_run</code></td>
+<td style="text-align: right;">1.68 / 1.27 ns</td>
+<td style="text-align: right;"><strong>27.0 ms</strong> (2.4%)</td>
+<td style="text-align: right;">1.88 / 1.38 ns</td>
+<td style="text-align: right;"><strong>32.9 ms</strong> (3.2%)</td>
+</tr>
+<tr>
+<td><a href="wiring/">Wiring</a></td>
+<td><code>row</code></td>
+<td style="text-align: right;">0.39 / 0.20 ns</td>
+<td style="text-align: right;"><strong>20.3 ms</strong> (1.8%)</td>
+<td style="text-align: right;">0.45 / 0.22 ns</td>
+<td style="text-align: right;"><strong>25.2 ms</strong> (2.4%)</td>
+</tr>
+<tr>
+<td><a href="induction/">Induction</a>: <code>elim_seal</code></td>
+<td><code>band</code></td>
+<td style="text-align: right;">10.34 / 5.46 ns</td>
+<td style="text-align: right;"><strong>16.1 ms</strong> (1.4%)</td>
+<td style="text-align: right;">11.54 / 5.92 ns</td>
+<td style="text-align: right;"><strong>18.6 ms</strong> (1.8%)</td>
+</tr>
+<tr>
+<td><a href="induction/">Induction</a>: <code>elim_construct</code></td>
+<td><code>strip</code></td>
+<td style="text-align: right;">10.34 / 7.18 ns</td>
+<td style="text-align: right;"><strong>9.5 ms</strong> (0.9%)</td>
+<td style="text-align: right;">11.54 / 7.79 ns</td>
+<td style="text-align: right;"><strong>11.3 ms</strong> (1.1%)</td>
+</tr>
+<tr>
+<td><strong>Total (fixed counts)</strong></td>
+<td>—</td>
+<td style="text-align: right;">Floor: <strong>554.1 ms</strong> (1.51 GB/s)</td>
+<td style="text-align: right;"><strong>564.8 ms</strong> (50.4%)</td>
+<td style="text-align: right;">Floor: <strong>653.3 ms</strong> CPU (12.84 GB/s ideal)</td>
+<td style="text-align: right;"><strong>407.1 ms</strong> (39.3%)</td>
+</tr>
+</tbody>
+</table>
+<p>Calibrated to <code>i9-floors.json</code> (PR #3759, Wikidata x4 = 838.80 MB; 10 GB/s target = 83.88 ms wall). In shipped <code>10t_stream</code> (149.2 ms, 5.62 GB/s), the single scanner takes 147.4 ms wall; composing parallel scanning with fused <code>spell_settle</code> (<code>10t_par_fused</code>) drops base active CPU to 1058.1 ms (105.8 ms ideal / 7.93 GB/s) before any new per-stage kernels, leaving 219–261 ms of CPU to cut.</p>
+<!-- stages:end overview-headroom-table -->
+
+<p>The planner's parameter sweeps and scheduling simulations narrow the path to 10 GB/s on Wikidata ×4 (<code>83.88 ms</code> wall) to three conclusions:</p>
+<ol>
+<li><strong>Parallel scanning plus fused <code>spell_settle</code> (<code>10t_par_fused</code>) is the mandatory first step.</strong> In shipped <code>10t_stream</code>, the single scanner takes <code>147.4 ms</code> wall (<code>5.62 GB/s</code>), so worker-side gains cannot reach the wall (<span class="arithmatex">\(\kappa = 0\)</span>) and even at its hard core-projector floor (<code>92.5 ms</code>) a single scanner cannot reach <code>83.88 ms</code>. Composing <code>10t_direct</code>'s parallel scanning with <code>10t_stream</code>'s L1-hot <code>spell_settle</code> and recycled buffers reaches <strong>7.62–7.93 GB/s</strong> (<code>105.8–110.0 ms</code>) with zero new per-stage kernels and unlocks <span class="arithmatex">\(\kappa \approx 0.104\)</span> so every worker win moves the wall.</li>
+<li><strong>Reaching 10 GB/s realistically pairs microarchitecture with a cheap algorithmic cut in <span class="arithmatex">\(m\)</span>.</strong> Reaching <code>10 GB/s</code> from <code>10t_par_fused</code> purely at fixed counts requires capturing 64% of all microarchitectural headroom simultaneously. Because <span class="arithmatex">\(m\)</span> (<code>tour_len</code>) drives <code>wiring + chase + spell_settle</code> (<code>427.5 ms</code>, 40.4% of 10T CPU, superlinearly through L2→L3 spill), a cheap 25–40% reduction in <span class="arithmatex">\(m\)</span> (added construction cost <span class="arithmatex">\(\le 0.35\)</span>–<span class="arithmatex">\(0.50\times\)</span> the <span class="arithmatex">\(m\)</span>-side saving) combined with stackable wins (<code>P6</code>/<code>T5</code>, <code>V6b</code>, zero-fill-free <code>pass1</code>, <code>wiring</code> BadSpec) clears 10 GB/s comfortably.</li>
+<li><strong>Shipped <code>(LIMIT = 16, INLINE = 16)</code> is already optimal, and dynamic scheduling/per-block tuning are screened out.</strong> Across all 233 Open blocks (<code>104</code> grid points), <code>LIMIT = 16</code> sits at the knee once Pass 1's single-YMM <code>w &lt;= 16</code> AVX2 store is priced, and <code>INLINE = 16</code> is the exact 10T optimum once Skylake's 32 KiB L1d (<code>inline+lens</code> mean <code>27.5 KiB</code> vs <code>53.4 KiB</code> spilling L1d at <code>INLINE = 32</code>) is priced. Cost-aware 10T scheduling saves <code>0.00%</code> realistically (<span class="arithmatex">\(\le 0.39\%\)</span> omniscient global LPT ceiling on Wikidata ×4), and per-block strategy choice adds <span class="arithmatex">\(&lt; 1\%\)</span> net headroom.</li>
+</ol>
 <h2 id="formal-verification-boundary">Formal verification boundary<a class="headerlink" href="#formal-verification-boundary" title="Permanent link">&para;</a></h2>
 <p>mibz2's two machine-checked Lean 4 proofs (<a href="../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/">Proving what unsafe Rust takes on trust</a>) attach to the middle of this pipeline:</p>
 <ol>
-<li><strong>Mathematical correctness (<code>research/lean-bwt/</code>):</strong> Six zero-<code>sorry</code> Lean 4 modules over <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a> prove that <code>WordIET.ofColumn</code> implements <span class="arithmatex">\(\mathrm{LF}\)</span>, that every right-end <code>WordIET.step</code> preserves the discrete Poincaré first-return map and forward return words, that <code>tourReadout</code> recovers every non-empty block (periodic and malformed inputs included), and that the conservation laws above hold unconditionally. Upstream stages (<a href="huffman/">Huffman</a> and <a href="mtf-and-runs/">MTF and runs</a>) deliver the column <span class="arithmatex">\(L\)</span> that enters <code>ofColumn</code>, while <a href="settle/">settle</a> composes strictly outside <code>invertBWT_bwt</code>.</li>
-<li><strong>Unsafe Rust memory safety (Anneal):</strong> Eleven extracted helpers of the rewritten Narrow elimination kernel are verified against Rust MIR for bounds safety, alignment, panic freedom, and arena invariants. A full refinement proof connecting the linked-list Rust loop to <code>WordIET.step</code> remains open.</li>
+<li><strong>Mathematical correctness (<code>research/lean-bwt/</code>, <a href="https://lmmx.github.io/mibz2/lean/LeanBwt.html">Lean API docs</a>):</strong> Six zero-<code>sorry</code> Lean 4 modules over <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a> prove that <code>WordIET.ofColumn</code> implements <span class="arithmatex">\(\mathrm{LF}\)</span>, that every right-end <code>WordIET.step</code> preserves the discrete Poincaré first-return map and forward return words, that <code>tourReadout</code> recovers every non-empty block (periodic and malformed inputs included), and that the conservation laws above hold unconditionally. Each stage page links every Lean declaration directly to its generated <code>doc-gen4</code> entry under <code>site/lean/</code> (with Mathlib symbols mapped to Mathlib's online docs) alongside its GitHub source line. Upstream stages (<a href="huffman/">Huffman</a> and <a href="mtf-and-runs/">MTF and runs</a>) deliver the column <span class="arithmatex">\(L\)</span> that enters <code>ofColumn</code>, while <a href="settle/">settle</a> composes strictly outside <code>invertBWT_bwt</code>.</li>
+<li><strong>Unsafe Rust memory safety (Anneal, <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement">Section 9 of the Anneal trial journal</a>):</strong> On research branch <code>research/anneal-elimination-chain-v6</code> (<code>ad6bd04c0</code>), Anneal verified all <strong>18/18</strong> callable bodies (<code>body_0</code>–<code>body_17</code>) of the <code>#![no_std]</code> raw-pointer extraction <code>elim_narrow_anneal</code> — including <code>put_cold_raw</code>, <code>join_word</code> (discharging <code>inline_join</code>), all four branch helpers, and the full <code>eliminate_narrow_raw</code> loop — across 16,327 lines of zero-<code>sorry</code> Lean (<code>CoupledInv</code> + <code>ElimListsInv</code> proving <code>step_out_of_range()</code> unreachable; untainted receipt with independent <code>con-ron</code> replay over 7,890 declarations). Because elimination-chain V6 is not yet in <code>master</code>'s <code>src/</code>, this proof covers shipped code only if V6 merges. A separate statement-only <code>proof/Bridge.lean</code> (301 lines, 3 <code>sorry</code>s, excluded from the verified receipt) formalises the <code>WordIET</code> refinement statement connecting one loop iteration to <code>WordIET.step</code>.</li>
 </ol>
 <p>For how threads, queues, and fallback routes (<code>Cells</code>, <code>LazyCells</code>, and <code>Segmented</code>) wrap these eight stages across one to twenty threads, see <a href="../concepts/how-it-works/">How it works</a>.</p>
 
@@ -5444,23 +5561,23 @@ L_{\text{spell}} = n \quad (\text{and } L_{\text{tour}} = m \text{ on every sing
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>

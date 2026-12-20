@@ -9,6 +9,7 @@ Every bzip2 block begins with a header declaring which byte values appear in the
 | **i9 cycle share (1T)** | **11.2%** (672.2 M cycles, 0.801 cyc/B, IPC 2.00) |
 | **i9 cycle share (10T stream / direct)** | **13.9%** / **9.6%** |
 | **i9 Top-Down L1 (1T default)** | Ret 48.0% · BadSpec 14.9% · FE 4.9% · BE 32.2% |
+| **i9 planner headroom** | **41.5 ms** 1T (1.27→0.85 ns/huff\_sym) / **52.2 ms** 10T CPU (1.45→0.93 ns/huff\_sym; [\#3759](<https://github.com/lmmx/mibz2/pull/3759>)) |
 | **Atlas role** | **None** |
 
 ## What the stage does
@@ -41,7 +42,7 @@ Because \\(p\_{t+1}\\) depends directly on the bits consumed by the lookup at \\
 
 | Declaration | Kind | Source | Role |
 | --- | --- | --- | --- |
-| [`LeanBwt.WordIET.ofColumn`](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | `def` | [IET.lean:280](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
+| [`LeanBwt.WordIET.ofColumn`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn>) | `def` | [IET.lean:280](<https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/IET.lean#L280>) | Formal boundary: Lean begins at the decoded BWT column L; Huffman sits upstream of the proof. |
 
 ## Rust implementation
 
@@ -108,8 +109,8 @@ The three kept levers established the register-resident bit buffer, compact one-
 ## Open questions
 
 1. **Paying down the selector-run boundary without spilling registers.** Coalesced run boundaries account for roughly a quarter of Wikidata Huffman time, yet every in-loop check (`V7`–`V9`) added live values that spilled the table or batch pointer. Can a run-aware table switch live outside the register-bound batch loop—for instance by batching only full 50-symbol groups before a compact boundary handler?
-2. **Parallel bitstream scanning without speculative waste.** On ten cores, `10t_direct` removes the single-scanner bottleneck by hunting for 48-bit block magics (`magic_scan`), paying a small upfront scan cost so all ten workers decode Huffman streams in parallel. Extending multi-stream scanning cleanly to streaming APIs without breaking exact error ordering remains an open architectural lever.
-3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed \\(K \\le 3\\) lookup table would close the upstream gap before `WordIET.ofColumn`.
+2. **Parallel bitstream scanning without speculative waste (`10t_par_fused`, Rank 1 in [\#3759](<https://github.com/lmmx/mibz2/pull/3759>)).** In shipped `10t_stream`, the single scanner takes `147.4 ms` wall (`5.62 GB/s`), and even at its core-projector floor (`92.5 ms`, `0.93 ns/sym`, `52.2 ms` 10T headroom) a single scanner cannot reach the `83.88 ms` (`10 GB/s`) wall target. Composing `10t_direct`'s parallel `magic_scan` + `huffman_scan` with `10t_stream`'s L1-hot `spell_settle` and recycled buffers is the `#3759` cost planner's \#1 lever (**5.62 → 7.62–7.93 GB/s** with zero new per-stage kernels), removing the single-scanner bottleneck so downstream worker gains can reach 10T wall.
+3. **Formalising bzip2's canonical Huffman front end in Lean.** Defining `decodeCanonical` and proving exact agreement with the packed \\(K \\le 3\\) lookup table would close the upstream gap before [`WordIET.ofColumn`](<https://lmmx.github.io/mibz2/lean/LeanBwt/IET.html#LeanBwt.WordIET.ofColumn>).
 
 ---
 

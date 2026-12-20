@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5148,6 +5148,10 @@
 <td>Ret 50.8% · BadSpec 35.0% · FE 4.0% · BE 10.2%</td>
 </tr>
 <tr>
+<td><strong>i9 planner headroom</strong></td>
+<td><strong>265.7 ms</strong> 1T / <strong>106.5 ms</strong> 10T CPU (combined <code>spell_settle_bundle</code>: 3.59→1.09 ns/row 1T, 2.19→1.18 ns/row 10T; <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>)</td>
+</tr>
+<tr>
 <td><strong>Atlas role</strong></td>
 <td><strong>Edge (consumer output)</strong></td>
 </tr>
@@ -5198,31 +5202,31 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L43"><code>LeanBwt.tourReadout</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout"><code>LeanBwt.tourReadout</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L43">Inversion.lean:43</a></td>
 <td>Emits the tail of <code>S.wordAt p</code> past <code>origPtr</code>, appends <code>tourWords</code>, and takes <code>n</code> symbols.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L165"><code>LeanBwt.tourReadout_eq_walk</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout_eq_walk"><code>LeanBwt.tourReadout_eq_walk</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L165">Inversion.lean:165</a></td>
 <td>Proves spelling along the compressed tour reproduces the reference <code>Ψ</code>-walk on any column L (corrupt inputs included).</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L229"><code>LeanBwt.tourReadout_bwt</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.tourReadout_bwt"><code>LeanBwt.tourReadout_bwt</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L229">Inversion.lean:229</a></td>
 <td>Proves <code>tourReadout</code> recovers the original block <code>t</code> byte for byte for every non-empty block.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L471"><code>LeanBwt.WordIET.spelledLength</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength"><code>LeanBwt.spelledLength</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L471">Cost.lean:471</a></td>
 <td>Abstract output byte count emitted by <code>tourReadout</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546"><code>LeanBwt.WordIET.spelledLength_bwt</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength_bwt"><code>LeanBwt.spelledLength_bwt</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546">Cost.lean:546</a></td>
 <td>Output conservation law: <code>spelledLength S p r n = n</code> for every valid BWT block.</td>
@@ -5471,9 +5475,9 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Landing <code>P6</code>/<code>T5</code> + <code>PB6</code> with placement-stable alignment on the i9.</strong> In <code>v6-in-context</code> VM brackets, <code>T5</code> alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the <code>v6b_t5</code> composite and lost most of that default-build gain until aligned. Confirming <code>P6</code>/<code>T5</code> and <code>PB6</code>/<code>PB8</code> on the i9 (recording function offsets in <code>layout.tsv</code>) is the immediate next step.</li>
-<li><strong>Eliminating <code>10t_direct</code>'s demand-zero page-fault tax.</strong> Direct <code>spelling</code> spends 2.17 G cycles against streaming <code>spell_settle</code>'s 1.14 G cycles—an excess of over a billion backend-bound cycles caused by kernel first-touch zero-page faults on fresh 838.8 MB outputs. Transparent huge pages (<code>bench-direct-output-hugetlb-i9</code>) and pre-faulting / buffer-reuse policies directly target this gap.</li>
-<li><strong>Capping or reshaping <code>LONG</code> words in the atlas.</strong> Each <code>long_spell</code> costs 15.2 ns on the i9 and accounts for the bulk of spelling's 35% Bad Speculation. Could an atlas constructor keep slightly more short words or align <code>LONG</code> word storage to cut both <code>long_spells</code> and copy mispredictions?</li>
+<li><strong>Landing <code>P6</code>/<code>T5</code> + <code>PB6</code> with placement-stable alignment on the i9 (Rank 4 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> <code>spell_settle_bundle</code> has the largest per-stage fixed-count headroom in the <code>#3759</code> planner (<code>106.5 ms</code> 10T CPU / <code>265.7 ms</code> 1T). In <code>v6-in-context</code> VM brackets, <code>T5</code> alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the <code>v6b_t5</code> composite and lost most of that default-build gain until aligned. Confirming <code>P6</code>/<code>T5</code> and <code>PB6</code>/<code>PB8</code> on the i9 (recording function offsets in <code>layout.tsv</code>) is the immediate next step.</li>
+<li><strong>Eliminating <code>10t_direct</code>'s demand-zero page-fault tax.</strong> Direct <code>spelling</code> spends 2.17 G cycles against streaming <code>spell_settle</code>'s 1.14 G cycles—an excess of over a billion backend-bound cycles caused by kernel first-touch zero-page faults on fresh 838.8 MB outputs. Transparent huge pages (<code>bench-direct-output-hugetlb-i9</code>) and recycled-buffer <code>10t_par_fused</code> (Rank 1 in <code>#3759</code>) directly target this gap.</li>
+<li><strong>Inline word width (<code>INLINE = 16</code> confirmed 10T optimum in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> A pure-count model mis-picks <code>INLINE = 64</code> (<code>−5.1%</code>), but once Skylake's 32 KiB L1d and SIMD copy width are priced, the <code>#3759</code> sweep (<code>INLINE ∈ {4..64}</code>) puts the exact 10T optimum back at shipped <strong><code>INLINE = 16</code></strong> (<code>inline+lens</code> mean <code>27.5 KiB</code> / median <code>18.0 KiB</code>, fitting beside the 8 KiB settle tile, vs <code>53.4 KiB</code> spilling L1d at <code>INLINE = 32</code>). Per-block 2D <code>(LIMIT, INLINE)</code> switching adds only <code>~0.8–1.2%</code> before dispatch tax.</li>
 </ol>
 <hr />
 <p>Previous: <a href="../chase/">6. The tour's chase</a> · Next: <a href="../settle/">8. Settle</a> · Back to <a href="../">Decoder stages</a></p>
@@ -5637,23 +5641,23 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>

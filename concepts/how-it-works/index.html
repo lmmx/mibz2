@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5004,8 +5004,8 @@
 <p>Open's core inversion algorithm is backed by two separate machine-checked <a class="il-ref" href="https://lean-lang.org/">Lean 4</a> developments (<a href="../../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/">Proving what unsafe Rust takes on trust</a>) and an empirical cost model (<a href="../../blog/2026-12-19-costs-defined-by-the-proof/">Costs defined by the proof</a>):</p>
 <ul>
 <li><strong>Mathematical correctness &amp; abstract costs (<code>research/lean-bwt/</code>):</strong> Six zero-<code>sorry</code> modules over <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a> prove that <code>WordIET.ofColumn</code> equals <span class="arithmatex">\(\mathrm{LF}_L\)</span>, that right-end <code>WordIET.step</code> preserves the discrete <a class="il-ref" href="https://en.wikipedia.org/wiki/Poincar%C3%A9_recurrence_theorem">Poincaré</a> first-return map and return words across all four cases, that <code>tourReadout</code> recovers every non-empty block (including periodic and malformed columns), and that exact conservation laws link steps, removed rows, interval drops, tour length, and spelled bytes.</li>
-<li><strong>Unsafe helper memory safety (Anneal):</strong> Eleven extracted Rust helpers of the rewritten Narrow elimination kernel are verified against Rust MIR for bounds safety, alignment, panic freedom, and arena invariants.</li>
-<li><strong>Hardware cost map (<code>research/cost-map/results/</code>):</strong> Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage—see <a href="../../stages/">Decoder stages</a> for the live tables.</li>
+<li><strong>Unsafe loop memory safety (Anneal, <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement">Section 9</a>):</strong> On research branch <code>research/anneal-elimination-chain-v6</code> (<code>ad6bd04c0</code>), all 18/18 callable bodies of the extracted Narrow elimination kernel—including <code>put_cold_raw</code>, <code>join_word</code>, all four branch helpers, and the full <code>eliminate_narrow_raw</code> loop—are verified against Rust MIR across 16,327 zero-<code>sorry</code> Lean lines (proving <code>step_out_of_range()</code> unreachable; untainted <code>con-ron</code> replay; covers shipped code only if V6/V6b merges).</li>
+<li><strong>Hardware cost map &amp; planner (<code>research/cost-map/</code>, <a href="https://github.com/lmmx/mibz2/pull/3759">PR #3759</a>):</strong> Joining those Lean-defined counts block by block against Intel Core i9-10900K counters splits algorithmic work from machine price per unit across every stage, prices microarchitectural headroom (<code>i9-floors.json</code>), and validates candidate interventions before implementation—see <a href="../../stages/">Decoder stages</a> for the live tables and <a href="https://lmmx.github.io/mibz2/lean/LeanBwt.html">Lean API docs</a> for the formal definitions.</li>
 </ul>
 <h2 id="simd-kernels-and-portability">SIMD kernels and portability<a class="headerlink" href="#simd-kernels-and-portability" title="Permanent link">&para;</a></h2>
 <p><code>Kernels::detect()</code> selects SIMD implementations at run time with portable scalar twins on every architecture (<code>Kernels::scalar()</code>), and <code>Kernels::restrict</code> safely disables individual instruction sets for testing:</p>
@@ -5174,23 +5174,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>

@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5148,6 +5148,10 @@
 <td>Ret 39.0% · BadSpec 4.8% · FE 13.4% · BE 42.8%</td>
 </tr>
 <tr>
+<td><strong>i9 planner headroom</strong></td>
+<td><strong>265.7 ms</strong> 1T / <strong>106.5 ms</strong> 10T CPU (combined <code>spell_settle_bundle</code>: 3.59→1.09 ns/row 1T, 2.19→1.18 ns/row 10T; <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>)</td>
+</tr>
+<tr>
 <td><strong>Atlas role</strong></td>
 <td><strong>None</strong></td>
 </tr>
@@ -5200,13 +5204,13 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478"><code>LeanBwt.invertBWT_bwt</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Inversion.html#LeanBwt.invertBWT_bwt"><code>LeanBwt.invertBWT_bwt</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean#L478">Inversion.lean:478</a></td>
 <td>Formal boundary: Lean proves recovery of the pre-RLE1 block <code>t</code>; RLE1 decoding and CRC-32 compose strictly outside it.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546"><code>LeanBwt.WordIET.spelledLength_bwt</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.spelledLength_bwt"><code>LeanBwt.spelledLength_bwt</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L546">Cost.lean:546</a></td>
 <td>Fixes the input byte count <code>n</code> entering RLE1 expansion.</td>
@@ -5463,7 +5467,7 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Porting fused <code>spell_settle</code> to single-thread <code>decode_block_compact</code>.</strong> This is the single largest pure-machine gain visible in the <code>#3718</code> stage counters (~0.9 G cycles, ~12–15% of 1T decode) and touches no abstract algorithm or parallel path.</li>
+<li><strong>Porting fused <code>spell_settle</code> to single-thread <code>decode_block_compact</code> (Rank 2 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> This is the single largest pure-machine 1T gain visible in the <code>#3718</code> stage counters (~0.9 G cycles) and touches no abstract algorithm or parallel path: the <code>#3759</code> planner predicts <strong>−169 ms (−15.1%, 0.75 → 0.88 GB/s)</strong> (<code>0.8502×</code>, matching <code>m3</code>-anchored <code>0.8473×</code> within <code>0.29 pp</code>).</li>
 <li><strong>256-bit <code>VPCLMULQDQ</code> on newer CPUs.</strong> Arm <code>V5</code> cut fused settle time by 21.4% (and plain 64 KiB CRC by 9–11%) by halving port-5 work per 64 bytes from 14 to ~6 µops. The i9-10900K (Comet Lake) lacks <code>VPCLMULQDQ</code>, so it was excluded for the i9 target, but runtime dispatch for Ice Lake / Zen 4+ hosts remains an easy portable follow-on.</li>
 <li><strong>Composable RLE1/CRC summaries on repeated words.</strong> An open encounter conjecture (<code>2026-12-02-adaptive-assemblage</code>) asks whether repeated long words on the flat tape can carry precomputed CRC and RLE1 boundary summaries that compose algebraically across spelling, avoiding re-folding the same long bytes on repetitive inputs.</li>
 </ol>
@@ -5629,23 +5633,23 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>

@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=81fa0b72d267">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=7810f307f018">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=81fa0b72d267">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -664,6 +664,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Formal statements in Lean">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -5001,6 +5018,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Formal statements in Lean">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -5170,6 +5204,10 @@
 <td>Ret 56.7% · BadSpec 27.9% · FE 3.4% · BE 12.0%</td>
 </tr>
 <tr>
+<td><strong>i9 planner headroom</strong></td>
+<td><strong>77.1 ms</strong> 1T / <strong>89.1 ms</strong> 10T CPU total (<code>elimination</code>: 10.86 → 5.33 ns/step, 59.1 ms 10T; <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>)</td>
+</tr>
+<tr>
 <td><strong>Atlas role</strong></td>
 <td><strong>Constructor</strong></td>
 </tr>
@@ -5225,7 +5263,7 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
 \]</div>
 <p>On Open's auxiliary open-complement IET (<span class="arithmatex">\(M_0 = m + n\)</span>, stopping at <span class="arithmatex">\(m\)</span>), row conservation specialises to <span class="arithmatex">\(\sum \Delta M_t = n\)</span> and interval conservation specialises to <span class="arithmatex">\(N_{\text{self}} + N_{\text{eq}} = \text{init\_nodes} - \text{final\_nodes}\)</span>.</p>
 <h2 id="formal-statements-in-lean">Formal statements in Lean<a class="headerlink" href="#formal-statements-in-lean" title="Permanent link">&para;</a></h2>
-<p><code>LeanBwt/FirstReturn.lean</code>, <code>LeanBwt/Elimination.lean</code>, and <code>LeanBwt/Cost.lean</code> contain the full mathematical proof of induction, its preservation invariant, and its cost identities—zero <code>sorry</code>s and only Lean's three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).</p>
+<p><code>LeanBwt/FirstReturn.lean</code>, <code>LeanBwt/Elimination.lean</code>, <code>LeanBwt/Cost.lean</code>, and <code>LeanBwt/TwoStepSelection.lean</code> contain the full mathematical proof of induction, its preservation invariant, its cost identities, and the validity (and non-locality) of two-step literal elimination—zero <code>sorry</code>s and only Lean's three standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>). Each declaration below links to its generated <a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html"><code>doc-gen4</code> entry</a> alongside its GitHub source line.</p>
 <!-- stages:begin induction-lean-table -->
 <table>
 <thead>
@@ -5238,69 +5276,102 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116"><code>LeanBwt.firstReturn</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn"><code>LeanBwt.firstReturn</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L116">FirstReturn.lean:116</a></td>
 <td>Discrete Poincaré first-return permutation on any subset S of a finite type.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126"><code>LeanBwt.returnWord</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.returnWord"><code>LeanBwt.returnWord</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L126">FirstReturn.lean:126</a></td>
 <td>Forward-order return word collected along an excursion before returning to S.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180"><code>LeanBwt.firstReturn_subset_two</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/FirstReturn.html#LeanBwt.firstReturn_subset_two"><code>LeanBwt.firstReturn_subset_two</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/FirstReturn.lean#L180">FirstReturn.lean:180</a></td>
 <td>Two-step tower law: skipping an eliminated row concatenates <code>returnWord(y) ++ returnWord(x)</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162"><code>LeanBwt.WordIET.step</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step"><code>LeanBwt.WordIET.step</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L162">Elimination.lean:162</a></td>
 <td>The four-case right-end elimination transition (<code>selfClose</code>, <code>botWins</code>, <code>topWins</code>, <code>equal</code>).</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295"><code>LeanBwt.WordIET.Represents</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.Represents"><code>LeanBwt.WordIET.Represents</code></a></td>
 <td><code>structure</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L295">Elimination.lean:295</a></td>
 <td>Induction invariant: <code>S.eval = firstReturn π [0, m)</code> and <code>S.wordAt = returnWord π L [0, m)</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935"><code>LeanBwt.WordIET.step_represents</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Elimination.html#LeanBwt.WordIET.step_represents"><code>LeanBwt.WordIET.step_represents</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Elimination.lean#L935">Elimination.lean:935</a></td>
 <td>Main correctness theorem: every <code>WordIET.step</code> preserves <code>Represents π L</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219"><code>LeanBwt.WordIET.elimToWidth</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth"><code>LeanBwt.elimToWidth</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L219">Cost.lean:219</a></td>
 <td>Runs <code>WordIET.step</code> to target width while accumulating exact <code>ElimCost</code> counts.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313"><code>LeanBwt.WordIET.elimToWidth_removed_sum</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_removed_sum"><code>LeanBwt.elimToWidth_removed_sum</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L313">Cost.lean:313</a></td>
 <td>Row conservation law: <code>Σ rowsRemoved + S'.totalWidth = S.totalWidth</code> (<code>= n</code> on Open's auxiliary IET).</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350"><code>LeanBwt.WordIET.elimToWidth_piece_count</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.elimToWidth_piece_count"><code>LeanBwt.elimToWidth_piece_count</code></a></td>
 <td><code>theorem</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L350">Cost.lean:350</a></td>
 <td>Interval conservation law: <code>selfClose + equal = S.top.length - S'.top.length</code>.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392"><code>LeanBwt.WordIET.zorichBatches</code></a></td>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/Cost.html#LeanBwt.zorichBatches"><code>LeanBwt.zorichBatches</code></a></td>
 <td><code>def</code></td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Cost.lean#L392">Cost.lean:392</a></td>
 <td>Counts maximal consecutive same-winner strict runs as single Zorich batches.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.IsTwoStepLitElim"><code>LeanBwt.IsTwoStepLitElim</code></a></td>
+<td><code>structure</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L142">TwoStepSelection.lean:142</a></td>
+<td>Independent literal-in/literal-out elimination set <code>E ⊆ S \ {mark}</code> for two-step contraction.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.twoStepLitElim_valid"><code>LeanBwt.twoStepLitElim_valid</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L177">TwoStepSelection.lean:177</a></td>
+<td>Proves any <code>IsTwoStepLitElim</code> set yields a valid first-return representation with 1-step or 2-step literal-pair words.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.subsetTour_bwt"><code>LeanBwt.subsetTour_bwt</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L117">TwoStepSelection.lean:117</a></td>
+<td>Forward <code>firstReturn</code>-tour from <code>bwtOrigPtr</code> recovers exact <code>List.ofFn t</code> for any retained subset containing <code>mark</code>.</td>
+</tr>
+<tr>
+<td><a href="https://lmmx.github.io/mibz2/lean/LeanBwt/TwoStepSelection.html#LeanBwt.oracleAltElim_not_local_LF"><code>LeanBwt.oracleAltElim_not_local_LF</code></a></td>
+<td><code>theorem</code></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/TwoStepSelection.lean#L609">TwoStepSelection.lean:609</a></td>
+<td>Witness <code>t = "$abxab"</code> proving alternating 2-step oracle parity is not a local function of <code>(L, F)</code> or <code>L</code>-runs.</td>
 </tr>
 </tbody>
 </table>
 <!-- stages:end induction-lean-table -->
 
+<h3 id="full-eliminate_narrow-loop-proof-anneal-plans-ac">Full <code>eliminate_narrow</code> loop proof (Anneal Plans A–C)<a class="headerlink" href="#full-eliminate_narrow-loop-proof-anneal-plans-ac" title="Permanent link">&para;</a></h3>
+<p>In <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-anneal-trial.md#9-full-eliminate_narrow-loop-proof-plans-ac-and-wordiet-bridge-statement">Section 9 of the Anneal trial journal</a> (research branch <code>research/anneal-elimination-chain-v6</code> at <code>ad6bd04c0</code>), Anneal extended verification from the eleven helper functions to all <strong>18/18</strong> callable bodies (<code>body_0</code>–<code>body_17</code>) of the <code>#![no_std]</code> raw-pointer extraction <code>elim_narrow_anneal</code> across <strong>16,327 lines</strong> of zero-<code>sorry</code> Lean (<code>maxHeartbeats 200000</code>, untainted receipt <code>9cc652ba…</code>, independent <code>con-ron</code> kernel replay of 7,890 declarations):</p>
+<ul>
+<li><strong>Plan A (coupled loop invariant &amp; panic unreachability):</strong> <code>CoupledInv</code> and <code>ElimListsInv</code> couple the disjoint arena and tape allocations (<code>limit &lt; FLAT_SPACE</code>), proving <strong><code>0 &lt; w ∧ w ≤ left</code></strong> at every loop head with <code>left &gt; 0</code>, strong-induction termination on <code>left</code>, and that the post-loop <code>step_out_of_range()</code> (<code>panicAbort</code>) branch is <strong>unreachable</strong> on valid inputs.</li>
+<li><strong>Plan B (<code>join_word</code> discharging <code>inline_join</code>):</strong> proves <code>stop + m + n</code> cannot wrap <code>usize</code> on the inline fast path, discharges <code>inline_join</code>'s <code>CallSiteSafetyV2</code> precondition, and frames existing tape bytes (<code>TapeOnlyAfterStop</code>).</li>
+<li><strong>Plan C (<code>put_cold_raw</code>):</strong> verifies the straight-line raw-pointer rewrite of <code>FlatSlice::put</code> (<code>read_unaligned</code>, <code>write_unaligned</code>, <code>copy</code>) for UB-freedom, non-panic, and <code>WordInTape</code> across both overflow and write paths.</li>
+<li><strong>Statement-only <code>WordIET</code> bridge (<code>proof/Bridge.lean</code>, excluded from <code>request.json</code>):</strong> 301 lines defining <code>ArenaRepresentsWordIET</code> and stating <code>eliminate_narrow_iter_refines_wordIET_step</code> across all four cases (<code>3</code> <code>sorry</code>s remaining, kept outside <code>Proof.lean</code> so the verified receipt stays untainted).</li>
+</ul>
+<p><em>Scope note:</em> elimination-chain V6 is not yet in <code>master</code>'s <code>src/</code> (PR #3724 received a <code>STOP</code> verdict on the i9 before <code>V6b</code>), so this proof covers shipped code only if V6/V6b merges.</p>
 <h2 id="rust-implementation">Rust implementation<a class="headerlink" href="#rust-implementation" title="Permanent link">&para;</a></h2>
 <p>The shipped Narrow and Wide flat-tape elimination constructor lives in <code>src/open/endpoint/out_scratch_flat.rs</code>, invoked from <code>Kernel::induced_shipped</code> in <code>src/open.rs</code>.</p>
 <!-- stages:begin induction-rust-table -->
@@ -5344,6 +5415,9 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
 
 <h2 id="cost-decomposition">Cost decomposition<a class="headerlink" href="#cost-decomposition" title="Permanent link">&para;</a></h2>
 <p>Across the 233 Open Wikidata blocks, <code>steps</code> alone explains <span class="arithmatex">\(96.2\%\)</span> of elimination-loop time, and splitting steps into the three occurring <code>StepKind</code> branches (<code>bot_wins</code>, <code>top_wins</code>, <code>equal</code>, since <code>self_close = 0</code> on Wikidata) raises explained variance to <strong><span class="arithmatex">\(98.6\%\)</span></strong> with a near-zero intercept. Notice why <code>top_wins</code> is five times cheaper per step than <code>bot_wins</code> or <code>equal</code>: in Open's auxiliary layout, <code>top_wins</code> skips empty-word concatenations (<code>FlatTape::put</code>) far more often than the other two branches. On the physical i9, induction is retiring-capable (IPC 2.67 at 1T) yet loses roughly 28% of pipeline slots to Bad Speculation.</p>
+<aside class="il-gloss">
+<p><strong>Why worker-side induction gains do not reach the wall in <code>10t_stream</code>.</strong> Even though induction is the largest worker stage on the ten-thread streaming path (18.2% of total cycles), <code>StreamDecoder</code> runs a single serial scanner thread that takes <strong>147.4 ms</strong> out of <strong>149.2 ms</strong> median wall (<code>145.5 ms</code> in <code>huffman_scan</code> alone). Because that single scanner binds wall time, worker-side sensitivity is <span class="arithmatex">\(\kappa = 0\)</span>: cutting induction cycles frees worker headroom without shortening <code>10t_stream</code> wall time (confirmed in <code>#3747</code>, where 10T stream measured <code>0.9958× [0.9577, 1.0353]</code> against the <a href="https://github.com/lmmx/mibz2/pull/3759">#3759 cost planner's</a> <code>1.0000×</code> prediction). Induction's <code>89.0 ms</code> of 10T CPU headroom (<code>59.1 ms</code> <code>elimination</code> + <code>18.6 ms</code> <code>elim_seal</code> + <code>11.3 ms</code> <code>elim_construct</code>) translates to 10T wall savings only once scanning is parallelised (<code>10t_par_fused</code>, where <span class="arithmatex">\(\kappa \approx 0.104\)</span>).</p>
+</aside>
 <!-- stages:begin induction-cost-table -->
 <h3 id="hardware-counters-on-intel-core-i9-10900k">Hardware counters on Intel Core i9-10900K<a class="headerlink" href="#hardware-counters-on-intel-core-i9-10900k" title="Permanent link">&para;</a></h3>
 <table>
@@ -5539,7 +5613,7 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
 <h2 id="permutation-atlas-role">Permutation atlas role<a class="headerlink" href="#permutation-atlas-role" title="Permanent link">&para;</a></h2>
 <p><strong>Atlas role: Constructor.</strong> Induction is the primary constructor of the permutation atlas. Starting from the implicit BWT permutation over <span class="arithmatex">\(n\)</span> rows, it constructs the compressed first-return permutation onto the <span class="arithmatex">\(m\)</span> retained rows together with the flat-tape dictionary of return words that every retained edge carries.</p>
 <h2 id="levers-tried">Levers tried<a class="headerlink" href="#levers-tried" title="Permanent link">&para;</a></h2>
-<p>The elimination lineage provides both a textbook machine-level victory (<code>V6</code> / <code>V6b</code> + <code>BM8</code>) and the canonical algorithmic cautionary tale (<a href="../../blog/2026-12-19-costs-defined-by-the-proof/">Zorich batching</a>, which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase <code>prev</code> reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged).</p>
+<p>The elimination lineage provides both a textbook machine-level victory (<code>V6</code> / <code>V6b</code> + <code>BM8</code>) and the canonical algorithmic cautionary tale (<a href="../../blog/2026-12-19-costs-defined-by-the-proof/">Zorich batching</a>, which cut abstract batches by 38.4% yet ran 25–27% slower because it doubled pointer-chase <code>prev</code> reads and added unpredictable run-exit branches while leaving all 1.65M tape concatenations unchanged). In the <a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-cost-planner.md">#3759 cost planner's</a> 233-block <code>LIMIT</code> sweep, lowering elimination depth below <code>LIMIT = 16</code> loses steeply (<code>L=8</code>: <code>+7.2%</code>, <code>L=4</code>: <code>+18.9%</code>), while raising <code>LIMIT</code> to 20 saves only <code>0.57–0.69%</code> on paper before breaking Pass 1's single-YMM <code>w &lt;= 16</code> AVX2 store. Attempting to cut <span class="arithmatex">\(m\)</span> further <em>outside</em> <code>WordIET</code> via post-wiring two-step literal elimination (<code>#3768</code>) is proved mathematically valid in <code>LeanBwt/TwoStepSelection.lean</code>, yet closed on <code>10t_par_fused</code> by a four-wall obstruction—decisively the irreducible <code>W3</code> scatter floor (<code>1.94 ns/elim</code> flat oracle / <code>2.22 ns/row</code> streaming even with free selection, against the <code>1.12–1.68 ns/elim</code> Rank-3 budget).</p>
 <!-- stages:begin induction-levers-table -->
 <table>
 <thead>
@@ -5601,15 +5675,22 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
 <td>+13.03M elimination steps removed 10.85M codes, adding +361 ms C+E on VM.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv">frontier/dead-ends.tsv</a></td>
 </tr>
+<tr>
+<td>Post-wiring two-step literal elimination (<code>D_alt_2step_lit_oracle</code> / De Bruijn, <code>#3768</code>)</td>
+<td><strong>Killed</strong></td>
+<td>Eliminates an independent set of literal rows outside <code>WordIET</code> (proved valid in <code>TwoStepSelection.lean</code>), cutting <code>m</code> by −19.3% (1-gram), −26.0% (2-gram De Bruijn), or −38.1% (oracle).</td>
+<td>Closed on <code>10t_par_fused</code> (<code>1.12–1.68 ns/elim</code> Rank-3 budget) by four walls—decisively the irreducible <code>W3</code> scatter floor (<code>1.94 ns/elim</code> flat oracle / <code>2.22 ns/row</code> streaming even with free selection; <code>FULL_2GRAM_RUNSPACE</code> <code>4.59× S_m</code>).</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-atlas-oracle.md">Atlas oracle journal</a></td>
+</tr>
 </tbody>
 </table>
 <!-- stages:end induction-levers-table -->
 
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Confirming <code>V6b</code> and <code>BM8</code> in full context on the i9.</strong> <code>V6b</code> rescues <code>V6</code>'s <code>memset</code> regression (<code>bench-v6-in-context-i9</code> queued), and <code>BM8</code> layers AVX2 32-byte inline joins and inline non-overlapping <code>put_slow</code> on top of <code>V6</code> to eliminate 1.15M indirect <code>memmove</code> jumps (−21.5% Callgrind branch mispredicts). Whether <code>V6b + BM8</code> delivers its projected ~4.5–5.0% 1T whole-decode gain on real silicon awaits i9 confirmation.</li>
+<li><strong>Confirming <code>V6b</code> and <code>BM8</code> in full context on the i9—and unlocking 10T wall via <code>10t_par_fused</code>.</strong> <code>V6b</code> rescues <code>V6</code>'s <code>memset</code> regression (<code>bench-v6-in-context-i9</code>), and <code>BM8</code> layers AVX2 32-byte inline joins and inline non-overlapping <code>put_slow</code> on top of <code>V6</code> to eliminate 1.15M indirect <code>memmove</code> jumps (−21.5% Callgrind branch mispredicts). In the <code>#3759</code> planner, <code>V6b</code> + hoisted construction asserts rank #5 (<code>+0.2 to +0.4 GB/s</code> on <code>10t_par_fused</code>), but only reach 10T wall once parallel scanning removes <code>10t_stream</code>'s single-scanner bottleneck.</li>
 <li><strong>Hoisting construction asserts while keeping B5/Anneal safety.</strong> Even after replacing <code>fill(0)</code> with direct stores in <code>V6b</code>, construction asserts account for +2.3 ms on the VM (<code>V6b</code> vs <code>V6c</code>). Proving stronger invariants at arena entry could remove per-node asserts without weakening memory safety.</li>
-<li><strong>Layer-2 refinement proof.</strong> Anneal verifies memory safety for eleven extracted helpers of <code>eliminate_narrow</code>, while <code>research/lean-bwt/</code> proves mathematical correctness of <code>WordIET.step</code>. Proving refinement between the linked-list Rust loop and <code>WordIET.step</code>—and adding a spiral-contraction lemma equating <code>power</code> to <code>WordIET.step^[q]</code>—would close the bridge between the two proofs.</li>
+<li><strong>Proving the <code>WordIET</code> refinement bridge (<code>proof/Bridge.lean</code>).</strong> Anneal now verifies memory safety and <code>step_out_of_range()</code> unreachability for all 18/18 callable bodies of <code>eliminate_narrow_raw</code>, while <code>research/lean-bwt/</code> proves mathematical correctness of <code>WordIET.step</code>. Discharging the 3 <code>sorry</code>s in <code>proof/Bridge.lean</code> (<code>eliminate_narrow_iter_refines_wordIET_step</code>)—and adding a spiral-contraction lemma equating <code>power</code> to <code>WordIET.step^[q]</code>—would close the bridge between the two proofs end to end.</li>
 </ol>
 <hr />
 <p>Previous: <a href="../pass-1/">3. Pass 1</a> · Next: <a href="../wiring/">5. Wiring</a> · Back to <a href="../">Decoder stages</a></p>
@@ -5773,23 +5854,23 @@ N_{\text{self}} + N_{\text{eq}} = |\mathrm{top}_0| - |\mathrm{top}_{\text{final}
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/bench.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/couriers.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/blog.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/announce.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/frontier.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/observatory.js?v=81fa0b72d267"></script>
       
-        <script src="../../assets/javascripts/health.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/health.js?v=81fa0b72d267"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=7810f307f018"></script>
+        <script src="../../assets/javascripts/katex.js?v=81fa0b72d267"></script>
       
     
   </body>
