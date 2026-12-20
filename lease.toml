@@ -11,4 +11,4 @@ question = "Can two flat references at 33 bytes with paid materialization and se
 draws_on = ["research/composition-probes/ordered-lane-settlement@5f031fb9c8fc0033c357823b1b77b0a2af350eb3", "90c711f875f14a39f96aa0f709f6cbe6b8cb3410:src/open/endpoint/out_scratch_flat.rs", "31a59413c85186f56264b61d3a1120a9319de2d2:research/explorations/atlas-hill-climb-2026-12-20/kernels/src/bin/k_b4_hybrid.rs", "research/cost-map@5f031fb9c8fc0033c357823b1b77b0a2af350eb3"]
 checkpoint = "research/flat-pair-price"
 base = "5f031fb9c8fc0033c357823b1b77b0a2af350eb3"
-released = false
+released = true
