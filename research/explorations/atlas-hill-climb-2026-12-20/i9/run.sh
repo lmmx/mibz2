@@ -33,6 +33,7 @@ CORPUS_SHA=82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
 X4_SHA=0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e
 X1_OUT_BYTES=209700196
 X4_OUT_BYTES=838800784
+MALFORMED_DIR=$ROOT/research/composition-probes/fused-adaptive-open-stack/data/malformed
 ALIGN="-C llvm-args=-x86-branches-within-32B-boundaries"
 
 W="$ROOT/target/atlas-stack-i9"
@@ -150,7 +151,15 @@ for b in "${BUILDS[@]}"; do
 done
 sha256sum "$B"/bins/asb-* | sed "s#$B/##" | tee "$O/binaries.sha256"
 
+# Standing Rule #4: verify target-feature parity and intended hot loops from machine code.
+: > "$O/asm_check.txt"
+for b in "${BUILDS[@]}"; do
+  python3 "$HERE/asm_check.py" --dir "$B/bins" "$b" "${ARMS[@]}" | tee -a "$O/asm_check.txt" \
+    || void "machine-code parity check failed for build=$b (see asm_check.txt)"
+done
+
 # Exactness pre-check across wikidata-x4, wikidata-x1, and all 5 breadth corpora.
+: > "$O/exactness.txt"
 ref_x4=$("$B/bins/asb-default-pf_base" --mode 10t_par_fused --threads "$THREADS" --file "$X4" --verify-sha --expect-bytes "$X4_OUT_BYTES")
 REF_X4_SHA=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["sha256"])' "$ref_x4")
 ref_x1=$("$B/bins/asb-default-pf_base" --mode 1t_oneshot --threads 1 --file "$CORPUS" --verify-sha --expect-bytes "$X1_OUT_BYTES")
@@ -171,15 +180,52 @@ for b in "${BUILDS[@]}"; do
   for arm in "${ARMS[@]}"; do
     bin="$B/bins/asb-${b}-${arm}"
     "$bin" --mode 10t_par_fused --threads "$THREADS" --file "$X4" --verify-sha --expect-bytes "$X4_OUT_BYTES" --expect-sha "$REF_X4_SHA" >/dev/null
+    echo "OK ${b}:${arm}:10t_par_fused:wikidata_x4 $REF_X4_SHA" >> "$O/exactness.txt"
     "$bin" --mode 10t_par_fused_inmem --threads "$THREADS" --file "$X4" --verify-sha --expect-bytes "$X4_OUT_BYTES" --expect-sha "$REF_X4_SHA" >/dev/null
+    echo "OK ${b}:${arm}:10t_par_fused_inmem:wikidata_x4 $REF_X4_SHA" >> "$O/exactness.txt"
     "$bin" --mode 1t_oneshot --threads 1 --file "$CORPUS" --verify-sha --expect-bytes "$X1_OUT_BYTES" --expect-sha "$REF_X1_SHA" >/dev/null
+    echo "OK ${b}:${arm}:1t_oneshot:wikidata_x1 $REF_X1_SHA" >> "$O/exactness.txt"
     for c in "${BREADTH_CORPORA[@]}"; do
       "$bin" --mode 10t_par_fused --threads "$THREADS" --file "$GEN_DIR/${c}.bz2" --verify-sha --expect-bytes "${REF_B_BYTES[$c]}" --expect-sha "${REF_B_SHA[$c]}" >/dev/null
+      echo "OK ${b}:${arm}:10t_par_fused:${c} ${REF_B_SHA[$c]}" >> "$O/exactness.txt"
     done
   done
   "$B/bins/asb-${b}-pf_wk_atlas" --mode 1t_oneshot --threads 1 --file "$GEN_DIR/text.bz2" --verify-sha --expect-bytes "${REF_B_BYTES[text]}" --expect-sha "${REF_B_SHA[text]}" >/dev/null
+  echo "OK ${b}:pf_wk_atlas:1t_oneshot:text ${REF_B_SHA[text]}" >> "$O/exactness.txt"
 done
-echo "exactness: ALL PASS"
+
+# Malformed-input parity check (base vs atlas at 1T and 10T).
+mal_count=0
+for mf in "$MALFORMED_DIR"/*.bz2; do
+  [ -e "$mf" ] || continue
+  mal_count=$((mal_count + 1))
+  mname=$(basename "$mf")
+  for b in "${BUILDS[@]}"; do
+    for pair in "pf_base:pf_base_atlas" "pf_wk:pf_wk_atlas"; do
+      ref_a="${pair%%:*}"
+      cand_a="${pair#*:}"
+      for spec in "10t_par_fused:$THREADS" "1t_oneshot:1"; do
+        mode="${spec%%:*}"
+        thr="${spec#*:}"
+        set +e
+        r_out=$("$B/bins/asb-${b}-${ref_a}" --mode "$mode" --threads "$thr" --file "$mf" 2>&1)
+        r_rc=$?
+        c_out=$("$B/bins/asb-${b}-${cand_a}" --mode "$mode" --threads "$thr" --file "$mf" 2>&1)
+        c_rc=$?
+        set -e
+        r_msg=$(printf '%s' "$r_out" | tr '\n' ' ' | sed 's/  */ /g')
+        c_msg=$(printf '%s' "$c_out" | tr '\n' ' ' | sed 's/  */ /g')
+        if [ "$r_rc" != "$c_rc" ] || [ "$r_msg" != "$c_msg" ]; then
+          echo "MISMATCH malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} ref=(rc=$r_rc $r_msg) cand=(rc=$c_rc $c_msg)" | tee -a "$O/exactness.txt"
+          void "malformed mismatch on ${b}:${cand_a}_vs_${ref_a}:${mode}:${mname}"
+        fi
+        echo "OK malformed:${b}:${cand_a}_vs_${ref_a}:${mode}:${mname} rc=$c_rc" >> "$O/exactness.txt"
+      done
+    done
+  done
+done
+[ "$mal_count" -gt 0 ] || void "no malformed corpus files in $MALFORMED_DIR"
+echo "exactness & malformed parity: ALL PASS ($mal_count malformed files)"
 
 append_rec() { # JSON BUILD CORPUS CELL ARM ROUND POS OUTFILE
   python3 -c 'import json,sys
@@ -237,6 +283,8 @@ for b in "${BUILDS[@]}"; do
 done
 
 # Part C: Whole-process perf stat counters (10t_par_fused on wikidata-x4 + read_only control).
+# 2 fixed (cycles, instructions) + 3 programmable (branches, branch-misses, LLC-load-misses)
+# = unmultiplexed on Comet Lake (4 GP counters/thread).
 mkdir -p "$O/perf_stat"
 if command -v perf >/dev/null 2>&1; then
   for b in "${BUILDS[@]}"; do
@@ -246,16 +294,20 @@ if command -v perf >/dev/null 2>&1; then
       : > "$csv10"
       for (( r=0; r<REPS; r++ )); do
         perf stat -x, -e cycles,instructions,branches,branch-misses,LLC-load-misses \
-          "$bin" --mode 10t_par_fused --threads "$THREADS" --file "$X4" >/dev/null 2>> "$csv10" || true
+          -- "$bin" --mode 10t_par_fused --threads "$THREADS" --file "$X4" >/dev/null 2>> "$csv10" \
+          || echo "perf stat failed for ${b}:${arm} rep=$r (rc=$?)" >> "$O/perf_errors.txt"
       done
     done
     csv_ro="$O/perf_stat/${b}__read_only.csv"
     : > "$csv_ro"
     for (( r=0; r<REPS; r++ )); do
       perf stat -x, -e cycles,instructions,branches,branch-misses,LLC-load-misses \
-        "$B/bins/asb-${b}-pf_base" --mode read_only --threads 1 --file "$X4" >/dev/null 2>> "$csv_ro" || true
+        -- "$B/bins/asb-${b}-pf_base" --mode read_only --threads 1 --file "$X4" >/dev/null 2>> "$csv_ro" \
+        || echo "perf stat failed for ${b}:read_only rep=$r (rc=$?)" >> "$O/perf_errors.txt"
     done
   done
+else
+  echo "perf not available" > "$O/perf_errors.txt"
 fi
 
 uptime > "$O/uptime-end.txt"

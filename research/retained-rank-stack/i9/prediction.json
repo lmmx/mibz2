@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "investigation": "retained-rank-stack",
+  "candidate": "candidate_b_retained_ranks_on_worker_stack",
+  "baseline_features": "par-fused,worker-kernel-stack",
+  "candidate_features": "par-fused,worker-kernel-stack,retained-ranks",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "source_pricing": "research/cost-map/results/step3-candidates.json",
+  "breadth_run_note": "bench-retained-rank-breadth-i9 (20261220T130454Z-ade042e7d380, origin/evidence 7691ca3c2) ended exit 3 (OVERRAN batch_seconds=900, effort=1720.24s, metadata only, zero timing data). Anchored to #3786 (KEEP) and #3800 (STOP) with #3799 overlap alpha=0.1641.",
+  "timing_predictions": {
+    "default": {
+      "wikidata_x4_10t": {
+        "base_ms": 102.424,
+        "pred_ms": 98.552,
+        "pred_ratio": 0.9622,
+        "pred_gb_s": 8.511,
+        "conservative_ms": 99.187,
+        "conservative_ratio": 0.9684,
+        "conservative_gb_s": 8.457,
+        "open_blocks_x1": 233
+      },
+      "wikidata_x1_1t": {
+        "base_ms": 210.738,
+        "pred_ratio": 0.962,
+        "open_blocks_x1": 233
+      },
+      "text_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "text_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "runs_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "runs_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "pattern_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "pattern_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "records_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "records_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "random_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "random_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" }
+    },
+    "jcc32": {
+      "wikidata_x4_10t": {
+        "base_ms": 102.782,
+        "pred_ms": 98.646,
+        "pred_ratio": 0.9598,
+        "pred_gb_s": 8.503,
+        "conservative_ms": 99.325,
+        "conservative_ratio": 0.9664,
+        "conservative_gb_s": 8.445,
+        "open_blocks_x1": 233
+      },
+      "wikidata_x1_1t": {
+        "base_ms": 211.468,
+        "pred_ratio": 0.960,
+        "open_blocks_x1": 233
+      },
+      "text_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "text_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "runs_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "runs_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "pattern_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "pattern_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "records_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "records_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "random_10t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" },
+      "random_1t": { "pred_ratio": 1.0, "rss_ratio": 1.0, "open_blocks": 0, "role": "guardrail" }
+    }
+  },
+  "counter_predictions_10t_x4": {
+    "instructions": {
+      "ratio_range": [0.965, 0.988],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.992,
+      "mechanism": "Eliminated first[a] + sw[1] += first[a] + image_order scatter + 3-pass classic node build"
+    },
+    "cycles": {
+      "ratio_range": [0.955, 0.985],
+      "required_for_mechanism": false,
+      "mechanism": "Cycle reduction matching wall-time gain"
+    },
+    "L1-dcache-load-misses": {
+      "ratio_range": [0.950, 0.992],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.995,
+      "mechanism": "Single sequential strips_raw scan replaces 3 passes + random image_order gather"
+    },
+    "l2_rqsts.miss": {
+      "ratio_range": [0.955, 0.995],
+      "required_for_mechanism": true,
+      "max_ratio_to_confirm": 0.997,
+      "mechanism": "Eliminates random image_order gather and redundant arena touches"
+    },
+    "l2_rqsts.references": {
+      "ratio_range": [0.955, 0.995],
+      "required_for_mechanism": false,
+      "mechanism": "Fewer constructor memory references"
+    },
+    "branch-misses": {
+      "ratio_range": [0.950, 1.010],
+      "required_for_mechanism": false,
+      "mechanism": "Flat to modest reduction"
+    },
+    "LLC-load-misses": {
+      "ratio_range": [0.920, 1.080],
+      "required_for_mechanism": false,
+      "mechanism": "Flat; arena stays L2-resident"
+    }
+  },
+  "mechanism_confirmation_rule": "A wall-time gain on Wikidata x4 10T is PROMOTE only if both default and jcc32 pass PERFORMANCE-POLICY §§1-2c AND the required mechanism counters (instructions <= 0.992x AND at least one of L1-dcache-load-misses <= 0.995x or l2_rqsts.miss <= 0.997x) drop in each build. Otherwise a passing timing run is recorded as UNEXPLAINED, not confirmed."
+}

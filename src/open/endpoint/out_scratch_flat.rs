@@ -24,6 +24,9 @@
 // endpoint's scope keeps every name it used resolving to the same item
 use super::*;
 
+#[cfg(feature = "retained-ranks")]
+mod retained;
+
 const FLAT_SPACE: usize = 1 << 19; // 512 KiB
 const FLAT_MASK: u32 = (FLAT_SPACE as u32) - 1;
 const FLAT_ESC: usize = 8191;
@@ -172,7 +175,7 @@ fn long_hash_tape_plus_byte(base: &[u8], last_byte: u8) -> u64 {
 
 impl Kernel {
     /// Inline-Short No-Hash + LONG-Only Dedup (`IF_SH`) + optional zero-alloc `RankCode` (`RK_IF_SH`).
-    pub(super) fn induced_inline_short(
+    pub(in crate::open) fn induced_inline_short(
         &mut self,
         ns: usize,
         n: u32,
@@ -408,9 +411,27 @@ impl Kernel {
         self.rle_meta.reset();
         let most = Self::nodes_most(ns);
         let res = if self.wide(ns) {
-            self.induced_out_scratch_flat_with::<Wide>(ns, n, thin, stats, most, scratch_out)
+            self.induced_out_scratch_flat_with::<Wide>(
+                ns,
+                n,
+                thin,
+                stats,
+                most,
+                scratch_out,
+                #[cfg(feature = "retained-ranks")]
+                None,
+            )
         } else {
-            self.induced_out_scratch_flat_with::<Narrow>(ns, n, thin, stats, most, scratch_out)
+            self.induced_out_scratch_flat_with::<Narrow>(
+                ns,
+                n,
+                thin,
+                stats,
+                most,
+                scratch_out,
+                #[cfg(feature = "retained-ranks")]
+                None,
+            )
         };
         match res {
             Some(cursors) => cursors,
@@ -423,6 +444,43 @@ impl Kernel {
         }
     }
 
+    /// Direct retained-rank `Narrow` construction on `edges[0..3*ns]` (holding `[from, thin_before,
+    /// (w << 8) | c]`). Returns `None` without modifying `edges[0..3*ns]` if the block requires
+    /// `Wide` links or if `scratch_out` is too small / overflows the flat tape, so the caller can
+    /// reconstruct classic `strips_raw` + `image_order` and fall back to `induced_inline_short`.
+    #[cfg(feature = "retained-ranks")]
+    pub(in crate::open) fn induced_rank_edges(
+        &mut self,
+        ns: usize,
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+        thick: &[u32; 256],
+        stats: &mut Counts,
+        scratch_out: &mut [u8],
+    ) -> Option<[usize; 256]> {
+        if self.wide(ns) {
+            return None;
+        }
+        self.rle_meta.reset();
+        let most = Self::nodes_most(ns);
+        let res = self.induced_out_scratch_flat_with::<Narrow>(
+            ns,
+            n,
+            thin,
+            stats,
+            most,
+            scratch_out,
+            Some((m, thick)),
+        );
+        if res.is_none() {
+            self.rle_meta.reset();
+            self.bands.clear();
+            self.spelling.clear();
+        }
+        res
+    }
+
     fn induced_out_scratch_flat_with<L: Links>(
         &mut self,
         ns: usize,
@@ -431,6 +489,7 @@ impl Kernel {
         stats: &mut Counts,
         most: usize,
         scratch_out: &mut [u8],
+        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
     ) -> Option<[usize; 256]> {
         let tape = FlatSlice::create(scratch_out)?;
         let Kernel {
@@ -444,96 +503,125 @@ impl Kernel {
         } = self;
         let collect_meta = rle_meta.enabled;
         let nodes_words = L::STRIDE * most;
-        assert!(edges.len() >= 4 * ns + nodes_words);
+        #[cfg(feature = "retained-ranks")]
+        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
+        #[cfg(not(feature = "retained-ranks"))]
+        let hdr_words = 4 * ns;
+        assert!(edges.len() >= hdr_words + nodes_words);
         #[cfg(feature = "atlas-elim-v6c")]
         assert!(255 <= tape.limit);
-        let (hdr, arena) = edges.split_at_mut(4 * ns);
-        let (strips_raw, image_order) = hdr.split_at_mut(3 * ns);
+        let (hdr, arena) = edges.split_at_mut(hdr_words);
         let mut e = FlatSliceElim::<L> {
             a: arena,
             tape,
             nodes: 0,
             _links: std::marker::PhantomData,
         };
-        e.node(0, 0);
-        let mut widest = 0;
-        for i in 0..ns {
-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
-            e.node(s.width, flat_atom(s.byte));
-            widest = widest.max(s.width);
-        }
-        let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
-        let mut x = 0u32;
-        let mut cum_ret = 0u32;
-        let mut fb = 0usize;
-        for i in 0..ns {
-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
-            if x < s.from {
+        #[cfg(feature = "retained-ranks")]
+        let direct = rank.map(|(m, thick)| {
+            assert_eq!(L::STRIDE, 4);
+            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
+            retained::rank_nodes_from_edges(
+                ns,
+                n,
+                m,
+                thin,
+                thick,
+                strips_raw,
+                image,
+                e.a,
+                e.tape.limit,
+            )
+        });
+        #[cfg(not(feature = "retained-ranks"))]
+        let direct: Option<(u32, u32)> = None;
+        let widest = if let Some((nodes, w)) = direct {
+            e.nodes = nodes;
+            stats.open_nodes = nodes as usize - 1;
+            w
+        } else {
+            let (strips_raw, image_order) = hdr.split_at_mut(3 * ns);
+            e.node(0, 0);
+            let mut widest = 0;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                e.node(s.width, flat_atom(s.byte));
+                widest = widest.max(s.width);
+            }
+            let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
+            let mut x = 0u32;
+            let mut cum_ret = 0u32;
+            let mut fb = 0usize;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                if x < s.from {
+                    if collect_meta {
+                        while fb < 256 && rle_meta.first[fb] <= x {
+                            rle_meta.ret_start[fb] = cum_ret;
+                            fb += 1;
+                        }
+                        while fb < 256 && rle_meta.first[fb] < s.from {
+                            rle_meta.ret_start[fb] = cum_ret + (rle_meta.first[fb] - x);
+                            fb += 1;
+                        }
+                        cum_ret += s.from - x;
+                    }
+                    widest = widest.max(s.from - x);
+                    let id = e.node(s.from - x, 0);
+                    e.append_to(&mut order[0], id, 0);
+                    e.append_to(&mut terminals[1], id, 1);
+                }
+                e.append_to(&mut order[0], i as u32 + 1, 0);
+                x = s.from + s.width;
+            }
+            if x < n {
                 if collect_meta {
                     while fb < 256 && rle_meta.first[fb] <= x {
                         rle_meta.ret_start[fb] = cum_ret;
                         fb += 1;
                     }
-                    while fb < 256 && rle_meta.first[fb] < s.from {
+                    while fb < 256 && rle_meta.first[fb] < n {
                         rle_meta.ret_start[fb] = cum_ret + (rle_meta.first[fb] - x);
                         fb += 1;
                     }
-                    cum_ret += s.from - x;
+                    cum_ret += n - x;
                 }
-                widest = widest.max(s.from - x);
-                let id = e.node(s.from - x, 0);
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
                 e.append_to(&mut order[0], id, 0);
                 e.append_to(&mut terminals[1], id, 1);
             }
-            e.append_to(&mut order[0], i as u32 + 1, 0);
-            x = s.from + s.width;
-        }
-        if x < n {
             if collect_meta {
-                while fb < 256 && rle_meta.first[fb] <= x {
+                while fb <= 256 {
                     rle_meta.ret_start[fb] = cum_ret;
                     fb += 1;
                 }
-                while fb < 256 && rle_meta.first[fb] < n {
-                    rle_meta.ret_start[fb] = cum_ret + (rle_meta.first[fb] - x);
-                    fb += 1;
+            }
+            x = 0;
+            for &i in image_order.iter() {
+                let idx = i as usize;
+                let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+                if x < s.to {
+                    widest = widest.max(s.to - x);
+                    let id = e.node(s.to - x, 0);
+                    e.append_to(&mut order[1], id, 1);
+                    e.append_to(&mut terminals[0], id, 0);
                 }
-                cum_ret += n - x;
+                e.append_to(&mut order[1], i + 1, 1);
+                x = s.to + s.width;
             }
-            widest = widest.max(n - x);
-            let id = e.node(n - x, 0);
-            e.append_to(&mut order[0], id, 0);
-            e.append_to(&mut terminals[1], id, 1);
-        }
-        if collect_meta {
-            while fb <= 256 {
-                rle_meta.ret_start[fb] = cum_ret;
-                fb += 1;
-            }
-        }
-        x = 0;
-        for &i in image_order.iter() {
-            let idx = i as usize;
-            let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
-            if x < s.to {
-                widest = widest.max(s.to - x);
-                let id = e.node(s.to - x, 0);
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
                 e.append_to(&mut order[1], id, 1);
                 e.append_to(&mut terminals[0], id, 0);
             }
-            e.append_to(&mut order[1], i + 1, 1);
-            x = s.to + s.width;
-        }
-        if x < n {
-            widest = widest.max(n - x);
-            let id = e.node(n - x, 0);
-            e.append_to(&mut order[1], id, 1);
-            e.append_to(&mut terminals[0], id, 0);
-        }
-        stats.open_nodes = e.nodes as usize - 1;
-        for side in 0..2 {
-            e.close(side, terminals[side], order[side]);
-        }
+            stats.open_nodes = e.nodes as usize - 1;
+            for side in 0..2 {
+                e.close(side, terminals[side], order[side]);
+            }
+            widest
+        };
         let (mut remaining, mut steps) = (n, 0);
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
@@ -549,9 +637,9 @@ impl Kernel {
         e.assign_bottom(stats.retained as u32);
         let live_nodes_words = L::STRIDE * e.nodes as usize;
         let tape = e.tape;
-        // `hdr` (`edges[0..4*ns]`) is dead now that nodes are built; reuse for 4 KiB LONG dedup!
+        // `hdr` (`edges[0..hdr_words]`) is dead now that nodes are built; reuse for 4 KiB LONG dedup!
         const LONG_TABLE: usize = 1024;
-        let (header, arena) = edges.split_at_mut(4 * ns);
+        let (header, arena) = edges.split_at_mut(hdr_words);
         let (live, tail) = arena.split_at_mut(live_nodes_words);
         let long_table = if header.len() >= LONG_TABLE {
             header[..LONG_TABLE].fill(0);
@@ -720,6 +808,7 @@ impl Kernel {
     /// when it fell back cleanly to unfused `seal` + `wire_fwd_edges` / `wire_xor_edges` or
     /// `induced_inline_short`.
     #[cfg(feature = "atlas-fused-seal-wire")]
+    #[allow(clippy::too_many_arguments)]
     pub(in crate::open) fn induced_out_scratch_flat_fused<
         const CHUNK: usize,
         const STRIDE: usize,
@@ -729,11 +818,12 @@ impl Kernel {
         n: u32,
         m: u32,
         thin: &[u32; 256],
+        #[cfg(feature = "retained-ranks")] rank: Option<&[u32; 256]>,
         stats: &mut Counts,
         queues_out: &[u8],
         heads: &super::super::outq::Heads,
         scratch_out: &mut [u8],
-    ) -> ([usize; 256], Option<usize>) {
+    ) -> Option<([usize; 256], Option<usize>)> {
         self.rle_meta.reset();
         let most = Self::nodes_most(ns);
         let res = self.induced_out_scratch_flat_fused_narrow::<CHUNK, STRIDE>(
@@ -741,6 +831,8 @@ impl Kernel {
             n,
             m,
             thin,
+            #[cfg(feature = "retained-ranks")]
+            rank,
             stats,
             most,
             queues_out,
@@ -748,23 +840,29 @@ impl Kernel {
             scratch_out,
         );
         match res {
-            Some(v) => v,
+            Some(v) => Some(v),
             None => {
                 self.rle_meta.reset();
                 self.bands.clear();
                 self.spelling.clear();
-                (self.induced_inline_short(ns, n, thin, stats), None)
+                #[cfg(feature = "retained-ranks")]
+                if rank.is_some() {
+                    return None;
+                }
+                Some((self.induced_inline_short(ns, n, thin, stats), None))
             }
         }
     }
 
     #[cfg(feature = "atlas-fused-seal-wire")]
+    #[allow(clippy::too_many_arguments)]
     fn induced_out_scratch_flat_fused_narrow<const CHUNK: usize, const STRIDE: usize>(
         &mut self,
         ns: usize,
         n: u32,
         m: u32,
         thin: &[u32; 256],
+        #[cfg(feature = "retained-ranks")] rank: Option<&[u32; 256]>,
         stats: &mut Counts,
         most: usize,
         queues_out: &[u8],
@@ -783,68 +881,96 @@ impl Kernel {
             ..
         } = self;
         let nodes_words = Narrow::STRIDE * most;
-        assert!(edges.len() >= 4 * ns);
+        #[cfg(feature = "retained-ranks")]
+        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
+        #[cfg(not(feature = "retained-ranks"))]
+        let hdr_words = 4 * ns;
+        assert!(edges.len() >= hdr_words);
         if endpoint.arena.len() < nodes_words {
             endpoint.arena.resize(nodes_words, 0);
         }
         #[cfg(feature = "atlas-elim-v6c")]
         assert!(255 <= tape.limit);
-        let (strips_raw, image_order) = edges[..4 * ns].split_at(3 * ns);
         let mut e = FlatSliceElim::<Narrow> {
             a: &mut endpoint.arena[..nodes_words],
             tape,
             nodes: 0,
             _links: std::marker::PhantomData,
         };
-        e.node(0, 0);
-        let mut widest = 0;
-        for i in 0..ns {
-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
-            e.node(s.width, flat_atom(s.byte));
-            widest = widest.max(s.width);
-        }
-        let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
-        let mut x = 0u32;
-        for i in 0..ns {
-            let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
-            if x < s.from {
-                widest = widest.max(s.from - x);
-                let id = e.node(s.from - x, 0);
+        #[cfg(feature = "retained-ranks")]
+        let direct = rank.map(|thick| {
+            let (strips_raw, image) = edges[..hdr_words].split_at_mut(3 * ns);
+            retained::rank_nodes_from_edges(
+                ns,
+                n,
+                m,
+                thin,
+                thick,
+                strips_raw,
+                image,
+                e.a,
+                e.tape.limit,
+            )
+        });
+        #[cfg(not(feature = "retained-ranks"))]
+        let direct: Option<(u32, u32)> = None;
+        let widest = if let Some((nodes, w)) = direct {
+            e.nodes = nodes;
+            stats.open_nodes = nodes as usize - 1;
+            w
+        } else {
+            let (strips_raw, image_order) = edges[..4 * ns].split_at(3 * ns);
+            e.node(0, 0);
+            let mut widest = 0;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                e.node(s.width, flat_atom(s.byte));
+                widest = widest.max(s.width);
+            }
+            let (mut terminals, mut order) = ([(0, 0); 2], [(0, 0); 2]);
+            let mut x = 0u32;
+            for i in 0..ns {
+                let s = Strip::unpack(&strips_raw[3 * i..3 * i + 3]);
+                if x < s.from {
+                    widest = widest.max(s.from - x);
+                    let id = e.node(s.from - x, 0);
+                    e.append_to(&mut order[0], id, 0);
+                    e.append_to(&mut terminals[1], id, 1);
+                }
+                e.append_to(&mut order[0], i as u32 + 1, 0);
+                x = s.from + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
                 e.append_to(&mut order[0], id, 0);
                 e.append_to(&mut terminals[1], id, 1);
             }
-            e.append_to(&mut order[0], i as u32 + 1, 0);
-            x = s.from + s.width;
-        }
-        if x < n {
-            widest = widest.max(n - x);
-            let id = e.node(n - x, 0);
-            e.append_to(&mut order[0], id, 0);
-            e.append_to(&mut terminals[1], id, 1);
-        }
-        x = 0;
-        for &i in image_order.iter() {
-            let idx = i as usize;
-            let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
-            if x < s.to {
-                widest = widest.max(s.to - x);
-                let id = e.node(s.to - x, 0);
+            x = 0;
+            for &i in image_order.iter() {
+                let idx = i as usize;
+                let s = Strip::unpack(&strips_raw[3 * idx..3 * idx + 3]);
+                if x < s.to {
+                    widest = widest.max(s.to - x);
+                    let id = e.node(s.to - x, 0);
+                    e.append_to(&mut order[1], id, 1);
+                    e.append_to(&mut terminals[0], id, 0);
+                }
+                e.append_to(&mut order[1], i + 1, 1);
+                x = s.to + s.width;
+            }
+            if x < n {
+                widest = widest.max(n - x);
+                let id = e.node(n - x, 0);
                 e.append_to(&mut order[1], id, 1);
                 e.append_to(&mut terminals[0], id, 0);
             }
-            e.append_to(&mut order[1], i + 1, 1);
-            x = s.to + s.width;
-        }
-        if x < n {
-            widest = widest.max(n - x);
-            let id = e.node(n - x, 0);
-            e.append_to(&mut order[1], id, 1);
-            e.append_to(&mut terminals[0], id, 0);
-        }
-        stats.open_nodes = e.nodes as usize - 1;
-        for side in 0..2 {
-            e.close(side, terminals[side], order[side]);
-        }
+            stats.open_nodes = e.nodes as usize - 1;
+            for side in 0..2 {
+                e.close(side, terminals[side], order[side]);
+            }
+            widest
+        };
         let (mut remaining, mut steps) = (n, 0);
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
@@ -1408,11 +1534,15 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
         #[cfg(target_endian = "little")]
         if L::STRIDE == Narrow::STRIDE && L::BOTTOM == Narrow::BOTTOM {
             debug_assert!(self.narrow_sound());
-            // SAFETY: invariant I holds. `node`, `append_to` and `close` establish it as they
-            // build the arena (every link half is written 0 or a checked node id; every word
-            // is checked against `limit`), and nothing else writes the arena before the
-            // elimination: `eliminate` and `power` keep it (links from links, words from
-            // `put`), and `set_bottom`, the only write that breaks it, runs after.
+            // SAFETY: invariant I holds. On the `retained-ranks` path,
+            // `retained::rank_nodes_from_edges` establishes I directly: every node id is in
+            // `[0, nodes)`, both cyclic ranges are explicitly closed, every image strip id is
+            // asserted in `1..=domain_end`, and all flat atoms have offsets `0..=255 <= limit`.
+            // On the classic path, `node`, `append_to` and `close` establish I as they build the
+            // arena (every link half is written 0 or a checked node id; every word is checked
+            // against `limit`), and nothing else writes the arena before the elimination:
+            // `eliminate` and `power` keep it (links from links, words from `put`), and
+            // `set_bottom`, the only write that breaks it, runs after.
             #[cfg(all(feature = "atlas-elim-bm8", target_arch = "x86_64", not(miri)))]
             if crate::Kernels::detect().avx2 {
                 return unsafe { self.eliminate_narrow_bm8_avx2(remaining, steps) };
@@ -2640,11 +2770,14 @@ mod fused_seal_wire_tests {
                     n as u32,
                     m_r,
                     &thin_r,
+                    #[cfg(feature = "retained-ranks")]
+                    None,
                     &mut s_fused,
                     queues_out,
                     &heads_r,
                     scratch_out,
-                );
+                )
+                .expect("rank=None always returns Some");
             if fb.is_some() {
                 engaged += 1;
                 assert_eq!(fb, Some(k_ref.bands.len()), "bi={bi} bands count");

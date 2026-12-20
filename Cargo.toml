@@ -81,6 +81,10 @@ compact-flat = []
 # adopted under research/composition-probes/osf-production-port/adopt/ADOPTION.md. Turning it off
 # (--no-default-features) builds the previous stock construction and walk
 out-scratch-flat = []
+# Research: direct retained-rank arena construction on the merged worker stack (post-OpenCells::cap,
+# no split-flatq; src/open/endpoint/out_scratch_flat/retained.rs). Never a default. Retain until
+# the i9 breadth + counter readback is recorded, or promote under its own adoption claim
+retained-ranks = ["out-scratch-flat"]
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the

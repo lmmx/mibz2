@@ -620,7 +620,7 @@ fn spelling_hash(entry: &[u8; INLINE], len: u8, bytes: &[u8]) -> u64 {
 impl Kernel {
     /// The most nodes `ns` strips make: a node per strip, at most one gap before each strip
     /// and one after the last, on each side, and the sentinel
-    fn nodes_most(ns: usize) -> usize {
+    pub(super) fn nodes_most(ns: usize) -> usize {
         3 * ns + 3
     }
 

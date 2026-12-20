@@ -2,12 +2,14 @@
 """Dry-run validator for `bench-atlas-stack-i9` (`just validate-bench-atlas-stack-i9`).
 
 Verifies:
-1. `bash -n run.sh` passes and `run.sh` satisfies `frontier/OPERATIONS.md` requirements.
+1. `bash -n run.sh` passes and `run.sh` satisfies `frontier/OPERATIONS.md` + Standing Rule #4.
 2. `prediction.json` contains parents, non-Open statement, counter predictions, and frozen rule.
-3. Unmodified `worker_stack_bench` compiles with `--features par-fused,atlas-stack` and
-   `--features par-fused,worker-kernel-stack,atlas-stack` and passes SHA-256 exactness across
-   `10t_par_fused`, `10t_par_fused_inmem`, and `1t_oneshot` on a synthetic multi-block stream.
-4. `score.py` evaluates synthetic KEEP, HOLD, and STOP datasets correctly.
+3. Unmodified `worker_stack_bench` compiles with `--features par-fused,worker-kernel-stack`,
+   `--features par-fused,atlas-stack`, and `--features par-fused,worker-kernel-stack,atlas-stack`,
+   passes `asm_check.py` (machine-code parity & intended hot loops), passes SHA-256 exactness
+   across `10t_par_fused`, `10t_par_fused_inmem`, and `1t_oneshot`, and leaves `git status` intact.
+4. `score.py` evaluates synthetic KEEP, UNEXPLAINED (missing/flat/multiplexed counters), HOLD,
+   and STOP (breadth regression, no win, missing exactness/asm_check, incomplete cell) datasets.
 """
 
 from __future__ import annotations
@@ -33,6 +35,10 @@ def run(cmd: list[str], cwd: Path = ROOT, env: dict[str, str] | None = None) -> 
             f"command failed ({p.returncode}): {' '.join(cmd)}\nstdout:\n{p.stdout}\nstderr:\n{p.stderr}"
         )
     return p.stdout
+
+
+def git_status() -> str:
+    return subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
 
 
 def synth_rows(mult_def: float, mult_jcc: float, breadth_mult: float = 1.0) -> tuple[list[str], list[str], list[str]]:
@@ -96,6 +102,55 @@ def synth_rows(mult_def: float, mult_jcc: float, breadth_mult: float = 1.0) -> t
     return pf, br, t1
 
 
+def write_synth_perf(fake: Path, *, cyc_ratio: float = 0.965, ins_ratio: float = 0.970, pct: float = 100.0) -> None:
+    pdir = fake / "perf_stat"
+    pdir.mkdir(exist_ok=True)
+    for b in ("default", "jcc32"):
+        (pdir / f"{b}__10t_par_fused__pf_wk.csv").write_text(
+            f"1000000000,,cycles,1000000,100.00\n"
+            f"2000000000,,instructions,1000000,100.00\n"
+            f"100000000,,branches,1000000,100.00\n"
+            f"1000000,,branch-misses,1000000,100.00\n"
+            f"500000,,LLC-load-misses,1000000,100.00\n"
+        )
+        (pdir / f"{b}__10t_par_fused__pf_wk_atlas.csv").write_text(
+            f"{int(1000000000 * cyc_ratio)},,cycles,1000000,{pct:.2f}\n"
+            f"{int(2000000000 * ins_ratio)},,instructions,1000000,{pct:.2f}\n"
+            f"96000000,,branches,1000000,{pct:.2f}\n"
+            f"990000,,branch-misses,1000000,{pct:.2f}\n"
+            f"500000,,LLC-load-misses,1000000,{pct:.2f}\n"
+        )
+
+
+def make_synth_dir(
+    td_path: Path,
+    label: str,
+    mult_def: float = 0.965,
+    mult_jcc: float = 0.966,
+    breadth_mult: float = 1.000,
+    *,
+    with_exactness: bool = True,
+    with_asm: bool = True,
+    with_perf: bool = True,
+    cyc_ratio: float = 0.965,
+    ins_ratio: float = 0.970,
+    pct: float = 100.0,
+) -> Path:
+    fake = td_path / f"score-{label}"
+    fake.mkdir()
+    pf, br, t1 = synth_rows(mult_def, mult_jcc, breadth_mult)
+    (fake / "ab_par_fused.jsonl").write_text("\n".join(pf) + "\n")
+    (fake / "ab_breadth.jsonl").write_text("\n".join(br) + "\n")
+    (fake / "ab_1t.jsonl").write_text("\n".join(t1) + "\n")
+    if with_exactness:
+        (fake / "exactness.txt").write_text("OK dummy\nOK malformed:default:foo.bz2 rc=1\n")
+    if with_asm:
+        (fake / "asm_check.txt").write_text("OK default:pf_wk front_avx2_u8 matches %ymm\n")
+    if with_perf:
+        write_synth_perf(fake, cyc_ratio=cyc_ratio, ins_ratio=ins_ratio, pct=pct)
+    return fake
+
+
 def main() -> None:
     run_sh = HERE / "run.sh"
     run(["bash", "-n", str(run_sh)])
@@ -107,8 +162,10 @@ def main() -> None:
         "--locked",
         "git status --porcelain --untracked-files=no",
         "target/atlas-stack-i9",
+        "asm_check.py",
+        "MALFORMED_DIR",
     ):
-        assert token in src, f"run.sh missing OPERATIONS.md token: {token}"
+        assert token in src, f"run.sh missing required token: {token}"
 
     pred = json.loads((HERE / "prediction.json").read_text())
     for key in ("parents", "non_open_behaviour", "arms", "predictions", "counter_predictions", "decision_rule"):
@@ -116,7 +173,9 @@ def main() -> None:
     assert "pf_wk" in pred["parents"] and "pf_base" in pred["parents"]
     assert "pf_wk_atlas_vs_pf_wk" in pred["counter_predictions"]
 
-    # Smoke-build & exactness check with worker_stack_bench on synthetic multi-block stream.
+    status_before = git_status()
+
+    # Smoke-build, asm_check, and exactness check with worker_stack_bench.
     assert HARNESS.is_file(), f"missing harness: {HARNESS}"
     with tempfile.TemporaryDirectory(prefix="validate-atlas-stack-") as td:
         td_path = Path(td)
@@ -144,7 +203,11 @@ def main() -> None:
 
         td_target = ROOT / "target/validate-atlas-stack"
         env = dict(os.environ, CARGO_TARGET_DIR=str(td_target))
-        for feats in ("par-fused,atlas-stack", "par-fused,worker-kernel-stack,atlas-stack"):
+        for arm, feats in (
+            ("pf_wk", "par-fused,worker-kernel-stack"),
+            ("pf_base_atlas", "par-fused,atlas-stack"),
+            ("pf_wk_atlas", "par-fused,worker-kernel-stack,atlas-stack"),
+        ):
             run(
                 [
                     "cargo",
@@ -160,6 +223,7 @@ def main() -> None:
                 env=env,
             )
             exe = td_target / "release/examples/worker_stack_bench"
+            run([sys.executable, str(HERE / "asm_check.py"), str(exe), arm, "default"])
             for mode, thr in (("10t_par_fused", "4"), ("10t_par_fused_inmem", "4"), ("1t_oneshot", "1")):
                 out = run(
                     [
@@ -182,23 +246,35 @@ def main() -> None:
                 rec = json.loads(out)
                 assert rec["sha256"] == ref_sha
 
-        # Unit-test score.py on synthetic KEEP, HOLD, and STOP cases.
-        for label, args, want in (
-            ("keep", (0.965, 0.966, 1.000), "pf_wk_atlas: KEEP"),
-            ("hold", (0.965, 0.995, 1.000), "pf_wk_atlas: HOLD"),
-            ("stop_reg", (0.965, 0.966, 1.050), "pf_wk_atlas: STOP"),
-            ("stop_nowin", (1.010, 1.020, 1.000), "pf_wk_atlas: STOP"),
-        ):
-            fake = td_path / f"score-{label}"
-            fake.mkdir()
-            pf, br, t1 = synth_rows(*args)
-            (fake / "ab_par_fused.jsonl").write_text("\n".join(pf) + "\n")
-            (fake / "ab_breadth.jsonl").write_text("\n".join(br) + "\n")
-            (fake / "ab_1t.jsonl").write_text("\n".join(t1) + "\n")
+        # Unit-test score.py on synthetic KEEP, UNEXPLAINED, HOLD, and STOP cases.
+        cases = [
+            ("keep", dict(mult_def=0.965, mult_jcc=0.966), "pf_wk_atlas: KEEP"),
+            ("unexp_noperf", dict(with_perf=False), "pf_wk_atlas: UNEXPLAINED"),
+            ("unexp_flat", dict(cyc_ratio=1.001, ins_ratio=1.001), "pf_wk_atlas: UNEXPLAINED"),
+            ("unexp_mux", dict(pct=80.0), "pf_wk_atlas: UNEXPLAINED"),
+            ("hold", dict(mult_def=0.965, mult_jcc=0.995), "pf_wk_atlas: HOLD"),
+            ("stop_reg", dict(breadth_mult=1.050), "pf_wk_atlas: STOP"),
+            ("stop_nowin", dict(mult_def=1.010, mult_jcc=1.020), "pf_wk_atlas: STOP"),
+            ("stop_noex", dict(with_exactness=False), "pf_wk_atlas: STOP"),
+            ("stop_noasm", dict(with_asm=False), "pf_wk_atlas: STOP"),
+        ]
+        for label, kw, want in cases:
+            fake = make_synth_dir(td_path, label, **kw)
             run([sys.executable, str(HERE / "score.py"), str(fake), "--prediction", str(HERE / "prediction.json")])
             outcome = (fake / "outcome.txt").read_text()
             assert want in outcome, f"{label}: got {outcome!r}, expected {want!r}"
+        # Incomplete cell (< min_rounds) -> STOP
+        d_inc = make_synth_dir(td_path, "stop_inc")
+        kept = [
+            ln for ln in (d_inc / "ab_breadth.jsonl").read_text().splitlines()
+            if not (json.loads(ln)["build"] == "jcc32" and json.loads(ln)["cell"] == "breadth_runs" and json.loads(ln)["round"] > 1)
+        ]
+        (d_inc / "ab_breadth.jsonl").write_text("\n".join(kept) + "\n")
+        run([sys.executable, str(HERE / "score.py"), str(d_inc), "--prediction", str(HERE / "prediction.json")])
+        assert "pf_wk_atlas: STOP" in (d_inc / "outcome.txt").read_text()
 
+    status_after = git_status()
+    assert status_before == status_after, f"validate.py mutated git status!\nbefore:\n{status_before}\nafter:\n{status_after}"
     print("validate-bench-atlas-stack-i9: ALL PASS")
 
 
