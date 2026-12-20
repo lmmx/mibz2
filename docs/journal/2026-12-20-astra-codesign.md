@@ -1111,3 +1111,14 @@ digest is `5e0945e536383f5fc0c634dcb4e33358668561d91e8eb97cc800b8c9c9f2a9f0`.
 [Scoped decision](https://github.com/lmmx/mibz2/pull/3793).
 The faster A1 result, 94.494 ms at 8.877 GB/s, remains a separate
 experimental arm. No evidence here for adding W1 to it.
+
+### C.19 — How much could cheaper producers recover?
+
+Freeze a [sensitivity check](../../research/composition-probes/carried-facts/margins/README.md)
+of W1 and R1. Keep both decisions fixed. Give W1 free ticket issue
+and separately free loop exits. Show how much of its observed
+transfer residual would have to move. For R1 independently check
+the useful vector count against Lean and the actual mask lookups
+before pricing free markers with and without the dictionary scan.
+No new decoder or physical run. These are post-measurement bounds,
+not a second round of selection on the held-out blocks.
