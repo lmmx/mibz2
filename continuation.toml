@@ -1,0 +1,11 @@
+action = "integrate-b4"
+by = "codex"
+claim = "decoder-composition--ordered-lane-settlement"
+critical = false
+declared_at = 1797789033
+dep = "pr:3818@4d47770802cba3806e68e6463253afe06fb6004c"
+independent = false
+key = "decoder-composition--ordered-lane-settlement--integrate-b4"
+next = "Check the current PR gates, verify #3818 head before and after its merge, confirm the contributions and release the investigation."
+priority = 2
+state = "waiting"
