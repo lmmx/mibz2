@@ -189,13 +189,15 @@ structure Traffic where
   stagedBytes : ℕ
   conjugated : ℕ
   laneJoins : ℕ
+  laneRaw : ℕ
   deriving DecidableEq, Repr
 
 def traffic (w : Work) (d : Producer) (c : Consumer) : Traffic :=
   ⟨w.steps, w.tour, w.spelled, if d == .capped || d == .cappedRanks then w.cap127 else 0,
    (match d with | .capped => w.strips | .split16 => 2*w.strips | _ => 0),
    if c == .streamed || c == .lanes then 0 else w.tour, if c == .buffered || c == .permuted then w.spelled else 0,
-   if c == .permuted then w.width else 0, if c == .lanes then 96*w.openBlocks else 0⟩
+   if c == .permuted then w.width else 0, if c == .lanes then 96*w.openBlocks else 0,
+   if c == .lanes then w.spelled else 0⟩
 
 theorem cost_split (w : Work) (c : Consumer) :
     traffic w .capped c = {traffic w .split16 c with cappedRecords := w.cap127, stripPasses := w.strips} := rfl
@@ -214,7 +216,7 @@ theorem cost_stream (w : Work) (d : Producer) :
 
 theorem cost_lanes (w : Work) (d : Producer) :
     traffic w d .lanes =
-      {traffic w d .fused with rowCodes := 0, laneJoins := 96*w.openBlocks} := rfl
+      {traffic w d .fused with rowCodes := 0, laneJoins := 96*w.openBlocks, laneRaw := w.spelled} := rfl
 
 end
 end Decoder

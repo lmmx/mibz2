@@ -41,7 +41,7 @@ def atProducer (d : Producer) : List Edge :=
    ⟨"inline_eq", (d,.fused), (d,.streamed), viaSpec _ _,
     fun w a => {a with rowCodes := w.tour}, fun w => cost_stream w d⟩,
    ⟨"lane_law", (d,.fused), (d,.lanes), viaSpec _ _,
-    fun w a => {a with rowCodes := w.tour, laneJoins := 0},
+    fun w a => {a with rowCodes := w.tour, laneJoins := 0, laneRaw := 0},
     fun w => by rw [cost_lanes]; rfl⟩]
 
 def edges := [.buffered, .fused, .streamed, .permuted, .lanes].flatMap atConsumer ++
@@ -82,7 +82,7 @@ def syntaxOf (a : Term) : String :=
 def render (w : Work) (a : Term) : String :=
   let x := traffic w a.1 a.2
   String.intercalate "," [tag a, syntaxOf a, toString x.steps, toString x.visits, toString x.bytes,
-    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes, toString x.conjugated, toString x.laneJoins]
+    toString x.cappedRecords, toString x.stripPasses, toString x.rowCodes, toString x.stagedBytes, toString x.conjugated, toString x.laneJoins, toString x.laneRaw]
 
 def main (args : List String) : IO Unit := do
   let [steps, tour, emitted, cap, strips, width, openBlocks] := args.filterMap String.toNat?

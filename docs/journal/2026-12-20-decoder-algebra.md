@@ -374,3 +374,27 @@ expands 48,158,177 bytes of dirty tails in separate storage and places
 the costs of the safety checks, the speller cadence, the scattered
 stores and the join. Do not generalize this negative timing to every
 representation.
+
+### 13. Extraction and price
+
+Ran the proof export, calibration, saturation and eight Python tests.
+36 certified ground equalities, 20 terms, 19 enodes, 13 classes. Removing
+lane_law recovers the original 16 terms. Added laneRaw to capture the
+209,697,662 bytes written into segment-local scratch, separately from
+buffered two-stage settlement. First pass uses the frozen scatter and
+join prices. Second pass substitutes the paired ratio for both changed
+stage prices. This is a sensitivity transfer from the planner's generic
+span, not an observation of A1's internal i9 stage split. All other
+prices and the measured 94.494 ms A1 intercept remain fixed.
+
+The primary rank/lanes moves from additive rank 7 to paid rank 5.
+Projected 111.043 ms (+16.549), 8.700 ms above F2. x4 changes +61.965
+and +97.158 CPU ms, overlap charged 0 because this is a regression.
+Even the best observed pair maps to 102.005 ms. The 8-lane diagnostic
+maps to 106.951 ms with its own control, not a candidate against A1.
+At the 3% gate the planner adds back 0.557 ms of overlap. At 83.88
+it adds 2.084 ms. CapRank, split and cap with lanes also lose at
+112.615, 114.593 and 115.304 ms. All non-Open paths are unchanged by
+the lane law. No eligible full-decode prototype or bench action.
+Check whether smaller live storage changes this result and time the
+join in a separate local diagnostic. No selection on diagnostic timings.
