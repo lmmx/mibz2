@@ -732,7 +732,7 @@ fn pooled_blocks() -> (Vec<u8>, Vec<u8>) {
 /// Lent blocks recycle (`stabilise-read-block`'s stop test): a reader taking every block by
 /// `next_block`, dropping each guard (or holding two at once), gets the sequential
 /// decoder's bytes, no more output buffers are alive at once than the window and the guards
-/// held (`slots + 2`), and buffers are reused (fewer fresh allocations than half the blocks),
+/// held (`slots + 2`), and buffers are reused (at most half the blocks plus the window fresh),
 /// on the eager and lazy plain workers; the same reader dropping `read_block`'s buffers
 /// instead allocates about one a block, so the count sees a leak.
 ///
@@ -766,8 +766,12 @@ fn lent_blocks_recycle_within_the_window() {
                             alive <= bound,
                             "{what}: {alive} buffers alive at once > {bound} ({fresh} fresh)"
                         );
+                        // (half the blocks plus the window: a starved scanner can overflow
+                        // the pool and then drain it every few blocks, a permitted schedule
+                        // the window alone would not cover; never reusing is about one fresh
+                        // buffer a block, 48 for these 72)
                         assert!(
-                            2 * fresh < blocks,
+                            fresh <= blocks / 2 + bound,
                             "{what}: buffers not reused ({fresh} fresh for {blocks} blocks)"
                         );
                     }

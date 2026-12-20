@@ -335,6 +335,9 @@ struct State {
 impl State {
     /// (testing) an output buffer allocated afresh: counted, and the high-water mark of the
     /// buffers alive at once raised to it
+    /// (Saturating: a pool-sized buffer this count never saw, such as a partial read's
+    /// remainder or a caller's `spent`, can be discarded; then the mark undercounts rather
+    /// than panics. The recycling tests pass neither.)
     #[cfg(test)]
     fn count_fresh_out(&mut self) {
         self.fresh_out += 1;
