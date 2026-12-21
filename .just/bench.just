@@ -3075,6 +3075,8 @@ bench-recalibrate-0534 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
       [ "$(git ls-tree "$PIN" -- "${inputs[@]}" | sha256sum | cut -d' ' -f1)" = 4c5bea2048e2b3bdd92eff294d00ed0d5273651a1195a00beae9e74a4f2ed7d0 ] \
         || { echo "bench-recalibrate-0534: candidate input mismatch at $PIN" >&2; return 1; }
       mkdir -p "$W"
+      # a directory CI's target cache restored without its .git is not a worktree: rebuild it
+      [ ! -d "$SW" ] || [ -e "$SW/.git" ] || { rm -rf "$SW"; git worktree prune; }
       if [ -d "$SW" ]; then
         [ "$(git -C "$SW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-recalibrate-0534: $SW is not at $PIN"; return 1; }
       else
@@ -3347,6 +3349,8 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$BASE"
     # the base build: v0.5.33's library under this commit's harness
     base_build() {
+      # a directory CI's target cache restored without its .git is not a worktree: rebuild it
+      [ ! -d "$B" ] || [ -e "$B/.git" ] || { rm -rf "$B"; git worktree prune; }
       if [ -d "$B" ]; then
         [ "$(git -C "$B" rev-parse HEAD)" = "$BASE" ] || { echo "bench-release-0534-apis: $B is not at $BASE"; return 1; }
       else
@@ -3370,6 +3374,8 @@ bench-release-0534-apis ROUNDS="12" THREADS="10" DRY="":
     }
     cand_build() {
       git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
+      # a directory CI's target cache restored without its .git is not a worktree: rebuild it
+      [ ! -d "$CW" ] || [ -e "$CW/.git" ] || { rm -rf "$CW"; git worktree prune; }
       if [ -d "$CW" ]; then
         [ "$(git -C "$CW" rev-parse HEAD)" = "$PIN" ] || { echo "bench-release-0534-apis: $CW is not at $PIN"; return 1; }
       else
@@ -3477,6 +3483,8 @@ bench-spell-long-fresh-i9 ROUNDS="12" THREADS="10" DRY="":
     git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags origin "$PIN"
     # both builds: PIN's library under this commit's harness, one without and one with the flag
     builds() {
+      # a directory CI's target cache restored without its .git is not a worktree: rebuild it
+      [ ! -d "$S" ] || [ -e "$S/.git" ] || { rm -rf "$S"; git worktree prune; }
       if [ -d "$S" ]; then
         [ "$(git -C "$S" rev-parse HEAD)" = "$PIN" ] || { echo "bench-spell-long-fresh-i9: $S is not at $PIN"; return 1; }
       else
