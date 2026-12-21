@@ -31,7 +31,7 @@ SYMBOL_EXPECTATIONS: dict[str, list[str]] = {
     "rle1_quartet_scan_avx2": ["vpcmpeqb", "vpmovmskb", "tzcnt"],
     "crc32_bzip2_pclmul": ["pclmul"],
     "periodic_repeat_fill_ssse3": ["pshufb"],
-    "wildcopy_32_avx2": ["vmovdqu"],
+    "wildcopy_32_avx2": ["vmovups|vmovdqu"],
     "chase_vpgatherdd_k8": ["vpgatherdd"],
     "run_lanes_scatter_sse2": ["pcmpeqb", "pmovmskb"],
 }
@@ -66,7 +66,7 @@ def check_binary(exe: Path, strict_all: bool = False) -> dict:
                 report["failures"].append(f"{key}: symbol not found in objdump")
             continue
         body = "\n".join(line for lines in matched for line in lines)
-        found = {r: (r in body) for r in reqs}
+        found = {r: any(alt in body for alt in r.split("|")) for r in reqs}
         vzero = body.count("vzeroupper")
         ok = all(found.values())
         report["symbols"][key] = {
