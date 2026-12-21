@@ -80,6 +80,8 @@ if [[ "${AWAIT_SUBMIT_COPY:-}" != 1 ]]; then
 fi
 
 usage="usage: await-submit.sh <recipe> <branch> [--no-suspend] [--hours N] [--args A,B]"
+# the lane is this waiter's own decision, below, from the default branch's queue: nothing inherited
+unset WORKSTATION_LANE
 recipe=${1:?$usage}
 branch=${2:?$usage}
 shift 2
@@ -224,7 +226,7 @@ refuse_receipt() {  # <REFUSED: message>
   local head why=${1#REFUSED: }
   head=$(git rev-parse -q --verify "$def_branch^{commit}" 2>/dev/null || true)
   [[ -z $refusal_detail ]] || why="$why: $refusal_detail"
-  REFUSAL_BRANCH=$branch REFUSAL_BRANCH_HEAD=$head timeout 120 bash "$receipt_sh" refuse \
+  REFUSAL_LANE=${lane:-} REFUSAL_BRANCH=$branch REFUSAL_BRANCH_HEAD=$head timeout 120 bash "$receipt_sh" refuse \
     "$recipe" "$ready" "$stage" "$why" "${args[@]}" 2>&1 | sed 's/^/  /'
   [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the refusal receipt was not published (the refusal stands; see this log)"
 }
@@ -296,7 +298,9 @@ if [[ -n $exploratory_py ]]; then
 elif grep -Eq '(^|[[:space:]])lane=' <<<"$queue_text"; then
   finish "REFUSED: the queue has lane= rows and $def_branch has no bench/exploratory.py to judge them; nothing was run" 5
 fi
-[[ -z $lane ]] || say "lane: $lane (its own admission, a reset checkout before and after, never acceptance evidence)"
+# (receipt.sh and submit.sh label every record from it, as well as from the queue's row)
+[[ -z $lane ]] || { export WORKSTATION_LANE=$lane
+  say "lane: $lane (its own admission, a reset checkout before and after, never acceptance evidence)"; }
 
 stage=checkout-clean
 if [[ -n $lane ]]; then

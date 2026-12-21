@@ -79,10 +79,12 @@ exit "${STUB_EXIT:-0}"
 
     # ---- fixtures
 
+    receipts = "none"
+
     def queue(self, pin: str, lane: str = "lane=exploratory", branch: str = "exp/probe") -> None:
         cols = f"expect=1m pin={pin} claim=probe-queue {lane}".strip()
         (self.dev / "bench" / "workstation-queue.txt").write_text(
-            "# repo: example/mibz2\n# receipts: none\n"
+            f"# repo: example/mibz2\n# receipts: {self.receipts}\n"
             f"{RECIPE} {branch} {cols} an exploratory probe\n"
             f"{PLAIN} master expect=1m a production recipe\n",
             encoding="utf-8",
@@ -280,6 +282,48 @@ exit "${STUB_EXIT:-0}"
         res = self.waiter(RECIPE, "exp/probe")
         self.assertEqual(res.returncode, 5, res.stdout + res.stderr)
         self.assertIn("more than one lane", res.stdout + res.stderr)
+
+    # ---- every record carries the label
+
+    def evidence_files(self) -> dict[str, str]:
+        git(self.ws, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence")
+        names = git(self.ws, "ls-tree", "-r", "--name-only", "origin/evidence").split()
+        return {n: git(self.ws, "show", f"origin/evidence:{n}") for n in names}
+
+    def test_the_started_and_ended_receipts_are_labelled(self) -> None:
+        import json
+
+        self.receipts = "evidence"
+        self.prepared()
+        res = self.waiter(RECIPE, "exp/probe")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        got = {n.rsplit("/", 1)[1]: json.loads(t) for n, t in self.evidence_files().items() if n.startswith("receipts/")}
+        self.assertEqual(sorted(got), ["ended.json", "started.json"])
+        self.assertEqual({r["lane"] for r in got.values()}, {"exploratory"})
+
+    def test_a_refusal_receipt_is_labelled_too(self) -> None:
+        import json
+
+        self.receipts = "evidence"
+        self.prepared(**{"src__lib.rs": "changed\n"})
+        res = self.waiter(RECIPE, "exp/probe")
+        self.assertEqual(res.returncode, 5, res.stdout + res.stderr)
+        refusals = [json.loads(t) for n, t in self.evidence_files().items() if n.startswith("refusals/")]
+        self.assertEqual(len(refusals), 1, refusals)
+        self.assertEqual((refusals[0]["lane"], refusals[0]["stage"]), ("exploratory", "admission"))
+
+    def test_a_production_runs_receipts_carry_no_lane(self) -> None:
+        import json
+
+        self.receipts = "evidence"
+        self.publish_queue("-")
+        self.checkout()
+        git(self.dev, "push", "-qf", "origin", f"{self.master}:refs/tags/ready/{PLAIN}")
+        res = self.waiter(PLAIN, "master", STUB_LEAVE="")
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        got = [json.loads(t) for n, t in self.evidence_files().items() if n.startswith("receipts/")]
+        self.assertEqual(len(got), 2)
+        self.assertFalse([r for r in got if "lane" in r])
 
     # ---- the production lane is as it was
 

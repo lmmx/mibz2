@@ -95,6 +95,39 @@ class Receipts(unittest.TestCase):
         self.assertIn("a/20261202T000000Z sha256 ffffffffffff", done["detail"])
         self.assertEqual(wr.brief_lines([done]), [])
 
+    def test_an_exploratory_attempt_says_so_in_every_state_and_a_production_one_does_not(self):
+        (self.work / "bench" / "workstation-queue.txt").write_text(
+            "# repo: lmmx/mibz2\n# receipts: evidence\n"
+            "bench-a  master  expect=10m  lane=exploratory  what\n"
+        )
+        git(self.work, "commit", "-q", "-am", "exploratory row")
+        git(self.work, "push", "-q", "origin", "HEAD:master")
+        git(self.work, "fetch", "-q", "origin")
+        git(self.work, "remote", "set-head", "origin", "master")
+        attempt, started = self.sh("start", "bench-a", PIN, "master", "/log").split()[-2:]
+        t0 = dt.datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+        running = self.rows(t0 + dt.timedelta(minutes=5))[attempt]
+        self.assertEqual((running["state"], running["lane"]), ("running", "exploratory"))
+        self.assertIn("exploratory lane: never acceptance or adoption evidence", running["detail"])
+        self.put(attempt, "evidence", {"attempt": attempt, "run": "a/20261202T000000Z", "lane": "exploratory",
+                                       "sha256": "f" * 64, "evidence_commit": "e" * 40,
+                                       "outcome": "VALID PASS"})
+        self.sh("end", attempt, "bench-a", PIN, "0", started, "/log")
+        done = self.rows(t0 + dt.timedelta(hours=3))[attempt]
+        self.assertEqual((done["state"], done["lane"]), ("evidenced", "exploratory"))
+        self.assertIn("never acceptance or adoption evidence", done["detail"])
+        # a production attempt carries no label
+        (self.work / "bench" / "workstation-queue.txt").write_text(
+            "# repo: lmmx/mibz2\n# receipts: evidence\nbench-b  master  expect=10m  what\n"
+        )
+        git(self.work, "commit", "-q", "-am", "production row")
+        git(self.work, "push", "-q", "origin", "HEAD:master")
+        git(self.work, "fetch", "-q", "origin")
+        other, started = self.sh("start", "bench-b", PIN, "master", "/log").split()[-2:]
+        row = self.rows(t0 + dt.timedelta(hours=3))[other]
+        self.assertEqual(row["lane"], "")
+        self.assertNotIn("never acceptance", row["detail"])
+
     def test_failed_and_failing_with_evidence(self):
         a1, s1 = self.sh("start", "bench-a", PIN, "master", "/log1").split()[-2:]
         self.sh("end", a1, "bench-a", PIN, "3", s1, "/log1")

@@ -44,6 +44,8 @@ queue_meta() {  # a "# <key>: <value>" line of the queue file
 # evidence branch and its receipt says so, so nothing reading a recipe's directory there can take
 # it for acceptance or adoption evidence (frontier/OPERATIONS.md, "The exploratory lane").
 queue_lane() {  # <recipe>
+  # the waiter's own decision (WORKSTATION_LANE) can only add the label, as in receipt.sh
+  [[ ${WORKSTATION_LANE:-} == exploratory ]] && { echo exploratory; return 0; }
   local top def
   top=$(git rev-parse --show-toplevel) || return 0
   def=$(git symbolic-ref --quiet --short "refs/remotes/$remote/HEAD" 2>/dev/null || echo "$remote/master")

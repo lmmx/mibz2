@@ -312,8 +312,11 @@ records `lane`; `started.json`, `ended.json` and `evidence.json` carry `"lane": 
 the archive goes to `exploratory/<recipe>/<stamp>.tar.gz` on the `evidence` branch, apart from
 the recipe's own directory. **An exploratory run is never acceptance or adoption evidence:**
 nothing in it qualifies a production change, a C6 registration or an adoption verdict. To
-use its result that way, rerun the experiment through the production lane at a reviewed pin. Its
-claim reads it as a lightweight exploratory record ([CAPABILITIES.md](CAPABILITIES.md)).
+use its result that way, rerun the experiment through the production lane at a reviewed pin. That
+pin must be a different commit: a run happens once per recipe and commit, and an exploratory
+attempt at a pin consumes it (a deliberate repeat at the same commit is the manual dispatch with a
+delta, as above). Its claim reads it as a lightweight exploratory record
+([CAPABILITIES.md](CAPABILITIES.md)); `frontier.py workstation` and the brief mark it.
 
 **The reset.** For a lane row the waiter, once the pin is admitted and before anything runs,
 resets the checkout to a clean copy of the pin: tracked files restored, an unfinished merge or
