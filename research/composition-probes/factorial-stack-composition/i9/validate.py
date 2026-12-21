@@ -47,14 +47,20 @@ def main() -> int:
     coop.validate(plan)
     errs = measure.validate_measure(plan)
     assert not errs, f"measure validation errors: {errs}"
+    has_corpora = (ROOT / "corpora/wikidata.bz2").is_file()
     for section, mapping in (
         ("sources", plan.get("sources", {})),
-        ("measure.files", plan["measure"].get("files", {})),
         ("measure.builds", plan["measure"].get("builds", {})),
     ):
         for rel, want in mapping.items():
             p = ROOT / rel
             assert p.is_file(), f"missing {section} file: {rel}"
+            got = sha256_file(p)
+            assert got == want, f"SHA-256 mismatch for {rel}: got {got} != want {want}"
+    if has_corpora:
+        for rel, want in plan["measure"].get("files", {}).items():
+            p = ROOT / rel
+            assert p.is_file(), f"missing measure.files file: {rel}"
             got = sha256_file(p)
             assert got == want, f"SHA-256 mismatch for {rel}: got {got} != want {want}"
 
@@ -82,6 +88,12 @@ def main() -> int:
             text=True,
         ).strip()
         assert out == "ab validate/1 parallel", f"unexpected validate output for {arm}: {out!r}"
+
+    if not has_corpora:
+        print(
+            "validate-bench-factorial-stack-i9: PASS (32 dry arms; external corpora absent on CI runner)"
+        )
+        return 0
 
     # 5. Real compile + #3820 asm_check + real execution smoke test on endpoints (arm00 default, arm15 jcc32).
     real_env = os.environ.copy()
