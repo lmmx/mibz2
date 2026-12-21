@@ -257,3 +257,16 @@ changes materialization without changing the step schedule. The
 that previously unpriced rule into the 80-program search.
 Induction schedule changes and a joint queue-free constructor remain
 outside the language. The parallel B3 investigation retains that boundary.
+
+## Constructor prices for affine inversion
+
+[Constructor rules](../../explorations/representation-programme/Affine.lean)
+apply at a run boundary, before selecting a consumer. Their
+[price extractor](../../explorations/representation-programme/score.py)
+maps runs.affineLF, runs.affinePsi, runs.affinePsi.move and
+runs.weightedMatrix to the measured retained-rank constructor control,
+and symbols.column.densePsi to the compact front plus that constructor.
+The existing run_lanes_sse2 primitive costs 83.233 / 78.534 ms per 233
+blocks with an expanded input. It is one term of the dense rule.
+Missing paired prices are unknown. No constructor-only rule is a
+whole-decoder rewrite. See the [gate ledger](../../../docs/journal/2026-12-21-representation-programme.md).

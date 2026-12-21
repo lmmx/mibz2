@@ -69,3 +69,86 @@ no unchanged retries. Only a pass opens the consumer and overlap-aware
 plan.py gate (at least 3% full decode versus retained ranks), Lean
 equivalence, parity, feature and breadth work in that order. No new
 unsafe code or default decoder changes.
+
+### Count correction and primitive audit
+
+Correction to the inventory's non-Open count. Summing block-costs.tsv by
+is_open gives 8,895 pre-RLE1 rows and **8,892** decoded bytes outside
+Open. 209,691,304 + 8,892 = 209,700,196. The incorrect 6,358 above
+does not enter any comparison.
+
+D's existing scatter alone costs 83.233 / 78.534 ms per 233 blocks
+(run_lanes_sse2). The catalogue's wavelet_step 5.177 / 5.204 ms is
+4096 queries per block on a built level. It does not price W's
+construction. Neither rank512 nor an unsegmented prefix sum covers
+stable record scattering. The older i9-prices.json 1t default P/I/W
+medians sum to 329.571 ms ×4, with different worker features. Require
+direct i9 measurements of the missing composite operations and matched
+controls. Do not subtract the above prices from a wall forecast.
+
+## Constructor evidence, before workstation timing
+
+Base f7e599814, Rust 1.99.1, release with par-fused,worker-kernel-stack,retained-ranks.
+The bench-data windows at 21f17ee6f rebuilt to 11,854,933 bytes,
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915.
+All twelve streams passed the windows tool's libbzip2, lbzip2 and
+decoder comparisons. Both builds printed the same line in check mode.
+
+    exact blocks=233 rows=209697662 records=16320934 max_records=185251
+
+The [probe](../../research/explorations/representation-programme/probe.rs)
+re-encodes the scanner's explicit EOB and wide symbols in the compact
+worker format, including the 256 exceptions. Scalar MTF and scalar
+stable placement supply the oracle only. The timed functions never
+receive oracle L, ranks, suffix samples or text. Parent checks admission
+and the recorded retained count at the cut just before try_walk_settle.
+Every candidate checks each row, including labels. M also checks the
+predecessor brackets. No byte-emitting consumer is built here.
+
+| Constructor | Exact D/J | Logical product per block, r capped records | Measured price gate |
+|---|---|---|---|
+| A | 233/233 both | 8r | Pending paired parent |
+| Q | 233/233 both | 8r | Pending paired parent |
+| M | 233/233 both | 12r | Pending paired parent |
+| W | 233/233 both | 40r + 1024 + eight usize, plus 4r work | Pending paired parent |
+| D | 233/233 both | 4n, plus n column and histogram | Pending paired front_parent |
+
+Bytes exclude capacity slack, common inputs, mark, row count and
+stack cursors. Max r = 185,251. M's peak product is 2,223,012 bytes
+and W's arrays alone can exceed 8 MB per worker including scratch.
+No ten-thread memory or wall inference follows. [Lean](../../research/explorations/representation-programme/Affine.lean)
+checks record translations, cap splitting, packing bounds, the hint
+direction, stable bit partitions, navigation, bucket mass and bias
+arithmetic using Std in 4.37.1. This is a pointwise constructor
+certificate, without an executable refinement or whole decoder proof.
+
+The single indivisible bench-representation-constructors-i9 grid
+uses 14 rounds per build, cyclic rotations paired with reversals so
+each arm occupies each slot twice. One core, private reused buffers,
+each build checked before its own warm-up and timing. There are 196
+timed sweeps. Freeze a 570 s grid timeout plus up to 5 s termination
+grace inside the 600 s allowance. Both builds and all raw samples
+must arrive together. No reliance on #3851's idle-queue exception.
+The generic cooperative driver exports a single crate subtree, which
+would omit the actual parent and catalogue. This matched scratch
+build uses the standalone recipe path of #3812. It needs an ordinary
+queue hold and reviewed green head before signalling. No queue row
+or ready tag has been issued at registration.
+
+## Question for a compressed-index specialist (draft, unsent)
+
+Given only a bzip2 primary row, byte histogram and L-order capped
+runs, is there an output-sensitive inverse that emits every byte in
+forward order, with a sequential constructor and bounded working
+space per block, that avoids both constructing a per-row successor
+array and paying a dependent predecessor lookup at each emitted row,
+including the cost of discovering any samples or move hints online?
+
+Our 233 large Wikidata blocks have 209,697,662 rows, 15,141,602
+maximal runs (16,320,934 records capped at 127) and 26,567,581
+retained rows after contraction. On an i9-10900K the dense SIMD
+scatter alone takes 83.233 ms for those blocks with L already
+expanded. Our retained-rank decoder measured 101.15 ms default
+median for four copies at ten threads, including front end, RLE1
+and CRC, against a target of 83.88 ms. There is no stored index,
+trusted cycle structure or reuse between copies.
