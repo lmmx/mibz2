@@ -1,0 +1,11 @@
+action = "review-constructors"
+by = "codex"
+claim = "explore--representation-programme"
+critical = false
+declared_at = 1797841800
+dep = "pr:3853@4dc7372fe0bf1eebfa3adb87e2c9136add77ca3e"
+independent = true
+key = "explore--representation-programme--review-constructors"
+next = "Independent recipe review of bench-representation-constructors-i9 at #3853. Check the parent cut, full constructor charges, 233-row-set oracle and bounded grid. Record FIT TO QUEUE or objections on that exact head before any workstation run."
+priority = 1
+state = "waiting"
