@@ -54,3 +54,80 @@ From the repository's own October record:
 ### 1.5 Surveyed Primitives Triage
 
 Full machine-readable catalogue: `research/explorations/primitive-catalogue-synthesis/survey.json` — **41 entries**: **38** marked `implement` (spanning all 8 stages + fallback BWT, refined into atomic kernels in Phase 3), **2** `already-priced-in-repo` (`libsais_chains_symbol_rows_24`, `libbsc_bwt_decode_ref`), and **1** `excluded-format-mismatch` (`libbsc_qlfc_rank_decode`).
+
+---
+
+## Phase 2 Checkpoint — Brief Inverse-BWT Reference Points & Component Timings
+
+Per the 00:31 owner correction, `libsais` and `libbsc` are treated strictly as **brief reference points and sources of building blocks**, not competitors to `mibz2`'s Open decoder.
+
+- **Harness:** `research/explorations/primitive-catalogue-synthesis/bwt-ref-points/` (research-only; fetches pinned third-party C sources strictly into `target/bwt-ref-points/refs/` with SHA-256 verification; zero vendoring; never a root library dependency).
+- **Symbol isolation:** All defined global symbols in `sais2123_timed` (`timed_*`) and `bsc2122` (`bsc_*`) are renamed via `nm -g --defined-only -P` + `objcopy --redefine-syms`, verified with **zero duplicate global symbols** across all three static archives (`liblibsais_2123.a`, `liblibsais_2123_timed.a`, `libbsc_libsais_2122.a`).
+- **Measured on:** VM, pinned single core (`taskset -c 0`), **233 Open Wikidata blocks** (`209,697,662` bytes), 9 interleaved rotated passes.
+- **Exactness:** **233/233 Open blocks byte-identical and CRC-exact** across `mibz2_open`, `mibz2_segmented`, `libsais_2123_freq`, `libsais_2123_nofreq`, and `libbsc_2122_nofreq`.
+- **Machine-readable output:** `research/explorations/primitive-catalogue-synthesis/results/bwt-ref-points-vm.json`.
+
+### 2.1 Whole-Block Reference Times (VM, 1 Core, 233 Open Blocks)
+
+| Arm | Median (ms) | ns / byte | MB / s | Relative to `mibz2_open` |
+| --- | ---: | ---: | ---: | ---: |
+| **`mibz2_open`** (`OpenCells::invert`) | **682.774** | **3.2560** | **307.13** | **1.000×** |
+| `libsais_2123_freq` (`libsais` v2.12.3, `freq` given) | 744.444 | 3.5501 | 281.68 | 1.090× |
+| `mibz2_segmented` (build 197.1 + walk 523.6 + assemble 28.3 ms) | 748.358 | 3.5687 | 280.21 | 1.096× |
+| `libbsc_2122_nofreq` (`libbsc` v3.4.1 bundled `libsais` v2.12.2) | 790.877 | 3.7715 | 265.15 | 1.158× |
+| `libsais_2123_nofreq` (`libsais` v2.12.3, `freq = NULL`) | 791.759 | 3.7757 | 264.85 | 1.160× |
+
+**Interpretation:**
+1. Even as an isolated single-core kernel (`OpenCells::invert`), `mibz2`'s Open decoder outpaces `libsais` v2.12.3 with frequencies supplied by **8.3%** and both `freq=NULL` arms by **13.8%** (while `mibz2`'s full parallel decode including all 8 stages runs at ~`1.3 ns` CPU/B on the i9).
+2. `libbsc` v3.4.1 (`790.877 ms`) matches `libsais` v2.12.3 `freq=NULL` (`791.759 ms`) within 0.1%, confirming directly in timing as well as source inspection that `libbsc` has no independent CPU inverse BWT beyond bundled `libsais` v2.12.2.
+3. `mibz2_segmented` and `libsais_2123_freq` sit at parity (`748.4` vs `744.4 ms`, 0.5% apart), matching the October VM record.
+
+### 2.2 `libsais` v2.12.3 Internal Component Breakdown (VM, 1 Core, 233 Open Blocks)
+
+| Component | `freq` given (ms) | `freq = NULL` (ms) | Share (`freq` given, excl.) | Notes |
+| --- | ---: | ---: | ---: | --- |
+| `touch` | 1.167 | 1.124 | 0.1% | Initial page touch |
+| `histogram` | 0.000 | 71.344 | 0.0% | Skipped when `freq` is supplied |
+| `bigram_hist_transpose` | 66.972 | 25.061 | 8.6% | Cold `T` scan shifts from `histogram` to bigram when `freq` given |
+| `bigram_starts` | 2.717 | 2.611 | 0.3% | SSE2 16-lane prefix sum (`prefix_bigrams_16`) |
+| `first_symbols` | 0.600 | 0.604 | 0.1% | Coarse `row >> 5` lookup table |
+| `bipsi_scatter` | 290.088 | 288.071 | 37.1% | Bigram `LF^2` scatter (`P[r]`) |
+| `mark_setup` *(exclusive)* | ~15.10 | ~14.61 | 1.9% | Raw timer wraps `decode_chains` (`367.473 - 352.378` / `362.901 - 348.288`) |
+| `decode_chains` | 352.378 | 348.288 | 45.1% | 24-chain ILP decode loop |
+| `link_chains` | 8.329 | 8.226 | 1.1% | Fibonacci-hashed chain stitching |
+| `stitch_copy` | 44.775 | 44.101 | 5.7% | Final chunk copy to output |
+| **Exclusive sum** | **~782.1** | **~804.0** | **100%** | ~38 ms / ~12 ms timer overhead vs uninstrumented `744.4` / `791.8 ms` |
+
+**Building-block takeaway:** `libsais`'s cheap structural utilities — `prefix_bigrams_16` (`2.7 ms` / 0.3%), `first_symbols` (`0.6 ms` / 0.1%), `fib_chain_marks`, `RUN_LANES` uniform-run scatter, and `transpose_256_u32` — are clean, low-cost primitives suitable for the catalogue, whereas `bipsi_scatter` (`290 ms`) and `decode_chains` (`352 ms`) explain why full `unbwt` cannot challenge Open's induction + word-level spelling.
+
+---
+
+## Phase 3 Checkpoint — Clean-Room Specification, Implementation & B5 Audit
+
+- **DSL specification:** `research/explorations/primitive-catalogue-synthesis/dsl/catalogue_spec.py` — **43 atomic primitives** (**0 hand-defined fusions**), each with typed `TraversalSpec`, `FusionState` (`Closed` | `RunStream` | `RunStreamWithThinOrder`), provenance, licence, and pure-Python reference semantics. Aligned `ref_bigram_histogram` index order `(c << 8) | ll[r]` with Rust `reference.rs` and `libsais`.
+- **Lean 4 specs:** `research/lean-bwt/LeanBwt/Primitives/Catalogue.lean` (draft written against `leanprover/lean4:v4.37.1`; `elan`/`lake` are not installed on this VM; only `.github/workflows/site.yml` references `lean-bwt`).
+- **Rust crate:** `research/explorations/primitive-catalogue-synthesis/catalogue-kernels/` — zero external crate dependencies, zero vendored third-party code, zero GPL-3.0 `sdsl-lite` derivation (negative provenance notes only), zero CPU model-name checks.
+  - `src/reference.rs` carries `#![forbid(unsafe_code)]`. Fixed a real boundary bug in `Rank512Dir::build` where trailing unused subblocks in the final superblock were left `0` (causing `rank1(words.len() * 64)` to return `0`).
+  - `src/simd.rs` implements 20 clean-room x86-64 intrinsic kernels (including `crc32_bzip2_pclmul`, `periodic_repeat_fill_ssse3` vectorized across all periods `1..=15`, `run_lanes_scatter_sse2`, `zero_run_scan_avx2`, `compact_u8_pshufb`, `compact_u32_vpermd`, `streamvbyte_unpack_ssse3`, `rle1_quartet_scan_avx2`, `chase_vpgatherdd_k8`, `wildcopy_32_avx2`, `select64_bmi2`, `pdep`/`pext`, `prefix_bigrams_16_sse2`, `exclusive_prefix_sum_u32_avx2`, and the 3-shuffle branchless near-move **`mtf_front_shift_ssse3`** for `idx < 32` — dead-end row 140, still unmeasured on i9-10900K).
+  - `src/lib.rs` wraps every SIMD kernel with exact `is_x86_feature_detected!` runtime dispatch matching every `#[target_feature]` attribute (19/19 prior to MTF; 20/20 now).
+- **Independent B5 adversarial review (`catalogue-kernels/B5_REVIEW.md`):** Initial verdict `FAIL — FIXES REQUIRED` flagged 2 HIGH, 3 MEDIUM, and 3 LOW items. **All HIGH and MEDIUM findings were fixed immediately:**
+  - **HIGH-1 (`chase_vpgatherdd_k8`):** Asserted `mask <= i32::MAX` and every `starts[k] <= i32::MAX` to prevent signed 32-bit sign-extension in `_mm256_i32gather_epi32`.
+  - **HIGH-2 (`periodic_repeat_fill_ssse3`):** Computed `step = (16 / p) * p` directly and asserted `table[0][p] as usize == step` in release builds (prevents infinite loop on corrupt table).
+  - **MEDIUM-1 (`wildcopy_32_avx2`):** Documented non-aliasing, single-allocation, and up-to-31-byte slack overwrite semantics in `# Safety` and `lib.rs::wildcopy_bytes`.
+  - **MEDIUM-2 (`run_lanes_scatter*`):** Switched bucket cursors/ends to `usize`, enforced `ll.len() <= (1 << 24)` and `end[c]` bounds checks in both SIMD and reference paths.
+  - **MEDIUM-3 (`reference.rs`):** Added shift-width and loop-progress assertions in `fib_chain_marks`, `fse_decode_stream`, `huff_two_level_decode`, and `huff_dtable_x2_decode`.
+  - **LOW-2/LOW-3:** Removed draft `zero_run_scan_avx2` note (mathematically proven `1 <= len <= 31`), updated docstrings, and expanded `tests/exhaustive.rs` to cover `mtf_front_shift_ssse3` (`0..=255` + 10,000-step stream), `fse_decode_stream`, `huff_*`, `fib_chain_marks`, `pointer_jump_step`, `pass1_*`, `merge_sorted_u32`, and 6 malformed-input `#[should_panic]` checks.
+- **Verification:** `cargo test --release`: **26/26 passed**, 0 warnings (`rustc 1.99.1`). `cargo +nightly miri` is unavailable in this environment (`cargo-miri` component not installed).
+
+---
+
+## Phase 5 Checkpoint — Traversal-Order Fusion Rule & Automated Kernel Codegen
+
+- **Zero hand-defined fusions:** `synth/fusion.py::verify_no_hand_fused` enforces that no `fused_*` or `gen_fuse_*` entry exists in the base atomic catalogue (`43` atomic primitives -> **116 legal arity-2 traversal-order proposals**: `bitstream`: 6, `bytes`: 42, `runs`: 56, `u32_stream`: 12; 3 direct producer→consumer chains).
+- **Mandatory measurement gate:** `synth/fusion.py::admit_winner` raises `UnmeasuredFusionError` unless every `gen_fuse_*` primitive in a winning program carries measured `default` + `jcc32` i9 prices and an evidence SHA-256 digest.
+- **Automated codegen:** `synth/fusion_codegen.py` mechanically emits standalone single-pass Rust crates for legal `bytes` and `runs` chains, compiles both `default` and `jcc32`, verifies exactness vs unfused `A; B`, and emits schema-2 `generic` cooperative i9 recipes.
+- **Full-work price audit & work classification:** `synth/price_audit.py` enforces PR #3838's loophole rule (rejecting missing/non-finite/under-charged/proxy prices) and classifies every winner as `deletes_work`, `relocates_writes`, or `microarch_only`.
+- **Machine-code parity checker:** `asm_check.py` parses `objdump -d -C` across `default` and `jcc32` binaries to verify SIMD/BMI/PCLMUL instruction emission and count `vzeroupper` occurrences.
+- **Verification:** `python3 -m unittest discover -s research/explorations/primitive-catalogue-synthesis/tests -v`: **8/8 passed** (including live codegen + compile + exactness verification of a generated Rust fusion crate in both `default` and `jcc32`).
+
+
